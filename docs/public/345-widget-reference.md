@@ -731,7 +731,7 @@ Collection: **chat**. Browser element: `gramlot-chat-messages`.
 **Data contract.** Displays its Source children. The separate ChatPane recipe creates and binds conversation, message and draft Data. Page Logic renders strings literally and gives Source messages independent scopes.
 
 
-**Interaction and events.** The viewport is a focusable scroll region with polite log announcements. ChatPane Logic owns sending, request correlation, message rendering and conditional follow-on-scroll. ChatPageStore's processing hook may return text or Gramlot Source.
+**Interaction and events.** The viewport is a focusable scroll region with polite log announcements. ChatPane Logic owns sending, request correlation, message rendering and conditional follow-on-scroll. In the ChatPane composer, Enter sends when the send button is enabled and Shift+Enter inserts a new line. ChatPageStore's processing hook may return text or Gramlot Source.
 
 
 **Composition.** Accepts ordinary Source children. Python ChatPane composes the viewport with frame regions, composer, toolbar, actions and controllers.

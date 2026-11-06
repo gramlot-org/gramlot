@@ -50,6 +50,7 @@ class ChatPane:
                    overflow='hidden', white_space='nowrap', text_overflow='ellipsis', font_size='13px')
         self.editor = center.textarea(value='^.draft', live=True, aria_label='Message',
                         placeholder='Write a message…', class_='gramlot-chat-editor',
+                        connect_onkeydown='chatDraftKey',
                         rows=1, min_height='44px', height='44px', line_height='20px', resize='none', width='100%', box_sizing='border-box',
                         border_radius='18px', padding='10px 14px')
         previews = center.div(display='flex', gap='6px', overflow_x='auto', max_height='76px')
@@ -68,7 +69,7 @@ class ChatPane:
         self.attachmentButton.dataController(func='chatPickAttachments')
         self.toolbar = actions.div(display='flex', align_items='center', gap='10px',
                                    flex=1, min_width=0, overflow_x='auto')
-        self.sendButton = actions.button(aria_label='Send', title='Send message',
+        self.sendButton = actions.button(aria_label='Send', title='Send message (Enter)',
                        class_='gramlot-chat-send', font_size='16px', flex_shrink=0,
                        style='--gramlot-radius-sm:50%;--gramlot-button-padding:9px;--gramlot-button-gap:0px;--gramlot-field-height:36px;--gramlot-touch-target:36px;',
                        width='36px', height='36px', chat_id=chat_id,

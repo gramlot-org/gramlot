@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {Gramlot, GramlotBuilder, Bag, chatRender, chatSend, chatCompleted, chatReset, chatResize, chatPickAttachments} from '../src/index.js';
+import {Gramlot, GramlotBuilder, Bag, chatRender, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize, chatPickAttachments} from '../src/index.js';
 import chat from '../src/components/chat.js';
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
 function fixture() {
@@ -218,4 +218,41 @@ test('composer resize keeps its layout on the composer body, measures on change 
     app.src.source.popNode('main');
     assert.equal(observers[0].disconnected,true);
     app.dispose();window.close();
+});
+
+test('Enter in the composer sends through the page Logic; Shift+Enter, refused sends and IME composition do not',()=>{
+    const {window}=new JSDOM('<main id="gramlot-root"></main>');
+    const app=new Gramlot({document:window.document,transport:false,collections:[chat]});
+    const sent=[];
+    class Logic {
+        chatSend(node){sent.push(node.getRelativeData('.draft'));chatSend(this.page,node);}
+        chatDraftKey(node,event){chatDraftKey(this.page,node,event);}
+    }
+    app.src.logicRegistry.register(Logic,{resource:'chat-key-test'});
+    const builder=new GramlotBuilder(null,{collections:[chat]});
+    const root=builder.root.div({datapath:'chat'});
+    root.dataSetter({value:new Bag(),destination_path:'.attachments'});
+    root.textarea({value:'^.draft',id:'editor',connect_onkeydown:'chatDraftKey'});
+    app.src.startSource(builder.toTytx());
+    app.data.setItem('chat.conversation',new Bag({ready:true,request:null}));
+    app.data.setItem('chat.pending',false);app.data.setItem('chat.picking',false);
+    const editor=window.document.getElementById('editor');
+    const key=init=>{const event=new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true,...init});editor.dispatchEvent(event);return event;};
+    app.data.setItem('chat.draft','');
+    assert.equal(key().defaultPrevented,true,'empty composer: Enter neither sends nor inserts a newline');
+    assert.equal(app.data.getItem('chat.conversation.request'),null);
+    app.data.setItem('chat.draft','hello');
+    assert.equal(key({shiftKey:true}).defaultPrevented,false,'Shift+Enter keeps the newline');
+    assert.equal(key({isComposing:true}).defaultPrevented,false,'Enter confirms an IME composition');
+    assert.equal(key({key:'a'}).defaultPrevented,false);
+    assert.equal(app.data.getItem('chat.conversation.request'),null);
+    assert.deepEqual(sent,['']);
+    assert.equal(key().defaultPrevented,true);
+    const request=app.data.getItem('chat.conversation.request');
+    assert.equal(request.getItem('text'),'hello');assert.equal(app.data.getItem('chat.pending'),true);
+    assert.equal(key().defaultPrevented,true,'pending: Enter does not send again');
+    assert.equal(app.data.getItem('chat.conversation.request'),request);
+    app.data.setItem('chat.pending',false);app.data.setItem('chat.conversation.ready',false);
+    key();assert.equal(app.data.getItem('chat.conversation.request'),request,'not ready: Enter does not send');
+    app.dispose();
 });
