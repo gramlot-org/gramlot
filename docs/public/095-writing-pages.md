@@ -886,6 +886,42 @@ This is development behavior, not released adapter parity.
 Recursive `iframe:'*'`, unrelated browser windows, forms, cross-owner/user recipients and combined
 remote `nodeId` routing are not supported. Unsupported descriptor keys fail explicitly.
 
+### Write PageStore Data from a task on the server loop
+
+A PageStore can run one asynchronous task for the life of its page:
+`async def on_startup(self)`. The server starts it on its event loop once the
+recipe is active, after `main(root)` and the `_onStart` controllers. The base
+implementation does nothing. Closing the page cancels the task, so a `finally`
+block can release what it opened.
+
+Controllers, formulas and binder changes stay synchronous. The task writes Data
+with `await self.run_sync(function, *args, **kwargs)`: the adapter runs
+`function` on the same path and under the same lock it uses for controllers and
+binder changes. A write therefore never runs beside a controller, triggers the
+declared controllers and reaches the binders like any other change:
+
+```python
+import asyncio
+from gramlot import PageStore as BasePageStore
+
+class PageStore(BasePageStore):
+    def main(self, root):
+        root.dataSetter("feed.samples", 0)
+
+    async def on_startup(self):
+        count = 0
+        while True:
+            await asyncio.sleep(1)
+            count += 1
+            await self.run_sync(self.data.set_item, "feed.samples", count)
+```
+
+If the task raises, the server logs the error with its traceback and closes the
+page; the browser's PageStore channel fails with "PageStore page closed on the
+server". The task needs an event loop that outlives the request: Uvicorn and
+Kajenn run it. Flask and Django refuse to open a page whose PageStore defines
+`on_startup`; PageStores without it keep working there.
+
 <a id="gc-095-120"></a>
 ## 120 · Natural-language dates and periods
 

@@ -151,6 +151,50 @@ trial's GC-230 §305 lifetime. Explicit page close, expiration and server shutdo
 also dispose the store. There is no reconnect, replay, persistence, replacement
 primary election or worker migration.
 
+<a id="gc-250-016"></a>
+
+## 016 · Startup task and run_sync
+
+Block ID: **GC-250-016**.
+
+Owner decision of 2026-11-06, relayed by the coordinating session. Controllers,
+formulas, subscribe/unsubscribe and change stay synchronous and keep running
+where each adapter runs them: Uvicorn on worker threads (`asyncio.to_thread`)
+under one lock, Kajenn on its pool inside a registered operation. Async
+controllers stay rejected. Synchronous recipes remain synchronous (constitution,
+2026-10-28).
+
+`async def PageStore.on_startup(self)` takes the name of Kajenn's lifecycle hook
+(GC-225 §010, "Lifecycle hooks of server objects"). The base implementation does
+nothing. `GramlotServer.open_page` starts an overriding implementation as a task
+on the server event loop after `start` has activated the recipe, whatever path
+the adapter uses for `start`. The task starts from an empty `contextvars`
+context: it outlives the request that opened the page. `PageStore.close` cancels
+it from any thread (`call_soon_threadsafe`).
+
+`async def PageStore.run_sync(self, function, *args, **kwargs)` takes the name of
+Kajenn's `Server.run_sync`. It runs `function` through
+`GramlotServer._invoke_store`, the adapter's path and lock for controllers and
+binder changes; the server gives that seam to the store at open, as it gives
+`_publish_to_page`. The core default calls `_invoke`. Uvicorn
+(`_UvicornFileServer`) runs it on a worker thread under the store lock its
+channel uses; Kajenn (`_KajennFileServer`) enters the registered store operation
+and then `_invoke_page` (pool, database release). Data written by `function`
+triggers controllers and reaches subscribers like a controller write; it never
+runs beside a controller or a binder change.
+
+A failure of the task (an exception other than cancellation) is logged with its
+traceback. The server then sends `{"op": "closed", "pageId": ...}` on the page
+channel and closes the page through `_invoke_store`. The browser's
+PageStoreConnection already treats `closed` for its own page as a failure and
+closes the socket; the server channel then detaches the page. Closing only the
+store would not reach the browser before the page TTL: this message is the link.
+An error raised after the page has closed is not logged.
+
+Flask and Django run each request in its own event loop. Their file servers
+refuse a PageStore that overrides `on_startup` with a RuntimeError naming
+Uvicorn and Kajenn; PageStores without it keep working there.
+
 <a id="gc-250-017"></a>
 
 ## 017 · Parent and child channels
