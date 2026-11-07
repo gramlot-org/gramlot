@@ -48,6 +48,7 @@ export class BindingRuntime {
     #sourceTrees = new Set();
     #dataRootTrees = new Set();
     #collectionStores = new WeakMap();
+    #pendingFires = new Map();
 
     constructor(gramlot, {subscriptions}) {
         this.#gramlot = gramlot;
@@ -147,6 +148,28 @@ export class BindingRuntime {
         for (const binding of [...this.#dataRootTrees]) {
             if (!binding.closed && this.renderer.attached(binding.node)) this.renderer.project(binding.node);
         }
+    }
+
+    /**
+     * The fire scheduled by `FIRE_AFTER` for the absolute Data `path`, one per path in the page (legacy
+     * `pendingCallAfter`, `genro.js:1216`): a new call cancels the pending one. `binding`, when given,
+     * owns the timer, so the close of its node cancels it. Returns the cancellation of this call.
+     */
+    fireAfter(path, delay, binding, run) {
+        this.#pendingFires.get(path)?.();
+        let release = null;
+        const cancel = () => {
+            clearTimeout(timer);
+            release?.();
+            if (this.#pendingFires.get(path) === cancel) this.#pendingFires.delete(path);
+        };
+        const timer = setTimeout(() => {
+            cancel();
+            run();
+        }, delay);
+        release = binding?.track(cancel) ?? null;
+        this.#pendingFires.set(path, cancel);
+        return cancel;
     }
 
     /** The open NodeBinding of `node`, or null. */
@@ -275,6 +298,7 @@ export class BindingRuntime {
         this.#disposed = true;
         this.root.unsubscribe(this.#subscription, {any: true});
         this.nodeIds.clear();
+        for (const cancel of [...this.#pendingFires.values()]) cancel();
         this.#collectionStores = new WeakMap();
         const errors = [];
         for (const [node, binding] of [...this.#bindings.entries()].reverse()) {

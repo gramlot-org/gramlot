@@ -345,14 +345,22 @@ separate set of operations.
 | `node.SET(path, value)` / `setRelativeData` | Writes and triggers reactions |
 | `node.PUT(path, value)` | Writes without triggering reactions |
 | `node.FIRE(path, value=true)` | Triggers even with an equal value, then resets the path to null silently |
-| `node.FIRE_AFTER(path, value=true, delay=10)` | Fires after `delay` ms; 10 ms is the legacy default |
+| `node.FIRE_AFTER(path, value=true, delay=10)` | Fires after `delay` ms; 10 ms is the legacy default. A call cancels the fire still pending for the same absolute path, also one scheduled by another node, so rapid calls give one fire. Returns a function that cancels this call |
+| `node.watch(watchId, conditionCb, action=null, delay=200)` | Calls `conditionCb` every `delay` ms. If it is already true, runs `action` at once; otherwise the first poll that finds it true stops the watch, then runs `action`. A second `watch` with the same id replaces the first. With a null `action`, a `conditionCb` that returns false runs until `unwatch` |
+| `node.unwatch(watchId)` | Stops the watch `watchId` of the node |
+| `node.fireNode(runKwargs={})` | Runs now the provider of the node (`dataFormula`, `dataController`, `dataRpc`, `dataRemote`), with `runKwargs` merged over its arguments; `_reason` is `fireNode`. A node without a provider is an error |
+
+`watch`, `unwatch` and `fireNode` keep their legacy names and signatures. The watches
+of a node stop when the node closes, as its `FIRE_AFTER` timer does; a node
+outside the Source, or without an open binding, has no such cleanup and `fireNode` does nothing
+on it.
 
 In the browser every Source node is a `GramlotBuilderBagNode`, in a
 `GramlotBuilderBag`. These Gramlot classes extend Builder's `SourceBagNode` and
 `SourceBag`. `GET`, `SET`, `getRelativeData` and `setRelativeData` are Builder's.
 Gramlot's node class provides the silent `PUT`, the `FIRE` that marks its write
-for the Data router, `FIRE_AFTER` with its timer tied to the node, and
-`absDatapath`. Builder and Bag are not modified.
+for the Data router, `FIRE_AFTER` with its timer tied to the node, `watch`,
+`unwatch`, `fireNode` and `absDatapath`. Builder and Bag are not modified.
 
 **Inline code** is allowed but discouraged, and may be deprecated. `formula` and
 `script` strings are compiled only in the page runtime in the browser, with

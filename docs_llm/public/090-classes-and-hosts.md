@@ -84,7 +84,7 @@ endpoint-backed `dataRemote`: [Remote content and lazy Data](099-remote-content.
 resolver families. `gramlot.dom` holds `getBaseSourceNode`/`getDomNode`; per-instance logic groups in
 `app.logic` ([named logic](097-data-binding.md#gc-095-060)). Browser Source uses `GramlotBuilderBag`/
 `GramlotBuilderBagNode` (extend `SourceBag`/`SourceBagNode`) for `PUT`, `FIRE`,
-`FIRE_AFTER` and variable datapath; Builder/Bag unmodified. Python has same-named classes in `src/gramlot/page/source.py` for authoring and the wire (`__cls`), without runtime methods.
+`FIRE_AFTER`, `watch`, `unwatch`, `fireNode` and variable datapath; Builder/Bag unmodified. Python has same-named classes in `src/gramlot/page/source.py` for authoring and the wire (`__cls`), without runtime methods.
 Other binding classes stay internal.
 
 <a id="gc-090-017"></a>

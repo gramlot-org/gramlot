@@ -154,8 +154,8 @@ are not provided.
 each instance owns its named logic groups in `app.logic`
 ([named logic](097-data-binding.md#gc-095-060)). In the browser, Source is built from
 `GramlotBuilderBag` and `GramlotBuilderBagNode`, which extend `SourceBag` and
-`SourceBagNode`. They provide `PUT`, `FIRE`, `FIRE_AFTER` and the variable
-datapath; Builder and Bag are not modified. Python has two classes of the same
+`SourceBagNode`. They provide `PUT`, `FIRE`, `FIRE_AFTER`, `watch`, `unwatch`,
+`fireNode` and the variable datapath; Builder and Bag are not modified. Python has two classes of the same
 names in `src/gramlot/page/source.py`, for authoring and the wire (`__cls`); they
 carry no runtime methods. The other binding classes are internal to the runtime.
 

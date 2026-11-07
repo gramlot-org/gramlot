@@ -284,6 +284,7 @@ export class GramlotBuilderBagNode extends SourceBagNode {
     // The texts of the inline code received with the Source, by the name InlineCompiler uses; null before activation.
     #activatedCode = null;
     #requests = null;
+    #watches = new Map();
 
     /** The requests of this node (NodeRequests): the request in flight and the waiting call of remote, dataRpc and dataRemote. */
     get requests() {
@@ -500,21 +501,72 @@ export class GramlotBuilderBagNode extends SourceBagNode {
     /**
      * FIRE after `delay` ms. A null path (Q7) is an error at the call, not inside the timer. The timer
      * is tracked on the node's NodeBinding when the node has one, so the close of the node cancels it;
-     * the returned function cancels it as well.
+     * the returned function cancels it as well. As legacy `fireAfter` (`genro.js:1216`), a call
+     * cancels the fire still pending for the same absolute path, whichever node scheduled it: the
+     * registry is the page's BindingRuntime. A node without a page runtime has no registry.
      */
     FIRE_AFTER(path, value = true, delay = 10) {
         this.#requireWritablePath(path);
-        const binding = this.rootBuilder?.binding?.bindingFor(this) ?? null;
-        let release = null;
-        const timer = setTimeout(() => {
-            release?.();
-            this.FIRE(path, value);
+        const runtime = this.rootBuilder?.binding ?? null;
+        const binding = runtime?.bindingFor(this) ?? null;
+        if (runtime) return runtime.fireAfter(this.absDatapath(path), delay, binding, () => this.FIRE(path, value));
+        const timer = setTimeout(() => this.FIRE(path, value), delay);
+        return () => clearTimeout(timer);
+    }
+
+    /**
+     * Legacy `watch` (`gnrdomsource.js:1937`): poll `conditionCb` every `delay` ms (default 200). When it is
+     * already true, `action` runs at once; otherwise the first poll that finds it true stops the watch, then
+     * runs `action`. A second `watch` with the same `watchId` replaces the first. `action` may be null: a
+     * `conditionCb` that works and returns false then runs until `unwatch`. The watches of a node stop when
+     * the node closes (the timer is tracked on its NodeBinding, as `FIRE_AFTER`).
+     */
+    watch(watchId, conditionCb, action = null, delay = 200) {
+        delay = delay || 200;
+        this.unwatch(watchId);
+        if (conditionCb()) {
+            action?.();
+            return;
+        }
+        const binding = this.#openBinding();
+        const timer = setInterval(() => {
+            if (!conditionCb()) return;
+            this.unwatch(watchId);
+            action?.();
         }, delay);
-        release = binding?.track(() => clearTimeout(timer)) ?? null;
-        return () => {
-            clearTimeout(timer);
+        const release = binding?.track(() => clearInterval(timer)) ?? null;
+        this.#watches.set(watchId, () => {
+            clearInterval(timer);
             release?.();
-        };
+        });
+    }
+
+    /** Legacy `unwatch` (`gnrdomsource.js:1930`): stop the watch `watchId` of this node; an unknown id does nothing. */
+    unwatch(watchId) {
+        const stop = this.#watches.get(watchId);
+        if (!stop) return;
+        this.#watches.delete(watchId);
+        stop();
+    }
+
+    /**
+     * Legacy `fireNode` (`gnrdomsource.js:179`): run now the provider of this node (`dataFormula`,
+     * `dataController`, `dataRpc`, `dataRemote`) with `runKwargs` merged over its arguments, trigger kind
+     * `fireNode`. Returns what `invoke` returns (the promise of a `dataRpc`). A node without a provider is
+     * an error; a node without an open NodeBinding runs nothing, as a closed provider.
+     */
+    fireNode(runKwargs = {}) {
+        const binding = this.#openBinding();
+        if (binding === null) return undefined;
+        const [provider] = binding.providers;
+        if (!provider) throw new Error(`fireNode: '${this.label}' has no provider`);
+        return provider.invoke({kind: 'fireNode', change: null, runKwargs});
+    }
+
+    /** The open NodeBinding of this node; null for a node outside a Source or without one. */
+    #openBinding() {
+        if (this.parentBag === null) return null;
+        return this.rootBuilder?.binding?.bindingFor(this) ?? null;
     }
 
     /** Builder's absDatapath, keeping `?attr` on symbolic paths. */

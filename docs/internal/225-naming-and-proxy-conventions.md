@@ -3039,3 +3039,13 @@ convention. `EXPORT_FORMATS` follows the existing upper-case constant
 convention. The XML root `GenRoBag` is the legacy GenroPy root element. The
 license assets `writeExcelFileLicense` and `fflateLicense` follow the charts
 collection `<engine>License` asset names.
+
+Legacy parity runtime names — owner, 2026-11-07 (legacy parity): the Source node
+methods `watch(watchId, conditionCb, action, delay)`, `unwatch(watchId)` and
+`fireNode(runKwargs)` keep the legacy names and signatures (`gnrdomsource.js:179,
+1930-1955`); they are browser-only, as `PUT` and `FIRE`. The trigger kind of
+`fireNode` is `fireNode`, after the method: the legacy reason `node` already names a
+Data change level. `BindingRuntime.fireAfter(path, delay, binding, run)` holds the
+page registry of pending `FIRE_AFTER` fires, after the legacy `pendingCallAfter`.
+These names add no proxy. The legacy `genro.watch` has no global counterpart: no
+handler theme of this document holds it.
