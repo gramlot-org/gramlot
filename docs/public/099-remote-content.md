@@ -47,13 +47,17 @@ remote(name, **params)
   before the request rule below decides whether the request is sent, waits or does
   nothing; a result `false` makes no request. `_onRemote` runs as inline code after
   the fragment is mounted, with the parameters as locals.
+- `_waitingMessage` covers the element with a layer and a message while the
+  request runs, as the legacy one: `True` shows `Loading content`, a string shows
+  that string. The element is marked `aria-busy` for that time. The layer leaves
+  when the fragment is mounted or the request fails.
 - `_delay` (milliseconds), `_timing` (seconds) and `_userChanges` apply as for
   `dataRpc`. `_delay` delays the request after a change, and a new change in the
   meantime replaces it; it never cancels the request in flight. There is no default
   delay; set `_delay` when a parameter changes at every keystroke.
-- A parameter starting with `_` other than the eight control attributes
-  (`_cachedRemote`, `_if`, `_else`, `_onRemote`, `_onCalling`, `_delay`, `_timing`,
-  `_userChanges`) is an error. A failed request reaches the browser console as an
+- A parameter starting with `_` other than the nine control attributes
+  (`_cachedRemote`, `_if`, `_else`, `_onRemote`, `_onCalling`, `_waitingMessage`,
+  `_delay`, `_timing`, `_userChanges`) is an error. A failed request reaches the browser console as an
   unhandled rejection that names the element.
 - A fragment can carry elements with `remote` of their own.
 

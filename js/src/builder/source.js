@@ -14,7 +14,8 @@ const CODE_ATTRIBUTES = {
 };
 
 // The control attributes of `remote`, written on the node as they are; every other parameter becomes `remote_<k>`.
-const REMOTE_CONTROLS = ['_cachedRemote', '_if', '_else', '_onRemote', '_onCalling', '_delay', '_timing', '_userChanges'];
+const REMOTE_CONTROLS = ['_cachedRemote', '_if', '_else', '_onRemote', '_onCalling', '_waitingMessage', '_delay', '_timing',
+    '_userChanges'];
 // The inline code attributes of any node whose `remote` is a string.
 const REMOTE_CODE_ATTRIBUTES = ['_if', '_else', '_onRemote', '_onCalling'];
 
@@ -357,7 +358,8 @@ export class GramlotBuilderBagNode extends SourceBagNode {
     /**
      * Declare the content of this element as the fragment `name` of a `@source` method: writes
      * `remote = name` and one `remote_<k> = v` per entry of `params` on this node; the control attributes
-     * `_cachedRemote`, `_if`, `_else`, `_onRemote`, `_onCalling`, `_delay`, `_timing` and `_userChanges` are
+     * `_cachedRemote`, `_if`, `_else`, `_onRemote`, `_onCalling`, `_waitingMessage`, `_delay`, `_timing` and
+     * `_userChanges` are
      * written as they are. Returns this node. `name` is a method name, matched by the name syntax of the
      * page builder (`nameSyntax` of `rootBuilder`), or a `^`/`=` pointer to it; any other name, or another
      * `_` parameter, is a TypeError.

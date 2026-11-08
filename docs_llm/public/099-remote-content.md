@@ -27,6 +27,8 @@ may request again), `_if` (inline, parameters as locals; readiness condition: fa
 no request, nothing cancelled, content unchanged, `_else` runs; `_else="this.setValue(null)"`
 clears the content, true again mounts the fragment again), `_onCalling` (inline
 at each request, before the request rule; `false` → no request), `_onRemote` (inline after the mount),
+`_waitingMessage` (layer with a message over the element while the request runs; `true` →
+`Loading content`; the element is `aria-busy`; it leaves on mount or failure),
 `_delay`/`_timing`/`_userChanges` as `dataRpc` (`_delay` never cancels the request in
 flight; no default delay). Another `_` parameter → error; a failed request → unhandled
 rejection naming the element. Nested `remote` inside a fragment works.

@@ -101,9 +101,9 @@ test('remote writes its attributes on the node and returns it', () => {
     for (const name of ['details', 'orders.details', 'a.b.c.details', 'a_1.b2', '^.name', '=name', '^name:{}']) {
         assert.equal(sourceTarget(builder.root.div().remote(name)).getAttr('remote'), name);
     }
-    const controls = sourceTarget(builder.root.div().remote('details', {_onCalling: 'true', _delay: 5, _timing: 1, _userChanges: true}));
-    assert.deepEqual(['_onCalling', '_delay', '_timing', '_userChanges'].map(name => controls.getAttr(name)), ['true', 5, 1, true]);
-    assert.throws(() => builder.root.div().remote('details', {_onResult: 'x'}), {name: 'TypeError', message: /remote parameter '_onResult' is not accepted; the control attributes are _cachedRemote, _if, _else, _onRemote, _onCalling, _delay, _timing, _userChanges$/});
+    const controls = sourceTarget(builder.root.div().remote('details', {_onCalling: 'true', _waitingMessage: true, _delay: 5, _timing: 1, _userChanges: true}));
+    assert.deepEqual(['_onCalling', '_waitingMessage', '_delay', '_timing', '_userChanges'].map(name => controls.getAttr(name)), ['true', true, 5, 1, true]);
+    assert.throws(() => builder.root.div().remote('details', {_onResult: 'x'}), {name: 'TypeError', message: /remote parameter '_onResult' is not accepted; the control attributes are _cachedRemote, _if, _else, _onRemote, _onCalling, _waitingMessage, _delay, _timing, _userChanges$/});
     const named = sourceTarget(builder.root.div().remote('details', {name: '^.name'}));
     assert.equal(named.getAttr('remote_name'), '^.name');
     assert.equal(sourceTarget(builder.root.div().remote('details').span('x')).nodeTag, 'span');

@@ -36,6 +36,7 @@ export {IndexLogic, mountIndexPage} from './index-page-runtime.js';
 export {NavigationResolver} from './navigation-resolver.js';
 
 export {parseDateExpression} from '@genrojs/toolbox';
+export {objectExtract} from './object-extract.js';
 
 export {fileSystemTree, FileSystemLogic, FileSystemController, DirectoryResolver} from "./filesystem.js";
 export {IdeLogic} from "./ide-runtime.js";

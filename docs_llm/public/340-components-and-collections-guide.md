@@ -207,6 +207,14 @@ own configuration and hooks. Prepared collections externalize the runtime import
 they should not bundle their own DOMPurify implementation. This does not replace
 the component's HTML policy or enable HTML in plain-text fields.
 
+To hand a family of attributes to an inner part (a button, a tooltip, a palette),
+import `objectExtract` from `@gramlot/gramlot`, as the legacy one.
+`objectExtract(attrs, 'tooltip_*')` returns the attributes whose name starts with
+`tooltip_`, named without the prefix, and removes them from `attrs`;
+`{pop: false}` keeps them and `{slice: false}` keeps the prefix. A list of names,
+`objectExtract(attrs, 'width, height')`, takes the names present. Python has the
+same function as `gramlot.object_extract(attrs, keys, pop=True, slice=True)`.
+
 <a id="gc-340-095"></a>
 ## 095 · Troubleshooting
 

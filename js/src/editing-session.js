@@ -2,6 +2,7 @@
 import {Bag} from '@genrojs/bag';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {ValidationRun} from './validation-run.js';
+import {objectExtract} from './object-extract.js';
 import {validationContext} from './binding/validation-context.js';
 
 // TYTX is the existing typed snapshot format (dates, Decimal and nested Bags included).
@@ -283,7 +284,7 @@ export class EditingSession {
         if (!field || this.disposed || this.writing) return;
         const [, attrs] = node.rootBuilder.runtimeValues(node);
         const resolved = field.component.validationParameters(this.runtime.renderer.evaluateExpressions(node,attrs));
-        const rules = Object.fromEntries(Object.entries(resolved).filter(([name]) => name.startsWith('validate_')));
+        const rules = objectExtract(resolved, 'validate_*', {pop: false, slice: false});
         const configuration = toTytx(Object.fromEntries(Object.entries(resolved).filter(([name]) => name !== 'value')));
         const path = fieldPath(node), target = this.runtime.gramlot.data.getNode(path.split('?')[0]);
         const value = node.getRelativeData(node.getAttr('value'));

@@ -6,6 +6,7 @@
  */
 import buttons from '../components/buttons.js';
 import {ComponentCollection} from '../components/registry.js';
+import {objectExtract} from '../object-extract.js';
 import {Bag} from '@genrojs/bag';
 import {HtmlBuilder, META_ATTRS, SourceBagNode, sourceTarget} from '@genrojs/builders';
 import {toTytx} from '@genrojs/tytx';
@@ -116,10 +117,7 @@ export class GramlotBuilder extends HtmlBuilder {
         for (const tag of ['framePane', 'grid']) {
             if (!this.schemaTag(tag)) throw new TypeError(`frameGrid requires the ${tag} collection`);
         }
-        const chartOptions = {};
-        for (const key of Object.keys(attrs)) if (key.startsWith('chart_')) {
-            chartOptions[key.slice(6)] = attrs[key]; delete attrs[key];
-        }
+        const chartOptions = objectExtract(attrs, 'chart_*');
         const [frameAttrs, routed] = this.frameGridRoute(attrs);
         const twice = Object.keys(routed).find(name => ['storepath', 'rowMode'].includes(name) || name === 'structpath' && structpath != null);
         if (twice !== undefined) throw new TypeError(`frameGrid: '${twice}' is given twice`);
