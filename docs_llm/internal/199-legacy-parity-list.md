@@ -35,6 +35,9 @@ Block ID: **GC-199-010**.
 - `_waitingMessage` of `remote` (hider layer): legacy `gnrdomsource.js:1820-1836`, `:1398`, `genro_dom.js:1708`;
   Gramlot `RemoteBinding` (`js/src/binding/remote.js`), `.gramlot-waiting-layer` in `themes/gramlot-base/theme.css`.
   DOM layer, not a Source child; shown at once; `aria-busy`; a static element positioned meanwhile.
+- `sendInheritedAttributes` of `remote`: legacy `gnrdomsource.js:1816`, `gnrwebpage.py:2784`, `gnrstructures.py:46`
+  (`root_wrapper`); Gramlot `RemoteBinding` and both `GramlotServer`s put them on the builder's `_root_` node; the
+  method does not get `_inheritedAttributes`. The adapters of gramlot-py-server and gramlot-js-server call these servers.
 
 Owner 2026-11-08: no global `gramlot.watch` until a use needs it; `fireNode` on a closed node stays silent;
 `FIRE_AFTER` default 10 ms, as the legacy `FIRE_AFTER` macro (`gnrlang.js:1844`; `genro.fireAfter` used 1 ms).
@@ -50,8 +53,6 @@ Block ID: **GC-199-015**.
 - Dialog `windowRatio`/`parentRatio`/`fullScreen`/autoSize: legacy `genro_widgets.js:1836-1880`, window
   `onresize` at `1973`; Gramlot `js/src/components/windows.js:46-51` has `width`, `height`, `maximized` only.
 - Method by reference in `dataRpc`, `remote` and stores: legacy `remote(method=...)` accepts a callable (`gnrpy/gnr/web/gnrwebstruct/base.py:870`); Gramlot takes the endpoint name as a string, endpoints marked `@endpoint` (`src/gramlot/page/base.py:37`). A bound `@endpoint` method is written as its name; anything else is an error at build time (owner 2026-11-07).
-- `sendInheritedAttributes` of `remote`: legacy `gnrdomsource.js:1816`, server root with the attributes
-  (`gnrpy/gnr/web/gnrwebpage.py:2784`). Decided 2026-11-08; changes the Source call contract of every server kind.
 - `node.nodeById(path)`: legacy `gnrdomsource.js:666`, `genro.js:2153-2190`; `FORM`, `ANCHOR`, `<nodeId>`,
   `/<childpath>`, child steps. Decided 2026-11-08; after the symbolic paths branch.
 
@@ -88,7 +89,7 @@ Legacy helpers used to build components: port if useful or for compatibility. In
 - `sourceNode._(tag, name, attrs, extrakw)` child creation: legacy `gnrdomsource.js:2300`; Adds a child node; `remote`, `childname` and `content` are normalized. Gramlot: `commandOnNode`, `js/src/builder/gramlot-builder.js:286`; the element methods of the builder. Class: exists.
 - `_class` merging: legacy `genro_wdg.js:353`, `:450`, `:1821`; `gnrdomsource.js:989`; A component adds its own class to the one given by the caller (`widgetInCell`, `_appliedClass`). Gramlot: `_class` is accepted and written as `class` (`js/src/binding/inline.js:154`, `js/src/renderer/attributes.js:42`). No merge helper found. Class: partial.
 - `genro.dom.addClass` / `setClass(node, cls, set)`: legacy `genro_dom.js:255`, `:338`; Add, remove or toggle a CSS class on the DOM node of a source node. Gramlot: none found in `js/src/handlers/dom-handler.js`; components use `classList` directly. Class: missing.
-- `remote` / `remoteBuilder` / `updateRemoteContent`: legacy `gnrdomsource.js:1763`; `gnrdomsource.js:2324-2334`; A node whose content is built by a server call; `_waitingMessage`, `sendInheritedAttributes`, `_onRemote`, `_cachedRemote`. Gramlot: `remote`, `js/src/builder/source.js:365`; `js/src/binding/remote.js:19`. `_waitingMessage` and `sendInheritedAttributes` not found. Class: partial. Decided 2026-11-08: `_waitingMessage` ported, `sendInheritedAttributes` waiting.
+- `remote` / `remoteBuilder` / `updateRemoteContent`: legacy `gnrdomsource.js:1763`; `gnrdomsource.js:2324-2334`; A node whose content is built by a server call; `_waitingMessage`, `sendInheritedAttributes`, `_onRemote`, `_cachedRemote`. Gramlot: `remote`, `js/src/builder/source.js:365`; `js/src/binding/remote.js:19`. `_waitingMessage` and `sendInheritedAttributes` not found. Class: partial. Decided 2026-11-08: `_waitingMessage` and `sendInheritedAttributes` ported.
 - `setHiderLayer` / `genro.dom.makeHiderLayer`: legacy `gnrdomsource.js:1398`; `genro_dom.js:1708`; Covers a node with a message layer until content is ready (used with `_waitingMessage`). Gramlot: none found (no `hider` in `js/src`). Class: missing. Ported 2026-11-08 as the `_waitingMessage` layer.
 - `checkOnChildBuilding` / `onChildBuilding`: legacy `gnrdomsource.js:1975`; `genro_components.js:7`; The handler of the parent is told when a child is built and may change it. Gramlot: `childParameters` of `defineComponent`, `js/src/components/registry.js:20`; no build-time hook found. Class: partial.
 - `freeze` / `unfreeze` of a node: legacy `gnrdomsource.js:39`, `:43`; Suspends rebuilding while `createContent` replaces the children. Gramlot: not needed: a component builds its content in its class. Class: superseded by Gramlot components.

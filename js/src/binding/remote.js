@@ -16,7 +16,9 @@ import {objectExtract} from '../object-extract.js';
  * call; `false` makes no call), `_onRemote` (inline, after the fragment is mounted), `_waitingMessage` (a layer
  * with a message over the element while the request runs), `_delay` (ms of debounce
  * of a Data change), `_timing` (seconds between two calls) and `_userChanges` (only the changes of level
- * `node` call). The inline code has the parameters as locals and `this` = the node.
+ * `node` call). The inline code has the parameters as locals and `this` = the node. The parameter
+ * `sendInheritedAttributes` sends `node.getInheritedAttributes()` as `_inheritedAttributes`: the server
+ * builds the fragment on a root that carries them.
  */
 export class RemoteBinding {
     #binding;
@@ -77,6 +79,10 @@ export class RemoteBinding {
         const [, attrs] = node.rootBuilder.runtimeValues(node);
         const name = attrs.remote;
         const params = objectExtract(attrs, 'remote_*', {pop: false});
+        // As legacy: the server builds the fragment on a root that carries the inherited attributes.
+        if (objectExtract(params, 'sendInheritedAttributes').sendInheritedAttributes) {
+            params._inheritedAttributes = node.getInheritedAttributes();
+        }
         const condition = node.getAttr('_if');
         if (condition && !this.#inline('_if', condition, `return (${condition})`, params)) {
             const otherwise = node.getAttr('_else');

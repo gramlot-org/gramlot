@@ -32,6 +32,12 @@ remote(name, **params)
   the first fragment arrives.
 - The request goes through `gramlot.src.remoteSource(target, method, params)` and
   follows the request rule below. Removing the element cancels its request.
+- The parameter `sendInheritedAttributes=True` is not sent as such: the request
+  carries the attributes the element inherits from its ancestors, its own included,
+  as `_inheritedAttributes`. The server puts them on the `_root_` node above the
+  fragment, as the legacy one, so every node the method builds inherits them
+  (`node.get_inherited_attributes()` in Python, `getInheritedAttributes()` in
+  JavaScript); the method does not receive `_inheritedAttributes` as a parameter.
 - `_cachedRemote=True` makes no request when the method name and the parameters
   equal those of the request in flight or, with none in flight, those of the
   fragment mounted last. A fragment mounted by `remoteSource` from code replaces

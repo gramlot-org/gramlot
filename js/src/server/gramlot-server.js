@@ -426,10 +426,14 @@ export class GramlotServer {
             throw new Refusal(`Access refused: ${name}`);
         }
         if (!source) return callable.call(instance, params);
+        const {_inheritedAttributes: inherited, ...sourceParams} = params;
         const builder = new record.PageClass.sourceBuilder(name,
             {auth: elementRule => this.#authOutcome(elementRule, owner, identity), nameSyntax: this.nameSyntax});
+        // remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
+        // node of the fragment inherits them, as the root_wrapper of legacy makeRoot.
+        if (inherited !== undefined) builder.source.parentNode.setAttr(inherited, false);
         this.loadCollections(builder, this.pageCollections(record.PageClass));
-        const result = await callable.call(instance, builder.root, params);
+        const result = await callable.call(instance, builder.root, sourceParams);
         if (result !== undefined && result !== null) throw new TypeError('Source methods populate root and return no value');
         return builder.toTytx();
     }

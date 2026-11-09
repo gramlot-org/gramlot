@@ -896,3 +896,19 @@ test('_waitingMessage leaves when the request fails', async t => {
     assert.equal(document.querySelector('.gramlot-waiting-layer'), null);
     assert.equal(document.getElementById('slot').hasAttribute('aria-busy'), false);
 });
+
+test('sendInheritedAttributes sends the inherited attributes as _inheritedAttributes', async t => {
+    const {calls, source} = recorder();
+    const {app} = page({source, main: async () => wire(root => {
+        root.div({table: 'orders'}).div({id: 'slot', remote: 'details', remote_id: 1, remote_sendInheritedAttributes: true});
+        root.div({id: 'plain', remote: 'details', remote_id: 2});
+    })});
+    t.after(() => app.dispose());
+    await app.start();
+    await settle();
+    const sent = Object.fromEntries(calls.map(([, params]) => [params.id, params]));
+    assert.equal(sent[1].sendInheritedAttributes, undefined);
+    assert.equal(sent[1]._inheritedAttributes.table, 'orders');
+    assert.equal(sent[1]._inheritedAttributes.remote, 'details');
+    assert.equal('_inheritedAttributes' in sent[2], false);
+});
