@@ -827,7 +827,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `values` | `{"binding":"read","default":"","dtype":["T","X"]}` |
 | `cols` | `{"binding":"read","default":1,"dtype":"L"}` |
-| `popup, hierarchical` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `popup, hierarchical, eagerCheck` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `checkChildren` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `identifier, labelAttribute, dbtable, method, caption_field, order_by, condition` | `{"binding":"read","dtype":"T"}` |
 
@@ -1868,7 +1868,7 @@ Collection: tree. Hierarchical Bag presentation with selection, disclosure and d
 | Parameters | Contract |
 | --- | --- |
 | `storepath` | `{"dtype":"T"}` |
-| `draggable, internalNames, hideValues, autoCollapse` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `draggable, internalNames, hideValues, autoCollapse, eagerCheck` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `labelAttribute, excludeRoot` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 | `labelCb, getLabel, getLabelClass, getIconClass` | `{"default":null,"dtype":"T","nullable":true}` |
 | `labelState, favorites` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |

@@ -1359,6 +1359,53 @@ test('checking an unloaded branch lists its path without loading and its childre
     assert.equal(f.app.data.getItem('model.checked'), 'folder.alpha,folder.beta,folder.lazy');
 });
 
+test('eagerCheck commits the editable leaves together without expanding or changing disabled siblings', async t => {
+    let finish, loads = 0;
+    class Lazy extends BagResolver {
+        load() { loads++; return new Promise(resolve => { finish = resolve; }); }
+    }
+    const f = fixture(t, {attrs: {checkedPaths: '^.checked', eagerCheck: true}});
+    f.store.getNode('folder.beta').setAttr({checked: 'disabled:off'});
+    f.store.getItem('folder').setItem('lazy', new Lazy({cacheTime: -1}));
+    await settle();
+    checkBox(f, 'folder').click(); await settle();
+    assert.equal(loads, 1);
+    assert.equal(f.app.data.getItem('model.checked'), null);
+    finish(new Bag({guide: 1, reference: 2})); await settle();
+    assert.equal(f.row('folder').getAttribute('aria-expanded'), 'false');
+    assert.equal(f.app.data.getItem('model.checked'), 'folder.alpha,folder.lazy.guide,folder.lazy.reference');
+    checkBox(f, 'folder').click(); await settle();
+    assert.equal(f.app.data.getItem('model.checked'), '');
+    assert.equal(loads, 1);
+});
+
+test('automatic eager descent stops at an unresolved loop; an explicit click loads it', async t => {
+    let loads = 0;
+    class Loop extends BagResolver { load() { loads++; return new Bag({leaf: 1}); } }
+    const f = fixture(t, {attrs: {checkedPaths: '^.checked', eagerCheck: true}});
+    f.store.getItem('folder').setItem('loop', new Loop({cacheTime: -1}), {loop: true}); await settle();
+    checkBox(f, 'folder').click(); await settle();
+    assert.equal(loads, 0);
+    assert.equal(f.app.data.getItem('model.checked'), null);
+    f.row('folder').querySelector('button').click();
+    checkBox(f, 'folder.loop').click(); await settle();
+    assert.equal(loads, 1);
+    assert.equal(f.app.data.getItem('model.checked'), 'folder.loop.leaf');
+});
+
+test('a failed eager check keeps the previous selection and can be retried', async t => {
+    let loads = 0;
+    class Lazy extends BagResolver {
+        load() { return ++loads === 1 ? Promise.reject(new Error('Retry')) : new Bag({child: 1}); }
+    }
+    const f = fixture(t, {attrs: {checkedPaths: '^.checked', eagerCheck: true}, initialPaths: 'other'});
+    f.store.setItem('lazy', new Lazy({cacheTime: -1})); await settle();
+    checkBox(f, 'lazy').click(); await settle();
+    assert.equal(f.app.data.getItem('model.checked'), 'other');
+    checkBox(f, 'lazy').click(); await settle();
+    assert.equal(f.app.data.getItem('model.checked'), 'other,lazy.child');
+});
+
 test('children reloaded by a resolver with cacheTime 0 follow the list without memory', async t => {
     let loads = 0;
     class Lazy extends BagResolver { load() { loads++; return new Bag({child: 1, extra: loads}); } }

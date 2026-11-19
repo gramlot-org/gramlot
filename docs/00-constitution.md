@@ -5692,3 +5692,12 @@ existing Source/Data/dataBinder mechanism, followed by consumer integration.
 This extends the page-local store contract without changing its default isolation.
 Deployment requires a prior notice to the owner. No cross-process persistence is
 claimed by the process-local implementation.
+
+<a id="gc-000-eager-check"></a>
+
+### Optional eager tree checks — 2026-11-19
+
+Owner: “tieni eagerCheck come opzione e metti eagerCheck=True nella lezione”.
+This supersedes the exclusion of `eagerCheck` in GC-197 §110. With the option
+enabled, checking a collapsed branch loads its selectable descendants and
+publishes their leaf selection without opening it. The default remains lazy.

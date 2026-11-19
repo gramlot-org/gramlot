@@ -207,7 +207,7 @@ separator. The list is the only source of the checks, including mixed branches;
 `checked_<attribute>` binds the list of an attribute's values of the checked nodes.
 Only a node attribute `checked='disabled:on'` or `'disabled:off'` fixes a check.
 `checkChildren=True` propagates through loaded descendants and holds for
-descendants loaded later. A synchronous `onChecked`
+descendants loaded later. With `eagerCheck=True`, checking or clearing a collapsed branch loads its editable descendants before writing the leaf paths. A synchronous `onChecked`
 callback can veto a click by returning false; `onChecked=True` enables ordinary
 checks without that callback. Selection and checked paths are separate state.
 `favorites` is a Bag of references retaining `originalPath`, not copied tree data.

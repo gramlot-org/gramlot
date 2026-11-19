@@ -41527,6 +41527,36 @@
             "default": false
           },
           {
+            "name": "eagerCheck",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": false
+          },
+          {
             "name": "checkChildren",
             "kind": "keyword_only",
             "role": "attribute",
@@ -42091,6 +42121,11 @@
               "binding": "read"
             },
             "hierarchical": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "eagerCheck": {
               "dtype": "B",
               "default": false,
               "binding": "read"

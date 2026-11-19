@@ -515,6 +515,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `cols` | L | 1 | read | — |
 | `popup` | B | False | read | — |
 | `hierarchical` | B | False | read | — |
+| `eagerCheck` | B | False | read | — |
 | `checkChildren` | B | True | read | — |
 | `identifier` | T | — | read | — |
 | `labelAttribute` | T | — | read | — |

@@ -1070,6 +1070,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `cols` | L | 1 | read | — |
 | `popup` | B | False | read | — |
 | `hierarchical` | B | False | read | — |
+| `eagerCheck` | B | False | read | — |
 | `checkChildren` | B | True | read | — |
 | `identifier` | T | — | read | — |
 | `labelAttribute` | T | — | read | — |
@@ -2267,6 +2268,7 @@ Collection: **tree**. Browser element: `gramlot-tree`.
 | `onChecked` | B / T or None | None | — | — |
 | `checkedPaths` | T or None | None | twoWay | — |
 | `checkedPaths_joiner` | T | ',' | — | — |
+| `eagerCheck` | B | False | read | — |
 | `checkChildren` | B | True | read | — |
 
 Child grammar: `rowActions[:1]`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
