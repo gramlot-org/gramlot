@@ -15,7 +15,7 @@ export const TrayPane = defineComponent({
                 button.title = `${key === 'layer' ? 'Layer' : 'Zoom'} for ${attrs.lbl ?? context.label}`;
                 button.setAttribute('aria-label', button.title);
             }
-            return result;
+            return {...result, lbl_variant:result.lbl_variant ?? 'card'};
         }
 
         projectCards() {

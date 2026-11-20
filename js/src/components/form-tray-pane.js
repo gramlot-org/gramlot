@@ -11,6 +11,7 @@ export const FormTrayPane = defineComponent({
                 const hidden = !box.hasAttribute('data-selected');
                 box.labelbox.rotationHandle.hidden = hidden;
                 box.labelbox.resizeHandle.hidden = hidden;
+                if (hidden && box.labelbox.closeButton) box.labelbox.closeButton.hidden = true;
             }
         }
     }

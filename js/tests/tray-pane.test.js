@@ -297,11 +297,14 @@ test('form field handles follow selection inside a window tray without creating 
         app.data.setItem('scope.fields', new Bag());
         const outer = tray.div({node_label:'outer', lbl:'Form'});
         outer.formTrayPane({storepath:'.fields', id:'sheet'})
-            .div({node_label:'field', id:'inside', lbl:'Field'});
+            .div({node_label:'field', id:'inside', lbl:'Field', closable:true});
     });
     const sheet = f.window.document.getElementById('sheet');
     const field = sheet.firstElementChild;
     assert.equal(Object.getPrototypeOf(sheet.constructor), Object.getPrototypeOf(f.host.constructor));
+    assert.equal(field.dataset.variant, undefined);
+    assert.equal(field.dataset.position, 'TL');
+    assert.equal(field.labelbox.closeButton.hidden, true);
     assert.equal(field.querySelector('.tray-settings-button'), null);
     assert.equal(sheet.shadowRoot.querySelector('[popover]'), null);
     assert.equal(field.labelbox.resizeHandle.hidden, true);
@@ -309,6 +312,7 @@ test('form field handles follow selection inside a window tray without creating 
     await settle();
     assert.equal(field.labelbox.rotationHandle.hidden, false);
     assert.equal(field.labelbox.resizeHandle.hidden, false);
+    assert.equal(field.labelbox.closeButton.hidden, false);
     assert.equal(f.store.getItem('outer.selected'), false);
     f.app.data.setItem('scope.fields.field.selected', false);
     await settle();

@@ -30,7 +30,10 @@ export const labelboxStyle = `.gramlot-labelbox>.label-box>.label-menu-trigger{f
 .gramlot-labelbox[data-movable]>.label-box>label{cursor:inherit;user-select:none;-webkit-user-select:none}
 gramlot-form-tray-pane > .gramlot-labelbox[data-selected]{outline:1px solid #dd8200;outline-offset:-1px}
 .gramlot-labelbox[data-selected]{outline:2px solid var(--gramlot-focus-ring,var(--gramlot-brand-blue,#3766b5));outline-offset:-2px}
-.gramlot-labelbox[data-tray-block]>.label-box{position:relative;padding-inline:88px 32px}
+.gramlot-labelbox[data-tray-block]>.label-box{position:relative}
+gramlot-tray-pane > .gramlot-labelbox[data-tray-block]>.label-box{padding-inline:88px 32px}
+gramlot-form-tray-pane > .gramlot-labelbox>.label-box{font-weight:600}
+gramlot-form-tray-pane > .gramlot-labelbox[data-selected]>.label-box{padding-inline:30px}
 .gramlot-labelbox>.label-box>.tray-settings-button{position:absolute;left:31px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;padding:4px;border:0;border-radius:4px;background:transparent;color:inherit;cursor:pointer}
 .gramlot-labelbox>.label-box>button[hidden]{display:none}
 .gramlot-labelbox>.label-box>.tray-settings-button[data-kind=layer]{left:59px}

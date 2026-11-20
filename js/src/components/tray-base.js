@@ -70,8 +70,7 @@ function trayBase(HTMLElement) {
                 box.labelbox.resizeHandle.title='Resize: drag or use arrow keys';
             }
             if (box.parentElement instanceof TrayBase) box.parentElement.#schedule();
-            return {...rest, box_position: 'absolute',
-                ...(rest.lbl_variant == null ? {lbl_variant: 'card'} : {})};
+            return {...rest, box_position: 'absolute'};
         }
         #context;
         // The router registration on the storepath address: the geometry events reach the tray by path.
