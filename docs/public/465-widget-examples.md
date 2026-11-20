@@ -303,6 +303,13 @@ Shows geometry Data, editable cards and a larger gallery composition.
 - [07-tray](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/05-containers/07-tray.md)
 - [08-gallery_tray](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/05-containers/08-gallery_tray.md)
 
+<a id="gc-465-formtraypane"></a>
+### `formTrayPane`
+
+Shows field placement and editing from a palette.
+
+- [10-form_editor](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/05-containers/10-form_editor.md)
+
 <a id="gc-465-formlet"></a>
 ### `formlet`
 

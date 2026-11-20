@@ -28,6 +28,7 @@ export const labelboxStyle = `.gramlot-labelbox>.label-box>.label-menu-trigger{f
 .gramlot-labelbox[data-variant='card']>.control-box{padding:12px}
 .gramlot-labelbox[data-movable]>.label-box{cursor:grab;touch-action:none;user-select:none}
 .gramlot-labelbox[data-movable]>.label-box>label{cursor:inherit;user-select:none;-webkit-user-select:none}
+gramlot-form-tray-pane > .gramlot-labelbox[data-selected]{outline:1px solid #dd8200;outline-offset:-1px}
 .gramlot-labelbox[data-selected]{outline:2px solid var(--gramlot-focus-ring,var(--gramlot-brand-blue,#3766b5));outline-offset:-2px}
 .gramlot-labelbox[data-tray-block]>.label-box{position:relative;padding-inline:88px 32px}
 .gramlot-labelbox>.label-box>.tray-settings-button{position:absolute;left:31px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;padding:4px;border:0;border-radius:4px;background:transparent;color:inherit;cursor:pointer}
@@ -44,6 +45,7 @@ export const labelboxStyle = `.gramlot-labelbox>.label-box>.label-menu-trigger{f
 .tray-settings-button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}
 
  .gramlot-labelbox>.label-box>.tray-rotate{position:absolute;left:3px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;padding:4px;border:0;border-radius:4px;background:transparent;color:inherit;cursor:grab;touch-action:none;opacity:.7}
+.gramlot-labelbox>.label-box>.tray-rotate[hidden]{display:none}
 .tray-rotate svg{width:18px;height:18px;pointer-events:none}
 .gramlot-labelbox>.label-box>.tray-rotate:hover{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
 .tray-rotate:focus-visible{opacity:1;outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}

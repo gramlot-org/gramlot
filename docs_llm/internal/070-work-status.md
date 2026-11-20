@@ -21086,3 +21086,5 @@ answered at 82 ms instead of 296 with a warm cache. Open: gramlot-js-server serv
 export must resolve `@gramlot/libraries/<name>`. No release.
 
 2026-11-20 — Form editor development: the tray supports optional spatial autosnap, local drop placement and external layer/zoom controls. The form editor exposes Autosnap in Edit mode. Verified on both local adapters: 145/145 lessons on Python and 145/145 on Node, including the updated form editor. All 40 tray tests passed.
+
+2026-11-20 — Verified the tray subclass refactor on the development branches. Window cards use `trayPane`; the form editor uses `formTrayPane`. Both inherit the shared geometry and gesture implementation. All 145 lessons passed in Chrome on each local adapter, including both tray presentations. The three tray lessons passed Python/JavaScript Source parity.

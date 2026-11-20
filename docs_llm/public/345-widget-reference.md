@@ -1732,7 +1732,47 @@ Collection: layout. Data-owned arrangement of labelled live cards with selection
 | `storepath` | `{"dtype":"T"}` |
 | `locked, gridVisible, autoSnap, autoSize` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `gridStep` | `{"binding":"read","default":10,"dtype":"L"}` |
-| `showSettings` | `{"binding":"read","default":true,"dtype":"B"}` |
+| `rotationStep` | `{"binding":"read","default":15,"dtype":"N"}` |
+| `autoArrange` | `{"binding":"twoWay","default":false,"dtype":"B"}` |
+
+Child grammar: `*`; parent grammar: `None`.
+
+Child parameters projected by the parent:
+
+| Parameters | Contract |
+| --- | --- |
+| `closable` | `{"default":false,"dtype":"B"}` |
+| `minWidth` | `{"default":100,"dtype":"N"}` |
+| `minHeight` | `{"default":64,"dtype":"N"}` |
+| `aspectRatio` | `{"default":null,"dtype":"N","nullable":true}` |
+
+<a id="gc-345-415"></a>
+<a id="gc-345-formtraypane"></a>
+### `formTrayPane`
+
+Collection: layout. Field cards with selection handles and palette-owned zoom and layer, using the shared tray geometry Bag.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-formtraypane).
+
+
+**Data contract.** The storepath Bag holds the same geometry, layer, scale and selection as trayPane.
+
+
+**Interaction and events.** Selected fields show resize and rotation handles. Palette changes to the geometry row update the field in place. Drops supply local left and top coordinates.
+
+
+**Composition.** Give each field a labelled direct child with a stable node_label. Keep field-specific parameters and the external palette in the application.
+
+
+**Limits and lifecycle.** Lock hides editing handles. Spatial snapping, containment and contact use the shared tray rules.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `storepath` | `{"dtype":"T"}` |
+| `locked, gridVisible, autoSnap, autoSize` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `gridStep` | `{"binding":"read","default":10,"dtype":"L"}` |
 | `rotationStep` | `{"binding":"read","default":15,"dtype":"N"}` |
 | `autoArrange` | `{"binding":"twoWay","default":false,"dtype":"B"}` |
 

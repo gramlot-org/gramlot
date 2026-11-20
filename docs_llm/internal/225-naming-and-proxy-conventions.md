@@ -3422,4 +3422,4 @@ are public API and wait for owner confirmation.
 that bundle the core sources (gramlot-serverless). Type `BuildPlugin`. Public API awaiting
 owner confirmation.
 
-Tray parameters use the established camelCase convention: `autoSnap` enables spatial snapping and `showSettings` controls the layer and zoom buttons. Tray drop context uses `placement.left` and `placement.top` in local pixels.
+The layout components `trayPane` (window cards) and `formTrayPane` (form fields) share the internal `TrayBase` class factory. Both use `autoSnap` and tray-local `placement.left` and `placement.top`. The public component name owns the card presentation.

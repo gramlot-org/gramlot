@@ -162,8 +162,9 @@ second movable/resizable system to the cards. Pointer operations retain content
 and editor bindings. Same-layer transformed rectangles stop at contact; separate
 layers may overlap. Set `autoSnap=True` for spatial snapping of pointer moves,
 resizes and tray drops. Drop handlers receive tray-local `placement.left` and
-`placement.top`. Set `showSettings=False` when an external palette owns the
-layer and zoom controls. Shift enables `gridStep` and `rotationStep` snapping;
+`placement.top`. Use `formTrayPane` for fields: only selected fields show resize and
+rotation handles, and an external palette edits layer and zoom in the same Data rows.
+Window cards use `trayPane` and carry their own layer and zoom controls. Shift enables `gridStep` and `rotationStep` snapping;
 `gridVisible` only changes presentation. `locked` disables layout editing while
 keeping card contents usable. `autoArrange` writes an even grid into the rows on
 child changes and pane resize; `autoSize` also fills the visible pane, respecting

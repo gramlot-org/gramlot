@@ -30,7 +30,7 @@ const catalogueSections = [
     ['html.document', 'Document and metadata', 'html head body title base meta link style script noscript template slot'],
     ['components.layout.containers', 'Containers', 'borderContainer contentPane framePane stackContainer tabContainer'],
     ['components.layout.windows', 'Windows', 'dialog floatingPane'],
-    ['components.layout.composition', 'Composition', 'formlet groupBox trayPane transformPane'],
+    ['components.layout.composition', 'Composition', 'formlet groupBox trayPane formTrayPane transformPane'],
     ['components.inputs.text', 'Text', 'textbox textBoxArea passwordbox'],
     ['components.inputs.choices', 'Choices', 'checkbox radioButton radioButtonText checkBoxText filteringSelect comboBox callbackSelect dbSelect dbComboBox'],
     ['components.inputs.numbers', 'Numbers and colors', 'numberTextBox horizontalSlider verticalSlider colorpicker'],

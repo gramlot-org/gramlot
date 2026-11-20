@@ -292,6 +292,29 @@ test('selection belongs to its tray; nested tray interactions do not select the 
     assert.equal(f.app.data.getItem('scope.inner.inside.selected'),false);assert.equal(f.store.getItem('card.selected'),true);
 });
 
+test('form field handles follow selection inside a window tray without creating card settings', async t => {
+    const f = await fixture(t, (root, app, tray) => {
+        app.data.setItem('scope.fields', new Bag());
+        const outer = tray.div({node_label:'outer', lbl:'Form'});
+        outer.formTrayPane({storepath:'.fields', id:'sheet'})
+            .div({node_label:'field', id:'inside', lbl:'Field'});
+    });
+    const sheet = f.window.document.getElementById('sheet');
+    const field = sheet.firstElementChild;
+    assert.equal(Object.getPrototypeOf(sheet.constructor), Object.getPrototypeOf(f.host.constructor));
+    assert.equal(field.querySelector('.tray-settings-button'), null);
+    assert.equal(sheet.shadowRoot.querySelector('[popover]'), null);
+    assert.equal(field.labelbox.resizeHandle.hidden, true);
+    f.send(f.window.document.getElementById('inside'), 'pointerdown', 10, 10);
+    await settle();
+    assert.equal(field.labelbox.rotationHandle.hidden, false);
+    assert.equal(field.labelbox.resizeHandle.hidden, false);
+    assert.equal(f.store.getItem('outer.selected'), false);
+    f.app.data.setItem('scope.fields.field.selected', false);
+    await settle();
+    assert.equal(field.labelbox.rotationHandle.hidden, true);
+});
+
 test('layer and zoom popovers use Data, restore rejected layers and release resources',async t=>{
     const f=await fixture(t,obstacle),row=f.store.getItem('card'),editor=f.box.labelbox.traySettings;
     const layer=editor.controls.layer.input;
