@@ -7,9 +7,10 @@ import {corners, overlaps, contactFraction, arrangeGrid} from './tray-geometry.j
 import {createTraySettings} from './tray-settings.js';
 
 export const TrayPane = defineComponent({
-    name: 'trayPane', tag: 'gramlot-tray-pane', base: Container, subTags: '*', sourceContext: true,
+    name: 'trayPane', tag: 'gramlot-tray-pane', base: Container, subTags: '*', sourceContext: true, dragSource: true,
     parameters: {storepath: {dtype: 'T'}, locked: {dtype:'B',default:false,binding:'read'},
         gridStep:{dtype:'L',default:10,binding:'read'},gridVisible:{dtype:'B',default:false,binding:'read'},
+        autoSnap:{dtype:'B',default:false,binding:'read'}, showSettings:{dtype:'B',default:true,binding:'read'},
         rotationStep:{dtype:'N',default:15,binding:'read'},
         autoArrange:{dtype:'B',default:false,binding:'twoWay'},autoSize:{dtype:'B',default:false,binding:'read'}},
     childParameters: {closable:{dtype:'B',default:false},minWidth:{dtype:'N',default:100},minHeight:{dtype:'N',default:64},
@@ -239,8 +240,8 @@ export const TrayPane = defineComponent({
                     const locked=this.parameters.locked;
                     box.toggleAttribute('data-movable',!locked);
                     for(const [key,{button}] of Object.entries(settings.controls)) {
-                        button.hidden=locked;
-                        if(locked&&row.getItem(`settings.${key}Open`)===true)row.setItem(`settings.${key}Open`,false);
+                        button.hidden=locked || !this.parameters.showSettings;
+                        if(button.hidden&&row.getItem(`settings.${key}Open`)===true)row.setItem(`settings.${key}Open`,false);
                     }
                     box.labelbox.rotationHandle.hidden=locked;
                     if(box.labelbox.closeButton)box.labelbox.closeButton.hidden=locked||!block.closable;
@@ -424,15 +425,15 @@ export const TrayPane = defineComponent({
             if(drag.resize){
                 const angle=drag.rotation*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
                 this.#resize(drag.box,row,
-                    this.#snap(drag.width+(c*dx+s*dy)/drag.scale,this.parameters.gridStep,event.shiftKey),
-                    this.#snap(drag.height+(-s*dx+c*dy)/drag.scale,this.parameters.gridStep,event.shiftKey),drag);
+                    this.#snap(drag.width+(c*dx+s*dy)/drag.scale,this.parameters.gridStep,event.shiftKey || this.parameters.autoSnap),
+                    this.#snap(drag.height+(-s*dx+c*dy)/drag.scale,this.parameters.gridStep,event.shiftKey || this.parameters.autoSnap),drag);
                 this.#suppressClick=true;event.preventDefault();return;
             }
             if(dx===0&&dy===0&&!drag.moved)return;
             drag.moved=true;
             this.#manual();
-            const left=this.#snap(Math.round(drag.left+dx),this.parameters.gridStep,event.shiftKey),
-                top=this.#snap(Math.round(drag.top+dy),this.parameters.gridStep,event.shiftKey);
+            const left=this.#snap(Math.round(drag.left+dx),this.parameters.gridStep,event.shiftKey || this.parameters.autoSnap),
+                top=this.#snap(Math.round(drag.top+dy),this.parameters.gridStep,event.shiftKey || this.parameters.autoSnap);
             if (left !== drag.left || top !== drag.top) this.#suppressClick = true;
             const delta={left:left-row.getItem('left'),top:top-row.getItem('top')};
             const moving=new Set(drag.members.map(member=>member.box));
@@ -464,6 +465,16 @@ export const TrayPane = defineComponent({
                 this.#write(rows[index],{selected:inside||(drag.extend&&member.selected)});
             }
             this.#suppressClick ||= moved;event.preventDefault();
+        }
+        getDragContext(event) {
+            const rect = this.getBoundingClientRect();
+            const local = (coordinate, start, border) => this.#snap(
+                Math.round(coordinate - start - border), this.parameters.gridStep,
+                event.shiftKey || this.parameters.autoSnap);
+            return {element:this, dragValues:{}, placement:{
+                left:local(event.clientX, rect.left, this.clientLeft),
+                top:local(event.clientY, rect.top, this.clientTop)
+            }};
         }
         #snap(value,step,enabled){return enabled&&step>0?Math.round(value/step)*step:value;}
         #cancel() {

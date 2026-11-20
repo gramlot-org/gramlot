@@ -21084,3 +21084,5 @@ third-party libraries load on first use from `@gramlot/libraries/<name>`. The br
 loads the grammar of the standard collections prepared by the build in one step: `main`
 answered at 82 ms instead of 296 with a warm cache. Open: gramlot-js-server serverless
 export must resolve `@gramlot/libraries/<name>`. No release.
+
+2026-11-20 — Form editor development: the tray supports optional spatial autosnap, local drop placement and external layer/zoom controls. The form editor exposes Autosnap in Edit mode. Verified on both local adapters: 145/145 lessons on Python and 145/145 on Node, including the updated form editor. All 40 tray tests passed.

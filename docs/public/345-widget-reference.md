@@ -2094,6 +2094,8 @@ Collection: **layout**. Browser element: `gramlot-tray-pane`.
 | `locked` | B | False | read | — |
 | `gridStep` | L | 10 | read | — |
 | `gridVisible` | B | False | read | — |
+| `autoSnap` | B | False | read | — |
+| `showSettings` | B | True | read | — |
 | `rotationStep` | N | 15 | read | — |
 | `autoArrange` | B | False | twoWay | — |
 | `autoSize` | B | False | read | — |

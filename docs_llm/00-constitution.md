@@ -5505,3 +5505,5 @@ Owner: “tieni eagerCheck come opzione e metti eagerCheck=True nella lezione”
 This supersedes the exclusion of `eagerCheck` in GC-197 §110. With the option
 enabled, checking a collapsed branch loads its selectable descendants and
 publishes their leaf selection without opening it. The default remains lazy.
+
+The form editor may opt into spatial snapping with an **Autosnap** toolbar flag in Edit mode (owner, 2026-11-20: “potrebbe esserenun falg autosnap sulla toobar se in edit”). This extends the 2026-10-26 grid decision. Grid visibility is independent. The form editor uses the tray-local drop position and edits layer and zoom in its palette.

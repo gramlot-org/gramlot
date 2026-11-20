@@ -65,7 +65,10 @@ keys. Its `storepath` points to a layout Bag containing position, dimensions,
 layer, selection, rotation and scale. The tray owns move/resize; do not add a
 second movable/resizable system to the cards. Pointer operations retain content
 and editor bindings. Same-layer transformed rectangles stop at contact; separate
-layers may overlap. Shift enables `gridStep` and `rotationStep` snapping;
+layers may overlap. Set `autoSnap=True` for spatial snapping of pointer moves,
+resizes and tray drops. Drop handlers receive tray-local `placement.left` and
+`placement.top`. Set `showSettings=False` when an external palette owns the
+layer and zoom controls. Shift enables `gridStep` and `rotationStep` snapping;
 `gridVisible` only changes presentation. `locked` disables layout editing while
 keeping card contents usable. `autoArrange` writes an even grid into the rows on
 child changes and pane resize; `autoSize` also fills the visible pane, respecting
@@ -477,6 +480,8 @@ Collection: **layout**. Browser element: `gramlot-tray-pane`.
 | `locked` | B | False | read | — |
 | `gridStep` | L | 10 | read | — |
 | `gridVisible` | B | False | read | — |
+| `autoSnap` | B | False | read | — |
+| `showSettings` | B | True | read | — |
 | `rotationStep` | N | 15 | read | — |
 | `autoArrange` | B | False | twoWay | — |
 | `autoSize` | B | False | read | — |

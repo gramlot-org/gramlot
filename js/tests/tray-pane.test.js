@@ -472,6 +472,21 @@ test('Shift snaps movement and resize to bound steps; release restores free move
     assert.equal(f.window.document.getElementById('field').control,control);
 });
 
+test('Autosnap quantizes moves and resizes with guides hidden and no modifier', async t => {
+    const f = await fixture(t, (root, app, tray) => {
+        sourceTarget(tray).setAttr({autoSnap:true, gridStep:10, gridVisible:false});
+    });
+    const row = f.store.getItem('card');
+    const handle = await setSmallDimensions(f);
+    f.send(f.box.labelbox.fieldLabel, 'pointerdown', 20, 30);
+    f.send(f.host, 'pointermove', 27, 37);
+    assert.deepEqual([row.getItem('left'), row.getItem('top')], [20, 30]);
+    f.send(f.host, 'pointercancel', 27, 37);
+    f.send(handle, 'pointerdown', 110, 100);
+    f.send(f.host, 'pointermove', 117, 107);
+    assert.deepEqual([row.getItem('width'), row.getItem('height')], [110, 90]);
+});
+
 test('Shift rotation accumulates small pointer deltas, snaps absolute angles and returns to free rotation',async t=>{
     const f=await fixture(t),row=f.store.getItem('card');
     row.setItem('left',100);row.setItem('top',60);await settle();

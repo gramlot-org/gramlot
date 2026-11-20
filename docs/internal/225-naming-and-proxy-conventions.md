@@ -3467,3 +3467,4 @@ the existing `absentPackagePlugin` and `libraryPlugin`; the type `BuildPlugin` o
 declaration file follows the esbuild name `Plugin`. `runtime-options.mjs` imports them.
 Public API awaiting owner confirmation of the names.
 
+Tray parameters use the established camelCase convention: `autoSnap` enables spatial snapping and `showSettings` controls the layer and zoom buttons. Tray drop context uses `placement.left` and `placement.top` in local pixels.

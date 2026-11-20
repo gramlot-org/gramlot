@@ -1730,8 +1730,9 @@ Collection: layout. Data-owned arrangement of labelled live cards with selection
 | Parameters | Contract |
 | --- | --- |
 | `storepath` | `{"dtype":"T"}` |
-| `locked, gridVisible, autoSize` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `locked, gridVisible, autoSnap, autoSize` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `gridStep` | `{"binding":"read","default":10,"dtype":"L"}` |
+| `showSettings` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `rotationStep` | `{"binding":"read","default":15,"dtype":"N"}` |
 | `autoArrange` | `{"binding":"twoWay","default":false,"dtype":"B"}` |
 
