@@ -22240,3 +22240,19 @@ Owner clarification, 2026-11-26: tabBar lists only docked visible panels in
 the strip and overflow menu. Chromium and WebKit verified collapse with one
 docked tab, restoration in reordered position, and iframe draft retention.
 The two-lesson local gallery check also passed.
+
+<a id="gc-070-kajenn-upload"></a>
+
+### 2026-11-28 · Kajenn gallery uploads
+
+The owner confirmed implementation, adapter tests and a browser check for
+[gramlot-py-server#29](https://github.com/gramlot-org/gramlot-py-server/issues/29)
+with “ok” on 2026-11-28. The Kajenn adapter admits binary uploads before reading
+the in-process request body and uses the ASGI transfer path shared with Uvicorn.
+Chromium completed the public upload queue with the default gallery configuration
+and verified the returned byte count. The adapter tests verified admission refusal
+before reads, a 1.5 MiB transfer with SHA-256 and writes up to 64 KiB, partial
+transfer cleanup, page close, expiry and shutdown. GP-505 documents the parent
+process buffering limit for a Kajenn spawner. The adapter revision `dbbe084` passed
+449 tests; one unrelated test requires a prepared XL cache database. Both guide
+builds passed. Owner acceptance of the result is pending.
