@@ -2346,6 +2346,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state).
 | `manualUpload` | B | True | read | — |
 | `selectedPath` | T or None | None | twoWay | — |
 | `onComplete` | T or None | None | — | — |
+| `caption` | T or None | None | read | — |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 

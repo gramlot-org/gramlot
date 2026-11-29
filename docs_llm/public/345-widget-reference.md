@@ -1947,6 +1947,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state).
 | `multiple` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `autoUpload, manualUpload` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `selectedPath` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` |
+| `caption` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
