@@ -7,7 +7,7 @@ import {Gramlot, GramlotBuilder} from '../src/index.js';
 import uploads from '../src/components/uploads.js';
 
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
-function setup(t, autoUpload, {onComplete = null, logic = null, manualUpload = true, contextPath = null} = {}) {
+function setup(t, autoUpload, {onComplete = null, logic = null, manualUpload = true, contextPath = null, locale = 'en-US', caption = null, accept = ''} = {}) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
     let sent = 0, calls = [];
     class Xhr extends window.EventTarget {
@@ -19,12 +19,12 @@ function setup(t, autoUpload, {onComplete = null, logic = null, manualUpload = t
     }
     window.XMLHttpRequest = Xhr;
     const app = new Gramlot({document:window.document, transport:false, pageId:'page', uploadUrl:'/gramlot/upload',
-        capabilities:['upload'], collections:[uploads]});
+        capabilities:['upload'], collections:[uploads], locale, timeZone:'UTC'});
     app.rpc.call = async (type, name, params) => { calls.push({type,name,params}); return {transferId:'transfer',authorization:'secret'}; };
     const store = new Bag(); app.data.setItem('form.queue', store);
     if (logic) app.src.logicRegistry.register(logic, {group:null, resource:'/upload-test.js'});
     const b = new GramlotBuilder(null, {collections:[uploads]});
-    b.root.div({datapath:'form'}).uploader({id:'uploader', operation:'import_source', storepath:'.queue', contextPath, autoUpload, manualUpload, onComplete});
+    b.root.div({datapath:'form'}).uploader({id:'uploader', operation:'import_source', storepath:'.queue', contextPath, autoUpload, manualUpload, onComplete, caption, accept});
     app.src.startSource(b.toTytx());
     const host = window.document.getElementById('uploader');
     const file = new window.File(['hello'], 'file.grmlt', {type:'text/plain'});
@@ -323,3 +323,27 @@ test('the queue is reached by address: a replacement at storepath receives the n
     f.host.startButton.click(); await tick(); await tick();
     assert.equal(replacement.getNodes()[0].value.getItem('status'), 'completed');
 });
+
+test('texts follow the page language and the page may set the caption', async t => {
+    const f = setup(t, false, {locale:'it-IT', accept:'.xlsx,.xlsm'});
+    assert.equal(f.host.leadText.textContent, 'Trascina qui il file oppure');
+    assert.equal(f.host.chooseButton.textContent, 'sceglilo dal computer');
+    assert.equal(f.host.hint.textContent, 'Formati accettati: .xlsx, .xlsm');
+    f.host.input.dispatchEvent(new f.window.Event('change'));
+    assert.match(f.host.message.textContent, /formato non accettato/);
+    const g = setup(t, false, {locale:'it-IT', caption:'Trascina qui il foglio dei costi oppure'});
+    assert.equal(g.host.leadText.textContent, 'Trascina qui il foglio dei costi oppure');
+    g.host.input.dispatchEvent(new g.window.Event('change'));
+    const row = g.host.list.querySelector('li');
+    assert.equal(row.querySelector('.meta').textContent, '5 byte · in coda');
+    assert.ok([...row.querySelectorAll('button')].some(button => button.textContent === 'Rimuovi'));
+});
+
+test('the choose button opens the file picker', async t => {
+    const f = setup(t, false);
+    let opened = 0;
+    f.host.input.click = () => { opened++; };
+    f.host.chooseButton.click();
+    assert.equal(opened, 1);
+});
+

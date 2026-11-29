@@ -4,13 +4,76 @@ import {defineComponent} from './registry.js';
 import {Container} from './container.js';
 import {UploadEngine, readUploadContext} from './upload-engine.js';
 
+// Built-in texts by language of the page locale; English when the language has none.
+const TEXTS = {
+    en: {drop:['Drag a file here or', 'Drag files here or'], choose:['choose it from your computer', 'choose them from your computer'],
+        accepted:'Accepted', upload:'Upload', remove:'Remove', preview:'Preview', cancel:'Cancel', retry:'Retry',
+        check:'Check status', one:'Select one file', notAccepted:name => `${name}: file type is not accepted`,
+        files:count => `${count} file${count === 1 ? '' : 's'}`, select:name => `Select ${name}`,
+        noPreview:'No preview available', previewFailed:message => `Preview failed: ${message}`,
+        status:{queued:'queued', preparing:'preparing', uploading:'uploading', completed:'completed', failed:'failed',
+            cancelled:'cancelled', uncertain:'uncertain'}},
+    it: {drop:['Trascina qui il file oppure', 'Trascina qui i file oppure'], choose:['sceglilo dal computer', 'sceglili dal computer'],
+        accepted:'Formati accettati', upload:'Carica', remove:'Rimuovi', preview:'Anteprima', cancel:'Annulla', retry:'Riprova',
+        check:'Verifica', one:'Scegli un solo file', notAccepted:name => `${name}: formato non accettato`,
+        files:count => `${count} file`, select:name => `Scegli ${name}`,
+        noPreview:'Anteprima non disponibile', previewFailed:message => `Anteprima non riuscita: ${message}`,
+        status:{queued:'in coda', preparing:'in preparazione', uploading:'in caricamento', completed:'caricato',
+            failed:'non riuscito', cancelled:'annullato', uncertain:'da verificare'}},
+};
+const STYLE = `
+:host{display:block}
+button,input{font:inherit}
+.drop{display:grid;justify-items:center;gap:.3rem;padding:1.4rem 1rem;text-align:center;cursor:pointer;
+  color:var(--gramlot-ink,inherit);background:var(--gramlot-surface-subtle,transparent);
+  border:1.5px dashed var(--gramlot-border-control,#8a8a8a);border-radius:var(--gramlot-radius,4px);
+  transition:border-color .12s,background-color .12s}
+.drop:hover,.drop[data-over]{border-color:var(--gramlot-action,#1a5fb4)}
+.drop[data-over]{background:color-mix(in srgb,var(--gramlot-action,#1a5fb4) 9%,transparent)}
+.drop[aria-disabled=true]{opacity:.55;cursor:default}
+.icon{inline-size:1.9rem;block-size:1.9rem;color:var(--gramlot-text-secondary,currentColor)}
+.choose{padding:0;border:0;background:none;color:var(--gramlot-action,#1a5fb4);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:.15em}
+.choose:focus-visible,.files button:focus-visible{outline:2px solid var(--gramlot-focus-ring,#1a5fb4);outline-offset:2px}
+.hint{color:var(--gramlot-text-secondary,inherit);font-size:.875em}
+input[type=file]{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.message:empty,.summary:empty,.preview:empty,.files:empty{display:none}
+.message{color:var(--gramlot-error,#b13d48)}
+.summary{color:var(--gramlot-text-secondary,inherit);font-size:.875em}
+.files{display:grid;gap:.4rem;margin:.6rem 0 0;padding:0;list-style:none}
+.files li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.3rem .8rem;padding:.5rem .7rem;
+  background:var(--gramlot-surface,transparent);border:1px solid var(--gramlot-border,#d0d0d0);border-radius:var(--gramlot-radius,4px)}
+.files li[data-selected]{border-color:var(--gramlot-action,#1a5fb4)}
+.file{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .6rem;min-inline-size:0}
+.name{padding:0;border:0;background:none;color:inherit;font-weight:600;cursor:pointer;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-inline-size:100%}
+.meta{color:var(--gramlot-text-secondary,inherit);font-size:.875em}
+.files li[data-state=failed] .meta,.error{color:var(--gramlot-error,#b13d48)}
+.files li[data-state=completed] .meta{color:var(--gramlot-success,var(--gramlot-text-secondary,inherit))}
+.actions{display:flex;gap:.4rem}
+.actions button{padding:.2rem .6rem;border:1px solid var(--gramlot-border-control,#8a8a8a);border-radius:var(--gramlot-radius,4px);
+  background:transparent;color:inherit;font-size:.875em;cursor:pointer}
+.actions button:hover{border-color:var(--gramlot-action,#1a5fb4)}
+progress{grid-column:1/-1;inline-size:100%;block-size:.3rem;accent-color:var(--gramlot-action,#1a5fb4)}
+.error{grid-column:1/-1;font-size:.875em}
+.start{justify-self:start}
+.preview{margin-block-start:.5rem}`;
+const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>';
+
+function sizeText(bytes, language) {
+    const units = [[1048576, 'MB'], [1024, 'kB']];
+    for (const [factor, unit] of units) {
+        if (bytes >= factor) return `${(bytes / factor).toLocaleString(language, {maximumFractionDigits:1})} ${unit}`;
+    }
+    return `${bytes} ${language === 'it' ? 'byte' : 'bytes'}`;
+}
+
 export const Uploader = defineComponent({
     name:'uploader', tag:'gramlot-uploader', base:Container, sourceContext:true,
     parameters:{operation:{dtype:'T'}, storepath:{dtype:'T'}, contextPath:{dtype:'T',nullable:true,default:null}, accept:{dtype:'T', default:'', binding:'read'},
         multiple:{dtype:'B', default:false, binding:'read'}, autoUpload:{dtype:'B', default:true, binding:'read'},
         manualUpload:{dtype:'B', default:true, binding:'read'},
         disabled:{dtype:'B', default:false, binding:'read'},
-        selectedPath:{dtype:'T', nullable:true, default:null, binding:'twoWay'}, onComplete:{dtype:'T', nullable:true, default:null}},
+        selectedPath:{dtype:'T', nullable:true, default:null, binding:'twoWay'}, onComplete:{dtype:'T', nullable:true, default:null},
+        caption:{dtype:'T', nullable:true, default:null, binding:'read'}},
     implementation: Base => class extends Base {
         #context; #engine; #draining = false; #previewUrl = null; #previewId = null;
         #requestedPath; #selectedPath = null;
@@ -19,19 +82,29 @@ export const Uploader = defineComponent({
             this.control.replaceChildren();
             const doc = this.ownerDocument;
             const style = doc.createElement('style');
-            style.textContent = ':host{display:block} .drop{border:1px dashed currentColor;padding:1em;display:grid;gap:.5em} ul{padding-inline-start:1.2em} button,input{font:inherit}';
+            style.textContent = STYLE;
             this.drop = doc.createElement('div'); this.drop.className = 'drop';
-            const label = doc.createElement('label'); label.textContent = 'Choose files or drop them here ';
-            this.input = doc.createElement('input'); this.input.type = 'file';
-            label.append(this.input);
-            this.startButton = doc.createElement('button'); this.startButton.type = 'button'; this.startButton.textContent = 'Upload';
-            this.message = doc.createElement('div'); this.message.setAttribute('role','status');
-            this.summary = doc.createElement('div'); this.summary.setAttribute('aria-label', 'Upload summary');
+            const icon = doc.createElement('span'); icon.className = 'icon'; icon.innerHTML = ICON;
+            this.lead = doc.createElement('div');
+            this.leadText = doc.createElement('span');
+            this.chooseButton = doc.createElement('button'); this.chooseButton.type = 'button'; this.chooseButton.className = 'choose';
+            this.lead.append(this.leadText, doc.createTextNode(' '), this.chooseButton);
+            this.hint = doc.createElement('div'); this.hint.className = 'hint';
+            this.input = doc.createElement('input'); this.input.type = 'file'; this.input.tabIndex = -1;
+            this.drop.append(icon, this.lead, this.hint, this.input);
+            this.startButton = doc.createElement('button'); this.startButton.type = 'button'; this.startButton.className = 'start';
+            this.message = doc.createElement('div'); this.message.className = 'message'; this.message.setAttribute('role','status');
+            this.summary = doc.createElement('div'); this.summary.className = 'summary'; this.summary.setAttribute('aria-label', 'Upload summary');
             this.summary.setAttribute('aria-live', 'polite');
-            this.list = doc.createElement('ul');
-            this.preview = doc.createElement('div'); this.preview.setAttribute('aria-label', 'File preview');
-            this.drop.append(label, this.startButton, this.message, this.summary, this.list, this.preview); this.control.append(this.drop);
+            this.list = doc.createElement('ul'); this.list.className = 'files';
+            this.preview = doc.createElement('div'); this.preview.className = 'preview'; this.preview.setAttribute('aria-label', 'File preview');
+            this.control.append(this.drop, this.startButton, this.message, this.summary, this.list, this.preview);
             this.shadowRoot.append(style);
+            this.chooseButton.addEventListener('click', event => { event.stopPropagation(); if (!this.parameters?.disabled) this.input.click(); });
+            this.drop.addEventListener('click', () => { if (!this.parameters?.disabled) this.input.click(); });
+            this.drop.addEventListener('dragenter', () => { if (!this.parameters?.disabled) this.drop.dataset.over = ''; });
+            this.drop.addEventListener('dragleave', event => { if (!this.drop.contains(event.relatedTarget)) delete this.drop.dataset.over; });
+            this.drop.addEventListener('drop', () => { delete this.drop.dataset.over; });
             this.input.addEventListener('change', () => { this.#add(this.input.files); this.input.value = ''; });
             this.startButton.addEventListener('click', () => {
                 if (this.parameters.manualUpload && !this.parameters.autoUpload) void this.#startAll();
@@ -60,6 +133,13 @@ export const Uploader = defineComponent({
             this.input.disabled = Boolean(this.parameters.disabled);
             this.startButton.disabled = Boolean(this.parameters.disabled);
             this.startButton.hidden = Boolean(this.parameters.autoUpload || !this.parameters.manualUpload);
+            const texts = this.#texts(), many = this.parameters.multiple ? 1 : 0;
+            this.leadText.textContent = this.parameters.caption || texts.drop[many];
+            this.chooseButton.textContent = texts.choose[many];
+            this.chooseButton.disabled = Boolean(this.parameters.disabled);
+            this.drop.setAttribute('aria-disabled', String(Boolean(this.parameters.disabled)));
+            this.hint.textContent = this.parameters.accept ? `${texts.accepted}: ${this.parameters.accept.split(',').map(value => value.trim()).join(', ')}` : '';
+            this.startButton.textContent = texts.upload;
             if (this.parameters.selectedPath !== this.#requestedPath) {
                 this.#requestedPath = this.parameters.selectedPath;
                 this.#selectedPath = this.parameters.selectedPath;
@@ -74,6 +154,13 @@ export const Uploader = defineComponent({
             }
             return rest;
         }
+        #language() {
+            let locale = null;
+            try { locale = this.#context?.upload().gramlot.locale; } catch { locale = null; }
+            const language = String(locale || this.ownerDocument.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+            return TEXTS[language] ? language : 'en';
+        }
+        #texts() { return TEXTS[this.#language()]; }
         #ensureEngine() {
             if (!this.#engine && this.#context && this.parameters) {
                 const {gramlot, window} = this.#context.upload();
@@ -94,13 +181,14 @@ export const Uploader = defineComponent({
         #add(files) {
             if (!this.#engine || this.parameters.disabled) return;
             const selected = [...files];
-            if (!this.parameters.multiple && selected.length > 1) { this.message.textContent = 'Select one file'; return; }
+            this.message.textContent = '';
+            if (!this.parameters.multiple && selected.length > 1) { this.message.textContent = this.#texts().one; return; }
             const accepted = (this.parameters.accept || '').split(',').map(value => value.trim().toLowerCase()).filter(Boolean);
             for (const file of selected) {
                 const filename = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
                 if (accepted.length && !accepted.some(rule => rule.startsWith('.') ? filename.endsWith(rule) :
                     rule.endsWith('/*') ? type.startsWith(rule.slice(0, -1)) : type === rule)) {
-                    this.message.textContent = `${file.name}: file type is not accepted`; continue;
+                    this.message.textContent = this.#texts().notAccepted(file.name); continue;
                 }
                 this.#engine.add(file);
             }
@@ -144,14 +232,15 @@ export const Uploader = defineComponent({
                     if (this.#previewId !== id || !this.isConnected) return;
                     const pre = this.ownerDocument.createElement('pre'); pre.textContent = text;
                     pre.style.maxHeight = '200px'; pre.style.overflow = 'auto'; this.preview.append(pre);
-                } catch (error) { if (this.#previewId === id) this.preview.textContent = `Preview failed: ${error.message}`; }
+                } catch (error) { if (this.#previewId === id) this.preview.textContent = this.#texts().previewFailed(error.message); }
                 return;
             }
-            this.preview.textContent = 'No preview available';
+            this.preview.textContent = this.#texts().noPreview;
         }
         #render() {
             if (!this.list || !this.#context) return;
-            const nodes = this.#storeBag().getNodes();
+            const nodes = this.#storeBag().getNodes(), texts = this.#texts(), language = this.#language();
+            const doc = this.ownerDocument;
             this.list.replaceChildren();
             const counts = new Map();
             let loaded = 0, size = 0;
@@ -160,51 +249,59 @@ export const Uploader = defineComponent({
                 counts.set(state, (counts.get(state) ?? 0) + 1);
                 loaded += row.getItem('loaded'); size += row.getItem('size');
             }
-            this.summary.textContent = `${nodes.length} file${nodes.length === 1 ? '' : 's'} — ${loaded}/${size} bytes` +
-                [...counts].map(([state, count]) => ` · ${count} ${state}`).join('');
+            this.summary.textContent = nodes.length < 2 ? '' : `${texts.files(nodes.length)} — ${loaded}/${sizeText(size, language)}` +
+                [...counts].map(([state, count]) => ` · ${count} ${texts.status[state] ?? state}`).join('');
+            const action = (caption, handler, disabled = false) => {
+                const button = doc.createElement('button'); button.type = 'button'; button.textContent = caption;
+                button.disabled = disabled; button.addEventListener('click', handler); return button;
+            };
             for (const node of nodes) {
                 // The listeners keep the row key only: the row is read at the queue address when they run.
-                const row = node.value, label = node.label, item = this.ownerDocument.createElement('li');
-                const select = this.ownerDocument.createElement('button');
-                select.type = 'button'; select.textContent = row.getItem('name');
+                const row = node.value, label = node.label, state = row.getItem('status'), item = doc.createElement('li');
+                item.dataset.state = state;
+                if (label === this.#selectedPath) item.dataset.selected = '';
+                const file = doc.createElement('div'); file.className = 'file';
+                const select = doc.createElement('button');
+                select.type = 'button'; select.className = 'name'; select.textContent = row.getItem('name');
                 select.disabled = Boolean(this.parameters.disabled);
                 select.setAttribute('aria-pressed', String(label === this.#selectedPath));
-                select.setAttribute('aria-label', `Select ${row.getItem('name')}`);
+                select.setAttribute('aria-label', texts.select(row.getItem('name')));
                 select.addEventListener('click', () => {
                     this.#select(label);
-                    const index = this.#storeBag().getNodes().findIndex(item => item.label === label);
-                    if (index >= 0) this.list.children[index].firstElementChild.focus();
+                    const index = this.#storeBag().getNodes().findIndex(entry => entry.label === label);
+                    if (index >= 0) this.list.children[index].querySelector('.name').focus();
                 });
-                item.append(select, this.ownerDocument.createTextNode(` — ${row.getItem('status')} (${row.getItem('loaded')}/${row.getItem('size')}) `));
-                const state = row.getItem('status');
+                const meta = doc.createElement('span'); meta.className = 'meta';
+                meta.textContent = `${sizeText(row.getItem('size'), language)} · ${texts.status[state] ?? state}`;
+                file.append(select, meta);
+                const actions = doc.createElement('div'); actions.className = 'actions';
                 if (['preparing','uploading'].includes(state)) {
-                    const button = this.ownerDocument.createElement('button'); button.textContent = 'Cancel'; button.type = 'button';
-                    button.addEventListener('click', () => this.#engine.cancel(label)); item.append(button);
+                    actions.append(action(texts.cancel, () => this.#engine.cancel(label)));
                 } else if (['failed','cancelled'].includes(state)) {
-                    const button = this.ownerDocument.createElement('button'); button.textContent = 'Retry'; button.type = 'button'; button.disabled = Boolean(this.parameters.disabled);
-                    button.addEventListener('click', () => { this.#engine.retry(label); if (this.parameters.autoUpload) void this.#startAll(); }); item.append(button);
+                    actions.append(action(texts.retry, () => { this.#engine.retry(label); if (this.parameters.autoUpload) void this.#startAll(); },
+                        Boolean(this.parameters.disabled)));
                 }
-                if (state === 'uncertain') {
-                    const button = this.ownerDocument.createElement('button'); button.textContent = 'Check status'; button.type = 'button';
-                    button.addEventListener('click', () => void this.#engine.reconcile(label)); item.append(button);
-                }
+                if (state === 'uncertain') actions.append(action(texts.check, () => void this.#engine.reconcile(label)));
                 if (['queued','completed','failed','cancelled'].includes(state)) {
-                    const file = this.#engine?.localFile(label);
-                    if (file) {
-                        const preview = this.ownerDocument.createElement('button'); preview.textContent = 'Preview'; preview.type = 'button';
-                        preview.addEventListener('click', () => void this.#showPreview(label, file)); item.append(preview);
-                    }
-                    const remove = this.ownerDocument.createElement('button'); remove.textContent = 'Remove'; remove.type = 'button';
-                    remove.disabled = Boolean(this.parameters.disabled);
-                    remove.addEventListener('click', () => {
+                    const local = this.#engine?.localFile(label);
+                    if (local) actions.append(action(texts.preview, () => void this.#showPreview(label, local)));
+                    actions.append(action(texts.remove, () => {
                         if (this.#engine.remove(label)) {
                             if (this.#previewId === label) this.#clearPreview();
                             if (this.#selectedPath === label) this.#select(null);
                         }
-                    });
-                    item.append(remove);
+                    }, Boolean(this.parameters.disabled)));
                 }
-                if (row.getItem('error')) item.append(this.ownerDocument.createTextNode(` ${row.getItem('error')}`));
+                item.append(file, actions);
+                if (['preparing','uploading'].includes(state)) {
+                    const progress = doc.createElement('progress');
+                    progress.max = row.getItem('size') || 1; progress.value = row.getItem('loaded') || 0;
+                    item.append(progress);
+                }
+                if (row.getItem('error')) {
+                    const error = doc.createElement('div'); error.className = 'error'; error.textContent = row.getItem('error');
+                    item.append(error);
+                }
                 this.list.append(item);
             }
         }

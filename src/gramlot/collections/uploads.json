@@ -235,6 +235,26 @@
             "default": null
           },
           {
+            "name": "caption",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -297,6 +317,12 @@
               "dtype": "T",
               "nullable": true,
               "default": null
+            },
+            "caption": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
             }
           },
           "presentationDefaults": [],

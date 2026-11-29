@@ -512,6 +512,12 @@
               "default": true,
               "dtype": "B"
             },
+            "caption": {
+              "binding": "read",
+              "default": null,
+              "dtype": "T",
+              "nullable": true
+            },
             "contextPath": {
               "default": null,
               "dtype": "T",
@@ -770,6 +776,26 @@
             "has_default": true,
             "kind": "keyword_only",
             "name": "onComplete",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "T",
+                  "kind": "dtype"
+                },
+                {
+                  "dtype": "NN",
+                  "kind": "dtype"
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "caption",
             "role": "attribute"
           },
           {
