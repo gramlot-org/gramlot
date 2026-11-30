@@ -1,6 +1,8 @@
 /* Mela: Apple-inspired desktop and touch appearance; load after Base and Compact. */
 @layer gramlot.tokens {
   :root {
+    --gramlot-choice-background: var(--gramlot-field-background);
+    --gramlot-choice-border-width: 1px;
     color-scheme: light;
     --gramlot-font-ui: -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif;
     --gramlot-font-code: ui-monospace, SFMono-Regular, Menlo, monospace;

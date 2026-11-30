@@ -12,7 +12,7 @@ def code_mirror_with_options(parent, *, datapath, value, language="text", height
     for name, setting in defaults.items():
         pane.dataSetter(f".settings.{name}", setting)
     options = pane.contentPane(region="right", width="250px", drawer="close", drawer_label="Options",
-                               drawer_icon="⚙", drawer_minimize=False, padding="12px", overflow="auto",
+                               drawer_icon="settings", drawer_minimize=False, padding="12px", overflow="auto",
                                class_="gramlot-editor-settings")
     options.h3("Editor options")
     options.filteringSelect(value="^.settings.language", lbl="Language",

@@ -120,7 +120,6 @@ test('active transfer activity renews the recovery window', async () => {
     const registry = new UploadRegistry({retention:30000});
     const grant = await registry.prepare({pageId:'page',owner:null,operation:'save',target:new Sink(),size:1});
     const record = registry.record(grant.transferId,'page',null);
-    record.expires = performance.now() - 1;
     const transfer = registry.admit(grant.transferId,'page',null,grant.authorization);
     assert.ok(record.expires > performance.now());
     record.expires = performance.now() - 1;

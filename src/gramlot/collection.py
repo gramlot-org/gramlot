@@ -79,7 +79,7 @@ def _commands(document):
                 or ":" in name
                 or type(command) is not dict
                 or not {"label", "publish"} <= set(command)
-                or set(command) - {"label", "publish", "icon", "iconSrc", "tooltip"}
+                or set(command) - {"label", "publish", "icon", "tooltip"}
                 or any(type(value) is not str for value in command.values())
             ):
                 raise ValueError(f"Invalid command: {namespace}:{name}")

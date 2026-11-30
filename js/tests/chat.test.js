@@ -129,7 +129,7 @@ test('scroll follows only when already at the bottom',async()=>{
 
 test('attachment-only requests snapshot data, retain failed drafts and clear accepted files',()=>{
     const {app}=fixture();const node=app.src.source.getNode('main').value.getNodes()[0];
-    const files=new Bag({a_one:new Bag({name:'note.txt',mediaType:'text/plain',size:3,data:'YWJj'})});
+    const files=new Bag({a_one:new Bag({name:'note.txt',mediaType:'text/plain',size:3,ref:'stored'})});
     app.data.setItem('chat.attachments',files);app.data.setItem('chat.draft','');
     app.data.setItem('chat.conversation',new Bag({ready:true,request:null}));
     app.data.setItem('chat.picking',true);chatSend(app,node);
@@ -137,7 +137,7 @@ test('attachment-only requests snapshot data, retain failed drafts and clear acc
     app.data.setItem('chat.picking',false);chatSend(app,node);
     const request=app.data.getItem('chat.conversation.request');
     assert.equal(request.getItem('text'),'');assert.notEqual(request.getItem('attachments'),files);
-    assert.equal(request.getItem('attachments.a_one.data'),'YWJj');
+    assert.equal(request.getItem('attachments.a_one.ref'),'stored');
     chatCompleted(app,node,{response:new Bag({id:request.getItem('id'),accepted:false,submitted:'',error:'Failed'})});
     assert.equal(app.data.getItem('chat.attachments'),files);
     chatReset(app,node);
@@ -153,13 +153,26 @@ test('file chooser uses mounted Source lifecycle, validates text, handles cancel
     const scope=app.src.source.getNode('main').value.getNodes()[0];
     const controller=scope.value.getNodes().find(n=>n.nodeTag==='chatMessages').value.getNodes()[0];
     let selected=[new window.File(['hello'],'note.txt',{type:'text/plain'})];
+    let metadata;
+    app.rpc.call = async (_, method, params) => {
+        if(method === 'prepare') {
+            metadata = params.metadata;
+            return {transferId:'file',authorization:'grant'};
+        }
+        return {state:'unsaved'};
+    };
+    app.rpc.transport = {close(){},dispose(){},upload:async ({block,offset}) => {
+        if(metadata.name === 'binary.txt') throw new Error('Invalid text');
+        if(offset + block.byteLength < metadata.size) return {state:'pending',offset:offset+block.byteLength};
+        return {state:'completed',result:{name:metadata.name,size:metadata.size,mediaType:metadata.mediaType,ref:'saved'}};
+    }};
     window.HTMLInputElement.prototype.click=function(){
         Object.defineProperty(this,'files',{value:selected});
         this.dispatchEvent(new window.Event(selected.length?'change':'cancel'));
     };
     await chatPickAttachments(app,controller);
     const file=app.data.getItem('chat.attachments').getNodes()[0].staticValue;
-    assert.equal(file.getItem('data'),'aGVsbG8=');assert.equal(file.getItem('size'),5);
+    assert.equal(file.getItem('ref'),'saved');assert.equal(file.getNode('data'),null);assert.equal(file.getItem('size'),5);
     assert.equal(app.data.getItem('chat.picking'),false);
     selected=[];await chatPickAttachments(app,controller);
     assert.equal(app.data.getItem('chat.attachments').length,1);
@@ -169,11 +182,11 @@ test('file chooser uses mounted Source lifecycle, validates text, handles cancel
     assert.ok(app.data.getItem('chat.error'));assert.equal(window.document.querySelector('input[type=file]'),null);
     selected=[new window.File([new Uint8Array(2*1024*1024+1)],'large.pdf')];
     await chatPickAttachments(app,controller);
-    assert.match(app.data.getItem('chat.error'),/Limits/);
+    assert.equal(app.data.getItem('chat.attachments').length,2);
     selected=Array.from({length:5},()=>new window.File(['ok'],'note.txt'));
     await chatPickAttachments(app,controller);
     assert.match(app.data.getItem('chat.error'),/at most 5/);
-    assert.equal(app.data.getItem('chat.attachments').length,1);
+    assert.equal(app.data.getItem('chat.attachments').length,2);
     window.HTMLInputElement.prototype.click=function(){};
     const waiting=chatPickAttachments(app,controller);app.src.source.popNode('main');await waiting;
     assert.equal(window.document.querySelector('input[type=file]'),null);app.dispose();

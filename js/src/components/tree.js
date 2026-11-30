@@ -1,3 +1,4 @@
+import {iconSource} from '../icons.js';
 /** Bag hierarchy, lazy branch expansion, captions and path selection. */
 import {Bag} from '@genrojs/bag';
 import createDOMPurify from 'dompurify';
@@ -64,6 +65,7 @@ export const Tree = defineComponent({
         getLabel: {dtype: 'T', nullable: true, default: null},
         labelState: {dtype: 'X', nullable: true, default: null, binding: 'read'},
         getLabelClass: {dtype: 'T', nullable: true, default: null},
+        icon: {dtype:'T', default:'', binding:'read'},
         getIconClass: {dtype: 'T', nullable: true, default: null},
         selectedLabelClass: {dtype: 'T', default: '', binding: 'read'},
         searchText: {dtype: 'T', default: '', binding: 'read'},
@@ -148,7 +150,7 @@ export const Tree = defineComponent({
                     height:16px;padding:0 3px;border-radius:3px;font-size:10px;line-height:1;
                     background:var(--gramlot-tree-badge-background,#e7eaf0);color:var(--gramlot-tree-badge-color,#394452)}
                 .badge[data-colored]{color:var(--gramlot-tree-colored-badge-color,white)}
-                .icon{width:16px;height:16px;flex:none;background:currentColor;opacity:.7;mask:center/contain no-repeat;
+                .icon{width:var(--gramlot-icon-size,16px);height:var(--gramlot-icon-size,16px);flex:none;background:var(--gramlot-icon-color,currentColor);opacity:var(--gramlot-icon-opacity,.7);mask:center/contain no-repeat;
                     mask-image:url("data:image/svg+xml,%3Csvg xmlns='${SVG_NS}' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' d='M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h8'/%3E%3C/svg%3E")}
                 .branch-icon{mask-image:url("data:image/svg+xml,%3Csvg xmlns='${SVG_NS}' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' d='M3 7V4h7l3 3h8v13H3z'/%3E%3C/svg%3E")}
                 .opened-icon{mask-image:url("data:image/svg+xml,%3Csvg xmlns='${SVG_NS}' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' d='M3 19V4h7l3 3h8v3M3 20l3-9h16l-3 9z'/%3E%3C/svg%3E")}
@@ -360,6 +362,7 @@ export const Tree = defineComponent({
                     const scalar = children === null && !this.parameters.hideValues && (node.resolver === null || !node.resolver.expired);
                     const branch = children !== null ? children.length > 0
                         : scalar || (node.resolver !== null && this.parameters.resolveLazy && node.attr.child_count !== 0);
+                    const section = branch && node.attr.section === true;
                     const entry = this.ownerDocument.createElement('li');
                     entry.className = `node ${branch ? 'branch' : 'leaf'}`;
                     entry.setAttribute('part', `node ${branch ? 'branch' : 'leaf'}`);
@@ -401,6 +404,7 @@ export const Tree = defineComponent({
                     caption.setAttribute('part', 'caption');
                     const icon = this.ownerDocument.createElement('span');
                     icon.className = `icon ${branch ? 'branch-icon' : 'leaf-icon'}`;
+                    icon.setAttribute('iconslot', 'row');
                     icon.setAttribute('aria-hidden', 'true');
                     icon.setAttribute('part', `icon ${branch ? 'branch-icon' : 'leaf-icon'}`);
 
@@ -419,7 +423,10 @@ export const Tree = defineComponent({
                             this.#toggleCheck(path);
                         });
                     }
-                    row.append(expander, check || icon, badge, caption); entry.append(row);
+                    row.append(expander);
+                    if (check) row.append(check);
+                    else if (!section) row.append(icon);
+                    row.append(badge, caption); entry.append(row);
                     const group = branch ? (children ? build(children, path, entry) : this.ownerDocument.createElement('ul')) : null;
                     if (group) { group.className = 'group'; group.setAttribute('role', 'group'); group.setAttribute('part', 'group'); }
                     if (group) entry.append(group);
@@ -486,7 +493,9 @@ export const Tree = defineComponent({
                             : [branch ? 'branch-icon' : 'leaf-icon', ...(branch ? [opened ? 'opened-icon' : 'closed-icon'] : [])];
                         icon.className = ['icon', ...iconClasses].join(' ');
                         icon.setAttribute('part', ['icon', ...iconClasses].join(' '));
-                        icon.hidden = customIcon && iconClasses.length === 0;
+                        const asset = iconSource(this, node.attr.icon ?? this.parameters.icon);
+                        icon.style.maskImage = asset ? 'url(' + JSON.stringify(asset) + ')' : '';
+                        icon.hidden = !asset && customIcon && iconClasses.length === 0;
                         if (check) {
                             const value = checks.get(path);
                             check.checked = value === true || value === 'disabled:on';

@@ -9,6 +9,7 @@ import {SourceBag, sourceBagFromTytx} from '@genrojs/builders';
 import {Handler} from './handler.js';
 import {GramlotBuilder} from '../builder/gramlot-builder.js';
 import {GramlotBuilderBag} from '../builder/source.js';
+import {readXmlRecipe, readXmlRecipeDocument} from '../builder/xml-recipe.js';
 import {GramlotRenderer} from '../renderer/gramlot-renderer.js';
 import {BindingRuntime} from '../binding/runtime.js';
 import {LogicRegistry} from '../binding/logic.js';
@@ -26,7 +27,8 @@ export class SourceHandler extends Handler {
         // The BindingRuntime reaches the builder through gramlot.src while it attaches.
         gramlot.src = this;
         this.logicRegistry = new LogicRegistry(gramlot);
-        this.builder = SourceHandler.pageBuilder(collections, nameSyntax);
+        this.createPageBuilder = () => SourceHandler.pageBuilder(collections, nameSyntax);
+        this.builder = this.createPageBuilder();
         this.binding = new BindingRuntime(gramlot, {subscriptions});
         this.builder.binding = this.binding;
         this.binding.attach();
@@ -62,17 +64,21 @@ export class SourceHandler extends Handler {
      * new one; the Data is not rolled back. A later error (`_init`, DOM) keeps `main` and its
      * NodeBindings (P12, no rollback).
      */
-    mountMainSource(wire, initialData = null) {
-        const source = this.prepareSource(wire);
-        this.renderer.validateCandidate(source);
-        if (initialData !== null) {
-            if (!(initialData instanceof Bag) || initialData instanceof SourceBag) {
-                throw new TypeError('Initial page data must be a Data Bag');
-            }
-            for (const node of initialData.getNodes()) {
-                this.builder.data.setItem([node.label], node.getValue(), node.attr, '>', false, false);
-            }
+    mountMainSource(wire, initialData = null, sourceFormat) {
+        let recipeData = null;
+        if (sourceFormat === 'xml') {
+            const recipe = readXmlRecipeDocument(wire, this.builder, this.renderer.destination.ownerDocument.defaultView.DOMParser);
+            wire = recipe.source;
+            recipeData = recipe.data;
+            sourceFormat = undefined;
         }
+        const source = this.prepareSource(wire, this.builder, sourceFormat);
+        this.renderer.validateCandidate(source);
+        if (initialData !== null && (!(initialData instanceof Bag) || initialData instanceof SourceBag)) {
+            throw new TypeError('Initial page data must be a Data Bag');
+        }
+        if (recipeData) this.installInitialData(recipeData);
+        if (initialData) this.installInitialData(initialData);
         try {
             this.source.setItem('main', source);
         } catch (error) {
@@ -84,12 +90,24 @@ export class SourceHandler extends Handler {
         this.binding.subscriptions.ready();
         return this.gramlot;
     }
+    /** Apply the document's declared Data at the page root or at an editor's preview root. */
+    installInitialData(data, destination = this.builder.data) {
+        for (const node of data.getNodes()) {
+            destination.setItem([node.label], node.getValue(), node.attr, '>', false, false);
+        }
+    }
+
     /**
-     * A Source from a SourceBag or a TYTX wire; only GramlotBuilderBag is accepted, before any effect (R07).
+     * Read an explicitly tagged XML recipe, a typed SourceBag or a TYTX wire into the target Builder.
      * The received Source activates its inline code: the only inline code the page runs. Activation is
      * here and not in the TYTX decoding, because a GramlotBuilderBag can also arrive inside Data.
      */
-    prepareSource(wire, builder = this.builder) {
+    prepareSource(wire, builder = this.builder, sourceFormat) {
+        if (sourceFormat !== undefined) {
+            if (sourceFormat !== 'xml') throw new TypeError(`Unknown Source format: ${sourceFormat}`);
+            const {DOMParser} = this.renderer.destination.ownerDocument.defaultView;
+            wire = readXmlRecipe(wire, builder, DOMParser);
+        }
         if (wire instanceof SourceBag) {
             if (!(wire instanceof GramlotBuilderBag)) throw new TypeError('Source values must be GramlotBuilderBags');
             return wire.bindBuilder(builder).activateCode();
@@ -132,7 +150,7 @@ export class SourceHandler extends Handler {
         try {
             const wire = await binding.call('source', request);
             if (!current()) return false;
-            const prepared = this.prepareSource(wire, target.builder);
+            const prepared = this.prepareSource(wire.value, target.builder, wire.sourceFormat);
             if (!current()) return false;
             this.renderer.validateCandidate(prepared, {replacingNode: target});
             applying = true;

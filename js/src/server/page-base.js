@@ -1,3 +1,4 @@
+import {IconRegistry} from '../icons.js';
 /* @ts-self-types="./page.d.ts" */
 /**
  * Server-side page base class, the `Exposed` base of the classes reached by a method path, and the
@@ -109,6 +110,9 @@ export class Exposed {
 
 /** Server-side page base; unrelated to browser view components. */
 export class Page extends Exposed {
+    _icons = new IconRegistry();
+    addIcon(name, asset) { this._icons.add(name, asset); }
+
     static gramlots = [];
     static title = 'Gramlot';
     static devices = [];

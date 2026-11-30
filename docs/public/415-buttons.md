@@ -11,7 +11,7 @@ The environment Page base supplies the collections used below. [Configure them o
 
 This body assumes the environment has registered `documents:save` and `documents:close`. The entries inherit the registered captions/icons; commands publish to the configured target. A Save command does not itself persist Data. [Register commands and choose targets](350-menus-toolbars-and-windows.md).
 
-The same guide covers resolver submenus, context/modifier opening, grouped overflow, priorities and icon-only presentation. Use `iconSrc` for SVG images; `icon` is text/emoji. The buttons collection is built into the base grammar.
+The same guide covers resolver submenus, context/modifier opening, grouped overflow, priorities and icon-only presentation. Use `icon` for a registered name or an image asset URL, including SVG. The buttons collection is built into the base grammar.
 
 [All collections](345-widget-reference.md) · [Shared labels and validation](105-components.md#gc-105-020) · [Bindings](097-data-binding.md)
 
@@ -49,8 +49,8 @@ Use `spacer(size=...)` for fixed separation or `spacer(flex=1)` for elastic spac
 It has no command or Data write. A `menuline(group=True)` keeps embedded controls
 and commands together. The visible prefix stays in declaration order; the
 complete non-fitting suffix enters the vertical popup.
-`icon` is text/emoji; use `iconSrc` for an SVG/image URL. `labelPosition` and
-`iconSize` govern presentation independently of command identity. Bind `disabled`,
+`icon` accepts a registered name or an SVG/image asset URL. `labelPosition` and
+`icon_size` govern presentation independently of command identity. Bind `disabled`,
 `checked` and ordinary visibility to Data as needed; `checked` on a menuline is
 presentation, not an implicit toggle writer. Resolver menus require an application
 endpoint and own their loading/cache contract. See [groups and overflow](350-menus-toolbars-and-windows.md#gc-350-025)
@@ -105,18 +105,18 @@ Applies to: [button](#gc-415-button), [toggleButton](#gc-415-togglebutton), [dro
 <a id="gc-415-shared-icons"></a>
 ## Icons and label presentation
 
-icon holds text or an emoji; iconSrc loads an image such as SVG. iconSize sizes the icon; labelPosition controls label presentation on menus and toolbars. See [Menus and toolbars](350-menus-toolbars-and-windows.md).
+icon resolves a registered name or loads an image asset such as SVG. icon_size sizes the icon; labelPosition controls label presentation on menus and toolbars. See [Menus and toolbars](350-menus-toolbars-and-windows.md).
 
 Applies to: [button](#gc-415-button), [toggleButton](#gc-415-togglebutton), [dropDownButton](#gc-415-dropdownbutton), [menu](#gc-415-menu), [menuline](#gc-415-menuline).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
 | `icon` | T | '' | read | — | [button](#gc-415-button), [toggleButton](#gc-415-togglebutton), [dropDownButton](#gc-415-dropdownbutton), [menuline](#gc-415-menuline) |
-| `iconSrc` | T | '' | read | — | [button](#gc-415-button), [toggleButton](#gc-415-togglebutton), [dropDownButton](#gc-415-dropdownbutton), [menuline](#gc-415-menuline) |
+| `icon` | T | '' | read | — | [button](#gc-415-button), [toggleButton](#gc-415-togglebutton), [dropDownButton](#gc-415-dropdownbutton), [menuline](#gc-415-menuline) |
 | `labelPosition` | T | 'beside' | read | enum=['beside', 'below', 'tooltip'] | [menu](#gc-415-menu) |
-| `iconSize` | R | 24 | read | — | [menu](#gc-415-menu) |
+| `icon_size` | R | 24 | read | — | [menu](#gc-415-menu) |
 | `labelPosition` | T or None | — | read | enum=['beside', 'below', 'tooltip'] | [menuline](#gc-415-menuline) |
-| `iconSize` | R or None | — | read | — | [menuline](#gc-415-menuline) |
+| `icon_size` | R or None | — | read | — | [menuline](#gc-415-menuline) |
 
 <a id="gc-415-315"></a>
 ## Buttons, menus and toolbars
@@ -251,6 +251,9 @@ Shared contracts: [Icons and label presentation](#gc-415-shared-icons).
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `icon_color` | T or None | — | read | — |
+| `icon_opacity` | R or None | — | read | — |
+| `showTooltip` | B or None | — | read | — |
 | `presentation` | T | 'popup' | — | enum=['popup', 'bar'] |
 | `orientation` | T | 'horizontal' | — | enum=['horizontal', 'vertical'] |
 | `modifiers` | T or None | — | — | — |
@@ -291,10 +294,15 @@ Shared contracts: [Disabled, readonly and live updates](#gc-415-shared-state), [
 | --- | --- | --- | --- | --- |
 | `action` | T or None | — | — | — |
 | `command` | T or None | — | — | — |
-| `caption` | T or None | — | — | — |
+| `caption` | T or None | — | read | — |
 | `code` | T or None | — | — | — |
 | `checked` | B or None | — | read | — |
-| `tooltip` | T or None | — | — | — |
+| `tooltip` | T or None | — | read | — |
+| `icon_color` | T or None | — | read | — |
+| `icon_opacity` | R or None | — | read | — |
+| `badge` | T / L / R or None | — | read | — |
+| `badge_color` | T or None | — | read | — |
+| `expandInBar` | R or None | — | — | — |
 | `group` | B | False | — | — |
 | `parameters` | dict or None | — | — | annotation={"kind": "type", "module": "builtins", "name": "dict"} |
 | `favorite` | B | False | — | — |

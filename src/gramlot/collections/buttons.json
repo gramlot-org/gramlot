@@ -83,17 +83,6 @@
             "default": ""
           },
           {
-            "name": "iconSrc",
-            "kind": "keyword_only",
-            "role": "attribute",
-            "annotation": {
-              "kind": "dtype",
-              "dtype": "T"
-            },
-            "has_default": true,
-            "default": ""
-          },
-          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -120,11 +109,6 @@
               "binding": "read"
             },
             "icon": {
-              "dtype": "T",
-              "default": "",
-              "binding": "read"
-            },
-            "iconSrc": {
               "dtype": "T",
               "default": "",
               "binding": "read"
@@ -198,17 +182,6 @@
           },
           {
             "name": "icon",
-            "kind": "keyword_only",
-            "role": "attribute",
-            "annotation": {
-              "kind": "dtype",
-              "dtype": "T"
-            },
-            "has_default": true,
-            "default": ""
-          },
-          {
-            "name": "iconSrc",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
@@ -309,11 +282,6 @@
               "default": "",
               "binding": "read"
             },
-            "iconSrc": {
-              "dtype": "T",
-              "default": "",
-              "binding": "read"
-            },
             "value": {
               "dtype": "B",
               "default": false,
@@ -403,17 +371,6 @@
             "default": ""
           },
           {
-            "name": "iconSrc",
-            "kind": "keyword_only",
-            "role": "attribute",
-            "annotation": {
-              "kind": "dtype",
-              "dtype": "T"
-            },
-            "has_default": true,
-            "default": ""
-          },
-          {
             "name": "persist",
             "kind": "keyword_only",
             "role": "attribute",
@@ -455,11 +412,6 @@
               "default": "",
               "binding": "read"
             },
-            "iconSrc": {
-              "dtype": "T",
-              "default": "",
-              "binding": "read"
-            },
             "persist": {
               "dtype": "B",
               "default": false
@@ -481,6 +433,94 @@
       "collection_key": null,
       "attributes": {
         "parameters": [
+          {
+            "name": "icon_color",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "icon_opacity",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "R"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "showTooltip",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
           {
             "name": "presentation",
             "kind": "keyword_only",
@@ -535,7 +575,7 @@
             "default": "beside"
           },
           {
-            "name": "iconSize",
+            "name": "icon_size",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
@@ -623,6 +663,21 @@
         "render_tag": "gramlot-menu",
         "gramlot_component": {
           "parameters": {
+            "icon_color": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read"
+            },
+            "icon_opacity": {
+              "dtype": "R",
+              "nullable": true,
+              "binding": "read"
+            },
+            "showTooltip": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
             "presentation": {
               "dtype": "T",
               "default": "popup",
@@ -653,7 +708,7 @@
                 "tooltip"
               ]
             },
-            "iconSize": {
+            "icon_size": {
               "dtype": "R",
               "binding": "read",
               "default": 24
@@ -739,17 +794,6 @@
           },
           {
             "name": "icon",
-            "kind": "keyword_only",
-            "role": "attribute",
-            "annotation": {
-              "kind": "dtype",
-              "dtype": "T"
-            },
-            "has_default": true,
-            "default": ""
-          },
-          {
-            "name": "iconSrc",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
@@ -894,7 +938,7 @@
             "default": null
           },
           {
-            "name": "iconSize",
+            "name": "icon_size",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
@@ -921,6 +965,142 @@
                       "flags": 0
                     }
                   ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "icon_color",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "icon_opacity",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "R"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "badge",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "L"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "R"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "badge_color",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "expandInBar",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "R"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
                 }
               ]
             },
@@ -1001,18 +1181,14 @@
               "default": "",
               "binding": "read"
             },
-            "iconSrc": {
-              "dtype": "T",
-              "default": "",
-              "binding": "read"
-            },
             "command": {
               "dtype": "T",
               "nullable": true
             },
             "caption": {
               "dtype": "T",
-              "nullable": true
+              "nullable": true,
+              "binding": "read"
             },
             "code": {
               "dtype": "T",
@@ -1025,7 +1201,8 @@
             },
             "tooltip": {
               "dtype": "T",
-              "nullable": true
+              "nullable": true,
+              "binding": "read"
             },
             "labelPosition": {
               "dtype": "T",
@@ -1037,9 +1214,37 @@
                 "tooltip"
               ]
             },
-            "iconSize": {
+            "icon_size": {
               "dtype": "R",
               "binding": "read",
+              "nullable": true
+            },
+            "icon_color": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read"
+            },
+            "icon_opacity": {
+              "dtype": "R",
+              "nullable": true,
+              "binding": "read"
+            },
+            "badge": {
+              "dtype": [
+                "T",
+                "L",
+                "R"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
+            "badge_color": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read"
+            },
+            "expandInBar": {
+              "dtype": "R",
               "nullable": true
             },
             "group": {

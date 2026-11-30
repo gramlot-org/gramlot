@@ -1,9 +1,14 @@
 import asyncio
+import base64
 from gramlot import Page, FramePage, IndexPage, GramlotBuilder
 from genro_bag import Bag
 from importlib.resources import files
 import json
 import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
 from gramlot.server import GramlotServer, PageNotFound
 import pytest
 
@@ -19,13 +24,14 @@ class Server(GramlotServer):
 def css_links(server):
     return json.loads(re.search(r'"css":(\[.*?\])', asyncio.run(server.open_page('/')).html).group(1))
 
-def test_the_frame_inherits_the_host_theme_without_a_hardcoded_index_theme():
+def test_index_chrome_loads_after_the_selected_host_theme():
     class Listing(Server):
         def resolve_resources(self,path,cls): return {'css':list(cls.css), 'js':[]}
-    assert IndexPage.css == ()
-    assert css_links(Listing()) == ['/themes/gramlot-base/theme.css']
-    assert css_links(Listing(css_theme='mimi')) == ['/themes/mimi/theme.css']
-    assert css_links(Listing(css_theme=False)) == []
+    index_css = '/themes/gramlot-index/theme.css'
+    assert IndexPage.css == (index_css,)
+    assert css_links(Listing()) == ['/themes/gramlot-base/theme.css', index_css]
+    assert css_links(Listing(css_theme='mimi')) == ['/themes/mimi/theme.css', index_css]
+    assert css_links(Listing(css_theme=False)) == [index_css]
 
 def test_manifest_mount_and_root_only():
     server=Server()
@@ -33,7 +39,9 @@ def test_manifest_mount_and_root_only():
     assert manifest['icons'][0]['src']=='/demo/icon.png'
     assert manifest['scope']=='/demo/'
     assert not server._pages
-    assert 'href="/demo/app.webmanifest"' in asyncio.run(server.open_page('/',prefix='/demo')).html
+    html = asyncio.run(server.open_page('/',prefix='/demo')).html
+    assert 'href="/demo/app.webmanifest"' in html
+    assert 'data-gramlot-theme-root="/demo/themes/"' in html
     assert 'rel="manifest"' not in asyncio.run(server.open_page('/child')).html
 
 def test_override_and_disabled():
@@ -50,12 +58,14 @@ def test_source_custom_bottom():
         def bottom(self, pane):
             pane.set_attr({"height": "100px", "drawer": "close"})
             pane.p('Custom bottom')
-    collections = [json.loads(files('gramlot').joinpath(f'collections/{name}.json').read_text()) for name in ('layout', 'tree')]
+    collections = [json.loads(files('gramlot').joinpath(f'collections/{name}.json').read_text()) for name in ('layout', 'tree', 'inputs', 'buttons')]
     b = GramlotBuilder(collections=collections)
     assert Custom().main(b.source) is None
     text = b.render()
     assert 'Custom bottom' in text
-    assert 'index-theme' not in text
+    assert 'index-theme' in text
+    assert 'index-navigation-button' in text
+    assert 'index-settings-button' in text
     assert 'iframe' not in text
 
 
@@ -75,3 +85,40 @@ def test_panel_receives_selected_node():
     selection = Bag(); selection.set_item('one', None, url='/one', title='One')
     b = GramlotBuilder(); Root().index_panel(b.source, selection)
     assert b.source.nodes[0].attr['src'] == '/one'
+
+
+def test_index_import_and_icons_without_generated_browser_resources(tmp_path):
+    source = Path(__file__).resolve().parents[1] / "src" / "gramlot"
+    shutil.copytree(source, tmp_path / "gramlot", ignore=shutil.ignore_patterns("resources", "assets", "__pycache__"))
+    artwork = source.parents[1] / "assets/icons"
+    expected = {path.stem: "data:image/svg+xml;base64," + base64.b64encode(path.read_bytes()).decode()
+                for path in artwork.glob("*.svg")}
+    assert {"applications", "chart", "inspector", "layers", "logout", "navigation", "settings"} <= expected.keys()
+    program = (
+        "import sys, json; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
+        "import gramlot; from gramlot import IndexPage; "
+        "assert Path(gramlot.__file__).is_relative_to(sys.argv[1]); "
+        "from importlib.resources import files; print(files('gramlot.page').joinpath('index_icons.json').read_text())"
+    )
+    result = subprocess.run([sys.executable, "-I", "-c", program, str(tmp_path)], check=True,
+                            cwd=tmp_path, capture_output=True, text=True)
+    assert json.loads(result.stdout) == expected
+
+
+def test_sidebar_tool_selection_order_and_empty_rail():
+    class Custom(Root):
+        sidebar_tools = ("settings", {"caption": "Project notes", "publish": "showNotes"})
+
+    collections = [json.loads(files('gramlot').joinpath(f'collections/{name}.json').read_text())
+                   for name in ('layout', 'tree', 'inputs', 'buttons')]
+
+    def render():
+        builder = GramlotBuilder(collections=collections)
+        Custom().main(builder.root)
+        return builder.render()
+
+    html = render()
+    assert html.index('index-settings-button') < html.index('Project notes')
+    assert 'index-navigation-button' not in html
+    Custom.sidebar_tools = ()
+    assert 'index-rail-region' not in render()

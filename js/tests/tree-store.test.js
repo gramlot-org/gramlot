@@ -51,12 +51,12 @@ test('favorite action state hides branches and identifies a saved field', () => 
     nodes.setItem('relation', new TreeStoreResolver());
     const state = new Bag();
     assert.deepEqual(logic.treeFavoriteActionState(null, {item: nodes.getNode('name'), state}),
-        {hidden: false, icon: '♡', title: 'Add favorite'});
+        {hidden: false, icon: 'bookmark', title: 'Add favorite'});
     assert.equal(logic.treeFavoriteActionState(null, {item: nodes.getNode('group'), state}).hidden, true);
     assert.equal(logic.treeFavoriteActionState(null, {item: nodes.getNode('relation'), state}).hidden, true);
     state.setItem('saved', null, {fieldpath: 'name'});
     assert.deepEqual(logic.treeFavoriteActionState(null, {item: nodes.getNode('name'), state}),
-        {hidden: false, icon: '♥', title: 'Remove favorite'});
+        {hidden: false, icon: 'bookmark', title: 'Remove favorite'});
 });
 
 test('resolver inside a static group binds and loads using its visible path', async () => {

@@ -63,22 +63,22 @@ def test_toolbar_groups_keep_source_ownership_and_overflow_metadata():
 
 def test_toolbar_label_modes_and_group_overrides_use_generated_grammar():
     b = builder()
-    bar = b.root.menu(presentation='bar', labelPosition='below', iconSize=28)
-    group = bar.menuline(group=True, labelPosition='tooltip', iconSize=32)
+    bar = b.root.menu(presentation='bar', labelPosition='below', icon_size=28)
+    group = bar.menuline(group=True, labelPosition='tooltip', icon_size=32)
     item = group.menuline('documenti:save', labelPosition='beside')
     assert bar.attr['labelPosition'] == 'below'
-    assert bar.attr['iconSize'] == 28
+    assert bar.attr['icon_size'] == 28
     assert group.attr['labelPosition'] == 'tooltip'
-    assert group.attr['iconSize'] == 32
+    assert group.attr['icon_size'] == 32
     assert item.attr['labelPosition'] == 'beside'
     assert item.attr['command'] == 'documenti:save'
 
 
 def test_svg_icon_and_entry_presentation_are_distinct():
-    bar = builder().root.menu(presentation='bar', iconSize=28)
-    item = bar.menuline('documenti:save', iconSrc='^save_icon', caption='Save copy',
+    bar = builder().root.menu(presentation='bar', icon_size=28)
+    item = bar.menuline('documenti:save', icon='^save_icon', caption='Save copy',
                         class_='save-copy', color='blue', width='140px', height='52px')
-    assert item.attr['iconSrc'] == '^save_icon'
+    assert item.attr['icon'] == '^save_icon'
     assert item.attr['caption'] == 'Save copy'
     assert item.attr['width'] == '140px'
-    assert bar.attr['iconSize'] == 28
+    assert bar.attr['icon_size'] == 28

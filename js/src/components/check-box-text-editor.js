@@ -13,6 +13,7 @@ export class CheckBoxTextEditor {
         this.toggle.className = 'choice-toggle'; this.toggle.setAttribute('aria-label', 'Show options');
         this.element = doc.createElement('div'); this.element.className = 'summary-row choice-field';
         this.element.append(this.input, this.toggle, this.list);
+        this.toggle.addEventListener('mousedown', event => event.preventDefault());
         this.toggle.addEventListener('click', () => owner.openChoices());
         this.input.addEventListener('input', event => {
             if (this.locked) return;

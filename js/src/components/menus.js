@@ -1,8 +1,16 @@
 /** Shared popup/permanent menu presentation. Source and execution stay in bindings. */
 import {labelboxContent, labelboxPresentation} from '../view/labelbox.js';
+import {projectToolbarIconStyle} from './toolbar-icon-style.js';
 import {projectParameters} from './parameters.js';
 import {positionPopup} from './popup.js';
 import {ToolbarOverflow} from './toolbar-overflow.js';
+
+// Keyboard navigation and presentation follow the visible bar. Command binding
+// and Source ownership continue to follow the original menu hierarchy.
+function containingMenu(element) {
+    const menu = element.parentElement?.closest('gramlot-menu');
+    return menu?.hasAttribute('data-menu-inline') ? menu.parentMenu : menu ?? null;
+}
 
 export function MenuContainer(HTMLElement) {
     return class extends HTMLElement {
@@ -20,6 +28,10 @@ export function MenuContainer(HTMLElement) {
                 :host([role=toolbar]){display:flex;gap:var(--gramlot-toolbar-gap,4px);align-items:center}
                 :host([role=menu]) ::slotted([role=separator]){margin:5px 7px 5px 2.5rem;border-top:1px solid var(--gramlot-border-control,#888)}
                 :host([role=toolbar][aria-orientation=horizontal]) ::slotted([role=separator]){border-top:0;border-left:1px solid var(--gramlot-border-control,#888);align-self:stretch;margin:4px}
+                :host([role=toolbar][aria-orientation=vertical]) ::slotted([role=separator]){border-left:0;border-top:1px solid var(--gramlot-border-control,#888);align-self:stretch;margin:4px}
+                :host([data-menu-inline]){display:inline-flex;position:static;inset:auto;align-items:center;gap:var(--gramlot-toolbar-gap,4px);margin:0;padding:0;border:0;box-shadow:none;background:transparent;width:max-content;max-width:none;max-height:none;overflow:visible}
+                :host([data-menu-inline=vertical]){flex-direction:column}
+                :host([data-menu-inline]) ::slotted(*){flex-shrink:0}
                 :host([hidden]){display:none!important} slot{display:contents} .status{padding:.4em;opacity:.75}
                 .status:empty{display:none} button{font:inherit}`;
             this.#slot = doc.createElement('slot');
@@ -36,12 +48,12 @@ export function MenuContainer(HTMLElement) {
         }
         get permanent() { return this.parameters.presentation === 'bar'; }
         get opened() { return this.permanent || this.#opened; }
-        get items() { return [...this.querySelectorAll('gramlot-menu-line')].filter(item => item.menuOwner===this && !item.parameters.group); }
+        get items() { return [...this.querySelectorAll('gramlot-menu-line')].filter(item => item.menuOwner===this && !item.parameters.group && !item.hasAttribute('data-menu-expanded')); }
         get overflow() { return this.#overflow; }
         isOverflowed(item) { return this.#overflow.contains(item); }
         get visibleItems() { return this.items.filter(item => labelboxPresentation(item).slot!=='suppressed' && !item.hidden && !item.closest('[hidden]') && item.getAttribute('role') !== 'separator'); }
         get usableItems() { return this.visibleItems.filter(item => !item.disabled); }
-        get parentMenu() { return this.parentElement?.closest('gramlot-menu') ?? null; }
+        get parentMenu() { return containingMenu(this); }
         connectedCallback() {
             this.#observer = new this.ownerDocument.defaultView.MutationObserver(() => {this.refreshItems();this.#overflow.schedule();});
             this.#observer.observe(this, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden','disabled']});
@@ -54,7 +66,7 @@ export function MenuContainer(HTMLElement) {
         projectAttributes(attrs) {
             const rest = projectParameters(this, attrs);
             this.#modifierKeys();
-            if(!Number.isFinite(this.parameters.iconSize)||this.parameters.iconSize<=0)throw new TypeError('menu iconSize must be positive');
+            if(!Number.isFinite(this.parameters.icon_size)||this.parameters.icon_size<=0)throw new TypeError('menu icon_size must be positive');
             this.setAttribute('role', this.permanent ? 'toolbar' : 'menu');
             this.setAttribute('aria-orientation', this.permanent ? this.parameters.orientation : 'vertical');
             this.tabIndex = -1;
@@ -62,7 +74,7 @@ export function MenuContainer(HTMLElement) {
             else this.setAttribute('popover','manual');
             this.refreshItems();
             this.#overflow.schedule();
-            return rest;
+            return projectToolbarIconStyle(this, rest);
         }
         #modifierKeys() {
             const value=this.parameters.modifiers;
@@ -112,6 +124,7 @@ export function MenuContainer(HTMLElement) {
             this.refreshItems();
         }
         refreshItems() {
+            if (this.hasAttribute('data-menu-inline')) return;
             for(const group of this.querySelectorAll('gramlot-menu-line'))if(group.menuOwner===this && group.parameters.group)group.refreshAvailability();
             for(const item of this.items)item.refreshAvailability();
             const usable = this.usableItems;
@@ -126,7 +139,7 @@ export function MenuContainer(HTMLElement) {
                 const next = this.#previous.slice(index+1).find(item => usable.includes(item))
                     ?? this.#previous.slice(0,index).reverse().find(item => usable.includes(item));
                 this.#active = next ?? null;
-                if (this.opened && this.status !== 'loading') {
+                if (this.opened && this.contains(this.ownerDocument.activeElement) && this.status !== 'loading') {
                     if (next) next.focus();
                     else if (this.permanent) this.focus(); else this.close();
                 }
@@ -159,7 +172,8 @@ export function MenuContainer(HTMLElement) {
         focusEntry(last = false) {
             const usable = this.usableItems;
             const target = usable[last ? usable.length-1 : 0];
-            if (target) { this.#active=target; target.focus(); } else this.focus();
+            if (target) { this.#active=target; target.focus(); }
+            else (this.querySelector('[autofocus]') ?? this).focus();
         }
         close(restore = true) {
             for (const child of this.querySelectorAll('gramlot-menu')) if (!child.permanent) child.close(false);
@@ -177,10 +191,10 @@ export function MenuContainer(HTMLElement) {
             else if (restore && this.#opener?.isConnected) this.#opener.focus();
         }
         #key(event) {
-            if (event.defaultPrevented || event.composedPath().find(node => node.localName === 'gramlot-menu') !== this) return;
+            if (event.defaultPrevented || event.composedPath().find(node => node.localName === 'gramlot-menu' && !node.hasAttribute('data-menu-inline')) !== this) return;
             const item = event.composedPath().find(node => this.items.includes(node));
             // Embedded editors retain their editing and Tab behavior.
-            if (!item && event.target !== this) return;
+            if (!item && event.target !== this && (event.key !== 'Escape' || this.permanent)) return;
             const inOverflow=item && this.isOverflowed(item);
             const items=this.usableItems.filter(entry=>this.isOverflowed(entry)===Boolean(inOverflow)), index=items.indexOf(item);
             const nextKey=this.permanent && !inOverflow && this.parameters.orientation==='horizontal' ? 'ArrowRight':'ArrowDown';
@@ -230,21 +244,33 @@ export function menuLine(Base) {
                   background:transparent;cursor:pointer;line-height:1.2;white-space:nowrap}
                 :host button.toolbar-button .icon{display:inline-flex;align-items:center;justify-content:center;
                   width:var(--gramlot-toolbar-icon-size);height:var(--gramlot-toolbar-icon-size);font-size:var(--gramlot-toolbar-icon-size);line-height:1}
-                #control.toolbar-button.icon-only{--gramlot-button-icon-size:var(--gramlot-toolbar-icon-size)}
+                #control.toolbar-button.icon-only{--gramlot-button-icon-size:var(--gramlot-toolbar-icon-size);border:0;background:transparent}
+                :host(:not([data-menu-group-rows])) #control.toolbar-button.icon-only{
+                  min-height:max(calc(var(--gramlot-toolbar-icon-size) + 8px),var(--gramlot-touch-target,0px));padding-block:3px}
+                #control.toolbar-button.icon-only:hover:not(:disabled){background:color-mix(in srgb,currentColor 17%,transparent)}
+                #control.toolbar-button.icon-only:is([aria-checked=true],[aria-expanded=true]){background:var(--gramlot-selected,Highlight)}
+                @media(forced-colors:active){#control.toolbar-button.icon-only{background:ButtonFace;border:1px solid ButtonText}#control.toolbar-button.icon-only[aria-checked=true]{background:Highlight;color:HighlightText}}
+                :host button.toolbar-button:not([aria-checked=true]):not([aria-expanded=true]) .icon img{color-scheme:var(--gramlot-toolbar-icon-scheme,inherit)}
+                .icon{position:relative;color:var(--gramlot-toolbar-icon-color,inherit)}
+                .menu-caption{opacity:var(--gramlot-icon-opacity,1)}
+                .icon[data-badge]::after{content:attr(data-badge);position:absolute;inset-block-start:-.3em;inset-inline-end:-.6em;
+                  min-width:1.3em;padding:0 .22em;box-sizing:border-box;border-radius:1em;text-align:center;font:600 10px/1.3 system-ui;
+                  background:var(--gramlot-icon-badge-background,var(--gramlot-tab-badge-background,var(--gramlot-brand-blue,#3766b5)));color:var(--gramlot-tab-badge-color,white);pointer-events:none}
                 :host button.toolbar-button .icon:empty{display:none}
                 :host button.toolbar-button:hover:not(:disabled){background:color-mix(in srgb,currentColor 10%,transparent)}
-                :host button.toolbar-button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}
+                :host button.toolbar-button:focus-visible{outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-1px}
                 :host button.toolbar-button[aria-checked=true],:host button.toolbar-button[aria-expanded=true]{background:var(--gramlot-selected,color-mix(in srgb,currentColor 14%,transparent))}
                 :host button.toolbar-button:disabled{opacity:.45;cursor:default}
                 :host button.toolbar-below{flex-direction:column;gap:3px;min-width:54px}
                 :host button.toolbar-below .menu-caption{font-size:11px;line-height:1.2}
                 :host button.toolbar-tooltip .menu-caption{display:none}
                 :host button.toolbar-button .menu-check{display:none}
-                :host button.toolbar-tooltip .menu-arrow{position:static;flex:0 0 8px;margin-inline-start:2px;font-size:12px;line-height:1}
-                :host button.toolbar-below .menu-arrow{position:absolute;inset:4px 3px auto auto;font-size:12px}`;
+                :host button.toolbar-button .icon > .menu-arrow{position:absolute;right:0;bottom:1px;
+                  width:0;height:0;border-inline:4px solid transparent;border-top:5px solid currentColor;
+                  filter:drop-shadow(0 0 1px var(--gramlot-field-background,Canvas));font-size:0;pointer-events:none}`;
             style.textContent+=`
                 :host([role=group]){display:block;min-width:0}
-                :host([role=group]) .control-box{display:none}
+                :host([role=group]) .control-box,:host([role=separator]) .control-box,:host([data-menu-expanded]) .control-box{display:none}
                 .menu-group{display:flex;align-items:center;gap:var(--gramlot-toolbar-gap,4px);flex-wrap:nowrap}
                 .menu-group ::slotted(*){flex-shrink:0}
                 .menu-group[hidden]{display:none}
@@ -270,11 +296,10 @@ export function menuLine(Base) {
             });
             this.addEventListener('pointerleave',()=>clearTimeout(this.#hover));
         }
-        get menuOwner() { return this.parentElement?.closest('gramlot-menu') ?? null; }
+        get menuOwner() { return containingMenu(this); }
         get submenu() { return [...this.children].map(labelboxContent).find(child=>child?.localName==='gramlot-menu') ?? null; }
         get entryCaption() { return this.parameters.caption ?? this.#registry?.label ?? ''; }
-        get entryIcon() { return this.parameters.icon || this.parameters.iconSrc ? this.parameters.icon : this.#registry?.icon; }
-        get entryIconSrc() { return this.parameters.icon || this.parameters.iconSrc ? this.parameters.iconSrc : this.#registry?.iconSrc; }
+        get entryIcon() { return this.parameters.icon || this.#registry?.icon; }
         get occurrence() { return this.parameters.code ?? this.sourceLabel; }
         setCommandDefinition(definition, sourceLabel) {
             this.#registry=definition; this.sourceLabel=sourceLabel; this.#render();
@@ -282,14 +307,18 @@ export function menuLine(Base) {
         projectAttributes(attrs,adapt) {
             const rest=super.projectAttributes(attrs,adapt);
             this.#accessibleLabel=attrs['aria-label'];
-            if(this.parameters.iconSize!=null&&(!Number.isFinite(this.parameters.iconSize)||this.parameters.iconSize<=0))throw new TypeError('menuline iconSize must be positive');
+            if(this.parameters.icon_size!=null&&(!Number.isFinite(this.parameters.icon_size)||this.parameters.icon_size<=0))throw new TypeError('menuline icon_size must be positive');
+            if (this.parameters.expandInBar != null && !Number.isFinite(this.parameters.expandInBar)) throw new TypeError('menuline expandInBar must be finite');
             this.#authoredDisabled=Boolean(this.parameters.disabled);
-            this.#render(); this.menuOwner?.refreshItems(); this.menuOwner?.overflow.schedule(); return rest;
+            this.#render(); this.menuOwner?.refreshItems(); const owner = this.menuOwner;
+            owner?.overflow.schedule();
+            if (owner && !owner.permanent) owner.parentMenu?.overflow.schedule();
+            return projectToolbarIconStyle(this, rest);
         }
         #render() {
             const separator=[...this.childNodes].filter(node=>node.nodeType===3)
                 .map(node=>node.textContent).join('').trim()==='-' && !this.parameters.command;
-            this.setAttribute('role',this.parameters.group?'group':separator?'separator':this.parameters.checked==null?'menuitem':'menuitemcheckbox');
+            this.setAttribute('role',this.hasAttribute('data-menu-expanded')?'presentation':this.parameters.group?'group':separator?'separator':this.parameters.checked==null?'menuitem':'menuitemcheckbox');
             this.#group.hidden=!this.parameters.group;
             this.setAttribute('aria-disabled',String(this.#authoredDisabled));
             if (this.parameters.checked!=null) {
@@ -299,10 +328,14 @@ export function menuLine(Base) {
             this.#check.textContent=this.parameters.checked ? '✓':'';
             this.#caption.textContent=this.parameters.command && !this.#registry ? '???':this.entryCaption;
             this.caption.hidden=true;
-            this.renderIcon(this.entryIcon, this.entryIconSrc);
+            this.renderIcon(this.entryIcon);
+            const badge = this.parameters.badge;
+            if (badge == null || badge === '') this.icon.removeAttribute('data-badge');
+            else this.icon.dataset.badge = String(badge);
+            this.icon.style.setProperty('--gramlot-icon-badge-background', this.parameters.badge_color ?? '');
             const tooltip=this.parameters.tooltip ?? this.#registry?.tooltip ?? this.entryCaption;
-            this.control.title=tooltip;
-            this.control.setAttribute('aria-label',this.#accessibleLabel ?? (this.entryCaption || tooltip));
+            const label = this.#accessibleLabel ?? (this.entryCaption || tooltip);
+            this.control.setAttribute('aria-label', this.icon.hasAttribute('data-badge') ? label + ' ' + badge : label);
             if (this.submenu) this.control.setAttribute('aria-haspopup','menu');
             else this.control.removeAttribute('aria-haspopup');
             this.refreshAvailability();
@@ -316,18 +349,26 @@ export function menuLine(Base) {
                 }
                 return owner?.parameters[name];
             };
+            const tooltipOwner = this.closest('gramlot-menu')?.closest('gramlot-menu[role=toolbar]');
+            const showTooltip = owner?.parameters.showTooltip ?? tooltipOwner?.parameters.showTooltip ?? true;
+            this.control.title = showTooltip ? (this.parameters.tooltip ?? this.#registry?.tooltip ?? this.entryCaption) : '';
             const toolbar=Boolean(owner?.permanent && !popup);
             const labelPosition=inherited('labelPosition');
-            this.control.classList.toggle('toolbar-button',toolbar);
+            const standardButton = toolbar && this.classList.contains('button--standard');
+            this.control.classList.toggle('standard-button', standardButton);
+            this.control.classList.toggle('toolbar-button',toolbar && !standardButton);
             this.control.classList.toggle('toolbar-below',toolbar && labelPosition==='below');
             this.control.classList.toggle('toolbar-tooltip',toolbar && labelPosition==='tooltip');
-            if(toolbar)this.control.style.setProperty('--gramlot-toolbar-icon-size',`${inherited('iconSize')}px`);
+            if(toolbar)this.control.style.setProperty('--gramlot-toolbar-icon-size',`${inherited('icon_size')}px`);
             else this.control.style.removeProperty('--gramlot-toolbar-icon-size');
             this.toggleAttribute('data-menu-group-rows',Boolean(popup || owner?.parameters.orientation==='vertical'));
             this.control.classList.toggle('menu-row', popup);
-            this.#arrow.textContent = this.submenu ? (toolbar && labelPosition==='tooltip' ? '⌄' : popup || owner?.parameters.orientation==='vertical' ? '›' : '▾') : '';
+            this.#arrow.textContent = this.submenu ? (popup ? '›' : '▾') : '';
+            const arrowParent = toolbar && this.submenu && (this.entryIcon || this.entryIconSrc) ? this.icon : this.control;
+            if (this.#arrow.parentNode !== arrowParent) arrowParent.append(this.#arrow);
             const disabled=this.#authoredDisabled || this.getAttribute('role')==='separator'
                 || Boolean(this.parameters.command && !this.#registry)
+                || Boolean(this.parentElement?.closest('gramlot-menu-line[data-menu-expanded]')?.disabled)
                 || ['loading','error'].includes(owner?.status)
                 || Boolean(this.closest('gramlot-drop-down-button')?.parameters.disabled);
             if(this.control.disabled!==disabled)this.control.disabled=disabled;
@@ -336,6 +377,23 @@ export function menuLine(Base) {
         get disabled() {
             for(let p=this.parentElement;p && p!==this.menuOwner;p=p.parentElement)if(p.localName==='gramlot-menu-line' && p.parameters.disabled)return true;
             return this.control.disabled || Boolean(this.closest('gramlot-drop-down-button')?.parameters.disabled); }
+        showInBar(expanded, orientation) {
+            const submenu = this.submenu;
+            this.toggleAttribute('data-menu-expanded', expanded);
+            if (expanded) {
+                submenu.setAttribute('data-menu-inline', orientation);
+                this.setAttribute('role', 'presentation');
+                submenu.setAttribute('role', 'group');
+            } else {
+                submenu?.removeAttribute('data-menu-inline');
+                submenu?.setAttribute('role', 'menu');
+                this.setAttribute('role', this.parameters.checked == null ? 'menuitem' : 'menuitemcheckbox');
+            }
+            const owner = expanded ? this.menuOwner : submenu;
+            for (const child of submenu?.querySelectorAll('gramlot-menu-line') ?? []) {
+                if (child.menuOwner === owner) child.refreshAvailability();
+            }
+        }
         set disabled(value) { this.control.disabled=Boolean(value); }
         attachCommand() { this.#render(); }
         releaseCommand() { clearTimeout(this.#hover); this.submenu?.close(false); }

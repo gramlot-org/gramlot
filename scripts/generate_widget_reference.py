@@ -41,6 +41,8 @@ DESCRIPTIONS = {
  'radioButtonText': 'A group of local radio choices storing one option code.',
  'colorpicker': 'Browser color input, with a bound color value.',
  'horizontalSlider': 'A bounded numeric range displayed horizontally.',
+ 'knob': 'Edit a bounded number by rotating a dial through a 270-degree arc.',
+ 'starRating': 'Choose a whole-number rating by clicking or dragging across a configurable row of stars.',
  'verticalSlider': 'A bounded numeric range displayed vertically.',
  'numberTextBox': 'Locale-aware numeric editing; Data keeps the declared numeric type.',
  'dateTextBox': 'Civil date editing with an optional calendar popup.',
@@ -128,7 +130,7 @@ FAMILIES = {
     'Text fields': ('textbox', 'passwordbox', 'textBoxArea'),
     'Choices and selectors': ('checkbox', 'radioButton', 'radioButtonText', 'checkBoxText',
                               'colorpicker', 'filteringSelect', 'callbackSelect', 'comboBox', 'dbSelect', 'dbComboBox'),
-    'Numbers, dates and time': ('numberTextBox', 'horizontalSlider', 'verticalSlider',
+    'Numbers, dates and time': ('numberTextBox', 'horizontalSlider', 'verticalSlider', 'knob', 'starRating',
                               'dateTextBox', 'dateCalendar', 'timeTextBox'),
     'Buttons, menus and toolbars': ('button', 'toggleButton', 'dropDownButton', 'menu', 'menuline', 'spacer'),
     'Forms and containers': ('editingStatus', 'formlet', 'groupBox', 'contentPane', 'borderContainer', 'framePane', 'stackContainer', 'tabContainer', 'trayPane', 'transformPane'),
@@ -149,8 +151,8 @@ SHARED = {
                    'See [Validation rules, callbacks and messages](105-components.md#gc-105-076). '
                    'Rule conditions and messages use the documented _if, _iswarning, _error and _warning suffixes. '
                    'For example: root.textbox(value="^customer.email", lbl="Email", validate_email=True).'),
-    'icons': ('Icons and label presentation', 'icon holds text or an emoji; iconSrc loads an image such as SVG. '
-              'iconSize sizes the icon; labelPosition controls label presentation on menus and toolbars. '
+    'icons': ('Icons and label presentation', 'icon resolves a registered name or loads an image asset such as SVG. '
+              'icon_size sizes the icon; labelPosition controls label presentation on menus and toolbars. '
               'See [Menus and toolbars](350-menus-toolbars-and-windows.md).'),
     'formatting': ('Locale and formatting', 'Data retains its typed value; locale and format affect presentation '
                    'and parsing. workdate supplies date-editing context. See [Typed controls](105-components.md#gc-105-040).'),
@@ -170,7 +172,7 @@ def shared_group(widget, parameter):
     if parameter in ('disabled', 'readonly', 'live'): return 'state'
     if parameter in ('lbl', 'lbl_position'): return 'labels'
     if parameter == 'placeholder': return 'placeholder'
-    if parameter in ('icon', 'iconSrc', 'iconSize', 'labelPosition'): return 'icons'
+    if parameter in ('icon', 'icon', 'icon_size', 'labelPosition'): return 'icons'
     if parameter in ('locale', 'format', 'workdate'): return 'formatting'
     if widget in ('dialog', 'floatingPane'): return 'windows'
     if widget in ('borderContainer', 'framePane') and parameter in ('design', 'persist'): return 'regions'
@@ -275,6 +277,7 @@ connects these controls to runnable lessons and screenshots.
     stable = {'textbox': 'gc-345-015', 'passwordbox': 'gc-345-035', 'textBoxArea': 'gc-345-030', 'checkbox': 'gc-345-020', 'radioButton': 'gc-345-040', 'radioButtonText': 'gc-345-025', 'checkBoxText': 'gc-345-100', 'colorpicker': 'gc-345-045', 'filteringSelect': 'gc-345-075', 'callbackSelect': 'gc-345-080', 'comboBox': 'gc-345-085', 'dbSelect': 'gc-345-090', 'dbComboBox': 'gc-345-095', 'numberTextBox': 'gc-345-060', 'horizontalSlider': 'gc-345-050', 'verticalSlider': 'gc-345-055', 'dateTextBox': 'gc-345-065', 'dateCalendar': 'gc-345-105', 'timeTextBox': 'gc-345-070', 'button': 'gc-345-110', 'toggleButton': 'gc-345-115', 'dropDownButton': 'gc-345-120', 'menu': 'gc-345-125', 'menuline': 'gc-345-130', 'spacer': 'gc-345-135', 'formlet': 'gc-345-155', 'groupBox': 'gc-345-160', 'contentPane': 'gc-345-165', 'borderContainer': 'gc-345-170', 'framePane': 'gc-345-150', 'stackContainer': 'gc-345-175', 'tabContainer': 'gc-345-180', 'dialog': 'gc-345-140', 'floatingPane': 'gc-345-145', 'tree': 'gc-345-185', 'codeMirror': 'gc-345-190', 'htmlEditor': 'gc-345-195', 'htmlPreview': 'gc-345-200', 'markdownEditor': 'gc-345-205', 'markdownPreview': 'gc-345-210', 'typstPreview': 'gc-345-215', 'trayPane': 'gc-345-405', 'transformPane': 'gc-345-410', 'uploader': 'gc-345-340', 'imageUploader': 'gc-345-345', 'attachmentManager': 'gc-345-350', 'editingStatus': 'gc-345-355', 'rowActions': 'gc-345-360'}
     stable.update(grid='gc-345-365', searchBox='gc-345-370', chatMessages='gc-345-375',
                   grouplet='gc-345-380', groupletCard='gc-345-385')
+    stable.update(knob='gc-345-645', starRating='gc-345-650')
     stable['gauge'] = 'gc-345-500'
     stable['terminal'] = 'gc-345-270'
     stable.update({name: f'gc-345-{505 + index * 5}' for index, name in enumerate(chart_types)})
@@ -353,6 +356,10 @@ connects these controls to runnable lessons and screenshots.
                     f'\nCollection: **{name}**. Browser element: `{element["_meta"]["render_tag"]}`.\n',
                     f'[{caption}]({guide}).\n']
             brief += [heading, f'Collection: {name}. {descriptions[key]}\n']
+            if len(collections) == 1 and key in ('horizontalSlider', 'verticalSlider'):
+                hint = 'Use `thin=True` for a two-pixel track and `showValue=True` to display the current number at the thumb during dragging or keyboard adjustments. Both options accept read bindings and default to false. The label follows the native input value even when `live=False` commits Data on release. A horizontal slider places it above the thumb and a vertical slider beside it. Choose a step such as 0.25 when the user needs to stop at 3.75.'
+                out.append('\n' + hint + '\n')
+                brief.append('\n' + hint + '\n')
             evidence = f"\n[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-{key.lower()}).\n"
             out.append(evidence)
             brief.append(evidence)

@@ -1,5 +1,45 @@
 # 070 · Release and current development status
 
+**2026-11-30 · Invoice grid cached-fetch trial.** Chromium compared the Python cached-selection lesson with an isolated Rust PageStore using Asqueel on the same 2,137-row PostgreSQL fixture. Scrolling requested 200 rows at offsets 0, 1000, 1937 and 0. All four windows matched in row order, IDs, customer names, quantities, dates and prices. The last invoice was visible and returning to the top restored the first window. The Rust trial exercised scrolling only. Server-side search and reordering of an existing snapshot, and cleanup by page owner, remain open in Asqueel Rust. The shared Rust gallery still serves the resident invoice-grid lesson.
+
+**2026-11-30 · Rust gallery customer selector.** The Rust gallery, its host and Asqueel resolve one registry build of genro-bag. The gallery builds the prefix and substring predicates with bound parameters. On a private PostgreSQL fixture all 25 HTTP responses matched the Python provider. Chromium showed the same ordered options on the Python and Rust pages for six searches, including literal percent and underscore, and the same bound customer fields after selection. The multi-select and all nine invoice grid limits passed the Python comparison.
+
+**2026-11-30 · Local 0.4.0 candidate refreshed.** The source archive with SHA-256 `724e002d2b55395b04bd5278628fff244680635e65c8dc4dee10638db6c8f6cc` includes the confirmation runtime, the Base controller and Advanced customer record lessons in all three languages, their authoring guide and the changelog. All three clean-040 images were rebuilt from the extracted archive. The complete Docker qualification passed against fresh PostgreSQL 17, including the confirmed record request on each backend. Separate browser checks exercised the Base confirmation on all three. The two focused runtime suites passed 24 tests. Publication remains deferred.
+
+**2026-11-30 · Confirm a customer record RPC.** Advanced DB Record uses the native database selector caption in both confirmation texts and reads the selected record by ID. Chromium verified two distinct customers on the Python, JavaScript and Rust images against the same PostgreSQL fixture. Cancel preserved the displayed record and sent zero record lookups. Confirm sent exactly one lookup per customer.
+
+**2026-11-30 · Provider confirmation text.** Controller and RPC confirmations interpolate named arguments in the title and message when opened. Existing Data pointers remain live. The focused runtime suites passed 24 tests. The local Python Base lesson verified editing the recipient and confirming the displayed greeting in Chromium.
+
+**2026-11-30 · Local clean image qualification.** An isolated Linux build produced all three gallery images from a source archive, including the Rust build script and configuration grammar for Asqueel. The separate clean-040 tags passed the local PostgreSQL 17 fixture suite for Base, Advanced, Chart and Asqueel. The qualification client loads the candidate Python package for tree resolver decoding. The PageStore family check now waits for the requested record before asserting its final status. The tested archive is local. The remote examples branches do not yet contain the gallery Dockerfiles. An independent CI checkout, release versioning and final acceptance remain open.
+
+**2026-11-29 · Asqueel model and record trees.** The three local Docker galleries now expose three Asqueel lessons in the same order. The model lesson uses the Kajenn relation tree on Python and native JavaScript and Rust implementations for the invoice model. The record lesson opens with 25 customers and loads invoices, lines and products on expansion with read-only queries. Chromium verified both trees and the native Code tab on all three servers. The record endpoints returned matching ordered results on Invoice XL and on the PostgreSQL fixture.
+
+**2026-11-29 · Fourth gallery on local Docker.** Asqueel opens a read-only invoice-relations lesson. The Advanced catalogue groups its five PostgreSQL examples under DB Select, DB Selection, DB Record and Grid, alongside seven service lessons. The workspace uses the Asqueel project SVG. The shared catalogue determines navigation order. Python, JavaScript and Rust returned identical typed results for all six database lessons on Invoice XL and the synthetic fixture. Chromium exercised customer selection and clearing, the related grid and native-language Code tabs. The Rust image used a clean copy of the local Asqueel Rust develop branch because the working copy was undergoing changes. Publication remains deferred.
+
+**2026-11-29 · Gallery navigation.** The local Python Base mount now leaves the PageStore channel to Advanced, which fixes the blank screen when switching from Base within the retained workspace. The gallery switcher uses native icon captions on desktop and mobile. Base exposes 15 top-level lesson families, keeps the 148 lessons and their introductions, and indents child levels by 8 px. Features now provides entry lessons and task-specific guides for each catalogue. Feature links resolve by catalogue keys and lesson folders across backend mounts. The browser qualification starts from Base and visits the other catalogues, opens lessons through Features, and checks that the Base search survives the round trip.
+
+**2026-11-29 · Gallery image qualification and local source editing.** The examples repository owns the three candidate image builds, a single Compose configuration, and the manual read-only GitHub Actions workflow. Its isolated PostgreSQL 17 fixture generates eight states, 409 customers, 600 invoices and 1,200 lines without external customer data. The local gallery test exercises Base order, Advanced order and native Code tabs, Chart, PageStore and typed selector/grid parity. Chromium confirmed native Python editing in a disposable workspace, including save, preview refresh, read-only comparison tabs, restore and disabled mode. Node's lesson Code tab remains read-only even with remoteEdit; its Visual Editor has a separate file-editing contract. Rust displays compiled sources and requires a rebuild. The hosted workflow requires readable candidate revisions, including the Rust server, Asqueel Rust and Bag Rust repositories. The owner requested local operation only.
+
+**2026-11-29 · Local Docker qualification.** PostgreSQL 17 serves a private Docker copy of Invoice XL with 410,429 invoice rows and separate read-only logins. The Python, Node and Rust containers returned identical RPC results for eight states, ten filtered customers, an ID lookup, 402 Victoria customers and ordered grids of 100 and 1,000 rows across all ten fields. Chromium exercised the selectors and changed the grid limit on all three. Base showed the same 148 lessons in the same order. Advanced showed the same ten lessons with native Code selected, and all four PageStore interaction tests passed on each server. All 48 Chart cases passed, including runtime and CSS fingerprints and a theme change on the open Gauges lesson. External AI provider calls were outside this verification. The owner deferred public deployment.
+
+**2026-11-29 · Public Advanced PostgreSQL preparation.** The Python launcher stages the two selectors and invoice grid with the site's configured read-only service for `test_invoice_pg_xl`. Candidate Python and Node RPCs returned identical ordered selector results and invoice values and types on the same XL dataset. The public Python gallery and the Node candidate also matched on 8 states, 10 filtered customers, an ID lookup, 402 multiple-selection entries and 100 invoice rows. At the time of verification the public Advanced mounts and Node's corresponding database lesson URLs returned 404. The cluster-side reader and final public-to-public verification are pending access to the private administration network.
+
+**2026-11-29 · Local 0.4 qualification and public database configuration.** The examples suites passed 167 Python and 452 Node tests. Base has 148 native lessons in each language and all 444 page starts were checked in Chromium. The microphone lesson uses shared initial Data. Toolbar and visual editor Source parity, including XML composition, passed. Chart passed all 48 browser cases, including the shared runtime and theme change on an open gauge. Advanced passed its ten-entry order and Code-language check on all three hosts. The standard Rust gallery build succeeded. The Node deployment configuration now targets `test_invoice_pg_xl` with a dedicated reader and separate password file; its selectors and joined invoice query passed on an isolated PostgreSQL 17 instance, and 37 deployment configuration tests passed. Before a public candidate, provision the Node reader, point the Python Advanced mount at the configured public database, and verify the candidate packages and three servers in a clean installation. Rust currently builds from sibling source checkouts. Package publication and live deployment require separate acceptance.
+
+**2026-11-29 · Advanced gallery, local 0.4 development.** Python, JavaScript and Rust use the ordered manifest in `gramlot-examples/src/gramlot_examples/advanced_gallery/catalogs.json`. The gallery has three PostgreSQL lessons, four PageStore lessons, Echo and two AI lessons. The browser parity test walks the navigation tree on each server and checks each lesson’s language tabs and native selection. All three hosts passed. The four PageStore lessons also passed their functional browser checks on each backend, including cross-page delivery, child windows and comparison of the displayed source files. Live PostgreSQL checks covered both selectors and the grid on each backend. Echo passed on all three, including independent interactive replies and conversation reset. The new JavaScript AI pages were tested with simulated providers, including a real WebSocket exchange and a validated edit in the visual editor. Release acceptance and public deployment remain open.
+
+**2026-11-29 · Base gallery inputs and icon commands, local development.** The rotary knob, adjustable star rating and shared toolbar icon lessons have complete Python, JavaScript and Rust sources. The icon section includes a minimal selection bar and the full 73-SVG catalogue. Chromium and WebKit verified the three language tabs, running language selection, numeric and rating bindings, command selection and toolbar zoom on all three hosts. GC-095, GC-350 and the agent discovery guide describe the native authoring patterns.
+
+**2026-11-29 · Rating scale and keyboard focus, local development.** A positive integer `max` sets the number of stars (default five). Changing the bound maximum updates the current control and clamps the vote. Chromium and WebKit verified ten stars, reduction to one, pointer interaction without a focus ring, and the one-pixel keyboard outline in dark mode. Base uses the palette action color for focus in both system and explicit dark modes.
+
+**2026-11-29 · Rotary knob and five-star rating, local development.** Both controls belong to Inputs. Chromium and WebKit verified clicking, dragging and keyboard changes on the Python preview, including live updates on a shared Data path and a fractional dial stop at 3.75.
+
+**2026-11-29 · Slider presentation and toolbar zoom, local development.** Both range orientations support independent thin and thumb-value options. Chromium and WebKit verified all four combinations horizontally, a drag to 3.75 on each axis with deferred Data commit, and live zoom, autofocus and Escape in the native toolbar catalogue on Python, JavaScript and Rust. The zoom starts at 80% and changes the preview scale. The focused component and binding suites passed 76 tests.
+
+**2026-11-29 · Base toolbar catalogue, development preview.** The three native lessons share a navigation entry, initial Data and native-language Code selection. Chromium and WebKit verified the single separator between two top toolbars, the filled downward popup mark overlapping the lower-right corner of horizontal and vertical icons, command selection, and the three language tabs on Python, JavaScript and Rust. At the 24 px toolbar setting, both browser engines verified matching 40% opacity on the icon and caption and on the caption in overflow on all three hosts. The library includes four directional panel icons and 73 SVGs in total. GC-350 links the transferable themes, SVGs and authoring skill. Rust preview used the PostgreSQL UUID Cargo feature.
+
+**2026-11-29 · Resumable uploads in development.** Python ASGI, Node/Bun, the JS Worker and Rust accept ordered 256 KiB blocks and expose the confirmed byte offset. In Chromium the Python and Rust chat lessons recovered a lost acknowledgement across a PageStore socket reconnection, sent file references through the binder and served a byte-identical image to the page owner. Rust also displayed the provider fixture’s generated images and completed the VisualEditor interaction. Node and Bun verified an unchanged SHA-256 digest, and the local HTML export uploaded over 5 MiB in Chromium and WebKit. [Protocol and page lifetime](230-server-protocol.md#gc-230-uploader-preview).
+
 **Runtime build plugins export (2026-11-15, branch fix/runtime-build-plugins):** owner "vai così". gramlot-serverless 0.3.31 failed on 0.3.38 (no loader for the CSS of xterm, jodit, uPlot): the package entry now imports every standard collection and the serverless bundle had no library plugin. `absentPackagePlugin` and `libraryPlugin` move to `js/src/build-plugins.js`, export `@gramlot/gramlot/build-plugins` (GC-225 2026-11-15). Test `js/tests/build-plugins.test.js`: a host bundle of the package entry with the plugins keeps every library external; without the library plugin it fails on CSS. gramlot-serverless applies the plugins and resolves `@gramlot/libraries/<name>` in its exports (separate session).
 
 **Inside Gramlot preview (2026-11-09):** The owner placed this guide after the home and before The Gramlot family, requested a public documentation gallery, confirmed `sourceFiles` for read-only companion tabs, and selected the existing static export system for the manual examples (“Ok, usiamo lo stesso sistema statico per gli esempi della documentazione e poi pubblichiamo Inside Gramlot su Read the Docs”). Python and JavaScript gallery examples and companion tabs are locally verified. Hosted cross-site iframes cannot use the SameSite=Lax owner cookie; the approved static exports avoid the server session and have been checked in a cross-site browser preview, including recalculation. Publication and public verification remain pending; no package or deployment has been published for this work. Owner requested light interactive examples with bounded fields and margins, plus code without horizontal scrolling (2026-11-10); local browser binding and documentation checks pass. Owner approved documentation-owned Python examples and TYTX generation on 2026-11-10; integration is implemented and locally verified: the Sphinx build, link/anchor checks, the single triangle formula and independent multiple triangles pass without gramlot-examples. Read the Docs preview and publication remain pending.
@@ -21117,3 +21157,289 @@ Owner clarification, 2026-11-26: tabBar lists only docked visible panels in
 the strip and overflow menu. Chromium and WebKit verified collapse with one
 docked tab, restoration in reordered position, and iframe draft retention.
 The two-lesson local gallery check also passed.
+
+<a id="gc-070-index-theme-qualification"></a>
+
+### 2026-11-27 · Reusable index and widget appearance
+
+The development IndexPage supplies the header, project logo, navigation rail,
+icons and Settings form in Python and JavaScript. Gallery and Chart extend
+these controls. Theme selection applies to retained and newly opened Gramlot
+documents. Top-level indices can share a named theme group on the same origin.
+The default scope is the index path.
+
+Chromium and WebKit qualified a Kajenn SPA with three normally served pages
+and a second browser tab. An edited customer name and the original document
+survived theme changes. The Orders page also declared the Joanna theme and a
+project style. Opened directly, it used Joanna. Framed, it followed the index
+back to Base and retained its project style. On the two-gallery host, both browsers qualified changes
+from the parent, a nested index and an independent browser tab. Seven documents
+were compared with computed CSS. A hidden grid retained an uncommitted numeric
+edit. The combined JavaScript host also passed the gallery check in Chromium.
+
+The widget qualification covered ten appearance/mode combinations. Grid
+selection, Drawing text editing and selection, the FrameGrid Chart icon,
+the Jodit URL field, Typst PDF links and five ECharts 3D tooltips were checked.
+The two builders use the same Chart SVG.
+
+Rust gallery integration requires the XML-capable runtime. The current
+development runtime by itself cannot open the Rust server’s XML Source.
+A separate local qualification combined the theme change with the existing
+XML-capable runtime and retained an edited value across two Rust lessons.
+The Rust examples checkout contains three Chart pages in the main gallery.
+The specialized Chart gallery has no Rust lesson sources or dedicated mount.
+That gallery and integration of the XML work into the release remain open. A separate existing gallery lesson, Streaming sine waves,
+fails both the explicit-setter rule and Python/JavaScript sample-data parity.
+These checks qualify local development work. Release acceptance is pending.
+
+The Python preview now mounts Advanced gallery at `/advanced_gallery/` and
+links it from the main index. A browser check opened the Echo lesson through
+its navigation tree and received both a text echo and an interactive Source
+reply over WebSocket. The catalogue also includes PageStore and AI lessons.
+
+The local Python index now opens Base, Avanzati and Chart from one gallery
+selector. Chromium and WebKit verified that switching retains an in-progress
+grid edit and an Echo chat draft, that the direct Chart URL can switch to Base
+on a phone-sized viewport, and that theme changes reach already open galleries,
+lessons and separate browser tabs. Owner visual acceptance is pending.
+
+The Python gallery now owns one command bar in the outer Gramlot framePane.
+Switching catalogues, including the Chart introduction link back to Base,
+retains the top-level document, command bar, lesson frames and drafts.
+The same bar moves from left to bottom in a narrow portrait viewport.
+Inspector and Settings target the selected catalogue. Logout uses Kajenn's
+session logout route when the host supplies a signed-in identity.
+
+The hosted Python index has three direct toolbar icons in the order Base, Chart, Advanced. Each selects its corresponding contentPane in the central stackContainer.
+
+The hosted index places Navigation first below the header and keeps its phone toolbar at the bottom. Catalogue sidebars show a search field and mark top-level directories with the tree’s native labelClass.
+
+Hosted gallery tree sections display left-aligned small-caps captions with the standard folder icon and disclosure arrow. The gallery binds the native tree autoCollapse option to a saved preference. The existing section introduction, nested folders, search and lesson selection use the same navigation paths.
+
+Tab labels now provide drag-out and Shift+Enter detachment. A single detachable tab remains visible in tabBar mode.
+
+On 2026-11-28 the local JavaScript and Rust galleries adopted the language tabs in Code. All 144 common JavaScript lessons expose their Python and Rust sources. In browser checks on both hosts, Drawers selected the running language first and retained an edited value across source changes.
+
+The local Rust server now mounts the dedicated Chart catalogue at /chart_gallery/ using the Rust gallery index. Its five shared lessons run native Rust recipes with Python and JavaScript source tabs. All five charts rendered in Chromium and WebKit. At this stage eleven chart-type lessons were Python-only. The gallery constrains the application viewport and sizes the CodeMirror label box to its pane. In narrow-window checks the code panes scrolled independently of the document.
+
+
+On 2026-11-28 the hosted 0.4 previews adopted the shared Base, Advanced and Chart
+workspace. A recursive index comparison found the same 144 Base lessons and 16
+Chart lessons, with matching keys, titles and ordering in Python, Node and Rust.
+The Chart mounts consume one manifest. All 48 host/lesson combinations opened
+through the index and rendered their charts in Chromium. Code exposes Python,
+JavaScript and Rust in that order and selects the running language. The Gauges
+editor scrolled inside its own pane at 430 × 585 on all hosts. The workspace
+retained lesson state across catalogue switches. The 35 core tests for IndexPage
+and CodeMirror passed. The Advanced services still differ: the local Python
+catalogue has nine lessons, Node has none and Rust has five. No public release.
+
+### Local gallery runtime and XML, 2026-11-29
+
+The common browser runtime reads native Rust XML recipes. The Python, Node and
+Rust gallery workspaces, catalogue frames and native Gauges lessons load the
+same runtime bytes. The Rust index retains its Worker transport and imports the
+hosted runtime. The local servers returned identical copies of all nine theme
+and palette CSS files. Chromium and WebKit kept the original edited Gauges
+field while switching the open lesson from Base light to Mela dark through
+Settings. The core suite passed 2,137 tests, including nine XML tests.
+
+Focus review found a separate inconsistency. The Base theme assigns its dark
+focus color under a system media query but omits it from the explicit Dark
+rule. Choice editors use the control border for their inner outline. The owner
+is reviewing the desired widget behavior before implementation.
+
+### Isolated widget focus review, 2026-11-29
+
+The local Python focus lab exercises a Base light/dark candidate across native
+HTML and Gramlot controls, including all 20 inputs, selectors backed by the
+read-only Asqueel demo, grid, tree, menus, tabs and editors. A separate core
+build paints one additional pixel at the inner border, without changing the box.
+Chromium and WebKit preserved both the error border and the field geometry.
+The grid toolbar search is still skipped by Tab. The shared release theme awaits
+visual review of this candidate.
+
+<a id="gc-070-2580"></a>
+
+### Component choices in gallery pages, 2026-11-29
+
+The owner requires using the existing Gramlot component for each supported
+use case. GC-095 §170 and the agent instructions now carry the rule and its
+maintenance obligation. The guide builds with Sphinx and passes the public
+documentation checks. The Python focus trial uses native formlets for groups
+of fields and a native menu bar for commands. Chromium and WebKit verified
+four columns at 1280 px, one at 390 px and keyboard focus across theme changes.
+GE-015 §170 records the three-gallery review and its outstanding work.
+
+<a id="gc-070-2585"></a>
+
+### Applying the authoring guide to the 0.4 galleries, 2026-11-29
+
+The 34 lessons identified in GE-015 §170 and the Drawers reference have been
+revised. GC-095 §170 now illustrates native form state, a responsive chart
+next to its grid and field Data retained by a drawer. GE-015 §175 records
+the checks on Python, Node and Rust and the two Advanced chats available
+only in Python and Rust. The work is a local development preview.
+
+<a id="gc-070-2590"></a>
+
+### Shared toolbar icons and palette review, 2026-11-29
+
+The owner requested color trials, a reusable SVG library and guidance on menus
+and slotbars. GC-350 §§050–055 and GC-095 §170 cover command placement, icons,
+overflow and palette-based separators. The Python and JavaScript packages and
+the manual download contain the same 69 SVGs. A native catalogue exposes their
+names in seven families. Browser checks covered selection, hiding the labels,
+the View submenu and the 360-pixel phone layout on the local Python preview.
+
+In the Python gallery, the existing frameGrid toolbar retained its edited row
+and its dimensions in the three palettes in both modes on Chromium desktop.
+The toolbar and row surfaces were close in luminance. The grid header separated
+them. The grid Chart command still had a two-pixel internal keyboard outline.
+These observations cover the sampled widgets and Base geometry. The preview
+has not been published.
+
+<a id="gc-070-2595"></a>
+
+### Compact toolbar commands and retained palette checks, 2026-11-29
+
+The owner specified that buttons are identified by their background and that
+individually bordered form buttons are prohibited for toolbar commands. GC-095
+§170 records the authoring rule. The catalogue uses a vertical navigation menu
+and six horizontal command menus. On desktop its 20 px icons occupy 32 px
+controls. Native overflow keeps the commands accessible on a phone. The grid
+toolbar has a one-pixel control-colored divider. Chart's keyboard outline is
+one pixel inside its existing bounds.
+
+Local Python, JavaScript and Rust galleries retained six open lessons across
+Base, Advanced and Chart. Chromium and WebKit each passed three palettes in
+both modes on all hosts. Controls retained identity, edited values and PageStore
+mirrors. The gauge SVG changed color along with the fields. Computed colors
+for the sampled controls agreed across hosts after propagation. This covers
+the sampled lessons with Base geometry. Python used the separate workspace
+entry point and Node used a fresh preview to pick up the rebuilt runtime.
+
+<a id="gc-070-2600"></a>
+
+### Graphite toolbar catalogue and popup geometry, 2026-11-29
+
+The owner requested a continuous graphite toolbar, individual highlights on
+hover and selection, and lower horizontal bars on desktop. The catalogue now
+uses a shared graphite class. Desktop horizontal strips measure 28 CSS pixels
+with 18-pixel icons. The navigation rail keeps 20-pixel symbols. New and
+Navigate open native submenus. Their corner marks follow the opening direction
+and preserve the same icon centres and command footprints as adjacent actions.
+The manual and GC-095 §170 distinguish toolbar and push-button presentation.
+
+Chromium and WebKit verified the dark and light page modes, all 69 SVGs,
+keyboard opening and dismissal, mobile overflow and 44-pixel touch targets
+for the command and overflow opener. The native menu, grid and button suites
+passed 65 tests. The catalogue is served in the local preview.
+
+<a id="gc-070-2605"></a>
+
+### Compare horizontal toolbar heights, 2026-11-29
+
+The catalogue now offers the five desktop heights requested by the owner.
+One radioButtonText updates the six strips through the relative Data binding.
+The initial size is 28 px. The overflow opener follows the menu icon size.
+Chromium and WebKit measured all five actual strip heights and verified that
+the same command retained its identity, its submenu worked and the vertical
+rail retained its size. On touch the commands measured at least 44 px.
+
+<a id="gc-070-2610"></a>
+
+### Responsive toolbar submenus, 2026-11-29
+
+The local icon catalogue demonstrates `expandInBar` on Transfer (10) and Editing (20). Chromium and WebKit exercised narrowing and widening the window, the popup actions, keyboard navigation and the focused command folding into its opener. The menu and button suites passed 47 tests, including equal priorities and ordered tail overflow. The working preview is available for owner evaluation.
+
+<a id="gc-070-2615"></a>
+
+### Toolbar placement, badges and overflow — 2026-11-29
+
+The local catalogue supports five destinations per toolbar, independent hover and
+caption settings, icon paint and live numeric badges. Documents demonstrates a
+separator, a fixed 16 px gap and an elastic trailing action. The visible strip clips
+overflow and reserves the measured chevron before assigning the command suffix.
+Chromium and WebKit verified desktop widths from 320 to 1280 px and touch widths
+from 320 to 390 px, including Print in overflow, shared side placement, retained
+commands, label height, icon opacity, zero badges and spacing. The 87 menu,
+button, layout, border and frameGrid tests passed. Available for owner review.
+
+<a id="gc-070-2620"></a>
+
+### Python invoice galleries on Kajenn DB 0.1.1 — 2026-11-30
+
+The local Python image uses Kajenn DB 0.1.1 and Asqueel 0.10.0. Kajenn owns the session used by the read-only invoice lessons and their selectors. Seven PostgreSQL lesson checks matched the existing JavaScript and Rust images on the synthetic invoice fixture, including the 100- and 1,000-row grid and a full customer-to-product branch. Chromium exercised customer selection, grid updates, clearing the selection and both native trees. The separate cached-selection experiment retains its own session lifecycle. No package or image was published.
+
+The candidate README identifies the native Rust server, the four galleries, and local editing differences. The strict documentation build passed. Both core coverage uploads for GitHub Actions run 45442479786 were received but marked REPORT_EMPTY by Codecov. The candidate workflow runs both uploads in the core checkout, where codecov.yml resides. Public badge recovery remains unverified pending a new CI upload.
+
+<a id="gc-070-2625"></a>
+
+### Index sidebar tools, documentation icon and drawer cursor — 2026-11-30
+
+Python and JavaScript IndexPage authors can select and order sidebar commands using native menu-line attributes. The shared book icon is included in the Python, JavaScript and Rust toolbar catalogues. Drawer handles show a pointer on all four sides, and splitter dragging remains available. The Python and JavaScript index suites passed. Chromium and WebKit verified drawer toggling and resizing.
+
+<a id="gc-070-2630"></a>
+
+### Choice, upload and grid issues — 2026-11-30
+
+The local candidate addresses #119 (distinct pointer hover and keyboard target), #117 (localized upload drop zone, file limits, queue and progress) and #116 (localized row tools and optional per-row delete). Chromium and WebKit exercised all three controls. The local Python Docker gallery also passed a browser check on the three lesson routes. The GitHub issues remain open pending publication and review.
+
+
+### 2026-11-30 · Unified icon contract (0.4 working tree)
+
+`icon` names/assets, page-local `addIcon`, `iconslot`, and reactive `icon_size`,
+`icon_color`, `icon_opacity` are implemented and qualified together. Source envelopes carry
+page custom icon declarations. Gallery recipes migrate from `iconSrc` and glyph
+values. No package release or public deployment is implied.
+
+Icon verification: 214 targeted JavaScript tests pass after rebuilding the runtime,
+including widgets, toolbar overflow, tabs, trees, Source lifetime and bundle integrity.
+Python icon/server tests pass (18 unittest checks; 15 pytest checks with 8 subtests
+for icons, installable IndexPage and collections). Chrome verifies 20→40 px
+attribute-binding updates, color updates, heading and button slots without errors.
+A custom widget test supplies only `iconslot` and receives reactive icon projection.
+Gallery recipes and generated command collections are rebuilt from their sources.
+
+Final gallery verification: 173 checks pass for catalogue metadata, endpoint/fragment parity, layout parity and Python/JavaScript Source parity. The two migrated row-action/menu examples also pass their interactive checks. Prepared gallery collections verify after regeneration. The 0.4 changes remain local and unpublished.
+
+<a id="gc-070-2635"></a>
+
+### Base controls and Buttons lesson — 2026-11-30
+
+Base selectors use a distinct filled surface and an inset 1 px keyboard focus.
+The HTML and Gramlot command buttons, including confirmation actions, measure
+24 px on desktop and 44 px in touch mode in Chromium and WebKit. The Buttons
+lesson groups immediate and delayed actions, click counting, icons, a toggle,
+a split command and explicit HTML activation. The local Python gallery passed
+interactive checks for each command and a full comparison of its three Code
+tabs with the Python, JavaScript and Rust lesson sources.
+
+<a id="gc-070-2640"></a>
+
+### Teaching component families in Base — 2026-11-30
+
+Buttons, Sliders and Tree now consolidate eleven entries into three lessons.
+Menus and Toolbars and slotbars consolidate five entries into two lessons.
+Labels, Boxes and Icons each have an interactive lesson under a shared heading.
+All eight have native Python, JavaScript and Rust source. Local browser checks on
+the Python gallery exercised label placement, wrapper geometry, the icon catalogue,
+menu selection, toolbar placement and collapse, slider bindings, button variants
+and tree interactions. The other Base families still require editorial review.
+
+<a id="gc-070-2645"></a>
+
+### Gallery workspace welcome and navigation — 2026-11-30
+
+The Base welcome explains the four galleries and the lesson views. A writable
+Python catalogue also identifies its native editing mode. Vertical commands share
+one icon axis and tooltip captions. The book command opens the developer manual
+in a retained central pane. New sessions default to single-page lessons, with
+saved preferences taking precedence. Chromium verified the desktop icon centers
+and the developer manual loaded inside the local Python workspace.
+
+<a id="gc-070-2650"></a>
+### 2650 · Gallery readouts (2026-11-30)
+
+Tree row actions and grouped gallery readouts use native labels and formlets in the three sources. The Python Docker Tree lesson was exercised at 1200 and 390 CSS pixels, including row selection and an action on another row. The welcome page keeps its static gallery descriptions as a description list.

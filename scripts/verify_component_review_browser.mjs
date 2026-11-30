@@ -1,18 +1,19 @@
 /** Adversarial regression checks on current core sources, independent of a gallery/server adapter. */
+import {absentPackagePlugin, libraryPlugin} from '../js/src/build-plugins.js';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {build} from '../js/node_modules/esbuild/lib/main.js';
 
-const [entry] = process.argv.slice(2);
+const [entry, ...engines] = process.argv.slice(2);
 const playwright = await import(pathToFileURL(entry));
 const root = fileURLToPath(new URL('../', import.meta.url));
 const themes = {};
 for (const theme of ['gramlot-base', 'gramlot-compact', 'mimi', 'joanna']) {
     themes[theme] = await readFile(new URL(`../themes/${theme}/theme.css`, import.meta.url), 'utf8');
 }
-const bundle = await build({stdin: {resolveDir: root, contents: `
+const bundle = await build({plugins:[absentPackagePlugin,libraryPlugin], stdin: {resolveDir: root, contents: `
 import {Gramlot, GramlotBuilder} from './js/src/index.js';
 import inputs from './js/src/components/inputs.js';
 import layout from './js/src/components/layout.js';
@@ -42,8 +43,8 @@ const server = createServer((request,response) => {
 await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
 let browser;
 try {
-    for (const engine of ['chromium','webkit']) {
-        browser = await playwright[engine].launch({headless:true});
+    for (const engine of engines.length ? engines : ['chromium','webkit']) {
+        browser = await playwright[engine].launch({headless:true, executablePath:engine === 'chromium' ? process.env.CHROME : undefined});
         const page = await browser.newPage({viewport:{width:900,height:850}}), errors=[];
         page.on('pageerror', e => errors.push(e.message));
         await page.goto(`http://127.0.0.1:${server.address().port}`);
@@ -107,7 +108,37 @@ try {
         assert.equal(await page.locator('#invalid input').getAttribute('aria-invalid'),'true');
         assert.deepEqual(errors,[]);
         await page.screenshot({path:`/tmp/gramlot-review-${engine}.png`});
+        await page.reload();
+        await page.waitForFunction(() => window.gramlot?.state === 'started');
+        const choice = page.locator('#choices');
+        const input = choice.getByRole('combobox');
+        const option = n => choice.getByRole('option', {name:`Choice ${n}`, exact:true});
+        for (const mode of ['light','dark']) {
+            await page.evaluate(({css,mode}) => {
+                document.querySelector('#theme').textContent = css;
+                document.documentElement.dataset.theme = mode;
+            }, {css:themes['gramlot-base'],mode});
+            for (const width of [768,1440]) {
+                await page.setViewportSize({width,height:850});
+                await choice.locator('.toggle').click();
+                await option(2).click();
+                await choice.locator('.toggle').click();
+                await option(0).hover();
+                assert.equal(await option(0).evaluate(el => getComputedStyle(el).textDecorationLine),'underline');
+                assert.equal(await option(2).getAttribute('aria-selected'),'true');
+                assert.notEqual(await option(0).evaluate(el => getComputedStyle(el).backgroundColor),
+                                await option(2).evaluate(el => getComputedStyle(el).backgroundColor));
+                await input.press('ArrowUp');
+                assert.equal(await option(1).getAttribute('aria-selected'),'true');
+                await input.press('Enter');
+                assert.equal(await input.inputValue(),'Choice 1');
+                await choice.locator('.toggle').click();
+                await option(0).hover();
+                await input.press('Escape');
+                assert.equal(await input.inputValue(),'Choice 1');
+            }
+        }
         await browser.close();browser=null;
-        console.log(`${engine}: PASS — drafts, four themes × touch on/off, inherited/explicit gaps, switch geometry, slider sizing, popup bounds/cleanup and error expiry.`);
+        console.log(`${engine}: PASS — drafts, four themes × touch on/off, inherited/explicit gaps, switch geometry, slider sizing, independent option hover/keyboard target, popup bounds/cleanup and error expiry.`);
     }
 } finally {await browser?.close();await new Promise(resolve=>server.close(resolve));}

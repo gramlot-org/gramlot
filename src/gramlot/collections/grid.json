@@ -213,6 +213,46 @@
             "has_default": false
           },
           {
+            "name": "delrow",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "delrow_label",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "rowHeaders",
             "kind": "keyword_only",
             "role": "attribute",
@@ -646,6 +686,17 @@
             },
             "rowMode": {
               "dtype": "T"
+            },
+            "delrow": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null
+            },
+            "delrow_label": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
             },
             "rowHeaders": {
               "dtype": "B",

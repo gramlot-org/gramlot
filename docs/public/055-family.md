@@ -108,6 +108,7 @@ An upload component does not supply the application's storage destination.
 | [gramlot](https://github.com/gramlot-org/gramlot) | The core: Page, Source, Data, binding, the browser runtime, the minimal `GramlotServer` contract and `GramlotFileServer`. PyPI `gramlot`, npm `@gramlot/gramlot`. | Always: every page and every adapter depends on it. | Published |
 | [gramlot-py-server](https://github.com/gramlot-org/gramlot-py-server) | Adapters for Python pages, one extra each: `uvicorn` (Uvicorn or any ASGI server), `django`, `flask`, `fastapi`, `kajenn`. PyPI `gramlot-py-server`, commands `gramlot <environment> new` and `gramlot <environment> gallery`. | Your pages are in Python and you serve them from a Python web server. | Published |
 | [gramlot-js-server](https://github.com/gramlot-org/gramlot-js-server) | Three packages for JavaScript pages: `@gramlot/gramlot-js-server`, the HTTP adapter on Node.js 22 and Bun; `@gramlot/gramlot-serverless`, the exporter to one HTML file, or one static folder, that opens from disk, with the Page in a Web Worker; `@gramlot/create`, new projects. | Your pages are in JavaScript: you serve them from Node.js or Bun, or you want a page without any server, a file to open, send or host as static content. | Published |
+| `gramlot-rust-server` | Serves compiled Rust pages with the shared browser runtime and gallery shell. | You want to run Rust lessons locally or compare them with Python and JavaScript in Code. | Local candidate |
 | [gramlot-examples](https://github.com/gramlot-org/gramlot-examples) | The example pages, in Python and JavaScript, and the gallery. PyPI `gramlot-examples`, npm `@gramlot/gramlot-examples`. | You want guided examples of supported features, with their source and stated limits. | Published |
 | [gramlot-devtools](https://github.com/gramlot-org/gramlot-devtools) | Chrome DevTools extension that shows and edits the Data and the Source of a page. | You develop pages and want to inspect them. | Development tool |
 | [gramlot-poc](https://github.com/gramlot-org/gramlot-poc) | The earlier experimental runtime, with a different scope. | Research only. | Experimental |
@@ -130,9 +131,9 @@ adapter repository documents its installation, configuration and deployment.
 - **Python pages:** the core plus the adapter of your framework in `gramlot-py-server`.
 - **JavaScript pages with a server:** the core plus `@gramlot/gramlot-js-server`.
 - **JavaScript pages without a server:** the core plus `@gramlot/gramlot-serverless`.
-- **Trying it first:** the gallery of `gramlot-examples`, served by the gallery
-  command of each environment, shows every example in Python and JavaScript, with
-  its source; see [Try Gramlot](025-try.md).
+- **Rust pages:** use the local `gramlot-rust-server` checkout and its Cargo launcher.
+- **Trying it first:** open an example in the gallery and choose **Code** to see
+  the available implementations. See [Try Gramlot](025-try.md).
 
 The [examples manual](https://gramlot-examples.readthedocs.io/en/latest/)
 presents the shared lessons by topic, with Python and JavaScript source.

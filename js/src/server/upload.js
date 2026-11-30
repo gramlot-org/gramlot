@@ -47,23 +47,39 @@ export class UploadTransfer {
     }
     #record(outcome) { this.#state = checkedOutcome(outcome); if (this.#state.state === 'completed') this.onOutcome?.(); return {...this.#state}; }
     #terminal() { return ['completed', 'unsaved'].includes(this.#state.state); }
-    write(chunk) {
+    write(chunk) { return this.#run(() => this.#write(chunk)); }
+    async #write(chunk) {
+        if (!(chunk instanceof Uint8Array)) throw new TypeError('Upload chunks must be Uint8Array');
+        if (this.#state.state !== 'pending' || this.#sealed) throw new Error('Upload is not writable');
+        if (this.#received + chunk.byteLength > this.size) throw new RangeError('Upload exceeds declared size');
+        try { await this.target.write(chunk); }
+        catch (error) { this.#state = {state:'uncertain'}; this.#sealed = true; this.onOutcome?.(); throw error; }
+        this.#received += chunk.byteLength;
+    }
+    finish() { return this.#run(() => this.#finish()); }
+    async #finish() {
+        if (this.#state.state !== 'pending' || this.#sealed) throw new Error('Upload cannot be finished');
+        if (this.#received !== this.size) throw new RangeError('Upload size does not match declaration');
+        this.#sealed = true;
+        try { return this.#record(await this.target.finish()); }
+        catch (error) { this.#state = {state:'uncertain'}; this.onOutcome?.(); throw error; }
+    }
+    get writable() { return !this.#sealed && this.#state.state === 'pending'; }
+    block(offset, bytes) {
         return this.#run(async () => {
-            if (!(chunk instanceof Uint8Array)) throw new TypeError('Upload chunks must be Uint8Array');
-            if (this.#state.state !== 'pending' || this.#sealed) throw new Error('Upload is not writable');
-            if (this.#received + chunk.byteLength > this.size) throw new RangeError('Upload exceeds declared size');
-            try { await this.target.write(chunk); }
-            catch (error) { this.#state = {state:'uncertain'}; this.#sealed = true; this.onOutcome?.(); throw error; }
-            this.#received += chunk.byteLength;
+            if (offset !== this.#received || !(bytes instanceof Uint8Array) ||
+                bytes.byteLength !== Math.min(256 * 1024, this.size - offset)) {
+                throw new RangeError('Incorrect upload offset or block length');
+            }
+            await this.#write(bytes);
+            return this.#received === this.size ? this.#finish() : {state:'pending', offset:this.#received};
         });
     }
-    finish() {
+    checkpoint() {
         return this.#run(async () => {
-            if (this.#state.state !== 'pending' || this.#sealed) throw new Error('Upload cannot be finished');
-            if (this.#received !== this.size) throw new RangeError('Upload size does not match declaration');
-            this.#sealed = true;
-            try { return this.#record(await this.target.finish()); }
-            catch (error) { this.#state = {state:'uncertain'}; this.onOutcome?.(); throw error; }
+            if (this.writable) return {state:'pending', offset:this.#received};
+            if (this.#terminal()) return {...this.#state};
+            return this.#record(await this.target.status());
         });
     }
     abort() {
@@ -83,7 +99,7 @@ export class UploadTransfer {
     }
 }
 
-/** Private server registry: grants are one-use and bound to a page and its owner. */
+/** Private server registry: grants are transfer-scoped and bound to a page and its owner. */
 export class UploadRegistry {
     constructor({capacity = 1000, grantTtl = 300000, retention = 1800000} = {}) {
         this.records = new Map();
@@ -94,8 +110,10 @@ export class UploadRegistry {
         for (const [id, record] of this.records) {
             if (record.expires <= now || (!record.started && record.grantExpires <= now)) {
                 const expires = record.expires;
-                try { await record.transfer.abort(); } catch {} // The outcome can remain uncertain.
-                if (record.expires === expires) this.records.delete(id);
+                try {
+                    const outcome = await record.transfer.abort();
+                    if (record.expires === expires && ['completed','unsaved'].includes(outcome.state)) this.records.delete(id);
+                } catch { /* Preserve the record until the destination can confirm its outcome. */ }
             }
         }
     }
@@ -120,11 +138,11 @@ export class UploadRegistry {
     }
     admit(transferId, pageId, owner, authorization) {
         const record = this.record(transferId, pageId, owner);
-        if (record.started || record.grantExpires <= performance.now() || record.authorization !== authorization) {
+        if (!record.transfer.writable || record.expires <= performance.now() ||
+            (!record.started && record.grantExpires <= performance.now()) || record.authorization !== authorization) {
             throw new Error('Invalid upload authorization');
         }
         record.started = true;
-        record.authorization = null;
         record.expires = performance.now() + this.retention;
         return record.transfer;
     }

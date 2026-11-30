@@ -257,6 +257,17 @@
             "default": null
           },
           {
+            "name": "icon",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": ""
+          },
+          {
             "name": "getIconClass",
             "kind": "keyword_only",
             "role": "attribute",
@@ -616,6 +627,11 @@
               "dtype": "T",
               "nullable": true,
               "default": null
+            },
+            "icon": {
+              "dtype": "T",
+              "default": "",
+              "binding": "read"
             },
             "getIconClass": {
               "dtype": "T",

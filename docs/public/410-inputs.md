@@ -94,6 +94,8 @@ a record store nor a save implementation. See [editing sessions](340-components-
 - [`colorpicker`](#gc-410-colorpicker): Browser color input, with a bound color value.
 - [`horizontalSlider`](#gc-410-horizontalslider): A bounded numeric range displayed horizontally.
 - [`verticalSlider`](#gc-410-verticalslider): A bounded numeric range displayed vertically.
+- [`knob`](#gc-410-knob): Edit a bounded number by rotating a dial through a 270-degree arc.
+- [`starRating`](#gc-410-starrating): Choose a whole-number rating by clicking or dragging across a configurable row of stars.
 - [`numberTextBox`](#gc-410-numbertextbox): Locale-aware numeric editing; Data keeps the declared numeric type.
 - [`dateTextBox`](#gc-410-datetextbox): Civil date editing with an optional calendar popup.
 - [`timeTextBox`](#gc-410-timetextbox): Civil time editing with locale-aware text parsing.
@@ -122,7 +124,7 @@ Each widget below links only the shared contracts it supports. A shared name can
 
 The value type and writeback behavior depend on the control. Use a Data pointer for binding; see [Data binding](097-data-binding.md).
 
-Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
+Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -130,7 +132,8 @@ Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButt
 | `value` | B | — | twoWay | — | [checkbox](#gc-410-checkbox) |
 | `value` | B | False | twoWay | — | [radioButton](#gc-410-radiobutton) |
 | `value` | T | '#000000' | twoWay | — | [colorpicker](#gc-410-colorpicker) |
-| `value` | R | 0 | twoWay | — | [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider) |
+| `value` | R | 0 | twoWay | — | [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [knob](#gc-410-knob) |
+| `value` | L | 0 | twoWay | — | [starRating](#gc-410-starrating) |
 | `value` | L / R / N or None | — | twoWay | — | [numberTextBox](#gc-410-numbertextbox) |
 | `value` | D or None | — | twoWay | — | [dateTextBox](#gc-410-datetextbox), [dateCalendar](#gc-410-datecalendar) |
 | `value` | H or None | — | twoWay | — | [timeTextBox](#gc-410-timetextbox) |
@@ -142,13 +145,13 @@ Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButt
 
 Disabled prevents interaction; readonly preserves reading without accepting edits. live controls when edits reach Data. See [Field behavior](105-components.md#gc-105-040).
 
-Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
+Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
 | `disabled` | B | False | read | — | All listed above |
 | `readonly` | B | False | read | — | All listed above |
-| `live` | B | False | read | — | [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox) |
+| `live` | B | False | read | — | [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox) |
 
 <a id="gc-410-230"></a>
 <a id="gc-410-shared-labels"></a>
@@ -156,7 +159,7 @@ Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButt
 
 lbl supplies a field label; lbl_position places it. The lbl_* and box_* style families are described in [Themes and CSS](096-themes-and-css.md).
 
-Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
+Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -181,7 +184,7 @@ Applies to: [textbox](#gc-410-textbox), [textBoxArea](#gc-410-textboxarea), [pas
 
 The validate_* family belongs to the shared validation contract, not to each widget. See [Validation rules, callbacks and messages](105-components.md#gc-105-076). Rule conditions and messages use the documented _if, _iswarning, _error and _warning suffixes. For example: root.textbox(value="^customer.email", lbl="Email", validate_email=True).
 
-Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
+Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -827,6 +830,9 @@ Collection: **inputs**. Browser element: `gramlot-horizontal-slider`.
 [Field behavior, typed values, choices and validation](105-components.md#gc-105-040).
 
 
+Use `thin=True` for a two-pixel track and `showValue=True` to display the current number at the thumb during dragging or keyboard adjustments. Both options accept read bindings and default to false. The label follows the native input value even when `live=False` commits Data on release. A horizontal slider places it above the thumb and a vertical slider beside it. Choose a step such as 0.25 when the user needs to stop at 3.75.
+
+
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-horizontalslider).
 
 
@@ -847,6 +853,8 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | --- | --- | --- | --- | --- |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
+| `thin` | B | False | read | — |
+| `showValue` | B | False | read | — |
 | `min` | R | 0 | read | target="control" |
 | `max` | R | 100 | read | target="control" |
 | `step` | R | 1 | read | target="control" |
@@ -862,6 +870,9 @@ A bounded numeric range displayed vertically.
 Collection: **inputs**. Browser element: `gramlot-vertical-slider`.
 
 [Field behavior, typed values, choices and validation](105-components.md#gc-105-040).
+
+
+Use `thin=True` for a two-pixel track and `showValue=True` to display the current number at the thumb during dragging or keyboard adjustments. Both options accept read bindings and default to false. The label follows the native input value even when `live=False` commits Data on release. A horizontal slider places it above the thumb and a vertical slider beside it. Choose a step such as 0.25 when the user needs to stop at 3.75.
 
 
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-verticalslider).
@@ -884,9 +895,84 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | --- | --- | --- | --- | --- |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
+| `thin` | B | False | read | — |
+| `showValue` | B | False | read | — |
 | `min` | R | 0 | read | target="control" |
 | `max` | R | 100 | read | target="control" |
 | `step` | R | 1 | read | target="control" |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-410-645"></a>
+<a id="gc-410-knob"></a>
+### `knob`
+
+Edit a bounded number by rotating a dial through a 270-degree arc.
+
+Collection: **inputs**. Browser element: `gramlot-knob`.
+
+[Field behavior, typed values, choices and validation](105-components.md#gc-105-040).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-knob).
+
+
+**Data contract.** Bind a real value to the same min, max and step as a slider. The optional showValue displays the localized number in the dial.
+
+
+**Interaction and events.** Click or drag along the arc. Arrow keys adjust one step. The default commits on release and live=True updates Data during the drag.
+
+
+**Composition.** The component renders its own control and optional field label. It takes no Source children.
+
+
+**Limits and lifecycle.** Use compatible bounds when sharing a value with a second control.
+
+Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readonly and live updates](#gc-410-shared-state), [Labels and field presentation](#gc-410-shared-labels), [Validation](#gc-410-shared-validation).
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `lbl_value` | T or None | — | twoWay | — |
+| `lbl_values` | T or None | — | read | — |
+| `min` | R | 0 | read | target="control" |
+| `max` | R | 100 | read | target="control" |
+| `step` | R | 1 | read | target="control" |
+| `showValue` | B | False | read | — |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-410-650"></a>
+<a id="gc-410-starrating"></a>
+### `starRating`
+
+Choose a whole-number rating by clicking or dragging across a configurable row of stars.
+
+Collection: **inputs**. Browser element: `gramlot-star-rating`.
+
+[Field behavior, typed values, choices and validation](105-components.md#gc-105-040).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-starrating).
+
+
+**Data contract.** Bind an integer from zero to max (default 5). Each filled star represents one point. Zero clears all stars.
+
+
+**Interaction and events.** Click a star or drag across the row. Arrow keys adjust by one. Home clears the rating. The default commits on release and live=True updates Data during the drag.
+
+
+**Composition.** The component renders its own control and optional field label. It takes no Source children.
+
+
+**Limits and lifecycle.** Set max to a positive integer or bind it to Data. Reducing max clamps the bound vote to the new scale.
+
+Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readonly and live updates](#gc-410-shared-state), [Labels and field presentation](#gc-410-shared-labels), [Validation](#gc-410-shared-validation).
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `lbl_value` | T or None | — | twoWay | — |
+| `lbl_values` | T or None | — | read | — |
+| `max` | L | 5 | read | target="control" |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 

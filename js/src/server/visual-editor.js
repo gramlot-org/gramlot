@@ -1,6 +1,5 @@
 import {validateCatalogue} from '../visual-editor-catalogue.js';
 import {Bag} from '@genrojs/bag';
-import {sourceTarget} from '@genrojs/builders';
 import {toolIcons} from '../visual-editor-icons.js';
 
 export class VisualEditor {
@@ -59,7 +58,10 @@ export class VisualEditor {
         const source = sourceStack.contentPane({node_label:'source', region:'center', title:'Source', detachable:true,
             display:'flex', flex_direction:'column', min_height:0, overflow:'hidden'});
         this.search(source, 'sourceSearch', 'Search Source');
-        source.tree({storepath:`*S.${sourceTarget(pane).fullpath.split('.').slice(1).join('.')}.layout.center.design`, hideValues:true, getLabel:'sourceLabel', searchText:'^.sourceSearch', selectedPath:'^.selection',
+        // XML recipes are composed in their own Source Bag before the page mounts them.
+        const documentRoot = pane.parentBag.root;
+        const sourceRoot = documentRoot === pane.builder.source.root ? pane.builder.source : documentRoot;
+        source.tree({storepath:`*S.${sourceRoot.relativePath(pane)}.layout.center.design`, hideValues:true, getLabel:'sourceLabel', searchText:'^.sourceSearch', selectedPath:'^.selection',
             draggable:true, dragTags:`${editorId}Source`, effectAllowed:'all', onDrag:'prepareSource', dropTarget:true,
             dropTypes:'app/widget,app/source,app/clipboard', dropTags:`widget,${editorId}Source,${editorId}Clipboard`, dropEffect:'^.sourceDropEffect', onDrop:'dropNode',
             id:`${editorId}-source-tree`, class:'visual-source-tree', flex:1, min_height:0});

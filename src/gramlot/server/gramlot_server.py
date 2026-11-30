@@ -168,6 +168,7 @@ class GramlotServer:
         self._terminals = {}
         self.websocket_url = websocket_url
         self._uploads = None
+        self.keep_pages_on_disconnect = False
         self.collections = collection_graph((*standard_collections(), *collections))
         self._environment_pages = {}
         self._collection_documents = {}
@@ -446,7 +447,10 @@ class GramlotServer:
     @property
     def capabilities(self):
         """The capabilities announced in the bootstrap; none in the base server."""
-        return ["upload"] if self._uploads is not None else []
+        capabilities = ["upload"] if self._uploads is not None else []
+        if self.keep_pages_on_disconnect and self.websocket_url is not None:
+            capabilities.append("pageStoreReconnect")
+        return capabilities
 
     @property
     def name_syntax(self):
@@ -585,6 +589,9 @@ class GramlotServer:
                 store = self.create_page_store(store_class, page_id=page_id, owner=owner)
                 store._shared_store_registry = self.shared_store
                 store._database_access = self._database_access
+                from ..page.chat import ChatPageStore
+                if isinstance(store, ChatPageStore):
+                    store.attachments.url = f"{prefix}/gramlot/attachment/{page_id}/"
                 store._source_builder = lambda: self._store_source_builder(cls)
                 self._page_stores[page_id] = store
                 store._publish_to_page = lambda topic, payload, target: self.publish_to_page(
@@ -611,7 +618,8 @@ class GramlotServer:
                                  if self.server_adapter is not None else {})}})
             runtime = _script_json(_prefixed(prefix, self.runtime_url))
             document = GramlotBuilder()
-            root = document.source.html(**{"data-gramlot-library-source": self.library_source})
+            root = document.source.html(**{"data-gramlot-library-source": self.library_source,
+                                           "data-gramlot-theme-root": _prefixed(prefix, "/themes/")})
             head = root.head()
             head.meta(charset="utf-8")
             head.meta(name="viewport", content="width=device-width,initial-scale=1")
@@ -661,7 +669,7 @@ class GramlotServer:
         request = _parse_request(text)
         response = {"id": request["id"], "contentType": request["contentType"]}
         try:
-            response["value"] = await self._run(request, owner, identity)
+            response["value"] = await self._run(request, owner, identity, response)
             if request["contentType"] == "source" and request["name"] == "main":
                 data = self.resolve_data(self._pages[request["pageId"]][3])
                 if data is not None:
@@ -672,6 +680,7 @@ class GramlotServer:
         except Exception as error:
             response.pop("value", None)
             response.pop("data", None)
+            response.pop("icons", None)
             response["error"] = {"code": OUTCOME_CODES.get(type(error), "application_error"),
                                  "name": type(error).__name__, "message": str(error)}
             if gramlot_dev() == "DEBUG":
@@ -683,7 +692,7 @@ class GramlotServer:
         result = function(*args, **kwargs)
         return await result if inspect.isawaitable(result) else result
 
-    async def _run(self, request, owner, identity):
+    async def _run(self, request, owner, identity, response):
         """Run the fragment or endpoint of a checked request: the value of the response. ``name`` is
         ``main``, a method of the page or a path ``a.b.c.method`` read from the page
         (``resolve_declared``) that ``name_syntax`` matches; the ``auth`` of the method's marker is
@@ -722,9 +731,15 @@ class GramlotServer:
         result = await self._invoke(function, builder.root, **params)
         if result is not None:
             raise TypeError("Source methods must build into root and return None")
+        if page.__dict__.get("_icons"):
+            response["icons"] = dict(page._icons)
         return builder.to_tytx()
 
     def _upload_operation(self, page, name, owner, identity):
+        from ..page.chat import ChatPageStore
+        store = self._page_stores.get(page.page_id)
+        if isinstance(store, ChatPageStore):
+            page.chat_files = store.attachments
         declared = resolve_declared(page, name, "__gramlot_upload__")
         if declared is None:
             raise EndpointNotFound(f"Unknown upload operation: {name}")
@@ -781,7 +796,7 @@ class GramlotServer:
             raise ValueError("Invalid upload control operation")
         record = self._uploads.record(params["transferId"], page_id, owner)
         self._upload_operation(page, record["operation"], owner, identity)
-        return await (record["transfer"].status() if name == "status" else
+        return await (record["transfer"].checkpoint() if name == "status" else
                       self._uploads.cancel(params["transferId"], page_id, owner))
 
     def _upload_admit(self, *, page_id, owner, identity, transfer_id, token):
@@ -794,7 +809,9 @@ class GramlotServer:
         page._request_identity = identity
         record = self._uploads.record(transfer_id, page_id, owner)
         self._upload_operation(page, record["operation"], owner, identity)
-        return self._uploads.admit(transfer_id, page_id, owner, token)
+        transfer = self._uploads.admit(transfer_id, page_id, owner, token)
+        self._pages[page_id] = (self._expiry(), *page_record[1:])
+        return transfer
 
     def close(self, text, *, owner=None):
         """Close the page named by the close message ``text``, ``{"pageId": str}`` as JSON, when

@@ -78,6 +78,7 @@ export class RpcHandler extends Handler {
         const response = fromTytx(this.transport.callSync(toTytx({id, pageId: this.gramlot.pageId, contentType, name, params})));
         if (response.id !== id) throw new Error('rpc response id mismatch');
         if (response.error) throw new RpcError(response.error);
+            if (contentType === "source" && response.icons) this.gramlot._icons.receive(response.icons);
         return response.value;
     }
 
@@ -109,6 +110,7 @@ export class RpcHandler extends Handler {
             const response = fromTytx(await Promise.race([this.transport.call(text, controller.signal), aborted]));
             if (response.id !== id) throw new Error('rpc response id mismatch');
             if (response.error) throw new RpcError(response.error);
+            if (contentType === "source" && response.icons) this.gramlot._icons.receive(response.icons);
             return response;
         } finally {
             this.remoteRequests.delete(id);

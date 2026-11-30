@@ -204,6 +204,15 @@ export function stringHash(text) {
     return Math.abs(hash);
 }
 
+// Resolver captions are data even when their text starts with a pointer symbol.
+export const resolverMenuLines = new WeakSet();
+
+function literalMenuField(node, name, value) {
+    if (node.nodeTag !== 'menuline') return false;
+    if (name === 'caption') return resolverMenuLines.has(node) || typeof value !== 'string' || !value.startsWith('^');
+    return ['tooltip','command'].includes(name);
+}
+
 /** The nearest node of `bag` whose `childname` is `name`: direct children first, then unnamed children's descendants. */
 function namedChild(bag, name) {
     const nodes = bag.getNodes();
@@ -288,7 +297,7 @@ export class GramlotBuilderBagNode extends SourceBagNode {
     frameRegion(region) {
         if (this.nodeTag !== 'framePane') throw new TypeError('Region accessors require framePane');
         const existing = this.value instanceof SourceBag
-            ? this.value.getNodes().find(child => child.getAttr('region') === region) : null;
+            ? this.value.getNodes().find(child => child.nodeTag === 'contentPane' && child.getAttr('region') === region) : null;
         if (existing) return this.builder.wrapSource(existing);
         const attrs = {region, node_label: region};
         if (region !== 'center') Object.assign(attrs, {display: 'flex', flex_direction: ['top', 'bottom'].includes(region) ? 'column' : 'row'});
@@ -405,7 +414,7 @@ export class GramlotBuilderBagNode extends SourceBagNode {
     pointers() {
         const datapath = this.getAttr('datapath');
         const dependencies = pointerTransform(datapath) ? pointerDependencies(this, datapath) : new Set();
-        const result = super.pointers().filter(([name, pointer]) => !(this.nodeTag === 'menuline' && ['caption','icon','tooltip','command'].includes(name)) && !dependencies.has(name) && !this.#isPathAttribute(name, pointer))
+        const result = super.pointers().filter(([name, pointer]) => !literalMenuField(this, name, pointer) && !dependencies.has(name) && !this.#isPathAttribute(name, pointer))
             .map(([name, pointer]) => [name, pointerTransform(pointer)?.pointer ?? pointer]);
         for (const name of dependencies) {
             const value = this.getAttr(name);
@@ -422,7 +431,7 @@ export class GramlotBuilderBagNode extends SourceBagNode {
     runtimeToEvaluate() {
         const items = super.runtimeToEvaluate();
         for (const [name, value] of items) {
-            if (this.nodeTag === 'menuline' && ['caption','icon','tooltip','command'].includes(name)) {
+            if (literalMenuField(this, name, value)) {
                 items.set(name, new BagCbResolver(() => value));
                 continue;
             }

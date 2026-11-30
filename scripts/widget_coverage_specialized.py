@@ -76,7 +76,7 @@ COVERAGE = {
     ),
     "uploader": _record(
         "Initialize a Bag at storepath for queue rows and progress. selectedPath writes the queue-relative row label and clears when that row is removed. Files and temporary grants stay outside Data. Preparation snapshots row metadata fields and the optional contextPath Bag separately.",
-        "Selection and drop add files. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.",
+        "The file picker and drop zone use the page locale (English or Italian, with English as the default). Bind caption to customize the lead line and maxBytes to show and enforce a per-file limit before queueing. The server upload target enforces its own limit. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.",
         "Leaf control. Place ordinary metadata controls beside it and bind them to the selected row's metadata Bag. Give them an empty scope when no row is selected.",
         "The host and application operation own authorization and storage. Check status reconciles uncertain outcomes before retry. Local preview covers safe text and raster images. File-origin WebKit Workers can fail to read selected File objects.",
         "js/src/components/uploader.js js/src/components/upload-engine.js src/gramlot/server/upload.py",

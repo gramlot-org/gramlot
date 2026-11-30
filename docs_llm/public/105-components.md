@@ -952,7 +952,7 @@ feedback. Clipboard permissions remain controlled by the browser.
 These components are built in: no additional collection declaration is needed. Python and JavaScript use the same case-insensitive names.
 
 ```python
-pane.button("Save", icon="✓", action="this.SET('saved', true)", ask="Save now?")
+pane.button("Save", icon="confirm", action="this.SET('saved', true)", ask="Save now?")
 pane.toggleButton("Enabled", value="^enabled", disabled="^locked")
 
 dropdown = pane.dropDownButton("Export", id="export", persist=True,
@@ -964,7 +964,7 @@ menu.menuline("-")
 menu.menuline("Unavailable", code="later", disabled=True)
 ```
 
-`button` renders `gramlot-button` with an internal native button. It retains the single command mechanism: action, one nested dataController/dataRpc, or fire/fire_*. Existing ask, references, modifiers, counters and inherited _delay use the same engine. `icon` is optional text or emoji; `iconSrc` supplies an image URL, including SVG. Theme tokens and touch sizing also apply inside the component. Its caption can contain Source children.
+`button` renders `gramlot-button` with an internal native button. It retains the single command mechanism: action, one nested dataController/dataRpc, or fire/fire_*. Existing ask, references, modifiers, counters and inherited _delay use the same engine. `icon` is an optional registered name or image asset URL, including SVG. Theme tokens and touch sizing also apply inside the component. Its caption can contain Source children.
 
 `toggleButton` adds a boolean value binding and a visible LED. Its internal button exposes aria-pressed. Clicking, Enter or Space updates Data before running the optional action. An action confirmation does not undo that state change. Readonly and disabled prevent user toggling; external Data changes still update the LED. No implicit exclusive group is introduced.
 
@@ -1127,7 +1127,7 @@ rotate automatically, top/bottom remain horizontal. With True, the handle expand
 and fades in its caption on hover or keyboard focus. On touch the caption remains visible in a compact, text-sized handle at rest.
 Hover, keyboard focus and pointer press retain enlargement and zoom; release restores
 the compact touch presentation. The hit area remains large without enlarging the
-resting label. `drawer_icon` is an upright text symbol or emoji in the same flow
+resting label. `drawer_icon` is an image resolved from a registered name or asset in the same flow
 as the caption. Minimize hides both together; no square icon slot remains at rest.
 `drawer_title` is its tooltip. Expanded side handles stay narrow and top/bottom
 handles stay shallow; their content determines length along the separator.
@@ -1237,11 +1237,11 @@ Substitute stackContainer to retain the same selection and notification contract
 
 `tabMode="tabs"` (default) displays compact tab shapes; `tabMode="underline"` displays text with a selection indicator, without tab outlines. `tabPosition="top"` (default), `"bottom"`, `"left"` or `"right"` places the strip. `tabAlign="start"` (default), `"center"` or `"end"` aligns the entries along that strip: left/center/right horizontally, top/center/bottom vertically. All three parameters accept Data pointers. If the entries overflow, alignment falls back to the start so no tab becomes unreachable. Left/right strips stack horizontally written labels vertically; their width is bounded and long captions ellipsize with a title tooltip. The strip scrolls on its own axis. ArrowLeft/Right navigate horizontal strips; ArrowUp/Down navigate vertical strips. Home/End and Delete retain their existing semantics.
 
-`tabMode="tabBar"` is the IndexPage presentation. With fewer than two visible panels the strip collapses and becomes inert. Horizontal tabs share the available width up to 200 px each. When their 80 px minimum no longer fits, the » menu lists the overflow tabs with their badges. Choosing one activates its existing panel and reveals its title when space permits. Drag changes the visual order of the buttons. Arrow keys move focus in visual order and Enter selects. Middle click, Delete and the close button use the existing closable/onClose contract. The panel Source order and selected index retain their meaning.
+`tabMode="tabBar"` is the IndexPage presentation. An empty strip or a single non-detachable tab collapses and becomes inert. Horizontal tabs share the available width up to 200 px each. When their 80 px minimum no longer fits, the » menu lists the overflow tabs with their badges. Choosing one activates its existing panel and reveals its title when space permits. Drag changes the visual order of the buttons. Arrow keys move focus in visual order and Enter selects. Middle click, Delete and the close button use the existing closable/onClose contract. The panel Source order and selected index retain their meaning.
 
-During a drag, the title and badge follow the pointer and neighboring tabs slide aside to show the proposed drop position. Escape cancels the gesture. A small arrow on the lifted tab indicates that releasing it will detach the panel. On a detachable panel, release its tab more than 24 px across either edge perpendicular to the strip to open the panel in a floating window. The floating panel leaves the tab bar and its overflow menu. Closing the window restores the same panel and selects its tab in its previous position. The panel's Detach control is also available from the keyboard. IndexPage opens navigation entries as detachable panels. Set `detachable=False` on a navigation entry to keep it docked. Entries can supply `badge` and `badge_color` to the opened contentPane. Changing the navigation entry’s badge updates the tab and its overflow menu item. A directly authored contentPane can also bind `badge="^.notices"`. Zero is visible and an empty or null badge is hidden.
+During a drag, the title and badge follow the pointer and neighboring tabs slide aside to show the proposed drop position. Escape cancels the gesture. A small arrow on the lifted tab indicates that releasing it will detach the panel. On a detachable panel, release its tab more than 24 px across either edge perpendicular to the strip to open the panel in a floating window. The floating panel leaves the tab bar and its overflow menu. Closing the window restores the same panel and selects its tab in its previous position. Press Shift+Enter on the tab for the same action. IndexPage opens navigation entries as detachable panels. Set `detachable=False` on a navigation entry to keep it docked. Entries can supply `badge` and `badge_color` to the opened contentPane. Changing the navigation entry’s badge updates the tab and its overflow menu item. A directly authored contentPane can also bind `badge="^.notices"`. Zero is visible and an empty or null badge is hidden.
 
-Direct panels accept `icon` (text/emoji, matching button icons), `badge` (number or short text) and `badge_color` (CSS background color). These are parent-owned presentation metadata, including when the child is another container. Null/empty badges disappear; zero remains visible. A badge stays reactive while its panel is unselected; `hidden=True` hides the entire tab. Icon/caption/badge are rendered as text, never injected HTML. Icons are decorative; the tab accessible name includes its caption and badge. Badge foreground defaults to the theme's contrasting text token; authors choosing a custom fill must keep that contrast suitable.
+Direct panels accept `icon` (registered name or image asset, matching button icons), `badge` (number or short text) and `badge_color` (CSS background color). These are parent-owned presentation metadata, including when the child is another container. Null/empty badges disappear; zero remains visible. A badge stays reactive while its panel is unselected; `hidden=True` hides the entire tab. Captions and badges are text; icons are image assets, never injected HTML. Icons are decorative; the tab accessible name includes its caption and badge. Badge foreground defaults to the theme's contrasting text token; authors choosing a custom fill must keep that contrast suitable.
 
 ```python
 tabs = pane.tabContainer(tabMode="^.mode", tabPosition="^.position", tabAlign="^.align",
@@ -1291,6 +1291,8 @@ export class Logic {
 ```
 
 Class callbacks return a CSS class string. `getLabelClass` replaces the node's label classes; otherwise `labelClassOpened` or `labelClassClosed` overrides `labelClass`. `selectedLabelClass` is additive. `node_class` styles the node container. `getIconClass` replaces the default folder/file icon classes; an empty result hides the icon. Custom classes are also CSS parts, allowing external styles such as `gramlot-tree::part(chosen-caption) {font-weight: bold}` to reach the shadow tree.
+
+A branch with the Bag node attribute `section=True` shows its caption and disclosure arrow without a folder icon. Its arrow and keyboard controls follow normal expansion, including `autoCollapse`. Selecting the caption selects the branch.
 
 Structural parts include tree, group, node, branch, leaf, row, caption, icon, expander, spacer, value-node, value-row and value. Default icon parts distinguish branch-icon, leaf-icon, opened-icon and closed-icon. Named callbacks and live Bag attribute changes refresh the presentation. Callback results must satisfy their contract; asynchronous results and legacy string label callbacks are unsupported.
 
@@ -1631,10 +1633,9 @@ workspace; see GP-020 for its `--remote-edit` startup flag.
 <a id="gc-105-960"></a>
 ## 960 · Detachable tab panels
 
-Set `detachable=True` on a child `contentPane` of a `tabContainer` to show a small
-SVG detach icon inside the open panel, above its content. It is visible only
-while that tab is selected; the outer tab strip has no detach icon. Drag it to place the panel in a
-nonmodal floating window; clicking it or pressing Enter/Space opens it too.
+Set `detachable=True` on a child `contentPane` of a `tabContainer`. Drag its tab label
+out of the strip to place the panel in a nonmodal floating window. From the keyboard,
+focus the tab and press **Shift+Enter**. A single detachable tab keeps its label.
 The floating has the usual move, resize and close controls. Closing it returns
 the panel to its original tab and selects that tab; it does not delete Source.
 

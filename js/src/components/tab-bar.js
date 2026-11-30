@@ -2,6 +2,13 @@ import {positionPopup} from './popup.js';
 
 const minimumTabWidth = 80;
 
+/** A sideways drop along a strip stays within the tab order. */
+export function outsideTabStrip(strip, vertical, event) {
+    const bounds = strip.getBoundingClientRect();
+    return vertical ? Math.max(bounds.left-event.clientX, event.clientX-bounds.right) > 24
+        : Math.max(bounds.top-event.clientY, event.clientY-bounds.bottom) > 24;
+}
+
 /** Presentation for the existing TabContainer buttons. Panels never move during a drag. */
 export function createTabBar(document) {
     const window = document.defaultView;
@@ -197,9 +204,7 @@ function TabBar(HTMLElement) {
         #dropPosition(event) {
             const entry = this.#drag.entry, strip = entry.parentElement;
             const vertical = this.dataset.position === 'vertical';
-            const bounds = this.getBoundingClientRect();
-            const outside = vertical ? Math.max(bounds.left-event.clientX, event.clientX-bounds.right) > 24
-                : Math.max(bounds.top-event.clientY, event.clientY-bounds.bottom) > 24;
+            const outside = outsideTabStrip(this, vertical, event);
             const rect = strip.getBoundingClientRect();
             const point = vertical ? event.clientY - rect.top : event.clientX - rect.left;
             const tabs = [...strip.children].filter(tab => !tab.hidden && !tab.inert && !tab.hasAttribute('data-overflow'));
@@ -248,7 +253,7 @@ function TabBar(HTMLElement) {
             this.#endDrag();
         }
         update(count, selected) {
-            const collapsed = count < 2;
+            const collapsed = count === 0 || (count === 1 && !this.querySelector('.tab-entry[data-detachable]:not([hidden])'));
             const reveal = this.hasAttribute('inert') && !collapsed;
             this.toggleAttribute('inert', collapsed);
             this.setAttribute('aria-hidden', String(collapsed));

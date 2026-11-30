@@ -36,7 +36,7 @@ COLLECTION_GUIDES = {
         'A Save command does not itself persist Data. '
         '[Register commands and choose targets](350-menus-toolbars-and-windows.md).\n\n'
         'The same guide covers resolver submenus, context/modifier opening, grouped overflow, '
-        'priorities and icon-only presentation. Use `iconSrc` for SVG images; `icon` is text/emoji. '
+        'priorities and icon-only presentation. Use `icon` for a registered name or an image asset URL, including SVG. '
         'The buttons collection is built into the base grammar.'),
     'layout': (
         'Layout and windows',
@@ -120,6 +120,9 @@ COLLECTION_GUIDES = {
         '`storepath` and `rowMode` are required. Use `values` for nested row Bags or `attributes` '
         'for rows whose fields are node attributes; these representations are explicit, not guessed. '
         'Declare an inline `struct` or use `structpath`, not both.\n\n'
+        'For a small editable grid, `delrow="row"` gives each row a localized trash action. '
+        'Set `delrow=True` for a toolbar Delete button that enables on selection. '
+        'Use `addrow_label` and `delrow_label` to customize the captions.\n\n'
         '`frameGrid(...)` is a Python composition helper: it returns a frame with `.grid`, '
         '`.top`, `.bottom`, `.left` and `.right` for ordinary Source controls. `searchBox` '
         'requires a grid Source context; place it in that composition\'s toolbar.\n\n'
@@ -132,8 +135,8 @@ COLLECTION_GUIDES = {
         'Viewport output is for the configured store/provider, not an instruction to fetch every row.'),
     'chat': (
         'Chat',
-        '`chatMessages` is the scrolling live-Source message viewport. `ChatPane` is a Python '
-        'composition helper, not another grammar tag: it combines this viewport with frames, '
+        '`chatMessages` is the scrolling live-Source message viewport. Python and JavaScript offer `ChatPane` as a '
+        'composition helper. It combines this viewport with frames, '
         'a composer, status and ordinary toolbar controls.',
         'from gramlot import ChatPane\n\n'
         'chat = ChatPane(root, datapath="assistant", height="480px")\n'
@@ -168,7 +171,14 @@ COLLECTION_GUIDES = {
         'Application integrations replace the processing hook and own credentials, permissions '
         'and persistence. Logic only delegates behavior; conversation state remains in Data/Source. '
         'The component has no provider/model/temperature parameters. A file-only export cannot '
-        'execute this Python PageStore.'),
+        'execute this Python PageStore.\n\n'
+        'On the JavaScript server, import `ChatPane` and `ChatPageStore` from `@gramlot/gramlot/page`. '
+        'Compose the page with `new ChatPane(root, {datapath: "assistant"})` and export a `PageStore` '
+        'subclass. Override `processMessage(text, {chatId, attachments, feedback})` to return text '
+        'or interactive Source. For a Source reply, create a builder with `this.sourceBuilder()`, populate `builder.root` and return `builder.source`. The hook may be asynchronous. '
+        'The attachments Bag contains page-owned references. Call `await this.attachmentContents(attachments)` '
+        'when a provider needs the file contents as base64. Declare extra conversation IDs in static `chatIds`. '
+        'The Advanced lesson **Echo and interactive replies** includes the complete native page and browser Logic.'),
     'grouplets': (
         'Grouplets',
         'Reuse a Source-building method as a fragment. A grouplet provides the content host; '

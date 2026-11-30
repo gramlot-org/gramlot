@@ -1,5 +1,7 @@
 # Writing pages
 
+Use the native widget and its bindings for each interaction. A field declares its own `lbl`; related fields share a formlet. Prefer the built-in menu, toolbar and layout containers to HTML wrappers and custom event handling. Reserve `dataSetter` for an assignment the binding cannot express. Use `icon="copy"` for a shared icon and bind `icon_size`, `icon_color` or `icon_opacity` to Data. Python and JavaScript support page-local names via `addIcon`. Rust supports standard names and asset URLs. [Toolbar and icon contract](350-menus-toolbars-and-windows.md#icons-one-name-or-asset-one-presentation-namespace)
+
 **Self-contained examples:** each example page contains its application-specific
 Page, PageStore, endpoints and helper code. Extract a shared module only when it
 is actually reused by other pages. The Code tab must show the complete example;
@@ -40,6 +42,76 @@ hosted gallery for [Python](https://gallery-py.gramlot.dev/) or
 [JavaScript](https://gallery-js.gramlot.dev/). Prepared collections load through the ordinary bootstrap. Host resource names
 in `js_requires` and authorization rules require corresponding host services;
 they are separate from the portable collection mechanism.
+
+<a id="gc-095-170"></a>
+
+## 170 · Choosing the right component
+
+Make the behavior visible: give the reader a control to try, an observable result and a reason to use that variant.
+
+Give a component family one catalogue entry when its variants answer the same question. Keep small comparisons side by side. For longer examples use a native `tabContainer` with a named `contentPane` for each part. In each language keep the tab order in the source and identify each pane with a descriptive method name or a short section comment. Keep the complete source in Code. Use a separate lesson for a distinct task or prerequisite.
+
+For an adjustable level, place a knob and a slider in a formlet and bind both to the same number. Give them the same bounds and step. For a rating, use the star rating field and bind its maximum if the scale changes. In Base, try **Rotary knob and slider** and **Adjustable star rating**.
+
+Display toolbar icons as commands in a native toolbar. A grid of individually bordered form buttons is prohibited for these commands and their catalogue. Use a compact silhouette and a distinct fill for a push button. In an icon toolbar, keep the resting command transparent and highlight it on hover, selection or while its popup is open. Reserve shadows for surfaces that need elevation. Preserve the touch target and visible keyboard focus. For placement, grouping, overflow and shared SVG names, use the [toolbar recipe](350-menus-toolbars-and-windows.md#gc-350-050).
+
+Use the Gramlot container, widget, collection or binding whenever it provides
+the behaviour a page needs. A local reconstruction in HTML, CSS, Python or
+JavaScript is an authoring defect, even when the result looks the same. This
+applies to gallery navigation, lessons and review pages on all three hosts.
+
+| When the page needs… | Use |
+| --- | --- |
+| Related fields with labels on one or more rows | A `formlet` with each field's `lbl`. Set `columns` for a specific arrangement or `col_min_width` to let the available width decide. |
+| Read-only values with captions | Put the binding and `lbl` on the same display element. Group related values in a `formlet` so their labels align and the values wrap together on narrow screens. |
+| A row or rail of commands | A `menu` with `presentation="bar"` and `menuline` entries. |
+| Commands around a workspace | A `framePane` with its bar and content regions. |
+| Regions that open, close or resize | A `borderContainer` with the corresponding pane options. |
+| Several views in one space | A `tabContainer` for visible tabs or a `stackContainer` bound to the active pane when navigation lives elsewhere. |
+| Browsing rows or a hierarchy | A `frameGrid` for rows with commands or a `tree` for branches and leaves. |
+
+In a dialog that edits a draft, put `form=True` on the container that owns
+the draft's `datapath`. Declare validation on the fields. Let `formState`
+validate, accept and restore the draft. A Save command can then publish the
+accepted record in one operation.
+
+For a grid and a chart editing the same collection, bind both to the same
+rows. An adaptive formlet can place them side by side on a wide screen and
+stack them on a phone while preserving edits. For a drawer, bind the field
+and its summary to the same value. The handle can hide and reopen the field
+without a controller. Subscribe to changes in panel visibility only when
+another part of the page needs those events.
+
+For example, these two fields share responsive columns and a Data context.
+
+```python
+def contact_fields(pane):
+    fields = pane.formlet(datapath="contact", col_min_width="14rem")
+    fields.textbox(lbl="Name", value="^.name")
+    fields.textbox(lbl="Email", value="^.email")
+```
+
+Give each reusable block a Data context and bind its children with relative
+pointers. Prefer a widget's published selection, value or open state to a
+controller that copies it. Reserve `dataSetter` for cases that need an explicit
+write. When reviewing one, identify what supplies the value and why a binding,
+a field default or the page's initial Data cannot express it.
+
+Keep focus, spacing, colours and interaction under the shared theme and widget
+contracts. Put the lesson narrative in Explanation and keep Code centred on the
+feature. In a multilingual lesson, describe what the reader can try in each
+version. A lesson about HTML or SVG can use the element it teaches. Choose
+Gramlot components for the surrounding fields, commands and layout.
+
+Write the smallest readable page that demonstrates the behaviour. Keep commands
+and fields next to the container that owns them. Reuse the shared recipe when
+another page implements the same interaction. The host supplies the standard
+collections. Declare additional custom collections on the page that uses them.
+
+During review, inspect the Source and companion CSS, then exercise the affected
+interactions, including keyboard focus and a narrow viewport. For a missing
+capability, record the use case and the owning component for review.
+[Layout containers](420-layout.md) · [Menus and toolbars](350-menus-toolbars-and-windows.md) · [Data binding](097-data-binding.md) · [Themes and CSS](096-themes-and-css.md).
 
 <a id="gc-095-005"></a>
 
@@ -391,12 +463,12 @@ Each directory has a NavigationResolver; a numbered `00-index.py` / `00-index.js
 gives it its own page URL. A descriptive `00-index.md` uses the gallery-owned
 Markdown panel, with its first H1 as the title. The reusable resolver uses the ordinary RPC service and owns nested
 resolver cancellation, without filesystem access in core. Discovery and URL
-staging belong to the gallery and its host. Gallery themes, code, Inspector,
-preferences and installation controls belong to its region hooks and browser
-presentation. Arbitrary iframe documents do not inherit their shell's theme.
+staging belong to the gallery and its host. Lesson views, the gallery Inspector and installation controls belong to its own region hooks and browser presentation. The core shares the index theme with same-origin Gramlot pages in its owned frames.
 
 
 ### Build a site with the gallery's structure
+
+The shared index builds a Navigation rail, title header and Settings panel from standard Gramlot components. Set `title`, `logo_url` (JavaScript `logoUrl`) and a navigation Bag. Set `navigation_selection` (JS `navigationSelection`) to a navigation path to open that page on startup. Each subclass can add tools with `toolbar(rail)`, header content with `header(pane)`, and settings with `settings(pane)`. Call the superclass hooks to preserve their content. The header hook returns its header; settings returns the formlet, ready for more fields. Set `theme_group` (JS `themeGroup`) to the same string on separate index pages to share the preference across browser tabs on the same origin. With no group, each pathname has its own preference. The standard settings IDs use the shell ID as their prefix. A project can set `settings_id` (JS `settingsId`) to choose a distinct prefix. The standard Navigation action writes the local `.navigationOpen`; the Settings action writes `.settingsOpen`. A click on the drawer handle updates the same navigation field. [Shared themes and retained tabs](096-themes-and-css.md#gc-096-045)
 
 Use `IndexPage` for a navigation tree plus retained iframe tabs. Use `FramePage`
 when the center is your own layout and you do not need that navigation/tab
@@ -476,9 +548,8 @@ class Page(BasePage):
 
     def main(self, root):
         page = root.main(padding="24px")
-        page.dataSetter("name", "Ada")
         page.h1(self.title)
-        page.input(value="^name", live=True)
+        page.textbox(lbl="Name", value="^name", default="Ada", live=True)
         page.p("^name", mask="Hello, {}")
 ```
 
@@ -514,28 +585,9 @@ Automatic Source/Data visibility updates are immediate. Activating a drawer
 handle uses its transition (including native keyboard activation); splitter
 resizing remains live. Do not simulate an operator click to initialize a drawer.
 
-### Activate the collections and serve the pages
+### Serve the index and its destinations
 
-The shell needs the **layout** and **tree** collections. Add **inputs** when your
-pages use widgets from it. Native HTML inputs in the example above need no inputs
-collection. Select only the collections needed by each Page class; its remote Source methods
-use that same selection, as described in [collection activation, GC-105 §035](105-components.md).
-Select prepared descriptors on your IndexPage subclass:
-
-```python
-from gramlot.collections.layout import mygramlot as layout
-from gramlot.collections.tree import mygramlot as tree
-
-class Page(IndexPage):
-    gramlots = [layout, tree]
-```
-
-Here `IndexPage` is the shell base described above. Select the required descriptors
-on child Page classes too; an iframe is a separate page. The host resolves the
-prepared dependency graph and exposes verified collection files in its bootstrap.
-Do not create URL-only collection dictionaries or bundle unrelated runtime copies.
-See [collection loading and resource ownership](340-components-and-collections-guide.md#gc-340-055)
-for the preparation and bootstrap contract.
+GramlotServer provides the standard layout, tree, buttons and inputs collections used by the index. A normal application declares its navigation and the browser companion above. Applications declare additional custom collections only when their own pages need them. See [collection activation](105-components.md) and [resource ownership](340-components-and-collections-guide.md#gc-340-055).
 
 Navigation URLs are resolved by the iframe against the shell document URL. The
 relative paths in this example work at `/` and at a mounted root such as `/app/`.
@@ -753,6 +805,13 @@ Use `ask` for a button `action`, `_ask` for a controller, formula or RPC. A stri
 The legacy `askIf` option by itself does **not** suppress the dialog when false;
 its modifier options are not supported. Provider `_if` is evaluated after ask, as in
 legacy. There is no fluent `.ask()` method.
+
+In a controller or RPC confirmation, use `{name}` in `msg` or `title` to
+insert the current argument when the dialog opens. For example,
+`_ask=dict(title="Hello {name}", msg="Send a greeting to {name}?")` uses the
+argument `name` directly. The string form and `_ask_title` accept the same
+placeholders. Missing names stay in braces. A whole Data pointer such as
+`^ui.confirmation` keeps its normal binding.
 
 Each field requires a unique simple `name`; optional `lbl` is its label. Supported
 fields: HTML `input` or `textarea`, input types `text`, `number`, `date`,
@@ -1035,7 +1094,7 @@ class Page(BasePage):
     time_zone = "Europe/Rome"
 
     def main(self, root):
-        root.dataSetter(destination_path="amount", value=1234.5)
+        root.numberTextBox(lbl="Amount", dtype="R", value="^amount", default=1234.5)
         root.p("^amount", format="0.00", mask="Total: {} €")
 ```
 
@@ -1096,3 +1155,5 @@ The file is applied before Source installation, defaults and rendering. An expli
 This convention supplies initial example/application data; it is not a dynamic query or persistence mechanism. Use default for small interface-state values and endpoints/resolvers for server-driven data. The file host reads the companion inside its pages directory and does not expose it as a public companion URL. The serverless exporter embeds it for the Worker, including file-origin exports.
 
 The pilot is `02-binding/01-paths_and_updates/foo` in gramlot-examples (lesson b12), shared by Python, JavaScript and the executable documentation. Other lessons have not been migrated.
+
+Use the common `icon` and reactive `icon_` attributes for icon presentation; register custom page names with `addIcon`. See [the shared icon contract](350-menus-toolbars-and-windows.md#icons-one-name-or-asset-one-presentation-namespace).

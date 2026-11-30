@@ -13,23 +13,23 @@
 [![Python coverage](https://codecov.io/gh/gramlot-org/gramlot/branch/main/graph/badge.svg?flag=python)](https://app.codecov.io/gh/gramlot-org/gramlot?flags%5B0%5D=python)
 [![PyPI](https://img.shields.io/pypi/v/gramlot)](https://pypi.org/project/gramlot/)
 [![npm](https://img.shields.io/npm/v/@gramlot/gramlot)](https://www.npmjs.com/package/@gramlot/gramlot)
-[![Status: 0.3.41](https://img.shields.io/badge/status-0.3.41-blue)](https://github.com/gramlot-org/gramlot/releases/tag/v0.3.41)
+[![Status: 0.4.0](https://img.shields.io/badge/status-0.4.0-blue)](https://github.com/gramlot-org/gramlot/releases/tag/v0.4.0)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue)](https://github.com/gramlot-org/gramlot/blob/main/LICENSE)
 
-**Describe application interfaces in Python; let a JavaScript runtime handle
-interaction in the browser.** Gramlot's model connects a declared interface
+**Describe a page on the server and use the shared JavaScript runtime for interaction in the browser.** Gramlot's model connects a declared interface
 (Source) to structured application state (Data Bags), using bindings, controllers
 and reusable components.
 
-Gramlot is intended for Python developers building interactive forms, data tools
-and application interfaces. Server adapters connect it to a web server; the core is
+Gramlot supports interactive forms, data tools and application interfaces. Server adapters connect it to a web server; the core is
 independent of server and database technology.
 
-> **Release status.** The current release is **0.3.41**, distributed through
+> **Release status.** The current release is **0.4.0**, distributed through
 > [PyPI](https://pypi.org/project/gramlot/) (`gramlot`), on
 > [npm](https://www.npmjs.com/package/@gramlot/gramlot) (`@gramlot/gramlot`) and as the
-> [GitHub release v0.3.41](https://github.com/gramlot-org/gramlot/releases/tag/v0.3.41).
+> [GitHub release v0.4.0](https://github.com/gramlot-org/gramlot/releases/tag/v0.4.0).
 > JavaScript releases are distributed through npm; JSR publication is suspended.
+
+Read [What's new in 0.4.0](WHATS_NEW.md) for the gallery tour and icon migration, or start with the [Gramlot authoring guide for LLMs](skills/gramlot-authoring/SKILL.md).
 
 ## What a page contains
 
@@ -48,7 +48,9 @@ independent of server and database technology.
   root page can make the application installable.
 - **Themes.** A base theme on every page, overlays, light and dark mode.
 
-Database-backed controls and form persistence are not provided.
+With a configured database service, a page can use `dbSelect` to search for a
+customer and bind the chosen ID to a record, grid or tree. The candidate
+galleries demonstrate these operations against a read-only PostgreSQL fixture.
 
 ## JavaScript package
 
@@ -143,7 +145,7 @@ reference. Gramlot is licensed under Apache 2.0.
 
 ## Integration repositories
 
-Environment-specific adapters and setup instructions live in two repositories:
+The published Python and JavaScript integrations and the local Rust candidate serve pages as follows.
 
 - [gramlot-py-server](https://github.com/gramlot-org/gramlot-py-server) (PyPI
   `gramlot-py-server`) serves Python pages. One package holds five adapters, one
@@ -155,6 +157,9 @@ Environment-specific adapters and setup instructions live in two repositories:
   and Bun, command `gramlot`), `@gramlot/gramlot-serverless` (pages in a browser
   Worker without a server, command `gramlot-serverless`) and `@gramlot/create`
   (`npm create @gramlot page|site`).
+- `gramlot-rust-server` serves native Rust pages from a local checkout.
+  Its `./run-gallery` launcher builds the examples with Cargo and serves the
+  compiled pages. Follow the Rust checkout’s README for build prerequisites.
 
 The example pages and the gallery are in
 [gramlot-examples](https://github.com/gramlot-org/gramlot-examples). The earlier

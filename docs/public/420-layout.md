@@ -349,17 +349,19 @@ Collection: **layout**. Browser element: `gramlot-frame-pane`.
 
 Shared contracts: [Border and frame regions](#gc-420-shared-regions).
 
-No additional component-specific parameters. Use the shared contracts above and ordinary Source/CSS attributes.
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `icon_color` | T or None | — | read | — |
+| `icon_opacity` | R or None | — | read | — |
 
-
-Child grammar: `contentPane`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+Child grammar: `contentPane,menu`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `detachable` | `{"default": false, "dtype": "B"}` |
 | `title` | `{"default": "", "dtype": "T"}` |
-| `region` | `{"enum": ["top", "bottom", "left", "right", "center"], "required": true, "unique": true}` |
+| `region` | `{"binding": "read", "enum": ["top", "bottom", "left", "right", "center"], "required": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |

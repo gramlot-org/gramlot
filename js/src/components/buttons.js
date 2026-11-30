@@ -1,9 +1,11 @@
+import {renderIcon, iconSource} from '../icons.js';
 import {labelboxContent} from '../view/labelbox.js';
 import {choiceFieldStyles} from './choice-field-styles.js';
 /** Built-in command surfaces. Execution stays in ButtonBinding, state in ControlAdapter. */
 import {defineComponent, defineCollection} from './registry.js';
 import {controlElement} from './bases.js';
 import {projectParameters} from './parameters.js';
+import {toolbarIconParameters} from './toolbar-icon-style.js';
 import {MenuContainer, menuLine} from './menus.js';
 
 function Command(HTMLElement) {
@@ -17,26 +19,26 @@ function Command(HTMLElement) {
             this.control.type = 'button';
             this.control.id = 'control';
             this.icon = doc.createElement('span');
-            this.icon.className = 'icon';
+            this.icon.className = 'icon'; this.icon.setAttribute('iconslot', '');
             this.icon.setAttribute('aria-hidden', 'true');
             this.caption = doc.createElement('slot');
             this.control.append(this.icon, this.caption);
             this.controlBox.append(this.control);
             const style = doc.createElement('style');
             style.textContent = `:host{vertical-align:middle} :host([hidden]){display:none} .control-box{display:flex;align-items:stretch}
-                button{display:inline-flex;align-items:center;justify-content:center;gap:var(--gramlot-button-gap,.35em);font:inherit;
-                    color:var(--gramlot-button-color,var(--gramlot-ink,CanvasText));background:var(--gramlot-button-background,var(--gramlot-field-background,Canvas));
-                    border:1px solid var(--gramlot-border-control,#888);border-radius:var(--gramlot-radius-sm,4px);
-                    min-height:max(var(--gramlot-field-height,28px),var(--gramlot-touch-target,0px));
-                    padding:var(--gramlot-button-padding,.25em .65em);cursor:pointer}
-                button:hover:not(:disabled){background:var(--gramlot-button-hover,var(--gramlot-field-readonly-background,#eee))}
+                button{display:inline-flex;align-items:center;justify-content:center;gap:var(--gramlot-button-gap,.35em);font:inherit;font-size:var(--gramlot-field-font-size,inherit);line-height:1.25;box-sizing:border-box;
+                    color:var(--gramlot-button-color,var(--gramlot-ink,CanvasText));background:var(--gramlot-button-background,color-mix(in srgb,var(--gramlot-surface,Canvas) 84%,currentColor));
+                    border:0;border-radius:var(--gramlot-radius-sm,4px);
+                    min-block-size:max(var(--gramlot-button-height,24px),var(--gramlot-touch-target,0px));min-inline-size:var(--gramlot-touch-target,0px);
+                    padding:var(--gramlot-button-padding,2px 8px);cursor:pointer}
+                button:hover:not(:disabled){background:var(--gramlot-button-hover,color-mix(in srgb,var(--gramlot-surface,Canvas) 74%,currentColor))}
                 :host(.button--secondary) button{background:var(--gramlot-selected,Highlight);color:var(--gramlot-action,CanvasText);border-color:transparent}
                 :host(.button--secondary) button:hover:not(:disabled){background:var(--gramlot-selected,Highlight);color:var(--gramlot-action-hover,CanvasText);border-color:var(--gramlot-action,CanvasText)}
                 button:active:not(:disabled){filter:brightness(.9)}
                 @media(prefers-contrast:more){button{border:2px solid currentColor}}
                 :host(.button--quiet) button{background:transparent;color:var(--gramlot-action,CanvasText);border-color:transparent}
                 :host(.button--quiet) button:hover:not(:disabled){background:var(--gramlot-selected,Highlight);color:var(--gramlot-action-hover,CanvasText);border-color:transparent}
-                button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:2px}
+                button:focus-visible{outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-1px}
                 button:disabled{opacity:.55;cursor:not-allowed} .icon:empty{display:none} .icon img{display:block;width:100%;height:100%;object-fit:contain} .icon:has(img){width:1em;height:1em}
                 .led{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--gramlot-button-led-off,#888)}
                 [aria-pressed=true] .led{background:var(--gramlot-button-led-on,#2b9a46)}
@@ -46,10 +48,10 @@ function Command(HTMLElement) {
                     max-width:var(--gramlot-popup-available-width);max-height:var(--gramlot-popup-available-height);
                     border:1px solid var(--gramlot-border-control,#888);border-radius:var(--gramlot-radius-sm,4px);
                     color:var(--gramlot-ink,CanvasText);background:var(--gramlot-field-background,Canvas);box-shadow:0 3px 12px #0003}
-                :host(:is([role=menuitem],[role=menuitemcheckbox])){display:block} :host(:is([role=menuitem],[role=menuitemcheckbox])) button{width:100%;justify-content:start;border:0;background:transparent}
+                :host(:is([role=menuitem],[role=menuitemcheckbox])){display:block} :host(:is([role=menuitem],[role=menuitemcheckbox])) button:not(.standard-button){width:100%;justify-content:start;border:0;background:transparent}
                 :host([role=separator]){display:block;border-top:1px solid var(--gramlot-border-control,#888);margin:.25em}
                 :host([role=separator]) button{display:none}
-                @media(forced-colors:active){button,:host(.button--secondary) button,:host(.button--quiet) button{background:ButtonFace;color:ButtonText;border-color:ButtonText;filter:none}}
+                @media(forced-colors:active){button,:host(.button--secondary) button,:host(.button--quiet) button{background:ButtonFace;color:ButtonText;border:1px solid ButtonText;filter:none}}
                 `;
             style.textContent += `
                 #control.icon-only{gap:0;padding:var(--gramlot-button-icon-padding,5px);
@@ -95,29 +97,19 @@ function Command(HTMLElement) {
             const rest = super.projectAttributes(attrs, adapt);
             this.control.disabled = Boolean(this.parameters.disabled);
             this.control.readOnly = Boolean(this.parameters.readonly);
-            this.renderIcon(this.parameters.icon, this.parameters.iconSrc);
+            this.renderIcon(this.parameters.icon);
             if (attrs['aria-label'] != null) this.control.setAttribute('aria-label', attrs['aria-label']);
             else this.control.removeAttribute('aria-label');
             if (this.#actionPresentation) this.setActionPresentation(this.#actionPresentation);
             return rest;
         }
-        renderIcon(icon, iconSrc) {
-            if (!iconSrc) { this.icon.textContent = icon ?? ''; this.refreshIconOnly(); return; }
-            let image = this.icon.firstElementChild;
-            if (!image) {
-                image = this.ownerDocument.createElement('img');
-                image.alt = ''; image.draggable = false;
-                this.icon.replaceChildren(image);
-            }
-            if (image.getAttribute('src') !== iconSrc) image.setAttribute('src', iconSrc);
-            this.refreshIconOnly();
-        }
+        renderIcon(icon) { renderIcon(this, this.icon, icon); this.refreshIconOnly(); }
         get entryIcon() { return this.parameters.icon; }
-        get entryIconSrc() { return this.parameters.iconSrc; }
+        get entryIconSrc() { return iconSource(this, this.entryIcon); }
         setActionPresentation(presentation) {
             this.#actionPresentation = presentation;
             this.hidden = presentation.hidden;
-            this.icon.textContent = presentation.icon;
+            this.renderIcon(presentation.icon);
             this.title = presentation.title;
             this.control.setAttribute('aria-label', presentation.title);
             this.refreshIconOnly();
@@ -131,8 +123,7 @@ function Command(HTMLElement) {
 Command.parameters = {
     action: {dtype: 'T', nullable: true},
     disabled: {dtype: 'B', default: false, binding: 'read'},
-    icon: {dtype: 'T', default: '', binding: 'read'},
-    iconSrc: {dtype: 'T', default: '', binding: 'read'}
+    icon: {dtype: 'T', default: '', binding: 'read'}
 };
 export const Button = defineComponent({name: 'button', tag: 'gramlot-button', base: Command,
     command: true, subTags: '*', implementation: Base => class extends Base {}});
@@ -165,18 +156,22 @@ export const ToggleButton = defineComponent({name: 'toggleButton', tag: 'gramlot
 
 export const Menu = defineComponent({name:'menu',tag:'gramlot-menu',base:MenuContainer,
     subTags:'menuline,spacer,contentPane',parameters:{
+        ...toolbarIconParameters,
+        showTooltip:{dtype:'B',nullable:true,binding:'read'},
         presentation:{dtype:'T',default:'popup',enum:['popup','bar']},
         orientation:{dtype:'T',default:'horizontal',enum:['horizontal','vertical']},
         modifiers:{dtype:'T',nullable:true},
-        labelPosition:{dtype:'T',binding:'read',default:'beside',enum:['beside','below','tooltip']},iconSize:{dtype:'R',binding:'read',default:24},
+        labelPosition:{dtype:'T',binding:'read',default:'beside',enum:['beside','below','tooltip']},icon_size:{dtype:'R',binding:'read',default:24},
         resolver:{dtype:'T',nullable:true},cacheTime:{dtype:'R',default:-1},sync:{dtype:'B',default:false}
     },implementation:Base=>class extends Base {}});
 export const MenuLine = defineComponent({name:'menuline',tag:'gramlot-menu-line',base:Command,
     command:true,subTags:'*',parameters:{
-        command:{dtype:'T',nullable:true},caption:{dtype:'T',nullable:true},code:{dtype:'T',nullable:true},
-        checked:{dtype:'B',nullable:true,binding:'read'},tooltip:{dtype:'T',nullable:true},
-        labelPosition:{dtype:'T',binding:'read',nullable:true,enum:['beside','below','tooltip']},iconSize:{dtype:'R',binding:'read',nullable:true},
-        group:{dtype:'B',default:false},
+        command:{dtype:'T',nullable:true},caption:{dtype:'T',nullable:true,binding:'read'},code:{dtype:'T',nullable:true},
+        checked:{dtype:'B',nullable:true,binding:'read'},tooltip:{dtype:'T',nullable:true,binding:'read'},
+        labelPosition:{dtype:'T',binding:'read',nullable:true,enum:['beside','below','tooltip']},icon_size:{dtype:'R',binding:'read',nullable:true},
+        ...toolbarIconParameters,
+        badge:{dtype:['T','L','R'],nullable:true,binding:'read'},badge_color:{dtype:'T',nullable:true,binding:'read'},
+        expandInBar:{dtype:'R',nullable:true},group:{dtype:'B',default:false},
         parameters:{annotation:{kind:'type',module:'builtins',name:'dict'},nullable:true},favorite:{dtype:'B',default:false}
     },implementation:menuLine});
 export const Spacer = defineComponent({name:'spacer',tag:'gramlot-spacer',base:HTMLElement=>class extends HTMLElement {

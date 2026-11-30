@@ -17,7 +17,7 @@ export class CommandRegistry {
             if (commands.has(name)) throw new Error(`Duplicate command: ${namespace}:${name}`);
             if (!definition || typeof definition !== 'object' || Array.isArray(definition) ||
                     !Object.hasOwn(definition, 'label') || !Object.hasOwn(definition, 'publish') ||
-                    Object.keys(definition).some(key => !['label', 'publish', 'icon', 'iconSrc', 'tooltip'].includes(key)) ||
+                    Object.keys(definition).some(key => !['label', 'publish', 'icon', 'tooltip'].includes(key)) ||
                     Object.values(definition).some(value => typeof value !== 'string')) {
                 throw new TypeError(`Invalid command definition: ${namespace}:${name}`);
             }

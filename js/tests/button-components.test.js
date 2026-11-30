@@ -147,13 +147,13 @@ test('storage failure does not prevent selecting and executing the in-memory def
 test('icon-only defaults follow glyphs, images and reactive caption content', async () => {
     const {app, element, window} = fixture(root => {
         root.button({id:'glyph',icon:'^glyph',aria_label:'Settings'});
-        root.button({id:'image',iconSrc:'/settings.svg',aria_label:'Settings'});
-        root.button('Save', {id:'text',icon:'✓'});
+        root.button({id:'image',icon:'/settings.svg',aria_label:'Settings'});
+        root.button('Save', {id:'text',icon:'confirm'});
         root.button({id:'empty'});
-        root.toggleButton({id:'toggle-icon',icon:'✓',value:false,aria_label:'Enabled'});
+        root.toggleButton({id:'toggle-icon',icon:'confirm',value:false,aria_label:'Enabled'});
     });
     const tick = () => new Promise(resolve => window.setTimeout(resolve, 0));
-    app.data.setItem('glyph','⚙'); await tick();
+    app.data.setItem('glyph','settings'); await tick();
     for (const id of ['glyph','image','toggle-icon']) assert.equal(element(id).control.classList.contains('icon-only'),true,id);
     for (const id of ['text','empty']) assert.equal(element(id).control.classList.contains('icon-only'),false,id);
     const caption = window.document.createTextNode('Settings');
@@ -168,8 +168,8 @@ test('icon-only defaults follow glyphs, images and reactive caption content', as
 
 test('dropdown remembered captions replace icon-only presentation', async () => {
     const {app,element,click,window} = fixture(root => {
-        const drop=root.dropDownButton({id:'drop-icon',icon:'⚙',aria_label:'Export'});
-        drop.menu().menuline({id:'format',code:'csv',caption:'CSV',icon:'▣'});
+        const drop=root.dropDownButton({id:'drop-icon',icon:'settings',aria_label:'Export'});
+        drop.menu().menuline({id:'format',code:'csv',caption:'CSV',icon:'table'});
     });
     await new Promise(resolve => window.setTimeout(resolve,0));
     assert.equal(element('drop-icon').control.classList.contains('icon-only'),true);

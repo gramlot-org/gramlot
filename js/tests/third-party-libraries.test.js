@@ -91,13 +91,13 @@ test('the bootstrap carries the library source, the import map the integrity of 
         async resolveResources() { return {css: [], js: []}; }
     }
     const cdn = await new Server().openPage('/');
-    assert.match(cdn.html, /<html data-gramlot-library-source="cdn">/);
+    assert.match(cdn.html, /<html\b[^>]* data-gramlot-library-source="cdn"(?=[\s>])/);
     const map = JSON.parse(/<script type="importmap"[^>]*>(.*?)<\/script>/.exec(cdn.html)[1]);
     assert.deepEqual(map.integrity, {[libraries.echarts.url]: libraries.echarts.integrity,
         [libraries.uplot.url]: libraries.uplot.integrity, [libraries.xterm.url]: libraries.xterm.integrity,
         [libraries.xtermFit.url]: libraries.xtermFit.integrity});
     const local = await new Server({librarySource: 'local'}).openPage('/');
-    assert.match(local.html, /<html data-gramlot-library-source="local">/);
+    assert.match(local.html, /<html\b[^>]* data-gramlot-library-source="local"(?=[\s>])/);
     assert.ok(!local.html.includes('integrity') && !local.html.includes('jsdelivr'));
     assert.throws(() => new Server({librarySource: 'unpkg'}), /library source must be 'cdn' or 'local'/);
 });

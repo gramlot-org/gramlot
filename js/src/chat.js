@@ -1,15 +1,19 @@
+import {fileTypes} from './chat-file-types.js';
 /** Shared chat behavior. Pages delegate their named Logic methods here. */
 import {Bag} from '@genrojs/bag';
 import {SourceBag, sourceTarget} from '@genrojs/builders';
 import {GramlotBuilderBag} from './builder/source.js';
 import {GramlotBuilder} from './builder/gramlot-builder.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
+import {sendUploadBlocks} from './components/upload-blocks.js';
 import {randomId} from './random-id.js';
 
 const LABEL = /^m_[a-f0-9]+$/;
 
 /** Reconcile message Source, preserving older fragments and their interactive Data. */
 export function chatRender(page, node, {messages}) {
+    // A suspended binder removes its local snapshot until the page reconnects.
+    if (messages == null && page._pageStore?.reconnecting) return;
     if (!(messages instanceof Bag) || messages instanceof SourceBag) throw new TypeError('Chat messages require a Data Bag');
     const target = node.parentNode;
     const viewport = page.dom.getDomNode(target);
@@ -79,7 +83,11 @@ function send(node, action, text=null) {
     const id=randomId();
     node.SET('.requestId',id); node.SET('.pending',true); node.SET('.error','');
     // One atomic Data write; the normal binder carries it to the PageStore recipe.
-    node.SET('.conversation.request',new Bag({id,action,text,attachments:fromTytx(toTytx(node.getRelativeData('.attachments')))}));
+    const attachments=new Bag();
+    if(action === 'send') for(const file of node.getRelativeData('.attachments').getNodes()) {
+        attachments.setItem(file.label,new Bag({ref:file.staticValue.getItem('ref')}));
+    }
+    node.SET('.conversation.request',new Bag({id,action,text,attachments}));
 }
 export function chatSend(page,node) {
     const text=node.getRelativeData('.draft');
@@ -133,16 +141,6 @@ export function chatResize(page,node) {
     layout.schedule();
 }
 
-const textExtensions=['txt','md','csv','json','py','js','ts','jsx','tsx','html','css','sql','yaml','yml','xml','sh','toml','log'];
-const fileTypes={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',pdf:'application/pdf',...Object.fromEntries(textExtensions.map(ext=>[ext,'text/plain']))};
-function readFile(file,win) {
-    return new Promise((resolve,reject)=>{
-        const reader=new win.FileReader();
-        reader.onload=()=>resolve(reader.result.slice(reader.result.indexOf(',')+1));
-        reader.onerror=()=>reject(new Error('Could not read the selected file.'));
-        reader.readAsDataURL(file);
-    });
-}
 export async function chatPickAttachments(page,node) {
     if(node.getRelativeData('.pending')||node.getRelativeData('.picking'))return;
     const doc=page.dom.getDomNode(node.parentNode).ownerDocument;
@@ -150,7 +148,8 @@ export async function chatPickAttachments(page,node) {
     input.accept=Object.keys(fileTypes).map(ext=>'.'+ext).join(',');
     input.style.display='none';doc.body.append(input);
     let active=true,finish;
-    const release=page.src.renderer.onDispose(node.parentNode,()=>{active=false;input.remove();finish([]);});
+    const controller=new AbortController();
+    const release=page.src.renderer.onDispose(node.parentNode,()=>{active=false;controller.abort();input.remove();finish([]);});
     node.SET('.picking',true);node.SET('.error','');
     try {
         const files=await new Promise(resolve=>{
@@ -162,20 +161,19 @@ export async function chatPickAttachments(page,node) {
         if(!active||!files.length)return;
         const attachments=fromTytx(toTytx(node.getRelativeData('.attachments')));
         if(attachments.length+files.length>5)throw new Error('Choose at most 5 files.');
-        let total=attachments.getNodes().reduce((n,file)=>n+file.staticValue.getItem('size'),0);
         for(const file of files) {
             const mediaType=fileTypes[file.name.split('.').pop().toLowerCase()];
-            if(!mediaType)throw new Error('Supported files: PNG, JPEG, WebP, PDF and UTF-8 text/code.');
-            const limit=mediaType==='text/plain'?1024*1024:2*1024*1024;
-            total+=file.size;
-            if(!file.size||file.size>limit||total>4*1024*1024)throw new Error('Limits: 2 MiB per file, 1 MiB for text, 4 MiB total.');
-            const data=await readFile(file,doc.defaultView);
-            if(mediaType==='text/plain') {
-                const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
-                new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-                if(bytes.includes(0))throw new Error('The selected file is not UTF-8 text.');
+            if(!mediaType || !file.size)throw new Error('Choose a nonempty PNG, JPEG, WebP, PDF or UTF-8 text file.');
+            const grant=await page.rpc.call('upload','prepare',{operation:'chat_files.receive',
+                metadata:{name:file.name,mediaType,size:file.size,fields:{},context:{}}});
+            try {
+                const outcome=await sendUploadBlocks(page,file,grant,{window:doc.defaultView,signal:controller.signal});
+                if(outcome.state !== 'completed')throw new Error('Could not save the attachment.');
+                attachments.setItem('a_'+randomId(),new Bag(outcome.result));
+            } catch(error) {
+                await page.rpc.call('upload','cancel',{transferId:grant.transferId});
+                throw error;
             }
-            attachments.setItem('a_'+randomId(),new Bag({name:file.name,mediaType,size:file.size,data}));
         }
         if(active)node.SET('.attachments',attachments);
     } catch(error) {if(active)node.SET('.error',error.message);}
@@ -192,10 +190,10 @@ export function chatRenderAttachments(page,node,{attachments}) {
         const file=attachment.staticValue;
         const item=builder.root.div({node_label:attachment.label,display:'flex',align_items:'center',gap:'6px',
             padding:'4px 8px',border:'1px solid var(--gramlot-border-control,#aaa)',border_radius:'10px',flex_shrink:0});
-        if(file.getItem('mediaType').startsWith('image/')) item.img({src:'data:'+file.getItem('mediaType')+';base64,'+file.getItem('data'),
+        if(file.getItem('mediaType').startsWith('image/')) item.img({src:file.getItem('url'),
             alt:'Attachment preview',width:'36px',height:'36px',object_fit:'cover',border_radius:'6px'});
         item.span('=='+JSON.stringify(file.getItem('name')),{font_size:'12px',max_width:'180px',overflow:'hidden',text_overflow:'ellipsis',white_space:'nowrap'});
-        item.button({icon:'×','aria-label':'Remove '+file.getItem('name'),disabled:'^.pending',class:'button--quiet'})
+        item.button({icon:'cancel','aria-label':'Remove '+file.getItem('name'),disabled:'^.pending',class:'button--quiet'})
             .dataController({func:'chatRemoveAttachment',attachment_id:attachment.label});
     }
     const prepared=page.src.prepareSource(builder.source);

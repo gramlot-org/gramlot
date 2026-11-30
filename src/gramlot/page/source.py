@@ -266,7 +266,7 @@ class GramlotBuilderBagNode(SourceBagNode):
         if self.node_tag == "framePane" and name in ("top", "bottom", "left", "right", "center"):
             children = self.static_value
             if isinstance(children, SourceBag):
-                existing = next((child for child in children if child.attr.get("region") == name), None)
+                existing = next((child for child in children if child.node_tag == "contentPane" and child.attr.get("region") == name), None)
                 if existing is not None:
                     return existing
             attrs = {"region": name, "node_label": name}

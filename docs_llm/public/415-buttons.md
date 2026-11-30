@@ -11,7 +11,7 @@ The environment Page base supplies the collections used below. [Configure them o
 
 This body assumes the environment has registered `documents:save` and `documents:close`. The entries inherit the registered captions/icons; commands publish to the configured target. A Save command does not itself persist Data. [Register commands and choose targets](350-menus-toolbars-and-windows.md).
 
-The same guide covers resolver submenus, context/modifier opening, grouped overflow, priorities and icon-only presentation. Use `iconSrc` for SVG images; `icon` is text/emoji. The buttons collection is built into the base grammar.
+The same guide covers resolver submenus, context/modifier opening, grouped overflow, priorities and icon-only presentation. Use `icon` for a registered name or an image asset URL, including SVG. The buttons collection is built into the base grammar.
 
 [All collections](345-widget-reference.md) · [Shared labels and validation](105-components.md#gc-105-020) · [Bindings](097-data-binding.md)
 
@@ -49,15 +49,15 @@ Disabled prevents interaction; readonly preserves reading without accepting edit
 <a id="gc-415-shared-icons"></a>
 ## Icons and label presentation
 
-icon holds text or an emoji; iconSrc loads an image such as SVG. iconSize sizes the icon; labelPosition controls label presentation on menus and toolbars. See [Menus and toolbars](350-menus-toolbars-and-windows.md).
+icon resolves a registered name or loads an image asset such as SVG. icon_size sizes the icon; labelPosition controls label presentation on menus and toolbars. See [Menus and toolbars](350-menus-toolbars-and-windows.md).
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `icon, iconSrc` | `{"binding":"read","default":"","dtype":"T"}` | button, toggleButton, dropDownButton, menuline |
+| `icon, icon` | `{"binding":"read","default":"","dtype":"T"}` | button, toggleButton, dropDownButton, menuline |
 | `labelPosition` | `{"binding":"read","default":"beside","dtype":"T","enum":["beside","below","tooltip"]}` | menu |
-| `iconSize` | `{"binding":"read","default":24,"dtype":"R"}` | menu |
+| `icon_size` | `{"binding":"read","default":24,"dtype":"R"}` | menu |
 | `labelPosition` | `{"binding":"read","dtype":"T","enum":["beside","below","tooltip"],"nullable":true}` | menuline |
-| `iconSize` | `{"binding":"read","dtype":"R","nullable":true}` | menuline |
+| `icon_size` | `{"binding":"read","dtype":"R","nullable":true}` | menuline |
 
 <a id="gc-415-315"></a>
 ## Buttons, menus and toolbars
@@ -180,6 +180,9 @@ Shared contracts: [Icons and label presentation](#gc-415-shared-icons).
 
 | Parameters | Contract |
 | --- | --- |
+| `icon_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
+| `showTooltip` | `{"binding":"read","dtype":"B","nullable":true}` |
 | `presentation` | `{"default":"popup","dtype":"T","enum":["popup","bar"]}` |
 | `orientation` | `{"default":"horizontal","dtype":"T","enum":["horizontal","vertical"]}` |
 | `modifiers, resolver` | `{"dtype":"T","nullable":true}` |
@@ -214,8 +217,12 @@ Shared contracts: [Disabled, readonly and live updates](#gc-415-shared-state), [
 
 | Parameters | Contract |
 | --- | --- |
-| `action, command, caption, code, tooltip` | `{"dtype":"T","nullable":true}` |
+| `action, command, code` | `{"dtype":"T","nullable":true}` |
+| `caption, tooltip, icon_color, badge_color` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `checked` | `{"binding":"read","dtype":"B","nullable":true}` |
+| `icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
+| `badge` | `{"binding":"read","dtype":["T","L","R"],"nullable":true}` |
+| `expandInBar` | `{"dtype":"R","nullable":true}` |
 | `group, favorite` | `{"default":false,"dtype":"B"}` |
 | `parameters` | `{"annotation":{"kind":"type","module":"builtins","name":"dict"},"nullable":true}` |
 

@@ -1,7 +1,9 @@
 # 385 · Shared uploader — implementation readiness
 
 Document ID: **GC-385**. Date: **2026-10-30**.
-Status: integrated into the common base with local verification; see §080 for the unresolved WebKit file-origin limitation. This document distinguishes implemented paths from proposed later capabilities.
+The current resumable transport is specified in [GC-230](230-server-protocol.md#gc-230-uploader-preview). The original single-request and whole-File Worker protocols below are historical records.
+
+Status: integrated into the common base with local verification; the file-origin export is verified in Chromium and WebKit with the resumable transport. This document distinguishes implemented paths from proposed later capabilities.
 
 <a id="gc-385-005"></a>
 
@@ -577,13 +579,7 @@ and its queue; true removal still releases resources. Three gallery lessons use
 existing environment collections and are listed in feature coverage.
 
 Full checks and attribution are recorded in GC-070 and PORT-0028-uploader.
-Uvicorn passed Chromium/WebKit qualification. Worker upload passed Chromium from
-file and WebKit when served by HTTP. **WebKit opened from file cannot currently
-read the posted File inside its opaque-origin Worker**: the isolated native probe
-also throws NotReadableError. See [WebKit bug 258443](https://bugs.webkit.org/show_bug.cgi?id=258443).
-This is an unresolved platform limitation, not a successful qualification or an
-approved alternate wire protocol. The existing failure path reports an unsaved
-transfer. No compatibility branch was added.
+The original Worker implementation posted the selected File. WebKit file-origin reads failed in that implementation (historical record, [WebKit 258443](https://bugs.webkit.org/show_bug.cgi?id=258443)). In the current protocol the window reads one slice and posts its bytes to the Worker. A real uploader selection of 5 MiB plus 17 bytes completed from a local HTML export in Chromium and WebKit on 2026-11-29.
 
 Application storage/auth, single-process transfer-registry lifetime, lack of
 restart recovery and physical-device qualification remain the limits described

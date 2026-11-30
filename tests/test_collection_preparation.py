@@ -33,7 +33,7 @@ def project(tmp_path, monkeypatch):
     ).write_text("""import {defineCollection} from '@gramlot/gramlot/components';
 export default defineCollection({name:'documenti',components:[],
  css:[new URL('./style.css',import.meta.url)],assets:{logo:new URL('./logo.svg',import.meta.url)},
- registerCommands(gramlot){gramlot.commands.registerGroup('documenti').register('save',{label:'Save',publish:'save',iconSrc:'/icons/save.svg'});}});
+ registerCommands(gramlot){gramlot.commands.registerGroup('documenti').register('save',{label:'Save',publish:'save',icon:'/icons/save.svg'});}});
 """)
     config = tmp_path / "gramlot.build.json"
     config.write_text(
@@ -81,7 +81,7 @@ def test_real_generation_check_and_update_preserves_manual_files(project, monkey
 
     content = mygramlot.verify()
     assert b"blue" in content[mygramlot.css[0]]
-    assert json.loads(content[mygramlot.commands])["groups"]["documenti"]["commands"]["save"]["iconSrc"] == "/icons/save.svg"
+    assert json.loads(content[mygramlot.commands])["groups"]["documenti"]["commands"]["save"]["icon"] == "/icons/save.svg"
     assert (
         json.loads(content[mygramlot.commands])["groups"]["documenti"]["commands"][
             "save"

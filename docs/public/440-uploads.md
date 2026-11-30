@@ -19,7 +19,7 @@ Use `uploader` for a file queue whose progress and per-file metadata matter; use
 
 ### `uploader`: prepare metadata before starting
 
-`operation` names the application's upload operation and `storepath` identifies the queue. `accept` guides file selection, while `multiple` enables several files; server validation remains necessary. Selection and drop start uploads when `autoUpload=True`. With `autoUpload=False`, `manualUpload=True` leaves an Upload action for the user. Setting `manualUpload=False` hides and disables that action; a later transition of `autoUpload` to true starts queued files too.
+`operation` names the application's upload operation and `storepath` identifies the queue. `accept` guides file selection, while `multiple` enables several files; server validation remains necessary. Selection and drop start uploads when `autoUpload=True`. With `autoUpload=False`, `manualUpload=True` leaves an Upload action for the user. Setting `manualUpload=False` hides and disables that action; a later transition of `autoUpload` to true starts queued files too. Set `maxBytes` to display a per-file size limit and reject larger files before queueing them. Enforce the same limit on the server upload target. The drop zone, its choose button and the file rows speak the page locale's language (English and Italian are built in, English otherwise); `caption` replaces the zone's lead line, for example "Drag the cost workbook here or".
 
 `selectedPath` is a two-way binding to a row label relative to `storepath`, not an absolute filesystem path. Removing that selected row clears the selection. Each row's `metadata` Bag can back ordinary bound controls. Give an unselected metadata editor its own empty Data scope, so it does not create accidental queue rows. Edit metadata while a row is queued: automatic upload takes its snapshot immediately.
 
@@ -105,7 +105,7 @@ Collection: **uploads**. Browser element: `gramlot-uploader`.
 **Data contract.** Initialize a Bag at storepath for queue rows and progress. selectedPath writes the queue-relative row label and clears when that row is removed. Files and temporary grants stay outside Data. Preparation snapshots row metadata fields and the optional contextPath Bag separately.
 
 
-**Interaction and events.** Selection and drop add files. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.
+**Interaction and events.** The file picker and drop zone use the page locale (English or Italian, with English as the default). Bind caption to customize the lead line and maxBytes to show and enforce a per-file limit before queueing. The server upload target enforces its own limit. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.
 
 
 **Composition.** Leaf control. Place ordinary metadata controls beside it and bind them to the selected row's metadata Bag. Give them an empty scope when no row is selected.
@@ -126,6 +126,8 @@ Shared contracts: [Disabled, readonly and live updates](#gc-440-shared-state).
 | `manualUpload` | B | True | read | — |
 | `selectedPath` | T or None | None | twoWay | — |
 | `onComplete` | T or None | None | — | — |
+| `caption` | T or None | None | read | — |
+| `maxBytes` | L or None | None | read | — |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 

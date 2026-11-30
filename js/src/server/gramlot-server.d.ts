@@ -60,12 +60,16 @@ export interface PreparedCollection {
     libraries?: Record<string, string>;
 }
 
+import type {PageStore} from './page-store.js';
+
 /** The options of a `GramlotServer`. */
 export interface GramlotServerOptions {
     /** URL of the runtime bundle. */
     runtimeUrl?: string;
     /** URL of the request envelopes. */
     rpcUrl?: string;
+    websocketUrl?: string | null;
+    uploadUrl?: string | null;
     /** URL of the page close endpoint. */
     closeUrl?: string;
     /** Id of the root element of the page. */
@@ -120,6 +124,8 @@ export class GramlotServer {
     readonly markdownUrl: string;
     /** URL of the request envelopes. */
     rpcUrl: string;
+    websocketUrl: string | null;
+    uploadUrl: string | null;
     /** URL of the page close endpoint. */
     closeUrl: string;
     /** Id of the root element of the page. */
@@ -170,14 +176,15 @@ export class GramlotServer {
     /** The file of a `/themes/<path>` URL path whose real path is a file of the core themes, or null. Node.js and Bun only. */
     themeFile(path: string): Promise<string | null>;
     /** Register a page independently of its HTTP or Worker transport; `<path>/index.html` registers `<path>/`. */
-    registerPage(path: string, options?: {owner?: unknown}): Promise<RegisteredPage>;
+    openChatImage(pageId: string, ref: string, options: {owner: unknown}): Promise<{bytes: Uint8Array; type: string} | null>;
+    registerPage(path: string, options?: {owner?: unknown; prefix?: string; websocketUrl?: string | null}): Promise<RegisteredPage>;
     /** Register the page and return its bootstrap; `prefix` is the mount prefix added to root-relative URLs. */
-    openPage(path: string, options?: {owner?: unknown; prefix?: string}): Promise<OpenedPage>;
+    openPage(path: string, options?: {owner?: unknown; prefix?: string; websocketUrl?: string | null}): Promise<OpenedPage>;
     /** The text of a request body: UTF-8, a leading byte order mark removed; other bytes throw `InvalidRequest`. */
     decodeBody(data: ArrayBuffer | ArrayBufferView): string;
     /** Answer the request envelope `text` (TYTX) with the response envelope (TYTX); throws only `InvalidRequest`. `identity` is the trusted identity of this call, supplied to the fresh Page and `evaluateAuth`. */
     call(text: string, options?: {owner?: unknown; identity?: unknown}): Promise<string>;
-    /** Admit a one-use upload after owner and operation authorization checks. */
+    /** Admit the next block after owner and operation authorization checks. */
     admitUpload(options: {pageId: string; transferId: string; authorization: string; owner?: unknown; identity?: unknown}): UploadTransfer;
     /** Close the page named by the close message `text` (`{"pageId": string}` as JSON) when `owner` owns it; throws `InvalidRequest`. */
     close(text: string, options?: {owner?: unknown}): void;
@@ -185,4 +192,13 @@ export class GramlotServer {
     closePage(pageId: string, options?: {owner?: unknown}): void;
     /** Forget every registered page; adapters call it on shutdown. */
     closeAll(): void;
+    resolvePageStore(PageClass: typeof Page, path: string): typeof PageStore | Promise<typeof PageStore>;
+    createPageStore(StoreClass: typeof PageStore, context: {pageId: string; owner: unknown}): PageStore;
+    pageStore(pageId: string, context: {owner: unknown}): PageStore;
+    connectPageChannel(pageId: string, send: (wire: string) => void, context: {owner: unknown}): void;
+    disconnectPageChannel(pageId: string, context: {owner: unknown}): void;
+    sharedStore<T extends PageStore>(key: string[], factory: () => T): T;
+    closeSharedStore(key: string[]): void;
+    preparePublish(text: string, context: {owner: unknown}): [string, (() => void) | null];
+    publishToPage(topic: string, payload: Record<string, unknown>, context: {sourcePageId: string; pageId: string; owner: unknown}): void;
 }

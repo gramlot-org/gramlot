@@ -26,7 +26,8 @@ The value type and writeback behavior depend on the control. Use a Data pointer 
 | `value` | `{"binding":"twoWay","dtype":"B"}` | checkbox |
 | `value` | `{"binding":"twoWay","default":false,"dtype":"B"}` | radioButton, toggleButton |
 | `value` | `{"binding":"twoWay","default":"#000000","dtype":"T"}` | colorpicker |
-| `value` | `{"binding":"twoWay","default":0,"dtype":"R"}` | horizontalSlider, verticalSlider |
+| `value` | `{"binding":"twoWay","default":0,"dtype":"R"}` | horizontalSlider, verticalSlider, knob |
+| `value` | `{"binding":"twoWay","default":0,"dtype":"L"}` | starRating |
 | `value` | `{"binding":"twoWay","dtype":["L","R","N"],"nullable":true}` | numberTextBox |
 | `value` | `{"binding":"twoWay","dtype":"D","nullable":true}` | dateTextBox, dateCalendar |
 | `value` | `{"binding":"twoWay","dtype":"H","nullable":true}` | timeTextBox |
@@ -44,9 +45,9 @@ Disabled prevents interaction; readonly preserves reading without accepting edit
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `disabled` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, button, toggleButton, dropDownButton, menuline, codeMirror, htmlEditor, markdownEditor, uploader, imageUploader, attachmentManager |
-| `readonly` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, toggleButton, codeMirror, htmlEditor, markdownEditor |
-| `live` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox |
+| `disabled` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, button, toggleButton, dropDownButton, menuline, codeMirror, htmlEditor, markdownEditor, uploader, imageUploader, attachmentManager |
+| `readonly` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, toggleButton, codeMirror, htmlEditor, markdownEditor |
+| `live` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox |
 | `live` | `{"binding":"read","default":true,"dtype":"B"}` | codeMirror, htmlEditor, markdownEditor |
 
 <a id="gc-345-230"></a>
@@ -57,8 +58,8 @@ lbl supplies a field label; lbl_position places it. The lbl_* and box_* style fa
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `lbl` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, groupBox, codeMirror, htmlEditor, markdownEditor, searchBox |
-| `lbl_position` | `{"binding":"read","default":"TL","dtype":"T","enum":["TL","TC","TR","L","R","BL","BC","BR"]}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, groupBox, codeMirror, htmlEditor, markdownEditor |
+| `lbl` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, groupBox, codeMirror, htmlEditor, markdownEditor, searchBox |
+| `lbl_position` | `{"binding":"read","default":"TL","dtype":"T","enum":["TL","TC","TR","L","R","BL","BC","BR"]}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, groupBox, codeMirror, htmlEditor, markdownEditor |
 | `lbl_position` | `{"binding":"read","default":"L","dtype":"T"}` | searchBox |
 
 <a id="gc-345-235"></a>
@@ -79,29 +80,29 @@ The validate_* family belongs to the shared validation contract, not to each wid
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `validate_select, validate_email, validate_select_iswarning, validate_notnull_iswarning, validate_empty_iswarning, validate_case_iswarning, validate_len_iswarning, validate_min_iswarning, validate_max_iswarning, validate_email_iswarning, validate_regex_iswarning, validate_call_iswarning, validate_remote_iswarning` | `{"binding":"read","dtype":"B","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_notnull` | `{"binding":"read","default":false,"dtype":"B","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_empty, validate_min, validate_max` | `{"binding":"read","dtype":["T","L","N","R","B","D","H","DH","DHZ"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_case` | `{"binding":"read","dtype":"T","enum":["upper","lower","title","capitalize","u","l","t","c"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_len, validate_regex, validate_remote` | `{"binding":"read","dtype":"T","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_call, validate_onAccept, validate_onReject, validate__onResult` | `{"dtype":"T","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_timeout` | `{"binding":"read","dtype":"L","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_select_if, validate_notnull_if, validate_empty_if, validate_case_if, validate_len_if, validate_min_if, validate_max_if, validate_email_if, validate_regex_if, validate_call_if, validate_remote_if` | `{"dtype":["T","B"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_select_error, validate_select_warning, validate_notnull_error, validate_notnull_warning, validate_empty_error, validate_empty_warning, validate_case_error, validate_case_warning, validate_len_error, validate_len_warning, validate_min_error, validate_min_warning, validate_max_error, validate_max_warning, validate_email_error, validate_email_warning, validate_regex_error, validate_regex_warning, validate_call_error, validate_call_warning, validate_remote_error, validate_remote_warning` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
+| `validate_select, validate_email, validate_select_iswarning, validate_notnull_iswarning, validate_empty_iswarning, validate_case_iswarning, validate_len_iswarning, validate_min_iswarning, validate_max_iswarning, validate_email_iswarning, validate_regex_iswarning, validate_call_iswarning, validate_remote_iswarning` | `{"binding":"read","dtype":"B","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
+| `validate_notnull` | `{"binding":"read","default":false,"dtype":"B","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
+| `validate_empty, validate_min, validate_max` | `{"binding":"read","dtype":["T","L","N","R","B","D","H","DH","DHZ"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
+| `validate_case` | `{"binding":"read","dtype":"T","enum":["upper","lower","title","capitalize","u","l","t","c"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
+| `validate_len, validate_regex, validate_remote` | `{"binding":"read","dtype":"T","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
+| `validate_call, validate_onAccept, validate_onReject, validate__onResult` | `{"dtype":"T","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
+| `validate_timeout` | `{"binding":"read","dtype":"L","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
+| `validate_select_if, validate_notnull_if, validate_empty_if, validate_case_if, validate_len_if, validate_min_if, validate_max_if, validate_email_if, validate_regex_if, validate_call_if, validate_remote_if` | `{"dtype":["T","B"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
+| `validate_select_error, validate_select_warning, validate_notnull_error, validate_notnull_warning, validate_empty_error, validate_empty_warning, validate_case_error, validate_case_warning, validate_len_error, validate_len_warning, validate_min_error, validate_min_warning, validate_max_error, validate_max_warning, validate_email_error, validate_email_warning, validate_regex_error, validate_regex_warning, validate_call_error, validate_call_warning, validate_remote_error, validate_remote_warning` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
 
 <a id="gc-345-245"></a>
 <a id="gc-345-shared-icons"></a>
 ## Icons and label presentation
 
-icon holds text or an emoji; iconSrc loads an image such as SVG. iconSize sizes the icon; labelPosition controls label presentation on menus and toolbars. See [Menus and toolbars](350-menus-toolbars-and-windows.md).
+icon resolves a registered name or loads an image asset such as SVG. icon_size sizes the icon; labelPosition controls label presentation on menus and toolbars. See [Menus and toolbars](350-menus-toolbars-and-windows.md).
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `icon, iconSrc` | `{"binding":"read","default":"","dtype":"T"}` | button, toggleButton, dropDownButton, menuline |
+| `icon, icon` | `{"binding":"read","default":"","dtype":"T"}` | button, toggleButton, dropDownButton, menuline |
 | `labelPosition` | `{"binding":"read","default":"beside","dtype":"T","enum":["beside","below","tooltip"]}` | menu |
-| `iconSize` | `{"binding":"read","default":24,"dtype":"R"}` | menu |
+| `icon_size` | `{"binding":"read","default":24,"dtype":"R"}` | menu |
 | `labelPosition` | `{"binding":"read","dtype":"T","enum":["beside","below","tooltip"],"nullable":true}` | menuline |
-| `iconSize` | `{"binding":"read","dtype":"R","nullable":true}` | menuline |
+| `icon_size` | `{"binding":"read","dtype":"R","nullable":true}` | menuline |
 
 <a id="gc-345-250"></a>
 <a id="gc-345-shared-formatting"></a>
@@ -456,6 +457,8 @@ Collection: grid. Virtualized Bag rows with a declarative column structure; data
 | `viewport, selectedPkeys, selectedNodes, selectedRowData` | `{"binding":"write","default":null,"dtype":"X","nullable":true}` |
 | `sortRequest` | `{"binding":"write","default":"","dtype":"T"}` |
 | `storepath, structpath, rowMode` | `{"dtype":"T"}` |
+| `delrow` | `{"default":null,"dtype":"T","nullable":true}` |
+| `delrow_label` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 | `footer` | `{"binding":"read","default":false,"dtype":["B","T"]}` |
 | `selectionMode` | `{"binding":"read","default":"multi","dtype":"T"}` |
 | `selectedId, selectedLabel, selectedRowidx` | `{"binding":"write","default":null,"dtype":"T","nullable":true}` |
@@ -1109,6 +1112,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `thin, showValue` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `min` | `{"binding":"read","default":0,"dtype":"R","target":"control"}` |
 | `max` | `{"binding":"read","default":100,"dtype":"R","target":"control"}` |
 | `step` | `{"binding":"read","default":1,"dtype":"R","target":"control"}` |
@@ -1143,9 +1147,77 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `thin, showValue` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `min` | `{"binding":"read","default":0,"dtype":"R","target":"control"}` |
 | `max` | `{"binding":"read","default":100,"dtype":"R","target":"control"}` |
 | `step` | `{"binding":"read","default":1,"dtype":"R","target":"control"}` |
+
+Child grammar: `''`; parent grammar: `None`.
+
+<a id="gc-345-645"></a>
+<a id="gc-345-knob"></a>
+### `knob`
+
+Collection: inputs. Edit a bounded number by rotating a dial through a 270-degree arc.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-knob).
+
+
+**Data contract.** Bind a real value to the same min, max and step as a slider. The optional showValue displays the localized number in the dial.
+
+
+**Interaction and events.** Click or drag along the arc. Arrow keys adjust one step. The default commits on release and live=True updates Data during the drag.
+
+
+**Composition.** The component renders its own control and optional field label. It takes no Source children.
+
+
+**Limits and lifecycle.** Use compatible bounds when sharing a value with a second control.
+
+Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readonly and live updates](#gc-345-shared-state), [Labels and field presentation](#gc-345-shared-labels), [Validation](#gc-345-shared-validation).
+
+
+| Parameters | Contract |
+| --- | --- |
+| `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
+| `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `min` | `{"binding":"read","default":0,"dtype":"R","target":"control"}` |
+| `max` | `{"binding":"read","default":100,"dtype":"R","target":"control"}` |
+| `step` | `{"binding":"read","default":1,"dtype":"R","target":"control"}` |
+| `showValue` | `{"binding":"read","default":false,"dtype":"B"}` |
+
+Child grammar: `''`; parent grammar: `None`.
+
+<a id="gc-345-650"></a>
+<a id="gc-345-starrating"></a>
+### `starRating`
+
+Collection: inputs. Choose a whole-number rating by clicking or dragging across a configurable row of stars.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-starrating).
+
+
+**Data contract.** Bind an integer from zero to max (default 5). Each filled star represents one point. Zero clears all stars.
+
+
+**Interaction and events.** Click a star or drag across the row. Arrow keys adjust by one. Home clears the rating. The default commits on release and live=True updates Data during the drag.
+
+
+**Composition.** The component renders its own control and optional field label. It takes no Source children.
+
+
+**Limits and lifecycle.** Set max to a positive integer or bind it to Data. Reducing max clamps the bound vote to the new scale.
+
+Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readonly and live updates](#gc-345-shared-state), [Labels and field presentation](#gc-345-shared-labels), [Validation](#gc-345-shared-validation).
+
+
+| Parameters | Contract |
+| --- | --- |
+| `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
+| `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `max` | `{"binding":"read","default":5,"dtype":"L","target":"control"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -1365,6 +1437,9 @@ Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
 
 | Parameters | Contract |
 | --- | --- |
+| `icon_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
+| `showTooltip` | `{"binding":"read","dtype":"B","nullable":true}` |
 | `presentation` | `{"default":"popup","dtype":"T","enum":["popup","bar"]}` |
 | `orientation` | `{"default":"horizontal","dtype":"T","enum":["horizontal","vertical"]}` |
 | `modifiers, resolver` | `{"dtype":"T","nullable":true}` |
@@ -1399,8 +1474,12 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state), [
 
 | Parameters | Contract |
 | --- | --- |
-| `action, command, caption, code, tooltip` | `{"dtype":"T","nullable":true}` |
+| `action, command, code` | `{"dtype":"T","nullable":true}` |
+| `caption, tooltip, icon_color, badge_color` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `checked` | `{"binding":"read","dtype":"B","nullable":true}` |
+| `icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
+| `badge` | `{"binding":"read","dtype":["T","L","R"],"nullable":true}` |
+| `expandInBar` | `{"dtype":"R","nullable":true}` |
 | `group, favorite` | `{"default":false,"dtype":"B"}` |
 | `parameters` | `{"annotation":{"kind":"type","module":"builtins","name":"dict"},"nullable":true}` |
 
@@ -1613,10 +1692,13 @@ Collection: layout. A border composition exposing top, bottom, left, right and c
 
 Shared contracts: [Border and frame regions](#gc-345-shared-regions).
 
-No additional component-specific parameters.
 
+| Parameters | Contract |
+| --- | --- |
+| `icon_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
 
-Child grammar: `contentPane`; parent grammar: `None`.
+Child grammar: `contentPane,menu`; parent grammar: `None`.
 
 Child parameters projected by the parent:
 
@@ -1624,7 +1706,7 @@ Child parameters projected by the parent:
 | --- | --- |
 | `detachable` | `{"default":false,"dtype":"B"}` |
 | `title` | `{"default":"","dtype":"T"}` |
-| `region` | `{"enum":["top","bottom","left","right","center"],"required":true,"unique":true}` |
+| `region` | `{"binding":"read","enum":["top","bottom","left","right","center"],"required":true}` |
 | `width, height` | `{}` |
 | `drawer_onclick` | `{"inline":["evt","show"]}` |
 
@@ -1928,7 +2010,7 @@ Collection: uploads. Shared file queue with progress, preview, selected-file met
 **Data contract.** Initialize a Bag at storepath for queue rows and progress. selectedPath writes the queue-relative row label and clears when that row is removed. Files and temporary grants stay outside Data. Preparation snapshots row metadata fields and the optional contextPath Bag separately.
 
 
-**Interaction and events.** Selection and drop add files. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.
+**Interaction and events.** The file picker and drop zone use the page locale (English or Italian, with English as the default). Bind caption to customize the lead line and maxBytes to show and enforce a per-file limit before queueing. The server upload target enforces its own limit. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.
 
 
 **Composition.** Leaf control. Place ordinary metadata controls beside it and bind them to the selected row's metadata Bag. Give them an empty scope when no row is selected.
@@ -1947,6 +2029,8 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state).
 | `multiple` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `autoUpload, manualUpload` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `selectedPath` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` |
+| `caption` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `maxBytes` | `{"binding":"read","default":null,"dtype":"L","nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -2049,7 +2133,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
-| `language` | `{"binding":"read","default":"text","dtype":"T","enum":["text","python","javascript","typescript","json","html","css","xml","markdown","sql","typst"]}` |
+| `language` | `{"binding":"read","default":"text","dtype":"T","enum":["text","gramlot-py","gramlot-js","gramlot-rs","python","rust","javascript","typescript","json","html","css","xml","markdown","sql","typst"]}` |
 | `lineNumbers, lineWrapping, folding, bracketMatching, autoCloseBrackets, autoIndent, autocompletion, highlightActiveLine, highlightSelectionMatches` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `indentUnit` | `{"binding":"read","default":4,"dtype":"L"}` |
 | `fontSize` | `{"binding":"read","default":14,"dtype":"L"}` |

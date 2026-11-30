@@ -24,9 +24,11 @@ export class GramlotBuilder extends HtmlBuilder {
     /** The dialect name, `'gramlot'`. */
     static _name: string;
     static containers: string[];
+    codeMirrorWithOptions(parent: SourceBag | SourceBagNode, options: Parameters<typeof import('../components/editor-options.js').codeMirrorWithOptions>[1]): void;
+    VisualEditor(parent: SourceBag | SourceBagNode, options: ConstructorParameters<typeof import('../server/visual-editor.js').VisualEditor>[1]): void;
     /** Build an ordinary framePane containing center.grid; requires layout and grid. */
     frameGrid(parent: SourceBag | SourceBagNode, options: SourceAttributes & {
-        storepath: string; rowMode: 'values' | 'attributes'; structpath?: string; searchOn?: boolean | string; searchHelp?: boolean; chart?: boolean | string;
+        storepath: string; rowMode: 'values' | 'attributes'; structpath?: string; searchOn?: boolean | string; searchHelp?: boolean; addrow?: boolean; addrow_label?: string; delrow?: boolean | 'row'; delrow_label?: string; chart?: boolean | string;
     }): SourceBagNode;
     /** Tag prefixes of the parent dialects, from the names of the classes above `GramlotBuilder`. */
     static get dialectPrefixes(): string[];

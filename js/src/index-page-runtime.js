@@ -15,6 +15,7 @@ export function mountIndexPage(renderer, root, onSelection = () => {}, prepareEn
     const write = (name, value) => data.setItem(`${state}.${name}`, value);
     const navigation = () => read('navigation');
     if (!(navigation() instanceof Bag)) throw new TypeError('IndexPage navigation must be a Bag');
+    const releaseTheme = renderer.binding.gramlot.dom.mountIndexTheme(state);
     const tabs = () => root.value.getNode('frame.center.tabs');
     const builder = root.builder;
     const entries = new Map();
@@ -169,6 +170,7 @@ export function mountIndexPage(renderer, root, onSelection = () => {}, prepareEn
     const dispose = () => {
         if (context.disposed) return;
         context.disposed = true;
+        releaseTheme();
         for (const registration of registrations) registration.close();
         source.unsubscribe(sourceSubscription, {any: true});
         for (const entry of entries.values()) if (entry.loading) {

@@ -231,6 +231,43 @@ test('color preserves its projection contract and both ranges correct external b
     app.dispose();
 });
 
+test('knob and star rating project numeric Data and respect deferred commits', () => {
+    const {app, window, element} = fixture((pane, app) => {
+        app.data.setItem('form.score', 3);
+        app.data.setItem('form.level', 3.75);
+        app.data.setItem('form.scale', 5);
+        pane.starRating({id:'stars', value:'^.score', max:'^.scale', lbl:'Rating'});
+        pane.knob({id:'dial', value:'^.level', min:0, max:5, step:0.25, showValue:true});
+        pane.horizontalSlider({id:'peer', value:'^.level', min:0, max:5, step:0.25});
+    });
+    const stars = element('stars'), dial = element('dial');
+    const filled = () => stars.shadowRoot.querySelectorAll('[data-filled]').length;
+    assert.equal(filled(), 3);
+    stars.control.value = '4';
+    change(window, stars.control, 'input');
+    assert.equal(filled(), 4);
+    assert.equal(app.data.getItem('form.score'), 3);
+    change(window, stars.control);
+    assert.equal(app.data.getItem('form.score'), 4);
+    app.data.setItem('form.score', 8);
+    assert.equal(app.data.getItem('form.score'), 5);
+    assert.equal(filled(), 5);
+    app.data.setItem('form.scale', 10);
+    assert.equal(stars.control.max, '10');
+    assert.equal(stars.stars.childElementCount, 10);
+    app.data.setItem('form.scale', 2);
+    assert.equal(stars.stars.childElementCount, 2);
+    assert.equal(app.data.getItem('form.score'), 2);
+    assert.equal(filled(), 2);
+    app.data.setItem('form.score', 0);
+    assert.equal(filled(), 0);
+    assert.equal(dial.control.valueAsNumber, 3.75);
+    dial.control.value = '4.25';
+    change(window, dial.control);
+    assert.equal(element('peer').control.valueAsNumber, 4.25);
+    app.dispose();
+});
+
 test('single component radios preserve boolean groups, scope, keyboard and disposal', () => {
     const {app,window,element}=fixture((pane,app)=>{
         app.data.setItem('form.standard',true);app.data.setItem('form.express',false);

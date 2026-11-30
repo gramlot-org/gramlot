@@ -59,7 +59,7 @@ Collection: uploads. Shared file queue with progress, preview, selected-file met
 **Data contract.** Initialize a Bag at storepath for queue rows and progress. selectedPath writes the queue-relative row label and clears when that row is removed. Files and temporary grants stay outside Data. Preparation snapshots row metadata fields and the optional contextPath Bag separately.
 
 
-**Interaction and events.** Selection and drop add files. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.
+**Interaction and events.** The file picker and drop zone use the page locale (English or Italian, with English as the default). Bind caption to customize the lead line and maxBytes to show and enforce a per-file limit before queueing. The server upload target enforces its own limit. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.
 
 
 **Composition.** Leaf control. Place ordinary metadata controls beside it and bind them to the selected row's metadata Bag. Give them an empty scope when no row is selected.
@@ -78,6 +78,8 @@ Shared contracts: [Disabled, readonly and live updates](#gc-440-shared-state).
 | `multiple` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `autoUpload, manualUpload` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `selectedPath` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` |
+| `caption` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `maxBytes` | `{"binding":"read","default":null,"dtype":"L","nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
 

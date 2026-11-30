@@ -13,6 +13,7 @@ import {Gramlot,GramlotBuilder} from './js/src/index.js';
 window.gramlot=new Gramlot({document,transport:false});
 const b=new GramlotBuilder(); const r=b.root.main({class:'stack',padding:'20px'});
 r.h2('Command components');
+r.html_button('Native',{id:'plain',type:'button'});
 r.button('Confirm',{id:'ask',icon:'✓',ask:'Continue?',action:"this.SET('result','confirmed')"});
 r.toggleButton('Enabled',{id:'toggle',value:'^enabled',action:"this.SET('observed',this.GET('enabled'))"});
 const drop=r.dropDownButton('Default',{id:'drop',persist:true,action:"this.SET('result','default')"});
@@ -62,6 +63,31 @@ try {
                 await page.locator('#theme').evaluate((el,css)=>el.textContent=css,themes['gramlot-base']+(theme==='gramlot-base'?'':themes['gramlot-compact'])+(['mimi','joanna'].includes(theme)?themes[theme]:''));
                 for(const touch of ['off','on']) {
                     await page.evaluate(mode=>gramlot.dom.setTouchMode(mode),touch);
+                    if(theme==='gramlot-base') {
+                        const height=touch==='on'?44:24;
+                        const dimensions=el=>({
+                            height:el.getBoundingClientRect().height,
+                            color:getComputedStyle(el).color,
+                            font:getComputedStyle(el).fontSize,
+                            border:getComputedStyle(el).borderTopWidth,
+                        });
+                        const native=await page.locator('#plain').evaluate(dimensions);
+                        assert.equal(native.height,height);
+                        assert.equal(native.border,'0px');
+                        assert.deepEqual(await page.locator('#ask button').evaluate(dimensions),native);
+                        await page.locator('#ask button').click();
+                        const confirm=page.locator('dialog button[type=submit]');
+                        assert.deepEqual(await confirm.evaluate(dimensions),native);
+                        assert.deepEqual(await page.locator('dialog button[type=button]').evaluate(dimensions),native);
+                        await page.keyboard.press('Shift+Tab');
+                        await confirm.focus();
+                        const focusStyle=await page.locator('dialog button:focus-visible').evaluate(el=>{
+                            const style=getComputedStyle(el);
+                            return [style.outlineWidth,style.outlineOffset];
+                        });
+                        assert.deepEqual(focusStyle,['1px','-1px']);
+                        await confirm.click();
+                    }
                     const size=await page.locator('#drop button.arrow').boundingBox();
                     assert.ok(size.width>0 && size.height>0);
                     if(touch==='on') assert.ok(size.height>=44,`${theme}: touch height ${size.height}`);

@@ -1,3 +1,5 @@
+import {layoutWindow} from './helpers/layout-window.js';
+import inputs from '../src/components/inputs.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
@@ -20,6 +22,7 @@ test('FramePage creates only implemented regions, including inherited hooks', ()
 
 function fixture(t, createEntry) {
     const window = new JSDOM('<main id="gramlot-root"></main>', {url:'https://index.test/'}).window;
+    layoutWindow(window);
     window.ResizeObserver = class { observe() {} disconnect() {} unobserve() {} };
     window.HTMLElement.prototype.showPopover = function() {};
     const nav = new Bag();
@@ -28,8 +31,8 @@ function fixture(t, createEntry) {
     nav.setItem('alias', null, {url: '/one', title: 'Alias'});
     nav.setItem('two', null, {url: '/two', title: 'Two'});
     class App extends IndexPage { static navigation = nav; behavior() {} }
-    const b = new GramlotBuilder(null, {collections: [layout, tree]}); new App().main(b.root);
-    const app = new Gramlot({document: window.document, transport: false, collections: [layout, tree]});
+    const b = new GramlotBuilder(null, {collections: [layout, tree, inputs]}); new App().main(b.root);
+    const app = new Gramlot({document: window.document, transport: false, collections: [layout, tree, inputs]});
     app.src.startSource(b.source);
     const renderer = app.src.renderer;
     const root = renderer.elements.get(window.document.getElementById('index')).node;
@@ -79,6 +82,7 @@ test('pending selection, failed retry and disposal retain Source lifecycle owner
 
 test('ordinary IndexLogic opens the panel hook through Source RPC without gallery controls', async t => {
     const window = new JSDOM('<main id="gramlot-root"></main>', {url:'https://index.test/'}).window;
+    layoutWindow(window);
     window.ResizeObserver = class {observe() {} disconnect() {} unobserve() {}};
     const navigation = new Bag();
     navigation.setItem('hello', null, {title:'Hello', url:'/hello'});
@@ -94,10 +98,10 @@ test('ordinary IndexLogic opens the panel hook through Source RPC without galler
         new App().index_panel(fragment.root, params);
         return toTytx({id, contentType, value:fragment.toTytx()});
     }};
-    const app = new Gramlot({document:window.document, transport, collections:[layout, tree]});
+    const app = new Gramlot({document:window.document, transport, collections:[layout, tree, inputs]});
     t.after(()=>{app.dispose();window.close();});
     app.src.logicRegistry.register(IndexLogic, {resource:'/index_aux.js'});
-    const builder = new GramlotBuilder(null, {collections:[layout, tree]});
+    const builder = new GramlotBuilder(null, {collections:[layout, tree, inputs]});
     new App().main(builder.root);
     app.src.startSource(builder.source);
     const state = app.data.getItem('index');

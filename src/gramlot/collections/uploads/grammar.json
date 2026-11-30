@@ -512,6 +512,12 @@
               "default": true,
               "dtype": "B"
             },
+            "caption": {
+              "binding": "read",
+              "default": null,
+              "dtype": "T",
+              "nullable": true
+            },
             "contextPath": {
               "default": null,
               "dtype": "T",
@@ -526,6 +532,12 @@
               "binding": "read",
               "default": true,
               "dtype": "B"
+            },
+            "maxBytes": {
+              "binding": "read",
+              "default": null,
+              "dtype": "L",
+              "nullable": true
             },
             "multiple": {
               "binding": "read",
@@ -770,6 +782,60 @@
             "has_default": true,
             "kind": "keyword_only",
             "name": "onComplete",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "T",
+                  "kind": "dtype"
+                },
+                {
+                  "dtype": "NN",
+                  "kind": "dtype"
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "caption",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "L",
+                  "kind": "dtype"
+                },
+                {
+                  "dtype": "NN",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "maxBytes",
             "role": "attribute"
           },
           {

@@ -131,6 +131,19 @@ test('literal resolver captions never become pointers or expressions; invalid re
  await settle();const menu=f.element('bar'),item=menu.items[0];assert.match(item.control.textContent,/==globalThis.untrusted/);
  bad=true;await menu.menuBinding.load(true);assert.equal(menu.status,'error');assert.equal(menu.items.length,1);assert.equal(menu.items[0],item);assert.equal(item.disabled,true);
 });
+test('authored caption observes Data while a resolver caption with the same text stays literal',async t=>{
+ const f=fixture(t,(root,app)=>{
+  app.data.setItem('zoom',80);
+  const bar=frame(root).top.menu({presentation:'bar'});
+  bar.menuline({id:'zoom-label',caption:'^zoom:{}%'});
+  bar.menuline({caption:'Commands'}).menu({id:'remote-captions',resolver:'items'});
+ },async()=>{const rows=new Bag(); rows.setItem('save',null,{kind:'command',command:'documenti:save',caption:'^zoom:{}%'});return rows;});
+ const remote=f.element('remote-captions');await remote.menuBinding.load();
+ assert.equal(remote.items[0].entryCaption,'^zoom:{}%');
+ assert.equal(f.element('zoom-label').entryCaption,'80%');
+ f.app.data.setItem('zoom',95);await settle();
+ assert.equal(f.element('zoom-label').entryCaption,'95%');assert.equal(remote.items[0].entryCaption,'^zoom:{}%');
+});
 test('keyboard skips separators and unavailable entries and relocates focus',async t=>{
  const f=fixture(t,(root,app)=>{app.data.setItem('hide',false);const bar=frame(root).top.menu({presentation:'bar',id:'bar'});
  bar.menuline('documenti:save',{id:'a'});bar.menuline('-');bar.menuline('documenti:save',{id:'disabled',disabled:true});bar.menuline('documenti:save',{id:'b',hidden:'^hide'});bar.menuline('documenti:save',{id:'c'});});
@@ -245,7 +258,7 @@ test('vertical bar submenus open to the side while horizontal bar submenus open 
  f.element('vertical').control.getBoundingClientRect=()=>({left:20,right:180,top:40,bottom:68});
  f.element('branch').getBoundingClientRect=()=>({width:200,height:80});
  f.click('vertical');assert.equal(f.element('branch').style.left,'183px');assert.equal(f.element('branch').style.top,'40px');
- assert.equal(f.element('vertical').control.querySelector('.menu-arrow').textContent,'›');
+ assert.equal(f.element('vertical').control.querySelector('.menu-arrow').textContent,'▾');
 });
 
 test('toolbar overflow keeps a contiguous prefix and indivisible groups without moving Source',t=>{
@@ -353,8 +366,8 @@ test('opening an input-only overflow focuses the input and hidden groups leave n
 test('toolbar label modes preserve captions, tooltip names and command identity through overflow and return',t=>{
  const f=fixture(t,root=>{const fr=frame(root);
  for(const mode of ['beside','below','tooltip']){
-  const bar=fr.top.menu({presentation:'bar',labelPosition:mode,iconSize:28,id:`bar-${mode}`});
-  bar.menuline('documenti:save',{icon:'▣',id:`save-${mode}`});
+  const bar=fr.top.menu({presentation:'bar',labelPosition:mode,icon_size:28,id:`bar-${mode}`});
+  bar.menuline('documenti:save',{icon:'table',id:`save-${mode}`});
  }});
  for(const mode of ['beside','below','tooltip']){
   const bar=f.element(`bar-${mode}`),item=f.element(`save-${mode}`);let width=200;
@@ -381,10 +394,10 @@ test('toolbar label modes preserve captions, tooltip names and command identity 
 
 test('toolbar style inherits through groups, supports occurrence overrides and updates reactively',async t=>{
  const f=fixture(t,(root,app)=>{app.data.setItem('mode','below');app.data.setItem('size',32);
- const bar=frame(root).top.menu({presentation:'bar',orientation:'vertical',labelPosition:'tooltip',iconSize:24,id:'styles'});
- const group=bar.menuline({group:true,labelPosition:'^mode',iconSize:'^size'});
+ const bar=frame(root).top.menu({presentation:'bar',orientation:'vertical',labelPosition:'tooltip',icon_size:24,id:'styles'});
+ const group=bar.menuline({group:true,labelPosition:'^mode',icon_size:'^size'});
  group.menuline('documenti:save',{id:'inherited'});
- group.menuline('documenti:save',{id:'override',labelPosition:'beside',iconSize:36,tooltip:'Save this document'});
+ group.menuline('documenti:save',{id:'override',labelPosition:'beside',icon_size:36,tooltip:'Save this document'});
  });
  const inherited=f.element('inherited'),override=f.element('override');
  f.element('styles').refreshItems();
@@ -401,17 +414,16 @@ test('toolbar style inherits through groups, supports occurrence overrides and u
 
 test('SVG icons use image nodes, occurrence overrides and live image/text transitions',t=>{
  const f=fixture(t,(root,app)=>{
-  app.commands.registerGroup('graphics').register('save',{label:'Save',publish:'save',iconSrc:'/icons/save.svg'});
+  app.commands.registerGroup('graphics').register('save',{label:'Save',publish:'save',icon:'/icons/save.svg'});
   app.data.setItem('image','/icons/custom.svg');
   const bar=frame(root).top.menu({presentation:'bar',id:'svg-bar',labelPosition:'tooltip'});
   bar.menuline('graphics:save',{id:'registered-svg'});
-  bar.menuline('graphics:save',{id:'emoji-override',icon:'💾'});
-  bar.menuline('graphics:save',{id:'bound-svg',icon:'📂',iconSrc:'^image',checked:true});
-  root.button({id:'image-button',iconSrc:'^image',icon:'📂'});
+  bar.menuline('graphics:save',{id:'emoji-override',icon:'save'});
+  bar.menuline('graphics:save',{id:'bound-svg',icon:'^image',checked:true});
+  root.button({id:'image-button',icon:'^image'});
  });
  assert.equal(f.element('registered-svg').icon.querySelector('img').getAttribute('src'),'/icons/save.svg');
- assert.equal(f.element('emoji-override').icon.textContent,'💾');
- assert.equal(f.element('emoji-override').icon.querySelector('img'),null);
+ assert.match(f.element('emoji-override').icon.querySelector('img').src, /^data:image/);
  for(const id of ['bound-svg','image-button']){
   const image=f.element(id).icon.querySelector('img');
   assert.equal(image.getAttribute('src'),'/icons/custom.svg');assert.equal(image.alt,'');
@@ -424,7 +436,8 @@ test('SVG icons use image nodes, occurrence overrides and live image/text transi
  assert.ok(item.control.classList.contains('menu-row'));assert.equal(item.control.getAttribute('aria-checked'),'true');
  assert.equal(item.icon.querySelector('img').getAttribute('src'),'/icons/custom.svg');
  f.app.data.setItem('image','');
- assert.equal(item.icon.textContent,'📂');assert.equal(f.element('image-button').icon.textContent,'📂');
+ assert.equal(item.icon.querySelector('img').getAttribute('src'),'/icons/save.svg');
+ assert.equal(f.element('image-button').icon.querySelector('img'),null);
  f.app.data.setItem('image','/icons/next.svg');
  assert.equal(item.icon.querySelector('img').getAttribute('src'),'/icons/next.svg');
 });
@@ -440,7 +453,7 @@ test('popup adornment tracks follow visible entries, including disabled choices'
  const f=fixture(t,root=>{
   const menu=root.menu({id:'compact'});
   menu.menuline({id:'checked',caption:'First',checked:true});
-  menu.menuline({id:'icon',caption:'Unavailable',icon:'*',disabled:true});
+  menu.menuline({id:'icon',caption:'Unavailable',icon:'bookmark',disabled:true});
  });
  await settle();
  const menu=f.element('compact');
@@ -463,4 +476,49 @@ test('a smaller third command cannot fill the place of the second command',t=>{
  assert.equal(f.element('second').slot,'overflow');
  assert.equal(f.element('third').slot,'overflow');
  assert.deepEqual([...bar.children].map(n=>n.id),['first','second','third']);
+});
+
+test('expandInBar collapses whole submenus by priority before ordered tail overflow', t => {
+ const f = fixture(t, root => {
+   const bar = frame(root).top.menu({id:'bar', presentation:'bar'});
+   for (const [id,priority] of [['a',1],['b',2],['c',1]]) {
+     const submenu = bar.menuline({id,caption:id,expandInBar:priority}).menu({});
+     submenu.menuline('documenti:save',{id:id+'1'}); submenu.menuline('documenti:save',{id:id+'2'});
+   }
+   bar.menuline('documenti:save',{id:'save'});
+ });
+ const bar = f.element('bar'), lines = [...bar.children];
+ let width = 350;
+ Object.defineProperty(bar,'clientWidth',{get:()=>width});
+ bar.shadowRoot.querySelector('.toolbar-viewport').style.gap='0px';
+ for (const line of lines) line.getBoundingClientRect=()=>({width:line.hasAttribute('data-menu-expanded')?90:40});
+ const child = f.element('b2');
+ for (const [space,expanded,overflow] of [[350,'abc',false],[270,'ab',false],[220,'b',false],[160,'',false],[150,'',true],[350,'abc',false]]) {
+   width=space; bar.overflow.layout();
+   assert.equal(lines.filter(l=>l.hasAttribute('data-menu-expanded')).map(l=>l.id).join(''),expanded);
+   assert.equal(!bar.overflow.button.hidden,overflow);
+   assert.equal(child,f.element('b2'));
+ }
+ assert.equal(child.menuOwner,bar);
+ f.click('b2');assert.equal(f.received.length,1);
+});
+
+test('overflow reserves the measured opener on both axes before projecting the suffix', t => {
+ const f = fixture(t, root => {
+   const top = frame(root).top;
+   for (const orientation of ['horizontal','vertical']) {
+     const bar = top.menu({presentation:'bar', orientation, id:orientation});
+     for (const caption of ['First','Second','Third']) bar.menuline({caption});
+   }
+ });
+ for (const orientation of ['horizontal','vertical']) {
+   const bar = f.element(orientation);
+   const viewport = bar.shadowRoot.querySelector('.toolbar-viewport');
+   viewport.style.gap = '0px';
+   bar.getBoundingClientRect = () => ({width:115,height:115});
+   bar.overflow.button.getBoundingClientRect = () => ({width:44,height:44});
+   for (const line of bar.children) line.getBoundingClientRect = () => ({width:40,height:40});
+   bar.overflow.layout();
+   assert.deepEqual(Array.from(bar.children, line => line.slot), ['', 'overflow', 'overflow']);
+ }
 });

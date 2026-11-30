@@ -1,0 +1,21 @@
+import type {Bag} from '@genrojs/bag';
+import type {GramlotBuilder} from '../builder/gramlot-builder.js';
+
+export class PageStore {
+    readonly builder: GramlotBuilder;
+    readonly data: Bag;
+    readonly closed: boolean;
+    main(root: GramlotBuilder['root']): void;
+    start(): void;
+    close(): void;
+    sourceBuilder(): GramlotBuilder;
+    sharedStore<T extends PageStore>(key: string[], factory: () => T): T;
+    bindPath(path: string, target: PageStore, targetPath: string, options: {authorize: () => boolean; writable?: boolean}): string;
+    isPathBound(path: string): boolean;
+    unbindPath(path: string): void;
+    unbindPaths(): void;
+    subscribe(binderId: string, path: string, send: (wire: string) => void): void;
+    unsubscribe(binderId: string): void;
+    change(binderId: string, message: {path: string; evt: string; value?: unknown; attr?: Record<string, unknown>; index?: number | null; fired?: boolean}): void;
+    publish(topic: string, payload?: Record<string, unknown>, options?: {metadata?: Record<string, unknown>; pageId?: string}): void;
+}

@@ -8,6 +8,15 @@ import {Handler} from './handler.js';
 
 /** The DOM and its correspondence with the Source. */
 export class DomHandler extends Handler {
+    #theme;
+    constructor(gramlot, theme) {
+        super(gramlot);
+        this.#theme = theme;
+    }
+    setFrameAppearance(appearance) { this.#theme.setFrameAppearance(appearance); }
+    /** Connect the common index settings to this document and its owned pages. */
+    mountIndexTheme(path) { return this.#theme.mount(path); }
+
     /** Size controls for the input device without rebuilding the page. */
     setTouchMode(mode = 'auto') {
         if (!['auto', 'on', 'off'].includes(mode)) throw new TypeError(`Invalid touch mode: ${mode}`);

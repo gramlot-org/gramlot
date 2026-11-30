@@ -86,7 +86,7 @@ export class RpcHandler extends Handler {
     /** Return the checked response envelope, including optional initial-main Data. */
     callEnvelope(contentType: 'source' | 'data' | 'upload', name: string, params?: Record<string, unknown>,
         options?: {signal?: AbortSignal | null}): Promise<{
-            id: string; contentType: string; value: unknown; data?: import('@genrojs/bag').Bag;
+            id: string; contentType: string; value: unknown; sourceFormat?: 'xml'; data?: import('@genrojs/bag').Bag; icons?: Record<string, string>;
         }>;
     /** Send one envelope synchronously; only with a transport that supports it. */
     callSync(contentType: 'source' | 'data' | 'upload', name: string, params?: Record<string, unknown>): unknown;

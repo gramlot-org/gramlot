@@ -11,6 +11,8 @@ The environment Page base supplies the collections used below. [Configure them o
 
 Load `customers` with a Bag whose row nodes contain Bags with `name` and `seats` fields. `storepath` and `rowMode` are required. Use `values` for nested row Bags or `attributes` for rows whose fields are node attributes; these representations are explicit, not guessed. Declare an inline `struct` or use `structpath`, not both.
 
+For a small editable grid, `delrow="row"` gives each row a localized trash action. Set `delrow=True` for a toolbar Delete button that enables on selection. Use `addrow_label` and `delrow_label` to customize the captions.
+
 `frameGrid(...)` is a Python composition helper: it returns a frame with `.grid`, `.top`, `.bottom`, `.left` and `.right` for ordinary Source controls. `searchBox` requires a grid Source context; place it in that composition's toolbar.
 
 Columns are described below, including nested column groups and validation constraints. Column editing uses the shared field/form contract; see [local editing](340-components-and-collections-guide.md#gc-340-110). A resident Bag, server-backed cached selection and database query are different store capabilities. Generic endpoints remain application-owned; Asqueel-only query options require the Asqueel host and its authorization policy. No DB access is implied by `grid`. Viewport output is for the configured store/provider, not an instruction to fetch every row.
@@ -88,7 +90,7 @@ Use `searchBox` for the grid's filtering UI. It requires a FrameGrid target reso
 
 [Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
 
-`frameGrid(...)` also composes toolbar tools, each a Boolean switch like `searchOn`. Each tool is a toolbar `menuline` with a command of the `grid` namespace, delivered to the frame's target grid:
+`frameGrid(...)` also composes toolbar tools, using options on the frame. Each tool is a toolbar `menuline` with a command of the `grid` namespace, delivered to the frame's target grid:
 
 - `export=True` (`grid:export`): an Export menu that downloads the visible rows, in view order with the current filter, and the visible columns, as `<grid label>.<extension>`. A list such as `export="csv,json"` restricts the formats. Formats: CSV (column captions, then the values as the grid shows them); JSON (an array of objects keyed by field with raw values, converted as the groupBox Copy JSON); TYTX (a typed Bag of the rows); XML (the same Bag under a `GenRoBag` root, values as text without type markers); Excel (an XLSX sheet with bold captions and typed number, date, boolean and text cells, written by the `write-excel-file` engine loaded on first use). TYTX and XML keep the row labels; values rows become nested Bags, attribute rows keep their fields as attributes.
 - `printRows=True` (`grid:printRows`): prints the visible rows as a plain table.
@@ -96,11 +98,12 @@ Use `searchBox` for the grid's filtering UI. It requires a FrameGrid target reso
 - `addrow=True` (`grid:addrow`): appends a row to the store Bag; `addrow_defaults` gives its initial values. Formulas, totals and the editing session see it like any other row change.
 - `gridsemaphore=True`: an `editingStatus` in the toolbar. The frame becomes the form whose session the grid uses, so it requires the frameGrid's own `datapath`.
 
+- Use the toolbar captions *New row* and *Delete* (*Nuova riga* and *Cancella* in Italian), or set `addrow_label` and `delrow_label`. Delete is disabled while the selection is empty. For small editable grids, `delrow="row"` puts a trash button on each row. It removes that row through the editing session and works with selection disabled. The tooltip and accessible name use `delrow_label` when supplied.
 - `duprow=True` (`grid:duprow`) appends a copy of each selected row with a new identity; `delrow=True` (`grid:delrow`) removes the selected rows. Both go through the store Bag, so formulas, totals and the editing session react.
 
 The toolbar is always composed, so `frame.toolbar` can receive items. With no search, no tool and no added item it is empty, and the base theme hides it: it takes no space above the grid.
 
-`addrow`, `duprow`, `delrow` and `gridsemaphore` require at least one editable column; `duprow` and `delrow` also require a selection mode. Otherwise the grid reports an error when it configures. Batch assignment is not available.
+`addrow`, `duprow`, `delrow` and `gridsemaphore` require at least one editable column; `duprow` and toolbar deletion also require a selection mode. Otherwise the grid reports an error when it configures. Batch assignment is not available.
 
 ### Row selection
 
@@ -185,6 +188,8 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `storepath` | T | — | — | — |
 | `structpath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
+| `delrow` | T or None | None | — | — |
+| `delrow_label` | T or None | None | read | — |
 | `rowHeaders` | B | False | read | — |
 | `footer` | B / T | False | read | — |
 | `selectionMode` | T | 'multi' | read | — |

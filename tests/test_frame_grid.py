@@ -1,4 +1,5 @@
 """frameGrid composes the current frame and optional grid without a second runtime."""
+import base64
 import json
 from pathlib import Path
 
@@ -95,7 +96,9 @@ def test_chart_uses_frame_data_scope_and_shared_window():
     b = GramlotBuilder(collections=[*COLLECTIONS, charts])
     frame = b.root.frameGrid(datapath='report', storepath='.rows', rowMode='values',
                             searchOn=True, chart='bar', chart_engine='plotly')
-    assert frame.toolbar.static_value.get_node('chart') is not None
+    chart = frame.toolbar.static_value.get_node('chart')
+    icon = (Path(__file__).parents[1] / 'assets/icons/chart.svg').read_bytes()
+    assert chart.attr['icon'] == 'data:image/svg+xml;base64,' + base64.b64encode(icon).decode('ascii')
     assert frame.grid.attr['nodeId']
     wire = b.to_tytx()
     assert '._chart' in wire and 'configDefaults' in wire and 'plotly' in wire
@@ -195,3 +198,16 @@ def test_selection_parameters_are_grid_parameters_routed_by_frame_grid():
     assert 'selectedId' not in plain.grid.attr, 'the .selectedId default needs the frame datapath'
     with pytest.raises(ValueError, match='duprow requires a boolean'):
         b.root.frameGrid(storepath='rows', rowMode='values', duprow='yes')
+
+
+def test_row_delete_mode_and_overrides():
+    b = GramlotBuilder(collections=TOOL_COLLECTIONS)
+    frame = b.root.frameGrid(storepath='rows', rowMode='values', addrow=True,
+                             addrow_label='New plan', delrow='row', delrow_label='Delete plan')
+    bar = frame.top.value.get_node('bar').value
+    assert bar.get_node('addrow').attr['caption'] == 'New plan'
+    assert bar.get_node('delrow') is None
+    assert frame.grid.attr['delrow'] == 'row'
+    assert frame.grid.attr['delrow_label'] == 'Delete plan'
+    with pytest.raises(ValueError, match='delrow requires'):
+        b.root.frameGrid(storepath='rows', rowMode='values', delrow='each')

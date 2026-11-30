@@ -50,6 +50,7 @@ provide storage. See [components](105-components.md),
 - [gramlot](https://github.com/gramlot-org/gramlot): core (Page, Source, Data, binding, runtime, minimal `GramlotServer` contract, `GramlotFileServer`); PyPI `gramlot`, npm `@gramlot/gramlot`; always needed; published.
 - [gramlot-py-server](https://github.com/gramlot-org/gramlot-py-server): adapters for Python pages, one extra each (`uvicorn` for Uvicorn or any ASGI server, `django`, `flask`, `fastapi`, `kajenn`); PyPI `gramlot-py-server`, command `gramlot <environment> new|gallery`; published.
 - [gramlot-js-server](https://github.com/gramlot-org/gramlot-js-server): three packages for JavaScript pages, `@gramlot/gramlot-js-server` (HTTP adapter on Node.js 22 and Bun), `@gramlot/gramlot-serverless` (export to one HTML file or a static folder opened from disk, Page in a Web Worker) and `@gramlot/create` (new projects); published.
+- `gramlot-rust-server` serves the native Rust lessons in the local candidate. Build from the checkout with `./run-gallery` or use the local Docker instructions in `gramlot-examples/deploy/galleries/local/README.md`.
 - [gramlot-examples](https://github.com/gramlot-org/gramlot-examples): example pages in Python and JavaScript and the gallery; PyPI `gramlot-examples`, npm `@gramlot/gramlot-examples`; published.
 - [gramlot-devtools](https://github.com/gramlot-org/gramlot-devtools): Chrome DevTools extension showing and editing Data and Source; development tool.
 - [gramlot-poc](https://github.com/gramlot-org/gramlot-poc): earlier experimental runtime.
@@ -62,7 +63,7 @@ Shared [server protocol](101-server-protocol.md); classes, mount prefix, compani
 
 ## 015 · Choosing a path
 
-Python pages: core + the adapter of your framework in gramlot-py-server. JavaScript with a server: core + @gramlot/gramlot-js-server. JavaScript without a server: core + @gramlot/gramlot-serverless. To try first: the gallery of gramlot-examples, served by each environment ([Try Gramlot](025-try.md)).
+Python pages: core + the adapter of your framework in gramlot-py-server. JavaScript with a server: core + @gramlot/gramlot-js-server. JavaScript without a server: core + @gramlot/gramlot-serverless. Rust pages in the candidate: use the local gramlot-rust-server checkout. To try first: the gallery of gramlot-examples, served by each environment ([Try Gramlot](025-try.md)).
 
 The [examples manual](https://gramlot-examples.readthedocs.io/en/latest/)
 presents the shared lessons by topic, with Python and JavaScript source.

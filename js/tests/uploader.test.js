@@ -7,7 +7,7 @@ import {Gramlot, GramlotBuilder} from '../src/index.js';
 import uploads from '../src/components/uploads.js';
 
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
-function setup(t, autoUpload, {onComplete = null, logic = null, manualUpload = true, contextPath = null} = {}) {
+function setup(t, autoUpload, {onComplete = null, logic = null, manualUpload = true, contextPath = null, locale = 'en-US', caption = null, accept = '', maxBytes = null} = {}) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
     let sent = 0, calls = [];
     class Xhr extends window.EventTarget {
@@ -19,12 +19,12 @@ function setup(t, autoUpload, {onComplete = null, logic = null, manualUpload = t
     }
     window.XMLHttpRequest = Xhr;
     const app = new Gramlot({document:window.document, transport:false, pageId:'page', uploadUrl:'/gramlot/upload',
-        capabilities:['upload'], collections:[uploads]});
+        capabilities:['upload'], collections:[uploads], locale, timeZone:'UTC'});
     app.rpc.call = async (type, name, params) => { calls.push({type,name,params}); return {transferId:'transfer',authorization:'secret'}; };
     const store = new Bag(); app.data.setItem('form.queue', store);
     if (logic) app.src.logicRegistry.register(logic, {group:null, resource:'/upload-test.js'});
     const b = new GramlotBuilder(null, {collections:[uploads]});
-    b.root.div({datapath:'form'}).uploader({id:'uploader', operation:'import_source', storepath:'.queue', contextPath, autoUpload, manualUpload, onComplete});
+    b.root.div({datapath:'form'}).uploader({id:'uploader', operation:'import_source', storepath:'.queue', contextPath, autoUpload, manualUpload, onComplete, caption, accept, maxBytes});
     app.src.startSource(b.toTytx());
     const host = window.document.getElementById('uploader');
     const file = new window.File(['hello'], 'file.grmlt', {type:'text/plain'});
@@ -203,7 +203,7 @@ test('shared uploader sends files through the Worker transport', async t => {
     let received;
     f.app.rpc.transport = {close() {}, dispose() {}, upload:async (request, progress) => {
         received = request;
-        progress(request.file.size);
+        progress(request.block.byteLength);
         return {state:'completed', result:'worker saved'};
     }};
     f.host.input.dispatchEvent(new f.window.Event('change'));
@@ -211,7 +211,8 @@ test('shared uploader sends files through the Worker transport', async t => {
     row.getItem('metadata').setItem('title', 'Worker example');
     f.host.startButton.click();
     await tick(); await tick();
-    assert.equal(received.file.name, 'file.grmlt');
+    assert.equal(received.block.byteLength, 5);
+    assert.equal(received.offset, 0);
     assert.equal(received.authorization, 'secret');
     assert.equal(row.getItem('loaded'), 5);
     assert.equal(row.getItem('result'), 'worker saved');
@@ -241,10 +242,10 @@ test('summary derives progress and mixed outcomes from the same queue', async t 
     f.window.XMLHttpRequest = Transfer;
     f.app.rpc.call = async (type, name) => name === 'prepare' ? {transferId:'id',authorization:'secret'} : {state:'pending'};
     f.host.input.dispatchEvent(new f.window.Event('change'));
-    assert.match(f.host.summary.textContent, /2 files — 0\/7 bytes · 2 queued/);
+    assert.match(f.host.summary.textContent, /2 files — 0 bytes \/ 7 bytes · 2 queued/);
     f.host.startButton.click();
     await tick(); await tick(); await tick();
-    assert.match(f.host.summary.textContent, /2 files — 7\/7 bytes/);
+    assert.match(f.host.summary.textContent, /2 files — 3 bytes \/ 7 bytes/);
     assert.match(f.host.summary.textContent, /1 completed/);
     assert.match(f.host.summary.textContent, /1 uncertain/);
 });
@@ -322,4 +323,63 @@ test('the queue is reached by address: a replacement at storepath receives the n
     assert.equal(f.store.getNodes().length, 1);
     f.host.startButton.click(); await tick(); await tick();
     assert.equal(replacement.getNodes()[0].value.getItem('status'), 'completed');
+});
+
+test('texts follow the page language and the page may set the caption', async t => {
+    const f = setup(t, false, {locale:'it-IT', accept:'.xlsx,.xlsm'});
+    assert.equal(f.host.leadText.textContent, 'Trascina qui il file oppure');
+    assert.equal(f.host.chooseButton.textContent, 'sceglilo dal computer');
+    assert.equal(f.host.hint.textContent, 'Formati accettati: .xlsx, .xlsm');
+    f.host.input.dispatchEvent(new f.window.Event('change'));
+    assert.match(f.host.message.textContent, /formato non accettato/);
+    const g = setup(t, false, {locale:'it-IT', caption:'Trascina qui il foglio dei costi oppure'});
+    assert.equal(g.host.leadText.textContent, 'Trascina qui il foglio dei costi oppure');
+    g.host.input.dispatchEvent(new g.window.Event('change'));
+    const row = g.host.list.querySelector('li');
+    assert.equal(row.querySelector('.meta').textContent, '5 byte · in coda');
+    assert.ok([...row.querySelectorAll('button')].some(button => button.textContent === 'Rimuovi'));
+});
+
+test('the choose button opens the file picker', async t => {
+    const f = setup(t, false);
+    let opened = 0;
+    f.host.input.click = () => { opened++; };
+    f.host.chooseButton.click();
+    assert.equal(opened, 1);
+});
+
+test('declared file limit is shown, bound and checked before enqueueing', t => {
+    const f = setup(t, false, {locale:'it-IT', accept:'.grmlt', maxBytes:'^.limit'});
+    f.app.data.setItem('form.limit', 4);
+    assert.equal(f.host.hint.textContent, 'Formati accettati: .grmlt · Limite per file: 4 byte');
+    f.host.input.dispatchEvent(new f.window.Event('change'));
+    assert.equal(f.store.getNodes().length, 0);
+    assert.match(f.host.message.textContent, /file.grmlt: supera il limite di 4 byte/);
+    f.app.data.setItem('form.limit', 5);
+    f.host.input.dispatchEvent(new f.window.Event('change'));
+    assert.equal(f.host.list.querySelector('progress').max, 5);
+    assert.equal(f.host.list.querySelector('progress').value, 0);
+    assert.equal(f.host.preview.getAttribute('aria-label'), 'Anteprima file');
+});
+
+test('only a file drag highlights the drop target and dropping clears it', t => {
+    const f = setup(t, false);
+    function drag(type, types, relatedTarget = null) {
+        const event = new f.window.Event(type, {bubbles:true, cancelable:true});
+        Object.assign(event, {dataTransfer:{types, files:f.host.input.files}, relatedTarget});
+        f.host.drop.dispatchEvent(event);
+        return event;
+    }
+    drag('dragenter', ['text/plain']);
+    assert.equal(f.host.drop.hasAttribute('data-over'), false);
+    assert.equal(drag('dragover', ['Files']).dataTransfer.dropEffect, 'copy');
+    assert.equal(f.host.drop.hasAttribute('data-over'), true);
+    drag('dragleave', ['Files'], f.host.chooseButton);
+    assert.equal(f.host.drop.hasAttribute('data-over'), true);
+    drag('dragleave', ['Files']);
+    assert.equal(f.host.drop.hasAttribute('data-over'), false);
+    drag('dragenter', ['Files']);
+    drag('drop', ['Files']);
+    assert.equal(f.host.drop.hasAttribute('data-over'), false);
+    assert.equal(f.store.getNodes().length, 1);
 });

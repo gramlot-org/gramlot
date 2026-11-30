@@ -1,3 +1,4 @@
+import {IconRegistry} from './icons.js';
 /* @ts-self-types="./gramlot.d.ts" */
 /**
  * One Gramlot page in the browser.
@@ -12,6 +13,7 @@ import {FrameMessages} from './frame-messages.js';
 import {NAME_SYNTAX, NameSyntax} from './builder/name-syntax.js';
 import {SourceHandler} from './handlers/source-handler.js';
 import {RpcHandler} from './handlers/rpc-handler.js';
+import {PageTheme} from './index-theme.js';
 import {DomHandler} from './handlers/dom-handler.js';
 import {SubscriptionsHandler} from './handlers/subscriptions-handler.js';
 import {DeviceHandler} from './handlers/device-handler.js';
@@ -36,6 +38,7 @@ export class Gramlot {
         this.#collections = [buttons, ...collections.filter(collection => collection instanceof ComponentCollection)];
         this.registerDocument(document);
         this.commands = new CommandRegistry();
+        Object.defineProperty(this, '_icons', {value:new IconRegistry()});
         this.pageId = pageId;
         this.uploadUrl = uploadUrl;
         const browserContext = locale == null || timeZone == null
@@ -50,11 +53,11 @@ export class Gramlot {
             subscriptions: this._subscriptions, nameSyntax: nameSyntax === null ? NAME_SYNTAX : NameSyntax.fromJSON(nameSyntax)});
         this.#mobileEnvironment = MobileEnvironment.install({document,root:this.src.renderer.destination});
         this.data = this.src.builder.data;
+        this.abort = new AbortController();
         this.dvc = new DeviceHandler(this);
-        this.dom = new DomHandler(this);
+        this.dom = new DomHandler(this, new PageTheme(this));
         this.utl = new UtilitiesHandler(this, document);
         this.state = 'ready';
-        this.abort = new AbortController();
         Object.defineProperty(this, '_frames', {value: new FrameMessages(this, document)});
         if (websocketUrl !== null) this._pageStore = new PageStoreConnection(this, websocketUrl, document);
         this.rpc = new RpcHandler(this, {rpcUrl, closeUrl, document, transport});
@@ -98,7 +101,7 @@ export class Gramlot {
         }
         if (this.state === 'disposed') throw new Error('Gramlot was disposed during main');
         try {
-            return this.src.mountMainSource(wire.value, wire.data);
+            return this.src.mountMainSource(wire.value, wire.data, wire.sourceFormat);
         } catch (error) {
             if (this.state !== 'disposed') this.state = 'failed';
             throw error;

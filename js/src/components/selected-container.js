@@ -1,9 +1,9 @@
+import {renderIcon, projectIconAttributes} from '../icons.js';
 /** Shared selection keeps panel Source and light DOM mounted until explicit closing. */
 import {defineComponent} from './registry.js';
 import {Container} from './container.js';
-import {createTabBar, tabBarStyles} from './tab-bar.js';
+import {createTabBar, outsideTabStrip, tabBarStyles} from './tab-bar.js';
 import {WindowSurface} from './window-surface.js';
-import {SVG_NS} from '../renderer/attributes.js';
 
 function SelectedContainer(HTMLElement) {
     // Named as its factory: inside the body `SelectedContainer` is this class, owner of the static state.
@@ -13,13 +13,13 @@ function SelectedContainer(HTMLElement) {
         static #selectionPanels = new WeakMap();
         static #panelSequence = 0;
         static projectChild(element, attrs, actions) {
-            const {pageName = null, title = '', icon = '', badge = null, badge_color = '', closable = false, detachable = false, onClose, hidden = false, disabled = false, ...rest} = attrs;
+            const {pageName = null, title = '', icon = '', icon_size = null, icon_color = null, icon_opacity = null, badge = null, badge_color = '', closable = false, detachable = false, onClose, hidden = false, disabled = false, ...rest} = attrs;
             if (pageName !== null && typeof pageName !== 'string') throw new TypeError('pageName must be a string');
             if (typeof closable !== 'boolean') throw new TypeError('closable must be a boolean');
             if (typeof detachable !== 'boolean') throw new TypeError('detachable must be a boolean');
             const panels = SelectedContainer.#selectionPanels;
             const slot = panels.get(element)?.slot ?? `panel-${++SelectedContainer.#panelSequence}`;
-            panels.set(element, {pageName, title, icon, badge, badge_color, closable, detachable, hidden, disabled, slot,
+            panels.set(element, {pageName, title, icon, icon_size, icon_color, icon_opacity, badge, badge_color, closable, detachable, hidden, disabled, slot,
                 remove: actions.remove, allowClose: () => onClose == null ? true : actions.invoke('onClose', onClose, {})});
             rest.slot = slot;
             if (element.parentElement) element.parentElement.scheduleSelection();
@@ -253,19 +253,7 @@ export const TabContainer = defineComponent({
                 @media(hover:hover){.tabs button:not(:disabled):hover{background:var(--gramlot-tab-hover-background,var(--gramlot-selected,#e8f1fc))}}
                 .tabs button:disabled{opacity:.5;cursor:default}
                 .tabs button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-3px}
-                .panel:has(>.panel-tools:not([hidden])){display:flex;flex-direction:column;overflow:hidden}
-                .panel:has(>.panel-tools:not([hidden]))>slot{display:block;flex:1;min-height:0;overflow:auto}
-                .panel-tools{display:flex;flex:none;justify-content:flex-end;padding:2px 4px;
-                    background:var(--gramlot-surface-subtle,var(--gramlot-surface,#fff));border-bottom:1px solid var(--tab-border)}
-                .detach{display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;
-                    font:inherit;color:inherit;border:0;border-radius:var(--gramlot-radius-sm,4px);background:transparent;
-                    padding:var(--gramlot-group-action-padding,.2em .4em);min-width:var(--gramlot-touch-target,var(--gramlot-group-action-size,24px));min-height:var(--gramlot-touch-target,var(--gramlot-group-action-size,24px))}
-                @media(hover:hover){.detach:hover{background:var(--gramlot-field-readonly-background,#ddd)}}
-                .detach:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}
-                .detach-label{display:none}
-                [data-mode=tabBar] .detach-label{display:inline;margin-inline-start:.35em}
-                .detach svg{width:1.25em;height:1.25em;flex:none;pointer-events:none}
-                .detach[data-dragging]{cursor:grabbing;background:var(--gramlot-selected,#e8f1fc)}
+                .tab-entry[data-detachable] [role=tab]{touch-action:none;user-select:none;cursor:grab}
                 .close{align-self:center;flex:none;min-height:var(--gramlot-touch-target,20px);min-width:var(--gramlot-touch-target,20px);
                     padding:0;margin-inline-end:3px;border-radius:var(--tab-radius);font-size:1.15em}
                 [hidden]{display:none!important}
@@ -351,15 +339,52 @@ export const TabContainer = defineComponent({
                     record.viewport.setAttribute('role', 'tabpanel');
                     record.viewport.setAttribute('aria-labelledby', button.id);
                     const icon = doc.createElement('span'), caption = doc.createElement('span'), badge = doc.createElement('span');
-                    icon.className = 'icon'; icon.setAttribute('aria-hidden', 'true'); caption.className = 'caption'; badge.className = 'badge';
+                    icon.className = 'icon'; icon.setAttribute('iconslot', ''); icon.setAttribute('aria-hidden', 'true'); caption.className = 'caption'; badge.className = 'badge';
                     button.append(icon, caption, badge);
                     close.className = 'close'; close.textContent = '×';
-                    button.addEventListener('click', () => this.selectPanel(record));
+                    let pointerId = null;
+                    let suppressClick = false;
+                    // tabBar owns its preview and reorder gesture. Plain strips only detach.
+                    button.addEventListener('pointerdown', event => {
+                        suppressClick = false;
+                        if (this.#tabBar || !root.hasAttribute('data-detachable') || button.disabled ||
+                            event.button !== 0 || !event.isPrimary) return;
+                        pointerId = event.pointerId;
+                        button.setPointerCapture(pointerId);
+                    });
+                    button.addEventListener('pointerup', event => {
+                        if (event.pointerId !== pointerId) return;
+                        pointerId = null;
+                        const vertical = this.tabStrip.getAttribute('aria-orientation') === 'vertical';
+                        if (!this.#tabBar && outsideTabStrip(this.tabStrip, vertical, event)) {
+                            suppressClick = true;
+                            this.detachPanel(record, {left:event.clientX-12, top:event.clientY-12});
+                        }
+                    });
+                    for (const type of ['pointercancel','lostpointercapture']) {
+                        button.addEventListener(type, event => {
+                            if (event.pointerId === pointerId) pointerId = null;
+                        });
+                    }
+                    button.addEventListener('click', event => {
+                        if (!suppressClick || !event.detail) this.selectPanel(record);
+                        suppressClick = false;
+                    });
                     close.addEventListener('click', () => {
                         this.closePanel(record);
                         if (!close.isConnected) this.#focusAfterClose();
                     });
                     button.addEventListener('keydown', event => {
+                        if (event.key === 'Escape' && pointerId !== null) {
+                            button.releasePointerCapture(pointerId);
+                            pointerId = null;
+                            return;
+                        }
+                        if (event.key === 'Enter' && event.shiftKey && root.hasAttribute('data-detachable')) {
+                            event.preventDefault();
+                            this.detachPanel(record);
+                            return;
+                        }
                         if (event.key === 'Delete') { event.preventDefault(); this.closePanel(record); this.#focusAfterClose(); return; }
                         const vertical = ['left','right'].includes(this.parameters.tabPosition);
                         const previous = vertical ? 'ArrowUp' : 'ArrowLeft', nextKey = vertical ? 'ArrowDown' : 'ArrowRight';
@@ -374,46 +399,23 @@ export const TabContainer = defineComponent({
                         next.focus();
                         next.scrollIntoView({block:'nearest',inline:'nearest'});
                     });
-                    const detach = doc.createElement('button'); detach.type = 'button'; detach.className = 'detach';
-                    const symbol = doc.createElementNS(SVG_NS, 'svg'); symbol.setAttribute('viewBox','0 0 20 20'); symbol.setAttribute('aria-hidden','true');
-                    const path = doc.createElementNS(SVG_NS, 'path'); path.setAttribute('d','M11 3h6v6M17 3l-8 8M8 4H4v12h12v-4');
-                    path.setAttribute('fill','none'); path.setAttribute('stroke','currentColor'); path.setAttribute('stroke-width','1.8');
-                    path.setAttribute('stroke-linecap','round'); path.setAttribute('stroke-linejoin','round'); symbol.append(path); detach.append(symbol);
-                    let gesture = null, dragged = false;
-                    detach.addEventListener('pointerdown', event => {
-                        if (event.button !== 0) return;
-                        gesture = {id:event.pointerId,x:event.clientX,y:event.clientY}; dragged = false;
-                        detach.setPointerCapture(event.pointerId); detach.setAttribute('data-dragging','');
-                    });
-                    detach.addEventListener('pointerup', event => {
-                        if (!gesture || gesture.id !== event.pointerId) return;
-                        const start = gesture; gesture = null; detach.removeAttribute('data-dragging');
-                        if (detach.hasPointerCapture(event.pointerId)) detach.releasePointerCapture(event.pointerId);
-                        dragged = Math.hypot(event.clientX-start.x,event.clientY-start.y) >= 8;
-                        if (dragged) this.detachPanel(record,{left:event.clientX-12,top:event.clientY-12});
-                    });
-                    for (const type of ['pointercancel','lostpointercapture']) detach.addEventListener(type, () => {
-                        gesture = null; detach.removeAttribute('data-dragging');
-                    });
-                    detach.addEventListener('click', () => {
-                        if (dragged) { dragged = false; return; }
-                        this.detachPanel(record);
-                    });
-                    const detachLabel = doc.createElement('span');
-                    detachLabel.className = 'detach-label';
-                    detachLabel.textContent = 'Detach';
-                    detach.append(detachLabel);
-                    const tools = doc.createElement('div'); tools.className = 'panel-tools'; tools.append(detach);
-                    record.viewport.prepend(tools);
-                    root.append(button, close); this.tabStrip.append(root); entry = {root,button,close,icon,caption,badge,detach,tools}; this.#tabs.set(record, entry);
+                    root.append(button, close); this.tabStrip.append(root); entry = {root,button,close,icon,caption,badge}; this.#tabs.set(record, entry);
                 }
                 if (!this.#tabBar && this.tabStrip.children[index] !== entry.root) this.tabStrip.insertBefore(entry.root, this.tabStrip.children[index] ?? null);
                 entry.root.hidden = !!record.config.hidden || !!(this.#tabBar && record.surface);
                 if (!entry.root.hidden) visibleCount++;
                 entry.root.toggleAttribute('data-detachable', record.config.detachable && !record.surface);
                 const caption = record.config.title || record.config.pageName || String(record.index + 1);
-                entry.caption.textContent = caption; entry.button.title = caption;
-                entry.icon.textContent = record.config.icon;
+                entry.caption.textContent = caption;
+                if (entry.root.hasAttribute('data-detachable')) {
+                    entry.button.title = `${caption} · Drag out or press Shift+Enter to detach`;
+                    entry.button.setAttribute('aria-keyshortcuts', 'Shift+Enter');
+                } else {
+                    entry.button.title = caption;
+                    entry.button.removeAttribute('aria-keyshortcuts');
+                }
+                renderIcon(this, entry.icon, record.config.icon);
+                entry.icon.style.cssText = projectIconAttributes(record.config, {style:entry.icon.style.cssText}, this.ownerDocument).style;
                 entry.badge.textContent = record.config.badge ?? '';
                 entry.badge.hidden = record.config.badge == null || record.config.badge === '';
                 entry.badge.style.backgroundColor = record.config.badge_color;
@@ -421,10 +423,6 @@ export const TabContainer = defineComponent({
                 entry.button.disabled = !!record.config.disabled;
                 entry.button.setAttribute('aria-selected', String(record === selected));
                 entry.button.tabIndex = record === selected ? 0 : -1;
-                entry.tools.hidden = !record.config.detachable || record !== selected || !!record.surface;
-                entry.detach.disabled = !!record.config.disabled;
-                entry.detach.setAttribute('aria-label', `Detach ${caption}`);
-                entry.detach.title = `Drag or click to detach ${caption}`;
                 entry.close.hidden = !record.config.closable;
                 entry.close.disabled = !!record.config.disabled;
                 entry.close.setAttribute('aria-label', `Close ${caption}`);

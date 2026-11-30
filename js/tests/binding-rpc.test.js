@@ -275,3 +275,20 @@ test('authoring: dataRpc builds in JS, rpc callbacks are refused elsewhere', () 
         app.dispose();
     }
 });
+
+test('RPC confirmation uses arguments before sending and preserves a live title pointer', async () => {
+    const {app, data, window, document, requests} = page();
+    window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    data.setItem('heading', 'Confirm');
+    app.src.builder.root.dataRpc({method: 'echo', value: '^value', _ask: 'Send {value}?', _ask_title: '^heading'});
+    data.setItem('value', 12);
+    assert.equal(document.querySelector('dialog p').textContent, 'Send 12?');
+    data.setItem('heading', 'Ready');
+    assert.equal(document.querySelector('dialog h2').textContent, 'Ready');
+    assert.equal(requests.length, 0);
+    document.querySelector('dialog form').dispatchEvent(new window.Event('submit', {bubbles: true, cancelable: true}));
+    await settle();
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].params.value, 12);
+    app.dispose();
+});

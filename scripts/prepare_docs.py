@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 import shutil
+from zipfile import ZIP_DEFLATED, ZipFile
 
 PUBLIC_PAGES = (
     "docs/public/017-inside-gramlot.md",
@@ -151,6 +152,24 @@ def main():
         target = destination / "downloads" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content)
+    with ZipFile(destination / "downloads/toolbar-icons.zip", "w", ZIP_DEFLATED) as archive:
+        for icon in sorted((root / "assets/icons").glob("*.svg")):
+            archive.write(icon, icon.name)
+        archive.write(root / "LICENSE", "LICENSE")
+        archive.write(root / "NOTICE", "NOTICE")
+    with ZipFile(destination / "downloads/gramlot-themes-and-icons.zip", "w", ZIP_DEFLATED) as archive:
+        for path in sorted((root / "themes").rglob("*.css")):
+            archive.write(path, path.relative_to(root))
+        for icon in sorted((root / "assets/icons").glob("*.svg")):
+            archive.write(icon, "themes/gramlot-index/icons/" + icon.name)
+        archive.write(root / "src/gramlot/page/index_icons.json", "themes/gramlot-index/icons.json")
+        archive.write(root / "skills/gramlot-authoring/SKILL.md", "gramlot-authoring/SKILL.md")
+        for name in ("LICENSE", "NOTICE"):
+            archive.write(root / name, name)
+    example = root / "docs/public/examples/toolbars"
+    with ZipFile(destination / "downloads/toolbar-example.zip", "w", ZIP_DEFLATED) as archive:
+        for filename in ("index.py", "index_aux.js", "catalogue.py", "catalogue_data.tytx"):
+            archive.write(example / filename, filename)
     shutil.copy2(root / "docs/conf.py", destination / "conf.py")
     for relative in (*PUBLIC_PAGES, *PUBLIC_ASSETS):
         target = destination / relative

@@ -134,7 +134,7 @@ def test_invalid_result_does_not_enable_a_second_finish():
     asyncio.run(run())
 
 
-def test_registry_grant_is_bound_one_use_and_expiry_cleans_up():
+def test_registry_grant_is_bound_to_the_transfer_and_expiry_cleans_up():
     from gramlot.server.upload import _UploadRegistry
 
     async def run():
@@ -146,9 +146,8 @@ def test_registry_grant_is_bound_one_use_and_expiry_cleans_up():
             registry.admit(grant["transferId"], "page", "bob", grant["authorization"])
         with pytest.raises(PermissionError):
             registry.admit(grant["transferId"], "page", "alice", "wrong")
-        registry.admit(grant["transferId"], "page", "alice", grant["authorization"])
-        with pytest.raises(PermissionError):
-            registry.admit(grant["transferId"], "page", "alice", grant["authorization"])
+        transfer = registry.admit(grant["transferId"], "page", "alice", grant["authorization"])
+        assert registry.admit(grant["transferId"], "page", "alice", grant["authorization"]) is transfer
         clock[0] = 31
         await registry.expire()
         assert sink.aborts == 1

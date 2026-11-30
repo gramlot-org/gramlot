@@ -84,6 +84,20 @@ _ROWS = {
         ["bases"], ["components"], ["05-numbers_and_sliders/02-vertical_slider.md"],
         "Shows the vertical presentation and its numeric value.",
     ),
+    "knob": (
+        "Bind a real value to the same min, max and step as a slider. The optional showValue displays the localized number in the dial.",
+        "Click or drag along the arc. Arrow keys adjust one step. The default commits on release and live=True updates Data during the drag.",
+        _LEAF, "Use compatible bounds when sharing a value with a second control.",
+        ["numeric-range", "graphical-ranges"], ["components"], [],
+        "In Base, Rotary knob and slider pairs the controls on one relative Data path.",
+    ),
+    "starRating": (
+        "Bind an integer from zero to max (default 5). Each filled star represents one point. Zero clears all stars.",
+        "Click a star or drag across the row. Arrow keys adjust by one. Home clears the rating. The default commits on release and live=True updates Data during the drag.",
+        _LEAF, "Set max to a positive integer or bind it to Data. Reducing max clamps the bound vote to the new scale.",
+        ["numeric-range", "graphical-ranges"], ["components"], [],
+        "In Base, Adjustable star rating lets the reader change the scale and observe the bound vote.",
+    ),
     "numberTextBox": (
         "A nullable typed number. Use the default finite real entry, `dtype='L'` for safe integers or `dtype='N'` for exact Decimal entry. Empty input commits null.",
         _TYPED, _LEAF,

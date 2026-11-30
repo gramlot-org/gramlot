@@ -259,7 +259,7 @@ test('shared toolbar is singular with and without search and keeps ordinary comm
         const b = new GramlotBuilder(null, {collections});
         const frame = b.root.frameGrid({storepath:'rows',rowMode:'values',searchOn});
         const bar = frame.toolbar;
-        bar.menuline({caption:'Chart',icon:'▥'});
+        bar.menuline({caption:'Chart',icon:'chart'});
         assert.equal(frame.toolbar,bar);
         assert.equal(frame.top.staticValue.getNodes().length,1);
         assert.equal(bar.getAttr('class'),'gramlot-grid-toolbar');
@@ -296,7 +296,7 @@ test('chart options use the frame Data scope and shared chartPane', async () => 
     const b = new GramlotBuilder(null,{collections:[layout,grid,charts]});
     const frame = b.root.frameGrid({datapath:'report',storepath:'.rows',rowMode:'values',
         searchOn:true,chart:'bar',chart_engine:'plotly'});
-    assert.ok(frame.toolbar.value.getNode('chart'));
+    assert.equal(frame.toolbar.value.getNode('chart').getAttr('icon'), 'chart');
     assert.ok(frame.grid.getAttr('nodeId'));
     const wire=b.toTytx();
     assert.match(wire,/configDefaults/); assert.match(wire,/\._chart/);

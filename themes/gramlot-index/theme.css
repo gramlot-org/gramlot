@@ -49,3 +49,24 @@
 .index-install { position:relative; margin:0; padding:.2rem .4rem; }
 .index-install[open] { position:absolute; bottom:0; right:0; z-index:5; max-width:32rem; background:var(--gramlot-surface); padding:.6rem; }
 .index-install p { font-size:inherit; }
+
+/* The composed IndexPage and its project-owned header and tools. */
+.gramlot-index-frame { display: block; block-size: 100dvh; min-block-size: 0; }
+.gramlot-index-frame .frame-page { height: 100% !important; }
+.gramlot-index-rail-region, .gramlot-index-header {
+    color: var(--gramlot-header-color, var(--gramlot-ink));
+    background: var(--gramlot-header-background, var(--gramlot-surface-subtle));
+}
+.gramlot-index-rail-region { box-sizing: border-box; padding: 45px 3px 3px; }
+.gramlot-index-rail { --gramlot-toolbar-icon-scheme: dark; --gramlot-toolbar-gap: 4px; min-inline-size: 0; min-block-size: 0; }
+.gramlot-index-rail > gramlot-menu-line { flex-shrink: 0; inline-size: 36px; block-size: 36px; }
+.gramlot-index-header { display: flex; align-items: center; gap: .65rem; height: 100%; padding-inline: .75rem; }
+.gramlot-index-header h1 { margin: 0; font-size: 1.1rem; line-height: 1.25; }
+.gramlot-index-header img { display: block; max-inline-size: min(32vw, 10rem); max-block-size: 30px; }
+/* A document index supplies the containing block for its percentage-height frame.
+   A nested index continues to use the size of its containing panel. */
+#gramlot-root:has(> .gramlot-index-frame) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}

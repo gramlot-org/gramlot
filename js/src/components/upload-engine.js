@@ -1,6 +1,6 @@
 /** One browser queue, independent of its presentation. Files and grants stay private. */
 import {Bag} from '@genrojs/bag';
-import {fromTytx} from '@genrojs/tytx';
+import {sendUploadBlocks} from './upload-blocks.js';
 import {randomId} from '../random-id.js';
 
 /** Read the optional shared context at preparation time, independently of file fields. */
@@ -53,7 +53,7 @@ export class UploadEngine {
         if (!this.gramlot.capabilities.includes('upload')) {
             this.#update(id, {status:'failed', error:'Upload is unavailable in this environment'}); return;
         }
-        const state = {xhr:null, controller:new AbortController(), transferId:null, cancelled:false};
+        const state = {controller:new AbortController(), transferId:null, cancelled:false};
         this.#active.set(id, state);
         this.#update(id, {status:'preparing', error:null});
         try {
@@ -61,13 +61,13 @@ export class UploadEngine {
                 metadata:{name:file.name, size:file.size, mediaType:file.type || '',
                     fields:row.getItem('metadata').asDict(false, false, true), context:this.getContext()}});
             state.transferId = grant.transferId;
-            this.#transfers.set(id, grant.transferId);
+            this.#transfers.set(id, grant);
             if (state.cancelled || this.#closed) {
                 const outcome = await this.gramlot.rpc.call('upload', 'cancel', {transferId:state.transferId});
                 await this.#apply(id, outcome, true); return;
             }
             this.#update(id, {status:'uploading'});
-            const result = await this.#send(file, state, grant.authorization, id);
+            const result = await sendUploadBlocks(this.gramlot, file, grant, {window:this.window, signal:state.controller.signal, progress:loaded => this.#update(id, {loaded})});
             await this.#apply(id, result, state.cancelled);
         } catch (error) {
             if (state.transferId) {
@@ -82,28 +82,6 @@ export class UploadEngine {
         } finally {
             this.#active.delete(id);
         }
-    }
-    #send(file, state, token, id) {
-        if (!this.gramlot.uploadUrl) {
-            return this.gramlot.rpc.transport.upload({pageId:this.gramlot.pageId, transferId:state.transferId,
-                authorization:token, file}, loaded => this.#update(id, {loaded}), state.controller.signal);
-        }
-        return new Promise((resolve, reject) => {
-            const request = state.xhr = new this.window.XMLHttpRequest();
-            request.open('POST', this.gramlot.uploadUrl, true);
-            request.setRequestHeader('Content-Type', 'application/octet-stream');
-            request.setRequestHeader('X-Gramlot-Page-Id', this.gramlot.pageId);
-            request.setRequestHeader('X-Gramlot-Transfer-Id', state.transferId);
-            request.setRequestHeader('X-Gramlot-Upload-Token', token);
-            request.upload.addEventListener('progress', event => this.#update(id, {loaded:event.loaded}));
-            request.addEventListener('load', () => {
-                if (request.status !== 200) { reject(new Error(`Upload HTTP ${request.status}`)); return; }
-                try { resolve(fromTytx(request.responseText)); } catch (error) { reject(error); }
-            }, {once:true});
-            request.addEventListener('error', () => reject(new Error('Upload connection failed')), {once:true});
-            request.addEventListener('abort', () => reject(new Error('Upload cancelled')), {once:true});
-            request.send(file);
-        });
     }
     async #apply(id, outcome, cancelled = false) {
         if (outcome.state === 'completed') {
@@ -132,15 +110,28 @@ export class UploadEngine {
         return true;
     }
     async reconcile(id) {
-        const transferId = this.#transfers.get(id);
-        if (!transferId || this.#closed || this.#active.has(id) || this.#checking.has(id)) return;
+        const grant = this.#transfers.get(id);
+        if (!grant || this.#closed || this.#active.has(id) || this.#checking.has(id)) return;
         this.#checking.add(id);
+        const state = {transferId:grant.transferId, controller:new AbortController(), cancelled:false};
         try {
-            const outcome = await this.gramlot.rpc.call('upload', 'status', {transferId});
+            this.#active.set(id, state);
+            let outcome = await this.gramlot.rpc.call('upload', 'status', {transferId:grant.transferId});
+            if (outcome.state === 'pending' && Number.isSafeInteger(outcome.offset)) {
+                outcome = await sendUploadBlocks(this.gramlot, this.#files.get(id), grant, {
+                    window:this.window, offset:outcome.offset, signal:state.controller.signal, progress:loaded => this.#update(id, {loaded}),
+                });
+            }
             await this.#apply(id, outcome);
         } catch (error) {
-            this.#update(id, {status:'uncertain', error:error.message});
+            if (state.cancelled) {
+                try {
+                    const outcome = await this.gramlot.rpc.call('upload', 'cancel', {transferId:grant.transferId});
+                    await this.#apply(id, outcome, true);
+                } catch (recoveryError) { this.#update(id, {status:'uncertain', error:recoveryError.message}); }
+            } else this.#update(id, {status:'uncertain', error:error.message});
         } finally {
+            this.#active.delete(id);
             this.#checking.delete(id);
         }
     }
@@ -154,7 +145,6 @@ export class UploadEngine {
         if (!state) return;
         state.cancelled = true;
         state.controller.abort();
-        state.xhr?.abort();
     }
     dispose() {
         this.#closed = true;

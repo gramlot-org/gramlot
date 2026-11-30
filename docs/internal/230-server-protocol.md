@@ -710,36 +710,14 @@ not interpret its contents.
 
 <a id="gc-230-uploader-preview"></a>
 
-## Upload channel — first ASGI implementation (2026-10-31)
+## Resumable upload channel
 
-The owner requested a complete first implementation, followed by review and
-consolidation. This is an initial implementation, not a claim that other
-adapters implement uploads. It extends the existing envelope with contentType
-`upload` and operations `prepare`, `status`, `cancel`. Preparation names the
-marked application operation and supplies `name`, `size`, `mediaType`, the always-present per-file `fields` mapping and the always-present shared `context` mapping; the application validates these untrusted values. It
-returns `transferId` and temporary `authorization`. Status and cancellation
-name `transferId`. All control results continue in the existing TYTX envelope.
+A page with the `upload` capability prepares one transfer per file. Its `upload.prepare` RPC names the application operation and passes `metadata` with `name`, `size`, `mediaType`, `fields` and `context`. Keep the returned `transferId`, `authorization` and local file outside Data.
 
-ASGI advertises the `upload` capability and the mount-prefixed `uploadUrl`.
-The one-use binary request is POST `application/octet-stream` with headers
-`X-Gramlot-Page-Id`, `X-Gramlot-Transfer-Id`, `X-Gramlot-Upload-Token`. The
-server checks page ownership and operation authorization again before reading.
-The adapter sends chunks to an application-owned UploadTarget, enforcing the
-declared size; it returns a TYTX outcome. Tokens and browser File objects do
-not enter Data. Failure to confirm a result requires status reconciliation.
+Send each block with POST to the bootstrap’s mount-prefixed `uploadUrl`. Use `application/octet-stream` and the headers `X-Gramlot-Page-Id`, `X-Gramlot-Transfer-Id`, `X-Gramlot-Upload-Token` and `X-Gramlot-Upload-Offset`. The offset is the zero-based decimal byte position. In a Worker the message carries `{pageId, transferId, authorization, offset, block}` with a binary `Uint8Array`. Both paths recheck the page and application operation.
 
-The first registry is process-local: it does not survive restart or coordinate
-workers. One-use grants expire after 300 seconds; retained records have a
-1,800-second idle expiry and the registry accepts at most 1,000 records.
-Uncertain outcomes are not evicted to make space. An expired or closed page
-may no longer query an upload; recovery then belongs to the application. A
-30-second ASGI cleanup task handles expiry and page closure while it is running.
-Cross-process durability is not implemented.
+A complete block contains `min(262144, size - offset)` bytes. Send one empty block at offset zero for a declared empty file. An accepted intermediate block returns `{state:"pending", offset:nextOffset}`. The last block finalizes the target once and returns its outcome. An incomplete, oversized, duplicate or out-of-order block cannot advance the offset. A lost reply requires an owner-checked `upload.status({transferId})` before resending. Resume at the reported offset or use the completed result. A pending outcome without an offset indicates the destination still needs reconciliation. Cancellation serializes with the write and finalization.
 
-The serverless Worker adapter advertises the same capability and uses the same
-control envelope. It receives the selected File by structured cloning and reads
-it in bounded 256 KiB chunks. Progress and the authoritative outcome return to
-the queue. Worker termination loses its in-memory status; it cannot establish
-whether an external write succeeded. Closing a page requests target cleanup,
-but immediate Worker termination may interrupt it. Registry expiration is checked on upload control operations. No retry is automatic while
-the outcome remains uncertain.
+Unused grants expire after five minutes. Active transfers are tied to the same open page, owner, grant and server process. On hosts advertising `pageStoreReconnect`, socket loss releases the channel and binders while the logical page stays available for reconnection. Explicit page close or expiry releases its files. Destinations apply their own declared size policies. The registered chat destination is `chat_files.receive`. On completion it exposes an opaque reference, name, media type, byte length and, for images, a page-owned preview URL.
+
+Source responses may include `icons`, a mapping of page-local icon names to image asset URLs, populated by Page.addIcon. The client registers these before mounting Source. Repeated identical definitions are valid; conflicting definitions and collisions with standard names are errors. Error responses carry no icon declarations.

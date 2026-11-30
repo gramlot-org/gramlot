@@ -52,7 +52,7 @@ export const ChartPane = defineComponent({
                 options:`^${configpath}.seriesOptions`,roles:`^${configpath}.measureRoles`,type:`^${configpath}.chartType`,_onBuilt:true});
             const toolbar=frame.top.contentPane({display:'flex',justify_content:'flex-end',align_items:'center',padding:'2px 6px'});
             const path=JSON.stringify(`${configpath}.drawer`);
-            toolbar.button({icon:'⚙',aria_label:'Chart settings',title:'Chart settings',action:`this.SET(${path},this.GET(${path}) === 'close' ? true : 'close');`});
+            toolbar.button({icon:'settings',aria_label:'Chart settings',title:'Chart settings',action:`this.SET(${path},this.GET(${path}) === 'close' ? true : 'close');`});
             const prefix=node.getAttr('id') ?? `chart-${randomId()}`;
             const layout=frame.center.borderContainer({id:`${prefix}-layout`,height:'100%'});
             const config=layout.contentPane({region:'right',width:'260px',drawer:`^${configpath}.drawer`,
@@ -72,14 +72,14 @@ export const ChartPane = defineComponent({
                 background:'var(--gramlot-surface-subtle)',border_top:'1px solid var(--gramlot-border)'});
             const get=key=>JSON.stringify(`${configpath}.${key}`);
             const transport=timeline.div({display:'flex',align_items:'center',gap:'2px',flex_shrink:'0'});
-            transport.button({icon:'←',aria_label:'Previous period',title:'Previous period',id:`${prefix}-time-previous`,
+            transport.button({icon:'previous',aria_label:'Previous period',title:'Previous period',id:`${prefix}-time-previous`,
                 disabled:`^${configpath}.timeIndex:={} <= 0`,action:`this.SET(${get('timePlaying')},false);this.SET(${get('timeIndex')},Math.max(0,this.GET(${get('timeIndex')})-1));`});
-            transport.button({icon:`^${configpath}.timePlaying:={} ? '⏸︎' : '▶'`,
+            transport.button({icon:`^${configpath}.timePlaying:={} ? 'pause' : 'play'`,
                 aria_label:`^${configpath}.timePlaying:={} ? 'Pause' : 'Play'`,title:`^${configpath}.timePlaying:={} ? 'Pause' : 'Play'`,aria_pressed:`^${configpath}.timePlaying`,id:`${prefix}-time-play`,disabled:`^${configpath}.timeMax:={} === 0`,
                 action:`if(!this.GET(${get('timePlaying')}) && this.GET(${get('timeIndex')}) >= this.GET(${get('timeMax')}))this.SET(${get('timeIndex')},0);this.SET(${get('timePlaying')},!this.GET(${get('timePlaying')}));`});
-            transport.button({icon:'■',aria_label:'Stop',title:'Stop and return to the beginning',id:`${prefix}-time-stop`,
+            transport.button({icon:'stop',aria_label:'Stop',title:'Stop and return to the beginning',id:`${prefix}-time-stop`,
                 disabled:`^${configpath}.timeMax:={} === 0`,action:`this.SET(${get('timePlaying')},false);this.SET(${get('timeIndex')},0);`});
-            transport.button({icon:'→',aria_label:'Next period',title:'Next period',id:`${prefix}-time-next`,
+            transport.button({icon:'next',aria_label:'Next period',title:'Next period',id:`${prefix}-time-next`,
                 disabled:`^${configpath}.timeAtEnd`,action:`this.SET(${get('timePlaying')},false);this.SET(${get('timeIndex')},Math.min(this.GET(${get('timeMax')}),this.GET(${get('timeIndex')})+1));`});
             const scrubber=timeline.div({flex:'1',min_width:'120px'});
             scrubber.horizontalSlider({width:'100%',id:`${prefix}-time-slider`,aria_label:'Temporal snapshot',value:`^${configpath}.timeIndex`,min:0,max:`^${configpath}.timeMax`,step:1,live:true,flex:'1',

@@ -4,6 +4,7 @@ import {positionPopup} from './popup.js';
 import {CheckBoxTree} from './check-box-tree.js';
 import {CheckBoxTextEditor} from './check-box-text-editor.js';
 import {choiceFieldStyles} from './choice-field-styles.js';
+import {trackChoiceFocus} from '../view/choice-focus.js';
 
 /** Multiple choices keep the existing group's commit and validation lifecycle. */
 export function checkBoxChoices(Base) {
@@ -22,6 +23,7 @@ export function checkBoxChoices(Base) {
             super();
             const doc = this.ownerDocument;
             this.#text = new CheckBoxTextEditor(this);
+            trackChoiceFocus(this.#text.element);
             this.summary = this.#text.input; this.summary.hidden = true;
             this.summary.className = 'summary';
             this.summary.setAttribute('aria-haspopup', 'dialog');

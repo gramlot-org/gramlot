@@ -1,3 +1,4 @@
+import {trackChoiceFocus} from '../view/choice-focus.js';
 import {callLogic, invokeHook} from '../binding/hooks.js';
 /* @ts-self-types="./gramlot-renderer.d.ts" */
 /**
@@ -51,7 +52,7 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         this._binding = binding;
         this.source = source;
         this.destination = destination;
-        this.html = new HtmlElement({uploadContext: () => ({gramlot: binding.gramlot, window: destination.ownerDocument.defaultView}), metadataAttributes: ['__ref', ...SYMBOLIC_ATTRIBUTES],
+        this.html = new HtmlElement({icons: binding.gramlot._icons, uploadContext: () => ({gramlot: binding.gramlot, window: destination.ownerDocument.defaultView}), metadataAttributes: ['__ref', ...SYMBOLIC_ATTRIBUTES],
             format: (value, options) => binding.gramlot.format(value, options),
             reportError: (node, error, title) => { if (this.records.has(node)) binding.reportError(error, title); },
             callLogic: (node, name, keywords) => {
@@ -232,6 +233,8 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         this.records.set(node, record);
         this.elements.set(record.element, record);
         this.elements.set(record.presentation, record);
+        if (record.element.namespaceURI === XHTML_NS && record.element.localName === 'select')
+            record.cleanup.push(trackChoiceFocus(record.element));
         const control = ControlAdapter.for(record.binding, record);
         // An input can acquire/change its adapter through type while its DOM record survives.
         if (control || (record.element.namespaceURI === XHTML_NS && record.element.localName === 'input'))

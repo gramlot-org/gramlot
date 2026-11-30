@@ -12,11 +12,11 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 const PUBLISHED = {selectedId:'^.sel.id', selectedIndex:'^.sel.index', selectedLabel:'^.sel.label', selectedPkeys:'^.sel.pkeys',
     selectedRowidx:'^.sel.rowidx', selectedNodes:'^.sel.nodes', selectedRowData:'^.sel.row', selected_kind:'^.sel.kinds'};
 
-async function mount(t, {mode = 'values', grid: gridAttrs = {}, frame = null, editable = false, datapath = 'model'}) {
+async function mount(t, {mode = 'values', grid: gridAttrs = {}, frame = null, editable = false, datapath = 'model', locale = 'en-US'}) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
     const layoutFrames = layoutWindow(window);
     for (const name of ['showPopover', 'hidePopover', 'scrollIntoView']) window.HTMLElement.prototype[name] = function() {};
-    const app = new Gramlot({document:window.document, transport:false, collections, locale:'en-US'});
+    const app = new Gramlot({document:window.document, transport:false, collections, locale});
     grid.registerCommands(app);
     const errors = [];
     t.mock.method(app.src.binding, 'reportError', error => errors.push(error.message));
@@ -215,5 +215,36 @@ for (const frame of [null, {}]) test(`a ${frame ? 'frameGrid' : 'grid'} without 
     await f.settle();
     assert.deepEqual(f.data('sel.pkeys'), ['r3']);
     assert.equal(f.app.data.getItem('selectionLength'), null);
+    assert.deepEqual(f.errors, []);
+});
+
+test('Italian row commands use ordinary button styles and follow selection', async t => {
+    const f = await mount(t, {frame:{addrow:true, delrow:true}, editable:true, locale:'it-IT'});
+    const bar = f.app.src.source.getNode('main.orders.top.bar');
+    const element = name => f.app.dom.getDomNode(bar.value.getNode(name)).control;
+    assert.equal(element('addrow').getAttribute('aria-label'), 'Nuova riga');
+    assert.equal(element('addrow').title, 'Aggiungi una riga');
+    assert.equal(element('addrow').classList.contains('toolbar-button'), false);
+    assert.equal(element('delrow').getAttribute('aria-label'), 'Cancella');
+    assert.equal(element('delrow').disabled, true);
+    await f.click('r2');
+    assert.equal(element('delrow').disabled, false);
+    element('delrow').click(); await f.settle();
+    assert.equal(element('delrow').disabled, true);
+    assert.deepEqual(f.errors, []);
+});
+
+test('per-row delete removes only its own key and records the change without selection', async t => {
+    const f = await mount(t, {frame:{delrow:'row', gridsemaphore:true, addrow:true, addrow_label:'Nuovo piano'},
+        grid:{selectionMode:'none', footer:true}, editable:true, locale:'it-IT'});
+    const frame = f.app.src.source.getNode('main.orders'), bar = frame.value.getNode('top.bar');
+    assert.equal(bar.value.getNode('delrow'), null);
+    assert.equal(f.app.dom.getDomNode(bar.value.getNode('addrow')).control.getAttribute('aria-label'), 'Nuovo piano');
+    const button = f.tr('r2').lastElementChild.querySelector('button');
+    assert.equal(button.title, 'Cancella riga');
+    assert.equal(button.getAttribute('aria-label'), button.title);
+    button.click(); await f.settle();
+    assert.deepEqual(f.rows.getNodes().map(row => row.label), ['r1','r3']);
+    assert.equal(frame.formState.registers.getItem('changes').length, 1);
     assert.deepEqual(f.errors, []);
 });

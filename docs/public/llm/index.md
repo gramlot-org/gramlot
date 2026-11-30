@@ -1,5 +1,9 @@
 # Guides for agents
 
+Start with the page authoring rules in GC-095 §170. Apply the same component
+choices when writing a page or reviewing an existing gallery lesson.
+[Choosing the right component](../095-writing-pages.md#gc-095-170).
+
 **Self-contained examples:** each example page contains its application-specific
 Page, PageStore, endpoints and helper code. Extract a shared module only when it
 is actually reused by other pages. The Code tab must show the complete example;
@@ -24,6 +28,14 @@ are for custom additions. A missing standard component is a server/package defec
 not a reason for a one-off page import. The packaged inventory drives grammar and
 bootstrap resources; it does not scan installed packages. External engines load on
 first use in hosted pages. File exports embed the required resource bytes.
+
+## Authoring pages with native components
+
+- Group related fields in a `formlet`. Use a `framePane` for command bars and content regions. Give each reusable block a `datapath` and use relative bindings inside it.
+- For a numeric level, bind a knob and slider to one number with matching min, max and step. For ratings, use `starRating`. Its positive integer `max` defaults to five and can read a relative path. Let the widget clamp the vote when the scale shrinks.
+- Build toolbars with a bar menu and named commands. Use the supplied SVGs for common actions, a caption for each symbol, native separators and spacers for layout, and a named submenu with `expandInBar` for responsive groups. The larger priority stays expanded longer.
+- Bind state once. Avoid page-specific DOM construction, copied icons, hand-written layout or overflow logic, and `dataSetter` calls that mirror a value into another field. Keep teaching prose in Explanation and complete, runnable native sources in Code.
+- In Base, open **Icons** and choose **Catalogue** to choose icons and try zoom, badges and overflow. See the [toolbar authoring guide](../350-menus-toolbars-and-windows.md#gc-350-060) and [input contracts](../../../docs_llm/public/410-inputs.md#gc-410-knob).
 
 Use one collection guide for the task, then follow its shared-contract links.
 The downloadable Markdown is the compact counterpart of the human reference,

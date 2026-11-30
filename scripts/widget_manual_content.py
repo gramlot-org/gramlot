@@ -102,8 +102,8 @@ Use `spacer(size=...)` for fixed separation or `spacer(flex=1)` for elastic spac
 It has no command or Data write. A `menuline(group=True)` keeps embedded controls
 and commands together. The visible prefix stays in declaration order; the
 complete non-fitting suffix enters the vertical popup.
-`icon` is text/emoji; use `iconSrc` for an SVG/image URL. `labelPosition` and
-`iconSize` govern presentation independently of command identity. Bind `disabled`,
+`icon` accepts a registered name or an SVG/image asset URL. `labelPosition` and
+`icon_size` govern presentation independently of command identity. Bind `disabled`,
 `checked` and ordinary visibility to Data as needed; `checked` on a menuline is
 presentation, not an implicit toggle writer. Resolver menus require an application
 endpoint and own their loading/cache contract. See [groups and overflow](350-menus-toolbars-and-windows.md#gc-350-025)
@@ -346,7 +346,7 @@ Use `uploader` for a file queue whose progress and per-file metadata matter; use
 
 ### `uploader`: prepare metadata before starting
 
-`operation` names the application's upload operation and `storepath` identifies the queue. `accept` guides file selection, while `multiple` enables several files; server validation remains necessary. Selection and drop start uploads when `autoUpload=True`. With `autoUpload=False`, `manualUpload=True` leaves an Upload action for the user. Setting `manualUpload=False` hides and disables that action; a later transition of `autoUpload` to true starts queued files too.
+`operation` names the application's upload operation and `storepath` identifies the queue. `accept` guides file selection, while `multiple` enables several files; server validation remains necessary. Selection and drop start uploads when `autoUpload=True`. With `autoUpload=False`, `manualUpload=True` leaves an Upload action for the user. Setting `manualUpload=False` hides and disables that action; a later transition of `autoUpload` to true starts queued files too. Set `maxBytes` to display a per-file size limit and reject larger files before queueing them. Enforce the same limit on the server upload target. The drop zone, its choose button and the file rows speak the page locale's language (English and Italian are built in, English otherwise); `caption` replaces the zone's lead line, for example \"Drag the cost workbook here or\".
 
 `selectedPath` is a two-way binding to a row label relative to `storepath`, not an absolute filesystem path. Removing that selected row clears the selection. Each row's `metadata` Bag can back ordinary bound controls. Give an unselected metadata editor its own empty Data scope, so it does not create accidental queue rows. Edit metadata while a row is queued: automatic upload takes its snapshot immediately.
 
@@ -465,7 +465,7 @@ frame = pane.frameGrid(storepath=".rows", rowMode="values", datapath="orders",
                        footer=True, rowHeaders=True, grid_class="compact", frame_height="300px")
 ```
 
-`frameGrid(...)` also composes toolbar tools, each a Boolean switch like `searchOn`. Each tool is a toolbar `menuline` with a command of the `grid` namespace, delivered to the frame's target grid:
+`frameGrid(...)` also composes toolbar tools, using options on the frame. Each tool is a toolbar `menuline` with a command of the `grid` namespace, delivered to the frame's target grid:
 
 - `export=True` (`grid:export`): an Export menu that downloads the visible rows, in view order with the current filter, and the visible columns, as `<grid label>.<extension>`. A list such as `export="csv,json"` restricts the formats. Formats: CSV (column captions, then the values as the grid shows them); JSON (an array of objects keyed by field with raw values, converted as the groupBox Copy JSON); TYTX (a typed Bag of the rows); XML (the same Bag under a `GenRoBag` root, values as text without type markers); Excel (an XLSX sheet with bold captions and typed number, date, boolean and text cells, written by the `write-excel-file` engine loaded on first use). TYTX and XML keep the row labels; values rows become nested Bags, attribute rows keep their fields as attributes.
 - `printRows=True` (`grid:printRows`): prints the visible rows as a plain table.
@@ -473,11 +473,12 @@ frame = pane.frameGrid(storepath=".rows", rowMode="values", datapath="orders",
 - `addrow=True` (`grid:addrow`): appends a row to the store Bag; `addrow_defaults` gives its initial values. Formulas, totals and the editing session see it like any other row change.
 - `gridsemaphore=True`: an `editingStatus` in the toolbar. The frame becomes the form whose session the grid uses, so it requires the frameGrid's own `datapath`.
 
+- Use the toolbar captions *New row* and *Delete* (*Nuova riga* and *Cancella* in Italian), or set `addrow_label` and `delrow_label`. Delete is disabled while the selection is empty. For small editable grids, `delrow="row"` puts a trash button on each row. It removes that row through the editing session and works with selection disabled. The tooltip and accessible name use `delrow_label` when supplied.
 - `duprow=True` (`grid:duprow`) appends a copy of each selected row with a new identity; `delrow=True` (`grid:delrow`) removes the selected rows. Both go through the store Bag, so formulas, totals and the editing session react.
 
 The toolbar is always composed, so `frame.toolbar` can receive items. With no search, no tool and no added item it is empty, and the base theme hides it: it takes no space above the grid.
 
-`addrow`, `duprow`, `delrow` and `gridsemaphore` require at least one editable column; `duprow` and `delrow` also require a selection mode. Otherwise the grid reports an error when it configures. Batch assignment is not available.
+`addrow`, `duprow`, `delrow` and `gridsemaphore` require at least one editable column; `duprow` and toolbar deletion also require a selection mode. Otherwise the grid reports an error when it configures. Batch assignment is not available.
 
 ### Row selection
 
@@ -501,7 +502,7 @@ The column caption is an external Labelbox menu, not part of the input capsule. 
     "chat": """
 ## A live Source viewport and a conversation composition
 
-`chatMessages` is the collection's browser widget: a scrolling container for live Source message children. It allows ordinary Source content and declares no component-specific value, provider or send parameters. Its log role and polite live announcement support conversation reading. Choose it alone when the surrounding application already owns the composition; choose the Python `ChatPane` helper when you need the provided message area, composer, status and toolbar.
+`chatMessages` is the collection's browser widget: a scrolling container for live Source message children. It allows ordinary Source content and declares no component-specific value, provider or send parameters. Its log role and polite live announcement support conversation reading. Choose it alone when the surrounding application already owns the composition; choose the `ChatPane` helper in Python or JavaScript when you need the provided message area, composer, status and toolbar.
 
 ```python
 from gramlot import ChatPane

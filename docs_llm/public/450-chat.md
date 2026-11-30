@@ -5,7 +5,7 @@ Document ID: **GC-450**.
 <a id="gc-450-start"></a>
 ## Start here
 
-`chatMessages` is the scrolling live-Source message viewport. `ChatPane` is a Python composition helper, not another grammar tag: it combines this viewport with frames, a composer, status and ordinary toolbar controls.
+`chatMessages` is the scrolling live-Source message viewport. Python and JavaScript offer `ChatPane` as a composition helper. It combines this viewport with frames, a composer, status and ordinary toolbar controls.
 
 The environment Page base supplies the collections used below. [Configure them once](340-components-and-collections-guide.md#gc-340-050). [Setup examples are in the appendix](465-widget-examples.md#gc-465-setup-chat).
 
@@ -20,6 +20,8 @@ A companion PageStore supplies processing; the default hook echoes the submitted
 [See the setup code in the appendix](465-widget-examples.md#gc-465-setup-chat).
 
 Override `process_message(self, text)` to return a string or Gramlot SourceBag; plain Data Bags and HTML response formats are not accepted. Build a SourceBag with `self.source_builder()`: in a PageStore opened by GramlotServer it returns a new builder with the collections of the page already loaded, as for `@source` methods, so the store imports no collection. Distinct panes need distinct `datapath` and `chat_id`; declare allowed IDs in `ChatPageStore.chat_ids` (default `("main",)`). Application integrations replace the processing hook and own credentials, permissions and persistence. Logic only delegates behavior; conversation state remains in Data/Source. The component has no provider/model/temperature parameters. A file-only export cannot execute this Python PageStore.
+
+On the JavaScript server, import `ChatPane` and `ChatPageStore` from `@gramlot/gramlot/page`. Compose the page with `new ChatPane(root, {datapath: "assistant"})` and export a `PageStore` subclass. Override `processMessage(text, {chatId, attachments, feedback})` to return text or interactive Source. For a Source reply, create a builder with `this.sourceBuilder()`, populate `builder.root` and return `builder.source`. The hook may be asynchronous. The attachments Bag contains page-owned references. Call `await this.attachmentContents(attachments)` when a provider needs the file contents as base64. Declare extra conversation IDs in static `chatIds`. The Advanced lesson **Echo and interactive replies** includes the complete native page and browser Logic.
 
 [All collections](345-widget-reference.md) · [Shared labels and validation](105-components.md#gc-105-020) · [Bindings](097-data-binding.md)
 

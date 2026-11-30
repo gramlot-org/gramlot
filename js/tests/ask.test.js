@@ -151,3 +151,19 @@ test('button _delay groups clicks before ask and confirmation retains the group 
     assert.equal(app.data.getItem('answer'), 2);
     app.dispose();
 });
+
+test('controller confirmation formats current arguments as text without dialog fields', async () => {
+    const {app, document, window} = page(root => root.dataController({subscribe_run: true,
+        script: "this.SET('answer', name);",
+        _ask: {title: '{name}', msg: '{name} / {count} / {flag} / {missing}'}}));
+    const name = '^private.path <b>Ada</b>';
+    app.publish('run', {name, count: 0, flag: false});
+    assert.equal(document.querySelector('dialog h2').textContent, name);
+    assert.equal(document.querySelector('dialog p').textContent, name + ' / 0 / false / {missing}');
+    assert.equal(document.querySelector('dialog input, dialog b'), null);
+    confirm(document, window);
+    await settle();
+    assert.equal(app.data.getItem('answer'), name);
+    assert.deepEqual(app.data.getNodes().map(node => node.label), ['answer']);
+    app.dispose();
+});

@@ -53,7 +53,7 @@ export class GridFooter {
     cell(field) { return this.#row.querySelector(`td[data-field="${field}"]`); }
 
     /** `footer` is false, true or a caption; `columns` are the displayed columns. */
-    configure(footer, columns, rowHeaders) {
+    configure(footer, columns, rowHeaders, rowDelete) {
         this.#caption = footer;
         this.#columns = columns;
         if (footer === false) this.#frame.remove();
@@ -72,6 +72,11 @@ export class GridFooter {
             cell.style.textAlign = column.totalize ? 'end' : column.align;
             cell.classList.toggle('numeric', Boolean(column.totalize));
             cells.push(cell);
+        }
+        if (rowDelete) {
+            const action = document.createElement('td');
+            action.setAttribute('role', 'cell');
+            cells.push(action);
         }
         this.#row.replaceChildren(...cells);
     }

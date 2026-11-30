@@ -1,6 +1,8 @@
 /* joanna: professional density profile; load after Base and Compact. */
 @layer gramlot.tokens {
   :root {
+    --gramlot-choice-background: var(--gramlot-field-background);
+    --gramlot-choice-border-width: 1px;
     color-scheme: light;
     --gramlot-background: #f5f4f2;
     --gramlot-surface: #ffffff;

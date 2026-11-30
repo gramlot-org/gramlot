@@ -36,12 +36,18 @@
     --gramlot-error: #b13d48;
     --gramlot-error-background: #fceef0;
 
+    --gramlot-button-height: 24px;
+    --gramlot-button-padding: 2px 8px;
+    --gramlot-button-background: color-mix(in srgb, var(--gramlot-surface) 84%, var(--gramlot-ink));
+    --gramlot-button-hover: color-mix(in srgb, var(--gramlot-surface) 74%, var(--gramlot-ink));
     --gramlot-button-icon-size: 24px;
     --gramlot-button-icon-padding: 5px;
     --gramlot-field-height: 2.75rem;
     --gramlot-field-padding: .55rem .75rem;
     --gramlot-field-font-size: .875rem;
     --gramlot-field-background: var(--gramlot-surface);
+    --gramlot-choice-background: color-mix(in srgb, var(--gramlot-surface) 89%, var(--gramlot-ink));
+    --gramlot-choice-border-width: 0px;
     --gramlot-field-readonly-background: var(--gramlot-surface-subtle);
     --gramlot-label-size: 1em;
     --gramlot-font-ui: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -61,7 +67,7 @@
     --gramlot-radius: 0.5rem;
     --gramlot-radius-lg: 0.75rem;
     --gramlot-shadow: 0 1px 2px rgb(24 35 51 / 5%), 0 8px 24px rgb(24 35 51 / 5%);
-    --gramlot-focus-ring: #456bc4;
+    --gramlot-focus-ring: var(--gramlot-action);
     --gramlot-page-width: 72rem;
   }
 
@@ -88,7 +94,6 @@
       --gramlot-warning-background: #483718;
       --gramlot-error: #ffb3bb;
       --gramlot-error-background: #4d2630;
-      --gramlot-focus-ring: #ffc400;
       --gramlot-shadow: 0 1px 2px rgb(0 0 0 / 15%), 0 8px 24px rgb(0 0 0 / 12%);
     }
   }
@@ -162,40 +167,39 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--gramlot-space-2);
-    min-block-size: 2.75rem;
-    border: 1px solid var(--gramlot-action);
+    gap: var(--gramlot-button-gap, .35em);
+    box-sizing: border-box;
+    min-block-size: max(var(--gramlot-button-height), var(--gramlot-touch-target, 0px));
+    min-inline-size: var(--gramlot-touch-target, 0px);
+    border: 0;
     border-radius: var(--gramlot-radius-sm);
-    background: var(--gramlot-action);
-    color: var(--gramlot-surface);
-    padding: 0.6rem 1rem;
-    font-size: 0.875rem;
-    font-weight: 650;
-    line-height: 1.5;
+    background: var(--gramlot-button-background);
+    color: var(--gramlot-button-color, var(--gramlot-ink));
+    padding: var(--gramlot-button-padding);
+    font: inherit;
+    font-size: var(--gramlot-field-font-size);
+    line-height: 1.25;
     text-align: center;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+    transition: background-color 150ms ease;
   }
   :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button):hover:not(:disabled) {
-    background: var(--gramlot-action-hover);
-    border-color: var(--gramlot-action-hover);
-    color: var(--gramlot-surface);
+    background: var(--gramlot-button-hover);
   }
-  :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button):active:not(:disabled) { transform: translateY(1px); }
-  :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button):disabled { opacity: 0.55; cursor: not-allowed; }
-  :where(.button--secondary, button.secondary) {
-    background: var(--gramlot-surface);
-    color: var(--gramlot-action);
-    border-color: var(--gramlot-border-control);
+  :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button):active:not(:disabled) { filter: brightness(.9); }
+  :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button):focus-visible {
+    outline: 1px solid var(--gramlot-focus-ring);
+    outline-offset: -1px;
   }
-  :where(.button--secondary, button.secondary):hover:not(:disabled) {
-    background: var(--gramlot-selected);
-    color: var(--gramlot-action-hover);
-    border-color: var(--gramlot-action-hover);
+  :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button):disabled { opacity: .55; cursor: not-allowed; }
+  :where(.button--secondary, button.secondary) { background: var(--gramlot-selected); color: var(--gramlot-action); }
+  :where(.button--secondary, button.secondary):hover:not(:disabled) { background: var(--gramlot-selected); color: var(--gramlot-action-hover); }
+  :where(.button--quiet, button.quiet) { background: transparent; color: var(--gramlot-action); }
+  :where(.button--quiet, button.quiet):hover:not(:disabled) { background: var(--gramlot-selected); color: var(--gramlot-action-hover); }
+  @media (forced-colors: active) {
+    :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button) { border: 1px solid ButtonText; }
   }
-  :where(.button--quiet, button.quiet) { background: transparent; color: var(--gramlot-action); border-color: transparent; }
-  :where(.button--quiet, button.quiet):hover:not(:disabled) { background: var(--gramlot-selected); color: var(--gramlot-action-hover); border-color: transparent; }
 
   :where(label) { display: inline-block; margin-block-end: var(--gramlot-space-1); font-size: 0.875rem; font-weight: 600; }
   :where(label:has(input:disabled)) { color: var(--gramlot-text-secondary); }
@@ -212,6 +216,14 @@
     font-size: var(--gramlot-field-font-size);
     line-height: var(--gramlot-field-line-height,1.5);
   }
+  :where(select) {
+    background-color: var(--gramlot-choice-background);
+    border-width: var(--gramlot-choice-border-width);
+  }
+  :where(select):focus-visible { outline: 1px solid var(--gramlot-focus-ring); outline-offset: -1px; }
+  :where(select).pointer-focus:focus { outline: none; }
+  :where(select)[aria-invalid="true"], :where(select):user-invalid { background-color: var(--gramlot-error-background); }
+  @media (forced-colors: active) { :where(select) { border: 1px solid ButtonText; } }
   :where(textarea) { min-block-size: 7rem; resize: vertical; }
   :where(input, textarea)::placeholder { color: var(--gramlot-text-secondary); opacity: 1; }
   :where(input, select, textarea):disabled { opacity: 0.6; cursor: not-allowed; }
@@ -475,8 +487,21 @@
 .visual-clipboard-title { font-weight:600; }
 .visual-clipboard .visual-editor-hint { font-size:11px; }
 
+/* Graphite command strips carry their own ink and popup surfaces in either page mode. */
+.gramlot-toolbar-graphite {
+  color-scheme:dark;
+  --gramlot-ink:#e4e4e6;
+  --gramlot-field-background:#303033;
+  --gramlot-border-control:#555559;
+  --gramlot-selected:#49494e;
+  --gramlot-action:#f4f4f5;
+  --gramlot-action-hover:#fff;
+  --gramlot-focus-ring:#c4c4c9;
+  color:var(--gramlot-ink);
+  background:#28282b;
+}
 /* FrameGrid owns its single command/search toolbar. */
-.gramlot-grid-toolbar { padding:2px 6px; min-height:40px; background:var(--gramlot-surface-subtle); }
+.gramlot-grid-toolbar { box-sizing:border-box; padding:2px 6px; min-height:40px; background:var(--gramlot-surface-subtle); border-bottom:1px solid var(--gramlot-border-control); }
 /* A toolbar with no tools and no authored items takes no space (it may hold an empty text node). */
 .gramlot-grid-toolbar:not(:has(> *)) { display:none; }
 .gramlot-grid-toolbar > .gramlot-grid-search { margin-inline-start:auto; }

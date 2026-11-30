@@ -114,6 +114,18 @@ Shows the vertical presentation and its numeric value.
 
 - [02-vertical_slider](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/01-inputs/05-numbers_and_sliders/02-vertical_slider.md)
 
+<a id="gc-465-knob"></a>
+### `knob`
+
+In Base, Rotary knob and slider pairs the controls on one relative Data path.
+
+
+<a id="gc-465-starrating"></a>
+### `starRating`
+
+In Base, Adjustable star rating lets the reader change the scale and observe the bound vote.
+
+
 <a id="gc-465-numbertextbox"></a>
 ### `numberTextBox`
 
@@ -199,7 +211,7 @@ bar.menuline("documents:close")
 
 This body assumes the environment has registered `documents:save` and `documents:close`. The entries inherit the registered captions/icons; commands publish to the configured target. A Save command does not itself persist Data. [Register commands and choose targets](350-menus-toolbars-and-windows.md).
 
-The same guide covers resolver submenus, context/modifier opening, grouped overflow, priorities and icon-only presentation. Use `iconSrc` for SVG images; `icon` is text/emoji. The buttons collection is built into the base grammar.
+The same guide covers resolver submenus, context/modifier opening, grouped overflow, priorities and icon-only presentation. Use `icon` for a registered name or an image asset URL, including SVG. The buttons collection is built into the base grammar.
 
 
 <a id="gc-465-button"></a>
@@ -539,6 +551,8 @@ columns.column("seats", name="Seats", dtype="L")
 
 Load `customers` with a Bag whose row nodes contain Bags with `name` and `seats` fields. `storepath` and `rowMode` are required. Use `values` for nested row Bags or `attributes` for rows whose fields are node attributes; these representations are explicit, not guessed. Declare an inline `struct` or use `structpath`, not both.
 
+For a small editable grid, `delrow="row"` gives each row a localized trash action. Set `delrow=True` for a toolbar Delete button that enables on selection. Use `addrow_label` and `delrow_label` to customize the captions.
+
 `frameGrid(...)` is a Python composition helper: it returns a frame with `.grid`, `.top`, `.bottom`, `.left` and `.right` for ordinary Source controls. `searchBox` requires a grid Source context; place it in that composition's toolbar.
 
 Columns are described below, including nested column groups and validation constraints. Column editing uses the shared field/form contract; see [local editing](340-components-and-collections-guide.md#gc-340-110). A resident Bag, server-backed cached selection and database query are different store capabilities. Generic endpoints remain application-owned; Asqueel-only query options require the Asqueel host and its authorization policy. No DB access is implied by `grid`. Viewport output is for the configured store/provider, not an instruction to fetch every row.
@@ -648,7 +662,9 @@ class PageStore(ChatPageStore):
 
 Override `process_message(self, text)` to return a string or Gramlot SourceBag; plain Data Bags and HTML response formats are not accepted. Build a SourceBag with `self.source_builder()`: in a PageStore opened by GramlotServer it returns a new builder with the collections of the page already loaded, as for `@source` methods, so the store imports no collection. Distinct panes need distinct `datapath` and `chat_id`; declare allowed IDs in `ChatPageStore.chat_ids` (default `("main",)`). Application integrations replace the processing hook and own credentials, permissions and persistence. Logic only delegates behavior; conversation state remains in Data/Source. The component has no provider/model/temperature parameters. A file-only export cannot execute this Python PageStore.
 
-`chatMessages` is the collection's browser widget: a scrolling container for live Source message children. It allows ordinary Source content and declares no component-specific value, provider or send parameters. Its log role and polite live announcement support conversation reading. Choose it alone when the surrounding application already owns the composition; choose the Python `ChatPane` helper when you need the provided message area, composer, status and toolbar.
+On the JavaScript server, import `ChatPane` and `ChatPageStore` from `@gramlot/gramlot/page`. Compose the page with `new ChatPane(root, {datapath: "assistant"})` and export a `PageStore` subclass. Override `processMessage(text, {chatId, attachments, feedback})` to return text or interactive Source. For a Source reply, create a builder with `this.sourceBuilder()`, populate `builder.root` and return `builder.source`. The hook may be asynchronous. The attachments Bag contains page-owned references. Call `await this.attachmentContents(attachments)` when a provider needs the file contents as base64. Declare extra conversation IDs in static `chatIds`. The Advanced lesson **Echo and interactive replies** includes the complete native page and browser Logic.
+
+`chatMessages` is the collection's browser widget: a scrolling container for live Source message children. It allows ordinary Source content and declares no component-specific value, provider or send parameters. Its log role and polite live announcement support conversation reading. Choose it alone when the surrounding application already owns the composition; choose the `ChatPane` helper in Python or JavaScript when you need the provided message area, composer, status and toolbar.
 ```python
 from gramlot import ChatPane
 

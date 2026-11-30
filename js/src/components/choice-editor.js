@@ -1,6 +1,7 @@
 import {NativeControl} from './bases.js';
 import {parseChoices} from './choices.js';
 import {choiceFieldStyles} from './choice-field-styles.js';
+import {trackChoiceFocus} from '../view/choice-focus.js';
 import {positionPopup} from './popup.js';
 import {Bag} from '@genrojs/bag';
 
@@ -25,18 +26,18 @@ export function ChoiceEditor(HTMLElement) {
             const doc = this.ownerDocument;
             const style = doc.createElement('style');
             style.textContent = choiceFieldStyles + `.option{position:relative} #control{width:100%;padding-right:calc(var(--gramlot-choice-toggle-width,1.6em) + .2em)}
-                #control:focus-visible{outline:1px solid var(--gramlot-border-control,#7a8798);outline-offset:-3px}
 
                 .choices{min-width:min(var(--gramlot-choice-popup-min-width,0px),var(--gramlot-popup-available-width,100vw));max-width:var(--gramlot-popup-available-width,100vw);position:fixed;inset:auto;margin:0;padding:var(--gramlot-popup-padding,4px);box-sizing:border-box;max-height:min(var(--gramlot-choice-max-height,20rem),var(--gramlot-popup-available-height,100vh));overflow:auto;
                     border:1px solid var(--gramlot-border-control,#aab4c2);border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-surface,Canvas);color:var(--gramlot-ink,CanvasText);font:inherit;font-size:var(--gramlot-field-font-size,1em);line-height:1.4;box-shadow:var(--gramlot-shadow,0 3px 9px #0002)}
                 .choices[hidden]{display:none} .choice{min-height:var(--gramlot-touch-target,0px);display:flex;align-items:center;padding:var(--gramlot-choice-item-padding,.25em .5em);border-radius:var(--gramlot-radius-sm,4px);cursor:pointer}
                 .choice:nth-child(even){background:var(--gramlot-choice-alternate-background,var(--gramlot-surface-subtle,transparent))}
-                .choice:hover{background:var(--gramlot-selected,Highlight)}
+                .choice:hover:not([aria-selected=true]){text-decoration:underline;text-underline-offset:.15em}
                 .choice-detail{margin-inline-start:var(--gramlot-space-3,.75rem);color:var(--gramlot-text-secondary,GrayText)}
                 .choice[aria-selected=true]{background:var(--gramlot-selected,Highlight);color:var(--gramlot-ink,HighlightText)}`;
             this.toggle = doc.createElement('button');
             this.toggle.className = 'toggle choice-toggle'; this.toggle.type = 'button'; this.toggle.tabIndex = -1;
             this.control.parentElement.classList.add('choice-field');
+            trackChoiceFocus(this.control.parentElement);
             this.toggle.setAttribute('aria-label', 'Show options');
             this.control.parentElement.append(this.toggle);
             this.choices = doc.createElement('div');

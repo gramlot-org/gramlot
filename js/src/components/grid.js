@@ -1,3 +1,4 @@
+import icons from '../../themes/gramlot-index/icons.json' with {type:'json'};
 import {GridColumnFilters} from './grid-column-filters.js';
 import {Bag} from '@genrojs/bag';
 import {SVG_NS} from '../renderer/attributes.js';
@@ -29,6 +30,8 @@ export const Grid = defineComponent({
         viewport: {dtype:'X', nullable:true, default:null, binding:'write'},
         sortRequest: {dtype:'T', default:'', binding:'write'},
         storepath: {dtype: 'T'}, structpath: {dtype: 'T'}, rowMode: {dtype: 'T'},
+        delrow: {dtype:'T', nullable:true, default:null},
+        delrow_label: {dtype:'T', nullable:true, default:null, binding:'read'},
         rowHeaders: {dtype:'B', default:false, binding:'read'},
         footer: {dtype:['B','T'], default:false, binding:'read'},
         selectionMode: {dtype:'T', default:'multi', binding:'read'},
@@ -253,8 +256,8 @@ export const Grid = defineComponent({
                     this.control.style.setProperty('--grid-scrollbar-width', width);
                 }
                 this.#sizeRowHeader();
-                for (const header of this.#head.querySelectorAll('th[scope=col]')) {
-                    header.querySelector('.column-resize').setAttribute('aria-valuenow', String(Math.round(header.getBoundingClientRect().width)));
+                for (const handle of this.#head.querySelectorAll('.column-resize')) {
+                    handle.setAttribute('aria-valuenow', String(Math.round(handle.parentElement.getBoundingClientRect().width)));
                 }
                 for (const row of this.#rows.values()) {
                     const handle = row.querySelector('.row-height-handle');
@@ -511,6 +514,10 @@ export const Grid = defineComponent({
             const store = this.#collectionStore();
             this.#formulas.configure(model, this.#collectionView, store);
             this.#requireStoredCriteria();
+            if (this.parameters.delrow !== null && this.parameters.delrow !== 'row') throw new TypeError("grid delrow requires 'row'");
+            if (this.parameters.delrow === 'row' && !model.columns.some(column => column.edit)) {
+                throw new TypeError("grid tool 'grid:delrow' requires an editable column");
+            }
             this.#tools.requireEditableTools(model.columns);
             this.#selection.prune();
             const structureChanged = this.#structureDirty;
@@ -536,10 +543,10 @@ export const Grid = defineComponent({
             gridSearch(this.#context.sourceNode).update(this.#collectionView,
                 model.columns.filter(column => !column.check && !this.#formulas.viewFields.has(column.field)));
             const rowHeaders = this.parameters.rowHeaders || this.parameters.rowResize;
-            const signature = JSON.stringify([model.groups, rowHeaders, this.parameters.columnFilters, this.parameters.footer]);
+            const signature = JSON.stringify([model.groups, rowHeaders, this.parameters.delrow, this.parameters.delrow_label, this.parameters.columnFilters, this.parameters.footer]);
             this.#rowHeaders = rowHeaders;
             if (signature !== this.#signature) {
-                this.#footer.configure(this.parameters.footer, model.columns, rowHeaders);
+                this.#footer.configure(this.parameters.footer, model.columns, rowHeaders, this.parameters.delrow === 'row');
                 this.#renderHeader(model);
                 this.#signature = signature;
             }
@@ -549,7 +556,7 @@ export const Grid = defineComponent({
             this.#renderSort();
             this.#renderWindow(true);
             this.#renderSelection();
-            this.control.setAttribute('aria-colcount', String(model.columns.length + Number(this.#rowHeaders)));
+            this.control.setAttribute('aria-colcount', String(this.#columnCount(model.columns)));
             this.control.setAttribute('aria-rowcount', String(this.#headerRows + Math.max(this.#rowLayout.count, 1)));
             this.#scheduleLayout();
         }
@@ -587,6 +594,14 @@ export const Grid = defineComponent({
             return Object.fromEntries(node.staticValue.getNodes().filter(cell => !(cell.staticValue instanceof Bag)).map(cell => [cell.label, cell.staticValue]));
         }
         #renderSelection() {
+            const source = this.#context.sourceNode;
+            if (source.getAttr('frameTarget')) {
+                const remove = source.parentNode.parentNode?.value.getNode('top.bar.delrow');
+                if (remove?.getAttr('command') === 'grid:delrow') {
+                    const disabled = this.#selection.current === null;
+                    if (remove.getAttr('disabled') !== disabled) remove.setAttr({disabled});
+                }
+            }
             const mode = this.#selectionMode();
             if (mode === 'multi') this.control.setAttribute('aria-multiselectable', 'true');
             else this.control.removeAttribute('aria-multiselectable');
@@ -638,7 +653,7 @@ export const Grid = defineComponent({
         #renderSort() {
             const criteria = this.#windowInfo() ? parseSort(this.#windowInfo().sortedBy) : this.#collectionView.criteria;
             this.#sizeRowHeader();
-            for (const header of this.#head.querySelectorAll('th[scope=col]')) {
+            for (const header of this.#head.querySelectorAll('th[data-field]')) {
                 const index = criteria.findIndex(item => item.field === header.dataset.field);
                 header.removeAttribute('aria-sort');
                 if (index < 0) {
@@ -729,9 +744,17 @@ export const Grid = defineComponent({
                     (grouped ? bottom : top).append(header(col.name, 1, 1, 'col', index++, col.align));
                 }
             }
+            if (this.parameters.delrow === 'row') {
+                const action = doc.createElement('th');
+                action.scope = 'col'; action.rowSpan = this.#headerRows;
+                action.setAttribute('role', 'columnheader');
+                action.setAttribute('aria-label', this.#deleteCaption());
+                top.append(action);
+            }
             this.#head.replaceChildren(top, ...(grouped ? [bottom] : []));
             if (focusedField) this.#head.querySelector(`th[data-field="${focusedField}"]${resizeFocused ? ' .column-resize' : ''}`)?.focus({preventScroll:true});
             const widths = model.columns.map(column => column.width ?? 'var(--gramlot-grid-column-width, 10rem)');
+            if (this.parameters.delrow === 'row') widths.push('var(--gramlot-grid-action-width, 2.5rem)');
             if (this.#rowHeaders) widths.unshift('max(var(--grid-row-header-min-width, 0px), var(--grid-row-header-width, var(--gramlot-grid-row-header-width, 44px)))');
             this.control.style.setProperty('--grid-columns-width', `calc(${widths.join(' + ')})`);
             // Identical colgroups and table constraints keep one CSS sizing policy for both areas.
@@ -747,6 +770,11 @@ export const Grid = defineComponent({
                     }
                     return element;
                 }));
+                if (this.parameters.delrow === 'row') {
+                    const group = doc.createElement('colgroup'), col = doc.createElement('col');
+                    col.style.width = 'var(--gramlot-grid-action-width, 2.5rem)';
+                    group.append(col); table.insertBefore(group, table.querySelector('thead,tbody,tfoot'));
+                }
                 if (this.#rowHeaders) {
                     const group = doc.createElement('colgroup'), col = doc.createElement('col');
                     col.style.width = 'max(var(--grid-row-header-min-width, 0px), var(--grid-row-header-width, var(--gramlot-grid-row-header-width, 44px)))';
@@ -754,6 +782,38 @@ export const Grid = defineComponent({
                 }
             }
         }
+        #columnCount(columns) {
+            return columns.length + Number(this.#rowHeaders) + Number(this.parameters.delrow === 'row');
+        }
+
+        #deleteCaption() {
+            return this.parameters.delrow_label ?? (this.#context.locale.split('-')[0].toLowerCase() === 'it' ? 'Cancella riga' : 'Delete row');
+        }
+
+        #renderRowAction(tr, label, columnCount) {
+            let cell = tr.querySelector('.row-delete');
+            if (this.parameters.delrow !== 'row') { cell?.remove(); return; }
+            if (!cell) {
+                cell = this.ownerDocument.createElement('td');
+                cell.className = 'row-delete';
+                cell.setAttribute('role', 'cell');
+                const button = this.ownerDocument.createElement('button');
+                button.type = 'button';
+                const icon = this.ownerDocument.createElement('img');
+                icon.src = icons.delete; icon.alt = '';
+                button.append(icon);
+                button.addEventListener('click', event => {
+                    event.stopPropagation();
+                    this.#tools.deleteRow(label);
+                });
+                cell.append(button); tr.append(cell);
+            }
+            cell.setAttribute('aria-colindex', String(columnCount));
+            const button = cell.firstElementChild;
+            button.title = this.#deleteCaption();
+            button.setAttribute('aria-label', button.title);
+        }
+
         #renderRows(rows, columns, start) {
             this.#rowInteraction.cancel();
 
@@ -828,6 +888,7 @@ export const Grid = defineComponent({
                     existing.delete(column.field);
                 }
                 for (const td of existing.values()) td.remove();
+                this.#renderRowAction(tr, label, this.#columnCount(columns));
                 tr.setAttribute('aria-rowindex', String(this.#headerRows + start + keep.size + 1));
                 this.#renderCells(tr, cells, node);
                 this.#cellEditor.decorate(tr, label);
@@ -840,8 +901,8 @@ export const Grid = defineComponent({
             if (!rows.length && this.#rowLayout.count === 0 && !this.parameters.loading) {
                 const tr = this.ownerDocument.createElement('tr'), td = this.ownerDocument.createElement('td');
                 tr.setAttribute('role', 'row'); tr.setAttribute('aria-rowindex', String(this.#headerRows + 1));
-                td.setAttribute('role', 'cell'); td.setAttribute('aria-colspan', String(columns.length + Number(this.#rowHeaders)));
-                td.className = 'empty'; td.colSpan = columns.length + Number(this.#rowHeaders); td.textContent = 'No rows'; tr.append(td); this.#body.append(tr);
+                td.setAttribute('role', 'cell'); td.setAttribute('aria-colspan', String(this.#columnCount(columns)));
+                td.className = 'empty'; td.colSpan = this.#columnCount(columns); td.textContent = 'No rows'; tr.append(td); this.#body.append(tr);
             }
         }
         #renderCells(row, cells, node) {

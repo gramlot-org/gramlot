@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gramlot"
-version = "0.3.41"
+version = "0.4.0"
 description = "Declarative HTML/SVG interfaces with live data binding, authored in JavaScript or Python."
 readme = "README.md"
 license = "Apache-2.0"
@@ -39,6 +39,7 @@ artifacts = [
 ]
 include = [
     "/src/gramlot/**/*.py",
+    "/src/gramlot/page/index_icons.json",
     "/src/gramlot/py.typed",
     "/src/gramlot/collections/**/*.json",
     "/src/gramlot/collections/**/assets/**",
@@ -46,6 +47,7 @@ include = [
     "/src/gramlot/resources/*.js",
     "/src/gramlot/resources/components/*.js",
     "/src/gramlot/resources/themes/*/*",
+    "/src/gramlot/resources/assets/icons/*.svg",
     "/src/gramlot/resources/assets/branding/*.svg",
     "/src/gramlot/resources/assets/branding/*.png",
     "/src/gramlot/resources/assets/branding/svg/*.svg",

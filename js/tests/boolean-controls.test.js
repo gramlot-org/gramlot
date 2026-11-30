@@ -425,7 +425,7 @@ test('ASTRA-06: a failed first projection of a control cleans up its partial rec
     const live = added.filter(([target, type, listener]) =>
         !removed.some(([t, ty, l]) => t === target && ty === type && l === listener));
     assert.deepEqual(live.map(([, type]) => type), []);
-    assert.equal(added.filter(([target]) => target.localName === 'select').length, 4);
+    assert.equal(added.filter(([target]) => target.localName === 'select').length, 7);
     assert.deepEqual([...app.src.renderer.records.keys()].map(node => node.nodeTag).sort(), ['div', 'span']);
 });
 

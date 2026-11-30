@@ -1,3 +1,5 @@
+import {layoutWindow} from './helpers/layout-window.js';
+import inputs from '../src/components/inputs.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -9,7 +11,7 @@ import layout from '../src/components/layout.js';
 import tree from '../src/components/tree.js';
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
-const collections = [layout, tree];
+const collections = [layout, tree, inputs];
 
 function source(language) {
     if (language === 'Python') return execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c', `
@@ -17,7 +19,7 @@ import json
 from pathlib import Path
 from gramlot import GramlotBuilder, IndexPage
 from genro_bag import Bag
-b = GramlotBuilder(collections=[json.loads(Path(f'src/gramlot/collections/{name}.json').read_text()) for name in ['layout','tree']])
+b = GramlotBuilder(collections=[json.loads(Path(f'src/gramlot/collections/{name}.json').read_text()) for name in ['layout','tree','inputs','buttons']])
 tabs = b.root.tabContainer(node_label='indexes', datapath='workbench', height='600px')
 for name in ('one', 'two'):
     pane = tabs.contentPane(node_label=name, title=name, pageName=name, detachable=True)
@@ -46,6 +48,7 @@ print(b.to_tytx())
 
 for (const language of ['Python', 'JavaScript']) test(`${language} IndexPages own their coordination in Source with relative Data and shared stateless Logic`, async t => {
     const {window} = new JSDOM('<main id="gramlot-root"></main>', {url:'https://index.test/', pretendToBeVisual:true});
+    layoutWindow(window);
     window.ResizeObserver = class {observe(){}unobserve(){}disconnect(){}};
     window.HTMLDialogElement.prototype.show = function(){this.open = true;};
     window.HTMLDialogElement.prototype.close = function(){this.open = false;};
@@ -70,11 +73,28 @@ for (const language of ['Python', 'JavaScript']) test(`${language} IndexPages ow
     const firstPanel = outer.value.getNode('one');
     const one = renderer.elements.get(window.document.getElementById('index-one')).node;
     const two = renderer.elements.get(window.document.getElementById('index-two')).node;
+    // The authored index frame now encloses the coordinator. Detachment must preserve
+    // this actual Source parent and the surrounding application's entire panel subtree.
+    const originalParent = one.parentNode;
+    let ancestor = originalParent;
+    while (ancestor && ancestor !== firstPanel) ancestor = ancestor.parentNode;
+    assert.equal(ancestor === firstPanel, true);
     const first = one.getRelativeData('.'), second = two.getRelativeData('.');
     const firstContext = one._internal.indexContext, secondContext = two._internal.indexContext;
     assert.equal(first, app.data.getItem('workbench.one'));
     assert.equal(second, app.data.getItem('workbench.two'));
     assert.notEqual(firstContext, secondContext);
+    const navigationButton = window.document.getElementById('index-one-navigation-button').control;
+    const settingsButton = window.document.getElementById('index-one-settings-button').control;
+    navigationButton.click();
+    assert.equal(first.getItem('navigationOpen'),false);
+    assert.equal(second.getItem('navigationOpen'),true);
+    navigationButton.click();
+    settingsButton.click();
+    assert.equal(first.getItem('settingsOpen'),true);
+    assert.equal(second.getItem('settingsOpen'),false);
+    settingsButton.click();
+    assert.equal(first.getItem('settingsOpen'),false);
     assert.deepEqual(Reflect.ownKeys(app.logic), logicKeys, 'mounting does not put state or references on Logic');
     assert.equal(Object.hasOwn(one, 'indexContext'), false, 'the coordinator is not a property of the node');
     assert.equal(one._internal.indexContext, firstContext);
@@ -99,10 +119,13 @@ for (const language of ['Python', 'JavaScript']) test(`${language} IndexPages ow
     const otherIframe = renderer.records.get(secondEntry.pane).element.querySelector('iframe');
     assert.notEqual(iframe, otherIframe);
     const tabs = renderer.records.get(outer).element;
-    tabs.shadowRoot.querySelector('[aria-label="Detach one"]').click(); await settle();
+    const firstTab = tabs.shadowRoot.querySelector('[role=tab][aria-selected=true]');
+    assert.equal(firstTab.textContent, 'one');
+    firstTab.dispatchEvent(new window.KeyboardEvent('keydown', {key:'Enter', shiftKey:true}));
+    await settle();
     assert.ok(tabs.shadowRoot.querySelector('dialog[open]'));
     assert.equal(outer.value.getNode('one'), firstPanel);
-    assert.equal(one.parentNode, firstPanel);
+    assert.equal(one.parentNode === originalParent, true);
     assert.equal(one._internal.indexContext, firstContext);
     assert.equal(one.getRelativeData('.'), first);
     assert.equal(renderer.records.get(firstEntry.pane).element.querySelector('iframe'), iframe);

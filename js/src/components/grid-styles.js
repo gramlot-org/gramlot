@@ -2,6 +2,11 @@
  * A JS stylesheet module keeps the same source usable in Node and browser builds.
  */
 export const gridStyles = `
+.row-delete{text-align:center}
+.row-delete button{display:inline-grid;place-items:center;padding:.15em .3em;border:0;border-radius:var(--gramlot-radius-sm,4px);background:transparent;color:inherit;cursor:pointer}
+.row-delete button:hover{background:var(--gramlot-button-hover,ButtonFace)}
+.row-delete button:focus-visible{outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-1px}
+.row-delete img{width:1em;height:1em}
 .column-filter{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:inherit;cursor:pointer;padding:2px;margin-inline-start:4px;vertical-align:middle;line-height:0;opacity:.6}
 th:has(.column-filter){padding-inline-end:28px}
 .column-filter svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5}
@@ -183,8 +188,12 @@ th:has(.column-filter){padding-inline-end:28px}
     .cell-scroll:focus-visible { outline: 1px solid var(--gramlot-focus-ring, Highlight); outline-offset: -1px; }
     tbody tr { background: var(--gramlot-grid-background, var(--gramlot-surface, Canvas)); }
     tbody tr.alternate { background: var(--gramlot-grid-row-alt-background, var(--gramlot-surface-subtle, Canvas)); }
-    tbody tr[aria-selected=true] { background: var(--gramlot-grid-selected-background, var(--gramlot-selected, Highlight)); }
-    tbody tr:hover { background: var(--gramlot-grid-row-hover-background, var(--gramlot-selected, Highlight)); }
+    tbody tr[aria-selected=true] {
+        background: var(--gramlot-grid-selected-background, var(--gramlot-selected, Highlight));
+        outline: 2px solid var(--gramlot-action, Highlight);
+        outline-offset: -2px;
+    }
+    tbody tr:hover:not([aria-selected=true]) { background: var(--gramlot-grid-row-hover-background, var(--gramlot-selected, Highlight)); }
     th[data-field] { padding-inline-end: 14px; cursor: grab; user-select: none; }
     th[data-field]:hover { background-color: color-mix(in srgb, var(--gramlot-grid-header-background) 92%, var(--gramlot-grid-header-color)); }
     th:focus-visible, .column-resize:focus-visible { outline: 2px solid var(--gramlot-focus-ring, Highlight); outline-offset: -2px; }

@@ -2,6 +2,8 @@ import tree from './tree.js';
 import {checkBoxChoices} from './check-box-text.js';
 import {EditingStatus} from './editing-status.js';
 import {defineComponent, defineCollection} from './registry.js';
+import {numericRange, numericRangeParameters} from './numeric-range.js';
+import {Knob, StarRating} from './graphical-ranges.js';
 import {NativeControl, ChoiceGroup} from './bases.js';
 import {Labelbox} from './labelbox.js';
 import {TypedEditor, numberEditor, dateEditor, timeEditor} from './typed-editor.js';
@@ -120,42 +122,110 @@ export const Colorpicker = defineComponent({
     implementation: textEditor('input', 'color')
 });
 const rangeParameters = {
-    value: {dtype: 'R', default: 0, binding: 'twoWay'},
-    min: {dtype: 'R', default: 0, binding: 'read', target: 'control'},
-    max: {dtype: 'R', default: 100, binding: 'read', target: 'control'},
-    step: {dtype: 'R', default: 1, binding: 'read', target: 'control'}
+    thin: {dtype:'B', default:false, binding:'read'},
+    showValue: {dtype:'B', default:false, binding:'read'},
+    ...numericRangeParameters
 };
 function rangeEditor(vertical) {
-    return Base => class extends Base {
-        #sourceContext;
-        #correcting = false;
-        setSourceContext(context) { this.#sourceContext = context; }
+    return Base => class extends numericRange(Base) {
+        #bubble;
+        #dragEvents;
+
+        constructor() {
+            super();
+            const doc = this.ownerDocument;
+            const style = doc.createElement('style');
+            style.textContent = `
+                :host([data-thin]) input{appearance:none;background:transparent;border:0;padding:0}
+                :host([data-thin]) input::-webkit-slider-runnable-track{block-size:2px;background:var(--gramlot-border-control,GrayText);border-radius:2px}
+                :host([data-thin]) input::-webkit-slider-thumb{appearance:none;inline-size:12px;block-size:12px;margin-block-start:-5px;
+                  background:var(--gramlot-action,Highlight);border-radius:50%}
+                :host([data-thin]) input::-moz-range-track{block-size:2px;background:var(--gramlot-border-control,GrayText)}
+                :host([data-thin]) input::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--gramlot-action,Highlight)}
+                :host([data-thin]) input[type=range]{min-block-size:max(32px,var(--gramlot-touch-target,0px))}
+                .range-anchor{display:inline-flex;position:relative;vertical-align:middle;max-width:100%;${vertical ? '' : 'width:100%'}}
+                .range-anchor input{margin:0}
+                .range-value{position:absolute;pointer-events:none;padding:3px 7px;border-radius:4px;white-space:nowrap;
+                  z-index:1;font:600 13px/1.25 system-ui;font-variant-numeric:tabular-nums;
+                  background:var(--gramlot-ink,CanvasText);color:var(--gramlot-surface,Canvas);
+                  ${vertical ? 'left:100%;bottom:var(--range-position);transform:translateY(50%)' :
+                    'bottom:calc(50% + 10px);inset-inline-start:var(--range-position);transform:translateX(-50%)'}}
+                ${vertical ? '' : '.range-anchor:dir(rtl) .range-value{transform:translateX(50%)}'}
+                .range-value[hidden]{display:none}
+            `;
+            this.shadowRoot.append(style);
+            this.control.addEventListener('pointerdown', event => {
+                if (!this.parameters.showValue || !event.isPrimary || event.button !== 0) return;
+                this.#hideValue();
+                const win = doc.defaultView;
+                this.#dragEvents = new win.AbortController();
+                const options = {capture:true, signal:this.#dragEvents.signal};
+                for (const type of ['pointerup','pointercancel']) win.addEventListener(type, end => {
+                    if (end.pointerId === event.pointerId) this.#hideValue();
+                }, options);
+                win.addEventListener('blur', () => this.#hideValue(), options);
+                this.#showValue();
+            });
+            this.control.addEventListener('blur', () => this.#hideValue());
+            this.control.addEventListener('keydown', event => {
+                if (this.parameters.showValue && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(event.key)) {
+                    this.#showValue();
+                }
+            });
+            this.control.addEventListener('input', () => this.#updateValue());
+        }
+        #showValue() {
+            this.#bubble.hidden = false;
+            this.#updateValue();
+        }
+        #updateValue() {
+            if (!this.#bubble || this.#bubble.hidden) return;
+            const control = this.control;
+            const min = Number(control.min), max = Number(control.max);
+            const fraction = max > min ? (control.valueAsNumber - min) / (max - min) : 0;
+            const radius = this.parameters.thin ? 6 : 8;
+            this.#bubble.style.setProperty('--range-position', `calc(${fraction * 100}% + ${(1 - 2 * fraction) * radius}px)`);
+            this.#bubble.textContent = control.valueAsNumber.toLocaleString(this.closest('[lang]')?.lang || this.pageContext.locale,
+                {maximumSignificantDigits:21});
+        }
+        #hideValue() {
+            this.#dragEvents?.abort();
+            this.#dragEvents = null;
+            if (this.#bubble) this.#bubble.hidden = true;
+        }
+        #prepareBubble() {
+            const anchor = this.ownerDocument.createElement('span');
+            anchor.className = 'range-anchor';
+            this.control.before(anchor);
+            this.#bubble = this.ownerDocument.createElement('span');
+            this.#bubble.className = 'range-value';
+            this.#bubble.hidden = true;
+            this.#bubble.setAttribute('aria-hidden','true');
+            anchor.append(this.control, this.#bubble);
+        }
+        releaseControl() {
+            this.#hideValue();
+            super.releaseControl();
+        }
         projectAttributes(attrs, adapt) {
-            const previous = this.parameters;
             const rest = super.projectAttributes(attrs, adapt);
-            if (previous && ['min', 'max', 'step'].some(name => previous[name] !== this.parameters[name])) {
-                this.writeControlValue(this.parameters.value);
-            }
+            this.toggleAttribute('data-thin', this.parameters.thin);
+            if (this.parameters.showValue && !this.#bubble) this.#prepareBubble();
+            if (!this.parameters.showValue || this.parameters.disabled) this.#hideValue();
+            else this.#updateValue();
             return rest;
         }
         createControl() {
-            const control = this.ownerDocument.createElement('input');
-            control.type = 'range';
+            const control = super.createControl();
             if (vertical) {
                 control.style.cssText = 'writing-mode:vertical-lr;direction:rtl;width:var(--gramlot-slider-width,1.5rem);height:var(--gramlot-slider-height,10rem)';
                 control.setAttribute('aria-orientation', 'vertical');
             } else control.style.width = '100%';
             return control;
         }
-        readControlValue() { return this.control.valueAsNumber; }
         writeControlValue(value) {
-            this.control.value = String(value);
-            const corrected = this.control.valueAsNumber;
-            if (!this.#correcting && Number.isFinite(value) && Number.isFinite(corrected) && corrected !== value) {
-                this.#correcting = true;
-                try { this.#sourceContext.writeParameter('value', corrected); }
-                finally { this.#correcting = false; }
-            }
+            super.writeControlValue(value);
+            this.#updateValue();
         }
     };
 }
@@ -252,5 +322,5 @@ export const CheckBoxText = defineComponent({
     }, implementation: checkBoxChoices
 });
 export default defineCollection({name: 'inputs', dependencies:[tree], components: [EditingStatus, Textbox, Checkbox, RadioButtonText,
-    TextBoxArea, Passwordbox, RadioButton, Colorpicker, HorizontalSlider, VerticalSlider,
+    TextBoxArea, Passwordbox, RadioButton, Colorpicker, HorizontalSlider, VerticalSlider, Knob, StarRating,
     NumberTextBox, DateTextBox, TimeTextBox, FilteringSelect, CallbackSelect, ComboBox, DbSelect, DbComboBox, CheckBoxText, DateCalendar]});

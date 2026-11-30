@@ -3,6 +3,15 @@ import {fromTytx, toTytx} from '@genrojs/tytx';
 import {GramlotBuilder} from './builder/gramlot-builder.js';
 import {randomId} from './random-id.js';
 
+/** Compose the native tree and its lazy root loader in one Data scope. */
+export function treeStore(parent, {datapath, method, params = {}, treeAttributes = {}, ...attributes}) {
+    const pane = parent.div({datapath, ...attributes});
+    pane.dataSetter({destination_path: '.store', value: new Bag()});
+    pane.dataController({func: 'treeStoreMount', storeMethod: method, storeParams: params, _onBuilt: true});
+    pane.tree({storepath: '.store', hideValues: true, ...treeAttributes});
+    return pane;
+}
+
 /** A branch whose loader is supplied by its owning TreeStore after transport. */
 export class TreeStoreResolver extends BagResolver {
     constructor({readOnly = false} = {}) {
@@ -84,9 +93,9 @@ export class TreeStore {
 export class TreeStoreLogic {
     treeFavoriteActionState(node, {item, state}) {
         const hidden = item.resolver !== null || item.staticValue instanceof Bag;
-        if (item.getAttr('favoriteEntry') === true) return {hidden: false, icon: '✕', title: 'Remove favorite'};
+        if (item.getAttr('favoriteEntry') === true) return {hidden: false, icon: 'cancel', title: 'Remove favorite'};
         const saved = !hidden && state.getNodes().some(favorite => favorite.getAttr('fieldpath') === item.getAttr('fieldpath'));
-        return {hidden, icon: saved ? '♥' : '♡', title: saved ? 'Remove favorite' : 'Add favorite'};
+        return {hidden, icon: saved ? 'bookmark' : 'bookmark', title: saved ? 'Remove favorite' : 'Add favorite'};
     }
 
     treeFavoritesMount(node, {favoriteKey}) {

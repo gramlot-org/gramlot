@@ -61,7 +61,7 @@ class ChatPane:
                        **{'data-chat-toolbar': True},
                        aria_label='Chat controls', display='flex', align_items='center',
                        gap='8px', height='44px', padding='0 14px', box_sizing='border-box')
-        self.attachmentButton = actions.button(icon='+', aria_label='Add files or images', title='Add files or images',
+        self.attachmentButton = actions.button(icon='new', aria_label='Add files or images', title='Add files or images',
                        class_='button--quiet', font_size='24px', width='36px', height='36px',
                        style='--gramlot-touch-target:36px;--gramlot-button-padding:0;--gramlot-field-height:36px;',
                        picking='^.picking', disabled='^.pending:={} || {picking}')
@@ -83,6 +83,25 @@ class ChatPageStore(PageStore):
 
     chat_ids = ('main',)
 
+    def __init__(self):
+        super().__init__()
+        from .chat_attachments import ChatAttachments
+        self.attachments = ChatAttachments()
+
+    def close(self):
+        super().close()
+        self.attachments.close()
+
+    def image_url(self, png):
+        raw = base64.b64decode(png, validate=True)
+        target = self.attachments.receive(dict(name='image.png', mediaType='image/png', size=len(raw)))
+        try:
+            target.write(raw)
+            return target.finish()['result']['url']
+        except BaseException:
+            target.abort()
+            raise
+
     def main(self, root):
         super().main(root)
         for chat_id in self.chat_ids:
@@ -98,7 +117,21 @@ class ChatPageStore(PageStore):
         active = _ACTIVE_CHAT.get()
         if active is None or active[0] is not self:
             raise RuntimeError('request_attachments requires an active process_message call')
+        return self.attachment_contents(active[2])
+
+    @property
+    def request_attachment_refs(self):
+        active = _ACTIVE_CHAT.get()
+        if active is None or active[0] is not self:
+            raise RuntimeError('Attachment references require an active chat request')
         return active[2]
+
+    def attachment_contents(self, refs):
+        resolved = Bag()
+        for item in refs:
+            record, path = self.attachments.files[item.value.get_item('ref')]
+            resolved.set_item(item.label, Bag(dict(record, data=base64.b64encode(path.read_bytes()).decode('ascii'))))
+        return resolved
 
     def conversation_messages(self, chat_id):
         """The authoritative message Bag; applications may return a shared store branch."""
@@ -134,7 +167,8 @@ class ChatPageStore(PageStore):
             return
         accepted, error = False, ''
         attachments = request.get_item('attachments')
-        token = _ACTIVE_CHAT.set((self, chat_id, attachments))
+        files = Bag()
+        token = _ACTIVE_CHAT.set((self, chat_id, files))
         try:
             if action == 'reset':
                 self.data.set_item(base+'.messages', Bag())
@@ -144,13 +178,17 @@ class ChatPageStore(PageStore):
             elif not isinstance(text, str) or (not text.strip() and not attachments):
                 error = 'Enter a message.'
             else:
-                validate_attachments(attachments)
+                if not isinstance(attachments, Bag) or len(attachments) > 5:
+                    raise ValueError('Invalid attachment list')
+                for item in attachments:
+                    record, _ = self.attachments.files[item.value.get_item('ref')]
+                    files.set_item(item.label, Bag(record))
                 result = self.process_message(text)
                 if not isinstance(result, (str, GramlotBuilderBag)):
                     raise TypeError('process_message must return text or Gramlot Source')
                 messages = self.conversation_messages(chat_id)
                 user_author, assistant_author = self.conversation_authors()
-                messages.set_item('m_'+uuid4().hex, attachment_message(text, attachments),
+                messages.set_item('m_'+uuid4().hex, attachment_message(text, files),
                                   _attributes=dict(role='user', author=user_author))
                 messages.set_item('m_'+uuid4().hex, result, _attributes=dict(role='assistant', author=assistant_author))
                 accepted = True
@@ -163,48 +201,6 @@ class ChatPageStore(PageStore):
                            accepted=accepted, error=error)))
 
 
-TEXT_EXTENSIONS = frozenset(('txt', 'md', 'csv', 'json', 'py', 'js', 'ts', 'jsx', 'tsx',
-                             'html', 'css', 'sql', 'yaml', 'yml', 'xml', 'sh', 'toml', 'log'))
-FILE_TYPES = dict(png='image/png', jpg='image/jpeg', jpeg='image/jpeg', webp='image/webp', pdf='application/pdf',
-                  **dict.fromkeys(TEXT_EXTENSIONS, 'text/plain'))
-
-
-def validate_attachments(attachments):
-    """Validate the one attachment wire format before application/provider code."""
-    if not isinstance(attachments, Bag) or len(attachments) > 5:
-        raise ValueError('Attachments require a Bag containing at most five files')
-    total = 0
-    for node in attachments:
-        file = node.value
-        if not isinstance(file, Bag):
-            raise TypeError('Attachment must be a Bag')
-        name, media, size, encoded = (file.get_item(k) for k in ('name', 'mediaType', 'size', 'data'))
-        if not isinstance(name, str) or not name or len(name) > 255 or '/' in name or '\\' in name:
-            raise ValueError('Invalid attachment name')
-        if FILE_TYPES.get(name.rsplit('.', 1)[-1].lower()) != media:
-            raise ValueError('Unsupported attachment type')
-        limit = 1024*1024 if media == 'text/plain' else 2*1024*1024
-        if type(size) is not int or not 0 < size <= limit or not isinstance(encoded, str) or len(encoded) > ((limit+2)//3)*4:
-            raise ValueError('Attachment exceeds its size limit')
-        raw = base64.b64decode(encoded, validate=True)
-        if len(raw) != size:
-            raise ValueError('Attachment size differs from content')
-        total += size
-        if total > 4*1024*1024:
-            raise ValueError('Attachments exceed 4 MiB')
-        if media == 'text/plain':
-            raw.decode('utf-8', errors='strict')
-            if b'\x00' in raw: raise ValueError('Binary file is not UTF-8 text')
-        elif media == 'image/png' and not raw.startswith(b'\x89PNG\r\n\x1a\n'):
-            raise ValueError('Invalid PNG')
-        elif media == 'image/jpeg' and not raw.startswith(b'\xff\xd8\xff'):
-            raise ValueError('Invalid JPEG')
-        elif media == 'image/webp' and not (raw.startswith(b'RIFF') and raw[8:12] == b'WEBP'):
-            raise ValueError('Invalid WebP')
-        elif media == 'application/pdf' and not raw.startswith(b'%PDF-'):
-            raise ValueError('Invalid PDF')
-
-
 def attachment_message(text, attachments):
     if not len(attachments):
         return text
@@ -215,6 +211,6 @@ def attachment_message(text, attachments):
         file = node.value
         b.root.div('=='+json.dumps(file.get_item('name')), font_size='13px')
         if file.get_item('mediaType').startswith('image/'):
-            b.root.img(src='data:'+file.get_item('mediaType')+';base64,'+file.get_item('data'),
+            b.root.img(src=file.get_item('url'),
                        alt='=='+json.dumps(file.get_item('name')), max_width='240px', max_height='160px')
     return b.source

@@ -2567,7 +2567,11 @@
               "binding": "read",
               "enum": [
                 "text",
+                "gramlot-py",
+                "gramlot-js",
+                "gramlot-rs",
                 "python",
+                "rust",
                 "javascript",
                 "typescript",
                 "json",
@@ -2643,6 +2647,7 @@
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
+          "sourceContext": true,
           "labelbox": true
         }
       }

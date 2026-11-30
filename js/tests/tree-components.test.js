@@ -1,3 +1,4 @@
+import {IconRegistry} from '../src/icons.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
@@ -64,13 +65,13 @@ function fixture(t, {collection = tree, tag = 'tree', two = false, attrs = {}, l
 test('row action presentation follows the focused row and reactive state', async t => {
     class Logic {
         presentation(node, {item, state}) {
-            return {hidden: item.staticValue instanceof Bag, icon: state.getItem('saved') ? '♥' : '♡',
+            return {hidden: item.staticValue instanceof Bag, icon: state.getItem('saved') ? 'bookmark' : 'pin',
                 title: state.getItem('saved') ? 'Remove favorite' : 'Add favorite'};
         }
     }
     const f = fixture(t, {logic: Logic, barAttrs: {actionState: 'presentation', state: '^.favorites'}, actions: bar => {
         bar.button({id: 'favorite-action', rowAction: 'favorite'}).dataController({func: 'presentation'});
-        bar.button({id: 'inspect-action', icon: 'i'});
+        bar.button({id: 'inspect-action', icon: 'info'});
     }});
     await tick();
     const button = f.window.document.getElementById('favorite-action');
@@ -80,24 +81,24 @@ test('row action presentation follows the focused row and reactive state', async
     assert.equal(inspect.hidden, false);
     f.row('other').focus();
     assert.equal(button.hidden, false);
-    assert.equal(button.icon.textContent, '♡');
+    assert.equal(button.icon.querySelector('img').getAttribute('src'),new IconRegistry().resolve('pin'));
     assert.equal(button.control.getAttribute('aria-label'), 'Add favorite');
     const favorites = new Bag(); favorites.setItem('saved', true);
     f.app.data.setItem('model.favorites', favorites); await tick();
-    assert.equal(button.icon.textContent, '♥');
+    assert.equal(button.icon.querySelector('img').getAttribute('src'),new IconRegistry().resolve('bookmark'));
     assert.equal(button.control.getAttribute('aria-label'), 'Remove favorite');
     // The state is read at its address for each call: a change inside the Bag reaches the bar,
     // the Bag replaced at the address is no longer read.
     favorites.setItem('saved', false); await tick();
-    assert.equal(button.icon.textContent, '♡');
+    assert.equal(button.icon.querySelector('img').getAttribute('src'),new IconRegistry().resolve('pin'));
     f.app.data.setItem('model.favorites', new Bag({saved: true})); await tick();
-    assert.equal(button.icon.textContent, '♥');
+    assert.equal(button.icon.querySelector('img').getAttribute('src'),new IconRegistry().resolve('bookmark'));
     favorites.setItem('saved', false); await tick();
-    assert.equal(button.icon.textContent, '♥');
+    assert.equal(button.icon.querySelector('img').getAttribute('src'),new IconRegistry().resolve('bookmark'));
     // A silent replacement (no Data event) is read by the next call: the value comes from the address.
     f.app.data.setItem('model.favorites', new Bag({saved: false}), null, '>', false, true, null, false, false);
     f.row('folder').focus(); f.row('other').focus();
-    assert.equal(button.icon.textContent, '♡');
+    assert.equal(button.icon.querySelector('img').getAttribute('src'),new IconRegistry().resolve('pin'));
 });
 
 test('tree drop reports before, inside and after relative to the destination row', async t => {
@@ -199,7 +200,7 @@ test('favorites are an expandable group in the same tree and select their origin
 test('a shared Source rowActions bar invokes a controller with row context without selecting', async t => {
     const calls = [];
     class Logic { inspect(source, args) { calls.push({source, args}); } }
-    const f = fixture(t, {logic: Logic, actions: bar => bar.button({id: 'inspect', icon: 'i'}).dataController({func: 'inspect'})});
+    const f = fixture(t, {logic: Logic, actions: bar => bar.button({id: 'inspect', icon: 'info'}).dataController({func: 'inspect'})});
     await tick();
     const bar = f.host.querySelector('gramlot-row-actions');
     assert.ok(bar);
@@ -269,7 +270,7 @@ test('rowActions menu commands retain the current row context', async t => {
 
 test('tree inspector shows row attributes and cleans up when closed or its Source is removed', async t => {
     const f = fixture(t, {logic: TreeStoreLogic, actions: bar =>
-        bar.button({id: 'inspect-attributes', icon: 'i'}).dataController({func: 'treeInspect'})});
+        bar.button({id: 'inspect-attributes', icon: 'info'}).dataController({func: 'treeInspect'})});
     f.window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     await tick();
     const logic = f.app.logic;
@@ -997,6 +998,28 @@ test('failed branch reads are visible and retryable without a substitute store',
     f.row('lazy').querySelector('button').click(); await tick(); await tick();
     assert.equal(attempts, 2); assert.ok(f.row('lazy.child'));
     assert.equal(f.row('lazy').classList.contains('error'), false);
+});
+
+test('section captions retain selection and expose ordinary folders below them', async t => {
+    const f = fixture(t, {attrs: {autoCollapse: true}, prepare(store) {
+        store.getNode('folder').setAttr({section: true});
+        store.setItem('folder.child', new Bag({leaf: 'Leaf'}));
+    }});
+    await tick();
+    const section = f.row('folder');
+    const caption = section.firstElementChild;
+    assert.equal(caption.querySelector('.icon'), null);
+    assert.equal(section.getAttribute('aria-expanded'), 'false');
+    caption.querySelector('.expander').click();
+    assert.equal(section.getAttribute('aria-expanded'), 'true');
+    caption.click();
+    assert.equal(f.app.data.getItem('model.selection'), 'folder');
+    const child = f.row('folder.child');
+    child.firstElementChild.querySelector('button').click();
+    assert.equal(child.getAttribute('aria-expanded'), 'true');
+    child.firstElementChild.querySelector('button').click();
+    assert.equal(child.getAttribute('aria-expanded'), 'false');
+    assert.equal(section.getAttribute('aria-expanded'), 'true');
 });
 
 test('autoCollapse closes siblings at each depth and external selection reveals its branch', async t => {

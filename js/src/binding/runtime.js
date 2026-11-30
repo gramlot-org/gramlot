@@ -763,7 +763,7 @@ export class NodeBinding {
 
     /**
      * Send `request`, the request of this node in flight (NodeRequests), through `gramlot.rpc.call` as
-     * `contentType`; resolves with the value. The close of the node aborts it until the answer arrives, also
+     * `contentType`; returns the envelope for Source and the value for Data. The close of the node aborts it until the answer arrives, also
      * when the answer arrived and was not yet received here: the call then rejects with the abort reason.
      * Used by `dataRpc`, `dataRemote` and `remoteSource`.
      */
@@ -771,8 +771,11 @@ export class NodeBinding {
         const {controller} = request;
         const release = this.track(() => controller.abort());
         try {
-            const value = await this.runtime.gramlot.rpc.call(contentType, request.method, request.params,
-                {signal: controller.signal});
+            const rpc = this.runtime.gramlot.rpc;
+            const options = {signal: controller.signal};
+            const value = contentType === 'source'
+                ? await rpc.callEnvelope(contentType, request.method, request.params, options)
+                : await rpc.call(contentType, request.method, request.params, options);
             if (controller.signal.aborted) throw controller.signal.reason;
             return value;
         } finally {

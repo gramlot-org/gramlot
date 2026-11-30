@@ -4,7 +4,7 @@ import {defineComponent} from './registry.js';
 import {Labelbox} from './labelbox.js';
 import {FieldState} from './field-state.js';
 
-const languages = ['text', 'python', 'javascript', 'typescript', 'json', 'html', 'css', 'xml', 'markdown', 'sql', 'typst'];
+const languages = ['text', 'gramlot-py', 'gramlot-js', 'gramlot-rs', 'python', 'rust', 'javascript', 'typescript', 'json', 'html', 'css', 'xml', 'markdown', 'sql', 'typst'];
 let engineModule;
 function EditorControl(HTMLElement) {
     return class extends controlElement(HTMLElement) {
@@ -29,6 +29,7 @@ function EditorControl(HTMLElement) {
             });
             this.control.addEventListener('focusout', () => this.#emit('change'));
         }
+        setSourceContext(context) { this.componentBuilder = context.sourceNode.rootBuilder; }
         get liveWrites() { return true; }
         connectedCallback() {
             const generation = ++this.#generation;
@@ -79,7 +80,7 @@ EditorControl.parameters = {
     live:{dtype:'B', default:true, binding:'read'}
 };
 const toggle = {dtype:'B', default:true, binding:'read'};
-export const CodeMirror = defineComponent({name:'codeMirror', tag:'gramlot-code-mirror', base:EditorControl, mixins:[Labelbox,FieldState],
+export const CodeMirror = defineComponent({name:'codeMirror', tag:'gramlot-code-mirror', base:EditorControl, sourceContext:true, mixins:[Labelbox,FieldState],
     parameters:{value:{dtype:'T', default:'', binding:'twoWay'}, language:{dtype:'T', default:'text', binding:'read', enum:languages},
         lineNumbers:toggle, lineWrapping:toggle, indentUnit:{dtype:'L',default:4,binding:'read'},
         fontSize:{dtype:'L',default:14,binding:'read'}, fontFamily:{dtype:'T',default:'monospace',binding:'read'},

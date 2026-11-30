@@ -1,4 +1,7 @@
+import {renderIcon} from '../icons.js';
 /** Parent-owned regions. Layout changes never move or recreate slotted content. */
+import {labelboxContent} from '../view/labelbox.js';
+import {toolbarIconParameters, projectToolbarIconStyle} from './toolbar-icon-style.js';
 import {defineComponent} from './registry.js';
 import {Container} from './container.js';
 import {WindowSurface} from './window-surface.js';
@@ -194,8 +197,6 @@ export const BorderContainer = defineComponent({
                         max-height var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out),
                         margin var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out)}
                 .drawer:hover,.drawer:focus-visible{opacity:var(--gramlot-drawer-active-opacity,1)}
-                [data-axis=x]>.drawer[data-resizable]{cursor:col-resize}
-                [data-axis=y]>.drawer[data-resizable]{cursor:row-resize}
                 @media (hover:hover){
                     [data-axis=x]>.drawer:hover{transform:scale(var(--gramlot-drawer-hover-cross-scale,1.75),var(--gramlot-drawer-hover-length-scale,1.12))}
                     [data-axis=y]>.drawer:hover{transform:scale(var(--gramlot-drawer-hover-length-scale,1.12),var(--gramlot-drawer-hover-cross-scale,1.75))}
@@ -281,7 +282,7 @@ export const BorderContainer = defineComponent({
                     separator.setAttribute('aria-controls', viewport.id);
                     const drawer = doc.createElement('button'); drawer.type = 'button'; drawer.className = 'drawer';
                     drawer.setAttribute('aria-controls', viewport.id);
-                    const drawerIcon = doc.createElement('span'); drawerIcon.className = 'drawer-icon'; drawerIcon.setAttribute('aria-hidden', 'true');
+                    const drawerIcon = doc.createElement('span'); drawerIcon.className = 'drawer-icon'; drawerIcon.setAttribute('iconslot', ''); drawerIcon.setAttribute('aria-hidden', 'true');
                     const drawerLabel = doc.createElement('span'); drawerLabel.className = 'drawer-label';
                     const drawerContent = doc.createElement('span'); drawerContent.className = 'drawer-content';
                     const drawerViewport = doc.createElement('span'); drawerViewport.className = 'drawer-viewport';
@@ -376,7 +377,7 @@ export const BorderContainer = defineComponent({
                     USE_PROFILES: {html: true}, FORBID_TAGS: ['style', 'form', 'input', 'button', 'select', 'textarea'],
                     RETURN_DOM_FRAGMENT: true,
                 }));
-                state.drawerIcon.textContent = config.icon ?? '';
+                renderIcon(this, state.drawerIcon, config.icon);
                 state.drawerIcon.hidden = !config.icon;
                 state.drawer.toggleAttribute('data-icon', !!config.icon);
                 state.drawer.toggleAttribute('data-labelled', !!config.label);
@@ -545,6 +546,63 @@ export const BorderContainer = defineComponent({
 /** Five-region command frame; the existing border engine owns layout. */
 export const FramePane = defineComponent({
     name: 'framePane', tag: 'gramlot-frame-pane', base: BorderContainer.base,
-    parameters: BorderContainer.parameters, childParameters: BorderContainer.childParameters,
-    subTags: 'contentPane', implementation: BorderContainer.implementation
+    parameters: {...BorderContainer.parameters, ...toolbarIconParameters},
+    childParameters: {...BorderContainer.childParameters, region:{required:true, enum:REGIONS, binding:'read'}},
+    subTags: 'contentPane,menu',
+    implementation: Base => class extends BorderContainer.implementation(Base) {
+        static projectChild(element, attrs, context) {
+            if (labelboxContent(element).localName !== 'gramlot-menu') return super.projectChild(element, attrs, context);
+            const {region, ...rest} = attrs;
+            if (rest.presentation !== 'bar' || !REGIONS.includes(region)) {
+                throw new TypeError('A direct framePane menu requires presentation="bar" and a frame region');
+            }
+            return {...rest, slot:'bars-' + region, orientation:['left','right'].includes(region) ? 'vertical' : 'horizontal'};
+        }
+        constructor() {
+            super();
+            const doc = this.ownerDocument;
+            const style = doc.createElement('style');
+            style.textContent = `
+                .frame-bars{display:flex;min-width:0;min-height:0;flex-direction:column;overflow:hidden}
+                .frame-bars[data-side=left],.frame-bars[data-side=right]{flex-direction:row}
+                ::slotted(:nth-child(n+2 of [slot=bars-top]:not([hidden]))),
+                ::slotted(:nth-child(n+2 of [slot=bars-bottom]:not([hidden]))){
+                  border-block-start:1px solid color-mix(in srgb,var(--gramlot-border) 45%,transparent)}
+                ::slotted(:nth-child(n+2 of [slot=bars-left]:not([hidden]))),
+                ::slotted(:nth-child(n+2 of [slot=bars-right]:not([hidden]))){
+                  border-inline-start:1px solid color-mix(in srgb,var(--gramlot-border) 45%,transparent)}
+                .control-box.has-bars{
+                  grid-template-columns:var(--left,0px) auto minmax(0,1fr) auto var(--right,0px);
+                  grid-template-rows:var(--top,0px) auto auto minmax(0,1fr) auto var(--bottom,0px);
+                  grid-template-areas:'top top top top top' 'bars-top bars-top bars-top bars-top bars-top'
+                    'left bars-left bars-center bars-right right' 'left bars-left center bars-right right'
+                    'bars-bottom bars-bottom bars-bottom bars-bottom bars-bottom' 'bottom bottom bottom bottom bottom'}
+                .control-box.has-bars[data-design=sidebar]{
+                  grid-template-areas:'left bars-left top bars-right right' 'left bars-left bars-top bars-right right'
+                    'left bars-left bars-center bars-right right' 'left bars-left center bars-right right'
+                    'left bars-left bars-bottom bars-right right' 'left bars-left bottom bars-right right'}
+            `;
+            this.shadowRoot.append(style);
+            const slots = [];
+            for (const side of REGIONS) {
+                const strip = doc.createElement('div'), slot = doc.createElement('slot');
+                strip.className = 'frame-bars';
+                strip.dataset.side = side;
+                slot.name = 'bars-' + side;
+                strip.style.gridArea = slot.name;
+                strip.hidden = true;
+                slots.push(slot);
+                slot.addEventListener('slotchange', () => {
+                    strip.hidden = !slot.assignedElements().length;
+                    this.control.classList.toggle('has-bars', slots.some(s => !s.parentElement.hidden));
+                });
+                strip.append(slot);
+                this.control.append(strip);
+            }
+            style.textContent += '.frame-bars[hidden]{display:none}';
+        }
+        projectAttributes(attrs, adapt) {
+            return projectToolbarIconStyle(this, super.projectAttributes(attrs, adapt));
+        }
+    }
 });

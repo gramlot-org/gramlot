@@ -21,7 +21,7 @@ function fixture(initial=new Bag(),extra={}) {
     const pane=window.document.getElementById('drawing'), svg=pane.shadowRoot.querySelector('svg.canvas');
     svg.getScreenCTM=()=>({a:1,inverse:()=>({})});
     svg.createSVGPoint=()=>({x:0,y:0,matrixTransform(){return {x:this.x,y:this.y};}});
-    svg.setPointerCapture=()=>{};svg.hasPointerCapture=()=>false;
+    window.SVGElement.prototype.setPointerCapture=()=>{};svg.hasPointerCapture=()=>false;
     const click=tool=>pane.querySelectorAll('gramlot-menu-line')[[ 'select','freehand','arrow','circle','text' ].indexOf(tool)].control.click();
     const pointer=(type,x,y,target=svg)=>{const event=new window.MouseEvent(type,{button:0,clientX:x,clientY:y,bubbles:true});Object.defineProperty(event,'pointerId',{value:1});target.dispatchEvent(event);};
     return {window,app,pane,svg,click,pointer};
@@ -40,6 +40,27 @@ test('creates, moves, removes and restores Bag annotations',()=>{
     restored.app.dispose();restored.window.close();
 });
 
+test('selecting a text note preserves its click target and Bag value for native double-click editing',()=>{
+    const annotations=new Bag({note:new Bag({type:'text',x:10,y:20,text:'Draft',color:'#1683ff',width:4})});
+    const f=fixture(annotations);
+    try {
+        const target=f.svg.querySelector('text'), original=annotations.getItem('note');
+        for(let i=0;i<2;i++){
+            f.pointer('pointerdown',10,20,target);
+            f.pointer('pointerup',10,20,target);
+            assert.equal(f.svg.querySelector('text'),target);
+            assert.equal(annotations.getItem('note'),original);
+        }
+        f.pointer('dblclick',10,20,target);
+        const editor=f.pane.shadowRoot.querySelector('.text-editor');
+        assert.equal(editor.hidden,false);
+        editor.value='Final';
+        editor.dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'Enter'}));
+        assert.equal(annotations.getItem('note.text'),'Final');
+        assert.equal(annotations.getItem('note.color'),'#1683ff');
+    } finally {f.app.dispose();f.window.close();}
+});
+
 test('the toolbar Source node keeps the drawing component in _internal',()=>{
     const f=fixture();
     try {
@@ -54,7 +75,7 @@ test('drawing popup tools have downward indicators',()=>{
     try {
         for(const caption of ['Color','Pen size']) {
             const item=[...f.pane.querySelectorAll('gramlot-menu-line')].find(item=>item.parameters.caption===caption);
-            assert.equal(item.control.querySelector('.menu-arrow').textContent,'⌄');
+            assert.equal(item.control.querySelector('.menu-arrow').textContent,'▾');
             assert.equal(item.control.getAttribute('aria-haspopup'),'menu');
         }
     } finally { f.app.dispose();f.window.close(); }
@@ -91,7 +112,7 @@ test('toolbar SVG icons retain their namespace when bound color and size change'
     try {
         const verify=()=>{
             for(const line of f.pane.querySelectorAll('gramlot-menu-line')) {
-                const uri=line.parameters.iconSrc;
+                const uri=line.parameters.icon;
                 if(!uri)continue;
                 const document=new f.window.DOMParser().parseFromString(decodeURIComponent(uri.split(',')[1]),'image/svg+xml');
                 assert.equal(document.querySelector('parsererror'),null);

@@ -1,3 +1,5 @@
+import {layoutWindow} from './helpers/layout-window.js';
+import inputs from '../src/components/inputs.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
@@ -8,13 +10,14 @@ import tree from '../src/components/tree.js';
 const settle = () => new Promise(resolve => setImmediate(resolve));
 function fixture(t, {onLoad = () => {}, prepareEntry = () => {}, onSelection = () => {}} = {}) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>', {url:'https://index.test/'});
+    layoutWindow(window);
     window.ResizeObserver = class {observe(){}unobserve(){}disconnect(){}};
     const navigation = new Bag();
     for (const name of ['one', 'two']) navigation.setItem(name, null, {url:`/${name}`, title:name});
     class Page extends IndexPage {static navigation = navigation; behavior(){}}
-    const builder = new GramlotBuilder(null, {collections:[layout, tree]});
+    const builder = new GramlotBuilder(null, {collections:[layout, tree, inputs]});
     new Page().main(builder.root);
-    const app = new Gramlot({document:window.document, transport:false, collections:[layout, tree]});
+    const app = new Gramlot({document:window.document, transport:false, collections:[layout, tree, inputs]});
     app.src.startSource(builder.source);
     t.after(()=>{app.dispose();window.close();});
     const renderer = app.src.renderer;

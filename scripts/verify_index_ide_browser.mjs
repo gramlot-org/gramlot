@@ -77,7 +77,7 @@ try {
     for (const engine of engines.length ? engines : ['chromium', 'webkit']) {
         const browser = await playwright[engine].launch();
         try {
-            const page = await browser.newPage({viewport: {width: 1200, height: 900}}), errors = [];
+            const page = await browser.newPage({viewport: {width: 1200, height: 900}, reducedMotion:"reduce"}), errors = [];
             page.on('pageerror', error => errors.push(error.message));
             await page.goto(`http://127.0.0.1:${server.address().port}`);
             await page.waitForFunction(() => window.gramlot?.src.source && document.getElementById('index') && document.getElementById('gramlot-ide'), null, {timeout: 10000})
@@ -89,7 +89,8 @@ try {
             await page.locator('iframe[src="/one"]').waitFor();
             const tabs = page.locator('#index gramlot-tab-container').first();
             const bar = tabs.locator('gramlot-tab-bar');
-            assert.equal(await bar.evaluate(el => el.inert && el.offsetHeight === 0), true);
+            await bar.getByRole('tab', {name:'One',exact:true}).waitFor();
+            assert.equal(await tabs.locator('.panel-tools').count(), 0);
             await page.evaluate(() => gramlot.data.setItem('index.navigationSelection', 'two'));
             await page.locator('iframe[src="/two"]').waitFor();
             assert.equal(await data('index.active'), '/two');
@@ -121,7 +122,7 @@ try {
             assert.equal(await preview.count(),0);
             await page.mouse.move(x,y,{steps:8});
             const lifted = await preview.boundingBox();
-            assert.ok(lifted && Math.abs(lifted.x-(x-20))<2 && Math.abs(lifted.y-(y-10))<2);
+            assert.ok(lifted && Math.abs(lifted.x-(x-20))<2 && Math.abs(lifted.y-(y-10))<2, JSON.stringify({start,end,x,y,lifted}));
             assert.equal(await preview.innerText(),'One');
             assert.equal(await last.evaluate(el => parseFloat(el.parentElement.style.translate) < 0),true);
             assert.deepEqual(await bar.getByRole('tab').allTextContents(), ['One','Two','three']);
@@ -182,17 +183,20 @@ try {
             await page.evaluate(() => gramlot.data.setItem('index.active', '/one'));
             await page.waitForFunction(() => gramlot.data.getItem('index.navigationSelection') === 'one');
 
-            await tabs.getByRole('button',{name:'Detach One',exact:true}).click();
-            await page.waitForFunction(el=>el.inert && el.offsetHeight === 0, await bar.elementHandle(), {timeout:3000});
+            await first.press('Shift+Enter');
+            await bar.getByRole('tab', {name:'Two',exact:true}).waitFor();
             assert.equal(await data('index.active'), '/two');
             await tabs.getByRole('dialog',{name:'One',exact:true}).getByRole('button',{name:'Close window'}).click();
             assert.deepEqual(await bar.getByRole('tab').allTextContents(), ['Two','One']);
             assert.equal(await first.getAttribute('aria-selected'),'true');
 
             await bar.getByRole('tab', {name:'Two',exact:true}).click({button:'middle'});
-            await page.waitForFunction(el => el.inert && el.offsetHeight === 0, await bar.elementHandle(), {timeout:3000});
+            await first.waitFor();
             assert.equal(await data('index.active'), '/one');
-            assert.equal(await bar.getByRole('tab').count(), 0);
+            assert.equal(await bar.getByRole('tab').count(), 1);
+            await first.press('Shift+Enter');
+            await tabs.getByRole('dialog',{name:'One'}).getByRole('button',{name:'Close window'}).click();
+            await first.waitFor();
 
             // IdePage: a workspace and a document observed at their Data paths.
             await page.evaluate(() => gramlot.data.setItem('ide.browser.requestedRoot', '/w'));

@@ -105,8 +105,8 @@ implementations. SQLite is a database usable through SQLAlchemy.
 
 Capabilities comprise a required minimum, common optional capabilities and
 implementation-specific extensions. Supporting the common contract does not imply
-support for extensions. Advanced GenroPy capabilities retain their own boundary;
-`auxColumns`, for example, belongs to that capability set.
+support for extensions. For example, the Asqueel selector accepts model relation paths in
+`auxColumns` so a customer search can also show the related state name.
 
 ### 5.2. Example: a database selector
 
@@ -137,6 +137,10 @@ configure and try Gramlot:
 - `gramlot-js-server` serves JavaScript pages: `@gramlot/gramlot-js-server`
   (Node.js and Bun), `@gramlot/gramlot-serverless` (browser/Worker standalone,
   without a server) and `@gramlot/create` (new projects).
+- The local candidate also includes `gramlot-rust-server`. Its `run-gallery`
+  launcher builds Rust pages with Cargo and serves them with the shared browser
+  runtime and styles. The three local Docker gallery images and their PostgreSQL
+  fixture are documented in `gramlot-examples/deploy/galleries/local/README.md`.
 
 The general example pages and their gallery are in `gramlot-examples`; bounded
 interactive documentation examples stay with their guides. Each environment

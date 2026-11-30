@@ -43,5 +43,5 @@ export function chartGeographicOptions(view,type,nameField,geometryField,fields,
         }
     });
     return {backgroundColor:'#fff',title,legend:{type:'scroll',data:fields,left:12,right:12,bottom:10},
-        tooltip:{renderMode:'richText'},geo3D,series};
+        tooltip:{renderMode:'richText',formatter:({name,seriesName,value})=>`${name}\n${seriesName}: ${value}`},geo3D,series};
 }

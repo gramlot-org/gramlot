@@ -4,7 +4,7 @@ Document ID: **GC-350**.
 
 This chapter describes the shared menu/toolbar model and its composition with
 frames and windows. Start with one presentation, then reuse the same commands
-in another. The [gallery tour](355-examples-and-visual-tour.md#gc-355-030) points
+in another. For a page you are building, start with the [toolbar recipe and icon library](#gc-350-050). The [gallery tour](355-examples-and-visual-tour.md#gc-355-030) points
 to runnable examples. Interaction choices can evolve; use matching packages and
 manuals when comparing behavior.
 
@@ -37,17 +37,18 @@ repeat command labels or implement a second command registry.
 
 ```javascript
 import {defineCollection} from '@gramlot/gramlot/components';
+import {IndexPage} from '@gramlot/gramlot/page';
 
 export default defineCollection({
     name: 'document-tools',
     components: [],
     registerCommands(gramlot) {
-        const documents = gramlot.commands.registerGroup('documenti', {
+        const documents = gramlot.commands.registerGroup('documents', {
             author: 'Example application',
             description: 'Document editing commands'
         });
         documents.register('save', {
-            label: 'Save', publish: 'save', tooltip: 'Save the draft'
+            label: 'Save', icon: 'save', publish: 'save', tooltip: 'Save the draft'
         });
         documents.register('toggleDetails', {
             label: 'Details', publish: 'toggleDetails'
@@ -58,30 +59,27 @@ export default defineCollection({
 
 The generated descriptor is imported through `Page.gramlots`; see the complete
 [collection build tutorial](340-components-and-collections-guide.md#gc-340-045).
-A namespace identifies a group: `documenti:save` and `save` are not interchangeable.
-Duplicate namespaces or command names are errors. `icon` is text/emoji;
-`iconSrc` is an image URL, including an SVG image. SVG is not injected as HTML.
+A namespace identifies a group: `documents:save` and `save` are not interchangeable.
+Duplicate namespaces or command names are errors. `icon` is a registered name or an image asset URL, including SVG. SVG is not injected as HTML.
 
 <a id="gc-350-015"></a>
 ## 015 · One Python helper, popup and toolbar
 
+The page Data supplies the document title, locked, details, hideSave and notice fields under the document path.
 The following Page assumes that the collection above has been generated as
 `document_tools.widgets`. The helper declares the same hierarchy twice; it does
 not move a single Source node between parents.
 
 ```python
 from gramlot import Page as GramlotPage
-from gramlot.collections.layout import mygramlot as layout
 from document_tools.widgets import mygramlot as commands
 
 class Page(GramlotPage):
-    gramlots = [layout, commands]
+    gramlots = [commands]
 
     def main(self, root):
-        root.dataSetter("document", dict(title="Draft", locked=False,
-                                         details=False, hideSave=False, notice=""))
-        frame = root.framePane(height="360px")
-        bar = frame.top.menu(presentation="bar", iconSize=24,
+        frame = root.framePane(datapath="document", height="360px")
+        bar = frame.top.menu(presentation="bar", icon_size=24,
                              background="var(--gramlot-surface-subtle)",
                              border_bottom="1px solid var(--gramlot-border-control)")
         self.document_menu(bar)
@@ -89,17 +87,17 @@ class Page(GramlotPage):
             frameTarget=True, node_label="document_editor", padding="12px",
             selfsubscribe_save="save", selfsubscribe_toggleDetails="toggleDetails")
         center.p("Right-click this area for the same commands.")
-        center.input(value="^document.title", live=True)
-        center.p("Details", hidden="^document.details:=!{}")
-        center.p("^document.notice", role="status")
+        center.input(value="^.title", live=True)
+        center.p("Details", hidden="^.details:=!{}")
+        center.p("^.notice", role="status")
         self.document_menu(center.menu())
 
     def document_menu(self, menu):
-        menu.menuline("documenti:save", disabled="^document.locked",
-                      hidden="^document.hideSave")
+        menu.menuline("documents:save", disabled="^.locked",
+                      hidden="^.hideSave")
         menu.menuline("-")
         view = menu.menuline(caption="View").menu()
-        view.menuline("documenti:toggleDetails", checked="^document.details")
+        view.menuline("documents:toggleDetails", checked="^.details")
 ```
 
 Place the handlers in the page's JavaScript Logic module, for example `editor_aux.js`:
@@ -107,10 +105,10 @@ Place the handlers in the page's JavaScript Logic module, for example `editor_au
 ```javascript
 export class Logic {
     save(node, message) {
-        node.SET('document.notice', `Save requested for ${node.GET('document.title')}`);
+        node.SET('.notice', `Save requested for ${node.GET('.title')}`);
     }
     toggleDetails(node, message) {
-        node.SET('document.details', !node.GET('document.details'));
+        node.SET('.details', !node.GET('.details'));
     }
 }
 ```
@@ -128,7 +126,7 @@ Exactly five fields are delivered:
 | --- | --- |
 | `sender` | The Source node of the activated entry |
 | `target` | The selected recipient Source node in the nearest frame's center |
-| `command` | Qualified registry identity, such as `documenti:save` |
+| `command` | Qualified registry identity, such as `documents:save` |
 | `parameters` | A snapshot of the entry's mapping, with pointer values resolved |
 | `modifiers` | Boolean `shift`, `ctrl`, `alt`, `meta` activation keys |
 
@@ -143,14 +141,14 @@ belong to the live frame.
 ## 025 · Groups, spacers and ordered overflow
 
 ```python
-bar = frame.top.menu(presentation="bar", iconSize=24, labelPosition="tooltip")
+bar = frame.top.menu(presentation="bar", icon_size=24, labelPosition="tooltip")
 editing = bar.menuline(group=True)
-editing.menuline("documenti:save")
-editing.menuline("documenti:toggleDetails", checked="^document.details")
+editing.menuline("documents:save")
+editing.menuline("documents:toggleDetails", checked="^.details")
 bar.spacer(size=12)
 bar.spacer(flex=1)
 search = bar.menuline(group=True)
-search.input(value="^document.search", placeholder="Search", width="12rem")
+search.input(value="^.search", placeholder="Search", width="12rem")
 ```
 
 Initialize `document.search` in the Page Data before using this fragment. The visible toolbar is a contiguous prefix. The first non-fitting unit and
@@ -159,17 +157,32 @@ moves as one unit. No per-item priority or retention flag is required.
 Spacers provide layout, not fake commands. Input values and bindings survive
 transfer to overflow. A submenu is a hierarchy; a group is a layout unit.
 
+To let a submenu open out into the bar, set `expandInBar` on its parent line.
+Declare its commands once. They appear at that position as individual toolbar
+commands while they fit. Narrow the catalogue's **Responsive submenus** bar:
+**Transfer** (10) folds first, **Editing** (20) second. Open either popup to
+use the same commands. Widen the window to see the icons return.
+
+```python
+editing = bar.menuline(caption="Editing", icon="edit",
+                       expandInBar=20).menu()
+```
+
+A larger number keeps the children visible longer. Equal priorities fold from
+the end of the bar. Once the submenus have folded, the double chevron takes
+the remaining overflow. Omit the option for an ordinary popup.
+
 | `labelPosition` | Toolbar presentation |
 | --- | --- |
 | `beside` | Icon and text side by side |
 | `below` | Icon above a smaller caption |
 | `tooltip` | Icon with accessible name and tooltip |
 
-`iconSize` controls the icon separately from the entry's `width`, `height`,
+`icon_size` controls the icon separately from the entry's `width`, `height`,
 `class_`, `color` and other ordinary Source styles. A line can override its menu's
 presentation. Overflow always uses side-by-side icons and labels. Its double
-chevron is distinct from the small submenu chevron: downward on horizontal
-bars, rightward on vertical bars. Selection uses the toolbar's highlighted
+chevron identifies overflow. A filled downward triangle inside the lower-right corner of an icon identifies
+a toolbar popup on every side. Nested popup rows use a rightward arrow. Selection uses the toolbar's highlighted
 background; popup checked entries retain their check indication.
 
 <a id="gc-350-030"></a>
@@ -180,7 +193,7 @@ is necessary. The application must provide the declared endpoint.
 
 ```python
 menu.menuline(caption="More").menu(
-    resolver="document_menu", resolver_document_id="^document.id", cacheTime=30)
+    resolver="document_menu", resolver_document_id="^.id", cacheTime=30)
 ```
 
 A Python endpoint returns a Bag, with stable node labels identifying entries:
@@ -192,13 +205,13 @@ from genro_bag import Bag
 @endpoint
 def document_menu(self, document_id):
     result = Bag()
-    result.setItem("save", None, kind="command", command="documenti:save",
-                   parameters=dict(id=document_id), disabled="^document.locked",
-                   hidden="^document.hideSave")
+    result.setItem("save", None, kind="command", command="documents:save",
+                   parameters=dict(id=document_id), disabled="^.locked",
+                   hidden="^.hideSave")
     result.setItem("separator", None, kind="separator")
     view = Bag()
-    view.setItem("details", None, kind="command", command="documenti:toggleDetails",
-                 checked="^document.details")
+    view.setItem("details", None, kind="command", command="documents:toggleDetails",
+                 checked="^.details")
     result.setItem("view", view, kind="submenu", caption="View")
     return result
 ```
@@ -252,10 +265,10 @@ center = frame.center.contentPane(frameTarget=True, padding="12px", overflow="au
 center.input(value="^editor.draft.title", live=True, width="100%")
 footer = frame.bottom.menu(presentation="bar")
 footer.spacer(flex=1)
-footer.menuline("documenti:save")
+footer.menuline("documents:save")
 ```
 
-This fragment assumes initialized editor Data, a selected layout collection,
+This fragment assumes initialized editor Data, the standard layout collection,
 registered commands and the corresponding central handlers. The full gallery
 editor includes Save and Cancel, validation, separate saved/draft Data and reset.
 Replacing `root.dialog` with `root.floatingPane` gives the nonmodal version.
@@ -277,3 +290,154 @@ with unsaved Data. The example tells you which actions commit or discard its dra
 Check [all parameters and defaults](345-widget-reference.md) before adding an
 option. Unknown slot names, client persistence, server persistence and custom
 keyboard shortcuts are not implicit features of the menu system.
+
+<a id="gc-350-050"></a>
+
+## 050 · Give each page a recognizable toolbar
+
+When someone switches from Orders to Customers, they should be able to find the page commands in the same place. Put commands for the current workspace in the top region of its frame. Keep application navigation in the index rail. Put a selection count or a result message below the work. A grid already has a command strip. Add grid-specific commands to its existing `frameGrid.toolbar`.
+
+In Gramlot a *slotbar* is a use of `menu(presentation="bar")`. Each `menuline` declares a command. A group can host an ordinary bound widget. The following fragment belongs to a frame with `datapath="orders"`. It assumes the application registered its Save command and marked the editor as the frame recipient as shown in §020.
+
+```python
+from gramlot import IndexPage
+
+bar = frame.top.menu(presentation="bar", aria_label="Order tools", icon_size=20,
+                     background="var(--gramlot-surface-subtle)",
+                     border_bottom="1px solid var(--gramlot-border-control)")
+bar.menuline("documents:save")
+search = bar.menuline(group=True)
+search.textbox(lbl="Search", value="^.query")
+bar.spacer(flex=1)
+view = bar.menuline(caption="View", icon="settings").menu()
+view.menuline(caption="Details", icon="eye", checked="^.details",
+              action="this.SET('.details', !this.GET('.details'))")
+```
+
+Put the most frequently used command first. Keep a caption beside unfamiliar symbols. A familiar command in a narrow rail can use `labelPosition="tooltip"` and still needs its caption. A grid toolbar uses the subtle surface and a one-pixel divider. For a continuous graphite strip, give the menu the class `gramlot-toolbar-graphite`. Apply these once to the strip. A checked or disabled command then uses the widget's own state styling.
+
+Use a group for controls that belong together when space runs out. Use a submenu for a named choice such as View. A flexible spacer aligns trailing commands. At narrow widths the first group that no longer fits and the following commands move into the overflow menu in their original order. Group only controls small enough to use together on a phone.
+
+When multiple pages share an action, put its caption, icon and publish target in the command registration. Both the toolbar and the context menu can then declare just `menuline("documents:save")`. Use a page-local action for a local change such as toggling Details.
+
+In the catalogue, select a toolbar and its destination. A direct
+`frame.menu(presentation="bar", region="^.position")` keeps the same commands
+as it moves. Top, bottom and center stack horizontal strips. Left and right
+place vertical strips side by side, in declaration order. Keep ordinary frame
+content in its region pane. Adjacent toolbars on the same outer side share a one-pixel divider.
+
+Use `bar.menuline("-")` for a visible divider, `bar.spacer(size=16)` for a
+fixed gap and `bar.spacer(flex=1)` to push trailing commands to the far end.
+The strip never shows a scrollbar. It folds eligible submenus, then reserves
+room for the double chevron and places the remaining commands in its popup.
+
+Set `showTooltip=False` on a menu to suppress hover text. By default its commands
+show their captions, or their own `tooltip` string or read binding. With
+`labelPosition="below"` each icon has a caption underneath and the strip grows
+to fit it. The accessible name is available in both modes.
+
+A frame (including a frameGrid), menu or individual menuline can bind
+`icon_color` and `icon_opacity` (0 to 1). Each property inherits independently.
+The icon colour tints the silhouette of a monochrome SVG. A command can bind
+`badge="^.count"` and `badge_color` for the badge fill. Zero is visible;
+null or empty hides the badge. The same opacity applies to the command icon and its caption, including in overflow. The badge keeps its own opacity.
+
+For zoom, bind the magnifier's caption to the percentage (for example, `caption="^.zoom:{}%"`). Place a vertical slider inside the submenu's content pane. Bind it to the same Data with `thin=True`, `showValue=True` and `live=True`. Use `autofocus=True` to send keyboard focus to the slider when the popup opens. Escape returns focus to the magnifier.
+
+<a id="gc-350-055"></a>
+
+## 055 · Choose a shared SVG by the action
+
+Use the open-book icon `book` for Documentation. The four pane-position icons are `panel-top`, `panel-bottom`, `panel-left` and `panel-right`. Reuse the same SVG keys on field or page actions. Hosts serving the shared themes expose each SVG at `/themes/gramlot-index/icons/<key>.svg`. <a href="../../gramlot-themes-and-icons.zip">Download the themes, icons and authoring skill</a>.
+
+
+Python and JavaScript pages can use `"save"` as the value of `icon`. This also works inside an ordinary Page. No IndexPage import is needed. For environments that author image URLs directly, the archive supplies the same individual SVG files. Each filename is the command key followed by `.svg`.
+
+| When the user wants to… | Choose |
+| --- | --- |
+| Create a document, open it, save edits or archive it | `new`, `open`, `save`, `archive` |
+| Copy to the clipboard or create another record immediately | `copy` for the clipboard, `duplicate` for a second record |
+| Move data between a file and the application | `import` or `export`. Use `upload` and `download` for file transfers |
+| Find a record or restrict the records shown | `search` for a query, `filter` for selection criteria |
+| Switch representation or leave the current pane | `table`, `chart`, `tree` or `detach` |
+| Examine an element, configure the workspace or end a session | `inspector`, `settings` or `logout` |
+
+In the catalogue, open **New** in Documents and **Navigate** in the vertical rail. A filled downward triangle overlaps the lower-right corner of each popup icon on both bars. Hover or focus a command to identify it. Selecting it highlights the command and shows its exact key in the status bar. When space is tight, open the overflow menu to reach the remaining commands. Open Settings in the index to compare palettes while keeping the selection.
+
+<a href="../../toolbar-icons.zip">Download the SVG library</a> · <a href="../../toolbar-example.zip">Download the runnable Python catalogue for GramlotServer</a>
+
+Select 24, 28, 32, 36 or 40 px above the graphite toolbars to compare desktop heights. The icon strips resize together. The initial 28 px strip uses 18 px icons. Each strip follows the axis of its frame region. Touch commands retain a minimum 44 px hit area, including the overflow opener.
+
+<a id="gc-350-060"></a>
+
+## 060 · Build your first icon toolbar
+
+In the Base gallery, open **Labels, boxes and icons → Icons → Use an icon**. Choose **Tree**, then **Chart**. The heading and button display the selected icon. Press **Use this view** to show its name. Open **Code** to see the complete page in Python, JavaScript or Rust.
+
+Start with a menu in bar presentation. Give the bar a name such as *Views*. For each command, choose a supplied SVG by meaning and give it a caption. Put the current choice in the containing pane's Data. A command sets that value once. Its checked state and the status line both read it. The menu already handles focus, hover and overflow.
+
+| What you want to add | What to use |
+| --- | --- |
+| A row of page actions | A frame region with a bar menu. Add commands to the existing frameGrid toolbar for grid actions. |
+| More room between commands | A separator for a visible boundary, a fixed spacer for a gap or an elastic spacer before trailing actions. |
+| Commands that fold together | Give the submenu a caption and an icon. Set a higher `expandInBar` priority on the submenu that should stay expanded longer. |
+| A changing count or appearance | Bind the badge to its count. Set the shared icon colour and opacity on the frame or bar, then override individual commands where needed. |
+| Zoom with a readable percentage | Put a thin vertical slider in the magnifier popup. Bind the caption and the slider to the same percentage. |
+
+Next open the **Catalogue** tab in the same lesson. Switch the labels below the icons, move a bar to the side and narrow the window. Check that you can still identify a command by keyboard and reach it through overflow. Use this lesson when choosing an SVG or checking a toolbar design.
+
+Keep page code focused on the action. A list of names and a short loop are enough to declare related commands. Hand-built SVG buttons, resize listeners, custom chevrons and controllers that copy a value between widgets duplicate behavior the framework already supplies.
+
+<a id="gc-350-065"></a>
+
+## 065 · Choose the index sidebar tools
+
+Set `sidebar_tools` on a Python `IndexPage` subclass or `static sidebarTools` on a JavaScript subclass. The order of the entries is their order on the bar. The default is navigation, the page's toolbar hook, then settings. The hook adds a flexible spacer by default. An empty list omits the rail. Each custom entry takes the same attributes as a native menu line.
+
+```python
+class ProjectIndex(IndexPage):
+    sidebar_tools = (
+        "navigation",
+        {"caption": "Documentation", "icon": "book", "publish": "openDocs"},
+        "toolbar",
+        "settings",
+    )
+```
+
+The page handles the `openDocs` topic. Omit an entry to hide that command.
+
+### Icons: one name or asset, one presentation namespace
+
+Use `icon="save"` for a standard name or `icon="/assets/logo.svg"` for an image
+asset. `icon` and `icon_size`, `icon_color`, `icon_opacity` accept ordinary
+reactive bindings. Numeric sizes are pixels; opacity is between 0 and 1.
+
+```python
+class Page(BasePage):
+    def main(self, root):
+        self.addIcon("brand", "/assets/brand.svg")
+        pane = root.contentPane(datapath="editor")
+        pane.button("Save", icon="save", icon_size="^.foo?icnsz")
+        pane.button("Brand", icon="brand", icon_color="^.color",
+                    icon_opacity="^.opacity")
+```
+
+Here `.foo?icnsz` reads the `icnsz` attribute of the `.foo` Data node. There is
+no dot before `?`. Changing that attribute changes the displayed icon size.
+The same namespace applies to buttons, menu commands and toolbars, tab captions,
+tree row icons, drawer icons and HTML headings. Tree rows may provide their own
+`icon` attribute. Tab icons belong to the panel's caption.
+
+Python `self.addIcon(name, asset)` and JavaScript `this.addIcon(name, asset)`
+register a custom name for the page. Names cannot replace standard names or an
+already registered name. Unknown names fail explicitly. A remote Source response
+can supply additional custom names; identical declarations on subsequent responses
+retain their identity. Names do not leak into another page. Direct assets remain
+image URLs: SVG markup is not inserted into the document. External assets still
+require access to their URL; registration does not embed external files.
+
+A custom widget declares an internal element with the `iconslot` attribute. The
+framework fills that slot and projects `icon_` appearance through the same Data
+binding mechanism as other attributes. The element can be a `span` or `div`.
+A widget does not implement a separate name resolver or copy the icon catalogue.
+`iconSrc`, `iconSize`, `iconColor` and `iconOpacity` are replaced by this contract.

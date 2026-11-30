@@ -5717,3 +5717,72 @@ handle remains inside the active panel, as specified in the 2026-10-25
 detachable panel decision. Source and Data ownership follow that decision.
 
 Owner clarification, 2026-11-26: “se faccio detach mi aspetto che vada via talla bottoniera”. In `tabBar` mode the floating panel leaves the strip and its overflow menu until it docks. Only docked visible panels count toward bar visibility. Docking restores the tab in its retained visual order. This supersedes keeping a floating panel’s button available in this mode.
+
+Owner correction, 2026-11-28: “farei il dtach sulla sua label trascinandola”; “s8 resta” confirms that the last detachable tab keeps its label. The title itself provides pointer and keyboard detachment in all tabContainer presentations. This supersedes the internal panel handle of 2026-10-25 and 2026-11-26, and single-tab strip collapse for a remaining detachable tab. Border region detachment has its own contract.
+
+
+
+<a id="gc-000-reusable-index-theme"></a>
+### Reusable application index and theme across open pages — 2026-11-27
+
+Owner decision, 0.4 scope review: “vorrei ancge che kla pagina idex hanche come stile, icone ecc fosse riusabule direttamente nei vari progetti per un iformita e riuso”; implementation confirmation: “sì, partirei dall’indice riusabile e dai difetti visivi. Metti un agente sull’indice e uno sui widget in parallelo. Verifica che il tema scelto valga per tutte le schede già aperte, anche su Kajenn SPA e tra Gallery e Chart.”
+
+The reusable IndexPage owns the common presentation, navigation and settings commands and their shared icons. The application's choice of profile, palette and light/dark mode applies to retained, new and nested Gramlot pages. This includes ordinary application pages on Kajenn SPA and the two galleries hosted by the galleries index. This supersedes the gallery-only placement in 11.44 and 11.84 for this theme responsibility. Catalogues, lesson presentation, guide, code viewer, inspector integration and other gallery-specific preferences remain the responsibility of gramlot-examples. Host independence and the one-way dependency on core continue to apply.
+
+
+<a id="gc-000-native-advanced-galleries"></a>
+
+### Native Advanced lessons across hosts — 2026-11-29
+
+Owner: “sì, procedi con le versioni native anche per Avanzati. Voglio le stesse
+lezioni nello stesso ordine sui tre server, con la lingua della gallery già
+selezionata in Codice. Parti dalle quattro PageStore che mancano in JavaScript.”
+
+This extends the earlier Uvicorn and Kajenn PageStore integration scope to the
+Node host for the Advanced lessons. The existing contracts for binders, server
+publication, sender identity, RPC and one connection per page family apply.
+Page and PageStore authoring belongs in core and the Node WebSocket transport
+belongs in the JavaScript integration repository. The gallery owns lesson
+sources and presentation. Acceptance of a lesson requires exercising its native
+implementation; this decision does not authorize a release or deployment.
+
+### Page authoring with framework components — 2026-11-29
+
+The owner required that pages always use the containers and widgets Gramlot
+provides for the use case and that each subsequent authoring rule enter the
+maintained guide. This strengthens the existing Source and shared-component
+authoring rule. It applies equally to gallery lessons, the index and review
+pages. Record each confirmed authoring rule in GC-095 or its linked
+capability guide, updating both documentation trees in the same change.
+[Writing pages](public/095-writing-pages.md#gc-095-170).
+
+Owner confirmation, 2026-11-29: “DEVI SEMPRE SENPRE SEMPRE usare contaier
+widget ecc che gramlot offre” and “le regole che ti dico man mano ntrassero in
+questa guida”.
+
+### Resumable page-owned attachments — 2026-11-29
+
+The owner confirmed “si” in response to “Confermi la ripresa dall’ultimo blocco confermato?” for Python, JavaScript and Rust. Each file has one transfer ID. The client sends ordered binary blocks of up to 256 KiB and reconciles a lost response against the confirmed byte offset while the page is open. The chat publishes a file reference on completion. This supersedes the single-request transport in the first GC-385 implementation and the inline attachment size policy in GC-390. Application and provider quotas remain application-owned. [Binary contract](internal/230-server-protocol.md#gc-230-uploader-preview).
+
+<a id="gc-000-expand-in-bar"></a>
+
+### Responsive toolbar submenus — 2026-11-29
+
+The owner confirmed “priorità più alta vuol dire che le icone restano visibili più a lungo. implementa expandInBar”. A toolbar menuline may declare a numeric expansion priority for its submenu. Its children occupy the parent's position when space permits. Collapse the lowest priority first, from the end on ties. Then apply the 2026-11-05 ordered-tail rule to the compact toolbar. This amends that rule only for submenu presentation. Source order, command identity and bindings are preserved.
+
+<a id="gc-000-toolbar-presentation"></a>
+
+### Toolbar commands and frame regions — 2026-11-29
+
+The owner approved the toolbar design with “ok”, requested optional hover names, labels underneath icons, fixed and flexible space and dividers, and specified “le toolbar nn devono mai mostrae uno scroll”. A frame may receive multiple permanent menus directly in each of its five regions. Ordinary region content retains its unique pane. Frame, menu and occurrence supply inheritable icon paint. An occurrence owns its bound badge. This extends the direct child grammar of framePane and supersedes scrolling the visible command strip. Ordered overflow and submenu priority still apply.
+
+
+## Owner decision · 2026-11-30 · Unified icons for 0.4
+
+The owner approved “implementa icon= ovunque, con nome o asset e addIcon per le
+icone personalizzate”, then specified the `icon_` presentation prefix and a
+widget-owned `iconslot`, including reactive `icon_size="^.foo?icnsz"`, and
+confirmed “ok implementimao in modo che entri nella 4”. Implement the common
+icon resolver and slot projection in Gramlot, migrate maintained examples and
+paired documentation, and verify bindings. This authorizes local 0.4 development,
+not publication or a framework release.

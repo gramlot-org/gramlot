@@ -260,25 +260,11 @@ composerHeight through Data. It waits for mounted Source, observes size changes,
 and releases its ResizeObserver/animation frame on renderer disposal. Feedback,
 errors and attachment previews reserve space only when present.
 
-The + invokes the native multiple-file chooser from shared core behavior. Files
-remain browser-local in .attachments until Send snapshots them into the request.
-Each a_<randomId> node contains a Bag with name, canonical mediaType, byte size
-and base64 data. Images have thumbnails; other files show their names. Each has
-a Remove control. No PDF viewer, editing, download archive or drag/drop is added.
-UTF-8 text extensions: txt, md, csv, json, py, js, ts, jsx, tsx, html, css, sql,
-yaml, yml, xml, sh, toml and log. Limits: five files, 2 MiB per image/PDF, 1 MiB per
-text file, 4 MiB total. Selection is atomic; invalid selection preserves earlier
-attachments. Selection cancellation and Source disposal clean up the file input.
+The file chooser accepts up to five PNG, JPEG, WebP, PDF or UTF-8 text/code files. Each selection uploads in 256 KiB blocks. A received file is validated before its reference enters the draft. Choosing Cancel or removing the Source releases the native input. Text and image/PDF signatures are checked on the server.
 
-The server validates types, sizes, base64, UTF-8 and basic image/PDF signatures
-before process_message. This is format validation, not a full document parser.
-During that synchronous hook, self.request_attachments returns the validated Bag;
-access outside the request raises. Empty text is allowed when files are attached.
-The application maps files into its provider's input format. The default hook
-still echoes text; it does not interpret documents. Completed user messages are
-Gramlot Source with literal text/filenames and image thumbnails. Failed requests
-retain draft/files; successful sends clear submitted files; reset retains unsent
-files. Provider attachments/context remain application-owned.
+Send snapshots the file references in the bound request. The server resolves each reference against the current page. Completed messages show the file names and use page-owned URLs for image previews and generated images. The provider hook can read the validated attachment content for the active request. Failed sends retain the draft. Closing the page releases its files. See the [binary contract](230-server-protocol.md#gc-230-uploader-preview).
+
+Historical record of the original inline implementation:
 
 Verification: 11 core Python tests, 8 core JavaScript tests, 24 example Python
 tests and 3 example JavaScript tests pass. Runtime/prepared collection build

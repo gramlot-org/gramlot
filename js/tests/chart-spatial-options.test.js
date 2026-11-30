@@ -17,7 +17,19 @@ test('3D lines, scatter and surfaces use numeric coordinates and all measures',(
         assert.equal(scatter.series.length,2);assert.deepEqual(scatter.series[1].data[3],[30,40,4]);
         args[1]='surface';const surface=chartSpatialOptions(...args);
         assert.deepEqual(surface.series[0].dataShape,[2,2]);assert.deepEqual(surface.series[0].data[3],[30,40,7]);
+        for(const options of [lines,scatter,surface]){
+            assert.equal(options.tooltip.formatter({seriesName:'b',value:[30,40,4]}), 'x: 30\ny: 40\nb: 4');
+        }
         rows.popNode('r3');
         assert.ok(Number.isNaN(chartSpatialOptions(...args).series[0].data[3][2]));
     } finally {view.disconnect();}
+});
+
+test('3D line tooltip describes date and category coordinates with their original labels',()=>{
+    const row={date:new Date('2026-11-03T16:30:00Z'),territory:'North',units:4};
+    const view={getRows:()=>[row],value:(record,field)=>record[field]};
+    const chart=chartSpatialOptions(view,'line3D','date','territory',['units'],[{color:'#444'}]);
+    const series=chart.series[0];
+    assert.equal(chart.tooltip.formatter({seriesName:series.name,value:series.data[0]}),
+        'date: 2026-11-03T16:30:00.000Z\nterritory: North\nunits: 4');
 });

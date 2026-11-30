@@ -36,7 +36,7 @@ test('a confirmed crop can use the existing upload engine without putting files 
     t.after(() => engine.dispose());
     const id = engine.add(uploadFile);
     await engine.start(id);
-    assert.equal(sent, uploadFile);
+    assert.ok(sent instanceof window.Blob);
     assert.equal(sent.size, 7);
     assert.deepEqual(metadata, {name:'photo.png',size:7,mediaType:'image/png',fields:{},context:{}});
     assert.equal(completed, '/images/photo.png');

@@ -33,7 +33,7 @@ const catalogueSections = [
     ['components.layout.composition', 'Composition', 'formlet groupBox trayPane transformPane'],
     ['components.inputs.text', 'Text', 'textbox textBoxArea passwordbox'],
     ['components.inputs.choices', 'Choices', 'checkbox radioButton radioButtonText checkBoxText filteringSelect comboBox callbackSelect dbSelect dbComboBox'],
-    ['components.inputs.numbers', 'Numbers and colors', 'numberTextBox horizontalSlider verticalSlider colorpicker'],
+    ['components.inputs.numbers', 'Numbers and colors', 'numberTextBox horizontalSlider verticalSlider knob starRating colorpicker'],
     ['components.inputs.dates', 'Dates and times', 'dateTextBox timeTextBox dateCalendar'],
     ['components.commands', 'Buttons and menus', 'button toggleButton dropDownButton menu menuline spacer'],
     ['components.data', 'Trees and grids', 'tree grid searchBox'],
@@ -601,6 +601,10 @@ export class VisualEditorLogic {
         node.rootBuilder.binding.renderer.destination.ownerDocument.documentElement.setAttribute('data-theme', mode);
     }
     initializeEditor(node, {dataRoot}) {
+        const editor = visualEditorScope(node);
+        const main = node.rootBuilder.source.getItem('main');
+        const tree = editor.value.getNodeByAttr('id', editor.getAttr('visualEditorId') + '-source-tree');
+        tree.setAttr({storepath:'*S.' + main.relativePath(editor) + '.layout.center.design'});
         const scope = node.GET('.catalogueScope');
         validateCatalogue(scope);
         if (Array.isArray(scope)) for (const tag of scope) {
@@ -917,7 +921,7 @@ export class VisualEditorLogic {
             if (prefix === 'lbl') this.parameterField(node, heading, current.nodeTag, 'lbl', entries.lbl,
                 'properties', current.getAttr('lbl'));
             else heading.span(title, {class:'visual-labelbox-title'});
-            heading.button({iconSrc:toolIcons.properties, title:`Edit ${title.toLowerCase()} attributes`,
+            heading.button({icon:toolIcons.properties, title:`Edit ${title.toLowerCase()} attributes`,
                 'aria-label':`Edit ${title.toLowerCase()} attributes`, class:'button--quiet',
                 action:'toggleLabelboxAttributes', prefix});
             const choices = Object.entries(entries).filter(([name]) => name.startsWith(prefix + '_'));

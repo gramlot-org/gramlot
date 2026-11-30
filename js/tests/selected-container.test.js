@@ -1,3 +1,4 @@
+import {IconRegistry} from '../src/icons.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
@@ -104,10 +105,10 @@ test('presentation bindings and inactive tab metadata update without selection e
     const field=window.document.getElementById('field'), control=field.control;
     control.value='A';control.dispatchEvent(new window.Event('input',{bubbles:true}));await settle();
     source.value.getNode('b').setAttr({icon:'^icon',badge:'^unread',badge_color:'^badgeColor'});
-    app.data.setItem('icon','✉');app.data.setItem('unread',3);app.data.setItem('badgeColor','crimson');await settle();
+    app.data.setItem('icon','document');app.data.setItem('unread',3);app.data.setItem('badgeColor','crimson');await settle();
     const beta=element.shadowRoot.querySelector('[role=tab][title=Beta]');
     assert.equal(beta.querySelector('.badge').textContent,'3');assert.equal(beta.getAttribute('aria-label'),'Beta 3');
-    assert.equal(beta.querySelector('.icon').textContent,'✉');assert.equal(beta.querySelector('.badge').style.backgroundColor,'crimson');
+    assert.equal(beta.querySelector('.icon img').getAttribute('src'),new IconRegistry().resolve('document'));assert.equal(beta.querySelector('.badge').style.backgroundColor,'crimson');
     assert.equal(window.document.getElementById('b').hasAttribute('badge'),false);
     events.length=0;
     for (const mode of ['tabs','underline']) for (const position of ['top','bottom','left','right']) {
@@ -118,9 +119,9 @@ test('presentation bindings and inactive tab metadata update without selection e
     }
     app.data.setItem('unread',0);await settle();assert.equal(beta.querySelector('.badge').hidden,false);assert.equal(beta.querySelector('.badge').textContent,'0');
     app.data.setItem('unread',null);await settle();assert.equal(beta.querySelector('.badge').hidden,true);
-    app.data.setItem('unread','<b>new</b>');app.data.setItem('icon','★');app.data.setItem('badgeColor','seagreen');await settle();
+    app.data.setItem('unread','<b>new</b>');app.data.setItem('icon','bookmark');app.data.setItem('badgeColor','seagreen');await settle();
     assert.equal(beta.querySelector('.badge').textContent,'<b>new</b>');assert.equal(beta.querySelector('.badge b'),null);
-    assert.equal(beta.querySelector('.icon').textContent,'★');assert.equal(beta.querySelector('.badge').style.backgroundColor,'seagreen');
+    assert.equal(beta.querySelector('.icon img').getAttribute('src'),new IconRegistry().resolve('bookmark'));assert.equal(beta.querySelector('.badge').style.backgroundColor,'seagreen');
     assert.equal(events.length,0);assert.equal(app.data.getItem('page'),'a');assert.equal(app.data.getItem('name'),'Ada');
     f.tab('Alpha').dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));await settle();assert.equal(events.length,0);
     f.tab('Alpha').dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));await settle();assert.equal(app.data.getItem('page'),'b');
@@ -173,47 +174,42 @@ test('tabAlign defaults to start and reactive alignment retains selection, draft
     }
 });
 
-test('detachable icon handles drag, cancellation, dynamic eligibility and Source removal', async () => {
+test('tab label handles drag, cancellation, dynamic eligibility and Source removal', async () => {
     const f=await fixture(), {app,element,source,window}=f;
     window.HTMLDialogElement.prototype.show=function(){this.open=true;};
     window.HTMLDialogElement.prototype.close=function(){this.open=false;};
     const child=source.value.getNode('a'); child.setAttr({detachable:true}); await settle();
-    const button=element.shadowRoot.querySelector('[aria-label="Detach Alpha"]');
-    const toolbar=button.closest('.panel-tools'), viewport=button.closest('[role=tabpanel]');
-    assert.ok(viewport, 'detach belongs inside the panel');
-    assert.equal(element.shadowRoot.querySelector('.tabs .detach'),null);
-    assert.equal(toolbar.hidden,false);
-    element.shadowRoot.querySelector('[role=tab][aria-label=Beta]').click();await settle();
-    assert.equal(toolbar.hidden,true,'closed panel does not expose a detach control');
-    element.shadowRoot.querySelector('[role=tab][aria-label=Alpha]').click();await settle();
-    assert.equal(toolbar.hidden,false);
+    const button=f.tab('Alpha');
+    assert.equal(element.shadowRoot.querySelector('.panel-tools'), null);
+    assert.equal(button.getAttribute('aria-keyshortcuts'), 'Shift+Enter');
+    const detachKey = () => button.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',shiftKey:true}));
     let capture=null;
     button.setPointerCapture=id=>{capture=id;};button.hasPointerCapture=id=>capture===id;
     button.releasePointerCapture=()=>{capture=null;};
     const pointer=(type,x,y)=>{
         const event=new window.MouseEvent(type,{button:0,clientX:x,clientY:y,bubbles:true});
-        Object.defineProperty(event,'pointerId',{value:1});button.dispatchEvent(event);
+        Object.defineProperties(event,{pointerId:{value:1}, isPrimary:{value:true}});button.dispatchEvent(event);
     };
     pointer('pointerdown',30,20);pointer('pointercancel',100,100);pointer('pointerup',100,100);await settle();
     assert.equal(element.shadowRoot.querySelector('dialog'),null);
-    pointer('pointerdown',30,20);pointer('pointerup',300,180);button.click();await settle();
+    pointer('pointerdown',30,20);pointer('pointerup',300,180);button.dispatchEvent(new window.MouseEvent('click',{detail:1}));await settle();
     assert.equal(element.shadowRoot.querySelectorAll('dialog[open]').length,1);
     assert.equal(app.data.getItem('page'),'b');
-    assert.equal(toolbar.hidden,true,'floating uses its own window title bar');
+    assert.equal(button.hasAttribute('aria-keyshortcuts'),false);
     element.shadowRoot.querySelector('[aria-label="Close window"]').click();await settle();
-    assert.equal(toolbar.hidden,false,'docking restores the internal handle');
-    button.click();await settle();
+    assert.equal(button.getAttribute('aria-keyshortcuts'),'Shift+Enter');
+    detachKey();await settle();
     assert.equal(app.src.renderer.elements.get(window.document.getElementById('a')).node,child);
     child.setAttr({title:'Updated'});await settle();
     assert.equal(element.shadowRoot.querySelector('dialog').getAttribute('aria-label'),'Updated');
     child.setAttr({hidden:true});await settle();
     assert.equal(element.shadowRoot.querySelector('dialog'),null);
     child.setAttr({hidden:false});await settle();
-    element.shadowRoot.querySelector('[aria-label="Detach Updated"]').click();await settle();
+    detachKey();await settle();
     child.setAttr({detachable:false});await settle();
     assert.equal(element.shadowRoot.querySelector('dialog'),null);
     child.setAttr({detachable:true});await settle();
-    element.shadowRoot.querySelector('[aria-label="Detach Updated"]').click();await settle();
+    detachKey();await settle();
     source.value.popNode('a');await settle();
     assert.equal(element.shadowRoot.querySelector('dialog'),null);
     assert.equal(window.document.getElementById('field'),null);

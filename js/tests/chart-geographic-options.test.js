@@ -15,6 +15,10 @@ test('geographic shapes and independent colored measure panels',()=>{
         const map=make('map3D','');assert.equal(map.series.length,2);assert.equal(map.series[0].data[0].height,8);assert.equal(map.series[1].left,'50%');
         const paths=make('lines3D','path');assert.equal(paths.geo3D.length,2);assert.deepEqual(paths.series[0].data[0].coords,[[0,0,2],[1,1,3]]);assert.equal(paths.series[1].lineStyle.color,'#654321');
         const polygons=make('polygons3D','polygon');assert.equal(polygons.series[0].type,'map3D');assert.equal(polygons.series[1].data[0].height,3);
+        for(const chart of [map,polygons]){
+            const series=chart.series[1], item=series.data[0];
+            assert.equal(chart.tooltip.formatter({name:item.name,seriesName:series.name,value:item.value}), 'A\ncosts: 3');
+        }
         assert.deepEqual(chartPolygonGeoJSON(view,'name','polygon'),geo);
         assert.throws(()=>chartPolygonGeoJSON(view,'name','path'),/closed coordinate rings/);
         assert.throws(()=>chartGeographicOptions(view,'map3D','name','',[],[],'test',null),/FeatureCollection/);

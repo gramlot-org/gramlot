@@ -14,8 +14,12 @@ export {codeMirrorWithOptions} from '../components/editor-options.js';
 export {fileSystemTree, FileSystemLogic, FileSystemController, DirectoryResolver} from "../filesystem.js";
 export {IdeLogic} from "../ide-runtime.js";
 
-export {TreeStore, TreeStoreResolver, TreeStoreLogic} from '../tree-store.js';
+export {treeStore, TreeStore, TreeStoreResolver, TreeStoreLogic} from '../tree-store.js';
 export {UploadTarget} from './upload.js';
 
 export {VisualEditor} from './visual-editor.js';
 export {SourceImport} from './source-import.js';
+
+export {PageStore} from './page-store.js';
+
+export {ChatPane, ChatPageStore} from './chat.js';

@@ -1,3 +1,5 @@
+import {layoutWindow} from './helpers/layout-window.js';
+import inputs from '../src/components/inputs.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
@@ -12,13 +14,14 @@ class Server extends GramlotServer {
     async resolvePage() { return App; }
     async resolveResources() { return {css:[],js:[]}; }
 }
-test('the frame inherits the host theme without a hardcoded index theme', async () => {
+test('index chrome loads after the host theme', async () => {
     class Listing extends Server { async resolveResources(path, PageClass) { return {css:[...PageClass.css],js:[]}; } }
     const links = async server => JSON.parse(/"css":(\[.*?\])/.exec((await server.openPage('/')).html)[1]);
-    assert.deepEqual(IndexPage.css, []);
-    assert.deepEqual(await links(new Listing()), ['/themes/gramlot-base/theme.css']);
-    assert.deepEqual(await links(new Listing({cssTheme:'mimi'})), ['/themes/mimi/theme.css']);
-    assert.deepEqual(await links(new Listing({cssTheme:false})), []);
+    const indexCss = '/themes/gramlot-index/theme.css';
+    assert.deepEqual(IndexPage.css, [indexCss]);
+    assert.deepEqual(await links(new Listing()), ['/themes/gramlot-base/theme.css',indexCss]);
+    assert.deepEqual(await links(new Listing({cssTheme:'mimi'})), ['/themes/mimi/theme.css',indexCss]);
+    assert.deepEqual(await links(new Listing({cssTheme:false})), [indexCss]);
 });
 test('root manifest has mount-scoped URLs, no session; child does not advertise it', async () => {
     const server = new Server();
@@ -26,7 +29,9 @@ test('root manifest has mount-scoped URLs, no session; child does not advertise 
     assert.equal(manifest.start_url,'/demo/');
     assert.equal(manifest.icons[0].src,'/demo/icon.png');
     assert.equal(server.pages.size,0);
-    assert.match((await server.openPage('/',{prefix:'/demo'})).html,/href="\/demo\/app.webmanifest"/);
+    const html = (await server.openPage('/',{prefix:'/demo'})).html;
+    assert.match(html,/href="\/demo\/app.webmanifest"/);
+    assert.ok(html.includes('data-gramlot-theme-root="/demo/themes/"'));
     assert.doesNotMatch((await server.openPage('/child')).html,/rel="manifest"/);
     const old=App.installable; App.installable=false;
     await assert.rejects(server.pageManifest(), PageNotFound); App.installable=old;
@@ -47,14 +52,15 @@ test('container index creates Source on demand, deduplicates pending requests an
     const {default: tree} = await import('../src/components/tree.js');
     const {mountIndexPage} = await import('../src/index-page-runtime.js');
     const document = new JSDOM('<main id="gramlot-root"></main>', {url: 'https://index.test/'}).window.document;
+    layoutWindow(document.defaultView);
     document.defaultView.ResizeObserver = class {observe() {} unobserve() {} disconnect() {}};
     document.defaultView.HTMLElement.prototype.scrollIntoView = function () {};
     const navigation = new Bag();
     for (const key of ['one', 'two']) navigation.setItem(key, null, {title:key, url:'/'+key});
     class Listing extends IndexPage {static navigation = navigation; behavior() {}}
-    const builder = new GramlotBuilder(null, {collections: [layout, tree]});
+    const builder = new GramlotBuilder(null, {collections: [layout, tree, inputs]});
     new Listing().main(builder.root);
-    const app = new Gramlot({document, transport:false, collections:[layout, tree]}).src.startSource(builder.source);
+    const app = new Gramlot({document, transport:false, collections:[layout, tree, inputs]}).src.startSource(builder.source);
     t.after(() => {app.dispose(); document.defaultView.close();});
     const renderer = app.src.renderer;
     const root = renderer.elements.get(document.getElementById('index')).node;
@@ -87,12 +93,13 @@ test('index page tabs close, release their entry, and reopen from navigation', a
     const {default:layout} = await import('../src/components/layout.js');
     const {default:tree} = await import('../src/components/tree.js');
     const {document}=new JSDOM('<main id="gramlot-root"></main>',{url:'https://index.test/'}).window;
+    layoutWindow(document.defaultView);
     document.defaultView.ResizeObserver=class {observe(){}unobserve(){}disconnect(){}};
     document.defaultView.HTMLElement.prototype.scrollIntoView=function(){};
     const navigation=new Bag();for(const key of ['one','two'])navigation.setItem(key,null,{title:key,url:'/'+key});
     class Listing extends IndexPage {static navigation=navigation;behavior(){}}
-    const builder=new GramlotBuilder(null,{collections:[layout,tree]});new Listing().main(builder.root);
-    const app=new Gramlot({document,transport:false,collections:[layout,tree]}).src.startSource(builder.source);
+    const builder=new GramlotBuilder(null,{collections:[layout, tree, inputs]});new Listing().main(builder.root);
+    const app=new Gramlot({document,transport:false,collections:[layout, tree, inputs]}).src.startSource(builder.source);
     t.after(()=>{app.dispose();document.defaultView.close();});
     const renderer=app.src.renderer, root=renderer.elements.get(document.getElementById('index')).node,state=app.data.getItem('index');
     const calls=[];
@@ -119,13 +126,14 @@ test('invalid navigation and failed loads notify, clean up and allow a retry',as
     const {default:tree}=await import('../src/components/tree.js');
     const {mountIndexPage}=await import('../src/index-page-runtime.js');
     const {window}=new JSDOM('<main id="gramlot-root"></main>',{url:'https://index.test/'});
+    layoutWindow(window);
     const {document}=window;
     window.ResizeObserver=class{observe(){}unobserve(){}disconnect(){}};
     window.HTMLElement.prototype.showPopover=function(){};
     const navigation=new Bag();navigation.setItem('one',null,{title:'One',url:'/one'});navigation.setItem('bad',null,{url:42});
     class Listing extends IndexPage {static navigation=navigation;behavior(){}}
-    const builder=new GramlotBuilder(null,{collections:[layout,tree]});new Listing().main(builder.root);
-    const app=new Gramlot({document,transport:false,collections:[layout,tree]}).src.startSource(builder.source);
+    const builder=new GramlotBuilder(null,{collections:[layout, tree, inputs]});new Listing().main(builder.root);
+    const app=new Gramlot({document,transport:false,collections:[layout, tree, inputs]}).src.startSource(builder.source);
     t.after(()=>{app.dispose();window.close();});
     const root=app.src.renderer.elements.get(document.getElementById('index')).node,state=app.data.getItem('index');
     let failing=true;
@@ -144,12 +152,13 @@ test('a closed pending tab cannot report failure or delete a reopened replacemen
     const {default:tree}=await import('../src/components/tree.js');
     const {mountIndexPage}=await import('../src/index-page-runtime.js');
     const {window}=new JSDOM('<main id="gramlot-root"></main>');
+    layoutWindow(window);
     window.ResizeObserver=class{observe(){}unobserve(){}disconnect(){}};
     window.HTMLElement.prototype.showPopover=function(){};
     const navigation=new Bag();navigation.setItem('one',null,{title:'One',url:'/one'});
     class Listing extends IndexPage {static navigation=navigation;behavior(){}}
-    const builder=new GramlotBuilder(null,{collections:[layout,tree]});new Listing().main(builder.root);
-    const app=new Gramlot({document:window.document,transport:false,collections:[layout,tree]}).src.startSource(builder.source);
+    const builder=new GramlotBuilder(null,{collections:[layout, tree, inputs]});new Listing().main(builder.root);
+    const app=new Gramlot({document:window.document,transport:false,collections:[layout, tree, inputs]}).src.startSource(builder.source);
     t.after(()=>{app.dispose();window.close();});
     const state=app.data.getItem('index'),root=app.src.renderer.elements.get(window.document.getElementById('index')).node;
     const pending=[];
@@ -169,12 +178,13 @@ test('the index coordinator reads its state at the Data path and keeps no Bag or
     const {default:tree} = await import('../src/components/tree.js');
     const {BagNode} = await import('@genrojs/bag');
     const {document} = new JSDOM('<main id="gramlot-root"></main>', {url:'https://index.test/'}).window;
+    layoutWindow(document.defaultView);
     document.defaultView.ResizeObserver = class {observe(){}unobserve(){}disconnect(){}};
     document.defaultView.HTMLElement.prototype.scrollIntoView = function(){};
     const navigation = new Bag(); navigation.setItem('one', null, {title:'one', url:'/one'});
     class Listing extends IndexPage {static navigation = navigation; behavior(){}}
-    const builder = new GramlotBuilder(null, {collections:[layout, tree]}); new Listing().main(builder.root);
-    const app = new Gramlot({document, transport:false, collections:[layout, tree]}).src.startSource(builder.source);
+    const builder = new GramlotBuilder(null, {collections:[layout, tree, inputs]}); new Listing().main(builder.root);
+    const app = new Gramlot({document, transport:false, collections:[layout, tree, inputs]}).src.startSource(builder.source);
     t.after(() => {app.dispose(); document.defaultView.close();});
     const renderer = app.src.renderer, root = renderer.elements.get(document.getElementById('index')).node;
     const router = renderer.binding.router, before = router.size;
@@ -183,7 +193,7 @@ test('the index coordinator reads its state at the Data path and keeps no Bag or
     const index = mountIndexPage(renderer, root, () => {}, () => {}, {async createEntry({pane}) {
         app.src.builder.wrapSource(pane).div('content');
     }});
-    assert.equal(router.size, before + 2);
+    assert.equal(router.size, before + 5);
     const settle = () => new Promise(resolve => setTimeout(resolve, 0));
     // A navigation Bag replaced at its address is the one the next selection reads.
     const replaced = new Bag(); replaced.setItem('two', null, {title:'Two', url:'/two'});
@@ -201,4 +211,22 @@ test('the index coordinator reads its state at the Data path and keeps no Bag or
     assert.equal(app.data.getItem('index.active'), null);
     index.dispose();
     assert.equal(router.size, before);
+});
+
+test('IndexPage selects and orders its sidebar commands, including an empty rail', async () => {
+    const {default: layout} = await import('../src/components/layout.js');
+    const {default: tree} = await import('../src/components/tree.js');
+    class Listing extends App {
+        static sidebarTools = ['settings', {caption:'Project notes', publish:'showNotes'}];
+    }
+    function render() {
+        const builder = new GramlotBuilder(null, {collections:[layout, tree, inputs]});
+        new Listing().main(builder.root);
+        return builder.toTytx();
+    }
+    const source = render();
+    assert.match(source, /index-settings-button[\s\S]*Project notes/);
+    assert.doesNotMatch(source, /index-navigation-button/);
+    Listing.sidebarTools = [];
+    assert.doesNotMatch(render(), /index-rail-region/);
 });

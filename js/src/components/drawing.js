@@ -28,7 +28,7 @@ export const DrawingPane = defineComponent({
                 slot{display:contents} ::slotted(gramlot-menu){flex:0 0 56px;box-sizing:border-box;padding:6px;background:var(--gramlot-surface,Canvas);border-right:1px solid var(--gramlot-border-control,#a8b2bf);overflow:hidden}
                 .canvas{display:block;flex:1;width:0;height:100%;min-width:0;min-height:0;background:var(--gramlot-drawing-background,var(--gramlot-surface-subtle,#eee));touch-action:none;user-select:none}
                 .text-editor{position:absolute;z-index:2;min-width:120px;padding:2px 4px;border:1px solid #3977bc;border-radius:3px;background:white;color:#222;box-shadow:0 2px 8px #0003}
-                .text-editor[hidden]{display:none}.shape{cursor:pointer}.selected{stroke:#1683ff}.selected [data-text-hit]{stroke:#3977bc;stroke-width:1;stroke-dasharray:4 3}`;
+                .text-editor[hidden]{display:none}.shape{cursor:pointer}.shape.selected{outline:2px dashed var(--gramlot-action,Highlight);outline-offset:2px}`;
             this.shadowRoot.append(style);this.control.replaceChildren();
             this.#editor=d.createElement('input');this.#editor.type='text';this.#editor.className='text-editor';this.#editor.hidden=true;this.#editor.setAttribute('aria-label','Annotation text');
             this.#svg=d.createElementNS(SVG_NS,'svg');this.#svg.setAttribute('role','img');this.#svg.setAttribute('aria-label','Annotated image');
@@ -101,27 +101,27 @@ export const DrawingPane = defineComponent({
             this.#tool=this.#state('tool');this.#lastColor=this.#state('color');this.#lastSize=this.#state('size');
             if(this.parameters.toolbar===false){this.#built=true;return;}
             const fragment=new builder.source.constructor(null,builder),root=builder.wrapSource(fragment);
-            const bar=root.menu({node_label:'bar',presentation:'bar',orientation:'vertical',labelPosition:'tooltip',iconSize:20,aria_label:'Image annotations'});
+            const bar=root.menu({node_label:'bar',presentation:'bar',orientation:'vertical',labelPosition:'tooltip',icon_size:20,aria_label:'Image annotations'});
             sourceTarget(bar)._internal.drawingController=this;
             const paths={select:'M5 3l13 11-6 .5-3 5z',freehand:'M4 20l3.5-.7L19 7.8 16.2 5 4.7 16.5z M14.7 6.5l2.8 2.8',arrow:'M4 19L19 4 M12 4h7v7',circle:'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0z',text:'M4 5h16 M12 5v14 M8 19h8',delete:'M4 7h16 M9 7V4h6v3 M7 7l1 13h8l1-13 M10 10v7 M14 10v7'};
             const icon=key=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="${SVG_NS}" viewBox="0 0 24 24" fill="none" stroke="#7e93ad" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`);
             for(const [tool,label] of [['select','Select'],['freehand','Draw'],['arrow','Arrow'],['circle','Circle'],['text','Text']]){
-                bar.menuline({caption:label,tooltip:label,iconSrc:icon(tool),checked:`^${this.#statePath}.tool:={} === '${tool}'`,action:`this.parentBag.parentNode._internal.drawingController.setTool('${tool}')`});
+                bar.menuline({caption:label,tooltip:label,icon:icon(tool),checked:`^${this.#statePath}.tool:={} === '${tool}'`,action:`this.parentBag.parentNode._internal.drawingController.setTool('${tool}')`});
             }
             bar.contentPane({height:'1px',margin:'6px 4px',background:'var(--gramlot-border-control,#a8b2bf)'});
             const circleIcon=color=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="${SVG_NS}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="${color}" stroke="#8793a3" stroke-width="1.5"/></svg>`);
-            const colorMenu=bar.menuline({caption:'Color',tooltip:'Color',iconSrc:`^${this.#statePath}.color:='data:image/svg+xml,' + encodeURIComponent('<svg xmlns="${SVG_NS}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="' + {} + '" stroke="#8793a3" stroke-width="1.5"/></svg>')`}).menu({aria_label:'Annotation colors'});
+            const colorMenu=bar.menuline({caption:'Color',tooltip:'Color',icon:`^${this.#statePath}.color:='data:image/svg+xml,' + encodeURIComponent('<svg xmlns="${SVG_NS}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="' + {} + '" stroke="#8793a3" stroke-width="1.5"/></svg>')`}).menu({aria_label:'Annotation colors'});
             for(const [color,label] of [['#dd2222','Red'],['#e6a700','Yellow'],['#16834a','Green'],['#1677d2','Blue'],['#ffffff','White'],['#202733','Black']]){
-                colorMenu.menuline({caption:label,iconSrc:circleIcon(color),checked:`^${this.#statePath}.color:={} === '${color}'`,
+                colorMenu.menuline({caption:label,icon:circleIcon(color),checked:`^${this.#statePath}.color:={} === '${color}'`,
                     action:`this.SET('${this.#statePath}.color', '${color}');`});
             }
             colorMenu.contentPane({padding:'8px'}).colorpicker({value:`^${this.#statePath}.color`,lbl:'Custom color',aria_label:'Color',width:'140px'});
             const strokeIcon=size=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="${SVG_NS}" viewBox="0 0 24 24"><path d="M4 12h16" stroke="#7e93ad" stroke-width="${size}" stroke-linecap="round"/></svg>`);
-            const sizeMenu=bar.menuline({caption:'Pen size',tooltip:'Pen size',iconSrc:`^${this.#statePath}.size:='data:image/svg+xml,' + encodeURIComponent('<svg xmlns="${SVG_NS}" viewBox="0 0 24 24"><path d="M4 12h16" stroke="#7e93ad" stroke-width="' + Math.min({}, 12) + '" stroke-linecap="round"/></svg>')`}).menu({aria_label:'Pen size'});
-            for(const size of [1,3,5,7,12,20])sizeMenu.menuline({caption:`${size} px`,iconSrc:strokeIcon(Math.min(size,12)),checked:`^${this.#statePath}.size:={} === ${size}`,action:`this.SET('${this.#statePath}.size', ${size});`});
+            const sizeMenu=bar.menuline({caption:'Pen size',tooltip:'Pen size',icon:`^${this.#statePath}.size:='data:image/svg+xml,' + encodeURIComponent('<svg xmlns="${SVG_NS}" viewBox="0 0 24 24"><path d="M4 12h16" stroke="#7e93ad" stroke-width="' + Math.min({}, 12) + '" stroke-linecap="round"/></svg>')`}).menu({aria_label:'Pen size'});
+            for(const size of [1,3,5,7,12,20])sizeMenu.menuline({caption:`${size} px`,icon:strokeIcon(Math.min(size,12)),checked:`^${this.#statePath}.size:={} === ${size}`,action:`this.SET('${this.#statePath}.size', ${size});`});
             sizeMenu.contentPane({padding:'8px'}).numberTextBox({value:`^${this.#statePath}.size`,lbl:'Custom size',aria_label:'Pen size',dtype:'L',min:1,max:20,width:'140px'});
             bar.contentPane({flex:'1',min_height:'12px'});
-            bar.menuline({caption:'Delete',tooltip:'Delete',iconSrc:icon('delete'),action:'this.parentBag.parentNode._internal.drawingController.deleteSelection()'});
+            bar.menuline({caption:'Delete',tooltip:'Delete',icon:icon('delete'),action:'this.parentBag.parentNode._internal.drawingController.deleteSelection()'});
             const app=builder.binding.gramlot,source=app.src.prepareSource(fragment);
             app.src.renderer.validateCandidate(source);this.#built=true;node.setValue(source);
         }
@@ -131,7 +131,8 @@ export const DrawingPane = defineComponent({
             const tool=this.#state('tool');this.#tool=tool;
             const color=this.#state('color'),size=this.#state('size');
             const changed=color!==this.#lastColor||size!==this.#lastSize;this.#lastColor=color;this.#lastSize=size;
-            if(changed&&!this.#syncing)this.#styleSelection();
+            if(this.#syncing)return;
+            if(changed)this.#styleSelection();
             this.#render();
         }
         #point(event){
@@ -143,17 +144,44 @@ export const DrawingPane = defineComponent({
             if(event.button!==0||!this.#dimensions)return;const point=this.#point(event);if(!point)return;
             const id=event.target.closest('[data-id]')?.getAttribute('data-id');
             if(this.#tool==='select'){
+                this.#svg.querySelector('.selected')?.classList.remove('selected');
                 this.#selected=id||null;
-                if(id){const value=this.#annotations().getItem(id);if(!(value instanceof Bag))throw new TypeError('Annotation must be a Bag');const row=this.#read(value);this.#syncing=true;try{this.#setState('color',row.color);this.#setState('size',row.width);}finally{this.#syncing=false;}this.#gesture={id,start:point,original:row};}
-            }else if(this.#tool==='text'){
+                if(id){
+                    event.target.closest('[data-id]').classList.add('selected');
+                    const row=this.#read(this.#annotations().getItem(id));
+                    this.#syncing=true;
+                    try{this.#setState('color',row.color);this.#setState('size',row.width);}
+                    finally{this.#syncing=false;}
+                    this.#gesture={id,start:point,original:row};
+                    event.target.setPointerCapture(event.pointerId);
+                }
+                // Keep the hit shape mounted until a drag starts so the browser can dispatch dblclick.
+                return;
+            }
+            if(this.#tool==='text'){
                 const value=id?this.#annotations().getItem(id):null;
                 this.#editText(value instanceof Bag&&value.getItem('type')==='text'?id:null,point);
             }else {this.#selected=null;this.#gesture={start:point,current:point,points:[point]};}
             if(this.#gesture)this.#svg.setPointerCapture(event.pointerId);this.#render();event.preventDefault();
         }
-        #move(event){if(!this.#gesture||!this.#dimensions)return;const point=this.#point(event);if(!point)return;this.#gesture.current=point;if(this.#tool==='freehand')this.#gesture.points.push(point);this.#render();}
+        #move(event){
+            const gesture=this.#gesture;
+            if(!gesture||!this.#dimensions)return;
+            const point=this.#point(event);
+            if(!point)return;
+            if(gesture.id&&!gesture.current){
+                if(point.x===gesture.start.x&&point.y===gesture.start.y)return;
+                this.#svg.setPointerCapture(event.pointerId);
+            }
+            gesture.current=point;
+            if(this.#tool==='freehand')gesture.points.push(point);
+            this.#render();
+        }
         #up(event){
-            if(!this.#gesture)return;this.#move(event);const gesture=this.#gesture;this.#gesture=null;
+            if(!this.#gesture)return;
+            this.#move(event);
+            const gesture=this.#gesture;this.#gesture=null;
+            if(gesture.id&&!gesture.current)return;
             if(gesture.id){const delta={x:gesture.current.x-gesture.start.x,y:gesture.current.y-gesture.start.y};const row=this.#translate(gesture.original,delta);this.#annotations().setItem(gesture.id,new Bag(row));}
             else {const {start,current,points}=gesture;let row;
                 if(this.#tool==='arrow')row={type:'arrow',x:start.x,y:start.y,x2:current.x,y2:current.y};
@@ -182,6 +210,7 @@ export const DrawingPane = defineComponent({
             this.#render();
         }
         #read(row){
+            if(!(row instanceof Bag))throw new TypeError('Annotation must be a Bag');
             const result=Object.fromEntries(row.getNodes().map(node=>[node.label,node.getValue()]));
             if(result.type==='freehand')result.points=result.points.getNodes().map(node=>({x:node.getValue().getItem('x'),y:node.getValue().getItem('y')}));
             return result;
@@ -206,7 +235,7 @@ export const DrawingPane = defineComponent({
             const [width,height]=this.#dimensions;this.#svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
             if(this.#url)this.#svg.append(this.#element('image',{href:this.#url,x:0,y:0,width,height,'pointer-events':'none'}));
             for(const node of this.#annotations().getNodes()){
-                const value=node.getValue();if(!(value instanceof Bag))throw new TypeError('Annotation must be a Bag');let row=this.#read(value);
+                let row=this.#read(node.getValue());
                 if(this.#gesture?.id===node.label&&this.#gesture.current)row=this.#translate(this.#gesture.original,{x:this.#gesture.current.x-this.#gesture.start.x,y:this.#gesture.current.y-this.#gesture.start.y});
                 const shape=this.#shape(row,node.label);this.#svg.append(shape);
                 if(row.type==='text'){const bounds=shape.querySelector('text').getBBox(),hit=shape.querySelector('[data-text-hit]');for(const name of ['x','y','width','height'])hit.setAttribute(name,bounds[name]);}

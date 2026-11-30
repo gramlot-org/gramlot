@@ -4,6 +4,8 @@
  *
  * @module
  */
+import {codeMirrorWithOptions} from '../components/editor-options.js';
+import {VisualEditor} from '../server/visual-editor.js';
 import buttons from '../components/buttons.js';
 import {ComponentCollection} from '../components/registry.js';
 import {Bag} from '@genrojs/bag';
@@ -102,17 +104,25 @@ function excludedAttribute(attrs) {
 /** Gramlot vocabulary and inert authoring on the shared builder grammar. */
 export class GramlotBuilder extends HtmlBuilder {
     static _name = 'gramlot';
-    static containers = ['frameGrid'];
+    static containers = ['frameGrid', 'codeMirrorWithOptions', 'VisualEditor'];
     static _sourceClass = GramlotBuilderBag;
     // Composed on the inherited HtmlBuilder grammar; its data-elements replace Builder's.
     static { this.defineGrammar(BINDING); }
     static { this.defineGrammar(WEBCOMPONENT); }
     static { this.defineGrammar(buttons.toDocument()); }
 
+    codeMirrorWithOptions(parent, options) {
+        codeMirrorWithOptions(parent, options);
+    }
+
+    VisualEditor(parent, options) {
+        return new VisualEditor(parent, options);
+    }
+
     /** Compose real Source nodes; frame/grid/menu retain their existing runtime owners. */
     frameGrid(parent, {storepath, rowMode, structpath, searchOn = false, searchHelp = false, chart = false,
-        export: exportRows = false, printRows = false, advancedTools = false, addrow = false, addrow_defaults = null,
-        duprow = false, delrow = false, gridsemaphore = false, ...attrs} = {}) {
+        export: exportRows = false, printRows = false, advancedTools = false, addrow = false, addrow_defaults = null, addrow_label = null,
+        duprow = false, delrow = false, delrow_label = null, gridsemaphore = false, ...attrs} = {}) {
         for (const tag of ['framePane', 'grid']) {
             if (!this.schemaTag(tag)) throw new TypeError(`frameGrid requires the ${tag} collection`);
         }
@@ -130,9 +140,10 @@ export class GramlotBuilder extends HtmlBuilder {
             if (typeof chart === 'string') chartOptions.chartType = chart;
         } else if (Object.keys(chartOptions).length) throw new TypeError('chart_* options require chart');
         const exportFormats = frameGridExportFormats(exportRows);
-        for (const [name, value] of Object.entries({printRows, advancedTools, addrow, duprow, delrow, gridsemaphore})) {
+        for (const [name, value] of Object.entries({printRows, advancedTools, addrow, duprow, gridsemaphore})) {
             if (typeof value !== 'boolean') throw new TypeError(`frameGrid ${name} requires a boolean`);
         }
+        if (typeof delrow !== 'boolean' && delrow !== 'row') throw new TypeError('frameGrid delrow requires a boolean or row');
         if (addrow_defaults !== null && (!addrow || typeof addrow_defaults !== 'object' || Array.isArray(addrow_defaults))) {
             throw new TypeError('addrow_defaults requires addrow and a mapping');
         }
@@ -145,6 +156,10 @@ export class GramlotBuilder extends HtmlBuilder {
             node_label: 'grid', frameTarget: true, height: '100%', width: '100%',
             // Legacy frameGrid default: the current row identity at .selectedId of the frame's own datapath.
             ...(frameAttrs.datapath ? {selectedId: '^.selectedId'} : {}), ...routed};
+        if (delrow === 'row') {
+            gridAttrs.delrow = delrow;
+            if (delrow_label !== null) gridAttrs.delrow_label = delrow_label;
+        }
         if (chart !== false) gridAttrs.nodeId = randomId();
         this.validateNodeValues('grid', null, gridAttrs);
         if (searchOn !== false) this.validateNodeValues('searchBox', null, {searchOn, searchHelp});
@@ -152,24 +167,26 @@ export class GramlotBuilder extends HtmlBuilder {
         frame.center.grid(gridAttrs);
         const bar = frame.top.menu({presentation:'bar', node_label:'bar', aria_label:'Grid toolbar', class:'gramlot-grid-toolbar'});
         if (searchOn !== false) bar.menuline({group:true, node_label:'search', class:'gramlot-grid-search'}).searchBox({searchOn, searchHelp});
-        if (addrow) bar.menuline({command:'grid:addrow', node_label:'addrow', ...(addrow_defaults === null ? {} : {parameters:{defaults:addrow_defaults}})});
+        if (addrow) bar.menuline({command:'grid:addrow', node_label:'addrow', class:'button--standard',
+            ...(addrow_label === null ? {} : {caption:addrow_label}), ...(addrow_defaults === null ? {} : {parameters:{defaults:addrow_defaults}})});
         if (duprow) bar.menuline({command:'grid:duprow', node_label:'duprow'});
-        if (delrow) bar.menuline({command:'grid:delrow', node_label:'delrow'});
+        if (delrow === true) bar.menuline({command:'grid:delrow', node_label:'delrow', disabled:true, class:'button--standard',
+            ...(delrow_label === null ? {} : {caption:delrow_label})});
         const exportMenu = parent => {
-            const menu = parent.menuline({caption:'Export', icon:'⇩', labelPosition:'tooltip', node_label:'export'}).menu();
+            const menu = parent.menuline({caption:'Export', icon:'download', labelPosition:'tooltip', node_label:'export'}).menu();
             for (const name of exportFormats) menu.menuline({command:'grid:export', caption:EXPORT_FORMATS[name], parameters:{format:name}, node_label:name});
         };
         if (exportFormats.length) exportMenu(bar);
         if (printRows) bar.menuline({command:'grid:printRows', node_label:'printRows'});
         if (advancedTools) {
-            const tools = bar.menuline({caption:'Advanced tools', icon:'…', labelPosition:'tooltip', node_label:'advancedTools'}).menu();
+            const tools = bar.menuline({caption:'Advanced tools', icon:'list', labelPosition:'tooltip', node_label:'advancedTools'}).menu();
             tools.menuline({command:'grid:lineNumbers', node_label:'lineNumbers'});
             if (exportFormats.length) exportMenu(tools);
             if (printRows) tools.menuline({command:'grid:printRows', node_label:'printRows'});
         }
         if (gridsemaphore) bar.menuline({group:true, node_label:'semaphore'}).editingStatus();
         if (chart !== false) {
-            bar.menuline({caption:'Chart', icon:'▥', labelPosition:'tooltip', node_label:'chart', action:"this.SET('._chart.open',true)"});
+            bar.menuline({caption:'Chart', icon:'chart', labelPosition:'tooltip', node_label:'chart', action:"this.SET('._chart.open',true)"});
             const window = frame.center.floatingPane({title:'Chart', open:'^._chart.open', width:'820px', height:'560px',
                 movable:true, resizable:true, maximizable:true, node_label:'chartWindow'});
             window.frame.center.chartPane({storepath,rowMode,gridId:gridAttrs.nodeId,configpath:'._chart',

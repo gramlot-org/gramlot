@@ -38,7 +38,7 @@ class LibrarySourceTests(unittest.TestCase):
     def test_cdn_bootstrap_carries_the_source_and_the_integrity_of_the_cdn_modules(self):
         cdn = server()
         html = asyncio.run(cdn.open_page("/")).html
-        self.assertIn('<html data-gramlot-library-source="cdn">', html)
+        self.assertRegex(html, r'<html\b[^>]*\sdata-gramlot-library-source="cdn"(?=[\s>])')
         imports = json.loads(re.search(r'<script type="importmap"[^>]*>(.*?)</script>', html).group(1))
         modules = {entry["url"]: entry["integrity"] for entry in cdn.libraries.values()
                    if entry["url"] is not None and entry["format"] == "module"}
@@ -62,7 +62,7 @@ class LibrarySourceTests(unittest.TestCase):
 
     def test_local_bootstrap_names_no_cdn(self):
         html = asyncio.run(server(library_source="local").open_page("/")).html
-        self.assertIn('<html data-gramlot-library-source="local">', html)
+        self.assertRegex(html, r'<html\b[^>]*\sdata-gramlot-library-source="local"(?=[\s>])')
         self.assertNotIn("integrity", html)
         self.assertNotIn("jsdelivr", html)
 

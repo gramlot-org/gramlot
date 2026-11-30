@@ -211,7 +211,7 @@ test('drawer captions minimize by default; explicit and bound false keep them vi
     const {app,element}=await fixture((root,app)=>{
         app.data.setItem('minimize',false);
         const bc=root.borderContainer({id:'border',height:'400px'});
-        bc.contentPane({region:'left',drawer:true,drawer_label:'Filters',drawer_icon:'⌕'});
+        bc.contentPane({region:'left',drawer:true,drawer_label:'Filters',drawer_icon:'search'});
         bc.contentPane({region:'right',drawer:true,drawer_label:'Details',drawer_minimize:false});
         bc.contentPane({region:'bottom',drawer:true,drawer_label:'Output',drawer_minimize:'^minimize'});
         bc.contentPane({region:'center'});

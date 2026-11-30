@@ -230,10 +230,13 @@ Collection: layout. A border composition exposing top, bottom, left, right and c
 
 Shared contracts: [Border and frame regions](#gc-420-shared-regions).
 
-No additional component-specific parameters.
 
+| Parameters | Contract |
+| --- | --- |
+| `icon_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
 
-Child grammar: `contentPane`; parent grammar: `None`.
+Child grammar: `contentPane,menu`; parent grammar: `None`.
 
 Child parameters projected by the parent:
 
@@ -241,7 +244,7 @@ Child parameters projected by the parent:
 | --- | --- |
 | `detachable` | `{"default":false,"dtype":"B"}` |
 | `title` | `{"default":"","dtype":"T"}` |
-| `region` | `{"enum":["top","bottom","left","right","center"],"required":true,"unique":true}` |
+| `region` | `{"binding":"read","enum":["top","bottom","left","right","center"],"required":true}` |
 | `width, height` | `{}` |
 | `drawer_onclick` | `{"inline":["evt","show"]}` |
 

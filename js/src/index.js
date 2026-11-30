@@ -54,7 +54,7 @@ export {chatRender, chatSend, chatCompleted, chatReset, chatResize, chatPickAtta
 
 // Preserve fluent Source identity across separately prepared collection bundles.
 export {sourceTarget} from '@genrojs/builders';
-export {TreeStore, TreeStoreResolver, TreeStoreLogic} from './tree-store.js';
+export {treeStore, TreeStore, TreeStoreResolver, TreeStoreLogic} from './tree-store.js';
 export {UploadTarget} from './server/upload.js';
 
 export {VisualEditorLogic, visualEditorScope} from './visual-editor.js';
@@ -70,3 +70,7 @@ export {bundledCollections} from './bundled-collections.js';
 export {libraries, loadLibrary} from './libraries.js';
 // The random id of the runtime, for collections prepared outside this package.
 export {randomId} from './random-id.js';
+
+export {PageStore} from './server/page-store.js';
+
+export {ChatPane, ChatPageStore} from './server/chat.js';

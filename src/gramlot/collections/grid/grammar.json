@@ -402,6 +402,17 @@
               "default": false,
               "dtype": "B"
             },
+            "delrow": {
+              "default": null,
+              "dtype": "T",
+              "nullable": true
+            },
+            "delrow_label": {
+              "binding": "read",
+              "default": null,
+              "dtype": "T",
+              "nullable": true
+            },
             "filter": {
               "annotation": {
                 "kind": "type",
@@ -723,6 +734,46 @@
             "has_default": false,
             "kind": "keyword_only",
             "name": "rowMode",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "T",
+                  "kind": "dtype"
+                },
+                {
+                  "dtype": "NN",
+                  "kind": "dtype"
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "delrow",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "T",
+                  "kind": "dtype"
+                },
+                {
+                  "dtype": "NN",
+                  "kind": "dtype"
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "delrow_label",
             "role": "attribute"
           },
           {

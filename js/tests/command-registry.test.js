@@ -6,7 +6,7 @@ import {defineCollection} from '../src/components/registry.js';
 test('collection hook has identical isolated preparation and page semantics', () => {
     const collection = defineCollection({name:'documenti', components:[], registerCommands(gramlot) {
         const group = gramlot.commands.registerGroup('documenti', {author:'Project'});
-        group.register('save', {label:'Save', publish:'save', iconSrc:'/icons/save.svg'});
+        group.register('save', {label:'Save', publish:'save', icon:'/icons/save.svg'});
     }});
     const first = new CommandRegistry(), second = new CommandRegistry();
     collection.registerCommands({commands:first});
@@ -14,7 +14,7 @@ test('collection hook has identical isolated preparation and page semantics', ()
     collection.registerCommands({commands:second});
     assert.deepEqual(first.toDocument(), second.toDocument());
     assert.equal(first.get('documenti:save').publish, 'save');
-    assert.equal(first.toDocument().groups.documenti.commands.save.iconSrc,'/icons/save.svg');
+    assert.equal(first.toDocument().groups.documenti.commands.save.icon,'/icons/save.svg');
     assert.throws(() => collection.registerCommands({commands:first}), /Duplicate command namespace/);
 });
 

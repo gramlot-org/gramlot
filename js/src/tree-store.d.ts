@@ -1,8 +1,12 @@
 import {BagResolver} from '@genrojs/bag';
 import type {Bag, BagNode} from '@genrojs/bag';
-import type {SourceBagNode} from '@genrojs/builders';
+import type {SourceBag, SourceBagNode} from '@genrojs/builders';
 import type {Gramlot} from './gramlot.js';
 
+export function treeStore(parent: SourceBag | SourceBagNode, options: {
+    datapath: string; method: string; params?: Record<string, unknown>;
+    treeAttributes?: Record<string, unknown>; [key: string]: unknown;
+}): SourceBagNode;
 export class TreeStoreResolver extends BagResolver {
     constructor(options?: {readOnly?: boolean});
     bind(store: TreeStore, path: string): void;

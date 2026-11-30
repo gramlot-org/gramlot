@@ -16,6 +16,10 @@ export function chartSpatialOptions(view,type,first,second,fields,settings,domai
     const axisOptions=index=>({type:axes[index].numeric?'value':'category',name:[first,second][index],nameGap:35,
         ...(axes[index].numeric?(domains?{min:domains.dimensions[index].range[0],max:domains.dimensions[index].range[1]}:{}):{data:dimensions[index]}),
         ...(axes[index].date?{axisLabel:{formatter:value=>new Date(value).toISOString().slice(0,10)}}:{})});
+    const axisValue=(index,value)=>axes[index].date ? new Date(value).toISOString()
+        : axes[index].numeric ? value : dimensions[index][value];
+    const tooltip={renderMode:'richText',formatter:({seriesName,value:[x,y,z]})=>
+        `${first}: ${axisValue(0,x)}\n${second}: ${axisValue(1,y)}\n${seriesName}: ${z}`};
     const series=[];
     datasets.forEach((dataset,index)=>{
         const common={name:fields[index],type,itemStyle:{color:settings[index].color},lineStyle:{color:settings[index].color,width:3}};
@@ -35,6 +39,6 @@ export function chartSpatialOptions(view,type,first,second,fields,settings,domai
         } else series.push({...common,id:fields[index],symbolSize:9,data:mapped});
     });
     return {backgroundColor:'#fff',legend:{type:'scroll',left:12,right:12,bottom:10,data:fields},
-        tooltip:{renderMode:'richText'},xAxis3D:axisOptions(0),yAxis3D:axisOptions(1),zAxis3D:{type:'value',name:'Value',nameGap:40,...(domains?{min:domains.z[0],max:domains.z[1]}:{})},
+        tooltip,xAxis3D:axisOptions(0),yAxis3D:axisOptions(1),zAxis3D:{type:'value',name:'Value',nameGap:40,...(domains?{min:domains.z[0],max:domains.z[1]}:{})},
         grid3D:{top:8,bottom:64,height:null,left:16,right:16,width:null,boxWidth:100,boxDepth:80,viewControl:{projection:'perspective'}},series};
 }

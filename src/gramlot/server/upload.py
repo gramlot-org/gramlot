@@ -61,6 +61,9 @@ def _outcome(value):
     return value.copy()
 
 
+UPLOAD_BLOCK_SIZE = 256 * 1024
+
+
 class _Transfer:
     """Serialize operations on one target and retain its authoritative result.
 
@@ -101,34 +104,58 @@ class _Transfer:
         if not isinstance(chunk, bytes):
             raise TypeError("Upload chunks must be bytes")
         async with self._lock:
-            if self._state != "pending" or self._sealed:
-                raise RuntimeError("Upload is not writable")
-            if self._received + len(chunk) > self._size:
-                raise ValueError("Received bytes exceed the declared upload size")
-            try:
-                await _invoke(self._target.write, chunk)
-            except BaseException:
-                self._state = "uncertain"
-                self._sealed = True
-                if self._on_outcome is not None:
-                    self._on_outcome()
-                raise
-            self._received += len(chunk)
+            return await self._write(chunk)
+
+    async def _write(self, chunk):
+        if self._state != "pending" or self._sealed:
+            raise RuntimeError("Upload is not writable")
+        if self._received + len(chunk) > self._size:
+            raise ValueError("Received bytes exceed the declared upload size")
+        try:
+            await _invoke(self._target.write, chunk)
+        except BaseException:
+            self._state = "uncertain"
+            self._sealed = True
+            if self._on_outcome is not None:
+                self._on_outcome()
+            raise
+        self._received += len(chunk)
 
     async def finish(self):
         async with self._lock:
-            if self._state != "pending" or self._sealed:
-                raise RuntimeError("Upload cannot be finished")
-            if self._received != self._size:
-                raise ValueError("Received bytes do not match the declared upload size")
-            self._sealed = True
-            try:
-                return self._record(await _invoke(self._target.finish))
-            except BaseException:
-                self._state = "uncertain"
-                if self._on_outcome is not None:
-                    self._on_outcome()
-                raise
+            return await self._finish()
+
+    async def _finish(self):
+        if self._state != "pending" or self._sealed:
+            raise RuntimeError("Upload cannot be finished")
+        if self._received != self._size:
+            raise ValueError("Received bytes do not match the declared upload size")
+        self._sealed = True
+        try:
+            return self._record(await _invoke(self._target.finish))
+        except BaseException:
+            self._state = "uncertain"
+            if self._on_outcome is not None:
+                self._on_outcome()
+            raise
+
+    async def block(self, offset, chunk):
+        """Commit a complete HTTP or Worker block exactly once under the transfer lock."""
+        async with self._lock:
+            if type(offset) is not int or offset != self._received:
+                raise ValueError("Incorrect upload offset")
+            if not isinstance(chunk, bytes) or len(chunk) != min(UPLOAD_BLOCK_SIZE, self._size - offset):
+                raise ValueError("Incorrect upload block length")
+            await self._write(chunk)
+            if self._received == self._size:
+                return await self._finish()
+            return {"state": "pending", "offset": self._received}
+
+    async def checkpoint(self):
+        async with self._lock:
+            if self._state == "pending" and not self._sealed:
+                return {"state": "pending", "offset": self._received}
+        return await self.status()
 
     async def abort(self):
         async with self._lock:
@@ -155,7 +182,7 @@ class _Transfer:
 class _UploadRegistry:
     """Process-local transfer registry; caller performs page and rule checks.
 
-    Grants are single-use and deliberately separate from transfer identifiers.
+    Grants are transfer-scoped and deliberately separate from transfer identifiers.
     Callers must run ``expire`` and ``close_page`` on their lifecycle boundaries.
     """
 
@@ -209,11 +236,11 @@ class _UploadRegistry:
         import secrets
 
         record = self._record(transfer_id, page_id, owner)
-        if (record["started"] or self._clock() >= record["grant_expiry"]
+        if ((not record["started"] and self._clock() >= record["grant_expiry"])
+                or self._clock() >= record["expiry"] or record["token"] is None or record["transfer"]._sealed
                 or not isinstance(token, str) or not secrets.compare_digest(record["token"], token)):
             raise PermissionError("Upload authorization is invalid or expired")
         record["started"] = True
-        record["token"] = None
         record["expiry"] = self._clock() + self._retention
         return record["transfer"]
 

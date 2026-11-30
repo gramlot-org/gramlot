@@ -69,7 +69,7 @@ async function exported(t, format, mode = 'values') {
     f.gridNode._internal.gridCollectionView.applyColumnFilter('quantity', [1, 2]);
     await tick();
     await f.click(format);
-    for (let i = 0; i < 20 && !saved.length; i++) await tick();
+    await t.waitFor(() => assert.ok(saved.length > 0 || f.errors.length > 0), {timeout: 5000});
     assert.deepEqual(f.errors, []);
     assert.equal(saved.length, 1);
     return saved[0];

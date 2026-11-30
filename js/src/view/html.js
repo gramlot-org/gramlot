@@ -1,3 +1,4 @@
+import {bindIcons, renderIcon, projectIconAttributes} from '../icons.js';
 import {createLabelbox, projectLabelbox, labelboxStyle} from './labelbox.js';
 import {commandFrame, frameRecipient} from './menu-command.js';
 import {randomId} from '../random-id.js';
@@ -39,7 +40,8 @@ function domPropertyName(name) {
  * names and style arrive adapted by the renderers (GramlotHtmlRenderer, GramlotSvgRenderer).
  */
 export class HtmlElement {
-    constructor({format, metadataAttributes = [], invokeScript = null, callLogic = null, reportError = null, uploadContext = null} = {}) {
+    constructor({icons, format, metadataAttributes = [], invokeScript = null, callLogic = null, reportError = null, uploadContext = null} = {}) {
+        this.icons = icons;
         this.format = format;
         this.uploadContext = uploadContext;
         this.invokeScript = invokeScript;
@@ -115,6 +117,7 @@ export class HtmlElement {
         tag ??= defaultTag;
         const element = namespace === XHTML_NS
             ? document.createElement(tag) : document.createElementNS(namespace, tag);
+        bindIcons(element, this.icons);
         if (meta.gramlot_component && element.constructor.gramlotComponent?.tag !== tag) {
             throw new Error(`Component collection must be activated before rendering ${tag}`);
         }
@@ -280,10 +283,26 @@ export class HtmlElement {
             if (attrs.lbl_variant === 'card' && attrs.lbl_position == null) delete defaults.lbl_position;
             projectLabelbox(record.labelbox, {...defaults, ...attrs}, adapt);
         }
+        const iconAttributes = attrs;
         if (this.definition(node).meta.gramlot_component) {
             // A component reads its data and structure by address when it draws; the path of the
             // Data change that asked for the projection (null otherwise) tells it what changed.
             attrs = element.projectAttributes(attrs, adapt, change?.path ?? null);
+            const slot = element.shadowRoot?.querySelector('[iconslot=""]');
+            if (slot && Object.hasOwn(iconAttributes, 'icon')) {
+                renderIcon(element, slot, element.entryIcon ?? iconAttributes.icon);
+                attrs = {...attrs}; delete attrs.icon;
+            }
+        } else if (isHtml && !this.definition(node).meta.void && (attrs.icon != null || record.icon)) {
+            if (!record.icon) {
+                record.icon = element.ownerDocument.createElement("span");
+                record.icon.setAttribute("aria-hidden", "true");
+                record.icon.style.cssText = "display:inline-flex;vertical-align:middle;margin-inline-end:.35em";
+                element.prepend(record.icon);
+            }
+            renderIcon(element, record.icon, attrs.icon);
+            record.icon.hidden = !attrs.icon;
+            attrs = {...attrs}; delete attrs.icon;
         }
         if (record.labelbox) {
             attrs = Object.fromEntries(Object.entries(attrs).filter(([name]) =>
@@ -293,6 +312,7 @@ export class HtmlElement {
             record.presentationSlot = attrs.slot;
             delete attrs.slot;
         }
+        attrs = projectIconAttributes(iconAttributes, attrs, element.ownerDocument);
         attrs = Object.fromEntries(sourceAttributeItems({...attrs, ...renderAttributes}));
         const controlled = ControlAdapter.classFor(element, attrs) !== null;
         if (textValue === DEFAULT_TEXT) textValue = this.text(node);

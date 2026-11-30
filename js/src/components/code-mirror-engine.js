@@ -8,6 +8,8 @@ import {closeBrackets, closeBracketsKeymap, autocompletion, completionKeymap} fr
 import {setDiagnostics} from '@codemirror/lint';
 import {tags} from '@lezer/highlight';
 import {python} from '@codemirror/lang-python';
+import {gramlotHighlighting} from './code-mirror-gramlot.js';
+import {rust} from '@codemirror/lang-rust';
 import {javascript} from '@codemirror/lang-javascript';
 import {json} from '@codemirror/lang-json';
 import {html} from '@codemirror/lang-html';
@@ -17,7 +19,15 @@ import {markdown} from '@codemirror/lang-markdown';
 import {typst_lezer} from 'codemirror-lang-typst/lezer';
 import {sql} from '@codemirror/lang-sql';
 
-const languages = {text: () => [], python, javascript, typescript: () => javascript({typescript:true}), json, html, css, xml, markdown, sql, typst:typst_lezer};
+// Rust macro arguments are token trees. The parser classifies their bare names
+// as identifiers, including the component and attribute names inside gramlot!().
+const rustNames = syntaxHighlighting(HighlightStyle.define([
+    {tag:[tags.variableName, tags.propertyName], color:'var(--gramlot-editor-function, #5499cb)'},
+    {tag:[tags.typeName, tags.namespace], color:'light-dark(#65428c, #c9a6ee)'},
+    {tag:tags.macroName, color:'var(--gramlot-editor-keyword, #9677d9)', fontWeight:'bold'}
+]));
+const gramlotModes = {'gramlot-py':'python', 'gramlot-js':'javascript', 'gramlot-rs':'rust'};
+const languages = {text: () => [], python, rust: () => [rust(), rustNames], javascript, typescript: () => javascript({typescript:true}), json, html, css, xml, markdown, sql, typst:typst_lezer};
 const colors = syntaxHighlighting(HighlightStyle.define([
     {tag:[tags.keyword, tags.modifier], color:'var(--gramlot-editor-keyword, #9677d9)'},
     {tag:[tags.string, tags.regexp], color:'var(--gramlot-editor-string, #318f74)'},
@@ -37,8 +47,11 @@ const theme = EditorView.theme({
     '.cm-textfield, .cm-button': {color:'inherit', background:'var(--gramlot-field-background, Canvas)', borderColor:'var(--gramlot-border-control, GrayText)'},
     '.cm-search': {fontFamily:'system-ui', fontSize:'13px'}
 });
-function configuration(p) {
-    return [languages[p.language](), indentUnit.of(' '.repeat(p.indentUnit)),
+function configuration(host) {
+    const p = host.parameters;
+    const baseLanguage = gramlotModes[p.language];
+    return [languages[baseLanguage ?? p.language](),
+        baseLanguage ? gramlotHighlighting(host.componentBuilder, p.language) : [], indentUnit.of(' '.repeat(p.indentUnit)),
         EditorState.tabSize.of(p.indentUnit), EditorState.readOnly.of(Boolean(p.readonly || p.disabled)),
         EditorView.editable.of(!p.disabled), EditorView.contentAttributes.of({'aria-readonly':String(p.readonly), 'aria-disabled':String(p.disabled), tabindex:p.disabled ? '-1' : '0', 'aria-label':p.lbl || 'Code editor'}),
         p.lineNumbers ? lineNumbers() : [], p.lineWrapping ? EditorView.lineWrapping : [],
@@ -77,10 +90,10 @@ export function createEditor(host) {
             if (update.docChanged || update.transactions.some(transaction => transaction.reconfigured)) publishHistory();
         })];
     let projecting = false;
-    const state = doc => EditorState.create({doc, extensions:[options.of(configuration(host.parameters)), ...extensions]});
+    const state = doc => EditorState.create({doc, extensions:[options.of(configuration(host)), ...extensions]});
     const view = new EditorView({state:state(host.readControlValue()), parent:host.control, root:host.shadowRoot});
     return {view,
-        configure() {view.dispatch({effects:options.reconfigure(configuration(host.parameters))});},
+        configure() {view.dispatch({effects:options.reconfigure(configuration(host))});},
         replace(value) {
             const current = view.state.doc.toString();
             let from = 0, end = current.length, nextEnd = value.length;

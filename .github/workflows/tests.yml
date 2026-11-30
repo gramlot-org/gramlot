@@ -107,7 +107,8 @@ jobs:
         uses: codecov/codecov-action@v5
         with:
           use_oidc: true
-          files: gramlot/coverage-js/lcov.info
+          working-directory: gramlot
+          files: coverage-js/lcov.info
           flags: javascript
           disable_search: true
           fail_ci_if_error: false
@@ -116,7 +117,8 @@ jobs:
         uses: codecov/codecov-action@v5
         with:
           use_oidc: true
-          files: gramlot/coverage-python.xml
+          working-directory: gramlot
+          files: coverage-python.xml
           flags: python
           disable_search: true
           fail_ci_if_error: false

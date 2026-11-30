@@ -58,7 +58,7 @@ components require separate approval.
 - **5.3** DB areas: `common` contracts/behavior; `fake` controlled contract checks;
   `genropy` and `sqlalchemy` implementations. SQLite is a SQLAlchemy backend.
 - **5.4** Capabilities: required minimum / common optional / implementation-specific.
-  Common support implies no extensions; `auxColumns` is GenroPy-specific.
+  The Asqueel selector resolves model relation paths in `auxColumns`.
 - **5.5** Selector delegates through server integration to shared DB policy and
   backend access. Standard dbSelect: prefix then containment, both case modes;
   detailed contracts specify parameters/results.
@@ -75,6 +75,10 @@ configure and try Gramlot:
 - `gramlot-js-server` serves JavaScript pages: `@gramlot/gramlot-js-server`
   (Node.js and Bun), `@gramlot/gramlot-serverless` (browser/Worker standalone,
   without a server) and `@gramlot/create` (new projects).
+- The local candidate also includes `gramlot-rust-server`. Its `run-gallery`
+  launcher builds Rust pages with Cargo and serves them with the shared browser
+  runtime and styles. The three local Docker gallery images and their PostgreSQL
+  fixture are documented in `gramlot-examples/deploy/galleries/local/README.md`.
 
 The general example pages and their gallery are in `gramlot-examples`; bounded
 interactive documentation examples stay with their guides. Each environment

@@ -2182,13 +2182,7 @@ compact toolbar and + for files/images, and confirms “Anche PDF” to draft Da
 attachments, preview/removal and server reading. ChatPane keeps its Source frames;
 chatResize sizes the editor/composer in shared core behavior. chatPickAttachments,
 chatRenderAttachments and chatRemoveAttachment follow existing Logic delegation.
-Draft attachments is a Bag keyed a_<randomId>; each value is a Bag with name,
-mediaType, size and base64 data. The request snapshots that Bag. request_attachments
-is the request-scoped Python hook property. Core validates formats/size and renders
-user attachment Source; application PageStore translates to provider content.
-Accepted formats are PNG/JPEG/WebP, PDF and UTF-8 text/code. Limits are five files,
-2 MiB per binary file, 1 MiB per text file and 4 MiB total per request. Only explicit
-selection reads files, no upload endpoint or file persistence is introduced.
+Draft attachments is a Bag keyed a_<randomId>. Each value holds ref, name, mediaType and size, plus url for images. The request snapshots those references. The registered operation is chat_files.receive. The page and owner authorize reads at /gramlot/attachment/{pageId}/{ref}. The underlying binary channel and X-Gramlot-Upload-Offset are defined in GC-230. The 2026-11-29 confirmed protocol supersedes inline base64 and the original byte ceilings. The chat accepts up to five files.
 composerHeight and picking are ordinary presentation Data. data-chat-composer,
 data-chat-top and data-chat-toolbar are internal geometry markers for the shared
 ResizeObserver, not application DOM behavior or business state.
@@ -2509,6 +2503,8 @@ Editable image component — 2026-11-01: `imageUploader` / `ImageUploader` / `gr
 
 
 Uploader shared context — 2026-11-01: `contextPath` follows existing `storepath`/`selectedPath` datapath vocabulary for the optional application-provided context Bag; `context` names its mapping in upload preparation metadata. `fields` remains the per-file metadata mapping.
+
+Uploader drop zone — 2026-11-30, issue #117: `caption` replaces the lead line and `maxBytes` declares the per-file client size hint and limit in bytes, using the existing upload target name. Both accept read bindings. Server limits remain authoritative.
 
 
 Image camera acquisition — 2026-11-01: the image uploader reuses `gramlot.device.camera?capture`, the existing camera capability, photo `url` and status/error names; no second provider API or camera parameter is introduced. The visible action is “Take photo”.
@@ -3430,3 +3426,21 @@ Owner confirmed “tab bar ok” and “ok” to the IndexPage trial using
 `tabMode="tabBar"`. The presentation element follows the layout tag convention,
 `<gramlot-tab-bar>`. Pages author the existing `tabContainer` and its
 `contentPane` children. Selection and closure use their existing contract.
+
+Tree section presentation uses the Bag node attribute `section`, following the existing per-node flags `loop` and `category`. A section branch displays its children under a caption, with the original tree selection and paths.
+
+<a id="gc-225-expand-in-bar"></a>
+
+### Toolbar submenu expansion — 2026-11-29
+
+Owner confirmed the lower-camel-case menuline parameter `expandInBar`. Its finite numeric value orders the transition from inline children to the ordinary submenu opener. The private presentation markers `data-menu-expanded` (line) and `data-menu-inline` (submenu) follow the existing menu layout marker convention.
+
+<a id="gc-225-toolbar-appearance"></a>
+
+### Toolbar appearance and placement — 2026-11-29
+
+The owner approved iconColor and iconOpacity on the frame, menu and occurrence, and badge and badge_color following tab metadata. showTooltip is a menu visibility flag. Existing tooltip, labelPosition, region, menuline and spacer describe hover text, labels, placement, dividers and spacing. A direct frame menu uses region as a read binding.
+
+Range presentation, 2026-11-29. Owner: “rendi opzionali sia lo stile sottile sia il valore sulla manopola”. HorizontalSlider and VerticalSlider share the read-bound booleans `thin` and `showValue`, both initially false. The latter follows the existing showTooltip visibility convention. A menu line may bind its existing caption to the scale displayed by a zoom command.
+
+Input range views, 2026-11-29. Owner confirmed the rotary knob trial and requested “uno slider che pero usi le stelline come da valutazione”. Use `knob` / `gramlot-knob` and `starRating` / `gramlot-star-rating`, in the inputs collection. Both use the existing numeric value and live binding contract.

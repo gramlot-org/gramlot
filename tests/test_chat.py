@@ -117,15 +117,15 @@ def test_same_text_can_be_sent_twice_but_completed_request_is_not_replayed():
 
 def test_attachment_validation_and_scoped_hook():
     import base64
-    from gramlot.page.chat import validate_attachments
     class Reader(ChatPageStore):
         def process_message(self, text):
             return self.request_attachments.nodes[0].value.get_item('name')
     payload = b'Hello attachment'
-    files = Bag(dict(a_one=Bag(dict(name='note.txt', mediaType='text/plain', size=len(payload),
-                                   data=base64.b64encode(payload).decode()))))
     instance, _ = store(Reader)
     try:
+        target = instance.attachments.receive(dict(name='note.txt', mediaType='text/plain', size=len(payload)))
+        target.write(payload)
+        files = Bag(dict(a_one=Bag(target.finish()['result'])))
         instance.change('client', dict(path='main.request', evt='upd_value', attr={},
             value=Bag(dict(id='file', action='send', text='', attachments=files))))
         assert instance.data.get_item('chats.main.response.accepted') is True
@@ -133,10 +133,6 @@ def test_attachment_validation_and_scoped_hook():
         assert isinstance(instance.data.get_item('chats.main.messages').nodes[0].value, type(GramlotBuilder().source))
         with pytest.raises(RuntimeError):
             _ = instance.request_attachments
-        files.set_item('a_one.size', 100)
-        with pytest.raises(ValueError): validate_attachments(files)
-        files.set_item('a_one.size', len(payload));files.set_item('a_one.mediaType', 'application/pdf')
-        with pytest.raises(ValueError): validate_attachments(files)
     finally: instance.close()
 
 
@@ -155,6 +151,13 @@ def test_invalid_attachments_never_enter_processing(name,media,payload):
             return text
     instance,_=store(Reader)
     try:
+        with pytest.raises((ValueError, UnicodeError)):
+            target = instance.attachments.receive(dict(name=name,mediaType=media,size=len(payload)))
+            try:
+                target.write(payload)
+                target.finish()
+            finally:
+                target.abort()
         files=Bag(dict(a_one=Bag(dict(name=name,mediaType=media,size=len(payload),data=base64.b64encode(payload).decode()))))
         instance.change('client',dict(path='main.request',evt='upd_value',attr={},value=Bag(dict(id='bad',action='send',text='Read',attachments=files))))
         assert instance.data.get_item('chats.main.response.accepted') is False

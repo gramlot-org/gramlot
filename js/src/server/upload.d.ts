@@ -13,6 +13,8 @@ export type UploadOutcome = {state: 'completed'; result: unknown} | {state: 'uns
 export class UploadTransfer {
     constructor(target: UploadTarget, size: number);
     readonly size: number;
+    block(offset: number, chunk: Uint8Array): Promise<UploadOutcome | {state:'pending'; offset:number}>;
+    checkpoint(): Promise<UploadOutcome | {state:'pending'; offset:number}>;
     write(chunk: Uint8Array): Promise<void>;
     finish(): Promise<UploadOutcome>;
     abort(): Promise<UploadOutcome>;

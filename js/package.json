@@ -1,6 +1,6 @@
 {
   "name": "@gramlot/gramlot",
-  "version": "0.3.41",
+  "version": "0.4.0",
   "description": "Declarative HTML/SVG interfaces with live data binding, authored in JavaScript or Python.",
   "license": "Apache-2.0",
   "repository": {
@@ -24,6 +24,7 @@
     "@codemirror/lang-json": "^6.0.2",
     "@codemirror/lang-markdown": "^6.5.2",
     "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/lang-rust": "^6.0.2",
     "@codemirror/lang-sql": "^6.10.0",
     "@codemirror/lang-xml": "^6.1.0",
     "@codemirror/language": "^6.13.1",
@@ -72,6 +73,7 @@
     "./build-plugins": "./src/build-plugins.js",
     "./markdown": "./src/markdown.js",
     "./page": "./src/server/page.js",
+    "./db": "./src/server/database-selectors.js",
     "./gramlot-server": "./src/server/gramlot-server.js",
     "./themes/*": "./themes/*",
     "./assets/branding/*": "./assets/branding/*",

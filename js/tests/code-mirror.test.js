@@ -137,9 +137,11 @@ test('detachable tab retains Source, editor, selection, Undo and live bindings t
         const tabs = document.getElementById('tabs'), pane = document.getElementById('code-pane');
         const originalParent = pane.parentNode, editorParent = host.parentNode, view = host.editor.view;
         const source = app.src.renderer.elements.get(pane).node;
+        const detach = () => tabs.shadowRoot.querySelector('[role=tab][aria-label="Code"]').dispatchEvent(
+            new window.KeyboardEvent('keydown', {key:'Enter', shiftKey:true}));
         view.dispatch({changes:{from:0,insert:'# edit\n'},selection:{anchor:7}});
         for (let cycle=0; cycle<3; cycle++) {
-            tabs.shadowRoot.querySelector('[aria-label="Detach Code"]').click(); await settle();
+            detach(); await settle();
             const floating = tabs.shadowRoot.querySelector('dialog[open]');
             assert.ok(floating);
             assert.equal(host.editor.view, view);
@@ -152,13 +154,13 @@ test('detachable tab retains Source, editor, selection, Undo and live bindings t
             assert.equal(tabs.shadowRoot.querySelector('[aria-selected=true]').textContent,'Code');
             assert.equal(host.editor.view,view); assert.equal(undoDepth(view.state),1);
         }
-        tabs.shadowRoot.querySelector('[aria-label="Detach Code"]').click(); await settle();
+        detach(); await settle();
         undo(view); assert.match(app.data.getItem('document.content'),/^def/);
         app.data.setItem('document.content','from server');
         assert.equal(view.state.doc.toString(),'from server');
         tabs.shadowRoot.querySelector('[aria-label="Close window"]').click(); await settle();
         assert.equal(host.editor.view,view); assert.equal(view.state.doc.toString(),'from server');
-        tabs.shadowRoot.querySelector('[aria-label="Detach Code"]').click(); await settle();
+        detach(); await settle();
         tabs.remove(); await settle();
         assert.equal(tabs.shadowRoot.querySelector('dialog'),null);
         assert.equal(host.editor,null);
@@ -193,4 +195,28 @@ test('Data updates retain CodeMirror state fields, selection and configuration',
     assert.equal(view.contentDOM.classList.contains('cm-lineWrapping'),false);
     assert.equal(host.undo(),true);assert.equal(app.data.getItem('document.content'),before);
     stop();
+});
+
+test('Gramlot modes mark collection calls and their own attributes, preserving strings and other calls', async () => {
+    const cases = [
+        ['gramlot-py', 'other.textBoxArea(rows=4, missing=2)\nother.unknown(rows=3)\ncaption = ".textBoxArea(rows=4)"'],
+        ['gramlot-js', 'other.textBoxArea({rows:4, missing:2, value:{rows:0}}); other.unknown({rows:3}); ".textBoxArea(rows=4)";'],
+        ['gramlot-rs', 'fn main(){ form.textBoxArea(kw! {rows: 4, missing: 2, value: nested!(rows: 0)}); other.unknown(kw! {rows:3}); let s = "textBoxArea"; }']
+    ];
+    const {host,app} = fixture((root,app) => {
+        app.data.setItem('mode', 'text');
+        base(root,{language:'^mode'});
+    });
+    await host.ready;
+    const marked = role => [...host.control.querySelectorAll('.cm-gramlot-'+role)].map(el => el.textContent);
+    try {
+        for (const [mode, source] of cases) {
+            app.data.setItem('document.content',source);
+            app.data.setItem('mode',mode);
+            assert.deepEqual(marked('component'), ['textBoxArea'], mode);
+            assert.deepEqual(marked('attribute'), mode === 'gramlot-py' ? ['rows'] : ['rows','value'], mode);
+            app.data.setItem('mode','text');
+            assert.deepEqual(marked('component'), []);
+        }
+    } finally { host.remove(); }
 });

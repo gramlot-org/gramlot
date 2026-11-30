@@ -124,7 +124,9 @@ print(b.to_tytx())
     assert.equal(secondDoc.getItem('saved'),'second = 2');
 
     const tabs = app.src.renderer.records.get(tabsSource).element;
-    tabs.shadowRoot.querySelector('[aria-label="Detach one"]').click();
+    const selectedTab = tabs.shadowRoot.querySelector('[role=tab][aria-selected=true]');
+    assert.equal(selectedTab.textContent, 'one');
+    selectedTab.dispatchEvent(new window.KeyboardEvent('keydown', {key:'Enter', shiftKey:true}));
     await settle();
     assert.ok(tabs.shadowRoot.querySelector('dialog[open]'));
     assert.equal(tabsSource.value.getNode('one'),firstPanel);

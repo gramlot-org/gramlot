@@ -7,25 +7,23 @@
     "grid": {
       "commands": {
         "addrow": {
-          "icon": "+",
-          "label": "Add row",
+          "label": "New row",
           "publish": "addrow",
           "tooltip": "Add a row"
         },
         "delrow": {
-          "icon": "−",
           "label": "Delete",
           "publish": "delrow",
           "tooltip": "Delete the selected rows"
         },
         "duprow": {
-          "icon": "⧉",
+          "icon": "duplicate",
           "label": "Duplicate",
           "publish": "duprow",
           "tooltip": "Duplicate the selected rows"
         },
         "export": {
-          "icon": "⇩",
+          "icon": "download",
           "label": "Export",
           "publish": "export",
           "tooltip": "Export the visible rows"
@@ -36,7 +34,7 @@
           "tooltip": "Show or hide the row numbers"
         },
         "printRows": {
-          "icon": "⎙",
+          "icon": "print",
           "label": "Print",
           "publish": "printRows",
           "tooltip": "Print the visible rows"

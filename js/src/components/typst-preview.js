@@ -16,9 +16,9 @@ function PreviewElement(HTMLElement){
             const style=doc.createElement('style');
             style.textContent=`:host{display:block;height:100%;min-height:0;color:var(--gramlot-ink,CanvasText)}
                 .preview{display:flex;flex-direction:column;height:100%;background:var(--gramlot-surface-subtle,Canvas)}
-                .tools{display:flex;gap:16px;align-items:center;padding:8px 12px;font:inherit}
-                a{color:var(--gramlot-brand-blue,LinkText);border-radius:var(--gramlot-radius-sm,4px);padding:4px 8px;text-decoration:none;white-space:nowrap}
-                a:hover{background:var(--gramlot-selected-background,Highlight)}
+                .tools{display:flex;gap:16px;align-items:center;padding:8px 12px;font:inherit;background:var(--gramlot-surface,Canvas)}
+                a{color:var(--gramlot-action,LinkText);border-radius:var(--gramlot-radius-sm,4px);padding:4px 8px;text-decoration:underline;white-space:nowrap}
+                a[href]:hover{color:var(--gramlot-action-hover,LinkText);background:var(--gramlot-selected,Canvas)}
                 a:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight)}
                 a[aria-disabled=true]{opacity:.45;pointer-events:none}
                 .status{white-space:pre-wrap;font-size:.9em;overflow:auto;max-height:8em}

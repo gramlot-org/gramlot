@@ -37,7 +37,7 @@ export class AskDialog {
     }
 
     /** Show the dialog of `specification`; resolves with the values of its fields, or null when cancelled. */
-    show(binding, specification, parameters, title = 'Parameters') {
+    show(binding, specification, parameters, title = 'Parameters', {interpolate = false} = {}) {
         const spec = typeof specification === 'string' ? {msg: specification, title} : specification;
         if (!spec || typeof spec !== 'object' || Array.isArray(spec)) throw new TypeError('ask requires text or a parameter description');
         for (const key of Object.keys(spec)) {
@@ -86,8 +86,22 @@ export class AskDialog {
                     connect_oncancel: `${group}.cancel`, connect_onclose: `${group}.cancel`,
                     class: 'gramlot-ask', 'aria-labelledby': `${id}_title`,
                     style: 'border:1px solid #aab4c2;border-radius:8px;padding:16px;max-width:32rem;width:calc(100% - 48px);font:inherit;'});
-                dialog.h2(spec.title ?? title, {id: `${id}_title`, style: 'font-size:1.1em;margin:0 0 12px;'});
-                if (spec.msg) dialog.p(spec.msg);
+                const dialogText = (key, text) => {
+                    if (!interpolate || typeof text !== 'string' || /^[=^]/.test(text)) return text;
+                    let substituted = false;
+                    const formatted = text.replace(/\{([A-Za-z_]\w*)\}/g, (token, name) => {
+                        if (!Object.hasOwn(parameters, name)) return token;
+                        substituted = true;
+                        return String(parameters[name] ?? '');
+                    });
+                    if (!substituted) return text;
+                    // Bind the result as Data so argument values are always displayed as text.
+                    const path = `.ask-text.${key}`;
+                    app.data.setItem(id + path, formatted);
+                    return '^' + path;
+                };
+                dialog.h2(dialogText('title', spec.title ?? title), {id: `${id}_title`, style: 'font-size:1.1em;margin:0 0 12px;'});
+                if (spec.msg) dialog.p(dialogText('msg', spec.msg));
                 const form = dialog.form({request: id, connect_onsubmit: `${group}.confirm`});
                 for (const field of fields) {
                     form.dataSetter({destination_path: `.${field.name}`,

@@ -182,7 +182,7 @@ export class Provider {
         const ask = node.getAttr('_ask');
         const askDialog = this.binding.runtime.askDialog;
         if (ask && !trigger.askDone && askDialog.required(this.binding, ask, kwargs, '_ask')) {
-            return askDialog.show(this.binding, ask, kwargs, node.getAttr('_ask_title') ?? 'Warning').then(result => {
+            return askDialog.show(this.binding, ask, kwargs, node.getAttr('_ask_title') ?? 'Warning', {interpolate: true}).then(result => {
                 if (this.binding.closed) return;
                 if (result === null) {
                     const cancel = node.getAttr('_ask_onCancel');

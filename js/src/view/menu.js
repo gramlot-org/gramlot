@@ -2,9 +2,10 @@
 import {Bag} from '@genrojs/bag';
 import {SourceBag, sourceTarget} from '@genrojs/builders';
 import {toTytx} from '@genrojs/tytx';
+import {resolverMenuLines} from '../builder/source.js';
 import {RpcResolver} from '../binding/rpc-resolver.js';
 
-const ENTRY_FIELDS=new Set(['kind','command','caption','icon','iconSrc','tooltip','disabled','hidden','checked','favorite','parameters','resolver','cacheTime','sync']);
+const ENTRY_FIELDS=new Set(['kind','command','caption','icon','tooltip','disabled','hidden','checked','favorite','parameters','resolver','cacheTime','sync']);
 function entries(bag,ancestors=new Set()) {
     if (!(bag instanceof Bag) || ancestors.has(bag)) throw new TypeError('Menu resolver must return an acyclic Bag');
     const parents=new Set([...ancestors,bag]);
@@ -36,8 +37,13 @@ function project(menu,records) {
         let node=menu.value instanceof SourceBag?menu.value.getNodes().find(node=>node.label===item.label):null;
         const wasSubmenu=node?.value instanceof SourceBag;
         if(node && (wasSubmenu!==(kind==='submenu') || (node.value==='-')!==(kind==='separator'))){menu.value.popNode(node.label);node=null;}
-        if(!node)node=sourceTarget(handle.menuline(value,{...attrs,node_label:item.label}));
-        else {
+        if(!node) {
+            const {caption, ...fields} = attrs;
+            node = sourceTarget(handle.menuline(value, {...fields, node_label:item.label}));
+            resolverMenuLines.add(node);
+            if (caption != null) node.setAttr({caption});
+        } else {
+            resolverMenuLines.add(node);
             const previous=Object.keys(node.attr).filter(key=>ENTRY_FIELDS.has(key)&&!Object.hasOwn(attrs,key));
             node.setAttr({...Object.fromEntries(previous.map(key=>[key,null])),...attrs});
         }

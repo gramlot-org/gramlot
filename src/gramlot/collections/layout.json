@@ -1432,7 +1432,7 @@
     },
     "framePane": {
       "doc": null,
-      "sub_tags": "contentPane",
+      "sub_tags": "contentPane,menu",
       "parent_tags": null,
       "inherits_from": null,
       "ns": null,
@@ -1482,6 +1482,60 @@
             "default": false
           },
           {
+            "name": "icon_color",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "icon_opacity",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "R"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -1511,6 +1565,16 @@
               "dtype": "B",
               "default": false,
               "binding": "read"
+            },
+            "icon_color": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read"
+            },
+            "icon_opacity": {
+              "dtype": "R",
+              "nullable": true,
+              "binding": "read"
             }
           },
           "presentationDefaults": [],
@@ -1534,7 +1598,7 @@
                 "right",
                 "center"
               ],
-              "unique": true
+              "binding": "read"
             },
             "width": {},
             "height": {},

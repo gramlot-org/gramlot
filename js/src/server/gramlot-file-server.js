@@ -12,7 +12,7 @@ import {basename, dirname, extname, join, relative, resolve, sep} from 'node:pat
 import {pathToFileURL} from 'node:url';
 import {gramlotDev} from './assets.js';
 import {fileBelow, inside, realFile} from './files.js';
-import {Page} from './page.js';
+import {Page, PageStore} from './page.js';
 import {GramlotServer, PageNotFound} from './gramlot-server.js';
 import {InvalidResourceName, SEGMENT, parseRequires} from './resources.js';
 
@@ -82,6 +82,11 @@ export class GramlotFileServer extends GramlotServer {
 
     async resolvePage(path) {
         return (await import(await this._moduleUrl(await this.locatePage(path)))).Page;
+    }
+
+    async resolvePageStore(PageClass, path) {
+        const module = await import(await this._moduleUrl(await this.locatePage(path)));
+        return Object.hasOwn(module, 'PageStore') ? module.PageStore : PageStore;
     }
 
     /** Import route-eligible page modules at startup, without calling their methods. */

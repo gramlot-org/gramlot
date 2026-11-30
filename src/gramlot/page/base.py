@@ -1,6 +1,8 @@
 """Base page contract and explicitly exposed Source methods and endpoints."""
 
 import re
+import json
+from importlib.resources import files
 from inspect import isfunction
 
 from .builder import GramlotBuilder
@@ -60,6 +62,20 @@ def terminal_methods(page_class):
 
 
 class Page(_PageDatabases):
+    def addIcon(self, name, asset):
+        """Register a page-local icon name for an image asset."""
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", name):
+            raise ValueError(f"Invalid icon name: {name}")
+        standard = json.loads(files("gramlot.page").joinpath("index_icons.json").read_text())
+        icons = self.__dict__.setdefault("_icons", {})
+        if name in standard or name in icons:
+            raise ValueError(f"Duplicate icon: {name}")
+        if not isinstance(asset, str) or not asset or asset != asset.strip() or not (
+            re.match(r"^(?:https?:|data:image/|blob:)", asset, re.I) or
+            (not re.match(r"^[a-z][a-z0-9+.-]*:", asset, re.I) and re.search(r"[/.]", asset))):
+            raise ValueError(f"Invalid icon asset: {asset}")
+        icons[name] = asset
+
     gramlots = ()
     title = "Gramlot"
     devices = ()

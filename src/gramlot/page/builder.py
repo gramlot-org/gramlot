@@ -157,8 +157,8 @@ class GramlotBuilder(HtmlBuilder):
 
     @container
     def frameGrid(self, parent, *, storepath, rowMode, structpath=None, searchOn=False, searchHelp=False, chart=False,
-                  export=False, printRows=False, advancedTools=False, addrow=False, addrow_defaults=None,
-                  duprow=False, delrow=False, gridsemaphore=False, **attrs):
+                  export=False, printRows=False, advancedTools=False, addrow=False, addrow_defaults=None, addrow_label=None,
+                  duprow=False, delrow=False, delrow_label=None, gridsemaphore=False, **attrs):
         """Compose a real framePane with one central, command-target grid."""
         for tag in ("framePane", "grid"):
             if self.schema_tag(tag) is None:
@@ -182,9 +182,11 @@ class GramlotBuilder(HtmlBuilder):
             raise ValueError("chart_* options require chart")
         export_formats = self._frame_grid_export_formats(export)
         for name, value in (("printRows", printRows), ("advancedTools", advancedTools),
-                            ("addrow", addrow), ("duprow", duprow), ("delrow", delrow), ("gridsemaphore", gridsemaphore)):
+                            ("addrow", addrow), ("duprow", duprow), ("gridsemaphore", gridsemaphore)):
             if type(value) is not bool:
                 raise ValueError(f"frameGrid {name} requires a boolean")
+        if type(delrow) is not bool and delrow != "row":
+            raise ValueError("frameGrid delrow requires a boolean or row")
         if addrow_defaults is not None and (not addrow or type(addrow_defaults) is not dict):
             raise ValueError("addrow_defaults requires addrow and a mapping")
         if gridsemaphore:
@@ -197,6 +199,10 @@ class GramlotBuilder(HtmlBuilder):
         selected = {"selectedId": "^.selectedId"} if attrs.get("datapath") else {}
         grid_attrs = {**dict(storepath=storepath, rowMode=rowMode, node_label="grid",
                              frameTarget=True, height="100%", width="100%"), **selected, **routed}
+        if delrow == "row":
+            grid_attrs["delrow"] = "row"
+            if delrow_label is not None:
+                grid_attrs["delrow_label"] = delrow_label
         if chart is not False:
             grid_attrs["nodeId"] = uuid4().hex
         if structpath is not None:
@@ -211,14 +217,16 @@ class GramlotBuilder(HtmlBuilder):
         if searchOn is not False:
             bar.menuline(group=True, node_label="search", **{"class": "gramlot-grid-search"}).searchBox(searchOn=searchOn, searchHelp=searchHelp)
         if addrow:
-            bar.menuline(command="grid:addrow", node_label="addrow",
+            bar.menuline(command="grid:addrow", node_label="addrow", **{"class": "button--standard"},
+                         **({"caption": addrow_label} if addrow_label is not None else {}),
                          **({"parameters": {"defaults": addrow_defaults}} if addrow_defaults is not None else {}))
         if duprow:
             bar.menuline(command="grid:duprow", node_label="duprow")
-        if delrow:
-            bar.menuline(command="grid:delrow", node_label="delrow")
+        if delrow is True:
+            bar.menuline(command="grid:delrow", node_label="delrow", disabled=True, **{"class": "button--standard"},
+                         **({"caption": delrow_label} if delrow_label is not None else {}))
         def export_menu(parent):
-            menu = parent.menuline(caption="Export", icon="⇩", labelPosition="tooltip", node_label="export").menu()
+            menu = parent.menuline(caption="Export", icon="download", labelPosition="tooltip", node_label="export").menu()
             for name in export_formats:
                 menu.menuline(command="grid:export", caption=EXPORT_FORMATS[name], parameters={"format": name}, node_label=name)
         if export_formats:
@@ -226,7 +234,7 @@ class GramlotBuilder(HtmlBuilder):
         if printRows:
             bar.menuline(command="grid:printRows", node_label="printRows")
         if advancedTools:
-            tools = bar.menuline(caption="Advanced tools", icon="…", labelPosition="tooltip", node_label="advancedTools").menu()
+            tools = bar.menuline(caption="Advanced tools", icon="list", labelPosition="tooltip", node_label="advancedTools").menu()
             tools.menuline(command="grid:lineNumbers", node_label="lineNumbers")
             if export_formats:
                 export_menu(tools)
@@ -235,7 +243,7 @@ class GramlotBuilder(HtmlBuilder):
         if gridsemaphore:
             bar.menuline(group=True, node_label="semaphore").editingStatus()
         if chart is not False:
-            bar.menuline(caption="Chart", icon="▥", labelPosition="tooltip", node_label="chart", action="this.SET('._chart.open',true)")
+            bar.menuline(caption="Chart", icon="chart", labelPosition="tooltip", node_label="chart", action="this.SET('._chart.open',true)")
             window = frame.center.floatingPane(title="Chart", open="^._chart.open", width="820px", height="560px",
                                         movable=True, resizable=True, maximizable=True, node_label="chartWindow")
             window.frame.center.chartPane(storepath=storepath, rowMode=rowMode, gridId=grid_attrs["nodeId"],

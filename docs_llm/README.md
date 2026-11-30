@@ -1,5 +1,7 @@
 # Documentation map
 
+For an LLM authoring a page, start with the [Gramlot authoring guide](public/095-writing-pages.md).
+
 ## For application developers
 
 [Manual home](public/index.md), [complete widget reference](public/345-widget-reference.md),

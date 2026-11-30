@@ -56,6 +56,8 @@ try{
         for (const side of ['left','right','top','bottom']) {
             const vertical=['left','right'].includes(side), separator=sep(side), drawer=separator.locator('button');
             const line=await separator.boundingBox(), grip=await drawer.boundingBox();
+            await expectStyle(drawer, 'cursor', 'pointer');
+            await expectStyle(separator, 'cursor', vertical ? 'col-resize' : 'row-resize');
             assert.equal(line[vertical?'width':'height'],1, `${engine} thin ${side} separator`);
             assert.equal(grip[vertical?'width':'height'],6, `${engine} discreet ${side} drawer`);
             assert.equal(grip[vertical?'height':'width'],40);
@@ -184,6 +186,19 @@ try{
         await expectStyle(reveal, 'maxWidth', '24px');
         await expectStyle(content, 'opacity', '1');
         assert.deepEqual(await size('right'),beforeReveal,'revealing the label leaves region geometry unchanged');
+        const captionBox=await caption.boundingBox();
+        const labelPoint={x:captionBox.x+captionBox.width/2,y:captionBox.y+captionBox.height/2};
+        await page.mouse.move(labelPoint.x,labelPoint.y);
+        const hit=async (locator,point)=>locator.evaluate((el,{x,y})=>{
+            const target=el.getRootNode().elementFromPoint(x,y);
+            return {matched:target===el,cursor:getComputedStyle(target).cursor};
+        },point);
+        assert.deepEqual(await hit(reveal,labelPoint),{matched:true,cursor:'pointer'},'Details text is a clickable grip');
+        const dividerBox=await sep('right').boundingBox();
+        const dividerPoint={x:dividerBox.x+dividerBox.width/2,y:dividerBox.y+10};
+        await page.mouse.move(dividerPoint.x,dividerPoint.y);
+        assert.deepEqual(await hit(sep('right'),dividerPoint),{matched:true,cursor:'col-resize'},'bare splitter retains resize cursor');
+
         await page.mouse.move(0,0);await reveal.focus();await page.keyboard.press('ArrowRight');
         await expectStyle(content, 'opacity', '1');
         await page.locator('#draft input').focus();

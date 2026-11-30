@@ -17,12 +17,12 @@ let excelEngine = null;
 
 /** Grid toolbar commands of the `grid` namespace, delivered to the frame's target grid by publication. */
 export const GRID_COMMANDS = Object.freeze({
-    export: {label:'Export', publish:'export', icon:'⇩', tooltip:'Export the visible rows'},
-    printRows: {label:'Print', publish:'printRows', icon:'⎙', tooltip:'Print the visible rows'},
+    export: {label:'Export', publish:'export', icon:'download', tooltip:'Export the visible rows'},
+    printRows: {label:'Print', publish:'printRows', icon:'print', tooltip:'Print the visible rows'},
     lineNumbers: {label:'Line numbers', publish:'lineNumbers', tooltip:'Show or hide the row numbers'},
-    addrow: {label:'Add row', publish:'addrow', icon:'+', tooltip:'Add a row'},
-    duprow: {label:'Duplicate', publish:'duprow', icon:'⧉', tooltip:'Duplicate the selected rows'},
-    delrow: {label:'Delete', publish:'delrow', icon:'−', tooltip:'Delete the selected rows'},
+    addrow: {label:'New row', publish:'addrow', tooltip:'Add a row'},
+    duprow: {label:'Duplicate', publish:'duprow', icon:'duplicate', tooltip:'Duplicate the selected rows'},
+    delrow: {label:'Delete', publish:'delrow', tooltip:'Delete the selected rows'},
 });
 
 // Commands that change rows: they require at least one editable column.
@@ -33,7 +33,13 @@ const SELECTION_COMMANDS = new Set(['grid:duprow', 'grid:delrow']);
 /** Register the grid command group on one Gramlot page. */
 export function registerGridCommands(gramlot) {
     const group = gramlot.commands.registerGroup('grid', {description:'Grid toolbar tools'});
-    for (const [name, definition] of Object.entries(GRID_COMMANDS)) group.register(name, definition);
+    const italian = gramlot.locale?.split('-')[0].toLowerCase() === 'it';
+    const labels = italian ? {
+        addrow:{label:'Nuova riga', tooltip:'Aggiungi una riga'},
+        delrow:{label:'Cancella', tooltip:'Cancella le righe selezionate'},
+        duprow:{label:'Duplica', tooltip:'Duplica le righe selezionate'},
+    } : {};
+    for (const [name, definition] of Object.entries(GRID_COMMANDS)) group.register(name, {...definition, ...labels[name]});
 }
 
 function csvField(text) {
@@ -206,8 +212,10 @@ export class GridTools {
     }
 
     /** Remove the selected rows at their paths in the store; an editing session records each removal. */
+    deleteRow(label) { this.source.data.popNode(this.#rowPath(label)); }
+
     deleteRows() {
-        for (const label of this.#host.selected().map(node => node.label)) this.source.data.popNode(this.#rowPath(label));
+        for (const node of this.#host.selected()) this.deleteRow(node.label);
     }
 
     /** Edit tools declared in the grid's frame require an editable column; selection tools a selection mode. */

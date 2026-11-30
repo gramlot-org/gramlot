@@ -40,11 +40,12 @@ export class ToolbarOverflow {
           :host([role=toolbar]){min-width:0;min-height:0;max-width:100%;width:100%;flex-shrink:1;gap:0}
           :host([role=toolbar][aria-orientation=vertical]){width:auto;height:100%;max-height:100%}
           .toolbar-viewport{display:contents}
-          :host([role=toolbar]) .toolbar-viewport{display:flex;align-items:center;gap:var(--gramlot-toolbar-gap,4px);flex:1 1 0%;min-width:0;min-height:0;overflow-x:auto;overflow-y:hidden}
-          :host([role=toolbar][aria-orientation=vertical]) .toolbar-viewport{flex-direction:column;align-items:stretch;overflow-x:hidden;overflow-y:auto;width:100%}
+          :host([role=toolbar]) .toolbar-viewport{display:flex;align-items:center;gap:var(--gramlot-toolbar-gap,4px);flex:1 1 0%;min-width:0;min-height:0;overflow:clip}
+          :host([role=toolbar][aria-orientation=vertical]) .toolbar-viewport{flex-direction:column;align-items:stretch;overflow:clip;width:100%}
           :host([role=toolbar]) ::slotted(*){flex-shrink:0}
           :host([role=toolbar]) .toolbar-viewport[data-measuring]{flex:none;width:max-content;height:max-content;overflow:visible}
           .toolbar-more{flex:0 0 auto;width:max(var(--gramlot-field-height,32px),var(--gramlot-touch-target,0px));height:max(var(--gramlot-field-height,32px),var(--gramlot-touch-target,0px));padding:0;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;display:grid;place-items:center}
+          :host([aria-orientation=horizontal]) .toolbar-more{height:max(calc(var(--gramlot-toolbar-icon-size) + 8px),var(--gramlot-touch-target,0px))}
           .toolbar-more svg{display:block;width:18px;height:18px;pointer-events:none}
           .toolbar-more:hover,.toolbar-more:focus-visible{background:var(--gramlot-selected,Highlight)}
           :host([role=toolbar][aria-orientation=vertical]) .toolbar-more{width:100%}
@@ -76,7 +77,12 @@ export class ToolbarOverflow {
     disconnect(){
         this.close(false); this.#resize?.disconnect();this.#resize=null;this.#events?.abort();
         if(this.#frame!==null)this.#menu.ownerDocument.defaultView.cancelAnimationFrame(this.#frame);
+        for (const unit of this.#units) this.#resetInline(unit);
         this.#frame=null;this.#units=[];
+    }
+    #resetInline(unit) {
+        const line = labelboxContent(unit);
+        if (line.hasAttribute('data-menu-expanded')) line.showInBar(false);
     }
     schedule(){
         if(!this.#menu.isConnected)return;
@@ -93,14 +99,22 @@ export class ToolbarOverflow {
         const menu=this.#menu,win=menu.ownerDocument.defaultView;
         if(!menu.permanent || !menu.isConnected)return;
         const vertical=menu.parameters.orientation==='vertical',axis=vertical?'height':'width';
+        this.#button.style.setProperty('--gramlot-toolbar-icon-size', menu.parameters.icon_size + 'px');
         const style=win.getComputedStyle(menu);
-        const available=(vertical?menu.clientHeight:menu.clientWidth)-parseFloat(style[vertical?'paddingTop':'paddingLeft']||0)-parseFloat(style[vertical?'paddingBottom':'paddingRight']||0);
+        // clientWidth rounds fractional CSS pixels. Use the content box to avoid
+        // fitting an extra command at fractional zoom or with a toolbar border.
+        const edges = vertical ? ['Top','Bottom'] : ['Left','Right'];
+        const outer = menu.getBoundingClientRect()[axis];
+        const available = outer > 0
+            ? outer - edges.reduce((sum, edge) => sum + parseFloat(style['padding' + edge] || 0)
+                + parseFloat(style['border' + edge + 'Width'] || 0), 0)
+            : (vertical ? menu.clientHeight : menu.clientWidth) - edges.reduce((sum, edge) => sum + parseFloat(style['padding' + edge] || 0), 0);
         if(available<=0)return;
         let active=menu.ownerDocument.activeElement;
         while(active?.shadowRoot?.activeElement)active=active.shadowRoot.activeElement;
         const units=[...menu.children].filter(unit=>!unit.hidden && (labelboxContent(unit).localName!=='gramlot-menu' || labelboxContent(unit).permanent));
         for(const unit of this.#units)if(!units.includes(unit)){
-            this.#resize.unobserve(unit);unit.removeAttribute('slot');unit.removeAttribute('data-menu-overflow');
+            this.#resetInline(unit);this.#resize.unobserve(unit);unit.removeAttribute('slot');unit.removeAttribute('data-menu-overflow');
         }
         for(const unit of units)if(!this.#units.includes(unit))this.#resize.observe(unit);
         this.#units=units;
@@ -108,18 +122,28 @@ export class ToolbarOverflow {
         // slots synchronously before paint. No clones or Source changes are made.
         for(const unit of units){unit.removeAttribute('slot');unit.removeAttribute('data-menu-overflow');}
         this.#overflow.clear();
-        menu.refreshItems();
-        for(const item of menu.items)item.refreshAvailability();
+        const candidates = [];
+        for (const unit of units) {
+            const line = labelboxContent(unit);
+            this.#resetInline(unit);
+            if (line.parameters?.expandInBar != null && line.submenu && !line.submenu.permanent &&
+                !line.submenu.hidden && line.submenu.visibleItems.length && !['error','loading'].includes(line.submenu.status)) {
+                candidates.push(unit);
+            }
+        }
+        for (const line of menu.querySelectorAll('gramlot-menu-line')) {
+            if (line.menuOwner === menu) line.refreshAvailability();
+        }
         // Auto margins distribute spare space; they are not intrinsic content.
         // Measure synchronously without flex allocation, then restore before paint.
         this.#viewport.setAttribute('data-measuring','');
         const gap=parseFloat(win.getComputedStyle(this.#viewport).gap)||0;
-        const lengths=new Map(units.map(unit=>{
+        const measure = unit => {
             const css=win.getComputedStyle(unit);
             const length=labelboxContent(unit).localName==='gramlot-spacer'?(labelboxContent(unit).parameters.size??0):unit.getBoundingClientRect()[axis];
-            return [unit,length+(parseFloat(css[vertical?'marginTop':'marginLeft'])||0)+(parseFloat(css[vertical?'marginBottom':'marginRight'])||0)];
-        }));
-        this.#viewport.removeAttribute('data-measuring');
+            return length+(parseFloat(css[vertical?'marginTop':'marginLeft'])||0)+(parseFloat(css[vertical?'marginBottom':'marginRight'])||0);
+        };
+        const lengths = new Map(units.map(unit => [unit, measure(unit)]));
         const separator=unit=>labelboxContent(unit).getAttribute('role')==='separator';
         const tidy=list=>list.filter((unit,index)=>!separator(unit) ||
             list.slice(0,index).some(item=>labelboxContent(item).localName!=='gramlot-spacer'&&!separator(item)) &&
@@ -127,9 +151,36 @@ export class ToolbarOverflow {
             !separator(list.slice(index+1).find(item=>labelboxContent(item).localName!=='gramlot-spacer')));
         const required=remaining=>remaining.reduce((sum,unit)=>sum+lengths.get(unit),0)+Math.max(0,remaining.length-1)*gap;
         let remaining=tidy(units);
+        // Measure both presentations at their intrinsic sizes with the original controls.
+        const compact = new Map();
+        for (const unit of candidates) {
+            const line = labelboxContent(unit);
+            compact.set(unit, lengths.get(unit));
+            line.showInBar(true, menu.parameters.orientation);
+            lengths.set(unit, Math.max(measure(unit), line.submenu.getBoundingClientRect()[axis]));
+        }
+        // Stable sort after reversal makes the later submenu close first on a tie.
+        candidates.reverse().sort((a,b) => labelboxContent(a).parameters.expandInBar - labelboxContent(b).parameters.expandInBar);
+        for (const unit of candidates) {
+            if (required(remaining) <= available) break;
+            labelboxContent(unit).showInBar(false);
+            lengths.set(unit, compact.get(unit));
+        }
+        this.#viewport.removeAttribute('data-measuring');
+        for (const unit of candidates) {
+            const line = labelboxContent(unit);
+            if (line.hasAttribute('data-menu-expanded')) {
+                if (line.submenu.opened) line.submenu.close(false);
+            } else {
+                line.submenu.refreshItems();
+                if (!line.submenu.opened) line.submenu.close(false);
+            }
+        }
         if(required(remaining)>available){
+            this.#button.hidden = false;
+            const capacity = available - this.#button.getBoundingClientRect()[axis];
             let cut=units.length;
-            while(cut>0 && required(remaining)>available-32) {
+            while(cut>0 && required(remaining)>capacity) {
                 cut--;
                 remaining=tidy(units.slice(0,cut));
             }
@@ -149,7 +200,18 @@ export class ToolbarOverflow {
         if(this.#overflow.size===0)this.close(false);
         else if(activeUnit && this.#overflow.has(activeUnit))this.open(false);
         else if(this.#opened)this.#place();
-        if(activeUnit && active?.isConnected)active.focus({preventScroll:true});
+        if (activeUnit && active?.isConnected) {
+            const line = labelboxContent(activeUnit);
+            let target = active;
+            if (line.submenu && line.parameters.expandInBar != null) {
+                if (line.hasAttribute('data-menu-expanded') && active === line.control) {
+                    target = menu.usableItems.find(item => line.contains(item))?.control ?? menu;
+                } else if (!line.hasAttribute('data-menu-expanded') && !line.submenu.opened) {
+                    target = line.control;
+                }
+            }
+            target.focus({preventScroll:true});
+        }
         menu.refreshItems();
     }
     #place(){positionPopup(this.#panel,this.#button,{placement:this.#menu.parameters.orientation==='vertical'?'side':'bottom'});}

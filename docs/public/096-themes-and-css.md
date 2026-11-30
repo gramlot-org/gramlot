@@ -379,6 +379,12 @@ and `--gramlot-label-color`. Field surfaces are `--gramlot-field-background` and
 `--gramlot-error-background`. Override these variables in your application CSS;
 explicit `lbl_*`/`box_*` Source styles retain their precedence.
 
+In Base, dropdown selectors use `--gramlot-choice-background` to distinguish
+the control from the panel in light and dark mode. The resting border width is
+zero. The arrow remains visible and keyboard focus draws a one-pixel ring just
+inside the control. Native select elements, editable choices and the multiple
+choice popup share this treatment, including in IndexPage settings.
+
 Changing themes does not reconstruct components or change Data. Error indication
 uses an outline and text color without changing field dimensions. Native checkboxes,
 radios and sliders retain browser rendering with the theme accent color.
@@ -724,12 +730,9 @@ of hard-coding a red in each component.
 | `--gramlot-warning-background` | `#fff4cf` | `#483718` | Warning badge background. |
 | `--gramlot-error` | `#b13d48` | `#ffb3bb` | Error text, alerts and invalid fields. |
 | `--gramlot-error-background` | `#fceef0` | `#4d2630` | Error badge background. |
-| `--gramlot-focus-ring` | `#456bc4` | See note | Keyboard-focus outline. |
+| `--gramlot-focus-ring` | `#456bc4` | `#91adf4` | Keyboard-focus outline. |
 
-**Focus-ring detail:** automatic dark mode sets `#ffc400`. The explicit-dark block
-currently does not override the focus token: explicit Dark on a light system keeps
-`#456bc4`; on a dark system the media query supplies `#ffc400`. Do not assume those
-two cases are identical when checking focus contrast.
+The Base keyboard focus follows `--gramlot-action` in both automatic and explicit dark mode.
 
 ### Spacing and corners
 
@@ -1040,19 +1043,11 @@ should also describe the actual state in words.
 
 Block ID: **GC-096-045**.
 
-`IndexPage` is the existing reusable application shell. Its `css` lists
-`gramlot-index/theme.css`; Base comes from the server, as for every page. The
-gallery's Settings panel offers theme, palette and Light/Dark choices. Its behaviour remembers these choices and the sidebar width. Follow the complete
-[IndexPage setup](095-writing-pages.md#gc-095-110),
-including its browser Logic module; importing a CSS file alone does not supply
-the shell's behaviour.
+Every `IndexPage` supplies Navigation, a project header and Settings. The host loads the page's base theme followed by `/themes/gramlot-index/theme.css`. Settings binds **Theme**, **Colors** and **Color mode** to `.appearance`, `.palette` and `.theme` in the index Data. A new project starts with Base, the profile’s own colors and System mode. A project may initialize these three fields before mounting the index. The top-level index restores a valid saved selection for its URL path and origin. A change also updates other open browser tabs on that pathname. To share it across different index URLs on the same origin, give their page classes the same `theme_group` (JS `themeGroup`). System mode follows the device through CSS. [IndexPage setup](095-writing-pages.md#gc-095-110)
 
-Each iframe is a separate document: each child page loads its own theme and its
-own `Page.css`.
-Parent styles do not cross the frame boundary, and the shell does not automatically
-install a colour-mode receiver in arbitrary children. The gallery has its own
-frame-side integration. Do not copy its internal messaging into an application
-and treat it as a general theme API.
+Each iframe loads its own page CSS. The Gramlot runtime applies the index choice in Source-owned same-origin iframe pages, including ordinary pages with no companion Logic. Open tabs keep their document, Data, text selection and focus. Newly loaded tabs receive the current choice. An embedded IndexPage adopts its parent's choice on opening. Changing one of its settings updates the parent and its other tabs. The top-level index remembers that change. For a file export the receiver checks the actual parent or owned child window and the file origin. External websites and sandboxed opaque previews keep their own presentation.
+
+A tab that explicitly loads Compact, Mimi, Joanna, Mela or a Gramlot palette also takes the index choice, including a return to Base. The runtime temporarily disables the corresponding linked stylesheets under the host’s canonical theme directory (`/themes/`, after any mount prefix). Application stylesheets, inline CSS and links to other origins remain in place. When the Gramlot instance is disposed, the original linked profiles regain their previous state. Standalone pages keep their own declared theme.
 
 For a custom application theme, start with Base plus one shared stylesheet:
 
@@ -1131,7 +1126,7 @@ Block ID: **GC-096-055**.
 | A variable seems to do nothing | Whether the target rule actually uses it and which element defines it. | Use the catalogue; add a direct CSS rule for untokenized properties. |
 | Dark mode has a light patch | Unconditional application colour overrides. | Supply the matching dark rules, including explicit and system modes. |
 | `data_theme` on a panel does nothing | Base's mode selector targets the document root. | Follow system mode or the documented shell setup; do not add nested `<html>`. |
-| A parent theme does not style a frame | Child document's stylesheet list and integration. | Load themes in the child; mode synchronization is separate. |
+| A parent theme does not style a frame | Child document's stylesheet list and integration. | Load themes in the child; check that both pages run Gramlot and the index owns the same-origin iframe. |
 | A style/class binding errors | The resolved value's type. | Supply a CSS/class string or null, not a dict/Bag/list. |
 | New styles are absent from an export | Exported CSS and browser cache. | Regenerate the export after changing sources; verify the served bytes. |
 
@@ -1224,8 +1219,7 @@ class Page(GramlotPage):
 
 This uses Compact sizing with Sage & green colors. The host still supplies Base.
 The host must serve the packaged theme files at the illustrated paths. Standalone
-pages use their declared CSS and system/explicit color mode; gallery preferences
-apply inside the gallery, not as an application-wide preferences service. The
+pages use their declared CSS and system/explicit color mode; an index shares its choice with its owned Gramlot tabs. The
 existing `data-theme="light"` / `data-theme="dark"` convention remains unchanged.
 The color combinations are provisional visual choices to try with real content.
 

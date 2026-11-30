@@ -61,7 +61,7 @@ export {chatRender, chatSend, chatCompleted, chatReset, chatResize, chatPickAtta
 
 // Preserve fluent Source identity across separately prepared collection bundles.
 export {sourceTarget} from '@genrojs/builders';
-export {TreeStore, TreeStoreResolver, TreeStoreLogic} from './tree-store.js';
+export {treeStore, TreeStore, TreeStoreResolver, TreeStoreLogic} from './tree-store.js';
 export {UploadTarget} from './server/upload.js';
 
 export {VisualEditorLogic, visualEditorScope} from './visual-editor.js';
@@ -89,3 +89,7 @@ export interface LibraryEntry {
 export declare const libraries: Readonly<Record<string, LibraryEntry>>;
 /** The library `name` for a component of `document`: from jsDelivr when the document says `cdn`, else the local copy. */
 export declare function loadLibrary(name: string, document: Document, localImport: () => Promise<unknown>): Promise<unknown>;
+
+export {PageStore} from './server/page-store.js';
+
+export {ChatPane, ChatPageStore} from './server/chat.js';
