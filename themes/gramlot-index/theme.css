@@ -53,6 +53,8 @@
 /* The composed IndexPage and its project-owned header and tools. */
 .gramlot-index-frame { display: block; block-size: 100dvh; min-block-size: 0; }
 .gramlot-index-frame .frame-page { height: 100% !important; }
+/* 8px: the inline inset of the tab bar's strip, so a page and its scrollbar end under the tabs. */
+.gramlot-index-frame gramlot-tab-container > gramlot-content-pane { box-sizing: border-box; padding-inline: 8px; }
 .gramlot-index-frame gramlot-tab-container > gramlot-content-pane > iframe { display: block; }
 .gramlot-index-rail-region, .gramlot-index-header {
     color: var(--gramlot-header-color, var(--gramlot-ink));

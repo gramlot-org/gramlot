@@ -10,6 +10,7 @@ in `.github/release-notes/`.
 ### Fixed
 
 - IndexPage tabs no longer show a scrollbar for a few pixels under the framed page (#123).
+- IndexPage tab content lines up with the tab strip, so a page's scrollbar ends under the tabs (#125).
 
 ## [0.4.0] — 2026-11-30
 
