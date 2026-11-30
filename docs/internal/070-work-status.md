@@ -22566,3 +22566,12 @@ and the developer manual loaded inside the local Python workspace.
 ### 2650 · Gallery readouts (2026-11-30)
 
 Tree row actions and grouped gallery readouts use native labels and formlets in the three sources. The Python Docker Tree lesson was exercised at 1200 and 390 CSS pixels, including row selection and an action on another row. The welcome page keeps its static gallery descriptions as a description list.
+
+<a id="gc-070-2655"></a>
+### 2655 · Clean JavaScript runtime build (2026-11-30)
+
+Gramlot #120: the owner approved a lockfile solely for the core JavaScript build.
+A fresh clone with no generator or runtime dependencies installed produced
+`js/dist/gramlot.js` with `npm ci && npm run build` in `js/`.
+The lock resolves TYTX 0.16.4 and installs the repository's collection generator
+as a local development dependency. Documentation CI uses the same commands.
