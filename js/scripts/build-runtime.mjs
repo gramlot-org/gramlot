@@ -1,5 +1,5 @@
 /** Build installed browser entry points and preserve their dependency notices. */
-import {generate} from '../../tools/gramlot-builder/src/generate.js';
+import {generate} from '@gramlot/builder/generate';
 import {mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
