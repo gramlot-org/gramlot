@@ -74,6 +74,18 @@ Types: T text, B Boolean, L integer, R real, X structured value; other codes are
 Each widget below links only the shared contracts it supports. A shared name can have different types, defaults or bindings; separate rows preserve those differences.
 
 
+<a id="gc-425-245"></a>
+<a id="gc-425-shared-icons"></a>
+## Icons and label presentation
+
+icon resolves a registered name or loads an image asset such as SVG. icon_size sizes the icon; labelPosition controls label presentation on menus and toolbars. See [Menus and toolbars](350-menus-toolbars-and-windows.md).
+
+Applies to: [tree](#gc-425-tree).
+
+| Parameter | Type | Default | Binding | Constraints | Applies to |
+| --- | --- | --- | --- | --- | --- |
+| `icon` | T | '' | read | — | All listed above |
+
 <a id="gc-425-330"></a>
 ## Trees
 
@@ -102,6 +114,8 @@ Collection: **tree**. Browser element: `gramlot-tree`.
 
 
 **Limits and lifecycle.** Ordinary rendering does not evaluate unloaded resolvers. Failed branches remain retryable and stale asynchronous results cannot change later selection. Search stops at marked loops, and drag preparation is opt-in, synchronous and does not evaluate a lazy row.
+
+Shared contracts: [Icons and label presentation](#gc-425-shared-icons).
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |

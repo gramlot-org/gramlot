@@ -112,7 +112,6 @@ Applies to: [button](#gc-415-button), [toggleButton](#gc-415-togglebutton), [dro
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
 | `icon` | T | '' | read | — | [button](#gc-415-button), [toggleButton](#gc-415-togglebutton), [dropDownButton](#gc-415-dropdownbutton), [menuline](#gc-415-menuline) |
-| `icon` | T | '' | read | — | [button](#gc-415-button), [toggleButton](#gc-415-togglebutton), [dropDownButton](#gc-415-dropdownbutton), [menuline](#gc-415-menuline) |
 | `labelPosition` | T | 'beside' | read | enum=['beside', 'below', 'tooltip'] | [menu](#gc-415-menu) |
 | `icon_size` | R | 24 | read | — | [menu](#gc-415-menu) |
 | `labelPosition` | T or None | — | read | enum=['beside', 'below', 'tooltip'] | [menuline](#gc-415-menuline) |
