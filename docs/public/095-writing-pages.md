@@ -1,5 +1,7 @@
 # Writing pages
 
+Building an application? Start with the [problem-oriented application guide](../../skills/gramlot-authoring/SKILL.md) for Source, Data, native component choices and a customer lookup on Kajenn DB.
+
 Use the native widget and its bindings for each interaction. A field declares its own `lbl`; related fields share a formlet. Prefer the built-in menu, toolbar and layout containers to HTML wrappers and custom event handling. Reserve `dataSetter` for an assignment the binding cannot express. Use `icon="copy"` for a shared icon and bind `icon_size`, `icon_color` or `icon_opacity` to Data. Python and JavaScript support page-local names via `addIcon`. Rust supports standard names and asset URLs. [Toolbar and icon contract](350-menus-toolbars-and-windows.md#icons-one-name-or-asset-one-presentation-namespace)
 
 **Self-contained examples:** each example page contains its application-specific

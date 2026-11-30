@@ -1,6 +1,8 @@
 # Documentation map
 
-For an LLM authoring a page, start with the [Gramlot authoring guide](public/095-writing-pages.md).
+For an application requirement, start with the [application authoring guide](../skills/gramlot-authoring/SKILL.md). It explains Source and Data, maps common tasks to native components, and includes checks for the implementation.
+
+Gallery maintainers should use the [gallery lesson authoring guide](../skills/gramlot-gallery-authoring/SKILL.md).
 
 ## For application developers
 
