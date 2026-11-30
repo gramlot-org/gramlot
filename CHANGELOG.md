@@ -7,6 +7,10 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+### Fixed
+
+- IndexPage tabs no longer show a scrollbar for a few pixels under the framed page (#123).
+
 ## [0.4.0] — 2026-11-30
 
 [What's new in Gramlot 0.4.0](https://github.com/gramlot-org/gramlot/blob/v0.4.0/WHATS_NEW.md)
