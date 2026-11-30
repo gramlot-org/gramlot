@@ -98,7 +98,7 @@ icon resolves a registered name or loads an image asset such as SVG. icon_size s
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `icon, icon` | `{"binding":"read","default":"","dtype":"T"}` | button, toggleButton, dropDownButton, menuline |
+| `icon` | `{"binding":"read","default":"","dtype":"T"}` | button, toggleButton, dropDownButton, menuline, tree |
 | `labelPosition` | `{"binding":"read","default":"beside","dtype":"T","enum":["beside","below","tooltip"]}` | menu |
 | `icon_size` | `{"binding":"read","default":24,"dtype":"R"}` | menu |
 | `labelPosition` | `{"binding":"read","dtype":"T","enum":["beside","below","tooltip"],"nullable":true}` | menuline |
@@ -1945,6 +1945,8 @@ Collection: tree. Hierarchical Bag presentation with selection, disclosure and d
 
 
 **Limits and lifecycle.** Ordinary rendering does not evaluate unloaded resolvers. Failed branches remain retryable and stale asynchronous results cannot change later selection. Search stops at marked loops, and drag preparation is opt-in, synchronous and does not evaluate a lazy row.
+
+Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
 
 
 | Parameters | Contract |
