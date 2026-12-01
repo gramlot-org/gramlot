@@ -379,7 +379,8 @@ test('a breakpoint action targets its own row; the active list removes deleted p
     await wait(() => !dialog(element).open);
     assert.equal(field(element).value, 'Ada');
     await tick(); row(element, 'nested.count').querySelector('.row').dispatchEvent(new window.Event('pointerenter'));
-    assert.equal(tree(element).querySelector('[rowaction=breakpoint]').icon.textContent, '●');
+    const icon = decodeURIComponent(tree(element).querySelector('[rowaction=breakpoint]').icon.querySelector('img').getAttribute('src'));
+    assert.match(icon, /<circle cx="12" cy="12" r="6" fill="ButtonText"\/>/);
     assert.match(row(element, 'nested.count').querySelector('.caption').textContent, /●/);
     app.data.popNode('nested.count');
     button(element, 'Active breakpoints').click();
