@@ -759,6 +759,30 @@ This is development behavior, not released adapter parity.
 Recursive `iframe:'*'`, unrelated browser windows, forms, cross-owner/user recipients and combined
 remote `nodeId` routing are not supported. Unsupported descriptor keys fail explicitly.
 
+### Write PageStore Data from a task on the server loop
+
+`async def on_startup(self)` is the PageStore's task on the server event loop.
+It starts once the recipe is active (after `main` and `_onStart`); the base does
+nothing; closing the page cancels it, and its `finally` runs. Controllers,
+formulas and binder changes stay synchronous. The task writes Data with
+`await self.run_sync(function, *args, **kwargs)`, which runs `function` on the
+adapter's path and lock for controllers and binder changes: it never runs beside
+a controller, triggers controllers and reaches binders like any change.
+
+```python
+async def on_startup(self):
+    count = 0
+    while True:
+        await asyncio.sleep(1)
+        count += 1
+        await self.run_sync(self.data.set_item, "feed.samples", count)
+```
+
+A failure is logged with its traceback and closes the page; the browser channel
+fails ("PageStore page closed on the server"). Uvicorn and Kajenn run the task;
+Flask and Django refuse a PageStore that defines `on_startup` and keep serving
+PageStores without it.
+
 <a id="gc-095-120"></a>
 ## 120 · Natural-language dates and periods
 
