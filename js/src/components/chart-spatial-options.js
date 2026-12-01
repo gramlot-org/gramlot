@@ -38,7 +38,7 @@ export function chartSpatialOptions(view,type,first,second,fields,settings,domai
                 data:ys.flatMap(y=>xs.map(x=>[x,y,values.get(JSON.stringify([x,y])) ?? NaN]))});
         } else series.push({...common,id:fields[index],symbolSize:9,data:mapped});
     });
-    return {backgroundColor:'#fff',legend:{type:'scroll',left:12,right:12,bottom:10,data:fields},
+    return {legend:{type:'scroll',left:12,right:12,bottom:10,data:fields},
         tooltip,xAxis3D:axisOptions(0),yAxis3D:axisOptions(1),zAxis3D:{type:'value',name:'Value',nameGap:40,...(domains?{min:domains.z[0],max:domains.z[1]}:{})},
         grid3D:{top:8,bottom:64,height:null,left:16,right:16,width:null,boxWidth:100,boxDepth:80,viewControl:{projection:'perspective'}},series};
 }

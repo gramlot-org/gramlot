@@ -12,12 +12,12 @@ export class UPlotAdapter {
     #element; #plot; #style; #signature; #disposed=false;
     constructor(element) { this.#element=element; }
     validate(context) { return this[`render_${context.type.id}`](context); }
-    render_line({view,category,fields,settings,domains}) {
+    render_line({view,category,fields,settings,domains,legend,theme}) {
         const {source,kind}=chartData(view,category,fields,domains?.dimension);
         if(source.length&&kind==='category')throw new TypeError('uPlot requires a numeric or date X field. Configuration retained.');
         if(source.some((row,index)=>index>0&&row[0]<=source[index-1][0]))
             throw new TypeError('uPlot requires distinct X values in ascending order. Prepare the store upstream. Configuration retained.');
-        return {category,fields,settings,domains,time:kind==='time',
+        return {category,fields,settings,domains,time:kind==='time',legend,theme,
             data:[source.map(row=>kind==='time'?row[0]/1000:row[0]),
                 ...fields.map((_,index)=>source.map(row=>row[index+1]))]};
     }
@@ -26,22 +26,25 @@ export class UPlotAdapter {
         const {data,...configuration}=figure,signature=JSON.stringify(configuration);
         if(!this.#style) {
             this.#style=this.#element.ownerDocument.createElement('style');
-            this.#style.textContent=styleText+'\n.uplot{color:#333;background:#fff;font-size:12px}.u-legend{font-size:12px;max-height:90px;overflow:auto}';
             this.#element.append(this.#style);
         }
         if(signature!==this.#signature) {
             this.#plot?.destroy();
-            const {category,fields,settings,time,domains}=figure;
+            const {category,fields,settings,time,domains,legend,theme}=figure;
+            // The plot draws axes and grid on a canvas: the theme colours go to the uPlot options.
+            this.#style.textContent=styleText+`\n.uplot{color:${theme.text};background:${theme.background};font-size:12px}.u-legend{font-size:12px;max-height:90px;overflow:auto}`;
             const rect=this.#element.getBoundingClientRect();
-            const scales={x:{time,...(domains?{range:()=>domains.dimension.range.map(v=>time?v/1000:v)}:{})}},axes=[{label:category,stroke:'#333',font:'12px sans-serif'}];
+            const axis=label=>({label,stroke:theme.axis,font:'12px sans-serif',ticks:{stroke:theme.grid}});
+            const scales={x:{time,...(domains?{range:()=>domains.dimension.range.map(v=>time?v/1000:v)}:{})}},axes=[{...axis(category),grid:{stroke:theme.grid}}];
             for(const side of ['left','right']) {
                 const names=fields.filter((_,i)=>settings[i].axis===side);
                 if(!names.length)continue;
                 scales[side]={time:false,...(domains?{range:()=>domains.axes[side]}:{})};
-                axes.push({scale:side,side:side==='left'?3:1,label:names.join(', '),stroke:'#333',font:'12px sans-serif',grid:{show:side==='left',stroke:'#e5e7eb'}});
+                axes.push({...axis(names.join(', ')),scale:side,side:side==='left'?3:1,grid:{show:side==='left',stroke:theme.grid}});
             }
-            this.#plot=new UPlot({width:Math.max(1,Math.round(rect.width)),height:Math.max(1,Math.round(rect.height)-50),
-                pxAlign:false,scales,axes,
+            // Without the legend the plot takes the whole height of the element.
+            this.#plot=new UPlot({width:Math.max(1,Math.round(rect.width)),height:Math.max(1,Math.round(rect.height)-(legend?50:0)),
+                pxAlign:false,scales,axes,legend:{show:legend},
                 series:[{label:category},...fields.map((field,i)=>({label:field,stroke:settings[i].color,scale:settings[i].axis,width:1.5}))]},data,this.#element);
             this.#signature=signature;
         } else this.#plot.setData(data);
@@ -50,9 +53,10 @@ export class UPlotAdapter {
     resize() {
         if(this.#disposed||!this.#plot)return;
         const rect=this.#element.getBoundingClientRect();
+        // uPlot creates the .u-legend element only when the legend shows.
         const legend=this.#plot.root.querySelector('.u-legend');
         const width=Math.max(1,Math.round(rect.width));
-        const height=Math.max(1,Math.floor(rect.height-legend.getBoundingClientRect().height));
+        const height=Math.max(1,Math.floor(rect.height-(legend ? legend.getBoundingClientRect().height : 0)));
         if(this.#plot.width!==width||this.#plot.height!==height)this.#plot.setSize({width,height});
     }
     dispose() { this.#disposed=true;this.#plot?.destroy();this.#plot=null;this.#style?.remove(); }

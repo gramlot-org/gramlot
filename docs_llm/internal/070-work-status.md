@@ -21452,3 +21452,17 @@ A fresh clone with no generator or runtime dependencies installed produced
 `js/dist/gramlot.js` with `npm ci && npm run build` in `js/`.
 The lock resolves TYTX 0.16.4 and installs the repository's collection generator
 as a local development dependency. Documentation CI uses the same commands.
+
+<a id="gc-070-2660"></a>
+### 2660 · chartView legend and theme colours (2026-12-01)
+
+Gramlot #132: chartView has the parameter `legend` (boolean, default true, read binding).
+With `legend` false, uPlot, ECharts, Plotly and Vega draw no legend.
+uPlot then gives the plot the full height of the chart.
+The four engines read the chart colours from the theme tokens at each draw:
+`--gramlot-surface`, `--gramlot-ink`, `--gramlot-text-secondary` and `--gramlot-border`.
+A page without these tokens keeps a white background with dark text.
+Verified: the chart tests, the Python suite, the widget reference check, Sphinx `-W`
+and `check_public_docs.py`. A browser check on a dark page showed the four engines with
+legend true and false, with no console errors. Open: release, then `legend: false` in the
+synthesizer lesson of gramlot-examples.

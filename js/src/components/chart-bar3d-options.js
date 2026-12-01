@@ -7,7 +7,6 @@ export function chartBar3DOptions(view, first, second, fields, settings, domains
     const count=fields.length, span=0.72, step=count ? span/count : 0;
     const boxWidth=100,boxDepth=80;
     return {
-        backgroundColor:'#ffffff',
         legend:{show:true,type:'scroll',left:12,right:12,bottom:10,height:24,data:fields},
         tooltip:{renderMode:'richText',formatter:params=>{
             const [x,y,value]=params.value;

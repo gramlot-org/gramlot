@@ -25,6 +25,14 @@ Only supported types are offered. uPlot requires numeric X values. Engine change
 external engine, not the Data. Playback uses prepared calendar snapshots with stable domains;
 previous and empty policies distinguish missing periods. Disposal stops playback and subscriptions.
 
+### Legend and colours
+
+The legend shows by default. Set `legend` to false to remove it, for example for one series.
+With uPlot the plot then takes the full height of the chart. The chart reads its colours from the
+theme tokens at each draw: `--gramlot-surface` for the background, `--gramlot-ink` for the text,
+`--gramlot-text-secondary` for the axes and `--gramlot-border` for the grid. A page without these
+tokens draws a white background with dark text.
+
 ### Geography
 
 GeoJSON requires named Polygon/MultiPolygon features. The host performs matching and aggregation.
@@ -242,6 +250,7 @@ Collection: **charts**. Browser element: `gramlot-chart-view`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -446,6 +455,7 @@ Collection: **charts**. Browser element: `gramlot-chart-bar`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -500,6 +510,7 @@ Collection: **charts**. Browser element: `gramlot-chart-line`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -554,6 +565,7 @@ Collection: **charts**. Browser element: `gramlot-chart-area`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -608,6 +620,7 @@ Collection: **charts**. Browser element: `gramlot-chart-stacked-bar`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -662,6 +675,7 @@ Collection: **charts**. Browser element: `gramlot-chart-stacked-area`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -716,6 +730,7 @@ Collection: **charts**. Browser element: `gramlot-chart-horizontal-bar`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -770,6 +785,7 @@ Collection: **charts**. Browser element: `gramlot-chart-pie`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -824,6 +840,7 @@ Collection: **charts**. Browser element: `gramlot-chart-donut`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -878,6 +895,7 @@ Collection: **charts**. Browser element: `gramlot-chart-scatter`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -932,6 +950,7 @@ Collection: **charts**. Browser element: `gramlot-chart-bar3d`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -986,6 +1005,7 @@ Collection: **charts**. Browser element: `gramlot-chart-line3d`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1040,6 +1060,7 @@ Collection: **charts**. Browser element: `gramlot-chart-scatter3d`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1094,6 +1115,7 @@ Collection: **charts**. Browser element: `gramlot-chart-surface`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1148,6 +1170,7 @@ Collection: **charts**. Browser element: `gramlot-chart-map`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | required=true |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1201,6 +1224,7 @@ Collection: **charts**. Browser element: `gramlot-chart-map-bar3d`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1255,6 +1279,7 @@ Collection: **charts**. Browser element: `gramlot-chart-map3d`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1309,6 +1334,7 @@ Collection: **charts**. Browser element: `gramlot-chart-lines3d`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1363,6 +1389,7 @@ Collection: **charts**. Browser element: `gramlot-chart-polygons3d`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1417,6 +1444,7 @@ Collection: **charts**. Browser element: `gramlot-chart-funnel`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1471,6 +1499,7 @@ Collection: **charts**. Browser element: `gramlot-chart-radar`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1525,6 +1554,7 @@ Collection: **charts**. Browser element: `gramlot-chart-parallel`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1579,6 +1609,7 @@ Collection: **charts**. Browser element: `gramlot-chart-heatmap`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1633,6 +1664,7 @@ Collection: **charts**. Browser element: `gramlot-chart-sankey`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1687,6 +1719,7 @@ Collection: **charts**. Browser element: `gramlot-chart-candlestick`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1744,6 +1777,7 @@ Collection: **charts**. Browser element: `gramlot-chart-boxplot`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1802,6 +1836,7 @@ Collection: **charts**. Browser element: `gramlot-chart-treemap`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -1856,6 +1891,7 @@ Collection: **charts**. Browser element: `gramlot-chart-sunburst`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |

@@ -36,6 +36,11 @@
             "gridId": {
               "dtype": "T"
             },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "mapBarScale": {
               "binding": "read",
               "default": "zero",
@@ -380,6 +385,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -588,6 +623,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -933,6 +973,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -1141,6 +1211,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -1487,6 +1562,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -1694,6 +1799,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -2059,6 +2169,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -2317,6 +2457,11 @@
               "binding": "read",
               "dtype": "T",
               "required": true
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "low": {
               "binding": "read",
@@ -2667,6 +2812,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -2905,6 +3080,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -3246,6 +3426,36 @@
             "has_default": true,
             "kind": "keyword_only",
             "name": "engine",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
             "role": "attribute"
           },
           {
@@ -3648,6 +3858,11 @@
             "gridId": {
               "dtype": "T"
             },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "mapBarScale": {
               "binding": "read",
               "default": "zero",
@@ -3992,6 +4207,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -4275,6 +4520,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -4621,6 +4871,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -4828,6 +5108,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -5173,6 +5458,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -5381,6 +5696,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -5726,6 +6046,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -5934,6 +6284,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -6280,6 +6635,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -6488,6 +6873,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -6833,6 +7223,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -7040,6 +7460,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -7381,6 +7806,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -7578,6 +8033,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -7923,6 +8383,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -8131,6 +8621,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -8476,6 +8971,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -8810,6 +9335,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -9155,6 +9685,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -9363,6 +9923,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -9708,6 +10273,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -9917,6 +10512,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -10262,6 +10862,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -10469,6 +11099,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -10814,6 +11449,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -11022,6 +11687,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -11368,6 +12038,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -11575,6 +12275,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -11920,6 +12625,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -12128,6 +12863,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -12474,6 +13214,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -12681,6 +13451,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -13026,6 +13801,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -13234,6 +14039,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -13579,6 +14389,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -13787,6 +14627,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -14132,6 +14977,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -14340,6 +15215,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -14682,6 +15562,36 @@
             "has_default": true,
             "kind": "keyword_only",
             "name": "engine",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
             "role": "attribute"
           },
           {
@@ -15035,6 +15945,11 @@
             "gridId": {
               "dtype": "T"
             },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "mapBarScale": {
               "binding": "read",
               "default": "zero",
@@ -15379,6 +16294,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -15590,6 +16535,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -15931,6 +16881,36 @@
             "has_default": true,
             "kind": "keyword_only",
             "name": "engine",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
             "role": "attribute"
           },
           {

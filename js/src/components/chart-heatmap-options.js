@@ -19,7 +19,7 @@ export function chartHeatmapOptions({view,category,structure,fields,settings,ser
     let min=data.length?Math.min(...data.map(cell=>cell[2])):0,max=data.length?Math.max(...data.map(cell=>cell[2])):1;
     if(min===max){min-=1;max+=1;}
     const name=chartCaption(seriesOptions,field);
-    return {backgroundColor:'#ffffff',tooltip:{trigger:'item',position:'top'},
+    return {tooltip:{trigger:'item',position:'top'},
         grid:{left:80,right:40,top:36,bottom:110},
         xAxis:{type:'category',data:xs,name:category,splitArea:{show:true}},
         yAxis:{type:'category',data:ys,name:second,splitArea:{show:true}},
