@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
+    "./generate": "./src/generate.js",
     "./cli": "./src/cli.js"
   },
   "engines": {

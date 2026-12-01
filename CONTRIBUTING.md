@@ -3,9 +3,7 @@
 ## Setup
 
 ```sh
-npm --prefix js install --ignore-scripts --package-lock=false
-npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
-npm --prefix js run build
+(cd js && npm ci && npm run build)
 python3 -m venv .venv && .venv/bin/pip install -e '.[test]'
 .venv/bin/pip install -r requirements-docs.txt   # documentation only
 ```
@@ -17,6 +15,7 @@ mode, fails without the browser assets (see Python package below).
 
 ```sh
 .venv/bin/python -m unittest discover -s tests
+npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false   # builder source tests
 GRAMLOT_TEST_PYTHON="$PWD/.venv/bin/python" npm --prefix js test
 node scripts/verify_binding_browser.mjs <playwright-core index.mjs> chromium   # when behavior changes
 python3 scripts/prepare_docs.py
