@@ -249,6 +249,11 @@ search/replace; readonly disables replacement. Tab indents, Shift+Tab outdents,
 and Escape then Tab leaves the editor. After `ready`, diagnostics and position
 revelation use the documented engine API. Unknown language names fail explicitly.
 
+`htmlEditor` is a frame: the editing area (`htmlEditorCanvas`) fills its center and
+a Gramlot toolbar of `htmlEditor` commands fills `top.bar`. `toolbar=False` omits
+the toolbar; other bars go in the frame regions. See
+[HTML behavior](105-components.md#gc-105-135) for the commands and their state.
+
 `htmlEditor` uses the supported Jodit engine and protects active/embedded document
 content outside the editable DOM. It edits the body while retaining head, doctype
 and document attributes. Removing or duplicating protected placeholders rejects

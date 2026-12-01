@@ -42,6 +42,36 @@ EXPORT_FORMATS = {"csv": "CSV", "json": "JSON", "tytx": "TYTX", "xml": "XML", "x
 # frameGrid composes these grid attributes itself; its own parameters reach the grid too.
 FRAME_GRID_COMPOSED = frozenset({"node_label", "frameTarget", "nodeId"})
 FRAME_GRID_PARAMETERS = frozenset({"storepath", "rowMode", "structpath"})
+# An editor frame composes these canvas attributes itself.
+EDITOR_FRAME_COMPOSED = frozenset({"node_label", "frameTarget"})
+# The htmlEditor standard toolbar, as HTML_EDITOR_TOOLBAR in js/src/components/html-editor-commands.js:
+# a command name, "-" for a divider, or a submenu (name, parameter, choices).
+HTML_EDITOR_BLOCKS = {"p": "Paragraph", "h1": "Heading 1", "h2": "Heading 2", "h3": "Heading 3",
+                      "h4": "Heading 4", "blockquote": "Quote", "pre": "Code"}
+HTML_EDITOR_ALIGNMENTS = {"left": ("Left", "align-left"), "center": ("Center", "align-center"),
+                          "right": ("Right", "align-right"), "justify": ("Justify", "align-justify")}
+HTML_EDITOR_SUBMENUS = {"paragraph": ("Paragraph", "paragraph"), "align": ("Align", "align-left")}
+HTML_EDITOR_TOOLBAR = ("undo", "redo", "-", ("paragraph", "tag", "blocks"), "bold", "italic", "underline",
+                       "strikethrough", "color", "eraser", "-", "ul", "ol", "outdent", "indent",
+                       ("align", "value", "alignments"), "-", "link", "image", "table", "hr", "-", "find", "selectall")
+
+
+def html_editor_toolbar(bar):
+    """Compose the htmlEditor standard toolbar lines in ``bar``, a ``menu(presentation="bar")`` Source node."""
+    choices = {"blocks": {key: (caption, None) for key, caption in HTML_EDITOR_BLOCKS.items()},
+               "alignments": HTML_EDITOR_ALIGNMENTS}
+    for index, entry in enumerate(HTML_EDITOR_TOOLBAR):
+        if entry == "-":
+            bar.menuline("-", node_label=f"divider_{index}")
+        elif isinstance(entry, str):
+            bar.menuline(command=f"htmlEditor:{entry}", node_label=entry)
+        else:
+            name, parameter, choice = entry
+            caption, icon = HTML_EDITOR_SUBMENUS[name]
+            menu = bar.menuline(caption=caption, icon=icon, node_label=name).menu()
+            for key, (line_caption, line_icon) in choices[choice].items():
+                menu.menuline(command=f"htmlEditor:{name}", caption=line_caption, parameters={parameter: key},
+                              node_label=key, **({} if line_icon is None else {"icon": line_icon}))
 
 
 def keyword_pattern_error(info, attrs):
@@ -156,6 +186,29 @@ class GramlotBuilder(HtmlBuilder):
         return call
 
     @container
+    def htmlEditor(self, parent, *, toolbar=True, **attrs):
+        """A framePane with the htmlEditorCanvas in its center and, unless ``toolbar`` is False, the htmlEditor toolbar in top.bar."""
+        if type(toolbar) is not bool:
+            raise ValueError("htmlEditor toolbar requires a boolean")
+        return self._editor_frame(parent, "htmlEditor", "htmlEditorCanvas", html_editor_toolbar if toolbar else None, attrs)
+
+    def _editor_frame(self, parent, owner, canvas_tag, toolbar, attrs):
+        """Compose an editor frame: a framePane, the canvas as frame target in its center (node ``canvas``) and
+        the standard toolbar in top.bar. Canvas parameters go to the canvas; ``canvas_``/``frame_`` force any attribute."""
+        for tag in ("framePane", canvas_tag):
+            if self.schema_tag(tag) is None:
+                raise ValueError(f"{owner} requires the {tag} collection")
+        frame_attrs, routed = self._frame_route(attrs, owner=owner, tag=canvas_tag, prefix="canvas_",
+                                                composed=EDITOR_FRAME_COMPOSED)
+        canvas_attrs = {**routed, "node_label": "canvas", "frameTarget": True, "height": "100%"}
+        self._validate_call_args(self._get_schema_info(canvas_tag), None, canvas_attrs, canvas_tag)
+        frame = parent.framePane(**{"height": "400px", **frame_attrs})
+        getattr(frame.center, canvas_tag)(**canvas_attrs)
+        if toolbar is not None:
+            toolbar(frame.top.menu(presentation="bar", node_label="bar", aria_label="Editor toolbar", labelPosition="tooltip"))
+        return frame
+
+    @container
     def frameGrid(self, parent, *, storepath, rowMode, structpath=None, searchOn=False, searchHelp=False, chart=False,
                   export=False, printRows=False, advancedTools=False, addrow=False, addrow_defaults=None, addrow_label=None,
                   duprow=False, delrow=False, delrow_label=None, gridsemaphore=False, **attrs):
@@ -265,27 +318,35 @@ class GramlotBuilder(HtmlBuilder):
 
     def _frame_grid_route(self, attrs):
         """Split frameGrid keywords: unprefixed grid parameters go to the grid, ``grid_``/``frame_`` force any attribute."""
-        declared = lambda tag: set(self._get_schema_info(tag).get("declared_names", set()))
+        return self._frame_route(attrs, owner="frameGrid", tag="grid", prefix="grid_", composed=FRAME_GRID_COMPOSED,
+                                 parameters=FRAME_GRID_PARAMETERS)
+
+    def _frame_route(self, attrs, *, owner, tag, prefix, composed, parameters=frozenset()):
+        """Split the keywords of a frame composite between the frame and its central ``tag``. Unprefixed
+        parameters of ``tag`` go to it; ``prefix`` and ``frame_`` force any attribute. ``composed`` names
+        are set by the composite; ``parameters`` are its own keywords."""
+        declared = lambda name: set(self._get_schema_info(name).get("declared_names", set()))
         source = FRAMEWORK_ATTRIBUTES | META_ATTRIBUTES
-        # A name the frame also accepts stays on the frame unless forced with grid_.
-        routed_names = declared("grid") - declared("framePane") - source - FRAME_GRID_COMPOSED - FRAME_GRID_PARAMETERS
-        pattern = self._get_schema_info("grid")["_meta"]["parameterPattern"]
+        # A name the frame also accepts stays on the frame unless forced with the prefix.
+        routed_names = declared(tag) - declared("framePane") - source - composed - parameters
+        # A declared parameter family (grid selected_<field>); most elements declare none.
+        pattern = (self._get_schema_info(tag).get("_meta") or {}).get("parameterPattern")
         excluded = declared("framePane") | source
-        frame, grid = {}, {}
+        frame, child = {}, {}
         for key, value in attrs.items():
-            if key.startswith("grid_"):
-                name, target = key[len("grid_"):], grid
-                if name in FRAME_GRID_COMPOSED:
-                    raise ValueError(f"frameGrid: '{key}' is composed by frameGrid")
+            if key.startswith(prefix):
+                name, target = key[len(prefix):], child
+                if name in composed:
+                    raise ValueError(f"{owner}: '{key}' is composed by {owner}")
             elif key.startswith("frame_"):
                 name, target = key[len("frame_"):], frame
             else:
-                by_pattern = re.search(pattern, key) is not None and key not in excluded
-                name, target = key, grid if key in routed_names or by_pattern else frame
+                by_pattern = pattern is not None and re.search(pattern, key) is not None and key not in excluded
+                name, target = key, child if key in routed_names or by_pattern else frame
             if name in target:
-                raise ValueError(f"frameGrid: '{name}' is given twice")
+                raise ValueError(f"{owner}: '{name}' is given twice")
             target[name] = value
-        return frame, grid
+        return frame, child
 
     @property
     def renderer_html(self):

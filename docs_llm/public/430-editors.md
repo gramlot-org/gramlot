@@ -32,7 +32,7 @@ The value type and writeback behavior depend on the control. Use a Data pointer 
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `value` | `{"binding":"twoWay","default":"","dtype":"T"}` | codeMirror, htmlEditor, markdownEditor |
+| `value` | `{"binding":"twoWay","default":"","dtype":"T"}` | codeMirror, htmlEditorCanvas, markdownEditor |
 | `value` | `{"binding":"read","default":"","dtype":"T"}` | htmlPreview, markdownPreview |
 
 <a id="gc-430-225"></a>
@@ -43,8 +43,8 @@ Disabled prevents interaction; readonly preserves reading without accepting edit
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `disabled, readonly` | `{"binding":"read","default":false,"dtype":"B"}` | codeMirror, htmlEditor, markdownEditor |
-| `live` | `{"binding":"read","default":true,"dtype":"B"}` | codeMirror, htmlEditor, markdownEditor |
+| `disabled, readonly` | `{"binding":"read","default":false,"dtype":"B"}` | codeMirror, htmlEditorCanvas, markdownEditor |
+| `live` | `{"binding":"read","default":true,"dtype":"B"}` | codeMirror, htmlEditorCanvas, markdownEditor |
 
 <a id="gc-430-230"></a>
 <a id="gc-430-shared-labels"></a>
@@ -54,8 +54,8 @@ lbl supplies a field label; lbl_position places it. The lbl_* and box_* style fa
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `lbl` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | codeMirror, htmlEditor, markdownEditor |
-| `lbl_position` | `{"binding":"read","default":"TL","dtype":"T","enum":["TL","TC","TR","L","R","BL","BC","BR"]}` | codeMirror, htmlEditor, markdownEditor |
+| `lbl` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | codeMirror, htmlEditorCanvas, markdownEditor |
+| `lbl_position` | `{"binding":"read","default":"TL","dtype":"T","enum":["TL","TC","TR","L","R","BL","BC","BR"]}` | codeMirror, htmlEditorCanvas, markdownEditor |
 
 <a id="gc-430-240"></a>
 <a id="gc-430-shared-validation"></a>
@@ -65,15 +65,15 @@ The validate_* family belongs to the shared validation contract, not to each wid
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `validate_select, validate_email, validate_select_iswarning, validate_notnull_iswarning, validate_empty_iswarning, validate_case_iswarning, validate_len_iswarning, validate_min_iswarning, validate_max_iswarning, validate_email_iswarning, validate_regex_iswarning, validate_call_iswarning, validate_remote_iswarning` | `{"binding":"read","dtype":"B","nullable":true}` | codeMirror, htmlEditor, markdownEditor |
-| `validate_notnull` | `{"binding":"read","default":false,"dtype":"B","nullable":true}` | codeMirror, htmlEditor, markdownEditor |
-| `validate_empty, validate_min, validate_max` | `{"binding":"read","dtype":["T","L","N","R","B","D","H","DH","DHZ"],"nullable":true}` | codeMirror, htmlEditor, markdownEditor |
-| `validate_case` | `{"binding":"read","dtype":"T","enum":["upper","lower","title","capitalize","u","l","t","c"],"nullable":true}` | codeMirror, htmlEditor, markdownEditor |
-| `validate_len, validate_regex, validate_remote` | `{"binding":"read","dtype":"T","nullable":true}` | codeMirror, htmlEditor, markdownEditor |
-| `validate_call, validate_onAccept, validate_onReject, validate__onResult` | `{"dtype":"T","nullable":true}` | codeMirror, htmlEditor, markdownEditor |
-| `validate_timeout` | `{"binding":"read","dtype":"L","nullable":true}` | codeMirror, htmlEditor, markdownEditor |
-| `validate_select_if, validate_notnull_if, validate_empty_if, validate_case_if, validate_len_if, validate_min_if, validate_max_if, validate_email_if, validate_regex_if, validate_call_if, validate_remote_if` | `{"dtype":["T","B"],"nullable":true}` | codeMirror, htmlEditor, markdownEditor |
-| `validate_select_error, validate_select_warning, validate_notnull_error, validate_notnull_warning, validate_empty_error, validate_empty_warning, validate_case_error, validate_case_warning, validate_len_error, validate_len_warning, validate_min_error, validate_min_warning, validate_max_error, validate_max_warning, validate_email_error, validate_email_warning, validate_regex_error, validate_regex_warning, validate_call_error, validate_call_warning, validate_remote_error, validate_remote_warning` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | codeMirror, htmlEditor, markdownEditor |
+| `validate_select, validate_email, validate_select_iswarning, validate_notnull_iswarning, validate_empty_iswarning, validate_case_iswarning, validate_len_iswarning, validate_min_iswarning, validate_max_iswarning, validate_email_iswarning, validate_regex_iswarning, validate_call_iswarning, validate_remote_iswarning` | `{"binding":"read","dtype":"B","nullable":true}` | codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_notnull` | `{"binding":"read","default":false,"dtype":"B","nullable":true}` | codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_empty, validate_min, validate_max` | `{"binding":"read","dtype":["T","L","N","R","B","D","H","DH","DHZ"],"nullable":true}` | codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_case` | `{"binding":"read","dtype":"T","enum":["upper","lower","title","capitalize","u","l","t","c"],"nullable":true}` | codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_len, validate_regex, validate_remote` | `{"binding":"read","dtype":"T","nullable":true}` | codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_call, validate_onAccept, validate_onReject, validate__onResult` | `{"dtype":"T","nullable":true}` | codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_timeout` | `{"binding":"read","dtype":"L","nullable":true}` | codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_select_if, validate_notnull_if, validate_empty_if, validate_case_if, validate_len_if, validate_min_if, validate_max_if, validate_email_if, validate_regex_if, validate_call_if, validate_remote_if` | `{"dtype":["T","B"],"nullable":true}` | codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_select_error, validate_select_warning, validate_notnull_error, validate_notnull_warning, validate_empty_error, validate_empty_warning, validate_case_error, validate_case_warning, validate_len_error, validate_len_warning, validate_min_error, validate_min_warning, validate_max_error, validate_max_warning, validate_email_error, validate_email_warning, validate_regex_error, validate_regex_warning, validate_call_error, validate_call_warning, validate_remote_error, validate_remote_warning` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | codeMirror, htmlEditorCanvas, markdownEditor |
 
 <a id="gc-430-425"></a>
 ## Editors and document previews
@@ -116,22 +116,22 @@ Shared contracts: [Values and bindings](#gc-430-shared-value), [Disabled, readon
 Child grammar: `''`; parent grammar: `None`.
 
 <a id="gc-430-195"></a>
-<a id="gc-430-htmleditor"></a>
-### `htmlEditor`
+<a id="gc-430-htmleditorcanvas"></a>
+### `htmlEditorCanvas`
 
-Collection: editors. Rich HTML editing using the supported engine configuration.
+Collection: editors. Rich HTML editing area of the `htmlEditor` frame. Write `htmlEditor`, which composes it with the Gramlot toolbar.
 
 
-[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-htmleditor).
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-htmleditorcanvas).
 
 
 **Data contract.** Bind value two ways to HTML source. Live writes are the default and deferred edits commit on blur. Rich edits can normalize markup, while undo to the initial snapshot restores the original source.
 
 
-**Interaction and events.** The rich toolbar edits supported body content. Undo, redo and the local save shortcut follow the editor history contract.
+**Interaction and events.** The htmlEditor commands of its frame edit supported body content. The canvas writes their checked and disabled state. Undo, redo and the local save shortcut follow the editor history contract.
 
 
-**Composition.** Leaf control. Pair it with a preview or source editor through the same Data string.
+**Composition.** Editing area of the htmlEditor frame. Write htmlEditor, which composes it in the frame center with the Gramlot toolbar. Pair it with a preview or source editor through the same Data string.
 
 
 **Limits and lifecycle.** The document head, doctype and protected body regions stay outside the editable content. Removing or duplicating a protected placeholder rejects the edit. Use source editing for protected regions.
