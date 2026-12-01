@@ -22589,3 +22589,15 @@ Verified: the chart tests, the Python suite, the widget reference check, Sphinx 
 and `check_public_docs.py`. A browser check on a dark page showed the four engines with
 legend true and false, with no console errors. Open: release, then `legend: false` in the
 synthesizer lesson of gramlot-examples.
+
+<a id="gc-070-2661"></a>
+### 2661 · chartView axes (2026-12-01)
+
+Gramlot #135: chartView has the parameter `axes` (boolean, default true, read binding).
+With `axes` false, uPlot, ECharts, Plotly and Vega draw no axis titles, tick labels, ticks or grid.
+The plot then takes the whole area of the chart. A visible legend keeps its space.
+The parameter applies to the X and Y axes of two-dimensional charts.
+Three-dimensional charts, maps, radar and parallel charts keep their axes.
+Verified: the chart tests, the Python suite, the widget reference check, Sphinx `-W`
+and `check_public_docs.py`. Open: release, then `axes: false` in the synthesizer lesson
+of gramlot-examples.

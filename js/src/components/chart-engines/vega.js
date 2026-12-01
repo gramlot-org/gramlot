@@ -32,7 +32,7 @@ export class VegaAdapter {
     }
     render_bar(context) { return this.#cartesian(context,true); }
     render_line(context) { return this.#cartesian(context,false); }
-    #cartesian({view,category,fields,settings,domains,legend,theme},bar) {
+    #cartesian({view,category,fields,settings,domains,legend,axes,theme},bar) {
         const {source,kind}=chartData(view,category,fields,domains?.dimension);
         const band=bar&&kind!=='time';
         const spec=this.#spec(theme);
@@ -49,6 +49,8 @@ export class VegaAdapter {
             spec.axes.push({orient:side,scale:side,grid:side==='left',title:indexes.map(i=>fields[i]).join(', '),format:'~s'});
         }
         spec.legends=legend?[{fill:'color',orient:'bottom',direction:'horizontal',title:null}]:[];
+        // Without axes the marks take the whole area of the chart.
+        if(!axes){spec.axes=[];spec.padding=0;}
         if(bar)spec.signals=[{name:'groupWidth',update:band?"bandwidth('x')":"min(60, width / max(1, length(data('rows'))) * 0.7)"}];
         spec.marks=fields.flatMap((field,i)=>{
             const y={scale:settings[i].axis,field:'y'};

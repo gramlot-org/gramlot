@@ -74,7 +74,7 @@ export class PlotlyAdapter {
     render_scatter3D(context) { return plotlySpatial(context,'scatter3D',this.#layout(context)); }
     render_surface(context) { return plotlySpatial(context,'surface',this.#layout(context)); }
     render_map(context) { return plotlyMap(context,this.#layout(context)); }
-    #cartesian({view,category,fields,settings,domains,legend,theme},{type,area=false,stacked=false,horizontal=false,points=false}) {
+    #cartesian({view,category,fields,settings,domains,legend,axes,theme},{type,area=false,stacked=false,horizontal=false,points=false}) {
         const {source,kind}=chartData(view,category,fields,domains?.dimension);
         if(points&&!['value','time'].includes(kind))throw new TypeError('Scatter needs a numeric or date dimension. Choose another column.');
         if(stacked&&new Set(settings.map(option=>option.axis)).size>1)throw new TypeError('Stacked series need the same scale. Assign all selected measures to the same axis.');
@@ -92,6 +92,11 @@ export class PlotlyAdapter {
                 visible:settings.some(s=>s.axis===side),automargin:true,
                 title:{text:fields.filter((_,i)=>settings[i].axis===side).join(', ')},
                 ...(index?{overlaying:measure}:{}),rangemode:'tozero',...this.#axisColors(theme)};
+        }
+        if(!axes) {
+            // A hidden axis draws no title, tick labels, ticks or grid; the plot keeps only the space of a legend.
+            for(const key of [dimension+'axis',measure+'axis',measure+'axis2'])layout[key].visible=false;
+            layout.margin={l:0,r:0,t:0,b:legend?75:0};
         }
         if(domains){
             const axis=layout[dimension+'axis'];

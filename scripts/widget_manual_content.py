@@ -567,6 +567,13 @@ theme tokens at each draw: `--gramlot-surface` for the background, `--gramlot-in
 `--gramlot-text-secondary` for the axes and `--gramlot-border` for the grid. A page without these
 tokens draws a white background with dark text.
 
+### Axes
+
+The X and Y axes show by default. Set `axes` to false to remove them, for example for a small
+signal chart. Each engine then draws no axis titles, tick labels, ticks or grid, and the plot takes
+the whole area of the chart. A visible legend keeps its space. The parameter applies to the X and Y
+axes of two-dimensional charts. Three-dimensional charts, maps, radar and parallel charts keep their axes.
+
 ### Geography
 
 GeoJSON requires named Polygon/MultiPolygon features. The host performs matching and aggregation.
