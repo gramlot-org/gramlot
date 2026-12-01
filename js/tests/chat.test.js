@@ -81,13 +81,16 @@ test('requests use Data only; completion correlates IDs and preserves a newer dr
     chatSend(app,node);
     const request=app.data.getItem('chat.conversation.request');
     assert.equal(request.getItem('text'),'first');assert.equal(request.getItem('action'),'send');
+    assert.equal(request.getItem('model'),null);
     chatSend(app,node);assert.equal(app.data.getItem('chat.conversation.request'),request);
     app.data.setItem('chat.draft','newer');
     chatCompleted(app,node,{response:new Bag({id:'old',accepted:true,submitted:'first',error:''})});
     assert.equal(app.data.getItem('chat.pending'),true);
     chatCompleted(app,node,{response:new Bag({id:request.getItem('id'),accepted:true,submitted:'first',error:''})});
     assert.equal(app.data.getItem('chat.pending'),false);assert.equal(app.data.getItem('chat.draft'),'newer');
+    app.data.setItem('chat.model','sonnet');
     chatReset(app,node);const reset=app.data.getItem('chat.conversation.request');
+    assert.equal(reset.getItem('model'),'sonnet');
     assert.equal(reset.getItem('action'),'reset');assert.notEqual(reset.getItem('id'),request.getItem('id'));
     app.dispose();
 });
