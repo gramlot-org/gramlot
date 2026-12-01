@@ -20,8 +20,9 @@ export function chartContext(view,structure,seriesOptions) {
             return {axis,color};
         });
     // legend is a chartView parameter with default true: only an explicit false hides the legend.
+    // axes is a chartView parameter with default true: only an explicit false hides the axes.
     // The context draws with CHART_THEME; a renderer with a theme reader replaces it at each draw.
-    return {view,category,structure,fields,settings,seriesOptions,type,legend:structure.getItem('legend')!==false,theme:CHART_THEME};
+    return {view,category,structure,fields,settings,seriesOptions,type,legend:structure.getItem('legend')!==false,axes:structure.getItem('axes')!==false,theme:CHART_THEME};
 }
 
 /** Own an engine instance; adapters own rendering and engine-specific resources. */

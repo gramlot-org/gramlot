@@ -11,6 +11,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -415,6 +420,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -599,6 +634,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -1003,6 +1043,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -1187,6 +1257,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -1592,6 +1667,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -1775,6 +1880,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -2199,6 +2309,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -2423,6 +2563,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -2842,6 +2987,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -3056,6 +3231,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -3460,6 +3640,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -3833,6 +4043,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -4237,6 +4452,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -4496,6 +4741,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -4901,6 +5151,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -5084,6 +5364,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -5488,6 +5773,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -5672,6 +5987,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -6076,6 +6396,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -6260,6 +6610,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -6665,6 +7020,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -6848,6 +7233,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -7253,6 +7643,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -7436,6 +7856,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -7836,6 +8261,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -8009,6 +8464,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -8413,6 +8873,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -8597,6 +9087,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -9001,6 +9496,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -9311,6 +9836,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -9715,6 +10245,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -9899,6 +10459,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -10303,6 +10868,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -10487,6 +11082,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -10892,6 +11492,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -11075,6 +11705,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -11479,6 +12114,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -11663,6 +12328,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -12068,6 +12738,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -12251,6 +12951,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -12655,6 +13360,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -12839,6 +13574,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -13244,6 +13984,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -13427,6 +14197,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -13831,6 +14606,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -14015,6 +14820,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -14419,6 +15229,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -14603,6 +15443,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -15007,6 +15852,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -15191,6 +16066,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -15596,6 +16476,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -15920,6 +16830,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -16324,6 +17239,36 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -16508,6 +17453,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T"
@@ -16911,6 +17861,36 @@
             "has_default": true,
             "kind": "keyword_only",
             "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
             "role": "attribute"
           },
           {

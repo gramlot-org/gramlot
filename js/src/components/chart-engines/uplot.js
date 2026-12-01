@@ -12,12 +12,12 @@ export class UPlotAdapter {
     #element; #plot; #style; #signature; #disposed=false;
     constructor(element) { this.#element=element; }
     validate(context) { return this[`render_${context.type.id}`](context); }
-    render_line({view,category,fields,settings,domains,legend,theme}) {
+    render_line({view,category,fields,settings,domains,legend,axes,theme}) {
         const {source,kind}=chartData(view,category,fields,domains?.dimension);
         if(source.length&&kind==='category')throw new TypeError('uPlot requires a numeric or date X field. Configuration retained.');
         if(source.some((row,index)=>index>0&&row[0]<=source[index-1][0]))
             throw new TypeError('uPlot requires distinct X values in ascending order. Prepare the store upstream. Configuration retained.');
-        return {category,fields,settings,domains,time:kind==='time',legend,theme,
+        return {category,fields,settings,domains,time:kind==='time',legend,axes,theme,
             data:[source.map(row=>kind==='time'?row[0]/1000:row[0]),
                 ...fields.map((_,index)=>source.map(row=>row[index+1]))]};
     }
@@ -30,11 +30,12 @@ export class UPlotAdapter {
         }
         if(signature!==this.#signature) {
             this.#plot?.destroy();
-            const {category,fields,settings,time,domains,legend,theme}=figure;
+            const {category,fields,settings,time,domains,legend,axes:showAxes,theme}=figure;
             // The plot draws axes and grid on a canvas: the theme colours go to the uPlot options.
             this.#style.textContent=styleText+`\n.uplot{color:${theme.text};background:${theme.background};font-size:12px}.u-legend{font-size:12px;max-height:90px;overflow:auto}`;
             const rect=this.#element.getBoundingClientRect();
-            const axis=label=>({label,stroke:theme.axis,font:'12px sans-serif',ticks:{stroke:theme.grid}});
+            // A hidden axis draws no title, tick labels, ticks or grid, and uPlot gives its space to the plot.
+            const axis=label=>({show:showAxes,label,stroke:theme.axis,font:'12px sans-serif',ticks:{stroke:theme.grid}});
             const scales={x:{time,...(domains?{range:()=>domains.dimension.range.map(v=>time?v/1000:v)}:{})}},axes=[{...axis(category),grid:{stroke:theme.grid}}];
             for(const side of ['left','right']) {
                 const names=fields.filter((_,i)=>settings[i].axis===side);

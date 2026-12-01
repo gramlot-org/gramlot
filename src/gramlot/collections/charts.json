@@ -428,6 +428,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -691,6 +721,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -1634,6 +1669,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -1875,6 +1940,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -2222,6 +2292,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -2463,6 +2563,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -2810,6 +2915,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -3051,6 +3186,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -3398,6 +3538,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -3639,6 +3809,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -3986,6 +4161,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -4227,6 +4432,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -4574,6 +4784,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -4815,6 +5055,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -5162,6 +5407,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -5403,6 +5678,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -5750,6 +6030,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -5991,6 +6301,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -6338,6 +6653,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -6579,6 +6924,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -6926,6 +7276,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -7166,6 +7546,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -7514,6 +7899,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -7754,6 +8169,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -8102,6 +8522,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -8342,6 +8792,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -8690,6 +9145,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -8930,6 +9415,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -9278,6 +9768,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -9508,6 +10028,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -9851,6 +10376,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -10092,6 +10647,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -10439,6 +10999,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -10680,6 +11270,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -11027,6 +11622,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -11267,6 +11892,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -11615,6 +12245,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -11855,6 +12515,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -12203,6 +12868,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -12444,6 +13139,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -12791,6 +13491,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -13032,6 +13762,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -13379,6 +14114,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -13620,6 +14385,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -13967,6 +14737,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -14207,6 +15007,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -14555,6 +15360,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -14795,6 +15630,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -15143,6 +15983,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -15414,6 +16284,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -15776,6 +16651,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -16057,6 +16962,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -16424,6 +17334,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -16665,6 +17605,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"
@@ -17012,6 +17957,36 @@
             "default": true
           },
           {
+            "name": "axes",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": true
+          },
+          {
             "name": "mapValueField",
             "kind": "keyword_only",
             "role": "attribute",
@@ -17253,6 +18228,11 @@
               "binding": "read"
             },
             "legend": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
+            "axes": {
               "dtype": "B",
               "default": true,
               "binding": "read"

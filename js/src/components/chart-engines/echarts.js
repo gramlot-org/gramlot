@@ -50,6 +50,7 @@ export class EChartsAdapter {
             this.#renderer=renderer;this.#theme=theme;this.#bindSelection();
         }
         if(!context.legend)option.legend={show:false};
+        if(!context.axes)hideAxes(option,context.legend);
         this.#chart.setOption(option,{notMerge:true});
     }
     render_bar(context) { return cartesianOptions(context,{seriesType:'bar'}); }
@@ -104,6 +105,14 @@ export class EChartsAdapter {
     svg() { return this.#chart.renderToSVGString(); }
     resize() { this.#chart?.resize(); }
     dispose() { this.#chart?.dispose();if(this.#mapData)echarts.registerMap(this.#mapName,{type:'FeatureCollection',features:[]}); }
+}
+/** Hide the X and Y axes: no name, tick labels, ticks or split lines. The grid takes the whole area, less the bottom space of a legend. */
+function hideAxes(option,legend) {
+    if(!option.xAxis && !option.yAxis)return;
+    for(const key of ['xAxis','yAxis']) {
+        if(option[key])option[key]=[option[key]].flat().map(axis=>({...axis,show:false}));
+    }
+    option.grid={...option.grid,left:0,right:0,top:0,...(legend?{}:{bottom:0})};
 }
 /** ECharts theme from the chart colours: background, text of the chart, title, legend and visual map, axes and split lines. */
 function echartsTheme({background,text,axis,grid}) {
