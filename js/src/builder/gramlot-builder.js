@@ -5,9 +5,11 @@
  * @module
  */
 import {codeMirrorWithOptions} from '../components/editor-options.js';
+import {htmlEditorToolbar} from '../components/html-editor-commands.js';
 import {VisualEditor} from '../server/visual-editor.js';
 import buttons from '../components/buttons.js';
 import {ComponentCollection} from '../components/registry.js';
+import {objectExtract} from '../object-extract.js';
 import {Bag} from '@genrojs/bag';
 import {HtmlBuilder, META_ATTRS, SourceBagNode, sourceTarget} from '@genrojs/builders';
 import {toTytx} from '@genrojs/tytx';
@@ -45,6 +47,8 @@ const EXPORT_FORMATS = {csv:'CSV', json:'JSON', tytx:'TYTX', xml:'XML', xlsx:'Ex
 // frameGrid composes these grid attributes itself; its own parameters reach the grid too.
 const FRAME_GRID_COMPOSED = new Set(['node_label', 'frameTarget', 'nodeId']);
 const FRAME_GRID_PARAMETERS = new Set(['storepath', 'rowMode', 'structpath']);
+// An editor frame composes these canvas attributes itself.
+const EDITOR_FRAME_COMPOSED = new Set(['node_label', 'frameTarget']);
 
 /**
  * An element whose `_meta.keywordPattern` is set accepts, besides its declared attributes, only the
@@ -104,7 +108,7 @@ function excludedAttribute(attrs) {
 /** Gramlot vocabulary and inert authoring on the shared builder grammar. */
 export class GramlotBuilder extends HtmlBuilder {
     static _name = 'gramlot';
-    static containers = ['frameGrid', 'codeMirrorWithOptions', 'VisualEditor'];
+    static containers = ['frameGrid', 'codeMirrorWithOptions', 'VisualEditor', 'htmlEditor'];
     static _sourceClass = GramlotBuilderBag;
     // Composed on the inherited HtmlBuilder grammar; its data-elements replace Builder's.
     static { this.defineGrammar(BINDING); }
@@ -119,6 +123,29 @@ export class GramlotBuilder extends HtmlBuilder {
         return new VisualEditor(parent, options);
     }
 
+    /** A framePane with the htmlEditorCanvas in its center and, unless `toolbar` is false, the htmlEditor toolbar in top.bar. */
+    htmlEditor(parent, {toolbar = true, ...attrs} = {}) {
+        if (typeof toolbar !== 'boolean') throw new TypeError('htmlEditor toolbar requires a boolean');
+        return this.editorFrame(parent, 'htmlEditor', 'htmlEditorCanvas', toolbar ? htmlEditorToolbar : null, attrs);
+    }
+
+    /**
+     * Compose an editor frame: a framePane, the canvas as frame target in its center (node `canvas`) and
+     * the standard toolbar in top.bar. Canvas parameters go to the canvas; `canvas_`/`frame_` force any attribute.
+     */
+    editorFrame(parent, owner, canvasTag, toolbar, attrs) {
+        for (const tag of ['framePane', canvasTag]) {
+            if (!this.schemaTag(tag)) throw new TypeError(`${owner} requires the ${tag} collection`);
+        }
+        const [frameAttrs, routed] = this.frameRoute(attrs, {owner, tag:canvasTag, prefix:'canvas_', composed:EDITOR_FRAME_COMPOSED});
+        const canvasAttrs = {...routed, node_label:'canvas', frameTarget:true, height:'100%', box_height:'100%'};
+        this.validateNodeValues(canvasTag, null, canvasAttrs);
+        const frame = parent.framePane({height:'400px', ...frameAttrs});
+        frame.center[canvasTag](canvasAttrs);
+        if (toolbar) toolbar(frame.top.menu({presentation:'bar', node_label:'bar', aria_label:'Editor toolbar', labelPosition:'tooltip'}));
+        return frame;
+    }
+
     /** Compose real Source nodes; frame/grid/menu retain their existing runtime owners. */
     frameGrid(parent, {storepath, rowMode, structpath, searchOn = false, searchHelp = false, chart = false,
         export: exportRows = false, printRows = false, advancedTools = false, addrow = false, addrow_defaults = null, addrow_label = null,
@@ -126,10 +153,7 @@ export class GramlotBuilder extends HtmlBuilder {
         for (const tag of ['framePane', 'grid']) {
             if (!this.schemaTag(tag)) throw new TypeError(`frameGrid requires the ${tag} collection`);
         }
-        const chartOptions = {};
-        for (const key of Object.keys(attrs)) if (key.startsWith('chart_')) {
-            chartOptions[key.slice(6)] = attrs[key]; delete attrs[key];
-        }
+        const chartOptions = objectExtract(attrs, 'chart_*');
         const [frameAttrs, routed] = this.frameGridRoute(attrs);
         const twice = Object.keys(routed).find(name => ['storepath', 'rowMode'].includes(name) || name === 'structpath' && structpath != null);
         if (twice !== undefined) throw new TypeError(`frameGrid: '${twice}' is given twice`);
@@ -197,25 +221,35 @@ export class GramlotBuilder extends HtmlBuilder {
 
     /** Split frameGrid keywords: unprefixed grid parameters go to the grid, `grid_`/`frame_` force any attribute. */
     frameGridRoute(attrs) {
-        const declared = tag => new Set(this.schema[tag].attributes.parameters.filter(parameter => !parameter.kind.startsWith('var_')).map(parameter => parameter.name));
+        return this.frameRoute(attrs, {owner:'frameGrid', tag:'grid', prefix:'grid_', composed:FRAME_GRID_COMPOSED, parameters:FRAME_GRID_PARAMETERS});
+    }
+
+    /**
+     * Split the keywords of a frame composite between the frame and its central `tag`. Unprefixed parameters
+     * of `tag` go to it; `prefix` and `frame_` force any attribute. `composed` names are set by the composite;
+     * `parameters` are its own keywords.
+     */
+    frameRoute(attrs, {owner, tag, prefix, composed, parameters = new Set()}) {
+        const declared = name => new Set(this.schema[name].attributes.parameters.filter(parameter => !parameter.kind.startsWith('var_')).map(parameter => parameter.name));
         const source = new Set([...FRAMEWORK_ATTRIBUTES, ...META_ATTRS]);
-        const gridNames = declared('grid'), frameNames = declared('framePane');
-        const pattern = new RegExp(this.schema.grid._meta.parameterPattern);
-        // A name the frame also accepts stays on the frame unless forced with grid_.
-        const routed = name => (gridNames.has(name) || pattern.test(name)) && !frameNames.has(name) && !source.has(name)
-            && !FRAME_GRID_COMPOSED.has(name) && !FRAME_GRID_PARAMETERS.has(name);
-        const frame = {}, grid = {};
+        const childNames = declared(tag), frameNames = declared('framePane');
+        // A declared parameter family (grid selected_<field>); most elements declare none.
+        const family = this.schema[tag]._meta.parameterPattern, pattern = family ? new RegExp(family) : null;
+        // A name the frame also accepts stays on the frame unless forced with the prefix.
+        const routed = name => (childNames.has(name) || Boolean(pattern?.test(name))) && !frameNames.has(name) && !source.has(name)
+            && !composed.has(name) && !parameters.has(name);
+        const frame = {}, child = {};
         for (const [key, value] of Object.entries(attrs)) {
             let name, target;
-            if (key.startsWith('grid_')) {
-                name = key.slice('grid_'.length); target = grid;
-                if (FRAME_GRID_COMPOSED.has(name)) throw new TypeError(`frameGrid: '${key}' is composed by frameGrid`);
+            if (key.startsWith(prefix)) {
+                name = key.slice(prefix.length); target = child;
+                if (composed.has(name)) throw new TypeError(`${owner}: '${key}' is composed by ${owner}`);
             } else if (key.startsWith('frame_')) { name = key.slice('frame_'.length); target = frame; }
-            else { name = key; target = routed(key) ? grid : frame; }
-            if (Object.hasOwn(target, name)) throw new TypeError(`frameGrid: '${name}' is given twice`);
+            else { name = key; target = routed(key) ? child : frame; }
+            if (Object.hasOwn(target, name)) throw new TypeError(`${owner}: '${name}' is given twice`);
             target[name] = value;
         }
-        return [frame, grid];
+        return [frame, child];
     }
 
     /** Tag prefixes of the parent dialects, from the `_name` of the classes above GramlotBuilder. */

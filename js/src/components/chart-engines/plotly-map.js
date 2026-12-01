@@ -18,7 +18,7 @@ export function plotlyMap({view,category,structure,seriesOptions,domains},layout
     layout.title={text:title};layout.showlegend=false;layout.margin={l:10,r:70,t:45,b:20};
     // Own GeoJSON supplies all geometry; no basemap tiles, tokens or network assets.
     layout.geo={visible:false,showframe:false,showcoastlines:false,showland:false,showocean:false,
-        showcountries:false,showlakes:false,showrivers:false,fitbounds:'geojson',projection:{type:'mercator'},bgcolor:'#fff'};
+        showcountries:false,showlakes:false,showrivers:false,fitbounds:'geojson',projection:{type:'mercator'},bgcolor:layout.paper_bgcolor};
     const colors=signed?['#b73548','#f7f7f7','#2166ac']:chartMapColors;
     const dataTrace={type:'choropleth',geojson:geometry,featureidkey:'properties.name',
         locations:data.map(row=>row.name),z:data.map(row=>row.value),zmin:min,zmax:max,

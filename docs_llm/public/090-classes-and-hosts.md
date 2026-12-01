@@ -84,7 +84,7 @@ endpoint-backed `dataRemote`: [Remote content and lazy Data](099-remote-content.
 resolver families. `gramlot.dom` holds `getBaseSourceNode`/`getDomNode`; per-instance logic groups in
 `app.logic` ([named logic](097-data-binding.md#gc-095-060)). Browser Source uses `GramlotBuilderBag`/
 `GramlotBuilderBagNode` (extend `SourceBag`/`SourceBagNode`) for `PUT`, `FIRE`,
-`FIRE_AFTER` and variable datapath; Builder/Bag unmodified. Python has same-named classes in `src/gramlot/page/source.py` for authoring and the wire (`__cls`), without runtime methods.
+`FIRE_AFTER`, `watch`, `unwatch`, `fireNode` and variable datapath; Builder/Bag unmodified. Python has same-named classes in `src/gramlot/page/source.py` for authoring and the wire (`__cls`), without runtime methods.
 Other binding classes stay internal.
 
 <a id="gc-090-017"></a>
@@ -115,7 +115,7 @@ for each call; module loading is a separate lifecycle.
 | Page theme | `css_theme`: `None` (base), a name, `False`; else `InvalidResourceName` | `static css_theme`: same |
 | `<path>/index.html` | `open_page` → `<path>/` | `openPage`/`registerPage` → `<path>/` |
 | [Server protocol §145](101-server-protocol.md#gc-101-145) `/themes/` file | `GramlotServer.theme_file(path)` → path or `None` | `themeFile` → path or `null` (npm themes); Node.js/Bun only |
-| §145 `.css`/`.js` file below the pages folder | `GramlotFileServer.companion_file(path)` → path or `None` | `companionFile` → path or `null` |
+| [Server protocol §145](101-server-protocol.md#gc-101-145) `.css`/`.js` file below the pages folder | `GramlotFileServer.companion_file(path)` → path or `None` | `companionFile` → path or `null` |
 | `page_ttl`/`pageTtl` not finite positive, `max_pages`/`maxPages` not a positive integer | `ValueError` | `TypeError` |
 | Root manifest not a JSON object (NaN, infinity, non-JSON value, cycle) | `TypeError` | `TypeError` |
 | Page registration by `open_page`/`openPage` | Before the bootstrap; removed if it fails | Same |
@@ -247,7 +247,7 @@ npm, including `./themes/*` and `./assets/branding/*` for packaged files:
 
 | Entry point | For | Public surface |
 | --- | --- | --- |
-| `@gramlot/gramlot` | Browser runtime and JS authoring | `Gramlot` and proxies (`SourceHandler`, `RpcHandler`, `DomHandler`, `UtilitiesHandler`, `Handler`), `PageBootstrap`, `Page`, `Exposed`, `GramlotBuilder`, `GramlotRenderer`, `GramlotHtmlRenderer`, `GramlotSvgRenderer`, `Bag`, `BagNode`, `createDecimal`, `References`, `HttpTransport`, `ServerAdapter`, `RpcError`, `InOut`, `IndexPage`, `IndexLogic`, `mountIndexPage`, `parseDateExpression` |
+| `@gramlot/gramlot` | Browser runtime and JS authoring | `Gramlot` and proxies (`SourceHandler`, `RpcHandler`, `DomHandler`, `UtilitiesHandler`, `Handler`), `PageBootstrap`, `Page`, `Exposed`, `GramlotBuilder`, `GramlotRenderer`, `GramlotHtmlRenderer`, `GramlotSvgRenderer`, `Bag`, `BagNode`, `createDecimal`, `References`, `HttpTransport`, `ServerAdapter`, `RpcError`, `InOut`, `IndexPage`, `IndexLogic`, `mountIndexPage`, `parseDateExpression`, `objectExtract` |
 | `/page` | Page modules, server and browser | `Page`, `Exposed`, `IndexPage`, `IndexLogic`, `mountIndexPage`, `ServerAdapter`, typed literals `Bag`, `BagNode`, `createDecimal`; the import map points it at the loaded runtime, which exports the same names |
 | `/server` | Servers and adapters, not the browser | `GramlotServer`, `GramlotFileServer`, `GramlotBuilder`, `Page`, `Exposed`, error classes, `gramlotDev`, `runtimeAsset`, `checkProtocol`, `InvalidResourceName`, `parseRequires`, `NAME_SYNTAX`, `NameSyntax` |
 | `/gramlot-server` | `GramlotServer` without file access (serverless Worker) | `GramlotServer`, error classes |

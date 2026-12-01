@@ -2,7 +2,7 @@
 
 Document ID: **GC-345**.
 
-This reference covers all **91 component declarations** in the 13 packaged
+This reference covers all **92 component declarations** in the 13 packaged
 component collections covered here. It is regenerated from their effective
 metadata. Widgets are grouped by purpose; inherited and shared parameters are
 documented once and linked from each applicable widget. Use the manual matching your installed packages when comparing available features.
@@ -53,9 +53,9 @@ connects these controls to runnable lessons and screenshots.
 | --- | --- |
 | [inputs](410-inputs.md) | [editingStatus](#gc-345-editingstatus), [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar) |
 | [buttons](415-buttons.md) | [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menu](#gc-345-menu), [menuline](#gc-345-menuline), [spacer](#gc-345-spacer) |
-| [layout](420-layout.md) | [transformPane](#gc-345-transformpane), [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane), [framePane](#gc-345-framepane), [trayPane](#gc-345-traypane), [formlet](#gc-345-formlet), [groupBox](#gc-345-groupbox), [contentPane](#gc-345-contentpane), [borderContainer](#gc-345-bordercontainer), [stackContainer](#gc-345-stackcontainer), [tabContainer](#gc-345-tabcontainer) |
+| [layout](420-layout.md) | [transformPane](#gc-345-transformpane), [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane), [framePane](#gc-345-framepane), [trayPane](#gc-345-traypane), [formTrayPane](#gc-345-formtraypane), [formlet](#gc-345-formlet), [groupBox](#gc-345-groupbox), [contentPane](#gc-345-contentpane), [borderContainer](#gc-345-bordercontainer), [stackContainer](#gc-345-stackcontainer), [tabContainer](#gc-345-tabcontainer) |
 | [tree](425-tree.md) | [tree](#gc-345-tree), [rowActions](#gc-345-rowactions) |
-| [editors](430-editors.md) | [codeMirror](#gc-345-codemirror), [htmlEditor](#gc-345-htmleditor), [htmlPreview](#gc-345-htmlpreview), [markdownEditor](#gc-345-markdowneditor), [markdownPreview](#gc-345-markdownpreview), [terminal](#gc-345-terminal) |
+| [editors](430-editors.md) | [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [htmlPreview](#gc-345-htmlpreview), [markdownEditor](#gc-345-markdowneditor), [markdownPreview](#gc-345-markdownpreview), [terminal](#gc-345-terminal) |
 | [typst](435-typst.md) | [typstPreview](#gc-345-typstpreview) |
 | [uploads](440-uploads.md) | [uploader](#gc-345-uploader), [imageUploader](#gc-345-imageuploader), [attachmentManager](#gc-345-attachmentmanager) |
 | [grid](445-grid.md) | [grid](#gc-345-grid), [searchBox](#gc-345-searchbox) |
@@ -76,7 +76,7 @@ Each widget below links only the shared contracts it supports. A shared name can
 
 The value type and writeback behavior depend on the control. Use a Data pointer for binding; see [Data binding](097-data-binding.md).
 
-Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [toggleButton](#gc-345-togglebutton), [codeMirror](#gc-345-codemirror), [htmlEditor](#gc-345-htmleditor), [htmlPreview](#gc-345-htmlpreview), [markdownEditor](#gc-345-markdowneditor), [markdownPreview](#gc-345-markdownpreview), [typstPreview](#gc-345-typstpreview), [imageUploader](#gc-345-imageuploader), [chartGeoJSON](#gc-345-chartgeojson).
+Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [toggleButton](#gc-345-togglebutton), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [htmlPreview](#gc-345-htmlpreview), [markdownEditor](#gc-345-markdowneditor), [markdownPreview](#gc-345-markdownpreview), [typstPreview](#gc-345-typstpreview), [imageUploader](#gc-345-imageuploader), [chartGeoJSON](#gc-345-chartgeojson).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -90,7 +90,7 @@ Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButt
 | `value` | D or None | — | twoWay | — | [dateTextBox](#gc-345-datetextbox), [dateCalendar](#gc-345-datecalendar) |
 | `value` | H or None | — | twoWay | — | [timeTextBox](#gc-345-timetextbox) |
 | `value` | T / L or None | — | twoWay | — | [dbSelect](#gc-345-dbselect) |
-| `value` | T | '' | twoWay | — | [codeMirror](#gc-345-codemirror), [htmlEditor](#gc-345-htmleditor), [markdownEditor](#gc-345-markdowneditor) |
+| `value` | T | '' | twoWay | — | [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [markdownEditor](#gc-345-markdowneditor) |
 | `value` | T | '' | read | — | [htmlPreview](#gc-345-htmlpreview), [markdownPreview](#gc-345-markdownpreview), [typstPreview](#gc-345-typstpreview) |
 | `value` | T or None | None | twoWay | — | [imageUploader](#gc-345-imageuploader) |
 | `value` | X or None | None | twoWay | — | [chartGeoJSON](#gc-345-chartgeojson) |
@@ -101,14 +101,14 @@ Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButt
 
 Disabled prevents interaction; readonly preserves reading without accepting edits. live controls when edits reach Data. See [Field behavior](105-components.md#gc-105-040).
 
-Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menuline](#gc-345-menuline), [codeMirror](#gc-345-codemirror), [htmlEditor](#gc-345-htmleditor), [markdownEditor](#gc-345-markdowneditor), [uploader](#gc-345-uploader), [imageUploader](#gc-345-imageuploader), [attachmentManager](#gc-345-attachmentmanager).
+Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menuline](#gc-345-menuline), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [markdownEditor](#gc-345-markdowneditor), [uploader](#gc-345-uploader), [imageUploader](#gc-345-imageuploader), [attachmentManager](#gc-345-attachmentmanager).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
 | `disabled` | B | False | read | — | All listed above |
-| `readonly` | B | False | read | — | [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [toggleButton](#gc-345-togglebutton), [codeMirror](#gc-345-codemirror), [htmlEditor](#gc-345-htmleditor), [markdownEditor](#gc-345-markdowneditor) |
+| `readonly` | B | False | read | — | [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [toggleButton](#gc-345-togglebutton), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [markdownEditor](#gc-345-markdowneditor) |
 | `live` | B | False | read | — | [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox) |
-| `live` | B | True | read | — | [codeMirror](#gc-345-codemirror), [htmlEditor](#gc-345-htmleditor), [markdownEditor](#gc-345-markdowneditor) |
+| `live` | B | True | read | — | [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [markdownEditor](#gc-345-markdowneditor) |
 
 <a id="gc-345-230"></a>
 <a id="gc-345-shared-labels"></a>
@@ -116,12 +116,12 @@ Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButt
 
 lbl supplies a field label; lbl_position places it. The lbl_* and box_* style families are described in [Themes and CSS](096-themes-and-css.md).
 
-Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [groupBox](#gc-345-groupbox), [codeMirror](#gc-345-codemirror), [htmlEditor](#gc-345-htmleditor), [markdownEditor](#gc-345-markdowneditor), [searchBox](#gc-345-searchbox).
+Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [groupBox](#gc-345-groupbox), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [markdownEditor](#gc-345-markdowneditor), [searchBox](#gc-345-searchbox).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
 | `lbl` | T or None | — | read | qualification="intl_str" | All listed above |
-| `lbl_position` | T | 'TL' | read | enum=['TL', 'TC', 'TR', 'L', 'R', 'BL', 'BC', 'BR'] | [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [groupBox](#gc-345-groupbox), [codeMirror](#gc-345-codemirror), [htmlEditor](#gc-345-htmleditor), [markdownEditor](#gc-345-markdowneditor) |
+| `lbl_position` | T | 'TL' | read | enum=['TL', 'TC', 'TR', 'L', 'R', 'BL', 'BC', 'BR'] | [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [groupBox](#gc-345-groupbox), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [markdownEditor](#gc-345-markdowneditor) |
 | `lbl_position` | T | 'L' | read | — | [searchBox](#gc-345-searchbox) |
 
 <a id="gc-345-235"></a>
@@ -142,7 +142,7 @@ Applies to: [textbox](#gc-345-textbox), [textBoxArea](#gc-345-textboxarea), [pas
 
 The validate_* family belongs to the shared validation contract, not to each widget. See [Validation rules, callbacks and messages](105-components.md#gc-105-076). Rule conditions and messages use the documented _if, _iswarning, _error and _warning suffixes. For example: root.textbox(value="^customer.email", lbl="Email", validate_email=True).
 
-Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [codeMirror](#gc-345-codemirror), [htmlEditor](#gc-345-htmleditor), [markdownEditor](#gc-345-markdowneditor).
+Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [markdownEditor](#gc-345-markdowneditor).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -212,12 +212,11 @@ Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButt
 
 icon resolves a registered name or loads an image asset such as SVG. icon_size sizes the icon; labelPosition controls label presentation on menus and toolbars. See [Menus and toolbars](350-menus-toolbars-and-windows.md).
 
-Applies to: [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menu](#gc-345-menu), [menuline](#gc-345-menuline).
+Applies to: [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menu](#gc-345-menu), [menuline](#gc-345-menuline), [tree](#gc-345-tree).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
-| `icon` | T | '' | read | — | [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menuline](#gc-345-menuline) |
-| `icon` | T | '' | read | — | [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menuline](#gc-345-menuline) |
+| `icon` | T | '' | read | — | [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menuline](#gc-345-menuline), [tree](#gc-345-tree) |
 | `labelPosition` | T | 'beside' | read | enum=['beside', 'below', 'tooltip'] | [menu](#gc-345-menu) |
 | `icon_size` | R | 24 | read | — | [menu](#gc-345-menu) |
 | `labelPosition` | T or None | — | read | enum=['beside', 'below', 'tooltip'] | [menuline](#gc-345-menuline) |
@@ -452,6 +451,8 @@ Collection: **charts**. Browser element: `gramlot-chart-view`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -654,6 +655,8 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `rowMode` | T | — | — | — |
 | `delrow` | T or None | None | — | — |
 | `delrow_label` | T or None | None | read | — |
+| `emptyText` | T or None | None | read | — |
+| `autoHeight` | B | False | read | — |
 | `rowHeaders` | B | False | read | — |
 | `footer` | B / T | False | read | — |
 | `selectionMode` | T | 'multi' | read | — |
@@ -730,7 +733,7 @@ Collection: **chat**. Browser element: `gramlot-chat-messages`.
 **Data contract.** Displays its Source children. The separate ChatPane recipe creates and binds conversation, message and draft Data. Page Logic renders strings literally and gives Source messages independent scopes.
 
 
-**Interaction and events.** The viewport is a focusable scroll region with polite log announcements. ChatPane Logic owns sending, request correlation, message rendering and conditional follow-on-scroll. ChatPageStore's processing hook may return text or Gramlot Source.
+**Interaction and events.** The viewport is a focusable scroll region with polite log announcements. ChatPane Logic owns sending, request correlation, message rendering and conditional follow-on-scroll. In the ChatPane composer, Enter sends when the send button is enabled and Shift+Enter inserts a new line. ChatPageStore's processing hook may return text or Gramlot Source.
 
 
 **Composition.** Accepts ordinary Source children. Python ChatPane composes the viewport with frame regions, composer, toolbar, actions and controllers.
@@ -1073,6 +1076,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `cols` | L | 1 | read | — |
 | `popup` | B | False | read | — |
 | `hierarchical` | B | False | read | — |
+| `eagerCheck` | B | False | read | — |
 | `checkChildren` | B | True | read | — |
 | `identifier` | T | — | read | — |
 | `labelAttribute` | T | — | read | — |
@@ -1466,7 +1470,7 @@ Collection: **inputs**. Browser element: `gramlot-knob`.
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-knob).
 
 
-**Data contract.** Bind a real value to the same min, max and step as a slider. The optional showValue displays the localized number in the dial.
+**Data contract.** Bind a real value to the same min, max and step as a slider. The optional showValue displays the localized number in the dial. The font becomes smaller when the number has more characters, so the number stays inside the indicator. A page can style the number with the CSS part value: gramlot-knob::part(value).
 
 
 **Interaction and events.** Click or drag along the arc. Arrow keys adjust one step. The default commits on release and live=True updates Data during the drag.
@@ -2151,6 +2155,8 @@ Parameters projected by this parent from its children:
 | `title` | `{"default": "", "dtype": "T", "required": true}` |
 | `onClose` | `{"inline": []}` |
 | `detachable` | `{"dtype": "B"}` |
+| `caption_color` | `{"binding": "read", "dtype": "T", "nullable": true}` |
+| `tab_align` | `{"binding": "read", "default": "start", "dtype": "T", "enum": ["start", "end"]}` |
 
 <a id="gc-345-405"></a>
 <a id="gc-345-traypane"></a>
@@ -2183,6 +2189,53 @@ Collection: **layout**. Browser element: `gramlot-tray-pane`.
 | `locked` | B | False | read | — |
 | `gridStep` | L | 10 | read | — |
 | `gridVisible` | B | False | read | — |
+| `autoSnap` | B | False | read | — |
+| `rotationStep` | N | 15 | read | — |
+| `autoArrange` | B | False | twoWay | — |
+| `autoSize` | B | False | read | — |
+
+Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+Parameters projected by this parent from its children:
+| Child parameter | Contract |
+| --- | --- |
+| `closable` | `{"default": false, "dtype": "B"}` |
+| `minWidth` | `{"default": 100, "dtype": "N"}` |
+| `minHeight` | `{"default": 64, "dtype": "N"}` |
+| `aspectRatio` | `{"default": null, "dtype": "N", "nullable": true}` |
+
+<a id="gc-345-415"></a>
+<a id="gc-345-formtraypane"></a>
+### `formTrayPane`
+
+Field cards with selection handles and palette-owned zoom and layer, using the shared tray geometry Bag.
+
+Collection: **layout**. Browser element: `gramlot-form-tray-pane`.
+
+[Tray workspaces and shared Labelboxes](105-components.md#gc-105-970).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-formtraypane).
+
+
+**Data contract.** The storepath Bag holds the same geometry, layer, scale and selection as trayPane.
+
+
+**Interaction and events.** Selected fields show resize and rotation handles. Palette changes to the geometry row update the field in place. Drops supply local left and top coordinates.
+
+
+**Composition.** Give each field a labelled direct child with a stable node_label. Keep field-specific parameters and the external palette in the application.
+
+
+**Limits and lifecycle.** Lock hides editing handles. Spatial snapping, containment and contact use the shared tray rules.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `storepath` | T | — | — | — |
+| `locked` | B | False | read | — |
+| `gridStep` | L | 10 | read | — |
+| `gridVisible` | B | False | read | — |
+| `autoSnap` | B | False | read | — |
 | `rotationStep` | N | 15 | read | — |
 | `autoArrange` | B | False | twoWay | — |
 | `autoSize` | B | False | read | — |
@@ -2332,6 +2385,8 @@ Collection: **tree**. Browser element: `gramlot-tree`.
 
 **Limits and lifecycle.** Ordinary rendering does not evaluate unloaded resolvers. Failed branches remain retryable and stale asynchronous results cannot change later selection. Search stops at marked loops, and drag preparation is opt-in, synchronous and does not evaluate a lazy row.
 
+Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
+
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `storepath` | T | — | — | — |
@@ -2357,6 +2412,7 @@ Collection: **tree**. Browser element: `gramlot-tree`.
 | `onChecked` | B / T or None | None | — | — |
 | `checkedPaths` | T or None | None | twoWay | — |
 | `checkedPaths_joiner` | T | ',' | — | — |
+| `eagerCheck` | B | False | read | — |
 | `checkChildren` | B | True | read | — |
 
 Child grammar: `rowActions[:1]`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
@@ -2558,7 +2614,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- | --- | --- | --- |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
-| `language` | T | 'text' | read | enum=['text', 'gramlot-py', 'gramlot-js', 'gramlot-rs', 'python', 'rust', 'javascript', 'typescript', 'json', 'html', 'css', 'xml', 'markdown', 'sql', 'typst'] |
+| `language` | T | 'text' | read | enum=['text', 'gramlot-py', 'gramlot-js', 'gramlot-rs', 'python', 'rust', 'javascript', 'typescript', 'json', 'html', 'css', 'xml', 'markdown', 'sql', 'typst', 'yaml'] |
 | `lineNumbers` | B | True | read | — |
 | `lineWrapping` | B | True | read | — |
 | `indentUnit` | L | 4 | read | — |
@@ -2575,26 +2631,26 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-345-195"></a>
-<a id="gc-345-htmleditor"></a>
-### `htmlEditor`
+<a id="gc-345-htmleditorcanvas"></a>
+### `htmlEditorCanvas`
 
-Rich HTML editing using the supported engine configuration.
+Rich HTML editing area of the `htmlEditor` frame. Write `htmlEditor`, which composes it with the Gramlot toolbar.
 
-Collection: **editors**. Browser element: `gramlot-html-editor`.
+Collection: **editors**. Browser element: `gramlot-html-editor-canvas`.
 
 [Editor composition and document behavior](105-components.md#gc-105-125).
 
 
-[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-htmleditor).
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-htmleditorcanvas).
 
 
 **Data contract.** Bind value two ways to HTML source. Live writes are the default and deferred edits commit on blur. Rich edits can normalize markup, while undo to the initial snapshot restores the original source.
 
 
-**Interaction and events.** The rich toolbar edits supported body content. Undo, redo and the local save shortcut follow the editor history contract.
+**Interaction and events.** The htmlEditor commands of its frame edit supported body content. The canvas writes their checked and disabled state. Undo, redo and the local save shortcut follow the editor history contract.
 
 
-**Composition.** Leaf control. Pair it with a preview or source editor through the same Data string.
+**Composition.** Editing area of the htmlEditor frame. Write htmlEditor, which composes it in the frame center with the Gramlot toolbar. Pair it with a preview or source editor through the same Data string.
 
 
 **Limits and lifecycle.** The document head, doctype and protected body regions stay outside the editable content. Removing or duplicating a protected placeholder rejects the edit. Use source editing for protected regions.
@@ -2820,6 +2876,8 @@ Collection: **charts**. Browser element: `gramlot-chart-bar`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -2874,6 +2932,8 @@ Collection: **charts**. Browser element: `gramlot-chart-line`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -2928,6 +2988,8 @@ Collection: **charts**. Browser element: `gramlot-chart-area`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -2982,6 +3044,8 @@ Collection: **charts**. Browser element: `gramlot-chart-stacked-bar`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3036,6 +3100,8 @@ Collection: **charts**. Browser element: `gramlot-chart-stacked-area`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3090,6 +3156,8 @@ Collection: **charts**. Browser element: `gramlot-chart-horizontal-bar`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3144,6 +3212,8 @@ Collection: **charts**. Browser element: `gramlot-chart-pie`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3198,6 +3268,8 @@ Collection: **charts**. Browser element: `gramlot-chart-donut`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3252,6 +3324,8 @@ Collection: **charts**. Browser element: `gramlot-chart-scatter`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3306,6 +3380,8 @@ Collection: **charts**. Browser element: `gramlot-chart-bar3d`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3360,6 +3436,8 @@ Collection: **charts**. Browser element: `gramlot-chart-line3d`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3414,6 +3492,8 @@ Collection: **charts**. Browser element: `gramlot-chart-scatter3d`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3468,6 +3548,8 @@ Collection: **charts**. Browser element: `gramlot-chart-surface`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3522,6 +3604,8 @@ Collection: **charts**. Browser element: `gramlot-chart-map`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | required=true |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3575,6 +3659,8 @@ Collection: **charts**. Browser element: `gramlot-chart-map-bar3d`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3629,6 +3715,8 @@ Collection: **charts**. Browser element: `gramlot-chart-map3d`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3683,6 +3771,8 @@ Collection: **charts**. Browser element: `gramlot-chart-lines3d`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3737,6 +3827,8 @@ Collection: **charts**. Browser element: `gramlot-chart-polygons3d`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3791,6 +3883,8 @@ Collection: **charts**. Browser element: `gramlot-chart-funnel`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3845,6 +3939,8 @@ Collection: **charts**. Browser element: `gramlot-chart-radar`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3899,6 +3995,8 @@ Collection: **charts**. Browser element: `gramlot-chart-parallel`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -3953,6 +4051,8 @@ Collection: **charts**. Browser element: `gramlot-chart-heatmap`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -4007,6 +4107,8 @@ Collection: **charts**. Browser element: `gramlot-chart-sankey`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -4061,6 +4163,8 @@ Collection: **charts**. Browser element: `gramlot-chart-candlestick`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -4118,6 +4222,8 @@ Collection: **charts**. Browser element: `gramlot-chart-boxplot`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -4176,6 +4282,8 @@ Collection: **charts**. Browser element: `gramlot-chart-treemap`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -4230,6 +4338,8 @@ Collection: **charts**. Browser element: `gramlot-chart-sunburst`.
 | `timeValue` | X or None | — | read | — |
 | `timeStep` | T | 'month' | read | — |
 | `engine` | T | 'echarts' | read | — |
+| `legend` | B | True | read | — |
+| `axes` | B | True | read | — |
 | `mapValueField` | T | — | read | — |
 | `mapLabelField` | T | — | read | — |
 | `geoJSON` | X or None | — | read | — |
@@ -4263,7 +4373,7 @@ Children: `column,colgroup`. Parents: `grid`.
 **Composition.** Grid declaration containing columns and column groups. It has no separate browser element.
 
 
-**Limits and lifecycle.** Use one inline struct or an external structpath. Duplicate fields, unknown attributes and nested groups are rejected. External sets use check=multiple, checked=^DataPath and checkedField=identityField. Initialize the Data value to an empty string; nonempty text IDs without commas are stored as comma-separated strings. Literal comma-wrapped includes checks membership. Each toggle writes Data and refreshes all views without editing records. Dynamic columns observe the structure Bag; removing a column keeps its set. Offscreen IDs survive. External set columns cannot have editors and are excluded from ordinary field sorting/search; check=single uses a radio and writes one scalar ID to checked without editing supplier rows. It supports partial stores, retains filtered/offscreen choices and never toggles off the selected radio. Text and numeric identities retain their type. Bulk actions are not implemented. A read-bound setFilter string names external check columns: john,fred means intersection, empty removes only the set contribution. Base filter, search and setFilter combine with AND. Set Data changes immediately update the view. Nonempty setFilter requires a complete resident store; windowInfo and unknown check columns are rejected. Column title retains the full tooltip/accessibility name when name is abbreviated. columnFilters=True enables distinct-value header popups on complete resident stores: OR within each column, AND across columns/base/search/sets. Counts exclude only their own column selection. Empty groups null and empty text; zero-count selections persist. None differs from Reset. The popup reuses the shared grid and menu toolbar; its literal search filters only the choices and preserves hidden selections. All/None apply to the entire choice list. Accepted criteria live in the Source-owned collection view; row edits update counts. Date columns add inclusive From/To and period entry; range AND values is one column criterion. Changing range selects all matching dates; clearing From clears To but preserves selected dates. Reset clears both. Invalid drafts retain the accepted filter.
+**Limits and lifecycle.** Use one inline struct or an external structpath. Duplicate fields, unknown attributes and nested groups are rejected. External sets use check=multiple, checked=^DataPath and checkedField=identityField. Initialize the Data value to an empty string; nonempty text IDs without commas are stored as comma-separated strings. Literal comma-wrapped includes checks membership. Each toggle writes Data and refreshes all views without editing records. Dynamic columns observe the structure Bag; removing a column keeps its set. Offscreen IDs survive. External set columns cannot have editors and are excluded from ordinary field sorting/search; check=single uses a radio and writes one scalar ID to checked without editing supplier rows. It supports partial stores, retains filtered/offscreen choices and never toggles off the selected radio. Text and numeric identities retain their type. The header checkbox of a check=multiple column checks or unchecks every row of the current view and is indeterminate for a partial view; a windowed grid hides it. A read-bound setFilter string names external check columns: john,fred means intersection, empty removes only the set contribution. Base filter, search and setFilter combine with AND. Set Data changes immediately update the view. Nonempty setFilter requires a complete resident store; windowInfo and unknown check columns are rejected. Column title retains the full tooltip/accessibility name when name is abbreviated. columnFilters=True enables distinct-value header popups on complete resident stores: OR within each column, AND across columns/base/search/sets. Counts exclude only their own column selection. Empty groups null and empty text; zero-count selections persist. None differs from Reset. The popup reuses the shared grid and menu toolbar; its literal search filters only the choices and preserves hidden selections. All/None apply to the entire choice list. Accepted criteria live in the Source-owned collection view; row edits update counts. Date columns add inclusive From/To and period entry; range AND values is one column criterion. Changing range selects all matching dates; clearing From clears To but preserves selected dates. Reset clears both. Invalid drafts retain the accepted filter.
 
 Additional positional arguments: `False`; additional keyword arguments: `False`.
 

@@ -41,6 +41,11 @@ search/replace; readonly disables replacement. Tab indents, Shift+Tab outdents,
 and Escape then Tab leaves the editor. After `ready`, diagnostics and position
 revelation use the documented engine API. Unknown language names fail explicitly.
 
+`htmlEditor` is a frame: the editing area (`htmlEditorCanvas`) fills its center and
+a Gramlot toolbar of `htmlEditor` commands fills `top.bar`. `toolbar=False` omits
+the toolbar; other bars go in the frame regions. See
+[HTML behavior](105-components.md#gc-105-135) for the commands and their state.
+
 `htmlEditor` uses the supported Jodit engine and protects active/embedded document
 content outside the editable DOM. It edits the body while retaining head, doctype
 and document attributes. Removing or duplicating protected placeholders rejects
@@ -105,7 +110,7 @@ shell only when `GRAMLOT_DEV` is set and the page was opened at `localhost` or `
 ## Choose a component
 
 - [`codeMirror`](#gc-430-codemirror): Code/text editor with composed language and editor options.
-- [`htmlEditor`](#gc-430-htmleditor): Rich HTML editing using the supported engine configuration.
+- [`htmlEditorCanvas`](#gc-430-htmleditorcanvas): Rich HTML editing area of the `htmlEditor` frame. Write `htmlEditor`, which composes it with the Gramlot toolbar.
 - [`htmlPreview`](#gc-430-htmlpreview): Read-only HTML preview with the component sanitization contract.
 - [`markdownEditor`](#gc-430-markdowneditor): Markdown editing with the supported editor modes.
 - [`markdownPreview`](#gc-430-markdownpreview): Rendered Markdown preview.
@@ -128,11 +133,11 @@ Each widget below links only the shared contracts it supports. A shared name can
 
 The value type and writeback behavior depend on the control. Use a Data pointer for binding; see [Data binding](097-data-binding.md).
 
-Applies to: [codeMirror](#gc-430-codemirror), [htmlEditor](#gc-430-htmleditor), [htmlPreview](#gc-430-htmlpreview), [markdownEditor](#gc-430-markdowneditor), [markdownPreview](#gc-430-markdownpreview).
+Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [htmlPreview](#gc-430-htmlpreview), [markdownEditor](#gc-430-markdowneditor), [markdownPreview](#gc-430-markdownpreview).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
-| `value` | T | '' | twoWay | — | [codeMirror](#gc-430-codemirror), [htmlEditor](#gc-430-htmleditor), [markdownEditor](#gc-430-markdowneditor) |
+| `value` | T | '' | twoWay | — | [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [markdownEditor](#gc-430-markdowneditor) |
 | `value` | T | '' | read | — | [htmlPreview](#gc-430-htmlpreview), [markdownPreview](#gc-430-markdownpreview) |
 
 <a id="gc-430-225"></a>
@@ -141,7 +146,7 @@ Applies to: [codeMirror](#gc-430-codemirror), [htmlEditor](#gc-430-htmleditor), 
 
 Disabled prevents interaction; readonly preserves reading without accepting edits. live controls when edits reach Data. See [Field behavior](105-components.md#gc-105-040).
 
-Applies to: [codeMirror](#gc-430-codemirror), [htmlEditor](#gc-430-htmleditor), [markdownEditor](#gc-430-markdowneditor).
+Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [markdownEditor](#gc-430-markdowneditor).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -155,7 +160,7 @@ Applies to: [codeMirror](#gc-430-codemirror), [htmlEditor](#gc-430-htmleditor), 
 
 lbl supplies a field label; lbl_position places it. The lbl_* and box_* style families are described in [Themes and CSS](096-themes-and-css.md).
 
-Applies to: [codeMirror](#gc-430-codemirror), [htmlEditor](#gc-430-htmleditor), [markdownEditor](#gc-430-markdowneditor).
+Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [markdownEditor](#gc-430-markdowneditor).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -168,7 +173,7 @@ Applies to: [codeMirror](#gc-430-codemirror), [htmlEditor](#gc-430-htmleditor), 
 
 The validate_* family belongs to the shared validation contract, not to each widget. See [Validation rules, callbacks and messages](105-components.md#gc-105-076). Rule conditions and messages use the documented _if, _iswarning, _error and _warning suffixes. For example: root.textbox(value="^customer.email", lbl="Email", validate_email=True).
 
-Applies to: [codeMirror](#gc-430-codemirror), [htmlEditor](#gc-430-htmleditor), [markdownEditor](#gc-430-markdowneditor).
+Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [markdownEditor](#gc-430-markdowneditor).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -267,7 +272,7 @@ Shared contracts: [Values and bindings](#gc-430-shared-value), [Disabled, readon
 | --- | --- | --- | --- | --- |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
-| `language` | T | 'text' | read | enum=['text', 'gramlot-py', 'gramlot-js', 'gramlot-rs', 'python', 'rust', 'javascript', 'typescript', 'json', 'html', 'css', 'xml', 'markdown', 'sql', 'typst'] |
+| `language` | T | 'text' | read | enum=['text', 'gramlot-py', 'gramlot-js', 'gramlot-rs', 'python', 'rust', 'javascript', 'typescript', 'json', 'html', 'css', 'xml', 'markdown', 'sql', 'typst', 'yaml'] |
 | `lineNumbers` | B | True | read | — |
 | `lineWrapping` | B | True | read | — |
 | `indentUnit` | L | 4 | read | — |
@@ -284,26 +289,26 @@ Shared contracts: [Values and bindings](#gc-430-shared-value), [Disabled, readon
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-430-195"></a>
-<a id="gc-430-htmleditor"></a>
-### `htmlEditor`
+<a id="gc-430-htmleditorcanvas"></a>
+### `htmlEditorCanvas`
 
-Rich HTML editing using the supported engine configuration.
+Rich HTML editing area of the `htmlEditor` frame. Write `htmlEditor`, which composes it with the Gramlot toolbar.
 
-Collection: **editors**. Browser element: `gramlot-html-editor`.
+Collection: **editors**. Browser element: `gramlot-html-editor-canvas`.
 
 [Editor composition and document behavior](105-components.md#gc-105-125).
 
 
-[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-htmleditor).
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-htmleditorcanvas).
 
 
 **Data contract.** Bind value two ways to HTML source. Live writes are the default and deferred edits commit on blur. Rich edits can normalize markup, while undo to the initial snapshot restores the original source.
 
 
-**Interaction and events.** The rich toolbar edits supported body content. Undo, redo and the local save shortcut follow the editor history contract.
+**Interaction and events.** The htmlEditor commands of its frame edit supported body content. The canvas writes their checked and disabled state. Undo, redo and the local save shortcut follow the editor history contract.
 
 
-**Composition.** Leaf control. Pair it with a preview or source editor through the same Data string.
+**Composition.** Editing area of the htmlEditor frame. Write htmlEditor, which composes it in the frame center with the Gramlot toolbar. Pair it with a preview or source editor through the same Data string.
 
 
 **Limits and lifecycle.** The document head, doctype and protected body regions stay outside the editable content. Removing or duplicating a protected placeholder rejects the edit. Use source editing for protected regions.

@@ -18,7 +18,8 @@ from . import builder as builder_module
 from genro_builders.builder.pointers import pointer_transform
 
 # The control attributes of ``remote``, written on the node as they are; every other parameter becomes ``remote_<k>``.
-REMOTE_CONTROLS = ("_cachedRemote", "_if", "_else", "_onRemote", "_onCalling", "_delay", "_timing", "_userChanges")
+REMOTE_CONTROLS = ("_cachedRemote", "_if", "_else", "_onRemote", "_onCalling", "_waitingMessage", "_delay", "_timing",
+                   "_userChanges")
 # Source attributes of the symbolic resolution, never rendered: the metadata of a node like ``_anchor``.
 SYMBOLIC_ATTRIBUTES = frozenset({"_workspace", "_workspace_path", "childname"})
 
@@ -225,7 +226,7 @@ class GramlotBuilderBagNode(SourceBagNode):
 
         Writes ``remote = name`` and one ``remote_<k> = v`` per call parameter on this node;
         the control attributes ``_cachedRemote``, ``_if``, ``_else``, ``_onRemote``, ``_onCalling``,
-        ``_delay``, ``_timing`` and ``_userChanges`` are written as they are. Returns this node.
+        ``_waitingMessage``, ``_delay``, ``_timing`` and ``_userChanges`` are written as they are. Returns this node.
         ``name`` is a method name, matched by the name syntax of the page builder (``name_syntax`` of
         ``root_builder``), or a ``^``/``=`` pointer to it; any other name, or another ``_`` parameter, is a
         ``ValueError``.

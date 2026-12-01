@@ -321,6 +321,7 @@
 /* Resident Bag grid: shared palette and theme density. */
 :root {
     --gramlot-grid-background: var(--gramlot-surface);
+    --gramlot-grid-empty-background: var(--gramlot-surface-subtle);
     --gramlot-grid-color: var(--gramlot-ink);
     --gramlot-grid-border-color: var(--gramlot-border);
     --gramlot-grid-header-background: light-dark(#e5e7eb, #373b42);
@@ -505,3 +506,9 @@
 /* A toolbar with no tools and no authored items takes no space (it may hold an empty text node). */
 .gramlot-grid-toolbar:not(:has(> *)) { display:none; }
 .gramlot-grid-toolbar > .gramlot-grid-search { margin-inline-start:auto; }
+
+/* The layer of `_waitingMessage` over the element of a remote node while its request runs (legacy hiderLayer). */
+.gramlot-waiting-host { position:relative; }
+.gramlot-waiting-layer { position:absolute; inset:0; z-index:399; display:flex; align-items:center; justify-content:center;
+  background:color-mix(in srgb, var(--gramlot-surface, #ffffff) 55%, transparent); }
+.gramlot-waiting-message { text-align:center; font-size:2em; font-weight:600; color:var(--gramlot-text-secondary, #555555); }

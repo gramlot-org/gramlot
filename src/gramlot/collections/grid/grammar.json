@@ -397,6 +397,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "autoHeight": {
+              "binding": "read",
+              "default": false,
+              "dtype": "B"
+            },
             "columnFilters": {
               "binding": "read",
               "default": false,
@@ -408,6 +413,12 @@
               "nullable": true
             },
             "delrow_label": {
+              "binding": "read",
+              "default": null,
+              "dtype": "T",
+              "nullable": true
+            },
+            "emptyText": {
               "binding": "read",
               "default": null,
               "dtype": "T",
@@ -774,6 +785,56 @@
             "has_default": true,
             "kind": "keyword_only",
             "name": "delrow_label",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "T",
+                  "kind": "dtype"
+                },
+                {
+                  "dtype": "NN",
+                  "kind": "dtype"
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "emptyText",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": false,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "autoHeight",
             "role": "attribute"
           },
           {

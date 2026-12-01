@@ -158,8 +158,13 @@ export function MenuContainer(HTMLElement) {
             const options = {signal:this.#events.signal};
             const place = () => positionPopup(this, opener, {point,placement:this.parentMenu && (!this.parentMenu.permanent || this.parentMenu.parameters.orientation==='vertical' || this.parentMenu.isOverflowed(this.parentElement)) ? 'side' : 'bottom'});
             place();
-            this.ownerDocument.defaultView.addEventListener('resize',place,options);
             this.ownerDocument.addEventListener('scroll',place,{...options,capture:true});
+            // The open chain closes when the window resizes, loses focus or becomes hidden.
+            this.ownerDocument.defaultView.addEventListener('resize',() => this.closeChain(false),options);
+            this.ownerDocument.defaultView.addEventListener('blur',() => this.closeChain(false),options);
+            this.ownerDocument.addEventListener('visibilitychange',() => {
+                if (this.ownerDocument.visibilityState==='hidden') this.closeChain(false);
+            },options);
             this.ownerDocument.addEventListener('pointerdown',event => {
                 if (!event.composedPath().includes(this) && (opener===this.#attachment || !event.composedPath().includes(opener))) this.closeChain(false);
             },options);

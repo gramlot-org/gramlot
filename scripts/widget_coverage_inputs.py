@@ -85,7 +85,7 @@ _ROWS = {
         "Shows the vertical presentation and its numeric value.",
     ),
     "knob": (
-        "Bind a real value to the same min, max and step as a slider. The optional showValue displays the localized number in the dial.",
+        "Bind a real value to the same min, max and step as a slider. The optional showValue displays the localized number in the dial. The font becomes smaller when the number has more characters, so the number stays inside the indicator. A page can style the number with the CSS part value: gramlot-knob::part(value).",
         "Click or drag along the arc. Arrow keys adjust one step. The default commits on release and live=True updates Data during the drag.",
         _LEAF, "Use compatible bounds when sharing a value with a second control.",
         ["numeric-range", "graphical-ranges"], ["components"], [],

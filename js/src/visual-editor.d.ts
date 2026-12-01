@@ -13,6 +13,7 @@ export class VisualEditorLogic {
     chatPickAttachments(node:SourceBagNode, ...args:unknown[]):unknown;
     chatRenderAttachments(node:SourceBagNode, ...args:unknown[]):unknown;
     chatRemoveAttachment(node:SourceBagNode, ...args:unknown[]):unknown;
+    chatDraftKey(node:SourceBagNode, ...args:unknown[]):unknown;
     chatSend(node:SourceBagNode, ...args:unknown[]):unknown;
     assistantState(node:SourceBagNode, ...args:unknown[]):unknown;
     assistantApply(node:SourceBagNode, ...args:unknown[]):unknown;

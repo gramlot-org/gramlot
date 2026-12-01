@@ -47,18 +47,20 @@ ChatPane is a Python Source composition object, not a new Builder grammar alias.
 chatMessages node. The composer center contains a bound textarea and status. The send icon is in
 the bottom toolbar; ui.toolbar is the Source container for application controls
 beside it. The empty top defaults to 2px; set its height when authoring it.
-Use its normal Source regions to add controls. No automatic settings drawer or
-provider/model/effort/temperature controls are built into the base.
+Use its normal Source regions to add controls. The optional `models` argument
+adds a model selector (§055). No automatic settings drawer or
+provider/effort/temperature controls are built into the base.
 
-The Page's companion JS delegates eight named methods to core. Additional methods
+The Page's companion JS delegates nine named methods to core. Additional methods
 for interactive messages belong to this same Page Logic:
 
 ```javascript
-import {chatRender, chatSend, chatCompleted, chatReset, chatResize,
+import {chatRender, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize,
         chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from '@gramlot/gramlot';
 export class Logic {
     chatRender(node, params) { return chatRender(this.page, node, params); }
     chatSend(node) { return chatSend(this.page, node); }
+    chatDraftKey(node, event) { return chatDraftKey(this.page, node, event); }
     chatCompleted(node, params) { return chatCompleted(this.page, node, params); }
     chatReset(node) { return chatReset(this.page, node); }
     chatResize(node) { return chatResize(this.page, node); }
@@ -311,3 +313,59 @@ Documentation identities/paired anchors and whitespace checks pass. The base
 chat stylesheet now consumes the gallery theme tokens, fixing the low-contrast
 prototype button without changing the original trial. Browser verification uses
 Kajenn; both Kajenn and Uvicorn feedback/cleanup paths pass automated tests.
+
+
+<a id="gc-390-050"></a>
+## 050 · Enter sends, Shift+Enter inserts a new line — 2026-11-06
+
+Owner decision, 2026-11-06: in the ChatPane composer Enter sends the message and
+Shift+Enter inserts a new line, as Telegram Desktop/Web do.
+
+The ChatPane textarea declares `connect_onkeydown='chatDraftKey'`. The page Logic
+delegates `chatDraftKey` to core like the other chat methods. Core `chatDraftKey`
+acts only on Enter without Shift, Ctrl, Alt or Meta and outside an IME composition
+(`event.isComposing`). It prevents the default newline and calls the page Logic
+`chatSend` on the textarea node, so an overriding Logic (VisualEditorLogic) applies.
+The send button's conditions therefore hold: pending, picking attachments, a
+conversation not ready, or no text and no attachments refuse the send. A refused
+Enter inserts no newline, matching the disabled send button. Shift+Enter, modified
+Enter and every other key keep the browser default. The send button title reads
+"Send message (Enter)". Pages that use ChatPane without delegating `chatDraftKey`
+fail on the composer's keydown: the delegation is required wiring.
+
+
+<a id="gc-390-055"></a>
+## 055 · Model selector, asynchronous status and optional top — 2026-12-01
+
+Owner decision, 2026-12-01, issue #167: “ok procedi, includi anche il fix di
+chatDraftKey in JS”. It approves the names `models`, `.model`, `request_model`,
+the `model` context field and `modelSelector`, and the three changes below.
+
+Model selector. `ChatPane` takes an optional `models` argument. It maps each model
+value to its caption: `models={"haiku": "Haiku"}` in Python,
+`models: {haiku: "Haiku"}` in JavaScript. An empty mapping or a caption that is
+not text raises `TypeError`. Without `models` the composer has no selector. With
+`models`, a `select` follows the attachment button in the bottom toolbar. It
+writes the chosen value to `.model` and is disabled while `.pending` is true.
+`.model` is browser-local Data, like `.draft`. Its first value is the first key
+of `models`. Each request Bag carries a `model` field; it is null without a
+selector. The Python hook reads it with `request_model`, valid only during
+`process_message`. The JavaScript hook reads `model` in its context.
+`ChatPane.modelSelector` is the select Source node, or None/null.
+
+Asynchronous status. The status formula is now
+`feedback || (pending ? "Sending to the server…" : "")`. The status row shows
+`chats.<chat_id>.feedback` whenever it is not empty, also after the request
+completed. `feedback(text)` stays scoped to the active `process_message` call.
+An application that answers later, for example from a thread, writes
+`chats.<chat_id>.feedback` in the PageStore Data and clears it when it ends.
+This supersedes the pending-only status of §035.
+
+Optional top region. ChatPane no longer sets `frame.top` to 44px and does not
+create it. An empty frame has no top region. When the page authors content in
+`frame.top` without a height, the region takes the height of its content. Pages
+that relied on the fixed 44px set the height explicitly.
+
+The JavaScript `ChatPane` now declares `connect_onkeydown='chatDraftKey'` on the
+editor and the send title "Send message (Enter)", as the Python ChatPane does
+since §050.

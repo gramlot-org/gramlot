@@ -4,6 +4,18 @@ from genro_bag import Bag
 from .base import source
 from .frame_page import FramePage
 
+# Built-in texts by language of the page locale; English when the language has none.
+TEXTS = {
+    "en": {"navigation": "Navigation", "settings": "Settings", "tools": "Application tools",
+           "appearance": "Theme", "palette": "Colors", "theme": "Color mode",
+           "palettes": "default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue",
+           "themes": "auto:System,light:Light,dark:Dark"},
+    "it": {"navigation": "Navigazione", "settings": "Impostazioni", "tools": "Strumenti dell'applicazione",
+           "appearance": "Tema", "palette": "Colori", "theme": "Modalità colore",
+           "palettes": "default:Predefiniti del tema,compact:Blu e ardesia,mimi:Salvia e verde,joanna:Grigio caldo e blu",
+           "themes": "auto:Sistema,light:Chiaro,dark:Scuro"},
+}
+
 
 class IndexPage(FramePage):
     title = "Application"
@@ -16,6 +28,13 @@ class IndexPage(FramePage):
     settings_id = None
     theme_group = None
     css = ("/themes/gramlot-index/theme.css",)
+
+    def _language(self):
+        language = (self.locale or "").split("-")[0].lower()
+        return language if language in TEXTS else "en"
+
+    def _texts(self):
+        return TEXTS[self._language()]
 
     def main(self, root):
         navigation = self.navigation
@@ -32,7 +51,7 @@ class IndexPage(FramePage):
             frame.dataSetter(path, value, datapath=self.datapath)
         self.command_bar(frame)
         super().main(frame.center)
-        settings = frame.center.floatingPane(id=f"{self.shell_id}-settings", title="Settings",
+        settings = frame.center.floatingPane(id=f"{self.shell_id}-settings", title=self._texts()["settings"],
                                              datapath=self.datapath, open="^.settingsOpen", width="390px", height="420px")
         settings.frame.center.set_attr({"padding": "12px", "overflow": "auto"})
         self.settings(settings.frame.center)
@@ -46,18 +65,18 @@ class IndexPage(FramePage):
                          "class": "gramlot-index-rail-region", "datapath": self.datapath})
         rail = region.menu(id=f"{self.shell_id}-rail", class_="gramlot-index-rail",
                                presentation="bar", orientation="vertical",
-                               labelPosition="tooltip", icon_size=24, width="100%", height="100%", aria_label="Application tools")
+                               labelPosition="tooltip", icon_size=24, width="100%", height="100%", aria_label=self._texts()["tools"])
         for tool in self.sidebar_tools:
             if isinstance(tool, dict):
                 rail.menuline(**tool)
             elif tool == "toolbar":
                 self.toolbar(rail)
             elif tool == "navigation":
-                rail.menuline(id=f"{self.shell_id}-navigation-button", caption="Navigation",
+                rail.menuline(id=f"{self.shell_id}-navigation-button", caption=self._texts()["navigation"],
                               icon="navigation", checked="^.navigationOpen",
                               action="this.SET('.navigationOpen', !this.GET('.navigationOpen'))")
             elif tool == "settings":
-                rail.menuline(id=f"{self.shell_id}-settings-button", caption="Settings",
+                rail.menuline(id=f"{self.shell_id}-settings-button", caption=self._texts()["settings"],
                               icon="settings", checked="^.settingsOpen",
                               action="this.SET('.settingsOpen', !this.GET('.settingsOpen'))")
             else:
@@ -82,10 +101,11 @@ class IndexPage(FramePage):
         fields = pane.formlet(columns=1, lbl_position="L", lbl_text_align="right",
                               box_c_width="100%", gap="8px 12px")
         prefix = self.settings_id or self.shell_id
+        texts = self._texts()
         for name, label, choices in (
-            ("appearance", "Theme", "base:Base,compact:Compact,mimi:Mimi,joanna:Joanna,mela:Mela"),
-            ("palette", "Colors", "default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue"),
-            ("theme", "Color mode", "auto:System,light:Light,dark:Dark"),
+            ("appearance", texts["appearance"], "base:Base,compact:Compact,mimi:Mimi,joanna:Joanna,mela:Mela"),
+            ("palette", texts["palette"], texts["palettes"]),
+            ("theme", texts["theme"], texts["themes"]),
         ):
             fields.filteringSelect(id=f"{prefix}-{name}", lbl=label, value=f"^.{name}", values=choices,
                                    validate_notnull=True)
@@ -94,7 +114,7 @@ class IndexPage(FramePage):
     def left(self, pane):
         pane.set_attr({"width": "240px", "splitter": True, "nodeId": f"{self.shell_id}Navigation",
                        "drawer": "^.navigationOpen:={} ? true : 'close'",
-                       "drawer_label": "Navigation"})
+                       "drawer_label": self._texts()["navigation"]})
         pane.dataController("this.SET('.navigationOpen', open)", **{f"subscribe_{self.shell_id}Navigation_closable_change": True})
         pane.tree(node_label="tree", storepath=".navigation",
                   labelAttribute="title", hideValues=True, selectedPath="^.navigationSelection")

@@ -1,5 +1,13 @@
 # 070 · Release and current development status
 
+**2026-12-01 · ChatPane model selector, asynchronous status and optional top (#167).** Owner decision of 2026-12-01 for 0.5.0. `ChatPane(models=...)` adds a model selector beside the attachment button; the choice is written to `.model` and reaches the hook as `request_model` (Python) or the `model` context field (JavaScript). The status row shows `chats.<chat_id>.feedback` whenever it is not empty, so an application that answers later can use it. ChatPane no longer creates a 44px top region. The JavaScript ChatPane now wires `chatDraftKey`. Pages that put content in `frame.top` without a height get the height of the content. Record: GC-390 §055.
+
+**2026-12-01 · PageStore on_startup and run_sync.** Owner decision of 2026-11-06, taken into develop for 0.5.0. `async def PageStore.on_startup` runs as a task on the server event loop after the recipe is active; `close` cancels it; a failure is logged, sent to the page channel as `op: closed` and closes the page. `await PageStore.run_sync(function, ...)` runs synchronous code through `GramlotServer._invoke_store`, the adapter's path and lock for controllers and binder changes. Controllers stay synchronous. GC-250 §016, GC-225 row "Lifecycle hooks of server objects". Connected gramlot-py-server branch of the same name: Uvicorn and Kajenn seams, Flask/Django refusal. Tests: `tests/test_page_store_on_startup.py`, `js/tests/page-store-connection.test.js`.
+
+**2026-12-01 · Chat composer Enter key.** Owner decision of 2026-11-06, taken into develop for 0.5.0: Enter sends, Shift+Enter inserts a new line (Telegram behaviour). ChatPane's textarea declares `connect_onkeydown='chatDraftKey'`; core `chatDraftKey` calls the page Logic `chatSend` on plain Enter outside IME composition and never inserts a newline on plain Enter. Page Logic must delegate `chatDraftKey`; gramlot-examples chat pages need that delegation (not changed here). Record: GC-390 §050.
+
+**2026-12-01 · htmlEditor with a Gramlot toolbar (issue #145).** `htmlEditor` is now a frame container in Python and JavaScript. Its center holds the internal `htmlEditorCanvas`; `top.bar` holds the `htmlEditor` commands. `toolbar=False` omits the bar, and the frame regions take more bars. The canvas writes `checked` and `disabled` on every `htmlEditor` menuline of its frame. The Jodit forms open at the menuline. The shared `EditorCommands` and `editorFrame` are ready for the other editors. Verified: focused JS tests, Python/JS parity and the live Chromium editor regression. Not done: the gramlot-examples gallery lesson and WebKit.
+
 **2026-11-30 · Invoice grid cached-fetch trial.** Chromium compared the Python cached-selection lesson with an isolated Rust PageStore using Asqueel on the same 2,137-row PostgreSQL fixture. Scrolling requested 200 rows at offsets 0, 1000, 1937 and 0. All four windows matched in row order, IDs, customer names, quantities, dates and prices. The last invoice was visible and returning to the top restored the first window. The Rust trial exercised scrolling only. Server-side search and reordering of an existing snapshot, and cleanup by page owner, remain open in Asqueel Rust. The shared Rust gallery still serves the resident invoice-grid lesson.
 
 **2026-11-30 · Rust gallery customer selector.** The Rust gallery, its host and Asqueel resolve one registry build of genro-bag. The gallery builds the prefix and substring predicates with bound parameters. On a private PostgreSQL fixture all 25 HTTP responses matched the Python provider. Chromium showed the same ordered options on the Python and Rust pages for six searches, including literal percent and underscore, and the same bound customer fields after selection. The multi-select and all nine invoice grid limits passed the Python comparison.
@@ -39,6 +47,8 @@
 **2026-11-29 · Base toolbar catalogue, development preview.** The three native lessons share a navigation entry, initial Data and native-language Code selection. Chromium and WebKit verified the single separator between two top toolbars, the filled downward popup mark overlapping the lower-right corner of horizontal and vertical icons, command selection, and the three language tabs on Python, JavaScript and Rust. At the 24 px toolbar setting, both browser engines verified matching 40% opacity on the icon and caption and on the caption in overflow on all three hosts. The library includes four directional panel icons and 73 SVGs in total. GC-350 links the transferable themes, SVGs and authoring skill. Rust preview used the PostgreSQL UUID Cargo feature.
 
 **2026-11-29 · Resumable uploads in development.** Python ASGI, Node/Bun, the JS Worker and Rust accept ordered 256 KiB blocks and expose the confirmed byte offset. In Chromium the Python and Rust chat lessons recovered a lost acknowledgement across a PageStore socket reconnection, sent file references through the binder and served a byte-identical image to the page owner. Rust also displayed the provider fixture’s generated images and completed the VisualEditor interaction. Node and Bun verified an unchanged SHA-256 digest, and the local HTML export uploaded over 5 MiB in Chromium and WebKit. [Protocol and page lifetime](230-server-protocol.md#gc-230-uploader-preview).
+
+**Optional eager tree checks (2026-11-19).** Owner authorized legacy `eagerCheck` for the tree and its hierarchical checkbox input, enabled in the hierarchy lesson. Local candidate based on 0.3.40: 133 tree and choice tests passed, as did the generated widget reference check and Python/JavaScript Source parity for the lesson. Chromium passed all 144 common lessons on each local 0.3.31 adapter (Uvicorn and Node), including supplemental checks for eight catalogue entries. The focused browser check verified both leaf paths, clearing and rechecking while collapsed, mixed state and disabled leaves. Implementation and local qualification complete; publication remains pending.
 
 **Runtime build plugins export (2026-11-15, branch fix/runtime-build-plugins):** owner "vai così". gramlot-serverless 0.3.31 failed on 0.3.38 (no loader for the CSS of xterm, jodit, uPlot): the package entry now imports every standard collection and the serverless bundle had no library plugin. `absentPackagePlugin` and `libraryPlugin` move to `js/src/build-plugins.js`, export `@gramlot/gramlot/build-plugins` (GC-225 2026-11-15). Test `js/tests/build-plugins.test.js`: a host bundle of the package entry with the plugins keeps every library external; without the library plugin it fails on CSS. gramlot-serverless applies the plugins and resolves `@gramlot/libraries/<name>` in its exports (separate session).
 
@@ -22566,3 +22576,58 @@ and the developer manual loaded inside the local Python workspace.
 ### 2650 · Gallery readouts (2026-11-30)
 
 Tree row actions and grouped gallery readouts use native labels and formlets in the three sources. The Python Docker Tree lesson was exercised at 1200 and 390 CSS pixels, including row selection and an action on another row. The welcome page keeps its static gallery descriptions as a description list.
+
+<a id="gc-070-2655"></a>
+### 2655 · Clean JavaScript runtime build (2026-11-30)
+
+Gramlot #120: the owner approved a lockfile solely for the core JavaScript build.
+A fresh clone with no generator or runtime dependencies installed produced
+`js/dist/gramlot.js` with `npm ci && npm run build` in `js/`.
+The lock resolves TYTX 0.16.4 and installs the repository's collection generator
+as a local development dependency. Documentation CI uses the same commands.
+
+<a id="gc-070-2660"></a>
+### 2660 · chartView legend and theme colours (2026-12-01)
+
+Gramlot #132: chartView has the parameter `legend` (boolean, default true, read binding).
+With `legend` false, uPlot, ECharts, Plotly and Vega draw no legend.
+uPlot then gives the plot the full height of the chart.
+The four engines read the chart colours from the theme tokens at each draw:
+`--gramlot-surface`, `--gramlot-ink`, `--gramlot-text-secondary` and `--gramlot-border`.
+A page without these tokens keeps a white background with dark text.
+Verified: the chart tests, the Python suite, the widget reference check, Sphinx `-W`
+and `check_public_docs.py`. A browser check on a dark page showed the four engines with
+legend true and false, with no console errors. Open: release, then `legend: false` in the
+synthesizer lesson of gramlot-examples.
+
+<a id="gc-070-2661"></a>
+### 2661 · chartView axes (2026-12-01)
+
+Gramlot #135: chartView has the parameter `axes` (boolean, default true, read binding).
+With `axes` false, uPlot, ECharts, Plotly and Vega draw no axis titles, tick labels, ticks or grid.
+The plot then takes the whole area of the chart. A visible legend keeps its space.
+The parameter applies to the X and Y axes of two-dimensional charts.
+Three-dimensional charts, maps, radar and parallel charts keep their axes.
+Verified: the chart tests, the Python suite, the widget reference check, Sphinx `-W`
+and `check_public_docs.py`. Open: release, then `axes: false` in the synthesizer lesson
+of gramlot-examples.
+
+<a id="gc-070-2662"></a>
+### 2662 · Tab caption colour and end tabs (2026-12-01)
+
+Gramlot #139: the panes of tabContainer have two child parameters.
+`caption_color` (text, read binding) is the colour of the tab caption, like `badge_color` for the badge.
+`tab_align` (`start` or `end`, default `start`, read binding) with `end` puts the tab at the end of the strip,
+after a flexible space. CSS `order` and an automatic margin move the end tabs; the DOM keeps the Source order.
+Keyboard navigation, the overflow menu and the selection after a close follow the Source order.
+In `tabMode="tabBar"` a drag moves a tab only among the tabs of its own group.
+Verified: the selected-container tests, the Python suite, the widget reference check, Sphinx `-W`
+and `check_public_docs.py`. A Chromium check showed the end tabs at the end of horizontal and vertical
+strips in the three modes, the drag limit and a detach and dock. Open: release, then the shared
+Logic and CSS tabs of the gallery Code tab in gramlot-examples.
+
+2026-11-20 — Form editor development: the tray supports optional spatial autosnap, local drop placement and external layer/zoom controls. The form editor exposes Autosnap in Edit mode. Verified on both local adapters: 145/145 lessons on Python and 145/145 on Node, including the updated form editor. All 40 tray tests passed.
+
+2026-11-20 — Verified the tray subclass refactor on the development branches. Window cards use `trayPane`; the form editor uses `formTrayPane`. Both inherit the shared geometry and gesture implementation. All 145 lessons passed in Chrome on each local adapter, including both tray presentations. The three tray lessons passed Python/JavaScript Source parity.
+
+2026-11-20 — Form fields now use an ordinary top-left label and control. Only selected fields in edit mode display the outline and editing handles, including the optional close button. Verified the field editor on both adapters and all 41 tray tests.

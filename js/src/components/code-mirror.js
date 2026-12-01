@@ -4,7 +4,7 @@ import {defineComponent} from './registry.js';
 import {Labelbox} from './labelbox.js';
 import {FieldState} from './field-state.js';
 
-const languages = ['text', 'gramlot-py', 'gramlot-js', 'gramlot-rs', 'python', 'rust', 'javascript', 'typescript', 'json', 'html', 'css', 'xml', 'markdown', 'sql', 'typst'];
+const languages = ['text', 'gramlot-py', 'gramlot-js', 'gramlot-rs', 'python', 'rust', 'javascript', 'typescript', 'json', 'html', 'css', 'xml', 'markdown', 'sql', 'typst', 'yaml'];
 let engineModule;
 function EditorControl(HTMLElement) {
     return class extends controlElement(HTMLElement) {

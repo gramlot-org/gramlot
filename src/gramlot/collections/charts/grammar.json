@@ -11,6 +11,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -35,6 +40,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -380,6 +390,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -564,6 +634,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -588,6 +663,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -933,6 +1013,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -1117,6 +1257,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -1141,6 +1286,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -1487,6 +1637,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -1670,6 +1880,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -1694,6 +1909,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -2059,6 +2279,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -2283,6 +2563,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -2317,6 +2602,11 @@
               "binding": "read",
               "dtype": "T",
               "required": true
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "low": {
               "binding": "read",
@@ -2667,6 +2957,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -2881,6 +3231,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -2905,6 +3260,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -3246,6 +3606,66 @@
             "has_default": true,
             "kind": "keyword_only",
             "name": "engine",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
             "role": "attribute"
           },
           {
@@ -3623,6 +4043,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -3647,6 +4072,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -3992,6 +4422,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -4251,6 +4741,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -4275,6 +4770,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -4621,6 +5121,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -4804,6 +5364,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -4828,6 +5393,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -5173,6 +5743,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -5357,6 +5987,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -5381,6 +6016,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -5726,6 +6366,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -5910,6 +6610,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -5934,6 +6639,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -6280,6 +6990,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -6463,6 +7233,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -6488,6 +7263,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -6833,6 +7613,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -7016,6 +7856,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -7040,6 +7885,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -7381,6 +8231,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -7554,6 +8464,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -7578,6 +8493,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -7923,6 +8843,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -8107,6 +9087,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -8131,6 +9116,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -8476,6 +9466,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -8786,6 +9836,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -8810,6 +9865,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -9155,6 +10215,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -9339,6 +10459,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -9363,6 +10488,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -9708,6 +10838,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -9892,6 +11082,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -9917,6 +11112,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -10262,6 +11462,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -10445,6 +11705,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -10469,6 +11734,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -10814,6 +12084,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -10998,6 +12328,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -11022,6 +12357,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -11368,6 +12708,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -11551,6 +12951,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -11575,6 +12980,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -11920,6 +13330,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -12104,6 +13574,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -12128,6 +13603,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -12474,6 +13954,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -12657,6 +14197,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -12681,6 +14226,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -13026,6 +14576,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -13210,6 +14820,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -13234,6 +14849,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -13579,6 +15199,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -13763,6 +15443,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -13787,6 +15472,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -14132,6 +15822,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -14316,6 +16066,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -14340,6 +16095,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -14686,6 +16446,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -15010,6 +16830,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T",
@@ -15034,6 +16859,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -15379,6 +17209,66 @@
           },
           {
             "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
               "dtype": "T",
               "kind": "dtype"
             },
@@ -15563,6 +17453,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "axes": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
+            },
             "captionField": {
               "binding": "read",
               "dtype": "T"
@@ -15590,6 +17485,11 @@
             },
             "gridId": {
               "dtype": "T"
+            },
+            "legend": {
+              "binding": "read",
+              "default": true,
+              "dtype": "B"
             },
             "mapBarScale": {
               "binding": "read",
@@ -15931,6 +17831,66 @@
             "has_default": true,
             "kind": "keyword_only",
             "name": "engine",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "legend",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": true,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "axes",
             "role": "attribute"
           },
           {

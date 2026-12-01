@@ -38,6 +38,7 @@ export {IndexPage} from "./server/index-page.js";
 export {IndexLogic, mountIndexPage} from "./index-page-runtime.js";
 
 export {parseDateExpression} from '@genrojs/toolbox';
+export {objectExtract} from './object-extract.js';
 export type {DateExpressionOptions, DateExpressionResult, DateExpressionErrorCode} from '@genrojs/toolbox';
 
 export {FramePage} from "./server/frame-page.js";
@@ -57,7 +58,7 @@ export type {DeviceDatabase, DeviceOrientation, DeviceMotionEvent, DeviceProvide
 
 export {MobileEnvironment} from './mobile-environment.js';
 
-export {chatRender, chatSend, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
+export {chatRender, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
 
 // Preserve fluent Source identity across separately prepared collection bundles.
 export {sourceTarget} from '@genrojs/builders';

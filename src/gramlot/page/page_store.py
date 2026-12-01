@@ -2,6 +2,8 @@
 
 Transport and database access belong to integrations and application methods.
 This experimental executor accepts setters, named controllers and named formulas.
+``on_startup`` is the page's asynchronous task on the server event loop; it writes
+Data through ``run_sync``, the adapter's path for synchronous store code.
 """
 from collections import deque
 from inspect import iscoroutinefunction
@@ -45,6 +47,8 @@ class PageStore(_PageDatabases):
         self._started = False
         self._publish_to_page = None
         self._source_builder = None
+        self._invoke_store = None
+        self._startup_task = None
 
     def source_builder(self):
         """A new builder with the page's collections, loaded by the server, for Source replies."""
@@ -168,6 +172,25 @@ class PageStore(_PageDatabases):
             self.close()
             raise
 
+    async def on_startup(self):
+        """Run on the server event loop once the recipe is active; ``close`` cancels it.
+
+        The base implementation does nothing. Data written here goes through
+        ``run_sync``, so it never runs concurrently with controllers and binder changes.
+        """
+
+    async def run_sync(self, function, *args, **kwargs):
+        """Run a synchronous function on the adapter's path for controllers and binder
+        changes, under its lock; its Data changes reach subscribers like a controller's."""
+        self._require_open()
+        if self._invoke_store is None:
+            raise RuntimeError("PageStore is not attached to a server")
+
+        def run():
+            self._require_open()
+            return function(*args, **kwargs)
+        return await self._invoke_store(run)
+
     def subscribe(self, binder_id, path, send):
         """Register and synchronously enqueue a snapshot before any later changes."""
         self._require_open()
@@ -289,8 +312,13 @@ class PageStore(_PageDatabases):
             page.unbind_path(path)
         self.unbind_paths()
         self._closed = True
+        task = self._startup_task
+        if task is not None and not task.done():
+            # close may run in an adapter's worker thread: the task belongs to the server loop.
+            task.get_loop().call_soon_threadsafe(task.cancel)
         self._publish_to_page = None
         self._source_builder = None
+        self._invoke_store = None
         self.builder._stop_reactivity()
         self.data.unsubscribe("page-store", any=True)
         self._subscribers.clear()

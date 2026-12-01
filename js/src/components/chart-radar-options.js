@@ -20,7 +20,7 @@ export function chartRadarOptions({view,category,fields,seriesOptions}) {
         if(max<=min)max=min+1;
         return {name:chartCaption(seriesOptions,field),min,max};
     });
-    return {backgroundColor:'#ffffff',tooltip:{trigger:'item'},
+    return {tooltip:{trigger:'item'},
         legend:{show:true,type:'scroll',orient:'horizontal',left:12,right:12,bottom:10,height:24,data:rows.map(row=>row.name)},
         radar:{indicator,center:['50%','48%'],radius:'62%'},
         series:[{type:'radar',areaStyle:{opacity:0.15},

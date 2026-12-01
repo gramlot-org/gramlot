@@ -11,11 +11,12 @@ const bundle=await build({
     plugins:[{name:'inert-jodit',setup(build){
         build.onResolve({filter:/^jodit(?:\/|$)/},({path})=>({path,namespace:'inert-jodit'}));
         build.onLoad({filter:/.*/,namespace:'inert-jodit'},({path})=>({contents:path==='jodit' ? `
-            export const Jodit={make(textarea){
+            export const Jodit={modules:{Dom:{},Helpers:{},Popup:class{}},defaultOptions:{controls:{}},plugins:{add(){}},make(textarea){
                 const doc=textarea.ownerDocument.implementation.createHTMLDocument();
                 return {editor:doc.body,value:'',history:{clear(){},canUndo(){return false},canRedo(){return false}},
                     events:{on(){},fire(){}},setReadOnly(){},destruct(){}};
-            }};` : path.endsWith('.css') ? 'export default "";' : ''}));
+            }};` : path.endsWith('.css') ? 'export default "";' :
+            path.endsWith('/placeholder.js') ? 'export class placeholder {} export function isEditorEmpty() {return true;}' : ''}));
     }}]
 });
 const {createHtmlEditor}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
@@ -25,7 +26,7 @@ test('HTML iframe save shortcut respects readonly/disabled and is released on de
     window.ResizeObserver=class{observe(){}disconnect(){}};
     const host=window.document.createElement('div');host.attachShadow({mode:'open'});
     host.control=window.document.createElement('div');host.shadowRoot.append(host.control);
-    host.parameters={readonly:true,disabled:false};host.readControlValue=()=>'<p>Draft</p>';
+    host.parameters={readonly:true,disabled:false};host.readControlValue=()=>'<p>Draft</p>';host.editorStateChanged=()=>{};
     const calls=[];host.pageContext={publish:(name,payload)=>calls.push({name,payload})};
     // Capture the actual iframe document passed to the engine's event listeners.
     const original=window.document.implementation.createHTMLDocument.bind(window.document.implementation);

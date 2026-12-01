@@ -9,9 +9,9 @@ function singleId(id) {
 export class GridCheckSets {
     #registrations = [];
     #connected = false;
-    constructor(source, body, columns, rowFor, read, selection, view) {
-        this.source = source; this.body = body; this.columns = columns;
-        this.rowFor = rowFor; this.read = read; this.selection = selection; this.view = view;
+    constructor(source, body, head, columns, rowFor, read, selection, view, windowed) {
+        this.source = source; this.body = body; this.head = head; this.columns = columns;
+        this.rowFor = rowFor; this.read = read; this.selection = selection; this.view = view; this.windowed = windowed;
     }
     path(column) { return this.source.absDatapath(column.checked.slice(1)); }
     value(column) {
@@ -47,8 +47,42 @@ export class GridCheckSets {
         input.setAttribute('aria-label', `${column.title ?? column.name}: ${id}`);
         input.checked = this.contains(column,value,id);
     }
+    /** Header checkbox of a multiple column: it checks or unchecks every row of the current view. */
+    headerInput(column, label) {
+        const input = this.head.ownerDocument.createElement('input');
+        input.type = 'checkbox'; input.className = 'grid-set-check-all'; input.dataset.field = column.field;
+        input.setAttribute('aria-label', label);
+        return input;
+    }
+    /** IDs of the rows in the current view: base filter, search and set filter applied. */
+    viewIds(column) { return this.view().getRows().map(row => this.id(row,column)); }
+    /** Checked when every view row is a member, indeterminate when only some are. A windowed grid has no header checkbox. */
+    projectHeaders() {
+        for (const input of this.head.querySelectorAll('input.grid-set-check-all')) {
+            input.hidden = this.windowed();
+            if (input.hidden) continue;
+            const column = this.columns().find(c => c.field === input.dataset.field);
+            const value = this.value(column);
+            const ids = this.viewIds(column), members = ids.filter(id => containsId(value,id)).length;
+            input.checked = ids.length > 0 && members === ids.length;
+            input.indeterminate = members > 0 && members < ids.length;
+        }
+    }
+    changeAll = event => {
+        const input = event.target;
+        if (!input.matches('input.grid-set-check-all')) return;
+        const column = this.columns().find(c => c.field === input.dataset.field);
+        const value = this.value(column), ids = this.viewIds(column);
+        const all = ids.length > 0 && ids.every(id => containsId(value,id));
+        const current = value === '' ? [] : value.split(',');
+        const next = all ? current.filter(id => !ids.includes(id))
+            : [...current, ...ids.filter(id => !containsId(value,id))];
+        this.source.setRelativeData(column.checked.slice(1),next.join(','));
+        this.projectHeaders();
+    };
     refresh = () => {
         this.filter();
+        this.projectHeaders();
         for (const input of this.body.querySelectorAll('input.grid-set-check')) {
             const cell = input.closest('td[data-field]');
             const column = this.columns().find(c => c.field === cell.dataset.field);
@@ -89,9 +123,11 @@ export class GridCheckSets {
         if (this.#connected) return;
         this.#connected = true;
         this.body.addEventListener('change',this.change);
+        this.head.addEventListener('change',this.changeAll);
     }
     disconnect() {
         this.body.removeEventListener('change',this.change);
+        this.head.removeEventListener('change',this.changeAll);
         this.#connected = false;
         this.configure();
     }

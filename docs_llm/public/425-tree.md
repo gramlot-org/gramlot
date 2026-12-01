@@ -22,6 +22,16 @@ Pages inherit environment collections; Page.gramlots adds missing ones. Buttons 
 Contract JSON omits only undeclared keys: no default is not the same as null. dtype: T text, B Boolean, L integer, R real, X structured value; remaining codes are TYTX. binding: read = Data to widget, write = widget to Data, twoWay = both. nullable permits None; enum restricts values; annotation preserves type/regex constraints. Parameters sharing a table row have exactly the same contract. Child grammar: * allows arbitrary Source children; empty permits none. Parent None means no declared restriction.
 
 
+<a id="gc-425-245"></a>
+<a id="gc-425-shared-icons"></a>
+## Icons and label presentation
+
+icon resolves a registered name or loads an image asset such as SVG. icon_size sizes the icon; labelPosition controls label presentation on menus and toolbars. See [Menus and toolbars](350-menus-toolbars-and-windows.md).
+
+| Parameters | Contract | Applies to |
+| --- | --- | --- |
+| `icon` | `{"binding":"read","default":"","dtype":"T"}` | tree |
+
 <a id="gc-425-330"></a>
 ## Trees
 
@@ -47,11 +57,13 @@ Collection: tree. Hierarchical Bag presentation with selection, disclosure and d
 
 **Limits and lifecycle.** Ordinary rendering does not evaluate unloaded resolvers. Failed branches remain retryable and stale asynchronous results cannot change later selection. Search stops at marked loops, and drag preparation is opt-in, synchronous and does not evaluate a lazy row.
 
+Shared contracts: [Icons and label presentation](#gc-425-shared-icons).
+
 
 | Parameters | Contract |
 | --- | --- |
 | `storepath` | `{"dtype":"T"}` |
-| `draggable, internalNames, hideValues, autoCollapse` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `draggable, internalNames, hideValues, autoCollapse, eagerCheck` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `labelAttribute, excludeRoot` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 | `labelCb, getLabel, getLabelClass, getIconClass` | `{"default":null,"dtype":"T","nullable":true}` |
 | `labelState, favorites` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |

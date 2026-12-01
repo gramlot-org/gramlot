@@ -5,7 +5,7 @@ import {SourcePicker} from './source-picker.js';
 import {appearanceStyles, paletteStyles} from './index-page-styles.js';
 import {toolIcons} from './visual-editor-icons.js';
 import {Bag} from '@genrojs/bag';
-import {chatRender, chatSend, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
+import {chatRender, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
 
 export function visualEditorScope(node) {
     for (let scope = node; scope; scope = scope.parentNode) {
@@ -30,14 +30,14 @@ const catalogueSections = [
     ['html.document', 'Document and metadata', 'html head body title base meta link style script noscript template slot'],
     ['components.layout.containers', 'Containers', 'borderContainer contentPane framePane stackContainer tabContainer'],
     ['components.layout.windows', 'Windows', 'dialog floatingPane'],
-    ['components.layout.composition', 'Composition', 'formlet groupBox trayPane transformPane'],
+    ['components.layout.composition', 'Composition', 'formlet groupBox trayPane formTrayPane transformPane'],
     ['components.inputs.text', 'Text', 'textbox textBoxArea passwordbox'],
     ['components.inputs.choices', 'Choices', 'checkbox radioButton radioButtonText checkBoxText filteringSelect comboBox callbackSelect dbSelect dbComboBox'],
     ['components.inputs.numbers', 'Numbers and colors', 'numberTextBox horizontalSlider verticalSlider knob starRating colorpicker'],
     ['components.inputs.dates', 'Dates and times', 'dateTextBox timeTextBox dateCalendar'],
     ['components.commands', 'Buttons and menus', 'button toggleButton dropDownButton menu menuline spacer'],
     ['components.data', 'Trees and grids', 'tree grid searchBox'],
-    ['components.editors', 'Editors and previews', 'codeMirror htmlEditor htmlPreview markdownEditor markdownPreview typstPreview']
+    ['components.editors', 'Editors and previews', 'codeMirror htmlPreview markdownEditor markdownPreview typstPreview']
 ];
 const sectionTitles = {html:'HTML', components:'Gramlot', 'components.layout':'Layout', 'components.inputs':'Inputs'};
 const styleParameters = Object.fromEntries(['class','style','width','height','padding','margin','color','background']
@@ -82,6 +82,7 @@ export class VisualEditorLogic {
     chatPickAttachments(node) { return chatPickAttachments(this.page, node); }
     chatRenderAttachments(node, params) { return chatRenderAttachments(this.page, node, params); }
     chatRemoveAttachment(node) { return chatRemoveAttachment(this.page, node); }
+    chatDraftKey(node, event) { return chatDraftKey(this.page, node, event); }
     chatSend(node) {
         if (node.GET('.pending') || !node.GET('.conversation.ready') || !node.GET('.draft')?.trim()) return;
         const editor = visualEditorScope(node);

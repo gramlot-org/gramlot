@@ -518,7 +518,7 @@ and ignored; errors are visible without overwriting the stored selection.
 
 With `hierarchical=True`, `values` is the original hierarchical Bag. The shared
 `tree` handles propagation, lazy resolvers and `checked="disabled:on"` /
-`checked="disabled:off"` nodes. `checkChildren=True` is the default; `cols` applies
+`checked="disabled:off"` nodes. `eagerCheck=True` loads descendants on a branch click. `checkChildren=True` is the default; `cols` applies
 only to flat choices. Inline and popup views use the same tree instance.
 
 The saved string contains paths (for example `documents.guide`) unless
@@ -945,6 +945,13 @@ limits. Choice lists, error messages and the copy menu close on viewport changes
 the date popup repositions while open. A successful copy clears earlier failure
 feedback. Clipboard permissions remain controlled by the browser.
 
+Choice lists keep three row states apart. The keyboard target uses
+`--gramlot-selected` and a 1px inset line in `--gramlot-focus-ring`. The row
+under the pointer uses
+`--gramlot-choice-hover-background`, with `--gramlot-surface-subtle` as the
+default. Rows have no stripe by default; set
+`--gramlot-choice-alternate-background` to give even rows a background.
+
 
 <a id="gc-105-095"></a>
 ## 095 · Command buttons, LED toggle and dropdown
@@ -1243,15 +1250,19 @@ During a drag, the title and badge follow the pointer and neighboring tabs slide
 
 Direct panels accept `icon` (registered name or image asset, matching button icons), `badge` (number or short text) and `badge_color` (CSS background color). These are parent-owned presentation metadata, including when the child is another container. Null/empty badges disappear; zero remains visible. A badge stays reactive while its panel is unselected; `hidden=True` hides the entire tab. Captions and badges are text; icons are image assets, never injected HTML. Icons are decorative; the tab accessible name includes its caption and badge. Badge foreground defaults to the theme's contrasting text token; authors choosing a custom fill must keep that contrast suitable.
 
+Direct panels also accept `caption_color` and `tab_align`. `caption_color` is the CSS colour of the tab caption, for example `var(--gramlot-success)`. Set `tab_align="end"` on a panel to put its tab at the end of the strip, after a flexible space; the default is `"start"`. The end tabs keep their Source order between them. Keyboard navigation, the overflow menu and the selection after a close follow the Source order. The flexible space takes the free space of the strip, so the container `tabAlign` has no effect while an end tab is visible. In `tabMode="tabBar"` the tabs share the strip width, so the space shows only when the tabs reach their maximum width. A drag moves a tab only among the tabs of its own group. Both parameters accept Data pointers and stay the same after a detach and a dock.
+
 ```python
 tabs = pane.tabContainer(tabMode="^.mode", tabPosition="^.position", tabAlign="^.align",
                          selectedPage="^.page", height="300px")
 tabs.contentPane(pageName="profile", title="Profile", icon="👤")
 tabs.contentPane(pageName="messages", title="Messages", icon="✉",
                  badge="^.unread", badge_color="crimson")
+tabs.contentPane(pageName="help", title="Help", tab_align="end",
+                 caption_color="var(--gramlot-success)")
 ```
 
-Changing mode, position, alignment, icons or badge values never rebuilds panels or emits selection notifications. CSS owns layout and theme presentation. Existing --gramlot-tab-* tokens cover density, shape, palette and indicator/badge styling; mimi and joanna use their own compact defaults. Touch retains larger interaction targets and scrollable strips.
+Changing mode, position, alignment, icons, badge values or caption colours never rebuilds panels or emits selection notifications. CSS owns layout and theme presentation. Existing --gramlot-tab-* tokens cover density, shape, palette and indicator/badge styling; mimi and joanna use their own compact defaults. Touch retains larger interaction targets and scrollable strips.
 
 
 <a id="gc-105-120"></a>
@@ -1312,7 +1323,7 @@ checks: each draw computes them from the text at the address, so editing the tex
 changes the checks and emptying it clears every editable check. A node is checked
 when the list names its path or, with `checkChildren=True` (the default), the path
 of an ancestor; a branch with checked and unchecked loaded children is mixed.
-Children loaded later by a resolver follow the list. With `checkChildren` the list
+With `eagerCheck=True`, a click loads the editable descendants before publishing the checked leaves, even on a collapsed branch. By default, children loaded later by a resolver follow the list. With `checkChildren` the list
 holds the checked nodes without loaded children, so an unresolved branch stands for
 itself until its loaded descendants replace it. Only a node attribute
 `checked='disabled:on'` or `'disabled:off'` fixes a check that clicks and the list
@@ -1448,11 +1459,57 @@ pane.htmlEditor(value="^.content", height="400px", readonly="^.readonly")
 pane.htmlPreview(value="^.content", height="400px")
 ```
 
-`htmlEditor` writes live by default; `live=False` commits on blur. It accepts the
-standard `readonly` and `disabled` parameters. Its `undo()`/`redo()` methods and
-`historyChanged` publication follow CodeMirror's control contract. Ctrl/Cmd+S
-publishes `save`; the application owns persistence. Dependencies and styles are
-bundled locally in the optional collection, without a CDN.
+`htmlEditor` is a complete editor: a `framePane` with the editing area in its
+center and a Gramlot toolbar in `top.bar`. The toolbar is an ordinary
+`menu(presentation="bar")`. It is not the Jodit toolbar. The same call exists in
+Python and JavaScript (`pane.htmlEditor({value: '^.content'})`) and returns the frame.
+
+```python
+editor = pane.htmlEditor(value="^.content", height="400px")
+editor.toolbar.menuline("documents:save")                   # host command in the standard toolbar
+editor.bottom.menu(presentation="bar").menuline("htmlEditor:bold")
+plain = pane.htmlEditor(value="^.content", toolbar=False)     # no toolbar
+```
+
+- `toolbar=False` omits `top.bar`. Then `editor.toolbar` raises an error.
+- `editor.top`, `.bottom`, `.left` and `.right` are the frame regions. Put more bars there when necessary.
+- The default frame height is `400px`. Frame parameters, such as `height` and `datapath`, stay on the frame.
+- Editor parameters (`value`, `readonly`, `disabled`, `live`, `lbl`, `validate_*`) go to the editing area.
+- The prefix `canvas_` sends any other attribute to the editing area, for example `canvas_nodeId`. The prefix `frame_` keeps an attribute on the frame.
+
+The commands belong to the `htmlEditor` namespace. Use them in any bar or menu of
+the same frame. Each command goes to the editing area of its frame
+([GC-350 §020](350-menus-toolbars-and-windows.md#gc-350-020)).
+
+| Command | Effect |
+| --- | --- |
+| `undo`, `redo` | Editor history |
+| `paragraph` | Block format. Parameter `tag`: `p`, `h1`–`h4`, `blockquote`, `pre` |
+| `bold`, `italic`, `underline`, `strikethrough` | Inline format |
+| `color` | Jodit colour form: text and background |
+| `eraser` | Remove the inline format |
+| `ul`, `ol`, `outdent`, `indent` | Lists and indentation |
+| `align` | Parameter `value`: `left`, `center`, `right`, `justify` |
+| `link`, `image`, `table` | Jodit form for the insertion |
+| `hr`, `find`, `selectall` | Horizontal line, Jodit find and replace, select all |
+
+The standard toolbar shows all the commands, in this order. `paragraph` and
+`align` are submenus with one line for each parameter value. The Jodit forms of
+`color`, `link`, `image` and `table` open below the menuline that sent the command.
+When that menuline is in the overflow popup, the form opens on the editing area.
+
+The editing area keeps the state of every `htmlEditor` menuline in its frame, in all
+bars. `checked` follows the selection for `bold`, `italic`, `underline`,
+`strikethrough`, `ul`, `ol`, `link`, and for each `paragraph` and `align` line.
+`disabled` follows the history for `undo` and `redo`. `readonly` disables all the
+commands except `selectall`. `disabled` disables all the commands. Do not bind
+`checked` or `disabled` on these menulines: the editor writes them.
+
+The editor writes live by default; `live=False` commits on blur. It accepts the
+standard `readonly` and `disabled` parameters. The `undo()`/`redo()` methods of the
+editing area and its `historyChanged` publication follow CodeMirror's control
+contract. Ctrl/Cmd+S publishes `save`; the application owns persistence.
+Dependencies and styles are bundled locally in the optional collection, without a CDN.
 
 Jodit edits the body while retaining the original head, doctype and document
 attributes. Scripts, styles, embedded content, SVG/MathML, form controls, noscript and comments appear as
@@ -1475,8 +1532,7 @@ all insertion paths, so the CSP and document guard must remain. See
 [GC-365 §060](https://github.com/gramlot-org/gramlot/blob/main/docs/internal/365-review-0-3-16.md#gc-365-060).
 Chromium and Playwright WebKit pass the editor/content/security regression;
 this is not an iPhone or Safari-application qualification.
-Original head styles apply to its editing canvas; the toolbar uses
-Gramlot theme tokens. These are HTML document views, not Python execution previews.
+Original head styles apply to its editing canvas; the toolbar is a Gramlot menu. These are HTML document views, not Python execution previews.
 
 The IDE opens HTML documents with Code, Preview and Rich text tabs over the same
 Data document. Save/Revert affect that document; Undo/Redo follow the active editor

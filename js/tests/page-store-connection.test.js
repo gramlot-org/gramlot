@@ -228,6 +228,15 @@ test('a failure after the page\'s own pagehide or dispose is not reported', t =>
     assert.deepEqual(g.reported, []);
 });
 
+test('a server close of the primary page fails the channel and closes its socket', t => {
+    const f = fixture(t);
+    f.windows[0].dispatchEvent(new Event('open'));
+    f.connection.deliver(toTytx({op: 'closed', pageId: 'primary'}));
+    assert.equal(f.connection.closed, true);
+    assert.match(f.connection.error.message, /closed on the server/);
+    assert.equal(f.windows[0].closed, true);
+});
+
 test('closed windows are detached even when no final message can be delivered', t => {
     const f = fixture(t);
     f.windows[0].dispatchEvent(new Event('open'));

@@ -339,7 +339,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `values` | `{"binding":"read","default":"","dtype":["T","X"]}` |
 | `cols` | `{"binding":"read","default":1,"dtype":"L"}` |
-| `popup, hierarchical` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `popup, hierarchical, eagerCheck` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `checkChildren` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `identifier, labelAttribute, dbtable, method, caption_field, order_by, condition` | `{"binding":"read","dtype":"T"}` |
 
@@ -679,7 +679,7 @@ Collection: inputs. Edit a bounded number by rotating a dial through a 270-degre
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-knob).
 
 
-**Data contract.** Bind a real value to the same min, max and step as a slider. The optional showValue displays the localized number in the dial.
+**Data contract.** Bind a real value to the same min, max and step as a slider. The optional showValue displays the localized number in the dial. The font becomes smaller when the number has more characters, so the number stays inside the indicator. A page can style the number with the CSS part value: gramlot-knob::part(value).
 
 
 **Interaction and events.** Click or drag along the arc. Arrow keys adjust one step. The default commits on release and live=True updates Data during the drag.

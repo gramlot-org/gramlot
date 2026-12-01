@@ -13,13 +13,15 @@ function SelectedContainer(HTMLElement) {
         static #selectionPanels = new WeakMap();
         static #panelSequence = 0;
         static projectChild(element, attrs, actions) {
-            const {pageName = null, title = '', icon = '', icon_size = null, icon_color = null, icon_opacity = null, badge = null, badge_color = '', closable = false, detachable = false, onClose, hidden = false, disabled = false, ...rest} = attrs;
+            const {pageName = null, title = '', icon = '', icon_size = null, icon_color = null, icon_opacity = null, badge = null, badge_color = '', caption_color = null, tab_align = 'start', closable = false, detachable = false, onClose, hidden = false, disabled = false, ...rest} = attrs;
             if (pageName !== null && typeof pageName !== 'string') throw new TypeError('pageName must be a string');
             if (typeof closable !== 'boolean') throw new TypeError('closable must be a boolean');
             if (typeof detachable !== 'boolean') throw new TypeError('detachable must be a boolean');
+            if (caption_color != null && typeof caption_color !== 'string') throw new TypeError('caption_color must be text');
+            if (!['start','end'].includes(tab_align)) throw new TypeError('Invalid tab_align');
             const panels = SelectedContainer.#selectionPanels;
             const slot = panels.get(element)?.slot ?? `panel-${++SelectedContainer.#panelSequence}`;
-            panels.set(element, {pageName, title, icon, icon_size, icon_color, icon_opacity, badge, badge_color, closable, detachable, hidden, disabled, slot,
+            panels.set(element, {pageName, title, icon, icon_size, icon_color, icon_opacity, badge, badge_color, caption_color, tab_align, closable, detachable, hidden, disabled, slot,
                 remove: actions.remove, allowClose: () => onClose == null ? true : actions.invoke('onClose', onClose, {})});
             rest.slot = slot;
             if (element.parentElement) element.parentElement.scheduleSelection();
@@ -205,6 +207,11 @@ const selectionChildParameters = {
     title: {dtype:'T', default:''},
     onClose: {inline: []},
 };
+// Tab presentation of a child pane: only a tabContainer draws a strip.
+const tabChildParameters = {
+    caption_color: {dtype:'T', nullable:true, binding:'read'},
+    tab_align: {dtype:'T', default:'start', binding:'read', enum:['start','end']},
+};
 
 export const StackContainer = defineComponent({
     name:'stackContainer', tag:'gramlot-stack-container', base:SelectedContainer, subTags:'*',
@@ -214,7 +221,7 @@ export const StackContainer = defineComponent({
 
 export const TabContainer = defineComponent({
     name:'tabContainer', tag:'gramlot-tab-container', base:SelectedContainer, subTags:'*',
-    sourceContext: true, childParameters: {...selectionChildParameters, title:{...selectionChildParameters.title, required:true}, detachable:{dtype:'B'}},
+    sourceContext: true, childParameters: {...selectionChildParameters, title:{...selectionChildParameters.title, required:true}, detachable:{dtype:'B'}, ...tabChildParameters},
     parameters: {
         tabMode: {dtype:'T', default:'tabs', binding:'read', enum:['tabs','underline','tabBar']},
         tabPosition: {dtype:'T', default:'top', binding:'read', enum:['top','bottom','left','right']},
@@ -238,6 +245,9 @@ export const TabContainer = defineComponent({
                     border-bottom:1px solid var(--tab-border);background:var(--gramlot-tab-background,var(--gramlot-surface-subtle,#eef1f5))}
                 [data-align=center] .tabs{justify-content:safe center}
                 [data-align=end] .tabs{justify-content:safe flex-end}
+                .tab-entry[data-tab-align=end]{order:1}
+                .tab-entry:nth-child(1 of [data-tab-align=end]:not([hidden]):not([data-overflow])){margin-inline-start:auto}
+                :is([data-position=left],[data-position=right]) .tab-entry:nth-child(1 of [data-tab-align=end]:not([hidden]):not([data-overflow])){margin-inline-start:0;margin-block-start:auto}
                 .tab-entry{position:relative;display:flex;flex:none;align-items:stretch;border:1px solid transparent;border-bottom:0;
                     border-radius:var(--tab-radius) var(--tab-radius) 0 0;color:var(--gramlot-tab-color,var(--gramlot-text-secondary,#555))}
                 .tab-entry:has([aria-selected=true]){border-color:var(--tab-border);color:var(--gramlot-tab-selected-color,var(--gramlot-ink,#222));
@@ -407,6 +417,9 @@ export const TabContainer = defineComponent({
                 entry.root.toggleAttribute('data-detachable', record.config.detachable && !record.surface);
                 const caption = record.config.title || record.config.pageName || String(record.index + 1);
                 entry.caption.textContent = caption;
+                entry.caption.style.color = record.config.caption_color ?? '';
+                if (record.config.tab_align === 'end') entry.root.dataset.tabAlign = 'end';
+                else delete entry.root.dataset.tabAlign;
                 if (entry.root.hasAttribute('data-detachable')) {
                     entry.button.title = `${caption} · Drag out or press Shift+Enter to detach`;
                     entry.button.setAttribute('aria-keyshortcuts', 'Shift+Enter');

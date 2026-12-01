@@ -1,18 +1,22 @@
 import {Gramlot, GramlotBuilder} from '../../../src/index.js';
 import {Jodit} from 'jodit';
 import editors from '../../../src/components/editors.js';
+import layout from '../../../src/components/layout.js';
 
 window.exerciseEditors=async()=>{
     const check=(condition,message)=>{if(!condition)throw new Error(message);};
-    const app=new Gramlot({document,transport:false,collections:[editors]});
-    const builder=new GramlotBuilder(null,{collections:[editors]});
+    const app=new Gramlot({document,transport:false,collections:[layout,editors]});
+    // The page bootstrap registers collection commands; this fixture starts Gramlot directly.
+    editors.registerCommands(app);
+    const builder=new GramlotBuilder(null,{collections:[layout,editors]});
     const original='<!DOCTYPE html><html><head><title>First</title><style>p{color:red}</style></head><body><p onclick="unsafe()">Original</p><script>unsafe()</script><form action="/save"><input value="keep"></form></body></html>';
     app.data.setItem('html',original);
     app.data.setItem('markdown','# Original\n');
     app.data.setItem('code','original');
     app.data.setItem('live',true);app.data.setItem('labelPosition','TL');
+    // htmlEditor is a frame: its id goes to the canvas, where the editing engine lives.
     for(const [tag,path] of [['htmlEditor','html'],['markdownEditor','markdown'],['codeMirror','code']])
-        builder.root[tag]({id:path,value:`^${path}`,readonly:'^locked',live:'^live',height:'260px',lbl:path,lbl_position:'^labelPosition'});
+        builder.root[tag]({[tag==='htmlEditor'?'canvas_id':'id']:path,value:`^${path}`,readonly:'^locked',live:'^live',height:'260px',lbl:path,lbl_position:'^labelPosition'});
     app.src.startSource(builder.toTytx());
     const hosts=['html','markdown','code'].map(id=>document.getElementById(id));
     await Promise.all(hosts.map(host=>host.ready));
@@ -76,6 +80,20 @@ window.exerciseEditors=async()=>{
     app.data.setItem('locked',false);
     app.data.setItem('html','');
     check(html.engine===engines[0]&&app.data.getItem('html')==='','Empty HTML retains its engine and exact Data');
+    // Jodit's placeholder shows only on an empty editable document, also with the history marker before the body (#62).
+    const placeholder=async()=>{await new Promise(resolve=>setTimeout(resolve,200));return Boolean(html.shadowRoot.querySelector('.jodit-placeholder'));};
+    check(await placeholder(),'Placeholder shows on the empty document');
+    app.data.setItem('locked',true);
+    check(!await placeholder(),'Readonly hides the placeholder');
+    app.data.setItem('locked',false);
+    check(await placeholder(),'Unlock shows the placeholder again');
+    app.data.setItem('html','<p>Programmatic</p>');
+    check(!await placeholder(),'A programmatic value hides the placeholder');
+    app.data.setItem('html','');
+    check(await placeholder(),'An empty programmatic value shows the placeholder');
+    await window.focusHtml();
+    await window.typeIntoHtml();
+    check(!await placeholder()&&body.textContent.includes('Typed'),'Typing hides the placeholder: '+body.innerHTML);
     await window.focusHtml();
     app.data.setItem('html','<p>Deferred</p>');
     app.data.setItem('live',false);
@@ -88,6 +106,42 @@ window.exerciseEditors=async()=>{
     app.data.setItem('html','<p>External after draft</p>');
     check(app.data.getItem('html')==='<p>External after draft</p>'&&inputs===beforeProjection,'External projection does not echo a pending draft');
     check(html.engine===engines[0],'Deferred update retains the same engine');
+    // The Gramlot toolbar: menuline commands reach Jodit and their state follows selection, history and readonly.
+    app.data.setItem('live',true);
+    app.data.setItem('html','<p>Plain words</p>');
+    const canvasNode=app.src.renderer.getBaseSourceNode(html), frameNode=canvasNode.parentNode.parentNode;
+    const line=path=>frameNode.staticValue.getNode(path);
+    const press=path=>app.src.renderer.getDomNode(line(path)).control.dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));
+    const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+    const selectWord=()=>{
+        const walker=frame.contentDocument.createTreeWalker(body,NodeFilter.SHOW_TEXT);
+        let words=walker.nextNode();while(words&&!words.data.startsWith('Plain'))words=walker.nextNode();
+        check(words,'The toolbar text is in the canvas: '+body.innerHTML);
+        const range=frame.contentDocument.createRange();
+        range.setStart(words,0);range.setEnd(words,5);
+        const current=frame.contentWindow.getSelection();current.removeAllRanges();current.addRange(range);
+    };
+    await window.focusHtml();selectWord();
+    press('top.bar.bold');await pause(200);
+    check(body.querySelector('strong,b')?.textContent==='Plain','Toolbar Bold formats the selection: '+body.innerHTML);
+    check(/<(strong|b)>Plain<\/(strong|b)>/.test(app.data.getItem('html')),'Toolbar Bold reaches Data: '+app.data.getItem('html'));
+    selectWord();await pause(200);
+    check(line('top.bar.bold').getAttr('checked')===true,'Bold menuline is checked inside bold text');
+    check(line('top.bar.undo').getAttr('disabled')===false,'Undo menuline is enabled after an edit');
+    press('top.bar.paragraph.menu_0.h2');await pause(200);
+    check(body.querySelector('h2'),'Paragraph submenu applies a heading: '+body.innerHTML);
+    check(line('top.bar.paragraph.menu_0.h2').getAttr('checked')===true&&line('top.bar.paragraph.menu_0.p').getAttr('checked')===false,'Heading line is checked');
+    press('top.bar.link');await pause(200);
+    const popup=document.querySelector('.jodit-popup'),anchor=app.src.renderer.getDomNode(line('top.bar.link')).getBoundingClientRect();
+    check(popup&&popup.querySelector('input'),'Link opens the Jodit link form');
+    const box=popup.getBoundingClientRect();
+    check(Math.abs(box.top-anchor.bottom)<40&&Math.abs(box.left-anchor.left)<200,'Link popup opens at its menuline: '+JSON.stringify({box,anchor}));
+    press('top.bar.undo');await pause(200);
+    check(!body.querySelector('h2'),'Toolbar Undo reverts the heading');
+    app.data.setItem('locked',true);await pause(200);
+    check(line('top.bar.bold').getAttr('disabled')===true&&line('top.bar.selectall').getAttr('disabled')===false,'Readonly disables editing commands, not Select all');
+    app.data.setItem('locked',false);await pause(200);
+    check(line('top.bar.bold').getAttr('disabled')===false,'Editing commands return after readonly');
     // Exercise Jodit's official insertion paths with untrusted markup. The fixture uses
     // actual clipboard/drop events, accepting HTML rather than opening its choice dialog.
     app.data.setItem('live',true);app.data.setItem('labelPosition','TL');
@@ -142,5 +196,5 @@ window.exerciseEditors=async()=>{
     app.dispose();
     await new Promise(resolve=>setTimeout(resolve,1100));
     check(hosts.every(host=>!(host.engine??host.editor)),'All engines disposed with Source');
-    return 'identity, silent binding, selection, undo/redo, protected HTML, head-only changes, readonly, safe paste/drop, rejected active paste/drop and disposal';
+    return 'identity, silent binding, selection, undo/redo, protected HTML, head-only changes, readonly, placeholder, Gramlot toolbar commands and state, safe paste/drop, rejected active paste/drop and disposal';
 };

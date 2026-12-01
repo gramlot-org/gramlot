@@ -140,6 +140,8 @@ Choose `stackContainer` to show one panel without a tab strip, or `tabContainer`
 to expose the selection as tabs. Bind `selectedPage` to a child's unique
 `pageName`, or `selected` to its index. Normal selection preserves Source, editor
 instances and Data. Tabs add titles, `tabPosition`, `tabAlign` and `tabMode`.
+A tab panel can set `caption_color` for its caption and `tab_align="end"` to put its tab at
+the end of the strip; keys and selection keep the Source order.
 Selection publications use the same contract for clicks, keyboard and Data-driven
 changes. A closable direct panel may provide synchronous Boolean `onClose`:
 false vetoes the close. An accepted close removes the panel Source, keeps its
@@ -160,7 +162,11 @@ keys. Its `storepath` points to a layout Bag containing position, dimensions,
 layer, selection, rotation and scale. The tray owns move/resize; do not add a
 second movable/resizable system to the cards. Pointer operations retain content
 and editor bindings. Same-layer transformed rectangles stop at contact; separate
-layers may overlap. Shift enables `gridStep` and `rotationStep` snapping;
+layers may overlap. Set `autoSnap=True` for spatial snapping of pointer moves,
+resizes and tray drops. Drop handlers receive tray-local `placement.left` and
+`placement.top`. Use `formTrayPane` for fields: only selected fields show resize and
+rotation handles, and an external palette edits layer and zoom in the same Data rows.
+Window cards use `trayPane` and carry their own layer and zoom controls. Shift enables `gridStep` and `rotationStep` snapping;
 `gridVisible` only changes presentation. `locked` disables layout editing while
 keeping card contents usable. `autoArrange` writes an even grid into the rows on
 child changes and pane resize; `autoSize` also fills the visible pane, respecting
@@ -207,7 +213,7 @@ separator. The list is the only source of the checks, including mixed branches;
 `checked_<attribute>` binds the list of an attribute's values of the checked nodes.
 Only a node attribute `checked='disabled:on'` or `'disabled:off'` fixes a check.
 `checkChildren=True` propagates through loaded descendants and holds for
-descendants loaded later. A synchronous `onChecked`
+descendants loaded later. With `eagerCheck=True`, checking or clearing a collapsed branch loads its editable descendants before writing the leaf paths. A synchronous `onChecked`
 callback can veto a click by returning false; `onChecked=True` enables ordinary
 checks without that callback. Selection and checked paths are separate state.
 `favorites` is a Bag of references retaining `originalPath`, not copied tree data.
@@ -248,6 +254,11 @@ Completion uses local language support rather than an LSP. Ctrl/Cmd+F opens
 search/replace; readonly disables replacement. Tab indents, Shift+Tab outdents,
 and Escape then Tab leaves the editor. After `ready`, diagnostics and position
 revelation use the documented engine API. Unknown language names fail explicitly.
+
+`htmlEditor` is a frame: the editing area (`htmlEditorCanvas`) fills its center and
+a Gramlot toolbar of `htmlEditor` commands fills `top.bar`. `toolbar=False` omits
+the toolbar; other bars go in the frame regions. See
+[HTML behavior](105-components.md#gc-105-135) for the commands and their state.
 
 `htmlEditor` uses the supported Jodit engine and protects active/embedded document
 content outside the editable DOM. It edits the body while retaining head, doctype
@@ -399,7 +410,9 @@ struct.column("john", name="John", check="multiple",
 
 Initialize `assignments.john` to `""`. `checked` is a required reactive Data path, resolved relative to the grid Source; `checkedField` is the row identity field. IDs are nonempty strings without commas. Each click adds or removes the ID in comma-separated text using literal wrapped `includes` membership; ordinary Data writes refresh all views. There is no regex or parallel Set cache. Customer records and their editing history are unchanged. A checked column cannot also declare an editor.
 
-Add columns at runtime by inserting ordinary cell nodes with these attributes into the structure Bag. Removing a column retains its set. Offscreen and unloaded IDs remain in the string; individual-row toggles do not require a complete store. Ordinary search and field sorting exclude these external columns. Radio selection and bulk actions are not part of this increment. Set column `title` to the full name when `name` uses a compact caption such as J.
+Add columns at runtime by inserting ordinary cell nodes with these attributes into the structure Bag. Removing a column retains its set. Offscreen and unloaded IDs remain in the string; individual-row toggles do not require a complete store. Ordinary search and field sorting exclude these external columns. Set column `title` to the full name when `name` uses a compact caption such as J.
+
+A `check="multiple"` column shows a checkbox in its header. A click on it checks every row of the current view: the base `filter`, the search and `setFilter` apply. When every view row is already checked, the click unchecks them. IDs outside the view stay in the string. The header checkbox is checked when every view row is a member and indeterminate when only some are. A `check="single"` column has no header checkbox. A windowed grid (`windowInfo`) hides it, because it does not know every ID.
 
 ### Filter by external sets
 
@@ -511,15 +524,21 @@ chat = ChatPane(root, datapath="assistant", chat_id="main", height="480px")
 chat.frame.top.strong("Assistant")
 ```
 
-`ChatPane` requires `datapath`. It builds real Source controls and initializes conversation, draft, pending/error and attachment state in that Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose those existing containers for composition. `chat_id` is a literal identifier starting with a letter and continuing with letters, digits or underscores. Separate panes need separate datapaths and IDs; the companion `ChatPageStore.chat_ids` must allow those IDs. The default allowed conversation is `main`.
+`ChatPane` requires `datapath`. It builds real Source controls and initializes conversation, draft, pending/error and attachment state in that Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose those existing containers for composition. The frame has no top region until the page authors content in `.frame.top`; without a height, that region takes the height of its content. `chat_id` is a literal identifier starting with a letter and continuing with letters, digits or underscores. Separate panes need separate datapaths and IDs; the companion `ChatPageStore.chat_ids` must allow those IDs. The default allowed conversation is `main`.
+
+### Model selector
+
+Pass `models` to add a model selector to the composer toolbar, beside the attachment button. `models` maps each model value to its caption, in display order: `ChatPane(root, datapath="assistant", models={"haiku": "Haiku", "sonnet": "Sonnet"})`. In JavaScript, pass the same object: `new ChatPane(root, {datapath: "assistant", models: {haiku: "Haiku", sonnet: "Sonnet"}})`. The selector writes the chosen value to `.model` in the chat Data scope. The first model is the initial choice. The selector is disabled while a request is pending. `.modelSelector` exposes the select Source node; it is None (null in JavaScript) without `models`. Each request carries the chosen model to the server: read `self.request_model` in `process_message`, or `model` in the `processMessage` context. Without a selector the value is None (null).
 
 ### Sending requires Logic delegates, a PageStore and WebSocket
 
-The Page Logic module delegates `chatRender`, `chatSend`, `chatCompleted`, `chatReset`, `chatResize`, `chatPickAttachments`, `chatRenderAttachments` and `chatRemoveAttachment` to the exported core functions. Controllers react to conversation changes, render Source children and update status; conversation state stays in Data/Source. This delegation is required wiring, not a second message store. The composer writes its draft through ordinary bindings and disables sending while pending, while picking attachments, before the conversation is ready, or when neither text nor attachments are available.
+The Page Logic module delegates `chatRender`, `chatSend`, `chatDraftKey`, `chatCompleted`, `chatReset`, `chatResize`, `chatPickAttachments`, `chatRenderAttachments` and `chatRemoveAttachment` to the exported core functions. Controllers react to conversation changes, render Source children and update status; conversation state stays in Data/Source. This delegation is required wiring, not a second message store. The composer writes its draft through ordinary bindings and disables sending while pending, while picking attachments, before the conversation is ready, or when neither text nor attachments are available.
+
+In the composer, Enter sends the message and Shift+Enter inserts a new line. `chatDraftKey` handles the composer's `keydown`: Enter without modifiers calls the page Logic `chatSend`, so the send button's conditions apply. When sending is not allowed (pending, picking attachments, conversation not ready, or no text and no attachments), Enter does nothing and inserts no new line. Enter that confirms an input-method (IME) composition never sends. The send button's tooltip names the Enter shortcut.
 
 ChatPane uses `dataBinder`, which requires a PageStore WebSocket. Enable the host capability explicitly: for example, Uvicorn `create_application(pages, websocket=True)`. The default HTTP-only application cannot run this composition.
 
-A Python PageStore subclassing `ChatPageStore` supplies processing. Its default `process_message(self, text)` echoes text; override it for application behavior. Return a string or Gramlot SourceBag, not HTML or a plain Data Bag. Build a SourceBag with `self.source_builder()`: in a PageStore opened by GramlotServer it returns a new builder with the collections of the page already loaded, as for `@source` methods, so the store imports no collection. During processing, `request_attachments` exposes the active request's attachments and `feedback(text)` updates transient status. Applications own provider integration, credentials, authorization and persistence. There are no model, provider or temperature widget parameters, and selecting the collection does not supply an AI service.
+A Python PageStore subclassing `ChatPageStore` supplies processing. Its default `process_message(self, text)` echoes text; override it for application behavior. Return a string or Gramlot SourceBag, not HTML or a plain Data Bag. Build a SourceBag with `self.source_builder()`: in a PageStore opened by GramlotServer it returns a new builder with the collections of the page already loaded, as for `@source` methods, so the store imports no collection. During processing, `request_attachments` exposes the active request's attachments, `request_model` the selected model, and `feedback(text)` updates transient status. The status row shows `chats.<chat_id>.feedback` whenever it is not empty, also after the request completes. An application that answers later, for example from a thread, writes `chats.<chat_id>.feedback` in the PageStore Data and clears it when the answer is complete. Applications own provider integration, credentials, authorization and persistence. There are no provider or temperature widget parameters, and selecting the collection does not supply an AI service.
 
 Use the complete [ChatPane, Logic and PageStore example](465-widget-examples.md#gc-465-setup-chat) when assembling the page. It needs the chat and layout collections and the normal supporting controls. A file-only export cannot execute this Python PageStore; a viewport appearing successfully does not establish that sending has a working backend.
 """,
@@ -558,6 +577,21 @@ A gridId links the chart to an existing grid view, so filtering remains the grid
 Only supported types are offered. uPlot requires numeric X values. Engine changes recreate the
 external engine, not the Data. Playback uses prepared calendar snapshots with stable domains;
 previous and empty policies distinguish missing periods. Disposal stops playback and subscriptions.
+
+### Legend and colours
+
+The legend shows by default. Set `legend` to false to remove it, for example for one series.
+With uPlot the plot then takes the full height of the chart. The chart reads its colours from the
+theme tokens at each draw: `--gramlot-surface` for the background, `--gramlot-ink` for the text,
+`--gramlot-text-secondary` for the axes and `--gramlot-border` for the grid. A page without these
+tokens draws a white background with dark text.
+
+### Axes
+
+The X and Y axes show by default. Set `axes` to false to remove them, for example for a small
+signal chart. Each engine then draws no axis titles, tick labels, ticks or grid, and the plot takes
+the whole area of the chart. A visible legend keeps its space. The parameter applies to the X and Y
+axes of two-dimensional charts. Three-dimensional charts, maps, radar and parallel charts keep their axes.
 
 ### Geography
 
@@ -612,6 +646,8 @@ sends measures in excess.
 
 ### Rules of the data for each type
 
+- All types: a series takes the caption in the seriesOptions of its measure. The legend, the tooltip
+  and the axis title show this caption. Without a caption, they show the field.
 - Funnel: one measure, drawn in row order; a negative value is an error, an empty one is skipped.
 - Radar: one axis per measure, one polygon per row. A row with an empty measure is left out, because
   an empty vertex would read as zero. The axis runs from 0, or the lowest value, to the highest value;
@@ -629,6 +665,14 @@ sends measures in excess.
 - Treemap and sunburst: a nested Bag with rowMode attributes. A node with children is a parent, its
   value is the sum of its children, so a parent carrying the measure is an error. A negative leaf is
   an error, an empty leaf is skipped. Each top-level node takes one palette colour.
+- Treemap and sunburst colours: each child takes its own shade of the colour of its parent. The
+  shade mixes that colour with white, more for each next sibling, so a branch keeps one hue. A node
+  attribute color, written as #rgb or #rrggbb, sets the colour of that node. It is also the base of the
+  shades of its descendants. color is a reserved attribute: a caption or a measure named color is an error.
+- Sunburst labels: by default, a label is horizontal and shows only on a sector of 24 degrees or more.
+  A label longer than 96 pixels is truncated; the tooltip shows the full name. The label Bag in the
+  seriesOptions of the measure changes these values with the ECharts label keys, for example rotate,
+  minAngle, overflow and width.
 
 Only the ECharts engine draws these nine types.
 

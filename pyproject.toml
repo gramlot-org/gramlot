@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gramlot"
-version = "0.4.0"
+version = "0.5.0"
 description = "Declarative HTML/SVG interfaces with live data binding, authored in JavaScript or Python."
 readme = "README.md"
 license = "Apache-2.0"
@@ -19,7 +19,7 @@ gramlot-builder = "gramlot.preparation.cli:main"
 Homepage = "https://github.com/gramlot-org/gramlot"
 Repository = "https://github.com/gramlot-org/gramlot"
 Issues = "https://github.com/gramlot-org/gramlot/issues"
-Documentation = "https://github.com/gramlot-org/gramlot/tree/main/docs/public"
+Documentation = "https://gramlot.readthedocs.io/"
 
 [project.optional-dependencies]
 test = ["genro-tytx[msgpack]", "pytest>=8"]

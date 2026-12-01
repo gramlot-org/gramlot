@@ -311,6 +311,7 @@ export const CheckBoxText = defineComponent({
         cols: {dtype: 'L', default: 1, binding: 'read'},
         popup: {dtype: 'B', default: false, binding: 'read'},
         hierarchical: {dtype: 'B', default: false, binding: 'read'},
+        eagerCheck: {dtype: 'B', default: false, binding: 'read'},
         checkChildren: {dtype: 'B', default: true, binding: 'read'},
         identifier: {dtype: 'T', binding: 'read'},
         labelAttribute: {dtype: 'T', binding: 'read'},

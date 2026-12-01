@@ -62,6 +62,7 @@ DESCRIPTIONS = {
  'spacer': 'Fixed or elastic space in a menu/toolbar; it does not publish a command.',
  'dialog': 'A modal window containing a framePane; remains modal when collapsed or maximized.',
  'floatingPane': 'A nonmodal window containing a framePane.',
+ 'formTrayPane': 'Field cards with selection handles and palette-owned zoom and layer, using the shared tray geometry Bag.',
  'trayPane': 'Data-owned arrangement of labelled live cards with selection, movement, resize, layers, rotation, zoom and snapping.',
  'transformPane': 'Tracks translation, rotation and scale gestures; child Source bindings own the visual transform. Gestures write simple reactive pointers despite read-only binding metadata; onEnd reports final values.',
  'framePane': 'A border composition exposing top, bottom, left, right and center region builders.',
@@ -79,7 +80,7 @@ DESCRIPTIONS = {
  'uploader': 'Shared file queue with progress, preview, selected-file metadata and application-owned upload targets.',
  'codeMirror': 'Code/text editor with composed language and editor options.',
  'terminal': 'Interactive terminal connected to a @terminal session of the page store.',
- 'htmlEditor': 'Rich HTML editing using the supported engine configuration.',
+ 'htmlEditorCanvas': 'Rich HTML editing area of the `htmlEditor` frame. Write `htmlEditor`, which composes it with the Gramlot toolbar.',
  'htmlPreview': 'Read-only HTML preview with the component sanitization contract.',
  'markdownEditor': 'Markdown editing with the supported editor modes.',
  'markdownPreview': 'Rendered Markdown preview.',
@@ -133,11 +134,11 @@ FAMILIES = {
     'Numbers, dates and time': ('numberTextBox', 'horizontalSlider', 'verticalSlider', 'knob', 'starRating',
                               'dateTextBox', 'dateCalendar', 'timeTextBox'),
     'Buttons, menus and toolbars': ('button', 'toggleButton', 'dropDownButton', 'menu', 'menuline', 'spacer'),
-    'Forms and containers': ('editingStatus', 'formlet', 'groupBox', 'contentPane', 'borderContainer', 'framePane', 'stackContainer', 'tabContainer', 'trayPane', 'transformPane'),
+    'Forms and containers': ('editingStatus', 'formlet', 'groupBox', 'contentPane', 'borderContainer', 'framePane', 'stackContainer', 'tabContainer', 'trayPane', 'formTrayPane', 'transformPane'),
     'Dialogs and floating windows': ('dialog', 'floatingPane'),
     'Trees': ('tree', 'rowActions'),
     'File uploads': ('uploader', 'imageUploader', 'attachmentManager'),
-    'Editors and document previews': ('codeMirror', 'htmlEditor', 'htmlPreview', 'markdownEditor', 'markdownPreview', 'typstPreview', 'terminal'),
+    'Editors and document previews': ('codeMirror', 'htmlEditorCanvas', 'htmlPreview', 'markdownEditor', 'markdownPreview', 'typstPreview', 'terminal'),
 }
 SHARED = {
     'value': ('Values and bindings', 'The value type and writeback behavior depend on the control. '
@@ -274,11 +275,12 @@ connects these controls to runnable lessons and screenshots.
 | Collection | Components |
 | --- | --- |"""]
     # Numeric block IDs were allocated in collection order before the purpose-based grouping.
-    stable = {'textbox': 'gc-345-015', 'passwordbox': 'gc-345-035', 'textBoxArea': 'gc-345-030', 'checkbox': 'gc-345-020', 'radioButton': 'gc-345-040', 'radioButtonText': 'gc-345-025', 'checkBoxText': 'gc-345-100', 'colorpicker': 'gc-345-045', 'filteringSelect': 'gc-345-075', 'callbackSelect': 'gc-345-080', 'comboBox': 'gc-345-085', 'dbSelect': 'gc-345-090', 'dbComboBox': 'gc-345-095', 'numberTextBox': 'gc-345-060', 'horizontalSlider': 'gc-345-050', 'verticalSlider': 'gc-345-055', 'dateTextBox': 'gc-345-065', 'dateCalendar': 'gc-345-105', 'timeTextBox': 'gc-345-070', 'button': 'gc-345-110', 'toggleButton': 'gc-345-115', 'dropDownButton': 'gc-345-120', 'menu': 'gc-345-125', 'menuline': 'gc-345-130', 'spacer': 'gc-345-135', 'formlet': 'gc-345-155', 'groupBox': 'gc-345-160', 'contentPane': 'gc-345-165', 'borderContainer': 'gc-345-170', 'framePane': 'gc-345-150', 'stackContainer': 'gc-345-175', 'tabContainer': 'gc-345-180', 'dialog': 'gc-345-140', 'floatingPane': 'gc-345-145', 'tree': 'gc-345-185', 'codeMirror': 'gc-345-190', 'htmlEditor': 'gc-345-195', 'htmlPreview': 'gc-345-200', 'markdownEditor': 'gc-345-205', 'markdownPreview': 'gc-345-210', 'typstPreview': 'gc-345-215', 'trayPane': 'gc-345-405', 'transformPane': 'gc-345-410', 'uploader': 'gc-345-340', 'imageUploader': 'gc-345-345', 'attachmentManager': 'gc-345-350', 'editingStatus': 'gc-345-355', 'rowActions': 'gc-345-360'}
+    stable = {'textbox': 'gc-345-015', 'passwordbox': 'gc-345-035', 'textBoxArea': 'gc-345-030', 'checkbox': 'gc-345-020', 'radioButton': 'gc-345-040', 'radioButtonText': 'gc-345-025', 'checkBoxText': 'gc-345-100', 'colorpicker': 'gc-345-045', 'filteringSelect': 'gc-345-075', 'callbackSelect': 'gc-345-080', 'comboBox': 'gc-345-085', 'dbSelect': 'gc-345-090', 'dbComboBox': 'gc-345-095', 'numberTextBox': 'gc-345-060', 'horizontalSlider': 'gc-345-050', 'verticalSlider': 'gc-345-055', 'dateTextBox': 'gc-345-065', 'dateCalendar': 'gc-345-105', 'timeTextBox': 'gc-345-070', 'button': 'gc-345-110', 'toggleButton': 'gc-345-115', 'dropDownButton': 'gc-345-120', 'menu': 'gc-345-125', 'menuline': 'gc-345-130', 'spacer': 'gc-345-135', 'formlet': 'gc-345-155', 'groupBox': 'gc-345-160', 'contentPane': 'gc-345-165', 'borderContainer': 'gc-345-170', 'framePane': 'gc-345-150', 'stackContainer': 'gc-345-175', 'tabContainer': 'gc-345-180', 'dialog': 'gc-345-140', 'floatingPane': 'gc-345-145', 'tree': 'gc-345-185', 'codeMirror': 'gc-345-190', 'htmlEditorCanvas': 'gc-345-195', 'htmlPreview': 'gc-345-200', 'markdownEditor': 'gc-345-205', 'markdownPreview': 'gc-345-210', 'typstPreview': 'gc-345-215', 'trayPane': 'gc-345-405', 'transformPane': 'gc-345-410', 'uploader': 'gc-345-340', 'imageUploader': 'gc-345-345', 'attachmentManager': 'gc-345-350', 'editingStatus': 'gc-345-355', 'rowActions': 'gc-345-360'}
     stable.update(grid='gc-345-365', searchBox='gc-345-370', chatMessages='gc-345-375',
                   grouplet='gc-345-380', groupletCard='gc-345-385')
     stable.update(knob='gc-345-645', starRating='gc-345-650')
     stable['gauge'] = 'gc-345-500'
+    stable['formTrayPane'] = 'gc-345-415'
     stable['terminal'] = 'gc-345-270'
     stable.update({name: f'gc-345-{505 + index * 5}' for index, name in enumerate(chart_types)})
     # IDs stay stable: gc-345-475 belonged to the removed Vizabi trial and is not reused.
@@ -347,7 +349,7 @@ connects these controls to runnable lessons and screenshots.
             name, element = entries[key]
             meta = element['_meta']['gramlot_component']
             guide, caption = DETAILS[name]
-            if key == 'trayPane':
+            if key in ('trayPane', 'formTrayPane'):
                 guide, caption = '105-components.md#gc-105-970', 'Tray workspaces and shared Labelboxes'
             if key in ('dialog', 'floatingPane', 'framePane'):
                 guide, caption = '350-menus-toolbars-and-windows.md', 'Window and frame composition'

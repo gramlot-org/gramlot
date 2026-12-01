@@ -122,3 +122,34 @@ def test_sidebar_tool_selection_order_and_empty_rail():
     assert 'index-navigation-button' not in html
     Custom.sidebar_tools = ()
     assert 'index-rail-region' not in render()
+
+
+def test_page_locale_and_time_zone_are_optional_text():
+    from typing import get_type_hints
+    hints = get_type_hints(Page)
+    assert hints["locale"] == str | None
+    assert hints["time_zone"] == str | None
+
+
+def test_index_texts_follow_the_language_of_the_page_locale():
+    collections = [json.loads(files('gramlot').joinpath(f'collections/{name}.json').read_text())
+                   for name in ('layout', 'tree', 'inputs', 'buttons')]
+
+    def attributes(page_class):
+        builder = GramlotBuilder(collections=collections)
+        page_class().main(builder.root)
+        return lambda node_id: builder.source.get_node_by_attr("id", node_id).attr
+
+    class Italian(Root):
+        locale = "it-IT"
+    attr = attributes(Italian)
+    assert attr("index-navigation-button")["caption"] == "Navigazione"
+    assert attr("index-settings-button")["caption"] == "Impostazioni"
+    assert attr("index-rail")["aria_label"] == "Strumenti dell'applicazione"
+    assert attr("index-settings")["title"] == "Impostazioni"
+    assert attr("index-theme")["lbl"] == "Modalità colore"
+    assert attr("index-theme")["values"] == "auto:Sistema,light:Chiaro,dark:Scuro"
+
+    class French(Root):
+        locale = "fr-FR"
+    assert attributes(French)("index-settings-button")["caption"] == "Settings"

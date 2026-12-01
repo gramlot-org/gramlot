@@ -154,8 +154,8 @@ are not provided.
 each instance owns its named logic groups in `app.logic`
 ([named logic](097-data-binding.md#gc-095-060)). In the browser, Source is built from
 `GramlotBuilderBag` and `GramlotBuilderBagNode`, which extend `SourceBag` and
-`SourceBagNode`. They provide `PUT`, `FIRE`, `FIRE_AFTER` and the variable
-datapath; Builder and Bag are not modified. Python has two classes of the same
+`SourceBagNode`. They provide `PUT`, `FIRE`, `FIRE_AFTER`, `watch`, `unwatch`,
+`fireNode` and the variable datapath; Builder and Bag are not modified. Python has two classes of the same
 names in `src/gramlot/page/source.py`, for authoring and the wire (`__cls`); they
 carry no runtime methods. The other binding classes are internal to the runtime.
 
@@ -189,7 +189,7 @@ separate lifecycle.
 | Theme of a page | `Page.css_theme`: `None` (the base theme), a theme name, `False`; another value `InvalidResourceName` | `static css_theme`: `null`, a theme name, `false`; same rule |
 | `<path>/index.html` | `open_page` opens `<path>/` | `openPage`/`registerPage` open `<path>/` |
 | File of a `/themes/` URL ([Server protocol §145](101-server-protocol.md#gc-101-145)) | `GramlotServer.theme_file(path)`: a path or `None` | `themeFile(path)`: a path or `null` (themes of the npm package); Node.js and Bun, not in a Worker |
-| File of a `.css` or `.js` URL below the pages folder (§145) | `GramlotFileServer.companion_file(path)`: a path or `None` | `companionFile(path)`: a path or `null` |
+| File of a `.css` or `.js` URL below the pages folder ([Server protocol §145](101-server-protocol.md#gc-101-145)) | `GramlotFileServer.companion_file(path)`: a path or `None` | `companionFile(path)`: a path or `null` |
 | `page_ttl`/`pageTtl` not finite and positive, `max_pages`/`maxPages` not a positive integer | `ValueError` | `TypeError` |
 | Root manifest that is not a JSON object (NaN, infinity, a value JSON cannot write, a cycle) | `TypeError` from `page_manifest()` | `TypeError` from `pageManifest()` |
 | Page registration by `open_page`/`openPage` | Before the bootstrap is written; removed if writing it fails | Before the bootstrap is written; removed if writing it fails |
@@ -409,7 +409,7 @@ The rest of the identity kit is not packaged.
 
 | Entry point | What it is for | Public surface |
 | --- | --- | --- |
-| `@gramlot/gramlot` | The browser runtime and JavaScript authoring as ES modules | `Gramlot` and its proxies (`SourceHandler`, `RpcHandler`, `DomHandler`, `UtilitiesHandler`, base `Handler`), `PageBootstrap`, `Page`, `Exposed`, `GramlotBuilder`, `GramlotRenderer`, `GramlotHtmlRenderer`, `GramlotSvgRenderer`, `Bag`, `BagNode`, `createDecimal`, `References`, `HttpTransport`, `ServerAdapter`, `RpcError`, `InOut`, `IndexPage`, `IndexLogic`, `mountIndexPage`, `parseDateExpression` |
+| `@gramlot/gramlot` | The browser runtime and JavaScript authoring as ES modules | `Gramlot` and its proxies (`SourceHandler`, `RpcHandler`, `DomHandler`, `UtilitiesHandler`, base `Handler`), `PageBootstrap`, `Page`, `Exposed`, `GramlotBuilder`, `GramlotRenderer`, `GramlotHtmlRenderer`, `GramlotSvgRenderer`, `Bag`, `BagNode`, `createDecimal`, `References`, `HttpTransport`, `ServerAdapter`, `RpcError`, `InOut`, `IndexPage`, `IndexLogic`, `mountIndexPage`, `parseDateExpression`, `objectExtract` |
 | `@gramlot/gramlot/page` | Page modules, on the server and in the browser | `Page`, `Exposed`, `IndexPage`, `IndexLogic`, `mountIndexPage`, `ServerAdapter`, and the typed literals `Bag`, `BagNode` and `createDecimal`; the bootstrap import map points this name at the runtime already loaded, which exports the same names |
 | `@gramlot/gramlot/server` | Servers and adapters; not part of the browser runtime | `GramlotServer`, `GramlotFileServer`, `GramlotBuilder`, `Page`, `Exposed`, the error classes (section 020), `gramlotDev`, `runtimeAsset`, `checkProtocol`, `InvalidResourceName`, `parseRequires`, `NAME_SYNTAX`, `NameSyntax` |
 | `@gramlot/gramlot/gramlot-server` | `GramlotServer` without file access, for a server that runs in the browser, such as the serverless Worker (section 025) | `GramlotServer` and its error classes |

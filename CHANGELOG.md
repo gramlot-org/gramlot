@@ -7,6 +7,49 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-01
+
+### Breaking changes
+
+- `htmlEditor` is now a frame: a `framePane` with the editing area `htmlEditorCanvas` in its center and a Gramlot toolbar of `htmlEditor` commands in `top.bar` (#145). The browser element of the editing area is `gramlot-html-editor-canvas`, and the JavaScript export is `HtmlEditorCanvas`. Change selectors and imports that name `gramlot-html-editor` or `HtmlEditor`. Use `toolbar=False` to omit the toolbar, and `canvas_` to force an attribute to the editing area.
+- Enter in the chat composer sends the message; Shift+Enter inserts a new line. A page with its own chat Logic must delegate `chatDraftKey`, as it delegates `chatSend`.
+- `ChatPane` no longer reserves a 44px top region. If a page puts content in `frame.top` without a height, set the height to keep the previous layout (#167).
+
+### Added
+
+- `chartView` and the chart types: `legend` (default true) hides the legend; `axes` (default true) hides the axes. The chart engines take their colours from the theme.
+- `chartSunburst`: a `label` Bag in `seriesOptions.<field>` configures the labels; the default labels no longer turn radial (#143).
+- Treemap and sunburst children take a shade of the colour of their branch; a node attribute `color` sets the colour of a node and of its descendants (#130).
+- `tabContainer` panes: `caption_color` and `tab_align` (#139).
+- `ChatPane(models=...)` shows a model selector beside the attachment button; each request carries the chosen model. The status line shows `feedback` while an asynchronous reply runs (#167).
+- `PageStore.on_startup` runs a task on the server loop when the page is active; `PageStore.run_sync` runs synchronous code through the adapter.
+- `tree` and `checkBoxTree`: `eagerCheck` checks the selectable leaves of a collapsed branch without opening it.
+- `trayPane`: `autoSnap` and tray-local drop placement. New `formTrayPane` for form fields.
+- Source nodes: `watch`, `unwatch` and `fireNode`. `FIRE_AFTER` keeps one pending fire for each Data path.
+- `objectExtract` (JavaScript) and `object_extract` (Python).
+- `remote`: `_waitingMessage` covers the element while the request runs; `sendInheritedAttributes` sends the inherited attributes of the element.
+- `grid`: `emptyText`; a header checkbox on a `check="multiple"` column checks or unchecks the rows of the view (#93); `autoHeight` sizes the grid to its rows (#110).
+- `codeMirror`: the `yaml` language (#94).
+
+### Changed
+
+- The JavaScript package requires `@genrojs/tytx` 0.16.4 or later.
+- The built-in texts of the grid and of the IndexPage follow the page locale, in English and Italian (#106, #122).
+- Chart series take the caption of `seriesOptions` in the legend, the tooltip and the axis title (#133). With `chartFields`, the default caption is the field with a capital first letter.
+- In choice lists, pointer hover, keyboard target and selection are three distinct states (#119, #127).
+
+### Fixed
+
+- IndexPage: no scrollbar under the framed page, tab content aligned with the tab strip, tab bar capsule on the selected tab while tabs resize (#123, #125, #142).
+- The htmlEditor editing area fills the frame center. The placeholder shows on an empty document (#62). Backspace in an empty document raises no error (#169).
+- Typed editors (`numberTextBox`, `dateTextBox`, `timeTextBox`) keep the selection of `select()` (#147).
+- A knob value of four or more digits stays inside the indicator; the value has `part="value"` (#157).
+- An open popup menu closes when the window resizes, loses focus or becomes hidden (#155).
+- Grid: no scrollbar gutter without overflow, an empty-body background token, word wrap that breaks identifiers only when they are wider than the column (#111, #114, #115).
+- The inspector row actions use icon names and image assets (#149).
+- `Page.locale` and `Page.time_zone` have type annotations (#108).
+- The PyPI page links the documentation on Read the Docs (#48).
+
 ## [0.4.0] — 2026-11-30
 
 [What's new in Gramlot 0.4.0](https://github.com/gramlot-org/gramlot/blob/v0.4.0/WHATS_NEW.md)

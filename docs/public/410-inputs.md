@@ -518,6 +518,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `cols` | L | 1 | read | — |
 | `popup` | B | False | read | — |
 | `hierarchical` | B | False | read | — |
+| `eagerCheck` | B | False | read | — |
 | `checkChildren` | B | True | read | — |
 | `identifier` | T | — | read | — |
 | `labelAttribute` | T | — | read | — |
@@ -917,7 +918,7 @@ Collection: **inputs**. Browser element: `gramlot-knob`.
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-knob).
 
 
-**Data contract.** Bind a real value to the same min, max and step as a slider. The optional showValue displays the localized number in the dial.
+**Data contract.** Bind a real value to the same min, max and step as a slider. The optional showValue displays the localized number in the dial. The font becomes smaller when the number has more characters, so the number stays inside the indicator. A page can style the number with the CSS part value: gramlot-knob::part(value).
 
 
 **Interaction and events.** Click or drag along the arc. Arrow keys adjust one step. The default commits on release and live=True updates Data during the drag.

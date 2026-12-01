@@ -180,11 +180,17 @@ page logic registers after `js_requires`. Gallery lesson: *Named logic*.
 Source node methods, no Gramlot operation set: `GET`/`getRelativeData`
 read; `SET`/`setRelativeData` write and trigger; `PUT` writes silently; `FIRE(path, value=true)`
 triggers even with an equal value then resets to null silently;
-`FIRE_AFTER(path, value=true, delay=10)` fires after `delay` ms (legacy default 10).
+`FIRE_AFTER(path, value=true, delay=10)` fires after `delay` ms (legacy default 10); a call cancels
+the fire pending for the same absolute path, also from another node (page-level, legacy `pendingCallAfter`).
+`watch(watchId, conditionCb, action=null, delay=200)` polls `conditionCb` every `delay` ms: already true runs
+`action` at once, else the first true poll unwatches then runs `action`; same id replaces; null `action`
+polls until `unwatch(watchId)`; watches stop when the node closes. `fireNode(runKwargs={})` runs the node's
+provider now with `runKwargs` over its arguments (`_reason` `fireNode`); no provider is an error; a node
+without an open binding runs nothing. Legacy names and signatures.
 Browser Source nodes are `GramlotBuilderBagNode` in `GramlotBuilderBag` (extending
 Builder `SourceBagNode`/`SourceBag`). `GET`/`SET`/`get|setRelativeData` are Builder's;
 Gramlot provides silent `PUT`, `FIRE` marking its write for the router, `FIRE_AFTER`
-(timer tied to the node) and `absDatapath`. Builder and Bag are not modified.
+(timer tied to the node), `watch`, `unwatch`, `fireNode` and `absDatapath`. Builder and Bag are not modified.
 
 Inline code is allowed, discouraged, possibly deprecated: compiled only in the
 browser page runtime with `this` = Source node, e.g.

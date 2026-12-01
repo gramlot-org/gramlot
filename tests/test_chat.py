@@ -71,7 +71,65 @@ def test_composition_exposes_real_frames_and_customizable_regions():
     ui.frame.top.h2('Chat');ui.composer.top.span('Above');ui.composer.bottom.span('Below')
     assert ui.frame.node_tag=='framePane' and ui.composer.node_tag=='framePane'
     assert ui.messages.node_tag=='chatMessages'
+    assert ui.editor.attr['connect_onkeydown']=='chatDraftKey'
+    assert ui.modelSelector is None
     assert b.to_tytx()
+
+
+def test_composition_has_no_top_region_until_the_page_authors_one():
+    path=Path(__file__).parents[1]/'src/gramlot/collections'
+    b=GramlotBuilder(collections=[json.loads((path/(name+'.json')).read_text()) for name in ('layout','chat')])
+    ui=ChatPane(b.root,datapath='chat')
+    regions=[node.attr.get('region') for node in ui.frame.value.nodes if node.node_tag=='contentPane']
+    assert regions==['center','bottom']
+    ui.frame.top.h2('Chat')
+    top=[node for node in ui.frame.value.nodes if node.attr.get('region')=='top']
+    assert len(top)==1 and 'height' not in top[0].attr
+
+
+def test_status_shows_feedback_also_when_not_pending():
+    path=Path(__file__).parents[1]/'src/gramlot/collections'
+    b=GramlotBuilder(collections=[json.loads((path/(name+'.json')).read_text()) for name in ('layout','chat')])
+    ChatPane(b.root,datapath='chat')
+    formulas=[node for node in b.root.traverse() if node.node_tag=='dataFormula']
+    assert [node.attr['formula'] for node in formulas]==['feedback || (pending ? "Sending to the server…" : "")']
+
+
+def test_model_selector_beside_the_attachment_button_writes_the_model():
+    path=Path(__file__).parents[1]/'src/gramlot/collections'
+    b=GramlotBuilder(collections=[json.loads((path/(name+'.json')).read_text()) for name in ('layout','chat')])
+    ui=ChatPane(b.root,datapath='chat',models={'haiku':'Haiku','sonnet':'Sonnet'})
+    selector=ui.modelSelector
+    assert selector.node_tag=='select' and selector.attr['value']=='^.model'
+    assert selector.attr['disabled']=='^.pending'
+    assert [(node.value,node.attr['value']) for node in selector.value.nodes]==[('Haiku','haiku'),('Sonnet','sonnet')]
+    toolbar=next(node for node in b.root.traverse() if node.attr.get('role')=='toolbar')
+    assert [node.node_tag for node in toolbar.value.nodes]==['button','select','div','button']
+    assert toolbar.value.nodes[0].attr['aria_label']=='Add files or images'
+    model=[node.attr['value'] for node in b.root.traverse()
+           if node.node_tag=='dataSetter' and node.attr['destination_path']=='.model']
+    assert model==['haiku']
+    assert b.to_tytx()
+    for models in ({}, ['haiku'], {'haiku': 1}):
+        with pytest.raises(TypeError, match='models'):
+            ChatPane(b.root,datapath='other',models=models)
+
+
+def test_request_model_is_scoped_to_the_active_request():
+    seen=[]
+    class Models(ChatPageStore):
+        def process_message(self,text):
+            seen.append(self.request_model)
+            return text
+    instance,_=store(Models)
+    try:
+        instance.change('client', dict(path='main.request', evt='upd_value', attr={},
+                        value=Bag(dict(id=uuid4().hex, action='send', text='hi', attachments=Bag(), model='sonnet'))))
+        send(instance,'no model')
+        assert seen==['sonnet',None]
+        with pytest.raises(RuntimeError, match='active'):
+            instance.request_model
+    finally: instance.close()
 
 
 def test_feedback_is_emitted_during_processing_replaces_one_field_and_clears():

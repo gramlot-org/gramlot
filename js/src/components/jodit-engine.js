@@ -8,11 +8,13 @@ import 'jodit/esm/plugins/drag-and-drop/drag-and-drop.js';
 import 'jodit/esm/plugins/fullsize/fullsize.js';
 import 'jodit/esm/plugins/hr/hr.js';
 import 'jodit/esm/plugins/indent/indent.js';
+import 'jodit/esm/plugins/justify/justify.js';
 import 'jodit/esm/plugins/search/search.js';
 import 'jodit/esm/plugins/select/select.js';
 import 'jodit/esm/plugins/select-cells/select-cells.js';
 import 'jodit/esm/plugins/resize-cells/resize-cells.js';
 import 'jodit/esm/plugins/table-keyboard-navigation/table-keyboard-navigation.js';
+import {isEditorEmpty, placeholder} from 'jodit/esm/plugins/placeholder/placeholder.js';
 import css from 'jodit/es2021/jodit.min.css';
 import {randomId} from '../random-id.js';
 import {prepareHtmlDocument} from './html-document.js';
@@ -21,6 +23,22 @@ const theme=`.jodit-container,.jodit-popup,.jodit-dialog{--jd-color-background-d
 .jodit-popup .jodit-ui-input{--jd-color-white:var(--gramlot-field-background,Field);color:var(--gramlot-ink,FieldText)}
 .jodit-toolbar-button__button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight)}`;
 const styles=new WeakSet();
+// Prefix of the inert history marker that starts each projected document (prepare in createHtmlEditor).
+const MARKER_PREFIX='gramlot-document-';
+/** Jodit's placeholder plugin. Its emptiness test does not see the history marker.
+ * The marker comment is the first body node, so Jodit's own test never finds an empty document. */
+class GramlotPlaceholder extends placeholder {
+    toggle() {
+        const editor=this.j;
+        if(!editor.editor||editor.isInDestruct)return;
+        if(editor.getRealMode()!==Jodit.constants.MODE_WYSIWYG){this.hide();return;}
+        const body=editor.editor, first=body.firstChild;
+        let content=body;
+        if(first?.nodeType===8&&first.data.startsWith(MARKER_PREFIX)){content=body.cloneNode(true);content.firstChild.remove();}
+        if(isEditorEmpty(content))this.show();else this.hide();
+    }
+}
+Jodit.plugins.add('gramlotPlaceholder',GramlotPlaceholder);
 export function createHtmlEditor(host) {
     const document=host.ownerDocument, window=document.defaultView;
     if (!styles.has(host.shadowRoot)) {
@@ -42,7 +60,7 @@ export function createHtmlEditor(host) {
         if(node.nodeType===8)data.allowedTags['#comment']=documents.has(`<!--${node.data}-->`);
     });
     const prepare=value=>{
-        const content=prepareHtmlDocument(value,window), marker=`<!--gramlot-document-${randomId()}-->`;
+        const content=prepareHtmlDocument(value,window), marker=`<!--${MARKER_PREFIX}${randomId()}-->`;
         const record={content,value,marker,initialHtml:null};
         documents.set(marker,record);
         return record;
@@ -59,9 +77,9 @@ export function createHtmlEditor(host) {
             FORBID_TAGS:['style','form','input','button','select','textarea','iframe','object','embed','noscript'],
             FORBID_ATTR:['autofocus','srcdoc']
         })},
-        toolbarAdaptive:false,toolbarSticky:false,showXPathInStatusbar:false,showCharsCounter:false,showWordsCounter:false,
-        sourceEditor:'area',beautifyHTML:false,disablePlugins:['mobile'],
-        buttons:['undo','redo','|','paragraph','bold','italic','underline','strikethrough','brush','eraser','|','ul','ol','outdent','indent','align','|','link','image','table','hr','|','find','selectall'],
+        // The commands are Gramlot menulines of the htmlEditor namespace (html-editor-commands.js).
+        toolbar:false,showXPathInStatusbar:false,showCharsCounter:false,showWordsCounter:false,
+        sourceEditor:'area',beautifyHTML:false,disablePlugins:['mobile','placeholder'],
         uploader:{insertImageAsBase64URI:true}
     });
     const frameDoc=editor.editor.ownerDocument;
@@ -106,12 +124,95 @@ export function createHtmlEditor(host) {
     });
     editor.events.on('blur',()=>host.editorBlurred());
     editor.events.on('changeStack',history);
+    // Jodit's backspace cases take a comment with text as a neighbor and put the cursor in it (#169).
+    // The history marker is out of the body while the cases run, and it is the first body node again after them.
+    let detachedMarker=null;
+    editor.events.on('backSpaceBeforeCases',()=>{
+        const first=editor.editor.firstChild;
+        if(first?.nodeType===8&&documents.has(`<!--${first.data}-->`)){detachedMarker=first;first.remove();}
+    });
+    editor.events.on('backSpaceAfterDelete',()=>{
+        if(!detachedMarker)return;
+        editor.editor.prepend(detachedMarker);detachedMarker=null;
+    });
     const resize=new window.ResizeObserver(entries=>{
         if(!disposed && entries.some(entry=>entry.contentRect.width>0 && entry.contentRect.height>0)) editor.events.fire('resize');
     });
     resize.observe(host.control);
     history();
+    // Command state follows the selection and the history, as Jodit's own toolbar does (ToolbarCollection).
+    let stateTimer=null;
+    const stateChanged=()=>{
+        if(disposed||stateTimer!==null)return;
+        stateTimer=window.setTimeout(()=>{stateTimer=null;if(!disposed)host.editorStateChanged();},50);
+    };
+    editor.events.on('updateToolbar changeStack mouseup keyup change readonly afterSetMode focus',stateChanged);
+    frameDoc.addEventListener('selectionchange',stateChanged,options);
+    const {Dom,Helpers,Popup}=Jodit.modules, controls=Jodit.defaultOptions.controls;
+    // Jodit's active rule of a control (ToolbarEditorCollection.shouldBeActive): its tags or its css,
+    // from the current node up to the editing area.
+    const matchesCss=(rules,node)=>Object.entries(rules).every(([property,value])=>{
+        const actual=Helpers.css(node,property).toString();
+        return typeof value==='function' ? value(editor,actual) : value.indexOf(actual)!==-1;
+    });
+    const active=name=>{
+        const control=controls[name], current=editor.s.current();
+        if(!current)return false;
+        if(control.isActive)return Boolean(control.isActive(editor,{control,state:{}}));
+        if(control.tags&&Dom.up(current,node=>node&&control.tags.includes(node.nodeName.toLowerCase()),editor.editor))return true;
+        return Boolean(control.css&&Dom.up(current,node=>node&&!Dom.isText(node)&&!Dom.isComment(node)&&matchesCss(control.css,node),editor.editor));
+    };
+    const block=()=>{
+        const current=editor.s.current();
+        return current ? Dom.closest(current,Dom.isBlock,editor.editor) : null;
+    };
+    const alignment=()=>{
+        const value=Helpers.css(block()||editor.editor,'text-align').toString();
+        return controls.align.defaultValue.includes(value) ? 'left' : value;
+    };
+    const ALIGN_COMMANDS={left:'justifyLeft',center:'justifyCenter',right:'justifyRight',justify:'justifyFull'};
+    const TOGGLES=new Set(['bold','italic','underline','strikethrough','ul','ol','link']);
+    const POPUPS=new Set(['color','image','link','table']);
+    // Jodit control names of the htmlEditor commands, where they differ.
+    const CONTROLS={color:'brush'};
+    // The last popup stays referenced until the next one or destroy: Jodit can close it itself on an outside click.
+    let openPopup=null;
+    const closePopup=()=>{if(openPopup){const popup=openPopup;openPopup=null;popup.close();popup.destruct();}};
+    const showPopup=(name,sender)=>{
+        closePopup();
+        const control={name:CONTROLS[name]??name,...controls[CONTROLS[name]??name]};
+        const anchor=host.commandAnchor(sender);
+        const popup=new Popup(editor);openPopup=popup;
+        // The control receives the button argument of a Jodit toolbar button: its control, its state and a parent
+        // (the table form draws its size grid only for a button inside a toolbar).
+        const content=control.popup(editor,editor.s.current(),closePopup,{control,state:{icon:{}},parentElement:popup});
+        if(!content){closePopup();return;}
+        popup.setContent(typeof content==='string' ? editor.c.fromHTML(content) : content)
+            .open(()=>Helpers.position(anchor,editor));
+    };
+    const execute=(name,message)=>{
+        if(name==='undo')return editor.history.canUndo()&&!locked()&&editor.history.undo();
+        if(name==='redo')return editor.history.canRedo()&&!locked()&&editor.history.redo();
+        if(POPUPS.has(name))return showPopup(name,message.sender);
+        if(name==='paragraph')return editor.execCommand('formatBlock',false,message.parameters.tag);
+        if(name==='align')return editor.execCommand(ALIGN_COMMANDS[message.parameters.value]);
+        const commands={eraser:'removeFormat',ul:'insertUnorderedList',ol:'insertOrderedList',hr:'insertHorizontalRule',
+            find:'openSearchDialog'};
+        editor.execCommand(commands[name]??name);
+    };
+    const commandState=(name,parameters)=>{
+        if(host.parameters.disabled)return TOGGLES.has(name) ? {disabled:true,checked:false} : {disabled:true};
+        if(name==='undo'||name==='redo')
+            return {disabled:locked()||!(name==='undo' ? editor.history.canUndo() : editor.history.canRedo())};
+        // Jodit keeps Select all active in read-only mode (activeButtonsInReadOnly).
+        const disabled=host.parameters.readonly&&name!=='selectall';
+        if(TOGGLES.has(name))return {disabled,checked:active(name)};
+        if(name==='paragraph')return {disabled,checked:block()?.nodeName.toLowerCase()===parameters.tag};
+        if(name==='align')return {disabled,checked:alignment()===parameters.value};
+        return {disabled};
+    };
     return {
+        execute,commandState,
         replace(value){
             const record=prepare(value), active=document.activeElement;
             restoring=true;
@@ -143,10 +244,10 @@ export function createHtmlEditor(host) {
             }
             history();
         },
-        configure(){editor.setReadOnly(locked());history();},
+        configure(){editor.setReadOnly(locked());history();stateChanged();},
         undo(){if(locked()||!editor.history.canUndo())return false;editor.history.undo();return true;},
         redo(){if(locked()||!editor.history.canRedo())return false;editor.history.redo();return true;},
         focus(){editor.selection.focus();},
-        destroy(){disposed=true;resize.disconnect();events.abort();editor.destruct();sanitizer.removeAllHooks();documents.clear();}
+        destroy(){disposed=true;window.clearTimeout(stateTimer);closePopup();resize.disconnect();events.abort();editor.destruct();sanitizer.removeAllHooks();documents.clear();}
     };
 }

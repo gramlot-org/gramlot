@@ -49,8 +49,9 @@ children at any depth; any other node is a leaf. The value of a parent is the su
 that carries the measure is an error naming that node. A null leaf is skipped, a negative leaf is an error,
 a parent whose leaves are all skipped is skipped. `rowMode='values'` is an error naming `rowMode='attributes'`
 (`ChartTimeView` exposes the `rowMode` of its collection view for this check). The top level is read through the
-view, so grid filters and sorting apply to it only. Each top-level node takes one palette color and its
-descendants inherit it. Change reaching: the store notice of the page's Data subscription names the top-level
+view, so grid filters and sorting apply to it only. Each top-level node takes one palette color. Each child
+takes its own shade of the colour of its parent (#130); a `#rgb` or `#rrggbb` `color` attribute sets the colour of a node
+and is the base of the shades of its descendants. Change reaching: the store notice of the page's Data subscription names the top-level
 row for an event at any depth and the chart re-renders on every notice, so no change to the `chartView`
 subscription was needed. Treemap: breadcrumb on, drill-down on click (`nodeClick:'zoomToNode'`).
 Sunburst: root at the center, store order kept (`sort:null`), click zooms to the node. Descriptors carry
@@ -324,6 +325,7 @@ Block ID: **GC-225-010**.
 | Theme of a page | The page attribute keeps the legacy name in both languages, as `css_requires` and `js_requires`: `css_theme` (`static css_theme` in JavaScript); `False`/`false` loads no theme. The `GramlotServer` option follows the camelCase translation: `css_theme` in Python, `cssTheme` in JavaScript | owner decision 2026-10-19 (d-theme: base theme as a server option, `css_theme` on the page); `css_theme`/`cssTheme` confirmed by the owner on 2026-10-19; the "no theme" value chosen in review p4, to be confirmed by the owner |
 | Utility classes of the base theme | A utility class of `gramlot-base` is one lowercase word that names what the element is or does (`stack`, `grid`, `card`, `muted`, `actions`, `eyebrow`); a variant adds `--` (`button--quiet`, `status--success`); an icon class has the prefix `gramlot-icon`. `actions` is a row of actions or buttons; `eyebrow` is the small label above a heading. Both words were already the class names of the lesson stylesheets of `gramlot-examples`, which each copied the rules | the names of the lessons; written and added to the base theme in review p4e, confirmed by the owner on 2026-10-20 (they are public theme CSS) |
 | Typed literals of the page entry | `Bag`, `BagNode` and `createDecimal` are exported by `@gramlot/gramlot/page` and by the runtime under the names of their libraries (Bag, TYTX), without alias; a date or a time is a `Date`. Python has no counterpart: its pages import `Decimal`, `datetime` and `Bag` from their packages | review p4e (typed literals in JS page modules), confirmed by the owner on 2026-10-20 |
+| Lifecycle hooks of server objects | A server-side lifecycle hook or execution helper takes Kajenn's name (Kajenn terminology is the server reference, §015): `PageStore.on_startup` after `BaseApplication.on_startup`, `PageStore.run_sync` after `Server.run_sync`; a JS counterpart, if one is ever mirrored, is the camelCase translation (`onStartup`, `runSync`). JS has no server PageStore: its single-threaded runtime satisfies the rule without an API, since store code cannot run beside a controller there. The adapter seam that `run_sync` uses is the private `GramlotServer._invoke_store`, the name the Uvicorn adapter already used for that path; Python only | owner decision 2026-11-06, relayed by the coordinating session; `_invoke_store` and `_run_on_startup` chosen in the implementation, open for owner review |
 
 Widget-name exception (owner, 2026-10-16; constitution 11.84): widget authoring
 names are identical in Python and JavaScript. Do not translate a compound widget
@@ -2194,6 +2196,22 @@ data-chat-top and data-chat-toolbar are internal geometry markers for the shared
 ResizeObserver, not application DOM behavior or business state.
 
 
+Chat composer Enter key — owner decision 2026-11-06: Enter sends, Shift+Enter inserts
+a new line. chatDraftKey is the composer's keydown Logic method, delegated to core
+like the other chat* methods. Its name follows the existing keydown handler
+attributeDraftKey (VisualEditorLogic): the Data name of the edited value (`draft`)
+followed by `Key`, prefixed with the chat family name.
+
+
+Chat model selector — owner decision 2026-12-01 (#167): “ok procedi”. `models` is
+the ChatPane argument that maps model values to captions. `.model` is the
+browser-local Data name of the choice, as `.draft` is for the text. The request
+Bag field is `model`. Python reads it with the `request_model` property, after the
+existing `request_attachments`; the JavaScript hook context gets `model` beside
+`attachments`. `modelSelector` names the select Source reference, after the
+existing camelCase `attachmentButton` and `sendButton`.
+
+
 Grouplet collection — owner implementation instruction, 2026-10-28: use the
 existing family convention (`inputs`, `layout`, `tree`) for `grouplets`, exported
 from components/grouplets.js and prepared as gramlot.collections.grouplets.
@@ -3489,3 +3507,32 @@ The owner approved iconColor and iconOpacity on the frame, menu and occurrence, 
 Range presentation, 2026-11-29. Owner: “rendi opzionali sia lo stile sottile sia il valore sulla manopola”. HorizontalSlider and VerticalSlider share the read-bound booleans `thin` and `showValue`, both initially false. The latter follows the existing showTooltip visibility convention. A menu line may bind its existing caption to the scale displayed by a zoom command.
 
 Input range views, 2026-11-29. Owner confirmed the rotary knob trial and requested “uno slider che pero usi le stelline come da valutazione”. Use `knob` / `gramlot-knob` and `starRating` / `gramlot-star-rating`, in the inputs collection. Both use the existing numeric value and live binding contract.
+
+Tab child presentation, 2026-12-01. Owner request in Gramlot #139: the tab panes get `caption_color` and `tab_align`. Both follow `badge_color` and `icon_color` (parent-owned tab metadata, read binding). Owner confirmed `tab_align` (enum start|end, default start) instead of `tabAlign`: a nested tabContainer keeps its own `tabAlign`. The internal marker `data-tab-align="end"` on the tab entry drives the CSS order and the flexible space.
+
+<a id="gc-225-editor-frame"></a>
+
+### Editor frame and htmlEditor toolbar — 2026-12-01
+
+Issue gramlot-org/gramlot#145. The owner asked for one complete editor with one external name: “a me interessa avere un unico nome esterno per questo completo. poi posso nascondere la toolbar (potrei avere anche altre toolbar laterali o sotto se servono)”. The owner confirmed the frame design with “si esatto” and asked the same model for the other editors: “anche il markdown e il codemirror e il typst insomma cercherei di standardizzare”.
+
+- `htmlEditor` is a builder container in Python and JavaScript, as `frameGrid`. It returns a `framePane`.
+- `htmlEditorCanvas` / `gramlot-html-editor-canvas` is the editing area in the frame center, with node label `canvas`. It follows `VisualEditorCanvas`. It is internal: authors write `htmlEditor`.
+- `toolbar` is the boolean container keyword that omits `top.bar`. The toolbar node label `bar` keeps the existing `framePane.toolbar` accessor.
+- `canvas_` forces an attribute to the canvas, as `grid_` does for `frameGrid`. `frame_` keeps its meaning.
+- The command namespace `htmlEditor` takes the container name, as `grid` does. Command names are the Jodit control names (`ul`, `hr`, `selectall`); `color` is the Jodit `brush` control.
+- `EditorCommands` (`editor-commands.js`) names the shared canvas helper. It subscribes to the command topics and writes `checked` and `disabled` on the namespace menulines of its frame. `editorStateChanged` and `commandAnchor` are canvas methods; `execute` and `commandState` are engine methods.
+- `editorFrame` (JS) and `_editor_frame` (Python) compose the frame for every editor. `frameRoute` / `_frame_route` is the routing rule of `frameGrid` and of the editor frames.
+- New shared icons: `paragraph`, `bold`, `italic`, `underline`, `strikethrough`, `eraser`, `list-bulleted`, `list-numbered`, `indent`, `outdent`, `align-left`, `align-center`, `align-right`, `align-justify`, `image`, `horizontal-rule`, `select-all`. They follow the noun-qualifier form of `panel-left` and `sort-ascending`.
+
+Legacy parity runtime names — owner, 2026-11-07 (legacy parity): the Source node
+methods `watch(watchId, conditionCb, action, delay)`, `unwatch(watchId)` and
+`fireNode(runKwargs)` keep the legacy names and signatures (`gnrdomsource.js:179,
+1930-1955`); they are browser-only, as `PUT` and `FIRE`. The trigger kind of
+`fireNode` is `fireNode`, after the method: the legacy reason `node` already names a
+Data change level. `BindingRuntime.fireAfter(path, delay, binding, run)` holds the
+page registry of pending `FIRE_AFTER` fires, after the legacy `pendingCallAfter`.
+These names add no proxy. The legacy `genro.watch` has no global counterpart: no
+handler theme of this document holds it.
+
+The layout components `trayPane` (window cards) and `formTrayPane` (form fields) share the internal `TrayBase` class factory. Both use `autoSnap` and tray-local `placement.left` and `placement.top`. The public component name owns the card presentation.

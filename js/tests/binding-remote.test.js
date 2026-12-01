@@ -854,3 +854,61 @@ test('a failed remote response after its node closes does not alert',async t=>{
     reject(Error('Late transport failure'));await settle();
     assert.equal(document.querySelector('[role=alert]'),null);
 });
+
+test('_waitingMessage covers the element while the request runs, then leaves', async t => {
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    const {document, app} = page({main: async () => wire(root => {
+        // jsdom computes a position only from the style attribute: `static` is what a browser gives a div.
+        root.div({id: 'slot', style: 'position:static', remote: 'details', remote_id: 1, _waitingMessage: true});
+        root.div({id: 'other', style: 'position:absolute', remote: 'details', remote_id: 2,
+            _waitingMessage: 'Reading the record'});
+    }), source: async (method, params) => {
+        await gate;
+        return wire(root => root.span(`${method}:${params.id}`));
+    }});
+    t.after(() => app.dispose());
+    await app.start();
+    await settle();
+    const element = document.getElementById('slot');
+    assert.equal(element.querySelector('.gramlot-waiting-layer')?.textContent, 'Loading content');
+    assert.equal(element.getAttribute('aria-busy'), 'true');
+    assert.ok(element.classList.contains('gramlot-waiting-host'));
+    assert.equal(element.hasAttribute('_waitingMessage'), false);
+    assert.equal(document.querySelector('#other .gramlot-waiting-message')?.textContent, 'Reading the record');
+    assert.equal(document.getElementById('other').classList.contains('gramlot-waiting-host'), false);
+    release();
+    await settle();
+    assert.equal(slot(document), 'details:1');
+    assert.equal(document.querySelector('.gramlot-waiting-layer'), null);
+    assert.equal(element.hasAttribute('aria-busy'), false);
+    assert.equal(element.classList.contains('gramlot-waiting-host'), false);
+});
+
+test('_waitingMessage leaves when the request fails', async t => {
+    const {document, app} = page({main: async () => wire(root => {
+        root.div({id: 'slot', remote: 'details', _waitingMessage: true});
+    }), source: async () => { throw new Error('down'); }});
+    document.defaultView.HTMLElement.prototype.showPopover = function() {};
+    t.after(() => app.dispose());
+    await app.start();
+    await settle();
+    assert.equal(document.querySelector('.gramlot-waiting-layer'), null);
+    assert.equal(document.getElementById('slot').hasAttribute('aria-busy'), false);
+});
+
+test('sendInheritedAttributes sends the inherited attributes as _inheritedAttributes', async t => {
+    const {calls, source} = recorder();
+    const {app} = page({source, main: async () => wire(root => {
+        root.div({table: 'orders'}).div({id: 'slot', remote: 'details', remote_id: 1, remote_sendInheritedAttributes: true});
+        root.div({id: 'plain', remote: 'details', remote_id: 2});
+    })});
+    t.after(() => app.dispose());
+    await app.start();
+    await settle();
+    const sent = Object.fromEntries(calls.map(([, params]) => [params.id, params]));
+    assert.equal(sent[1].sendInheritedAttributes, undefined);
+    assert.equal(sent[1]._inheritedAttributes.table, 'orders');
+    assert.equal(sent[1]._inheritedAttributes.remote, 'details');
+    assert.equal('_inheritedAttributes' in sent[2], false);
+});

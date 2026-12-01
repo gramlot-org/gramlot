@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Bag} from '@genrojs/bag';
 import {PlotlyAdapter} from '../src/components/chart-engines/plotly.js';
+import {CHART_THEME} from '../src/components/chart-theme.js';
 
 function context(rows,fields=['a','b'],config={}) {
     return {view:{getRows:()=>rows,value:(row,key)=>row[key]},category:'x',fields,
         settings:fields.map((_,i)=>({axis:'left',color:i?'#654321':'#123456'})),
-        structure:new Bag({secondCaptionField:'y',...config}),seriesOptions:new Bag()};
+        structure:new Bag({secondCaptionField:'y',...config}),seriesOptions:new Bag(),legend:true,theme:CHART_THEME};
 }
 const adapter=new PlotlyAdapter(null);
 test('Plotly 2D variants preserve selected columns, orientation, colors and stack restrictions',()=>{

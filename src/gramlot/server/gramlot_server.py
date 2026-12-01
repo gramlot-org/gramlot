@@ -30,6 +30,8 @@ from .resources import SEGMENT, InvalidResourceName, load_order
 from .upload import _UploadRegistry, _invoke
 from .terminal import TerminalSession
 
+logger = logging.getLogger(__name__)
+
 
 class PageExpired(LookupError):
     pass
@@ -596,7 +598,12 @@ class GramlotServer:
                 self._page_stores[page_id] = store
                 store._publish_to_page = lambda topic, payload, target: self.publish_to_page(
                     topic, payload, source_page_id=page_id, page_id=target, owner=owner)
+                store._invoke_store = self._invoke_store
                 await self._invoke(store.start)
+                if type(store).on_startup is not PageStore.on_startup:
+                    # The task outlives this request: it starts from an empty context.
+                    store._startup_task = asyncio.get_running_loop().create_task(
+                        self._run_on_startup(store, page_id, owner), context=contextvars.Context())
             nonce = secrets.token_urlsafe(16)
             # The CSS links and the JS modules reach the page through PageBootstrap (§4.12, D9);
             # the compact JSON gives the same text as the JavaScript server.
@@ -692,6 +699,29 @@ class GramlotServer:
         result = function(*args, **kwargs)
         return await result if inspect.isawaitable(result) else result
 
+    async def _invoke_store(self, function, *args, **kwargs):
+        """Execute synchronous store code started from the server loop (``PageStore.run_sync``);
+        adapters supply the path and lock they use for controllers and binder changes."""
+        return await self._invoke(function, *args, **kwargs)
+
+    async def _run_on_startup(self, store, page_id, owner):
+        """Run ``store.on_startup``; on failure log it, tell the page's channel and close the page."""
+        try:
+            await store.on_startup()
+        except Exception:
+            if store._closed:
+                # The page closed while the task ran: the error is an effect of that close.
+                return
+            logger.exception("PageStore on_startup failed; closing page %s", page_id)
+            # The task is ending: the close below must not cancel it while it waits for the close.
+            store._startup_task = None
+            send = self._page_channels.get(page_id)
+            try:
+                if send is not None:
+                    send(to_tytx(dict(op="closed", pageId=page_id)))
+            finally:
+                await self._invoke_store(self.close_page, page_id, owner=owner)
+
     async def _run(self, request, owner, identity, response):
         """Run the fragment or endpoint of a checked request: the value of the response. ``name`` is
         ``main``, a method of the page or a path ``a.b.c.method`` read from the page
@@ -725,8 +755,13 @@ class GramlotServer:
                 f"Access refused: {name}")
         if not source:
             return await self._invoke(function, **params)
+        inherited = params.pop("_inheritedAttributes", None)
         builder = page.source_builder(name, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
                                       name_syntax=self.name_syntax)
+        # remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
+        # node of the fragment inherits them, as the root_wrapper of legacy makeRoot.
+        if inherited is not None:
+            builder.source.parent_node.set_attr(inherited, trigger=False)
         self._load_collections(builder, self.page_collections(type(page)))
         result = await self._invoke(function, builder.root, **params)
         if result is not None:

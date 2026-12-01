@@ -12,7 +12,7 @@ export function chartFunnelOptions({view,category,fields,seriesOptions}) {
         const name=chartName(view.value(row,category),category);
         data.push({name,value,itemStyle:{color:chartPalette[data.length%chartPalette.length]}});
     }
-    return {backgroundColor:'#ffffff',tooltip:{trigger:'item',formatter:'{b}: {c}'},
+    return {tooltip:{trigger:'item',formatter:'{b}: {c}'},
         legend:{show:true,type:'scroll',orient:'horizontal',left:12,right:12,bottom:10,height:24,data:data.map(item=>item.name)},
         series:[{id:field,name:chartCaption(seriesOptions,field),type:'funnel',top:20,bottom:64,left:'10%',width:'80%',
             sort:'none',gap:2,label:{show:true,position:'inside'},data}]};

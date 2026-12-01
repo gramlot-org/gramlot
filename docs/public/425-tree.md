@@ -43,7 +43,7 @@ separator. The list is the only source of the checks, including mixed branches;
 `checked_<attribute>` binds the list of an attribute's values of the checked nodes.
 Only a node attribute `checked='disabled:on'` or `'disabled:off'` fixes a check.
 `checkChildren=True` propagates through loaded descendants and holds for
-descendants loaded later. A synchronous `onChecked`
+descendants loaded later. With `eagerCheck=True`, checking or clearing a collapsed branch loads its editable descendants before writing the leaf paths. A synchronous `onChecked`
 callback can veto a click by returning false; `onChecked=True` enables ordinary
 checks without that callback. Selection and checked paths are separate state.
 `favorites` is a Bag of references retaining `originalPath`, not copied tree data.
@@ -74,6 +74,18 @@ Types: T text, B Boolean, L integer, R real, X structured value; other codes are
 Each widget below links only the shared contracts it supports. A shared name can have different types, defaults or bindings; separate rows preserve those differences.
 
 
+<a id="gc-425-245"></a>
+<a id="gc-425-shared-icons"></a>
+## Icons and label presentation
+
+icon resolves a registered name or loads an image asset such as SVG. icon_size sizes the icon; labelPosition controls label presentation on menus and toolbars. See [Menus and toolbars](350-menus-toolbars-and-windows.md).
+
+Applies to: [tree](#gc-425-tree).
+
+| Parameter | Type | Default | Binding | Constraints | Applies to |
+| --- | --- | --- | --- | --- | --- |
+| `icon` | T | '' | read | — | All listed above |
+
 <a id="gc-425-330"></a>
 ## Trees
 
@@ -103,6 +115,8 @@ Collection: **tree**. Browser element: `gramlot-tree`.
 
 **Limits and lifecycle.** Ordinary rendering does not evaluate unloaded resolvers. Failed branches remain retryable and stale asynchronous results cannot change later selection. Search stops at marked loops, and drag preparation is opt-in, synchronous and does not evaluate a lazy row.
 
+Shared contracts: [Icons and label presentation](#gc-425-shared-icons).
+
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `storepath` | T | — | — | — |
@@ -128,6 +142,7 @@ Collection: **tree**. Browser element: `gramlot-tree`.
 | `onChecked` | B / T or None | None | — | — |
 | `checkedPaths` | T or None | None | twoWay | — |
 | `checkedPaths_joiner` | T | ',' | — | — |
+| `eagerCheck` | B | False | read | — |
 | `checkChildren` | B | True | read | — |
 
 Child grammar: `rowActions[:1]`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.

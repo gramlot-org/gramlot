@@ -1,5 +1,4 @@
 """frameGrid composes the current frame and optional grid without a second runtime."""
-import base64
 import json
 from pathlib import Path
 
@@ -97,8 +96,8 @@ def test_chart_uses_frame_data_scope_and_shared_window():
     frame = b.root.frameGrid(datapath='report', storepath='.rows', rowMode='values',
                             searchOn=True, chart='bar', chart_engine='plotly')
     chart = frame.toolbar.static_value.get_node('chart')
-    icon = (Path(__file__).parents[1] / 'assets/icons/chart.svg').read_bytes()
-    assert chart.attr['icon'] == 'data:image/svg+xml;base64,' + base64.b64encode(icon).decode('ascii')
+    # The toolbar names a shared icon; the theme draws it.
+    assert chart.attr['icon'] == 'chart'
     assert frame.grid.attr['nodeId']
     wire = b.to_tytx()
     assert '._chart' in wire and 'configDefaults' in wire and 'plotly' in wire
@@ -130,6 +129,16 @@ def test_grid_parameters_route_to_the_grid_and_prefixes_force_the_target():
     assert frame.attr['persist'] is True
     assert frame.attr['height'] == '300px'
     assert not {'footer', 'rowHeaders', 'sortedBy'} & set(frame.attr)
+
+
+def test_auto_height_routes_to_the_grid_and_max_height_to_the_frame():
+    b = GramlotBuilder(collections=COLLECTIONS)
+    frame = b.root.frameGrid(storepath='.rows', rowMode='attributes', datapath='lines',
+                             autoHeight=True, max_height='20em')
+    assert frame.grid.attr['autoHeight'] is True
+    assert 'autoHeight' not in frame.attr
+    assert frame.attr['max_height'] == '20em'
+    assert 'max_height' not in frame.grid.attr
 
 
 def test_frame_grid_routing_rejects_duplicates_and_composed_grid_names():

@@ -106,8 +106,7 @@ th:has(.column-filter){padding-inline-end:28px}
         min-block-size: 0;
         min-inline-size: 0;
         overflow: auto;
-        background: var(--gramlot-surface-subtle, Canvas);
-        scrollbar-gutter: stable;
+        background: var(--gramlot-grid-empty-background, var(--gramlot-surface-subtle, Canvas));
         overscroll-behavior: contain;
         overflow-anchor: none;
     }
@@ -198,6 +197,8 @@ th:has(.column-filter){padding-inline-end:28px}
     th[data-field]:hover { background-color: color-mix(in srgb, var(--gramlot-grid-header-background) 92%, var(--gramlot-grid-header-color)); }
     th:focus-visible, .column-resize:focus-visible { outline: 2px solid var(--gramlot-focus-ring, Highlight); outline-offset: -2px; }
     .column-caption { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .grid-set-check-all { float: inline-start; margin: 0; margin-inline-end: .4em; block-size: 1lh; cursor: pointer; }
+    .grid-set-check-all + .column-caption { display: flow-root; }
     th[data-sort-direction] .column-caption { padding-inline-end: 24px; }
     .sort-indicator { display: none; position: absolute; inset-inline-end: 14px; top: calc(50% - 7px); inline-size: 14px; block-size: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; }
     th[data-sort-direction] .sort-indicator { display: inline-block; }
@@ -251,5 +252,20 @@ th:has(.column-filter){padding-inline-end:28px}
     tbody .filtered-numbering {
         background: var(--gramlot-grid-filtered-numbering-background, var(--gramlot-warning-background, Mark));
     }
-    .empty { text-align: center; color: var(--gramlot-text-secondary, GrayText); }
+    .empty { padding: 0; overflow: visible; color: var(--gramlot-text-secondary, GrayText); }
+    .empty-text {
+        position: sticky;
+        inset-inline-start: 0;
+        box-sizing: border-box;
+        inline-size: var(--grid-viewport-width, 100%);
+        padding: var(--gramlot-grid-cell-padding, .3rem .6rem);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: center;
+    }
+    /* autoHeight: the rows give the height. A max_height style or the enclosing pane caps it; then the body scrolls. */
+    :host([data-auto-height]) { display: flex; flex-direction: column; block-size: auto !important; max-block-size: 100%; }
+    :host([data-auto-height]) .control-box { flex: 0 1 auto; block-size: auto; box-sizing: border-box; }
+    :host([data-auto-height]) .body-frame { flex: 0 1 auto; }
+    :host([data-auto-height]) .body-viewport { min-block-size: var(--gramlot-grid-row-height, 2rem); }
 `;

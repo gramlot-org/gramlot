@@ -10,6 +10,7 @@ import {BagCollectionStore} from '../src/stores/bag-collection-store.js';
 import {GridRows} from '../src/components/grid-rows.js';
 import {GridStructure} from '../src/components/grid-structure.js';
 import {layoutWindow} from './helpers/layout-window.js';
+import {gridStyles} from '../src/components/grid-styles.js';
 
 function emptyStruct() {
     const bag = new Bag();
@@ -27,12 +28,12 @@ function struct() {
     return bag;
 }
 
-function fixture(t, {mode = 'attributes', inline = false, two = false, empty = false, rowHeaders = false, rowResize = false, selfDragRows = false} = {}) {
+function fixture(t, {mode = 'attributes', inline = false, two = false, empty = false, rowHeaders = false, rowResize = false, selfDragRows = false, locale = 'en-US', attrs = {}} = {}) {
     t.mock.timers.enable({apis:['setTimeout']});
     const flush = () => t.mock.timers.tick(0);
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
     const layout = layoutWindow(window);
-    const app = new Gramlot({document: window.document, transport: false, collections: [inputs, layoutComponents, grid], locale: 'en-US'});
+    const app = new Gramlot({document: window.document, transport: false, collections: [inputs, layoutComponents, grid], locale});
     t.after(() => {app.dispose(); window.close();});
     const rows = new Bag();
     if (!empty) rows.setItem('r1', mode === 'values' ? new Bag({code: 'A', amount: 12.5}) : null,
@@ -41,7 +42,7 @@ function fixture(t, {mode = 'attributes', inline = false, two = false, empty = f
     const b = new GramlotBuilder(null, {collections: [inputs, layoutComponents, grid]});
     const pane = b.root.div({datapath: 'model', node_label: 'pane'});
     const add = id => {
-        const g = pane.grid({id, node_label: id, storepath: '.rows', rowMode: mode, rowHeaders, rowResize, selfDragRows, ...(inline ? {} : {structpath: '.structure'})});
+        const g = pane.grid({id, node_label: id, storepath: '.rows', rowMode: mode, rowHeaders, rowResize, selfDragRows, ...attrs, ...(inline ? {} : {structpath: '.structure'})});
         if (inline) {
             const s = g.struct();
             s.column({field: 'code', name: 'Code'});
@@ -328,9 +329,11 @@ test('scroll/gutter synchronization has one geometry observer and releases pendi
     const f = fixture(t);
     const root = f.host.shadowRoot, body = root.querySelector('.body-viewport'), header = root.querySelector('.header-viewport');
     Object.defineProperties(body, {offsetWidth: {get: () => 320}, clientWidth: {get: () => 304}});
+    body.getBoundingClientRect = () => ({width:319.5, height:200, top:0, left:0, right:319.5, bottom:200});
     f.layout.flush();
     f.flush();
     assert.equal(f.host.control.style.getPropertyValue('--grid-scrollbar-width'), '16px');
+    assert.equal(f.host.control.style.getPropertyValue('--grid-viewport-width'), '303px', 'fractional width rounds down');
     body.scrollLeft = 74; body.dispatchEvent(new f.window.Event('scroll'));
     f.flush();
     assert.equal(header.scrollLeft, 74);
@@ -515,6 +518,52 @@ test('moving across a columnset preserves membership and splits/joins contiguous
 });
 
 
+test('built-in texts follow the page locale and emptyText replaces the empty text', t => {
+    const f = fixture(t, {empty:true, locale:'it-IT', rowHeaders:true, rowResize:true});
+    const root = f.host.shadowRoot;
+    assert.deepEqual(f.cells(), ['Nessuna riga']);
+    assert.match(root.querySelector('th[data-field=code]').title, /^Clic: crescente \/ decrescente/);
+    assert.equal(root.querySelector('th[data-field=code] .column-resize').title, 'Trascina per ridimensionare · Le frecce regolano la larghezza');
+    assert.equal(root.querySelector('.row-heading .column-resize').title, 'Trascina per ridimensionare · Le frecce regolano la larghezza');
+    f.rows.setItem('r1', null, {code:'A', amount:1}); f.flush();
+    assert.equal(root.querySelector('tbody .row-height-handle').title, 'Trascina per ridimensionare la riga · Doppio clic o Home ripristina · Le frecce regolano l\u2019altezza');
+    f.source.setAttr({emptyText:'Nessuna anomalia'}); f.rows.clear(); f.flush();
+    assert.deepEqual(f.cells(), ['Nessuna anomalia']);
+});
+
+test('a language without texts uses English; emptyText applies in any locale', t => {
+    const f = fixture(t, {empty:true, locale:'fr-FR', attrs:{emptyText:'Aucune ligne'}});
+    assert.deepEqual(f.cells(), ['Aucune ligne']);
+    f.source.setAttr({emptyText:null}); f.flush();
+    assert.deepEqual(f.cells(), ['No rows']);
+    assert.match(f.host.shadowRoot.querySelector('th[data-field=code]').title, /^Click: ascending/);
+});
+
+// Issue #110: autoHeight gives the grid the height of its rows; a max_height style or the enclosing pane caps it.
+test('autoHeight marks the host and its style lets the rows give the height', t => {
+    const f = fixture(t, {attrs:{autoHeight:true, max_height:'12em'}});
+    assert.equal(f.host.hasAttribute('data-auto-height'), true);
+    assert.equal(f.host.style.maxHeight, '12em');
+    assert.match(gridStyles, /:host\(\[data-auto-height\]\) \{ display: flex; flex-direction: column; block-size: auto !important; max-block-size: 100%; \}/);
+    assert.match(gridStyles, /:host\(\[data-auto-height\]\) \.body-viewport \{ min-block-size: var\(--gramlot-grid-row-height, 2rem\); \}/);
+    f.source.setAttr({autoHeight:false}); f.flush();
+    assert.equal(f.host.hasAttribute('data-auto-height'), false);
+});
+
+test('the empty text has the visible width and stays at the start edge', t => {
+    const f = fixture(t, {empty:true});
+    const text = f.host.shadowRoot.querySelector('td.empty > .empty-text');
+    assert.equal(text.textContent, 'No rows');
+    assert.match(gridStyles, /\.empty-text \{[^}]*position: sticky;[^}]*inline-size: var\(--grid-viewport-width, 100%\);/);
+    assert.match(gridStyles, /\.empty \{[^}]*overflow: visible;/);
+});
+
+test('the body reserves no scrollbar gutter and has its own empty background token', () => {
+    const viewport = /\.body-viewport \{[^}]*\}/.exec(gridStyles)[0];
+    assert.doesNotMatch(viewport, /scrollbar-gutter/);
+    assert.match(viewport, /background: var\(--gramlot-grid-empty-background, var\(--gramlot-surface-subtle, Canvas\)\);/);
+});
+
 test('legacy group colors and cell white_space project from struct Data', t => {
     const f = fixture(t), bag = f.app.data.getItem('model.structure');
     const row = f.host.shadowRoot.querySelector('tbody tr');
@@ -526,6 +575,11 @@ test('legacy group colors and cell white_space project from struct Data', t => {
     assert.equal(band.style.background, 'rgb(20, 90, 60)');
     assert.equal(band.style.color, 'white');
     assert.equal(row.cells[1].style.whiteSpace, 'pre-wrap');
+    assert.equal(row.cells[1].style.overflowWrap, 'break-word', 'wrap at break opportunities, not inside words');
+    bag.getNode('view_0.rows_0.amount').setAttr({white_space:'normal'}); f.flush();
+    assert.equal(row.cells[1].style.overflowWrap, 'break-word');
+    bag.getNode('view_0.rows_0.amount').setAttr({white_space:'nowrap'}); f.flush();
+    assert.equal(row.cells[1].style.overflowWrap, '');
     assert.equal(f.host.shadowRoot.querySelector('tbody tr'), row);
 });
 
@@ -1085,6 +1139,56 @@ for (const mode of ['values','attributes']) test(`${mode}: dynamic external chec
     f.host.remove(); f.app.data.setItem('model.sets.john','A');
     f.window.document.getElementById('gramlot-root').append(f.host);f.flush();
     assert.equal(checkbox(f.host,'john').checked,true);
+});
+
+// Issue #93: the header checkbox of a multiple column checks or unchecks every row of the current view.
+test('the header checkbox of a multiple column checks the view rows and shows the partial state', t => {
+    const f = fixture(t);
+    f.rows.setItem('r2',null,{code:'B',amount:1}); f.rows.setItem('r3',null,{code:'C',amount:2});
+    f.app.data.setItem('model.sets',new Bag({john:'',mark:'A,B',solo:''}));
+    const columns = f.app.data.getItem('model.structure.view_0.rows_0');
+    for (const seller of ['john','mark']) columns.setItem(seller,null,
+        {tag:'cell',field:seller,name:seller,check:'multiple',checked:`^.sets.${seller}`,checkedField:'code'});
+    columns.setItem('solo',null,{tag:'cell',field:'solo',name:'solo',check:'single',checked:'^.sets.solo',checkedField:'code'});
+    f.flush();
+    const header = seller => f.host.shadowRoot.querySelector(`th[data-field="${seller}"] input.grid-set-check-all`);
+    const state = seller => [header(seller).checked, header(seller).indeterminate];
+    assert.equal(header('solo'),null);
+    assert.equal(header('john').getAttribute('aria-label'),'john: Check or uncheck all rows');
+    assert.deepEqual(state('john'),[false,false]);
+    assert.deepEqual(state('mark'),[false,true]);
+    header('john').click(); f.flush();
+    assert.equal(f.app.data.getItem('model.sets.john'),'A,B,C');
+    assert.deepEqual(state('john'),[true,false]);
+    assert.equal(f.host.shadowRoot.querySelector('th[data-field="john"]').hasAttribute('data-sort-direction'),false);
+    f.app.data.setItem('model.sets.john','A'); f.flush();
+    assert.deepEqual(state('john'),[false,true]);
+    header('john').click(); f.flush();
+    assert.equal(f.app.data.getItem('model.sets.john'),'A,B,C');
+    header('john').click(); f.flush();
+    assert.equal(f.app.data.getItem('model.sets.john'),'');
+    // Only the rows of the view change: IDs outside it stay in the set.
+    f.app.data.setItem('model.sets.john','C'); f.source.setAttr({setFilter:'mark'}); f.flush();
+    assert.deepEqual(state('john'),[false,false]);
+    header('john').click(); f.flush();
+    assert.equal(f.app.data.getItem('model.sets.john'),'C,A,B');
+    assert.deepEqual(state('john'),[true,false]);
+    header('john').click(); f.flush();
+    assert.equal(f.app.data.getItem('model.sets.john'),'C');
+});
+
+test('a windowed grid hides the header checkbox: it does not know every ID', t => {
+    const f = fixture(t, {empty:true});
+    f.app.data.setItem('model.sets',new Bag({john:''}));
+    f.app.data.getItem('model.structure.view_0.rows_0').setItem('john',null,
+        {tag:'cell',field:'john',name:'john',check:'multiple',checked:'^.sets.john',checkedField:'code'});
+    f.flush();
+    const header = () => f.host.shadowRoot.querySelector('th[data-field="john"] input.grid-set-check-all');
+    assert.equal(header().hidden,false);
+    f.app.data.setItem('model.window', new Bag({start:0,total:1000,revision:1,sortedBy:''}));
+    f.source.setAttr({windowInfo:'^.window',viewport:'^.viewport'});
+    f.flush(); f.layout.flush();
+    assert.equal(header().hidden,true);
 });
 
 test('external checks use literal IDs, not regex, and react to replacing their Data branch', t => {

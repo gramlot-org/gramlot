@@ -32,7 +32,7 @@ The value type and writeback behavior depend on the control. Use a Data pointer 
 | `value` | `{"binding":"twoWay","dtype":"D","nullable":true}` | dateTextBox, dateCalendar |
 | `value` | `{"binding":"twoWay","dtype":"H","nullable":true}` | timeTextBox |
 | `value` | `{"binding":"twoWay","dtype":["T","L"],"nullable":true}` | dbSelect |
-| `value` | `{"binding":"twoWay","default":"","dtype":"T"}` | codeMirror, htmlEditor, markdownEditor |
+| `value` | `{"binding":"twoWay","default":"","dtype":"T"}` | codeMirror, htmlEditorCanvas, markdownEditor |
 | `value` | `{"binding":"read","default":"","dtype":"T"}` | htmlPreview, markdownPreview, typstPreview |
 | `value` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` | imageUploader |
 | `value` | `{"binding":"twoWay","default":null,"dtype":"X","nullable":true}` | chartGeoJSON |
@@ -45,10 +45,10 @@ Disabled prevents interaction; readonly preserves reading without accepting edit
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `disabled` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, button, toggleButton, dropDownButton, menuline, codeMirror, htmlEditor, markdownEditor, uploader, imageUploader, attachmentManager |
-| `readonly` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, toggleButton, codeMirror, htmlEditor, markdownEditor |
+| `disabled` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, button, toggleButton, dropDownButton, menuline, codeMirror, htmlEditorCanvas, markdownEditor, uploader, imageUploader, attachmentManager |
+| `readonly` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, toggleButton, codeMirror, htmlEditorCanvas, markdownEditor |
 | `live` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox |
-| `live` | `{"binding":"read","default":true,"dtype":"B"}` | codeMirror, htmlEditor, markdownEditor |
+| `live` | `{"binding":"read","default":true,"dtype":"B"}` | codeMirror, htmlEditorCanvas, markdownEditor |
 
 <a id="gc-345-230"></a>
 <a id="gc-345-shared-labels"></a>
@@ -58,8 +58,8 @@ lbl supplies a field label; lbl_position places it. The lbl_* and box_* style fa
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `lbl` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, groupBox, codeMirror, htmlEditor, markdownEditor, searchBox |
-| `lbl_position` | `{"binding":"read","default":"TL","dtype":"T","enum":["TL","TC","TR","L","R","BL","BC","BR"]}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, groupBox, codeMirror, htmlEditor, markdownEditor |
+| `lbl` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, groupBox, codeMirror, htmlEditorCanvas, markdownEditor, searchBox |
+| `lbl_position` | `{"binding":"read","default":"TL","dtype":"T","enum":["TL","TC","TR","L","R","BL","BC","BR"]}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, groupBox, codeMirror, htmlEditorCanvas, markdownEditor |
 | `lbl_position` | `{"binding":"read","default":"L","dtype":"T"}` | searchBox |
 
 <a id="gc-345-235"></a>
@@ -80,15 +80,15 @@ The validate_* family belongs to the shared validation contract, not to each wid
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `validate_select, validate_email, validate_select_iswarning, validate_notnull_iswarning, validate_empty_iswarning, validate_case_iswarning, validate_len_iswarning, validate_min_iswarning, validate_max_iswarning, validate_email_iswarning, validate_regex_iswarning, validate_call_iswarning, validate_remote_iswarning` | `{"binding":"read","dtype":"B","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_notnull` | `{"binding":"read","default":false,"dtype":"B","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_empty, validate_min, validate_max` | `{"binding":"read","dtype":["T","L","N","R","B","D","H","DH","DHZ"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_case` | `{"binding":"read","dtype":"T","enum":["upper","lower","title","capitalize","u","l","t","c"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_len, validate_regex, validate_remote` | `{"binding":"read","dtype":"T","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_call, validate_onAccept, validate_onReject, validate__onResult` | `{"dtype":"T","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_timeout` | `{"binding":"read","dtype":"L","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_select_if, validate_notnull_if, validate_empty_if, validate_case_if, validate_len_if, validate_min_if, validate_max_if, validate_email_if, validate_regex_if, validate_call_if, validate_remote_if` | `{"dtype":["T","B"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
-| `validate_select_error, validate_select_warning, validate_notnull_error, validate_notnull_warning, validate_empty_error, validate_empty_warning, validate_case_error, validate_case_warning, validate_len_error, validate_len_warning, validate_min_error, validate_min_warning, validate_max_error, validate_max_warning, validate_email_error, validate_email_warning, validate_regex_error, validate_regex_warning, validate_call_error, validate_call_warning, validate_remote_error, validate_remote_warning` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditor, markdownEditor |
+| `validate_select, validate_email, validate_select_iswarning, validate_notnull_iswarning, validate_empty_iswarning, validate_case_iswarning, validate_len_iswarning, validate_min_iswarning, validate_max_iswarning, validate_email_iswarning, validate_regex_iswarning, validate_call_iswarning, validate_remote_iswarning` | `{"binding":"read","dtype":"B","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_notnull` | `{"binding":"read","default":false,"dtype":"B","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_empty, validate_min, validate_max` | `{"binding":"read","dtype":["T","L","N","R","B","D","H","DH","DHZ"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_case` | `{"binding":"read","dtype":"T","enum":["upper","lower","title","capitalize","u","l","t","c"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_len, validate_regex, validate_remote` | `{"binding":"read","dtype":"T","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_call, validate_onAccept, validate_onReject, validate__onResult` | `{"dtype":"T","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_timeout` | `{"binding":"read","dtype":"L","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_select_if, validate_notnull_if, validate_empty_if, validate_case_if, validate_len_if, validate_min_if, validate_max_if, validate_email_if, validate_regex_if, validate_call_if, validate_remote_if` | `{"dtype":["T","B"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditor |
+| `validate_select_error, validate_select_warning, validate_notnull_error, validate_notnull_warning, validate_empty_error, validate_empty_warning, validate_case_error, validate_case_warning, validate_len_error, validate_len_warning, validate_min_error, validate_min_warning, validate_max_error, validate_max_warning, validate_email_error, validate_email_warning, validate_regex_error, validate_regex_warning, validate_call_error, validate_call_warning, validate_remote_error, validate_remote_warning` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditor |
 
 <a id="gc-345-245"></a>
 <a id="gc-345-shared-icons"></a>
@@ -98,7 +98,7 @@ icon resolves a registered name or loads an image asset such as SVG. icon_size s
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `icon, icon` | `{"binding":"read","default":"","dtype":"T"}` | button, toggleButton, dropDownButton, menuline |
+| `icon` | `{"binding":"read","default":"","dtype":"T"}` | button, toggleButton, dropDownButton, menuline, tree |
 | `labelPosition` | `{"binding":"read","default":"beside","dtype":"T","enum":["beside","below","tooltip"]}` | menu |
 | `icon_size` | `{"binding":"read","default":24,"dtype":"R"}` | menu |
 | `labelPosition` | `{"binding":"read","dtype":"T","enum":["beside","below","tooltip"],"nullable":true}` | menuline |
@@ -299,6 +299,7 @@ Collection: charts. Engine adapter rendering the original rows and observing con
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField, chartType, captionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `valueFields` | `{"binding":"read","dtype":"T","nullable":true}` |
@@ -451,14 +452,14 @@ Collection: grid. Virtualized Bag rows with a declarative column structure; data
 
 | Parameters | Contract |
 | --- | --- |
-| `columnFilters, loading, rowHeaders, rowResize, selfDragRows` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `columnFilters, loading, autoHeight, rowHeaders, rowResize, selfDragRows` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `setFilter, sortedBy` | `{"binding":"read","default":"","dtype":"T"}` |
 | `windowInfo` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
 | `viewport, selectedPkeys, selectedNodes, selectedRowData` | `{"binding":"write","default":null,"dtype":"X","nullable":true}` |
 | `sortRequest` | `{"binding":"write","default":"","dtype":"T"}` |
 | `storepath, structpath, rowMode` | `{"dtype":"T"}` |
 | `delrow` | `{"default":null,"dtype":"T","nullable":true}` |
-| `delrow_label` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `delrow_label, emptyText` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 | `footer` | `{"binding":"read","default":false,"dtype":["B","T"]}` |
 | `selectionMode` | `{"binding":"read","default":"multi","dtype":"T"}` |
 | `selectedId, selectedLabel, selectedRowidx` | `{"binding":"write","default":null,"dtype":"T","nullable":true}` |
@@ -518,7 +519,7 @@ Collection: chat. Scrollable live Source message viewport; ChatPane composes the
 **Data contract.** Displays its Source children. The separate ChatPane recipe creates and binds conversation, message and draft Data. Page Logic renders strings literally and gives Source messages independent scopes.
 
 
-**Interaction and events.** The viewport is a focusable scroll region with polite log announcements. ChatPane Logic owns sending, request correlation, message rendering and conditional follow-on-scroll. ChatPageStore's processing hook may return text or Gramlot Source.
+**Interaction and events.** The viewport is a focusable scroll region with polite log announcements. ChatPane Logic owns sending, request correlation, message rendering and conditional follow-on-scroll. In the ChatPane composer, Enter sends when the send button is enabled and Shift+Enter inserts a new line. ChatPageStore's processing hook may return text or Gramlot Source.
 
 
 **Composition.** Accepts ordinary Source children. Python ChatPane composes the viewport with frame regions, composer, toolbar, actions and controllers.
@@ -830,7 +831,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `values` | `{"binding":"read","default":"","dtype":["T","X"]}` |
 | `cols` | `{"binding":"read","default":1,"dtype":"L"}` |
-| `popup, hierarchical` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `popup, hierarchical, eagerCheck` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `checkChildren` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `identifier, labelAttribute, dbtable, method, caption_field, order_by, condition` | `{"binding":"read","dtype":"T"}` |
 
@@ -1164,7 +1165,7 @@ Collection: inputs. Edit a bounded number by rotating a dial through a 270-degre
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-knob).
 
 
-**Data contract.** Bind a real value to the same min, max and step as a slider. The optional showValue displays the localized number in the dial.
+**Data contract.** Bind a real value to the same min, max and step as a slider. The optional showValue displays the localized number in the dial. The font becomes smaller when the number has more characters, so the number stays inside the indicator. A page can style the number with the CSS part value: gramlot-knob::part(value).
 
 
 **Interaction and events.** Click or drag along the arc. Arrow keys adjust one step. The default commits on release and live=True updates Data during the drag.
@@ -1786,6 +1787,8 @@ Child parameters projected by the parent:
 | `title` | `{"default":"","dtype":"T","required":true}` |
 | `onClose` | `{"inline":[]}` |
 | `detachable` | `{"dtype":"B"}` |
+| `caption_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `tab_align` | `{"binding":"read","default":"start","dtype":"T","enum":["start","end"]}` |
 
 <a id="gc-345-405"></a>
 <a id="gc-345-traypane"></a>
@@ -1812,7 +1815,48 @@ Collection: layout. Data-owned arrangement of labelled live cards with selection
 | Parameters | Contract |
 | --- | --- |
 | `storepath` | `{"dtype":"T"}` |
-| `locked, gridVisible, autoSize` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `locked, gridVisible, autoSnap, autoSize` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `gridStep` | `{"binding":"read","default":10,"dtype":"L"}` |
+| `rotationStep` | `{"binding":"read","default":15,"dtype":"N"}` |
+| `autoArrange` | `{"binding":"twoWay","default":false,"dtype":"B"}` |
+
+Child grammar: `*`; parent grammar: `None`.
+
+Child parameters projected by the parent:
+
+| Parameters | Contract |
+| --- | --- |
+| `closable` | `{"default":false,"dtype":"B"}` |
+| `minWidth` | `{"default":100,"dtype":"N"}` |
+| `minHeight` | `{"default":64,"dtype":"N"}` |
+| `aspectRatio` | `{"default":null,"dtype":"N","nullable":true}` |
+
+<a id="gc-345-415"></a>
+<a id="gc-345-formtraypane"></a>
+### `formTrayPane`
+
+Collection: layout. Field cards with selection handles and palette-owned zoom and layer, using the shared tray geometry Bag.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-formtraypane).
+
+
+**Data contract.** The storepath Bag holds the same geometry, layer, scale and selection as trayPane.
+
+
+**Interaction and events.** Selected fields show resize and rotation handles. Palette changes to the geometry row update the field in place. Drops supply local left and top coordinates.
+
+
+**Composition.** Give each field a labelled direct child with a stable node_label. Keep field-specific parameters and the external palette in the application.
+
+
+**Limits and lifecycle.** Lock hides editing handles. Spatial snapping, containment and contact use the shared tray rules.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `storepath` | `{"dtype":"T"}` |
+| `locked, gridVisible, autoSnap, autoSize` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `gridStep` | `{"binding":"read","default":10,"dtype":"L"}` |
 | `rotationStep` | `{"binding":"read","default":15,"dtype":"N"}` |
 | `autoArrange` | `{"binding":"twoWay","default":false,"dtype":"B"}` |
@@ -1946,11 +1990,13 @@ Collection: tree. Hierarchical Bag presentation with selection, disclosure and d
 
 **Limits and lifecycle.** Ordinary rendering does not evaluate unloaded resolvers. Failed branches remain retryable and stale asynchronous results cannot change later selection. Search stops at marked loops, and drag preparation is opt-in, synchronous and does not evaluate a lazy row.
 
+Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
+
 
 | Parameters | Contract |
 | --- | --- |
 | `storepath` | `{"dtype":"T"}` |
-| `draggable, internalNames, hideValues, autoCollapse` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `draggable, internalNames, hideValues, autoCollapse, eagerCheck` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `labelAttribute, excludeRoot` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 | `labelCb, getLabel, getLabelClass, getIconClass` | `{"default":null,"dtype":"T","nullable":true}` |
 | `labelState, favorites` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
@@ -2133,7 +2179,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
-| `language` | `{"binding":"read","default":"text","dtype":"T","enum":["text","gramlot-py","gramlot-js","gramlot-rs","python","rust","javascript","typescript","json","html","css","xml","markdown","sql","typst"]}` |
+| `language` | `{"binding":"read","default":"text","dtype":"T","enum":["text","gramlot-py","gramlot-js","gramlot-rs","python","rust","javascript","typescript","json","html","css","xml","markdown","sql","typst","yaml"]}` |
 | `lineNumbers, lineWrapping, folding, bracketMatching, autoCloseBrackets, autoIndent, autocompletion, highlightActiveLine, highlightSelectionMatches` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `indentUnit` | `{"binding":"read","default":4,"dtype":"L"}` |
 | `fontSize` | `{"binding":"read","default":14,"dtype":"L"}` |
@@ -2142,22 +2188,22 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 Child grammar: `''`; parent grammar: `None`.
 
 <a id="gc-345-195"></a>
-<a id="gc-345-htmleditor"></a>
-### `htmlEditor`
+<a id="gc-345-htmleditorcanvas"></a>
+### `htmlEditorCanvas`
 
-Collection: editors. Rich HTML editing using the supported engine configuration.
+Collection: editors. Rich HTML editing area of the `htmlEditor` frame. Write `htmlEditor`, which composes it with the Gramlot toolbar.
 
 
-[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-htmleditor).
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-htmleditorcanvas).
 
 
 **Data contract.** Bind value two ways to HTML source. Live writes are the default and deferred edits commit on blur. Rich edits can normalize markup, while undo to the initial snapshot restores the original source.
 
 
-**Interaction and events.** The rich toolbar edits supported body content. Undo, redo and the local save shortcut follow the editor history contract.
+**Interaction and events.** The htmlEditor commands of its frame edit supported body content. The canvas writes their checked and disabled state. Undo, redo and the local save shortcut follow the editor history contract.
 
 
-**Composition.** Leaf control. Pair it with a preview or source editor through the same Data string.
+**Composition.** Editing area of the htmlEditor frame. Write htmlEditor, which composes it in the frame center with the Gramlot toolbar. Pair it with a preview or source editor through the same Data string.
 
 
 **Limits and lifecycle.** The document head, doctype and protected body regions stay outside the editable content. Removing or duplicating a protected placeholder rejects the edit. Use source editing for protected regions.
@@ -2363,6 +2409,7 @@ Collection: charts. Compares values across categories with vertical bars. chartV
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2405,6 +2452,7 @@ Collection: charts. Shows how values change along an ordered category, such as t
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2447,6 +2495,7 @@ Collection: charts. Shows how values change along an ordered category, filling t
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2489,6 +2538,7 @@ Collection: charts. Shows the parts of a total for each category, with the measu
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2531,6 +2581,7 @@ Collection: charts. Shows the parts of a total along an ordered category, with t
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2573,6 +2624,7 @@ Collection: charts. Compares values across categories with horizontal bars; suit
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2615,6 +2667,7 @@ Collection: charts. Shows the share of each category in a total. chartView with 
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2657,6 +2710,7 @@ Collection: charts. Shows the share of each category in a total, as a ring. char
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2699,6 +2753,7 @@ Collection: charts. Shows each row as a point, to reveal relations and clusters.
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2741,6 +2796,7 @@ Collection: charts. Shows a value for each pair of two dimensions as 3D columns.
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -2783,6 +2839,7 @@ Collection: charts. Shows values along two dimensions as lines in 3D space. char
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -2825,6 +2882,7 @@ Collection: charts. Shows each row as a point in 3D space. chartView with chartT
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -2867,6 +2925,7 @@ Collection: charts. Shows a measured surface over a grid of two numeric dimensio
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -2909,6 +2968,7 @@ Collection: charts. Colours each territory of a GeoJSON map by one measure. char
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, captionField` | `{"binding":"read","dtype":"T","required":true}` |
 | `mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -2951,6 +3011,7 @@ Collection: charts. Raises 3D columns on the territories of a GeoJSON map. chart
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2993,6 +3054,7 @@ Collection: charts. Draws the territories of a GeoJSON map in 3D, one map per me
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3035,6 +3097,7 @@ Collection: charts. Draws paths of coordinates on a 3D map. chartView with chart
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `geometryField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -3077,6 +3140,7 @@ Collection: charts. Draws polygons of coordinates as 3D shapes. chartView with c
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `geometryField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -3119,6 +3183,7 @@ Collection: charts. Shows how a quantity shrinks through ordered stages. chartVi
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3161,6 +3226,7 @@ Collection: charts. Compares items on several measures; each measure is an axis,
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3203,6 +3269,7 @@ Collection: charts. Compares rows on several measures; each measure is a vertica
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3245,6 +3312,7 @@ Collection: charts. Colours each cell of a grid of two categories by one measure
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -3287,6 +3355,7 @@ Collection: charts. Shows flows between nodes; the width of each link is its val
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -3329,6 +3398,7 @@ Collection: charts. Shows the open, high, low and close of each period, as used 
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, open, high, low, close` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3371,6 +3441,7 @@ Collection: charts. Shows the spread of each group with five statistics: minimum
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, min, q1, median, q3, max` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3413,6 +3484,7 @@ Collection: charts. Shows a hierarchy as nested rectangles whose area is the val
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3455,6 +3527,7 @@ Collection: charts. Shows a hierarchy as rings; the angle of each sector is the 
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3480,7 +3553,7 @@ Children: `column,colgroup`. Parents: `grid`.
 **Composition.** Grid declaration containing columns and column groups. It has no separate browser element.
 
 
-**Limits and lifecycle.** Use one inline struct or an external structpath. Duplicate fields, unknown attributes and nested groups are rejected. External sets use check=multiple, checked=^DataPath and checkedField=identityField. Initialize the Data value to an empty string; nonempty text IDs without commas are stored as comma-separated strings. Literal comma-wrapped includes checks membership. Each toggle writes Data and refreshes all views without editing records. Dynamic columns observe the structure Bag; removing a column keeps its set. Offscreen IDs survive. External set columns cannot have editors and are excluded from ordinary field sorting/search; check=single uses a radio and writes one scalar ID to checked without editing supplier rows. It supports partial stores, retains filtered/offscreen choices and never toggles off the selected radio. Text and numeric identities retain their type. Bulk actions are not implemented. A read-bound setFilter string names external check columns: john,fred means intersection, empty removes only the set contribution. Base filter, search and setFilter combine with AND. Set Data changes immediately update the view. Nonempty setFilter requires a complete resident store; windowInfo and unknown check columns are rejected. Column title retains the full tooltip/accessibility name when name is abbreviated. columnFilters=True enables distinct-value header popups on complete resident stores: OR within each column, AND across columns/base/search/sets. Counts exclude only their own column selection. Empty groups null and empty text; zero-count selections persist. None differs from Reset. The popup reuses the shared grid and menu toolbar; its literal search filters only the choices and preserves hidden selections. All/None apply to the entire choice list. Accepted criteria live in the Source-owned collection view; row edits update counts. Date columns add inclusive From/To and period entry; range AND values is one column criterion. Changing range selects all matching dates; clearing From clears To but preserves selected dates. Reset clears both. Invalid drafts retain the accepted filter.
+**Limits and lifecycle.** Use one inline struct or an external structpath. Duplicate fields, unknown attributes and nested groups are rejected. External sets use check=multiple, checked=^DataPath and checkedField=identityField. Initialize the Data value to an empty string; nonempty text IDs without commas are stored as comma-separated strings. Literal comma-wrapped includes checks membership. Each toggle writes Data and refreshes all views without editing records. Dynamic columns observe the structure Bag; removing a column keeps its set. Offscreen IDs survive. External set columns cannot have editors and are excluded from ordinary field sorting/search; check=single uses a radio and writes one scalar ID to checked without editing supplier rows. It supports partial stores, retains filtered/offscreen choices and never toggles off the selected radio. Text and numeric identities retain their type. The header checkbox of a check=multiple column checks or unchecks every row of the current view and is indeterminate for a partial view; a windowed grid hides it. A read-bound setFilter string names external check columns: john,fred means intersection, empty removes only the set contribution. Base filter, search and setFilter combine with AND. Set Data changes immediately update the view. Nonempty setFilter requires a complete resident store; windowInfo and unknown check columns are rejected. Column title retains the full tooltip/accessibility name when name is abbreviated. columnFilters=True enables distinct-value header popups on complete resident stores: OR within each column, AND across columns/base/search/sets. Counts exclude only their own column selection. Empty groups null and empty text; zero-count selections persist. None differs from Reset. The popup reuses the shared grid and menu toolbar; its literal search filters only the choices and preserves hidden selections. All/None apply to the entire choice list. Accepted criteria live in the Source-owned collection view; row edits update counts. Date columns add inclusive From/To and period entry; range AND values is one column criterion. Changing range selects all matching dates; clearing From clears To but preserves selected dates. Reset clears both. Invalid drafts retain the accepted filter.
 
 ```json
 {"parameters":[],"accepts_var_keyword":false,"accepts_var_positional":false}

@@ -29,13 +29,9 @@ export class EChartsAdapter {
             await loadLibrary('echartsGl',document,()=>import('echarts-gl/dist/echarts-gl.min.js'));
         }
     }
-    #chart; #type; #element; #options; #renderer;
+    #chart; #type; #element; #options; #renderer; #theme;
     #mapName=`chart_${randomId()}`; #mapData;
-    constructor(element,options={}) {
-        this.#element=element;this.#options=options;
-        this.#renderer=options.renderer ?? 'canvas';
-        this.#chart=echarts.init(element,null,options);this.#bindSelection();
-    }
+    constructor(element,options={}) { this.#element=element;this.#options=options; }
     #bindSelection() {
         this.#chart.on('click',event=>{
             if(this.#type==='mapBar3D' && event.seriesType==='bar3D')this.#options.onTerritorySelect?.(event.name);
@@ -43,12 +39,18 @@ export class EChartsAdapter {
         });
     }
     validate(context) { return this[`render_${context.type.id}`](context); }
+    /** ECharts takes the theme only at init: a new renderer or new theme colours create the chart again. */
     update(context,option) {
         this.#type=context.type.id;
         const renderer=context.type.threeD?'canvas':(this.#options.renderer ?? 'canvas');
-        if(renderer!==this.#renderer) {
-            this.#chart.dispose();this.#chart=echarts.init(this.#element,null,{...this.#options,renderer});this.#renderer=renderer;this.#bindSelection();
+        const theme=JSON.stringify(context.theme);
+        if(!this.#chart || renderer!==this.#renderer || theme!==this.#theme) {
+            this.#chart?.dispose();
+            this.#chart=echarts.init(this.#element,echartsTheme(context.theme),{...this.#options,renderer});
+            this.#renderer=renderer;this.#theme=theme;this.#bindSelection();
         }
+        if(!context.legend)option.legend={show:false};
+        if(!context.axes)hideAxes(option,context.legend);
         this.#chart.setOption(option,{notMerge:true});
     }
     render_bar(context) { return cartesianOptions(context,{seriesType:'bar'}); }
@@ -101,6 +103,21 @@ export class EChartsAdapter {
     render_treemap(context) { return chartTreemapOptions(context); }
     render_sunburst(context) { return chartSunburstOptions(context); }
     svg() { return this.#chart.renderToSVGString(); }
-    resize() { this.#chart.resize(); }
-    dispose() { this.#chart.dispose();if(this.#mapData)echarts.registerMap(this.#mapName,{type:'FeatureCollection',features:[]}); }
+    resize() { this.#chart?.resize(); }
+    dispose() { this.#chart?.dispose();if(this.#mapData)echarts.registerMap(this.#mapName,{type:'FeatureCollection',features:[]}); }
+}
+/** Hide the X and Y axes: no name, tick labels, ticks or split lines. The grid takes the whole area, less the bottom space of a legend. */
+function hideAxes(option,legend) {
+    if(!option.xAxis && !option.yAxis)return;
+    for(const key of ['xAxis','yAxis']) {
+        if(option[key])option[key]=[option[key]].flat().map(axis=>({...axis,show:false}));
+    }
+    option.grid={...option.grid,left:0,right:0,top:0,...(legend?{}:{bottom:0})};
+}
+/** ECharts theme from the chart colours: background, text of the chart, title, legend and visual map, axes and split lines. */
+function echartsTheme({background,text,axis,grid}) {
+    const axisTheme={axisLine:{lineStyle:{color:axis}},axisTick:{lineStyle:{color:axis}},axisLabel:{color:text},
+        nameTextStyle:{color:text},splitLine:{lineStyle:{color:[grid]}}};
+    return {backgroundColor:background,textStyle:{color:text},title:{textStyle:{color:text}},legend:{textStyle:{color:text}},visualMap:{textStyle:{color:text}},
+        categoryAxis:axisTheme,valueAxis:axisTheme,timeAxis:axisTheme,logAxis:axisTheme};
 }

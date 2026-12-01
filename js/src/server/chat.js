@@ -7,19 +7,23 @@ const identifier = /^[A-Za-z][A-Za-z0-9_]*$/;
 const conversation = ready => new Bag({messages: new Bag(), ready, request: null, response: null, feedback: ''});
 
 export class ChatPane {
-    constructor(parent, {datapath, chat_id = 'main', ...attributes}) {
+    constructor(parent, {datapath, chat_id = 'main', models = null, ...attributes}) {
         if (typeof chat_id !== 'string' || !identifier.test(chat_id)) throw new TypeError('Invalid chat_id');
+        if (models !== null && (typeof models !== 'object' || Array.isArray(models) || !Object.keys(models).length
+                || !Object.values(models).every(caption => typeof caption === 'string'))) {
+            throw new TypeError('models must map model values to captions');
+        }
         const frame = this.frame = parent.framePane({datapath, ...attributes});
         const defaults = {
             conversation: conversation(false), messageData: new Bag(), draft: '', pending: false,
             requestId: '', error: '', attachments: new Bag(), picking: false, composerHeight: 96,
+            model: models ? Object.keys(models)[0] : null,
         };
         for (const [name, value] of Object.entries(defaults)) {
             frame.dataSetter({destination_path: '.' + name, value});
         }
         frame.dataBinder({destination_path: '.conversation', server_path: 'chats.' + chat_id});
         frame.dataController({func:'chatCompleted', response:'^.conversation.response'});
-        frame.top.setAttr({height:'44px'});
         this.messages = frame.center.chatMessages({height:'100%', min_height:0});
         this.messages.dataController({func:'chatRender', messages:'^.conversation.messages', _onBuilt:true});
         frame.bottom.setAttr({height:'^.composerHeight', splitter:false});
@@ -28,14 +32,14 @@ export class ChatPane {
         this.composer.bottom.setAttr({height:'44px'});
         const pane = this.composer.center.contentPane({overflow:'hidden'});
         const center = pane.div({display:'flex', flex_direction:'column', padding:'4px 10px', gap:'4px'});
-        center.dataFormula({result_path:'.status', formula:'pending ? (feedback || "Sending to the server…") : ""',
+        center.dataFormula({result_path:'.status', formula:'feedback || (pending ? "Sending to the server…" : "")',
             pending:'^.pending', feedback:'^.conversation.feedback', _init:true});
         center.div('^.status', {node_label:'chatFeedback', class:'gramlot-chat-status', role:'status',
             aria_live:'polite', display:'^.status:={} ? "flex" : "none"', 'data-pending':'^.pending',
             height:'22px', min_height:'22px', overflow:'hidden', white_space:'nowrap',
             text_overflow:'ellipsis', font_size:'13px'});
         this.editor = center.textarea({value:'^.draft', live:true, aria_label:'Message', placeholder:'Write a message…',
-            class:'gramlot-chat-editor', rows:1, min_height:'44px', height:'44px', line_height:'20px',
+            class:'gramlot-chat-editor', connect_onkeydown:'chatDraftKey', rows:1, min_height:'44px', height:'44px', line_height:'20px',
             resize:'none', width:'100%', box_sizing:'border-box', border_radius:'18px', padding:'10px 14px'});
         const previews = center.div({display:'flex', gap:'6px', overflow_x:'auto', max_height:'76px'});
         previews.dataController({func:'chatRenderAttachments', attachments:'^.attachments', _onBuilt:true});
@@ -50,8 +54,14 @@ export class ChatPane {
             style:'--gramlot-touch-target:36px;--gramlot-button-padding:0;--gramlot-field-height:36px;',
             picking:'^.picking', disabled:'^.pending:={} || {picking}'});
         this.attachmentButton.dataController({func:'chatPickAttachments'});
+        this.modelSelector = null;
+        if (models) {
+            this.modelSelector = actions.select({value:'^.model', aria_label:'Model', title:'Model', width:'auto',
+                flex_shrink:0, disabled:'^.pending'});
+            for (const [model, caption] of Object.entries(models)) this.modelSelector.option(caption, {value:model});
+        }
         this.toolbar = actions.div({display:'flex', align_items:'center', gap:'10px', flex:1, min_width:0, overflow_x:'auto'});
-        this.sendButton = actions.button({aria_label:'Send', title:'Send message', class:'gramlot-chat-send',
+        this.sendButton = actions.button({aria_label:'Send', title:'Send message (Enter)', class:'gramlot-chat-send',
             font_size:'16px', flex_shrink:0, width:'36px', height:'36px', chat_id,
             style:'--gramlot-radius-sm:50%;--gramlot-button-padding:9px;--gramlot-button-gap:0px;--gramlot-field-height:36px;--gramlot-touch-target:36px;',
             ready:'^.conversation.ready', draft:'^.draft', attachments:'^.attachments', picking:'^.picking',
@@ -121,7 +131,8 @@ export class ChatPageStore extends PageStore {
                         if (typeof status !== 'string') throw new TypeError('Feedback must be text');
                         if (!this.closed) this.data.setItem(base + '.feedback', status);
                     };
-                    const result = await this.processMessage(text, {chatId, attachments, feedback});
+                    const model = request.getItem('model') ?? null;
+                    const result = await this.processMessage(text, {chatId, attachments, feedback, model});
                     if (this.closed) return;
                     if (typeof result !== 'string' && !(result instanceof GramlotBuilderBag)) throw new TypeError('Invalid reply');
                     const messages = this.conversationMessages(chatId);

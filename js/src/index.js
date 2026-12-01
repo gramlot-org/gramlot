@@ -36,6 +36,7 @@ export {IndexLogic, mountIndexPage} from './index-page-runtime.js';
 export {NavigationResolver} from './navigation-resolver.js';
 
 export {parseDateExpression} from '@genrojs/toolbox';
+export {objectExtract} from './object-extract.js';
 
 export {fileSystemTree, FileSystemLogic, FileSystemController, DirectoryResolver} from "./filesystem.js";
 export {IdeLogic} from "./ide-runtime.js";
@@ -50,7 +51,7 @@ export {BrowserCameraProvider} from './browser-camera-provider.js';
 
 export {MobileEnvironment} from './mobile-environment.js';
 
-export {chatRender, chatSend, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
+export {chatRender, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
 
 // Preserve fluent Source identity across separately prepared collection bundles.
 export {sourceTarget} from '@genrojs/builders';

@@ -4,7 +4,7 @@ import type {GramlotBuilder} from '../builder/gramlot-builder.js';
 
 type Pane = GramlotBuilder['root'];
 export class ChatPane {
-    constructor(parent: Pane, options: {datapath: string; chat_id?: string; [attribute: string]: unknown});
+    constructor(parent: Pane, options: {datapath: string; chat_id?: string; models?: Record<string, string> | null; [attribute: string]: unknown});
     frame: Pane;
     composer: Pane;
     messages: Pane;
@@ -12,12 +12,14 @@ export class ChatPane {
     toolbar: Pane;
     sendButton: Pane;
     attachmentButton: Pane;
+    modelSelector: Pane | null;
 }
 
 export interface ChatRequestContext {
     chatId: string;
     attachments: Bag;
     feedback: (text: string) => void;
+    model: string | null;
 }
 
 export class ChatPageStore extends PageStore {
