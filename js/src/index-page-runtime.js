@@ -1,6 +1,12 @@
 /* @ts-self-types="./index-page-runtime.d.ts" */
 import {Bag} from '@genrojs/bag';
 
+// Built-in texts by language of the page locale; English when the language has none.
+const TEXTS = {
+    en: {openFailed:'Page could not be opened', callbackFailed:'Page load callback failed'},
+    it: {openFailed:'Impossibile aprire la pagina', callbackFailed:'Errore nella callback di caricamento della pagina'},
+};
+
 /** Coordinate a declared navigation Bag and tabContainer through Source and Data.
  * Region contents, drawer presentation, themes and application controls belong to the Page.
  */
@@ -11,6 +17,8 @@ export function mountIndexPage(renderer, root, onSelection = () => {}, prepareEn
     // other node is read at its address when it is used.
     if (typeof state !== 'string' || !state) throw new TypeError('IndexPage state must be a Data path');
     const data = renderer.binding.gramlot.data;
+    const language = renderer.binding.gramlot.locale.split('-')[0].toLowerCase();
+    const texts = TEXTS[language] ?? TEXTS.en;
     const read = name => data.getItem(`${state}.${name}`);
     const write = (name, value) => data.setItem(`${state}.${name}`, value);
     const navigation = () => read('navigation');
@@ -34,7 +42,7 @@ export function mountIndexPage(renderer, root, onSelection = () => {}, prepareEn
     }
     const notifyLoad = (entry, status, error) => {
         try { onLoad(entry.url, status, error); }
-        catch (callbackError) { renderer.binding.reportError(callbackError, 'Page load callback failed'); }
+        catch (callbackError) { renderer.binding.reportError(callbackError, texts.callbackFailed); }
     };
     const finishLoad = (entry, status, error) => {
         if (!entry.loading) return;
@@ -56,7 +64,7 @@ export function mountIndexPage(renderer, root, onSelection = () => {}, prepareEn
     // Includes validation and preparation errors before the asynchronous load starts.
     function requestSelection(path) {
         void select(path).catch(error => {
-            if (!context.disposed) renderer.binding.reportError(error, 'Page could not be opened');
+            if (!context.disposed) renderer.binding.reportError(error, texts.openFailed);
         });
     }
     async function select(path) {
@@ -104,7 +112,7 @@ export function mountIndexPage(renderer, root, onSelection = () => {}, prepareEn
         } catch (error) {
             if (context.disposed || entries.get(url) !== entry) return;
             try {
-                renderer.binding.reportError(error, 'Page could not be opened');
+                renderer.binding.reportError(error, texts.openFailed);
                 entries.delete(url);
                 forget(paneLabel);
                 if (entry.pane) tabs().value.popNode(paneLabel);

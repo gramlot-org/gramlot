@@ -79,8 +79,8 @@ class Page(_PageDatabases):
     gramlots = ()
     title = "Gramlot"
     devices = ()
-    locale = None
-    time_zone = None
+    locale: str | None = None
+    time_zone: str | None = None
     installable = False
     app_icon = None
 
