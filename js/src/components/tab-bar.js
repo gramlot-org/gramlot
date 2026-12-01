@@ -1,6 +1,8 @@
 import {positionPopup} from './popup.js';
 
 const minimumTabWidth = 80;
+// The transitions of a tab entry that change its size, as declared in tabBarStyles.
+const resizeTransitions = ['flex-grow', 'min-width'];
 
 /** A sideways drop along a strip stays within the tab order. */
 export function outsideTabStrip(strip, vertical, event) {
@@ -22,6 +24,7 @@ function TabBar(HTMLElement) {
     return class extends HTMLElement {
         #observer;
         #frame = null;
+        #follow = null;
         #slot;
         #more;
         #menu;
@@ -251,7 +254,9 @@ function TabBar(HTMLElement) {
         disconnectedCallback() {
             this.#observer.disconnect();
             if (this.#frame !== null) this.ownerDocument.defaultView.cancelAnimationFrame(this.#frame);
+            if (this.#follow !== null) this.ownerDocument.defaultView.cancelAnimationFrame(this.#follow);
             this.#frame = null;
+            this.#follow = null;
             this.#endDrag();
         }
         update(count, selected) {
@@ -322,11 +327,21 @@ function TabBar(HTMLElement) {
         #position() {
             const tab = this.#selected;
             if (!tab) return;
-            const style = tab.parentElement.style;
+            const strip = tab.parentElement, style = strip.style;
             style.setProperty('--capsule-x', tab.offsetLeft + 'px');
             style.setProperty('--capsule-y', tab.offsetTop + 'px');
             style.setProperty('--capsule-width', tab.offsetWidth + 'px');
             style.setProperty('--capsule-height', tab.offsetHeight + 'px');
+            // While tabs grow or close, the capsule follows the selected tab on each frame without its own transition.
+            const resizing = [...strip.children].some(entry => entry.getAnimations().some(animation =>
+                resizeTransitions.includes(animation.transitionProperty) || animation.animationName === 'tab-bar-close'));
+            strip.toggleAttribute('data-following', resizing);
+            if (resizing && this.#follow === null) {
+                this.#follow = this.ownerDocument.defaultView.requestAnimationFrame(() => {
+                    this.#follow = null;
+                    this.#position();
+                });
+            }
         }
     };
 }
@@ -341,6 +356,7 @@ export const tabBarStyles = `
         transform:translate(var(--capsule-x),var(--capsule-y));translate:var(--capsule-shift,none);transition:transform 180ms ease-out,translate 120ms ease-out;
         background:var(--tabs-active,light-dark(white,rgb(255 255 255 / .18)));
         box-shadow:0 0 0 .5px rgb(0 0 0 / .12),0 1px 2px rgb(0 0 0 / .12)}
+    gramlot-tab-bar .tabs[data-following]::before{transition:none}
     gramlot-tab-bar .tabs .tab-entry{box-sizing:border-box;min-width:${minimumTabWidth}px;flex:1 1 0;overflow:hidden;
         height:max(24px,var(--gramlot-touch-target,0px));border:0;border-radius:6px;
         background:transparent;color:var(--tabs-text,var(--gramlot-ink,CanvasText));
