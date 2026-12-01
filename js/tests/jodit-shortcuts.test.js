@@ -11,11 +11,12 @@ const bundle=await build({
     plugins:[{name:'inert-jodit',setup(build){
         build.onResolve({filter:/^jodit(?:\/|$)/},({path})=>({path,namespace:'inert-jodit'}));
         build.onLoad({filter:/.*/,namespace:'inert-jodit'},({path})=>({contents:path==='jodit' ? `
-            export const Jodit={modules:{Dom:{},Helpers:{},Popup:class{}},defaultOptions:{controls:{}},make(textarea){
+            export const Jodit={modules:{Dom:{},Helpers:{},Popup:class{}},defaultOptions:{controls:{}},plugins:{add(){}},make(textarea){
                 const doc=textarea.ownerDocument.implementation.createHTMLDocument();
                 return {editor:doc.body,value:'',history:{clear(){},canUndo(){return false},canRedo(){return false}},
                     events:{on(){},fire(){}},setReadOnly(){},destruct(){}};
-            }};` : path.endsWith('.css') ? 'export default "";' : ''}));
+            }};` : path.endsWith('.css') ? 'export default "";' :
+            path.endsWith('/placeholder.js') ? 'export class placeholder {} export function isEditorEmpty() {return true;}' : ''}));
     }}]
 });
 const {createHtmlEditor}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));

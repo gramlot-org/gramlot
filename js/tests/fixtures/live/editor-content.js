@@ -80,6 +80,20 @@ window.exerciseEditors=async()=>{
     app.data.setItem('locked',false);
     app.data.setItem('html','');
     check(html.engine===engines[0]&&app.data.getItem('html')==='','Empty HTML retains its engine and exact Data');
+    // Jodit's placeholder shows only on an empty editable document, also with the history marker before the body (#62).
+    const placeholder=async()=>{await new Promise(resolve=>setTimeout(resolve,200));return Boolean(html.shadowRoot.querySelector('.jodit-placeholder'));};
+    check(await placeholder(),'Placeholder shows on the empty document');
+    app.data.setItem('locked',true);
+    check(!await placeholder(),'Readonly hides the placeholder');
+    app.data.setItem('locked',false);
+    check(await placeholder(),'Unlock shows the placeholder again');
+    app.data.setItem('html','<p>Programmatic</p>');
+    check(!await placeholder(),'A programmatic value hides the placeholder');
+    app.data.setItem('html','');
+    check(await placeholder(),'An empty programmatic value shows the placeholder');
+    await window.focusHtml();
+    await window.typeIntoHtml();
+    check(!await placeholder()&&body.textContent.includes('Typed'),'Typing hides the placeholder: '+body.innerHTML);
     await window.focusHtml();
     app.data.setItem('html','<p>Deferred</p>');
     app.data.setItem('live',false);
@@ -182,5 +196,5 @@ window.exerciseEditors=async()=>{
     app.dispose();
     await new Promise(resolve=>setTimeout(resolve,1100));
     check(hosts.every(host=>!(host.engine??host.editor)),'All engines disposed with Source');
-    return 'identity, silent binding, selection, undo/redo, protected HTML, head-only changes, readonly, Gramlot toolbar commands and state, safe paste/drop, rejected active paste/drop and disposal';
+    return 'identity, silent binding, selection, undo/redo, protected HTML, head-only changes, readonly, placeholder, Gramlot toolbar commands and state, safe paste/drop, rejected active paste/drop and disposal';
 };
