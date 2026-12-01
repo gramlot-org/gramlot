@@ -2652,7 +2652,7 @@
         }
       }
     },
-    "htmlEditor": {
+    "htmlEditorCanvas": {
       "doc": null,
       "sub_tags": "",
       "parent_tags": null,
@@ -4420,7 +4420,7 @@
         "accepts_var_positional": false
       },
       "_meta": {
-        "render_tag": "gramlot-html-editor",
+        "render_tag": "gramlot-html-editor-canvas",
         "gramlot_component": {
           "parameters": {
             "disabled": {
@@ -4854,6 +4854,7 @@
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
+          "sourceContext": true,
           "labelbox": true
         }
       }
