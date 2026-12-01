@@ -3514,3 +3514,5 @@ Issue gramlot-org/gramlot#145. The owner asked for one complete editor with one 
 - `EditorCommands` (`editor-commands.js`) names the shared canvas helper. It subscribes to the command topics and writes `checked` and `disabled` on the namespace menulines of its frame. `editorStateChanged` and `commandAnchor` are canvas methods; `execute` and `commandState` are engine methods.
 - `editorFrame` (JS) and `_editor_frame` (Python) compose the frame for every editor. `frameRoute` / `_frame_route` is the routing rule of `frameGrid` and of the editor frames.
 - New shared icons: `paragraph`, `bold`, `italic`, `underline`, `strikethrough`, `eraser`, `list-bulleted`, `list-numbered`, `indent`, `outdent`, `align-left`, `align-center`, `align-right`, `align-justify`, `image`, `horizontal-rule`, `select-all`. They follow the noun-qualifier form of `panel-left` and `sort-ascending`.
+
+The layout components `trayPane` (window cards) and `formTrayPane` (form fields) share the internal `TrayBase` class factory. Both use `autoSnap` and tray-local `placement.left` and `placement.top`. The public component name owns the card presentation.

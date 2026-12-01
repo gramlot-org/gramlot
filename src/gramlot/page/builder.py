@@ -226,7 +226,7 @@ class GramlotBuilder(HtmlBuilder):
                 raise ValueError(f"{owner} requires the {tag} collection")
         frame_attrs, routed = self._frame_route(attrs, owner=owner, tag=canvas_tag, prefix="canvas_",
                                                 composed=EDITOR_FRAME_COMPOSED)
-        canvas_attrs = {**routed, "node_label": "canvas", "frameTarget": True, "height": "100%"}
+        canvas_attrs = {**routed, "node_label": "canvas", "frameTarget": True, "height": "100%", "box_height": "100%"}
         self._validate_call_args(self._get_schema_info(canvas_tag), None, canvas_attrs, canvas_tag)
         frame = parent.framePane(**{"height": "400px", **frame_attrs})
         getattr(frame.center, canvas_tag)(**canvas_attrs)

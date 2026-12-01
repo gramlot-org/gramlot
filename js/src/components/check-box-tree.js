@@ -58,7 +58,7 @@ export class CheckBoxTree {
         this.element.inert = Boolean(p.disabled || p.readonly);
         this.element.setAttribute('aria-disabled', String(this.element.inert));
         const checks = p.identifier ? {[`checked_${p.identifier}`]:'value'} : {checkedPaths:value};
-        this.element.projectAttributes({...checks, checkChildren:p.checkChildren,
+        this.element.projectAttributes({...checks, checkChildren:p.checkChildren, eagerCheck:p.eagerCheck,
             labelAttribute:p.labelAttribute ?? null, hideValues:true});
     }
     focus() { this.element.shadowRoot.querySelector('[role=treeitem]')?.focus(); }

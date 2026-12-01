@@ -225,9 +225,19 @@ COVERAGE = {
         'still projects. Cancellation restores the gesture state, and store replacement ends the old '
         'gesture without overwriting the replacement. Automatic arrangement ignores rotation and scale; '
         'minimum dimensions take precedence over the visible area.',
-        (_JS + 'tray-pane.js', _JS + 'tray-geometry.js'), ('tray-pane', 'tray-geometry'),
+        (_JS + 'tray-pane.js', _JS + 'tray-base.js', _JS + 'tray-geometry.js'), ('tray-pane', 'tray-geometry'),
         (_CONTAINERS + '07-tray', _CONTAINERS + '08-gallery_tray'),
         'Shows geometry Data, editable cards and a larger gallery composition.',
+    ),
+    'formTrayPane': _record(
+        'The storepath Bag holds the same geometry, layer, scale and selection as trayPane.',
+        'Selected fields show resize and rotation handles. Palette changes to the geometry row '
+        'update the field in place. Drops supply local left and top coordinates.',
+        'Give each field a labelled direct child with a stable node_label. Keep field-specific '
+        'parameters and the external palette in the application.',
+        'Lock hides editing handles. Spatial snapping, containment and contact use the shared tray rules.',
+        (_JS + 'form-tray-pane.js', _JS + 'tray-base.js'), ('tray-pane',),
+        (_CONTAINERS + '10-form_editor',), 'Shows field placement and editing from a palette.',
     ),
     'transformPane': _record(
         'x and y express translation, rotate is an angle in degrees, and zoom is a scale factor. '

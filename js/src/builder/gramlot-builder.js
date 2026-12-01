@@ -137,7 +137,7 @@ export class GramlotBuilder extends HtmlBuilder {
             if (!this.schemaTag(tag)) throw new TypeError(`${owner} requires the ${tag} collection`);
         }
         const [frameAttrs, routed] = this.frameRoute(attrs, {owner, tag:canvasTag, prefix:'canvas_', composed:EDITOR_FRAME_COMPOSED});
-        const canvasAttrs = {...routed, node_label:'canvas', frameTarget:true, height:'100%'};
+        const canvasAttrs = {...routed, node_label:'canvas', frameTarget:true, height:'100%', box_height:'100%'};
         this.validateNodeValues(canvasTag, null, canvasAttrs);
         const frame = parent.framePane({height:'400px', ...frameAttrs});
         frame.center[canvasTag](canvasAttrs);

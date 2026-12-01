@@ -956,7 +956,7 @@ At every draw a node is checked when a list names its path or its value of a `ch
 
 Differences from legacy:
 
-- No `eagerCheck`: a listed unloaded branch already checks its future children, so loading branches only to list their leaves is not needed.
+- Original 2026-11-08 default (opt-in added 2026-11-19): a listed unloaded branch already checks its future children, so loading branches only to list their leaves is not needed.
 - Checking an unloaded branch does not load it: the list carries the branch path until the next click after it loads.
 - A node without the attribute adds nothing to `checked_<attribute>`: the legacy pushed `undefined`, which produced empty entries.
 - With `onChecked` and no list, the tree keeps the path list itself, like the expansion: no attribute is written on the store nodes.
@@ -964,3 +964,5 @@ Differences from legacy:
 - No `checked` attribute is written on store nodes: the store Data is not modified by checking.
 - The `<nodeId>_checked` payload is `{path, checked}`: no `checked` attribute is written, so the state travels in the payload; the node is not passed, as data is reached only by address (legacy passed the node, and its only subscriber, `htablehandler.py:1008`, ignored it).
 - A changed list rewrites the other lists only from the nodes loaded at that moment: entries for nodes below unloaded branches appear in them at the next click.
+
+The owner approved legacy `eagerCheck` on 2026-11-19 (GC-000, optional eager tree checks). A click with `eagerCheck=True` and child propagation loads the editable subtree before writing the lists. Expansion is independent; disabled nodes keep their state. Failed loading leaves the selection available for retry.

@@ -2,7 +2,7 @@
 
 Document ID: **GC-345**.
 
-This reference covers all **91 component declarations** in the 13 packaged
+This reference covers all **92 component declarations** in the 13 packaged
 component collections covered here. It is regenerated from their effective
 metadata. Widgets are grouped by purpose; inherited and shared parameters are
 documented once and linked from each applicable widget. Use the manual matching your installed packages when comparing available features.
@@ -53,7 +53,7 @@ connects these controls to runnable lessons and screenshots.
 | --- | --- |
 | [inputs](410-inputs.md) | [editingStatus](#gc-345-editingstatus), [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar) |
 | [buttons](415-buttons.md) | [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menu](#gc-345-menu), [menuline](#gc-345-menuline), [spacer](#gc-345-spacer) |
-| [layout](420-layout.md) | [transformPane](#gc-345-transformpane), [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane), [framePane](#gc-345-framepane), [trayPane](#gc-345-traypane), [formlet](#gc-345-formlet), [groupBox](#gc-345-groupbox), [contentPane](#gc-345-contentpane), [borderContainer](#gc-345-bordercontainer), [stackContainer](#gc-345-stackcontainer), [tabContainer](#gc-345-tabcontainer) |
+| [layout](420-layout.md) | [transformPane](#gc-345-transformpane), [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane), [framePane](#gc-345-framepane), [trayPane](#gc-345-traypane), [formTrayPane](#gc-345-formtraypane), [formlet](#gc-345-formlet), [groupBox](#gc-345-groupbox), [contentPane](#gc-345-contentpane), [borderContainer](#gc-345-bordercontainer), [stackContainer](#gc-345-stackcontainer), [tabContainer](#gc-345-tabcontainer) |
 | [tree](425-tree.md) | [tree](#gc-345-tree), [rowActions](#gc-345-rowactions) |
 | [editors](430-editors.md) | [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [htmlPreview](#gc-345-htmlpreview), [markdownEditor](#gc-345-markdowneditor), [markdownPreview](#gc-345-markdownpreview), [terminal](#gc-345-terminal) |
 | [typst](435-typst.md) | [typstPreview](#gc-345-typstpreview) |
@@ -1074,6 +1074,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `cols` | L | 1 | read | — |
 | `popup` | B | False | read | — |
 | `hierarchical` | B | False | read | — |
+| `eagerCheck` | B | False | read | — |
 | `checkChildren` | B | True | read | — |
 | `identifier` | T | — | read | — |
 | `labelAttribute` | T | — | read | — |
@@ -2186,6 +2187,53 @@ Collection: **layout**. Browser element: `gramlot-tray-pane`.
 | `locked` | B | False | read | — |
 | `gridStep` | L | 10 | read | — |
 | `gridVisible` | B | False | read | — |
+| `autoSnap` | B | False | read | — |
+| `rotationStep` | N | 15 | read | — |
+| `autoArrange` | B | False | twoWay | — |
+| `autoSize` | B | False | read | — |
+
+Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+Parameters projected by this parent from its children:
+| Child parameter | Contract |
+| --- | --- |
+| `closable` | `{"default": false, "dtype": "B"}` |
+| `minWidth` | `{"default": 100, "dtype": "N"}` |
+| `minHeight` | `{"default": 64, "dtype": "N"}` |
+| `aspectRatio` | `{"default": null, "dtype": "N", "nullable": true}` |
+
+<a id="gc-345-415"></a>
+<a id="gc-345-formtraypane"></a>
+### `formTrayPane`
+
+Field cards with selection handles and palette-owned zoom and layer, using the shared tray geometry Bag.
+
+Collection: **layout**. Browser element: `gramlot-form-tray-pane`.
+
+[Tray workspaces and shared Labelboxes](105-components.md#gc-105-970).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-formtraypane).
+
+
+**Data contract.** The storepath Bag holds the same geometry, layer, scale and selection as trayPane.
+
+
+**Interaction and events.** Selected fields show resize and rotation handles. Palette changes to the geometry row update the field in place. Drops supply local left and top coordinates.
+
+
+**Composition.** Give each field a labelled direct child with a stable node_label. Keep field-specific parameters and the external palette in the application.
+
+
+**Limits and lifecycle.** Lock hides editing handles. Spatial snapping, containment and contact use the shared tray rules.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `storepath` | T | — | — | — |
+| `locked` | B | False | read | — |
+| `gridStep` | L | 10 | read | — |
+| `gridVisible` | B | False | read | — |
+| `autoSnap` | B | False | read | — |
 | `rotationStep` | N | 15 | read | — |
 | `autoArrange` | B | False | twoWay | — |
 | `autoSize` | B | False | read | — |
@@ -2362,6 +2410,7 @@ Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
 | `onChecked` | B / T or None | None | — | — |
 | `checkedPaths` | T or None | None | twoWay | — |
 | `checkedPaths_joiner` | T | ',' | — | — |
+| `eagerCheck` | B | False | read | — |
 | `checkChildren` | B | True | read | — |
 
 Child grammar: `rowActions[:1]`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
