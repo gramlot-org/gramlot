@@ -1243,15 +1243,19 @@ During a drag, the title and badge follow the pointer and neighboring tabs slide
 
 Direct panels accept `icon` (registered name or image asset, matching button icons), `badge` (number or short text) and `badge_color` (CSS background color). These are parent-owned presentation metadata, including when the child is another container. Null/empty badges disappear; zero remains visible. A badge stays reactive while its panel is unselected; `hidden=True` hides the entire tab. Captions and badges are text; icons are image assets, never injected HTML. Icons are decorative; the tab accessible name includes its caption and badge. Badge foreground defaults to the theme's contrasting text token; authors choosing a custom fill must keep that contrast suitable.
 
+Direct panels also accept `caption_color` and `tabAlign`. `caption_color` is the CSS colour of the tab caption, for example `var(--gramlot-success)`. Set `tabAlign="end"` on a panel to put its tab at the end of the strip, after a flexible space; the default is `"start"`. The end tabs keep their Source order between them. Keyboard navigation, the overflow menu and the selection after a close follow the Source order. The flexible space takes the free space of the strip, so the container `tabAlign` has no effect while an end tab is visible. In `tabMode="tabBar"` the tabs share the strip width, so the space shows only when the tabs reach their maximum width. A drag moves a tab only among the tabs of its own group. Both parameters accept Data pointers and stay the same after a detach and a dock.
+
 ```python
 tabs = pane.tabContainer(tabMode="^.mode", tabPosition="^.position", tabAlign="^.align",
                          selectedPage="^.page", height="300px")
 tabs.contentPane(pageName="profile", title="Profile", icon="👤")
 tabs.contentPane(pageName="messages", title="Messages", icon="✉",
                  badge="^.unread", badge_color="crimson")
+tabs.contentPane(pageName="help", title="Help", tabAlign="end",
+                 caption_color="var(--gramlot-success)")
 ```
 
-Changing mode, position, alignment, icons or badge values never rebuilds panels or emits selection notifications. CSS owns layout and theme presentation. Existing --gramlot-tab-* tokens cover density, shape, palette and indicator/badge styling; mimi and joanna use their own compact defaults. Touch retains larger interaction targets and scrollable strips.
+Changing mode, position, alignment, icons, badge values or caption colours never rebuilds panels or emits selection notifications. CSS owns layout and theme presentation. Existing --gramlot-tab-* tokens cover density, shape, palette and indicator/badge styling; mimi and joanna use their own compact defaults. Touch retains larger interaction targets and scrollable strips.
 
 
 <a id="gc-105-120"></a>

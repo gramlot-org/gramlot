@@ -140,6 +140,8 @@ Choose `stackContainer` to show one panel without a tab strip, or `tabContainer`
 to expose the selection as tabs. Bind `selectedPage` to a child's unique
 `pageName`, or `selected` to its index. Normal selection preserves Source, editor
 instances and Data. Tabs add titles, `tabPosition`, `tabAlign` and `tabMode`.
+A tab panel can set `caption_color` for its caption and `tabAlign="end"` to put its tab at
+the end of the strip; keys and selection keep the Source order.
 Selection publications use the same contract for clicks, keyboard and Data-driven
 changes. A closable direct panel may provide synchronous Boolean `onClose`:
 false vetoes the close. An accepted close removes the panel Source, keeps its
