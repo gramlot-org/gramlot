@@ -539,6 +539,17 @@ test('a language without texts uses English; emptyText applies in any locale', t
     assert.match(f.host.shadowRoot.querySelector('th[data-field=code]').title, /^Click: ascending/);
 });
 
+// Issue #110: autoHeight gives the grid the height of its rows; a max_height style or the enclosing pane caps it.
+test('autoHeight marks the host and its style lets the rows give the height', t => {
+    const f = fixture(t, {attrs:{autoHeight:true, max_height:'12em'}});
+    assert.equal(f.host.hasAttribute('data-auto-height'), true);
+    assert.equal(f.host.style.maxHeight, '12em');
+    assert.match(gridStyles, /:host\(\[data-auto-height\]\) \{ display: flex; flex-direction: column; block-size: auto !important; max-block-size: 100%; \}/);
+    assert.match(gridStyles, /:host\(\[data-auto-height\]\) \.body-viewport \{ min-block-size: var\(--gramlot-grid-row-height, 2rem\); \}/);
+    f.source.setAttr({autoHeight:false}); f.flush();
+    assert.equal(f.host.hasAttribute('data-auto-height'), false);
+});
+
 test('the empty text has the visible width and stays at the start edge', t => {
     const f = fixture(t, {empty:true});
     const text = f.host.shadowRoot.querySelector('td.empty > .empty-text');

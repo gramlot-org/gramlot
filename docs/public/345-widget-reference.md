@@ -656,6 +656,7 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `delrow` | T or None | None | — | — |
 | `delrow_label` | T or None | None | read | — |
 | `emptyText` | T or None | None | read | — |
+| `autoHeight` | B | False | read | — |
 | `rowHeaders` | B | False | read | — |
 | `footer` | B / T | False | read | — |
 | `selectionMode` | T | 'multi' | read | — |

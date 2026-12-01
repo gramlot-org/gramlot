@@ -131,6 +131,16 @@ def test_grid_parameters_route_to_the_grid_and_prefixes_force_the_target():
     assert not {'footer', 'rowHeaders', 'sortedBy'} & set(frame.attr)
 
 
+def test_auto_height_routes_to_the_grid_and_max_height_to_the_frame():
+    b = GramlotBuilder(collections=COLLECTIONS)
+    frame = b.root.frameGrid(storepath='.rows', rowMode='attributes', datapath='lines',
+                             autoHeight=True, max_height='20em')
+    assert frame.grid.attr['autoHeight'] is True
+    assert 'autoHeight' not in frame.attr
+    assert frame.attr['max_height'] == '20em'
+    assert 'max_height' not in frame.grid.attr
+
+
 def test_frame_grid_routing_rejects_duplicates_and_composed_grid_names():
     b = GramlotBuilder(collections=COLLECTIONS)
     with pytest.raises(ValueError, match="'footer' is given twice"):

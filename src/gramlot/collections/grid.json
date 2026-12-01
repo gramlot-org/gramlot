@@ -273,6 +273,36 @@
             "default": null
           },
           {
+            "name": "autoHeight",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": false
+          },
+          {
             "name": "rowHeaders",
             "kind": "keyword_only",
             "role": "attribute",
@@ -722,6 +752,11 @@
               "dtype": "T",
               "nullable": true,
               "default": null,
+              "binding": "read"
+            },
+            "autoHeight": {
+              "dtype": "B",
+              "default": false,
               "binding": "read"
             },
             "rowHeaders": {

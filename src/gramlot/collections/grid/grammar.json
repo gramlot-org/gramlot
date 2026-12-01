@@ -397,6 +397,11 @@
           "command": false,
           "dataScope": false,
           "parameters": {
+            "autoHeight": {
+              "binding": "read",
+              "default": false,
+              "dtype": "B"
+            },
             "columnFilters": {
               "binding": "read",
               "default": false,
@@ -800,6 +805,36 @@
             "has_default": true,
             "kind": "keyword_only",
             "name": "emptyText",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "B",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": false,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "autoHeight",
             "role": "attribute"
           },
           {

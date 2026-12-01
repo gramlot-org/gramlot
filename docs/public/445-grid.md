@@ -15,6 +15,8 @@ For a small editable grid, `delrow="row"` gives each row a localized trash actio
 
 The grid's built-in texts follow the language of the page locale: Italian for `it`, English for all other languages. These texts are the empty-body text, the header and resize tooltips and the row trash caption. Set `emptyText` to show a specific text when the grid has no rows, for example `emptyText="Nessuna anomalia"`. The empty text is centred on the visible width of the grid. The `--gramlot-grid-empty-background` theme color is the body background under the last row. The body shows a vertical scrollbar only when the rows overflow. A column with `white_space="normal"` or `"pre-wrap"` wraps at spaces, hyphens and slashes. A word breaks inside only when it is wider than the column.
 
+Set `autoHeight=True` to give the grid the height of its rows, for a short list in a column of other content. Header, rows and footer give the height; an empty grid keeps one row for the empty text. A `max_height` style, for example `max_height="20em"`, caps the height; beyond it the body scrolls and shows only the visible rows. In `frameGrid`, `autoHeight` goes to the grid and `max_height` goes to the frame, so the cap includes the toolbar. `autoHeight` replaces any `height` of the grid.
+
 `frameGrid(...)` is a Python composition helper: it returns a frame with `.grid`, `.top`, `.bottom`, `.left` and `.right` for ordinary Source controls. `searchBox` requires a grid Source context; place it in that composition's toolbar.
 
 Columns are described below, including nested column groups and validation constraints. Column editing uses the shared field/form contract; see [local editing](340-components-and-collections-guide.md#gc-340-110). A resident Bag, server-backed cached selection and database query are different store capabilities. Generic endpoints remain application-owned; Asqueel-only query options require the Asqueel host and its authorization policy. No DB access is implied by `grid`. Viewport output is for the configured store/provider, not an instruction to fetch every row.
@@ -195,6 +197,7 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `delrow` | T or None | None | — | — |
 | `delrow_label` | T or None | None | read | — |
 | `emptyText` | T or None | None | read | — |
+| `autoHeight` | B | False | read | — |
 | `rowHeaders` | B | False | read | — |
 | `footer` | B / T | False | read | — |
 | `selectionMode` | T | 'multi' | read | — |

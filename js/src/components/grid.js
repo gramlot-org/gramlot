@@ -47,6 +47,7 @@ export const Grid = defineComponent({
         delrow: {dtype:'T', nullable:true, default:null},
         delrow_label: {dtype:'T', nullable:true, default:null, binding:'read'},
         emptyText: {dtype:'T', nullable:true, default:null, binding:'read'},
+        autoHeight: {dtype:'B', default:false, binding:'read'},
         rowHeaders: {dtype:'B', default:false, binding:'read'},
         footer: {dtype:['B','T'], default:false, binding:'read'},
         selectionMode: {dtype:'T', default:'multi', binding:'read'},
@@ -562,6 +563,8 @@ export const Grid = defineComponent({
             // View values (#, += and their dependents) derive from the order: they are not searchable.
             gridSearch(this.#context.sourceNode).update(this.#collectionView,
                 model.columns.filter(column => !column.check && !this.#formulas.viewFields.has(column.field)));
+            // The grid takes the height of its rows; a max_height style caps it and the body scrolls.
+            this.toggleAttribute('data-auto-height', this.parameters.autoHeight);
             const rowHeaders = this.parameters.rowHeaders || this.parameters.rowResize;
             const signature = JSON.stringify([model.groups, rowHeaders, this.parameters.delrow, this.parameters.delrow_label, this.parameters.columnFilters, this.parameters.footer]);
             this.#rowHeaders = rowHeaders;
