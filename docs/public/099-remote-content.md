@@ -32,6 +32,12 @@ remote(name, **params)
   the first fragment arrives.
 - The request goes through `gramlot.src.remoteSource(target, method, params)` and
   follows the request rule below. Removing the element cancels its request.
+- The parameter `sendInheritedAttributes=True` is not sent as such: the request
+  carries the attributes the element inherits from its ancestors, its own included,
+  as `_inheritedAttributes`. The server puts them on the `_root_` node above the
+  fragment, as the legacy one, so every node the method builds inherits them
+  (`node.get_inherited_attributes()` in Python, `getInheritedAttributes()` in
+  JavaScript); the method does not receive `_inheritedAttributes` as a parameter.
 - `_cachedRemote=True` makes no request when the method name and the parameters
   equal those of the request in flight or, with none in flight, those of the
   fragment mounted last. A fragment mounted by `remoteSource` from code replaces
@@ -47,13 +53,17 @@ remote(name, **params)
   before the request rule below decides whether the request is sent, waits or does
   nothing; a result `false` makes no request. `_onRemote` runs as inline code after
   the fragment is mounted, with the parameters as locals.
+- `_waitingMessage` covers the element with a layer and a message while the
+  request runs, as the legacy one: `True` shows `Loading content`, a string shows
+  that string. The element is marked `aria-busy` for that time. The layer leaves
+  when the fragment is mounted or the request fails.
 - `_delay` (milliseconds), `_timing` (seconds) and `_userChanges` apply as for
   `dataRpc`. `_delay` delays the request after a change, and a new change in the
   meantime replaces it; it never cancels the request in flight. There is no default
   delay; set `_delay` when a parameter changes at every keystroke.
-- A parameter starting with `_` other than the eight control attributes
-  (`_cachedRemote`, `_if`, `_else`, `_onRemote`, `_onCalling`, `_delay`, `_timing`,
-  `_userChanges`) is an error. A failed request reaches the browser console as an
+- A parameter starting with `_` other than the nine control attributes
+  (`_cachedRemote`, `_if`, `_else`, `_onRemote`, `_onCalling`, `_waitingMessage`,
+  `_delay`, `_timing`, `_userChanges`) is an error. A failed request reaches the browser console as an
   unhandled rejection that names the element.
 - A fragment can carry elements with `remote` of their own.
 

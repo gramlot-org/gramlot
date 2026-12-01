@@ -191,6 +191,23 @@ class AlignmentTests(unittest.IsolatedAsyncioTestCase):
         await call(server, opened.page_id, name="details")
         self.assertEqual(names, ["main", "details"])
 
+    async def test_inherited_attributes_reach_the_fragment_root(self):
+        seen = []
+
+        class InheritingPage(EmptyPage):
+            @source
+            def details(self, root, **params):
+                node = root.div()
+                seen.append((params, node.get_inherited_attributes(), node.getInheritedAttributes()))
+
+        server = MemoryServer(InheritingPage)
+        opened = await server.open_page("/")
+        await call(server, opened.page_id)
+        await call(server, opened.page_id, name="details", params={"id": 1, "_inheritedAttributes": {"table": "orders"}})
+        await call(server, opened.page_id, name="details", params={"id": 2})
+        self.assertEqual(seen[0], ({"id": 1}, {"table": "orders"}, {"table": "orders"}))
+        self.assertEqual(seen[1], ({"id": 2}, {}, {}))
+
     async def test_no_page_is_registered_when_the_bootstrap_fails(self):
         server = MemoryServer(EmptyPage, runtime_url=object())
         with self.assertRaises(AttributeError):

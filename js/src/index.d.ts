@@ -38,6 +38,7 @@ export {IndexPage} from "./server/index-page.js";
 export {IndexLogic, mountIndexPage} from "./index-page-runtime.js";
 
 export {parseDateExpression} from '@genrojs/toolbox';
+export {objectExtract} from './object-extract.js';
 export type {DateExpressionOptions, DateExpressionResult, DateExpressionErrorCode} from '@genrojs/toolbox';
 
 export {FramePage} from "./server/frame-page.js";

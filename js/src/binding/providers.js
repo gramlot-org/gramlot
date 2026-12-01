@@ -157,7 +157,7 @@ export class Provider {
 
     /**
      * The one pipeline of every trigger, `{kind: 'data'|'init'|'built'|'start'|'timing', change}` or
-     * `{kind: 'click', event, counter}`:
+     * `{kind: 'click', event, counter}`, or `{kind: 'fireNode', change: null, runKwargs}` (`Source node.fireNode`, merged over the arguments):
      * arguments, `_if`, body, and for a formula the write of the result at `result_path`. `_if` and
      * `_else` are inline (Q11.1): a false `_if` stops, or `_else` replaces the body (D5); an empty `_if`
      * is absent and an empty `_else` or body is none, as legacy. A body is
@@ -175,6 +175,7 @@ export class Provider {
         const rpc = this.kind === 'rpc';
         const remote = this.kind === 'remote';
         const kwargs = this.readArguments(trigger);
+        if (trigger.runKwargs) Object.assign(kwargs, trigger.runKwargs);
         if (trigger.askResult) {
             Object.assign(kwargs, trigger.askResult);
             kwargs._askResult = trigger.askResult;

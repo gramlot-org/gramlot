@@ -19,7 +19,10 @@ computes when its path is read. Same method names and request rule as `dataRpc`
 the node. Requested at the element's start ([lifecycle](097-data-binding.md#gc-095-080)) and on every change of a `^`
 pointer of `remote` or of a `remote_<k>` parameter (`=` read only), through
 `gramlot.src.remoteSource` (request rule below; removal cancels). The fragment replaces
-the content; authored children stay until it arrives. Controls: `_cachedRemote` (name
+the content; authored children stay until it arrives. `sendInheritedAttributes=True`
+sends the element's inherited attributes (own included) as `_inheritedAttributes`; the server
+sets them on the `_root_` node above the fragment, so the built nodes inherit them; the method
+does not get the parameter. Controls: `_cachedRemote` (name
 and parameters equal the request in flight, or with none in flight the fragment
 mounted last → no request; a fragment mounted by `remoteSource` from code replaces the
 record; TYTX parameters captured when the request is made; different object-key order
@@ -27,6 +30,8 @@ may request again), `_if` (inline, parameters as locals; readiness condition: fa
 no request, nothing cancelled, content unchanged, `_else` runs; `_else="this.setValue(null)"`
 clears the content, true again mounts the fragment again), `_onCalling` (inline
 at each request, before the request rule; `false` → no request), `_onRemote` (inline after the mount),
+`_waitingMessage` (layer with a message over the element while the request runs; `true` →
+`Loading content`; the element is `aria-busy`; it leaves on mount or failure),
 `_delay`/`_timing`/`_userChanges` as `dataRpc` (`_delay` never cancels the request in
 flight; no default delay). Another `_` parameter → error; a failed request → unhandled
 rejection naming the element. Nested `remote` inside a fragment works.

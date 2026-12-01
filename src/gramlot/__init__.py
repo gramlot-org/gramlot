@@ -17,3 +17,6 @@ __all__ += ['VisualEditor', 'SourceImport']
 
 from .page.chart import ChartPane
 __all__ += ['ChartPane']
+
+from .object_extract import object_extract
+__all__ += ['object_extract']

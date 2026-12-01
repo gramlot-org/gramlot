@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {sourceTarget} from '@genrojs/builders';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {mkdtemp, writeFile, symlink, rm} from 'node:fs/promises';
@@ -403,6 +404,23 @@ test('the Source builder is named after the method', async () => {
     await main(server, pageId);
     await call(server, pageId, 'source', 'details');
     assert.deepEqual(names, ['main', 'details']);
+});
+
+test('the inherited attributes of a remote reach the fragment root', async () => {
+    const seen = [];
+    class InheritingPage extends EmptyPage {
+        details(root, params) {
+            const node = sourceTarget(root.div());
+            seen.push([params, node.getInheritedAttributes()]);
+        }
+    }
+    InheritingPage.registerSource('details');
+    const server = memoryServer(InheritingPage);
+    const {pageId} = await server.openPage('/');
+    await main(server, pageId);
+    await call(server, pageId, 'source', 'details', {id: 1, _inheritedAttributes: {table: 'orders'}});
+    await call(server, pageId, 'source', 'details', {id: 2});
+    assert.deepEqual(seen, [[{id: 1}, {table: 'orders'}], [{id: 2}, {}]]);
 });
 
 test('every error class carries its own name', () => {

@@ -755,8 +755,13 @@ class GramlotServer:
                 f"Access refused: {name}")
         if not source:
             return await self._invoke(function, **params)
+        inherited = params.pop("_inheritedAttributes", None)
         builder = page.source_builder(name, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
                                       name_syntax=self.name_syntax)
+        # remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
+        # node of the fragment inherits them, as the root_wrapper of legacy makeRoot.
+        if inherited is not None:
+            builder.source.parent_node.set_attr(inherited, trigger=False)
         self._load_collections(builder, self.page_collections(type(page)))
         result = await self._invoke(function, builder.root, **params)
         if result is not None:

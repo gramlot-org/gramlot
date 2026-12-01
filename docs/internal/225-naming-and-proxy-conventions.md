@@ -3515,4 +3515,14 @@ Issue gramlot-org/gramlot#145. The owner asked for one complete editor with one 
 - `editorFrame` (JS) and `_editor_frame` (Python) compose the frame for every editor. `frameRoute` / `_frame_route` is the routing rule of `frameGrid` and of the editor frames.
 - New shared icons: `paragraph`, `bold`, `italic`, `underline`, `strikethrough`, `eraser`, `list-bulleted`, `list-numbered`, `indent`, `outdent`, `align-left`, `align-center`, `align-right`, `align-justify`, `image`, `horizontal-rule`, `select-all`. They follow the noun-qualifier form of `panel-left` and `sort-ascending`.
 
+Legacy parity runtime names — owner, 2026-11-07 (legacy parity): the Source node
+methods `watch(watchId, conditionCb, action, delay)`, `unwatch(watchId)` and
+`fireNode(runKwargs)` keep the legacy names and signatures (`gnrdomsource.js:179,
+1930-1955`); they are browser-only, as `PUT` and `FIRE`. The trigger kind of
+`fireNode` is `fireNode`, after the method: the legacy reason `node` already names a
+Data change level. `BindingRuntime.fireAfter(path, delay, binding, run)` holds the
+page registry of pending `FIRE_AFTER` fires, after the legacy `pendingCallAfter`.
+These names add no proxy. The legacy `genro.watch` has no global counterpart: no
+handler theme of this document holds it.
+
 The layout components `trayPane` (window cards) and `formTrayPane` (form fields) share the internal `TrayBase` class factory. Both use `autoSnap` and tray-local `placement.left` and `placement.top`. The public component name owns the card presentation.

@@ -69,6 +69,7 @@ export class BindingRuntime {
     #dataRootTrees = new Set();
     // One collection store per absolute Data path and rowMode, never per Bag identity.
     #collectionStores = new Map();
+    #pendingFires = new Map();
 
     constructor(gramlot, {subscriptions}) {
         this.#gramlot = gramlot;
@@ -229,6 +230,28 @@ export class BindingRuntime {
             if (!(bag instanceof Bag)) continue;
             store.receiveData(event, row === null ? null : bag.node(row) ?? null, field);
         }
+    }
+
+    /**
+     * The fire scheduled by `FIRE_AFTER` for the absolute Data `path`, one per path in the page (legacy
+     * `pendingCallAfter`, `genro.js:1216`): a new call cancels the pending one. `binding`, when given,
+     * owns the timer, so the close of its node cancels it. Returns the cancellation of this call.
+     */
+    fireAfter(path, delay, binding, run) {
+        this.#pendingFires.get(path)?.();
+        let release = null;
+        const cancel = () => {
+            clearTimeout(timer);
+            release?.();
+            if (this.#pendingFires.get(path) === cancel) this.#pendingFires.delete(path);
+        };
+        const timer = setTimeout(() => {
+            cancel();
+            run();
+        }, delay);
+        release = binding?.track(cancel) ?? null;
+        this.#pendingFires.set(path, cancel);
+        return cancel;
     }
 
     /** The open NodeBinding of `node`, or null. */
@@ -405,6 +428,7 @@ export class BindingRuntime {
         this.root.unsubscribe(this.#subscription, {any: true});
         this.nodeIds.clear();
         this.#dependents.clear();
+        for (const cancel of [...this.#pendingFires.values()]) cancel();
         this.#collectionStores.clear();
         const errors = [];
         for (const [node, binding] of [...this.#bindings.entries()].reverse()) {
