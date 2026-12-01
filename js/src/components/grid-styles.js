@@ -197,6 +197,8 @@ th:has(.column-filter){padding-inline-end:28px}
     th[data-field]:hover { background-color: color-mix(in srgb, var(--gramlot-grid-header-background) 92%, var(--gramlot-grid-header-color)); }
     th:focus-visible, .column-resize:focus-visible { outline: 2px solid var(--gramlot-focus-ring, Highlight); outline-offset: -2px; }
     .column-caption { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .grid-set-check-all { float: inline-start; margin: 0; margin-inline-end: .4em; block-size: 1lh; cursor: pointer; }
+    .grid-set-check-all + .column-caption { display: flow-root; }
     th[data-sort-direction] .column-caption { padding-inline-end: 24px; }
     .sort-indicator { display: none; position: absolute; inset-inline-end: 14px; top: calc(50% - 7px); inline-size: 14px; block-size: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; }
     th[data-sort-direction] .sort-indicator { display: inline-block; }

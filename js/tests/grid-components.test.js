@@ -1130,6 +1130,56 @@ for (const mode of ['values','attributes']) test(`${mode}: dynamic external chec
     assert.equal(checkbox(f.host,'john').checked,true);
 });
 
+// Issue #93: the header checkbox of a multiple column checks or unchecks every row of the current view.
+test('the header checkbox of a multiple column checks the view rows and shows the partial state', t => {
+    const f = fixture(t);
+    f.rows.setItem('r2',null,{code:'B',amount:1}); f.rows.setItem('r3',null,{code:'C',amount:2});
+    f.app.data.setItem('model.sets',new Bag({john:'',mark:'A,B',solo:''}));
+    const columns = f.app.data.getItem('model.structure.view_0.rows_0');
+    for (const seller of ['john','mark']) columns.setItem(seller,null,
+        {tag:'cell',field:seller,name:seller,check:'multiple',checked:`^.sets.${seller}`,checkedField:'code'});
+    columns.setItem('solo',null,{tag:'cell',field:'solo',name:'solo',check:'single',checked:'^.sets.solo',checkedField:'code'});
+    f.flush();
+    const header = seller => f.host.shadowRoot.querySelector(`th[data-field="${seller}"] input.grid-set-check-all`);
+    const state = seller => [header(seller).checked, header(seller).indeterminate];
+    assert.equal(header('solo'),null);
+    assert.equal(header('john').getAttribute('aria-label'),'john: Check or uncheck all rows');
+    assert.deepEqual(state('john'),[false,false]);
+    assert.deepEqual(state('mark'),[false,true]);
+    header('john').click(); f.flush();
+    assert.equal(f.app.data.getItem('model.sets.john'),'A,B,C');
+    assert.deepEqual(state('john'),[true,false]);
+    assert.equal(f.host.shadowRoot.querySelector('th[data-field="john"]').hasAttribute('data-sort-direction'),false);
+    f.app.data.setItem('model.sets.john','A'); f.flush();
+    assert.deepEqual(state('john'),[false,true]);
+    header('john').click(); f.flush();
+    assert.equal(f.app.data.getItem('model.sets.john'),'A,B,C');
+    header('john').click(); f.flush();
+    assert.equal(f.app.data.getItem('model.sets.john'),'');
+    // Only the rows of the view change: IDs outside it stay in the set.
+    f.app.data.setItem('model.sets.john','C'); f.source.setAttr({setFilter:'mark'}); f.flush();
+    assert.deepEqual(state('john'),[false,false]);
+    header('john').click(); f.flush();
+    assert.equal(f.app.data.getItem('model.sets.john'),'C,A,B');
+    assert.deepEqual(state('john'),[true,false]);
+    header('john').click(); f.flush();
+    assert.equal(f.app.data.getItem('model.sets.john'),'C');
+});
+
+test('a windowed grid hides the header checkbox: it does not know every ID', t => {
+    const f = fixture(t, {empty:true});
+    f.app.data.setItem('model.sets',new Bag({john:''}));
+    f.app.data.getItem('model.structure.view_0.rows_0').setItem('john',null,
+        {tag:'cell',field:'john',name:'john',check:'multiple',checked:'^.sets.john',checkedField:'code'});
+    f.flush();
+    const header = () => f.host.shadowRoot.querySelector('th[data-field="john"] input.grid-set-check-all');
+    assert.equal(header().hidden,false);
+    f.app.data.setItem('model.window', new Bag({start:0,total:1000,revision:1,sortedBy:''}));
+    f.source.setAttr({windowInfo:'^.window',viewport:'^.viewport'});
+    f.flush(); f.layout.flush();
+    assert.equal(header().hidden,true);
+});
+
 test('external checks use literal IDs, not regex, and react to replacing their Data branch', t => {
     const f=fixture(t), columns=f.app.data.getItem('model.structure.view_0.rows_0');
     f.rows.getNode('r1').setAttr({code:'a.b'});
