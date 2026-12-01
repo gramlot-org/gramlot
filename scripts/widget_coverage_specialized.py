@@ -30,13 +30,13 @@ COVERAGE = {
         "",
         "Keystroke sessions on the server.",
     ),
-    "htmlEditor": _record(
+    "htmlEditorCanvas": _record(
         "Bind value two ways to HTML source. Live writes are the default and deferred edits commit on blur. Rich edits can normalize markup, while undo to the initial snapshot restores the original source.",
-        "The rich toolbar edits supported body content. Undo, redo and the local save shortcut follow the editor history contract.",
-        "Leaf control. Pair it with a preview or source editor through the same Data string.",
+        "The htmlEditor commands of its frame edit supported body content. The canvas writes their checked and disabled state. Undo, redo and the local save shortcut follow the editor history contract.",
+        "Editing area of the htmlEditor frame. Write htmlEditor, which composes it in the frame center with the Gramlot toolbar. Pair it with a preview or source editor through the same Data string.",
         "The document head, doctype and protected body regions stay outside the editable content. Removing or duplicating a protected placeholder rejects the edit. Use source editing for protected regions.",
-        "js/src/components/html-editor.js js/src/components/jodit-engine.js",
-        "js/tests/html-editor.test.js", "pages/06-editors/03-html.md",
+        "js/src/components/html-editor.js js/src/components/jodit-engine.js js/src/components/editor-commands.js js/src/components/html-editor-commands.js",
+        "js/tests/html-editor.test.js js/tests/html-editor-frame.test.js", "pages/06-editors/03-html.md",
         "Rich editing, source and preview in one lesson.",
     ),
     "htmlPreview": _record(
@@ -151,7 +151,7 @@ COVERAGE = {
     ),
     "chatMessages": _record(
         "Displays its Source children. The separate ChatPane recipe creates and binds conversation, message and draft Data. Page Logic renders strings literally and gives Source messages independent scopes.",
-        "The viewport is a focusable scroll region with polite log announcements. ChatPane Logic owns sending, request correlation, message rendering and conditional follow-on-scroll. ChatPageStore's processing hook may return text or Gramlot Source.",
+        "The viewport is a focusable scroll region with polite log announcements. ChatPane Logic owns sending, request correlation, message rendering and conditional follow-on-scroll. In the ChatPane composer, Enter sends when the send button is enabled and Shift+Enter inserts a new line. ChatPageStore's processing hook may return text or Gramlot Source.",
         "Accepts ordinary Source children. Python ChatPane composes the viewport with frame regions, composer, toolbar, actions and controllers.",
         "The viewport declares no send, provider or persistence parameters. The recipe needs the supporting collections, Page Logic and a working PageStore. Application code owns authorization and provider integration.",
         "js/src/components/chat.js js/src/chat.js src/gramlot/page/chat.py",

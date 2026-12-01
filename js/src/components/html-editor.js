@@ -3,6 +3,8 @@ import {loadLibrary} from '../libraries.js';
 import {defineComponent} from './registry.js';
 import {Labelbox} from './labelbox.js';
 import {FieldState} from './field-state.js';
+import {EditorCommands} from './editor-commands.js';
+import {HTML_EDITOR_COMMANDS} from './html-editor-commands.js';
 
 let engineModule;
 function HtmlControl(HTMLElement) {
@@ -22,7 +24,11 @@ function HtmlControl(HTMLElement) {
             });
         }
         get liveWrites() {return true;}
-        connectedCallback() {this.load();}
+        setSourceContext(context) {
+            this.commands=new EditorCommands(context,'htmlEditor',Object.fromEntries(Object.keys(HTML_EDITOR_COMMANDS)
+                .map(name=>[name,message=>this.engine?.execute(name,message)])));
+        }
+        connectedCallback() {this.commands.connect();this.load();}
         load() {
             const generation=++this.#generation;
             this.engine?.destroy();this.engine=null;
@@ -31,6 +37,7 @@ function HtmlControl(HTMLElement) {
                 if (generation!==this.#generation || !this.isConnected) return;
                 this.control.textContent='';
                 this.engine=module.createHtmlEditor(this);
+                this.editorStateChanged();
             }).catch(error=>{
                 if (generation!==this.#generation) return;
                 this.control.textContent=`HTML editor could not start: ${error.message}`;
@@ -57,13 +64,21 @@ function HtmlControl(HTMLElement) {
             this.#value=value;
             this.control.dispatchEvent(new this.ownerDocument.defaultView.Event('input',{bubbles:true}));
         }
+        /** Write the state of the frame's htmlEditor commands. Called by the engine after a selection or history change. */
+        editorStateChanged() {if(this.engine)this.commands.refresh((name,parameters)=>this.engine.commandState(name,parameters));}
+        /** The element where a command popup opens: the activated menuline, or the editing area when it is not shown (toolbar overflow). */
+        commandAnchor(sender) {
+            const element=this.commands.runtime.renderer.getDomNode(sender);
+            return element?.getClientRects().length ? element : this.control;
+        }
         editorBlurred() {this.control.dispatchEvent(new this.ownerDocument.defaultView.Event('change',{bubbles:true}));}
         undo() {return this.engine ? this.engine.undo() : false;}
         redo() {return this.engine ? this.engine.redo() : false;}
         focus() {if (!this.parameters.disabled) this.engine?.focus();}
-        releaseControl() {++this.#generation;this.engine?.destroy();this.engine=null;super.releaseControl();}
+        releaseControl() {++this.#generation;this.commands.disconnect();this.engine?.destroy();this.engine=null;super.releaseControl();}
     };
 }
 HtmlControl.parameters={disabled:{dtype:'B',default:false,binding:'read'},readonly:{dtype:'B',default:false,binding:'read'},live:{dtype:'B',default:true,binding:'read'}};
-export const HtmlEditor=defineComponent({name:'htmlEditor',tag:'gramlot-html-editor',base:HtmlControl,mixins:[Labelbox,FieldState],
+/** The editing area of `htmlEditor`, which composes it in the center of a framePane with the htmlEditor toolbar. */
+export const HtmlEditorCanvas=defineComponent({name:'htmlEditorCanvas',tag:'gramlot-html-editor-canvas',base:HtmlControl,sourceContext:true,mixins:[Labelbox,FieldState],
     parameters:{value:{dtype:'T',default:'',binding:'twoWay'}},implementation:Base=>class extends Base {}});

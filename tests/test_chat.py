@@ -71,6 +71,7 @@ def test_composition_exposes_real_frames_and_customizable_regions():
     ui.frame.top.h2('Chat');ui.composer.top.span('Above');ui.composer.bottom.span('Below')
     assert ui.frame.node_tag=='framePane' and ui.composer.node_tag=='framePane'
     assert ui.messages.node_tag=='chatMessages'
+    assert ui.editor.attr['connect_onkeydown']=='chatDraftKey'
     assert b.to_tytx()
 
 

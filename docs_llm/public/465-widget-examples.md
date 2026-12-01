@@ -433,8 +433,8 @@ Text editing and runtime options.
 - [01-base](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/06-editors/01-base.md)
 - [02-options](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/06-editors/02-options.md)
 
-<a id="gc-465-htmleditor"></a>
-### `htmlEditor`
+<a id="gc-465-htmleditorcanvas"></a>
+### `htmlEditorCanvas`
 
 Rich editing, source and preview in one lesson.
 
@@ -636,12 +636,13 @@ The environment needs both chat and layout. This body is the UI part; sending al
 Companion page JavaScript:
 
 ```javascript
-import {chatRender, chatSend, chatCompleted, chatReset, chatResize,
+import {chatRender, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize,
         chatPickAttachments, chatRenderAttachments, chatRemoveAttachment}
     from "@gramlot/gramlot";
 export class Logic {
     chatRender(node, params) { return chatRender(this.page, node, params); }
     chatSend(node) { return chatSend(this.page, node); }
+    chatDraftKey(node, event) { return chatDraftKey(this.page, node, event); }
     chatCompleted(node, params) { return chatCompleted(this.page, node, params); }
     chatReset(node) { return chatReset(this.page, node); }
     chatResize(node) { return chatResize(this.page, node); }

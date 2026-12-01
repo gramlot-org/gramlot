@@ -1458,11 +1458,57 @@ pane.htmlEditor(value="^.content", height="400px", readonly="^.readonly")
 pane.htmlPreview(value="^.content", height="400px")
 ```
 
-`htmlEditor` writes live by default; `live=False` commits on blur. It accepts the
-standard `readonly` and `disabled` parameters. Its `undo()`/`redo()` methods and
-`historyChanged` publication follow CodeMirror's control contract. Ctrl/Cmd+S
-publishes `save`; the application owns persistence. Dependencies and styles are
-bundled locally in the optional collection, without a CDN.
+`htmlEditor` is a complete editor: a `framePane` with the editing area in its
+center and a Gramlot toolbar in `top.bar`. The toolbar is an ordinary
+`menu(presentation="bar")`. It is not the Jodit toolbar. The same call exists in
+Python and JavaScript (`pane.htmlEditor({value: '^.content'})`) and returns the frame.
+
+```python
+editor = pane.htmlEditor(value="^.content", height="400px")
+editor.toolbar.menuline("documents:save")                   # host command in the standard toolbar
+editor.bottom.menu(presentation="bar").menuline("htmlEditor:bold")
+plain = pane.htmlEditor(value="^.content", toolbar=False)     # no toolbar
+```
+
+- `toolbar=False` omits `top.bar`. Then `editor.toolbar` raises an error.
+- `editor.top`, `.bottom`, `.left` and `.right` are the frame regions. Put more bars there when necessary.
+- The default frame height is `400px`. Frame parameters, such as `height` and `datapath`, stay on the frame.
+- Editor parameters (`value`, `readonly`, `disabled`, `live`, `lbl`, `validate_*`) go to the editing area.
+- The prefix `canvas_` sends any other attribute to the editing area, for example `canvas_nodeId`. The prefix `frame_` keeps an attribute on the frame.
+
+The commands belong to the `htmlEditor` namespace. Use them in any bar or menu of
+the same frame. Each command goes to the editing area of its frame
+([GC-350 §020](350-menus-toolbars-and-windows.md#gc-350-020)).
+
+| Command | Effect |
+| --- | --- |
+| `undo`, `redo` | Editor history |
+| `paragraph` | Block format. Parameter `tag`: `p`, `h1`–`h4`, `blockquote`, `pre` |
+| `bold`, `italic`, `underline`, `strikethrough` | Inline format |
+| `color` | Jodit colour form: text and background |
+| `eraser` | Remove the inline format |
+| `ul`, `ol`, `outdent`, `indent` | Lists and indentation |
+| `align` | Parameter `value`: `left`, `center`, `right`, `justify` |
+| `link`, `image`, `table` | Jodit form for the insertion |
+| `hr`, `find`, `selectall` | Horizontal line, Jodit find and replace, select all |
+
+The standard toolbar shows all the commands, in this order. `paragraph` and
+`align` are submenus with one line for each parameter value. The Jodit forms of
+`color`, `link`, `image` and `table` open below the menuline that sent the command.
+When that menuline is in the overflow popup, the form opens on the editing area.
+
+The editing area keeps the state of every `htmlEditor` menuline in its frame, in all
+bars. `checked` follows the selection for `bold`, `italic`, `underline`,
+`strikethrough`, `ul`, `ol`, `link`, and for each `paragraph` and `align` line.
+`disabled` follows the history for `undo` and `redo`. `readonly` disables all the
+commands except `selectall`. `disabled` disables all the commands. Do not bind
+`checked` or `disabled` on these menulines: the editor writes them.
+
+The editor writes live by default; `live=False` commits on blur. It accepts the
+standard `readonly` and `disabled` parameters. The `undo()`/`redo()` methods of the
+editing area and its `historyChanged` publication follow CodeMirror's control
+contract. Ctrl/Cmd+S publishes `save`; the application owns persistence.
+Dependencies and styles are bundled locally in the optional collection, without a CDN.
 
 Jodit edits the body while retaining the original head, doctype and document
 attributes. Scripts, styles, embedded content, SVG/MathML, form controls, noscript and comments appear as
@@ -1485,8 +1531,7 @@ all insertion paths, so the CSP and document guard must remain. See
 [GC-365 §060](https://github.com/gramlot-org/gramlot/blob/main/docs/internal/365-review-0-3-16.md#gc-365-060).
 Chromium and Playwright WebKit pass the editor/content/security regression;
 this is not an iPhone or Safari-application qualification.
-Original head styles apply to its editing canvas; the toolbar uses
-Gramlot theme tokens. These are HTML document views, not Python execution previews.
+Original head styles apply to its editing canvas; the toolbar is a Gramlot menu. These are HTML document views, not Python execution previews.
 
 The IDE opens HTML documents with Code, Preview and Rich text tabs over the same
 Data document. Save/Revert affect that document; Undo/Redo follow the active editor

@@ -251,6 +251,11 @@ search/replace; readonly disables replacement. Tab indents, Shift+Tab outdents,
 and Escape then Tab leaves the editor. After `ready`, diagnostics and position
 revelation use the documented engine API. Unknown language names fail explicitly.
 
+`htmlEditor` is a frame: the editing area (`htmlEditorCanvas`) fills its center and
+a Gramlot toolbar of `htmlEditor` commands fills `top.bar`. `toolbar=False` omits
+the toolbar; other bars go in the frame regions. See
+[HTML behavior](105-components.md#gc-105-135) for the commands and their state.
+
 `htmlEditor` uses the supported Jodit engine and protects active/embedded document
 content outside the editable DOM. It edits the body while retaining head, doctype
 and document attributes. Removing or duplicating protected placeholders rejects
@@ -517,7 +522,9 @@ chat.frame.top.strong("Assistant")
 
 ### Sending requires Logic delegates, a PageStore and WebSocket
 
-The Page Logic module delegates `chatRender`, `chatSend`, `chatCompleted`, `chatReset`, `chatResize`, `chatPickAttachments`, `chatRenderAttachments` and `chatRemoveAttachment` to the exported core functions. Controllers react to conversation changes, render Source children and update status; conversation state stays in Data/Source. This delegation is required wiring, not a second message store. The composer writes its draft through ordinary bindings and disables sending while pending, while picking attachments, before the conversation is ready, or when neither text nor attachments are available.
+The Page Logic module delegates `chatRender`, `chatSend`, `chatDraftKey`, `chatCompleted`, `chatReset`, `chatResize`, `chatPickAttachments`, `chatRenderAttachments` and `chatRemoveAttachment` to the exported core functions. Controllers react to conversation changes, render Source children and update status; conversation state stays in Data/Source. This delegation is required wiring, not a second message store. The composer writes its draft through ordinary bindings and disables sending while pending, while picking attachments, before the conversation is ready, or when neither text nor attachments are available.
+
+In the composer, Enter sends the message and Shift+Enter inserts a new line. `chatDraftKey` handles the composer's `keydown`: Enter without modifiers calls the page Logic `chatSend`, so the send button's conditions apply. When sending is not allowed (pending, picking attachments, conversation not ready, or no text and no attachments), Enter does nothing and inserts no new line. Enter that confirms an input-method (IME) composition never sends. The send button's tooltip names the Enter shortcut.
 
 ChatPane uses `dataBinder`, which requires a PageStore WebSocket. Enable the host capability explicitly: for example, Uvicorn `create_application(pages, websocket=True)`. The default HTTP-only application cannot run this composition.
 
