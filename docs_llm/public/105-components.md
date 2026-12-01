@@ -518,7 +518,7 @@ and ignored; errors are visible without overwriting the stored selection.
 
 With `hierarchical=True`, `values` is the original hierarchical Bag. The shared
 `tree` handles propagation, lazy resolvers and `checked="disabled:on"` /
-`checked="disabled:off"` nodes. `checkChildren=True` is the default; `cols` applies
+`checked="disabled:off"` nodes. `eagerCheck=True` loads descendants on a branch click. `checkChildren=True` is the default; `cols` applies
 only to flat choices. Inline and popup views use the same tree instance.
 
 The saved string contains paths (for example `documents.guide`) unless
@@ -1316,7 +1316,7 @@ checks: each draw computes them from the text at the address, so editing the tex
 changes the checks and emptying it clears every editable check. A node is checked
 when the list names its path or, with `checkChildren=True` (the default), the path
 of an ancestor; a branch with checked and unchecked loaded children is mixed.
-Children loaded later by a resolver follow the list. With `checkChildren` the list
+With `eagerCheck=True`, a click loads the editable descendants before publishing the checked leaves, even on a collapsed branch. By default, children loaded later by a resolver follow the list. With `checkChildren` the list
 holds the checked nodes without loaded children, so an unresolved branch stands for
 itself until its loaded descendants replace it. Only a node attribute
 `checked='disabled:on'` or `'disabled:off'` fixes a check that clicks and the list

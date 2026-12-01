@@ -292,6 +292,33 @@ test('selection belongs to its tray; nested tray interactions do not select the 
     assert.equal(f.app.data.getItem('scope.inner.inside.selected'),false);assert.equal(f.store.getItem('card.selected'),true);
 });
 
+test('form field handles follow selection inside a window tray without creating card settings', async t => {
+    const f = await fixture(t, (root, app, tray) => {
+        app.data.setItem('scope.fields', new Bag());
+        const outer = tray.div({node_label:'outer', lbl:'Form'});
+        outer.formTrayPane({storepath:'.fields', id:'sheet'})
+            .div({node_label:'field', id:'inside', lbl:'Field', closable:true});
+    });
+    const sheet = f.window.document.getElementById('sheet');
+    const field = sheet.firstElementChild;
+    assert.equal(Object.getPrototypeOf(sheet.constructor), Object.getPrototypeOf(f.host.constructor));
+    assert.equal(field.dataset.variant, undefined);
+    assert.equal(field.dataset.position, 'TL');
+    assert.equal(field.labelbox.closeButton.hidden, true);
+    assert.equal(field.querySelector('.tray-settings-button'), null);
+    assert.equal(sheet.shadowRoot.querySelector('[popover]'), null);
+    assert.equal(field.labelbox.resizeHandle.hidden, true);
+    f.send(f.window.document.getElementById('inside'), 'pointerdown', 10, 10);
+    await settle();
+    assert.equal(field.labelbox.rotationHandle.hidden, false);
+    assert.equal(field.labelbox.resizeHandle.hidden, false);
+    assert.equal(field.labelbox.closeButton.hidden, false);
+    assert.equal(f.store.getItem('outer.selected'), false);
+    f.app.data.setItem('scope.fields.field.selected', false);
+    await settle();
+    assert.equal(field.labelbox.rotationHandle.hidden, true);
+});
+
 test('layer and zoom popovers use Data, restore rejected layers and release resources',async t=>{
     const f=await fixture(t,obstacle),row=f.store.getItem('card'),editor=f.box.labelbox.traySettings;
     const layer=editor.controls.layer.input;
@@ -470,6 +497,21 @@ test('Shift snaps movement and resize to bound steps; release restores free move
     f.send(handle,'pointerdown',110,100);f.send(f.host,'pointermove',117,107,1,{shiftKey:true});
     assert.equal(row.getItem('width'),107);f.send(f.host,'pointerup',117,107,1,{shiftKey:true});
     assert.equal(f.window.document.getElementById('field').control,control);
+});
+
+test('Autosnap quantizes moves and resizes with guides hidden and no modifier', async t => {
+    const f = await fixture(t, (root, app, tray) => {
+        sourceTarget(tray).setAttr({autoSnap:true, gridStep:10, gridVisible:false});
+    });
+    const row = f.store.getItem('card');
+    const handle = await setSmallDimensions(f);
+    f.send(f.box.labelbox.fieldLabel, 'pointerdown', 20, 30);
+    f.send(f.host, 'pointermove', 27, 37);
+    assert.deepEqual([row.getItem('left'), row.getItem('top')], [20, 30]);
+    f.send(f.host, 'pointercancel', 27, 37);
+    f.send(handle, 'pointerdown', 110, 100);
+    f.send(f.host, 'pointermove', 117, 107);
+    assert.deepEqual([row.getItem('width'), row.getItem('height')], [110, 90]);
 });
 
 test('Shift rotation accumulates small pointer deltas, snaps absolute angles and returns to free rotation',async t=>{

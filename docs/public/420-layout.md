@@ -67,7 +67,11 @@ keys. Its `storepath` points to a layout Bag containing position, dimensions,
 layer, selection, rotation and scale. The tray owns move/resize; do not add a
 second movable/resizable system to the cards. Pointer operations retain content
 and editor bindings. Same-layer transformed rectangles stop at contact; separate
-layers may overlap. Shift enables `gridStep` and `rotationStep` snapping;
+layers may overlap. Set `autoSnap=True` for spatial snapping of pointer moves,
+resizes and tray drops. Drop handlers receive tray-local `placement.left` and
+`placement.top`. Use `formTrayPane` for fields: only selected fields show resize and
+rotation handles, and an external palette edits layer and zoom in the same Data rows.
+Window cards use `trayPane` and carry their own layer and zoom controls. Shift enables `gridStep` and `rotationStep` snapping;
 `gridVisible` only changes presentation. `locked` disables layout editing while
 keeping card contents usable. `autoArrange` writes an even grid into the rows on
 child changes and pane resize; `autoSize` also fills the visible pane, respecting
@@ -90,6 +94,7 @@ tray for multi-card arrangement; neither implies automatic durable persistence.
 - [`floatingPane`](#gc-420-floatingpane): A nonmodal window containing a framePane.
 - [`framePane`](#gc-420-framepane): A border composition exposing top, bottom, left, right and center region builders.
 - [`trayPane`](#gc-420-traypane): Data-owned arrangement of labelled live cards with selection, movement, resize, layers, rotation, zoom and snapping.
+- [`formTrayPane`](#gc-420-formtraypane): Field cards with selection handles and palette-owned zoom and layer, using the shared tray geometry Bag.
 - [`formlet`](#gc-420-formlet): Responsive field layout with shared label alignment.
 - [`groupBox`](#gc-420-groupbox): A labelled content group with an optional scoped Data copy command.
 - [`contentPane`](#gc-420-contentpane): A content area or a child region/panel of a layout container.
@@ -483,6 +488,53 @@ Collection: **layout**. Browser element: `gramlot-tray-pane`.
 | `locked` | B | False | read | — |
 | `gridStep` | L | 10 | read | — |
 | `gridVisible` | B | False | read | — |
+| `autoSnap` | B | False | read | — |
+| `rotationStep` | N | 15 | read | — |
+| `autoArrange` | B | False | twoWay | — |
+| `autoSize` | B | False | read | — |
+
+Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+Parameters projected by this parent from its children:
+| Child parameter | Contract |
+| --- | --- |
+| `closable` | `{"default": false, "dtype": "B"}` |
+| `minWidth` | `{"default": 100, "dtype": "N"}` |
+| `minHeight` | `{"default": 64, "dtype": "N"}` |
+| `aspectRatio` | `{"default": null, "dtype": "N", "nullable": true}` |
+
+<a id="gc-420-415"></a>
+<a id="gc-420-formtraypane"></a>
+### `formTrayPane`
+
+Field cards with selection handles and palette-owned zoom and layer, using the shared tray geometry Bag.
+
+Collection: **layout**. Browser element: `gramlot-form-tray-pane`.
+
+[Tray workspaces and shared Labelboxes](105-components.md#gc-105-970).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-formtraypane).
+
+
+**Data contract.** The storepath Bag holds the same geometry, layer, scale and selection as trayPane.
+
+
+**Interaction and events.** Selected fields show resize and rotation handles. Palette changes to the geometry row update the field in place. Drops supply local left and top coordinates.
+
+
+**Composition.** Give each field a labelled direct child with a stable node_label. Keep field-specific parameters and the external palette in the application.
+
+
+**Limits and lifecycle.** Lock hides editing handles. Spatial snapping, containment and contact use the shared tray rules.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `storepath` | T | — | — | — |
+| `locked` | B | False | read | — |
+| `gridStep` | L | 10 | read | — |
+| `gridVisible` | B | False | read | — |
+| `autoSnap` | B | False | read | — |
 | `rotationStep` | N | 15 | read | — |
 | `autoArrange` | B | False | twoWay | — |
 | `autoSize` | B | False | read | — |
