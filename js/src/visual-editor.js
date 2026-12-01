@@ -37,7 +37,7 @@ const catalogueSections = [
     ['components.inputs.dates', 'Dates and times', 'dateTextBox timeTextBox dateCalendar'],
     ['components.commands', 'Buttons and menus', 'button toggleButton dropDownButton menu menuline spacer'],
     ['components.data', 'Trees and grids', 'tree grid searchBox'],
-    ['components.editors', 'Editors and previews', 'codeMirror htmlEditor htmlPreview markdownEditor markdownPreview typstPreview']
+    ['components.editors', 'Editors and previews', 'codeMirror htmlPreview markdownEditor markdownPreview typstPreview']
 ];
 const sectionTitles = {html:'HTML', components:'Gramlot', 'components.layout':'Layout', 'components.inputs':'Inputs'};
 const styleParameters = Object.fromEntries(['class','style','width','height','padding','margin','color','background']

@@ -3453,3 +3453,18 @@ Range presentation, 2026-11-29. Owner: “rendi opzionali sia lo stile sottile s
 Input range views, 2026-11-29. Owner confirmed the rotary knob trial and requested “uno slider che pero usi le stelline come da valutazione”. Use `knob` / `gramlot-knob` and `starRating` / `gramlot-star-rating`, in the inputs collection. Both use the existing numeric value and live binding contract.
 
 Tab child presentation, 2026-12-01. Owner request in Gramlot #139: the tab panes get `caption_color` and `tab_align`. Both follow `badge_color` and `icon_color` (parent-owned tab metadata, read binding). Owner confirmed `tab_align` (enum start|end, default start) instead of `tabAlign`: a nested tabContainer keeps its own `tabAlign`. The internal marker `data-tab-align="end"` on the tab entry drives the CSS order and the flexible space.
+
+<a id="gc-225-editor-frame"></a>
+
+### Editor frame and htmlEditor toolbar — 2026-12-01
+
+Issue gramlot-org/gramlot#145. The owner asked for one complete editor with one external name: “a me interessa avere un unico nome esterno per questo completo. poi posso nascondere la toolbar (potrei avere anche altre toolbar laterali o sotto se servono)”. The owner confirmed the frame design with “si esatto” and asked the same model for the other editors: “anche il markdown e il codemirror e il typst insomma cercherei di standardizzare”.
+
+- `htmlEditor` is a builder container in Python and JavaScript, as `frameGrid`. It returns a `framePane`.
+- `htmlEditorCanvas` / `gramlot-html-editor-canvas` is the editing area in the frame center, with node label `canvas`. It follows `VisualEditorCanvas`. It is internal: authors write `htmlEditor`.
+- `toolbar` is the boolean container keyword that omits `top.bar`. The toolbar node label `bar` keeps the existing `framePane.toolbar` accessor.
+- `canvas_` forces an attribute to the canvas, as `grid_` does for `frameGrid`. `frame_` keeps its meaning.
+- The command namespace `htmlEditor` takes the container name, as `grid` does. Command names are the Jodit control names (`ul`, `hr`, `selectall`); `color` is the Jodit `brush` control.
+- `EditorCommands` (`editor-commands.js`) names the shared canvas helper. It subscribes to the command topics and writes `checked` and `disabled` on the namespace menulines of its frame. `editorStateChanged` and `commandAnchor` are canvas methods; `execute` and `commandState` are engine methods.
+- `editorFrame` (JS) and `_editor_frame` (Python) compose the frame for every editor. `frameRoute` / `_frame_route` is the routing rule of `frameGrid` and of the editor frames.
+- New shared icons: `paragraph`, `bold`, `italic`, `underline`, `strikethrough`, `eraser`, `list-bulleted`, `list-numbered`, `indent`, `outdent`, `align-left`, `align-center`, `align-right`, `align-justify`, `image`, `horizontal-rule`, `select-all`. They follow the noun-qualifier form of `panel-left` and `sort-ascending`.

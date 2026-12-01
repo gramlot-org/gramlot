@@ -62,7 +62,7 @@ Dedicated catalogue lessons now cover `transformPane` and `rowActions`; their ex
 | `tree` | [Reference](425-tree.md#gc-425-tree) | [Reviewed](425-tree.md#gc-425-tree) | [Reviewed](425-tree.md#gc-425-tree) |
 | `rowActions` | [Reference](425-tree.md#gc-425-rowactions) | [Reviewed](425-tree.md#gc-425-rowactions) | [Reviewed](425-tree.md#gc-425-rowactions) |
 | `codeMirror` | [Reference](430-editors.md#gc-430-codemirror) | [Reviewed](430-editors.md#gc-430-codemirror) | [Reviewed](430-editors.md#gc-430-codemirror) |
-| `htmlEditor` | [Reference](430-editors.md#gc-430-htmleditor) | [Reviewed](430-editors.md#gc-430-htmleditor) | [Reviewed](430-editors.md#gc-430-htmleditor) |
+| `htmlEditorCanvas` | [Reference](430-editors.md#gc-430-htmleditorcanvas) | [Reviewed](430-editors.md#gc-430-htmleditorcanvas) | [Reviewed](430-editors.md#gc-430-htmleditorcanvas) |
 | `htmlPreview` | [Reference](430-editors.md#gc-430-htmlpreview) | [Reviewed](430-editors.md#gc-430-htmlpreview) | [Reviewed](430-editors.md#gc-430-htmlpreview) |
 | `markdownEditor` | [Reference](430-editors.md#gc-430-markdowneditor) | [Reviewed](430-editors.md#gc-430-markdowneditor) | [Reviewed](430-editors.md#gc-430-markdowneditor) |
 | `markdownPreview` | [Reference](430-editors.md#gc-430-markdownpreview) | [Reviewed](430-editors.md#gc-430-markdownpreview) | [Reviewed](430-editors.md#gc-430-markdownpreview) |
@@ -538,14 +538,14 @@ These links identify the owning code and test suites examined. Shared suites can
 [Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-codemirror).
 
 
-<a id="gc-460-htmleditor"></a>
-### `htmlEditor`
+<a id="gc-460-htmleditorcanvas"></a>
+### `htmlEditorCanvas`
 
-**Implementation:** [html-editor.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/html-editor.js), [jodit-engine.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/jodit-engine.js).
+**Implementation:** [html-editor.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/html-editor.js), [jodit-engine.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/jodit-engine.js), [editor-commands.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/editor-commands.js), [html-editor-commands.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/html-editor-commands.js).
 
-**Tests inspected:** [html-editor.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/html-editor.test.js).
+**Tests inspected:** [html-editor.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/html-editor.test.js), [html-editor-frame.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/html-editor-frame.test.js).
 
-[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-htmleditor).
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-htmleditorcanvas).
 
 
 <a id="gc-460-htmlpreview"></a>

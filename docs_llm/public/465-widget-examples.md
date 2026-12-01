@@ -433,8 +433,8 @@ Text editing and runtime options.
 - [01-base](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/06-editors/01-base.md)
 - [02-options](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/06-editors/02-options.md)
 
-<a id="gc-465-htmleditor"></a>
-### `htmlEditor`
+<a id="gc-465-htmleditorcanvas"></a>
+### `htmlEditorCanvas`
 
 Rich editing, source and preview in one lesson.
 
