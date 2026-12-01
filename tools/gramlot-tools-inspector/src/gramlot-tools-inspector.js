@@ -9,6 +9,17 @@ import inspectorStyle from './gramlot-tools-inspector.css';
 
 let nextId = 0;
 
+// Breakpoint row action icons. Icons are names or image assets since core 0.4.0, and the
+// shared icon set has no breakpoint icon: empty circle, filled circle, filled circle with a ring.
+const breakpointSvg = shapes => 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="color-scheme:light dark" '
+    + `stroke="ButtonText" stroke-width="1.7">${shapes}</svg>`);
+const breakpointIcons = {
+    none:breakpointSvg('<circle cx="12" cy="12" r="6" fill="none"/>'),
+    plain:breakpointSvg('<circle cx="12" cy="12" r="6" fill="ButtonText"/>'),
+    conditional:breakpointSvg('<circle cx="12" cy="12" r="5" fill="ButtonText"/><circle cx="12" cy="12" r="9" fill="none"/>'),
+};
+
 /** Inspect one explicitly supplied Gramlot instance in a floating palette. */
 export class GramlotToolsInspector extends HTMLElement {
     static observedAttributes = ['docked'];
@@ -257,9 +268,9 @@ export class GramlotToolsInspector extends HTMLElement {
             actionState(node, {path, action}) {
                 const root = node.parentNode.getAttr('data-root');
                 const breakpoint = inspector.#findBreakpoint(root, path)?.value;
-                if (action === 'breakpoint') return {hidden:false, icon:breakpoint ? (breakpoint.getItem('condition') ? '◉' : '●') : '○', title:'Breakpoint'};
-                if (action === 'insert') return {hidden:root !== 'source', icon:'+', title:'Add child element'};
-                return {hidden:root !== 'source' || !path.includes('.'), icon:'−', title:'Remove branch'};
+                if (action === 'breakpoint') return {hidden:false, icon:breakpointIcons[!breakpoint ? 'none' : breakpoint.getItem('condition') ? 'conditional' : 'plain'], title:'Breakpoint'};
+                if (action === 'insert') return {hidden:root !== 'source', icon:'new', title:'Add child element'};
+                return {hidden:root !== 'source' || !path.includes('.'), icon:'delete', title:'Remove branch'};
             }
             treeLabel(node, {item, path}) {
                 const breakpoint = inspector.#findBreakpoint(node.getAttr('data-root'), path)?.value;
