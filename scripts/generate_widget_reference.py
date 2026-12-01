@@ -62,6 +62,7 @@ DESCRIPTIONS = {
  'spacer': 'Fixed or elastic space in a menu/toolbar; it does not publish a command.',
  'dialog': 'A modal window containing a framePane; remains modal when collapsed or maximized.',
  'floatingPane': 'A nonmodal window containing a framePane.',
+ 'formTrayPane': 'Field cards with selection handles and palette-owned zoom and layer, using the shared tray geometry Bag.',
  'trayPane': 'Data-owned arrangement of labelled live cards with selection, movement, resize, layers, rotation, zoom and snapping.',
  'transformPane': 'Tracks translation, rotation and scale gestures; child Source bindings own the visual transform. Gestures write simple reactive pointers despite read-only binding metadata; onEnd reports final values.',
  'framePane': 'A border composition exposing top, bottom, left, right and center region builders.',
@@ -133,7 +134,7 @@ FAMILIES = {
     'Numbers, dates and time': ('numberTextBox', 'horizontalSlider', 'verticalSlider', 'knob', 'starRating',
                               'dateTextBox', 'dateCalendar', 'timeTextBox'),
     'Buttons, menus and toolbars': ('button', 'toggleButton', 'dropDownButton', 'menu', 'menuline', 'spacer'),
-    'Forms and containers': ('editingStatus', 'formlet', 'groupBox', 'contentPane', 'borderContainer', 'framePane', 'stackContainer', 'tabContainer', 'trayPane', 'transformPane'),
+    'Forms and containers': ('editingStatus', 'formlet', 'groupBox', 'contentPane', 'borderContainer', 'framePane', 'stackContainer', 'tabContainer', 'trayPane', 'formTrayPane', 'transformPane'),
     'Dialogs and floating windows': ('dialog', 'floatingPane'),
     'Trees': ('tree', 'rowActions'),
     'File uploads': ('uploader', 'imageUploader', 'attachmentManager'),
@@ -279,6 +280,7 @@ connects these controls to runnable lessons and screenshots.
                   grouplet='gc-345-380', groupletCard='gc-345-385')
     stable.update(knob='gc-345-645', starRating='gc-345-650')
     stable['gauge'] = 'gc-345-500'
+    stable['formTrayPane'] = 'gc-345-415'
     stable['terminal'] = 'gc-345-270'
     stable.update({name: f'gc-345-{505 + index * 5}' for index, name in enumerate(chart_types)})
     # IDs stay stable: gc-345-475 belonged to the removed Vizabi trial and is not reused.
@@ -347,7 +349,7 @@ connects these controls to runnable lessons and screenshots.
             name, element = entries[key]
             meta = element['_meta']['gramlot_component']
             guide, caption = DETAILS[name]
-            if key == 'trayPane':
+            if key in ('trayPane', 'formTrayPane'):
                 guide, caption = '105-components.md#gc-105-970', 'Tray workspaces and shared Labelboxes'
             if key in ('dialog', 'floatingPane', 'framePane'):
                 guide, caption = '350-menus-toolbars-and-windows.md', 'Window and frame composition'

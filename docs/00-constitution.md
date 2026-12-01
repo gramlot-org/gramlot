@@ -5798,3 +5798,16 @@ refreshing dependencies and verify the build before merging.
 
 Owner confirmation for Gramlot #120: “Sì, confermo l’eccezione solo per il
 lockfile della build JavaScript del core.”
+
+<a id="gc-000-eager-check"></a>
+
+### Optional eager tree checks — 2026-11-19
+
+Owner: “tieni eagerCheck come opzione e metti eagerCheck=True nella lezione”.
+This supersedes the exclusion of `eagerCheck` in GC-197 §110. With the option
+enabled, checking a collapsed branch loads its selectable descendants and
+publishes their leaf selection without opening it. The default remains lazy.
+
+The form editor may opt into spatial snapping with an **Autosnap** toolbar flag in Edit mode (owner, 2026-11-20: “potrebbe esserenun falg autosnap sulla toobar se in edit”). This extends the 2026-10-26 grid decision. Grid visibility is independent. The form editor uses the tray-local drop position and edits layer and zoom in its palette.
+
+Owner decision, 2026-11-20 (“allora procedi”, following the two-subclass proposal): share geometry, selection, gestures, snapping and drop placement in a tray base. Keep the existing trayPane for window cards and use formTrayPane for fields with selection handles and palette-owned layer/zoom. This supersedes the development-only showSettings switch.

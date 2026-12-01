@@ -79,6 +79,7 @@ export const Tree = defineComponent({
         onChecked: {dtype: ['B', 'T'], nullable: true, default: null},
         checkedPaths: {dtype: 'T', nullable: true, default: null, binding: 'twoWay'},
         checkedPaths_joiner: {dtype: 'T', default: ','},
+        eagerCheck: {dtype: 'B', default: false, binding: 'read'},
         checkChildren: {dtype: 'B', default: true, binding: 'read'}
     },
     implementation: Base => class extends Base {
@@ -95,6 +96,7 @@ export const Tree = defineComponent({
         #selectedPath = null;
         #scheduled = false;
         #checksEnabled = false;
+        #checkQueue = Promise.resolve();
         #pathsEnabled = false;
         // `checked_<attribute>` addresses, legacy syntax `path[:joiner]`, by attribute name.
         #checkedAttributes = new Map();
@@ -420,7 +422,14 @@ export const Tree = defineComponent({
                                 if (result instanceof Promise) throw new TypeError('tree onChecked must be synchronous');
                                 if (result === false) { this.#schedule(); return; }
                             }
-                            this.#toggleCheck(path);
+                            if (this.parameters.eagerCheck && this.parameters.checkChildren && this.parameters.resolveLazy) {
+                                this.#checkQueue = this.#checkQueue.then(() => this.#eagerCheck(path)).catch(error => {
+                                    this.#errors.set(path, error);
+                                    this.#schedule();
+                                });
+                            } else {
+                                this.#toggleCheck(path);
+                            }
                         });
                     }
                     row.append(expander);
@@ -817,6 +826,40 @@ export const Tree = defineComponent({
                 list.write(text);
             }
             return states;
+        }
+        /** Resolve only the clicked subtree. Commit once, after all editable descendants are available. */
+        async #eagerCheck(path) {
+            const store = this.storeBag;
+            const original = this.#rowNode(path);
+            if (!original || !this.isConnected) return;
+            const before = this.#checkLists();
+            const current = () => this.isConnected && this.parameters.eagerCheck && this.parameters.checkChildren
+                && this.parameters.resolveLazy && this.storeBag === store && this.#rowNode(path) === original;
+            const load = async (key, ancestors) => {
+                const node = this.#rowNode(key);
+                if (!current() || !node) return false;
+                if (node.attr.checked === 'disabled:on' || node.attr.checked === 'disabled:off') return true;
+                if (node.resolver !== null && node.resolver.expired) {
+                    // An explicit click can open a loop. Do not follow another loop recursively.
+                    if (key !== path && node.attr.loop === true) {
+                        throw new Error(`Cannot enumerate the leaves of the loop at ${key}`);
+                    }
+                    await this.#resolve(node, key);
+                    if (!current() || this.#rowNode(key) !== node || this.#errors.has(key)) return false;
+                }
+                const children = this.#childBag(node);
+                if (!children) return true;
+                if (ancestors.has(children)) throw new TypeError('tree requires an acyclic Bag store');
+                const next = new Set(ancestors).add(children);
+                for (const child of children.getNodes()) {
+                    if (!await load(key + '.' + child.label, next)) return false;
+                }
+                return true;
+            };
+            if (!await load(path, new Set()) || !current()) return;
+            const lists = this.#checkLists();
+            if (before.length === lists.length && before.every((list, i) =>
+                list.name === lists[i].name && list.value === lists[i].value)) this.#toggleCheck(path);
         }
         /**
          * Toggle the check at `path` as the legacy click (a checked or mixed node unchecks) and write

@@ -63,7 +63,7 @@ Shared contracts: [Icons and label presentation](#gc-425-shared-icons).
 | Parameters | Contract |
 | --- | --- |
 | `storepath` | `{"dtype":"T"}` |
-| `draggable, internalNames, hideValues, autoCollapse` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `draggable, internalNames, hideValues, autoCollapse, eagerCheck` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `labelAttribute, excludeRoot` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 | `labelCb, getLabel, getLabelClass, getIconClass` | `{"default":null,"dtype":"T","nullable":true}` |
 | `labelState, favorites` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |

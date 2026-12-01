@@ -162,7 +162,11 @@ keys. Its `storepath` points to a layout Bag containing position, dimensions,
 layer, selection, rotation and scale. The tray owns move/resize; do not add a
 second movable/resizable system to the cards. Pointer operations retain content
 and editor bindings. Same-layer transformed rectangles stop at contact; separate
-layers may overlap. Shift enables `gridStep` and `rotationStep` snapping;
+layers may overlap. Set `autoSnap=True` for spatial snapping of pointer moves,
+resizes and tray drops. Drop handlers receive tray-local `placement.left` and
+`placement.top`. Use `formTrayPane` for fields: only selected fields show resize and
+rotation handles, and an external palette edits layer and zoom in the same Data rows.
+Window cards use `trayPane` and carry their own layer and zoom controls. Shift enables `gridStep` and `rotationStep` snapping;
 `gridVisible` only changes presentation. `locked` disables layout editing while
 keeping card contents usable. `autoArrange` writes an even grid into the rows on
 child changes and pane resize; `autoSize` also fills the visible pane, respecting
@@ -209,7 +213,7 @@ separator. The list is the only source of the checks, including mixed branches;
 `checked_<attribute>` binds the list of an attribute's values of the checked nodes.
 Only a node attribute `checked='disabled:on'` or `'disabled:off'` fixes a check.
 `checkChildren=True` propagates through loaded descendants and holds for
-descendants loaded later. A synchronous `onChecked`
+descendants loaded later. With `eagerCheck=True`, checking or clearing a collapsed branch loads its editable descendants before writing the leaf paths. A synchronous `onChecked`
 callback can veto a click by returning false; `onChecked=True` enables ordinary
 checks without that callback. Selection and checked paths are separate state.
 `favorites` is a Bag of references retaining `originalPath`, not copied tree data.

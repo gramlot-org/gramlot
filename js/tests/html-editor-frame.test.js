@@ -42,8 +42,9 @@ test('htmlEditor routes canvas parameters to the canvas and composes the standar
     assert.deepEqual({datapath:e.getAttr('datapath'), height:e.getAttr('height')}, {datapath:'doc', height:'400px'});
     const canvas = e.staticValue.getNode('center.canvas');
     assert.equal(canvas.nodeTag, 'htmlEditorCanvas');
-    assert.deepEqual(Object.fromEntries(['value', 'lbl', 'live', 'nodeId', 'frameTarget', 'height'].map(name => [name, canvas.getAttr(name)])),
-        {value:'^.html', lbl:'Body', live:false, nodeId:'body', frameTarget:true, height:'100%'});
+    // box_height sizes the Labelbox wrapper of the canvas, so the canvas fills the frame center.
+    assert.deepEqual(Object.fromEntries(['value', 'lbl', 'live', 'nodeId', 'frameTarget', 'height', 'box_height'].map(name => [name, canvas.getAttr(name)])),
+        {value:'^.html', lbl:'Body', live:false, nodeId:'body', frameTarget:true, height:'100%', box_height:'100%'});
     const bar = e.toolbar;
     const entries = bar.staticValue.getNodes().map(node => node.getAttr('command') ?? (node.staticValue === '-' ? '-' : node.label));
     assert.deepEqual(entries, HTML_EDITOR_TOOLBAR.map(entry => typeof entry === 'string' && entry !== '-' ? `htmlEditor:${entry}` : entry === '-' ? '-' : entry[0]));

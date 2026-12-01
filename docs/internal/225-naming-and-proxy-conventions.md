@@ -3524,3 +3524,5 @@ Data change level. `BindingRuntime.fireAfter(path, delay, binding, run)` holds t
 page registry of pending `FIRE_AFTER` fires, after the legacy `pendingCallAfter`.
 These names add no proxy. The legacy `genro.watch` has no global counterpart: no
 handler theme of this document holds it.
+
+The layout components `trayPane` (window cards) and `formTrayPane` (form fields) share the internal `TrayBase` class factory. Both use `autoSnap` and tray-local `placement.left` and `placement.top`. The public component name owns the card presentation.

@@ -831,7 +831,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `values` | `{"binding":"read","default":"","dtype":["T","X"]}` |
 | `cols` | `{"binding":"read","default":1,"dtype":"L"}` |
-| `popup, hierarchical` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `popup, hierarchical, eagerCheck` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `checkChildren` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `identifier, labelAttribute, dbtable, method, caption_field, order_by, condition` | `{"binding":"read","dtype":"T"}` |
 
@@ -1815,7 +1815,48 @@ Collection: layout. Data-owned arrangement of labelled live cards with selection
 | Parameters | Contract |
 | --- | --- |
 | `storepath` | `{"dtype":"T"}` |
-| `locked, gridVisible, autoSize` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `locked, gridVisible, autoSnap, autoSize` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `gridStep` | `{"binding":"read","default":10,"dtype":"L"}` |
+| `rotationStep` | `{"binding":"read","default":15,"dtype":"N"}` |
+| `autoArrange` | `{"binding":"twoWay","default":false,"dtype":"B"}` |
+
+Child grammar: `*`; parent grammar: `None`.
+
+Child parameters projected by the parent:
+
+| Parameters | Contract |
+| --- | --- |
+| `closable` | `{"default":false,"dtype":"B"}` |
+| `minWidth` | `{"default":100,"dtype":"N"}` |
+| `minHeight` | `{"default":64,"dtype":"N"}` |
+| `aspectRatio` | `{"default":null,"dtype":"N","nullable":true}` |
+
+<a id="gc-345-415"></a>
+<a id="gc-345-formtraypane"></a>
+### `formTrayPane`
+
+Collection: layout. Field cards with selection handles and palette-owned zoom and layer, using the shared tray geometry Bag.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-formtraypane).
+
+
+**Data contract.** The storepath Bag holds the same geometry, layer, scale and selection as trayPane.
+
+
+**Interaction and events.** Selected fields show resize and rotation handles. Palette changes to the geometry row update the field in place. Drops supply local left and top coordinates.
+
+
+**Composition.** Give each field a labelled direct child with a stable node_label. Keep field-specific parameters and the external palette in the application.
+
+
+**Limits and lifecycle.** Lock hides editing handles. Spatial snapping, containment and contact use the shared tray rules.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `storepath` | `{"dtype":"T"}` |
+| `locked, gridVisible, autoSnap, autoSize` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `gridStep` | `{"binding":"read","default":10,"dtype":"L"}` |
 | `rotationStep` | `{"binding":"read","default":15,"dtype":"N"}` |
 | `autoArrange` | `{"binding":"twoWay","default":false,"dtype":"B"}` |
@@ -1955,7 +1996,7 @@ Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
 | Parameters | Contract |
 | --- | --- |
 | `storepath` | `{"dtype":"T"}` |
-| `draggable, internalNames, hideValues, autoCollapse` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `draggable, internalNames, hideValues, autoCollapse, eagerCheck` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `labelAttribute, excludeRoot` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 | `labelCb, getLabel, getLabelClass, getIconClass` | `{"default":null,"dtype":"T","nullable":true}` |
 | `labelState, favorites` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |

@@ -12,7 +12,8 @@ import {FormletLabels} from './formlet-labels.js';
 import {Dialog, FloatingPane} from './windows.js';
 export {Dialog, FloatingPane};
 import {TrayPane} from './tray-pane.js';
-export {TrayPane};
+import {FormTrayPane} from './form-tray-pane.js';
+export {TrayPane, FormTrayPane};
 
 import {TransformPane} from './transform-pane.js';
 export {TransformPane};
@@ -184,4 +185,4 @@ export const GroupBox = defineComponent({
         }
     }
 });
-export default defineCollection({name: 'layout', components: [TransformPane, Dialog, FloatingPane, FramePane, TrayPane, Formlet, GroupBox, ContentPane, BorderContainer, StackContainer, TabContainer]});
+export default defineCollection({name: 'layout', components: [TransformPane, Dialog, FloatingPane, FramePane, TrayPane, FormTrayPane, Formlet, GroupBox, ContentPane, BorderContainer, StackContainer, TabContainer]});

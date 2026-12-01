@@ -3477,3 +3477,5 @@ kind of `fireNode` is `fireNode` (legacy reason `node` already names a Data chan
 `BindingRuntime.fireAfter(path, delay, binding, run)` is the page registry of pending
 `FIRE_AFTER` fires (legacy `pendingCallAfter`). No proxy added; legacy `genro.watch` has no
 global counterpart.
+
+The layout components `trayPane` (window cards) and `formTrayPane` (form fields) share the internal `TrayBase` class factory. Both use `autoSnap` and tray-local `placement.left` and `placement.top`. The public component name owns the card presentation.
