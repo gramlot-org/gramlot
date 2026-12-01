@@ -945,6 +945,13 @@ limits. Choice lists, error messages and the copy menu close on viewport changes
 the date popup repositions while open. A successful copy clears earlier failure
 feedback. Clipboard permissions remain controlled by the browser.
 
+Choice lists keep three row states apart. The keyboard target uses
+`--gramlot-selected` and a 1px inset line in `--gramlot-focus-ring`. The row
+under the pointer uses
+`--gramlot-choice-hover-background`, with `--gramlot-surface-subtle` as the
+default. Rows have no stripe by default; set
+`--gramlot-choice-alternate-background` to give even rows a background.
+
 
 <a id="gc-105-095"></a>
 ## 095 · Command buttons, LED toggle and dropdown
