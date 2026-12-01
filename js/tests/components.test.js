@@ -268,6 +268,26 @@ test('knob and star rating project numeric Data and respect deferred commits', (
     app.dispose();
 });
 
+test('knob value fits inside the indicator and exposes part value', () => {
+    const {app, element} = fixture((pane, app) => {
+        app.data.setItem('form.cutoff', 2000);
+        pane.div({lang:'en'}).knob({id:'cutoff', value:'^form.cutoff', min:100, max:12000, step:50, size:40, showValue:true});
+    });
+    const dial = element('cutoff');
+    const number = dial.shadowRoot.querySelector('text.dial-value');
+    assert.equal(number.getAttribute('part'), 'value');
+    assert.equal(number.getAttribute('dominant-baseline'), 'central');
+    assert.equal(number.textContent, '2,000');
+    assert.equal(number.getAttribute('font-size'), '9.6');
+    app.data.setItem('form.cutoff', 12000);
+    assert.equal(number.textContent, '12,000');
+    assert.equal(number.getAttribute('font-size'), '8');
+    app.data.setItem('form.cutoff', 100);
+    assert.equal(number.textContent, '100');
+    assert.equal(number.getAttribute('font-size'), '12');
+    app.dispose();
+});
+
 test('single component radios preserve boolean groups, scope, keyboard and disposal', () => {
     const {app,window,element}=fixture((pane,app)=>{
         app.data.setItem('form.standard',true);app.data.setItem('form.express',false);
