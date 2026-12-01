@@ -2636,7 +2636,7 @@
               "nullable": true,
               "binding": "read"
             },
-            "tabAlign": {
+            "tab_align": {
               "dtype": "T",
               "default": "start",
               "binding": "read",

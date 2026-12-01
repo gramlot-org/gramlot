@@ -13,15 +13,15 @@ function SelectedContainer(HTMLElement) {
         static #selectionPanels = new WeakMap();
         static #panelSequence = 0;
         static projectChild(element, attrs, actions) {
-            const {pageName = null, title = '', icon = '', icon_size = null, icon_color = null, icon_opacity = null, badge = null, badge_color = '', caption_color = null, tabAlign = 'start', closable = false, detachable = false, onClose, hidden = false, disabled = false, ...rest} = attrs;
+            const {pageName = null, title = '', icon = '', icon_size = null, icon_color = null, icon_opacity = null, badge = null, badge_color = '', caption_color = null, tab_align = 'start', closable = false, detachable = false, onClose, hidden = false, disabled = false, ...rest} = attrs;
             if (pageName !== null && typeof pageName !== 'string') throw new TypeError('pageName must be a string');
             if (typeof closable !== 'boolean') throw new TypeError('closable must be a boolean');
             if (typeof detachable !== 'boolean') throw new TypeError('detachable must be a boolean');
             if (caption_color != null && typeof caption_color !== 'string') throw new TypeError('caption_color must be text');
-            if (!['start','end'].includes(tabAlign)) throw new TypeError('Invalid child tabAlign');
+            if (!['start','end'].includes(tab_align)) throw new TypeError('Invalid tab_align');
             const panels = SelectedContainer.#selectionPanels;
             const slot = panels.get(element)?.slot ?? `panel-${++SelectedContainer.#panelSequence}`;
-            panels.set(element, {pageName, title, icon, icon_size, icon_color, icon_opacity, badge, badge_color, caption_color, tabAlign, closable, detachable, hidden, disabled, slot,
+            panels.set(element, {pageName, title, icon, icon_size, icon_color, icon_opacity, badge, badge_color, caption_color, tab_align, closable, detachable, hidden, disabled, slot,
                 remove: actions.remove, allowClose: () => onClose == null ? true : actions.invoke('onClose', onClose, {})});
             rest.slot = slot;
             if (element.parentElement) element.parentElement.scheduleSelection();
@@ -210,7 +210,7 @@ const selectionChildParameters = {
 // Tab presentation of a child pane: only a tabContainer draws a strip.
 const tabChildParameters = {
     caption_color: {dtype:'T', nullable:true, binding:'read'},
-    tabAlign: {dtype:'T', default:'start', binding:'read', enum:['start','end']},
+    tab_align: {dtype:'T', default:'start', binding:'read', enum:['start','end']},
 };
 
 export const StackContainer = defineComponent({
@@ -418,7 +418,7 @@ export const TabContainer = defineComponent({
                 const caption = record.config.title || record.config.pageName || String(record.index + 1);
                 entry.caption.textContent = caption;
                 entry.caption.style.color = record.config.caption_color ?? '';
-                if (record.config.tabAlign === 'end') entry.root.dataset.tabAlign = 'end';
+                if (record.config.tab_align === 'end') entry.root.dataset.tabAlign = 'end';
                 else delete entry.root.dataset.tabAlign;
                 if (entry.root.hasAttribute('data-detachable')) {
                     entry.button.title = `${caption} · Drag out or press Shift+Enter to detach`;

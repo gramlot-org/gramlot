@@ -21484,7 +21484,7 @@ of gramlot-examples.
 
 Gramlot #139: the panes of tabContainer have two child parameters.
 `caption_color` (text, read binding) is the colour of the tab caption, like `badge_color` for the badge.
-`tabAlign` (`start` or `end`, default `start`, read binding) with `end` puts the tab at the end of the strip,
+`tab_align` (`start` or `end`, default `start`, read binding) with `end` puts the tab at the end of the strip,
 after a flexible space. CSS `order` and an automatic margin move the end tabs; the DOM keeps the Source order.
 Keyboard navigation, the overflow menu and the selection after a close follow the Source order.
 In `tabMode="tabBar"` a drag moves a tab only among the tabs of its own group.

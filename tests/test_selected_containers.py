@@ -39,10 +39,10 @@ class SelectedContainersTests(unittest.TestCase):
         builder = GramlotBuilder(collections=[LAYOUT])
         tab = builder.root.tabContainer()
         tab.contentPane(title="Python").p("Python")
-        tab.contentPane(title="Logic", tabAlign="end", caption_color="var(--gramlot-success)").p("Logic")
+        tab.contentPane(title="Logic", tab_align="end", caption_color="var(--gramlot-success)").p("Logic")
         children = LAYOUT["elements"]["tabContainer"]["_meta"]["gramlot_component"]["childParameters"]
         self.assertEqual(children["caption_color"], {"dtype": "T", "nullable": True, "binding": "read"})
-        self.assertEqual(children["tabAlign"], {"dtype": "T", "default": "start", "binding": "read", "enum": ["start", "end"]})
+        self.assertEqual(children["tab_align"], {"dtype": "T", "default": "start", "binding": "read", "enum": ["start", "end"]})
         stack = LAYOUT["elements"]["stackContainer"]["_meta"]["gramlot_component"]["childParameters"]
-        self.assertNotIn("tabAlign", stack)
+        self.assertNotIn("tab_align", stack)
         self.assertIn("Logic", builder.render())

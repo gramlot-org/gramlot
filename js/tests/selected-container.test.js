@@ -174,7 +174,7 @@ test('tabAlign defaults to start and reactive alignment retains selection, draft
     }
 });
 
-test('child caption_color and tabAlign end group tabs at the strip end and keep Source order for keys and selection', async () => {
+test('child caption_color and tab_align end group tabs at the strip end and keep Source order for keys and selection', async () => {
     const f = await fixture('tabContainer', {tabMode:'^mode'});
     const {app, element, source, window, events} = f;
     window.HTMLDialogElement.prototype.show = function() { this.open = true; };
@@ -185,7 +185,7 @@ test('child caption_color and tabAlign end group tabs at the strip end and keep 
         assert.match(style, /nth-child\(1 of \[data-tab-align=end\]:not\(\[hidden\]\):not\(\[data-overflow\]\)\)\{margin-inline-start:auto\}/);
         app.data.setItem('captionColor', 'seagreen');
         const alpha = source.value.getNode('a');
-        alpha.setAttr({tabAlign:'end', caption_color:'^captionColor', detachable:true});
+        alpha.setAttr({tab_align:'end', caption_color:'^captionColor', detachable:true});
         await settle();
         const entry = name => f.tab(name).parentElement;
         const caption = name => f.tab(name).querySelector('.caption');
@@ -220,11 +220,11 @@ test('child caption_color and tabAlign end group tabs at the strip end and keep 
         assert.ok(element.shadowRoot.querySelector('gramlot-tab-bar'));
         assert.equal(entry('Alpha').dataset.tabAlign, 'end');
         assert.equal(caption('Alpha').style.color, 'goldenrod');
-        alpha.setAttr({tabAlign:'start', caption_color:null});
+        alpha.setAttr({tab_align:'start', caption_color:null});
         await settle();
         assert.equal(entry('Alpha').hasAttribute('data-tab-align'), false);
         assert.equal(caption('Alpha').style.color, '');
-        assert.throws(() => alpha.setAttr({tabAlign:'center'}), /tabAlign|enum|Invalid/i);
+        assert.throws(() => alpha.setAttr({tab_align:'center'}), /tab_align|enum|Invalid/i);
     } finally {
         app.dispose();
         window.close();
