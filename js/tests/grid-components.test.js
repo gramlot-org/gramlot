@@ -10,6 +10,7 @@ import {BagCollectionStore} from '../src/stores/bag-collection-store.js';
 import {GridRows} from '../src/components/grid-rows.js';
 import {GridStructure} from '../src/components/grid-structure.js';
 import {layoutWindow} from './helpers/layout-window.js';
+import {gridStyles} from '../src/components/grid-styles.js';
 
 function emptyStruct() {
     const bag = new Bag();
@@ -27,12 +28,12 @@ function struct() {
     return bag;
 }
 
-function fixture(t, {mode = 'attributes', inline = false, two = false, empty = false, rowHeaders = false, rowResize = false, selfDragRows = false} = {}) {
+function fixture(t, {mode = 'attributes', inline = false, two = false, empty = false, rowHeaders = false, rowResize = false, selfDragRows = false, locale = 'en-US', attrs = {}} = {}) {
     t.mock.timers.enable({apis:['setTimeout']});
     const flush = () => t.mock.timers.tick(0);
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
     const layout = layoutWindow(window);
-    const app = new Gramlot({document: window.document, transport: false, collections: [inputs, layoutComponents, grid], locale: 'en-US'});
+    const app = new Gramlot({document: window.document, transport: false, collections: [inputs, layoutComponents, grid], locale});
     t.after(() => {app.dispose(); window.close();});
     const rows = new Bag();
     if (!empty) rows.setItem('r1', mode === 'values' ? new Bag({code: 'A', amount: 12.5}) : null,
@@ -41,7 +42,7 @@ function fixture(t, {mode = 'attributes', inline = false, two = false, empty = f
     const b = new GramlotBuilder(null, {collections: [inputs, layoutComponents, grid]});
     const pane = b.root.div({datapath: 'model', node_label: 'pane'});
     const add = id => {
-        const g = pane.grid({id, node_label: id, storepath: '.rows', rowMode: mode, rowHeaders, rowResize, selfDragRows, ...(inline ? {} : {structpath: '.structure'})});
+        const g = pane.grid({id, node_label: id, storepath: '.rows', rowMode: mode, rowHeaders, rowResize, selfDragRows, ...attrs, ...(inline ? {} : {structpath: '.structure'})});
         if (inline) {
             const s = g.struct();
             s.column({field: 'code', name: 'Code'});
@@ -328,9 +329,11 @@ test('scroll/gutter synchronization has one geometry observer and releases pendi
     const f = fixture(t);
     const root = f.host.shadowRoot, body = root.querySelector('.body-viewport'), header = root.querySelector('.header-viewport');
     Object.defineProperties(body, {offsetWidth: {get: () => 320}, clientWidth: {get: () => 304}});
+    body.getBoundingClientRect = () => ({width:319.5, height:200, top:0, left:0, right:319.5, bottom:200});
     f.layout.flush();
     f.flush();
     assert.equal(f.host.control.style.getPropertyValue('--grid-scrollbar-width'), '16px');
+    assert.equal(f.host.control.style.getPropertyValue('--grid-viewport-width'), '303px', 'fractional width rounds down');
     body.scrollLeft = 74; body.dispatchEvent(new f.window.Event('scroll'));
     f.flush();
     assert.equal(header.scrollLeft, 74);
@@ -515,6 +518,41 @@ test('moving across a columnset preserves membership and splits/joins contiguous
 });
 
 
+test('built-in texts follow the page locale and emptyText replaces the empty text', t => {
+    const f = fixture(t, {empty:true, locale:'it-IT', rowHeaders:true, rowResize:true});
+    const root = f.host.shadowRoot;
+    assert.deepEqual(f.cells(), ['Nessuna riga']);
+    assert.match(root.querySelector('th[data-field=code]').title, /^Clic: crescente \/ decrescente/);
+    assert.equal(root.querySelector('th[data-field=code] .column-resize').title, 'Trascina per ridimensionare · Le frecce regolano la larghezza');
+    assert.equal(root.querySelector('.row-heading .column-resize').title, 'Trascina per ridimensionare · Le frecce regolano la larghezza');
+    f.rows.setItem('r1', null, {code:'A', amount:1}); f.flush();
+    assert.equal(root.querySelector('tbody .row-height-handle').title, 'Trascina per ridimensionare la riga · Doppio clic o Home ripristina · Le frecce regolano l\u2019altezza');
+    f.source.setAttr({emptyText:'Nessuna anomalia'}); f.rows.clear(); f.flush();
+    assert.deepEqual(f.cells(), ['Nessuna anomalia']);
+});
+
+test('a language without texts uses English; emptyText applies in any locale', t => {
+    const f = fixture(t, {empty:true, locale:'fr-FR', attrs:{emptyText:'Aucune ligne'}});
+    assert.deepEqual(f.cells(), ['Aucune ligne']);
+    f.source.setAttr({emptyText:null}); f.flush();
+    assert.deepEqual(f.cells(), ['No rows']);
+    assert.match(f.host.shadowRoot.querySelector('th[data-field=code]').title, /^Click: ascending/);
+});
+
+test('the empty text has the visible width and stays at the start edge', t => {
+    const f = fixture(t, {empty:true});
+    const text = f.host.shadowRoot.querySelector('td.empty > .empty-text');
+    assert.equal(text.textContent, 'No rows');
+    assert.match(gridStyles, /\.empty-text \{[^}]*position: sticky;[^}]*inline-size: var\(--grid-viewport-width, 100%\);/);
+    assert.match(gridStyles, /\.empty \{[^}]*overflow: visible;/);
+});
+
+test('the body reserves no scrollbar gutter and has its own empty background token', () => {
+    const viewport = /\.body-viewport \{[^}]*\}/.exec(gridStyles)[0];
+    assert.doesNotMatch(viewport, /scrollbar-gutter/);
+    assert.match(viewport, /background: var\(--gramlot-grid-empty-background, var\(--gramlot-surface-subtle, Canvas\)\);/);
+});
+
 test('legacy group colors and cell white_space project from struct Data', t => {
     const f = fixture(t), bag = f.app.data.getItem('model.structure');
     const row = f.host.shadowRoot.querySelector('tbody tr');
@@ -526,6 +564,11 @@ test('legacy group colors and cell white_space project from struct Data', t => {
     assert.equal(band.style.background, 'rgb(20, 90, 60)');
     assert.equal(band.style.color, 'white');
     assert.equal(row.cells[1].style.whiteSpace, 'pre-wrap');
+    assert.equal(row.cells[1].style.overflowWrap, 'break-word', 'wrap at break opportunities, not inside words');
+    bag.getNode('view_0.rows_0.amount').setAttr({white_space:'normal'}); f.flush();
+    assert.equal(row.cells[1].style.overflowWrap, 'break-word');
+    bag.getNode('view_0.rows_0.amount').setAttr({white_space:'nowrap'}); f.flush();
+    assert.equal(row.cells[1].style.overflowWrap, '');
     assert.equal(f.host.shadowRoot.querySelector('tbody tr'), row);
 });
 
