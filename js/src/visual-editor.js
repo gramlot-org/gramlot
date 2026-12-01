@@ -5,7 +5,7 @@ import {SourcePicker} from './source-picker.js';
 import {appearanceStyles, paletteStyles} from './index-page-styles.js';
 import {toolIcons} from './visual-editor-icons.js';
 import {Bag} from '@genrojs/bag';
-import {chatRender, chatSend, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
+import {chatRender, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
 
 export function visualEditorScope(node) {
     for (let scope = node; scope; scope = scope.parentNode) {
@@ -82,6 +82,7 @@ export class VisualEditorLogic {
     chatPickAttachments(node) { return chatPickAttachments(this.page, node); }
     chatRenderAttachments(node, params) { return chatRenderAttachments(this.page, node, params); }
     chatRemoveAttachment(node) { return chatRemoveAttachment(this.page, node); }
+    chatDraftKey(node, event) { return chatDraftKey(this.page, node, event); }
     chatSend(node) {
         if (node.GET('.pending') || !node.GET('.conversation.ready') || !node.GET('.draft')?.trim()) return;
         const editor = visualEditorScope(node);

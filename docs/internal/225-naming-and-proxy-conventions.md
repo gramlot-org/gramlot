@@ -2194,6 +2194,13 @@ data-chat-top and data-chat-toolbar are internal geometry markers for the shared
 ResizeObserver, not application DOM behavior or business state.
 
 
+Chat composer Enter key — owner decision 2026-11-06: Enter sends, Shift+Enter inserts
+a new line. chatDraftKey is the composer's keydown Logic method, delegated to core
+like the other chat* methods. Its name follows the existing keydown handler
+attributeDraftKey (VisualEditorLogic): the Data name of the edited value (`draft`)
+followed by `Key`, prefixed with the chat family name.
+
+
 Grouplet collection — owner implementation instruction, 2026-10-28: use the
 existing family convention (`inputs`, `layout`, `tree`) for `grouplets`, exported
 from components/grouplets.js and prepared as gramlot.collections.grouplets.

@@ -522,7 +522,9 @@ chat.frame.top.strong("Assistant")
 
 ### Sending requires Logic delegates, a PageStore and WebSocket
 
-The Page Logic module delegates `chatRender`, `chatSend`, `chatCompleted`, `chatReset`, `chatResize`, `chatPickAttachments`, `chatRenderAttachments` and `chatRemoveAttachment` to the exported core functions. Controllers react to conversation changes, render Source children and update status; conversation state stays in Data/Source. This delegation is required wiring, not a second message store. The composer writes its draft through ordinary bindings and disables sending while pending, while picking attachments, before the conversation is ready, or when neither text nor attachments are available.
+The Page Logic module delegates `chatRender`, `chatSend`, `chatDraftKey`, `chatCompleted`, `chatReset`, `chatResize`, `chatPickAttachments`, `chatRenderAttachments` and `chatRemoveAttachment` to the exported core functions. Controllers react to conversation changes, render Source children and update status; conversation state stays in Data/Source. This delegation is required wiring, not a second message store. The composer writes its draft through ordinary bindings and disables sending while pending, while picking attachments, before the conversation is ready, or when neither text nor attachments are available.
+
+In the composer, Enter sends the message and Shift+Enter inserts a new line. `chatDraftKey` handles the composer's `keydown`: Enter without modifiers calls the page Logic `chatSend`, so the send button's conditions apply. When sending is not allowed (pending, picking attachments, conversation not ready, or no text and no attachments), Enter does nothing and inserts no new line. Enter that confirms an input-method (IME) composition never sends. The send button's tooltip names the Enter shortcut.
 
 ChatPane uses `dataBinder`, which requires a PageStore WebSocket. Enable the host capability explicitly: for example, Uvicorn `create_application(pages, websocket=True)`. The default HTTP-only application cannot run this composition.
 

@@ -94,6 +94,17 @@ export function chatSend(page,node) {
     if(typeof text !== 'string' || (!text.trim() && !node.getRelativeData('.attachments').length)) return;
     send(node,'send',text);
 }
+/**
+ * Composer keydown: Enter without modifiers runs the page Logic `chatSend`, so the send button
+ * conditions apply (a refused send inserts no newline); Shift+Enter and the other keys keep their
+ * default. Enter during an IME composition confirms the composition and never sends.
+ */
+export function chatDraftKey(page,node,event) {
+    if(event.key!=='Enter' || event.isComposing || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+    event.preventDefault();
+    const {group,method}=page.src.logicRegistry.resolve('chatSend',node);
+    method.call(group,node);
+}
 export function chatReset(page,node) {send(node,'reset');}
 export function chatCompleted(page,node,{response}) {
     if(response === null) return;
