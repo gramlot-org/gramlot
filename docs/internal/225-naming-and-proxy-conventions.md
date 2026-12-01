@@ -3490,6 +3490,8 @@ Range presentation, 2026-11-29. Owner: “rendi opzionali sia lo stile sottile s
 
 Input range views, 2026-11-29. Owner confirmed the rotary knob trial and requested “uno slider che pero usi le stelline come da valutazione”. Use `knob` / `gramlot-knob` and `starRating` / `gramlot-star-rating`, in the inputs collection. Both use the existing numeric value and live binding contract.
 
+Tab child presentation, 2026-12-01. Owner request in Gramlot #139: the tab panes get `caption_color` and `tab_align`. Both follow `badge_color` and `icon_color` (parent-owned tab metadata, read binding). Owner confirmed `tab_align` (enum start|end, default start) instead of `tabAlign`: a nested tabContainer keeps its own `tabAlign`. The internal marker `data-tab-align="end"` on the tab entry drives the CSS order and the flexible space.
+
 <a id="gc-225-editor-frame"></a>
 
 ### Editor frame and htmlEditor toolbar — 2026-12-01

@@ -5,7 +5,7 @@ import {chartCaption,chartHierarchy} from './chart-type-data.js';
 export function chartTreemapOptions(context) {
     const data=chartHierarchy(context,'Treemap',chartPalette);
     const [field]=context.fields;
-    return {backgroundColor:'#ffffff',tooltip:{trigger:'item',formatter:'{b}: {c}'},
+    return {tooltip:{trigger:'item',formatter:'{b}: {c}'},
         series:[{id:field,name:chartCaption(context.seriesOptions,field),type:'treemap',left:10,right:10,top:10,bottom:30,
             roam:false,nodeClick:'zoomToNode',breadcrumb:{show:true,bottom:4},
             label:{show:true,formatter:'{b}'},

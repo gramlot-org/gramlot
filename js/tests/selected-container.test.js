@@ -174,6 +174,63 @@ test('tabAlign defaults to start and reactive alignment retains selection, draft
     }
 });
 
+test('child caption_color and tab_align end group tabs at the strip end and keep Source order for keys and selection', async () => {
+    const f = await fixture('tabContainer', {tabMode:'^mode'});
+    const {app, element, source, window, events} = f;
+    window.HTMLDialogElement.prototype.show = function() { this.open = true; };
+    window.HTMLDialogElement.prototype.close = function() { this.open = false; };
+    try {
+        const style = [...element.shadowRoot.querySelectorAll('style')].map(item => item.textContent).join('');
+        assert.match(style, /\.tab-entry\[data-tab-align=end\]\{order:1\}/);
+        assert.match(style, /nth-child\(1 of \[data-tab-align=end\]:not\(\[hidden\]\):not\(\[data-overflow\]\)\)\{margin-inline-start:auto\}/);
+        app.data.setItem('captionColor', 'seagreen');
+        const alpha = source.value.getNode('a');
+        alpha.setAttr({tab_align:'end', caption_color:'^captionColor', detachable:true});
+        await settle();
+        const entry = name => f.tab(name).parentElement;
+        const caption = name => f.tab(name).querySelector('.caption');
+        assert.deepEqual([...element.tabStrip.querySelectorAll('[role=tab]')].map(tab => tab.textContent), ['Alpha', 'Beta', 'Gamma']);
+        assert.equal(entry('Alpha').dataset.tabAlign, 'end');
+        assert.equal(entry('Beta').hasAttribute('data-tab-align'), false);
+        assert.equal(caption('Alpha').style.color, 'seagreen');
+        assert.equal(caption('Beta').style.color, '');
+        assert.equal(window.document.getElementById('a').hasAttribute('caption_color'), false);
+        assert.equal(window.document.getElementById('a').hasAttribute('tabalign'), false);
+        app.data.setItem('captionColor', 'goldenrod');
+        await settle();
+        assert.equal(caption('Alpha').style.color, 'goldenrod');
+        assert.deepEqual(events.map(event => event.topic), ['selected']);
+        f.tab('Alpha').dispatchEvent(new window.KeyboardEvent('keydown', {key:'ArrowRight', bubbles:true}));
+        await settle();
+        assert.equal(app.data.getItem('page'), 'b');
+        f.tab('Beta').dispatchEvent(new window.KeyboardEvent('keydown', {key:'Home', bubbles:true}));
+        await settle();
+        assert.equal(app.data.getItem('page'), 'a');
+        f.tab('Alpha').dispatchEvent(new window.KeyboardEvent('keydown', {key:'Enter', shiftKey:true}));
+        await settle();
+        assert.equal(element.shadowRoot.querySelectorAll('dialog[open]').length, 1);
+        assert.equal(app.data.getItem('page'), 'b');
+        element.shadowRoot.querySelector('[aria-label="Close window"]').click();
+        await settle();
+        assert.equal(app.data.getItem('page'), 'a');
+        assert.equal(entry('Alpha').dataset.tabAlign, 'end');
+        assert.equal(caption('Alpha').style.color, 'goldenrod');
+        app.data.setItem('mode', 'tabBar');
+        await settle();
+        assert.ok(element.shadowRoot.querySelector('gramlot-tab-bar'));
+        assert.equal(entry('Alpha').dataset.tabAlign, 'end');
+        assert.equal(caption('Alpha').style.color, 'goldenrod');
+        alpha.setAttr({tab_align:'start', caption_color:null});
+        await settle();
+        assert.equal(entry('Alpha').hasAttribute('data-tab-align'), false);
+        assert.equal(caption('Alpha').style.color, '');
+        assert.throws(() => alpha.setAttr({tab_align:'center'}), /tab_align|enum|Invalid/i);
+    } finally {
+        app.dispose();
+        window.close();
+    }
+});
+
 test('tab label handles drag, cancellation, dynamic eligibility and Source removal', async () => {
     const f=await fixture(), {app,element,source,window}=f;
     window.HTMLDialogElement.prototype.show=function(){this.open=true;};

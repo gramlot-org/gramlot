@@ -2630,6 +2630,20 @@
             },
             "detachable": {
               "dtype": "B"
+            },
+            "caption_color": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read"
+            },
+            "tab_align": {
+              "dtype": "T",
+              "default": "start",
+              "binding": "read",
+              "enum": [
+                "start",
+                "end"
+              ]
             }
           },
           "sourceContext": true

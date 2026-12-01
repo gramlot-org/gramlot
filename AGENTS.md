@@ -94,7 +94,7 @@ Before changing this repository, read `docs/00-constitution.md`,
   asked what a proposed repository change entails, name the actual change; do not
   seek write authorization if no source change is planned.
 - Never pin or cap first-party Genro/Gramlot dependencies, including through
-  lockfiles. Follow their upstream development/default branch or unconstrained
+  lockfiles, except for the core JavaScript build in `js/package-lock.json` (owner decision, 2026-11-30). Follow their upstream development/default branch or unconstrained
   package releases and refresh them during setup/update. Fix regressions instead
   of silently restoring old pins. This does not change third-party dependency policy.
 - Author applications and examples in Python first. Small local JavaScript

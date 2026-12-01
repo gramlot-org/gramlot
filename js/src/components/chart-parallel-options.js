@@ -16,7 +16,7 @@ export function chartParallelOptions({view,category,fields,seriesOptions}) {
         if(max!==null)axis.max=max;
         return axis;
     });
-    return {backgroundColor:'#ffffff',tooltip:{trigger:'item'},
+    return {tooltip:{trigger:'item'},
         parallel:{left:60,right:60,top:60,bottom:40,parallelAxisDefault:{type:'value',nameLocation:'start',nameGap:20}},
         parallelAxis,
         series:[{type:'parallel',lineStyle:{width:2,opacity:0.7},emphasis:{lineStyle:{width:4,opacity:1}},

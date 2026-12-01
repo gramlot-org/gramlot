@@ -36,7 +36,7 @@ export function chartSankeyOptions({view,category,structure,fields,seriesOptions
     }
     const cycle=sankeyCycle(links);
     if(cycle)throw new TypeError(`Sankey links contain a cycle: ${cycle.join(' → ')}. Remove or reverse one link.`);
-    return {backgroundColor:'#ffffff',tooltip:{trigger:'item'},
+    return {tooltip:{trigger:'item'},
         series:[{id:field,name:chartCaption(seriesOptions,field),type:'sankey',left:20,right:120,top:20,bottom:20,
             emphasis:{focus:'adjacency'},lineStyle:{color:'gradient',curveness:0.5},
             data:[...nodes].map(name=>({name})),links}]};

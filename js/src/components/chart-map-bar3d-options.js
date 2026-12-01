@@ -32,8 +32,8 @@ export function chartMapBar3DOptions({view,category,fields,settings,structure,se
     series.push({id:'map-height-reference',type:'scatter3D',coordinateSystem:'geo3D',geo3DIndex:0,
         silent:true,symbolSize:0,itemStyle:{opacity:0},label:{show:false},tooltip:{show:false},
         data:[[...anchor,min],[...anchor,max]]});
-    return {backgroundColor:'#fff',legend:{type:'scroll',data:fields.map(caption),bottom:8},
-        title:{text:scale==='zero'?'Geographic bars · baseline 0':'Geographic bars · truncated baseline',left:'center',top:8,textStyle:{fontSize:14,color:'#27344b'}},
+    return {legend:{type:'scroll',data:fields.map(caption),bottom:8},
+        title:{text:scale==='zero'?'Geographic bars · baseline 0':'Geographic bars · truncated baseline',left:'center',top:8,textStyle:{fontSize:14}},
         tooltip:{renderMode:'richText',formatter:p=>`${p.name}\n${p.seriesName}: ${Number(p.value[2]).toLocaleString('en-GB',{maximumFractionDigits:2})}`},
         geo3D:{map:mapName,top:35,bottom:45,boxWidth:100,boxHeight:35,regionHeight:0.15,
             itemStyle:{color:'#d9e3eb',borderColor:'#8e9ca9',borderWidth:0.3},label:{show:false},shading:'lambert',

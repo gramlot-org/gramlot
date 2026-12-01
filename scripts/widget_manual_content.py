@@ -140,6 +140,8 @@ Choose `stackContainer` to show one panel without a tab strip, or `tabContainer`
 to expose the selection as tabs. Bind `selectedPage` to a child's unique
 `pageName`, or `selected` to its index. Normal selection preserves Source, editor
 instances and Data. Tabs add titles, `tabPosition`, `tabAlign` and `tabMode`.
+A tab panel can set `caption_color` for its caption and `tab_align="end"` to put its tab at
+the end of the strip; keys and selection keep the Source order.
 Selection publications use the same contract for clicks, keyboard and Data-driven
 changes. A closable direct panel may provide synchronous Boolean `onClose`:
 false vetoes the close. An accepted close removes the panel Source, keeps its
@@ -563,6 +565,21 @@ A gridId links the chart to an existing grid view, so filtering remains the grid
 Only supported types are offered. uPlot requires numeric X values. Engine changes recreate the
 external engine, not the Data. Playback uses prepared calendar snapshots with stable domains;
 previous and empty policies distinguish missing periods. Disposal stops playback and subscriptions.
+
+### Legend and colours
+
+The legend shows by default. Set `legend` to false to remove it, for example for one series.
+With uPlot the plot then takes the full height of the chart. The chart reads its colours from the
+theme tokens at each draw: `--gramlot-surface` for the background, `--gramlot-ink` for the text,
+`--gramlot-text-secondary` for the axes and `--gramlot-border` for the grid. A page without these
+tokens draws a white background with dark text.
+
+### Axes
+
+The X and Y axes show by default. Set `axes` to false to remove them, for example for a small
+signal chart. Each engine then draws no axis titles, tick labels, ticks or grid, and the plot takes
+the whole area of the chart. A visible legend keeps its space. The parameter applies to the X and Y
+axes of two-dimensional charts. Three-dimensional charts, maps, radar and parallel charts keep their axes.
 
 ### Geography
 

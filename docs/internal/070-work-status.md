@@ -22568,3 +22568,52 @@ and the developer manual loaded inside the local Python workspace.
 ### 2650 · Gallery readouts (2026-11-30)
 
 Tree row actions and grouped gallery readouts use native labels and formlets in the three sources. The Python Docker Tree lesson was exercised at 1200 and 390 CSS pixels, including row selection and an action on another row. The welcome page keeps its static gallery descriptions as a description list.
+
+<a id="gc-070-2655"></a>
+### 2655 · Clean JavaScript runtime build (2026-11-30)
+
+Gramlot #120: the owner approved a lockfile solely for the core JavaScript build.
+A fresh clone with no generator or runtime dependencies installed produced
+`js/dist/gramlot.js` with `npm ci && npm run build` in `js/`.
+The lock resolves TYTX 0.16.4 and installs the repository's collection generator
+as a local development dependency. Documentation CI uses the same commands.
+
+<a id="gc-070-2660"></a>
+### 2660 · chartView legend and theme colours (2026-12-01)
+
+Gramlot #132: chartView has the parameter `legend` (boolean, default true, read binding).
+With `legend` false, uPlot, ECharts, Plotly and Vega draw no legend.
+uPlot then gives the plot the full height of the chart.
+The four engines read the chart colours from the theme tokens at each draw:
+`--gramlot-surface`, `--gramlot-ink`, `--gramlot-text-secondary` and `--gramlot-border`.
+A page without these tokens keeps a white background with dark text.
+Verified: the chart tests, the Python suite, the widget reference check, Sphinx `-W`
+and `check_public_docs.py`. A browser check on a dark page showed the four engines with
+legend true and false, with no console errors. Open: release, then `legend: false` in the
+synthesizer lesson of gramlot-examples.
+
+<a id="gc-070-2661"></a>
+### 2661 · chartView axes (2026-12-01)
+
+Gramlot #135: chartView has the parameter `axes` (boolean, default true, read binding).
+With `axes` false, uPlot, ECharts, Plotly and Vega draw no axis titles, tick labels, ticks or grid.
+The plot then takes the whole area of the chart. A visible legend keeps its space.
+The parameter applies to the X and Y axes of two-dimensional charts.
+Three-dimensional charts, maps, radar and parallel charts keep their axes.
+Verified: the chart tests, the Python suite, the widget reference check, Sphinx `-W`
+and `check_public_docs.py`. Open: release, then `axes: false` in the synthesizer lesson
+of gramlot-examples.
+
+<a id="gc-070-2662"></a>
+### 2662 · Tab caption colour and end tabs (2026-12-01)
+
+Gramlot #139: the panes of tabContainer have two child parameters.
+`caption_color` (text, read binding) is the colour of the tab caption, like `badge_color` for the badge.
+`tab_align` (`start` or `end`, default `start`, read binding) with `end` puts the tab at the end of the strip,
+after a flexible space. CSS `order` and an automatic margin move the end tabs; the DOM keeps the Source order.
+Keyboard navigation, the overflow menu and the selection after a close follow the Source order.
+In `tabMode="tabBar"` a drag moves a tab only among the tabs of its own group.
+Verified: the selected-container tests, the Python suite, the widget reference check, Sphinx `-W`
+and `check_public_docs.py`. A Chromium check showed the end tabs at the end of horizontal and vertical
+strips in the three modes, the drag limit and a detach and dock. Open: release, then the shared
+Logic and CSS tabs of the gallery Code tab in gramlot-examples.

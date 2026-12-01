@@ -70,11 +70,11 @@ export class PlotlyAdapter {
     render_pie(context) { return this.#radial(context,false); }
     render_donut(context) { return this.#radial(context,true); }
     render_scatter(context) { return this.#cartesian(context,{type:'scatter',points:true}); }
-    render_line3D(context) { return plotlySpatial(context,'line3D',this.#layout()); }
-    render_scatter3D(context) { return plotlySpatial(context,'scatter3D',this.#layout()); }
-    render_surface(context) { return plotlySpatial(context,'surface',this.#layout()); }
-    render_map(context) { return plotlyMap(context,this.#layout()); }
-    #cartesian({view,category,fields,settings,domains},{type,area=false,stacked=false,horizontal=false,points=false}) {
+    render_line3D(context) { return plotlySpatial(context,'line3D',this.#layout(context)); }
+    render_scatter3D(context) { return plotlySpatial(context,'scatter3D',this.#layout(context)); }
+    render_surface(context) { return plotlySpatial(context,'surface',this.#layout(context)); }
+    render_map(context) { return plotlyMap(context,this.#layout(context)); }
+    #cartesian({view,category,fields,settings,domains,legend,axes,theme},{type,area=false,stacked=false,horizontal=false,points=false}) {
         const {source,kind}=chartData(view,category,fields,domains?.dimension);
         if(points&&!['value','time'].includes(kind))throw new TypeError('Scatter needs a numeric or date dimension. Choose another column.');
         if(stacked&&new Set(settings.map(option=>option.axis)).size>1)throw new TypeError('Stacked series need the same scale. Assign all selected measures to the same axis.');
@@ -84,14 +84,19 @@ export class PlotlyAdapter {
         if(stacked&&area&&source.some(row=>row.slice(1).some(value=>value<0)))
             throw new TypeError('Plotly stacked areas do not implement separate positive/negative stacks. Choose another type or engine. Configuration retained.');
         const coordinates=source.map(row=>kind==='time'?new Date(row[0]).toISOString():row[0]);
-        const layout=this.#layout(),dimension=horizontal?'y':'x',measure=horizontal?'x':'y';
+        const layout=this.#layout({legend,theme}),dimension=horizontal?'y':'x',measure=horizontal?'x':'y';
         layout.barmode=stacked?'relative':'group';
-        layout[dimension+'axis']={type:kind==='time'&&!horizontal?'date':kind==='category'||type==='bar'?'category':'linear',automargin:true};
+        layout[dimension+'axis']={type:kind==='time'&&!horizontal?'date':kind==='category'||type==='bar'?'category':'linear',automargin:true,...this.#axisColors(theme)};
         for(const [index,side] of ['left','right'].entries()) {
             layout[measure+'axis'+(index?'2':'')]={side:horizontal?(index?'top':'bottom'):side,
                 visible:settings.some(s=>s.axis===side),automargin:true,
                 title:{text:fields.filter((_,i)=>settings[i].axis===side).join(', ')},
-                ...(index?{overlaying:measure}:{}),rangemode:'tozero'};
+                ...(index?{overlaying:measure}:{}),rangemode:'tozero',...this.#axisColors(theme)};
+        }
+        if(!axes) {
+            // A hidden axis draws no title, tick labels, ticks or grid; the plot keeps only the space of a legend.
+            for(const key of [dimension+'axis',measure+'axis',measure+'axis2'])layout[key].visible=false;
+            layout.margin={l:0,r:0,t:0,b:legend?75:0};
         }
         if(domains){
             const axis=layout[dimension+'axis'];
@@ -109,20 +114,21 @@ export class PlotlyAdapter {
                 :{orientation:horizontal?'h':'v',...(stacked?{}:{offsetgroup:field}),alignmentgroup:'measures'})}));
         return {data,layout};
     }
-    #radial({view,category,fields,domains},donut) {
+    #radial({view,category,fields,domains,legend,theme},donut) {
         const {source,kind}=chartData(view,category,fields,domains?.dimension);
         const labels=source.map(row=>kind==='time'?new Date(row[0]).toISOString().slice(0,10):String(row[0]));
         if(new Set(labels).size!==source.length)
             throw new TypeError('Plotly pie/donut requires distinct category labels. Prepare the store upstream or choose another engine. Configuration retained.');
         if(source.some(row=>row[1]<0))throw new TypeError('Pie and donut require nonnegative values. Configuration retained.');
-        return {layout:this.#layout(),data:fields.map(field=>({type:'pie',name:field,sort:false,hole:donut?0.5:0,
+        return {layout:this.#layout({legend,theme}),data:fields.map(field=>({type:'pie',name:field,sort:false,hole:donut?0.5:0,
             labels,...(domains?{marker:{colors:labels.map(label=>chartPalette[domains.labels.indexOf(label)%chartPalette.length])}}:{}),
             values:source.map(row=>row[1]),textposition:'inside',textinfo:'label+percent',automargin:true}))};
     }
-    #layout() {
-        return {paper_bgcolor:'#fff',plot_bgcolor:'#fff',font:{color:'#333'},showlegend:true,
+    #layout({legend,theme}) {
+        return {paper_bgcolor:theme.background,plot_bgcolor:theme.background,font:{color:theme.text},showlegend:legend,
             margin:{l:70,r:70,t:40,b:75},legend:{orientation:'h',y:-0.18,x:0},autosize:true};
     }
+    #axisColors(theme) { return {linecolor:theme.axis,tickcolor:theme.axis,gridcolor:theme.grid,zerolinecolor:theme.grid}; }
     resize() {
         if(this.#disposed||!this.#drawn)return;
         // Serialize resize with react, and do not enqueue another resize from its own observer callback.

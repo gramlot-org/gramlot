@@ -19,7 +19,9 @@ async def prepare_selection_trial(server, text, *, owner, identity):
     request = _parse_request(text)
     if request['contentType'] != 'data':
         raise InvalidRequest('Selection trials require a data endpoint')
-    result = await server._run(request, owner, identity)
+    # _run writes response extras (icons of a source) into the envelope, as in GramlotServer.call.
+    response = {'id': request['id'], 'contentType': request['contentType']}
+    result = await server._run(request, owner, identity, response)
     if not isinstance(result, SelectionTrialRows):
         raise InvalidRequest('Endpoint did not return SelectionTrialRows')
     return request['id'], result

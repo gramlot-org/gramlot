@@ -5786,3 +5786,15 @@ confirmed “ok implementimao in modo che entri nella 4”. Implement the common
 icon resolver and slot projection in Gramlot, migrate maintained examples and
 paired documentation, and verify bindings. This authorizes local 0.4 development,
 not publication or a framework release.
+
+## Owner decision · 2026-11-30 · Core JavaScript build lockfile
+
+For the core JavaScript build, commit `js/package-lock.json` and verify the
+runtime from a clean checkout with `npm ci && npm run build` in `js/`.
+This supersedes the first-party lockfile restriction in §12 and amendments
+11.34–11.35 solely for that file. Dependency declarations and all other
+projects retain their existing version policy. Update this lockfile when
+refreshing dependencies and verify the build before merging.
+
+Owner confirmation for Gramlot #120: “Sì, confermo l’eccezione solo per il
+lockfile della build JavaScript del core.”

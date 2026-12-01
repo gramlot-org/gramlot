@@ -299,6 +299,7 @@ Collection: charts. Engine adapter rendering the original rows and observing con
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField, chartType, captionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `valueFields` | `{"binding":"read","dtype":"T","nullable":true}` |
@@ -1786,6 +1787,8 @@ Child parameters projected by the parent:
 | `title` | `{"default":"","dtype":"T","required":true}` |
 | `onClose` | `{"inline":[]}` |
 | `detachable` | `{"dtype":"B"}` |
+| `caption_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `tab_align` | `{"binding":"read","default":"start","dtype":"T","enum":["start","end"]}` |
 
 <a id="gc-345-405"></a>
 <a id="gc-345-traypane"></a>
@@ -2365,6 +2368,7 @@ Collection: charts. Compares values across categories with vertical bars. chartV
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2407,6 +2411,7 @@ Collection: charts. Shows how values change along an ordered category, such as t
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2449,6 +2454,7 @@ Collection: charts. Shows how values change along an ordered category, filling t
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2491,6 +2497,7 @@ Collection: charts. Shows the parts of a total for each category, with the measu
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2533,6 +2540,7 @@ Collection: charts. Shows the parts of a total along an ordered category, with t
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2575,6 +2583,7 @@ Collection: charts. Compares values across categories with horizontal bars; suit
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2617,6 +2626,7 @@ Collection: charts. Shows the share of each category in a total. chartView with 
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2659,6 +2669,7 @@ Collection: charts. Shows the share of each category in a total, as a ring. char
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2701,6 +2712,7 @@ Collection: charts. Shows each row as a point, to reveal relations and clusters.
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2743,6 +2755,7 @@ Collection: charts. Shows a value for each pair of two dimensions as 3D columns.
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -2785,6 +2798,7 @@ Collection: charts. Shows values along two dimensions as lines in 3D space. char
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -2827,6 +2841,7 @@ Collection: charts. Shows each row as a point in 3D space. chartView with chartT
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -2869,6 +2884,7 @@ Collection: charts. Shows a measured surface over a grid of two numeric dimensio
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -2911,6 +2927,7 @@ Collection: charts. Colours each territory of a GeoJSON map by one measure. char
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, captionField` | `{"binding":"read","dtype":"T","required":true}` |
 | `mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -2953,6 +2970,7 @@ Collection: charts. Raises 3D columns on the territories of a GeoJSON map. chart
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -2995,6 +3013,7 @@ Collection: charts. Draws the territories of a GeoJSON map in 3D, one map per me
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3037,6 +3056,7 @@ Collection: charts. Draws paths of coordinates on a 3D map. chartView with chart
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `geometryField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -3079,6 +3099,7 @@ Collection: charts. Draws polygons of coordinates as 3D shapes. chartView with c
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `geometryField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -3121,6 +3142,7 @@ Collection: charts. Shows how a quantity shrinks through ordered stages. chartVi
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3163,6 +3185,7 @@ Collection: charts. Compares items on several measures; each measure is an axis,
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3205,6 +3228,7 @@ Collection: charts. Compares rows on several measures; each measure is a vertica
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3247,6 +3271,7 @@ Collection: charts. Colours each cell of a grid of two categories by one measure
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -3289,6 +3314,7 @@ Collection: charts. Shows flows between nodes; the width of each link is its val
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
@@ -3331,6 +3357,7 @@ Collection: charts. Shows the open, high, low and close of each period, as used 
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, open, high, low, close` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3373,6 +3400,7 @@ Collection: charts. Shows the spread of each group with five statistics: minimum
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, min, q1, median, q3, max` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3415,6 +3443,7 @@ Collection: charts. Shows a hierarchy as nested rectangles whose area is the val
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
@@ -3457,6 +3486,7 @@ Collection: charts. Shows a hierarchy as rings; the angle of each sector is the 
 | `timeValue, geoJSON` | `{"binding":"read","dtype":"X","nullable":true}` |
 | `timeStep` | `{"binding":"read","default":"month","dtype":"T"}` |
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
+| `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
