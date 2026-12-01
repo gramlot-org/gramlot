@@ -107,6 +107,17 @@ export function createHtmlEditor(host) {
     });
     editor.events.on('blur',()=>host.editorBlurred());
     editor.events.on('changeStack',history);
+    // Jodit's backspace cases take a comment with text as a neighbor and put the cursor in it (#169).
+    // The history marker is out of the body while the cases run, and it is the first body node again after them.
+    let detachedMarker=null;
+    editor.events.on('backSpaceBeforeCases',()=>{
+        const first=editor.editor.firstChild;
+        if(first?.nodeType===8&&documents.has(`<!--${first.data}-->`)){detachedMarker=first;first.remove();}
+    });
+    editor.events.on('backSpaceAfterDelete',()=>{
+        if(!detachedMarker)return;
+        editor.editor.prepend(detachedMarker);detachedMarker=null;
+    });
     const resize=new window.ResizeObserver(entries=>{
         if(!disposed && entries.some(entry=>entry.contentRect.width>0 && entry.contentRect.height>0)) editor.events.fire('resize');
     });
