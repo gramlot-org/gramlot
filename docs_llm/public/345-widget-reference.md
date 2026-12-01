@@ -1787,6 +1787,8 @@ Child parameters projected by the parent:
 | `title` | `{"default":"","dtype":"T","required":true}` |
 | `onClose` | `{"inline":[]}` |
 | `detachable` | `{"dtype":"B"}` |
+| `caption_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `tab_align` | `{"binding":"read","default":"start","dtype":"T","enum":["start","end"]}` |
 
 <a id="gc-345-405"></a>
 <a id="gc-345-traypane"></a>

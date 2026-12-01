@@ -45,6 +45,8 @@ Choose `stackContainer` to show one panel without a tab strip, or `tabContainer`
 to expose the selection as tabs. Bind `selectedPage` to a child's unique
 `pageName`, or `selected` to its index. Normal selection preserves Source, editor
 instances and Data. Tabs add titles, `tabPosition`, `tabAlign` and `tabMode`.
+A tab panel can set `caption_color` for its caption and `tab_align="end"` to put its tab at
+the end of the strip; keys and selection keep the Source order.
 Selection publications use the same contract for clicks, keyboard and Data-driven
 changes. A closable direct panel may provide synchronous Boolean `onClose`:
 false vetoes the close. An accepted close removes the panel Source, keeps its
@@ -447,6 +449,8 @@ Parameters projected by this parent from its children:
 | `title` | `{"default": "", "dtype": "T", "required": true}` |
 | `onClose` | `{"inline": []}` |
 | `detachable` | `{"dtype": "B"}` |
+| `caption_color` | `{"binding": "read", "dtype": "T", "nullable": true}` |
+| `tab_align` | `{"binding": "read", "default": "start", "dtype": "T", "enum": ["start", "end"]}` |
 
 <a id="gc-420-405"></a>
 <a id="gc-420-traypane"></a>

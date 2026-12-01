@@ -207,7 +207,9 @@ function TabBar(HTMLElement) {
             const outside = outsideTabStrip(this, vertical, event);
             const rect = strip.getBoundingClientRect();
             const point = vertical ? event.clientY - rect.top : event.clientX - rect.left;
-            const tabs = [...strip.children].filter(tab => !tab.hidden && !tab.inert && !tab.hasAttribute('data-overflow'));
+            // A tab moves only among the tabs of its own tab_align group: CSS order keeps the groups apart.
+            const tabs = [...strip.children].filter(tab => !tab.hidden && !tab.inert && !tab.hasAttribute('data-overflow')
+                && tab.dataset.tabAlign === entry.dataset.tabAlign);
             // Offsets describe the committed slots even while their contents slide into the proposed order.
             const before = tabs.find(tab => tab !== entry && point < (vertical
                 ? tab.offsetTop + tab.offsetHeight / 2 : tab.offsetLeft + tab.offsetWidth / 2));

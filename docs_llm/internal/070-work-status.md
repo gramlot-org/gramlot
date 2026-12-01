@@ -21478,3 +21478,17 @@ Three-dimensional charts, maps, radar and parallel charts keep their axes.
 Verified: the chart tests, the Python suite, the widget reference check, Sphinx `-W`
 and `check_public_docs.py`. Open: release, then `axes: false` in the synthesizer lesson
 of gramlot-examples.
+
+<a id="gc-070-2662"></a>
+### 2662 · Tab caption colour and end tabs (2026-12-01)
+
+Gramlot #139: the panes of tabContainer have two child parameters.
+`caption_color` (text, read binding) is the colour of the tab caption, like `badge_color` for the badge.
+`tab_align` (`start` or `end`, default `start`, read binding) with `end` puts the tab at the end of the strip,
+after a flexible space. CSS `order` and an automatic margin move the end tabs; the DOM keeps the Source order.
+Keyboard navigation, the overflow menu and the selection after a close follow the Source order.
+In `tabMode="tabBar"` a drag moves a tab only among the tabs of its own group.
+Verified: the selected-container tests, the Python suite, the widget reference check, Sphinx `-W`
+and `check_public_docs.py`. A Chromium check showed the end tabs at the end of horizontal and vertical
+strips in the three modes, the drag limit and a detach and dock. Open: release, then the shared
+Logic and CSS tabs of the gallery Code tab in gramlot-examples.
