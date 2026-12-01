@@ -1,5 +1,6 @@
 import {chartPalette} from '../chart-domains.js';
 import {chartData} from '../chart-data.js';
+import {chartCaption} from '../chart-type-data.js';
 import {loadLibrary} from '../../libraries.js';
 
 let loading,Vega;
@@ -32,7 +33,7 @@ export class VegaAdapter {
     }
     render_bar(context) { return this.#cartesian(context,true); }
     render_line(context) { return this.#cartesian(context,false); }
-    #cartesian({view,category,fields,settings,domains,legend,axes,theme},bar) {
+    #cartesian({view,category,fields,settings,seriesOptions,domains,legend,axes,theme},bar) {
         const {source,kind}=chartData(view,category,fields,domains?.dimension);
         const band=bar&&kind!=='time';
         const spec=this.#spec(theme);
@@ -46,9 +47,12 @@ export class VegaAdapter {
             const indexes=fields.map((_,i)=>i).filter(i=>settings[i].axis===side);
             if(!indexes.length)continue;
             spec.scales.push({name:side,type:'linear',domain:domains?domains.axes[side]:{fields:indexes.map(i=>({data:`series${i}`,field:'y'}))},range:'height',zero:true,nice:true});
-            spec.axes.push({orient:side,scale:side,grid:side==='left',title:indexes.map(i=>fields[i]).join(', '),format:'~s'});
+            spec.axes.push({orient:side,scale:side,grid:side==='left',title:indexes.map(i=>chartCaption(seriesOptions,fields[i])).join(', '),format:'~s'});
         }
-        spec.legends=legend?[{fill:'color',orient:'bottom',direction:'horizontal',title:null}]:[];
+        // The color domain keeps the field, so two measures with the same caption stay apart; the label shows the caption.
+        const captions=Object.fromEntries(fields.map(field=>[field,chartCaption(seriesOptions,field)]));
+        spec.legends=legend?[{fill:'color',orient:'bottom',direction:'horizontal',title:null,
+            encode:{labels:{update:{text:{signal:`${JSON.stringify(captions)}[datum.value]`}}}}}]:[];
         // Without axes the marks take the whole area of the chart.
         if(!axes){spec.axes=[];spec.padding=0;}
         if(bar)spec.signals=[{name:'groupWidth',update:band?"bandwidth('x')":"min(60, width / max(1, length(data('rows'))) * 0.7)"}];

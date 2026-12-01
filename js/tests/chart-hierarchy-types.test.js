@@ -107,3 +107,23 @@ test('chartContext rejects a second measure for both types',()=>{
         assert.deepEqual(chartContext(view(new Bag()),config,options).fields,['amount']);
     }
 });
+
+// Issue #143: the sunburst label has a level default and takes the `label` Bag of seriesOptions.
+test('sunburst labels are level labels on wide sectors, truncated, by default',()=>{
+    const option=build('sunburst',context(sample()));
+    assert.deepEqual(option.series[0].label,{rotate:0,minAngle:24,overflow:'truncate',width:96});
+    assert.equal(option.tooltip.formatter,'{b}: {c}');
+});
+
+test('sunburst seriesOptions label is merged over the default label',()=>{
+    const options=new Bag({amount:new Bag({caption:'Amount',axis:'left',color:'#336699',
+        label:new Bag({rotate:'radial',width:160})})});
+    const option=build('sunburst',{...context(sample()),seriesOptions:options});
+    assert.deepEqual(option.series[0].label,{rotate:'radial',minAngle:24,overflow:'truncate',width:160});
+    assert.ok(draw(option).includes('<svg'));
+});
+
+test('sunburst seriesOptions label that is not a Bag is an error',()=>{
+    const options=new Bag({amount:new Bag({caption:'Amount',axis:'left',color:'#336699',label:'radial'})});
+    assert.throws(()=>build('sunburst',{...context(sample()),seriesOptions:options}),/seriesOptions\.amount\.label requires a Bag/);
+});
