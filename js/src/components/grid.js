@@ -22,6 +22,18 @@ import {gridSearch} from './grid-search.js';
 import {SearchBox} from './grid-search-box.js';
 import structureGrammar from './grid-grammar.json' with {type: 'json'};
 
+// Built-in texts by language of the page locale; English when the language has none.
+const TEXTS = {
+    en: {empty:'No rows', reorder:'Drag to reorder',
+        sort:'Click: ascending / descending · Shift-click: add or reverse this column without changing the others · Numbers show sort priority · Drag to reorder',
+        resizeColumn:'Drag to resize · Arrow keys adjust width',
+        resizeRow:'Drag to resize row · Double-click or Home resets · Arrow keys adjust height', deleteRow:'Delete row'},
+    it: {empty:'Nessuna riga', reorder:'Trascina per riordinare',
+        sort:'Clic: crescente / decrescente · Maiusc-clic: aggiunge o inverte questa colonna senza cambiare le altre · I numeri indicano la priorità di ordinamento · Trascina per riordinare',
+        resizeColumn:'Trascina per ridimensionare · Le frecce regolano la larghezza',
+        resizeRow:'Trascina per ridimensionare la riga · Doppio clic o Home ripristina · Le frecce regolano l\u2019altezza', deleteRow:'Cancella riga'},
+};
+
 /** First grid: explicit Bag row representation and a separately observable Data struct. */
 export const Grid = defineComponent({
     name: 'grid', tag: 'gramlot-grid', base: Container, sourceContext: true, subTags: 'struct,div',
@@ -32,6 +44,7 @@ export const Grid = defineComponent({
         storepath: {dtype: 'T'}, structpath: {dtype: 'T'}, rowMode: {dtype: 'T'},
         delrow: {dtype:'T', nullable:true, default:null},
         delrow_label: {dtype:'T', nullable:true, default:null, binding:'read'},
+        emptyText: {dtype:'T', nullable:true, default:null, binding:'read'},
         rowHeaders: {dtype:'B', default:false, binding:'read'},
         footer: {dtype:['B','T'], default:false, binding:'read'},
         selectionMode: {dtype:'T', default:'multi', binding:'read'},
@@ -254,6 +267,11 @@ export const Grid = defineComponent({
                 const width = `${gutter}px`;
                 if (this.control.style.getPropertyValue('--grid-scrollbar-width') !== width) {
                     this.control.style.setProperty('--grid-scrollbar-width', width);
+                }
+                // clientWidth rounds a fractional width; a box wider than the real width adds a horizontal scrollbar.
+                const visible = `${Math.floor(this.#bodyViewport.getBoundingClientRect().width) - gutter}px`;
+                if (this.control.style.getPropertyValue('--grid-viewport-width') !== visible) {
+                    this.control.style.setProperty('--grid-viewport-width', visible);
                 }
                 this.#sizeRowHeader();
                 for (const handle of this.#head.querySelectorAll('.column-resize')) {
@@ -692,7 +710,7 @@ export const Grid = defineComponent({
                     cell.dataset.field = column.field;
                     cell.draggable = true; cell.tabIndex = 0;
                     cell.setAttribute('aria-label', column.title ?? column.name);
-                    cell.title = column.check ? (column.title ?? column.name) + ' · Drag to reorder' : 'Click: ascending / descending · Shift-click: add or reverse this column without changing the others · Numbers show sort priority · Drag to reorder';
+                    cell.title = column.check ? `${column.title ?? column.name} · ${this.#texts().reorder}` : this.#texts().sort;
                     const indicator = doc.createElementNS(SVG_NS, 'svg');
                     indicator.classList.add('sort-indicator'); indicator.setAttribute('viewBox', '0 0 16 16');
                     indicator.setAttribute('aria-hidden', 'true');
@@ -705,7 +723,7 @@ export const Grid = defineComponent({
                     handle.setAttribute('aria-orientation', 'vertical');
                     handle.setAttribute('aria-valuemin', '40');
                     handle.setAttribute('aria-label', `Resize ${column.name}`);
-                    handle.title = 'Drag to resize · Arrow keys adjust width';
+                    handle.title = this.#texts().resizeColumn;
                     cell.append(handle);
                 }
                 return cell;
@@ -724,7 +742,7 @@ export const Grid = defineComponent({
                 handle.className = 'column-resize'; handle.tabIndex = 0;
                 handle.setAttribute('role', 'separator'); handle.setAttribute('aria-orientation', 'vertical');
                 handle.setAttribute('aria-label', 'Resize row numbers');
-                handle.title = 'Drag to resize · Arrow keys adjust width';
+                handle.title = this.#texts().resizeColumn;
                 corner.append(probe, handle); top.append(corner);
             }
             let index = 0;
@@ -787,7 +805,11 @@ export const Grid = defineComponent({
         }
 
         #deleteCaption() {
-            return this.parameters.delrow_label ?? (this.#context.locale.split('-')[0].toLowerCase() === 'it' ? 'Cancella riga' : 'Delete row');
+            return this.parameters.delrow_label ?? this.#texts().deleteRow;
+        }
+        #texts() {
+            const language = this.#context.locale.split('-')[0].toLowerCase();
+            return TEXTS[language] ?? TEXTS.en;
         }
 
         #renderRowAction(tr, label, columnCount) {
@@ -854,7 +876,7 @@ export const Grid = defineComponent({
                             handle.className = 'row-height-handle'; handle.tabIndex = 0;
                             handle.setAttribute('role', 'separator');
                             handle.setAttribute('aria-orientation', 'horizontal');
-                            handle.title = 'Drag to resize row · Double-click or Home resets · Arrow keys adjust height';
+                            handle.title = this.#texts().resizeRow;
                             heading.append(handle);
                         }
                         handle.setAttribute('aria-label', `Resize row ${start + keep.size + 1}`);
@@ -881,7 +903,7 @@ export const Grid = defineComponent({
                     if (capped) content.tabIndex = 0; else content.removeAttribute('tabindex');
                     td.style.textAlign = column.align;
                     td.style.whiteSpace = column.white_space ?? '';
-                    td.style.overflowWrap = column.white_space === 'pre-wrap' || column.white_space === 'normal' ? 'anywhere' : '';
+                    td.style.overflowWrap = column.white_space === 'pre-wrap' || column.white_space === 'normal' ? 'break-word' : '';
                     td.setAttribute('aria-colindex', String(index + 1 + offset));
                     td.classList.toggle('numeric', ['L', 'R', 'N'].includes(column.dtype));
                     if (tr.cells[index + offset] !== td) tr.insertBefore(td, tr.cells[index + offset] ?? null);
@@ -902,7 +924,11 @@ export const Grid = defineComponent({
                 const tr = this.ownerDocument.createElement('tr'), td = this.ownerDocument.createElement('td');
                 tr.setAttribute('role', 'row'); tr.setAttribute('aria-rowindex', String(this.#headerRows + 1));
                 td.setAttribute('role', 'cell'); td.setAttribute('aria-colspan', String(this.#columnCount(columns)));
-                td.className = 'empty'; td.colSpan = this.#columnCount(columns); td.textContent = 'No rows'; tr.append(td); this.#body.append(tr);
+                td.className = 'empty'; td.colSpan = this.#columnCount(columns);
+                // The text box has the visible width and stays at the left edge, so the text is centred on what the user sees.
+                const text = this.ownerDocument.createElement('div');
+                text.className = 'empty-text'; text.textContent = this.parameters.emptyText ?? this.#texts().empty;
+                td.append(text); tr.append(td); this.#body.append(tr);
             }
         }
         #renderCells(row, cells, node) {

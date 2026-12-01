@@ -459,7 +459,7 @@ Collection: grid. Virtualized Bag rows with a declarative column structure; data
 | `sortRequest` | `{"binding":"write","default":"","dtype":"T"}` |
 | `storepath, structpath, rowMode` | `{"dtype":"T"}` |
 | `delrow` | `{"default":null,"dtype":"T","nullable":true}` |
-| `delrow_label` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `delrow_label, emptyText` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 | `footer` | `{"binding":"read","default":false,"dtype":["B","T"]}` |
 | `selectionMode` | `{"binding":"read","default":"multi","dtype":"T"}` |
 | `selectedId, selectedLabel, selectedRowidx` | `{"binding":"write","default":null,"dtype":"T","nullable":true}` |

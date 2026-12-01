@@ -413,6 +413,12 @@
               "dtype": "T",
               "nullable": true
             },
+            "emptyText": {
+              "binding": "read",
+              "default": null,
+              "dtype": "T",
+              "nullable": true
+            },
             "filter": {
               "annotation": {
                 "kind": "type",
@@ -774,6 +780,26 @@
             "has_default": true,
             "kind": "keyword_only",
             "name": "delrow_label",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "T",
+                  "kind": "dtype"
+                },
+                {
+                  "dtype": "NN",
+                  "kind": "dtype"
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "emptyText",
             "role": "attribute"
           },
           {

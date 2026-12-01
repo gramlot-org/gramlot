@@ -253,6 +253,26 @@
             "default": null
           },
           {
+            "name": "emptyText",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "rowHeaders",
             "kind": "keyword_only",
             "role": "attribute",
@@ -693,6 +713,12 @@
               "default": null
             },
             "delrow_label": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "emptyText": {
               "dtype": "T",
               "nullable": true,
               "default": null,

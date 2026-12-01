@@ -321,6 +321,7 @@
 /* Resident Bag grid: shared palette and theme density. */
 :root {
     --gramlot-grid-background: var(--gramlot-surface);
+    --gramlot-grid-empty-background: var(--gramlot-surface-subtle);
     --gramlot-grid-color: var(--gramlot-ink);
     --gramlot-grid-border-color: var(--gramlot-border);
     --gramlot-grid-header-background: light-dark(#e5e7eb, #373b42);
