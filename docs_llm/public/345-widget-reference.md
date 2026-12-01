@@ -452,7 +452,7 @@ Collection: grid. Virtualized Bag rows with a declarative column structure; data
 
 | Parameters | Contract |
 | --- | --- |
-| `columnFilters, loading, rowHeaders, rowResize, selfDragRows` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `columnFilters, loading, autoHeight, rowHeaders, rowResize, selfDragRows` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `setFilter, sortedBy` | `{"binding":"read","default":"","dtype":"T"}` |
 | `windowInfo` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
 | `viewport, selectedPkeys, selectedNodes, selectedRowData` | `{"binding":"write","default":null,"dtype":"X","nullable":true}` |

@@ -261,4 +261,9 @@ th:has(.column-filter){padding-inline-end:28px}
         text-overflow: ellipsis;
         text-align: center;
     }
+    /* autoHeight: the rows give the height. A max_height style or the enclosing pane caps it; then the body scrolls. */
+    :host([data-auto-height]) { display: flex; flex-direction: column; block-size: auto !important; max-block-size: 100%; }
+    :host([data-auto-height]) .control-box { flex: 0 1 auto; block-size: auto; box-sizing: border-box; }
+    :host([data-auto-height]) .body-frame { flex: 0 1 auto; }
+    :host([data-auto-height]) .body-viewport { min-block-size: var(--gramlot-grid-row-height, 2rem); }
 `;
