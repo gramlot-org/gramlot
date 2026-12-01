@@ -9,6 +9,7 @@ import inputs from '../src/components/inputs.js';
 import layout from '../src/components/layout.js';
 import {undo, undoDepth} from '@codemirror/commands';
 import {EditorState, StateField, StateEffect} from '@codemirror/state';
+import {foldable, syntaxTree} from '@codemirror/language';
 
 const {window} = new JSDOM('<body></body>', {pretendToBeVisual:true});
 for (const name of ['window','document','MutationObserver','Window','HTMLElement','Node','getComputedStyle']) globalThis[name] = window[name];
@@ -108,6 +109,18 @@ test('all declared languages reconfigure in place and diagnostics can be cleared
     host.setDiagnostics([{from:0,to:3,severity:'error',message:'Example diagnostic'}]);
     host.revealPosition(3); assert.equal(view.state.selection.main.head,3);
     host.setDiagnostics([]); host.remove();
+});
+
+test('yaml parses a document and folds a nested mapping',async () => {
+    const {app,host}=fixture((root,app)=>{
+        app.data.setItem('document.content','metadata:\n  name: web\n  labels:\n    app: web\nkind: Pod\n');
+        base(root,{language:'yaml'});
+    });
+    await host.ready; const {state}=host.editor.view;
+    assert.equal(syntaxTree(state).topNode.name,'Stream');
+    const first=state.doc.line(1);
+    assert.deepEqual(foldable(state,first.from,first.to),{from:first.to,to:state.doc.line(4).to});
+    host.remove(); app.dispose();
 });
 
 test('live false commits on leaving editor; native contenteditable events do not double-write',async () => {
