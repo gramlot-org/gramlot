@@ -27,11 +27,13 @@ const TEXTS = {
     en: {empty:'No rows', reorder:'Drag to reorder',
         sort:'Click: ascending / descending · Shift-click: add or reverse this column without changing the others · Numbers show sort priority · Drag to reorder',
         resizeColumn:'Drag to resize · Arrow keys adjust width',
-        resizeRow:'Drag to resize row · Double-click or Home resets · Arrow keys adjust height', deleteRow:'Delete row'},
+        resizeRow:'Drag to resize row · Double-click or Home resets · Arrow keys adjust height', deleteRow:'Delete row',
+        checkAll:'Check or uncheck all rows'},
     it: {empty:'Nessuna riga', reorder:'Trascina per riordinare',
         sort:'Clic: crescente / decrescente · Maiusc-clic: aggiunge o inverte questa colonna senza cambiare le altre · I numeri indicano la priorità di ordinamento · Trascina per riordinare',
         resizeColumn:'Trascina per ridimensionare · Le frecce regolano la larghezza',
-        resizeRow:'Trascina per ridimensionare la riga · Doppio clic o Home ripristina · Le frecce regolano l\u2019altezza', deleteRow:'Cancella riga'},
+        resizeRow:'Trascina per ridimensionare la riga · Doppio clic o Home ripristina · Le frecce regolano l\u2019altezza', deleteRow:'Cancella riga',
+        checkAll:'Seleziona o deseleziona tutte le righe'},
 };
 
 /** First grid: explicit Bag row representation and a separately observable Data struct. */
@@ -428,11 +430,11 @@ export const Grid = defineComponent({
                 parameters:() => this.parameters, document:this.ownerDocument});
             if (this.isConnected) this.#tools.connect();
             this.#columnFilters.setSourceContext(context);
-            this.#checkSets = new GridCheckSets(context.sourceNode, this.#body,
+            this.#checkSets = new GridCheckSets(context.sourceNode, this.#body, this.#head,
                 () => this.#structure?.columns ?? [],
                 element => { const label = this.#labelOf(element); return label === null ? undefined : this.#rowNodes([label])[0]; },
                 (node,field) => this.#collectionView.value(node,field),
-                () => this.parameters.setFilter, () => this.#collectionView);
+                () => this.parameters.setFilter, () => this.#collectionView, () => this.#windowInfo() !== null);
             if (this.isConnected) this.#checkSets.connect();
             this.#cellEditor = new GridCellEditor(this, context, (row, field) => this.#rows.get(row)?.querySelector(`td[data-field="${field}"]`),
                 () => ({labels:() => this.#collectionStore().getRows().map(row => row.label), window:this.#windowInfo()}),
@@ -572,6 +574,7 @@ export const Grid = defineComponent({
             this.#declareDerived(structureChanged);
             this.#columnFilters.update(this.#collectionView, model.columns, this.parameters.columnFilters, this.#context.format);
             this.#renderSort();
+            this.#checkSets.projectHeaders();
             this.#renderWindow(true);
             this.#renderSelection();
             this.control.setAttribute('aria-colcount', String(this.#columnCount(model.columns)));
@@ -707,6 +710,7 @@ export const Grid = defineComponent({
                     const caption = doc.createElement('span');
                     caption.className = 'column-caption'; caption.textContent = text; cell.replaceChildren(caption);
                     const column = model.columns[index];
+                    if (column.check === 'multiple') cell.prepend(this.#checkSets.headerInput(column, `${column.title ?? column.name}: ${this.#texts().checkAll}`));
                     cell.dataset.field = column.field;
                     cell.draggable = true; cell.tabIndex = 0;
                     cell.setAttribute('aria-label', column.title ?? column.name);

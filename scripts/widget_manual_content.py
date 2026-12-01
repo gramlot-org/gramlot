@@ -410,7 +410,9 @@ struct.column("john", name="John", check="multiple",
 
 Initialize `assignments.john` to `""`. `checked` is a required reactive Data path, resolved relative to the grid Source; `checkedField` is the row identity field. IDs are nonempty strings without commas. Each click adds or removes the ID in comma-separated text using literal wrapped `includes` membership; ordinary Data writes refresh all views. There is no regex or parallel Set cache. Customer records and their editing history are unchanged. A checked column cannot also declare an editor.
 
-Add columns at runtime by inserting ordinary cell nodes with these attributes into the structure Bag. Removing a column retains its set. Offscreen and unloaded IDs remain in the string; individual-row toggles do not require a complete store. Ordinary search and field sorting exclude these external columns. Radio selection and bulk actions are not part of this increment. Set column `title` to the full name when `name` uses a compact caption such as J.
+Add columns at runtime by inserting ordinary cell nodes with these attributes into the structure Bag. Removing a column retains its set. Offscreen and unloaded IDs remain in the string; individual-row toggles do not require a complete store. Ordinary search and field sorting exclude these external columns. Set column `title` to the full name when `name` uses a compact caption such as J.
+
+A `check="multiple"` column shows a checkbox in its header. A click on it checks every row of the current view: the base `filter`, the search and `setFilter` apply. When every view row is already checked, the click unchecks them. IDs outside the view stay in the string. The header checkbox is checked when every view row is a member and indeterminate when only some are. A `check="single"` column has no header checkbox. A windowed grid (`windowInfo`) hides it, because it does not know every ID.
 
 ### Filter by external sets
 
