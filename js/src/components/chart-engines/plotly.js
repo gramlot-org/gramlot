@@ -1,5 +1,6 @@
 import {chartPalette} from '../chart-domains.js';
 import {chartData} from '../chart-data.js';
+import {chartCaption} from '../chart-type-data.js';
 import {plotlySpatial} from './plotly-spatial.js';
 import {plotlyMap} from './plotly-map.js';
 import {loadLibrary} from '../../libraries.js';
@@ -74,7 +75,7 @@ export class PlotlyAdapter {
     render_scatter3D(context) { return plotlySpatial(context,'scatter3D',this.#layout(context)); }
     render_surface(context) { return plotlySpatial(context,'surface',this.#layout(context)); }
     render_map(context) { return plotlyMap(context,this.#layout(context)); }
-    #cartesian({view,category,fields,settings,domains,legend,axes,theme},{type,area=false,stacked=false,horizontal=false,points=false}) {
+    #cartesian({view,category,fields,settings,seriesOptions,domains,legend,axes,theme},{type,area=false,stacked=false,horizontal=false,points=false}) {
         const {source,kind}=chartData(view,category,fields,domains?.dimension);
         if(points&&!['value','time'].includes(kind))throw new TypeError('Scatter needs a numeric or date dimension. Choose another column.');
         if(stacked&&new Set(settings.map(option=>option.axis)).size>1)throw new TypeError('Stacked series need the same scale. Assign all selected measures to the same axis.');
@@ -90,7 +91,7 @@ export class PlotlyAdapter {
         for(const [index,side] of ['left','right'].entries()) {
             layout[measure+'axis'+(index?'2':'')]={side:horizontal?(index?'top':'bottom'):side,
                 visible:settings.some(s=>s.axis===side),automargin:true,
-                title:{text:fields.filter((_,i)=>settings[i].axis===side).join(', ')},
+                title:{text:fields.filter((_,i)=>settings[i].axis===side).map(field=>chartCaption(seriesOptions,field)).join(', ')},
                 ...(index?{overlaying:measure}:{}),rangemode:'tozero',...this.#axisColors(theme)};
         }
         if(!axes) {
@@ -105,7 +106,7 @@ export class PlotlyAdapter {
             axis.autorange=false;
             for(const [i,side] of ['left','right'].entries())Object.assign(layout[measure+'axis'+(i?'2':'')],{range:domains.axes[side],autorange:false});
         }
-        const data=fields.map((field,i)=>({type,name:field,
+        const data=fields.map((field,i)=>({type,name:chartCaption(seriesOptions,field),
             [dimension]:[...coordinates],[measure]:source.map(row=>row[i+1]),
             [measure+'axis']:measure+(settings[i].axis==='right'?'2':''),marker:{color:settings[i].color},
             ...(type==='scatter'?{mode:points?'markers':source.length===1?'lines+markers':'lines',line:{color:settings[i].color},
@@ -114,13 +115,13 @@ export class PlotlyAdapter {
                 :{orientation:horizontal?'h':'v',...(stacked?{}:{offsetgroup:field}),alignmentgroup:'measures'})}));
         return {data,layout};
     }
-    #radial({view,category,fields,domains,legend,theme},donut) {
+    #radial({view,category,fields,seriesOptions,domains,legend,theme},donut) {
         const {source,kind}=chartData(view,category,fields,domains?.dimension);
         const labels=source.map(row=>kind==='time'?new Date(row[0]).toISOString().slice(0,10):String(row[0]));
         if(new Set(labels).size!==source.length)
             throw new TypeError('Plotly pie/donut requires distinct category labels. Prepare the store upstream or choose another engine. Configuration retained.');
         if(source.some(row=>row[1]<0))throw new TypeError('Pie and donut require nonnegative values. Configuration retained.');
-        return {layout:this.#layout({legend,theme}),data:fields.map(field=>({type:'pie',name:field,sort:false,hole:donut?0.5:0,
+        return {layout:this.#layout({legend,theme}),data:fields.map(field=>({type:'pie',name:chartCaption(seriesOptions,field),sort:false,hole:donut?0.5:0,
             labels,...(domains?{marker:{colors:labels.map(label=>chartPalette[domains.labels.indexOf(label)%chartPalette.length])}}:{}),
             values:source.map(row=>row[1]),textposition:'inside',textinfo:'label+percent',automargin:true}))};
     }

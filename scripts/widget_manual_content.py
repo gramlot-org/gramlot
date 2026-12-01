@@ -640,6 +640,8 @@ sends measures in excess.
 
 ### Rules of the data for each type
 
+- All types: a series takes the caption in the seriesOptions of its measure. The legend, the tooltip
+  and the axis title show this caption. Without a caption, they show the field.
 - Funnel: one measure, drawn in row order; a negative value is an error, an empty one is skipped.
 - Radar: one axis per measure, one polygon per row. A row with an empty measure is left out, because
   an empty vertex would read as zero. The axis runs from 0, or the lowest value, to the highest value;
@@ -657,6 +659,10 @@ sends measures in excess.
 - Treemap and sunburst: a nested Bag with rowMode attributes. A node with children is a parent, its
   value is the sum of its children, so a parent carrying the measure is an error. A negative leaf is
   an error, an empty leaf is skipped. Each top-level node takes one palette colour.
+- Sunburst labels: by default, a label is horizontal and shows only on a sector of 24 degrees or more.
+  A label longer than 96 pixels is truncated; the tooltip shows the full name. The label Bag in the
+  seriesOptions of the measure changes these values with the ECharts label keys, for example rotate,
+  minAngle, overflow and width.
 
 Only the ECharts engine draws these nine types.
 
