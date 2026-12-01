@@ -16,9 +16,13 @@ _CHAT_ID = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 class ChatPane:
     """Compose real frames. Page Logic delegates the chat* handlers to core."""
 
-    def __init__(self, parent, *, datapath, chat_id="main", **attributes):
+    def __init__(self, parent, *, datapath, chat_id="main", models=None, **attributes):
         if not _CHAT_ID.fullmatch(chat_id):
             raise ValueError("chat_id must be a literal identifier")
+        if models is not None and (not isinstance(models, dict) or not models
+                                   or not all(isinstance(key, str) and isinstance(caption, str)
+                                              for key, caption in models.items())):
+            raise TypeError("models must map model values to captions")
         self.frame = parent.framePane(datapath=datapath, **attributes)
         frame = self.frame
         frame.dataSetter('.conversation', Bag(dict(messages=Bag(), ready=False, request=None, response=None, feedback="")))
@@ -30,9 +34,9 @@ class ChatPane:
         frame.dataSetter('.attachments', Bag())
         frame.dataSetter('.picking', False)
         frame.dataSetter('.composerHeight', 96)
+        frame.dataSetter('.model', next(iter(models)) if models else None)
         frame.dataBinder('.conversation', f'chats.{chat_id}')
         frame.dataController(func='chatCompleted', response='^.conversation.response')
-        frame.top.set_attr(height='44px')
         self.messages = frame.center.chatMessages(height='100%', min_height=0)
         self.messages.dataController(func='chatRender', messages='^.conversation.messages', _onBuilt=True)
         frame.bottom.set_attr(height='^.composerHeight', splitter=False)
@@ -41,7 +45,7 @@ class ChatPane:
         self.composer.bottom.set_attr(height='44px')
         pane = self.composer.center.contentPane(overflow='hidden')
         center = pane.div(display='flex', flex_direction='column', padding='4px 10px', gap='4px')
-        center.dataFormula('.status', 'pending ? (feedback || "Sending to the server…") : ""',
+        center.dataFormula('.status', 'feedback || (pending ? "Sending to the server…" : "")',
                            pending='^.pending', feedback='^.conversation.feedback', _init=True)
         center.div('^.status', node_label='chatFeedback',
                    class_='gramlot-chat-status', role='status', aria_live='polite',
@@ -67,6 +71,12 @@ class ChatPane:
                        style='--gramlot-touch-target:36px;--gramlot-button-padding:0;--gramlot-field-height:36px;',
                        picking='^.picking', disabled='^.pending:={} || {picking}')
         self.attachmentButton.dataController(func='chatPickAttachments')
+        self.modelSelector = None
+        if models:
+            self.modelSelector = actions.select(value='^.model', aria_label='Model', title='Model', width='auto',
+                                                flex_shrink=0, disabled='^.pending')
+            for model, caption in models.items():
+                self.modelSelector.option(caption, value=model)
         self.toolbar = actions.div(display='flex', align_items='center', gap='10px',
                                    flex=1, min_width=0, overflow_x='auto')
         self.sendButton = actions.button(aria_label='Send', title='Send message (Enter)',
@@ -127,6 +137,14 @@ class ChatPageStore(PageStore):
             raise RuntimeError('Attachment references require an active chat request')
         return active[2]
 
+    @property
+    def request_model(self):
+        """The model chosen in the composer for the active request, or None without a model selector."""
+        active = _ACTIVE_CHAT.get()
+        if active is None or active[0] is not self:
+            raise RuntimeError('request_model requires an active process_message call')
+        return active[3]
+
     def attachment_contents(self, refs):
         resolved = Bag()
         for item in refs:
@@ -169,7 +187,7 @@ class ChatPageStore(PageStore):
         accepted, error = False, ''
         attachments = request.get_item('attachments')
         files = Bag()
-        token = _ACTIVE_CHAT.set((self, chat_id, files))
+        token = _ACTIVE_CHAT.set((self, chat_id, files, request.get_item('model')))
         try:
             if action == 'reset':
                 self.data.set_item(base+'.messages', Bag())

@@ -2196,6 +2196,15 @@ attributeDraftKey (VisualEditorLogic): the Data name of the edited value (`draft
 followed by `Key`, prefixed with the chat family name.
 
 
+Chat model selector — owner decision 2026-12-01 (#167): “ok procedi”. `models` is
+the ChatPane argument that maps model values to captions. `.model` is the
+browser-local Data name of the choice, as `.draft` is for the text. The request
+Bag field is `model`. Python reads it with the `request_model` property, after the
+existing `request_attachments`; the JavaScript hook context gets `model` beside
+`attachments`. `modelSelector` names the select Source reference, after the
+existing camelCase `attachmentButton` and `sendButton`.
+
+
 Grouplet collection — owner implementation instruction, 2026-10-28: use the
 existing family convention (`inputs`, `layout`, `tree`) for `grouplets`, exported
 from components/grouplets.js and prepared as gramlot.collections.grouplets.

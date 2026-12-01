@@ -87,7 +87,8 @@ function send(node, action, text=null) {
     if(action === 'send') for(const file of node.getRelativeData('.attachments').getNodes()) {
         attachments.setItem(file.label,new Bag({ref:file.staticValue.getItem('ref')}));
     }
-    node.SET('.conversation.request',new Bag({id,action,text,attachments}));
+    const model=node.getRelativeData('.model') ?? null;
+    node.SET('.conversation.request',new Bag({id,action,text,attachments,model}));
 }
 export function chatSend(page,node) {
     const text=node.getRelativeData('.draft');
