@@ -215,6 +215,32 @@ test('popup rows align check/icon/caption/arrow and cascade from a toolbar',asyn
  await new Promise(r=>setTimeout(r,210));assert.equal(f.element('formats').opened,false);
 });
 
+test('window resize, window blur and a hidden document close the open popup chain',async t=>{
+ const f=fixture(t,root=>{const bar=frame(root).top.menu({presentation:'bar'});
+ const menu=bar.menuline({caption:'Document',id:'opener'}).menu({id:'popup'});
+ menu.menuline({caption:'Export',id:'export'}).menu({id:'formats'}).menuline('documenti:save',{id:'pdf',caption:'PDF'});
+ });
+ await settle();
+ const document=f.window.document;let visibility='visible';
+ Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>visibility});
+ const openChain=async()=>{f.click('opener');await settle();f.click('export');await settle();
+  assert.equal(f.element('popup').opened,true);assert.equal(f.element('formats').opened,true);};
+ await openChain();
+ f.window.dispatchEvent(new f.window.Event('resize'));
+ assert.equal(f.element('formats').opened,false);assert.equal(f.element('popup').opened,false);
+ await openChain();
+ f.window.dispatchEvent(new f.window.Event('blur'));
+ assert.equal(f.element('formats').opened,false);assert.equal(f.element('popup').opened,false);
+ assert.equal(f.element('opener').control.getAttribute('aria-expanded'),'false');
+ await openChain();
+ document.dispatchEvent(new f.window.Event('visibilitychange'));
+ assert.equal(f.element('popup').opened,true);assert.equal(f.element('formats').opened,true);
+ visibility='hidden';document.dispatchEvent(new f.window.Event('visibilitychange'));
+ assert.equal(f.element('formats').opened,false);assert.equal(f.element('popup').opened,false);
+ // The listeners leave with the menu: a later resize or blur finds nothing to close.
+ let closes=0;const close=f.element('popup').close;f.element('popup').close=function(...args){closes++;return close.apply(this,args);};
+ f.window.dispatchEvent(new f.window.Event('resize'));f.window.dispatchEvent(new f.window.Event('blur'));assert.equal(closes,0);
+});
 
 test('attached menu uses contextual opening, pointer position, keyboard and cleanup',async t=>{
  let calls=0;
