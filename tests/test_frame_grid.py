@@ -1,5 +1,4 @@
 """frameGrid composes the current frame and optional grid without a second runtime."""
-import base64
 import json
 from pathlib import Path
 
@@ -97,8 +96,8 @@ def test_chart_uses_frame_data_scope_and_shared_window():
     frame = b.root.frameGrid(datapath='report', storepath='.rows', rowMode='values',
                             searchOn=True, chart='bar', chart_engine='plotly')
     chart = frame.toolbar.static_value.get_node('chart')
-    icon = (Path(__file__).parents[1] / 'assets/icons/chart.svg').read_bytes()
-    assert chart.attr['icon'] == 'data:image/svg+xml;base64,' + base64.b64encode(icon).decode('ascii')
+    # The toolbar names a shared icon; the theme draws it.
+    assert chart.attr['icon'] == 'chart'
     assert frame.grid.attr['nodeId']
     wire = b.to_tytx()
     assert '._chart' in wire and 'configDefaults' in wire and 'plotly' in wire
