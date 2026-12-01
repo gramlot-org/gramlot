@@ -8,16 +8,16 @@ import layout from '../src/components/layout.js';
 import tree from '../src/components/tree.js';
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
-function fixture(t, {onLoad = () => {}, prepareEntry = () => {}, onSelection = () => {}} = {}) {
+function fixture(t, {onLoad = () => {}, prepareEntry = () => {}, onSelection = () => {}, locale = null} = {}) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>', {url:'https://index.test/'});
     layoutWindow(window);
     window.ResizeObserver = class {observe(){}unobserve(){}disconnect(){}};
     const navigation = new Bag();
     for (const name of ['one', 'two']) navigation.setItem(name, null, {url:`/${name}`, title:name});
-    class Page extends IndexPage {static navigation = navigation; behavior(){}}
+    class Page extends IndexPage {static navigation = navigation; static locale = locale; behavior(){}}
     const builder = new GramlotBuilder(null, {collections:[layout, tree, inputs]});
     new Page().main(builder.root);
-    const app = new Gramlot({document:window.document, transport:false, collections:[layout, tree, inputs]});
+    const app = new Gramlot({document:window.document, transport:false, collections:[layout, tree, inputs], locale});
     app.src.startSource(builder.source);
     t.after(()=>{app.dispose();window.close();});
     const renderer = app.src.renderer;
@@ -29,7 +29,7 @@ function fixture(t, {onLoad = () => {}, prepareEntry = () => {}, onSelection = (
         onLoad(url, status, error) {events.push([url, status, error]);onLoad(root, url, status);},
         createEntry(entry) {return new Promise((resolve, reject)=>requests.push({entry, resolve, reject}));},
     });
-    return {root, state, context, requests, errors, events,
+    return {app, root, state, context, requests, errors, events,
         select(name){state.setItem('navigationSelection', name);},
         close(url){const pane=context.entries.get(url).pane;pane.parentBag.popNode(pane.label);},
         outcomes(){return events.map(([url, status])=>[url,status]);}};
@@ -125,4 +125,24 @@ test('a selection listener failure after ready does not remove the loaded panel'
     assert.equal(f.context.entries.get('/one').loading, false);
     assert.equal(f.state.getItem('opened').length, 1);
     assert.equal(f.errors.length, 1);
+});
+
+test('IndexPage texts follow the language of the page locale', async t => {
+    const f = fixture(t, {locale:'it-IT', onLoad(root, url, status){if(status === 'ready') throw Error('Listener failed');}});
+    const attr = id => f.app.src.source.getNodeByAttr('id', id).attr;
+    assert.equal(attr('index-navigation-button').caption, 'Navigazione');
+    assert.equal(attr('index-settings-button').caption, 'Impostazioni');
+    assert.equal(attr('index-rail').aria_label, "Strumenti dell'applicazione");
+    assert.equal(attr('index-settings').title, 'Impostazioni');
+    assert.equal(attr('index-theme').lbl, 'Modalità colore');
+    assert.equal(attr('index-theme').values, 'auto:Sistema,light:Chiaro,dark:Scuro');
+    f.select('one');f.requests[0].resolve();await settle();
+    f.select('two');f.requests[1].reject(Error('Load failed'));await settle();
+    assert.deepEqual(f.errors.map(({title}) => title),
+        ['Errore nella callback di caricamento della pagina', 'Impossibile aprire la pagina']);
+});
+
+test('IndexPage texts are English when the language has none', t => {
+    const f = fixture(t, {locale:'fr-FR'});
+    assert.equal(f.app.src.source.getNodeByAttr('id', 'index-settings-button').attr.caption, 'Settings');
 });
