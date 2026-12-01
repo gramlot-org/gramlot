@@ -9,6 +9,7 @@ from genro_builders.contrib.html import HtmlBuilder
 from genro_tytx import to_tytx
 
 from ..renderer import GramlotHtmlRenderer
+from ..object_extract import object_extract
 from ..webcomponent import webcomponent_code
 from ._grammar_load import load_grammar
 from genro_builders.builder.pointers import pointer_transform
@@ -242,7 +243,7 @@ class GramlotBuilder(HtmlBuilder):
         for tag in ("framePane", "grid"):
             if self.schema_tag(tag) is None:
                 raise ValueError(f"frameGrid requires the {tag} collection")
-        chart_options = {key[6:]: attrs.pop(key) for key in list(attrs) if key.startswith("chart_")}
+        chart_options = object_extract(attrs, "chart_*")
         attrs, routed = self._frame_grid_route(attrs)
         given = {"storepath", "rowMode"} | ({"structpath"} if structpath is not None else set())
         twice = next((name for name in routed if name in given), None)

@@ -234,3 +234,157 @@ test('FIRE_AFTER from a provider body is owned by the provider node and cancelle
     assert.deepEqual(seen, ['v']);
     app.dispose();
 });
+
+test('FIRE_AFTER cancels the pending fire of the same absolute path, also from another node (legacy pendingCallAfter)', t => {
+    const {app, data, clock} = page(t);
+    const seen = [];
+    companion(app, {seen: (node, kwargs) => { seen.push(kwargs.shot); }});
+    app.src.builder.root.dataController({func: 'seen', shot: '^shot'});
+    const first = sourceTarget(app.src.builder.root.div());
+    const second = sourceTarget(app.src.builder.root.div());
+    const cancelFirst = first.FIRE_AFTER('shot', 'a', 50);
+    clock.tick(20);
+    second.FIRE_AFTER('shot', 'b', 50);
+    clock.tick(40);
+    assert.deepEqual(seen, [], 'the first fire was replaced, the second is not due');
+    clock.tick(10);
+    assert.deepEqual(seen, ['b']);
+    cancelFirst();
+    first.FIRE_AFTER('shot', 'c', 10);
+    first.FIRE_AFTER('shot', 'd', 10);
+    first.FIRE_AFTER('other', 'x', 10);
+    clock.tick(10);
+    assert.deepEqual(seen, ['b', 'd'], 'rapid calls on one path give one fire; another path is independent');
+    assert.equal(data.getItem('other'), null);
+    app.dispose();
+});
+
+test('FIRE_AFTER replacement keeps the node-close cancellation and the cancel of the replaced call is harmless', t => {
+    const {app, clock} = page(t);
+    const seen = [];
+    companion(app, {seen: (node, kwargs) => { seen.push(kwargs.shot); }});
+    app.src.builder.root.dataController({func: 'seen', shot: '^shot'});
+    const node = sourceTarget(app.src.builder.root.div());
+    const cancelOld = node.FIRE_AFTER('shot', 'old', 50);
+    node.FIRE_AFTER('shot', 'new', 50);
+    cancelOld();
+    node.parentBag.popNode(node.label);
+    clock.tick(100);
+    assert.deepEqual(seen, [], 'closing the node cancelled the replacing fire');
+    app.dispose();
+});
+
+test('watch runs the action at once when the condition is already true', t => {
+    const {app} = page(t);
+    const node = sourceTarget(app.src.builder.root.div());
+    const calls = [];
+    node.watch('w', () => true, () => calls.push('action'));
+    assert.deepEqual(calls, ['action']);
+    app.dispose();
+});
+
+test('watch polls every delay (default 200)', t => {
+    const {app, clock} = page(t);
+    const node = sourceTarget(app.src.builder.root.div());
+    let polls = 0;
+    node.watch('w', () => { polls += 1; return false; });
+    assert.equal(polls, 1);
+    clock.tick(199);
+    assert.equal(polls, 1);
+    clock.tick(1);
+    assert.equal(polls, 2);
+    node.unwatch('w');
+    app.dispose();
+});
+
+// Real timers: Node 22 mock timers ignore a clearInterval made inside the interval callback.
+test('watch unwatches then runs the action once when the condition becomes true', async t => {
+    const {app} = page(t);
+    t.mock.timers.reset();
+    const node = sourceTarget(app.src.builder.root.div());
+    let ready = false;
+    let polls = 0;
+    const calls = [];
+    node.watch('w', () => { polls += 1; return ready; }, () => calls.push('action'), 10);
+    await new Promise(resolve => setTimeout(resolve, 35));
+    assert.deepEqual(calls, []);
+    ready = true;
+    await new Promise(resolve => setTimeout(resolve, 25));
+    assert.deepEqual(calls, ['action']);
+    const seen = polls;
+    await new Promise(resolve => setTimeout(resolve, 50));
+    assert.equal(polls, seen, 'the watch stopped');
+    assert.deepEqual(calls, ['action']);
+    app.dispose();
+});
+
+test('watch with the same id replaces the first, an explicit delay applies and unwatch stops it', t => {
+    const {app, clock} = page(t);
+    const node = sourceTarget(app.src.builder.root.div());
+    const calls = [];
+    node.watch('w', () => false, () => calls.push('first'), 50);
+    node.watch('w', () => false, () => calls.push('second'), 30);
+    node.unwatch('unknown');
+    clock.tick(300);
+    assert.deepEqual(calls, []);
+    let ready = false;
+    node.watch('w', () => ready, () => calls.push('third'), 30);
+    ready = true;
+    node.unwatch('w');
+    clock.tick(300);
+    assert.deepEqual(calls, []);
+    app.dispose();
+});
+
+test('watch without an action runs its condition until unwatch', t => {
+    const {app, clock} = page(t);
+    const node = sourceTarget(app.src.builder.root.div());
+    let polls = 0;
+    node.watch('w', () => { polls += 1; return false; }, null, 10);
+    clock.tick(50);
+    assert.equal(polls, 6);
+    node.unwatch('w');
+    clock.tick(50);
+    assert.equal(polls, 6);
+    app.dispose();
+});
+
+test('the watches of a node stop when the node closes', t => {
+    const {app, clock} = page(t);
+    const node = sourceTarget(app.src.builder.root.div());
+    let polls = 0;
+    node.watch('w', () => { polls += 1; return false; }, null, 10);
+    clock.tick(20);
+    assert.equal(polls, 3);
+    node.parentBag.popNode(node.label);
+    clock.tick(100);
+    assert.equal(polls, 3);
+    app.dispose();
+});
+
+test('fireNode runs the provider of the node now with runKwargs over its arguments and trigger kind fireNode', t => {
+    const {app, data} = page(t);
+    const calls = [];
+    companion(app, {go: (node, kwargs) => { calls.push({a: kwargs.a, b: kwargs.b, reason: kwargs._reason}); }});
+    data.setItem('a', 1);
+    const node = sourceTarget(app.src.builder.root.dataController({func: 'go', a: '^a', b: 'own'}));
+    assert.deepEqual(calls, []);
+    node.fireNode({b: 'run', extra: 1});
+    assert.deepEqual(calls, [{a: 1, b: 'run', reason: 'fireNode'}]);
+    node.fireNode();
+    assert.deepEqual(calls.at(-1), {a: 1, b: 'own', reason: 'fireNode'});
+    app.dispose();
+});
+
+test('fireNode of a node without provider is an error and a closed node runs nothing', t => {
+    const {app} = page(t);
+    const calls = [];
+    companion(app, {go: () => { calls.push('go'); }});
+    const plain = sourceTarget(app.src.builder.root.div());
+    assert.throws(() => plain.fireNode(), /has no provider/);
+    const node = sourceTarget(app.src.builder.root.dataController({func: 'go'}));
+    node.parentBag.popNode(node.label);
+    node.fireNode();
+    assert.deepEqual(calls, []);
+    app.dispose();
+});
