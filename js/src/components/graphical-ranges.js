@@ -33,7 +33,7 @@ function graphicalRange(Base) {
                 .knob{width:5rem;height:5rem;border-radius:50%}
                 .dial-track{stroke:var(--gramlot-border-control,GrayText)}
                 .dial-face{fill:var(--gramlot-field-background,Canvas);stroke:var(--gramlot-border,GrayText)}
-                .dial-value{fill:var(--gramlot-ink,CanvasText);font:600 12px system-ui;font-variant-numeric:tabular-nums}
+                .dial-value{fill:var(--gramlot-ink,CanvasText);font-family:system-ui;font-weight:600;font-variant-numeric:tabular-nums}
                 .rating{border-radius:var(--gramlot-radius-sm,4px);display:inline-flex;align-items:center;min-height:max(2rem,var(--gramlot-touch-target,0px))}
                 .rating svg{width:1.65rem;height:1.65rem;stroke-width:1.6;stroke-linejoin:round;stroke:var(--gramlot-border-control,GrayText);fill:none}
                 .rating svg[data-filled]{stroke:currentColor;fill:currentColor}
@@ -106,6 +106,16 @@ function graphicalRange(Base) {
     };
 }
 
+// The value fits a box of 29 units inside the free circle of radius 15.5.
+// A digit of a tabular system-ui font is at most 0.6 em wide, so the font
+// size comes from the number of characters, with a maximum of 12 units.
+// The size is an SVG attribute: a page can replace it with ::part(value).
+const VALUE_WIDTH = 29, VALUE_FONT_SIZE = 12, CHARACTER_WIDTH = 0.6;
+
+function valueFontSize(characters) {
+    return String(Math.min(VALUE_FONT_SIZE, Math.floor(VALUE_WIDTH / (CHARACTER_WIDTH * characters) * 10) / 10));
+}
+
 export const Knob = defineComponent({
     name:'knob', tag:'gramlot-knob', base:NativeControl, mixins:[Labelbox, FieldState], sourceContext:true,
     parameters:{...numericRangeParameters, showValue:{dtype:'B', default:false, binding:'read'}},
@@ -114,8 +124,10 @@ export const Knob = defineComponent({
             const art = svg(doc,'svg',{class:'range-art knob',viewBox:'0 0 72 72','aria-hidden':true});
             const arc = {d:'M16.201 55.799a28 28 0 1 1 39.598 0',fill:'none','stroke-width':4,'stroke-linecap':'round',pathLength:1};
             this.progress = svg(doc,'path',{...arc,stroke:'currentColor'});
-            this.indicator = svg(doc,'path',{d:'M36 16v5',stroke:'currentColor','stroke-width':3,'stroke-linecap':'round'});
-            this.number = svg(doc,'text',{class:'dial-value',x:36,y:40,'text-anchor':'middle'});
+            // The indicator turns on the rim of the face (radius 18 to 22, face radius 23).
+            // Its round cap reaches radius 16.5, so the value has a free circle of radius 15.5.
+            this.indicator = svg(doc,'path',{d:'M36 14v4',stroke:'currentColor','stroke-width':3,'stroke-linecap':'round'});
+            this.number = svg(doc,'text',{class:'dial-value',part:'value',x:36,y:36,'text-anchor':'middle','dominant-baseline':'central'});
             art.append(svg(doc,'path',{...arc,class:'dial-track'}),this.progress,
                 svg(doc,'circle',{class:'dial-face',cx:36,cy:36,r:23}),this.indicator,this.number);
             return art;
@@ -135,6 +147,7 @@ export const Knob = defineComponent({
             this.indicator.setAttribute('transform', 'rotate(' + (fraction*270-135) + ' 36 36)');
             this.number.textContent = this.parameters.showValue ? value.toLocaleString(this.closest('[lang]')?.lang || this.pageContext?.locale,
                 {maximumSignificantDigits:21}) : '';
+            this.number.setAttribute('font-size', valueFontSize(this.number.textContent.length));
         }
     }
 });
