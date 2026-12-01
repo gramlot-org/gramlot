@@ -18,6 +18,7 @@ import {xml} from '@codemirror/lang-xml';
 import {markdown} from '@codemirror/lang-markdown';
 import {typst_lezer} from 'codemirror-lang-typst/lezer';
 import {sql} from '@codemirror/lang-sql';
+import {yaml} from '@codemirror/lang-yaml';
 
 // Rust macro arguments are token trees. The parser classifies their bare names
 // as identifiers, including the component and attribute names inside gramlot!().
@@ -27,7 +28,7 @@ const rustNames = syntaxHighlighting(HighlightStyle.define([
     {tag:tags.macroName, color:'var(--gramlot-editor-keyword, #9677d9)', fontWeight:'bold'}
 ]));
 const gramlotModes = {'gramlot-py':'python', 'gramlot-js':'javascript', 'gramlot-rs':'rust'};
-const languages = {text: () => [], python, rust: () => [rust(), rustNames], javascript, typescript: () => javascript({typescript:true}), json, html, css, xml, markdown, sql, typst:typst_lezer};
+const languages = {text: () => [], python, rust: () => [rust(), rustNames], javascript, typescript: () => javascript({typescript:true}), json, html, css, xml, markdown, sql, typst:typst_lezer, yaml};
 const colors = syntaxHighlighting(HighlightStyle.define([
     {tag:[tags.keyword, tags.modifier], color:'var(--gramlot-editor-keyword, #9677d9)'},
     {tag:[tags.string, tags.regexp], color:'var(--gramlot-editor-string, #318f74)'},

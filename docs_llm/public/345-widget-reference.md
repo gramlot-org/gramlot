@@ -2179,7 +2179,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
-| `language` | `{"binding":"read","default":"text","dtype":"T","enum":["text","gramlot-py","gramlot-js","gramlot-rs","python","rust","javascript","typescript","json","html","css","xml","markdown","sql","typst"]}` |
+| `language` | `{"binding":"read","default":"text","dtype":"T","enum":["text","gramlot-py","gramlot-js","gramlot-rs","python","rust","javascript","typescript","json","html","css","xml","markdown","sql","typst","yaml"]}` |
 | `lineNumbers, lineWrapping, folding, bracketMatching, autoCloseBrackets, autoIndent, autocompletion, highlightActiveLine, highlightSelectionMatches` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `indentUnit` | `{"binding":"read","default":4,"dtype":"L"}` |
 | `fontSize` | `{"binding":"read","default":14,"dtype":"L"}` |

@@ -138,3 +138,13 @@ class ButtonComponentTests(unittest.TestCase):
         self.assertIn('<button', rendered)
         with self.assertRaises((TypeError, ValueError)):
             builder.root.toggleButton(value='^x:{}')
+
+
+class CodeMirrorComponentTests(unittest.TestCase):
+    def test_yaml_is_a_declared_language(self):
+        grammar = json.loads(files('gramlot').joinpath('collections/editors.json').read_text())
+        meta = grammar['elements']['codeMirror']['_meta']['gramlot_component']['parameters']
+        self.assertIn('yaml', meta['language']['enum'])
+        builder = GramlotBuilder(collections=[grammar])
+        builder.root.codeMirror(value='^document.source', language='yaml')
+        self.assertIn('language="yaml"', builder.render())

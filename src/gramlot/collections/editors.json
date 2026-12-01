@@ -2580,7 +2580,8 @@
                 "xml",
                 "markdown",
                 "sql",
-                "typst"
+                "typst",
+                "yaml"
               ]
             },
             "lineNumbers": {
