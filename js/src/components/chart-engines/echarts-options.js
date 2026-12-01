@@ -12,7 +12,7 @@ export function cartesianOptions({view,category,fields,settings,domains}, {serie
             show:settings.some(options => options.axis === side),
             name:fields.filter((field,i) => settings[i].axis === side).join(', '),
             ...(domains?{min:domains.axes[side][0],max:domains.axes[side][1]}:{}),splitLine:{show:index === 0}}));
-        const option = {backgroundColor:'#ffffff',useUTC:true,legend:{show:true},
+        const option = {useUTC:true,legend:{show:true},
             tooltip:{trigger:radial || scatter ? 'item' : 'axis'},
             grid:{left:80,right:75,top:65,bottom:65}};
         if (radial) {

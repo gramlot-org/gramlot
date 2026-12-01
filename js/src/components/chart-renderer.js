@@ -2,6 +2,7 @@ import {Bag} from '@genrojs/bag';
 import {chartType} from './chart-types/index.js';
 import {requireChartCapability} from './chart-engines/index.js';
 import {checkChartSyntax} from './chart-syntax.js';
+import {CHART_THEME} from './chart-theme.js';
 
 /** Engine-independent context of one draw, built from values read at the draw. Reading it never rewrites Data. */
 export function chartContext(view,structure,seriesOptions) {
@@ -18,7 +19,9 @@ export function chartContext(view,structure,seriesOptions) {
             }
             return {axis,color};
         });
-    return {view,category,structure,fields,settings,seriesOptions,type};
+    // legend is a chartView parameter with default true: only an explicit false hides the legend.
+    // The context draws with CHART_THEME; a renderer with a theme reader replaces it at each draw.
+    return {view,category,structure,fields,settings,seriesOptions,type,legend:structure.getItem('legend')!==false,theme:CHART_THEME};
 }
 
 /** Own an engine instance; adapters own rendering and engine-specific resources. */
@@ -38,6 +41,7 @@ export class ChartRenderer {
         const engine=structure.getItem('engine') ?? 'echarts';
         const context=chartContext(this.#view,structure,data.getItem(path,null,true));
         context.domains=this.#options.domains ? this.#options.domains(context) : null;
+        if(this.#options.theme)context.theme=this.#options.theme();
         const Adapter=requireChartCapability(engine,context.type.id);
         const revision=++this.#revision;
         if(engine!==this.#engine) {

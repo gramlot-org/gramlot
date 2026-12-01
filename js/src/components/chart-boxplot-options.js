@@ -14,7 +14,7 @@ export function chartBoxplotOptions({view,category,fields,seriesOptions}) {
         names.push(name);
         data.push(values);
     }
-    return {backgroundColor:'#ffffff',tooltip:{trigger:'item'},
+    return {tooltip:{trigger:'item'},
         grid:{left:60,right:30,top:30,bottom:50},
         xAxis:{type:'category',data:names,name:category,boundaryGap:true},
         yAxis:{type:'value',scale:true},

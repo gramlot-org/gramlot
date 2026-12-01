@@ -559,6 +559,14 @@ Only supported types are offered. uPlot requires numeric X values. Engine change
 external engine, not the Data. Playback uses prepared calendar snapshots with stable domains;
 previous and empty policies distinguish missing periods. Disposal stops playback and subscriptions.
 
+### Legend and colours
+
+The legend shows by default. Set `legend` to false to remove it, for example for one series.
+With uPlot the plot then takes the full height of the chart. The chart reads its colours from the
+theme tokens at each draw: `--gramlot-surface` for the background, `--gramlot-ink` for the text,
+`--gramlot-text-secondary` for the axes and `--gramlot-border` for the grid. A page without these
+tokens draws a white background with dark text.
+
 ### Geography
 
 GeoJSON requires named Polygon/MultiPolygon features. The host performs matching and aggregation.

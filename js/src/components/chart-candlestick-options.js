@@ -18,7 +18,7 @@ export function chartCandlestickOptions({view,category,fields,seriesOptions}) {
     const itemStyle={};
     if(up){itemStyle.color=up;itemStyle.borderColor=up;}
     if(down){itemStyle.color0=down;itemStyle.borderColor0=down;}
-    return {backgroundColor:'#ffffff',tooltip:{trigger:'axis',axisPointer:{type:'cross'}},
+    return {tooltip:{trigger:'axis',axisPointer:{type:'cross'}},
         grid:{left:60,right:30,top:30,bottom:70},
         xAxis:{type:'category',data:names,name:category,boundaryGap:true},
         yAxis:{type:'value',scale:true},

@@ -7,10 +7,10 @@ export function chartMapOptions(view,nameField,valueField,labelField,mapName,geo
     const {min,max,signed}=domains?domains.map:extent;
     const format=value=>Number(value).toLocaleString('en-GB',{maximumFractionDigits:2});
     const title=caption || valueField;
-    return {backgroundColor:'#fff',title:{text:title,left:'center',top:8,textStyle:{color:'#27344b',fontSize:14}},
+    return {title:{text:title,left:'center',top:8,textStyle:{fontSize:14}},
         tooltip:{trigger:'item',renderMode:'richText',formatter:params=>`${labels.get(params.name) || params.name}\n${title}: ${Number.isFinite(params.value)?format(params.value):'No data'}`},
         visualMap:{type:'continuous',min,max,seriesIndex:0,dimension:0,calculable:true,orient:'horizontal',left:'center',bottom:12,
-            itemWidth:12,itemHeight:180,precision:2,formatter:format,textStyle:{color:'#27344b'},
+            itemWidth:12,itemHeight:180,precision:2,formatter:format,
             inRange:{color:signed?['#b73548','#f7f7f7','#2166ac']:chartMapColors},outOfRange:{color:'#e2e5e9'}},
         series:[{name:title,type:'map',map:mapName,preserveAspect:'contain',aspectScale:1,roam:true,top:42,bottom:70,left:20,right:20,
             itemStyle:{areaColor:'#e2e5e9',borderColor:'#fff',borderWidth:0.45},
