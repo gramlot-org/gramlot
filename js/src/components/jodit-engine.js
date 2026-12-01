@@ -14,6 +14,7 @@ import 'jodit/esm/plugins/select/select.js';
 import 'jodit/esm/plugins/select-cells/select-cells.js';
 import 'jodit/esm/plugins/resize-cells/resize-cells.js';
 import 'jodit/esm/plugins/table-keyboard-navigation/table-keyboard-navigation.js';
+import {isEditorEmpty, placeholder} from 'jodit/esm/plugins/placeholder/placeholder.js';
 import css from 'jodit/es2021/jodit.min.css';
 import {randomId} from '../random-id.js';
 import {prepareHtmlDocument} from './html-document.js';
@@ -22,6 +23,22 @@ const theme=`.jodit-container,.jodit-popup,.jodit-dialog{--jd-color-background-d
 .jodit-popup .jodit-ui-input{--jd-color-white:var(--gramlot-field-background,Field);color:var(--gramlot-ink,FieldText)}
 .jodit-toolbar-button__button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight)}`;
 const styles=new WeakSet();
+// Prefix of the inert history marker that starts each projected document (prepare in createHtmlEditor).
+const MARKER_PREFIX='gramlot-document-';
+/** Jodit's placeholder plugin. Its emptiness test does not see the history marker.
+ * The marker comment is the first body node, so Jodit's own test never finds an empty document. */
+class GramlotPlaceholder extends placeholder {
+    toggle() {
+        const editor=this.j;
+        if(!editor.editor||editor.isInDestruct)return;
+        if(editor.getRealMode()!==Jodit.constants.MODE_WYSIWYG){this.hide();return;}
+        const body=editor.editor, first=body.firstChild;
+        let content=body;
+        if(first?.nodeType===8&&first.data.startsWith(MARKER_PREFIX)){content=body.cloneNode(true);content.firstChild.remove();}
+        if(isEditorEmpty(content))this.show();else this.hide();
+    }
+}
+Jodit.plugins.add('gramlotPlaceholder',GramlotPlaceholder);
 export function createHtmlEditor(host) {
     const document=host.ownerDocument, window=document.defaultView;
     if (!styles.has(host.shadowRoot)) {
@@ -43,7 +60,7 @@ export function createHtmlEditor(host) {
         if(node.nodeType===8)data.allowedTags['#comment']=documents.has(`<!--${node.data}-->`);
     });
     const prepare=value=>{
-        const content=prepareHtmlDocument(value,window), marker=`<!--gramlot-document-${randomId()}-->`;
+        const content=prepareHtmlDocument(value,window), marker=`<!--${MARKER_PREFIX}${randomId()}-->`;
         const record={content,value,marker,initialHtml:null};
         documents.set(marker,record);
         return record;
@@ -62,7 +79,7 @@ export function createHtmlEditor(host) {
         })},
         // The commands are Gramlot menulines of the htmlEditor namespace (html-editor-commands.js).
         toolbar:false,showXPathInStatusbar:false,showCharsCounter:false,showWordsCounter:false,
-        sourceEditor:'area',beautifyHTML:false,disablePlugins:['mobile'],
+        sourceEditor:'area',beautifyHTML:false,disablePlugins:['mobile','placeholder'],
         uploader:{insertImageAsBase64URI:true}
     });
     const frameDoc=editor.editor.ownerDocument;

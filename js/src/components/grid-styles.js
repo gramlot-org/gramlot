@@ -106,8 +106,7 @@ th:has(.column-filter){padding-inline-end:28px}
         min-block-size: 0;
         min-inline-size: 0;
         overflow: auto;
-        background: var(--gramlot-surface-subtle, Canvas);
-        scrollbar-gutter: stable;
+        background: var(--gramlot-grid-empty-background, var(--gramlot-surface-subtle, Canvas));
         overscroll-behavior: contain;
         overflow-anchor: none;
     }
@@ -251,5 +250,15 @@ th:has(.column-filter){padding-inline-end:28px}
     tbody .filtered-numbering {
         background: var(--gramlot-grid-filtered-numbering-background, var(--gramlot-warning-background, Mark));
     }
-    .empty { text-align: center; color: var(--gramlot-text-secondary, GrayText); }
+    .empty { padding: 0; overflow: visible; color: var(--gramlot-text-secondary, GrayText); }
+    .empty-text {
+        position: sticky;
+        inset-inline-start: 0;
+        box-sizing: border-box;
+        inline-size: var(--grid-viewport-width, 100%);
+        padding: var(--gramlot-grid-cell-padding, .3rem .6rem);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: center;
+    }
 `;

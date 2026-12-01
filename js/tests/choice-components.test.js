@@ -417,3 +417,23 @@ test('checkBoxText options bound to a Data Bag are never held: a replacement at 
     assert.equal(host.parameters.values,null);
     assert.deepEqual([...host.control.querySelectorAll('input')].map(input=>input.value),['a','c','d']);
 });
+
+test('choice rows keep pointer hover, keyboard target and stripe apart', async t => {
+    const f = fixture(t, (r,a) => {a.data.setItem('choice','c');
+        r.filteringSelect({id:'choice',value:'^choice',values:'a:A,b:B,c:C',lbl:'Choice'});});
+    await settle();
+    const host = f.host('choice');
+    const css = [...host.shadowRoot.querySelectorAll('style')].map(style => style.textContent).join('');
+    const rule = selector => css.slice(css.indexOf(`${selector}{`)).split('}')[0];
+    assert.match(rule('.choice:hover:not([aria-selected=true])'),
+        /background:var\(--gramlot-choice-hover-background,var\(--gramlot-surface-subtle,transparent\)\)/);
+    assert.doesNotMatch(rule('.choice:hover:not([aria-selected=true])'), /--gramlot-selected/);
+    assert.match(rule('.choice:nth-child(even)'), /background:var\(--gramlot-choice-alternate-background,transparent\)/);
+    assert.match(rule('.choice[aria-selected=true]'), /background:var\(--gramlot-selected,Highlight\)/);
+    assert.match(rule('.choice[aria-selected=true]'), /box-shadow:inset 0 0 0 1px var\(--gramlot-focus-ring,Highlight\)/);
+    host.control.focus(); f.key('choice','ArrowDown'); await settle();
+    const targets = () => [...host.choices.children].filter(row => row.getAttribute('aria-selected') === 'true').map(row => row.textContent);
+    assert.deepEqual(targets(), ['C']);
+    f.key('choice','ArrowUp'); assert.deepEqual(targets(), ['B']);
+    f.key('choice','Enter'); assert.equal(f.app.data.getItem('choice'),'b');
+});

@@ -408,6 +408,11 @@ the `title` attribute, falling back to the BagNode label for the caption. The
 coordinator transports the selected node's attributes in a one-node Bag to
 `index_panel`, which invokes the hook. The original navigation remains a Bag.
 
+The index rail, the navigation drawer, the settings pane and the error titles of
+`mountIndexPage` use the language of the page `locale`. English and Italian are
+built in; other languages get English. A page without `locale` shows the rail,
+drawer and settings texts in English. Its error titles follow the browser locale.
+
 `IndexPage.left` declares the tree and `IndexPage.center` its tabContainer.
 Call the corresponding superclass hook when adding content to either region.
 `behavior(shell)` declares the standard startup controller. `datapath` defaults
