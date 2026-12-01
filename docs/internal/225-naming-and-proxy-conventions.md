@@ -49,8 +49,9 @@ children at any depth; any other node is a leaf. The value of a parent is the su
 that carries the measure is an error naming that node. A null leaf is skipped, a negative leaf is an error,
 a parent whose leaves are all skipped is skipped. `rowMode='values'` is an error naming `rowMode='attributes'`
 (`ChartTimeView` exposes the `rowMode` of its collection view for this check). The top level is read through the
-view, so grid filters and sorting apply to it only. Each top-level node takes one palette color and its
-descendants inherit it. Change reaching: the store notice of the page's Data subscription names the top-level
+view, so grid filters and sorting apply to it only. Each top-level node takes one palette color. Each child
+takes its own shade of the colour of its parent (#130); a `#rgb` or `#rrggbb` `color` attribute sets the colour of a node
+and is the base of the shades of its descendants. Change reaching: the store notice of the page's Data subscription names the top-level
 row for an event at any depth and the chart re-renders on every notice, so no change to the `chartView`
 subscription was needed. Treemap: breadcrumb on, drill-down on click (`nodeClick:'zoomToNode'`).
 Sunburst: root at the center, store order kept (`sort:null`), click zooms to the node. Descriptors carry

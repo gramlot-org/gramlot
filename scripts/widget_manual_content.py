@@ -659,6 +659,10 @@ sends measures in excess.
 - Treemap and sunburst: a nested Bag with rowMode attributes. A node with children is a parent, its
   value is the sum of its children, so a parent carrying the measure is an error. A negative leaf is
   an error, an empty leaf is skipped. Each top-level node takes one palette colour.
+- Treemap and sunburst colours: each child takes its own shade of the colour of its parent. The
+  shade mixes that colour with white, more for each next sibling, so a branch keeps one hue. A node
+  attribute color, written as #rgb or #rrggbb, sets the colour of that node. It is also the base of the
+  shades of its descendants. color is a reserved attribute: a caption or a measure named color is an error.
 - Sunburst labels: by default, a label is horizontal and shows only on a sector of 24 degrees or more.
   A label longer than 96 pixels is truncated; the tooltip shows the full name. The label Bag in the
   seriesOptions of the measure changes these values with the ECharts label keys, for example rotate,
