@@ -28,12 +28,15 @@ export function TypedEditor(HTMLElement) {
             super();
             this.control.addEventListener('focus', () => {
                 this.#focused = true;
-                if (!this.#dirty) {
+                // select() applies its selection after the focus event in Chromium (#147).
+                // Show the editing text after the current script, then read the final selection.
+                queueMicrotask(() => {
+                    if (!this.#focused || this.#dirty) return;
                     const start = this.control.selectionStart, end = this.control.selectionEnd;
                     const all = start === 0 && end === this.control.value.length;
                     this.#policy = this.context(); this.display();
                     this.control.setSelectionRange(start, all ? this.control.value.length : end);
-                }
+                });
             });
             this.control.addEventListener('input', () => {
                 if (!this.#selecting) this.#selection = null;
