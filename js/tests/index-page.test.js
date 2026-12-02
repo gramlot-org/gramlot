@@ -240,3 +240,29 @@ test('IndexPage selects and orders its sidebar commands, including an empty rail
     Listing.sidebarTools = [];
     assert.doesNotMatch(render(), /index-rail-region/);
 });
+
+test('IndexPage runs its core logic with a page Logic that delegates nothing', async t => {
+    const {default: layout} = await import('../src/components/layout.js');
+    const {default: tree} = await import('../src/components/tree.js');
+    const {default: buttons} = await import('../src/components/buttons.js');
+    const document = new JSDOM('<main id="gramlot-root"></main>', {url: 'https://index.test/'}).window.document;
+    layoutWindow(document.defaultView);
+    document.defaultView.ResizeObserver = class {observe() {} unobserve() {} disconnect() {}};
+    document.defaultView.HTMLElement.prototype.scrollIntoView = function () {};
+    class Listing extends IndexPage {static navigation = new Bag(); behavior() {}}
+    const collections = [layout, tree, inputs, buttons];
+    const builder = new GramlotBuilder(null, {collections});
+    new Listing().main(builder.root);
+    const app = new Gramlot({document, transport:false, collections});
+    class Logic { authorTool() {} }
+    app.src.logicRegistry.register(Logic, {group:null, resource:'/index_aux.js'});
+    app.src.startSource(builder.source);
+    t.after(() => {app.dispose(); document.defaultView.close();});
+    const state = app.data.getItem('index');
+    assert.equal(state.getItem('navigationOpen'), true);
+    assert.equal(state.getItem('navigationDrawer'), true);
+    document.getElementById('index-navigation-button').click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal(state.getItem('navigationOpen'), false);
+    assert.equal(state.getItem('navigationDrawer'), 'close');
+});

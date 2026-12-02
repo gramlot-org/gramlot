@@ -44,7 +44,7 @@ class ChatPane:
         self.composer.bottom.set_attr(height='44px')
         pane = self.composer.center.contentPane(overflow='hidden')
         center = pane.div(display='flex', flex_direction='column', padding='4px 10px', gap='4px')
-        center.dataController(func='chatComposerState', pending='^.pending', feedback='^.conversation.feedback',
+        center.dataController(func='gramlot_chat.chatComposerState', pending='^.pending', feedback='^.conversation.feedback',
                               picking='^.picking', ready='^.conversation.ready', draft='^.draft',
                               attachments='^.attachments', error='^.error', _init=True)
         center.div('^.status', node_label='chatFeedback',

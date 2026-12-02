@@ -74,11 +74,11 @@ class IndexPage(FramePage):
             elif tool == "navigation":
                 rail.menuline(id=f"{self.shell_id}-navigation-button", caption=self._texts()["navigation"],
                               icon="navigation", checked="^.navigationOpen",
-                              action="indexToggleNavigation")
+                              action="gramlot_index.indexToggleNavigation")
             elif tool == "settings":
                 rail.menuline(id=f"{self.shell_id}-settings-button", caption=self._texts()["settings"],
                               icon="settings", checked="^.settingsOpen",
-                              action="indexToggleSettings")
+                              action="gramlot_index.indexToggleSettings")
             else:
                 raise ValueError(f"Unknown IndexPage sidebar tool: {tool!r}")
 
@@ -115,8 +115,8 @@ class IndexPage(FramePage):
         pane.set_attr({"width": "240px", "splitter": True, "nodeId": f"{self.shell_id}Navigation",
                        "drawer": "^.navigationDrawer",
                        "drawer_label": self._texts()["navigation"]})
-        pane.dataFormula(".navigationDrawer", func="indexNavigationDrawer", open="^.navigationOpen", _init=True)
-        pane.dataController(func="indexNavigationChange", **{f"subscribe_{self.shell_id}Navigation_closable_change": True})
+        pane.dataFormula(".navigationDrawer", func="gramlot_index.indexNavigationDrawer", open="^.navigationOpen", _init=True)
+        pane.dataController(func="gramlot_index.indexNavigationChange", **{f"subscribe_{self.shell_id}Navigation_closable_change": True})
         pane.tree(node_label="tree", storepath=".navigation",
                   labelAttribute="title", hideValues=True, selectedPath="^.navigationSelection")
 

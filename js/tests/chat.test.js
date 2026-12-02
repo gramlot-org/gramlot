@@ -273,3 +273,25 @@ test('chatComposerState derives the status, its display, the error visibility an
     assert.deepEqual(written, {'.status':'', '.statusDisplay':'none', '.errorHidden':true,
         '.attachDisabled':false, '.sendDisabled':false});
 });
+
+test('the composer state runs from the core chat group with a page Logic that delegates nothing', async () => {
+    const {window}=new JSDOM('<main id="gramlot-root"></main>');
+    const app=new Gramlot({document:window.document,transport:false,collections:[chat]});
+    class Logic { authorTool() {} }
+    app.src.logicRegistry.register(Logic,{resource:'chat-no-delegation-test'});
+    const builder=new GramlotBuilder(null,{collections:[chat]});
+    const root=builder.root.div({datapath:'chat'});
+    root.dataSetter({value:new Bag(),destination_path:'.attachments'});
+    root.dataController({func:'gramlot_chat.chatComposerState',pending:'^.pending',feedback:'^.feedback',picking:'^.picking',
+        ready:'^.ready',draft:'^.draft',attachments:'^.attachments',error:'^.error',_init:true});
+    app.data.setItem('chat.pending',false);app.data.setItem('chat.feedback','');app.data.setItem('chat.picking',false);
+    app.data.setItem('chat.ready',true);app.data.setItem('chat.draft','hello');app.data.setItem('chat.error','');
+    app.src.startSource(builder.toTytx());
+    await tick();
+    assert.equal(app.data.getItem('chat.sendDisabled'),false);
+    app.data.setItem('chat.pending',true);
+    await tick();
+    assert.equal(app.data.getItem('chat.status'),'Sending to the server…');
+    assert.equal(app.data.getItem('chat.sendDisabled'),true);
+    app.dispose();window.close();
+});

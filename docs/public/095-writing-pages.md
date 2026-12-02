@@ -634,9 +634,8 @@ aborts nested requests on cleanup. Expanding the arrow performs the request;
 selecting the label only opens its URL. Initialize the resolvers before starting
 the ordinary index coordinator. With custom Logic, delegate its `indexMount`
 method to `IndexLogic.prototype.indexMount.call(this, node, params)` rather than
-subclassing a Logic class. Delegate the other `IndexLogic` methods in the same way:
-`indexToggleNavigation` and `indexToggleSettings` (the sidebar tools),
-`indexNavigationDrawer` and `indexNavigationChange` (the navigation drawer).
+subclassing a Logic class. The sidebar tools and the navigation drawer need no
+delegation: the core registers them in the logic group `gramlot_index`.
 
 ### Own the iframe contents and optional panels
 
