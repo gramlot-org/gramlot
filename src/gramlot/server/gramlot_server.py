@@ -715,12 +715,14 @@ class GramlotServer:
             logger.exception("PageStore on_startup failed; closing page %s", page_id)
             # The task is ending: the close below must not cancel it while it waits for the close.
             store._startup_task = None
+            # close_page removes the channel: keep its send callback for the message below.
             send = self._page_channels.get(page_id)
             try:
+                await self._invoke_store(self.close_page, page_id, owner=owner)
+            finally:
+                # Send "closed" after the close: a later message of the client finds no page.
                 if send is not None:
                     send(to_tytx(dict(op="closed", pageId=page_id)))
-            finally:
-                await self._invoke_store(self.close_page, page_id, owner=owner)
 
     async def _run(self, request, owner, identity, response):
         """Run the fragment or endpoint of a checked request: the value of the response. ``name`` is

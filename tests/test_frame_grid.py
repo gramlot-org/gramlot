@@ -96,8 +96,8 @@ def test_chart_uses_frame_data_scope_and_shared_window():
     frame = b.root.frameGrid(datapath='report', storepath='.rows', rowMode='values',
                             searchOn=True, chart='bar', chart_engine='plotly')
     chart = frame.toolbar.static_value.get_node('chart')
-    # The toolbar names a shared icon; the theme draws it.
-    assert chart.attr['icon'] == 'chart'
+    # The toolbar tool is the grid:chart command; its definition names the shared icon.
+    assert chart.attr['command'] == 'grid:chart'
     assert frame.grid.attr['nodeId']
     wire = b.to_tytx()
     assert '._chart' in wire and 'configDefaults' in wire and 'plotly' in wire

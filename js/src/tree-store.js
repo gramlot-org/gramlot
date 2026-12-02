@@ -162,23 +162,30 @@ export class TreeStoreLogic {
             closed = true;
             release();
             if (this.page.src.source.getNode(id)) this.page.src.source.popNode(id);
+            if (this.page.data.getNode(id)) this.page.data.popNode(id);
         };
         release = binding.track(close);
         try {
+            // The texts are Data of the dialog, so a text that starts with '^' or '=' stays text.
+            const rows = new Bag();
+            for (const [name, value] of Object.entries(item.getAttr())) {
+                const text = typeof value === 'string' ? value : value === undefined ? 'undefined' : toTytx(value);
+                rows.setItem(`r${rows.length}`, new Bag({name, text}));
+            }
+            this.page.data.setItem(id, new Bag({path, rows}));
             const builder = new GramlotBuilder();
-            const dialog = builder.root.html_dialog({nodeId: id, request: id,
+            const dialog = builder.root.html_dialog({nodeId: id, datapath: id, request: id,
                 connect_oncancel: 'treeInspectClose', connect_onclose: 'treeInspectClose',
                 'aria-labelledby': `${id}_title`,
                 style: 'width:min(36rem,calc(100% - 48px));max-height:80vh;overflow:auto;'});
             dialog.h2('Attributes', {id: `${id}_title`});
-            dialog.p(`==${JSON.stringify(path)}`);
+            dialog.p('^.path');
             dialog.html_button('Close', {type: 'button', autofocus: true, request: id, connect_onclick: 'treeInspectClose'});
             const table = dialog.table();
-            for (const [name, value] of Object.entries(item.getAttr())) {
-                const row = table.tr();
-                row.th(`==${JSON.stringify(name)}`, {scope: 'row'});
-                const text = typeof value === 'string' ? value : value === undefined ? 'undefined' : toTytx(value);
-                row.td(`==${JSON.stringify(text)}`);
+            for (const label of rows.keys()) {
+                const row = table.tr({datapath: `.rows.${label}`});
+                row.th('^.name', {scope: 'row'});
+                row.td('^.text');
             }
             this.page.src.source.setItem(id, this.page.src.prepareSource(builder.source));
             const dialogNode = this.page.src.binding.nodeIds.get(id);

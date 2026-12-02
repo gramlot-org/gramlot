@@ -5812,6 +5812,31 @@ The form editor may opt into spatial snapping with an **Autosnap** toolbar flag 
 
 Owner decision, 2026-11-20 (“allora procedi”, following the two-subclass proposal): share geometry, selection, gestures, snapping and drop placement in a tray base. Keep the existing trayPane for window cards and use formTrayPane for fields with selection handles and palette-owned layer/zoom. This supersedes the development-only showSettings switch.
 
+## Owner decision · 2026-12-02 · No inline code in core components
+
+Two owner decisions of 2026-12-02 (gramlot-org/gramlot#185, #180, #181).
+
+1. **Gramlot components use trusted named code.** Core components and core
+   pages use no inline code. They use named logic: `func=` and methods of a
+   page `Logic` or of a component Logic group. This applies to inline
+   actions, `connect_on*` handlers, `drawer_onclick`, `==` expressions and
+   `:=` pointer expressions. Inline code is for application code that the
+   developer writes. That developer chooses the permissive CSP profile,
+   which allows `'unsafe-eval'`.
+2. **External texts stay in Data.** A core component keeps every external
+   text in Data, and its node points there with `^path`, as ask-dialog
+   does. Examples are error titles, messages and details, chat texts,
+   attachment names and tree inspect values. A text in Data is inert.
+   Pointers in the Source come only from author code or from tools: the
+   visual editor, the inspector and the console. A core component never
+   places an external text as a node value.
+
+Under the strict CSP profile, every core component and core page opens and
+runs its commands without an EvalError. A test under
+`node --disallow-code-generation-from-strings` verifies this. These rules
+complete item 5 of amendment 11.47, which states only that named logic is
+primary.
+
 <a id="gc-000-amendment-11-106"></a>
 
 ### Amendment 11.106 — A call during the flight discards the answer — 2026-12-02

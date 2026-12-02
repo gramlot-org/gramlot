@@ -5,7 +5,13 @@ export function mountIndexPage(renderer: any, root: any,
     prepareEntry?: (entry: IndexEntry) => void,
     options?: {state?: string; createEntry?: (entry: IndexEntry) => Promise<void>;
         onLoad?: (url: string, status: 'loading' | 'ready' | 'error' | 'cancelled', error?: Error) => void}): {entries: Map<string, IndexEntry>; dispose(): void};
-export class IndexLogic {indexMount(node: any): void;}
+export class IndexLogic {
+    indexMount(node: any): void;
+    indexToggleNavigation(node: any): void;
+    indexToggleSettings(node: any): void;
+    indexNavigationDrawer(params: {open: boolean}): true | 'close';
+    indexNavigationChange(node: any, params: {open: boolean}): void;
+}
 export const THEME_READY: string;
 export const THEME_SET: string;
 export const THEMES: Set<string>;

@@ -9,6 +9,7 @@ export class VisualEditorLogic {
     chatRender(node:SourceBagNode, ...args:unknown[]):unknown;
     chatCompleted(node:SourceBagNode, ...args:unknown[]):unknown;
     chatReset(node:SourceBagNode, ...args:unknown[]):unknown;
+    chatComposerState(node:SourceBagNode, ...args:unknown[]):unknown;
     chatResize(node:SourceBagNode, ...args:unknown[]):unknown;
     chatPickAttachments(node:SourceBagNode, ...args:unknown[]):unknown;
     chatRenderAttachments(node:SourceBagNode, ...args:unknown[]):unknown;
@@ -41,6 +42,17 @@ export class VisualEditorLogic {
     openUpload(node:SourceBagNode, ...args:unknown[]):unknown;
     sourceUploaded(node:SourceBagNode, ...args:unknown[]):unknown;
     toggleNavigation(node:SourceBagNode, ...args:unknown[]):unknown;
+    toggleClipboard(node:SourceBagNode, ...args:unknown[]):unknown;
+    toggleAppearance(node:SourceBagNode, ...args:unknown[]):unknown;
+    navigationDrawer(node:SourceBagNode, ...args:unknown[]):unknown;
+    codeDrawer(node:SourceBagNode, ...args:unknown[]):unknown;
+    closeCode(node:SourceBagNode, ...args:unknown[]):unknown;
+    closeClipboard(node:SourceBagNode, ...args:unknown[]):unknown;
+    closeInsertion(node:SourceBagNode, ...args:unknown[]):unknown;
+    clearSearch(node:SourceBagNode, ...args:unknown[]):unknown;
+    isFalse(args:{value:unknown}):boolean;
+    isEmptyText(args:{value:unknown}):boolean;
+    codeSaveDisabled(args:{writable:unknown,busy:unknown,content:unknown,saved:unknown}):boolean;
     openCatalogue(node:SourceBagNode, ...args:unknown[]):unknown;
     openProperties(node:SourceBagNode, ...args:unknown[]):unknown;
     sourceLabel(node:SourceBagNode, ...args:unknown[]):unknown;
