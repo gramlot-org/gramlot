@@ -18,7 +18,7 @@ in `.github/release-notes/`.
 ### Added
 
 - `_lockScreen` on `dataRpc` locks a part of the page while the call runs (#186). Write `_lockScreen=True` for the page root, or `_lockScreen=dict(nodeId=..., delay=..., message=...)`. The element gets `inert` and the class `gramlot-locked` at once. A layer with `message` covers it after `delay` (default 200 ms). When the call returns, the focus goes back to the element that had it.
-- A button blocks repeated clicks (#192). Without `_delay`, a click disables the button for 200 ms. A button whose click mechanism is a nested `dataRpc` stays disabled until the request returns.
+- A button blocks repeated clicks (#192). Without `_delay`, a click blocks the button for 200 ms; the focus stays on it. A button whose click mechanism is a nested `dataRpc` stays blocked until the request returns.
 
 ### Changed
 
