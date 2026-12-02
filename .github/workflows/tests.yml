@@ -106,6 +106,8 @@ jobs:
         run: node scripts/verify_typed_editor_select_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
       - name: Browser check of Backspace and Delete in empty htmlEditor documents in Chromium and WebKit
         run: node scripts/verify_html_editor_delete_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
+      - name: Browser check that htmlPreview and markdownPreview changes add no history entry in Chromium and WebKit
+        run: node scripts/verify_preview_history_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
       - name: Upload JavaScript coverage
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@v5
