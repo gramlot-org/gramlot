@@ -309,20 +309,31 @@ try {
     };
     const r3 = {};
     // #bctrl and #bonly are button components: the keys go to their inner <button>, which must hold the focus.
-    const focusButton = async id => {
-        await page.focus(`#${id} button`);
+    const assertButtonFocus = async (id, message) => {
         assert.ok(await page.evaluate(id => {
             const host = document.getElementById(id);
             let active = document.activeElement;
             while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
             return active?.tagName === 'BUTTON' && active !== host && (host.contains(active) || host.shadowRoot?.contains(active));
-        }, id), `the inner button of #${id} has the focus`);
+        }, id), message);
     };
+    const focusButton = async id => {
+        await page.focus(`#${id} button`);
+        await assertButtonFocus(id, `the inner button of #${id} has the focus`);
+    };
+    // A click blocks its button for 200 ms (#192): wait for this before the same button gets a new click,
+    // key or the focus. A disabled button does not take the focus.
+    const clickBlock = () => page.waitForTimeout(200);
     r3['click native button in form'] = await observe(() => page.click('#bnative'));
     r3['click controller button text'] = await observe(() => page.click('#bctrl-text'));
+    await clickBlock();
     r3['click controller button icon'] = await observe(() => page.click('#bctrl-dot', {force: true}));
+    await clickBlock();
     await focusButton('bctrl');
     r3['Enter on controller button'] = await observe(() => page.keyboard.press('Enter'));
+    // The block of #192 keeps the focus on the button.
+    await assertButtonFocus('bctrl', 'after Enter the inner button of #bctrl keeps the focus');
+    await clickBlock();
     r3['Space on controller button'] = await observe(() => page.keyboard.press('Space'));
     r3['command type=submit with fire does not submit'] = await observe(() => page.click('#btyped'));
     await page.focus('#field1');
