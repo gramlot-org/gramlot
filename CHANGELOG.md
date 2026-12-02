@@ -7,6 +7,8 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+## [0.5.2] — 2026-12-02
+
 ### Fixed
 
 - A page with its own Logic no longer delegates the IndexPage sidebar tools, the IndexPage navigation drawer or the chat composer state. The core registers these methods in the logic groups `gramlot_index` and `gramlot_chat`. This removes the 0.5.1 breaking change that broke pages with their own Logic, such as the gramlot-examples 0.5.0 gallery.
