@@ -2881,22 +2881,16 @@ requests of 0.2.17.
    `constructor`, never leads to a method; both conformance checks verify it.
 3. Requests. One request is in flight for each Source node. It always finishes and
    its answer is applied (fragment mounted, value written, `_onRemote` or
-   `_onResult` run). A call during the flight keeps no parameters: it only marks
-   the node. At the answer, when the node is marked, one new request starts with
-   the current parameters, as the legacy `remote` (`updateRemoteContent`). The
-   `remote` attribute reads its attributes again and evaluates `_if` and
-   `_cachedRemote` again. `dataRpc` reads its attributes again, with the trigger
-   fields of the last call made during the flight. For `remoteSource` called by code
-   the last call wins, and the promise of the replaced call resolves with
-   `undefined`. Only the removal of the node, the close of the page and the
-   `timeout` of `dataRpc` abort a request. Changed by the owner on 2026-12-02
-   (gramlot-org/gramlot#182): the first rule kept the first change and dropped the
-   later ones, so the content stayed behind the Data.
+   `_onResult` run). The first change during the flight waits with its method and
+   parameters of that moment; later changes do nothing while one waits; at the
+   answer the waiting request is sent. Only the removal of the node, the close of
+   the page and the `timeout` of `dataRpc` abort a request. Accepted effect: the
+   content can stay behind the Data until the next change.
 4. `_onCalling` applies to `dataRpc`, `remote` and `dataRemote`; a result `false`
    makes no call, as in the legacy. The state of the requests is reached from
    `this` (the Source node) through one object, `node.requests`: `inflight`
-   (`method`, `params`, `sentAt`, `cancel()`) and `pending` (`method`, `params`,
-   read from the current Data at each access since 2026-12-02), null when empty; `cancel()` makes the node ignore the answer. Provisional, decided
+   (`method`, `params`, `sentAt`, `cancel()`) and `pending` (`method`, `params`),
+   null when empty; `cancel()` makes the node ignore the answer. Provisional, decided
    by the coordinator on the owner's delegation of the same day and to be reviewed
    after this implementation: after a cancel inside `_onCalling` the new call is
    sent at once; the `_onCalling` of `dataRemote` runs before each load;
@@ -5817,3 +5811,34 @@ publishes their leaf selection without opening it. The default remains lazy.
 The form editor may opt into spatial snapping with an **Autosnap** toolbar flag in Edit mode (owner, 2026-11-20: “potrebbe esserenun falg autosnap sulla toobar se in edit”). This extends the 2026-10-26 grid decision. Grid visibility is independent. The form editor uses the tray-local drop position and edits layer and zoom in its palette.
 
 Owner decision, 2026-11-20 (“allora procedi”, following the two-subclass proposal): share geometry, selection, gestures, snapping and drop placement in a tray base. Keep the existing trayPane for window cards and use formTrayPane for fields with selection handles and palette-owned layer/zoom. This supersedes the development-only showSettings switch.
+
+<a id="gc-000-amendment-11-106"></a>
+
+### Amendment 11.106 — A call during the flight discards the answer — 2026-12-02
+
+Owner decision of 2026-12-02 on gramlot-org/gramlot#182. It supersedes item 3 of
+amendment 11.85 and the `pending` field of its item 4.
+
+1. Reads. The rule applies to `remote`, `dataRemote`, `gramlot.src.remoteSource`
+   and `dataRpc`, which has no read or write marker. One request is in flight for
+   each Source node. A call during the flight keeps no parameters: it only sets a
+   flag.
+2. Answer. An answer is applied only when no call was made during its flight. When
+   the answer arrives with the flag set, it is discarded: no fragment is mounted, no
+   value is written, `_onRemote` and `_onResult` do not run. One new request starts
+   at once with the current parameters.
+3. Current parameters. `remote` reads its attributes again from the Data and
+   evaluates `_if` and `_cachedRemote` again. `dataRpc` reads its attributes again;
+   its trigger fields (`_triggerpars`, `_reason`, the click arguments) are those of
+   the last call made during the flight. For `remoteSource` called by code the last
+   call wins, and the promise of the replaced call resolves with `undefined`.
+4. No comparison of parameters: a parameter can be a large object.
+5. `node.requests.pending` is a boolean, true while the flag is set.
+6. The request in flight is not aborted. `inflight.cancel()` keeps its rule.
+7. Writes are protected on the user interface side: a button blocks repeated clicks
+   while its call runs (gramlot-org/gramlot#192). A lock of a container during a call
+   is gramlot-org/gramlot#186.
+
+The owner accepts that the rule is not complete and will review it later.
+
+Rules: [GC-095 §105](public/099-remote-content.md#gc-095-105).

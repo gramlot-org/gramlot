@@ -7,9 +7,9 @@ import {objectExtract} from '../object-extract.js';
  * The `remote` attribute of a Source node (GC-095 §105): the content of the element is the fragment of a
  * `@source` method, requested through `gramlot.src.mountRemote` when the node starts and again when a
  * `^` pointer of `remote` or of a `remote_<k>` parameter changes. Owned by the node's NodeBinding. The
- * requests follow the rule of `node.requests` (NodeRequests): one in flight, its fragment always mounted; a
- * change during the flight marks the node, and at the answer the node reads its attributes again and requests
- * the fragment for the current parameters; the removal of the node cancels them (P24).
+ * requests follow the rule of `node.requests` (NodeRequests): one in flight; a change during the flight sets a
+ * flag, the answer is then discarded, and the node reads its attributes again and requests the fragment for
+ * the current parameters; the removal of the node cancels them (P24).
  *
  * The control attributes: `_cachedRemote` (no call when name and parameters equal those of the request in
  * flight, or of the fragment mounted last when none is in flight), `_if` (inline, false → no call, and `_else`
@@ -70,10 +70,10 @@ export class RemoteBinding {
     /**
      * Request the fragment for the current parameters. Nothing happens before the node's `start` step,
      * on a closed node, or when `_if`, `_cachedRemote` or `_onCalling` stop the call. A call made while a
-     * request is in flight is marked (NodeRequests): when the answer arrives, the node reads its attributes
-     * again from the current Data, evaluates `_if` (false: `_else` runs) and `_cachedRemote` again, and sends
-     * the new request, as legacy `updateRemoteContent`. A call replaced by a later call resolves without
-     * `_onRemote`. A failure of the request, a method name outside the syntax included, rejects with an error
+     * request is in flight sets the flag of NodeRequests: when the answer arrives, it is discarded, and the node
+     * reads its attributes again from the current Data, evaluates `_if` (false: `_else` runs) and
+     * `_cachedRemote` again, and sends the new request. A discarded answer, or a call replaced by a later call,
+     * resolves without `_onRemote`. A failure of the request, a method name outside the syntax included, rejects with an error
      * naming the node, its cause attached.
      */
     async update() {

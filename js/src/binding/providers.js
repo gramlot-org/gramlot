@@ -294,9 +294,9 @@ export class Provider {
      * The call of a `dataRpc` made by `trigger`, with `kwargs`: `_onCalling` (a result `false` makes no call),
      * then `gramlot.rpc.call('data', method, …)` with the author arguments, then the value written at
      * `result_path` when present and `_onResult`. The call follows the rule of `node.requests`
-     * (NodeRequests): one request in flight, its answer always applied; a call during the flight is marked,
-     * and at the answer one new call starts. The new call reads the method and the attributes again from the
-     * current Data; its trigger fields (`_triggerpars`, `_reason`, click arguments) are those of the last call
+     * (NodeRequests): one request in flight; a call during the flight sets a flag, and at the answer the answer
+     * is discarded (no value written, no `_onResult`) and one new call starts. The new call reads the method and
+     * the attributes again from the current Data; its trigger fields (`_triggerpars`, `_reason`, click arguments) are those of the last call
      * made during the flight. The close of the node aborts the call; `timeout` > 0 ms aborts it with a
      * `TimeoutError`. A failure goes to `_onError`, or rejects the returned promise when the node declares
      * none; a method name outside the syntax rejects it too.

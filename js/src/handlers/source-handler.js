@@ -124,9 +124,9 @@ export class SourceHandler extends Handler {
      * fragment was mounted, false when it was not, undefined when a later call replaced this call.
      *
      * The request follows the rule of `target.requests` (NodeRequests), shared with the `remote` attribute:
-     * one request in flight for the node, its fragment always mounted; a call made during the flight is marked
-     * and is sent at the answer. The last call wins: its `method` and `params` replace the marked call, whose
-     * promise resolves with undefined. No debounce: the caller chooses the moment. The request lives as long as
+     * one request in flight for the node; a call made during the flight sets a flag, the answer in flight is
+     * then discarded (its call resolves false) and the marked call is sent. The last call wins: its `method` and
+     * `params` replace the marked call, whose promise resolves with undefined. No debounce: the caller chooses the moment. The request lives as long as
      * the target's NodeBinding (P24): a DOM rebuild or a freeze keeps it, the removal of the target cancels it.
      * A method name outside the name syntax of the page (`nameSyntax`) rejects. The mounted fragment becomes the
      * one the `remote` of the target compares with `_cachedRemote`.

@@ -24,23 +24,22 @@ const REMOTE_CODE_ATTRIBUTES = ['_if', '_else', '_onRemote', '_onCalling'];
  * and `gramlot.src.remoteSource` (GC-095 §105). The rule is the legacy rule of `remote` (`gnrdomsource.js`
  * `updateRemoteContent`, flag `_pendingRemoteUpdate`).
  *
- * - One request is in flight. It always finishes and its answer is applied; only the removal of the node, the
- *   close of the page or the `timeout` of a `dataRpc` aborts it.
- * - A call made while a request is in flight keeps no parameters: it only marks that a new request is
- *   necessary. Each call replaces the mark of the call before it, whose promise resolves with undefined.
- * - When the answer arrives and a call is marked, one new request starts. Its method, parameters and
- *   `perform` come from the `read` of the last marked call, run at that moment: the callers read them again
- *   from the current Data.
+ * - One request is in flight. It always finishes; only the removal of the node, the close of the page or the
+ *   `timeout` of a `dataRpc` aborts it.
+ * - A call made while a request is in flight keeps no parameters: it only sets a flag (`pending`). Each call
+ *   replaces the call marked before it, whose promise resolves with undefined.
+ * - The answer of the request in flight is applied only when no call was made during its flight. With the
+ *   flag set, the answer is discarded (`ignored`) and one new request starts at once. Its method, parameters
+ *   and `perform` come from the `read` of the last marked call, run at that moment: the callers read them
+ *   again from the current Data. Parameters are never compared.
  * - `inflight.cancel()` makes the node ignore the answer of the request in flight and frees it at once. The call
  *   whose `_onCalling` runs the cancel is then sent, in place of a marked call; a cancel made elsewhere sends
  *   the marked call.
  * - A method name that is null, empty or outside the name syntax of the page builder (`nameSyntax` of the
  *   `rootBuilder` of the node) rejects the call when it is sent.
  *
- * `inflight` is `{method, params, sentAt, cancel()}` and `pending` is `{method, params}`, each null when empty;
- * the `params` of `inflight` are a copy of the parameters as sent, `sentAt` the send time in ms (`Date.now()`).
- * `pending` runs the `read` of the marked call at each access: its method and parameters are those the new
- * request sends if the answer arrives now.
+ * `inflight` is `{method, params, sentAt, cancel()}`, or null; its `params` are a copy of the parameters as sent,
+ * `sentAt` the send time in ms (`Date.now()`). `pending` is true while the flag is set.
  */
 export class NodeRequests {
     #nameSyntax;
@@ -59,11 +58,9 @@ export class NodeRequests {
         return this.#inflight?.view ?? null;
     }
 
-    /** The marked call, as `{method, params}` read now from its `read`, or null. */
+    /** True while a call made during the flight waits for the answer of the request in flight. */
     get pending() {
-        if (!this.#pending) return null;
-        const {method, params} = this.#pending.read();
-        return Object.freeze({method, params: fromTytx(toTytx(params))});
+        return this.#pending !== null;
     }
 
     /**
@@ -86,16 +83,18 @@ export class NodeRequests {
     }
 
     /**
-     * Send the call of `method` with `params` now, or mark it, by the rule of the class.
+     * Send the call of `method` with `params` now, or mark it and discard the answer in flight, by the rule of
+     * the class.
      * `perform(request)` sends it and applies the answer; `request` has `method`, `params`, `text` (the TYTX of
      * the parameters), `controller` (its AbortController, aborted by the removal of the node, the close of the
-     * page or a `timeout`) and `ignored` (true after `cancel()`). `read()` gives `{method, params, perform}` of a
+     * page or a `timeout`) and `ignored` (true after `cancel()` or a call made during the flight). `read()` gives `{method, params, perform}` of a
      * marked call when its request starts; without `read` the call keeps `method`, `params` and `perform`.
      * Returns the promise of `perform`, settled when the call has run; a call replaced by a later call, or a
      * marked call never sent, gives undefined.
      */
     submit(method, params, perform, read = () => ({method, params, perform})) {
         if (this.#inflight) {
+            this.#inflight.ignored = true;
             this.#pending?.resolve(undefined);
             return new Promise((resolve, reject) => {
                 this.#pending = {read, resolve, reject};

@@ -98,11 +98,13 @@ string:
 `gramlot.src.remoteSource`:
 
 - one request is in flight for each Source node;
-- a request in flight always finishes, and its answer is applied: the fragment is
-  mounted, the value is written, `_onRemote` or `_onResult` runs;
-- a call during the flight keeps no parameters: it only marks the node;
-- when the answer arrives and the node is marked, one new request starts with the
-  current parameters.
+- a call during the flight keeps no parameters: it only sets a flag on the node;
+- an answer is applied only when no call was made during its flight: the fragment
+  is mounted, the value is written, `_onRemote` or `_onResult` runs;
+- when the answer arrives with the flag set, the answer is discarded and one new
+  request starts at once with the current parameters.
+
+Parameters are never compared: a parameter can be a large object.
 
 The current parameters depend on the source of the call:
 
@@ -117,12 +119,13 @@ The current parameters depend on the source of the call:
   replaced call resolves with `undefined`.
 
 Example: a search field with `remote_search="^.text"` and a slow server. The user
-types "rom": "r" is in flight, "ro" and "rom" mark the node. At the answer of "r",
-the node sends one request with "rom".
+types "rom": "r" is in flight, "ro" and "rom" set the flag. The answer of "r" is
+discarded, and the node sends one request with "rom".
 
-This is the legacy rule of `remote` (`updateRemoteContent`). Only the removal of the
-element and the close of the page abort a request; `timeout` of `dataRpc` aborts its
-call.
+The request in flight is not aborted: the server may finish it. Only the removal of
+the element and the close of the page abort a request; `timeout` of `dataRpc` aborts
+its call. The rule does not protect a call that writes: a button blocks its repeated
+clicks while its call runs ([Buttons and events](097-data-binding.md#gc-095-075)).
 
 Inline code reaches the state of the requests through `this.requests`, where `this`
 is the Source node:
@@ -130,8 +133,7 @@ is the Source node:
 - `this.requests.inflight` is the request in flight, `{method, params, sentAt,
   cancel()}`, or `null`; `params` are the parameters sent and `sentAt` the send time
   in milliseconds (`Date.now()`);
-- `this.requests.pending` is the marked call, `{method, params}`, or `null`; its
-  method and parameters are read at each access, as the new request reads them;
+- `this.requests.pending` is `true` while the flag is set, `false` otherwise;
 - `inflight.cancel()` makes the node ignore the answer of the request in flight.
   The server may still compute it. Called inside `_onCalling`, the new request is
   sent at once and replaces the marked call; called elsewhere, the marked call is

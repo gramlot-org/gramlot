@@ -34,7 +34,7 @@ function paneOf(host, label) {
     return host.value.getNode(label).value.getNodes()[0];
 }
 
-test('an expired remoteSource applies nothing: target removed, page disposed; a second call waits for the first', async t => {
+test('an expired remoteSource applies nothing: target removed, page disposed; a second call discards the answer of the first', async t => {
     const {answers, transport} = pendingTransport();
     const ctx = page(t, {transport});
     const {app, trace} = ctx;
@@ -50,7 +50,7 @@ test('an expired remoteSource applies nothing: target removed, page disposed; a 
     assert.equal(await removed, false);
     assert.deepEqual(trace, []);
     assert.deepEqual(delta(counters(ctx), base), {});
-    // A second call waits for the first: the first answer is applied, then the second is sent and applied.
+    // A second call during the flight discards the first answer, then it is sent and applied.
     insertBranch(app, host, 'b2', fullBranch(2));
     const target = paneOf(host, 'b2');
     const older = app.src.remoteSource(target, 'details');
@@ -59,8 +59,8 @@ test('an expired remoteSource applies nothing: target removed, page disposed; a 
     assert.equal(app.rpc.remoteRequests.size, 1);
     trace.length = 0;
     answers[1].resolve(wire(root => root.dataSetter({destination_path: 'first', value: 1})));
-    assert.equal(await older, true);
-    assert.equal(ctx.data.getItem('first'), 1);
+    assert.equal(await older, false);
+    assert.equal(ctx.data.getItem('first'), null);
     // The page runs on a virtual clock: the waiting call is sent within a few microtasks.
     for (let i = 0; i < 20; i++) await null;
     assert.equal(answers.length, 3);

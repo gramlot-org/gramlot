@@ -115,7 +115,7 @@ test('_userChanges: only the node level calls', async () => {
     app.dispose();
 });
 
-test('one call in flight: its answer is written; at the answer one new call reads the current arguments', async () => {
+test('one call in flight: a call during the flight discards its answer; one new call reads the current arguments', async () => {
     const answers = [deferred(), deferred(), deferred()];
     let index = 0;
     const {app, data, requests} = page(() => answers[index++].promise);
@@ -133,14 +133,14 @@ test('one call in flight: its answer is written; at the answer one new call read
     assert.equal(requests[0].signal.aborted, false);
     answers[0].resolve('first');
     await settle();
-    assert.equal(data.getItem('r'), 'first');
-    // The attributes are read again from the current Data; the trigger fields are those of the last call (`w`).
+    assert.equal(data.getItem('r'), null);
+    // The answer of "r" is discarded. The attributes are read again from the current Data; the trigger fields are those of the last call (`w`).
     assert.equal(requests.length, 2);
     assert.deepEqual(requests[1].params, {value: 'rom', other: 'b'});
     answers[1].resolve('second');
     await settle();
     assert.equal(data.getItem('r'), 'second');
-    assert.equal(data.getItem('results'), 'first:v,second:w');
+    assert.equal(data.getItem('results'), 'second:w');
     assert.equal(requests.length, 2);
     app.dispose();
 });

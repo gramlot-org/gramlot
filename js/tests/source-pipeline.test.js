@@ -115,10 +115,11 @@ test('remote requests of a node run one at a time, the last call wins and dispos
     const c = app.src.remoteSource(target, 'search', {text: 'rom'});
     assert.equal(await b, undefined);
     assert.equal(responses.length, 1);
-    assert.deepEqual([target.requests.pending.method, target.requests.pending.params], ['search', {text: 'rom'}]);
+    assert.equal(target.requests.pending, true);
     responses[0](wire(root => root.span('first')));
-    assert.equal(await a, true);
-    assert.equal(app.src.renderer.destination.textContent, 'first');
+    // The flag is set: the answer of "r" is discarded.
+    assert.equal(await a, false);
+    assert.equal(app.src.renderer.destination.textContent, 'old');
     await new Promise(resolve => setTimeout(resolve, 0));
     assert.deepEqual(sent, [['details', 'r'], ['search', 'rom']]);
     responses[1](wire(root => root.span('new')));
