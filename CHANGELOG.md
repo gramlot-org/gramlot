@@ -7,6 +7,10 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+### Fixed
+
+- When `PageStore.on_startup` fails, the server closes the page before it sends `closed` to the page channel. A client message that arrives after `closed` now finds no page, and the channel refuses it as for an expired page.
+
 ## [0.5.0] — 2026-12-01
 
 ### Breaking changes
