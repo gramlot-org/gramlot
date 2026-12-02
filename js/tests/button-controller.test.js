@@ -267,16 +267,21 @@ test('#192: a click without _delay disables the button for 200 ms; a disable fro
     click(window, byId('b'));
     assert.deepEqual(events, [true]);
     assert.equal(byId('b').disabled, true);
+    // The block keeps the native button enabled, so it keeps the focus; aria-disabled marks the block.
+    assert.equal(byId('b').control.disabled, false);
+    assert.equal(byId('b').control.getAttribute('aria-disabled'), 'true');
     t.mock.timers.tick(199);
     assert.equal(byId('b').disabled, true);
     t.mock.timers.tick(1);
     assert.equal(byId('b').disabled, false);
+    assert.equal(byId('b').control.hasAttribute('aria-disabled'), false);
     click(window, byId('b'));
     assert.deepEqual(events, [true, true]);
     // A disable from the Source during the block stays after it.
     data.setItem('off', true);
     unblock(t);
     assert.equal(byId('b').disabled, true);
+    assert.equal(byId('b').control.disabled, true);
     data.setItem('off', false);
     assert.equal(byId('b').disabled, false);
 });

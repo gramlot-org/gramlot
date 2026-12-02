@@ -5911,3 +5911,21 @@ guard of amendment 11.107.
 7. Open point, not for 0.5.1: `inert` also hides the element from screen readers.
 
 Rules: [GC-095 §100](public/098-server-calls.md#gc-095-100).
+
+<a id="gc-000-amendment-11-109"></a>
+
+### Amendment 11.109 — A blocked button keeps the focus — 2026-12-02
+
+Owner decision of 2026-12-02 (answer "a"). It supersedes the word "disables" in
+items 1 and 2 of amendment 11.107: the button is blocked, not disabled.
+
+1. During the 200 ms block and during the wait of a nested `dataRpc`, the inner
+   `<button>` does not get the native `disabled`. A disabled element loses the
+   focus, so Enter from the keyboard moved the focus to the page.
+2. The inner `<button>` gets `aria-disabled="true"`. Click, Enter and Space do
+   nothing until the block ends. The focus stays on the button.
+3. At the end of the block, `aria-disabled` goes.
+4. A `disabled` from the Source sets the native `disabled`, as before.
+5. The other rules of amendment 11.107 stay.
+
+Rules: [GC-095 §075](public/097-data-binding.md#gc-095-075).
