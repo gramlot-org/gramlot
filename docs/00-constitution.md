@@ -2881,16 +2881,22 @@ requests of 0.2.17.
    `constructor`, never leads to a method; both conformance checks verify it.
 3. Requests. One request is in flight for each Source node. It always finishes and
    its answer is applied (fragment mounted, value written, `_onRemote` or
-   `_onResult` run). The first change during the flight waits with its method and
-   parameters of that moment; later changes do nothing while one waits; at the
-   answer the waiting request is sent. Only the removal of the node, the close of
-   the page and the `timeout` of `dataRpc` abort a request. Accepted effect: the
-   content can stay behind the Data until the next change.
+   `_onResult` run). A call during the flight keeps no parameters: it only marks
+   the node. At the answer, when the node is marked, one new request starts with
+   the current parameters, as the legacy `remote` (`updateRemoteContent`). The
+   `remote` attribute reads its attributes again and evaluates `_if` and
+   `_cachedRemote` again. `dataRpc` reads its attributes again, with the trigger
+   fields of the last call made during the flight. For `remoteSource` called by code
+   the last call wins, and the promise of the replaced call resolves with
+   `undefined`. Only the removal of the node, the close of the page and the
+   `timeout` of `dataRpc` abort a request. Changed by the owner on 2026-12-02
+   (gramlot-org/gramlot#182): the first rule kept the first change and dropped the
+   later ones, so the content stayed behind the Data.
 4. `_onCalling` applies to `dataRpc`, `remote` and `dataRemote`; a result `false`
    makes no call, as in the legacy. The state of the requests is reached from
    `this` (the Source node) through one object, `node.requests`: `inflight`
-   (`method`, `params`, `sentAt`, `cancel()`) and `pending` (`method`, `params`),
-   null when empty; `cancel()` makes the node ignore the answer. Provisional, decided
+   (`method`, `params`, `sentAt`, `cancel()`) and `pending` (`method`, `params`,
+   read from the current Data at each access since 2026-12-02), null when empty; `cancel()` makes the node ignore the answer. Provisional, decided
    by the coordinator on the owner's delegation of the same day and to be reviewed
    after this implementation: after a cancel inside `_onCalling` the new call is
    sent at once; the `_onCalling` of `dataRemote` runs before each load;
