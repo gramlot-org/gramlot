@@ -86,7 +86,7 @@ test('remote completion hook resolves Logic without compiling the method name',a
     const calls=[];
     class Logic {mounted(node,context){calls.push(context.record);}}
     const {app}=fixture(t,r=>{r.dataSetter({destination_path:'record',value:7});r.div({remote:'details',remote_record:'^record',_onRemote:'mounted'});},Logic,app=>{
-        app.src.remoteSource=async()=>true;
+        app.src.mountRemote=async()=>true;
         app.src.binding.inlineCompiler.compile=()=>{throw new Error('Named hook must not compile');};
     });
     await settle();

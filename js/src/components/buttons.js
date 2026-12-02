@@ -12,6 +12,8 @@ function Command(HTMLElement) {
     return class extends controlElement(HTMLElement) {
         #actionPresentation = null;
         #captionObserver;
+        // The active blocks of `blockCommand`.
+        #blocks = 0;
         constructor() {
             super();
             const doc = this.ownerDocument;
@@ -93,9 +95,21 @@ function Command(HTMLElement) {
         }
         get disabled() { return this.control.disabled; }
         set disabled(value) { this.control.disabled = Boolean(value); }
+        /**
+         * Disable the control until the returned function runs (#192). The authored `disabled` stays: a
+         * projection during the block keeps the control disabled, and the release restores the authored value.
+         */
+        blockCommand() {
+            this.#blocks++;
+            this.control.disabled = true;
+            return () => {
+                this.#blocks--;
+                this.control.disabled = Boolean(this.parameters.disabled) || this.#blocks > 0;
+            };
+        }
         projectAttributes(attrs, adapt) {
             const rest = super.projectAttributes(attrs, adapt);
-            this.control.disabled = Boolean(this.parameters.disabled);
+            this.control.disabled = Boolean(this.parameters.disabled) || this.#blocks > 0;
             this.control.readOnly = Boolean(this.parameters.readonly);
             this.renderIcon(this.parameters.icon);
             if (attrs['aria-label'] != null) this.control.setAttribute('aria-label', attrs['aria-label']);

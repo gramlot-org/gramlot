@@ -5836,3 +5836,78 @@ runs its commands without an EvalError. A test under
 `node --disallow-code-generation-from-strings` verifies this. These rules
 complete item 5 of amendment 11.47, which states only that named logic is
 primary.
+
+<a id="gc-000-amendment-11-106"></a>
+
+### Amendment 11.106 — A call during the flight discards the answer — 2026-12-02
+
+Owner decision of 2026-12-02 on gramlot-org/gramlot#182. It supersedes item 3 of
+amendment 11.85 and the `pending` field of its item 4.
+
+1. Reads. The rule applies to `remote`, `dataRemote`, `gramlot.src.remoteSource`
+   and `dataRpc`, which has no read or write marker. One request is in flight for
+   each Source node. A call during the flight keeps no parameters: it only sets a
+   flag.
+2. Answer. An answer is applied only when no call was made during its flight. When
+   the answer arrives with the flag set, it is discarded: no fragment is mounted, no
+   value is written, `_onRemote` and `_onResult` do not run. One new request starts
+   at once with the current parameters.
+3. Current parameters. `remote` reads its attributes again from the Data and
+   evaluates `_if` and `_cachedRemote` again. `dataRpc` reads its attributes again;
+   its trigger fields (`_triggerpars`, `_reason`, the click arguments) are those of
+   the last call made during the flight. For `remoteSource` called by code the last
+   call wins, and the promise of the replaced call resolves with `undefined`.
+4. No comparison of parameters: a parameter can be a large object.
+5. `node.requests.pending` is a boolean, true while the flag is set.
+6. The request in flight is not aborted. `inflight.cancel()` keeps its rule.
+7. Writes are protected on the user interface side: a button blocks repeated clicks
+   while its call runs (gramlot-org/gramlot#192). A lock of a container during a call
+   is gramlot-org/gramlot#186.
+
+The owner accepts that the rule is not complete and will review it later.
+
+Rules: [GC-095 §105](public/099-remote-content.md#gc-095-105).
+
+<a id="gc-000-amendment-11-107"></a>
+
+### Amendment 11.107 — A click blocks its button while its call runs — 2026-12-02
+
+Owner decision of 2026-12-02 on gramlot-org/gramlot#192, the write side of
+amendment 11.106. It supersedes the sentence of amendment 11.75 that does not port
+the legacy 200 ms guard.
+
+1. Without `_delay`, a click disables the button for 200 ms, as legacy
+   `'*pendingclick*'` (`_ButtonLogic.clickHandler`). A `disabled` from the Source
+   during that time stays.
+2. A button whose mechanism is a nested `dataRpc` stays disabled until the request
+   of that node returns: answer, error, abort or timeout. The legacy does not have
+   this part.
+3. A `menuline` is not blocked: its click closes the menu.
+4. The block does not stop an action that waits for its `ask`: only a `disabled`
+   from the Source does.
+
+Rules: [GC-095 §075](public/097-data-binding.md#gc-095-075).
+
+<a id="gc-000-amendment-11-108"></a>
+
+### Amendment 11.108 — `_lockScreen` on `dataRpc` — 2026-12-02
+
+Owner decision of 2026-12-02 on gramlot-org/gramlot#186. `_lockScreen` moves to
+core 0.5.1. It is the write-side protection of amendment 11.106, with the button
+guard of amendment 11.107.
+
+1. `_lockScreen` is an attribute of `dataRpc`, with the legacy syntax:
+   `_lockScreen=True` or `_lockScreen=dict(nodeId=..., delay=..., message=...)`.
+   `nodeId` names the node to cover; the default is the root of the page. `delay`
+   has the default 200 ms. `message` is the text of the layer.
+2. At the start of the call, at once, the covered element gets `inert` and the class
+   `gramlot-locked`. The element that had the focus is kept.
+3. After `delay`, if the call has not returned, the layer appears. The delay applies
+   only to the layer, never to the block.
+4. When the call returns (answer, error, abort or timeout), `inert`, the class and
+   the layer go. The kept element gets the focus back if it is still in the document.
+5. The locks of an element are counted by reason, as legacy `_lockingElements`.
+6. `thermo` is not part of 0.5.1. The legacy `_onInflight` idea is dropped.
+7. Open point, not for 0.5.1: `inert` also hides the element from screen readers.
+
+Rules: [GC-095 §100](public/098-server-calls.md#gc-095-100).

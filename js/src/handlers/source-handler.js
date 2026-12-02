@@ -121,15 +121,15 @@ export class SourceHandler extends Handler {
 
     /**
      * Replace one Source node's children only after incoming Source validation. Resolves true when the
-     * fragment was mounted, false otherwise.
+     * fragment was mounted, false when it was not, undefined when a later call replaced this call.
      *
      * The request follows the rule of `target.requests` (NodeRequests), shared with the `remote` attribute:
-     * one request in flight for the node, its fragment always mounted; a call made during the flight waits,
-     * with `method` and `params` of that moment, and is sent at the answer; a further call does nothing while
-     * one waits. No debounce: the caller chooses the moment. The request lives as long as the target's
-     * NodeBinding (P24): a DOM rebuild or a freeze keeps it, the removal of the target cancels it. A method
-     * name outside the name syntax of the page (`nameSyntax`) rejects. The mounted fragment becomes the one
-     * the `remote` of the target compares with `_cachedRemote`.
+     * one request in flight for the node; a call made during the flight sets a flag, the answer in flight is
+     * then discarded (its call resolves false) and the marked call is sent. The last call wins: its `method` and
+     * `params` replace the marked call, whose promise resolves with undefined. No debounce: the caller chooses the moment. The request lives as long as
+     * the target's NodeBinding (P24): a DOM rebuild or a freeze keeps it, the removal of the target cancels it.
+     * A method name outside the name syntax of the page (`nameSyntax`) rejects. The mounted fragment becomes the
+     * one the `remote` of the target compares with `_cachedRemote`.
      *
      * `@source` / `registerSource` declare the fragments this method requests (GC-230 §035); the
      * `remote` attribute requests them declaratively (GC-095 §105).
@@ -139,11 +139,15 @@ export class SourceHandler extends Handler {
         if (!rpc.transport?.call) throw new Error('Remote Source is unavailable without a server transport');
         const binding = this.binding.bindingFor(target);
         if (this.gramlot.state !== 'started' || !binding) throw new Error('Remote Source target is not mounted');
-        return (await target.requests.submit(method, params, request => this.#mountRemote(target, binding, request))) ?? false;
+        return target.requests.submit(method, params, request => this.mountRemote(target, binding, request));
     }
 
-    /** Send the request of `remoteSource` and mount its fragment; a request of a closed target sends nothing. */
-    async #mountRemote(target, binding, request) {
+    /**
+     * Send the request `request` of `target`, whose NodeBinding is `binding`, and mount its fragment: the
+     * `perform` of `remoteSource` and of the `remote` attribute. Resolves true when the fragment was mounted; a
+     * request of a closed target sends nothing and resolves false.
+     */
+    async mountRemote(target, binding, request) {
         if (binding.closed || this.gramlot.state === 'disposed') return false;
         let applying = false;
         const current = () => this.gramlot.state !== 'disposed' && !request.ignored && !binding.closed;

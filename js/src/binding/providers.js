@@ -21,7 +21,7 @@ const CONTROL_ATTRIBUTES = new Set([
     'destination_path', 'result_path', 'func', 'formula', 'script', 'if', 'else',
     '_init', '_onStart', '_onBuilt', '_delay', '_timing', '_userChanges',
     '_ask', '_ask_if', '_ask_title', '_ask_onCancel',
-    'method', 'timeout', '_onCalling', '_onResult', '_onError', 'cacheTime', 'sync',
+    'method', 'timeout', '_onCalling', '_onResult', '_onError', '_lockScreen', 'cacheTime', 'sync',
 ]);
 
 /**
@@ -174,12 +174,7 @@ export class Provider {
         const formula = this.kind === 'formula';
         const rpc = this.kind === 'rpc';
         const remote = this.kind === 'remote';
-        const kwargs = this.readArguments(trigger);
-        if (trigger.runKwargs) Object.assign(kwargs, trigger.runKwargs);
-        if (trigger.askResult) {
-            Object.assign(kwargs, trigger.askResult);
-            kwargs._askResult = trigger.askResult;
-        }
+        const kwargs = this.#arguments(trigger);
         const ask = node.getAttr('_ask');
         const askDialog = this.binding.runtime.askDialog;
         if (ask && !trigger.askDone && askDialog.required(this.binding, ask, kwargs, '_ask')) {
@@ -205,7 +200,7 @@ export class Provider {
                 return;
             }
         }
-        if (rpc) return this.#call(kwargs);
+        if (rpc) return this.#call(trigger, kwargs);
         if (remote) return this.#install(kwargs);
         const func = node.getAttr('func');
         let result;
@@ -251,6 +246,17 @@ export class Provider {
         return kwargs;
     }
 
+    /** The kwargs of `trigger` read now (`readArguments`), with the `runKwargs` and the `askResult` of the trigger. */
+    #arguments(trigger) {
+        const kwargs = this.readArguments(trigger);
+        if (trigger.runKwargs) Object.assign(kwargs, trigger.runKwargs);
+        if (trigger.askResult) {
+            Object.assign(kwargs, trigger.askResult);
+            kwargs._askResult = trigger.askResult;
+        }
+        return kwargs;
+    }
+
     /** Cancel the pending `_delay` call and stop `_timing`. */
     cancel() {
         this.#timers.cancel();
@@ -285,24 +291,35 @@ export class Provider {
     }
 
     /**
-     * The call of a `dataRpc`: `_onCalling` (a result `false` makes no call), then
-     * `gramlot.rpc.call('data', method, …)` with the author arguments, then the value written at
+     * The call of a `dataRpc` made by `trigger`, with `kwargs`: `_onCalling` (a result `false` makes no call),
+     * then `gramlot.rpc.call('data', method, …)` with the author arguments, then the value written at
      * `result_path` when present and `_onResult`. The call follows the rule of `node.requests`
-     * (NodeRequests): one request in flight, its answer always applied; the first call during the flight
-     * waits with its arguments and is sent at the answer. The close of the node aborts the call;
-     * `timeout` > 0 ms aborts it with a `TimeoutError`. A failure goes to `_onError`, or rejects the
-     * returned promise when the node declares none; a method name outside the syntax rejects it too.
+     * (NodeRequests): one request in flight; a call during the flight sets a flag, and at the answer the answer
+     * is discarded (no value written, no `_onResult`) and one new call starts. The new call reads the method and
+     * the attributes again from the current Data; its trigger fields (`_triggerpars`, `_reason`, click arguments) are those of the last call
+     * made during the flight. The close of the node aborts the call; `timeout` > 0 ms aborts it with a
+     * `TimeoutError`. A failure goes to `_onError`, or rejects the returned promise when the node declares
+     * none; a method name outside the syntax rejects it too.
      */
-    async #call(kwargs) {
+    async #call(trigger, kwargs) {
         const node = this.node;
         const [onCalling, onResult, onError] = ['_onCalling', '_onResult', '_onError'].map(name => node.getAttr(name));
         const requests = node.requests;
         if (!requests.calling(onCalling ? () => this.#inline('_onCalling', onCalling, onCalling, kwargs, true) : null)) return;
+        const read = () => {
+            const current = this.#arguments(trigger);
+            return {method: this.#resolved('method'), params: authorArguments(current),
+                perform: request => this.#send(request, current, onResult, onError)};
+        };
         return requests.submit(this.#resolved('method'), authorArguments(kwargs),
-            request => this.#send(request, kwargs, onResult, onError));
+            request => this.#send(request, kwargs, onResult, onError), read);
     }
 
-    /** Send the call `request` of a `dataRpc` and apply its outcome; a call of a closed node sends nothing. */
+    /**
+     * Send the call `request` of a `dataRpc` and apply its outcome; a call of a closed node sends nothing.
+     * `_lockScreen` (`true` or `{nodeId, delay, message}`) locks its element while the call runs (LockScreen):
+     * the lock ends when the call returns, before the outcome is applied.
+     */
     async #send(request, kwargs, onResult, onError) {
         if (this.binding.closed) return;
         const node = this.node;
@@ -312,12 +329,15 @@ export class Provider {
             error.name = 'TimeoutError';
             request.controller.abort(error);
         }, timeout) : null;
+        const lockScreen = this.#resolved('_lockScreen');
+        const unlock = lockScreen ? this.binding.runtime.lockScreen.lock(node, lockScreen) : null;
         let outcome;
         try {
             outcome = {result: await this.binding.call('data', request)};
         } catch (error) {
             outcome = {error};
         }
+        unlock?.();
         clearTimeout(timer);
         // The node closed, or the developer cancelled the request: the answer is ignored.
         if (this.binding.closed || request.ignored) return;

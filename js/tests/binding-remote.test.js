@@ -174,7 +174,7 @@ test('_cachedRemote: equal parameters do not request again', async () => {
     app.dispose();
 });
 
-test('_cachedRemote: returning to the mounted parameters during a flight waits and mounts them after it', async t => {
+test('_cachedRemote: returning to the mounted parameters during a flight discards the answer and requests nothing', async t => {
     const calls = [];
     let answer;
     let signal;
@@ -197,21 +197,21 @@ test('_cachedRemote: returning to the mounted parameters during a flight waits a
     assert.equal(slot(document), 'A');
     app.data.setItem('id', 'B');
     await settle();
-    // B is in flight: the cache compares with it, so A is not a hit and waits.
+    // B is in flight: the cache compares with it, so A is not a hit and sets the flag.
     app.data.setItem('id', 'A');
     await settle();
     const target = app.src.source.getItem('main').getNodes().find(node => node.getAttr('remote'));
-    assert.deepEqual(target.requests.pending.params, {id: 'A'});
+    assert.equal(target.requests.pending, true);
     answer();
     await settle();
+    // The answer of B is discarded. The marked call reads A, equal to the fragment mounted last: a cache hit.
     assert.equal(signal.aborted, false);
     assert.equal(slot(document), 'A');
-    assert.equal(app.data.getItem('mounted'), 'A,B,A');
-    assert.deepEqual(calls, ['A', 'B', 'A']);
-    // Equal to the fragment mounted last, with nothing in flight: a cache hit.
+    assert.equal(app.data.getItem('mounted'), 'A');
+    assert.deepEqual(calls, ['A', 'B']);
     app.data.setItem('id', 'A', {flag: true});
     await settle();
-    assert.deepEqual(calls, ['A', 'B', 'A']);
+    assert.deepEqual(calls, ['A', 'B']);
 });
 
 test('_cachedRemote: a changed reactive fragment name is not a cache hit', async t => {
@@ -359,7 +359,7 @@ test('_onRemote runs after the fragment is mounted, with the parameters', async 
     app.dispose();
 });
 
-test('two quick changes: the answer in flight is mounted, then the first change; the second does nothing', async () => {
+test('two quick changes: the answer in flight is discarded, then one request with the current parameters', async () => {
     const pending = [];
     const signals = [];
     const source = (method, params, signal) => new Promise(resolve => {
@@ -367,31 +367,57 @@ test('two quick changes: the answer in flight is mounted, then the first change;
         pending.push(() => resolve(wire(root => root.span(`${method}:${params.id}`))));
     });
     const {app, document} = page({source, main: async () => wire(root => {
-        root.dataSetter({destination_path: 'id', value: 1});
+        root.dataSetter({destination_path: 'id', value: 'r'});
         root.div('old', {id: 'slot', remote: 'details', remote_id: '^id'});
     })});
     await app.start();
     await settle();
-    app.data.setItem('id', 2);
-    app.data.setItem('id', 3);
+    // A search typed "rom" on a slow server: "r" is in flight, "ro" and "rom" only mark the node.
+    app.data.setItem('id', 'ro');
+    app.data.setItem('id', 'rom');
     await settle();
     assert.equal(pending.length, 1);
     pending[0]();
     await settle();
-    assert.equal(slot(document), 'details:1');
-    // The waiting call is sent with the parameters of the first change.
+    // The flag is set: the answer of "r" is discarded and the attributes are read again.
+    assert.equal(slot(document), 'old');
     assert.equal(pending.length, 2);
     pending[1]();
     await settle();
-    assert.equal(slot(document), 'details:2');
+    assert.equal(slot(document), 'details:rom');
     assert.deepEqual(signals.map(signal => signal.aborted), [false, false]);
-    // Accepted: the content stays behind the Data until the next change.
-    assert.equal(app.data.getItem('id'), 3);
+    assert.equal(pending.length, 2);
     app.data.setItem('id', 4);
     await settle();
     pending[2]();
     await settle();
     assert.equal(slot(document), 'details:4');
+    app.dispose();
+});
+
+test('a marked call evaluates _if again when the answer arrives: false runs _else and sends nothing', async () => {
+    const pending = [];
+    const source = (method, params) => new Promise(resolve => {
+        pending.push(() => resolve(wire(root => root.span(`${method}:${params.text}`))));
+    });
+    const {app, document} = page({source, main: async () => wire(root => {
+        root.dataSetter({destination_path: 'text', value: 'rom'});
+        root.div('old', {id: 'slot', remote: 'details', remote_text: '^text', _if: 'text.length > 2',
+            _else: "this.SET('cleared', (this.GET('cleared') || 0) + 1)"});
+    })});
+    await app.start();
+    await settle();
+    app.data.setItem('text', 'roma');
+    app.data.setItem('text', 'ro');
+    await settle();
+    assert.equal(pending.length, 1);
+    pending[0]();
+    await settle();
+    // The answer in flight is discarded; the marked call reads "ro", whose `_if` is false: `_else` runs again.
+    assert.equal(slot(document), 'old');
+    assert.equal(pending.length, 1);
+    assert.equal(app.data.getItem('cleared'), 2);
+    assert.equal(remoteOf(app).target.requests.inflight, null);
     app.dispose();
 });
 
@@ -574,7 +600,7 @@ test('an empty, null or malformed name rejects the call naming the node, like a 
     assert.equal(target.requests.inflight, null);
 });
 
-test('a waiting call with an empty name rejects when its turn comes; the request in flight is mounted', async t => {
+test('a marked call with an empty name rejects when its turn comes; the answer in flight is discarded', async t => {
     const answers = [];
     const source = (method, params) => new Promise(done => answers.push(() => done(wire(root => root.span(`${method}:${params.id}`)))));
     const {app, document} = page({source, main: async () => wire(root => {
@@ -588,14 +614,14 @@ test('a waiting call with an empty name rejects when its turn comes; the request
     const {target, remote} = remoteOf(app);
     app.data.setItem('name', '');
     const waiting = remote.update();
-    assert.deepEqual([target.requests.pending.method, target.requests.inflight.method], ['', 'details']);
+    assert.deepEqual([target.requests.pending, target.requests.inflight.method], [true, 'details']);
     answers[0]();
     await assert.rejects(waiting, error => /remote '' failed: Method name must match/.test(error.message));
-    assert.equal(slot(document), 'details:1');
+    assert.equal(slot(document), 'old');
     assert.equal(answers.length, 1);
 });
 
-test('node.requests: both fields empty when idle; in flight the method, the parameters sent and the send time', async t => {
+test('node.requests: idle, no request and no flag; in flight the method, the parameters sent and the send time', async t => {
     const answers = [];
     const source = (method, params) => new Promise(done => answers.push(() => done(wire(root => root.span(String(params.id))))));
     const {app} = page({source, main: async () => wire(root => {
@@ -611,19 +637,18 @@ test('node.requests: both fields empty when idle; in flight the method, the para
     assert.deepEqual([inflight.method, inflight.params], ['details', {id: 1}]);
     assert.ok(inflight.sentAt >= before && inflight.sentAt <= Date.now());
     assert.ok(Object.isFrozen(inflight));
-    assert.equal(target.requests.pending, null);
+    assert.equal(target.requests.pending, false);
+    // A call during the flight keeps no parameters: it only sets the flag.
     app.data.setItem('id', 2);
-    assert.deepEqual([target.requests.pending.method, target.requests.pending.params], ['details', {id: 2}]);
-    // The saved parameters are a copy: a later change of the Data does not alter them.
+    assert.equal(target.requests.pending, true);
     app.data.setItem('id', 3);
-    assert.deepEqual(target.requests.pending.params, {id: 2});
     answers[0]();
     await settle();
-    assert.deepEqual(target.requests.inflight.params, {id: 2});
-    assert.equal(target.requests.pending, null);
+    assert.deepEqual(target.requests.inflight.params, {id: 3});
+    assert.equal(target.requests.pending, false);
     answers[1]();
     await settle();
-    assert.deepEqual([target.requests.inflight, target.requests.pending], [null, null]);
+    assert.deepEqual([target.requests.inflight, target.requests.pending], [null, false]);
 });
 
 test('_onCalling runs before each call with the parameters; false makes no call', async t => {
@@ -646,7 +671,7 @@ test('_onCalling runs before each call with the parameters; false makes no call'
     assert.deepEqual(calls.map(([, params]) => params.id), [1, 3]);
 });
 
-test('cancel() in _onCalling ignores the answer in flight and sends the new call at once, in place of the waiting one', async t => {
+test('cancel() in _onCalling ignores the answer in flight and sends the new call at once, in place of the marked one', async t => {
     const answers = [];
     const signals = [];
     const source = (method, params, signal) => new Promise(done => {
@@ -663,11 +688,11 @@ test('cancel() in _onCalling ignores the answer in flight and sends the new call
     await settle();
     const {target} = remoteOf(app);
     app.data.setItem('id', 2);
-    assert.deepEqual(target.requests.pending.params, {id: 2});
+    assert.equal(target.requests.pending, true);
     app.data.setItem('id', 3);
     await settle();
     assert.equal(answers.length, 2);
-    assert.equal(target.requests.pending, null);
+    assert.equal(target.requests.pending, false);
     assert.deepEqual(target.requests.inflight.params, {id: 3});
     // The cancelled request is not aborted: the server may finish it, the node ignores its answer.
     assert.equal(signals[0].aborted, false);
@@ -680,7 +705,7 @@ test('cancel() in _onCalling ignores the answer in flight and sends the new call
     assert.equal(answers.length, 2);
 });
 
-test('cancel() outside _onCalling ignores the answer in flight and sends the waiting call', async t => {
+test('cancel() outside _onCalling ignores the answer in flight and sends the marked call', async t => {
     const answers = [];
     const source = (method, params) => new Promise(done => answers.push(() => done(wire(root => root.span(`${method}:${params.id}`)))));
     const {app, document} = page({source, main: async () => wire(root => {
@@ -694,7 +719,7 @@ test('cancel() outside _onCalling ignores the answer in flight and sends the wai
     app.data.setItem('id', 2);
     target.requests.inflight.cancel();
     assert.deepEqual(target.requests.inflight.params, {id: 2});
-    assert.equal(target.requests.pending, null);
+    assert.equal(target.requests.pending, false);
     answers[0]();
     answers[1]();
     await settle();
@@ -778,7 +803,7 @@ test('a fragment requested from code replaces the record of _cachedRemote: no fa
     assert.equal(calls.length, 3);
 });
 
-test('removing the node aborts the request in flight and sends no waiting call', async t => {
+test('removing the node aborts the request in flight and sends no marked call', async t => {
     const signals = [];
     const source = (_method, _params, signal) => new Promise(() => { signals.push(signal); });
     const {app} = page({source, main: async () => wire(root => {
@@ -794,7 +819,7 @@ test('removing the node aborts the request in flight and sends no waiting call',
     app.src.source.getItem('main').popNode(target.label);
     await settle();
     assert.deepEqual(signals.map(signal => signal.aborted), [true]);
-    assert.deepEqual([target.requests.inflight, target.requests.pending], [null, null]);
+    assert.deepEqual([target.requests.inflight, target.requests.pending], [null, false]);
 });
 
 test('_else="this.setValue(null)" clears the content when _if turns false; true again mounts the fragment again', async t => {

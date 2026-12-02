@@ -295,6 +295,8 @@ test('tree inspector shows row attributes and cleans up when closed or its Sourc
     dialog.querySelector('button').click(); await tick();
     assert.equal(f.window.document.querySelector('dialog'), null);
     assert.equal(Object.hasOwn(inspector, 'treeInspectClose'), false);
+    // The 200 ms block of the first click ends (#192).
+    await new Promise(resolve => setTimeout(resolve, 200));
     click();
     assert.ok(f.window.document.querySelector('dialog'));
     f.app.src.source.popNode('main'); await tick();
