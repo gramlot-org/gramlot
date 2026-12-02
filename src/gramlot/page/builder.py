@@ -75,30 +75,99 @@ HTML_EDITOR_BLOCKS = {"p": "Paragraph", "h1": "Heading 1", "h2": "Heading 2", "h
 # Alignments of htmlEditor:align, by value parameter, with their captions and icons.
 HTML_EDITOR_ALIGNMENTS = {"left": ("Left", "align-left"), "center": ("Center", "align-center"),
                           "right": ("Right", "align-right"), "justify": ("Justify", "align-justify")}
-# The standard toolbar, in order: a command name, "-" for a divider, or a submenu
-# (name, parameter, choices) with one line of the command for each choice.
-HTML_EDITOR_TOOLBAR = ("undo", "redo", "-", ("paragraph", "tag", "blocks"), "bold", "italic", "underline",
-                       "strikethrough", "color", "eraser", "-", "ul", "ol", "outdent", "indent",
-                       ("align", "value", "alignments"), "-", "link", "image", "table", "hr", "-", "find", "selectall")
+# Toolbar groups of htmlEditor, by name, with their commands in order.
+HTML_EDITOR_GROUPS = {"history": ("undo", "redo"),
+                      "format": ("paragraph", "bold", "italic", "underline", "strikethrough", "color", "eraser"),
+                      "lists": ("ul", "ol", "outdent", "indent", "align"), "insert": ("link", "image", "table", "hr"),
+                      "tools": ("find", "selectall")}
+# The standard toolbar: all the groups, in order.
+HTML_EDITOR_TOOLBAR = ("history", "format", "lists", "insert", "tools")
+# The htmlEditor description for editor_toolbar: submenus by command name, as (parameter, choices).
+HTML_EDITOR = {"namespace": "htmlEditor", "commands": HTML_EDITOR_COMMANDS, "groups": HTML_EDITOR_GROUPS,
+               "submenus": {"paragraph": ("tag", "blocks"), "align": ("value", "alignments")},
+               "choices": {"blocks": {key: (caption, None) for key, caption in HTML_EDITOR_BLOCKS.items()},
+                           "alignments": HTML_EDITOR_ALIGNMENTS}}
 
 
-def html_editor_toolbar(bar):
-    """Compose the standard toolbar lines in ``bar``, a ``menu(presentation="bar")`` Source node."""
-    choices = {"blocks": {key: (caption, None) for key, caption in HTML_EDITOR_BLOCKS.items()},
-               "alignments": HTML_EDITOR_ALIGNMENTS}
-    for index, entry in enumerate(HTML_EDITOR_TOOLBAR):
+def editor_toolbar(bar, editor, entries):
+    """Compose the toolbar of an editor frame in ``bar``, a ``menu(presentation="bar")`` Source node.
+
+    Translation of js/src/components/editor-toolbar.js. ``entries`` is the ordered toolbar: a group
+    name, a command name or "-". A group is a segment of its own; consecutive command names form one
+    segment; "-" ends a segment. One divider separates two segments. A submenu command shows one line
+    for each choice."""
+    namespace, commands, groups = editor["namespace"], editor["commands"], editor["groups"]
+    submenus, choices = editor["submenus"], editor["choices"]
+    segments = [[]]
+    for entry in entries:
         if entry == "-":
+            segments.append([])
+        elif entry in groups:
+            segments.extend([list(groups[entry]), []])
+        elif entry in commands:
+            segments[-1].append(entry)
+        else:
+            raise ValueError(f"{namespace} toolbar: unknown entry '{entry}'")
+    filled = [segment for segment in segments if segment]
+    if not filled:
+        raise ValueError(f"{namespace} toolbar: no command")
+    names = [name for segment in filled for name in segment]
+    repeated = next((name for index, name in enumerate(names) if names.index(name) != index), None)
+    if repeated is not None:
+        raise ValueError(f"{namespace} toolbar: '{repeated}' is given twice")
+    for index, segment in enumerate(filled):
+        if index:
             bar.menuline("-", node_label=f"divider_{index}")
-            continue
-        if isinstance(entry, str):
-            bar.menuline(command=f"htmlEditor:{entry}", node_label=entry)
-            continue
-        name, parameter, list_ = entry
-        definition = HTML_EDITOR_COMMANDS[name]
-        menu = bar.menuline(caption=definition["label"], icon=definition["icon"], node_label=name).menu()
-        for key, (caption, icon) in choices[list_].items():
-            menu.menuline(command=f"htmlEditor:{name}", caption=caption, parameters={parameter: key},
-                          node_label=key, **({} if icon is None else {"icon": icon}))
+        for name in segment:
+            if name not in submenus:
+                bar.menuline(command=f"{namespace}:{name}", node_label=name)
+                continue
+            parameter, list_ = submenus[name]
+            definition = commands[name]
+            menu = bar.menuline(caption=definition["label"], icon=definition["icon"], node_label=name).menu()
+            for key, (caption, icon) in choices[list_].items():
+                menu.menuline(command=f"{namespace}:{name}", caption=caption, parameters={parameter: key},
+                              node_label=key, **({} if icon is None else {"icon": icon}))
+
+
+def html_editor_toolbar(bar, entries=HTML_EDITOR_TOOLBAR):
+    """Compose the toolbar lines of ``entries`` (default: the standard toolbar) in ``bar``."""
+    editor_toolbar(bar, HTML_EDITOR, entries)
+
+# Translation of js/src/components/markdown-editor-commands.js (the reference): same constants, same names.
+# Commands of the markdownEditor namespace, delivered by publication to the frame's markdownEditorCanvas.
+MARKDOWN_EDITOR_COMMANDS = {
+    "undo": {"label": "Undo", "publish": "undo", "icon": "undo"},
+    "redo": {"label": "Redo", "publish": "redo", "icon": "redo"},
+    "paragraph": {"label": "Paragraph", "publish": "paragraph", "icon": "paragraph", "tooltip": "Block format"},
+    "bold": {"label": "Bold", "publish": "bold", "icon": "bold"},
+    "italic": {"label": "Italic", "publish": "italic", "icon": "italic"},
+    "code": {"label": "Code", "publish": "code", "icon": "code", "tooltip": "Inline code"},
+    "ul": {"label": "Bulleted list", "publish": "ul", "icon": "list-bulleted"},
+    "ol": {"label": "Numbered list", "publish": "ol", "icon": "list-numbered"},
+    "outdent": {"label": "Decrease indent", "publish": "outdent", "icon": "outdent"},
+    "indent": {"label": "Increase indent", "publish": "indent", "icon": "indent"},
+    "link": {"label": "Link", "publish": "link", "icon": "link", "tooltip": "Insert or edit a link"},
+    "image": {"label": "Image", "publish": "image", "icon": "image", "tooltip": "Insert an image"},
+    "hr": {"label": "Horizontal line", "publish": "hr", "icon": "horizontal-rule"},
+}
+# Block formats of markdownEditor:paragraph, by tag parameter, in menu order.
+MARKDOWN_EDITOR_BLOCKS = {"p": "Paragraph", "h1": "Heading 1", "h2": "Heading 2", "h3": "Heading 3",
+                          "h4": "Heading 4", "h5": "Heading 5", "h6": "Heading 6", "blockquote": "Quote", "pre": "Code"}
+# Toolbar groups of markdownEditor, by name, with their commands in order.
+MARKDOWN_EDITOR_GROUPS = {"history": ("undo", "redo"), "block": ("paragraph",), "marks": ("bold", "italic", "code"),
+                          "lists": ("ul", "ol", "outdent", "indent"), "insert": ("link", "image", "hr")}
+# The standard toolbar: all the groups, in order.
+MARKDOWN_EDITOR_TOOLBAR = ("history", "block", "marks", "lists", "insert")
+# The markdownEditor description for editor_toolbar: submenus by command name, as (parameter, choices).
+MARKDOWN_EDITOR = {"namespace": "markdownEditor", "commands": MARKDOWN_EDITOR_COMMANDS, "groups": MARKDOWN_EDITOR_GROUPS,
+                   "submenus": {"paragraph": ("tag", "blocks")},
+                   "choices": {"blocks": {key: (caption, None) for key, caption in MARKDOWN_EDITOR_BLOCKS.items()}}}
+
+
+def markdown_editor_toolbar(bar, entries=MARKDOWN_EDITOR_TOOLBAR):
+    """Compose the toolbar lines of ``entries`` (default: the standard toolbar) in ``bar``."""
+    editor_toolbar(bar, MARKDOWN_EDITOR, entries)
 
 
 def keyword_pattern_error(info, attrs):
@@ -214,10 +283,25 @@ class GramlotBuilder(HtmlBuilder):
 
     @container
     def htmlEditor(self, parent, *, toolbar=True, **attrs):
-        """A framePane with the htmlEditorCanvas in its center and, unless ``toolbar`` is False, the htmlEditor toolbar in top.bar."""
-        if type(toolbar) is not bool:
-            raise ValueError("htmlEditor toolbar requires a boolean")
-        return self._editor_frame(parent, "htmlEditor", "htmlEditorCanvas", html_editor_toolbar if toolbar else None, attrs)
+        """A framePane with the htmlEditorCanvas in its center and the htmlEditor toolbar in top.bar. ``toolbar`` is True
+        (the standard toolbar), False (no toolbar) or the list of toolbar entries: group names, command names and "-"."""
+        return self._editor_frame(parent, "htmlEditor", "htmlEditorCanvas", self._editor_toolbar_option("htmlEditor", toolbar, html_editor_toolbar), attrs)
+
+    @container
+    def markdownEditor(self, parent, *, toolbar=True, **attrs):
+        """A framePane with the markdownEditorCanvas in its center and the markdownEditor toolbar in top.bar. ``toolbar`` is True
+        (the standard toolbar), False (no toolbar) or the list of toolbar entries: group names, command names and "-"."""
+        return self._editor_frame(parent, "markdownEditor", "markdownEditorCanvas", self._editor_toolbar_option("markdownEditor", toolbar, markdown_editor_toolbar), attrs)
+
+    def _editor_toolbar_option(self, owner, toolbar, compose):
+        """The toolbar composer of an editor frame for its ``toolbar`` option, or None for no toolbar."""
+        if toolbar is True:
+            return compose
+        if toolbar is False:
+            return None
+        if isinstance(toolbar, list):
+            return lambda bar: compose(bar, toolbar)
+        raise ValueError(f"{owner} toolbar requires a boolean or a list")
 
     def _editor_frame(self, parent, owner, canvas_tag, toolbar, attrs):
         """Compose an editor frame: a framePane, the canvas as frame target in its center (node ``canvas``) and

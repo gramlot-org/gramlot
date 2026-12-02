@@ -454,8 +454,8 @@ Preview of the shared HTML source.
 
 - [03-html](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/06-editors/03-html.md)
 
-<a id="gc-465-markdowneditor"></a>
-### `markdownEditor`
+<a id="gc-465-markdowneditorcanvas"></a>
+### `markdownEditorCanvas`
 
 Editing and preview of a shared draft.
 

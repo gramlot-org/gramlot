@@ -6,6 +6,7 @@
  */
 import {codeMirrorWithOptions} from '../components/editor-options.js';
 import {htmlEditorToolbar} from '../components/html-editor-commands.js';
+import {markdownEditorToolbar} from '../components/markdown-editor-commands.js';
 import {VisualEditor} from '../server/visual-editor.js';
 import buttons from '../components/buttons.js';
 import {ComponentCollection} from '../components/registry.js';
@@ -108,7 +109,7 @@ function excludedAttribute(attrs) {
 /** Gramlot vocabulary and inert authoring on the shared builder grammar. */
 export class GramlotBuilder extends HtmlBuilder {
     static _name = 'gramlot';
-    static containers = ['frameGrid', 'codeMirrorWithOptions', 'VisualEditor', 'htmlEditor'];
+    static containers = ['frameGrid', 'codeMirrorWithOptions', 'VisualEditor', 'htmlEditor', 'markdownEditor'];
     static _sourceClass = GramlotBuilderBag;
     // Composed on the inherited HtmlBuilder grammar; its data-elements replace Builder's.
     static { this.defineGrammar(BINDING); }
@@ -123,10 +124,28 @@ export class GramlotBuilder extends HtmlBuilder {
         return new VisualEditor(parent, options);
     }
 
-    /** A framePane with the htmlEditorCanvas in its center and, unless `toolbar` is false, the htmlEditor toolbar in top.bar. */
+    /**
+     * A framePane with the htmlEditorCanvas in its center and the htmlEditor toolbar in top.bar. `toolbar` is true
+     * (the standard toolbar), false (no toolbar) or the list of toolbar entries: group names, command names and `-`.
+     */
     htmlEditor(parent, {toolbar = true, ...attrs} = {}) {
-        if (typeof toolbar !== 'boolean') throw new TypeError('htmlEditor toolbar requires a boolean');
-        return this.editorFrame(parent, 'htmlEditor', 'htmlEditorCanvas', toolbar ? htmlEditorToolbar : null, attrs);
+        return this.editorFrame(parent, 'htmlEditor', 'htmlEditorCanvas', this.editorToolbarOption('htmlEditor', toolbar, htmlEditorToolbar), attrs);
+    }
+
+    /**
+     * A framePane with the markdownEditorCanvas in its center and the markdownEditor toolbar in top.bar. `toolbar` is true
+     * (the standard toolbar), false (no toolbar) or the list of toolbar entries: group names, command names and `-`.
+     */
+    markdownEditor(parent, {toolbar = true, ...attrs} = {}) {
+        return this.editorFrame(parent, 'markdownEditor', 'markdownEditorCanvas', this.editorToolbarOption('markdownEditor', toolbar, markdownEditorToolbar), attrs);
+    }
+
+    /** The toolbar composer of an editor frame for its `toolbar` option, or null for no toolbar. */
+    editorToolbarOption(owner, toolbar, compose) {
+        if (toolbar === true) return compose;
+        if (toolbar === false) return null;
+        if (Array.isArray(toolbar)) return bar => compose(bar, toolbar);
+        throw new TypeError(`${owner} toolbar requires a boolean or a list`);
     }
 
     /**

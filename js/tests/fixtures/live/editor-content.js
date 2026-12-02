@@ -14,9 +14,9 @@ window.exerciseEditors=async()=>{
     app.data.setItem('markdown','# Original\n');
     app.data.setItem('code','original');
     app.data.setItem('live',true);app.data.setItem('labelPosition','TL');
-    // htmlEditor is a frame: its id goes to the canvas, where the editing engine lives.
+    // htmlEditor and markdownEditor are frames: their id goes to the canvas, where the editing engine lives.
     for(const [tag,path] of [['htmlEditor','html'],['markdownEditor','markdown'],['codeMirror','code']])
-        builder.root[tag]({[tag==='htmlEditor'?'canvas_id':'id']:path,value:`^${path}`,readonly:'^locked',live:'^live',height:'260px',lbl:path,lbl_position:'^labelPosition'});
+        builder.root[tag]({[tag==='codeMirror'?'id':'canvas_id']:path,value:`^${path}`,readonly:'^locked',live:'^live',height:'260px',lbl:path,lbl_position:'^labelPosition'});
     app.src.startSource(builder.toTytx());
     const hosts=['html','markdown','code'].map(id=>document.getElementById(id));
     await Promise.all(hosts.map(host=>host.ready));

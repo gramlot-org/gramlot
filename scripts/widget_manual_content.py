@@ -257,7 +257,8 @@ revelation use the documented engine API. Unknown language names fail explicitly
 
 `htmlEditor` is a frame: the editing area (`htmlEditorCanvas`) fills its center and
 a Gramlot toolbar of `htmlEditor` commands fills `top.bar`. `toolbar=False` omits
-the toolbar; other bars go in the frame regions. See
+the toolbar; a list of group and command names chooses its content. Other bars go in
+the frame regions. See
 [HTML behavior](105-components.md#gc-105-135) for the commands and their state.
 
 `htmlEditor` uses the supported Jodit engine and protects active/embedded document
@@ -269,6 +270,12 @@ empty-sandbox iframe where scripts do not run. The editor's document guard,
 sanitization and content policy are essential; these components are HTML views,
 not execution previews for Python applications. See
 [HTML behavior](105-components.md#gc-105-135).
+
+`markdownEditor` is a frame in the same way: the editing area
+(`markdownEditorCanvas`) fills its center and a Gramlot toolbar of `markdownEditor`
+commands fills `top.bar`. Typed Markdown becomes headings, quotes, lists and code
+blocks; pasted Markdown text becomes rich content. See
+[Markdown behavior](105-components.md#gc-105-140) for the commands and their state.
 
 `markdownEditor` uses ProseMirror for the supported rich schema: paragraphs,
 headings, lists, quotes, fenced code, links/images and basic emphasis. Tables,

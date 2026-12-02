@@ -65,7 +65,7 @@ Dedicated catalogue lessons now cover `transformPane` and `rowActions`; their ex
 | `codeMirror` | [Reference](430-editors.md#gc-430-codemirror) | [Reviewed](430-editors.md#gc-430-codemirror) | [Reviewed](430-editors.md#gc-430-codemirror) |
 | `htmlEditorCanvas` | [Reference](430-editors.md#gc-430-htmleditorcanvas) | [Reviewed](430-editors.md#gc-430-htmleditorcanvas) | [Reviewed](430-editors.md#gc-430-htmleditorcanvas) |
 | `htmlPreview` | [Reference](430-editors.md#gc-430-htmlpreview) | [Reviewed](430-editors.md#gc-430-htmlpreview) | [Reviewed](430-editors.md#gc-430-htmlpreview) |
-| `markdownEditor` | [Reference](430-editors.md#gc-430-markdowneditor) | [Reviewed](430-editors.md#gc-430-markdowneditor) | [Reviewed](430-editors.md#gc-430-markdowneditor) |
+| `markdownEditorCanvas` | [Reference](430-editors.md#gc-430-markdowneditorcanvas) | [Reviewed](430-editors.md#gc-430-markdowneditorcanvas) | [Reviewed](430-editors.md#gc-430-markdowneditorcanvas) |
 | `markdownPreview` | [Reference](430-editors.md#gc-430-markdownpreview) | [Reviewed](430-editors.md#gc-430-markdownpreview) | [Reviewed](430-editors.md#gc-430-markdownpreview) |
 | `terminal` | [Reference](430-editors.md#gc-430-terminal) | [Reviewed](430-editors.md#gc-430-terminal) | [Reviewed](430-editors.md#gc-430-terminal) |
 | `typstPreview` | [Reference](435-typst.md#gc-435-typstpreview) | [Reviewed](435-typst.md#gc-435-typstpreview) | [Reviewed](435-typst.md#gc-435-typstpreview) |
@@ -569,14 +569,14 @@ These links identify the owning code and test suites examined. Shared suites can
 [Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-htmlpreview).
 
 
-<a id="gc-460-markdowneditor"></a>
-### `markdownEditor`
+<a id="gc-460-markdowneditorcanvas"></a>
+### `markdownEditorCanvas`
 
-**Implementation:** [markdown-editor.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/markdown-editor.js), [prose-mirror-engine.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/prose-mirror-engine.js).
+**Implementation:** [markdown-editor.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/markdown-editor.js), [prose-mirror-engine.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/prose-mirror-engine.js), [editor-commands.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/editor-commands.js), [markdown-editor-commands.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/markdown-editor-commands.js).
 
-**Tests inspected:** [markdown-editor.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/markdown-editor.test.js).
+**Tests inspected:** [markdown-editor.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/markdown-editor.test.js), [verify_markdown_editor_browser.mjs](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/scripts/verify_markdown_editor_browser.mjs).
 
-[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-markdowneditor).
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-markdowneditorcanvas).
 
 
 <a id="gc-460-markdownpreview"></a>
