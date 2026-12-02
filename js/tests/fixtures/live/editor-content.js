@@ -73,7 +73,7 @@ window.exerciseEditors=async()=>{
     app.data.setItem('locked',true);
     for(const [path,value] of [['html','<p>Readonly incoming</p>'],['markdown','# Readonly incoming\n'],['code','readonly incoming']])app.data.setItem(path,value);
     check(body.querySelector('p').textContent==='Readonly incoming','HTML readonly Data projection');
-    check(markdown.engine.view.state.doc.firstChild.textContent==='Readonly incoming','Markdown readonly Data projection');
+    check(markdown.control.querySelector('.ProseMirror h1').textContent==='Readonly incoming','Markdown readonly Data projection');
     check(code.editor.view.state.doc.toString()==='readonly incoming','CodeMirror readonly Data projection');
     hosts.forEach((host,i)=>check((host.engine??host.editor)===engines[i]&&host.control===controls[i],`Stable engine ${i}`));
     check(!html.undo()&&!markdown.undo()&&!code.undo(),'Readonly blocks user history commands');
