@@ -82,12 +82,12 @@ class VisualEditor:
         self.tool_button(rail.menuline(group=True), 'Source / Data', 'toggleNavigation', TOOL_ICONS['navigation'])
         self.tool_button(rail.menuline(group=True), 'Catalogue', 'openCatalogue', TOOL_ICONS['catalogue'])
         self.tool_button(rail.menuline(group=True), 'Properties', 'openProperties', TOOL_ICONS['properties'])
-        self.tool_button(rail.menuline(group=True), 'Clipboard', "this.SET('.clipboardVisible', !this.GET('.clipboardVisible'))", TOOL_ICONS['paste'],
+        self.tool_button(rail.menuline(group=True), 'Clipboard', 'toggleClipboard', TOOL_ICONS['paste'],
                          dropTarget=True, dropTypes="app/source", dropTags=f"{editor_id}Source",
                          dropEffect="^.clipboardDropEffect", connect_ondragover="clipboardModifiers",
                          connect_ondrop="clipboardModifiers", onDrop="dropClipboard")
         rail.spacer(flex=1)
-        self.tool_button(rail.menuline(group=True), 'Appearance', "this.SET('.appearanceOpen', !this.GET('.appearanceOpen'))", TOOL_ICONS['appearance'])
+        self.tool_button(rail.menuline(group=True), 'Appearance', 'toggleAppearance', TOOL_ICONS['appearance'])
         layout_root = pane.framePane(node_label="layout", height="100%", id=f"{editor_id}-editor-frame", class_='visual-editor-layout')
         layout_root.top.set_attr(height='30px')
         toolbar = layout_root.top.menu(presentation="bar", aria_label="Editor tools", class_="visual-editor-toolbar")
@@ -102,13 +102,14 @@ class VisualEditor:
         self.tool_button(edit, 'Copy branch', 'copyBranch', TOOL_ICONS['copy'])
         self.tool_button(edit, 'Paste branch', 'pasteBranch', TOOL_ICONS['paste'], title='Paste branch (F9)')
         toolbar.spacer(flex=1)
-        toolbar.menuline(group=True, hidden="^.modified:=!{}").span("Unsaved changes", role="status", class_="visual-editor-hint")
+        pane.dataFormula(".modifiedHidden", func="isFalse", value="^.modified", _init=True)
+        toolbar.menuline(group=True, hidden="^.modifiedHidden").span("Unsaved changes", role="status", class_="visual-editor-hint")
         toolbar.menuline(group=True).span("^.fileStatus", role="status", class_="visual-editor-file-status")
         toolbar.menuline(group=True).span("^.filename", class_="visual-editor-filename")
         left = layout_root.left
         left.setAttr(dict(width="min(240px, 34vw)", splitter=True,
                           drawer="^.navigationOpen", default_drawer=True, drawer_label="Source / Data",
-                          drawer_onclick="this.SET('.navigationOpen', show ? true : 'close')",
+                          drawer_onclick="navigationDrawer",
                           display="flex", flex_direction="column", min_height=0, class_="visual-editor-sidebar"))
         sidebar = left.borderContainer(height="100%", flex=1, min_height=0)
         navigation = sidebar.contentPane(region="center").borderContainer(height="100%", min_height=0)
@@ -120,10 +121,11 @@ class VisualEditor:
                     selectedPath="^.selection", draggable=True, dragTags=f"{editor_id}Source", effectAllowed="all",
                     onDrag="prepareSource", dropTarget=True, dropTypes="app/widget,app/source,app/clipboard", dropTags=f"widget,{editor_id}Source,{editor_id}Clipboard",
                     dropEffect="^.sourceDropEffect", onDrop="dropNode", id=f"{editor_id}-source-tree", class_="visual-source-tree", flex=1, min_height=0)
-        shelf = source_stack.contentPane(node_label="clipboard", region="bottom", height="112px", splitter=True, minSize=80, title="Clipboard", detachable=True, hidden="^.clipboardVisible:=!{}", display="flex", flex_direction="column",
+        shelf = source_stack.contentPane(node_label="clipboard", region="bottom", height="112px", splitter=True, minSize=80, title="Clipboard", detachable=True, hidden="^.clipboardHidden", display="flex", flex_direction="column",
                                        min_height=0, overflow="hidden", dropTarget=True, dropTypes="app/source", dropTags=f"{editor_id}Source",
                                        dropEffect="^.clipboardDropEffect", connect_ondragover="clipboardModifiers",
                                        connect_ondrop="clipboardModifiers", onDrop="dropClipboard", class_="visual-clipboard")
+        pane.dataFormula(".clipboardHidden", func="isFalse", value="^.clipboardVisible", _init=True)
         shelf.span("Drop a branch here · Option to copy", class_="visual-editor-hint")
         shelf.tree(storepath=".clipboard", hideValues=True, labelAttribute="name", selectedPath="^.clipboardSelection",
                    draggable=True, dragTags=f"{editor_id}Clipboard", effectAllowed="copy", onDrag="prepareClipboard",
@@ -144,8 +146,9 @@ class VisualEditor:
                                  searchText="^.catalogueSearch", draggable=True, dragTags="widget",
                                  effectAllowed="all", onDrag="prepareWidget", id=f"{editor_id}-widget-tree")
         properties = sidebar.contentPane(region='bottom', height='^.propertiesHeight', default_height='200px', minSize=140, splitter=True,
-                                          title='^.propertiesTitle', detachable=True, hidden='^.propertiesOpen:=!{}',
+                                          title='^.propertiesTitle', detachable=True, hidden='^.propertiesHidden',
                                           display='flex', flex_direction='column', overflow='hidden', min_height=0)
+        pane.dataFormula('.propertiesHidden', func='isFalse', value='^.propertiesOpen', _init=True)
         properties.div(nodeId=f'{editor_id}EditorFields', class_='visual-editor-fields', display='flex',
                        flex_direction='column', flex=1, min_height=0).span('')
         properties.p('^.propertyError', role='alert', class_='visual-editor-hint', margin='3px')
@@ -160,7 +163,7 @@ class VisualEditor:
         naming_bar = naming.frame.bottom.menu(presentation="bar", aria_label="Clipboard commands", padding="3px 6px")
         naming_bar.spacer(flex=1)
         naming_buttons = naming_bar.menuline(group=True, gap="8px")
-        naming_buttons.button("Cancel", action="this.SET('.clipboardOpen', false)")
+        naming_buttons.button("Cancel", action="closeClipboard")
         naming_buttons.button("Save branch", action="saveClipboard")
         dialog = pane.dialog(class_="visual-editor-popup", title="Required parameters", open="^.insertionOpen", width="400px", height="280px",
                              movable=True, resizable=True)
@@ -170,14 +173,15 @@ class VisualEditor:
                                        padding="3px 6px", border_top="1px solid var(--gramlot-border)")
         bar.spacer(flex=1)
         buttons = bar.menuline(group=True, gap="8px")
-        buttons.button("Cancel", action="this.SET('.insertionOpen', false)")
+        buttons.button("Cancel", action="closeInsertion")
         buttons.button("Insert", action="insertWidget")
         settings = pane.floatingPane(class_="visual-editor-popup", title='Appearance', open='^.appearanceOpen', default_open=False, width='280px', height='260px', movable=True, resizable=True)
         form = settings.frame.center.formlet(columns=1, lbl_position='TL', gap='4px', padding='6px')
         form.filteringSelect(validate_notnull=True, lbl='Theme', value='^.appearanceProfile', values='base:Base,compact:Compact,mimi:Mimi,joanna:Joanna,mela:Mela')
         form.filteringSelect(validate_notnull=True, lbl='Colors', value='^.appearancePalette', values='default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue')
         form.filteringSelect(validate_notnull=True, lbl='Mode', value='^.appearanceMode', values='light:Light,dark:Dark')
-        pane.p("^.error", role="alert", class_='visual-editor-error', hidden='^.error:=!{}')
+        pane.dataFormula('.errorHidden', func='isFalse', value='^.error', _init=True)
+        pane.p("^.error", role="alert", class_='visual-editor-error', hidden='^.errorHidden')
         self.frame, self.toolbar, self.design = layout_root, toolbar, design
         if code_document is not None:
             self.code_document(code_document)
@@ -202,7 +206,7 @@ class VisualEditor:
         drawer.set_attr(class_='visual-editor-code', datapath=f"#{pane.attr['visualEditorId']}Editor", title='Page code', detachable=True,
                         width='60%', minSize=240, splitter=True, drawer='^.codeOpen', default_drawer='close',
                         drawer_label='Code', drawer_minimize=False,
-                        drawer_onclick="this.SET('.codeOpen', show ? true : 'close')", min_height=0, overflow='hidden')
+                        drawer_onclick="codeDrawer", min_height=0, overflow='hidden')
         code = drawer.framePane(height='100%', width='100%', min_width=0, flex=1)
         code.top.set_attr(height='26px')
         code.bottom.set_attr(height='48px')
@@ -210,15 +214,16 @@ class VisualEditor:
         code.top.div(document['path'], padding='3px 6px', font_size='12px', overflow='hidden',
                      text_overflow='ellipsis', white_space='nowrap')
         code.center.codeMirror(value='^.codeDocument.content', language=document['language'], live=True,
-                               readonly='^.codeDocument.writable:=!{}', height='100%', box_height='100%', box_c_height='100%', box_min_height=0, box_c_min_height=0, fontSize=13, flex=1, min_height=0)
+                               readonly='^.codeReadonly', height='100%', box_height='100%', box_c_height='100%', box_min_height=0, box_c_min_height=0, fontSize=13, flex=1, min_height=0)
         code.bottom.div('^.codeDocument.status', role='status', font_size='12px', padding='4px 10px')
         bar = code.bottom.menu(presentation='bar', aria_label='Page code commands', padding='3px 6px')
         bar.spacer(flex=1)
         commands = bar.menuline(group=True, gap='6px')
-        commands.button('Close', action="this.SET('.codeOpen', 'close')")
+        commands.button('Close', action='closeCode')
         commands.button('Preview saved', action='codePreview', disabled='^.codeDocument.busy')
         commands.button('Save', action='codeSave', disabled='^.codeSaveDisabled')
-        pane.dataFormula('.codeSaveDisabled', '!writable || busy || content === saved',
+        pane.dataFormula('.codeReadonly', func='isFalse', value='^.codeDocument.writable', _init=True)
+        pane.dataFormula('.codeSaveDisabled', func='codeSaveDisabled',
                          writable='^.codeDocument.writable', busy='^.codeDocument.busy',
                          content='^.codeDocument.content', saved='^.codeDocument.saved', _init=True)
 
@@ -227,5 +232,6 @@ class VisualEditor:
         field = bar.menuline(group=True, flex=1, min_width=0).div(class_="visual-search-field")
         field.span(class_="visual-search-icon", aria_hidden="true")
         field.input(type="search", value=f"^.{path}", default="", live=True, placeholder=label, aria_label=label)
+        pane.dataFormula(f".{path}Empty", func="isEmptyText", value=f"^.{path}", _init=True)
         field.html_button(type="button", class_="visual-search-clear", aria_label=f"Clear {label.lower()}",
-                          hidden=f"^.{path}:={{}} === ''", connect_onclick=f"this.SET('.{path}', '')")
+                          hidden=f"^.{path}Empty", searchPath=path, connect_onclick="clearSearch")

@@ -3,7 +3,7 @@ import inputs from '../src/components/inputs.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {Gramlot, GramlotBuilder, IndexPage, Bag, mountIndexPage} from '../src/index.js';
+import {Gramlot, GramlotBuilder, IndexPage, IndexLogic, Bag, mountIndexPage} from '../src/index.js';
 import layout from '../src/components/layout.js';
 import tree from '../src/components/tree.js';
 
@@ -18,6 +18,7 @@ function fixture(t, {onLoad = () => {}, prepareEntry = () => {}, onSelection = (
     const builder = new GramlotBuilder(null, {collections:[layout, tree, inputs]});
     new Page().main(builder.root);
     const app = new Gramlot({document:window.document, transport:false, collections:[layout, tree, inputs], locale});
+    app.src.logicRegistry.register(IndexLogic, {group:null, resource:'/index_aux.js'});
     app.src.startSource(builder.source);
     t.after(()=>{app.dispose();window.close();});
     const renderer = app.src.renderer;

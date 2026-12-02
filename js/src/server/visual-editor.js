@@ -26,11 +26,11 @@ export class VisualEditor {
         this.toolButton(rail.menuline({group:true}), 'Source / Data', 'toggleNavigation', toolIcons.navigation);
         this.toolButton(rail.menuline({group:true}), 'Catalogue', 'openCatalogue', toolIcons.catalogue);
         this.toolButton(rail.menuline({group:true}), 'Properties', 'openProperties', toolIcons.properties);
-        this.toolButton(rail.menuline({group:true}), 'Clipboard', "this.SET('.clipboardVisible', !this.GET('.clipboardVisible'))", toolIcons.paste,
+        this.toolButton(rail.menuline({group:true}), 'Clipboard', 'toggleClipboard', toolIcons.paste,
             {dropTarget:true, dropTypes:'app/source', dropTags:`${editorId}Source`, dropEffect:'^.clipboardDropEffect',
                 connect_ondragover:'clipboardModifiers', connect_ondrop:'clipboardModifiers', onDrop:'dropClipboard'});
         rail.spacer({flex:1});
-        this.toolButton(rail.menuline({group:true}), 'Appearance', "this.SET('.appearanceOpen', !this.GET('.appearanceOpen'))", toolIcons.appearance);
+        this.toolButton(rail.menuline({group:true}), 'Appearance', 'toggleAppearance', toolIcons.appearance);
         const layoutRoot = pane.framePane({node_label:'layout', height:'100%', id:`${editorId}-editor-frame`, class:'visual-editor-layout'});
         layoutRoot.top.setAttr({height:'30px'});
         const toolbar = layoutRoot.top.menu({presentation:'bar', aria_label:'Editor tools', class:'visual-editor-toolbar'});
@@ -44,13 +44,14 @@ export class VisualEditor {
         this.toolButton(edit,'Copy branch','copyBranch',toolIcons.copy);
         this.toolButton(edit,'Paste branch','pasteBranch',toolIcons.paste,{title:'Paste branch (F9)'});
         toolbar.spacer({flex:1});
-        toolbar.menuline({group:true, hidden:'^.modified:=!{}'}).span('Unsaved changes', {role:'status', class:'visual-editor-hint'});
+        pane.dataFormula({result_path:'.modifiedHidden', func:'isFalse', value:'^.modified', _init:true});
+        toolbar.menuline({group:true, hidden:'^.modifiedHidden'}).span('Unsaved changes', {role:'status', class:'visual-editor-hint'});
         toolbar.menuline({group:true}).span('^.fileStatus', {role:'status', class:'visual-editor-file-status'});
         toolbar.menuline({group:true}).span('^.filename', {class:'visual-editor-filename'});
         const left = layoutRoot.left;
         left.setAttr({width:'min(240px, 34vw)', splitter:true,
             drawer:'^.navigationOpen', default_drawer:true, drawer_label:'Source / Data',
-            drawer_onclick:"this.SET('.navigationOpen', show ? true : 'close')",
+            drawer_onclick:'navigationDrawer',
             display:'flex', flex_direction:'column', min_height:0, class:'visual-editor-sidebar'});
         const sidebar = left.borderContainer({height:'100%', flex:1, min_height:0});
         const navigation = sidebar.contentPane({region:'center'}).borderContainer({height:'100%', min_height:0});
@@ -65,10 +66,11 @@ export class VisualEditor {
             draggable:true, dragTags:`${editorId}Source`, effectAllowed:'all', onDrag:'prepareSource', dropTarget:true,
             dropTypes:'app/widget,app/source,app/clipboard', dropTags:`widget,${editorId}Source,${editorId}Clipboard`, dropEffect:'^.sourceDropEffect', onDrop:'dropNode',
             id:`${editorId}-source-tree`, class:'visual-source-tree', flex:1, min_height:0});
-        const shelf = sourceStack.contentPane({node_label:'clipboard', region:'bottom', height:'112px', splitter:true, minSize:80, title:'Clipboard', detachable:true, hidden:'^.clipboardVisible:=!{}', display:'flex', flex_direction:'column',
+        const shelf = sourceStack.contentPane({node_label:'clipboard', region:'bottom', height:'112px', splitter:true, minSize:80, title:'Clipboard', detachable:true, hidden:'^.clipboardHidden', display:'flex', flex_direction:'column',
             min_height:0, overflow:'hidden', dropTarget:true, dropTypes:'app/source', dropTags:`${editorId}Source`,
             dropEffect:'^.clipboardDropEffect', connect_ondragover:'clipboardModifiers', connect_ondrop:'clipboardModifiers',
             onDrop:'dropClipboard', class:'visual-clipboard'});
+        pane.dataFormula({result_path:'.clipboardHidden', func:'isFalse', value:'^.clipboardVisible', _init:true});
         shelf.span('Drop a branch here · Option to copy', {class:'visual-editor-hint'});
         shelf.tree({storepath:'.clipboard', hideValues:true, labelAttribute:'name', selectedPath:'^.clipboardSelection',
             draggable:true, dragTags:`${editorId}Clipboard`, effectAllowed:'copy', onDrag:'prepareClipboard',
@@ -86,8 +88,9 @@ export class VisualEditor {
         window.frame.center.tree({storepath:'.catalogue', hideValues:true, labelAttribute:'caption', searchText:'^.catalogueSearch',
             draggable:true, dragTags:'widget', effectAllowed:'all', onDrag:'prepareWidget', id:`${editorId}-widget-tree`});
         const properties = sidebar.contentPane({region:'bottom', height:'^.propertiesHeight', default_height:'200px', minSize:140, splitter:true,
-            title:'^.propertiesTitle', detachable:true, hidden:'^.propertiesOpen:=!{}',
+            title:'^.propertiesTitle', detachable:true, hidden:'^.propertiesHidden',
             display:'flex', flex_direction:'column', overflow:'hidden', min_height:0});
+        pane.dataFormula({result_path:'.propertiesHidden', func:'isFalse', value:'^.propertiesOpen', _init:true});
         properties.div({nodeId:`${editorId}EditorFields`, class:'visual-editor-fields', display:'flex', flex_direction:'column', flex:1, min_height:0}).span('');
         properties.p('^.propertyError', {role:'alert', class:'visual-editor-hint', margin:'3px'});
         const uploader = pane.dialog({class:'visual-editor-popup', title:'Open Source', open:'^.uploadOpen', width:'480px', height:'300px', movable:true, resizable:true});
@@ -99,7 +102,7 @@ export class VisualEditor {
         const namingBar = naming.frame.bottom.menu({presentation:'bar', aria_label:'Clipboard commands', padding:'3px 6px'});
         namingBar.spacer({flex:1});
         const namingButtons = namingBar.menuline({group:true, gap:'8px'});
-        namingButtons.button('Cancel', {action:"this.SET('.clipboardOpen', false)"});
+        namingButtons.button('Cancel', {action:'closeClipboard'});
         namingButtons.button('Save branch', {action:'saveClipboard'});
         const dialog = pane.dialog({class:'visual-editor-popup', title:'Required parameters', open:'^.insertionOpen', width:'400px', height:'280px', movable:true, resizable:true});
         dialog.frame.center.div({nodeId:`${editorId}InsertFields`, class:'visual-editor-fields', padding:'6px'}).span('');
@@ -107,14 +110,15 @@ export class VisualEditor {
         const bar = dialog.frame.bottom.menu({presentation:'bar', aria_label:'Insertion commands', padding:'3px 6px', border_top:'1px solid var(--gramlot-border)'});
         bar.spacer({flex:1});
         const buttons = bar.menuline({group:true, gap:'8px'});
-        buttons.button('Cancel', {action:"this.SET('.insertionOpen', false)"});
+        buttons.button('Cancel', {action:'closeInsertion'});
         buttons.button('Insert', {action:'insertWidget'});
         const settings = pane.floatingPane({class:'visual-editor-popup', title:'Appearance', open:'^.appearanceOpen', default_open:false, width:'280px', height:'260px', movable:true, resizable:true});
         const form = settings.frame.center.formlet({columns:1, lbl_position:'TL', gap:'4px', padding:'6px'});
         form.filteringSelect({validate_notnull:true, lbl:'Theme', value:'^.appearanceProfile', values:'base:Base,compact:Compact,mimi:Mimi,joanna:Joanna,mela:Mela'});
         form.filteringSelect({validate_notnull:true, lbl:'Colors', value:'^.appearancePalette', values:'default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue'});
         form.filteringSelect({validate_notnull:true, lbl:'Mode', value:'^.appearanceMode', values:'light:Light,dark:Dark'});
-        pane.p('^.error', {role:'alert', class:'visual-editor-error', hidden:'^.error:=!{}'});
+        pane.dataFormula({result_path:'.errorHidden', func:'isFalse', value:'^.error', _init:true});
+        pane.p('^.error', {role:'alert', class:'visual-editor-error', hidden:'^.errorHidden'});
         this.frame = layoutRoot; this.toolbar = toolbar; this.design = design;
         if (codeDocument !== null) this.codeDocument(codeDocument);
     }
@@ -134,20 +138,21 @@ export class VisualEditor {
         const drawer = frame.right;
         drawer.setAttr({class:'visual-editor-code', datapath:anchor, title:'Page code', detachable:true, width:'60%', minSize:240, splitter:true,
             drawer:'^.codeOpen', default_drawer:'close', drawer_label:'Code', drawer_minimize:false,
-            drawer_onclick:"this.SET('.codeOpen', show ? true : 'close')", min_height:0, overflow:'hidden'});
+            drawer_onclick:'codeDrawer', min_height:0, overflow:'hidden'});
         const code = drawer.framePane({height:'100%', width:'100%', min_width:0, flex:1});
         code.top.setAttr({height:'26px'}); code.bottom.setAttr({height:'48px'});
         code.center.setAttr({display:'flex', flex_direction:'column', min_height:0, overflow:'hidden'});
         code.top.div(document.path, {padding:'3px 6px', font_size:'12px', overflow:'hidden', text_overflow:'ellipsis', white_space:'nowrap'});
-        code.center.codeMirror({value:'^.codeDocument.content', language:document.language, live:true, readonly:'^.codeDocument.writable:=!{}', height:'100%', box_height:'100%', box_c_height:'100%', box_min_height:0, box_c_min_height:0, fontSize:13, flex:1, min_height:0});
+        code.center.codeMirror({value:'^.codeDocument.content', language:document.language, live:true, readonly:'^.codeReadonly', height:'100%', box_height:'100%', box_c_height:'100%', box_min_height:0, box_c_min_height:0, fontSize:13, flex:1, min_height:0});
         code.bottom.div('^.codeDocument.status', {role:'status', font_size:'12px', padding:'4px 10px'});
         const bar = code.bottom.menu({presentation:'bar', aria_label:'Page code commands', padding:'3px 6px'});
         bar.spacer({flex:1});
         const commands = bar.menuline({group:true, gap:'6px'});
-        commands.button('Close', {action:"this.SET('.codeOpen', 'close')"});
+        commands.button('Close', {action:'closeCode'});
         commands.button('Preview saved', {action:'codePreview', disabled:'^.codeDocument.busy'});
         commands.button('Save', {action:'codeSave', disabled:'^.codeSaveDisabled'});
-        pane.dataFormula({result_path:'.codeSaveDisabled', formula:'!writable || busy || content === saved',
+        pane.dataFormula({result_path:'.codeReadonly', func:'isFalse', value:'^.codeDocument.writable', _init:true});
+        pane.dataFormula({result_path:'.codeSaveDisabled', func:'codeSaveDisabled',
             writable:'^.codeDocument.writable', busy:'^.codeDocument.busy', content:'^.codeDocument.content', saved:'^.codeDocument.saved', _init:true});
     }
     search(pane, path, label) {
@@ -155,7 +160,8 @@ export class VisualEditor {
         const field = bar.menuline({group:true, flex:1, min_width:0}).div({class:'visual-search-field'});
         field.span({class:'visual-search-icon', aria_hidden:'true'});
         field.input({type:'search', value:`^.${path}`, default:'', live:true, placeholder:label, aria_label:label});
+        pane.dataFormula({result_path:`.${path}Empty`, func:'isEmptyText', value:`^.${path}`, _init:true});
         field.html_button({type:'button', class:'visual-search-clear', aria_label:`Clear ${label.toLowerCase()}`,
-            hidden:`^.${path}:={} === ''`, connect_onclick:`this.SET('.${path}', '')`});
+            hidden:`^.${path}Empty`, searchPath:path, connect_onclick:'clearSearch'});
     }
 }

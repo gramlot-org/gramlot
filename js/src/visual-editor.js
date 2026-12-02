@@ -5,7 +5,7 @@ import {SourcePicker} from './source-picker.js';
 import {appearanceStyles, paletteStyles} from './index-page-styles.js';
 import {toolIcons} from './visual-editor-icons.js';
 import {Bag} from '@genrojs/bag';
-import {chatRender, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
+import {chatRender, chatComposerState, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
 
 export function visualEditorScope(node) {
     for (let scope = node; scope; scope = scope.parentNode) {
@@ -78,6 +78,7 @@ export class VisualEditorLogic {
         if (node.GET(`${editorData(node)}.assistant.active`)) node.SET('.pending', true);
     }
     chatReset(node) { return chatReset(this.page, node); }
+    chatComposerState(node, params) { return chatComposerState(this.page, node, params); }
     chatResize(node) { return chatResize(this.page, node); }
     chatPickAttachments(node) { return chatPickAttachments(this.page, node); }
     chatRenderAttachments(node, params) { return chatRenderAttachments(this.page, node, params); }
@@ -573,6 +574,23 @@ export class VisualEditorLogic {
         this.markSaved(editor);
     }
     toggleNavigation(node) { node.SET('.navigationOpen', node.GET('.navigationOpen') === 'close' ? true : 'close'); }
+    toggleClipboard(node) { node.SET('.clipboardVisible', !node.GET('.clipboardVisible')); }
+    toggleAppearance(node) { node.SET('.appearanceOpen', !node.GET('.appearanceOpen')); }
+    /** The `drawer_onclick` of the Source / Data region. */
+    navigationDrawer(node, {show}) { node.SET('.navigationOpen', show ? true : 'close'); }
+    /** The `drawer_onclick` of the code region. */
+    codeDrawer(node, {show}) { node.SET('.codeOpen', show ? true : 'close'); }
+    closeCode(node) { node.SET('.codeOpen', 'close'); }
+    closeClipboard(node) { node.SET('.clipboardOpen', false); }
+    closeInsertion(node) { node.SET('.insertionOpen', false); }
+    /** Empty the search field whose Data path the button names in `searchPath`. */
+    clearSearch(node) { node.SET(`.${node.getAttr('searchPath')}`, ''); }
+    /** Formula: true when `value` is false, null or empty, for a `hidden` or `readonly` attribute. */
+    isFalse({value}) { return !value; }
+    /** Formula: true when the search text `value` is empty. */
+    isEmptyText({value}) { return value === ''; }
+    /** Formula: Save is disabled when the code is read-only, busy or unchanged. */
+    codeSaveDisabled({writable, busy, content, saved}) { return !writable || busy || content === saved; }
     openCatalogue(node) { node.SET(`${editorData(node)}.catalogueOpen`, true); }
     openProperties(node) { this.showProperties(node, {path:node.GET('.selection')}); }
     sourceLabel(node, {item}) { return {text:`${item.label} [${item.nodeTag}]`}; }

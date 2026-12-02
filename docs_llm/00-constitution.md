@@ -5615,3 +5615,20 @@ publishes their leaf selection without opening it. The default remains lazy.
 The form editor may opt into spatial snapping with an **Autosnap** toolbar flag in Edit mode (owner, 2026-11-20: “potrebbe esserenun falg autosnap sulla toobar se in edit”). This extends the 2026-10-26 grid decision. Grid visibility is independent. The form editor uses the tray-local drop position and edits layer and zoom in its palette.
 
 Owner decision, 2026-11-20 (“allora procedi”, following the two-subclass proposal): share geometry, selection, gestures, snapping and drop placement in a tray base. Keep the existing trayPane for window cards and use formTrayPane for fields with selection handles and palette-owned layer/zoom. This supersedes the development-only showSettings switch.
+
+## Owner decision · 2026-12-02 · No inline code in core components
+
+Gramlot core components and core pages use no inline code. They use named
+logic: `func=` and methods of a page `Logic` or of a component Logic group.
+Their other attribute values are literal values or pointers without `:=` and
+`==` expressions. Arbitrary text goes into Data and the Source binds it with
+`^path`, because Source has no escape for a leading `^` or `=`.
+
+Inline code stays available for user code only. The author of that code
+chooses the permissive CSP profile, which allows `'unsafe-eval'`. Under the
+strict CSP profile, every core component and core page opens and runs its
+commands without an EvalError. A test under
+`node --disallow-code-generation-from-strings` verifies this rule.
+
+This completes item 5 of amendment 11.47, which states only that named logic
+is primary. Issues gramlot-org/gramlot#185, #180 and #181.
