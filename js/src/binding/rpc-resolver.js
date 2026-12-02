@@ -24,7 +24,8 @@ import {RemoteResolver} from './remote-resolver.js';
  *
  * A load is a call of the `dataRemote` node and follows the rule of `node.requests` (NodeRequests): one
  * request in flight for the node, its answer always written, even when this resolver was replaced or removed
- * meanwhile; the first load asked during the flight waits and is sent at the answer. `onCalling` (the
+ * meanwhile; a load asked during the flight is marked, and at the answer the load asked last is sent, with
+ * the method and the parameters of its resolver. `onCalling` (the
  * `_onCalling` of the node) runs before each load and a result `false` makes no load. A failed load writes
  * nothing: `loading` rejects with its error and `onError` receives it. A load aborted by the removal of the
  * node writes nothing, even when its answer had already arrived; a load ignored by `cancel()` writes nothing.

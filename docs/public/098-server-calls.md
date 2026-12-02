@@ -43,9 +43,10 @@ dataRpc(method, result_path=None, timeout=None, **params)
   transport error or the `TimeoutError`). Without `_onError` the failure is not
   hidden: it reaches the browser console as an unhandled rejection.
 - The calls of a `dataRpc` follow [the request rule](099-remote-content.md#gc-095-105):
-  one call in flight, its answer always written; the first trigger during the
-  flight waits with its arguments and is sent when the answer arrives; later
-  triggers do nothing while one waits. Removing the declaration aborts its call.
+  one call in flight, its answer always written; a trigger during the flight marks
+  the declaration. When the answer arrives, one new call starts: it reads the
+  arguments again from the current Data, with the trigger fields of the last
+  trigger. Removing the declaration aborts its call.
 - A `dataRpc` nested in a `button` runs on click
   ([Buttons and events](097-data-binding.md#gc-095-075)).
 

@@ -359,7 +359,7 @@ test('_onRemote runs after the fragment is mounted, with the parameters', async 
     app.dispose();
 });
 
-test('two quick changes: the answer in flight is mounted, then the first change; the second does nothing', async () => {
+test('two quick changes: the answer in flight is mounted, then one request with the current parameters', async () => {
     const pending = [];
     const signals = [];
     const source = (method, params, signal) => new Promise(resolve => {
@@ -367,31 +367,57 @@ test('two quick changes: the answer in flight is mounted, then the first change;
         pending.push(() => resolve(wire(root => root.span(`${method}:${params.id}`))));
     });
     const {app, document} = page({source, main: async () => wire(root => {
-        root.dataSetter({destination_path: 'id', value: 1});
+        root.dataSetter({destination_path: 'id', value: 'r'});
         root.div('old', {id: 'slot', remote: 'details', remote_id: '^id'});
     })});
     await app.start();
     await settle();
-    app.data.setItem('id', 2);
-    app.data.setItem('id', 3);
+    // A search typed "rom" on a slow server: "r" is in flight, "ro" and "rom" only mark the node.
+    app.data.setItem('id', 'ro');
+    app.data.setItem('id', 'rom');
     await settle();
     assert.equal(pending.length, 1);
     pending[0]();
     await settle();
-    assert.equal(slot(document), 'details:1');
-    // The waiting call is sent with the parameters of the first change.
+    assert.equal(slot(document), 'details:r');
+    // The marked call reads the attributes again: the request is sent with "rom".
     assert.equal(pending.length, 2);
     pending[1]();
     await settle();
-    assert.equal(slot(document), 'details:2');
+    assert.equal(slot(document), 'details:rom');
     assert.deepEqual(signals.map(signal => signal.aborted), [false, false]);
-    // Accepted: the content stays behind the Data until the next change.
-    assert.equal(app.data.getItem('id'), 3);
+    assert.equal(pending.length, 2);
     app.data.setItem('id', 4);
     await settle();
     pending[2]();
     await settle();
     assert.equal(slot(document), 'details:4');
+    app.dispose();
+});
+
+test('a marked call evaluates _if again when the answer arrives: false runs _else and sends nothing', async () => {
+    const pending = [];
+    const source = (method, params) => new Promise(resolve => {
+        pending.push(() => resolve(wire(root => root.span(`${method}:${params.text}`))));
+    });
+    const {app, document} = page({source, main: async () => wire(root => {
+        root.dataSetter({destination_path: 'text', value: 'rom'});
+        root.div('old', {id: 'slot', remote: 'details', remote_text: '^text', _if: 'text.length > 2',
+            _else: "this.SET('cleared', (this.GET('cleared') || 0) + 1)"});
+    })});
+    await app.start();
+    await settle();
+    app.data.setItem('text', 'roma');
+    app.data.setItem('text', 'ro');
+    await settle();
+    assert.equal(pending.length, 1);
+    pending[0]();
+    await settle();
+    // The answer in flight is mounted; the marked call reads "ro", whose `_if` is false: `_else` runs again.
+    assert.equal(slot(document), 'details:rom');
+    assert.equal(pending.length, 1);
+    assert.equal(app.data.getItem('cleared'), 2);
+    assert.equal(remoteOf(app).target.requests.inflight, null);
     app.dispose();
 });
 
@@ -614,12 +640,12 @@ test('node.requests: both fields empty when idle; in flight the method, the para
     assert.equal(target.requests.pending, null);
     app.data.setItem('id', 2);
     assert.deepEqual([target.requests.pending.method, target.requests.pending.params], ['details', {id: 2}]);
-    // The saved parameters are a copy: a later change of the Data does not alter them.
+    // The marked call keeps no parameters: `pending` reads them from the current Data.
     app.data.setItem('id', 3);
-    assert.deepEqual(target.requests.pending.params, {id: 2});
+    assert.deepEqual(target.requests.pending.params, {id: 3});
     answers[0]();
     await settle();
-    assert.deepEqual(target.requests.inflight.params, {id: 2});
+    assert.deepEqual(target.requests.inflight.params, {id: 3});
     assert.equal(target.requests.pending, null);
     answers[1]();
     await settle();

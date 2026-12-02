@@ -100,13 +100,29 @@ string:
 - one request is in flight for each Source node;
 - a request in flight always finishes, and its answer is applied: the fragment is
   mounted, the value is written, `_onRemote` or `_onResult` runs;
-- the first change during the flight waits, with its method and parameters of that
-  moment; later changes do nothing while one waits;
-- when the answer arrives, the waiting request is sent.
+- a call during the flight keeps no parameters: it only marks the node;
+- when the answer arrives and the node is marked, one new request starts with the
+  current parameters.
 
-The content can therefore stay behind the Data until the next change. Only the
-removal of the element and the close of the page abort a request; `timeout` of
-`dataRpc` aborts its call.
+The current parameters depend on the source of the call:
+
+- `remote`: the node reads its attributes again from the current Data. It evaluates
+  `_if` and `_cachedRemote` again: a false `_if` runs `_else` and sends nothing;
+- `dataRpc`: the method and the attributes are read again from the current Data. The
+  trigger fields (`_triggerpars`, `_reason`, the click arguments) are those of the last
+  call made during the flight;
+- `dataRemote`: the method and the parameters of the resolver that asked last;
+- `gramlot.src.remoteSource(target, method, params)` called by code: the last call
+  wins. Its method and parameters replace the marked call, and the promise of the
+  replaced call resolves with `undefined`.
+
+Example: a search field with `remote_search="^.text"` and a slow server. The user
+types "rom": "r" is in flight, "ro" and "rom" mark the node. At the answer of "r",
+the node sends one request with "rom".
+
+This is the legacy rule of `remote` (`updateRemoteContent`). Only the removal of the
+element and the close of the page abort a request; `timeout` of `dataRpc` aborts its
+call.
 
 Inline code reaches the state of the requests through `this.requests`, where `this`
 is the Source node:
@@ -114,11 +130,12 @@ is the Source node:
 - `this.requests.inflight` is the request in flight, `{method, params, sentAt,
   cancel()}`, or `null`; `params` are the parameters sent and `sentAt` the send time
   in milliseconds (`Date.now()`);
-- `this.requests.pending` is the waiting request, `{method, params}`, or `null`;
+- `this.requests.pending` is the marked call, `{method, params}`, or `null`; its
+  method and parameters are read at each access, as the new request reads them;
 - `inflight.cancel()` makes the node ignore the answer of the request in flight.
   The server may still compute it. Called inside `_onCalling`, the new request is
-  sent at once and replaces the waiting one; called elsewhere, the waiting request
-  is sent.
+  sent at once and replaces the marked call; called elsewhere, the marked call is
+  sent.
 
 ```python
 root.div().remote("details", record_id="^.record_id",
