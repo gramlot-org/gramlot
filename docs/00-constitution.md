@@ -5862,3 +5862,27 @@ the legacy 200 ms guard.
    from the Source does.
 
 Rules: [GC-095 §075](public/097-data-binding.md#gc-095-075).
+
+<a id="gc-000-amendment-11-108"></a>
+
+### Amendment 11.108 — `_lockScreen` on `dataRpc` — 2026-12-02
+
+Owner decision of 2026-12-02 on gramlot-org/gramlot#186. `_lockScreen` moves to
+core 0.5.1. It is the write-side protection of amendment 11.106, with the button
+guard of amendment 11.107.
+
+1. `_lockScreen` is an attribute of `dataRpc`, with the legacy syntax:
+   `_lockScreen=True` or `_lockScreen=dict(nodeId=..., delay=..., message=...)`.
+   `nodeId` names the node to cover; the default is the root of the page. `delay`
+   has the default 200 ms. `message` is the text of the layer.
+2. At the start of the call, at once, the covered element gets `inert` and the class
+   `gramlot-locked`. The element that had the focus is kept.
+3. After `delay`, if the call has not returned, the layer appears. The delay applies
+   only to the layer, never to the block.
+4. When the call returns (answer, error, abort or timeout), `inert`, the class and
+   the layer go. The kept element gets the focus back if it is still in the document.
+5. The locks of an element are counted by reason, as legacy `_lockingElements`.
+6. `thermo` is not part of 0.5.1. The legacy `_onInflight` idea is dropped.
+7. Open point, not for 0.5.1: `inert` also hides the element from screen readers.
+
+Rules: [GC-095 §100](public/098-server-calls.md#gc-095-100).

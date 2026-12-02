@@ -21,7 +21,7 @@ const CONTROL_ATTRIBUTES = new Set([
     'destination_path', 'result_path', 'func', 'formula', 'script', 'if', 'else',
     '_init', '_onStart', '_onBuilt', '_delay', '_timing', '_userChanges',
     '_ask', '_ask_if', '_ask_title', '_ask_onCancel',
-    'method', 'timeout', '_onCalling', '_onResult', '_onError', 'cacheTime', 'sync',
+    'method', 'timeout', '_onCalling', '_onResult', '_onError', '_lockScreen', 'cacheTime', 'sync',
 ]);
 
 /**
@@ -315,7 +315,11 @@ export class Provider {
             request => this.#send(request, kwargs, onResult, onError), read);
     }
 
-    /** Send the call `request` of a `dataRpc` and apply its outcome; a call of a closed node sends nothing. */
+    /**
+     * Send the call `request` of a `dataRpc` and apply its outcome; a call of a closed node sends nothing.
+     * `_lockScreen` (`true` or `{nodeId, delay, message}`) locks its element while the call runs (LockScreen):
+     * the lock ends when the call returns, before the outcome is applied.
+     */
     async #send(request, kwargs, onResult, onError) {
         if (this.binding.closed) return;
         const node = this.node;
@@ -325,12 +329,15 @@ export class Provider {
             error.name = 'TimeoutError';
             request.controller.abort(error);
         }, timeout) : null;
+        const lockScreen = this.#resolved('_lockScreen');
+        const unlock = lockScreen ? this.binding.runtime.lockScreen.lock(node, lockScreen) : null;
         let outcome;
         try {
             outcome = {result: await this.binding.call('data', request)};
         } catch (error) {
             outcome = {error};
         }
+        unlock?.();
         clearTimeout(timer);
         // The node closed, or the developer cancelled the request: the answer is ignored.
         if (this.binding.closed || request.ignored) return;
