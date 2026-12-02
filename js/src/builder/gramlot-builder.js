@@ -210,7 +210,7 @@ export class GramlotBuilder extends HtmlBuilder {
         }
         if (gridsemaphore) bar.menuline({group:true, node_label:'semaphore'}).editingStatus();
         if (chart !== false) {
-            bar.menuline({caption:'Chart', icon:'chart', labelPosition:'tooltip', node_label:'chart', action:"this.SET('._chart.open',true)"});
+            bar.menuline({command:'grid:chart', labelPosition:'tooltip', node_label:'chart'});
             const window = frame.center.floatingPane({title:'Chart', open:'^._chart.open', width:'820px', height:'560px',
                 movable:true, resizable:true, maximizable:true, node_label:'chartWindow'});
             window.frame.center.chartPane({storepath,rowMode,gridId:gridAttrs.nodeId,configpath:'._chart',

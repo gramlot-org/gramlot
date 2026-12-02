@@ -12,6 +12,8 @@ function Command(HTMLElement) {
     return class extends controlElement(HTMLElement) {
         #actionPresentation = null;
         #captionObserver;
+        // The active blocks of `blockCommand`.
+        #blocks = 0;
         constructor() {
             super();
             const doc = this.ownerDocument;
@@ -39,7 +41,7 @@ function Command(HTMLElement) {
                 :host(.button--quiet) button{background:transparent;color:var(--gramlot-action,CanvasText);border-color:transparent}
                 :host(.button--quiet) button:hover:not(:disabled){background:var(--gramlot-selected,Highlight);color:var(--gramlot-action-hover,CanvasText);border-color:transparent}
                 button:focus-visible{outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-1px}
-                button:disabled{opacity:.55;cursor:not-allowed} .icon:empty{display:none} .icon img{display:block;width:100%;height:100%;object-fit:contain} .icon:has(img){width:1em;height:1em}
+                button:disabled,button[aria-disabled=true]{opacity:.55;cursor:not-allowed} .icon:empty{display:none} .icon img{display:block;width:100%;height:100%;object-fit:contain} .icon:has(img){width:1em;height:1em}
                 .led{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--gramlot-button-led-off,#888)}
                 [aria-pressed=true] .led{background:var(--gramlot-button-led-on,#2b9a46)}
                 .arrow{border-start-start-radius:0;border-end-start-radius:0;border-inline-start:0}
@@ -91,8 +93,29 @@ function Command(HTMLElement) {
             this.control.classList.toggle('icon-only', !this.control.classList.contains('menu-row') &&
                 Boolean(this.icon.textContent || this.icon.firstElementChild) && !slottedCaption && !extraCaption);
         }
-        get disabled() { return this.control.disabled; }
+        /** Whether the command runs nothing: the authored `disabled`, or a block of `blockCommand` (#192). */
+        get disabled() { return this.control.disabled || this.#blocks > 0; }
         set disabled(value) { this.control.disabled = Boolean(value); }
+        /**
+         * Block the control until the returned function runs (#192). The block does not set the native
+         * `disabled`, so the focus stays on the control: it sets `aria-disabled`, and the ButtonBinding
+         * stops each click with `stopBlockedClick`.
+         * The authored `disabled` stays native, as before.
+         */
+        blockCommand() {
+            this.#blocks++;
+            this.control.setAttribute('aria-disabled', 'true');
+            return () => {
+                this.#blocks--;
+                if (this.#blocks === 0) this.control.removeAttribute('aria-disabled');
+            };
+        }
+        /** Stop a click during a block: the listeners after the ButtonBinding get nothing (#192). */
+        stopBlockedClick(event) {
+            if (this.#blocks === 0) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
         projectAttributes(attrs, adapt) {
             const rest = super.projectAttributes(attrs, adapt);
             this.control.disabled = Boolean(this.parameters.disabled);
@@ -204,8 +227,8 @@ export const DropDownButton = defineComponent({name:'dropDownButton',tag:'gramlo
         }
         get menu(){return [...this.children].map(labelboxContent).find(child=>child.localName==='gramlot-menu');}
         get menuItems(){return this.menu?.items??[];}
-        projectAttributes(attrs,adapt){const rest=super.projectAttributes(attrs,adapt);this.#arrow.disabled=this.disabled;
-            if(this.disabled)this.menu?.close(false);this.#refreshCaption();return rest;}
+        projectAttributes(attrs,adapt){const rest=super.projectAttributes(attrs,adapt);this.#arrow.disabled=this.control.disabled;
+            if(this.control.disabled)this.menu?.close(false);this.#refreshCaption();return rest;}
         attachCommand(){
             if(this.parameters.persist){
                 if(!this.id)throw new TypeError('dropDownButton persist requires an explicit id');

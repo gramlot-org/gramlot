@@ -62,17 +62,19 @@ test('toggle LED uses boolean Data, commits before action, obeys readonly and di
     const control = element('toggle').control;
     app.dispose(); control.click(); assert.equal(app.data.getItem('enabled'), false);
 });
-test('dropdown main, normal menu selection and Shift selection share exactly one executor', () => {
+test('dropdown main, normal menu selection and Shift selection share exactly one executor', t => {
+    // The 200 ms block of a click on the main button (#192) ends before the next click.
+    t.mock.timers.enable({apis: ['setTimeout']});
     const {app, click, element} = fixture(dropdown);
-    click('export'); assert.equal(app.data.getItem('result'), 'default');
+    click('export'); t.mock.timers.tick(200); assert.equal(app.data.getItem('result'), 'default');
     assert.equal(element('export').menu.matches(':popover-open'), false);
     click('csv'); assert.equal(app.data.getItem('result'), 'csv');
     assert.equal(element('export').commandTarget(), element('export'));
-    click('export'); assert.equal(app.data.getItem('result'), 'default');
+    click('export'); t.mock.timers.tick(200); assert.equal(app.data.getItem('result'), 'default');
     click('pdf', true); assert.equal(app.data.getItem('result'), 'pdf');
     assert.equal(element('export').commandTarget(), element('pdf'));
     click('csv'); assert.equal(app.data.getItem('result'), 'csv');
-    click('export'); assert.equal(app.data.getItem('result'), 'pdf');
+    click('export'); t.mock.timers.tick(200); assert.equal(app.data.getItem('result'), 'pdf');
     app.data.setItem('disabled', true); click('export');
     assert.equal(app.data.getItem('result'), 'pdf');
     app.dispose();

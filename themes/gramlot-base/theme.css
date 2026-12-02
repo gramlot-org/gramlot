@@ -511,4 +511,6 @@
 .gramlot-waiting-host { position:relative; }
 .gramlot-waiting-layer { position:absolute; inset:0; z-index:399; display:flex; align-items:center; justify-content:center;
   background:color-mix(in srgb, var(--gramlot-surface, #ffffff) 55%, transparent); }
+/* The layer of `_lockScreen` over the locked element of a `dataRpc` (legacy hiderLocked); the element is `inert`. */
+.gramlot-lock-layer { z-index:999; }
 .gramlot-waiting-message { text-align:center; font-size:2em; font-weight:600; color:var(--gramlot-text-secondary, #555555); }

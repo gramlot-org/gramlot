@@ -259,6 +259,8 @@ test('activity rail controls the drawer and reopen catalogue and selected-node p
     command('Source / Data').click();
     await tick();
     assert.equal(f.app.data.getItem('visualEditor.navigationOpen'), 'close');
+    // The 200 ms block of the first click ends (#192).
+    await new Promise(resolve => setTimeout(resolve, 200));
     command('Source / Data').click();
     await tick();
     assert.equal(f.app.data.getItem('visualEditor.navigationOpen'), true);

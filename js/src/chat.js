@@ -10,6 +10,19 @@ import {randomId} from './random-id.js';
 
 const LABEL = /^m_[a-f0-9]+$/;
 
+/**
+ * The composer state derived from its Data: the status text and its display, the error visibility and the
+ * disabled state of the attachment and Send buttons.
+ */
+export function chatComposerState(page, node, {pending, feedback, picking, ready, draft, attachments, error}) {
+    const status = feedback || (pending ? 'Sending to the server…' : '');
+    node.SET('.status', status);
+    node.SET('.statusDisplay', status ? 'flex' : 'none');
+    node.SET('.errorHidden', !error);
+    node.SET('.attachDisabled', Boolean(pending || picking));
+    node.SET('.sendDisabled', Boolean(pending || picking || !ready || (!draft.trim() && !attachments.length)));
+}
+
 /** Reconcile message Source, preserving older fragments and their interactive Data. */
 export function chatRender(page, node, {messages}) {
     // A suspended binder removes its local snapshot until the page reconnects.
@@ -51,7 +64,8 @@ export function chatRender(page, node, {messages}) {
             'aria-label':message.attr.author});
         const body = sourceTarget(article.div());
         if (typeof message.staticValue === 'string') {
-            fragment.wrapSource(body).div('=='+JSON.stringify(message.staticValue), {white_space:'pre-wrap'});
+            // The text is Data of the message, so a text that starts with '^' or '=' stays text.
+            fragment.wrapSource(body).div('^.text', {white_space:'pre-wrap'});
         } else {
             // Clone the typed fragment: never bind/move Source owned by the server Data Bag.
             body.setValue(page.src.prepareSource(message.staticValue.toTytx()));
@@ -71,6 +85,7 @@ export function chatRender(page, node, {messages}) {
         const position = old ? '#'+target.value.keys().indexOf(message.label) : '>';
         if (old) target.value.popNode(message.label);
         if (!old) target.setRelativeData('.messageData.'+message.label,new Bag());
+        if (typeof message.staticValue === 'string') target.setRelativeData('.messageData.'+message.label+'.text',message.staticValue);
         // SourceBag insertion retains the same page renderer, bindings and Logic registry.
         page.src.builder.setChild(target.value,child.nodeTag,child.value,{...child.attr,node_label:message.label,node_position:position});
         state.rows[message.label] = {kind:typeof message.staticValue,content,role:message.attr.role,author:message.attr.author};
@@ -204,7 +219,7 @@ export function chatRenderAttachments(page,node,{attachments}) {
             padding:'4px 8px',border:'1px solid var(--gramlot-border-control,#aaa)',border_radius:'10px',flex_shrink:0});
         if(file.getItem('mediaType').startsWith('image/')) item.img({src:file.getItem('url'),
             alt:'Attachment preview',width:'36px',height:'36px',object_fit:'cover',border_radius:'6px'});
-        item.span('=='+JSON.stringify(file.getItem('name')),{font_size:'12px',max_width:'180px',overflow:'hidden',text_overflow:'ellipsis',white_space:'nowrap'});
+        item.span(`^.attachments.${attachment.label}.name`,{font_size:'12px',max_width:'180px',overflow:'hidden',text_overflow:'ellipsis',white_space:'nowrap'});
         item.button({icon:'cancel','aria-label':'Remove '+file.getItem('name'),disabled:'^.pending',class:'button--quiet'})
             .dataController({func:'chatRemoveAttachment',attachment_id:attachment.label});
     }

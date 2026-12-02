@@ -1,6 +1,41 @@
 import {chartEngines,chartCapabilities} from './chart-engines/index.js';
 import {chartTypes,chartRoles,chartFixedMeasures} from './chart-types/index.js';
 
+// Column sections follow the syntax of the types; geoJSON and mapBarScale are the non-column sections they declare.
+const DECLARES={
+    category:type=>chartRoles(type,'captionField').length>0,
+    secondDimension:type=>chartRoles(type,'secondCaptionField').length>0,
+    geometry:type=>chartRoles(type,'geometryField').length>0,
+    mapMeasure:type=>chartRoles(type,'mapValueField').length>0,
+    measures:type=>chartRoles(type,'valueFields').some(role=>role.count==='many'),
+    geoJSON:type=>type.controls.includes('geoJSON'),
+    mapBarScale:type=>type.controls.includes('mapBarScale')
+};
+// The types of each section, by section name.
+const SECTION_TYPES=Object.fromEntries(Object.entries(DECLARES).map(([name,declares])=>[name,chartTypes.filter(declares).map(type=>type.id)]));
+// One select per fixed measure role (value, open … close, min … max), shared by the types that declare it.
+const FIXED_ROLES=new Map();
+for(const type of chartTypes)for(const name of chartFixedMeasures(type)) {
+    if(!FIXED_ROLES.has(name))FIXED_ROLES.set(name,{role:chartRoles(type,'valueFields').find(role=>role.name===name),types:[]});
+    FIXED_ROLES.get(name).types.push(type.id);
+}
+// The engines that draw each chart type, by type.
+const TYPE_ENGINES=Object.fromEntries(chartTypes.map(type=>[type.id,Object.entries(chartEngines).filter(([,Adapter])=>chartCapabilities(Adapter).includes(type.id)).map(([name])=>name)]));
+
+/**
+ * The control state derived from the configuration Bag `config`, written under `controlState`: the
+ * disabled engines, chart types and clock periods, and the display of the sections.
+ */
+export function chartControlState(config) {
+    const engine=config.getItem('engine'),chartType=config.getItem('chartType');
+    config.setItem('controlState.clockDisabled',!config.getItem('timeHasClock'));
+    config.setItem('controlState.timingDisplay',config.getItem('timeField')?'grid':'none');
+    for(const [type,engines] of Object.entries(TYPE_ENGINES))config.setItem(`controlState.type_${type}Disabled`,!engines.includes(engine));
+    for(const [name,Adapter] of Object.entries(chartEngines))config.setItem(`controlState.engine_${name}Disabled`,!chartCapabilities(Adapter).includes(chartType));
+    for(const [name,types] of Object.entries(SECTION_TYPES))config.setItem(`controlState.section_${name}`,types.includes(chartType)?'grid':'none');
+    for(const [name,{types}] of FIXED_ROLES)config.setItem(`controlState.role_${name}`,types.includes(chartType)?'grid':'none');
+}
+
 /** Standard Source sections, reused by the type descriptors. No chart state lives here. */
 export function chartControls(config, {configpath,storepath,rowMode,prefix}) {
     const refs={};
@@ -12,14 +47,12 @@ export function chartControls(config, {configpath,storepath,rowMode,prefix}) {
         for(const [value,caption] of choices) {
             const attrs={value};
             if(key==='timeStep'&&['minute','hour'].includes(value)){
-                attrs.disabled=`^${configpath}.timeHasClock:=!{}`;
+                attrs.disabled=`^${configpath}.controlState.clockDisabled`;
             } else if(key==='chartType') {
-                const engines=Object.entries(chartEngines).filter(([,Adapter])=>chartCapabilities(Adapter).includes(value)).map(([name])=>name);
-                attrs.disabled=`^${configpath}.engine:=!${JSON.stringify(engines)}.includes({})`;
+                attrs.disabled=`^${configpath}.controlState.type_${value}Disabled`;
                 attrs.hidden=attrs.disabled;
             } else if(key==='engine') {
-                const types=chartCapabilities(chartEngines[value]);
-                attrs.disabled=`^${configpath}.chartType:=!${JSON.stringify(types)}.includes({})`;
+                attrs.disabled=`^${configpath}.controlState.engine_${value}Disabled`;
                 attrs.hidden=attrs.disabled;
             }
             control.option(caption,attrs);
@@ -33,7 +66,7 @@ export function chartControls(config, {configpath,storepath,rowMode,prefix}) {
     animation.summary('Temporal animation');
     const animationControls=animation.div({display:'grid',gap:'4px'});
     select(animationControls,'Date field','timeField',[['','Off']],'timeFieldId');
-    const timing=animationControls.div({display:`^${configpath}.timeField:={} ? 'grid' : 'none'`,gap:'4px'});
+    const timing=animationControls.div({display:`^${configpath}.controlState.timingDisplay`,gap:'4px'});
     select(timing,'Period','timeStep',[['auto','Automatic'],['minute','Minute'],['hour','Hour'],['day','Day'],['week','Week · Mon–Sun'],['month','Month'],['year','Year']]);
     select(timing,'Empty periods','timeEmpty',[['previous','Keep previous snapshot'],['empty','Show empty']]);
     const resolved=timing.div();
@@ -73,30 +106,13 @@ export function chartControls(config, {configpath,storepath,rowMode,prefix}) {
             columns.column({field:'axis',name:'Axis',width:'30%',edit:{tag:'filteringSelect',values:'left:Left,right:Right',validate_select:true}});
         }
     };
-    // Column sections follow the syntax of the types; geoJSON and mapBarScale are the non-column sections they declare.
-    const declares={
-        category:type=>chartRoles(type,'captionField').length>0,
-        secondDimension:type=>chartRoles(type,'secondCaptionField').length>0,
-        geometry:type=>chartRoles(type,'geometryField').length>0,
-        mapMeasure:type=>chartRoles(type,'mapValueField').length>0,
-        measures:type=>chartRoles(type,'valueFields').some(role=>role.count==='many'),
-        geoJSON:type=>type.controls.includes('geoJSON'),
-        mapBarScale:type=>type.controls.includes('mapBarScale')
-    };
-    const shown=types=>`^${configpath}.chartType:=${JSON.stringify(types)}.includes({}) ? "grid" : "none"`;
     for(const [name,compose] of Object.entries(sections)) {
-        const section=config.div({display:shown(chartTypes.filter(declares[name]).map(type=>type.id)),gap:'4px'});
+        const section=config.div({display:`^${configpath}.controlState.section_${name}`,gap:'4px'});
         compose(section);
     }
-    // One select per fixed measure role (value, open … close, min … max), shared by the types that declare it.
-    const fixed=new Map();
-    for(const type of chartTypes)for(const name of chartFixedMeasures(type)) {
-        if(!fixed.has(name))fixed.set(name,{role:chartRoles(type,'valueFields').find(role=>role.name===name),types:[]});
-        fixed.get(name).types.push(type.id);
-    }
     const measureRoleIds=[];
-    for(const [name,{role,types}] of fixed) {
-        const section=config.div({display:shown(types),gap:'4px'});
+    for(const [name,{role}] of FIXED_ROLES) {
+        const section=config.div({display:`^${configpath}.controlState.role_${name}`,gap:'4px'});
         select(section,role.caption,`measureRoles.${name}`,[['','Choose a column']],`measureRole_${name}`,`${prefix}-role-${name}`);
         measureRoleIds.push(refs[`measureRole_${name}`]);
         delete refs[`measureRole_${name}`];

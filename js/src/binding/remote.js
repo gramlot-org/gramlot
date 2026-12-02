@@ -5,10 +5,11 @@ import {objectExtract} from '../object-extract.js';
 
 /**
  * The `remote` attribute of a Source node (GC-095 §105): the content of the element is the fragment of a
- * `@source` method, requested through `gramlot.src.remoteSource` when the node starts and again when a
+ * `@source` method, requested through `gramlot.src.mountRemote` when the node starts and again when a
  * `^` pointer of `remote` or of a `remote_<k>` parameter changes. Owned by the node's NodeBinding. The
- * requests follow the rule of `node.requests` (NodeRequests): one in flight, its fragment always mounted, the
- * first change during the flight waiting with its parameters; the removal of the node cancels them (P24).
+ * requests follow the rule of `node.requests` (NodeRequests): one in flight; a change during the flight sets a
+ * flag, the answer is then discarded, and the node reads its attributes again and requests the fragment for
+ * the current parameters; the removal of the node cancels them (P24).
  *
  * The control attributes: `_cachedRemote` (no call when name and parameters equal those of the request in
  * flight, or of the fragment mounted last when none is in flight), `_if` (inline, false → no call, and `_else`
@@ -69,44 +70,63 @@ export class RemoteBinding {
     /**
      * Request the fragment for the current parameters. Nothing happens before the node's `start` step,
      * on a closed node, or when `_if`, `_cachedRemote` or `_onCalling` stop the call. A call made while a
-     * request is in flight waits, or does nothing when another call already waits (NodeRequests). A failure
-     * of the request, a method name outside the syntax included, rejects with an error naming the node, its
-     * cause attached.
+     * request is in flight sets the flag of NodeRequests: when the answer arrives, it is discarded, and the node
+     * reads its attributes again from the current Data, evaluates `_if` (false: `_else` runs) and
+     * `_cachedRemote` again, and sends the new request. A discarded answer, or a call replaced by a later call,
+     * resolves without `_onRemote`. A failure of the request, a method name outside the syntax included, rejects with an error
+     * naming the node, its cause attached.
      */
     async update() {
         if (this.closed || !this.binding.hasStamp('start')) return;
         const node = this.node;
+        let call = this.#read();
+        if (!this.#ready(call)) return;
+        let mounted;
+        try {
+            if (call.attrs._cachedRemote && this.#cached(call.name, toTytx(call.params))) return;
+            const onCalling = node.getAttr('_onCalling');
+            if (!node.requests.calling(onCalling ? () => this.#inline('_onCalling', onCalling, onCalling, call.params) : null)) return;
+            const hide = this.#showWaiting(call.attrs._waitingMessage);
+            const src = this.binding.runtime.gramlot.src;
+            const perform = request => src.mountRemote(node, this.binding, request);
+            // The request of a marked call: the attributes are read again when it starts.
+            const read = () => {
+                call = this.#read();
+                return {method: call.name, params: call.params, perform: request => this.#ready(call)
+                    && !(call.attrs._cachedRemote && this.#mounted(call.name, request.text)) ? perform(request) : false};
+            };
+            try { mounted = await node.requests.submit(call.name, call.params, perform, read); }
+            finally { hide(); }
+        } catch (error) {
+            throw new Error(`${node.nodeTag} '${node.label}': remote '${call.name}' failed: ${error.message}`, {cause: error});
+        }
+        const onRemote = node.getAttr('_onRemote');
+        if (!this.closed && mounted && onRemote) await this.#inline('_onRemote', onRemote, onRemote, call.params);
+    }
+
+    /** The current call of the node: the name of `remote`, its parameters and the runtime attributes. */
+    #read() {
+        const node = this.node;
         const [, attrs] = node.rootBuilder.runtimeValues(node);
-        const name = attrs.remote;
         const params = objectExtract(attrs, 'remote_*', {pop: false});
         // As legacy: the server builds the fragment on a root that carries the inherited attributes.
         if (objectExtract(params, 'sendInheritedAttributes').sendInheritedAttributes) {
             params._inheritedAttributes = node.getInheritedAttributes();
         }
-        const condition = node.getAttr('_if');
-        if (condition && !this.#inline('_if', condition, `return (${condition})`, params)) {
-            const otherwise = node.getAttr('_else');
-            if (otherwise) this.#inline('_else', otherwise, otherwise, params);
-            return;
-        }
-        let mounted;
-        try {
-            const text = toTytx(params);
-            if (attrs._cachedRemote && this.#cached(name, text)) return;
-            const onCalling = node.getAttr('_onCalling');
-            if (!node.requests.calling(onCalling ? () => this.#inline('_onCalling', onCalling, onCalling, params) : null)) return;
-            const hide = this.#showWaiting(attrs._waitingMessage);
-            try { mounted = await this.binding.runtime.gramlot.src.remoteSource(node, name, params); }
-            finally { hide(); }
-        } catch (error) {
-            throw new Error(`${node.nodeTag} '${node.label}': remote '${name}' failed: ${error.message}`, {cause: error});
-        }
-        const onRemote = node.getAttr('_onRemote');
-        if (!this.closed && mounted && onRemote) await this.#inline('_onRemote', onRemote, onRemote, params);
+        return {name: attrs.remote, params, attrs};
+    }
+
+    /** Whether the `_if` of the node lets `call` through; a false `_if` runs `_else` with the parameters. */
+    #ready(call) {
+        const condition = this.node.getAttr('_if');
+        if (!condition || this.#inline('_if', condition, `return (${condition})`, call.params)) return true;
+        const otherwise = this.node.getAttr('_else');
+        if (otherwise) this.#inline('_else', otherwise, otherwise, call.params);
+        return false;
     }
 
     /**
-     * Record the fragment `remoteSource` mounted on the node, with its method and the TYTX of its parameters:
+     * Record the fragment `mountRemote` mounted on the node, with its method and the TYTX of its parameters:
      * `_cachedRemote` compares with it. A fragment requested from code replaces the record too.
      */
     fragmentMounted(method, text) {
@@ -118,6 +138,11 @@ export class RemoteBinding {
     #cached(name, text) {
         const inflight = this.node.requests.inflight;
         if (inflight) return inflight.method === name && toTytx(inflight.params) === text;
+        return this.#mounted(name, text);
+    }
+
+    /** Whether `name` and `text` equal the fragment mounted last. */
+    #mounted(name, text) {
         return name === this.#lastName && text === this.#lastParams;
     }
 

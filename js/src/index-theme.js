@@ -25,7 +25,7 @@ export class PageTheme {
         this.#app = app;
         this.#document = app.src.renderer.destination.ownerDocument;
         this.#window = this.#document.defaultView;
-        this.#origin = this.#window.location.origin;
+        this.#origin = this.#originOf(this.#window.location);
         this.#original = this.#document.documentElement.getAttribute('data-theme');
         const directory = this.#document.documentElement.getAttribute('data-gramlot-theme-root')
             ?? (this.#window.location.protocol === 'file:' ? 'themes/' : '/themes/');
@@ -43,6 +43,9 @@ export class PageTheme {
         else this.#window.addEventListener('storage', this.#storage);
     }
     get #framed() { return this.#window.parent !== this.#window; }
+    // A file: document has an opaque origin and MessageEvent.origin gives 'null'.
+    // Chromium and WebKit give location.origin and URL.origin as 'file://'. FrameMessages uses 'null' too.
+    #originOf(url) { return url.protocol === 'file:' ? 'null' : url.origin; }
     #post(peer, message) {
         // file: has an opaque origin. Being an owned frame and the matching WindowProxy are still required.
         if (this.#origin === 'null' && this.#window.location.protocol !== 'file:') return;
@@ -55,7 +58,7 @@ export class PageTheme {
             const src = frame.getAttribute('src') || this.#document.baseURI;
             if (!URL.canParse(src, this.#document.baseURI)) return false;
             const url = new URL(src, this.#document.baseURI);
-            if (!frame.hasAttribute('srcdoc') && url.href !== 'about:blank' && url.origin !== this.#origin) return false;
+            if (!frame.hasAttribute('srcdoc') && url.href !== 'about:blank' && this.#originOf(url) !== this.#origin) return false;
             const node = this.#app.dom.getBaseSourceNode(frame);
             return node && this.#app.dom.getDomNode(node) === frame;
         });

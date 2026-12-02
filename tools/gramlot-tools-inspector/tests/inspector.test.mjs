@@ -21,6 +21,8 @@ window.HTMLDialogElement.prototype.show = function () {this.open = true;};
 window.HTMLDialogElement.prototype.close = function () {this.open = false;};
 // Port messages are tasks: a tick lets the copies and replies of the agent arrive.
 const tick = () => new Promise(resolve => setTimeout(resolve, 20));
+// A click blocks its button for 200 ms (#192). A test that clicks the same button again waits for this.
+const clickBlock = () => new Promise(resolve => setTimeout(resolve, 200));
 const wait = async (predicate, message = 'Inspector update timeout') => {
     const end = Date.now() + 3000;
     while (!predicate()) {
@@ -308,13 +310,14 @@ test('path breakpoints are synchronous, conditional, root-specific and removed o
         assert.equal(hits[0][1], 'data');
         assert.equal(hits[0][2].path, 'name');
         assert.equal(hits[0][2].oldvalue, 'Ada');
-        await tick();
+        await clickBlock();
         await openBreakpoint(element, 'name');
         edit(element, 'Breakpoint condition', '(()');
         button(element, 'Save').click();
         await wait(() => /not saved/.test(breakpointStatus(element)));
         app.data.setItem('name', 'Again'); app.data.setItem('name', 'Grace');
         assert.equal(hits.length, 2); // Failed compilation leaves the old breakpoint intact.
+        await clickBlock();
         edit(element, 'Breakpoint condition', ''); button(element, 'Save').click();
         await wait(() => !dialog(element).open);
         app.data.popNode('name'); assert.equal(hits.length, 3);
@@ -337,7 +340,7 @@ test('Source attribute breakpoints and condition errors stay in their inspected 
         await wait(() => !dialog(element).open);
         app.src.source.getNode('main.greeting').setAttr({title: 'Hit'});
         assert.equal(hits.length, 1); assert.equal(hits[0][2].path, 'main.greeting');
-        await tick();
+        await clickBlock();
         await openBreakpoint(element, 'main.greeting');
         edit(element, 'Breakpoint condition', 'missingName.value'); button(element, 'Save').click();
         await wait(() => !dialog(element).open);

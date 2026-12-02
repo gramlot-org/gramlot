@@ -102,23 +102,28 @@ test('remote blocks replace children; failure preserves mounted identities', asy
     app.dispose();
 });
 
-test('remote requests of a node run one at a time and disposal blocks late completion', async () => {
+test('remote requests of a node run one at a time, the last call wins and disposal blocks late completion', async () => {
     const responses = [];
+    const sent = [];
     const app = appWith({main: async () => wire(root => root.div('old')),
-        source: () => new Promise(resolve => responses.push(resolve))});
+        source: (method, params) => new Promise(resolve => { sent.push([method, params.text]); responses.push(resolve); })});
     await app.start();
     const target = app.src.source.getItem('main').getNodes()[0];
-    const a = app.src.remoteSource(target, 'details');
-    const b = app.src.remoteSource(target, 'details');
-    // A third call while one waits does nothing.
-    assert.equal(await app.src.remoteSource(target, 'details'), false);
+    // A search typed "rom" on a slow server: "r" is in flight, "ro" is replaced by "rom".
+    const a = app.src.remoteSource(target, 'details', {text: 'r'});
+    const b = app.src.remoteSource(target, 'details', {text: 'ro'});
+    const c = app.src.remoteSource(target, 'search', {text: 'rom'});
+    assert.equal(await b, undefined);
     assert.equal(responses.length, 1);
+    assert.equal(target.requests.pending, true);
     responses[0](wire(root => root.span('first')));
-    assert.equal(await a, true);
-    assert.equal(app.src.renderer.destination.textContent, 'first');
+    // The flag is set: the answer of "r" is discarded.
+    assert.equal(await a, false);
+    assert.equal(app.src.renderer.destination.textContent, 'old');
     await new Promise(resolve => setTimeout(resolve, 0));
+    assert.deepEqual(sent, [['details', 'r'], ['search', 'rom']]);
     responses[1](wire(root => root.span('new')));
-    assert.equal(await b, true);
+    assert.equal(await c, true);
     assert.equal(app.src.renderer.destination.textContent, 'new');
     const pending = app.src.remoteSource(target, 'details');
     app.dispose();

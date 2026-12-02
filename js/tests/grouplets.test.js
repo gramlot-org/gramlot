@@ -89,7 +89,7 @@ test('nested fragments retain their local Data and dotted method targets', async
     assert.equal(element('right').textContent, 'right');
 });
 
-test('first pending snapshot follows the applied in-flight answer', async t => {
+test('a change during the flight discards the answer; the marked call sends the current choice', async t => {
     const pending = [];
     const {app, element} = await fixture(t, root => {
         root.dataSetter({destination_path: 'choice', value: 'first'});
@@ -99,10 +99,10 @@ test('first pending snapshot follows the applied in-flight answer', async t => {
     app.data.setItem('choice', 'third');
     assert.equal(pending.length, 1);
     pending[0].resolve(wire(root => root.span('first'))); await settle();
-    assert.equal(element('body').textContent, 'first');
-    assert.deepEqual(pending.map(p => p.method), ['first', 'second']);
-    pending[1].resolve(wire(root => root.span('second'))); await settle();
-    assert.equal(element('body').textContent, 'second');
+    assert.equal(element('body').textContent, '');
+    assert.deepEqual(pending.map(p => p.method), ['first', 'third']);
+    pending[1].resolve(wire(root => root.span('third'))); await settle();
+    assert.equal(element('body').textContent, 'third');
     assert.equal(pending.length, 2);
 });
 

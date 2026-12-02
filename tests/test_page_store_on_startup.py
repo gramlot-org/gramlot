@@ -147,6 +147,28 @@ class PageStore(BasePageStore):
         with self.assertRaises(PageExpired):
             server.page_store(page_id, owner="owner")
 
+    async def test_the_page_is_closed_before_the_channel_gets_closed(self):
+        server, page_id, store = await self.open("""
+class PageStore(BasePageStore):
+    def main(self, root): root.dataSetter('status', '')
+    async def on_startup(self):
+        raise ValueError('feed unavailable')
+""", PoolServer, websocket_url="/gramlot/store")
+        states = []
+
+        def send(wire):
+            try:
+                server.page_store(page_id, owner="owner")
+                states.append("open")
+            except PageExpired:
+                states.append("expired")
+
+        server.connect_page_channel(page_id, send, owner="owner")
+        with self.assertLogs("gramlot.server.gramlot_server", "ERROR"):
+            await store._startup_task
+        self.assertEqual(states, ["expired"])
+        self.assertTrue(store._closed)
+
     async def test_run_sync_requires_a_server(self):
         store = PageStore()
         store.start()

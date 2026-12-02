@@ -176,12 +176,12 @@ export function requireInstallable(branch) {
 
 // Provider attributes (§4.8): only a `dataFormula`, a `dataController`, a `dataRpc` or a `dataRemote`
 // carries them; the lifecycle attributes not a `dataRemote`, whose resolver loads when its Data is read;
-// `_onResult` and `_onError` only a `dataRpc`, `_onCalling` a `dataRpc`, a `dataRemote` or a node whose
+// `_onResult`, `_onError` and `_lockScreen` only a `dataRpc`, `_onCalling` a `dataRpc`, a `dataRemote` or a node whose
 // `remote` is a string. `_delay` also belongs to Gramlot buttons and rendered ancestors that supply their
 // inherited click delay; `_delay`, `_timing` and `_userChanges` also to a node whose `remote` is a string.
 const PROVIDER_ATTRIBUTES = ['_init', '_onStart', '_onBuilt', '_delay', '_timing', '_userChanges'];
 const PROVIDER_TAGS = new Set(['dataFormula', 'dataController', 'dataRpc', 'dataRemote']);
-const RPC_ATTRIBUTES = ['_onCalling', '_onResult', '_onError'];
+const RPC_ATTRIBUTES = ['_onCalling', '_onResult', '_onError', '_lockScreen'];
 const REMOTE_TRIGGER_ATTRIBUTES = ['_delay', '_timing', '_userChanges'];
 // The lifecycle attributes: true, false, null or a number (a delay in ms, P22); a pointer is not read.
 const LIFECYCLE_ATTRIBUTES = ['_init', '_onBuilt', '_onStart'];

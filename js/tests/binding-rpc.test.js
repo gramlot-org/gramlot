@@ -115,27 +115,32 @@ test('_userChanges: only the node level calls', async () => {
     app.dispose();
 });
 
-test('one call in flight: its answer is written; the first change waits with its arguments, later ones do nothing', async () => {
+test('one call in flight: a call during the flight discards its answer; one new call reads the current arguments', async () => {
     const answers = [deferred(), deferred(), deferred()];
     let index = 0;
     const {app, data, requests} = page(() => answers[index++].promise);
-    mount(app, root => root.dataRpc({method: 'echo', result_path: 'r', value: '^v',
-        _onResult: 'this.SET("results", [this.GET("results"), result].filter(Boolean).join())'}));
-    data.setItem('v', 1);
-    data.setItem('v', 2);
-    data.setItem('v', 3);
+    data.setItem('w', 'a');
+    mount(app, root => root.dataRpc({method: 'echo', result_path: 'r', value: '^v', other: '^w',
+        _onResult: 'this.SET("results", [this.GET("results"), `${result}:${_node.label}`].filter(Boolean).join())'}));
+    // A search typed "rom" on a slow server: "r" is in flight, "ro" and the change of `w` only mark the node.
+    data.setItem('v', 'r');
+    data.setItem('v', 'ro');
+    data.setItem('v', 'rom');
+    data.setItem('w', 'b');
     await settle();
     assert.equal(requests.length, 1);
+    assert.deepEqual(requests[0].params, {value: 'r', other: 'a'});
     assert.equal(requests[0].signal.aborted, false);
     answers[0].resolve('first');
     await settle();
-    assert.equal(data.getItem('r'), 'first');
+    assert.equal(data.getItem('r'), null);
+    // The answer of "r" is discarded. The attributes are read again from the current Data; the trigger fields are those of the last call (`w`).
     assert.equal(requests.length, 2);
-    assert.deepEqual(requests[1].params, {value: 2});
+    assert.deepEqual(requests[1].params, {value: 'rom', other: 'b'});
     answers[1].resolve('second');
     await settle();
     assert.equal(data.getItem('r'), 'second');
-    assert.equal(data.getItem('results'), 'first,second');
+    assert.equal(data.getItem('results'), 'second:w');
     assert.equal(requests.length, 2);
     app.dispose();
 });
@@ -254,6 +259,104 @@ test('a dataRpc child of a button runs on click with the author params; with a d
         button.dataRpc({method: 'echo'});
         button.dataController({script: '1'});
     }), /several dataController or dataRpc children/);
+});
+
+test('#192: a button with a dataRpc child stays disabled until the request returns', async () => {
+    let refuse;
+    const answers = [deferred(), {promise: new Promise((_resolve, reject) => { refuse = reject; })}];
+    let index = 0;
+    const {app, data, window, byId, requests} = page(() => answers[index++].promise);
+    mount(app, root => root.button('save', {id: 'b'}).dataRpc({method: 'save', result_path: 'r', value: 'v',
+        _onError: 'this.SET("failed", error.message)'}));
+    const click = () => byId('b').dispatchEvent(new window.MouseEvent('click', {bubbles: true, cancelable: true}));
+    click();
+    await settle(250);
+    // The 200 ms block has ended; the request in flight keeps the button disabled.
+    assert.equal(byId('b').disabled, true);
+    click();
+    assert.equal(requests.length, 1);
+    answers[0].resolve('saved');
+    await settle();
+    assert.equal(data.getItem('r'), 'saved');
+    assert.equal(byId('b').disabled, false);
+    click();
+    await settle();
+    assert.equal(requests.length, 2);
+    // An error ends the block too.
+    refuse(new Error('refused'));
+    await settle(250);
+    assert.equal(data.getItem('failed'), 'refused');
+    assert.equal(byId('b').disabled, false);
+    app.dispose();
+});
+
+test('#186: _lockScreen locks the page root at once, shows the layer after the delay and gives the focus back', async () => {
+    const answer = deferred();
+    const {app, document, requests} = page(() => answer.promise);
+    mount(app, root => {
+        root.input({id: 'field'});
+        root.dataRpc({method: 'save', result_path: 'r', value: '^v', _lockScreen: true});
+    });
+    const main = document.querySelector('main');
+    document.getElementById('field').focus();
+    app.data.setItem('v', 1);
+    await settle();
+    assert.equal(requests.length, 1);
+    // The block is at once; the layer waits for the default delay of 200 ms.
+    assert.equal(main.hasAttribute('inert'), true);
+    assert.equal(main.classList.contains('gramlot-locked'), true);
+    assert.equal(main.querySelector('.gramlot-lock-layer'), null);
+    await settle(220);
+    assert.ok(main.querySelector('.gramlot-lock-layer'));
+    document.getElementById('field').blur();
+    answer.resolve('saved');
+    await settle();
+    assert.equal(app.data.getItem('r'), 'saved');
+    assert.equal(main.hasAttribute('inert'), false);
+    assert.equal(main.classList.contains('gramlot-locked'), false);
+    assert.equal(main.querySelector('.gramlot-lock-layer'), null);
+    assert.equal(document.activeElement, document.getElementById('field'));
+    app.dispose();
+});
+
+test('#186: _lockScreen with nodeId, delay and message; locks are counted by reason; an error ends the lock', async () => {
+    let refuse;
+    const answers = {first: deferred(), second: {promise: new Promise((_resolve, reject) => { refuse = reject; })}};
+    const {app, document} = page(request => answers[request.name].promise);
+    mount(app, root => {
+        root.div({id: 'pane', nodeId: 'pane'});
+        root.dataRpc({method: 'first', value: '^a', _lockScreen: {nodeId: 'pane', delay: 0, message: 'Saving'}});
+        root.dataRpc({method: 'second', value: '^b', _lockScreen: {nodeId: 'pane', delay: 0},
+            _onError: 'this.SET("failed", error.message)'});
+    });
+    const pane = document.getElementById('pane');
+    app.data.setItem('a', 1);
+    app.data.setItem('b', 1);
+    await settle();
+    assert.equal(pane.hasAttribute('inert'), true);
+    assert.equal(document.querySelector('main').hasAttribute('inert'), false);
+    assert.equal(pane.querySelectorAll('.gramlot-lock-layer').length, 1);
+    assert.equal(pane.querySelector('.gramlot-waiting-message').textContent, 'Saving');
+    answers.first.resolve('ok');
+    await settle();
+    // The second lock is still on.
+    assert.equal(pane.hasAttribute('inert'), true);
+    refuse(new Error('refused'));
+    await settle();
+    assert.equal(app.data.getItem('failed'), 'refused');
+    assert.equal(pane.hasAttribute('inert'), false);
+    assert.equal(pane.querySelector('.gramlot-lock-layer'), null);
+    app.dispose();
+});
+
+test('#186: _lockScreen accepts only nodeId, delay and message, and only on dataRpc', async () => {
+    const {app} = page();
+    const rpc = sourceTarget(app.src.builder.root.dataRpc({method: 'echo', _lockScreen: {node: 'x'}}));
+    const provider = app.src.binding.bindingFor(rpc).providers[0];
+    await assert.rejects(provider.invoke({kind: 'init', change: null}), /_lockScreen does not accept 'node'/);
+    assert.throws(() => mount(app, root => root.dataController({script: '1', _lockScreen: true})),
+        /dataController '.*': '_lockScreen' is allowed only on dataRpc/);
+    app.dispose();
 });
 
 test('authoring: dataRpc builds in JS, rpc callbacks are refused elsewhere', () => {

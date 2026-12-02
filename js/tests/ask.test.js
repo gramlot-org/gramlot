@@ -96,7 +96,10 @@ test('button action gets collected arguments, while closing its owner cancels an
     input.value = '7'; input.dispatchEvent(new window.Event('input', {bubbles: true}));
     confirm(document, window); await settle();
     assert.equal(app.data.getItem('answer'), 7);
+    // The 200 ms block of the first click ends (#192).
+    await new Promise(resolve => setTimeout(resolve, 200));
     document.getElementById('go').click();
+    assert.ok(document.querySelector('dialog'));
     app.src.source.popNode('main'); await settle();
     assert.equal(document.querySelector('dialog'), null);
     assert.equal(app.data.getItem('answer'), 7);

@@ -40,6 +40,11 @@ function click(window, element, keys = {}) {
     return element.dispatchEvent(new window.MouseEvent('click', {bubbles: true, cancelable: true, ...keys}));
 }
 
+/** End the 200 ms block of a click without `_delay` (#192); the test runs on mock timers. */
+function unblock(t) {
+    t.mock.timers.tick(200);
+}
+
 /** A keyboard activation as the browsers deliver it: a click with `detail` 0 on the button. */
 function keyboardActivation(window, element) {
     return element.dispatchEvent(new window.MouseEvent('click', {bubbles: true, cancelable: true, detail: 0}));
@@ -54,7 +59,8 @@ function listenerErrors(window, fn) {
     return errors;
 }
 
-test('R11: text, span, SVG icon and keyboard activation invoke the nested controller once, with the button as owner node', () => {
+test('R11: text, span, SVG icon and keyboard activation invoke the nested controller once, with the button as owner node', t => {
+    t.mock.timers.enable({apis: ['setTimeout']});
     const {app, builder, byId, window, record} = page();
     const calls = [];
     companion(app, {pressed(node, kwargs) { calls.push([node.parentNode.label, kwargs._reason, kwargs.button_counter]); }});
@@ -66,8 +72,11 @@ test('R11: text, span, SVG icon and keyboard activation invoke the nested contro
     assert.ok(record(button).button instanceof ButtonBinding);
     const element = byId('b');
     click(window, element);
+    unblock(t);
     click(window, byId('label'));
+    unblock(t);
     click(window, byId('dot'));
+    unblock(t);
     keyboardActivation(window, element);
     assert.deepEqual(calls, [[owner, 'click', 1], [owner, 'click', 2], [owner, 'click', 3], [owner, 'click', 4]]);
     assert.equal(app.src.binding.bindingFor(sourceTarget(button)).clickCount, 4);
@@ -92,7 +101,8 @@ test('R11: a connect_onclick on an ancestor keeps its own node; the button mecha
     }
 });
 
-test('controller kwargs: _evt, button_counter and the modifier booleans; a body reads them as locals', () => {
+test('controller kwargs: _evt, button_counter and the modifier booleans; a body reads them as locals', t => {
+    t.mock.timers.enable({apis: ['setTimeout']});
     const {app, byId, window} = page();
     const calls = [];
     companion(app, {pressed(node, kwargs) { calls.push(kwargs); }});
@@ -107,6 +117,7 @@ test('controller kwargs: _evt, button_counter and the modifier booleans; a body 
     assert.deepEqual([kwargs.button_counter, kwargs.button_shift, kwargs.button_ctrl, kwargs.button_alt, kwargs.button_meta, kwargs.a],
         [1, true, false, false, true, 1]);
     click(window, byId('inline'), {ctrlKey: true, altKey: true});
+    unblock(t);
     click(window, byId('inline'));
     assert.equal(app.data.getItem('seen'), '2,false,false,false,false,click,A');
 });
@@ -138,22 +149,26 @@ test('the counter lives as long as the semantic node: a rebuild keeps it', () =>
     assert.deepEqual(counters, [1, 2]);
 });
 
-test('action: inline with this = the button node, the button attributes, event, _counter and modifiers', () => {
+test('action: inline with this = the button node, the button attributes, event, _counter and modifiers', t => {
+    t.mock.timers.enable({apis: ['setTimeout']});
     const {app, byId, window, data} = page();
     const node = sourceTarget(mount(app, root => root.button('go', {id: 'b', title: 'T',
         action: 'this.SET("got", [this.label, title, event.type, _counter, modifiers].join("|"))'})));
     click(window, byId('b'), {ctrlKey: true, shiftKey: true});
     assert.equal(data.getItem('got'), `${node.label}|T|click|1|ShiftCtrl`);
+    unblock(t);
     click(window, byId('b'));
     assert.equal(data.getItem('got'), `${node.label}|T|click|2|`);
 });
 
-test('fire: the modifier string or true, with modifier and _counter on the Data node; the value goes back to null', () => {
+test('fire: the modifier string or true, with modifier and _counter on the Data node; the value goes back to null', t => {
+    t.mock.timers.enable({apis: ['setTimeout']});
     const {builder, byId, window, data} = page();
     builder.root.button('go', {id: 'b', fire: 'x'});
     const events = [];
     data.subscribe('fire-watch', {any: event => events.push([event.node.label, event.node.value, {...event.node.attr}])});
     click(window, byId('b'));
+    unblock(t);
     click(window, byId('b'), {ctrlKey: true, altKey: true});
     assert.deepEqual(events, [
         ['x', true, {modifier: '', _counter: 1}],
@@ -238,6 +253,37 @@ test('disabled button: the click runs nothing and is not counted (legacy early r
     click(window, byId('b'));
     assert.deepEqual(events, [true]);
     assert.equal(app.src.binding.bindingFor(node).clickCount, 1);
+});
+
+test('#192: a click without _delay disables the button for 200 ms; a disable from the Source stays', t => {
+    t.mock.timers.enable({apis: ['setTimeout']});
+    const {builder, byId, window, data} = page();
+    data.setItem('off', false);
+    builder.root.button('go', {id: 'b', disabled: '^off', fire: 'x'});
+    const events = [];
+    data.subscribe('fire-watch', {any: event => { if (event.node.label === 'x') events.push(event.node.value); }});
+    // A double click runs the mechanism once.
+    click(window, byId('b'));
+    click(window, byId('b'));
+    assert.deepEqual(events, [true]);
+    assert.equal(byId('b').disabled, true);
+    // The block keeps the native button enabled, so it keeps the focus; aria-disabled marks the block.
+    assert.equal(byId('b').control.disabled, false);
+    assert.equal(byId('b').control.getAttribute('aria-disabled'), 'true');
+    t.mock.timers.tick(199);
+    assert.equal(byId('b').disabled, true);
+    t.mock.timers.tick(1);
+    assert.equal(byId('b').disabled, false);
+    assert.equal(byId('b').control.hasAttribute('aria-disabled'), false);
+    click(window, byId('b'));
+    assert.deepEqual(events, [true, true]);
+    // A disable from the Source during the block stays after it.
+    data.setItem('off', true);
+    unblock(t);
+    assert.equal(byId('b').disabled, true);
+    assert.equal(byId('b').control.disabled, true);
+    data.setItem('off', false);
+    assert.equal(byId('b').disabled, false);
 });
 
 test('removal during a callback: the button removed by its own action runs nothing more (R12)', () => {

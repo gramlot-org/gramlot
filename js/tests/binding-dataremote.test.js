@@ -152,7 +152,7 @@ test('a ^ param changed installs a new resolver that loads at once; the consumer
     app.dispose();
 });
 
-test('a change during the load waits: the answer in flight is written, then the new load is sent', async () => {
+test('a change during the load discards the answer in flight and sends the new load', async () => {
     const answer = deferred();
     const {app, data, requests, byId} = page(request => request.params.table === 'a' ? answer.promise : 'b');
     data.setItem('table', 'a');
@@ -167,7 +167,7 @@ test('a change during the load waits: the answer in flight is written, then the 
     const second = data.getResolver('menu').loading;
     assert.notEqual(second, null);
     answer.resolve('a');
-    assert.equal(await first, 'a');
+    assert.equal(await first, undefined);
     assert.equal(await second, 'b');
     await settle();
     assert.equal(byId('menu').textContent, 'b');

@@ -51,10 +51,11 @@ test('lazy preview uses latest Data and reconnects the same DOM without stale wr
     app.data.setItem('text','# Latest');
     preview.remove();
     await preview.ready;
-    assert.equal(frame.srcdoc,'', 'detached preview receives no late rendering');
+    assert.equal(preview.frame,frame);assert.equal(frame.srcdoc,'', 'detached preview receives no late rendering');
     dom.window.document.body.append(preview);
-    assert.equal(preview.frame,frame);
-    assert.match(frame.srcdoc,/<h1>Latest<\/h1>/);
+    // Each rendering replaces the iframe, so that the change adds no session history entry (#183).
+    assert.match(preview.frame.srcdoc,/<h1>Latest<\/h1>/);
     app.data.setItem('text','# Next');
-    assert.equal(preview.frame,frame);assert.match(frame.srcdoc,/<h1>Next<\/h1>/);
+    assert.match(preview.frame.srcdoc,/<h1>Next<\/h1>/);
+    assert.equal(preview.shadowRoot.querySelectorAll('iframe').length,1);
 });

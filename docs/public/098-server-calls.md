@@ -43,9 +43,20 @@ dataRpc(method, result_path=None, timeout=None, **params)
   transport error or the `TimeoutError`). Without `_onError` the failure is not
   hidden: it reaches the browser console as an unhandled rejection.
 - The calls of a `dataRpc` follow [the request rule](099-remote-content.md#gc-095-105):
-  one call in flight, its answer always written; the first trigger during the
-  flight waits with its arguments and is sent when the answer arrives; later
-  triggers do nothing while one waits. Removing the declaration aborts its call.
+  one call in flight; a trigger during the flight sets a flag. When the answer
+  arrives with the flag set, it is discarded (no value written, no `_onResult`) and
+  one new call starts: it reads the arguments again from the current Data, with the
+  trigger fields of the last trigger. Removing the declaration aborts its call.
+- `_lockScreen` locks a part of the page while the call runs, as legacy
+  `genro.lockScreen`. Write `_lockScreen=True` for the root of the page, or
+  `_lockScreen=dict(nodeId=..., delay=..., message=...)`. At the start of the call
+  the element of `nodeId` gets `inert` and the class `gramlot-locked` at once: mouse,
+  focus and keyboard are blocked, and the element that had the focus is kept. After
+  `delay` milliseconds (default 200), a layer with `message` covers the element. When
+  the call returns (answer, error, abort or timeout), the lock ends and the kept
+  element gets the focus back. The locks of an element are counted: the element is
+  free when its last lock ends. `inert` also hides the element from screen readers
+  during the call.
 - A `dataRpc` nested in a `button` runs on click
   ([Buttons and events](097-data-binding.md#gc-095-075)).
 

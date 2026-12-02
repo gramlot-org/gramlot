@@ -7,6 +7,31 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+## [0.5.1] — 2026-12-02
+
+### Breaking changes
+
+- `node.requests.pending` is now `true` or `false`. It was `{method, params}` or `null`. A call made during a flight keeps no parameters (#182).
+- A page with its own `IndexLogic` must also delegate `indexToggleNavigation`, `indexToggleSettings`, `indexNavigationDrawer` and `indexNavigationChange` (#185).
+- A page with its own chat Logic must also delegate `chatComposerState` (#185).
+
+### Added
+
+- `_lockScreen` on `dataRpc` locks a part of the page while the call runs (#186). Write `_lockScreen=True` for the page root, or `_lockScreen=dict(nodeId=..., delay=..., message=...)`. The element gets `inert` and the class `gramlot-locked` at once. A layer with `message` covers it after `delay` (default 200 ms). When the call returns, the focus goes back to the element that had it.
+- A button blocks repeated clicks (#192). Without `_delay`, a click blocks the button for 200 ms; the focus stays on it. A button whose click mechanism is a nested `dataRpc` stays blocked until the request returns.
+
+### Changed
+
+- A call made while a request of the same node is in flight no longer waits with its parameters (#182). It sets a flag. When the answer arrives with the flag set, the answer is discarded and one new request starts with the current parameters. `remote` and `dataRpc` read their attributes again from the current Data. `gramlot.src.remoteSource` called by code uses the last call. The request in flight is not aborted.
+- Gramlot core components use no inline code (#185). Pages and widgets of the core work under the strict CSP profile, without `'unsafe-eval'`. This covers the IndexPage sidebar tools (#180) and the error notifications (#181).
+- `genro-tytx` 0.16.4 or later is required.
+
+### Fixed
+
+- When `PageStore.on_startup` fails, the server closes the page before it sends `closed` to the page channel. A client message that arrives after `closed` now finds no page, and the channel refuses it as for an expired page (#178).
+- A frame of a page opened from `file://` gets the page theme (#177).
+- `htmlPreview` and `markdownPreview` no longer add an entry to the browser history on each change (#183).
+
 ## [0.5.0] — 2026-12-01
 
 ### Breaking changes
