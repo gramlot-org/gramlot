@@ -261,6 +261,35 @@ test('a dataRpc child of a button runs on click with the author params; with a d
     }), /several dataController or dataRpc children/);
 });
 
+test('#192: a button with a dataRpc child stays disabled until the request returns', async () => {
+    let refuse;
+    const answers = [deferred(), {promise: new Promise((_resolve, reject) => { refuse = reject; })}];
+    let index = 0;
+    const {app, data, window, byId, requests} = page(() => answers[index++].promise);
+    mount(app, root => root.button('save', {id: 'b'}).dataRpc({method: 'save', result_path: 'r', value: 'v',
+        _onError: 'this.SET("failed", error.message)'}));
+    const click = () => byId('b').dispatchEvent(new window.MouseEvent('click', {bubbles: true, cancelable: true}));
+    click();
+    await settle(250);
+    // The 200 ms block has ended; the request in flight keeps the button disabled.
+    assert.equal(byId('b').disabled, true);
+    click();
+    assert.equal(requests.length, 1);
+    answers[0].resolve('saved');
+    await settle();
+    assert.equal(data.getItem('r'), 'saved');
+    assert.equal(byId('b').disabled, false);
+    click();
+    await settle();
+    assert.equal(requests.length, 2);
+    // An error ends the block too.
+    refuse(new Error('refused'));
+    await settle(250);
+    assert.equal(data.getItem('failed'), 'refused');
+    assert.equal(byId('b').disabled, false);
+    app.dispose();
+});
+
 test('authoring: dataRpc builds in JS, rpc callbacks are refused elsewhere', () => {
     const builder = new GramlotBuilder();
     const node = sourceTarget(builder.root.dataRpc({method: 'm', result_path: 'x', timeout: 500}));

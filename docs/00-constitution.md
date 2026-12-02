@@ -5842,3 +5842,23 @@ amendment 11.85 and the `pending` field of its item 4.
 The owner accepts that the rule is not complete and will review it later.
 
 Rules: [GC-095 §105](public/099-remote-content.md#gc-095-105).
+
+<a id="gc-000-amendment-11-107"></a>
+
+### Amendment 11.107 — A click blocks its button while its call runs — 2026-12-02
+
+Owner decision of 2026-12-02 on gramlot-org/gramlot#192, the write side of
+amendment 11.106. It supersedes the sentence of amendment 11.75 that does not port
+the legacy 200 ms guard.
+
+1. Without `_delay`, a click disables the button for 200 ms, as legacy
+   `'*pendingclick*'` (`_ButtonLogic.clickHandler`). A `disabled` from the Source
+   during that time stays.
+2. A button whose mechanism is a nested `dataRpc` stays disabled until the request
+   of that node returns: answer, error, abort or timeout. The legacy does not have
+   this part.
+3. A `menuline` is not blocked: its click closes the menu.
+4. The block does not stop an action that waits for its `ask`: only a `disabled`
+   from the Source does.
+
+Rules: [GC-095 §075](public/097-data-binding.md#gc-095-075).

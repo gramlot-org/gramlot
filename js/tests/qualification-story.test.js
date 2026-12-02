@@ -233,9 +233,13 @@ async function runStory(t, server) {
         click('press', {shiftKey: true});
         assert.equal(byId('presses').textContent, 'Pressed 1 times');
         assert.equal(byId('modifiers').textContent, 'with Shift');
+        // The 200 ms block of the first click ends (#192).
+        await new Promise(resolve => setTimeout(resolve, 200));
         click('press');
         assert.equal(byId('presses').textContent, 'Pressed 2 times');
         assert.equal(byId('modifiers').textContent, 'without modifiers');
+        // The block of the second click ends: its timer is not a counter of the steady state.
+        await new Promise(resolve => setTimeout(resolve, 200));
         record('5 button');
 
         // 6. remoteSource: the branch comes back from the server with its own setters, visible at its first render.

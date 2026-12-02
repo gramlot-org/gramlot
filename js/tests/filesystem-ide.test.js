@@ -203,6 +203,8 @@ print(b.to_tytx())
     assert.equal(app.data.getItem(`ide.documents.${key}.content`),'value = 2\n');
     button('revert').click();await new Promise(resolve=>setTimeout(resolve,0));
     assert.equal(editor.editor.view.state.doc.toString(),'value = 1\n');
+    // The 200 ms block of the clicks ends (#192).
+    await new Promise(resolve=>setTimeout(resolve,200));
     assert.equal(button('undo').disabled,false);assert.equal(button('redo').disabled,true);
     const retainedEditor=editor.editor;
     button('undo').click();await new Promise(resolve=>setTimeout(resolve,0));
