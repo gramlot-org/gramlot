@@ -13,7 +13,7 @@
 [![Python coverage](https://codecov.io/gh/gramlot-org/gramlot/branch/main/graph/badge.svg?flag=python)](https://app.codecov.io/gh/gramlot-org/gramlot?flags%5B0%5D=python)
 [![PyPI](https://img.shields.io/pypi/v/gramlot)](https://pypi.org/project/gramlot/)
 [![npm](https://img.shields.io/npm/v/@gramlot/gramlot)](https://www.npmjs.com/package/@gramlot/gramlot)
-[![Status: 0.5.0](https://img.shields.io/badge/status-0.5.0-blue)](https://github.com/gramlot-org/gramlot/releases/tag/v0.5.0)
+[![Status: 0.5.1](https://img.shields.io/badge/status-0.5.1-blue)](https://github.com/gramlot-org/gramlot/releases/tag/v0.5.1)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue)](https://github.com/gramlot-org/gramlot/blob/main/LICENSE)
 
 **Describe a page on the server and use the shared JavaScript runtime for interaction in the browser.** Gramlot's model connects a declared interface
@@ -23,10 +23,10 @@ and reusable components.
 Gramlot supports interactive forms, data tools and application interfaces. Server adapters connect it to a web server; the core is
 independent of server and database technology.
 
-> **Release status.** The current release is **0.5.0**, distributed through
+> **Release status.** The current release is **0.5.1**, distributed through
 > [PyPI](https://pypi.org/project/gramlot/) (`gramlot`), on
 > [npm](https://www.npmjs.com/package/@gramlot/gramlot) (`@gramlot/gramlot`) and as the
-> [GitHub release v0.5.0](https://github.com/gramlot-org/gramlot/releases/tag/v0.5.0).
+> [GitHub release v0.5.1](https://github.com/gramlot-org/gramlot/releases/tag/v0.5.1).
 > JavaScript releases are distributed through npm; JSR publication is suspended.
 
 Read [What's new in 0.4.0](WHATS_NEW.md) for the gallery tour and icon migration, or start with the [Gramlot authoring guide for LLMs](skills/gramlot-authoring/SKILL.md).
