@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {Gramlot, GramlotBuilder, Bag, chatRender, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize, chatPickAttachments} from '../src/index.js';
+import {Gramlot, GramlotBuilder, Bag, chatRender, chatComposerState, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize, chatPickAttachments} from '../src/index.js';
 import chat from '../src/components/chat.js';
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
 function fixture() {
@@ -258,4 +258,18 @@ test('Enter in the composer sends through the page Logic; Shift+Enter, refused s
     app.data.setItem('chat.pending',false);app.data.setItem('chat.conversation.ready',false);
     key();assert.equal(app.data.getItem('chat.conversation.request'),request,'not ready: Enter does not send');
     app.dispose();
+});
+test('chatComposerState derives the status, its display, the error visibility and the disabled buttons', () => {
+    const written = {};
+    const node = {SET(path, value) { written[path] = value; }};
+    const state = {pending:false, feedback:'Thinking', picking:false, ready:true, draft:'', attachments:new Bag(), error:''};
+    chatComposerState(null, node, state);
+    assert.deepEqual(written, {'.status':'Thinking', '.statusDisplay':'flex', '.errorHidden':true,
+        '.attachDisabled':false, '.sendDisabled':true});
+    chatComposerState(null, node, {...state, pending:true, feedback:'', draft:'hello', error:'Failed'});
+    assert.deepEqual(written, {'.status':'Sending to the server…', '.statusDisplay':'flex', '.errorHidden':false,
+        '.attachDisabled':true, '.sendDisabled':true});
+    chatComposerState(null, node, {...state, feedback:'', draft:'hello'});
+    assert.deepEqual(written, {'.status':'', '.statusDisplay':'none', '.errorHidden':true,
+        '.attachDisabled':false, '.sendDisabled':false});
 });

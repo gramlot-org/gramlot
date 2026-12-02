@@ -11,6 +11,12 @@
           "publish": "addrow",
           "tooltip": "Add a row"
         },
+        "chart": {
+          "icon": "chart",
+          "label": "Chart",
+          "publish": "chart",
+          "tooltip": "Show the rows in a chart"
+        },
         "delrow": {
           "label": "Delete",
           "publish": "delrow",

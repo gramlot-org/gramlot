@@ -91,8 +91,11 @@ def test_status_shows_feedback_also_when_not_pending():
     path=Path(__file__).parents[1]/'src/gramlot/collections'
     b=GramlotBuilder(collections=[json.loads((path/(name+'.json')).read_text()) for name in ('layout','chat')])
     ChatPane(b.root,datapath='chat')
-    formulas=[node for node in b.root.traverse() if node.node_tag=='dataFormula']
-    assert [node.attr['formula'] for node in formulas]==['feedback || (pending ? "Sending to the server…" : "")']
+    assert [node for node in b.root.traverse() if node.node_tag=='dataFormula']==[]
+    # chatComposerState writes the status from the feedback, with or without a pending request.
+    state=[node for node in b.root.traverse() if node.attr.get('func')=='chatComposerState']
+    assert len(state)==1
+    assert state[0].attr['feedback']=='^.conversation.feedback' and state[0].attr['pending']=='^.pending'
 
 
 def test_model_selector_beside_the_attachment_button_writes_the_model():

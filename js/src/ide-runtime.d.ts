@@ -8,6 +8,9 @@ export class IdeLogic {
     fileSystemMount(node:SourceBagNode):void;
     fileSystemOpen(node:SourceBagNode,args:{root:string|null}):Promise<string|null>|undefined;
     ideMount(node:SourceBagNode):void;
+    ideUploadOpen(node:SourceBagNode):void;
+    ideUploadRoot(args:{root:string|null}):string|null;
+    ideUploadDisabled(args:{root:string|null,writable:boolean|null}):boolean;
     ideOpenWorkspace(node:SourceBagNode):void;
     ideUploadCompleted(node:SourceBagNode,args:{result:{root:string,path:string}}):Promise<void>;
     ideDocumentState(node:SourceBagNode,key:string):void;

@@ -70,8 +70,8 @@ test('ChatPane has no top region until the page authors one, and Enter sends fro
     assert.equal(ui.modelSelector, null);
     assert.equal(ui.editor.attr.connect_onkeydown, 'chatDraftKey');
     assert.equal(ui.sendButton.attr.title, 'Send message (Enter)');
-    const formulas = nodes.filter(n => n.nodeTag === 'dataFormula').map(n => n.attr.formula);
-    assert.deepEqual(formulas, ['feedback || (pending ? "Sending to the server…" : "")']);
+    assert.deepEqual(nodes.filter(n => n.nodeTag === 'dataFormula'), []);
+    assert.equal(nodes.filter(n => n.attr.func === 'chatComposerState').length, 1);
     ui.frame.top.h2('Chat');
     const top = frame.value.getNodes().filter(n => n.attr.region === 'top');
     assert.equal(top.length, 1);

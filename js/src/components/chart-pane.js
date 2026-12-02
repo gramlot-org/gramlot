@@ -4,8 +4,60 @@ import {defineComponent} from './registry.js';
 import {Container} from './container.js';
 import {randomId} from '../random-id.js';
 import {chartTimeLogic} from './chart-timeline.js';
-import {chartControls} from './chart-controls.js';
+import {chartControls,chartControlState} from './chart-controls.js';
 import {chartTypes,chartFixedMeasures} from './chart-types/index.js';
+
+// A type with fixed measures reads them from its roles, in reading order; the others from the selected measures.
+const FIXED_MEASURES=Object.fromEntries(chartTypes.map(type=>[type.id,chartFixedMeasures(type)]).filter(([,names])=>names.length));
+
+/** The pane state derived from the configuration Bag `config`, written under `controlState`. */
+export function chartPaneState(config) {
+    const index=config.getItem('timeIndex'),max=config.getItem('timeMax'),playing=config.getItem('timePlaying');
+    config.setItem('controlState.timelineDisplay',config.getItem('timeField')?'flex':'none');
+    config.setItem('controlState.previousDisabled',index<=0);
+    config.setItem('controlState.playIcon',playing?'pause':'play');
+    config.setItem('controlState.playLabel',playing?'Pause':'Play');
+    config.setItem('controlState.framesEmpty',max===0);
+    config.setItem('controlState.snapshotDisplay',config.getItem('timeSnapshotLabel')?'':'none');
+}
+
+const paneLogic=new WeakMap();
+/** The Logic group of the chart panes of one page; each method reads the configuration at the node's datapath. */
+function chartPaneLogic(binding) {
+    if(!paneLogic.has(binding)) {
+        const group=`chart_pane_${randomId()}`;
+        class Logic {
+            valueFields({options,roles,type}) {
+                const fixed=FIXED_MEASURES[type] ?? null;
+                return fixed ? fixed.map(name=>roles.getItem(name) || '').filter(Boolean).join(',')
+                    : options.getNodes().filter(n=>n.getValue().getItem('selected')).map(n=>n.label).join(',');
+            }
+            timeInterval({playing,speed}) { return playing ? speed : 0; }
+            timeAtEnd({index,max}) { return index >= max; }
+            paneState(node) { chartPaneState(node.getRelativeData('.')); }
+            controlState(node) { chartControlState(node.getRelativeData('.')); }
+            toggleSettings(node) { node.setRelativeData('.drawer',node.getRelativeData('.drawer') === 'close' ? true : 'close'); }
+            pause(node) { node.setRelativeData('.timePlaying',false); }
+            previous(node) {
+                node.setRelativeData('.timePlaying',false);
+                node.setRelativeData('.timeIndex',Math.max(0,node.getRelativeData('.timeIndex')-1));
+            }
+            play(node) {
+                if(!node.getRelativeData('.timePlaying') && node.getRelativeData('.timeIndex') >= node.getRelativeData('.timeMax'))
+                    node.setRelativeData('.timeIndex',0);
+                node.setRelativeData('.timePlaying',!node.getRelativeData('.timePlaying'));
+            }
+            stop(node) { node.setRelativeData('.timePlaying',false); node.setRelativeData('.timeIndex',0); }
+            next(node) {
+                node.setRelativeData('.timePlaying',false);
+                node.setRelativeData('.timeIndex',Math.min(node.getRelativeData('.timeMax'),node.getRelativeData('.timeIndex')+1));
+            }
+        }
+        binding.logicRegistry.register(Logic,{group,resource:'gramlot:charts'});
+        paneLogic.set(binding,group);
+    }
+    return paneLogic.get(binding);
+}
 
 /** One shared Source composition for Python and JavaScript callers. */
 export const ChartPane = defineComponent({
@@ -43,16 +95,19 @@ export const ChartPane = defineComponent({
             if(!configuration.getNode('seriesOptions'))configuration.setItem('seriesOptions',new Bag());
             if(!configuration.getNode('measureRoles'))configuration.setItem('measureRoles',new Bag());
             if(!(configuration.getItem('seriesOptions') instanceof Bag))throw new TypeError('seriesOptions must be a Bag');
+            const logic=chartPaneLogic(node.rootBuilder.binding);
+            chartPaneState(configuration);
+            chartControlState(configuration);
             const fragment=new node.builder.source.constructor(null,node.builder);
             const frame=node.builder.wrapSource(fragment).framePane({node_label:'frame',height:'100%'});
-            // A type with fixed measures reads them from its roles, in reading order; the others from the selected measures.
-            const fixed=JSON.stringify(Object.fromEntries(chartTypes.map(type=>[type.id,chartFixedMeasures(type)]).filter(([,names])=>names.length)));
-            frame.dataFormula({result_path:`${configpath}.valueFields`,
-                formula:`(${fixed}[type] ?? null) ? ${fixed}[type].map(name => roles.getItem(name) || '').filter(Boolean).join(',') : options.getNodes().filter(n => n.getValue().getItem('selected')).map(n => n.label).join(',')`,
+            frame.dataFormula({result_path:`${configpath}.valueFields`,func:`${logic}.valueFields`,
                 options:`^${configpath}.seriesOptions`,roles:`^${configpath}.measureRoles`,type:`^${configpath}.chartType`,_onBuilt:true});
-            const toolbar=frame.top.contentPane({display:'flex',justify_content:'flex-end',align_items:'center',padding:'2px 6px'});
-            const path=JSON.stringify(`${configpath}.drawer`);
-            toolbar.button({icon:'settings',aria_label:'Chart settings',title:'Chart settings',action:`this.SET(${path},this.GET(${path}) === 'close' ? true : 'close');`});
+            const toolbar=frame.top.contentPane({datapath:configpath,display:'flex',justify_content:'flex-end',align_items:'center',padding:'2px 6px'});
+            // The derived state of the pane and of its controls follows the configuration.
+            toolbar.dataController({func:`${logic}.paneState`,timeField:'^.timeField',timeIndex:'^.timeIndex',
+                timeMax:'^.timeMax',timePlaying:'^.timePlaying',timeSnapshotLabel:'^.timeSnapshotLabel'});
+            toolbar.dataController({func:`${logic}.controlState`,engine:'^.engine',chartType:'^.chartType',timeField:'^.timeField',timeHasClock:'^.timeHasClock'});
+            toolbar.button({icon:'settings',aria_label:'Chart settings',title:'Chart settings',action:`${logic}.toggleSettings`});
             const prefix=node.getAttr('id') ?? `chart-${randomId()}`;
             const layout=frame.center.borderContainer({id:`${prefix}-layout`,height:'100%'});
             const config=layout.contentPane({region:'right',width:'260px',drawer:`^${configpath}.drawer`,
@@ -65,28 +120,27 @@ export const ChartPane = defineComponent({
             if(this.parameters.gridId)attrs.gridId=this.parameters.gridId;
             layout.contentPane({region:'center',min_width:'0'}).chartView(attrs);
             chartControls(config,{configpath,storepath,rowMode:this.parameters.rowMode,prefix});
-            frame.dataFormula({result_path:`${configpath}.timeInterval`,formula:'playing ? speed : 0',playing:`^${configpath}.timePlaying`,speed:`^${configpath}.timeSpeed`,_onBuilt:true});
+            frame.dataFormula({result_path:`${configpath}.timeInterval`,func:`${logic}.timeInterval`,playing:`^${configpath}.timePlaying`,speed:`^${configpath}.timeSpeed`,_onBuilt:true});
             frame.dataController({func:chartTimeLogic(node.rootBuilder.binding),configpath,_timing:`^${configpath}.timeInterval`});
-            frame.dataFormula({result_path:`${configpath}.timeAtEnd`,formula:'index >= max',index:`^${configpath}.timeIndex`,max:`^${configpath}.timeMax`,_onBuilt:true});
-            const timeline=frame.bottom.contentPane({display:`^${configpath}.timeField:={} ? 'flex' : 'none'`,align_items:'center',flex_wrap:'wrap',gap:'10px',padding:'8px 12px',role:'toolbar',aria_label:'Playback controls',
+            frame.dataFormula({result_path:`${configpath}.timeAtEnd`,func:`${logic}.timeAtEnd`,index:`^${configpath}.timeIndex`,max:`^${configpath}.timeMax`,_onBuilt:true});
+            const timeline=frame.bottom.contentPane({datapath:configpath,display:`^${configpath}.controlState.timelineDisplay`,align_items:'center',flex_wrap:'wrap',gap:'10px',padding:'8px 12px',role:'toolbar',aria_label:'Playback controls',
                 background:'var(--gramlot-surface-subtle)',border_top:'1px solid var(--gramlot-border)'});
-            const get=key=>JSON.stringify(`${configpath}.${key}`);
             const transport=timeline.div({display:'flex',align_items:'center',gap:'2px',flex_shrink:'0'});
             transport.button({icon:'previous',aria_label:'Previous period',title:'Previous period',id:`${prefix}-time-previous`,
-                disabled:`^${configpath}.timeIndex:={} <= 0`,action:`this.SET(${get('timePlaying')},false);this.SET(${get('timeIndex')},Math.max(0,this.GET(${get('timeIndex')})-1));`});
-            transport.button({icon:`^${configpath}.timePlaying:={} ? 'pause' : 'play'`,
-                aria_label:`^${configpath}.timePlaying:={} ? 'Pause' : 'Play'`,title:`^${configpath}.timePlaying:={} ? 'Pause' : 'Play'`,aria_pressed:`^${configpath}.timePlaying`,id:`${prefix}-time-play`,disabled:`^${configpath}.timeMax:={} === 0`,
-                action:`if(!this.GET(${get('timePlaying')}) && this.GET(${get('timeIndex')}) >= this.GET(${get('timeMax')}))this.SET(${get('timeIndex')},0);this.SET(${get('timePlaying')},!this.GET(${get('timePlaying')}));`});
+                disabled:`^${configpath}.controlState.previousDisabled`,action:`${logic}.previous`});
+            transport.button({icon:`^${configpath}.controlState.playIcon`,
+                aria_label:`^${configpath}.controlState.playLabel`,title:`^${configpath}.controlState.playLabel`,aria_pressed:`^${configpath}.timePlaying`,id:`${prefix}-time-play`,disabled:`^${configpath}.controlState.framesEmpty`,
+                action:`${logic}.play`});
             transport.button({icon:'stop',aria_label:'Stop',title:'Stop and return to the beginning',id:`${prefix}-time-stop`,
-                disabled:`^${configpath}.timeMax:={} === 0`,action:`this.SET(${get('timePlaying')},false);this.SET(${get('timeIndex')},0);`});
+                disabled:`^${configpath}.controlState.framesEmpty`,action:`${logic}.stop`});
             transport.button({icon:'next',aria_label:'Next period',title:'Next period',id:`${prefix}-time-next`,
-                disabled:`^${configpath}.timeAtEnd`,action:`this.SET(${get('timePlaying')},false);this.SET(${get('timeIndex')},Math.min(this.GET(${get('timeMax')}),this.GET(${get('timeIndex')})+1));`});
+                disabled:`^${configpath}.timeAtEnd`,action:`${logic}.next`});
             const scrubber=timeline.div({flex:'1',min_width:'120px'});
             scrubber.horizontalSlider({width:'100%',id:`${prefix}-time-slider`,aria_label:'Temporal snapshot',value:`^${configpath}.timeIndex`,min:0,max:`^${configpath}.timeMax`,step:1,live:true,flex:'1',
-                connect_oninput:`this.SET(${get('timePlaying')},false);`});
+                connect_oninput:`${logic}.pause`});
             const dates=timeline.div({display:'grid',gap:'2px',white_space:'nowrap',text_align:'right',font_size:'12px',font_variant_numeric:'tabular-nums'});
             dates.span(`^${configpath}.timeLabel`,{id:`${prefix}-time-label`,font_weight:'600'});
-            dates.small(`^${configpath}.timeSnapshotLabel`,{id:`${prefix}-snapshot-label`,color:'var(--gramlot-text-secondary)',display:`^${configpath}.timeSnapshotLabel:={} ? '' : 'none'`});
+            dates.small(`^${configpath}.timeSnapshotLabel`,{id:`${prefix}-snapshot-label`,color:'var(--gramlot-text-secondary)',display:`^${configpath}.controlState.snapshotDisplay`});
 
             const app=node.rootBuilder.binding.gramlot;
             const source=app.src.prepareSource(fragment);

@@ -1,7 +1,6 @@
 """Provider-independent chat composition and PageStore processing hook."""
 import re
 import base64
-import json
 from contextvars import ContextVar
 from uuid import uuid4
 from genro_bag import Bag
@@ -45,11 +44,12 @@ class ChatPane:
         self.composer.bottom.set_attr(height='44px')
         pane = self.composer.center.contentPane(overflow='hidden')
         center = pane.div(display='flex', flex_direction='column', padding='4px 10px', gap='4px')
-        center.dataFormula('.status', 'feedback || (pending ? "Sending to the server…" : "")',
-                           pending='^.pending', feedback='^.conversation.feedback', _init=True)
+        center.dataController(func='chatComposerState', pending='^.pending', feedback='^.conversation.feedback',
+                              picking='^.picking', ready='^.conversation.ready', draft='^.draft',
+                              attachments='^.attachments', error='^.error', _init=True)
         center.div('^.status', node_label='chatFeedback',
                    class_='gramlot-chat-status', role='status', aria_live='polite',
-                   display='^.status:={} ? "flex" : "none"',
+                   display='^.statusDisplay',
                    **{'data-pending': '^.pending'}, height='22px', min_height='22px',
                    overflow='hidden', white_space='nowrap', text_overflow='ellipsis', font_size='13px')
         self.editor = center.textarea(value='^.draft', live=True, aria_label='Message',
@@ -61,7 +61,7 @@ class ChatPane:
         previews.dataController(func='chatRenderAttachments', attachments='^.attachments', _onBuilt=True)
         center.dataController(func='chatResize', draft='^.draft', status='^.status',
                               error='^.error', attachments='^.attachments', _onBuilt=True)
-        center.span('^.error', role='alert', hidden='^.error:=!{}', font_size='12px')
+        center.span('^.error', role='alert', hidden='^.errorHidden', font_size='12px')
         actions = self.composer.bottom.div(class_='gramlot-chat-toolbar', role='toolbar',
                        **{'data-chat-toolbar': True},
                        aria_label='Chat controls', display='flex', align_items='center',
@@ -69,7 +69,7 @@ class ChatPane:
         self.attachmentButton = actions.button(icon='new', aria_label='Add files or images', title='Add files or images',
                        class_='button--quiet', font_size='24px', width='36px', height='36px',
                        style='--gramlot-touch-target:36px;--gramlot-button-padding:0;--gramlot-field-height:36px;',
-                       picking='^.picking', disabled='^.pending:={} || {picking}')
+                       disabled='^.attachDisabled')
         self.attachmentButton.dataController(func='chatPickAttachments')
         self.modelSelector = None
         if models:
@@ -83,8 +83,7 @@ class ChatPane:
                        class_='gramlot-chat-send', font_size='16px', flex_shrink=0,
                        style='--gramlot-radius-sm:50%;--gramlot-button-padding:9px;--gramlot-button-gap:0px;--gramlot-field-height:36px;--gramlot-touch-target:36px;',
                        width='36px', height='36px', chat_id=chat_id,
-                       ready='^.conversation.ready', draft='^.draft', attachments='^.attachments', picking='^.picking',
-                       disabled='^.pending:={} || {picking} || !{ready} || (!{draft}.trim() && !{attachments}.length)')
+                       disabled='^.sendDisabled')
         self.sendButton.span(class_='gramlot-chat-send-icon', aria_hidden='true')
         self.sendButton.dataController(func='chatSend', chat_id=chat_id)
 
@@ -225,11 +224,15 @@ def attachment_message(text, attachments):
         return text
     from .builder import GramlotBuilder
     b = GramlotBuilder()
-    b.root.div('=='+json.dumps(text), white_space='pre-wrap')
+    # The texts are literal Data of the message, so a text that starts with '^' or '=' stays text.
+    b.root.dataSetter('.text', text)
+    b.root.div('^.text', white_space='pre-wrap')
     for node in attachments:
         file = node.value
-        b.root.div('=='+json.dumps(file.get_item('name')), font_size='13px')
+        name = f'.files.{node.label}'
+        b.root.dataSetter(name, file.get_item('name'))
+        b.root.div(f'^{name}', font_size='13px')
         if file.get_item('mediaType').startswith('image/'):
             b.root.img(src=file.get_item('url'),
-                       alt='=='+json.dumps(file.get_item('name')), max_width='240px', max_height='160px')
+                       alt=f'^{name}', max_width='240px', max_height='160px')
     return b.source
