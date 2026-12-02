@@ -13,6 +13,7 @@ import {readXmlRecipe, readXmlRecipeDocument} from '../builder/xml-recipe.js';
 import {GramlotRenderer} from '../renderer/gramlot-renderer.js';
 import {BindingRuntime} from '../binding/runtime.js';
 import {LogicRegistry} from '../binding/logic.js';
+import {CORE_LOGIC_GROUPS} from '../core-logic.js';
 import {bundledCollections} from '../bundled-collections.js';
 import {standardGrammar} from '../../dist/standard-grammar.js';
 
@@ -26,7 +27,7 @@ export class SourceHandler extends Handler {
         super(gramlot);
         // The BindingRuntime reaches the builder through gramlot.src while it attaches.
         gramlot.src = this;
-        this.logicRegistry = new LogicRegistry(gramlot);
+        this.logicRegistry = new LogicRegistry(gramlot, CORE_LOGIC_GROUPS);
         this.createPageBuilder = () => SourceHandler.pageBuilder(collections, nameSyntax);
         this.builder = this.createPageBuilder();
         this.binding = new BindingRuntime(gramlot, {subscriptions});

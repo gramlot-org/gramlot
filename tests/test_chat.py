@@ -93,7 +93,7 @@ def test_status_shows_feedback_also_when_not_pending():
     ChatPane(b.root,datapath='chat')
     assert [node for node in b.root.traverse() if node.node_tag=='dataFormula']==[]
     # chatComposerState writes the status from the feedback, with or without a pending request.
-    state=[node for node in b.root.traverse() if node.attr.get('func')=='chatComposerState']
+    state=[node for node in b.root.traverse() if node.attr.get('func')=='gramlot_chat.chatComposerState']
     assert len(state)==1
     assert state[0].attr['feedback']=='^.conversation.feedback' and state[0].attr['pending']=='^.pending'
 

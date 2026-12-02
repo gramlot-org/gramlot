@@ -95,7 +95,8 @@ for (const language of ['Python', 'JavaScript']) test(`${language} IndexPages ow
     assert.equal(second.getItem('settingsOpen'),false);
     settingsButton.click();
     assert.equal(first.getItem('settingsOpen'),false);
-    assert.deepEqual(Reflect.ownKeys(app.logic), logicKeys, 'mounting does not put state or references on Logic');
+    assert.deepEqual(Reflect.ownKeys(app.logic), [...logicKeys, 'gramlot_index'], 'mounting does not put state or references on Logic');
+    assert.deepEqual(Reflect.ownKeys(app.logic.gramlot_index), logicKeys, 'the core group holds only the IndexLogic methods');
     assert.equal(Object.hasOwn(one, 'indexContext'), false, 'the coordinator is not a property of the node');
     assert.equal(one._internal.indexContext, firstContext);
     assert.equal(one.getAttr('indexContext'), null, 'runtime attachment is not a serialized Source attribute');
@@ -146,5 +147,5 @@ for (const language of ['Python', 'JavaScript']) test(`${language} IndexPages ow
     assert.equal(two._internal.indexContext, secondContext);
     assert.equal(second.getItem('active'), '/hello');
     assert.equal(renderer.records.get(secondEntry.pane).element.querySelector('iframe'), otherIframe);
-    assert.deepEqual(Reflect.ownKeys(app.logic), logicKeys);
+    assert.deepEqual(Reflect.ownKeys(app.logic), [...logicKeys, 'gramlot_index']);
 });
