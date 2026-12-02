@@ -115,12 +115,18 @@ export class ButtonBinding {
     /**
      * One click: nothing on a closed node (R12) or without a mechanism; `stopPropagation` (R3); a
      * disabled button counts nothing and runs nothing (legacy early return); then the counter and
-     * the mechanism. Without `_delay`, the click disables the button for 200 ms, as legacy
-     * `'*pendingclick*'`; a `dataRpc` child keeps it disabled until its request returns (#192). An error
+     * the mechanism. Without `_delay`, the click blocks the button for 200 ms, as legacy
+     * `'*pendingclick*'`; a `dataRpc` child keeps it blocked until its request returns (#192). A blocked
+     * click stops here. An error
      * propagates from the listener.
      */
     onClick(event) {
-        if (this.binding.closed || this.element.disabled) return;
+        if (this.binding.closed) return;
+        if (this.element.disabled) {
+            // A blocked button keeps the focus (#192): the click stops here, before the author listeners.
+            if (this.#blocking) this.element.stopBlockedClick(event);
+            return;
+        }
         const target = this.element.commandTarget(event);
         if (target === null) return;
         if (target !== this.element) {
