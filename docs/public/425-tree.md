@@ -18,7 +18,7 @@ The example also uses inputs and expects `catalog.items` to contain a Bag, loade
 `tree(storepath=...)` reads a Data Bag; `selectedPath` is a two-way path relative
 to that store. Rendering reads already loaded values. Explicit expansion evaluates
 branch resolvers; external selection can load missing ancestors. `autoCollapse`
-closes sibling branches on opening. `hideValues=False` also displays scalar values
+closes sibling branches on opening. `navigation=True` makes a navigation tree. A branch row opens and closes its branch and never selects it. A branch has no disclosure arrow and a semibold caption. Opening a branch closes its siblings, as `autoCollapse` does. A leaf row selects its leaf. `hideValues=False` also displays scalar values
 as visual children, including zero, false and null; selecting such a row reports
 the owning BagNode path, without inserting another Bag node. Use `hideValues=True`
 for a navigation-only view. See [tree contracts](105-components.md#gc-105-120).
@@ -137,6 +137,7 @@ Shared contracts: [Icons and label presentation](#gc-425-shared-icons).
 | `favorites` | X or None | None | read | — |
 | `favoritesLabel` | T | 'Favorites' | read | — |
 | `autoCollapse` | B | False | read | — |
+| `navigation` | B | False | read | — |
 | `resolveLazy` | B | True | read | — |
 | `selectedPath` | T or None | None | twoWay | — |
 | `onChecked` | B / T or None | None | — | — |

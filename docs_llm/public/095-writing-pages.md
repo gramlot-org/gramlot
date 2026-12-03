@@ -286,7 +286,7 @@ The index rail, the navigation drawer, the settings pane and the error titles of
 built in; other languages get English. A page without `locale` shows the rail,
 drawer and settings texts in English. Its error titles follow the browser locale.
 
-`IndexPage.left` declares the tree and `IndexPage.center` its tabContainer.
+`IndexPage.left` declares the tree and `IndexPage.center` its tabContainer. The tree uses `navigation=True`: a tap on a folder opens or closes it and opens no page. A `url` on a folder node is not opened from the tree. Put the introduction of a folder in a child page, for example an Overview entry.
 Call the corresponding superclass hook when adding content to either region.
 `behavior(shell)` declares the standard startup controller. `datapath` defaults
 to `index`; its Data contains `navigation`, `navigationSelection`, `active` and

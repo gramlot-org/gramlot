@@ -74,6 +74,7 @@ export const Tree = defineComponent({
         favorites: {dtype: 'X', nullable: true, default: null, binding: 'read'},
         favoritesLabel: {dtype: 'T', default: 'Favorites', binding: 'read'},
         autoCollapse: {dtype: 'B', default: false, binding: 'read'},
+        navigation: {dtype: 'B', default: false, binding: 'read'},
         resolveLazy: {dtype: 'B', default: true, binding: 'read'},
         selectedPath: {dtype: 'T', nullable: true, default: null, binding: 'twoWay'},
         onChecked: {dtype: ['B', 'T'], nullable: true, default: null},
@@ -148,6 +149,7 @@ export const Tree = defineComponent({
                 .expander svg{display:block;width:14px;height:14px;pointer-events:none}
                 [aria-expanded=true]>.row>.expander svg{transform:rotate(90deg)}
                 .spacer{width:max(20px,var(--gramlot-touch-target,0px));flex:none}.caption{min-width:0;overflow-wrap:anywhere}
+                .navigation .branch>.row>.caption{font-weight:600}
                 .badge{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:18px;
                     height:16px;padding:0 3px;border-radius:3px;font-size:10px;line-height:1;
                     background:var(--gramlot-tree-badge-background,#e7eaf0);color:var(--gramlot-tree-badge-color,#394452)}
@@ -329,6 +331,7 @@ export const Tree = defineComponent({
             const actionBar = this.#rowActions();
             if (actionBar && actionBar.getRowContext() === null) actionBar.clearRowContext();
             const checks = this.#checksEnabled ? this.#drawnChecks(store) : null;
+            this.control.classList.toggle('navigation', this.parameters.navigation);
             for (const path of this.#expanded) if (!items.has(path)) this.#expanded.delete(path);
             for (const path of this.#errors.keys()) if (!items.has(path)) this.#errors.delete(path);
             const requested = this.parameters.selectedPath;
@@ -382,9 +385,11 @@ export const Tree = defineComponent({
                     row.draggable = this.parameters.draggable;
                     row.setAttribute('part', `row ${branch ? 'branch-row' : 'leaf-row'}${selected === path ? ' selected-row' : ''}`);
                     if (this.#errors.has(path)) row.title = String(this.#errors.get(path));
-                    const expander = this.ownerDocument.createElement(branch ? 'button' : 'span');
-                    expander.setAttribute('part', branch ? 'expander' : 'spacer');
-                    if (branch) {
+                    // Navigation mode: a branch has no disclosure arrow; its row opens and closes it.
+                    const disclosure = branch && !this.parameters.navigation;
+                    const expander = this.ownerDocument.createElement(disclosure ? 'button' : 'span');
+                    expander.setAttribute('part', disclosure ? 'expander' : 'spacer');
+                    if (disclosure) {
                         expander.className = 'expander';
                         expander.type = 'button'; expander.tabIndex = -1;
                         const chevron = this.ownerDocument.createElementNS(SVG_NS, 'svg');
@@ -513,7 +518,7 @@ export const Tree = defineComponent({
                             check.disabled = value === 'disabled:on' || value === 'disabled:off';
                             check.setAttribute('aria-label', caption.textContent);
                         }
-                        if (branch) expander.setAttribute('aria-label', `${opened ? 'Collapse' : 'Expand'} ${caption.textContent}`);
+                        if (disclosure) expander.setAttribute('aria-label', `${opened ? 'Collapse' : 'Expand'} ${caption.textContent}`);
                     };
                     this.#presentations.set(path, present);
                     const sync = () => {
@@ -539,7 +544,8 @@ export const Tree = defineComponent({
                         this.#tabStop(path);
                     };
                     if (branch) { branchSync.set(path, sync); sync(); } else present();
-                    row.addEventListener('click', () => this.#select(path));
+                    const activate = () => { if (branch && this.parameters.navigation) toggle(); else this.#select(path); };
+                    row.addEventListener('click', activate);
                     entry.addEventListener('keydown', event => {
                         if (event.target !== entry) return;
                         const visible = this.#visible(), index = visible.indexOf(entry);
@@ -553,7 +559,7 @@ export const Tree = defineComponent({
                         } else if (event.key === 'ArrowLeft') {
                             if (branch && this.#opened(path)) toggle(); else target = parent;
                         } else if (event.key === ' ' && check) check.click();
-                        else if (event.key === 'Enter' || event.key === ' ') this.#select(path);
+                        else if (event.key === 'Enter' || event.key === ' ') activate();
                         else return;
                         event.preventDefault(); event.stopPropagation();
                         if (target) { this.#tabStop(target); target.focus(); }
@@ -951,10 +957,10 @@ export const Tree = defineComponent({
         #visible() {
             return [...this.control.querySelectorAll('[role=treeitem]')].filter(row => !row.closest('[hidden]'));
         }
-        /** Expand the row at tree `path`; autoCollapse closes the expanded siblings, matched by key. */
+        /** Expand the row at tree `path`; autoCollapse and navigation close the expanded siblings, matched by key. */
         #expand(path) {
             if (this.#searchText) { this.#searchOpen.add(path); return; }
-            if (this.parameters.autoCollapse) {
+            if (this.parameters.autoCollapse || this.parameters.navigation) {
                 const parent = path.includes('.') ? path.slice(0, path.lastIndexOf('.')) : '';
                 for (const other of [...this.#expanded]) {
                     const otherParent = other.includes('.') ? other.slice(0, other.lastIndexOf('.')) : '';

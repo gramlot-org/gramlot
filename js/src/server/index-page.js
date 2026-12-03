@@ -106,7 +106,7 @@ export class IndexPage extends FramePage {
         pane.dataController({func: 'gramlot_index.indexNavigationChange',
             [`subscribe_${this.constructor.shellId}Navigation_closable_change`]: true});
         pane.tree({node_label: 'tree', storepath: '.navigation',
-            labelAttribute: 'title', hideValues: true, selectedPath: '^.navigationSelection'});
+            labelAttribute: 'title', hideValues: true, navigation: true, selectedPath: '^.navigationSelection'});
     }
     center(pane) {
         pane.tabContainer({node_label: 'tabs', tabMode: 'tabBar', height: '100%', selectedPage: '^.active'});
