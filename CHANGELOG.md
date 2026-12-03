@@ -7,6 +7,23 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+## [0.5.3] — 2026-12-03
+
+### Breaking changes
+
+- `markdownEditor` is now a frame, as `htmlEditor` since 0.5.0 (#184). It is a `framePane` with the editing area `markdownEditorCanvas` in its center and a Gramlot toolbar of `markdownEditor` commands in `top.bar`. The browser element of the editing area is `gramlot-markdown-editor-canvas`, and the JavaScript export is `MarkdownEditorCanvas`. Change selectors and imports that name `gramlot-markdown-editor` or `MarkdownEditor`. Use `toolbar=False` to omit the toolbar.
+
+### Added
+
+- The `markdownEditor` commands are `undo`, `redo`, `paragraph` (`p`, `h1`–`h6`, `blockquote`, `pre`), `bold`, `italic`, `code`, `ul`, `ol`, `outdent`, `indent`, `link`, `image` and `hr` (#184). The canvas writes `checked` and `disabled` on the `markdownEditor` menulines of its frame. The link and image forms refuse URLs that the Markdown renderer rejects. There is no table command, because the prosemirror-markdown schema has no table.
+- Input rules in `markdownEditor` make headings, quotes, lists and code blocks (#184). Enter splits a list item. Tab and Shift+Tab indent and outdent it. Pasted plain text is parsed as Markdown.
+- `toolbar` of `htmlEditor` and `markdownEditor` takes `True`, `False` or a list of group names, command names and `-` dividers (#184). `editorToolbar` and `editor_toolbar` compose the lines for both editors.
+- `attachmentManager` shows download links (#199). A list node can carry a non-empty `href` attribute and an optional `download` attribute; the item then shows a Download link next to its caption. `readMethod` can return `kind: "link"` with `href` and an optional `filename`; the preview then shows a link. Use `href` when the URL is known at list time. Use `kind: "link"` when the endpoint computes the URL at read time, for example a signed URL.
+
+### Changed
+
+- The JavaScript package depends on `prosemirror-inputrules` 1.5.1 and `prosemirror-schema-list` 1.5.1.
+
 ## [0.5.2] — 2026-12-02
 
 ### Fixed
