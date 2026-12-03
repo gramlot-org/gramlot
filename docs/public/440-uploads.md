@@ -41,7 +41,7 @@ Camera capture appears only with an attached device provider supporting `camera`
 
 Supply `operation`, queue `storepath`, context Bag `contextPath`, and the three application endpoint names `listMethod`, `readMethod`, `removeMethod`. Bind `ready` to whether the record is ready for attachment operations. While false, selected files stay queued; update the context Bag before setting it true. The manager internally uses multiple-file automatic upload gated by `ready`, and refreshes the attachment list after completion. It has no public `onComplete` parameter. Its `selectedPath` concerns the upload queue's metadata editor, not an arbitrary persisted attachment identifier.
 
-The list endpoint receives `context` and returns a Bag: node labels are opaque attachment IDs and `caption` attributes provide display text. Read and remove receive `context` and `selected`. Read returns a Bag with `kind` equal to `text`, `image` or `message`, plus the appropriate `text` or `src`; remove returns true after deletion. A false remove result retains selection and reports an error. Context changes clear the previous displayed selection and invalidate late results. Application endpoints own authorization, transactions and durable storage. See [the complete attachment endpoint contract](105-components.md#gc-105-uploader).
+The list endpoint receives `context` and returns a Bag: node labels are opaque attachment IDs and `caption` attributes provide display text. Read and remove receive `context` and `selected`. Read returns a Bag with `kind` equal to `text`, `image`, `message` or `link`, plus the appropriate `text`, `src` or `href`; remove returns true after deletion. A list node can also carry an `href` attribute and an optional `download` attribute, and then shows a Download link next to its caption. Use `href` on the list when the URL is known at list time. Use `kind: "link"` from read when the endpoint computes the URL at read time, for example a signed or temporary URL. A false remove result retains selection and reports an error. Context changes clear the previous displayed selection and invalidate late results. Application endpoints own authorization, transactions and durable storage. See [the complete attachment endpoint contract](105-components.md#gc-105-uploader).
 
 ## Choose a component
 
@@ -195,7 +195,7 @@ Collection: **uploads**. Browser element: `gramlot-attachment-manager`.
 **Composition.** Leaf control composing its own multiple-file queue, list and preview. External metadata fields can bind to the selected queue row.
 
 
-**Limits and lifecycle.** The application supplies operation, listMethod, readMethod and removeMethod and owns authorization and persistence. Preview responses distinguish text, image and message. Removal requires a true result.
+**Limits and lifecycle.** The application supplies operation, listMethod, readMethod and removeMethod and owns authorization and persistence. Preview responses distinguish text, image, message and link. A list item with an href attribute shows a Download link. Removal requires a true result.
 
 Shared contracts: [Disabled, readonly and live updates](#gc-440-shared-state).
 

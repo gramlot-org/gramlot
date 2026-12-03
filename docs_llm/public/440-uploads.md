@@ -136,7 +136,7 @@ Collection: uploads. Reusable attachment queue and list backed by application op
 **Composition.** Leaf control composing its own multiple-file queue, list and preview. External metadata fields can bind to the selected queue row.
 
 
-**Limits and lifecycle.** The application supplies operation, listMethod, readMethod and removeMethod and owns authorization and persistence. Preview responses distinguish text, image and message. Removal requires a true result.
+**Limits and lifecycle.** The application supplies operation, listMethod, readMethod and removeMethod and owns authorization and persistence. Preview responses distinguish text, image, message and link. A list item with an href attribute shows a Download link. Removal requires a true result.
 
 Shared contracts: [Disabled, readonly and live updates](#gc-440-shared-state).
 

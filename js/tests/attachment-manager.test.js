@@ -164,3 +164,41 @@ test('the shared context is observed at its contextPath address, not through the
     const size=router.size;f.host.remove();await tick();
     assert.equal(router.size,size-1,'removal closes the context registration');
 });
+
+test('a list node with href shows a download link next to its caption',async t=>{
+    const f=setup(t);const previous=f.app.rpc.call;
+    f.app.rpc.call=async(type,name,params)=>{
+        if(name!=='list_attachments')return previous(type,name,params);
+        const bag=new Bag();bag.setItem('a1',null,{caption:'report.pdf',href:'/files/a1',download:'report.pdf'});bag.setItem('a2',null,{caption:'note.txt'});return bag;
+    };
+    f.app.data.setItem('form.context.recordId','saved');f.app.data.setItem('form.ready',true);await tick();
+    const [first,second]=f.host.list.children;
+    const link=first.querySelector('a');
+    assert.equal(link.getAttribute('href'),'/files/a1');assert.equal(link.getAttribute('download'),'report.pdf');assert.equal(link.textContent,'Download');
+    assert.equal(first.querySelector('button').textContent,'report.pdf');
+    assert.equal(second.querySelector('a'),null);
+});
+
+test('an invalid href on a list node is reported',async t=>{
+    const f=setup(t);
+    f.app.rpc.call=async()=>{const bag=new Bag();bag.setItem('a1',null,{caption:'x',href:''});return bag;};
+    f.app.data.setItem('form.context.recordId','saved');f.app.data.setItem('form.ready',true);await tick();
+    assert.match(f.host.message.textContent,/href must be non-empty text/);assert.equal(f.host.list.children.length,0);
+});
+
+test('a link preview from read shows a download link computed at read time',async t=>{
+    const f=setup(t);f.attachments.set('a1',{caption:'contract.docx',text:'unused'});
+    const previous=f.app.rpc.call;let answer=new Bag({kind:'link',href:'/signed/a1?token=t',filename:'contract.docx'});
+    f.app.rpc.call=async(type,name,params)=>name==='read_attachment' ? answer : previous(type,name,params);
+    f.app.data.setItem('form.context.recordId','saved');f.app.data.setItem('form.ready',true);await tick();
+    f.host.list.querySelector('button').click();await tick();
+    const link=f.host.preview.querySelector('a');
+    assert.equal(link.getAttribute('href'),'/signed/a1?token=t');assert.equal(link.getAttribute('download'),'contract.docx');assert.equal(link.textContent,'contract.docx');
+    answer=new Bag({kind:'link',href:'/signed/a1'});
+    f.host.list.querySelector('button').click();await tick();
+    const plain=f.host.preview.querySelector('a');
+    assert.equal(plain.hasAttribute('download'),false);assert.equal(plain.textContent,'Download attachment');
+    answer=new Bag({kind:'link',href:''});
+    f.host.list.querySelector('button').click();await tick();
+    assert.match(f.host.message.textContent,/Invalid attachment preview/);assert.equal(f.host.preview.querySelector('a'),null);
+});
