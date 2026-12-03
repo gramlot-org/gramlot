@@ -147,9 +147,15 @@ export class LogicGroup {
 export class LogicRegistry {
     #gramlot;
     #resources = new Map();
+    #coreGroups;
 
-    constructor(gramlot) {
+    /**
+     * `coreGroups` maps the name of a core logic group to `{logicClass, resource}`. The first `resolve` that
+     * names a core group registers it; until then the root group holds only the groups of the author.
+     */
+    constructor(gramlot, coreGroups = new Map()) {
         this.#gramlot = gramlot;
+        this.#coreGroups = coreGroups;
         gramlot.logic = new LogicGroup(this, gramlot);
     }
 
@@ -219,6 +225,10 @@ export class LogicRegistry {
     resolve(name, node) {
         const segments = name.split('.');
         const methodName = segments.pop();
+        const core = this.#coreGroups.get(segments[0]);
+        if (core && Object.getOwnPropertyDescriptor(this.#gramlot.logic, segments[0]) === undefined) {
+            this.register(core.logicClass, {group: segments[0], resource: core.resource});
+        }
         let group = this.#gramlot.logic;
         for (let index = 0; index < segments.length; index++) {
             group = Object.getOwnPropertyDescriptor(group, segments[index])?.value;

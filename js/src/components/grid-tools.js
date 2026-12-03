@@ -23,6 +23,7 @@ export const GRID_COMMANDS = Object.freeze({
     addrow: {label:'New row', publish:'addrow', tooltip:'Add a row'},
     duprow: {label:'Duplicate', publish:'duprow', icon:'duplicate', tooltip:'Duplicate the selected rows'},
     delrow: {label:'Delete', publish:'delrow', tooltip:'Delete the selected rows'},
+    chart: {label:'Chart', publish:'chart', icon:'chart', tooltip:'Show the rows in a chart'},
 });
 
 // Commands that change rows: they require at least one editable column.
@@ -73,7 +74,7 @@ export class GridTools {
         const subscriptions = this.runtime.subscriptions;
         const handlers = {export:message => this.exportRows(message.parameters.format), printRows:() => this.printRows(),
             lineNumbers:() => this.toggleLineNumbers(), addrow:message => this.addRow(message.parameters.defaults ?? {}),
-            duprow:() => this.duplicateRows(), delrow:() => this.deleteRows()};
+            duprow:() => this.duplicateRows(), delrow:() => this.deleteRows(), chart:() => this.openChart()};
         for (const [topic, handler] of Object.entries(handlers)) {
             this.#handles.push(subscriptions.subscribe(subscriptions.topicFor(this.source, topic), async message => {
                 try { await handler(message); } catch (error) { this.#context.reportError(error, 'Grid tool'); }
@@ -85,6 +86,9 @@ export class GridTools {
         for (const handle of this.#handles) this.runtime.subscriptions.unsubscribe(handle);
         this.#handles = [];
     }
+
+    /** Open the chart window that frameGrid composes beside the grid, at `._chart.open`. */
+    openChart() { this.source.setRelativeData('._chart.open', true); }
 
     /** The visible rows as text cells of the displayed columns, as shown by the grid. */
     #table() {

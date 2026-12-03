@@ -58,7 +58,7 @@ export type {DeviceDatabase, DeviceOrientation, DeviceMotionEvent, DeviceProvide
 
 export {MobileEnvironment} from './mobile-environment.js';
 
-export {chatRender, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
+export {chatRender, chatComposerState, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
 
 // Preserve fluent Source identity across separately prepared collection bundles.
 export {sourceTarget} from '@genrojs/builders';

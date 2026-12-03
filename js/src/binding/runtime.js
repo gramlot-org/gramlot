@@ -10,6 +10,7 @@ import {isLogicMethod, callLogic} from './hooks.js';
 import {RemoteBinding} from './remote.js';
 import {DataBinder} from './data-binder.js';
 import {AskDialog} from './ask-dialog.js';
+import {LockScreen} from './lock-screen.js';
 import {ErrorNotifications} from './error-notifications.js';
 import {randomId} from '../random-id.js';
 import {DATA_ROOT, pointerDependencies} from '@genrojs/builders';
@@ -61,6 +62,7 @@ export class BindingRuntime {
     #installer;
     #inlineCompiler;
     #askDialog;
+    #lockScreen;
     #errorNotifications;
     #subscriptions;
     #subscription = `gramlot-data-${randomId()}`;
@@ -78,6 +80,7 @@ export class BindingRuntime {
         this.#installer = new DataInstaller(this);
         this.#inlineCompiler = new InlineCompiler(this);
         this.#askDialog = new AskDialog(this);
+        this.#lockScreen = new LockScreen(this);
         this.#errorNotifications = new ErrorNotifications(this);
     }
 
@@ -123,6 +126,8 @@ export class BindingRuntime {
     get inlineCompiler() { return this.#inlineCompiler; }
     /** The ask dialogs of the page (`_ask` of a provider, `ask` of a button). */
     get askDialog() { return this.#askDialog; }
+    /** The `_lockScreen` locks of the page (#186). */
+    get lockScreen() { return this.#lockScreen; }
     /** `nodeId → node` of the Source nodes with an open NodeBinding (R06). */
     get nodeIds() { return this.#nodeIds; }
 

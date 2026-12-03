@@ -96,6 +96,8 @@ jobs:
           node scripts/verify_live_playground.mjs "$PLAYWRIGHT_ENTRY" "$CHROMIUM"
       - name: Browser check of messaging, references, ask and parent-child transport
         run: node scripts/verify_messaging_browser.mjs "$PLAYWRIGHT_ENTRY" chromium
+      - name: Browser check of the page theme in owned frames over HTTP and file URLs
+        run: node scripts/verify_theme_frames_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
       - name: Browser check of live border splitters and retained content
         run: node scripts/verify_border_browser.mjs python "$PLAYWRIGHT_ENTRY" chromium
       - name: Browser check of the IndexPage and IdePage coordinators observing Data by path in Chromium and WebKit
@@ -112,6 +114,8 @@ jobs:
         run: |
           NODE_PATH="$RUNNER_TEMP/playwright/node_modules" node js/scripts/verify-editor-content.mjs chromium
           NODE_PATH="$RUNNER_TEMP/playwright/node_modules" node js/scripts/verify-editor-content.mjs webkit
+      - name: Browser check that htmlPreview and markdownPreview changes add no history entry in Chromium and WebKit
+        run: node scripts/verify_preview_history_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
       - name: Upload JavaScript coverage
         if: ${{ !cancelled() }}
         uses: codecov/codecov-action@v5

@@ -17,7 +17,13 @@ function PreviewElement(HTMLElement) {
         renderDocument(value) {return value;}
         render() {
             const html=this.renderDocument(this.parameters.value);
-            if (this.frame.srcdoc !== html) this.frame.srcdoc=html;
+            if (this.frame.srcdoc === html) return;
+            // A srcdoc change on a loaded iframe adds a session history entry (#183).
+            // The first load of a new iframe replaces its initial about:blank and adds no entry.
+            const frame=this.frame.cloneNode(false);
+            frame.srcdoc=html;
+            this.frame.replaceWith(frame);
+            this.frame=frame;
         }
         projectAttributes(attrs) {
             const rest=projectParameters(this,attrs);

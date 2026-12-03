@@ -17,6 +17,12 @@ function ideContext(node) {
 export class IdeLogic {
     fileSystemMount(node) { return FileSystemLogic.prototype.fileSystemMount.call(this,node); }
     fileSystemOpen(node, args) { return FileSystemLogic.prototype.fileSystemOpen.call(this,node,args); }
+    /** The Upload image button: open the upload window. */
+    ideUploadOpen(node) { node.setRelativeData('.upload.open', true); }
+    /** The workspace root of the upload context. */
+    ideUploadRoot({root}) { return root; }
+    /** The upload is disabled without a workspace root or without write access. */
+    ideUploadDisabled({root, writable}) { return !root || !writable; }
     ideMount(node) {
         const scope = node.parentNode;
         const context = {scope, documents:new IdeDocuments(this.page,scope), requested:0,

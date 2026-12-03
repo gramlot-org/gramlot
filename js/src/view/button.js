@@ -7,6 +7,9 @@ import {SourceBag} from '@genrojs/builders';
 import {invokeHook} from '../binding/hooks.js';
 import {captureCommand} from './menu-command.js';
 
+// The time a click without `_delay` disables the button, as legacy `'*pendingclick*'` (`_ButtonLogic.clickHandler`).
+const PENDING_CLICK_MS = 200;
+
 export class ButtonBinding {
     #binding;
     #record;
@@ -112,10 +115,18 @@ export class ButtonBinding {
     /**
      * One click: nothing on a closed node (R12) or without a mechanism; `stopPropagation` (R3); a
      * disabled button counts nothing and runs nothing (legacy early return); then the counter and
-     * the mechanism. An error propagates from the listener.
+     * the mechanism. Without `_delay`, the click blocks the button for 200 ms, as legacy
+     * `'*pendingclick*'`; a `dataRpc` child keeps it blocked until its request returns (#192). A blocked
+     * click stops here. An error
+     * propagates from the listener.
      */
     onClick(event) {
-        if (this.binding.closed || this.element.disabled) return;
+        if (this.binding.closed) return;
+        if (this.element.disabled) {
+            // A blocked button keeps the focus (#192): the click stops here, before the author listeners.
+            if (this.#blocking) this.element.stopBlockedClick(event);
+            return;
+        }
         const target = this.element.commandTarget(event);
         if (target === null) return;
         if (target !== this.element) {
@@ -159,7 +170,32 @@ export class ButtonBinding {
             return;
         }
         this.#cancelDelay?.();
-        return this.#execute(event, counter, activation, rowContext);
+        const result = this.#execute(event, counter, activation, rowContext);
+        if (this.#blocking && !this.binding.closed) this.#blockFor(PENDING_CLICK_MS);
+        return result;
+    }
+
+    /** Whether the button is disabled by its Source: the block of a click (#192) does not count. */
+    get #disabled() {
+        return this.#blocking ? Boolean(this.element.parameters.disabled) : this.element.disabled;
+    }
+
+    /** Whether a click blocks the button (#192): every command element but a menuline, which closes its menu. */
+    get #blocking() {
+        return this.node.nodeTag !== 'menuline';
+    }
+
+    /** Disable the button for `ms` milliseconds; the removal of the node ends the block. */
+    #blockFor(ms) {
+        const release = this.element.blockCommand();
+        const timer = setTimeout(() => { untrack(); release(); }, ms);
+        const untrack = this.binding.track(() => { clearTimeout(timer); release(); });
+    }
+
+    /** Disable the button until `result`, the promise of a `dataRpc` call, settles; its rejection stays unhandled. */
+    #blockUntil(result) {
+        const release = this.element.blockCommand();
+        result.then(release, error => { release(); throw error; });
     }
 
     async #executeRegistered(activation) {
@@ -186,8 +222,11 @@ export class ButtonBinding {
         const node = this.node;
         const modifiers = eventToString(event);
         if (mechanism === 'controller') {
-            const provider = this.binding.runtime.bindingFor(this.controllers[0])?.providers[0];
-            provider?.invoke({kind: 'click', event, counter, rowContext});
+            const controller = this.controllers[0];
+            const provider = this.binding.runtime.bindingFor(controller)?.providers[0];
+            const result = provider?.invoke({kind: 'click', event, counter, rowContext});
+            // A `dataRpc` child keeps the button disabled until its request returns (#192).
+            if (this.#blocking && controller.nodeTag === 'dataRpc' && result) this.#blockUntil(result);
         } else if (mechanism === 'action') {
             const read = () => {
                 const [, attrs] = node.rootBuilder.runtimeValues(node);
@@ -195,7 +234,7 @@ export class ButtonBinding {
                 return {...this.binding.runtime.renderer.references.resolveArguments(authored), ...rowContext, event, _counter: counter, modifiers};
             };
             const execute = result => {
-                if (this.binding.closed || this.element.disabled || result === null) return;
+                if (this.binding.closed || this.#disabled || result === null) return;
                 const values = {...read(), ...result};
                 if (result) values._askResult = result;
                 invokeHook(this.binding.runtime, node, 'action', node.getAttr('action'), values);

@@ -5,6 +5,23 @@ import {cellText} from './grid-rows.js';
 import {SVG_NS} from '../renderer/attributes.js';
 import {randomId} from '../random-id.js';
 
+const filterLogic=new WeakMap();
+/** The Logic group of the column filter actions of one page; each method calls the instance of its action bar. */
+function columnFilterLogic(binding) {
+    if(!filterLogic.has(binding)) {
+        const group=`grid_column_filters_${randomId()}`;
+        const filters=node=>node.parentBag.parentNode._internal.gridColumnFilters;
+        class Logic {
+            selectAll(node) { filters(node).selectAll(); }
+            selectNone(node) { filters(node).selectNone(); }
+            reset(node) { filters(node).reset(); }
+        }
+        binding.logicRegistry.register(Logic,{group,resource:'gramlot:grid'});
+        filterLogic.set(binding,group);
+    }
+    return filterLogic.get(binding);
+}
+
 /**
  * Source composition over derived Data in the grid's private area (`<workspaceDatapath>.columnFilter`),
  * read and written by path; accepted filters remain in the outer view. The popup Source nodes are reached
@@ -63,7 +80,7 @@ export class GridColumnFilters {
         const bar=pane.menu({presentation:'bar',aria_label:'Column filter actions'});
         sourceTarget(bar)._internal.gridColumnFilters=this;
         for(const [caption,method] of [['All','selectAll'],['None','selectNone'],['Reset','reset']]) {
-            bar.menuline({caption,action:`this.parentBag.parentNode._internal.gridColumnFilters.${method}()`});
+            bar.menuline({caption,action:`${columnFilterLogic(builder.binding)}.${method}`});
         }
         pane.div('^.summary',{color:'var(--gramlot-text-secondary)',font_size:'11px',padding:'0 2px'});
         const prepared=builder.binding.gramlot.src.prepareSource(fragment);

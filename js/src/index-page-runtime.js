@@ -201,5 +201,21 @@ export class IndexLogic {
     indexMount(node) {
         mountIndexPage(this.page.src.renderer, node.parentNode);
     }
+    /** The Navigation tool: open or close the navigation region. */
+    indexToggleNavigation(node) {
+        node.setRelativeData('.navigationOpen', !node.getRelativeData('.navigationOpen'));
+    }
+    /** The Settings tool: open or close the settings window. */
+    indexToggleSettings(node) {
+        node.setRelativeData('.settingsOpen', !node.getRelativeData('.settingsOpen'));
+    }
+    /** The `drawer` value of the navigation region for `open`. */
+    indexNavigationDrawer({open}) {
+        return open ? true : 'close';
+    }
+    /** Keep `navigationOpen` equal to the region state when the user closes or opens its drawer. */
+    indexNavigationChange(node, {open}) {
+        node.setRelativeData('.navigationOpen', open);
+    }
 }
 export {THEME_READY, THEME_SET, THEMES, APPEARANCES} from './index-theme.js';

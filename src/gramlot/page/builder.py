@@ -407,7 +407,7 @@ class GramlotBuilder(HtmlBuilder):
         if gridsemaphore:
             bar.menuline(group=True, node_label="semaphore").editingStatus()
         if chart is not False:
-            bar.menuline(caption="Chart", icon="chart", labelPosition="tooltip", node_label="chart", action="this.SET('._chart.open',true)")
+            bar.menuline(command="grid:chart", labelPosition="tooltip", node_label="chart")
             window = frame.center.floatingPane(title="Chart", open="^._chart.open", width="820px", height="560px",
                                         movable=True, resizable=True, maximizable=True, node_label="chartWindow")
             window.frame.center.chartPane(storepath=storepath, rowMode=rowMode, gridId=grid_attrs["nodeId"],

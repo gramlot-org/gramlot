@@ -614,13 +614,23 @@ btn.dataController(func="orders.save", total="=.total")
   later;
 - the click calls `stopPropagation`, as in legacy;
 - no `preventDefault`;
-- a disabled button does nothing and does not count the click.
+- a disabled button does nothing and does not count the click;
+- without `_delay`, a click blocks the button for 200 ms, as legacy
+  `'*pendingclick*'`. A double click runs the mechanism once. A `disabled` from the
+  Source during that time stays;
+- a button whose mechanism is a nested `dataRpc` stays blocked until the request
+  of that node returns: answer, error, abort or timeout. A second click cannot send
+  a second write;
+- a blocked button keeps the focus. Its inner `<button>` gets
+  `aria-disabled="true"`, not the native `disabled`. Click, Enter and Space do
+  nothing until the block ends. A `disabled` from the Source sets the native
+  `disabled`, as before.
 
 A `button` without a mechanism runs nothing and lets the click propagate; a
 `dataController` of a parent node is not its mechanism. A `button` never submits or
 resets a form. `input` elements of type button, submit, reset and image, and
-`html_button`, keep the browser behavior. The legacy 200 ms disable after a click
-and `LightButton` are not provided.
+`html_button`, keep the browser behavior. `LightButton` is not provided. A
+`menuline` has no 200 ms block: its click closes the menu.
 
 Known effect: in a form with one text field and no HTML submit button, Enter submits
 the form through the browser, and the mechanism of a `button` does not run.

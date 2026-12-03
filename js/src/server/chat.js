@@ -32,10 +32,11 @@ export class ChatPane {
         this.composer.bottom.setAttr({height:'44px'});
         const pane = this.composer.center.contentPane({overflow:'hidden'});
         const center = pane.div({display:'flex', flex_direction:'column', padding:'4px 10px', gap:'4px'});
-        center.dataFormula({result_path:'.status', formula:'feedback || (pending ? "Sending to the server…" : "")',
-            pending:'^.pending', feedback:'^.conversation.feedback', _init:true});
+        center.dataController({func:'gramlot_chat.chatComposerState', pending:'^.pending', feedback:'^.conversation.feedback',
+            picking:'^.picking', ready:'^.conversation.ready', draft:'^.draft',
+            attachments:'^.attachments', error:'^.error', _init:true});
         center.div('^.status', {node_label:'chatFeedback', class:'gramlot-chat-status', role:'status',
-            aria_live:'polite', display:'^.status:={} ? "flex" : "none"', 'data-pending':'^.pending',
+            aria_live:'polite', display:'^.statusDisplay', 'data-pending':'^.pending',
             height:'22px', min_height:'22px', overflow:'hidden', white_space:'nowrap',
             text_overflow:'ellipsis', font_size:'13px'});
         this.editor = center.textarea({value:'^.draft', live:true, aria_label:'Message', placeholder:'Write a message…',
@@ -45,14 +46,14 @@ export class ChatPane {
         previews.dataController({func:'chatRenderAttachments', attachments:'^.attachments', _onBuilt:true});
         center.dataController({func:'chatResize', draft:'^.draft', status:'^.status', error:'^.error',
             attachments:'^.attachments', _onBuilt:true});
-        center.span('^.error', {role:'alert', hidden:'^.error:=!{}', font_size:'12px'});
+        center.span('^.error', {role:'alert', hidden:'^.errorHidden', font_size:'12px'});
         const actions = this.composer.bottom.div({class:'gramlot-chat-toolbar', role:'toolbar',
             'data-chat-toolbar':true, aria_label:'Chat controls', display:'flex', align_items:'center',
             gap:'8px', height:'44px', padding:'0 14px', box_sizing:'border-box'});
         this.attachmentButton = actions.button({icon:'new', aria_label:'Add files or images', title:'Add files or images',
             class:'button--quiet', font_size:'24px', width:'36px', height:'36px',
             style:'--gramlot-touch-target:36px;--gramlot-button-padding:0;--gramlot-field-height:36px;',
-            picking:'^.picking', disabled:'^.pending:={} || {picking}'});
+            disabled:'^.attachDisabled'});
         this.attachmentButton.dataController({func:'chatPickAttachments'});
         this.modelSelector = null;
         if (models) {
@@ -64,8 +65,7 @@ export class ChatPane {
         this.sendButton = actions.button({aria_label:'Send', title:'Send message (Enter)', class:'gramlot-chat-send',
             font_size:'16px', flex_shrink:0, width:'36px', height:'36px', chat_id,
             style:'--gramlot-radius-sm:50%;--gramlot-button-padding:9px;--gramlot-button-gap:0px;--gramlot-field-height:36px;--gramlot-touch-target:36px;',
-            ready:'^.conversation.ready', draft:'^.draft', attachments:'^.attachments', picking:'^.picking',
-            disabled:'^.pending:={} || {picking} || !{ready} || (!{draft}.trim() && !{attachments}.length)'});
+            disabled:'^.sendDisabled'});
         this.sendButton.span({class:'gramlot-chat-send-icon', aria_hidden:'true'});
         this.sendButton.dataController({func:'chatSend', chat_id});
     }
@@ -154,13 +154,16 @@ export class ChatPageStore extends PageStore {
     #attachmentMessage(text, attachments) {
         if (!attachments.length) return text;
         const builder = this.sourceBuilder();
-        builder.root.div('==' + JSON.stringify(text), {white_space:'pre-wrap'});
+        // The texts are literal Data of the message, so a text that starts with '^' or '=' stays text.
+        builder.root.dataSetter({destination_path:'.text', value:text});
+        builder.root.div('^.text', {white_space:'pre-wrap'});
         for (const node of attachments.getNodes()) {
             const file = node.value;
-            const name = '==' + JSON.stringify(file.getItem('name'));
-            builder.root.div(name, {font_size:'13px'});
+            const name = `.files.${node.label}`;
+            builder.root.dataSetter({destination_path:name, value:file.getItem('name')});
+            builder.root.div(`^${name}`, {font_size:'13px'});
             if (file.getItem('mediaType').startsWith('image/')) {
-                builder.root.img({src:file.getItem('url'), alt:name, max_width:'240px', max_height:'160px'});
+                builder.root.img({src:file.getItem('url'), alt:`^${name}`, max_width:'240px', max_height:'160px'});
             }
         }
         return builder.source;

@@ -33,6 +33,7 @@ function fixture(t, createEntry) {
     class App extends IndexPage { static navigation = nav; behavior() {} }
     const b = new GramlotBuilder(null, {collections: [layout, tree, inputs]}); new App().main(b.root);
     const app = new Gramlot({document: window.document, transport: false, collections: [layout, tree, inputs]});
+    app.src.logicRegistry.register(IndexLogic, {group: null, resource: '/index_aux.js'});
     app.src.startSource(b.source);
     const renderer = app.src.renderer;
     const root = renderer.elements.get(window.document.getElementById('index')).node;

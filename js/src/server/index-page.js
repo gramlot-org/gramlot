@@ -67,10 +67,10 @@ export class IndexPage extends FramePage {
                 this.toolbar(rail);
             } else if (tool === 'navigation') {
                 rail.menuline({id:`${shellId}-navigation-button`, caption:this.#texts().navigation, icon:'navigation',
-                    checked:'^.navigationOpen', action:"this.SET('.navigationOpen', !this.GET('.navigationOpen'))"});
+                    checked:'^.navigationOpen', action:'gramlot_index.indexToggleNavigation'});
             } else if (tool === 'settings') {
                 rail.menuline({id:`${shellId}-settings-button`, caption:this.#texts().settings, icon:'settings',
-                    checked:'^.settingsOpen', action:"this.SET('.settingsOpen', !this.GET('.settingsOpen'))"});
+                    checked:'^.settingsOpen', action:'gramlot_index.indexToggleSettings'});
             } else {
                 throw new TypeError(`Unknown IndexPage sidebar tool: ${tool}`);
             }
@@ -101,8 +101,9 @@ export class IndexPage extends FramePage {
     }
     left(pane) {
         pane.setAttr({width: '240px', splitter: true, nodeId:`${this.constructor.shellId}Navigation`,
-            drawer: "^.navigationOpen:={} ? true : 'close'", drawer_label: this.#texts().navigation});
-        pane.dataController({script: "this.SET('.navigationOpen', open)",
+            drawer: '^.navigationDrawer', drawer_label: this.#texts().navigation});
+        pane.dataFormula({result_path: '.navigationDrawer', func: 'gramlot_index.indexNavigationDrawer', open: '^.navigationOpen', _init: true});
+        pane.dataController({func: 'gramlot_index.indexNavigationChange',
             [`subscribe_${this.constructor.shellId}Navigation_closable_change`]: true});
         pane.tree({node_label: 'tree', storepath: '.navigation',
             labelAttribute: 'title', hideValues: true, selectedPath: '^.navigationSelection'});
