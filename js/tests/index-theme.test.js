@@ -3,12 +3,15 @@ import test from 'node:test';
 import {JSDOM} from 'jsdom';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
 import {appearanceStyles, paletteStyles} from '../src/index-page-styles.js';
-import {THEME_READY, THEME_SET} from '../src/index-theme.js';
+import {PHONE_SCREEN_SIDE, THEME_READY, THEME_SET} from '../src/index-theme.js';
 
 const origin = 'https://app.test';
 const dark = {theme:'dark', appearance:'joanna', palette:'mimi'};
-function fixture(t, {url = origin + '/app', parent, frames = []} = {}) {
+// jsdom has a 0 x 0 screen. The fixture gives a desktop screen unless the test passes another one.
+const desktopScreen = {width:1440, height:900};
+function fixture(t, {url = origin + '/app', parent, frames = [], screen = desktopScreen} = {}) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>', {url});
+    for (const side of ['width','height']) Object.defineProperty(window.screen,side,{value:screen[side],configurable:true});
     if (parent) Object.defineProperty(window,'parent',{value:parent});
     const app = new Gramlot({document:window.document,transport:false});
     const builder = new GramlotBuilder();
@@ -190,4 +193,25 @@ test('an inherited theme supersedes only canonical linked profiles and palettes 
     assert.equal(installedBase.isConnected,false);
     assert.equal(disabled.disabled,true);
     assert.equal(localStyle.isConnected,true);
+});
+
+test('a phone screen gets the compact appearance by default; a saved or authored choice wins', t => {
+    const phone = fixture(t,{screen:{width:393, height:852}});
+    phone.mount();
+    assert.equal(phone.app.data.getItem('project.appearance'),'compact');
+    // The short side decides, so a rotated phone is still a phone.
+    const rotated = fixture(t,{url:origin + '/rotated', screen:{width:852, height:393}});
+    rotated.mount();
+    assert.equal(rotated.app.data.getItem('project.appearance'),'compact');
+    const tablet = fixture(t,{url:origin + '/tablet', screen:{width:PHONE_SCREEN_SIDE, height:1024}});
+    tablet.mount();
+    assert.equal(tablet.app.data.getItem('project.appearance'),'base');
+    const saved = fixture(t,{url:origin + '/saved', screen:{width:393, height:852}});
+    saved.window.localStorage.setItem('gramlot.index.theme:/saved',JSON.stringify(dark));
+    saved.mount();
+    assert.equal(saved.app.data.getItem('project.appearance'),'joanna');
+    const authored = fixture(t,{url:origin + '/authored', screen:{width:393, height:852}});
+    authored.app.data.setItem('project.appearance','mela');
+    authored.mount();
+    assert.equal(authored.app.data.getItem('project.appearance'),'mela');
 });

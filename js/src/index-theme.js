@@ -7,6 +7,9 @@ export const THEMES = new Set(['auto', 'light', 'dark']);
 export const APPEARANCES = new Set(Object.keys(appearanceStyles));
 
 const defaults = {theme:'auto', appearance:'base', palette:'default'};
+// A phone screen has a short side below this size in CSS pixels. Tablets and computers have a larger one.
+export const PHONE_SCREEN_SIDE = 600;
+const PHONE_APPEARANCE = 'compact';
 const choices = {theme:THEMES, appearance:APPEARANCES, palette:new Set(Object.keys(paletteStyles))};
 const valid = (key, value) => Object.hasOwn(choices, key) && choices[key].has(value);
 // The server serves each static theme by path; query parameters and fragments do not select another file.
@@ -175,6 +178,12 @@ export class PageTheme {
         if (this.#inherited || this.#indexes.size) return;
         this.#apply({theme:THEMES.has(this.#original) ? this.#original : 'auto', palette:'default', appearance});
     }
+    /** The appearance default depends on the screen, not on the window: a phone gets the compact profile. */
+    #default(key) {
+        if (key !== 'appearance') return defaults[key];
+        const {width, height} = this.#window.screen;
+        return Math.min(width, height) < PHONE_SCREEN_SIDE ? PHONE_APPEARANCE : defaults.appearance;
+    }
     mount(path) {
         const group = this.#app.data.getItem(`${path}.themeGroup`);
         const key = 'gramlot.index.theme:' + (group == null ? this.#window.location.pathname : `group:${group}`);
@@ -183,7 +192,7 @@ export class PageTheme {
         const initial = {};
         for (const key of Object.keys(defaults)) {
             const value = this.#app.data.getItem(`${path}.${key}`);
-            initial[key] = valid(key, value) ? value : defaults[key];
+            initial[key] = valid(key, value) ? value : this.#default(key);
             if (key === 'theme' && value == null && THEMES.has(this.#original)) initial.theme = this.#original;
         }
         const saved = this.#framed ? null : this.#read(key);
