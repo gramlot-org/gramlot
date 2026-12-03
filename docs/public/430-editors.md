@@ -43,7 +43,8 @@ revelation use the documented engine API. Unknown language names fail explicitly
 
 `htmlEditor` is a frame: the editing area (`htmlEditorCanvas`) fills its center and
 a Gramlot toolbar of `htmlEditor` commands fills `top.bar`. `toolbar=False` omits
-the toolbar; other bars go in the frame regions. See
+the toolbar; a list of group and command names chooses its content. Other bars go in
+the frame regions. See
 [HTML behavior](105-components.md#gc-105-135) for the commands and their state.
 
 `htmlEditor` uses the supported Jodit engine and protects active/embedded document
@@ -55,6 +56,12 @@ empty-sandbox iframe where scripts do not run. The editor's document guard,
 sanitization and content policy are essential; these components are HTML views,
 not execution previews for Python applications. See
 [HTML behavior](105-components.md#gc-105-135).
+
+`markdownEditor` is a frame in the same way: the editing area
+(`markdownEditorCanvas`) fills its center and a Gramlot toolbar of `markdownEditor`
+commands fills `top.bar`. Typed Markdown becomes headings, quotes, lists and code
+blocks; pasted Markdown text becomes rich content. See
+[Markdown behavior](105-components.md#gc-105-140) for the commands and their state.
 
 `markdownEditor` uses ProseMirror for the supported rich schema: paragraphs,
 headings, lists, quotes, fenced code, links/images and basic emphasis. Tables,
@@ -112,7 +119,7 @@ shell only when `GRAMLOT_DEV` is set and the page was opened at `localhost` or `
 - [`codeMirror`](#gc-430-codemirror): Code/text editor with composed language and editor options.
 - [`htmlEditorCanvas`](#gc-430-htmleditorcanvas): Rich HTML editing area of the `htmlEditor` frame. Write `htmlEditor`, which composes it with the Gramlot toolbar.
 - [`htmlPreview`](#gc-430-htmlpreview): Read-only HTML preview with the component sanitization contract.
-- [`markdownEditor`](#gc-430-markdowneditor): Markdown editing with the supported editor modes.
+- [`markdownEditorCanvas`](#gc-430-markdowneditorcanvas): Rich Markdown editing area of the `markdownEditor` frame. Write `markdownEditor`, which composes it with the Gramlot toolbar.
 - [`markdownPreview`](#gc-430-markdownpreview): Rendered Markdown preview.
 - [`terminal`](#gc-430-terminal): Interactive terminal connected to a @terminal session of the page store.
 
@@ -133,11 +140,11 @@ Each widget below links only the shared contracts it supports. A shared name can
 
 The value type and writeback behavior depend on the control. Use a Data pointer for binding; see [Data binding](097-data-binding.md).
 
-Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [htmlPreview](#gc-430-htmlpreview), [markdownEditor](#gc-430-markdowneditor), [markdownPreview](#gc-430-markdownpreview).
+Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [htmlPreview](#gc-430-htmlpreview), [markdownEditorCanvas](#gc-430-markdowneditorcanvas), [markdownPreview](#gc-430-markdownpreview).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
-| `value` | T | '' | twoWay | — | [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [markdownEditor](#gc-430-markdowneditor) |
+| `value` | T | '' | twoWay | — | [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [markdownEditorCanvas](#gc-430-markdowneditorcanvas) |
 | `value` | T | '' | read | — | [htmlPreview](#gc-430-htmlpreview), [markdownPreview](#gc-430-markdownpreview) |
 
 <a id="gc-430-225"></a>
@@ -146,7 +153,7 @@ Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmledi
 
 Disabled prevents interaction; readonly preserves reading without accepting edits. live controls when edits reach Data. See [Field behavior](105-components.md#gc-105-040).
 
-Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [markdownEditor](#gc-430-markdowneditor).
+Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [markdownEditorCanvas](#gc-430-markdowneditorcanvas).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -160,7 +167,7 @@ Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmledi
 
 lbl supplies a field label; lbl_position places it. The lbl_* and box_* style families are described in [Themes and CSS](096-themes-and-css.md).
 
-Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [markdownEditor](#gc-430-markdowneditor).
+Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [markdownEditorCanvas](#gc-430-markdowneditorcanvas).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -173,7 +180,7 @@ Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmledi
 
 The validate_* family belongs to the shared validation contract, not to each widget. See [Validation rules, callbacks and messages](105-components.md#gc-105-076). Rule conditions and messages use the documented _if, _iswarning, _error and _warning suffixes. For example: root.textbox(value="^customer.email", lbl="Email", validate_email=True).
 
-Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [markdownEditor](#gc-430-markdowneditor).
+Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmleditorcanvas), [markdownEditorCanvas](#gc-430-markdowneditorcanvas).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -355,26 +362,26 @@ No additional component-specific parameters. Use the shared contracts above and 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-430-205"></a>
-<a id="gc-430-markdowneditor"></a>
-### `markdownEditor`
+<a id="gc-430-markdowneditorcanvas"></a>
+### `markdownEditorCanvas`
 
-Markdown editing with the supported editor modes.
+Rich Markdown editing area of the `markdownEditor` frame. Write `markdownEditor`, which composes it with the Gramlot toolbar.
 
-Collection: **editors**. Browser element: `gramlot-markdown-editor`.
+Collection: **editors**. Browser element: `gramlot-markdown-editor-canvas`.
 
 [Editor composition and document behavior](105-components.md#gc-105-125).
 
 
-[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-markdowneditor).
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-markdowneditorcanvas).
 
 
 **Data contract.** Bind value two ways to Markdown. Live writes are the default and deferred edits commit on blur. Incoming Data updates retain the ProseMirror engine and plugins. Undo to the initial snapshot recovers the exact source.
 
 
-**Interaction and events.** The toolbar and native edits go through the same document model. Undo, redo and local save use the shared editor contract.
+**Interaction and events.** The markdownEditor commands of its frame, Markdown input rules, list keys, Markdown paste and native edits go through the same document model. The canvas writes the checked and disabled state of the commands. Undo, redo and local save use the shared editor contract.
 
 
-**Composition.** Leaf control. Pair it with markdownPreview or a source editor through the same text path.
+**Composition.** Editing area of the markdownEditor frame. Write markdownEditor, which composes it in the frame center with the Gramlot toolbar. Pair it with markdownPreview or a source editor through the same text path.
 
 
 **Limits and lifecycle.** Rich editing covers ordinary paragraphs, headings, lists, quotes and fenced code. Tables, embedded HTML, strikethrough and task lists remain opaque source blocks. Frontmatter and reference definitions preserve the whole document as a source block. Rich edits can normalize supported syntax.

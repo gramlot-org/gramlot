@@ -257,7 +257,8 @@ revelation use the documented engine API. Unknown language names fail explicitly
 
 `htmlEditor` is a frame: the editing area (`htmlEditorCanvas`) fills its center and
 a Gramlot toolbar of `htmlEditor` commands fills `top.bar`. `toolbar=False` omits
-the toolbar; other bars go in the frame regions. See
+the toolbar; a list of group and command names chooses its content. Other bars go in
+the frame regions. See
 [HTML behavior](105-components.md#gc-105-135) for the commands and their state.
 
 `htmlEditor` uses the supported Jodit engine and protects active/embedded document
@@ -269,6 +270,12 @@ empty-sandbox iframe where scripts do not run. The editor's document guard,
 sanitization and content policy are essential; these components are HTML views,
 not execution previews for Python applications. See
 [HTML behavior](105-components.md#gc-105-135).
+
+`markdownEditor` is a frame in the same way: the editing area
+(`markdownEditorCanvas`) fills its center and a Gramlot toolbar of `markdownEditor`
+commands fills `top.bar`. Typed Markdown becomes headings, quotes, lists and code
+blocks; pasted Markdown text becomes rich content. See
+[Markdown behavior](105-components.md#gc-105-140) for the commands and their state.
 
 `markdownEditor` uses ProseMirror for the supported rich schema: paragraphs,
 headings, lists, quotes, fenced code, links/images and basic emphasis. Tables,
@@ -383,7 +390,7 @@ Camera capture appears only with an attached device provider supporting `camera`
 
 Supply `operation`, queue `storepath`, context Bag `contextPath`, and the three application endpoint names `listMethod`, `readMethod`, `removeMethod`. Bind `ready` to whether the record is ready for attachment operations. While false, selected files stay queued; update the context Bag before setting it true. The manager internally uses multiple-file automatic upload gated by `ready`, and refreshes the attachment list after completion. It has no public `onComplete` parameter. Its `selectedPath` concerns the upload queue's metadata editor, not an arbitrary persisted attachment identifier.
 
-The list endpoint receives `context` and returns a Bag: node labels are opaque attachment IDs and `caption` attributes provide display text. Read and remove receive `context` and `selected`. Read returns a Bag with `kind` equal to `text`, `image` or `message`, plus the appropriate `text` or `src`; remove returns true after deletion. A false remove result retains selection and reports an error. Context changes clear the previous displayed selection and invalidate late results. Application endpoints own authorization, transactions and durable storage. See [the complete attachment endpoint contract](105-components.md#gc-105-uploader).
+The list endpoint receives `context` and returns a Bag: node labels are opaque attachment IDs and `caption` attributes provide display text. Read and remove receive `context` and `selected`. Read returns a Bag with `kind` equal to `text`, `image`, `message` or `link`, plus the appropriate `text`, `src` or `href`; remove returns true after deletion. A list node can also carry an `href` attribute and an optional `download` attribute, and then shows a Download link next to its caption. Use `href` on the list when the URL is known at list time. Use `kind: "link"` from read when the endpoint computes the URL at read time, for example a signed or temporary URL. A false remove result retains selection and reports an error. Context changes clear the previous displayed selection and invalidate late results. Application endpoints own authorization, transactions and durable storage. See [the complete attachment endpoint contract](105-components.md#gc-105-uploader).
 """,
     "grid": """
 ## Separate rows, columns and the data provider

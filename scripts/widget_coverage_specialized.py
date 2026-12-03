@@ -47,13 +47,13 @@ COVERAGE = {
         "js/src/components/html-preview.js", "js/tests/html-editor.test.js",
         "pages/06-editors/03-html.md", "Preview of the shared HTML source.",
     ),
-    "markdownEditor": _record(
+    "markdownEditorCanvas": _record(
         "Bind value two ways to Markdown. Live writes are the default and deferred edits commit on blur. Incoming Data updates retain the ProseMirror engine and plugins. Undo to the initial snapshot recovers the exact source.",
-        "The toolbar and native edits go through the same document model. Undo, redo and local save use the shared editor contract.",
-        "Leaf control. Pair it with markdownPreview or a source editor through the same text path.",
+        "The markdownEditor commands of its frame, Markdown input rules, list keys, Markdown paste and native edits go through the same document model. The canvas writes the checked and disabled state of the commands. Undo, redo and local save use the shared editor contract.",
+        "Editing area of the markdownEditor frame. Write markdownEditor, which composes it in the frame center with the Gramlot toolbar. Pair it with markdownPreview or a source editor through the same text path.",
         "Rich editing covers ordinary paragraphs, headings, lists, quotes and fenced code. Tables, embedded HTML, strikethrough and task lists remain opaque source blocks. Frontmatter and reference definitions preserve the whole document as a source block. Rich edits can normalize supported syntax.",
-        "js/src/components/markdown-editor.js js/src/components/prose-mirror-engine.js",
-        "js/tests/markdown-editor.test.js", "pages/06-editors/04-markdown.md",
+        "js/src/components/markdown-editor.js js/src/components/prose-mirror-engine.js js/src/components/editor-commands.js js/src/components/markdown-editor-commands.js",
+        "js/tests/markdown-editor.test.js scripts/verify_markdown_editor_browser.mjs", "pages/06-editors/04-markdown.md",
         "Editing and preview of a shared draft.",
     ),
     "markdownPreview": _record(
@@ -96,7 +96,7 @@ COVERAGE = {
         "Initialize queue and record context Bags at storepath and contextPath. Update context before ready enables queued uploads. selectedPath addresses a queue row for metadata editing. The list endpoint provides opaque attachment IDs and captions.",
         "The manager refreshes its list after confirmed upload, calls readMethod for preview and removeMethod for deletion. Context changes clear the old selection and discard stale responses. Failed removal retains selection and reports an error. It declares no public onComplete.",
         "Leaf control composing its own multiple-file queue, list and preview. External metadata fields can bind to the selected queue row.",
-        "The application supplies operation, listMethod, readMethod and removeMethod and owns authorization and persistence. Preview responses distinguish text, image and message. Removal requires a true result.",
+        "The application supplies operation, listMethod, readMethod and removeMethod and owns authorization and persistence. Preview responses distinguish text, image, message and link. A list item with an href attribute shows a Download link. Removal requires a true result.",
         "js/src/components/attachment-manager.js js/src/components/uploader.js",
         "js/tests/attachment-manager.test.js", "pages/01-uploader/03-attachment_manager.md",
         "Queued files before record save and attachment operations after the context becomes ready.",

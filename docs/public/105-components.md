@@ -1478,6 +1478,8 @@ plain = pane.htmlEditor(value="^.content", toolbar=False)     # no toolbar
 ```
 
 - `toolbar=False` omits `top.bar`. Then `editor.toolbar` raises an error.
+- `toolbar=[...]` chooses the toolbar content, in order. An entry is a group name, a command name or `"-"` for a divider. A group shows its commands. One divider separates a group from the entries around it, and `"-"` separates commands. An unknown name, a repeated command or a list with no command raises an error. For example, `toolbar=["history", "bold", "italic", "-", "link"]`.
+- The `htmlEditor` groups are `history` (`undo`, `redo`), `format` (`paragraph`, `bold`, `italic`, `underline`, `strikethrough`, `color`, `eraser`), `lists` (`ul`, `ol`, `outdent`, `indent`, `align`), `insert` (`link`, `image`, `table`, `hr`) and `tools` (`find`, `selectall`). The standard toolbar is `["history", "format", "lists", "insert", "tools"]`.
 - `editor.top`, `.bottom`, `.left` and `.right` are the frame regions. Put more bars there when necessary.
 - The default frame height is `400px`. Frame parameters, such as `height` and `datapath`, stay on the frame.
 - Editor parameters (`value`, `readonly`, `disabled`, `live`, `lbl`, `validate_*`) go to the editing area.
@@ -1499,8 +1501,8 @@ the same frame. Each command goes to the editing area of its frame
 | `link`, `image`, `table` | Jodit form for the insertion |
 | `hr`, `find`, `selectall` | Horizontal line, Jodit find and replace, select all |
 
-The standard toolbar shows all the commands, in this order. `paragraph` and
-`align` are submenus with one line for each parameter value. The Jodit forms of
+The standard toolbar shows all the commands, in this order, with a divider between
+two groups. `paragraph` and `align` are submenus with one line for each parameter value. The Jodit forms of
 `color`, `link`, `image` and `table` open below the menuline that sent the command.
 When that menuline is in the overflow popup, the form opens on the editing area.
 
@@ -1557,10 +1559,77 @@ pane.markdownEditor(value="^.content", height="400px", readonly="^.readonly")
 pane.markdownPreview(value="^.content", height="400px")
 ```
 
-The stored value is always a Markdown string. The editor uses ProseMirror with
-Bold, Italic, Code, Undo and Redo controls, standard editing keys, Ctrl/Cmd+B/I,
-Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z. Ctrl/Cmd+S publishes `save`; persistence remains
-application-owned. `historyChanged`, `undo()` and `redo()` follow the other editors.
+`markdownEditor` is a complete editor, as `htmlEditor` is
+([HTML behavior](#gc-105-135)): a `framePane` with the editing area in its center
+and a Gramlot toolbar in `top.bar`. ProseMirror has no toolbar of its own. The same
+call exists in Python and JavaScript and returns the frame.
+
+```python
+editor = pane.markdownEditor(value="^.content", height="400px")
+editor.toolbar.menuline("documents:save")                   # host command in the standard toolbar
+editor.bottom.menu(presentation="bar").menuline("markdownEditor:bold")
+plain = pane.markdownEditor(value="^.content", toolbar=False) # no toolbar
+```
+
+`toolbar`, the frame regions, the default height, and the `canvas_` and `frame_`
+prefixes work as in `htmlEditor`. The `markdownEditor` groups are `history`
+(`undo`, `redo`), `block` (`paragraph`), `marks` (`bold`, `italic`, `code`), `lists`
+(`ul`, `ol`, `outdent`, `indent`) and `insert` (`link`, `image`, `hr`). The standard
+toolbar is `["history", "block", "marks", "lists", "insert"]`. For example,
+`pane.markdownEditor(value="^.content", toolbar=["history", "marks", "link"])`. Editor parameters (`value`, `readonly`,
+`disabled`, `live`, `lbl`, `validate_*`) go to the editing area.
+
+The commands belong to the `markdownEditor` namespace. Use them in any bar or menu
+of the same frame. Each command goes to the editing area of its frame
+([GC-350 §020](350-menus-toolbars-and-windows.md#gc-350-020)). The commands are the
+public API of the editor. The ProseMirror engine is internal.
+
+| Command | Effect |
+| --- | --- |
+| `undo`, `redo` | Editor history |
+| `paragraph` | Block format. Parameter `tag`: `p`, `h1`–`h6`, `blockquote`, `pre`. `blockquote` wraps the block in a quote, or removes the quote |
+| `bold`, `italic`, `code` | Inline format: strong, emphasis, inline code |
+| `ul`, `ol` | Bulleted and numbered list. The command removes its own list type and converts the other one |
+| `outdent`, `indent` | Lift or sink the list item |
+| `link` | Form for the URL of the link. It links the selection; with no selection it inserts the URL as linked text. `Remove` removes the link |
+| `image` | Form for the URL and the description of an image, inserted at the cursor |
+| `hr` | Horizontal line |
+
+The standard toolbar shows all the commands, in this order, with a divider between
+two groups. `paragraph` is a submenu with one line for each `tag`. The forms of `link` and `image` open below
+the menuline that sent the command, or on the editing area when that menuline is in
+the overflow popup. A URL that the Markdown renderer does not accept is refused in
+the form, for example a `javascript:` link. The schema has no table: there is no
+table command, and tables stay preserved source blocks (see below).
+
+The editing area keeps the state of every `markdownEditor` menuline in its frame,
+in all bars. `checked` follows the selection for `bold`, `italic`, `code`, `link`,
+`ul`, `ol` and each `paragraph` line. `disabled` follows the history for `undo` and
+`redo`, and the selection for the other commands: for example, `indent` is
+disabled on the first item of a list. `readonly` and `disabled` disable all the
+commands. Do not bind `checked` or `disabled` on these menulines: the editor writes
+them.
+
+Typed Markdown becomes rich content:
+
+| Type at the start of a block | Result |
+| --- | --- |
+| `#` to `######` and a space | Heading of that level |
+| `>` and a space | Quote |
+| `-`, `+` or `*` and a space | Bulleted list |
+| `1.` (any number) and a space | Numbered list from that number |
+| ` ``` ` | Code block |
+
+Backspace just after the conversion restores the typed text. In a list, Enter
+splits the item (Enter on an empty item leaves the list), Tab indents the item and
+Shift+Tab outdents it. The other keys are Ctrl/Cmd+B/I/\` for the inline formats,
+Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y for the history. Pasted plain text is
+parsed as Markdown, with the same rules as the value. Pasted HTML keeps the rich
+paste rules and their link checks. Shift+paste and paste in a code block insert the
+text as it is.
+
+Ctrl/Cmd+S publishes `save`; persistence remains application-owned.
+`historyChanged`, `undo()` and `redo()` of the editing area follow the other editors.
 Edits write live by default; `live=False` commits on blur. `readonly` and `disabled`
 prevent user edits, while external Data updates use transactions on the existing view, retaining plugins and history without emitting an input echo.
 Disabled editing also leaves the keyboard tab order. Removing the control releases
@@ -1583,7 +1652,7 @@ never sanitized or rewritten: HTML source blocks remain preserved by the rich
 editor, with markup editable in Code. Switching allowHtml leaves undo history intact.
 For example: `pane.markdownPreview(value="^.content", allowHtml="^.allowHtml")`.
 The IDE Preview tab and gallery Markdown lesson expose an **Allow embedded HTML**
-checkbox, initially off and scoped to that document. The rich toolbar and canvas use Gramlot theme tokens; preview
+checkbox, initially off and scoped to that document. The toolbar is a Gramlot menu and the canvas uses Gramlot theme tokens; preview
 retains a paper-style document canvas.
 
 Markdown IDE documents have Code, Preview and Rich text views sharing a Data draft,
@@ -1903,7 +1972,7 @@ Where the browser exposes screen capture, **Capture screen** opens its screen, w
 
 `attachmentManager` composes the shared upload queue with application endpoints. Supply `storepath` and `contextPath` Bags, a bound `ready` flag, `operation` for upload, and `listMethod`, `readMethod`, `removeMethod` for application endpoints. While `ready` is false, files stay queued in the browser. On save, update the context Bag before setting `ready` true. `selectedPath` can bind an application form to the selected upload row’s metadata.
 
-The list endpoint receives `context` and returns a Bag whose node labels are opaque attachment IDs and whose `caption` attributes are display text. Read and remove receive `context` and `selected`. Read returns a Bag with `kind` (`text`, `image`, or `message`) and a corresponding `text` or `src` value. The remove endpoint returns true after deletion; a false result retains the selection and reports an error. Applications own record access, storage and transaction behavior. Changing context clears the previous displayed selection and ignores late results.
+The list endpoint receives `context` and returns a Bag whose node labels are opaque attachment IDs and whose `caption` attributes are display text. Read and remove receive `context` and `selected`. Read returns a Bag with `kind` (`text`, `image`, `message`, or `link`) and a corresponding `text`, `src` or `href` value. A `link` result can also carry `filename`; the preview then shows a link with a `download` attribute. A list node can carry a non-empty `href` attribute and an optional `download` attribute; the item then shows a Download link next to its caption. Use `href` on the list node when the URL is known at list time. Use `kind: "link"` from read when the endpoint computes the URL at read time, for example a signed or temporary URL. The application builds each URL and owns its authorization. The remove endpoint returns true after deletion; a false result retains the selection and reports an error. Applications own record access, storage and transaction behavior. Changing context clears the previous displayed selection and ignores late results.
 
 <a id="gc-105-visual-editor"></a>
 ## Visual Source editor
