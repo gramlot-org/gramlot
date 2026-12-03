@@ -88,9 +88,16 @@ export const AttachmentManager = defineComponent({
             if (result.getItem('kind') === 'image') {
                 const image=this.ownerDocument.createElement('img'); image.src=result.getItem('src');
                 image.alt='Attachment preview'; this.preview.append(image);
+            } else if (result.getItem('kind') === 'link') {
+                this.preview.append(this.#downloadLink(result.getItem('href'),result.getItem('filename'),result.getItem('filename') || 'Download attachment'));
             } else {
                 const pre=this.ownerDocument.createElement('pre'); pre.textContent=result.getItem('text'); this.preview.append(pre);
             }
+        }
+        #downloadLink(href,filename,text) {
+            const link=this.ownerDocument.createElement('a'); link.href=href; link.textContent=text;
+            if (filename !== undefined && filename !== null) link.setAttribute('download',filename);
+            return link;
         }
         #value() { return readUploadContext(this.#context.sourceNode,this.parameters.contextPath); }
         #syncContext() {
@@ -117,7 +124,12 @@ export const AttachmentManager = defineComponent({
                 const result=await this.#context.upload().gramlot.rpc.call('data',this.parameters.listMethod,{context:this.#value()});
                 if (generation !== this.#generation || sequence !== this.#listSequence || this.#disposed) return;
                 if (!(result instanceof Bag)) throw new TypeError('Attachment list must be a Bag');
-                for (const node of result.getNodes()) if (typeof node.getAttr('caption') !== 'string') throw new TypeError('Attachment caption must be text');
+                for (const node of result.getNodes()) {
+                    if (typeof node.getAttr('caption') !== 'string') throw new TypeError('Attachment caption must be text');
+                    const href=node.getAttr('href'), download=node.getAttr('download');
+                    if (href !== undefined && href !== null && (typeof href !== 'string' || !href)) throw new TypeError('Attachment href must be non-empty text');
+                    if (download !== undefined && download !== null && typeof download !== 'string') throw new TypeError('Attachment download must be text');
+                }
                 this.#list=result;
                 if (this.#selected && !this.#list.getNode(this.#selected)) { this.#selected=null; this.#previewSequence++; this.#setState('preview',null); this.#renderPreview(); }
                 this.#message(''); this.#render();
@@ -130,7 +142,10 @@ export const AttachmentManager = defineComponent({
                 const item=this.ownerDocument.createElement('li'), button=this.ownerDocument.createElement('button');
                 button.type='button'; button.textContent=node.getAttr('caption'); button.setAttribute('aria-pressed',String(node.label===this.#selected));
                 button.disabled=Boolean(this.parameters.disabled || !this.parameters.ready || this.#removeToken);
-                button.addEventListener('click',()=>void this.#read(node.label)); item.append(button); this.list.append(item);
+                button.addEventListener('click',()=>void this.#read(node.label)); item.append(button);
+                const href=node.getAttr('href');
+                if (href) item.append(' ',this.#downloadLink(href,node.getAttr('download'),'Download'));
+                this.list.append(item);
             }
             this.removeButton.disabled=Boolean(this.parameters.disabled || !this.parameters.ready || !this.#selected || this.#removeToken);
         }
@@ -142,7 +157,9 @@ export const AttachmentManager = defineComponent({
                 if (generation !== this.#generation || sequence !== this.#previewSequence || this.#disposed) return;
                 if (!(result instanceof Bag)) throw new TypeError('Attachment preview must be a Bag');
                 const kind=result.getItem('kind'), text=result.getItem('text'), src=result.getItem('src');
+                const href=result.getItem('href'), filename=result.getItem('filename');
                 if (!((kind === 'image' && typeof src === 'string' && src) ||
+                    (kind === 'link' && typeof href === 'string' && href && (filename === undefined || filename === null || typeof filename === 'string')) ||
                     (['text','message'].includes(kind) && typeof text === 'string'))) throw new TypeError('Invalid attachment preview');
                 this.#setState('preview',result); this.#renderPreview();
                 this.#message('');

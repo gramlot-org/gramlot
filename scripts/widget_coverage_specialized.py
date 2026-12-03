@@ -96,7 +96,7 @@ COVERAGE = {
         "Initialize queue and record context Bags at storepath and contextPath. Update context before ready enables queued uploads. selectedPath addresses a queue row for metadata editing. The list endpoint provides opaque attachment IDs and captions.",
         "The manager refreshes its list after confirmed upload, calls readMethod for preview and removeMethod for deletion. Context changes clear the old selection and discard stale responses. Failed removal retains selection and reports an error. It declares no public onComplete.",
         "Leaf control composing its own multiple-file queue, list and preview. External metadata fields can bind to the selected queue row.",
-        "The application supplies operation, listMethod, readMethod and removeMethod and owns authorization and persistence. Preview responses distinguish text, image and message. Removal requires a true result.",
+        "The application supplies operation, listMethod, readMethod and removeMethod and owns authorization and persistence. Preview responses distinguish text, image, message and link. A list item with an href attribute shows a Download link. Removal requires a true result.",
         "js/src/components/attachment-manager.js js/src/components/uploader.js",
         "js/tests/attachment-manager.test.js", "pages/01-uploader/03-attachment_manager.md",
         "Queued files before record save and attachment operations after the context becomes ready.",
