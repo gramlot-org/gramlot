@@ -3473,12 +3473,25 @@ Issue gramlot-org/gramlot#145. The owner asked for one complete editor with one 
 
 - `htmlEditor` is a builder container in Python and JavaScript, as `frameGrid`. It returns a `framePane`.
 - `htmlEditorCanvas` / `gramlot-html-editor-canvas` is the editing area in the frame center, with node label `canvas`. It follows `VisualEditorCanvas`. It is internal: authors write `htmlEditor`.
-- `toolbar` is the boolean container keyword that omits `top.bar`. The toolbar node label `bar` keeps the existing `framePane.toolbar` accessor.
+- `toolbar` is the boolean container keyword that omits `top.bar`. The toolbar node label `bar` keeps the existing `framePane.toolbar` accessor. Since 2026-12-02 it also takes a list of entries (see the markdownEditor entry below).
 - `canvas_` forces an attribute to the canvas, as `grid_` does for `frameGrid`. `frame_` keeps its meaning.
 - The command namespace `htmlEditor` takes the container name, as `grid` does. Command names are the Jodit control names (`ul`, `hr`, `selectall`); `color` is the Jodit `brush` control.
 - `EditorCommands` (`editor-commands.js`) names the shared canvas helper. It subscribes to the command topics and writes `checked` and `disabled` on the namespace menulines of its frame. `editorStateChanged` and `commandAnchor` are canvas methods; `execute` and `commandState` are engine methods.
 - `editorFrame` (JS) and `_editor_frame` (Python) compose the frame for every editor. `frameRoute` / `_frame_route` is the routing rule of `frameGrid` and of the editor frames.
 - New shared icons: `paragraph`, `bold`, `italic`, `underline`, `strikethrough`, `eraser`, `list-bulleted`, `list-numbered`, `indent`, `outdent`, `align-left`, `align-center`, `align-right`, `align-justify`, `image`, `horizontal-rule`, `select-all`. They follow the noun-qualifier form of `panel-left` and `sort-ascending`.
+
+<a id="gc-225-markdown-editor-frame"></a>
+
+### markdownEditor frame and commands — 2026-12-02
+
+Issue gramlot-org/gramlot#184. The owner asked the editor frame model for the Markdown editor on 2026-12-01: “anche il markdown e il codemirror e il typst insomma cercherei di standardizzare”. The release coordinator gave the scope on 2026-12-02: the htmlEditor design, translated to ProseMirror. These names apply the rules of the htmlEditor entry above.
+
+- `markdownEditor` is a builder container in Python and JavaScript. It returns a `framePane`, as `htmlEditor` does.
+- `markdownEditorCanvas` / `gramlot-markdown-editor-canvas` is the internal editing area in the frame center, with node label `canvas`.
+- The command namespace `markdownEditor` takes the container name. A command with the same effect as an htmlEditor command takes the htmlEditor name: `undo`, `redo`, `paragraph` (parameter `tag`), `bold`, `italic`, `ul`, `ol`, `outdent`, `indent`, `link`, `image`, `hr`. `code` is the ProseMirror mark name of inline code. The `tag` values are the HTML tags of the blocks: `p`, `h1`–`h6`, `blockquote`, `pre`.
+- `MARKDOWN_EDITOR_COMMANDS`, `MARKDOWN_EDITOR_BLOCKS`, `MARKDOWN_EDITOR_TOOLBAR`, `registerMarkdownEditorCommands` and `markdownEditorToolbar` (`markdown-editor-commands.js`) translate the htmlEditor names. Python uses the same constants and `markdown_editor_toolbar`.
+- The engine keeps its ProseMirror view internal. The commands are the public API.
+- Toolbar configuration, owner 2026-12-02: “va bene la proposta, una sola barra con i gruppi”. The `toolbar` keyword of `htmlEditor` and `markdownEditor` is `True` (standard toolbar), `False` (no toolbar) or a list of entries: a group name, a command name or `-`. All entries go in the one bar `top.bar`, with one divider between a group and its neighbours. Group names: htmlEditor `history`, `format`, `lists`, `insert`, `tools`; markdownEditor `history`, `block`, `marks`, `lists`, `insert`. `editorToolbar` (`editor-toolbar.js`) and `editor_toolbar` (Python) compose the lines from an editor description (`HTML_EDITOR`, `MARKDOWN_EDITOR`) with `namespace`, `commands`, `groups`, `submenus` and `choices`. `*_EDITOR_GROUPS` hold the groups; `*_EDITOR_TOOLBAR` is the list of standard groups.
 
 Legacy parity runtime names — owner, 2026-11-07 (legacy parity): Source node
 `watch(watchId, conditionCb, action, delay)`, `unwatch(watchId)`, `fireNode(runKwargs)`

@@ -7,7 +7,7 @@ import {fromTytx} from '@genrojs/tytx';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
 import layout from '../src/components/layout.js';
 import editors from '../src/components/editors.js';
-import {HTML_EDITOR_COMMANDS, HTML_EDITOR_TOOLBAR} from '../src/components/html-editor-commands.js';
+import {HTML_EDITOR_COMMANDS} from '../src/components/html-editor-commands.js';
 import {layoutWindow} from './helpers/layout-window.js';
 
 const collections = [layout, editors];
@@ -25,6 +25,7 @@ e=b.root.htmlEditor(datapath='doc',value='^.html',lbl='Body',readonly='^.locked'
 e.toolbar.menuline('documents:save')
 e.bottom.menu(presentation='bar').menuline('htmlEditor:bold')
 b.root.htmlEditor(value='^plain',toolbar=False,height='200px')
+b.root.htmlEditor(value='^short',toolbar=['history','bold','italic','-','link','tools'])
 print(b.to_tytx())
 `], {encoding: 'utf8'}).trim();
     const b = new GramlotBuilder(null, {collections});
@@ -32,6 +33,7 @@ print(b.to_tytx())
     e.toolbar.menuline('documents:save');
     e.bottom.menu({presentation:'bar'}).menuline('htmlEditor:bold');
     b.root.htmlEditor({value:'^plain', toolbar:false, height:'200px'});
+    b.root.htmlEditor({value:'^short', toolbar:['history', 'bold', 'italic', '-', 'link', 'tools']});
     assert.deepEqual(shape(fromTytx(wire)), shape(b.source));
 });
 
@@ -47,11 +49,14 @@ test('htmlEditor routes canvas parameters to the canvas and composes the standar
         {value:'^.html', lbl:'Body', live:false, nodeId:'body', frameTarget:true, height:'100%', box_height:'100%'});
     const bar = e.toolbar;
     const entries = bar.staticValue.getNodes().map(node => node.getAttr('command') ?? (node.staticValue === '-' ? '-' : node.label));
-    assert.deepEqual(entries, HTML_EDITOR_TOOLBAR.map(entry => typeof entry === 'string' && entry !== '-' ? `htmlEditor:${entry}` : entry === '-' ? '-' : entry[0]));
+    // The standard toolbar: the groups history, format, lists, insert and tools, with one divider between two groups.
+    assert.deepEqual(entries, ['undo', 'redo', '-', 'paragraph', 'bold', 'italic', 'underline', 'strikethrough', 'color', 'eraser', '-',
+        'ul', 'ol', 'outdent', 'indent', 'align', '-', 'link', 'image', 'table', 'hr', '-', 'find', 'selectall']
+        .map(name => name === '-' || name === 'paragraph' || name === 'align' ? name : `htmlEditor:${name}`));
     const paragraph = bar.staticValue.getNode('paragraph').staticValue.getNodes()[0].staticValue.getNodes();
     assert.deepEqual(paragraph.map(node => node.getAttr('parameters').tag), ['p', 'h1', 'h2', 'h3', 'h4', 'blockquote', 'pre']);
     assert.throws(() => b.root.htmlEditor({value:'^x', toolbar:false}).toolbar, /no toolbar/);
-    assert.throws(() => b.root.htmlEditor({value:'^x', toolbar:'yes'}), /toolbar requires a boolean/);
+    assert.throws(() => b.root.htmlEditor({value:'^x', toolbar:'yes'}), /toolbar requires a boolean or a list/);
     assert.throws(() => b.root.htmlEditor({value:'^x', canvas_frameTarget:false}), /composed by htmlEditor/);
 });
 

@@ -1,3 +1,5 @@
+import {editorToolbar} from './editor-toolbar.js';
+
 /** Commands of the `htmlEditor` namespace, delivered by publication to the frame's htmlEditorCanvas. */
 export const HTML_EDITOR_COMMANDS = Object.freeze({
     undo: {label:'Undo', publish:'undo', icon:'undo'},
@@ -30,13 +32,19 @@ export const HTML_EDITOR_BLOCKS = Object.freeze({p:'Paragraph', h1:'Heading 1', 
 export const HTML_EDITOR_ALIGNMENTS = Object.freeze({left:['Left', 'align-left'], center:['Center', 'align-center'],
     right:['Right', 'align-right'], justify:['Justify', 'align-justify']});
 
-/**
- * The standard toolbar, in order: a command name, `-` for a divider, or a submenu
- * `[name, parameter, choices]` with one line of the command for each choice.
- */
-export const HTML_EDITOR_TOOLBAR = Object.freeze(['undo', 'redo', '-', ['paragraph', 'tag', 'blocks'], 'bold', 'italic',
-    'underline', 'strikethrough', 'color', 'eraser', '-', 'ul', 'ol', 'outdent', 'indent', ['align', 'value', 'alignments'],
-    '-', 'link', 'image', 'table', 'hr', '-', 'find', 'selectall']);
+/** Toolbar groups of htmlEditor, by name, with their commands in order. */
+export const HTML_EDITOR_GROUPS = Object.freeze({history:['undo', 'redo'],
+    format:['paragraph', 'bold', 'italic', 'underline', 'strikethrough', 'color', 'eraser'],
+    lists:['ul', 'ol', 'outdent', 'indent', 'align'], insert:['link', 'image', 'table', 'hr'], tools:['find', 'selectall']});
+
+/** The standard toolbar: all the groups, in order. */
+export const HTML_EDITOR_TOOLBAR = Object.freeze(['history', 'format', 'lists', 'insert', 'tools']);
+
+/** The htmlEditor description for editorToolbar: submenus by command name, as [parameter, choices]. */
+export const HTML_EDITOR = Object.freeze({namespace:'htmlEditor', commands:HTML_EDITOR_COMMANDS, groups:HTML_EDITOR_GROUPS,
+    submenus:{paragraph:['tag', 'blocks'], align:['value', 'alignments']},
+    choices:{blocks:Object.fromEntries(Object.entries(HTML_EDITOR_BLOCKS).map(([key, caption]) => [key, [caption, null]])),
+        alignments:HTML_EDITOR_ALIGNMENTS}});
 
 /** Register the htmlEditor command group on one Gramlot page. */
 export function registerHtmlEditorCommands(gramlot) {
@@ -44,18 +52,7 @@ export function registerHtmlEditorCommands(gramlot) {
     for (const [name, definition] of Object.entries(HTML_EDITOR_COMMANDS)) group.register(name, definition);
 }
 
-/** Compose the standard toolbar lines in `bar`, a `menu(presentation="bar")` Source node. */
-export function htmlEditorToolbar(bar) {
-    const choices = {blocks:Object.fromEntries(Object.entries(HTML_EDITOR_BLOCKS).map(([key, caption]) => [key, [caption, null]])),
-        alignments:HTML_EDITOR_ALIGNMENTS};
-    HTML_EDITOR_TOOLBAR.forEach((entry, index) => {
-        if (entry === '-') { bar.menuline('-', {node_label:`divider_${index}`}); return; }
-        if (typeof entry === 'string') { bar.menuline({command:`htmlEditor:${entry}`, node_label:entry}); return; }
-        const [name, parameter, list] = entry, definition = HTML_EDITOR_COMMANDS[name];
-        const menu = bar.menuline({caption:definition.label, icon:definition.icon, node_label:name}).menu();
-        for (const [key, [caption, icon]] of Object.entries(choices[list])) {
-            menu.menuline({command:`htmlEditor:${name}`, caption, parameters:{[parameter]:key}, node_label:key,
-                ...(icon === null ? {} : {icon})});
-        }
-    });
+/** Compose the toolbar lines of `entries` (default: the standard toolbar) in `bar`, a `menu(presentation="bar")` Source node. */
+export function htmlEditorToolbar(bar, entries = HTML_EDITOR_TOOLBAR) {
+    editorToolbar(bar, HTML_EDITOR, entries);
 }

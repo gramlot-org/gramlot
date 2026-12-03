@@ -196,11 +196,11 @@ export class IdeLogic {
                     }
                     previewPane[html ? 'htmlPreview' : 'markdownPreview']({value:`^.documents.${key}.content`,flex:'1',min_height:0,
                         ...(markdown ? {allowHtml:`^.documents.${key}.allowHtml`} : {})});
-                    // htmlEditor is a frame: the identity, view and history subscription belong to its canvas.
+                    // htmlEditor and markdownEditor are frames: the identity, view and history subscription belong to their canvas.
                     const editorAttrs = {nodeId:`${context.editorPrefix}_rich_editor_${key}`,editorView:'rich',selfsubscribe_historyChanged:'ideHistoryChanged'};
                     views.contentPane({title:'Rich text',pageName:'rich',height:'100%'})[html ? 'htmlEditor' : 'markdownEditor']({
                         datapath:`.documents.${key}`,value:'^.content',readonly:'^.readonly',height:'100%',
-                        ...(html ? Object.fromEntries(Object.entries(editorAttrs).map(([name, value]) => [`canvas_${name}`, value])) : editorAttrs)});
+                        ...Object.fromEntries(Object.entries(editorAttrs).map(([name, value]) => [`canvas_${name}`, value]))});
                     target.dataController({func:'ideSave',documentKey:key,[`subscribe_${context.editorPrefix}_rich_editor_${key}_save`]:true});
                 }
             }
