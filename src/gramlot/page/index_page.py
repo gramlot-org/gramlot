@@ -118,7 +118,7 @@ class IndexPage(FramePage):
         pane.dataFormula(".navigationDrawer", func="gramlot_index.indexNavigationDrawer", open="^.navigationOpen", _init=True)
         pane.dataController(func="gramlot_index.indexNavigationChange", **{f"subscribe_{self.shell_id}Navigation_closable_change": True})
         pane.tree(node_label="tree", storepath=".navigation",
-                  labelAttribute="title", hideValues=True, selectedPath="^.navigationSelection")
+                  labelAttribute="title", hideValues=True, navigation=True, selectedPath="^.navigationSelection")
 
     def center(self, pane):
         pane.tabContainer(node_label="tabs", tabMode="tabBar", height="100%",
