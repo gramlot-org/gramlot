@@ -256,61 +256,121 @@ class FileHostResourceTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as root:
             write(root, "area/invoices.py", page(css=["/themes/base.css"]))
             write(root, "area/invoices.css")
-            write(root, "area/invoices_aux.js")
+            write(root, "area/invoices.js")
             write(root, "area/invoices.md")
             write(root, "orders/orders.py", page(css=["/themes/base.css", "orders.css"]))
             write(root, "orders/orders.css")
-            write(root, "orders/orders_aux.js")
+            write(root, "orders/orders.js")
             write(root, "plain.py", page(css=["/themes/base.css"]))
             server = GramlotFileServer(root)
             resolve = lambda path: server.resolve_resources(path, server.resolve_page(path))
             self.assertEqual(resolve("area/invoices"), {
                 "css": ["/themes/base.css", "/area/invoices.css"],
-                "js": [{"url": "/area/invoices_aux.js", "group": None}]})
+                "js": [{"url": "/area/invoices.js", "group": None}]})
             self.assertEqual(resolve("orders"), {
                 "css": ["/themes/base.css", "orders.css", "/orders/orders.css"],
-                "js": [{"url": "/orders/orders_aux.js", "group": None}]})
+                "js": [{"url": "/orders/orders.js", "group": None}]})
             self.assertEqual(resolve("plain"), {"css": ["/themes/base.css"], "js": []})
 
-    async def test_foo_js_beside_the_python_page_is_the_logic_else_the_aux_companion_never_both(self):
-        # Python cannot read the exports of foo.js: the file itself is the logic module.
+    async def test_the_page_class_names_its_automatic_javascript_file(self):
         with tempfile.TemporaryDirectory() as root:
             write(root, "single.py", page())
-            write(root, "single.js", "export class Page {}\nexport class Logic {}\n")
+            write(root, "single.js", "export class Logic {}\n")
+            write(root, "single_aux.js", "export class Logic {}\n")
             write(root, "nested/nested.py", page())
             write(root, "nested/nested.js", "export class Logic {}\n")
-            write(root, "twice.py", page())
-            write(root, "twice.js", "export class Logic {}\n")
-            write(root, "twice_aux.js", "export class Logic {}\n")
+            # A page that has its JavaScript version beside it: foo.js is that version, foo_aux.js is loaded.
+            write(root, "lesson.py", page() + '    js_auto_requires = "{page}_aux"\n')
+            write(root, "lesson.js", "export class Page {}\n")
+            write(root, "lesson_aux.js", "export class Logic {}\n")
+            write(root, "bare.py", page() + '    js_auto_requires = "{page}_aux"\n')
+            write(root, "bare.js", "export class Page {}\n")
+            write(root, "none.py", page() + '    js_auto_requires = ""\n')
+            write(root, "none.js")
+            write(root, "two.py", page() + '    js_auto_requires = "{page},{page}_aux"\n')
             server = GramlotFileServer(root)
 
             def resolve(path):
                 return server.resolve_resources(path, server.resolve_page(path))
             self.assertEqual(resolve("single"), {"css": [], "js": [{"url": "/single.js", "group": None}]})
             self.assertEqual(resolve("nested"), {"css": [], "js": [{"url": "/nested/nested.js", "group": None}]})
-            with self.assertRaises(ValueError) as caught:
-                await server.open_page("/twice")
-            self.assertIs(type(caught.exception), ValueError)
-            self.assertEqual(str(caught.exception), "Two logic modules for one page: /twice.js and /twice_aux.js")
+            self.assertEqual(resolve("lesson"), {"css": [], "js": [{"url": "/lesson_aux.js", "group": None}]})
+            self.assertEqual(resolve("bare"), {"css": [], "js": []})
+            self.assertEqual(resolve("none"), {"css": [], "js": []})
+            with self.assertRaisesRegex(InvalidResourceName, "^Page.js_auto_requires names one file$"):
+                await server.open_page("/two")
             self.assertEqual(server._pages, {})
             opened = await server.open_page("/single", prefix="/app")
             self.assertEqual(bootstrap_arguments(opened.html)["resources"]["js"], [{"url": "/app/single.js", "group": None}])
 
-    async def test_requires_names_need_a_host_with_a_resource_system(self):
+    async def test_requires_are_files_beside_the_class_that_declares_them(self):
         with tempfile.TemporaryDirectory() as root:
-            write(root, "themed.py", page(css_requires="tema"))
-            write(root, "logic.py", page(js_requires="calcoli"))
+            write(root, "themed.py", page(css_requires="tema, sub/extra", js_requires="calcoli"))
+            write(root, "themed.css")
+            write(root, "themed.js")
+            write(root, "tema.css")
+            write(root, "sub/extra.css")
+            write(root, "calcoli.js")
+            write(root, "missing.py", page(js_requires="calcoli, assente"))
             write(root, "invalid.py", page(css_requires="../tema"))
             write(root, "blank.py", page(css_requires=" , ", js_requires=""))
             server = GramlotFileServer(root)
-            for path in ("/themed", "/logic"):
-                with self.subTest(path=path), self.assertRaisesRegex(
-                        InvalidResourceName, "^requires need a GramlotServer with a resource system$"):
-                    await server.open_page(path)
+            # The requires first, then the automatic files of the page.
+            self.assertEqual(server.resolve_resources("themed", server.resolve_page("themed")), {
+                "css": ["/tema.css", "/sub/extra.css", "/themed.css"],
+                "js": [{"url": "/calcoli.js", "group": "calcoli"}, {"url": "/themed.js", "group": None}]})
+            with self.assertRaisesRegex(InvalidResourceName, r'^Page\.js_requires: no file "assente\.js" beside the module '):
+                await server.open_page("/missing")
             with self.assertRaisesRegex(InvalidResourceName, "Invalid resource name"):
                 await server.open_page("/invalid")
             self.assertEqual(server._pages, {})
             self.assertIn("ok", (await main_envelope(server, (await server.open_page("/blank")).page_id))["value"])
+
+    async def test_requires_of_a_base_class_outside_the_pages_folder(self):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as package:
+            write(package, "trial_base_pages/__init__.py",
+                  'from gramlot import Page\n'
+                  'class BasePage(Page):\n'
+                  '    css_requires = "base_style"\n'
+                  '    js_requires = "base_tools"\n'
+                  'class MiddlePage(BasePage):\n'
+                  '    js_requires = "middle_tools"\n')
+            for name in ("base_style.css", "base_tools.js", "middle_tools.js", "private.js", "private.css"):
+                write(package, f"trial_base_pages/{name}", "/* file */")
+            write(root, "child.py",
+                  'from trial_base_pages import MiddlePage\n'
+                  'class Page(MiddlePage):\n'
+                  '    js_requires = "own_tools"\n'
+                  '    def main(self, root): root.div("ok")\n')
+            write(root, "own_tools.js")
+            write(root, "child.js")
+            sys.path.insert(0, package)
+            try:
+                server = GramlotFileServer(root)
+                prefix = "/gramlot/requires/trial_base_pages"
+                # From the base class to the page class; the automatic file of the page is last.
+                self.assertEqual(server.resolve_resources("child", server.resolve_page("child")), {
+                    "css": [f"{prefix}/base_style.css"],
+                    "js": [{"url": f"{prefix}/base_tools.js", "group": "base_tools"},
+                           {"url": f"{prefix}/middle_tools.js", "group": "middle_tools"},
+                           {"url": "/own_tools.js", "group": "own_tools"},
+                           {"url": "/child.js", "group": None}]})
+                real = Path(package).resolve() / "trial_base_pages"
+                self.assertEqual(server.companion_file(f"{prefix}/base_tools.js"), real / "base_tools.js")
+                self.assertEqual(server.companion_file(f"{prefix}/base_style.css"), real / "base_style.css")
+                # Only a declared name is served: no other file beside the module, no other module.
+                for path in (f"{prefix}/private.js", f"{prefix}/private.css", f"{prefix}/base_tools.css",
+                             f"{prefix}/__init__.py", f"{prefix}/../trial_base_pages/base_tools.js",
+                             "/gramlot/requires/os/path.js", "/gramlot/requires/not_loaded/base_tools.js",
+                             "/gramlot/requires/trial_base_pages", "/gramlot/requires/"):
+                    with self.subTest(path=path):
+                        self.assertIsNone(server.companion_file(path))
+                opened = await server.open_page("/child", prefix="/app")
+                self.assertEqual(bootstrap_arguments(opened.html)["resources"]["js"][0],
+                                 {"url": f"/app{prefix}/base_tools.js", "group": "base_tools"})
+            finally:
+                sys.path.remove(package)
+                sys.modules.pop("trial_base_pages", None)
 
     async def test_repeated_url_loads_once_in_its_last_position(self):
         with tempfile.TemporaryDirectory() as root:

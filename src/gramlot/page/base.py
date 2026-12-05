@@ -106,8 +106,13 @@ class Page(_PageDatabases):
     # The theme of the page: None takes the base theme of the server (GramlotServer css_theme), a theme name
     # replaces it, False loads no theme. ``css`` is the CSS added after the theme.
     css_theme = None
+    # Files that the server puts in the bootstrap, comma-separated names without extension. The file of a
+    # name is beside the Python file of the class that declares it: ``<name>.css``, ``<name>.js``.
     css_requires = ""
     js_requires = ""
+    # The JavaScript file that a page loads without a declaration, when the file exists beside the page
+    # file. ``{page}`` is the name of the page file without its extension; ``""`` loads no such file.
+    js_auto_requires = "{page}"
     source_builder = GramlotBuilder
 
     def main(self, root):
