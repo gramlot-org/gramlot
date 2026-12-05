@@ -165,3 +165,31 @@ test('selectable labels reuse menus and bind codes without recreating HTML or gr
     record.node.setAttr({lbl_values:null});assert.equal(record.labelbox.menu,null);assert.equal(record.labelbox.fieldLabel.hidden,false);
     assert.equal(inside.value,'Ada');app.dispose();
 });
+
+test('The label position of the page (_gramlot.settings.lbl_position) is the default below a group and a node',async()=>{
+    const {default:inputs}=await import('../src/components/inputs.js');
+    const {default:layout}=await import('../src/components/layout.js');
+    const {GramlotBuilder}=await import('../src/index.js');
+    const {layoutWindow}=await import('./helpers/layout-window.js');
+    const {window}=new JSDOM('<main id="gramlot-root"></main>');
+    const scheduling=layoutWindow(window);
+    const app=new Gramlot({document:window.document,transport:false,collections:[inputs,layout]});
+    const builder=new GramlotBuilder(null,{collections:[inputs,layout]});
+    builder.root.input({id:'plain',lbl:'Plain'});
+    builder.root.input({id:'own',lbl:'Own',lbl_position:'TR'});
+    builder.root.formlet({id:'form',lbl_position:'BL'}).textbox({id:'grouped',lbl:'Grouped'});
+    app.src.startSource(builder.toTytx());scheduling.flush();
+    const position=id=>window.document.getElementById(id).closest('.gramlot-labelbox').dataset.position;
+    const positions=()=>['plain','own','grouped'].map(position);
+    // A page with no setting keeps the default of the Labelbox.
+    assert.deepEqual(positions(),['TL','TR','BL']);
+    // The setting changes only the node that has no position of its own and no group that gives one.
+    app.data.setItem('_gramlot.settings.lbl_position','L');
+    assert.deepEqual(positions(),['L','TR','BL']);
+    app.data.setItem('_gramlot.settings.lbl_position','R');
+    assert.deepEqual(positions(),['R','TR','BL']);
+    // The whole branch changes, as when the parent page sends its settings.
+    app.data.popNode('_gramlot.settings');
+    assert.deepEqual(positions(),['TL','TR','BL']);
+    app.dispose();window.close();
+});

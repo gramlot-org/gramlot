@@ -73,11 +73,11 @@ export class Gramlot {
     }
     publish(topic, payload = {}) { return this._subscriptions.publish(topic, payload); }
     /**
-     * Send to the child pages the changes below the Data branch `path`, as the publication `parent_change`:
-     * `{changes: [{name, old, new}]}`. A child page that connects receives all the current values.
-     * Returns the function that stops it.
+     * Send to the child pages the changes below the Data branch `_gramlot.settings`, as the publication
+     * `settings_change`: one record `{path, evt, value, attr, index}` for each change. A child page that
+     * connects receives the whole branch. Returns the function that stops it.
      */
-    notifyChildren(path) { return this._frames.notifyChildren(path); }
+    notifyChildren() { return this._frames.notifyChildren(); }
     /**
      * Add the members of `object` to the proxy `gramlot.<name>` and return the proxy. The first call creates the
      * proxy. A later call with the same name replaces the members with the same name and keeps the others.

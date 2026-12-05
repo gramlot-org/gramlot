@@ -2,7 +2,7 @@ import {toTytx, fromTytx} from '@genrojs/tytx';
 import {SourceBagNode, sourceTarget} from '@genrojs/builders';
 import {assertTransportData} from './references.js';
 import {randomId} from './random-id.js';
-import {PARENT_CHANGE, ParentChanges} from './parent-changes.js';
+import {SETTINGS_CHANGE, ParentChanges} from './parent-changes.js';
 
 const TYPE = 'gramlot:message';
 
@@ -69,12 +69,12 @@ export class FrameMessages {
         if (this.#closed) return;
         this.connect();
         for (const peer of this.#peers.values()) this.#announce(peer);
-        // A child page that was ready before this page gets the values of `parent_change` now.
+        // A child page that was ready before this page gets the settings (`settings_change`) now.
         for (const peer of this.children) if (peer.ready) this.#changes.connected(peer);
     }
 
-    /** Send to the child pages the changes below the Data branch `path` (the publication `parent_change`). */
-    notifyChildren(path) { return this.#changes.notifyChildren(path); }
+    /** Send to the child pages the changes below `_gramlot.settings` (the publication `settings_change`). */
+    notifyChildren() { return this.#changes.notifyChildren(); }
 
     /**
      * Send the publication to all the child pages that are ready. Each child page delivers it to its
@@ -215,7 +215,7 @@ export class FrameMessages {
             const fresh = this.#remember(peer, message);
             const current = this.#peers.get(peer.window);
             if (message.kind === 'hello' || fresh) this.#announce(current);
-            // A child page that becomes ready gets the values of `parent_change`, after it knows this page.
+            // A child page that becomes ready gets the settings (`settings_change`), after it knows this page.
             if (!peer.parent && current.ready && (fresh || !wasReady) && this.#app.state === 'started') {
                 this.#changes.connected(current);
             }
@@ -231,7 +231,7 @@ export class FrameMessages {
             if (message.channel === 'publish') {
                 if (this.#app.state !== 'started' || !connection.ready) return;
                 if (typeof payload.topic !== 'string' || !payload.topic) return;
-                if (peer.parent && payload.topic === PARENT_CHANGE) this.#changes.received(payload.payload);
+                if (peer.parent && payload.topic === SETTINGS_CHANGE) this.#changes.received(payload.payload);
                 this.#app.publish(payload.topic, payload.payload);
                 // A publication for all the pages below goes on to the child pages of this page.
                 if (payload.all === true && peer.parent && this.#app.state === 'started') {

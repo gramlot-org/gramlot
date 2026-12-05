@@ -1,75 +1,86 @@
-import {Bag} from '@genrojs/bag';
+/** The topic of the standard publication of the settings from a parent page to its child pages. */
+export const SETTINGS_CHANGE = 'settings_change';
+/** The Data branch of the settings of a page. */
+export const SETTINGS = '_gramlot.settings';
 
-/** The topic of the standard publication from a parent page to its child pages. */
-export const PARENT_CHANGE = 'parent_change';
+// The reason of a write that comes from the parent page: the page does not send it again as its own change.
+const REMOTE = 'gramlot-settings-change-remote';
 
 /**
- * The standard publication `parent_change` of one page.
+ * The standard publication `settings_change` of one page.
  *
- * A page names a branch of its Data with `notifyChildren(path)`. Each change below the branch goes to all the
- * child pages as `{changes: [{name, old, new}]}`. `name` is the path of the value below the branch.
- * A child page that connects receives all the current values, with `old` null.
+ * A page starts it with `notifyChildren()`. Each change below the Data branch `_gramlot.settings` then goes to
+ * all the child pages as one record `{path, evt, value, attr, index}`, the change record of `DataBinder`.
+ * `path` is relative to the branch. A child page that connects receives the whole branch as one record.
  *
- * A page keeps the values that it received from its parent. It sends them to a child that connects, before
- * its own values. A child page of any level then has the values of all the pages above it.
+ * A page writes each record that it receives in its own `_gramlot.settings` (`received`, as `DataBinder.apply`).
+ * It sends the branch to a child that connects. A child page of any level then has the settings of the pages
+ * above it.
  */
 export class ParentChanges {
     #app; #frames;
-    #branches = new Map();
-    #received = new Map();
+    #registration = null;
+    #fromParent = false;
 
     constructor(app, frames) {
         this.#app = app;
         this.#frames = frames;
     }
 
-    /** Send to the child pages the changes below the Data branch `path`. Returns the function that stops it. */
-    notifyChildren(path) {
-        if (typeof path !== 'string' || !path) throw new TypeError('notifyChildren requires the path of a Data branch');
-        if (this.#branches.has(path)) throw new Error(`notifyChildren already has the Data branch ${path}`);
-        const registration = this.#app.src.binding.router.register({path, recipient: {receive: change => {
-            if (change.level !== 'child') return;
-            const value = change.evt === 'del' ? null : change.node.getValue();
-            this.#frames.broadcast(PARENT_CHANGE,
-                {changes: [{name: change.path.slice(path.length + 1), old: change.oldvalue, new: value}]});
-        }}});
-        this.#branches.set(path, registration);
-        const changes = this.#values(path);
-        if (changes.length) this.#frames.broadcast(PARENT_CHANGE, {changes});
+    /** Send to the child pages the changes below `_gramlot.settings`. Returns the function that stops it. */
+    notifyChildren() {
+        if (this.#registration) throw new Error(`notifyChildren already sends the Data branch ${SETTINGS}`);
+        const registration = this.#app.src.binding.router.register({path: SETTINGS, subtree: true,
+            recipient: {receive: change => this.#receive(change)}});
+        this.#registration = registration;
+        const snapshot = this.#snapshot();
+        if (snapshot) this.#frames.broadcast(SETTINGS_CHANGE, snapshot);
         return () => {
             registration.close();
-            this.#branches.delete(path);
+            if (this.#registration === registration) this.#registration = null;
         };
     }
 
-    /** The parent page sent `payload`: keep the values for the child pages that connect later. */
-    received(payload) {
-        if (!Array.isArray(payload?.changes)) return;
-        for (const change of payload.changes) this.#received.set(change.name, change.new);
+    /** One change below the branch: send its record to the child pages (as `DataBinder.receive`). */
+    #receive(change) {
+        if (change.reason === REMOTE) return;
+        const ancestor = change.level === 'container';
+        const node = ancestor ? this.#app.data.getNode(SETTINGS) : change.node;
+        this.#frames.broadcast(SETTINGS_CHANGE, {
+            path: ancestor || change.path === SETTINGS ? '' : change.path.slice(SETTINGS.length + 1),
+            evt: ancestor ? (node ? 'upd_value' : 'del') : change.evt,
+            value: node?.value ?? null, attr: {...node?.attr},
+            index: change.index ?? null,
+        });
     }
 
-    /** Send all the current values to the child page `peer`, which is now ready. */
+    /** The parent page sent `record`: write it in the Data of this page (as `DataBinder.apply`). */
+    received(record) {
+        const {data} = this.#app;
+        const path = record.path ? SETTINGS + '.' + record.path : SETTINGS;
+        this.#fromParent = true;
+        if (record.evt === 'del') data.popNode(path, REMOTE);
+        else if (record.evt === 'upd_attrs') data.getNode(path).setAttr(record.attr, REMOTE, false, false);
+        else data.setItem(path, record.value, record.attr, record.index ?? '>', false, false, REMOTE);
+    }
+
+    /** Send the whole branch to the child page `peer`, which is now ready. */
     connected(peer) {
-        const changes = [...this.#received].map(([name, value]) => ({name, old: null, new: value}));
-        for (const path of this.#branches.keys()) changes.push(...this.#values(path));
-        if (changes.length) this.#frames.publishTo([peer], PARENT_CHANGE, {changes});
+        if (!this.#registration && !this.#fromParent) return;
+        const snapshot = this.#snapshot();
+        if (snapshot) this.#frames.publishTo([peer], SETTINGS_CHANGE, snapshot);
     }
 
     dispose() {
-        for (const registration of this.#branches.values()) registration.close();
-        this.#branches.clear();
-        this.#received.clear();
+        this.#registration?.close();
+        this.#registration = null;
+        this.#fromParent = false;
     }
 
-    /** One change with `old` null for each value below the branch `path`. */
-    #values(path, bag = this.#app.data.getItem(path), prefix = '') {
-        const changes = [];
-        if (!(bag instanceof Bag)) return changes;
-        for (const node of bag.getNodes()) {
-            const value = node.getValue();
-            if (value instanceof Bag) changes.push(...this.#values(path, value, `${prefix}${node.label}.`));
-            else changes.push({name: prefix + node.label, old: null, new: value});
-        }
-        return changes;
+    /** The record of the whole branch, or null when the page has no settings. */
+    #snapshot() {
+        const node = this.#app.data.getNode(SETTINGS);
+        if (!node) return null;
+        return {path: '', evt: 'upd_value', value: node.value ?? null, attr: {...node.attr}, index: null};
     }
 }

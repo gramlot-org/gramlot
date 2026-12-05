@@ -14,9 +14,11 @@ class MultiFramePage(FramePage):
 
     Each frame has one panel with an iframe. The iframe loads when the panel shows for the first time.
 
-    The values below ``.shared`` in the Data of the page go to the pages in the frames. A field of the settings
-    with ``value="^.shared.<name>"`` is one of these values. The pages receive the standard publication
-    ``parent_change``: ``{"changes": [{"name", "old", "new"}]}``. A page that connects receives all the values.
+    The settings of the page go to the pages in the frames: the values below ``_gramlot.settings`` in the Data.
+    A field of the settings with ``value="^_gramlot.settings.<name>"`` is one of these values. The pages receive
+    the standard publication ``settings_change``: one record ``{"path", "evt", "value", "attr", "index"}`` for
+    each change. Each page writes the record in its own ``_gramlot.settings``. A page that connects receives
+    the whole branch.
     The browser methods are in ``multi_frame_page.js``, the proxy ``gramlot.multiframe``.
     """
 

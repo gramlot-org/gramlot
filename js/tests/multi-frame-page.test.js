@@ -155,18 +155,19 @@ test('MultiFramePage: the settings panel, the theme fields and the tabs field', 
     assert.ok(tabs.classList.contains('gramlot-multiframe-no-tabs'));
 }));
 
-test('MultiFramePage: a value below shared goes to the frames with parent_change', () => mounted(async (app, window) => {
+test('MultiFramePage: a setting goes to the frames with settings_change', () => mounted(async (app, window) => {
     await settle();
     const frame = window.document.getElementById('multiframe-frame_0-iframe');
     const sent = [];
     frame.contentWindow.postMessage = message => sent.push(message);
-    app.data.setItem('multiframe.shared.labelPosition', 'top');
-    // The page in the frame connects: it receives the current values.
+    app.data.setItem('_gramlot.settings.lbl_position', 'TC');
+    // The page in the frame connects: it receives the whole branch.
     window.dispatchEvent(new window.MessageEvent('message', {source: frame.contentWindow, origin: 'null',
         data: {type: 'gramlot:message', kind: 'hello', session: 'child-session', ready: true, channels: {}, pageId: 'child-page'}}));
     const published = () => sent.filter(message => message.channel === 'publish').map(message => fromTytx(message.wire));
-    assert.deepEqual(published(), [{topic: 'parent_change', all: true,
-        payload: {changes: [{name: 'labelPosition', old: null, new: 'top'}]}}]);
-    app.data.setItem('multiframe.shared.labelPosition', 'left');
-    assert.deepEqual(published().at(-1).payload.changes, [{name: 'labelPosition', old: 'top', new: 'left'}]);
+    assert.equal(published().length, 1);
+    assert.deepEqual({topic: published()[0].topic, path: published()[0].payload.path}, {topic: 'settings_change', path: ''});
+    assert.equal(published()[0].payload.value.getItem('lbl_position'), 'TC');
+    app.data.setItem('_gramlot.settings.lbl_position', 'L');
+    assert.deepEqual(published().at(-1).payload, {path: 'lbl_position', evt: 'upd_value', value: 'L', attr: {}, index: null});
 }));

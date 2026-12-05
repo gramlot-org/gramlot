@@ -23,6 +23,10 @@ import {GramlotHtmlRenderer} from './gramlot-html-renderer.js';
 import {displayItem, XHTML_NS} from './attributes.js';
 import {DragPreparation} from './drag-preparation.js';
 import {DragDrop} from './drag-drop.js';
+import {SETTINGS} from '../parent-changes.js';
+
+// The Data path of the label position of the page.
+const LABEL_POSITION_SETTING = `${SETTINGS}.lbl_position`;
 
 /**
  * Own the live DOM lifecycle driven by typed Source insert/update/delete events.
@@ -74,6 +78,15 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         this.dragDrop = new DragDrop(this);
         this.subscription = `html-source-renderer-${this.instanceId}`;
         source.subscribe(this.subscription, {any: event => this.receive(event)});
+    }
+
+    /**
+     * The label defaults of the page: `lbl_position` from `_gramlot.settings.lbl_position`, when the page has
+     * that value. A group and the node itself come after it (`evaluateExpressions`).
+     */
+    get labelSettings() {
+        const position = this.binding.data.getItem(LABEL_POSITION_SETTING, null, true);
+        return position == null ? null : {lbl_position: position};
     }
 
     get binding() { return this._binding; }
@@ -128,7 +141,7 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
             for (let parent = node.parentNode; parent; parent = parent.parentNode) {
                 if (this.#presentationDefaults.has(parent)) ancestors.unshift(this.#presentationDefaults.get(parent));
             }
-            attrs = Object.assign({}, ...ancestors, attrs);
+            attrs = Object.assign({}, this.html.hasLabelbox(node) ? this.labelSettings : null, ...ancestors, attrs);
         }
         this.#rebuildAttributes.delete(node);
         attrs = this.#withoutHeldBags(attrs, component);
@@ -226,7 +239,13 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
             ...this.html.create(node, document, tag, attrs, resolved.visible ?? null),
         };
         this.html.compose(record, text, children);
-        if (record.labelbox) record.cleanup.push(() => record.labelbox.menu?.dispose());
+        if (record.labelbox) {
+            record.cleanup.push(() => record.labelbox.menu?.dispose());
+            // A node with a Labelbox reads the label position of the page: a change of it draws the node again.
+            const registration = this.binding.router.register({path: LABEL_POSITION_SETTING,
+                recipient: {receive: () => this.project(node)}});
+            record.cleanup.push(() => registration.close());
+        }
         record.shape = ControlAdapter.shape(record.element, resolved);
         // Registered before any listener: a failed first projection leaves a record the failed-build
         // cleanup removes, listeners included (ASTRA-06).

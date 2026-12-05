@@ -213,48 +213,73 @@ test('a page sends a publication for all the pages below to its own child pages'
     from(outer, 'parent-session', {kind: 'message', channel: 'publish', wire: wire(true)});
     assert.equal(seen.length, 2);
     assert.deepEqual(published(toChild), [{topic: 'refresh', payload: {step: 1}, all: true}]);
-    // The values of parent_change that the parent sent go to a child page that connects later.
-    from(outer, 'parent-session', {kind: 'message', channel: 'publish',
-        wire: toTytx({topic: 'parent_change', payload: {changes: [{name: 'touch', old: null, new: true}]}, all: true})});
+    // The page writes the settings that its parent sent in its Data; a child page that connects later gets them.
+    from(outer, 'parent-session', {kind: 'message', channel: 'publish', wire: toTytx({topic: 'settings_change',
+        payload: {path: 'touchMode', evt: 'ins', value: 'on', attr: {}, index: null}, all: true})});
+    assert.equal(app.data.getItem('_gramlot.settings.touchMode'), 'on');
+    assert.equal(published(toChild).at(-1).topic, 'settings_change');
     toChild.length = 0;
     from(frame.contentWindow, 'child-again', {kind: 'hello'});
-    assert.deepEqual(published(toChild), [{topic: 'parent_change', all: true,
-        payload: {changes: [{name: 'touch', old: null, new: true}]}}]);
+    const again = published(toChild);
+    assert.equal(again.length, 1);
+    assert.deepEqual({topic: again[0].topic, all: again[0].all, path: again[0].payload.path, evt: again[0].payload.evt},
+        {topic: 'settings_change', all: true, path: '', evt: 'upd_value'});
+    assert.equal(again[0].payload.value.getItem('touchMode'), 'on');
+    // An attribute change and a deletion from the parent change the Data of the page.
+    from(outer, 'parent-session', {kind: 'message', channel: 'publish', wire: toTytx({topic: 'settings_change',
+        payload: {path: 'touchMode', evt: 'upd_attrs', value: 'on', attr: {caption: 'Touch'}, index: null}, all: true})});
+    assert.equal(app.data.getNode('_gramlot.settings.touchMode').getAttr('caption'), 'Touch');
+    from(outer, 'parent-session', {kind: 'message', channel: 'publish', wire: toTytx({topic: 'settings_change',
+        payload: {path: 'touchMode', evt: 'del', value: null, attr: {}, index: null}, all: true})});
+    assert.equal(app.data.getNode('_gramlot.settings.touchMode'), null);
     app.dispose(); window.close(); outer.close();
 });
 
-test('notifyChildren sends parent_change: all the values at connect, then each change', () => {
+test('notifyChildren sends settings_change: the whole branch at connect, then one record for each change', () => {
     const {app, window, sent, receive} = fixture();
-    app.data.setItem('shared.labelPosition', 'top');
-    app.data.setItem('shared.grid.density', 'compact');
+    app.data.setItem('_gramlot.settings.lbl_position', 'TC');
+    app.data.setItem('_gramlot.settings.grid.density', 'compact');
     const local = [];
-    app.subscribe('parent_change', payload => local.push(payload));
-    const stop = app.notifyChildren('shared');
-    assert.throws(() => app.notifyChildren('shared'), /already has the Data branch shared/);
-    assert.throws(() => app.notifyChildren(''), /requires the path/);
+    app.subscribe('settings_change', payload => local.push(payload));
+    const stop = app.notifyChildren();
+    assert.throws(() => app.notifyChildren(), /already sends the Data branch _gramlot.settings/);
     assert.deepEqual(published(sent), []);
-    // The child page connects: it receives all the current values, with old null.
+    // The child page connects: it receives the whole branch as one record.
     receive({kind: 'hello', ready: true});
-    assert.deepEqual(published(sent), [{topic: 'parent_change', all: true, payload: {changes: [
-        {name: 'labelPosition', old: null, new: 'top'}, {name: 'grid.density', old: null, new: 'compact'}]}}]);
-    // A repeated message of the same connection does not send the values again.
+    const first = published(sent);
+    assert.equal(first.length, 1);
+    assert.deepEqual({topic: first[0].topic, all: first[0].all, path: first[0].payload.path, evt: first[0].payload.evt},
+        {topic: 'settings_change', all: true, path: '', evt: 'upd_value'});
+    assert.equal(first[0].payload.value.getItem('lbl_position'), 'TC');
+    assert.equal(first[0].payload.value.getItem('grid.density'), 'compact');
+    // A repeated message of the same connection does not send the branch again.
     receive({kind: 'ready', ready: true});
     assert.equal(published(sent).length, 1);
-    // A change sends one item with the old value and the new value.
-    app.data.setItem('shared.labelPosition', 'left');
-    assert.deepEqual(published(sent).at(-1), {topic: 'parent_change', all: true,
-        payload: {changes: [{name: 'labelPosition', old: 'top', new: 'left'}]}});
-    app.data.setItem('shared.grid.density', 'wide');
-    assert.deepEqual(published(sent).at(-1).payload.changes, [{name: 'grid.density', old: 'compact', new: 'wide'}]);
-    app.data.setItem('shared.touch', true);
-    assert.deepEqual(published(sent).at(-1).payload.changes, [{name: 'touch', old: null, new: true}]);
-    // A change outside the branch sends nothing; the page does not deliver parent_change to itself.
+    // A change of a value sends its record: the path below the branch, the value and the attributes.
+    app.data.setItem('_gramlot.settings.lbl_position', 'L', {caption: 'Label'});
+    assert.deepEqual(published(sent).at(-1), {topic: 'settings_change', all: true,
+        payload: {path: 'lbl_position', evt: 'upd_value_attr', value: 'L', attr: {caption: 'Label'}, index: null}});
+    app.data.setItem('_gramlot.settings.grid.density', 'wide');
+    assert.deepEqual({path: published(sent).at(-1).payload.path, value: published(sent).at(-1).payload.value},
+        {path: 'grid.density', value: 'wide'});
+    // A change of the attributes only sends a record too.
+    app.data.getNode('_gramlot.settings.lbl_position').setAttr({caption: 'Position'});
+    assert.deepEqual(published(sent).at(-1).payload,
+        {path: 'lbl_position', evt: 'upd_attrs', value: 'L', attr: {caption: 'Position'}, index: null});
+    // A new value and a deletion.
+    app.data.setItem('_gramlot.settings.touchMode', 'on');
+    assert.deepEqual({path: published(sent).at(-1).payload.path, evt: published(sent).at(-1).payload.evt,
+        value: published(sent).at(-1).payload.value}, {path: 'touchMode', evt: 'ins', value: 'on'});
+    app.data.popNode('_gramlot.settings.touchMode');
+    assert.deepEqual({path: published(sent).at(-1).payload.path, evt: published(sent).at(-1).payload.evt},
+        {path: 'touchMode', evt: 'del'});
+    // A change outside the branch sends nothing; the page does not deliver settings_change to itself.
     const count = published(sent).length;
     app.data.setItem('other.value', 1);
     assert.equal(published(sent).length, count);
     assert.deepEqual(local, []);
     stop();
-    app.data.setItem('shared.labelPosition', 'top');
+    app.data.setItem('_gramlot.settings.lbl_position', 'TL');
     assert.equal(published(sent).length, count);
     app.dispose(); window.close();
 });

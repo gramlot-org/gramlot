@@ -78,8 +78,14 @@ export interface FormatOptions {
 export type Publication = string | {topic: string; nodeId: string} |
     {topic: string; parent?: boolean; iframe?: string | SourceBagNode; pageId?: string; server?: boolean};
 
-/** One value in the standard publication `parent_change`; `name` is its path below the announced Data branch. */
-export interface ParentChange { name: string; old: unknown; new: unknown }
+/**
+ * The record of the standard publication `settings_change`: one change below the Data branch
+ * `_gramlot.settings`. `path` is relative to the branch; an empty `path` is the whole branch.
+ */
+export interface SettingsChange {
+    path: string; evt: 'ins' | 'upd_value' | 'upd_attrs' | 'del';
+    value: unknown; attr: Record<string, unknown>; index: number | null;
+}
 
 /** One Gramlot page: lifecycle, Data and the four proxies `src`, `rpc`, `dom`, `utl`. */
 export class Gramlot {
@@ -132,11 +138,11 @@ export class Gramlot {
     publish(topic: {topic: string; server: true; pageId?: string}, payload?: Record<string, unknown>): Promise<'ok'>;
     publish(topic: Publication, payload?: Record<string, unknown>): void | Promise<'ok'>;
     /**
-     * Send to the child pages the changes below the Data branch `path`, as the publication `parent_change`
-     * with the payload `{changes: ParentChange[]}`. A child page that connects receives all the current values.
-     * Returns the function that stops it.
+     * Send to the child pages the changes below the Data branch `_gramlot.settings`, as the publication
+     * `settings_change` with one `SettingsChange` record for each change. A child page that connects receives
+     * the whole branch. Returns the function that stops it.
      */
-    notifyChildren(path: string): () => void;
+    notifyChildren(): () => void;
     /** Subscribe to a local page topic, synchronously in registration order. */
     registerDocument(document:Document):void;
     getCollection(name:string): {readonly name:string; toDocument():unknown; register(window:Window):void} | undefined;
