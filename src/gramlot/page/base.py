@@ -84,6 +84,17 @@ class Page(_PageDatabases):
     installable = False
     app_icon = None
 
+    # The application that serves the page. The server sets it before it calls a method of the page.
+    application = None
+
+    @property
+    def storage(self):
+        """The storage of the application that serves the page. ``storage`` and ``db`` are reserved
+        names of the page: they give those of the application."""
+        if self.application is None:
+            raise RuntimeError("This page host does not provide an application")
+        return self.application.storage
+
     @property
     def request_identity(self):
         """Trusted host identity for this Page invocation, or None."""

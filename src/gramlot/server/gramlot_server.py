@@ -166,6 +166,8 @@ class GramlotServer:
         from threading import RLock
         self._shared_stores_lock = RLock()
         self._database_access = None
+        # The object that gives the pages the API of the application (``storage``); the adapter sets it.
+        self.application = None
         self._page_channels = {}
         self._terminals = {}
         self.websocket_url = websocket_url
@@ -541,6 +543,7 @@ class GramlotServer:
         """Supply the Page after the server has checked the record and its owner."""
         page = cls()
         page._database_access = self._database_access
+        page.application = self.application
         page.page_id = page_id
         page._request_identity = identity
         return page
