@@ -144,8 +144,22 @@ function SelectedContainer(HTMLElement) {
             if (!initial && previous) this.#context.publish('selected', this.#payload(previous, false));
             if (target) this.#context.publish('selected', this.#payload(target, true));
         }
-        detachPanel(record, position = null) {
+        /**
+         * Open the page of the panel in a separate browser window. The panel stays in its tab.
+         * The page is the `src` of the iframe of the panel. Returns false when the panel has no iframe with a page.
+         */
+        openPanelWindow(record) {
+            const frame = record.child.localName === 'iframe' ? record.child : record.child.querySelector('iframe');
+            if (!frame?.getAttribute('src')) return false;
+            const rect = this.getBoundingClientRect();
+            this.ownerDocument.defaultView.open(frame.src, '_blank',
+                `popup,width=${Math.round(rect.width)},height=${Math.round(rect.height)}`);
+            return true;
+        }
+        /** Detach the panel: a window inside the page, or with `separate` a browser window for its page. */
+        detachPanel(record, position = null, separate = false) {
             if (!record.config.detachable || record.config.hidden || record.config.disabled) return;
+            if (separate && this.openPanelWindow(record)) return;
             if (record.surface) { record.surface.focus(); return; }
             const doc = this.ownerDocument, mount = doc.createElement('div');
             this.shadowRoot.append(mount);
@@ -300,9 +314,9 @@ export const TabContainer = defineComponent({
             this.control.dataset.align = tabAlign;
             if (tabMode === 'tabBar' && !this.#tabBar) {
                 this.#tabBar = createTabBar(this.ownerDocument);
-                this.#tabBar.detachTab = (root, position) => {
+                this.#tabBar.detachTab = (root, position, separate) => {
                     for (const [record, entry] of this.#tabs) {
-                        if (entry.root === root) { this.detachPanel(record, position); break; }
+                        if (entry.root === root) { this.detachPanel(record, position, separate); break; }
                     }
                 };
                 this.tabStrip.replaceWith(this.#tabBar);
@@ -368,7 +382,7 @@ export const TabContainer = defineComponent({
                         const vertical = this.tabStrip.getAttribute('aria-orientation') === 'vertical';
                         if (!this.#tabBar && outsideTabStrip(this.tabStrip, vertical, event)) {
                             suppressClick = true;
-                            this.detachPanel(record, {left:event.clientX-12, top:event.clientY-12});
+                            this.detachPanel(record, {left:event.clientX-12, top:event.clientY-12}, event.shiftKey);
                         }
                     });
                     for (const type of ['pointercancel','lostpointercapture']) {

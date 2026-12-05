@@ -150,7 +150,8 @@ function TabBar(HTMLElement) {
                 this.#endDrag();
                 if (!drop) return;
                 if (drop.outside) {
-                    this.detachTab(drag.entry, {left:event.clientX-12, top:event.clientY-12});
+                    // Shift asks for a separate browser window instead of the window inside the page.
+                    this.detachTab(drag.entry, {left:event.clientX-12, top:event.clientY-12}, event.shiftKey);
                     return;
                 }
                 const strip = drag.entry.parentElement;

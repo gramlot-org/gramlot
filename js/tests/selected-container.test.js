@@ -294,3 +294,55 @@ test('switching to tabBar retains panel identity, close veto and selection bindi
         assert.equal(f.tab('Beta').getAttribute('aria-selected'),'true');
     } finally { f.app.dispose(); }
 });
+
+test('Shift + drag of a tab title opens the page of the panel in a separate browser window', async () => {
+    for (const tabMode of ['tabs', 'tabBar']) {
+        const {window} = new JSDOM('<main id="gramlot-root"></main>', {url: 'https://pages.test/start/'}); layoutWindow(window);
+        window.HTMLElement.prototype.showPopover = function() {};
+        window.HTMLElement.prototype.hidePopover = function() {};
+        window.HTMLDialogElement.prototype.show = function() { this.open = true; };
+        window.HTMLDialogElement.prototype.close = function() { this.open = false; };
+        const app = new Gramlot({document: window.document, transport: false, collections: [layout, inputs]});
+        const b = new GramlotBuilder(null, {collections: [layout, inputs]});
+        app.data.setItem('page', 'a');
+        const container = b.root.tabContainer({id: 'pages', selectedPage: '^page', tabMode});
+        container.contentPane({id: 'a', pageName: 'a', title: 'Alpha', detachable: true}).iframe({id: 'frame-a', src: '/one/'});
+        container.contentPane({id: 'b', pageName: 'b', title: 'Beta', detachable: true}).p('No page');
+        container.contentPane({id: 'c', pageName: 'c', title: 'Gamma', detachable: true}).iframe({id: 'frame-c'});
+        app.src.startSource(b.toTytx());
+        await settle();
+        const element = window.document.getElementById('pages');
+        const opened = [];
+        window.open = (...args) => { opened.push(args); return null; };
+        const drag = (name, shiftKey) => {
+            const button = [...element.shadowRoot.querySelectorAll('[role=tab]')].find(el => el.textContent === name);
+            let capture = null;
+            button.setPointerCapture = id => { capture = id; }; button.hasPointerCapture = id => capture === id;
+            button.releasePointerCapture = () => { capture = null; };
+            for (const [type, x, y] of [['pointerdown', 30, 20], ['pointermove', 200, 120], ['pointerup', 300, 180]]) {
+                const event = new window.MouseEvent(type, {button: 0, clientX: x, clientY: y, bubbles: true, composed: true, shiftKey});
+                Object.defineProperties(event, {pointerId: {value: 1}, isPrimary: {value: true}});
+                button.dispatchEvent(event);
+            }
+        };
+        const windows = () => element.shadowRoot.querySelectorAll('dialog[open]').length;
+        // Shift: the page of the iframe opens in a browser window; the panel stays in its tab.
+        drag('Alpha', true); await settle();
+        assert.deepEqual(opened.map(([url, target]) => [url, target]), [['https://pages.test/one/', '_blank']], tabMode);
+        assert.match(opened[0][2], /^popup,width=\d+,height=\d+$/);
+        assert.equal(windows(), 0, tabMode);
+        assert.equal(app.data.getItem('page'), 'a');
+        // A panel with no iframe, or with an iframe that has no page: the window inside the page.
+        drag('Beta', true); await settle();
+        assert.equal(opened.length, 1);
+        assert.equal(windows(), 1, tabMode);
+        drag('Gamma', true); await settle();
+        assert.equal(opened.length, 1);
+        assert.equal(windows(), 2, tabMode);
+        // With no Shift the drag gives the window inside the page.
+        drag('Alpha', false); await settle();
+        assert.equal(opened.length, 1);
+        assert.equal(windows(), 3, tabMode);
+        app.dispose(); window.close();
+    }
+});
