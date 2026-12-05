@@ -73,6 +73,12 @@ export class Gramlot {
     }
     publish(topic, payload = {}) { return this._subscriptions.publish(topic, payload); }
     /**
+     * Send to the child pages the changes below the Data branch `path`, as the publication `parent_change`:
+     * `{changes: [{name, old, new}]}`. A child page that connects receives all the current values.
+     * Returns the function that stops it.
+     */
+    notifyChildren(path) { return this._frames.notifyChildren(path); }
+    /**
      * Add the members of `object` to the proxy `gramlot.<name>` and return the proxy. The first call creates the
      * proxy. A later call with the same name replaces the members with the same name and keeps the others.
      * The name `logic` is the page logic: its methods answer a short name (`action="salva"`). A method of

@@ -2,6 +2,7 @@ import {toTytx, fromTytx} from '@genrojs/tytx';
 import {SourceBagNode, sourceTarget} from '@genrojs/builders';
 import {assertTransportData} from './references.js';
 import {randomId} from './random-id.js';
+import {PARENT_CHANGE, ParentChanges} from './parent-changes.js';
 
 const TYPE = 'gramlot:message';
 
@@ -12,10 +13,11 @@ export class FrameMessages {
     #peers = new Map();
     #channels = new Map();
     #closed = false;
-    #listener; #load; #hide; #show; #watch;
+    #listener; #load; #hide; #show; #watch; #changes;
 
     constructor(app, document) {
         this.#app = app;
+        this.#changes = new ParentChanges(app, this);
         this.#document = document;
         this.#window = document.defaultView;
         this.#listener = event => this.#receive(event);
@@ -67,6 +69,27 @@ export class FrameMessages {
         if (this.#closed) return;
         this.connect();
         for (const peer of this.#peers.values()) this.#announce(peer);
+        // A child page that was ready before this page gets the values of `parent_change` now.
+        for (const peer of this.children) if (peer.ready) this.#changes.connected(peer);
+    }
+
+    /** Send to the child pages the changes below the Data branch `path` (the publication `parent_change`). */
+    notifyChildren(path) { return this.#changes.notifyChildren(path); }
+
+    /**
+     * Send the publication to all the child pages that are ready. Each child page delivers it to its
+     * subscribers and sends it to its own child pages. This page does not deliver it to its subscribers.
+     */
+    broadcast(topic, payload) {
+        if (this.#closed || this.#app.state !== 'started') return;
+        this.publishTo(this.children.filter(peer => peer.ready), topic, payload);
+    }
+    /** Send the publication for all the pages below to each connection of `peers`. */
+    publishTo(peers, topic, payload) {
+        if (!peers.length) return;
+        assertTransportData(payload);
+        const wire = toTytx({topic, payload, all: true});
+        for (const peer of peers) this.#send(peer, {kind: 'message', recipient: peer.session, channel: 'publish', wire});
     }
 
     registerChannel(name, handler, state) {
@@ -99,7 +122,7 @@ export class FrameMessages {
             if (!this.parent) throw new Error('This page has no parent frame or opener');
             peers.push(this.parent);
         }
-        if (descriptor.iframe !== undefined) {
+        if (descriptor.iframe !== undefined && descriptor.iframe !== '*') {
             const target = descriptor.iframe;
             const node = sourceTarget(target);
             const frame = typeof target === 'string'
@@ -130,6 +153,7 @@ export class FrameMessages {
                 }
                 this.#send(peer, {kind: 'message', recipient: peer.session, channel: 'publish', wire});
             }
+            if (descriptor.iframe === '*') this.broadcast(descriptor.topic, payload);
         };
     }
 
@@ -143,6 +167,7 @@ export class FrameMessages {
             this.#forget(parent.window);
         }
         this.#closed = true;
+        this.#changes.dispose();
         this.#channels.clear();
         this.#window.removeEventListener('message', this.#listener);
         this.#window.removeEventListener('pagehide', this.#hide);
@@ -186,8 +211,14 @@ export class FrameMessages {
         if (message.kind === 'hello' || message.kind === 'ready') {
             if (message.kind === 'ready' && message.recipient !== this.#session) return;
             if (!message.channels || typeof message.channels !== 'object' || Array.isArray(message.channels)) return;
+            const wasReady = this.#peers.get(peer.window)?.ready === true;
             const fresh = this.#remember(peer, message);
-            if (message.kind === 'hello' || fresh) this.#announce(this.#peers.get(peer.window));
+            const current = this.#peers.get(peer.window);
+            if (message.kind === 'hello' || fresh) this.#announce(current);
+            // A child page that becomes ready gets the values of `parent_change`, after it knows this page.
+            if (!peer.parent && current.ready && (fresh || !wasReady) && this.#app.state === 'started') {
+                this.#changes.connected(current);
+            }
             return;
         }
         const connection = this.#peers.get(peer.window);
@@ -200,7 +231,12 @@ export class FrameMessages {
             if (message.channel === 'publish') {
                 if (this.#app.state !== 'started' || !connection.ready) return;
                 if (typeof payload.topic !== 'string' || !payload.topic) return;
+                if (peer.parent && payload.topic === PARENT_CHANGE) this.#changes.received(payload.payload);
                 this.#app.publish(payload.topic, payload.payload);
+                // A publication for all the pages below goes on to the child pages of this page.
+                if (payload.all === true && peer.parent && this.#app.state === 'started') {
+                    this.broadcast(payload.topic, payload.payload);
+                }
             } else this.#channels.get(message.channel)?.handler.receive(connection, payload);
         }
     }

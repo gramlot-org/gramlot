@@ -158,3 +158,103 @@ test('page disposal sends close without announcing a missing channel to its popu
         window.close();
     }
 });
+
+/** The publications of channel `publish` that the page sent to a window, decoded. */
+const published = sent => sent.filter(x => x.message.channel === 'publish').map(x => fromTytx(x.message.wire));
+
+test("iframe '*' sends the publication to all the ready child pages, after the local delivery", () => {
+    const {app, window, sent, receive} = fixture();
+    const other = window.document.getElementById('other');
+    const otherSent = [];
+    other.contentWindow.postMessage = (message, origin) => otherSent.push({message, origin});
+    const local = [];
+    app.subscribe('refresh', payload => local.push(payload));
+    // No child page is ready: the publication is local only, with no error.
+    app.publish({topic: 'refresh', iframe: '*'}, {step: 0});
+    assert.equal(local.length, 1);
+    assert.deepEqual(published(sent), []);
+    receive({kind: 'hello', ready: true});
+    app.publish({topic: 'refresh', iframe: '*'}, {step: 1});
+    assert.equal(local.length, 2);
+    assert.deepEqual(published(sent), [{topic: 'refresh', payload: {step: 1}, all: true}]);
+    // The second iframe did not connect: it receives nothing.
+    assert.deepEqual(published(otherSent), []);
+    app.dispose(); window.close();
+});
+
+test('a page sends a publication for all the pages below to its own child pages', () => {
+    // The page of the test is a child: jsdom gives it a parent window through an iframe of an outer document.
+    const outer = new JSDOM('<iframe></iframe>', {url: 'https://parent.test/'}).window;
+    const window = outer.document.querySelector('iframe').contentWindow;
+    window.document.body.innerHTML = '<main></main>';
+    const toParent = [];
+    outer.postMessage = (message, origin) => toParent.push({message, origin});
+    const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
+    const builder = new GramlotBuilder();
+    builder.root.iframe({id: 'child', srcdoc: ''});
+    app.src.startSource(builder.source);
+    const frame = window.document.getElementById('child');
+    const toChild = [];
+    frame.contentWindow.postMessage = (message, origin) => toChild.push({message, origin});
+    const session = toParent[0].message.session;
+    const from = (source, name, message) => window.dispatchEvent(new window.MessageEvent('message', {source,
+        origin: 'https://parent.test',
+        data: {type: 'gramlot:message', session: name, ready: true, channels: {}, pageId: name, recipient: session, ...message}}));
+    from(outer, 'parent-session', {kind: 'hello'});
+    from(frame.contentWindow, 'child-session', {kind: 'hello'});
+    const seen = [];
+    app.subscribe('refresh', payload => seen.push(payload));
+    const wire = all => toTytx({topic: 'refresh', payload: {step: 1}, ...(all ? {all: true} : {})});
+    // A publication for this page only stays here.
+    from(outer, 'parent-session', {kind: 'message', channel: 'publish', wire: wire(false)});
+    assert.equal(seen.length, 1);
+    assert.deepEqual(published(toChild), []);
+    // A publication for all the pages below goes on to the child page.
+    from(outer, 'parent-session', {kind: 'message', channel: 'publish', wire: wire(true)});
+    assert.equal(seen.length, 2);
+    assert.deepEqual(published(toChild), [{topic: 'refresh', payload: {step: 1}, all: true}]);
+    // The values of parent_change that the parent sent go to a child page that connects later.
+    from(outer, 'parent-session', {kind: 'message', channel: 'publish',
+        wire: toTytx({topic: 'parent_change', payload: {changes: [{name: 'touch', old: null, new: true}]}, all: true})});
+    toChild.length = 0;
+    from(frame.contentWindow, 'child-again', {kind: 'hello'});
+    assert.deepEqual(published(toChild), [{topic: 'parent_change', all: true,
+        payload: {changes: [{name: 'touch', old: null, new: true}]}}]);
+    app.dispose(); window.close(); outer.close();
+});
+
+test('notifyChildren sends parent_change: all the values at connect, then each change', () => {
+    const {app, window, sent, receive} = fixture();
+    app.data.setItem('shared.labelPosition', 'top');
+    app.data.setItem('shared.grid.density', 'compact');
+    const local = [];
+    app.subscribe('parent_change', payload => local.push(payload));
+    const stop = app.notifyChildren('shared');
+    assert.throws(() => app.notifyChildren('shared'), /already has the Data branch shared/);
+    assert.throws(() => app.notifyChildren(''), /requires the path/);
+    assert.deepEqual(published(sent), []);
+    // The child page connects: it receives all the current values, with old null.
+    receive({kind: 'hello', ready: true});
+    assert.deepEqual(published(sent), [{topic: 'parent_change', all: true, payload: {changes: [
+        {name: 'labelPosition', old: null, new: 'top'}, {name: 'grid.density', old: null, new: 'compact'}]}}]);
+    // A repeated message of the same connection does not send the values again.
+    receive({kind: 'ready', ready: true});
+    assert.equal(published(sent).length, 1);
+    // A change sends one item with the old value and the new value.
+    app.data.setItem('shared.labelPosition', 'left');
+    assert.deepEqual(published(sent).at(-1), {topic: 'parent_change', all: true,
+        payload: {changes: [{name: 'labelPosition', old: 'top', new: 'left'}]}});
+    app.data.setItem('shared.grid.density', 'wide');
+    assert.deepEqual(published(sent).at(-1).payload.changes, [{name: 'grid.density', old: 'compact', new: 'wide'}]);
+    app.data.setItem('shared.touch', true);
+    assert.deepEqual(published(sent).at(-1).payload.changes, [{name: 'touch', old: null, new: true}]);
+    // A change outside the branch sends nothing; the page does not deliver parent_change to itself.
+    const count = published(sent).length;
+    app.data.setItem('other.value', 1);
+    assert.equal(published(sent).length, count);
+    assert.deepEqual(local, []);
+    stop();
+    app.data.setItem('shared.labelPosition', 'top');
+    assert.equal(published(sent).length, count);
+    app.dispose(); window.close();
+});

@@ -13,6 +13,10 @@ class MultiFramePage(FramePage):
     the settings: the fields of ``FramePage`` and the field that shows or hides the tabs.
 
     Each frame has one panel with an iframe. The iframe loads when the panel shows for the first time.
+
+    The values below ``.shared`` in the Data of the page go to the pages in the frames. A field of the settings
+    with ``value="^.shared.<name>"`` is one of these values. The pages receive the standard publication
+    ``parent_change``: ``{"changes": [{"name", "old", "new"}]}``. A page that connects receives all the values.
     The browser methods are in ``multi_frame_page.js``, the proxy ``gramlot.multiframe``.
     """
 

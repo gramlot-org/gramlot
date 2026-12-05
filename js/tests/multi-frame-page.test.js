@@ -154,3 +154,19 @@ test('MultiFramePage: the settings panel, the theme fields and the tabs field', 
     await settle();
     assert.ok(tabs.classList.contains('gramlot-multiframe-no-tabs'));
 }));
+
+test('MultiFramePage: a value below shared goes to the frames with parent_change', () => mounted(async (app, window) => {
+    await settle();
+    const frame = window.document.getElementById('multiframe-frame_0-iframe');
+    const sent = [];
+    frame.contentWindow.postMessage = message => sent.push(message);
+    app.data.setItem('multiframe.shared.labelPosition', 'top');
+    // The page in the frame connects: it receives the current values.
+    window.dispatchEvent(new window.MessageEvent('message', {source: frame.contentWindow, origin: 'null',
+        data: {type: 'gramlot:message', kind: 'hello', session: 'child-session', ready: true, channels: {}, pageId: 'child-page'}}));
+    const published = () => sent.filter(message => message.channel === 'publish').map(message => fromTytx(message.wire));
+    assert.deepEqual(published(), [{topic: 'parent_change', all: true,
+        payload: {changes: [{name: 'labelPosition', old: null, new: 'top'}]}}]);
+    app.data.setItem('multiframe.shared.labelPosition', 'left');
+    assert.deepEqual(published().at(-1).payload.changes, [{name: 'labelPosition', old: 'top', new: 'left'}]);
+}));

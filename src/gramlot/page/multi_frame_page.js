@@ -1,13 +1,18 @@
 /**
  * The browser methods of MultiFramePage (multi_frame_page.py): the proxy `gramlot.multiframe`.
  * The Data of the page is below the datapath of the page: `urls`, `opened`, `selected`, `active`,
- * `settingsOpen`, `showTabs`.
+ * `settingsOpen`, `showTabs`, `shared`.
  */
 gramlot.addProxy('multiframe', {
-    /** Connect the settings of appearance, palette and theme to this document and to its frames. */
+    /**
+     * Connect the settings of appearance, palette and theme to this document and to its frames.
+     * Send to the frames the changes of the values below `shared`, with the publication `parent_change`.
+     */
     mount(node) {
-        const release = gramlot.dom.mountIndexTheme(node.parentNode.absDatapath('.'));
-        gramlot.src.renderer.onDispose(node.parentNode, release);
+        const path = node.parentNode.absDatapath('.');
+        const releaseTheme = gramlot.dom.mountIndexTheme(path);
+        const releaseShared = gramlot.notifyChildren(`${path}.shared`);
+        gramlot.src.renderer.onDispose(node.parentNode, () => { releaseShared(); releaseTheme(); });
     },
 
     /** The action of an icon of the menubar: show the frame of the icon. */
