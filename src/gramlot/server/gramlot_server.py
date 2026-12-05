@@ -729,7 +729,7 @@ class GramlotServer:
 
     async def _run(self, request, owner, identity, response):
         """Run the fragment or endpoint of a checked request: the value of the response. ``name`` is
-        ``main``, a method of the page or a path ``a.b.c.method`` read from the page
+        ``main`` (the ``main_wrapper`` of the page when it has one), a method of the page or a path ``a.b.c.method`` read from the page
         (``resolve_declared``) that ``name_syntax`` matches; the ``auth`` of the method's marker is
         its only authorization. A call that names a page of its owner that has not expired renews the
         page, whatever the outcome of the method; any other call renews nothing (GC-230 §010)."""
@@ -744,7 +744,8 @@ class GramlotServer:
             return await self._upload_control(page, request["pageId"], owner, identity, name, params)
         source = request["contentType"] == "source"
         if source and name == "main":
-            function, rule = page.main, None
+            # The page class says with ``main_wrapper`` that a base class acts around ``main``.
+            function, rule = page.main_wrapper or page.main, None
         else:
             marker = "__gramlot_source__" if source else "__gramlot_endpoint__"
             declared = resolve_declared(page, name, marker) if self.name_syntax.matches(name) else None
