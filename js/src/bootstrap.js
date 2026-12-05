@@ -27,11 +27,14 @@ export class PageBootstrap {
     }
 
     /**
-     * The server adapter the server names (imported first), CSS links, all JS imports awaited, the Logic
-     * check (2bis), `new Gramlot`, logic registration in received order, `start()`. Resolves with the app,
-     * or with null when the page closed during the imports. A failed import or check rejects naming the
-     * resource; the CSS links stay and the server page is closed. A failed import of the server adapter
-     * rejects before any of this and leaves the server page to its TTL.
+     * The server adapter the server names (imported first), CSS links and collection imports awaited,
+     * `new Gramlot` (assigned to `window.gramlot`), the JS files imported one after the other in received
+     * order, the Logic check (2bis), logic registration in received order, `start()`. A JS file is free code:
+     * it finds `gramlot` and can call `gramlot.addProxy`; its `Logic` export, when it has one, fills its group.
+     * Resolves with the app, or with null when the page closed before the start. A failed import or check
+     * rejects naming the resource; the CSS links stay, `window.gramlot` is removed and the server page is
+     * closed. A failed import of the server adapter rejects before any of this and leaves the server page to
+     * its TTL.
      */
     async run() {
         const {config, resources, document} = this;
@@ -58,12 +61,12 @@ export class PageBootstrap {
                 link.addEventListener('load', loaded); link.addEventListener('error', failed);
                 document.head.append(link);
             }));
-            const logic = resources.js.map(async ({url, group}) => {
-                try {
-                    const module = await import(new URL(url, document.baseURI).href);
-                    return {logicClass:module.Logic, group, resource:url};
-                } catch(error) { throw new Error(`${url}: import failed: ${error.message}`, {cause:error}); }
-            });
+            // The browser fetches the JS files now; they run later, in order, when `gramlot` exists.
+            for (const {url} of resources.js) {
+                const link = document.createElement('link');
+                link.rel = 'modulepreload'; link.href = url;
+                document.head.append(link);
+            }
             const names = new Set();
             const bundled = new Map(bundledCollections.map(collection => [collection.name, collection]));
             const collectionImports = (resources.collections ?? []).map(async record => {
@@ -84,29 +87,45 @@ export class PageBootstrap {
                 }
                 return module.default;
             });
-            const result = await Promise.race([Promise.all([
-                Promise.all(styles), Promise.all(logic), Promise.all(collectionImports)]), closing]);
+            const result = await Promise.race([Promise.all([Promise.all(styles), Promise.all(collectionImports)]), closing]);
             if (closed) return null;
-            const [,entries,collections] = result;
-            LogicRegistry.check(entries);
+            const [,collections] = result;
             // Verify the complete graph before activating any component or command.
             for (const collection of collections) collection.register(window);
             app = new Gramlot({...config, document, serverAdapter:this.serverAdapter,
                 collections:[...(config.collections ?? []), ...collections]});
             window.removeEventListener('pagehide', pagehide);
             for (const collection of collections) collection.registerCommands(app);
-            for (const {logicClass,group,resource} of entries) app.src.logicRegistry.register(logicClass,{group,resource});
             window.gramlot = app;
+            const disposed = new Promise(resolve => { app.abort.signal.addEventListener('abort', () => resolve(null)); });
+            const entries = await Promise.race([this.importFiles(resources.js), disposed]);
+            if (app.state === 'disposed') { delete window.gramlot; return null; }
+            LogicRegistry.check(entries);
+            for (const {logicClass,group,resource} of entries) app.src.logicRegistry.register(logicClass,{group,resource});
             await app.start();
             return app;
         } catch(error) {
-            if (app) app.dispose();
+            if (app) { app.dispose(); if (window.gramlot === app) delete window.gramlot; }
             else if (!closed) this.closePage();
             throw error;
         } finally {
             for (const cleanup of styleCleanup) cleanup();
             window.removeEventListener('pagehide', pagehide);
         }
+    }
+    /**
+     * Import the JS files `[{url, group}]` one after the other, in received order: the code of a file runs after
+     * the code of the files before it. Returns `[{logicClass, group, resource}]`.
+     */
+    async importFiles(js) {
+        const entries = [];
+        for (const {url, group} of js) {
+            let module;
+            try { module = await import(new URL(url, this.document.baseURI).href); }
+            catch(error) { throw new Error(`${url}: import failed: ${error.message}`, {cause:error}); }
+            entries.push({logicClass:module.Logic, group, resource:url});
+        }
+        return entries;
     }
     /**
      * The ServerAdapter the server names in `resources.serverAdapter`: an instance of the default export of the

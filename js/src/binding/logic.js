@@ -8,8 +8,8 @@
  * `Logic` never runs.
  */
 
-/** Names that are never a group: `page` is the group's own member, `constructor` the prototype's. */
-const RESERVED_GROUPS = new Set(['page', 'constructor']);
+/** Names that are never a group: `page` is the group's own member, `constructor` the prototype's, `gramlot` opens the path of a proxy method. */
+const RESERVED_GROUPS = new Set(['page', 'constructor', 'gramlot']);
 
 /** The segments of a group path; null is the root group. */
 function groupSegments(group, resource) {
@@ -219,10 +219,41 @@ export class LogicRegistry {
     }
 
     /**
+     * Add the function members of `object` to the page logic (the root group): the methods of
+     * `gramlot.addProxy('logic', object)`. On an equal method name the last call wins.
+     */
+    addMethods(object, resource) {
+        const target = this.#gramlot.logic;
+        for (const [name, method] of Object.entries(object)) {
+            if (typeof method !== 'function') throw new Error(`${resource}: the member '${name}' of the proxy 'logic' is not a method`);
+            if (name === 'page') throw new Error(`${resource}: a logic method cannot be named 'page'`);
+            if (Object.getOwnPropertyDescriptor(target, name)?.value instanceof LogicGroup) {
+                throw new Error(`${resource}: the logic method '${name}' has the name of a child group`);
+            }
+            defineMember(target, name, method);
+        }
+        if (!this.#resources.has(target)) this.#resources.set(target, []);
+        this.#resources.get(target).push(resource);
+    }
+
+    /** Remove the methods of the page logic (the root group); its child groups stay. */
+    clearMethods() {
+        const target = this.#gramlot.logic;
+        for (const name of Object.keys(target)) {
+            if (!(target[name] instanceof LogicGroup)) delete target[name];
+        }
+        this.#resources.delete(target);
+    }
+
+    /**
      * `'business.calcolaSconto'` → `{group, method}`: the caller runs `method.call(group, …)`.
+     * `'gramlot.foo.calcola'` is the method `calcola` of the proxy `foo` that `gramlot.addProxy` added;
+     * `'gramlot.logic.salva'` is the long form of `'salva'`.
      * A missing name is an error naming the node and the resource; never an inline fallback.
      */
     resolve(name, node) {
+        if (name.startsWith('gramlot.logic.')) name = name.slice('gramlot.logic.'.length);
+        else if (name.startsWith('gramlot.')) return this.#gramlot.proxyMethod(name, node);
         const segments = name.split('.');
         const methodName = segments.pop();
         const core = this.#coreGroups.get(segments[0]);

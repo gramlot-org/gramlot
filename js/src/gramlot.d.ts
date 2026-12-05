@@ -114,6 +114,15 @@ export class Gramlot {
     /** Create the page instance; the construction order is the one of the source plan. */
     constructor(options?: GramlotOptions);
     /** Publish one named payload; forwarding uses postMessage and requires a ready page. */
+    /**
+     * Add the members of `object` to the proxy `gramlot.<name>` and return the proxy; the first call creates it.
+     * `logic` is the page logic. A member of `gramlot` that this method did not create is an error.
+     */
+    addProxy(name: string, object: Record<string, unknown>): Record<string, unknown>;
+    /** Remove the proxy `gramlot.<name>` that `addProxy` created; `logic` removes the methods of the page logic. */
+    clearProxy(name: string): void;
+    /** The `{group, method}` of the path `gramlot.<proxy>.<method>` of a proxy that `addProxy` created. */
+    proxyMethod(name: string, node: SourceBagNode): {group: object; method: (...args: unknown[]) => unknown};
     publish(topic: {topic: string; server: true; pageId?: string}, payload?: Record<string, unknown>): Promise<'ok'>;
     publish(topic: Publication, payload?: Record<string, unknown>): void | Promise<'ok'>;
     /** Subscribe to a local page topic, synchronously in registration order. */
