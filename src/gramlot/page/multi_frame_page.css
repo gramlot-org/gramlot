@@ -1,0 +1,4 @@
+/* MultiFramePage (multi_frame_page.py): the container of the frames without its tabs. */
+.gramlot-multiframe-no-tabs {
+    --gramlot-tab-strip-display: none;
+}

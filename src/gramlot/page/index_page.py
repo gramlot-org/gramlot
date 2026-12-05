@@ -2,20 +2,7 @@
 
 from genro_bag import Bag
 from .base import source
-from .frame_page import FramePage
-
-# Built-in texts by language of the page locale; English when the language has none.
-TEXTS = {
-    "en": {"navigation": "Navigation", "settings": "Settings", "tools": "Application tools",
-           "appearance": "Theme", "palette": "Colors", "theme": "Color mode",
-           "palettes": "default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue",
-           "themes": "auto:System,light:Light,dark:Dark"},
-    "it": {"navigation": "Navigazione", "settings": "Impostazioni", "tools": "Strumenti dell'applicazione",
-           "appearance": "Tema", "palette": "Colori", "theme": "Modalità colore",
-           "palettes": "default:Predefiniti del tema,compact:Blu e ardesia,mimi:Salvia e verde,joanna:Grigio caldo e blu",
-           "themes": "auto:Sistema,light:Chiaro,dark:Scuro"},
-}
-
+from .frame_page import TEXTS, FramePage
 
 class IndexPage(FramePage):
     title = "Application"
@@ -25,16 +12,8 @@ class IndexPage(FramePage):
     navigation_selection = None
     logo_url = None
     sidebar_tools = ("navigation", "toolbar", "settings")
-    settings_id = None
     theme_group = None
     css = ("/themes/gramlot-index/theme.css",)
-
-    def _language(self):
-        language = (self.locale or "").split("-")[0].lower()
-        return language if language in TEXTS else "en"
-
-    def _texts(self):
-        return TEXTS[self._language()]
 
     def main(self, root):
         navigation = self.navigation
@@ -96,20 +75,6 @@ class IndexPage(FramePage):
             header.img(src=self.logo_url, alt="")
         header.h1(self.title)
         return header
-
-    def settings(self, pane):
-        fields = pane.formlet(columns=1, lbl_position="L", lbl_text_align="right",
-                              box_c_width="100%", gap="8px 12px")
-        prefix = self.settings_id or self.shell_id
-        texts = self._texts()
-        for name, label, choices in (
-            ("appearance", texts["appearance"], "base:Base,compact:Compact,mimi:Mimi,joanna:Joanna,mela:Mela"),
-            ("palette", texts["palette"], texts["palettes"]),
-            ("theme", texts["theme"], texts["themes"]),
-        ):
-            fields.filteringSelect(id=f"{prefix}-{name}", lbl=label, value=f"^.{name}", values=choices,
-                                   validate_notnull=True)
-        return fields
 
     def left(self, pane):
         pane.set_attr({"width": "240px", "splitter": True, "nodeId": f"{self.shell_id}Navigation",
