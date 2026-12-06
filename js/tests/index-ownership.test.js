@@ -1,4 +1,5 @@
 import {layoutWindow} from './helpers/layout-window.js';
+import {dragTabOut} from './helpers/drag-tab-out.js';
 import inputs from '../src/components/inputs.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -122,7 +123,7 @@ for (const language of ['Python', 'JavaScript']) test(`${language} IndexPages ow
     const tabs = renderer.records.get(outer).element;
     const firstTab = tabs.shadowRoot.querySelector('[role=tab][aria-selected=true]');
     assert.equal(firstTab.textContent, 'one');
-    firstTab.dispatchEvent(new window.KeyboardEvent('keydown', {key:'Enter', shiftKey:true}));
+    dragTabOut(window, firstTab);
     await settle();
     assert.ok(tabs.shadowRoot.querySelector('dialog[open]'));
     assert.equal(outer.value.getNode('one'), firstPanel);

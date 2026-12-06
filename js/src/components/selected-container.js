@@ -404,11 +404,6 @@ export const TabContainer = defineComponent({
                             pointerId = null;
                             return;
                         }
-                        if (event.key === 'Enter' && event.shiftKey && root.hasAttribute('data-detachable')) {
-                            event.preventDefault();
-                            this.detachPanel(record);
-                            return;
-                        }
                         if (event.key === 'Delete') { event.preventDefault(); this.closePanel(record); this.#focusAfterClose(); return; }
                         const vertical = ['left','right'].includes(this.parameters.tabPosition);
                         const previous = vertical ? 'ArrowUp' : 'ArrowLeft', nextKey = vertical ? 'ArrowDown' : 'ArrowRight';
@@ -434,13 +429,7 @@ export const TabContainer = defineComponent({
                 entry.caption.style.color = record.config.caption_color ?? '';
                 if (record.config.tab_align === 'end') entry.root.dataset.tabAlign = 'end';
                 else delete entry.root.dataset.tabAlign;
-                if (entry.root.hasAttribute('data-detachable')) {
-                    entry.button.title = `${caption} · Drag out or press Shift+Enter to detach`;
-                    entry.button.setAttribute('aria-keyshortcuts', 'Shift+Enter');
-                } else {
-                    entry.button.title = caption;
-                    entry.button.removeAttribute('aria-keyshortcuts');
-                }
+                entry.button.title = entry.root.hasAttribute('data-detachable') ? `${caption} · Drag out to detach` : caption;
                 renderIcon(this, entry.icon, record.config.icon);
                 entry.icon.style.cssText = projectIconAttributes(record.config, {style:entry.icon.style.cssText}, this.ownerDocument).style;
                 entry.badge.textContent = record.config.badge ?? '';
