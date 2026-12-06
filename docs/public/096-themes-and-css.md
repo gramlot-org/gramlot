@@ -103,8 +103,8 @@ option (`cssTheme` in JavaScript) or none with `False`. A page replaces it with
 `css_theme = "<name>"`, or loads none with `css_theme = False`. `Page.css` lists
 the stylesheets loaded after the theme: overlays such as Compact and application
 CSS. A page that still lists Base in `Page.css` loads it once. There is no
-`root.css()` API. `css_requires` names resources in a resource host; it is not a
-replacement for stylesheet URLs in the current file servers.
+`root.css()` API. `css_requires` names CSS files beside the class that declares them
+([Classes and server adapters](090-classes-and-hosts.md#gc-090-030)); `Page.css` holds stylesheet URLs.
 
 The core ships one complete theme, Base. Compact, mimi, joanna and Mela are overlays:
 load them with `Page.css`, after Base.

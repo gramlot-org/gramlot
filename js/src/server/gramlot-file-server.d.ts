@@ -16,10 +16,14 @@ export interface GramlotFileServerOptions extends GramlotServerOptions {
     reload?: boolean | null;
 }
 
+/** The URL prefix of a required file outside the pages folder. */
+export const REQUIRES_URL: string;
+
 /**
  * Minimal reference `GramlotServer` on one pages folder, with APIs shared by Node.js and Bun. Page path
  * `foo`: the file page `foo.js` first, then the folder page `foo/foo.js`. Beside the page file:
- * `foo.css` and the page logic (the `Logic` export of the page module, or `foo_aux.js`).
+ * `foo.css` and the automatic JavaScript file that `Page.js_auto_requires` names (`foo_aux.js`).
+ * The files of `css_requires` and `js_requires` are beside the file of the class that declares them.
  */
 export class GramlotFileServer extends GramlotServer {
     /** Create a server on `pagesDir`. */
@@ -32,9 +36,15 @@ export class GramlotFileServer extends GramlotServer {
     locatePage(path: string): Promise<string>;
     /** Import the page module of `path` and return its `Page` export. */
     resolvePage(path: string): Promise<typeof Page>;
-    /** `Page.css` URLs as written, then the companion CSS and the page logic. */
+    /** `Page.css` URLs as written, then the requires of the classes of the page, then its automatic files. */
     resolveResources(path: string, PageClass: typeof Page): Promise<Resources>;
-    /** The file of a `.css` or `.js` URL path whose real path is a file below the pages folder, or null. */
+    /** The folder of the file of the class `owner`, from its own `static module_url`, or null. */
+    requireFolder(owner: typeof Page): string | null;
+    /** The URL of the file `<name><suffix>` beside the file of the class `owner`, which declares `name` in `field`. */
+    requireUrl(owner: typeof Page, name: string, suffix: string, field: string): Promise<string>;
+    /** The file of the URL path `/gramlot/requires/<class>/<name>.css` or `.js`, or null. */
+    requireFile(path: string): Promise<string | null>;
+    /** The file of a `.css` or `.js` URL path: the file of a require, or a file below the pages folder; else null. */
     companionFile(path: string): Promise<string | null>;
     /** Root-relative URL of a file below the pages folder; a file that leaves the folder raises. */
     url(filename: string): Promise<string>;

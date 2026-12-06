@@ -55,7 +55,7 @@ chooses another or `False` none; a page replaces it with `css_theme = "<name>"` 
 loads none with `css_theme = False`. `Page.css` = stylesheets after the theme
 (overlays, application CSS); a listed Base loads once. Base is the one complete core
 theme; Compact, mimi, joanna are overlays loaded with `Page.css`. No `root.css()`
-API. `css_requires` needs a resource host, unavailable in the current file servers.
+API. `css_requires` names CSS files beside the class that declares them (GC-090 030); `Page.css` holds stylesheet URLs.
 
 <a id="gc-096-010"></a>
 

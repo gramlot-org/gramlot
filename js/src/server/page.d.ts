@@ -76,6 +76,8 @@ export class Page extends Exposed {
     static css_requires: string;
     /** Comma-separated names of the JS resources of the page. */
     static js_requires: string;
+    /** The file of a class that declares `css_requires` or `js_requires`: `static module_url = import.meta.url`. */
+    static module_url?: string;
     /** The JavaScript file that the page loads without a declaration: `{page}` is the name of the page file. */
     static js_auto_requires: string;
     /** The builder class that authors the Source of the page. */

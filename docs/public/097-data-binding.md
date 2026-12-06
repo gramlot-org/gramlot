@@ -346,10 +346,10 @@ the methods.
 Named logic works under a Content Security Policy without `'unsafe-eval'`.
 [Classes and server adapters](090-classes-and-hosts.md#gc-090-030) describes
 resource lookup and file layout. With `GramlotFileServer`, which the current
-adapters and the gallery use, only the page logic exists (the `Logic` of the
-automatic JavaScript file), and its methods are the root group: `func='add'`. A dotted name
-such as `business.discount` needs a `js_requires` group, that is a `GramlotServer`
-with a resource system, which comes with genro-kajenn. Gallery lesson: *Named
+adapters and the gallery use, the page logic is the `Logic` of the
+automatic JavaScript file, and its methods are the root group: `func='add'`. A dotted name
+such as `business.discount` needs a `js_requires` group: the file `business.js`
+beside the class that declares the name. Gallery lesson: *Named
 logic*.
 
 The same method name registered twice in the same group: the last registration
@@ -745,10 +745,10 @@ Intended differences:
 - R3: a Gramlot button calls `stopPropagation` but not `preventDefault`, and gets
   `type="button"` when the author wrote none. Legacy called both and set no
   type (section 075).
-- `css_requires` and `js_requires` need a `GramlotServer` with a resource system,
-  which comes with genro-kajenn, part of Genro, the framework that succeeds GenroPy
-  (built on Kajenn, Gramlot and Asqueel); `GramlotFileServer` and the current
-  adapters raise an error for any name. When the same method name is registered
+- `css_requires` and `js_requires` name files beside the class that declares them.
+  There are no resource levels: they come with genro-kajenn, part of Genro, the
+  framework that succeeds GenroPy (built on Kajenn, Gramlot and Asqueel). A name
+  with no file is an error. When the same method name is registered
   twice in a group, the last registration wins.
 - `data(...)` is not a declaration: `root.data(...)` raises an error naming
   `dataSetter` and `html_data`; on other nodes `data` is the Data Bag property. The

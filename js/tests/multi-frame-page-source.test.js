@@ -3,7 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
 import {Bag, GramlotBuilder, MultiFramePage} from '../src/index.js';
+import {GramlotFileServer} from '../src/server/index.js';
 import layout from '../src/components/layout.js';
 import tree from '../src/components/tree.js';
 import inputs from '../src/components/inputs.js';
@@ -102,5 +106,36 @@ test('the class says its file and the browser files beside it are the files of t
         const python = readFileSync(new URL(`../../src/gramlot/page/multi_frame_page.${suffix}`, import.meta.url));
         const javascript = readFileSync(new URL(`multi_frame_page.${suffix}`, MultiFramePage.module_url));
         assert.ok(python.equals(javascript), `multi_frame_page.${suffix}`);
+    }
+});
+
+// Mirror of test_the_files_of_the_class_are_beside_it_and_the_server_serves_them in tests/test_multi_frame_page.py.
+// The URL has the name of the class in place of the name of the Python module (amendment 11.131).
+test('the files of the class are beside it and the server serves them', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'gramlot-multiframe-js-'));
+    try {
+        await writeFile(join(root, 'package.json'), '{"type":"module"}');
+        await writeFile(join(root, 'index.js'),
+            `import {MultiFramePage} from ${JSON.stringify(new URL('../src/server/page.js', import.meta.url).href)};
+export class Page extends MultiFramePage {
+    menubar(bar) {
+        this.openframe(bar, {caption: 'One', icon: 'play', url: '/one/'});
+        this.opensettings(bar);
+    }
+}
+`);
+        const server = new GramlotFileServer(root);
+        const {html} = await server.openPage('/');
+        const resources = JSON.parse(html.match(/"resources":(\{.*?\})\}\)/s)[1]);
+        const folder = '/gramlot/requires/MultiFramePage';
+        assert.deepEqual(resources.js, [{url: `${folder}/multi_frame_page.js`, group: 'multi_frame_page'}]);
+        assert.equal(resources.css.at(-1), `${folder}/multi_frame_page.css`);
+        for (const suffix of ['js', 'css']) {
+            const served = await server.companionFile(`${folder}/multi_frame_page.${suffix}`);
+            const beside = readFileSync(new URL(`../src/server/multi_frame_page.${suffix}`, import.meta.url));
+            assert.ok(readFileSync(served).equals(beside), suffix);
+        }
+    } finally {
+        await rm(root, {recursive: true, force: true});
     }
 });

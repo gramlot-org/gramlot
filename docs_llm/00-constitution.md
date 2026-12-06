@@ -6159,3 +6159,33 @@ owner did not decide these items one by one.
 3. `MultiFramePage` exists in JavaScript. Its browser files
    `multi_frame_page.js` and `multi_frame_page.css` are byte copies of the
    files beside the Python class. A test compares them.
+
+### Amendment 11.131 — The URL of a required file in JavaScript — 2026-12-06
+
+Owner decision of 2026-12-06. Question: which URL does a required file outside
+the pages folder have in JavaScript? Answer: "Nome della classe". The other
+choices were a name that the class declares (`static module_name`, the same URL
+as Python) and a code computed from the address of the file.
+
+1. In JavaScript a required file outside the pages folder has the URL
+   `/gramlot/requires/<class>/<name>`, with the name of the class that declares
+   the name. Example: `/gramlot/requires/MultiFramePage/multi_frame_page.js`.
+2. The URL is not the URL of Python, which has the name of the Python module
+   (amendment 11.115 item 5). As for Python, this is the form of the trial: the
+   final form comes with the resource system on Kajenn.
+3. Two classes with the same name in two files that declare requires outside
+   the pages folder give an error.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+4. The JavaScript file server has the requires of the Python file server:
+   `resolveResources`, `requireFolder`, `requireUrl`, `requireFile` and
+   `REQUIRES_URL` are the translations of `resolve_resources`,
+   `require_folder`, `require_url`, `require_file` and `REQUIRES_URL`.
+5. The class that declares a require has its own `module_url`. A subclass
+   that declares requires has its own line: the line of a base class does not
+   count. A missing line gives `InvalidResourceName`.
+6. The JavaScript server answers the URL of a required file after it opened a
+   page of the class in the same process. Python finds the class in
+   `sys.modules`; JavaScript has no such list.

@@ -121,9 +121,9 @@ JavaScript pages must extend `Page` in hosted and standalone execution.
 `Page.css` is a list of stylesheet URLs, in Python and JavaScript, for every server.
 Standalone loads them before starting the Page and releases its stylesheet links on
 disposal. Pages also declare `css_requires` and `js_requires` as comma-separated
-strings of resource names; only a `GramlotServer` with a resource system interprets
-them. `GramlotFileServer` and the current adapters have none and raise an error for
-any name; the resource system comes with genro-kajenn, part of Genro, the framework
+strings of names. `GramlotFileServer` and the current adapters load the file of
+each name from beside the class that declares it. Resource levels come with
+genro-kajenn, part of Genro, the framework
 that succeeds GenroPy (built on Kajenn, Gramlot and Asqueel) (section 030).
 
 Rendering requires `SourceBag` and `SourceBagNode`, associated with their builder.
@@ -612,11 +612,29 @@ JavaScript URL declared with two different groups is an error.
 
 **Resource fields.** Python pages declare `css_requires = ""` and
 `js_requires = ""`; JavaScript pages declare `static css_requires = ''` and
-`static js_requires = ''`. The names are interpreted only by a `GramlotServer` with a
-resource system, which comes with genro-kajenn, part of Genro, the framework that
-succeeds GenroPy (built on Kajenn, Gramlot and Asqueel). `GramlotFileServer` and
-the current adapters have none: on `GramlotFileServer` a name in either field raises
-`InvalidResourceName` ("requires need a GramlotServer with a resource system"). The core
+`static js_requires = ''`. A name is a file without its extension: `<name>.css`
+for `css_requires`, `<name>.js` for `js_requires`. `GramlotFileServer` loads the
+files in the bootstrap:
+
+- The file of a name is beside the file of the class that declares it. A base
+  class outside the pages folder keeps its files beside itself.
+- A Python class needs no more. A JavaScript class that declares requires says its
+  file in one line: `static module_url = import.meta.url;`. Without the line the
+  name raises `InvalidResourceName`.
+- The files of the base classes load first, then the files of the page class,
+  then the automatic files of the page.
+- A JavaScript file of `js_requires` is code that runs when the page starts. Its
+  `Logic` export, when it has one, fills the logic group of its name.
+- A name with no file raises `InvalidResourceName`, before the page is registered.
+- A file below the pages folder has its URL there. Any other file has the URL
+  `/gramlot/requires/<module>/<name>`: `<module>` is the name of the Python module
+  of the class, or the name of the JavaScript class. Two JavaScript classes with
+  the same name in two files raise `InvalidResourceName`. The server answers only
+  the names that a class declares.
+
+There are no resource levels (package, site, custom): they come with genro-kajenn,
+part of Genro, the framework that succeeds GenroPy (built on Kajenn, Gramlot and
+Asqueel). The core
 parses both fields with the same rules in both languages:
 
 - an empty or missing field declares no resource;

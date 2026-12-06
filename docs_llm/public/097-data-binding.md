@@ -166,8 +166,8 @@ resource at several levels fills one group from generic to specific; specific wi
 Errors: explicit `Logic` constructor; method named `page` or like a child group;
 missing name (never an inline fallback). State lives on group or page. Works
 without `'unsafe-eval'`. Lookup/layout: [GC-090 030](090-classes-and-hosts.md#gc-090-030). With
-`GramlotFileServer` (current adapters, gallery) only the page logic exists, as the root group (`func='add'`); a dotted
-name (`business.discount`) needs a `js_requires` group (a `GramlotServer` with a resource system, genro-kajenn).
+`GramlotFileServer` (current adapters, gallery) the page logic is the root group (`func='add'`); a dotted
+name (`business.discount`) needs a `js_requires` group: the file `business.js` beside the class that declares the name.
 The same method name registered twice in a group: the last registration wins; the
 page logic registers after `js_requires`. Gallery lesson: *Named logic*.
 
@@ -404,7 +404,7 @@ Intentional differences: `dataSetter` replaces `data`, no alias; R1 applies
 attributes on null (legacy skipped the whole write); all branch `dataSetter` before
 DOM (legacy: node and direct children); no `?attr` in `destination_path`/`result_path`;
 R3: `stopPropagation` without `preventDefault` plus `type="button"` (legacy: both calls, no type; section 075);
-`css_requires`/`js_requires` need a `GramlotServer` with a resource system (genro-kajenn, part of Genro, the GenroPy successor built on Kajenn, Gramlot and Asqueel), `GramlotFileServer` and current adapters error on any name, last registration of a method name wins; `name:media`
+`css_requires`/`js_requires` name files beside the class that declares them (no resource levels: they come with genro-kajenn, part of Genro, the GenroPy successor built on Kajenn, Gramlot and Asqueel), a name with no file is an error, last registration of a method name wins; `name:media`
 error; `data(...)` is no declaration (`root.data` raises, on other nodes `data` is the Data Bag property), `html_data(...)` is the HTML5 element; controller/`action`/`fire` combinations are errors (legacy chained them and
 also ran the nested controller); no datapath aliases; methods instead of `domNode`/`sourceNode` properties; Source `script` is the HTML5
 element, without `dojo.eval`; macros only via the deprecated preprocessor.
