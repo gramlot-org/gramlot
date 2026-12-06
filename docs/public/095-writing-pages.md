@@ -652,7 +652,8 @@ The inherited `panel(pane, node)` calls `self.openframe(pane, caption, url)`.
 index page in its own `_gramlot.settings`
 ([Data binding §175](097-data-binding.md#gc-095-175)). The other keywords of
 `openframe` are attributes of the iframe. A `url` that is not a nonempty string raises
-`ValueError`. Override `panel` only when your application needs a different Source
+`ValueError`. The JavaScript method is `openframe(pane, {caption, url, ...attributes})`;
+it throws `TypeError`. Override `panel` only when your application needs a different Source
 composition; for example:
 
 ```python

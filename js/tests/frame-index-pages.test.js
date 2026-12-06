@@ -20,6 +20,37 @@ test('FramePage creates only implemented regions, including inherited hooks', ()
     assert.equal(regions[1].getAttr('drawer'), 'close');
 });
 
+// Mirror of test_openframe_adds_the_frame_of_a_page_with_the_settings in tests/test_installable_index.py.
+test('openframe adds the frame of a page with the settings', () => {
+    class Root extends IndexPage { static navigation = new Bag(); }
+    const b = new GramlotBuilder();
+    new Root().openframe(b.root, {caption: 'One', url: '/one', id: 'one-frame'});
+    const frame = b.source.getNodes()[0];
+    assert.deepEqual([frame.getAttr('src'), frame.getAttr('title'), frame.getAttr('id')], ['/one', 'One', 'one-frame']);
+    assert.equal(frame.getAttr('copy_paths'), '_gramlot.settings');
+    assert.throws(() => new Root().openframe(b.root, {caption: 'One'}),
+        {name: 'TypeError', message: 'IndexPage.openframe needs the url of the page'});
+});
+
+test('the panel of a selected node is a frame of openframe', () => {
+    class Root extends IndexPage { static navigation = new Bag(); }
+    const selection = new Bag();
+    selection.setItem('one', null, {url: '/one', title: 'One'});
+    const b = new GramlotBuilder();
+    new Root().index_panel(b.root, {selection});
+    assert.equal(b.source.getNodes()[0].getAttr('src'), '/one');
+    assert.equal(b.source.getNodes()[0].getAttr('copy_paths'), '_gramlot.settings');
+});
+
+test('FramePage writes the fields of the settings that every page has', () => {
+    class App extends FramePage { static settingsId = 'app'; static locale = 'it-IT'; }
+    const b = new GramlotBuilder(null, {collections: [layout, inputs]});
+    new App().settings(b.root);
+    const fields = ['appearance', 'palette', 'theme'].map(name => b.source.getNodeByAttr('id', `app-${name}`));
+    assert.deepEqual(fields.map(node => node.nodeTag), ['filteringSelect', 'filteringSelect', 'filteringSelect']);
+    assert.deepEqual(fields.map(node => node.getAttr('lbl')), ['Tema', 'Colori', 'Modalità colore']);
+});
+
 function fixture(t, createEntry) {
     const window = new JSDOM('<main id="gramlot-root"></main>', {url:'https://index.test/'}).window;
     layoutWindow(window);
