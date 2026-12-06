@@ -6015,3 +6015,41 @@ owner did not decide these items one by one.
    `gramlot-index-search`. Its placeholder is the text `search` of the page
    language.
 5. No class attribute removes the field.
+
+<a id="gc-000-amendment-11-126"></a>
+
+### Amendment 11.126 — `application` and `storage` on the five Python adapters — 2026-12-06
+
+Owner decisions of 2026-12-06 ("per i py seerver sara fondamentale fare un
+controllo che vadano anche gli altri python oltre kayenn"; "Gallery
+completa"; "oggetto leggerissimo"; "sinmo ano servoni  nodibasta cye rima0ppi
+un file con read e write open e cose"; "per remote edit deve fare anche
+write"). It replaces item 4 of amendment 11.117.
+
+1. The work of the new gallery is checked on the five adapters of
+   gramlot-py-server: Uvicorn, Django, Flask, FastAPI and Kajenn.
+2. The complete gallery works on the five adapters: the tree, the
+   explanation and the code. The alternative was the lessons alone.
+3. Each adapter is the `application` of its pages and has `storage`.
+4. On Uvicorn, Django, Flask and FastAPI the storage is a very light object
+   of gramlot-py-server. gramlot-py-server gets no new dependency. The
+   alternative was `genro-storage`. Kajenn keeps the storage of its server.
+5. The object has no class for a node. It gives a file that reads, writes
+   and opens. The fourth quotation above has typing errors. The work read it
+   as this item. The owner did not correct that reading.
+6. The object writes a file. The remote edit of a gallery needs it.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+7. The class is `gramlot_py_server.storage.Storage`. Its methods have the
+   names of the Kajenn storage: `add_mount`, `has_mount` and `node`.
+8. `node("<mount>:<path>")` returns a `pathlib.Path` of the standard
+   library.
+9. The object has only local folders. Another `protocol` gives an error. A
+   path outside the folder of the mount gives an error. A mount that the
+   object does not have gives an error.
+10. Item 3 of amendment 11.117 stays: a page on a host without an
+    application gets an error from `self.storage`.
+11. The server keeps a weak reference to its application. The server does
+    not keep its application alive.

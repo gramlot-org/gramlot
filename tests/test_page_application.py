@@ -1,4 +1,5 @@
 """The page reaches the application that serves it: ``application`` and ``storage``."""
+import gc
 import json
 import unittest
 
@@ -53,6 +54,17 @@ class PageApplicationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await call(server, opened.page_id, "same_application"))["value"], True)
         self.assertEqual((await call(server, opened.page_id, "read", path="lessons:a.txt"))["value"],
                          "node of lessons:a.txt")
+
+    async def test_the_server_does_not_keep_its_application_alive(self):
+        server = MemoryServer()
+        application = Application()
+        server.application = application
+        self.assertIs(server.application, application)
+        del application
+        gc.collect()
+        self.assertIsNone(server.application)
+        server.application = None
+        self.assertIsNone(server.application)
 
     async def test_storage_without_an_application_is_an_error(self):
         server = MemoryServer()

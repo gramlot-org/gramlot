@@ -15,6 +15,7 @@ import math
 import secrets
 import time
 import traceback
+import weakref
 from dataclasses import dataclass
 from uuid import uuid4
 from genro_bag import Bag
@@ -171,7 +172,6 @@ class GramlotServer:
         from threading import RLock
         self._shared_stores_lock = RLock()
         self._database_access = None
-        # The object that gives the pages the API of the application (``storage``); the adapter sets it.
         self.application = None
         self._page_channels = {}
         self._terminals = {}
@@ -185,6 +185,18 @@ class GramlotServer:
         self.css_theme = css_theme
         self.library_source = library_source
         self.libraries = json.loads(LIBRARIES.read_text(encoding="utf-8"))
+
+    @property
+    def application(self):
+        """The object that gives the pages the API of the application (``storage``), or ``None``.
+
+        The adapter sets it. The server keeps a weak reference to it: the server does not keep its
+        application alive."""
+        return None if self._application is None else self._application()
+
+    @application.setter
+    def application(self, value):
+        self._application = None if value is None else weakref.ref(value)
 
     @property
     def library_origins(self):
