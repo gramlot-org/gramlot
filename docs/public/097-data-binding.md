@@ -957,3 +957,114 @@ responses page-local. `ChatPageStore.conversation_messages(chat_id)` selects the
 authoritative message Bag and `conversation_authors()` supplies the user and
 responder labels. Serialize processing in the shared store's lock. Reset semantics
 and application authorization remain the application's responsibility.
+
+
+<a id="gc-095-175"></a>
+
+## 175 · Data of another page: `dataSubscriber`, `publish_paths` and `copy_paths`
+
+A page can receive the changes of a Data path of another page of its family: its
+parent page or one of its child pages. The changes go through the frame connection
+of [Writing pages §115](095-writing-pages.md#gc-095-115). No server and no WebSocket
+are necessary. `dataBinder` (§160) is a different element: it binds a branch to a store.
+
+### The element `dataSubscriber`
+
+`dataSubscriber` writes in `destination_path` the value and the attributes of the
+path `ext_path` of another page. The changes go one way: from the other page to
+this page.
+
+```python
+pane.dataSubscriber(".labels", "shared.labels", parent=True)
+pane.dataSubscriber(".record", "form.record", iframe="detail")
+pane.dataSubscriber(".any", "shared.any", iframe="*")
+pane.dataSubscriber(".one", "shared.one", pageId=child_page_id)
+```
+
+```javascript
+pane.dataSubscriber({destination_path: '.labels', ext_path: 'shared.labels', parent: true});
+pane.dataSubscriber({destination_path: '.record', ext_path: 'form.record', iframe: 'detail'});
+pane.dataSubscriber({destination_path: '.any', ext_path: 'shared.any', iframe: '*'});
+pane.dataSubscriber({destination_path: '.one', ext_path: 'shared.one', pageId: childPageId});
+```
+
+One attribute names the other page. An element without one of them is an error.
+
+| Attribute | Page |
+| --- | --- |
+| `parent=True` | The parent page: the page of the frame parent or of the opener. |
+| `iframe="detail"` | The page in the iframe with that HTML id. JavaScript code can give the Source node of the iframe. |
+| `iframe="*"` | Each child page. |
+| `pageId` | The child page with that page id. |
+
+The two paths have different rules:
+
+- `ext_path` is a literal absolute path of the Data of the other page. A relative
+  path, an attribute suffix (`?name`) and a `#` reference are errors.
+- `destination_path` is a path of the Data of this page. It can be relative to the
+  `datapath` of the node. An attribute suffix is an error.
+
+The page receives the current value of `ext_path` when the two pages connect. A
+path with no value sends nothing until its first value. An element made after the
+connection receives the current value too. A change below `ext_path` goes to the
+same relative path below `destination_path`. A deletion removes the node.
+
+### `publish_paths` and `copy_paths` of an iframe
+
+The parent page can name the paths that the page in an iframe receives. Two
+attributes of `iframe` do this:
+
+- `publish_paths`: the parent page sends the changes of these paths. The page in
+  the iframe writes nothing: its subscribers of `ext_data_change` receive the records.
+- `copy_paths`: the parent page sends the changes of these paths. The page in the
+  iframe writes each change at the same path of its Data. It needs no declaration.
+
+```python
+pane.iframe(src="/detail/", id="detail",
+            publish_paths="shared.a, shared.b", copy_paths="app.settings")
+```
+
+```javascript
+pane.iframe({src: '/detail/', id: 'detail',
+             publish_paths: 'shared.a, shared.b', copy_paths: 'app.settings'});
+```
+
+Each value is one string of literal absolute paths, separated by commas. A list
+is an error. Gramlot reads the two attributes when the page in the iframe connects.
+They are not attributes of the HTML element. When a component opens the page of an
+iframe in a browser window, that window receives the paths of the iframe.
+
+### The record and the topic `ext_data_change`
+
+Each change is one publication of the topic `ext_data_change`. Its payload is the
+record of the change:
+
+| Field | Value |
+| --- | --- |
+| `path` | The path of the change in the page that sends it. |
+| `evt` | `ins`, `upd_value`, `upd_value_attr`, `upd_attrs` or `del`. |
+| `value` | The value of the node. |
+| `attr` | The attributes of the node. |
+| `index` | The position of the node when the change gives it, otherwise `null`. |
+
+A page can subscribe to the topic. The subscriber receives the record, and reads
+the page that sent it in `metadata.pageId`. Gramlot writes the record in the Data
+before the subscribers run.
+
+```javascript
+gramlot.subscribe('ext_data_change', (record, metadata) => {
+    console.log(metadata.pageId, record.path, record.evt, record.value);
+});
+```
+
+These rules apply to each record:
+
+- One change gives one record for each page, also when the page receives more than
+  one path that contains the change. The record has the outermost of these paths,
+  or the path of the change below it.
+- A record of a path above an `ext_path` or above a copy path has the whole branch.
+  The page writes the part at its own path. When the branch has no value at that
+  path, the page removes its local value.
+- A change that a page receives from another page does not go back to that page.
+- `dataSubscriber` and `copy_paths` need pages of the same origin.
+- Values travel as TYTX text.
