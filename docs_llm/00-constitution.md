@@ -6138,3 +6138,24 @@ owner did not decide these items one by one.
    page file included. This amendment does not change it.
 6. A Python page and a JavaScript page with the same name share `foo_aux.js`
    when the Python class has `js_auto_requires = "{page}_aux"`.
+
+### Amendment 11.130 — The file of a JavaScript class that declares requires — 2026-12-06
+
+Owner decision of 2026-12-06. Question: how does a JavaScript class say where
+its file is, for `js_requires` and `css_requires`? Answer: "Riga nella
+classe". The other choice was a call after the class,
+`GalleryPage.registerRequires(import.meta.url)`.
+
+1. A JavaScript page class that declares `css_requires` or `js_requires` has
+   the line `static module_url = import.meta.url;`. The files of its requires
+   are beside that file, as the files of a Python class are beside its Python
+   file (amendment 11.115 item 4).
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+2. The name `module_url` was a proposal in the question. The owner did not
+   comment on the name.
+3. `MultiFramePage` exists in JavaScript. Its browser files
+   `multi_frame_page.js` and `multi_frame_page.css` are byte copies of the
+   files beside the Python class. A test compares them.

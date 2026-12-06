@@ -36,6 +36,7 @@ export {InOut} from './inout.js';
 export type {BeaconNavigator, DomDocument, DomElement, DomEvent, DomFragment, DomNode, DomWindow} from './dom.d.ts';
 
 export {IndexPage} from "./server/index-page.js";
+export {MultiFramePage} from "./server/multi-frame-page.js";
 export {IndexLogic, mountIndexPage} from "./index-page-runtime.js";
 
 export {parseDateExpression} from '@genrojs/toolbox';

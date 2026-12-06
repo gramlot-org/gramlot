@@ -33,6 +33,7 @@ export {RpcError} from './handlers/rpc-handler.js';
 export {InOut} from './inout.js';
 
 export {IndexPage} from './server/index-page.js';
+export {MultiFramePage} from './server/multi-frame-page.js';
 export {IndexLogic, mountIndexPage} from './index-page-runtime.js';
 export {NavigationResolver} from './navigation-resolver.js';
 
