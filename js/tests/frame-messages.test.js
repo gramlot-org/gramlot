@@ -294,8 +294,8 @@ test('a page writes at the same path the records that its parent page sends with
     const from = (source, name, message) => window.dispatchEvent(new window.MessageEvent('message', {source,
         origin: 'https://parent.test',
         data: {type: 'gramlot:message', session: name, ready: true, channels: CHANNELS, pageId: name, recipient: session, ...message}}));
-    const change = (payload, copy = true) => from(outer, 'parent-session', {kind: 'message', channel: 'publish',
-        wire: toTytx({topic: 'ext_data_change', payload, ...(copy ? {copy: true} : {})})});
+    const change = (payload, copy = ['_gramlot.settings']) => from(outer, 'parent-session', {kind: 'message', channel: 'publish',
+        wire: toTytx({topic: 'ext_data_change', payload, ...(copy ? {copy} : {})})});
     // A page with no dataSubscriber registers nothing in its parent page.
     from(outer, 'parent-session', {kind: 'hello'});
     from(outer, 'parent-session', {kind: 'ready'});
@@ -307,16 +307,16 @@ test('a page writes at the same path the records that its parent page sends with
     change({path: '_gramlot.settings.touchMode', evt: 'ins', value: 'on', attr: {}, index: null});
     assert.deepEqual(seen, [{path: '_gramlot.settings.touchMode', pageId: 'parent-session', value: 'on'}]);
     // A record with no copy goes to the subscribers only: the Data does not change.
-    change({path: 'shared.value', evt: 'ins', value: 1, attr: {}, index: null}, false);
+    change({path: 'shared.value', evt: 'ins', value: 1, attr: {}, index: null}, null);
     assert.deepEqual(seen.at(-1), {path: 'shared.value', pageId: 'parent-session', value: null});
     // The page in the iframe with copy_paths receives the current value, then the records that came from
     // the parent page, with copy. The records do not go back to the parent page.
     from(frame.contentWindow, 'child-session', {kind: 'hello'});
     assert.deepEqual(published(toChild).map(({topic, copy, payload}) => [topic, copy, payload.path, payload.value.getItem('touchMode')]),
-        [['ext_data_change', true, '_gramlot.settings', 'on']]);
+        [['ext_data_change', ['_gramlot.settings'], '_gramlot.settings', 'on']]);
     change({path: '_gramlot.settings.touchMode', evt: 'upd_attrs', value: 'on', attr: {caption: 'Touch'}, index: null});
     assert.equal(app.data.getNode('_gramlot.settings.touchMode').getAttr('caption'), 'Touch');
-    assert.deepEqual(published(toChild).at(-1), {topic: 'ext_data_change', copy: true,
+    assert.deepEqual(published(toChild).at(-1), {topic: 'ext_data_change', copy: ['_gramlot.settings'],
         payload: {path: '_gramlot.settings.touchMode', evt: 'upd_attrs', value: 'on', attr: {caption: 'Touch'}, index: null}});
     change({path: '_gramlot.settings.touchMode', evt: 'del', value: null, attr: {}, index: null});
     assert.equal(app.data.getNode('_gramlot.settings.touchMode'), null);
@@ -354,17 +354,96 @@ test('publish_paths and copy_paths of an iframe send the paths to the page in th
     other.receive({kind: 'hello'}); other.receive({kind: 'ready'});
     // The page in the frame receives the current value of each path that has a value; copy marks copy_paths.
     assert.deepEqual(published(child.sent).map(({topic, copy, payload}) => [topic, copy, payload.path]),
-        [['ext_data_change', undefined, 'shared.a'], ['ext_data_change', true, '_gramlot.settings']]);
+        [['ext_data_change', undefined, 'shared.a'], ['ext_data_change', ['_gramlot.settings'], '_gramlot.settings']]);
     assert.equal(published(child.sent)[1].payload.value.getItem('lbl_position'), 'TC');
     // Each change goes to the page in the frame; an iframe with no paths receives nothing.
     app.data.setItem('shared.b', 2);
     assert.deepEqual(published(child.sent).at(-1), {topic: 'ext_data_change',
         payload: {path: 'shared.b', evt: 'ins', value: 2, attr: {}, index: 1}});
     app.data.setItem('_gramlot.settings.lbl_position', 'L');
-    assert.deepEqual(published(child.sent).at(-1), {topic: 'ext_data_change', copy: true,
+    assert.deepEqual(published(child.sent).at(-1), {topic: 'ext_data_change', copy: ['_gramlot.settings'],
         payload: {path: '_gramlot.settings.lbl_position', evt: 'upd_value', value: 'L', attr: {}, index: null}});
     assert.deepEqual(published(other.sent), []);
     app.dispose(); window.close();
+});
+
+test('one change gives one record to a page that receives more than one path with the change', () => {
+    const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
+    const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
+    const builder = new GramlotBuilder();
+    builder.root.iframe({id: 'child', srcdoc: '', publish_paths: 'shared', copy_paths: 'shared.inner,_gramlot.settings'});
+    app.src.startSource(builder.source);
+    app.data.setItem('shared.inner.x', 1);
+    app.data.setItem('shared.other', 2);
+    app.data.setItem('_gramlot.settings.lbl_position', 'TC');
+    const frame = window.document.getElementById('child');
+    const sent = [];
+    frame.contentWindow.postMessage = message => sent.push({message});
+    const receive = message => window.dispatchEvent(new window.MessageEvent('message', {source: frame.contentWindow,
+        origin: 'https://parent.test', data: {type: 'gramlot:message', session: 'child-session', ready: true,
+            channels: CHANNELS, pageId: 'child-page', recipient: sent[0]?.message.session, ...message}}));
+    const register = path => receive({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'subscribe', path})});
+    const records = () => published(sent).map(({copy, payload}) => [payload.path, copy]);
+    receive({kind: 'hello'}); receive({kind: 'ready'});
+    // The connection sends one record for each outermost path; copy has the copy_paths paths at or below it.
+    assert.deepEqual(records(), [['shared', ['shared.inner']], ['_gramlot.settings', ['_gramlot.settings']]]);
+    // The page registers paths that it receives: the current value does not go a second time.
+    register('_gramlot.settings');
+    register('_gramlot.settings.lbl_position');
+    register('shared.inner');
+    assert.equal(records().length, 2);
+    // One change, one record, also with three paths of this page above the change.
+    app.data.setItem('_gramlot.settings.lbl_position', 'L');
+    assert.deepEqual(records().slice(2), [['_gramlot.settings.lbl_position', ['_gramlot.settings']]]);
+    app.data.setItem('shared.inner.x', 3);
+    assert.deepEqual(records().slice(3), [['shared.inner.x', ['shared.inner']]]);
+    app.data.setItem('shared.other', 4);
+    assert.deepEqual(records().slice(4), [['shared.other', undefined]]);
+    // The replacement of the branch above gives one record of the outermost path.
+    app.data.setItem('shared', new Bag({inner: new Bag({x: 5})}));
+    assert.deepEqual(records().slice(5), [['shared', ['shared.inner']]]);
+    // A path that the page does not receive yet sends its current value.
+    app.data.setItem('extra.value', 1);
+    register('extra');
+    assert.deepEqual(records().slice(6), [['extra', undefined]]);
+    app.dispose(); window.close();
+});
+
+test('a page writes the part of a record of a path above a dataSubscriber path or a copy path', () => {
+    const outer = new JSDOM('<iframe></iframe>', {url: 'https://parent.test/'}).window;
+    const window = outer.document.querySelector('iframe').contentWindow;
+    window.document.body.innerHTML = '<main></main>';
+    const toParent = [];
+    outer.postMessage = (message, origin) => toParent.push({message, origin});
+    const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
+    const builder = new GramlotBuilder();
+    builder.root.dataSubscriber({local_path: 'prefs.label', remote_path: '_gramlot.settings.lbl_position', parent: true});
+    app.src.startSource(builder.source);
+    const session = toParent[0].message.session;
+    const from = message => window.dispatchEvent(new window.MessageEvent('message', {source: outer,
+        origin: 'https://parent.test', data: {type: 'gramlot:message', session: 'parent-session', ready: true,
+            channels: CHANNELS, pageId: 'parent-page', recipient: session, ...message}}));
+    const change = (payload, copy) => from({kind: 'message', channel: 'publish',
+        wire: toTytx({topic: 'ext_data_change', payload, ...(copy ? {copy} : {})})});
+    from({kind: 'hello'}); from({kind: 'ready'});
+    const seen = [];
+    app.subscribe('ext_data_change', payload => seen.push(payload.path));
+    // One record of the whole branch: the copy at the same path and the part of the dataSubscriber.
+    change({path: '_gramlot.settings', evt: 'upd_value', value: new Bag({lbl_position: 'R', touchMode: 'on'}), attr: {}, index: null},
+        ['_gramlot.settings']);
+    assert.equal(app.data.getItem('_gramlot.settings.touchMode'), 'on');
+    assert.equal(app.data.getItem('prefs.label'), 'R');
+    assert.deepEqual(seen, ['_gramlot.settings']);
+    // The branch arrives without the value of the dataSubscriber: its local value goes away.
+    change({path: '_gramlot.settings', evt: 'upd_value', value: new Bag({touchMode: 'off'}), attr: {}, index: null},
+        ['_gramlot.settings']);
+    assert.equal(app.data.getNode('prefs.label'), null);
+    // A record above a copy path: the page writes the copy path only.
+    change({path: 'shared', evt: 'upd_value', value: new Bag({inner: new Bag({x: 1}), other: 2}), attr: {}, index: null},
+        ['shared.inner']);
+    assert.equal(app.data.getItem('shared.inner.x'), 1);
+    assert.equal(app.data.getNode('shared.other'), null);
+    app.dispose(); window.close(); outer.close();
 });
 
 test('dataSubscriber writes in its local path the changes of the remote path of the pages that it names', () => {

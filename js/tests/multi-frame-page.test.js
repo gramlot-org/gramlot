@@ -170,7 +170,7 @@ test('MultiFramePage: the settings go to the page of each frame with copy_paths'
     const published = () => sent.filter(message => message.channel === 'publish').map(message => fromTytx(message.wire));
     assert.equal(published().length, 1);
     assert.deepEqual({topic: published()[0].topic, copy: published()[0].copy, path: published()[0].payload.path},
-        {topic: 'ext_data_change', copy: true, path: '_gramlot.settings'});
+        {topic: 'ext_data_change', copy: ['_gramlot.settings'], path: '_gramlot.settings'});
     assert.equal(published()[0].payload.value.getItem('lbl_position'), 'TC');
     app.data.setItem('_gramlot.settings.lbl_position', 'L');
     assert.deepEqual(published().at(-1).payload,

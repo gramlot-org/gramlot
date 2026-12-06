@@ -96,7 +96,7 @@ export class FrameMessages {
     }
     /**
      * Send the publication to each connection of `peers`. `flags` go beside the payload: `all` sends the
-     * publication to all the pages below; `copy` makes a page write an `ext_data_change` record at the same path.
+     * publication to all the pages below; `copy` has the paths where a page writes an `ext_data_change` record.
      */
     publishTo(peers, topic, payload, flags = {}) {
         if (!peers.length) return;
@@ -237,7 +237,7 @@ export class FrameMessages {
                 if (typeof payload.topic !== 'string' || !payload.topic) return;
                 // A change of the Data of the other page is in the Data of this page before the subscribers run.
                 if (payload.topic === EXT_DATA_CHANGE) {
-                    this.#subscriptions.received(connection, payload.payload, payload.copy === true);
+                    this.#subscriptions.received(connection, payload.payload, payload.copy);
                 }
                 this.#app._subscriptions.publish(payload.topic, payload.payload, {pageId: connection.pageId});
                 // A publication for all the pages below goes on to the child pages of this page.
