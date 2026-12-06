@@ -5917,3 +5917,22 @@ in modo indipendente dire che lo fanno le gallery"; "L'application";
    does not export `GalleryApplication`: a lesson does not need Kajenn.
 3. The other rules of item 2 of 11.56 stay. The core does not depend on
    gramlot-examples or on any adapter.
+
+<a id="gc-000-amendment-11-122"></a>
+
+### Amendment 11.122 — The datapath of the user domain — 2026-12-06
+
+Owner decisions of 2026-12-06 ("uello che è nel dominio utente il datapath
+lo deve decidere l'utente , quello che mettono internamente i webcomponnt
+meglio finiscain gramlot"; "dal punto di vista dell galleru comunwu nell
+inspector non si vede").
+
+1. The user decides the datapath of what is in the user domain.
+2. The state that a web component keeps internally is below `_gramlot`. This
+   is `#WORKSPACE` of "Data and structure by address only" (2026-11-10).
+3. A page class that the user inherits is in the user domain. `IndexPage`
+   and `MultiFramePage` keep their state at the `datapath` of the page. The
+   user can change it in the page class. The defaults are `index` and
+   `multiframe`.
+4. The state of a page is in the Data of that page only. The page in a
+   frame does not see it: it receives only the paths of `copy_paths`.
