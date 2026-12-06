@@ -3538,6 +3538,45 @@ Issue gramlot-org/gramlot#184. The owner asked the editor frame model for the Ma
 - The engine keeps its ProseMirror view internal. The commands are the public API.
 - Toolbar configuration, owner 2026-12-02: “va bene la proposta, una sola barra con i gruppi”. The `toolbar` keyword of `htmlEditor` and `markdownEditor` is `True` (standard toolbar), `False` (no toolbar) or a list of entries: a group name, a command name or `-`. All entries go in the one bar `top.bar`, with one divider between a group and its neighbours. Group names: htmlEditor `history`, `format`, `lists`, `insert`, `tools`; markdownEditor `history`, `block`, `marks`, `lists`, `insert`. `editorToolbar` (`editor-toolbar.js`) and `editor_toolbar` (Python) compose the lines from an editor description (`HTML_EDITOR`, `MARKDOWN_EDITOR`) with `namespace`, `commands`, `groups`, `submenus` and `choices`. `*_EDITOR_GROUPS` hold the groups; `*_EDITOR_TOOLBAR` is the list of standard groups.
 
+<a id="gc-225-first-trial"></a>
+
+### Names of the first trial of the new galleries — 2026-12-06
+
+Issue gramlot-org/gramlot-py-server#47. The names below are in the code of the trial branch. They entered the code before this entry: this entry records them after the fact. Amendments 11.110–11.123 of the constitution hold the decisions.
+
+Names that the owner gave in words:
+
+- `gramlot.addProxy(name, object)` and `gramlot.clearProxy(name)`. Owner, 2026-12-05: “gramlot.addProxy('foo', fooobjcet)”, “se mettimao clearProxy possiamo fare sia override totale che incrementale”. The path of a method is `gramlot.foo.calcola` (amendment 11.116).
+- `gramlot.frameManager` is the proxy of `MultiFramePage`. Owner, 2026-12-06: “oppure opuo essere gramlot.frameManager.open”.
+- `MultiFramePage`, `menubar(self, bar)` and `openframe`. Owner, 2026-12-05: “class Page(MultiFramePage)”, “menubar”, “preferisco openframe” (amendment 11.120).
+- `main_wrapper(self, root)`. Owner, 2026-12-05: “ok main_wrapper, procedi”. It follows `mainWrapper` of GenroPy legacy (amendment 11.112).
+- `dataSubscriber`, `publish_paths` and `copy_paths`. Owner, 2026-12-06: “us adatasubscriber”, “publish e copy ?” (amendment 11.111).
+- `ext` names a thing of another page: `ext_path`, `ext_data_change`. `remote` names a thing of the server.
+- `GalleryApplication`, in gramlot-examples beside `GalleryPage` (amendment 11.121).
+
+Names that the session chose. Each one follows a name above or an existing convention:
+
+- `gramlot.proxyMethod(name, node)` gives `{group, method}` for an action path. It is a lower-camel-case method of `gramlot`, as `addProxy`.
+- `opensettings(self, bar)` follows `openframe`. `settings(self, pane)` is the page method of `FramePage` that writes the fields of the settings. `settings_id` follows `shell_id`.
+- `MultiFramePage` has the class attributes `shell_id`, `datapath`, `show_tabs` and `theme_group`. The defaults of the first two are `multiframe`.
+- The methods of `gramlot.frameManager` are `mount`, `open`, `frameSelected`, `toggleSettings` and `framesClass`.
+- The state of `MultiFramePage` is below the page `datapath`: `urls`, `opened`, `selected`, `active`, `settingsOpen`, `showTabs`, `themeGroup` and `framesClass` (amendment 11.122).
+- `js_auto_requires` follows `js_requires` and `css_requires`. `{page}` in its value is the name of the page file without the extension (amendment 11.115).
+- `/gramlot/requires/<module>/<name>` is the URL of a required file. It follows the `/gramlot/` prefix of the other URLs of the server. The Python constant is `REQUIRES_URL`.
+- `Page.application` and `Page.storage`. `storage` and `db` are reserved names of a page (amendment 11.117).
+- `dataSubscriber` has the parameters `destination_path`, `ext_path`, `parent`, `iframe`, `pageId` and `attr`. `destination_path` and `attr` have the names of `dataSetter` and `dataBinder`. `parent`, `iframe` and `pageId` have the names of the `publish` descriptor.
+- The record of `ext_data_change` is `{path, evt, value, attr, index}`, with the field names of the `DataBinder` change.
+- `iframe: '*'` in a `publish` descriptor names all the child pages, as in GenroPy legacy. The message between the pages has the field `all` (amendments 11.118 and 11.123).
+- `_gramlot.settings` holds the settings of the framework in the Data. `_gramlot.settings.lbl_position` follows the attribute `lbl_position` (amendment 11.114).
+- The proxy of `GalleryPage` in gramlot-examples is `gramlot.gallery`, with the method `setTouchMode`.
+
+Internal names, not for page authors:
+
+- JavaScript: `DataSubscriptions` (`data-subscriptions.js`), `DataSubscriber` (`binding/data-subscriber.js`), `EXT_DATA_CHANGE` and `FRAME_DATA_ATTRIBUTES`.
+- JavaScript, frames: `broadcast`, `publishTo` and `openWindow` in `frame-messages.js`; `openFrameWindow` in the context of a component (`view/html.js`); `openPanelWindow` and the parameter `separate` of `detachPanel` in `selected-container.js`.
+- JavaScript, logic: `addMethods` and `clearMethods` of `LogicRegistry`; `importFiles` of `PageBootstrap`.
+- Python: `FRAME_DATA_ATTRIBUTES` in `page/source.py`; `require_folder`, `require_url` and `require_file` of `GramlotFileServer`.
+
 Legacy parity runtime names — owner, 2026-11-07 (legacy parity): the Source node
 methods `watch(watchId, conditionCb, action, delay)`, `unwatch(watchId)` and
 `fireNode(runKwargs)` keep the legacy names and signatures (`gnrdomsource.js:179,
