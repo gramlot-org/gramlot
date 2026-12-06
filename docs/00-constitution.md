@@ -6185,3 +6185,20 @@ solo 2 gallery con solo un paio di esempi ciascuna").
 7. The first trial is Python only, with two galleries and four lessons.
    JavaScript and Rust translate the Python code after the trial. Until then
    the asymmetry of 11.47 item 11 is accepted for this code.
+
+<a id="gc-000-amendment-11-121"></a>
+
+### Amendment 11.121 — A gallery can depend on its Kajenn adapter — 2026-12-06
+
+Owner decisions of 2026-12-05 ("se vogliamo che le gllery posaano funzionare
+in modo indipendente dire che lo fanno le gallery"; "L'application";
+"gramlot-examples"; "GalleryApplication") and of 2026-12-06 ("Sì, emenda
+11.56"). It changes item 2 of amendment 11.56 for the galleries.
+
+1. `GalleryApplication`, the Kajenn application class of a gallery, is in
+   `gramlot-examples`, beside `GalleryPage`.
+2. `gramlot-examples` depends on the Kajenn adapter of gramlot-py-server
+   through an optional extra only. The package `gramlot_examples.gallery`
+   does not export `GalleryApplication`: a lesson does not need Kajenn.
+3. The other rules of item 2 of 11.56 stay. The core does not depend on
+   gramlot-examples or on any adapter.
