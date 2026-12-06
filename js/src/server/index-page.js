@@ -21,6 +21,8 @@ export class IndexPage extends FramePage {
     static datapath = 'index';
     static navigation = null;
     static navigationSelection = null;
+    // The URL of the page that fills the center while no page is open, as `index_url` of GenroPy legacy.
+    static indexUrl = null;
     static logoUrl = null;
     static sidebarTools = ['navigation', 'toolbar', 'settings'];
     static settingsId = null;
@@ -114,7 +116,18 @@ export class IndexPage extends FramePage {
             searchText: '^.navigationSearch'});
     }
     center(pane) {
-        pane.tabContainer({node_label: 'tabs', tabMode: 'tabBar', height: '100%', selectedPage: '^.active'});
+        const tabs = {};
+        const {indexUrl, shellId, title} = this.constructor;
+        if (indexUrl !== null) {
+            // The page of `indexUrl` has no tab. It gives its place to the tabs when a page opens.
+            pane.dataFormula({result_path: '.indexHidden', func: 'gramlot_index.indexHidden', active: '^.active', _init: true});
+            pane.dataFormula({result_path: '.tabsHidden', func: 'gramlot_index.indexTabsHidden', active: '^.active', _init: true});
+            // The attributes of `openframe` of the Python `IndexPage`.
+            pane.iframe({src: indexUrl, title, width: '100%', height: '100%', border: 0,
+                copy_paths: '_gramlot.settings', id: `${shellId}-index`, hidden: '^.indexHidden'});
+            tabs.hidden = '^.tabsHidden';
+        }
+        pane.tabContainer({node_label: 'tabs', tabMode: 'tabBar', height: '100%', selectedPage: '^.active', ...tabs});
     }
     behavior(shell) {
         shell.dataController({func: 'indexMount', _onStart: true});

@@ -136,3 +136,54 @@ test('the search field above the tree writes the search text of the tree', async
     const tree = f.app.dom.getBaseSourceNode(f.window.document.querySelector('gramlot-tree'));
     assert.equal(tree.getAttr('searchText'), '^.navigationSearch');
 });
+
+test('indexUrl fills the center while no page is open', async t => {
+    const window = new JSDOM('<main id="gramlot-root"></main>', {url:'https://index.test/'}).window;
+    layoutWindow(window);
+    window.ResizeObserver = class { observe() {} disconnect() {} unobserve() {} };
+    window.HTMLElement.prototype.showPopover = function() {};
+    const nav = new Bag();
+    nav.setItem('one', null, {url: '/one', title: 'One'});
+    class App extends IndexPage {
+        static title = 'Catalog'; static navigation = nav; static indexUrl = '/welcome';
+        behavior() {}
+    }
+    const b = new GramlotBuilder(null, {collections: [layout, tree, inputs]}); new App().main(b.root);
+    const app = new Gramlot({document: window.document, transport: false, collections: [layout, tree, inputs]});
+    app.src.logicRegistry.register(IndexLogic, {group: null, resource: '/index_aux.js'});
+    app.src.startSource(b.source);
+    const renderer = app.src.renderer;
+    const root = renderer.elements.get(window.document.getElementById('index')).node;
+    const state = app.data.getItem('index');
+    const behavior = mountIndexPage(renderer, root, () => {}, () => {}, {createEntry: async () => {}});
+    t.after(() => {app.dispose(); window.close();});
+    await settle();
+    const frame = window.document.getElementById('index-index');
+    // The renderer makes the element of the tabs again when the first page opens: read it at each check.
+    const tabs = () => window.document.querySelector('gramlot-tab-container');
+    assert.equal(frame.tagName, 'IFRAME');
+    assert.equal(frame.getAttribute('src'), '/welcome');
+    assert.equal(frame.getAttribute('title'), 'Catalog');
+    // The page in the frame receives the settings, as each frame of `openframe` of the Python `IndexPage`.
+    assert.equal(app.dom.getBaseSourceNode(frame).getAttr('copy_paths'), '_gramlot.settings');
+    assert.equal(frame.parentElement, tabs().parentElement);
+    // No page is open: the frame shows, the tabs do not.
+    assert.deepEqual([frame.hidden, tabs().hidden], [false, true]);
+    state.setItem('navigationSelection', 'one'); await settle();
+    assert.equal(state.getItem('active'), '/one');
+    assert.deepEqual([frame.hidden, tabs().hidden], [true, false]);
+    // The user closes the tab: its panel leaves the tabs.
+    const pane = behavior.entries.get('/one').pane;
+    pane.parentBag.popNode(pane.label); await settle();
+    assert.equal(state.getItem('active'), null);
+    assert.deepEqual([frame.hidden, tabs().hidden], [false, true]);
+    // The frame is the same element: its page does not load again.
+    assert.equal(window.document.getElementById('index-index'), frame);
+});
+
+test('with no indexUrl the center has only the tabs', t => {
+    const f = fixture(t);
+    assert.equal(IndexPage.indexUrl, null);
+    assert.equal(f.window.document.getElementById('index-index'), null);
+    assert.equal(f.window.document.querySelector('gramlot-tab-container').hasAttribute('hidden'), false);
+});

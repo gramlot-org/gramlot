@@ -6087,3 +6087,29 @@ owner did not decide these items one by one.
 7. The application with the longest mount answers a request. Two
    applications with the same mount give an error.
 8. `base.site_applications` builds the applications for the four modules.
+
+### Amendment 11.128 — `index_url` of the index page — 2026-12-06
+
+Owner decision of 2026-12-06. Question: the introduction of a gallery with no
+lesson open, in the core as `index_url`, or an entry in the tree of the
+gallery? Answer: "Nel core, index_url".
+
+1. `IndexPage` has the attribute `index_url` (JavaScript `indexUrl`), as
+   `index_url` of `frameindex` of GenroPy legacy. Its default is `None`.
+2. With a value, the page of that URL fills the center while no page is open.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+3. The page of `index_url` is in a frame with no tab, as `indexTab = False`
+   of the legacy. The frame has the attributes of `openframe`: its page
+   receives the settings.
+4. The frame hides when a page opens. The tabs hide while no page is open.
+   The frame stays in the document: its page does not load again.
+5. The Data of the index page has `indexHidden` and `tabsHidden`. Two
+   `dataFormula` write them from `active`, with the methods `indexHidden` and
+   `indexTabsHidden` of `IndexLogic`.
+6. The id of the frame is `<shell_id>-index`. Its title is the title of the
+   page.
+7. `GalleryIndexPage` of gramlot-examples sets `index_url` to the page
+   `00-index` of the pages folder of the gallery.

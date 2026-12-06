@@ -149,6 +149,42 @@ def test_the_search_field_of_the_index_writes_the_search_text_of_the_tree():
     assert labels.index(field.label) < labels.index(tree.label)
 
 
+def test_index_url_fills_the_center_while_no_page_is_open():
+    collections = [json.loads(files('gramlot').joinpath(f'collections/{name}.json').read_text())
+                   for name in ('layout', 'tree', 'inputs', 'buttons')]
+
+    def source(page_class):
+        builder = GramlotBuilder(collections=collections)
+        page_class().main(builder.root)
+        return builder.source
+
+    class Welcome(Root):
+        title = 'Catalog'
+        index_url = '/welcome'
+
+    built = source(Welcome)
+    frame = built.get_node_by_attr("id", "index-index")
+    assert frame.node_tag == "iframe"
+    assert (frame.attr["src"], frame.attr["title"]) == ("/welcome", "Catalog")
+    # The page in the frame receives the settings, as each frame of ``openframe``.
+    assert frame.attr["copy_paths"] == "_gramlot.settings"
+    assert frame.attr["hidden"] == "^.indexHidden"
+    tabs = built.get_node_by_attr("selectedPage", "^.active")
+    assert tabs.node_tag == "tabContainer" and tabs.attr["hidden"] == "^.tabsHidden"
+    # The frame and the tabs are in the same pane; the frame has no tab.
+    assert frame.parent_bag is tabs.parent_bag
+    formulas = {node.attr["func"]: node.attr for node in frame.parent_bag.nodes if node.node_tag == "dataFormula"}
+    assert set(formulas) == {"gramlot_index.indexHidden", "gramlot_index.indexTabsHidden"}
+    assert all(attr["active"] == "^.active" and attr["_init"] is True for attr in formulas.values())
+    # With no ``index_url`` the center has only the tabs.
+    assert Root.index_url is None
+    plain = source(Root)
+    assert plain.get_node_by_attr("id", "index-index") is None
+    tabs = plain.get_node_by_attr("selectedPage", "^.active")
+    assert "hidden" not in tabs.attr
+    assert [node.node_tag for node in tabs.parent_bag.nodes] == ["tabContainer"]
+
+
 def test_page_locale_and_time_zone_are_optional_text():
     from typing import get_type_hints
     hints = get_type_hints(Page)

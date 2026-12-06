@@ -213,6 +213,14 @@ export class IndexLogic {
     indexNavigationDrawer({open}) {
         return open ? true : 'close';
     }
+    /** The `hidden` value of the page of `index_url`: hidden while a page is open. */
+    indexHidden({active}) {
+        return active != null;
+    }
+    /** The `hidden` value of the tabs of a page with `index_url`: hidden while no page is open. */
+    indexTabsHidden({active}) {
+        return active == null;
+    }
     /** Keep `navigationOpen` equal to the region state when the user closes or opens its drawer. */
     indexNavigationChange(node, {open}) {
         node.setRelativeData('.navigationOpen', open);

@@ -10,6 +10,8 @@ class IndexPage(FramePage):
     datapath = "index"
     navigation = None
     navigation_selection = None
+    # The URL of the page that fills the center while no page is open, as ``index_url`` of GenroPy legacy.
+    index_url = None
     logo_url = None
     sidebar_tools = ("navigation", "toolbar", "settings")
     theme_group = None
@@ -91,8 +93,16 @@ class IndexPage(FramePage):
                   searchText="^.navigationSearch")
 
     def center(self, pane):
+        tabs = {}
+        if self.index_url is not None:
+            # The page of ``index_url`` has no tab. It gives its place to the tabs when a page opens.
+            pane.dataFormula(".indexHidden", func="gramlot_index.indexHidden", active="^.active", _init=True)
+            pane.dataFormula(".tabsHidden", func="gramlot_index.indexTabsHidden", active="^.active", _init=True)
+            self.openframe(pane, caption=self.title, url=self.index_url, id=f"{self.shell_id}-index",
+                           hidden="^.indexHidden")
+            tabs["hidden"] = "^.tabsHidden"
         pane.tabContainer(node_label="tabs", tabMode="tabBar", height="100%",
-                          selectedPage="^.active")
+                          selectedPage="^.active", **tabs)
 
     def behavior(self, shell):
         shell.dataController(func="indexMount", _onStart=True)

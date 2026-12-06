@@ -297,6 +297,11 @@ paths such as `.leftIndex` inherit the containing Source's datapath. The tree an
 tabs use `.navigation`, `^.navigationSelection` and `^.active` in their own scope.
 The search field above the tree writes `^.navigationSearch`. The tree reads it as
 its `searchText` and shows only the entries that match.
+Set `index_url` (JS `indexUrl`) to the URL of a page. That page fills the center
+while no page is open. It is in a frame with no tab. It receives the settings, as
+each frame of `openframe`. The frame hides when a page opens. The tabs hide while
+no page is open. The Data keys `indexHidden` and `tabsHidden` hold the two states.
+With no `index_url` the center has only the tabs.
 There is no tab-count or eviction policy.
 
 The owning Source node retains the coordinator through its internal `_internal.indexContext`
@@ -348,7 +353,7 @@ staging belong to the gallery and its host. Lesson views, the gallery Inspector 
 
 ### Build a site with the gallery's structure
 
-The shared index builds a Navigation rail, title header and Settings panel from standard Gramlot components. Set `title`, `logo_url` (JavaScript `logoUrl`) and a navigation Bag. Set `navigation_selection` (JS `navigationSelection`) to a navigation path to open that page on startup. Each subclass can add tools with `toolbar(rail)`, header content with `header(pane)`, and settings with `settings(pane)`. Call the superclass hooks to preserve their content. The header hook returns its header; settings returns the formlet, ready for more fields. Set `theme_group` (JS `themeGroup`) to the same string on separate index pages to share the preference across browser tabs on the same origin. With no group, each pathname has its own preference. The standard settings IDs use the shell ID as their prefix. A project can set `settings_id` (JS `settingsId`) to choose a distinct prefix. The standard Navigation action writes the local `.navigationOpen`; the Settings action writes `.settingsOpen`. A click on the drawer handle updates the same navigation field. [Shared themes and retained tabs](096-themes-and-css.md#gc-096-045)
+The shared index builds a Navigation rail, title header and Settings panel from standard Gramlot components. Set `title`, `logo_url` (JavaScript `logoUrl`) and a navigation Bag. Set `navigation_selection` (JS `navigationSelection`) to a navigation path to open that page on startup. Set `index_url` (JS `indexUrl`) to the URL of the page that fills the center while no page is open. Each subclass can add tools with `toolbar(rail)`, header content with `header(pane)`, and settings with `settings(pane)`. Call the superclass hooks to preserve their content. The header hook returns its header; settings returns the formlet, ready for more fields. Set `theme_group` (JS `themeGroup`) to the same string on separate index pages to share the preference across browser tabs on the same origin. With no group, each pathname has its own preference. The standard settings IDs use the shell ID as their prefix. A project can set `settings_id` (JS `settingsId`) to choose a distinct prefix. The standard Navigation action writes the local `.navigationOpen`; the Settings action writes `.settingsOpen`. A click on the drawer handle updates the same navigation field. [Shared themes and retained tabs](096-themes-and-css.md#gc-096-045)
 
 Use `IndexPage` for a navigation tree plus retained iframe tabs. Use `FramePage`
 when the center is your own layout and you do not need that navigation/tab

@@ -3545,6 +3545,12 @@ Names of the search field of the index page — 2026-12-06 (amendment 11.125). T
 - `gramlot-index-search` is the CSS class of the field, in `themes/gramlot-index/theme.css`. It follows `gramlot-index-header`.
 - `search` is the key of the text in `TEXTS` of `FramePage`.
 
+Names of `index_url` of the index page — 2026-12-06 (amendment 11.128):
+
+- `index_url` (JavaScript `indexUrl`). Owner, 2026-12-06: “Nel core, index_url”. It follows `index_url` of `frameindex` of GenroPy legacy.
+- The session chose `indexHidden` and `tabsHidden`, the Data keys of the two `hidden` values. The methods of `IndexLogic` are `indexHidden` and `indexTabsHidden`.
+- The session chose `<shell_id>-index`, the id of the frame. It follows `<shell_id>-navigation-search`.
+
 Legacy parity runtime names — owner, 2026-11-07 (legacy parity): Source node
 `watch(watchId, conditionCb, action, delay)`, `unwatch(watchId)`, `fireNode(runKwargs)`
 keep legacy names and signatures (`gnrdomsource.js:179, 1930-1955`); browser-only. Trigger

@@ -5,6 +5,7 @@ export class IndexPage extends FramePage {
     static navigation: Bag;
     static datapath: string;
     static navigationSelection: string | null;
+    static indexUrl: string | null;
     static logoUrl: string | null;
     static sidebarTools: ReadonlyArray<'navigation' | 'toolbar' | 'settings' | Record<string, unknown>>;
     static settingsId: string | null;
