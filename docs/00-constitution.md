@@ -6342,3 +6342,37 @@ owner did not decide these items one by one.
     application gets an error from `self.storage`.
 11. The server keeps a weak reference to its application. The server does
     not keep its application alive.
+
+<a id="gc-000-amendment-11-127"></a>
+
+### Amendment 11.127 — A site of several applications on the four adapters — 2026-12-06
+
+Owner decisions of 2026-12-06. Question: on the other four servers, one
+gallery for each process, or the site with the start page and several
+galleries? Answer: "Sito con più gallery". Question: several applications in
+one process, one common form for the four adapters, or each adapter with its
+own way? Answer: "Forma comune". Question: do `create_site` and `serve_site`
+go on the four adapters, with the list of the Kajenn site recipe? Answer:
+"Sì, scrivi".
+
+1. On each of the five adapters of gramlot-py-server one process serves the
+   start page and several galleries, as the Kajenn site does.
+2. Uvicorn, Django, Flask and FastAPI take the same list of applications.
+   Each item has the keys of an application of a Kajenn site recipe: `code`,
+   `mount`, `pages` and `app_class`.
+3. Each of the four modules has `create_site(applications)` and
+   `serve_site(applications, host, port)`.
+4. `code` is an attribute of the application on the four adapters, as on
+   Kajenn.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+5. `create_site` returns the object of the framework: an ASGI application
+   `Site` on Uvicorn, a URLconf `Site` on Django, a `Flask` app, a `FastAPI`
+   app.
+6. Without `mount` the mount is the `code`, as on Kajenn. Each other key of
+   an item is an option of the adapter.
+7. The application with the longest mount answers a request. Two
+   applications with the same mount give an error.
+8. `base.site_applications` builds the applications for the four modules.
