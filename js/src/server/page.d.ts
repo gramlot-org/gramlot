@@ -52,6 +52,12 @@ export class Page extends Exposed {
     addIcon(name: string, asset: string): void;
     /** Trusted host identity of the current invocation, or null. */
     readonly requestIdentity: unknown;
+    /** The application that serves the page, or null. The server sets it before it calls a method of the page. */
+    application: {storage: unknown} | null;
+    /** The storage of the application that serves the page; an error on a host without an application. */
+    readonly storage: unknown;
+    /** A base class defines it to act around the `main` of its subclasses: the server calls it in place of `main`. */
+    mainWrapper: ((root: unknown) => unknown) | null;
     /** The title of the page document. */
     static title: string;
     /** Class-local prepared collections; inherited declarations accumulate. */

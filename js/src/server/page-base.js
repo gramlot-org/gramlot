@@ -121,6 +121,16 @@ export class Page extends Exposed {
     static installable = false;
     static appIcon = null;
 
+    /** The application that serves the page. The server sets it before it calls a method of the page. */
+    application = null;
+
+    /** The storage of the application that serves the page. `storage` and `db` are reserved names of the
+     * page: they give those of the application. */
+    get storage() {
+        if (this.application === null) throw new Error('This page host does not provide an application');
+        return this.application.storage;
+    }
+
     /** Default root manifest. appIcon is a 512px square PNG below the app root. */
     manifest({baseUrl = './'} = {}) {
         const {title, appIcon} = this.constructor;
@@ -142,3 +152,9 @@ export class Page extends Exposed {
         throw new Error('Page.main(root) must be implemented');
     }
 }
+
+// A base class defines `mainWrapper(root)` to act before or after the `main` of its subclasses. The server
+// then calls `mainWrapper` in place of `main`; `mainWrapper` calls `this.main`. A base class above another
+// base class with `mainWrapper` calls `super.mainWrapper(root)`. The Python counterpart is `main_wrapper`.
+// The value is on the prototype: a class field hides the method of a subclass.
+Page.prototype.mainWrapper = null;

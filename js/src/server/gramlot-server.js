@@ -142,7 +142,13 @@ export class GramlotServer {
         this.collections = this.collectionGraph([...standardCollections, ...collections]);
         this.preparedGrammars = new WeakMap();
         this.environmentPages = new WeakMap();
+        this.application = null;
     }
+
+    /** The object that gives the pages the API of the application (`storage`), or null. The adapter sets it.
+     * The server keeps a weak reference to it: the server does not keep its application alive. */
+    get application() { return this._application === null ? null : this._application.deref() ?? null; }
+    set application(value) { this._application = value === null ? null : new WeakRef(value); }
 
     /** The origins the pages load third-party libraries from: the CDN origin with `'cdn'`, else none. */
     get libraryOrigins() {
@@ -567,8 +573,8 @@ export class GramlotServer {
     }
 
     /**
-     * Run the fragment or endpoint of a checked request: the value of the response. `name` is `main`, a
-     * method of the page or a path `a.b.c.method` read from the page (`resolveDeclared`) that `nameSyntax`
+     * Run the fragment or endpoint of a checked request: the value of the response. `name` is `main` (the
+     * `mainWrapper` of the page when it has one), a method of the page or a path `a.b.c.method` read from the page (`resolveDeclared`) that `nameSyntax`
      * matches; the `auth` of the method's marker is its only authorization. A call that names a page of its
      * owner that has not expired renews the page, whatever the outcome of the method; any other call renews
      * nothing (GC-230 §010).
@@ -579,13 +585,15 @@ export class GramlotServer {
         if (!record || record.owner !== owner) throw new PageExpired('Unknown, expired or unowned page');
         record.expires = this.#expiry();
         const page = new record.PageClass();
+        page.application = this.application;
         page.pageId = pageId;
         if (record.store instanceof ChatPageStore) page.chat_files = record.store.attachments;
         Object.defineProperty(page, 'requestIdentity', {value:identity, writable:false});
         if (contentType === 'upload') return this.#uploadControl(page, pageId, owner, identity, name, params);
         const source = contentType === 'source';
         let instance = page;
-        let callable = page.main;
+        // The page class says with `mainWrapper` that a base class acts around `main`.
+        let callable = page.mainWrapper ?? page.main;
         let rule = null;
         if (!source || name !== 'main') {
             const marker = source ? SOURCE_METHOD : ENDPOINT_METHOD;
@@ -672,6 +680,7 @@ export class GramlotServer {
         const record = this.pages.get(pageId);
         if (!record || record.owner !== owner) throw new PageExpired('Unknown, expired or unowned page');
         const page = new record.PageClass();
+        page.application = this.application;
         page.pageId = pageId;
         if (record.store instanceof ChatPageStore) page.chat_files = record.store.attachments;
         Object.defineProperty(page, 'requestIdentity', {value:identity, writable:false});

@@ -3504,7 +3504,7 @@ Names that the owner gave in words:
 - `gramlot.addProxy(name, object)` and `gramlot.clearProxy(name)`. Owner, 2026-12-05: “gramlot.addProxy('foo', fooobjcet)”, “se mettimao clearProxy possiamo fare sia override totale che incrementale”. The path of a method is `gramlot.foo.calcola` (amendment 11.116).
 - `gramlot.frameManager` is the proxy of `MultiFramePage`. Owner, 2026-12-06: “oppure opuo essere gramlot.frameManager.open”.
 - `MultiFramePage`, `menubar(self, bar)` and `openframe`. Owner, 2026-12-05: “class Page(MultiFramePage)”, “menubar”, “preferisco openframe” (amendment 11.120).
-- `main_wrapper(self, root)`. Owner, 2026-12-05: “ok main_wrapper, procedi”. It follows `mainWrapper` of GenroPy legacy (amendment 11.112).
+- `main_wrapper(self, root)`. Owner, 2026-12-05: “ok main_wrapper, procedi”. It follows `mainWrapper` of GenroPy legacy (amendment 11.112). The JavaScript method is `mainWrapper(root)`.
 - `dataSubscriber`, `publish_paths` and `copy_paths`. Owner, 2026-12-06: “us adatasubscriber”, “publish e copy ?” (amendment 11.111).
 - `ext` names a thing of another page: `ext_path`, `ext_data_change`. `remote` names a thing of the server.
 - `GalleryApplication`, in gramlot-examples beside `GalleryPage` (amendment 11.121).

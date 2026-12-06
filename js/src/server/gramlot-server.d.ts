@@ -127,6 +127,8 @@ export class GramlotServer {
     /** URL of the request envelopes. */
     rpcUrl: string;
     websocketUrl: string | null;
+    /** The object that gives the pages the API of the application (`storage`), or null. The server keeps a weak reference to it. */
+    application: {storage: unknown} | null;
     uploadUrl: string | null;
     /** URL of the page close endpoint. */
     closeUrl: string;
