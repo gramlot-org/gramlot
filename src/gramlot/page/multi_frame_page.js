@@ -1,9 +1,9 @@
 /**
- * The browser methods of MultiFramePage (multi_frame_page.py): the proxy `gramlot.multiframe`.
+ * The browser methods of MultiFramePage (multi_frame_page.py): the proxy `gramlot.frameManager`.
  * The Data of the page is below the datapath of the page: `urls`, `opened`, `selected`, `active`,
  * `settingsOpen`, `showTabs`.
  */
-gramlot.addProxy('multiframe', {
+gramlot.addProxy('frameManager', {
     /** Connect the settings of appearance, palette and theme to this document and to its frames. */
     mount(node) {
         const path = node.parentNode.absDatapath('.');
@@ -12,7 +12,7 @@ gramlot.addProxy('multiframe', {
     },
 
     /** The action of an icon of the menubar: show the frame of the icon. */
-    openFrame(node) {
+    open(node) {
         node.setRelativeData('.active', node.getAttr('parameters').frame);
     },
 

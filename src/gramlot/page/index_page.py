@@ -97,6 +97,14 @@ class IndexPage(FramePage):
         self.panel(pane, selection.get_node("#0"))
 
     def panel(self, pane, node):
-        # The page in the frame receives the settings of this page in its own ``_gramlot.settings``.
-        pane.iframe(src=node.attr["url"], title=node.attr.get("title", node.label),
-                    width="100%", height="100%", border=0, copy_paths="_gramlot.settings")
+        self.openframe(pane, caption=node.attr.get("title", node.label), url=node.attr["url"])
+
+    def openframe(self, pane, caption, url=None, **kwargs):
+        """Add to ``pane`` the frame of the page ``url``; return the iframe.
+
+        The page in the frame receives the settings of this page in its own ``_gramlot.settings``.
+        The other keywords are attributes of the iframe."""
+        if not isinstance(url, str) or not url:
+            raise ValueError("IndexPage.openframe needs the url of the page")
+        return pane.iframe(src=url, title=caption, width="100%", height="100%", border=0,
+                           copy_paths="_gramlot.settings", **kwargs)

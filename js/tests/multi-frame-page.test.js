@@ -1,6 +1,6 @@
 import './fixtures/standard-collection-imports.mjs';
 // MultiFramePage (src/gramlot/page/multi_frame_page.py) through the Python file server and the real browser
-// bootstrap in jsdom: the bar of icons, the frames, the settings and the proxy `gramlot.multiframe`.
+// bootstrap in jsdom: the bar of icons, the frames, the settings and the proxy `gramlot.frameManager`.
 //
 // The server gives the URL `/gramlot/requires/gramlot.page.multi_frame_page/multi_frame_page.js` to the file
 // beside the Python class. The test uses a folder as the mount prefix and copies the file to that path there.
@@ -91,7 +91,7 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 20));
 
 test('MultiFramePage: the icons show the frames and each frame loads at its first show', () => mounted(async (app, window) => {
     assert.equal(app.state, 'started');
-    assert.deepEqual(Object.keys(app.multiframe).sort(), ['frameSelected', 'framesClass', 'mount', 'openFrame', 'toggleSettings']);
+    assert.deepEqual(Object.keys(app.frameManager).sort(), ['frameSelected', 'framesClass', 'mount', 'open', 'toggleSettings']);
     await settle();
     const read = name => app.data.getItem(`multiframe.${name}`);
     const document = window.document;
@@ -107,9 +107,9 @@ test('MultiFramePage: the icons show the frames and each frame loads at its firs
     assert.equal(icon('frame_1').getAttribute('aria-checked'), 'false');
     // The icon of the second frame shows it and loads its page.
     const node = app.dom.getBaseSourceNode(icon('frame_1'));
-    assert.equal(node.getAttr('action'), 'gramlot.multiframe.openFrame');
+    assert.equal(node.getAttr('action'), 'gramlot.frameManager.open');
     const {group, method} = app.src.logicRegistry.resolve(node.getAttr('action'), node);
-    assert.equal(group, app.multiframe);
+    assert.equal(group, app.frameManager);
     method.call(group, node, {});
     await settle();
     assert.equal(read('active'), 'frame_1');

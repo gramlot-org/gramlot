@@ -59,7 +59,7 @@ def test_openframe_adds_one_icon_and_one_panel_for_each_frame():
     assert page.frames == [{"code": "frame_0", "caption": "One", "url": "/one/"},
                            {"code": "frame_1", "caption": "Two", "url": "/two/"}]
     one, two = ids["multiframe-frame_0"], ids["multiframe-frame_1"]
-    assert one.attr["action"] == two.attr["action"] == "gramlot.multiframe.openFrame"
+    assert one.attr["action"] == two.attr["action"] == "gramlot.frameManager.open"
     assert (one.attr["caption"], one.attr["icon"], one.attr["checked"]) == ("One", "play", "^.selected.frame_0")
     assert one.attr["parameters"] == {"frame": "frame_0"}
     # The other keywords of openframe are attributes of the menuline.
@@ -80,7 +80,7 @@ def test_start_values_settings_and_controllers():
     assert values[".settingsOpen"] is False
     assert dict(values[".urls"].items()) == {"frame_0": "/one/", "frame_1": "/two/"}
     ids = by_id(builder)
-    assert ids["multiframe-settings-button"].attr["action"] == "gramlot.multiframe.toggleSettings"
+    assert ids["multiframe-settings-button"].attr["action"] == "gramlot.frameManager.toggleSettings"
     # The fields of FramePage, then the field of the tabs.
     for name in ("appearance", "palette", "theme", "showTabs"):
         assert f"multiframe-{name}" in ids
@@ -89,7 +89,7 @@ def test_start_values_settings_and_controllers():
     assert [(panel.attr["pageName"], panel.attr["title"], panel.attr["detachable"]) for panel in panels] == [
         ("frame_0", "One", True), ("frame_1", "Two", True)]
     funcs = {node.attr["func"] for node in every if node.attr.get("func")}
-    assert funcs == {"gramlot.multiframe.mount", "gramlot.multiframe.frameSelected", "gramlot.multiframe.framesClass"}
+    assert funcs == {"gramlot.frameManager.mount", "gramlot.frameManager.frameSelected", "gramlot.frameManager.framesClass"}
 
 
 def test_show_tabs_of_the_class_is_the_start_value():

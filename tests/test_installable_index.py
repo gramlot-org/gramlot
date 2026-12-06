@@ -88,6 +88,15 @@ def test_panel_receives_selected_node():
     assert b.source.nodes[0].attr['copy_paths'] == '_gramlot.settings'
 
 
+def test_openframe_adds_the_frame_of_a_page_with_the_settings():
+    b = GramlotBuilder(); Root().openframe(b.source, caption='One', url='/one', id='one-frame')
+    attr = b.source.nodes[0].attr
+    assert (attr['src'], attr['title'], attr['id']) == ('/one', 'One', 'one-frame')
+    assert attr['copy_paths'] == '_gramlot.settings'
+    with pytest.raises(ValueError, match='IndexPage.openframe needs the url of the page'):
+        Root().openframe(b.source, caption='One')
+
+
 def test_index_import_and_icons_without_generated_browser_resources(tmp_path):
     source = Path(__file__).resolve().parents[1] / "src" / "gramlot"
     shutil.copytree(source, tmp_path / "gramlot", ignore=shutil.ignore_patterns("resources", "assets", "__pycache__"))

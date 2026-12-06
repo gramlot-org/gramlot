@@ -18,7 +18,7 @@ class MultiFramePage(FramePage):
     A field of the settings with ``value="^_gramlot.settings.<name>"`` is one of these values. Each iframe
     has ``copy_paths="_gramlot.settings"``: the page in the frame receives the branch when it connects, then
     each change, and writes them in its own ``_gramlot.settings``.
-    The browser methods are in ``multi_frame_page.js``, the proxy ``gramlot.multiframe``.
+    The browser methods are in ``multi_frame_page.js``, the proxy ``gramlot.frameManager``.
     """
 
     title = "Application"
@@ -73,14 +73,14 @@ class MultiFramePage(FramePage):
         code = f"frame_{len(self.frames)}"
         self.frames.append({"code": code, "caption": caption, "url": url})
         return bar.menuline(id=f"{self.shell_id}-{code}", caption=caption, icon=icon,
-                            checked=f"^.selected.{code}", action="gramlot.multiframe.openFrame",
+                            checked=f"^.selected.{code}", action="gramlot.frameManager.open",
                             parameters={"frame": code}, **kwargs)
 
     def opensettings(self, bar, **kwargs):
         """Add to ``bar`` the icon that opens and closes the panel of the settings; return the menuline."""
         return bar.menuline(id=f"{self.shell_id}-settings-button", caption=self._texts()["settings"],
                             icon="settings", checked="^.settingsOpen",
-                            action="gramlot.multiframe.toggleSettings", **kwargs)
+                            action="gramlot.frameManager.toggleSettings", **kwargs)
 
     def settings(self, pane):
         fields = super().settings(pane)
@@ -89,7 +89,7 @@ class MultiFramePage(FramePage):
         return fields
 
     def center(self, pane):
-        pane.dataFormula(".framesClass", func="gramlot.multiframe.framesClass", showTabs="^.showTabs", _init=True)
+        pane.dataFormula(".framesClass", func="gramlot.frameManager.framesClass", showTabs="^.showTabs", _init=True)
         tabs = pane.tabContainer(node_label="frames", tabMode="tabBar", height="100%",
                                  selectedPage="^.active", class_="^.framesClass")
         for record in self.frames:
@@ -100,5 +100,5 @@ class MultiFramePage(FramePage):
                          copy_paths="_gramlot.settings")
 
     def behavior(self, shell):
-        shell.dataController(func="gramlot.multiframe.mount", _onStart=True)
-        shell.dataController(func="gramlot.multiframe.frameSelected", active="^.active", _init=True)
+        shell.dataController(func="gramlot.frameManager.mount", _onStart=True)
+        shell.dataController(func="gramlot.frameManager.frameSelected", active="^.active", _init=True)
