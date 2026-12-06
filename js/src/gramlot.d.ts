@@ -84,7 +84,7 @@ export type Publication = string | {topic: string; nodeId: string} |
  * reads that page in `metadata.pageId`.
  */
 export interface ExtDataChange {
-    path: string; evt: 'ins' | 'upd_value' | 'upd_attrs' | 'del';
+    path: string; evt: 'ins' | 'upd_value' | 'upd_value_attr' | 'upd_attrs' | 'del';
     value: unknown; attr: Record<string, unknown>; index: number | null;
 }
 
