@@ -26,12 +26,12 @@ const COMPANION_SUFFIXES = ['.css', '.js'];
 /** Minimal reference GramlotServer on one pages folder, with APIs shared by Node.js and Bun.
  * The Python counterpart is src/gramlot/server/gramlot_file_server.py. Page path foo: the
  * file page foo.js first, then the folder page foo/foo.js; the file wins when both
- * exist. Beside the page file: foo.css (CSS) and foo.md (README). The page logic
- * (group null) is the Logic export of the page module itself, else foo_aux.js
- * (a JS module whose Logic export, when present, holds the methods); both at once
- * raise an Error. The page module then
- * reaches the browser, so its imports must resolve there too. The _aux suffix is
- * reserved. There are
+ * exist. Beside the page file: foo.css (CSS), foo.md (README) and the automatic JavaScript
+ * file of the page, which Page.js_auto_requires names: foo_aux.js for Page. The page file
+ * foo.js is the page on the server: it does not go to the browser. A JavaScript file is
+ * free code: it runs when the page starts and it can add its methods with
+ * gramlot.addProxy. A Logic export, when the file has one, fills the logic group null.
+ * The _aux suffix is reserved. There are
  * no resource levels: a name in css_requires/js_requires raises
  * InvalidResourceName. Modules are trusted ESM application files. Without reload
  * the runtime module cache applies, keyed by the real path
@@ -129,21 +129,26 @@ export class GramlotFileServer extends GramlotServer {
         return data;
     }
 
-    /** Page.css URLs as written, then the companion foo.css and the page logic. */
+    /** Page.css URLs as written, then the automatic files of the page: foo.css and the file of
+     * Page.js_auto_requires. */
     async resolveResources(path, PageClass) {
         if (parseRequires(PageClass.css_requires).length || parseRequires(PageClass.js_requires).length) {
             throw new InvalidResourceName('requires need a GramlotServer with a resource system');
         }
         const pageFile = await this.locatePage(path);
-        const stem = join(dirname(pageFile), basename(pageFile, extname(pageFile)));
+        const stem = basename(pageFile, extname(pageFile));
         const css = [...PageClass.css], js = [];
-        if (await realFile(`${stem}.css`)) css.push(await this.url(`${stem}.css`));
-        const logic = [];
-        // The module is already in the runtime cache: resolvePage imported it with the same URL.
-        if ('Logic' in await import(await this._moduleUrl(pageFile))) logic.push(await this.url(pageFile));
-        if (await realFile(`${stem}_aux.js`)) logic.push(await this.url(`${stem}_aux.js`));
-        if (logic.length === 2) throw new Error(`Two logic modules for one page: ${logic.join(' and ')}`);
-        if (logic.length) js.push({url: logic[0], group: null});
+        const companionCss = join(dirname(pageFile), `${stem}.css`);
+        if (await realFile(companionCss)) css.push(await this.url(companionCss));
+        if (typeof PageClass.js_auto_requires !== 'string') {
+            throw new InvalidResourceName('Page.js_auto_requires must be a string');
+        }
+        const automatic = parseRequires(PageClass.js_auto_requires.replaceAll('{page}', stem));
+        if (automatic.length > 1) throw new InvalidResourceName('Page.js_auto_requires names one file');
+        for (const name of automatic) {
+            const companionJs = join(dirname(pageFile), `${name}.js`);
+            if (await realFile(companionJs)) js.push({url: await this.url(companionJs), group: null});
+        }
         return {css, js};
     }
 

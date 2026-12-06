@@ -158,11 +158,9 @@ attributes plus `_node`, `_triggerpars`, `_reason` and, for buttons, `_evt` and
 `button_*`; control attributes (`destination_path`, `result_path`, `func`, `formula`, `script`,
 `_if`, `_else`, `_init`, `_onStart`, `_onBuilt`, `_delay`, `_timing`,
 `_userChanges`) are excluded. `this` = group, `this.page` = page instance. Page logic
-= the page module's `Logic` export: `orders.js` (JS page), `orders.js` beside `orders.py`
-(Python page; its `Page` unused); `orders_aux.js` also accepted; both = error. The
-browser imports the page module, so its imports must resolve there: a `Page` with
-server-only imports keeps `orders_aux.js`. A page module without `Logic`, also beside
-a Python page, gives no methods: write `Logic` only when needed; a misspelt export
+= the `Logic` export of the automatic JS file of the page: `orders.js` beside `orders.py`
+(Python page), `orders_aux.js` beside `orders.js` (JS page); the page class names it in
+`js_auto_requires`. A file without `Logic` gives no methods: write `Logic` only when needed; a misspelt export
 (`logic`) shows when a `func` looks for its method. The same
 resource at several levels fills one group from generic to specific; specific wins.
 Errors: explicit `Logic` constructor; method named `page` or like a child group;

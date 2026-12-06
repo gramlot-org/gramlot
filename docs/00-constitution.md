@@ -6402,3 +6402,28 @@ owner did not decide these items one by one.
    page.
 7. `GalleryIndexPage` of gramlot-examples sets `index_url` to the page
    `00-index` of the pages folder of the gallery.
+
+### Amendment 11.129 — The automatic file of a JavaScript page — 2026-12-06
+
+Owner decision of 2026-12-06. Question: which file does a JavaScript page
+`foo.js` load in the browser without a declaration? Answer: "foo_aux.js". The
+other choices were `foo.js` always, and `foo.js` only when it exports `Logic`.
+
+1. In JavaScript the base `Page` has `js_auto_requires = "{page}_aux"`: the
+   page `foo.js` loads `foo_aux.js`. In Python the base `Page` keeps
+   `"{page}"` (amendment 11.115 item 2).
+2. The page file `foo.js` is the page on the server. The bootstrap does not
+   name it.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+3. The JavaScript file server does not read the exports of the page file. For
+   JavaScript pages this completes amendment 11.115 item 3. The error "Two
+   logic modules for one page" does not exist any more.
+4. A JavaScript page class with `js_auto_requires = "{page}"` names its page
+   file: the browser then imports the page file.
+5. The file server answers the URL of each `.js` file of the pages folder, a
+   page file included. This amendment does not change it.
+6. A Python page and a JavaScript page with the same name share `foo_aux.js`
+   when the Python class has `js_auto_requires = "{page}_aux"`.

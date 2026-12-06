@@ -21,7 +21,7 @@ This chapter covers the lower-level extension boundaries and grammar/markup APIs
 | Serialization, types and notifications | Bag/TYTX | Their registered-type and subscription contracts |
 | Source grammar and builder association | Generic Builder JS | `SourceBag`, `BuilderBase`, `RendererBase` |
 | Components and their collections | Gramlot | `defineComponent`, `defineCollection` and the bases and mixins of `@gramlot/gramlot/components` ([Components](105-components.md#gc-105-025)) |
-| Named behavior | Application | The `Logic` export of the page module `foo.js`, else `class Logic` in `foo_aux.js`, or a `js_requires` resource |
+| Named behavior | Application | The `Logic` export of the JavaScript file of the page (`foo.js` for a Python page, `foo_aux.js` for a JavaScript page), or a `js_requires` resource |
 
 The class extension points above exist, but their public compatibility is not
 frozen. Keep HTTP server technology out of core. Missing shared behavior belongs in its

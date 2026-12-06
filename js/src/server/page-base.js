@@ -146,6 +146,11 @@ export class Page extends Exposed {
     static css_theme = null;
     static css_requires = '';
     static js_requires = '';
+    // The JavaScript file that a page loads without a declaration, when the file exists beside the page
+    // file. `{page}` is the name of the page file without its extension; `''` loads no such file.
+    // The Python `Page` says `{page}`: `foo.js` beside `foo.py`. A JavaScript page is the file `foo.js`
+    // itself, so the JavaScript `Page` says `{page}_aux`: `foo_aux.js`.
+    static js_auto_requires = '{page}_aux';
     static sourceBuilder = GramlotBuilder;
 
     main(root) {

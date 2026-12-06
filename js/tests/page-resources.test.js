@@ -206,19 +206,35 @@ test('file server: Page.css then the companions, beside the file page and in the
     assert.deepEqual(await resolved(server, 'plain'), {css: ['/themes/base.css'], js: []});
 }));
 
-test('file server: the Logic export of the page module is the page logic, else the _aux companion, never both', () => folder(async root => {
+// Mirror of test_the_page_class_names_its_automatic_javascript_file in tests/test_page_resources.py.
+// The JavaScript `Page` says `{page}_aux`: the page file `foo.js` is the page on the server.
+test('file server: the page class names its automatic JavaScript file', () => folder(async root => {
+    const auto = value => jsPage().replace('    main(root)', `    static js_auto_requires = ${value};\n    main(root)`);
     await write(root, 'single.js', jsPage({logic: true}));
-    await write(root, 'nested/nested.js', jsPage({logic: true}));
-    await write(root, 'twice.js', jsPage({logic: true}));
-    await write(root, 'twice_aux.js', 'export class Logic {}\n');
+    await write(root, 'single_aux.js', 'export class Logic {}\n');
+    await write(root, 'nested/nested.js', jsPage());
+    await write(root, 'nested/nested_aux.js', 'export class Logic {}\n');
+    await write(root, 'bare.js', jsPage({logic: true}));
+    // A page class that names the page file: the page file goes to the browser.
+    await write(root, 'lesson.js', auto('"{page}"'));
+    await write(root, 'lesson_aux.js', 'export class Logic {}\n');
+    await write(root, 'none.js', auto('""'));
+    await write(root, 'none_aux.js');
+    await write(root, 'two.js', auto('"{page},{page}_aux"'));
+    await write(root, 'number.js', auto('1'));
     const server = new GramlotFileServer(root);
-    assert.deepEqual(await resolved(server, 'single'), {css: [], js: [{url: '/single.js', group: null}]});
-    assert.deepEqual(await resolved(server, 'nested'), {css: [], js: [{url: '/nested/nested.js', group: null}]});
-    await assert.rejects(server.openPage('/twice'), error => error.constructor === Error &&
-        error.message === 'Two logic modules for one page: /twice.js and /twice_aux.js');
+    assert.deepEqual(await resolved(server, 'single'), {css: [], js: [{url: '/single_aux.js', group: null}]});
+    assert.deepEqual(await resolved(server, 'nested'), {css: [], js: [{url: '/nested/nested_aux.js', group: null}]});
+    assert.deepEqual(await resolved(server, 'bare'), {css: [], js: []});
+    assert.deepEqual(await resolved(server, 'lesson'), {css: [], js: [{url: '/lesson.js', group: null}]});
+    assert.deepEqual(await resolved(server, 'none'), {css: [], js: []});
+    await assert.rejects(server.openPage('/two'), error => error instanceof InvalidResourceName &&
+        error.message === 'Page.js_auto_requires names one file');
+    await assert.rejects(server.openPage('/number'), error => error instanceof InvalidResourceName &&
+        error.message === 'Page.js_auto_requires must be a string');
     assert.equal(server.pages.size, 0);
     const opened = await server.openPage('/single', {prefix: '/app'});
-    assert.deepEqual(bootstrapArguments(opened.html).resources.js, [{url: '/app/single.js', group: null}]);
+    assert.deepEqual(bootstrapArguments(opened.html).resources.js, [{url: '/app/single_aux.js', group: null}]);
 }));
 
 test('bootstrap: the import map shares one runtime for page and component imports, with the mount prefix and the nonce', async () => {
@@ -332,8 +348,8 @@ test('Python and JavaScript give the same parser outcomes, descriptors, links an
     for (const [path, declaration] of Object.entries(pages)) {
         const name = path.split('/').at(-1);
         const base = path === 'orders' ? `orders/${name}` : path;
-        // Python lists foo.js beside a Python page without reading its exports; the JS server lists a page
-        // module only when it exports Logic: it exports Logic, so both lists are equal.
+        // Python lists foo.js beside a Python page. The JavaScript server lists foo_aux.js beside a JavaScript
+        // page (amendment 11.129). The pages of this test change with the requires of the JavaScript file server.
         await write(root, `${base}.js`, jsPage({...declaration, logic: true}));
         await write(root, `${base}.py`, pyPage(declaration));
     }

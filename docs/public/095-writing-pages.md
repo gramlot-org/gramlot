@@ -466,8 +466,8 @@ must not clear a current spinner merely because a different URL completed. Durin
 index disposal, callbacks settle pending loads but must not update disposed UI.
 
 The JavaScript equivalent uses `static navigation` (a Bag or a getter returning
-one), `static datapath` and the same five region hooks. It exports IndexLogic as
-Logic from its page module. Custom Logic delegates to the coordinator; Logic
+one), `static datapath` and the same five region hooks. Its file `index_aux.js` exports IndexLogic
+as Logic. Custom Logic delegates to the coordinator; Logic
 classes themselves cannot inherit under the existing Logic contract.
 
 The gallery builds one Bag level from the filesystem at each directory request.

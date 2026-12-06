@@ -122,7 +122,7 @@ non-string rule → `application_error`; a builder without evaluator keeps every
 `not_authenticated`, `not_authorized`; other results → `application_error`. `identity` travels with the call
 (`call(text, owner=…, identity=…)`/`call(text, {owner, identity})`), never stored on the shared server. The fresh Page exposes this trusted value read-only as `request_identity`/`requestIdentity`, or None/null if absent. Applications use it for record checks; client fields are not authentication. Base
 evaluator: every rule `not_authenticated`; identity-aware servers override it and announce `auth`. `auth`
-protects what the server builds, not page source: a JS page module served for its `Logic` is readable; a
+protects what the server builds, not page source: the URL of a JS page module answers, so its source is readable; a
 Worker page runs in the browser.
 
 <a id="gc-101-035"></a>
@@ -276,8 +276,9 @@ Block ID: **GC-101-145**.
 `GramlotFileServer`; `None`/`null` outside the themes folder; JS needs Node.js or Bun, a Worker has no files),
 media type by extension; `GET`/`HEAD` `.css`/`.js` → file whose real path is inside the pages folder
 (page modules, `foo.css`, `foo_aux.js`, `Page.css` files there; `companion_file`/`companionFile`; NUL in the
-path names no file); nothing else from the folder. A JS page module holding `Logic` is served (source readable,
-`auth` rules included; `main` still runs on the server); `foo_aux.js` pages and Python modules are not.
+path names no file); nothing else from the folder. A JS page module is a `.js` file of the folder: its URL answers (source readable,
+`auth` rules included; `main` still runs on the server); the bootstrap names it only when the page class names it in
+`js_auto_requires`. Python modules are never served.
 Root-relative bootstrap resources → 200 `text/css`/`text/javascript`.
 
 <a id="gc-101-150"></a>

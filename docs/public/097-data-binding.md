@@ -306,27 +306,20 @@ function round(x) { return Math.round(x * 100) / 100; }   // private to the file
 ```
 
 ```javascript
-// orders.js: the page module, with the page's name. The JavaScript page uses Page and
-// Logic; the Python page orders.py beside it takes Logic only.
-import {Page as BasePage} from '@gramlot/gramlot/page';
-
-export class Page extends BasePage {
-    main(root) { root.dataFormula({result_path: '.total', func: 'add', a: '^.a', b: '^.b'}); }
-}
-
+// The automatic JavaScript file of the page: orders.js beside the Python page orders.py,
+// orders_aux.js beside the JavaScript page orders.js.
 export class Logic {
     add(kwargs) { return kwargs.a + kwargs.b; }
     reset(node, kwargs) { this.page.logic.business.discount(kwargs); }
 }
 ```
 
-- The page logic is the `Logic` export of the page module: `orders.js` for the
-  JavaScript page, and `orders.js` beside `orders.py` for the Python page, whose
-  `Page` export stays unused. A separate companion `orders_aux.js` that exports
-  `Logic` is also accepted; a page with both raises an error. Use the companion when
-  the JavaScript `Page` imports server-only modules: the page module is imported by
-  the browser too, so all its imports must resolve there. A page module without
-  `Logic`, also beside a Python page, gives no logic methods: write `Logic` only when
+- The page logic is the `Logic` export of the automatic JavaScript file of the
+  page: `orders.js` beside `orders.py` for a Python page, `orders_aux.js` beside
+  `orders.js` for a JavaScript page. The page class names the file in
+  `js_auto_requires`
+  ([Classes and server adapters](090-classes-and-hosts.md#gc-090-030)). A file
+  without `Logic` gives no logic methods: write `Logic` only when
   the page has methods. A misspelt export (`logic`) is not an error at load; it shows
   when a `func="..."` looks for its method, and the error names the method and the
   resources of the group.
@@ -353,8 +346,8 @@ the methods.
 Named logic works under a Content Security Policy without `'unsafe-eval'`.
 [Classes and server adapters](090-classes-and-hosts.md#gc-090-030) describes
 resource lookup and file layout. With `GramlotFileServer`, which the current
-adapters and the gallery use, only the page logic exists (the `Logic` of `foo.js`,
-or `foo_aux.js`), and its methods are the root group: `func='add'`. A dotted name
+adapters and the gallery use, only the page logic exists (the `Logic` of the
+automatic JavaScript file), and its methods are the root group: `func='add'`. A dotted name
 such as `business.discount` needs a `js_requires` group, that is a `GramlotServer`
 with a resource system, which comes with genro-kajenn. Gallery lesson: *Named
 logic*.

@@ -258,7 +258,7 @@ npm, including `./themes/*` and `./assets/branding/*` for packaged files:
 | `/tools/inspector` | Optional inspector palette: Data/Source trees, styles, property editor, path breakpoints | Defines `gramlot-tools-inspector` (`GramlotToolsInspector`); `InspectorConnection`, `attachInspectorAgent` |
 | `/tools/inspector-agent` | Page side of an inspector connection, no runtime or palette | `attachInspectorAgent(gramlot, port)` → `{dispose()}` |
 
-Typed literals: the server runs `main` of a page module and the browser imports it for its `Logic`; the import
+Typed literals: the server runs `main` of a page module; the browser imports it too when the page class names it in `js_auto_requires`; the import
 map there resolves only `@gramlot/gramlot/page`, so that name exports what a module needs to author typed
 values: `Bag`, `BagNode`, `createDecimal` (exact Decimal). A date or time is a `Date` (no import). Server entry
 and runtime export the same names: one page module loads in both. A Python page imports `decimal.Decimal`,
@@ -329,21 +329,21 @@ Page files: `GramlotFileServer` serves one pages folder. Path `orders` → file 
 `orders.py` (`orders.js` for JS) first, then folder page `orders/orders.py`; both →
 the file wins, no error. Segments: letters, digits, `_`, `-`. A real path leaving
 the pages folder is rejected. Same-name files beside the file page or in its
-folder: `orders.css` (stylesheet), `orders_aux.js` (auxiliary JS module exporting
-`Logic`), `orders.md` (README). `_aux` is reserved: `orders_aux.js` is never a page,
-no page is `*_aux`. Python and JS pages may share a folder: `orders.js` is the JS page
-and the logic of `orders.py`.
+folder: `orders.css` (stylesheet), the automatic JS file, `orders.md` (README).
+`_aux` is reserved: `orders_aux.js` is never a page, no page is `*_aux`.
 
-Page logic, group null: JS page → the page module's `Logic` export, else
-`orders_aux.js`; Python page → `orders.js` beside `orders.py` (its `Logic`; its `Page`
-unused), else `orders_aux.js`. Python cannot read JS exports: it sends `orders.js`;
-without `Logic` it gives no methods. `Logic` only when the page has methods; a missing
-method is reported by the `func` that names it. Both modules
-→ error (`Error`/`ValueError`) before registration. The browser imports the page
-module, so its imports must resolve there; a JS `Page` with server-only imports keeps
-`orders_aux.js`.
+Automatic JS file: the page class names it in `js_auto_requires` (JS `static
+js_auto_requires`); `{page}` = page file name without extension; loaded when the file
+exists beside the page file; `""` = none; two names → `InvalidResourceName` before
+registration. Python `Page`: `"{page}"` (`orders.py` loads `orders.js`). JS `Page`:
+`"{page}_aux"` (`orders.js` loads `orders_aux.js`; the bootstrap does not name the page
+file). A Python class with `"{page}_aux"` loads `orders_aux.js`: `orders.js` beside it
+is the JS version of the page and both share `orders_aux.js`. The file runs when the
+page starts; its `Logic` export, when present, is the page logic, group null. `Logic`
+only when the page has methods; a missing method is reported by the `func` that names
+it. No server reads inside the file.
 
-Load order: the theme, `Page.css` as written, then `orders.css` and the page logic. A repeated
+Load order: the theme, `Page.css` as written, then `orders.css` and the automatic JS file. A repeated
 URL loads once, in its last position. One JS URL with two different groups = error.
 
 Resource fields: Python `css_requires = ""`/`js_requires = ""`; JS

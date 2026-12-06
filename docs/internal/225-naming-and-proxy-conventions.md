@@ -3561,7 +3561,7 @@ Names that the session chose. Each one follows a name above or an existing conve
 - `MultiFramePage` has the class attributes `shell_id`, `datapath`, `show_tabs` and `theme_group`. The defaults of the first two are `multiframe`.
 - The methods of `gramlot.frameManager` are `mount`, `open`, `frameSelected`, `toggleSettings` and `framesClass`.
 - The state of `MultiFramePage` is below the page `datapath`: `urls`, `opened`, `selected`, `active`, `settingsOpen`, `showTabs`, `themeGroup` and `framesClass` (amendment 11.122).
-- `js_auto_requires` follows `js_requires` and `css_requires`. `{page}` in its value is the name of the page file without the extension (amendment 11.115).
+- `js_auto_requires` follows `js_requires` and `css_requires`. `{page}` in its value is the name of the page file without the extension (amendment 11.115). The JavaScript name is the same, `static js_auto_requires`, as `js_requires` and `css_requires`; its value in the JavaScript `Page` is `{page}_aux` (amendment 11.129).
 - `/gramlot/requires/<module>/<name>` is the URL of a required file. It follows the `/gramlot/` prefix of the other URLs of the server. The Python constant is `REQUIRES_URL`.
 - `Page.application` and `Page.storage`. `storage` and `db` are reserved names of a page (amendment 11.117).
 - `dataSubscriber` has the parameters `destination_path`, `ext_path`, `parent`, `iframe`, `pageId` and `attr`. `destination_path` and `attr` have the names of `dataSetter` and `dataBinder`. `parent`, `iframe` and `pageId` have the names of the `publish` descriptor.
