@@ -16,17 +16,16 @@ import {GroupletCardActions} from '../view/grouplet-card.js';
 import {NativeEventBinding} from '../view/events.js';
 import {References} from '../references.js';
 import {randomId} from '../random-id.js';
-import {GramlotBuilderBag, GramlotBuilderBagNode, SYMBOLIC_ATTRIBUTES} from '../builder/source.js';
+import {GramlotBuilderBag, GramlotBuilderBagNode, FRAME_DATA_ATTRIBUTES, SYMBOLIC_ATTRIBUTES} from '../builder/source.js';
 import {BindingRuntime} from '../binding/runtime.js';
 import {requireInstallable} from '../binding/installation.js';
 import {GramlotHtmlRenderer} from './gramlot-html-renderer.js';
 import {displayItem, XHTML_NS} from './attributes.js';
 import {DragPreparation} from './drag-preparation.js';
 import {DragDrop} from './drag-drop.js';
-import {SETTINGS} from '../data-subscriptions.js';
 
 // The Data path of the label position of the page.
-const LABEL_POSITION_SETTING = `${SETTINGS}.lbl_position`;
+const LABEL_POSITION_SETTING = '_gramlot.settings.lbl_position';
 
 /**
  * Own the live DOM lifecycle driven by typed Source insert/update/delete events.
@@ -56,7 +55,7 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         this._binding = binding;
         this.source = source;
         this.destination = destination;
-        this.html = new HtmlElement({icons: binding.gramlot._icons, uploadContext: () => ({gramlot: binding.gramlot, window: destination.ownerDocument.defaultView}), metadataAttributes: ['__ref', ...SYMBOLIC_ATTRIBUTES],
+        this.html = new HtmlElement({icons: binding.gramlot._icons, uploadContext: () => ({gramlot: binding.gramlot, window: destination.ownerDocument.defaultView}), metadataAttributes: ['__ref', ...SYMBOLIC_ATTRIBUTES, ...FRAME_DATA_ATTRIBUTES],
             format: (value, options) => binding.gramlot.format(value, options),
             reportError: (node, error, title) => { if (this.records.has(node)) binding.reportError(error, title); },
             callLogic: (node, name, keywords) => {

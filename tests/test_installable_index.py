@@ -85,6 +85,7 @@ def test_panel_receives_selected_node():
     selection = Bag(); selection.set_item('one', None, url='/one', title='One')
     b = GramlotBuilder(); Root().index_panel(b.source, selection)
     assert b.source.nodes[0].attr['src'] == '/one'
+    assert b.source.nodes[0].attr['copy_paths'] == '_gramlot.settings'
 
 
 def test_index_import_and_icons_without_generated_browser_resources(tmp_path):

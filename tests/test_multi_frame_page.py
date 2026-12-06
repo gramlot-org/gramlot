@@ -67,6 +67,8 @@ def test_openframe_adds_one_icon_and_one_panel_for_each_frame():
     # The iframe has no page at start: the browser sets it at the first show of the panel.
     assert ids["multiframe-frame_0-iframe"].attr["src"] == "^.opened.frame_0"
     assert ids["multiframe-frame_1-iframe"].attr["src"] == "^.opened.frame_1"
+    # The page of each frame receives the settings of this page in its own ``_gramlot.settings``.
+    assert ids["multiframe-frame_0-iframe"].attr["copy_paths"] == "_gramlot.settings"
 
 
 def test_start_values_settings_and_controllers():

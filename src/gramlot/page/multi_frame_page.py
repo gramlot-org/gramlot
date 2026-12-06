@@ -15,9 +15,9 @@ class MultiFramePage(FramePage):
     Each frame has one panel with an iframe. The iframe loads when the panel shows for the first time.
 
     The settings of the page go to the pages in the frames: the values below ``_gramlot.settings`` in the Data.
-    A field of the settings with ``value="^_gramlot.settings.<name>"`` is one of these values. Each Gramlot
-    page subscribes to ``_gramlot.settings`` of its parent page, as the element ``dataSubscriber`` does, and
-    writes each change in its own ``_gramlot.settings``. A page that connects receives the whole branch.
+    A field of the settings with ``value="^_gramlot.settings.<name>"`` is one of these values. Each iframe
+    has ``copy_paths="_gramlot.settings"``: the page in the frame receives the branch when it connects, then
+    each change, and writes them in its own ``_gramlot.settings``.
     The browser methods are in ``multi_frame_page.js``, the proxy ``gramlot.multiframe``.
     """
 
@@ -96,7 +96,8 @@ class MultiFramePage(FramePage):
             panel = tabs.contentPane(node_label=record["code"], pageName=record["code"], title=record["caption"],
                                      height="100%", overflow="hidden", detachable=True)
             panel.iframe(id=f"{self.shell_id}-{record['code']}-iframe", src=f"^.opened.{record['code']}",
-                         title=record["caption"], width="100%", height="100%", display="block", border=0)
+                         title=record["caption"], width="100%", height="100%", display="block", border=0,
+                         copy_paths="_gramlot.settings")
 
     def behavior(self, shell):
         shell.dataController(func="gramlot.multiframe.mount", _onStart=True)

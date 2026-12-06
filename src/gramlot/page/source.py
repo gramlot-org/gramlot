@@ -22,6 +22,8 @@ REMOTE_CONTROLS = ("_cachedRemote", "_if", "_else", "_onRemote", "_onCalling", "
                    "_userChanges")
 # Source attributes of the symbolic resolution, never rendered: the metadata of a node like ``_anchor``.
 SYMBOLIC_ATTRIBUTES = frozenset({"_workspace", "_workspace_path", "childname"})
+# The attributes of an iframe that name the Data paths that the page sends to the page in the frame.
+FRAME_DATA_ATTRIBUTES = frozenset({"publish_paths", "copy_paths"})
 
 
 def string_hash(text):

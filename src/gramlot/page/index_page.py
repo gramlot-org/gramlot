@@ -97,5 +97,6 @@ class IndexPage(FramePage):
         self.panel(pane, selection.get_node("#0"))
 
     def panel(self, pane, node):
+        # The page in the frame receives the settings of this page in its own ``_gramlot.settings``.
         pane.iframe(src=node.attr["url"], title=node.attr.get("title", node.label),
-                    width="100%", height="100%", border=0)
+                    width="100%", height="100%", border=0, copy_paths="_gramlot.settings")

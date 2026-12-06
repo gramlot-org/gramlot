@@ -206,6 +206,8 @@ function structFormulaCode(grid) {
 
 /** Source attributes of the symbolic resolution, which never reach the DOM: the metadata of a node like `_anchor`. */
 export const SYMBOLIC_ATTRIBUTES = ['_workspace', '_workspace_path', 'childname'];
+/** The attributes of an iframe that name the Data paths that the page sends to the page in the frame. */
+export const FRAME_DATA_ATTRIBUTES = ['publish_paths', 'copy_paths'];
 
 /** The legacy `stringHash` of a text: 32-bit `h * 31 + code` over its UTF-16 units, as a positive number. */
 export function stringHash(text) {

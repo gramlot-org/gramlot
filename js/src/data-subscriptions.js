@@ -1,7 +1,5 @@
 /** The topic of the publication that carries one change of the Data of another page. */
 export const EXT_DATA_CHANGE = 'ext_data_change';
-/** The Data branch of the settings of a page. */
-export const SETTINGS = '_gramlot.settings';
 
 // The family channel on which a page registers the Data paths that it wants from another page.
 const CHANNEL = 'dataSubscriber';
@@ -11,19 +9,22 @@ const REMOTE = 'gramlot-ext-data-change';
 const LITERAL_PATH = /^[^.?#\[\]!:]+(?:\.[^.?#\[\]!:]+)*$/;
 
 /**
- * The subscriptions of one page to the Data of the other pages of its family (`dataSubscriber`).
+ * The Data that the pages of one family send to each other.
  *
- * A subscription names a Data path of another page (`remotePath`) and a Data path of this page (`localPath`).
- * This page registers `remotePath` in the other page with the message `{op: 'subscribe', path}` on the family
- * channel `dataSubscriber`. The other page then sends the current value of the path, and each change at or
- * below it, as the publication `ext_data_change`. The record is `{path, evt, value, attr, index}`, the change
- * record of `DataBinder`. `path` is the path in the page that sends the record.
+ * A page sends the current value of one of its Data paths, and each change at or below it, as the
+ * publication `ext_data_change`. The record is `{path, evt, value, attr, index}`, the change record of
+ * `DataBinder`. `path` is the path in the page that sends the record. A subscriber of `ext_data_change` reads
+ * the page that sent the record in `metadata.pageId`.
  *
- * This page writes each record in `localPath` before its subscribers of `ext_data_change` receive it. A
- * subscriber reads the page that sent the record in `metadata.pageId`.
+ * A page sends a path to another page in three cases:
+ * - The other page has an element `dataSubscriber` for the path. It registers the path with the message
+ *   `{op: 'subscribe', path}` on the family channel `dataSubscriber`, and writes each record in the local
+ *   path of the element.
+ * - The page wrote the path in `publish_paths` of the iframe of the other page. The other page writes nothing.
+ * - The page wrote the path in `copy_paths` of the iframe of the other page. The other page writes each
+ *   record at the same path of its Data.
  *
- * Each page has one subscription that it did not declare: `_gramlot.settings` of its parent page goes to its
- * own `_gramlot.settings`.
+ * A page writes the records before its subscribers of `ext_data_change` receive them.
  */
 export class DataSubscriptions {
     #app; #frames;
@@ -35,7 +36,6 @@ export class DataSubscriptions {
         this.#app = app;
         this.#frames = frames;
         frames.registerChannel(CHANNEL, this, true);
-        this.subscribe({localPath: SETTINGS, remotePath: SETTINGS, parent: true});
     }
 
     /**
@@ -70,7 +70,9 @@ export class DataSubscriptions {
 
     /** Family channel: the state of the page `peer` changed. */
     changed(peer) {
-        if (this.#app.state !== 'started' || !peer.ready || !peer.known || !peer.channels?.[CHANNEL]) return;
+        if (this.#app.state !== 'started' || !peer.ready || !peer.known) return;
+        this.#declare(peer);
+        if (!peer.channels?.[CHANNEL]) return;
         const wanted = new Set();
         for (const subscription of this.#subscriptions) {
             if (this.#matches(subscription, peer)) wanted.add(subscription.remotePath);
@@ -89,7 +91,10 @@ export class DataSubscriptions {
     /** Family channel: the page `peer` is no longer connected. */
     disconnected(peer) {
         this.#registered.delete(peer.window);
-        for (const path of [...this.#served.keys()]) this.#release(peer.window, path);
+        for (const [path, served] of [...this.#served]) {
+            served.peers.delete(peer.window);
+            this.#close(path);
+        }
     }
 
     /** Family channel: the page `peer` registers or removes one path of the Data of this page. */
@@ -97,24 +102,34 @@ export class DataSubscriptions {
         if (typeof message.path !== 'string' || !LITERAL_PATH.test(message.path)) {
             throw new TypeError('dataSubscriber requires a literal remote path');
         }
-        if (message.op === 'subscribe') this.#serve(peer, message.path);
-        else if (message.op === 'unsubscribe') this.#release(peer.window, message.path);
-        else throw new Error('Unknown dataSubscriber message');
+        if (message.op === 'subscribe') {
+            if (peer.origin !== this.#frames.origin) throw new Error('dataSubscriber requires a page of the same origin');
+            this.#serve(peer, message.path, 'requested');
+        } else if (message.op === 'unsubscribe') {
+            const target = this.#served.get(message.path)?.peers.get(peer.window);
+            if (!target) return;
+            target.requested = false;
+            if (!target.declared) this.#served.get(message.path).peers.delete(peer.window);
+            this.#close(message.path);
+        } else throw new Error('Unknown dataSubscriber message');
     }
 
-    /** The page `peer` sent `record` as `ext_data_change`: write it in the local path of each subscription. */
-    received(peer, record) {
+    /**
+     * The page `peer` sent `record` as `ext_data_change`: write it in the local path of each subscription.
+     * With `copy` the parent page wrote the path in `copy_paths`: write the record at the same path too.
+     */
+    received(peer, record, copy) {
         if (typeof record?.path !== 'string') throw new TypeError('ext_data_change requires a record with a path');
-        const {data} = this.#app;
         for (const {localPath, remotePath, ...target} of [...this.#subscriptions]) {
             if (!this.#matches(target, peer)) continue;
             if (record.path !== remotePath && !record.path.startsWith(remotePath + '.')) continue;
-            const path = localPath + record.path.slice(remotePath.length);
-            const reason = REMOTE + ':' + peer.session;
-            if (record.evt === 'del') data.popNode(path, reason);
-            else if (record.evt === 'upd_attrs') data.getNode(path).setAttr(record.attr, reason, false, false);
-            else data.setItem(path, record.value, record.attr, record.index ?? '>', false, false, reason);
+            this.#write(peer, localPath + record.path.slice(remotePath.length), record);
         }
+        if (!copy) return;
+        if (!peer.parent || peer.origin !== this.#frames.origin || !LITERAL_PATH.test(record.path)) {
+            throw new Error('copy_paths requires a parent page of the same origin');
+        }
+        this.#write(peer, record.path, record);
     }
 
     dispose() {
@@ -122,6 +137,15 @@ export class DataSubscriptions {
         this.#registered.clear();
         for (const {registration} of this.#served.values()) registration.close();
         this.#served.clear();
+    }
+
+    /** Write `record` at `path` of the Data of this page (as `DataBinder.apply`). */
+    #write(peer, path, record) {
+        const {data} = this.#app;
+        const reason = REMOTE + ':' + peer.session;
+        if (record.evt === 'del') data.popNode(path, reason);
+        else if (record.evt === 'upd_attrs') data.getNode(path).setAttr(record.attr, reason, false, false);
+        else data.setItem(path, record.value, record.attr, record.index ?? '>', false, false, reason);
     }
 
     /** True when the subscription names the page `peer`. */
@@ -132,25 +156,47 @@ export class DataSubscriptions {
             && this.#frames.frameElement(iframe) === this.#app.dom.getDomNode(peer.node);
     }
 
-    /** Send to the page `peer` the current value of `path`, then each change at or below it. */
-    #serve(peer, path) {
-        if (peer.origin !== this.#frames.origin) {
-            throw new Error('dataSubscriber requires a page of the same origin');
+    /** Send to the page in an iframe the paths that this page wrote in `publish_paths` and `copy_paths` of the iframe. */
+    #declare(peer) {
+        if (peer.parent || peer.node == null) return;
+        for (const [attribute, copy] of [['publish_paths', false], ['copy_paths', true]]) {
+            const value = peer.node.getAttr(attribute);
+            if (value == null) continue;
+            if (typeof value !== 'string') throw new TypeError(`${attribute} requires Data paths separated by commas`);
+            for (const path of value.split(',').map(path => path.trim())) {
+                if (!LITERAL_PATH.test(path)) throw new TypeError(`${attribute} requires literal Data paths`);
+                if (this.#served.get(path)?.peers.get(peer.window)?.declared) continue;
+                this.#serve(peer, path, 'declared', copy);
+            }
         }
+    }
+
+    /**
+     * Send to the page `peer` the current value of `path`, then each change at or below it. `source` says
+     * why: the page asked (`requested`) or this page wrote the path on the iframe (`declared`).
+     */
+    #serve(peer, path, source, copy = false) {
         let served = this.#served.get(path);
         if (!served) {
-            served = {peers: new Set(), registration: this.#app.src.binding.router.register({path, subtree: true,
+            served = {peers: new Map(), registration: this.#app.src.binding.router.register({path, subtree: true,
                 recipient: {receive: change => this.#changed(path, change)}})};
             this.#served.set(path, served);
         }
-        served.peers.add(peer.window);
+        const target = served.peers.get(peer.window) ?? {requested: false, declared: false, copy: false};
+        target[source] = true;
+        target.copy ||= copy;
+        served.peers.set(peer.window, target);
         const node = this.#app.data.getNode(path);
-        if (node) this.#publish([peer.window], {path, evt: 'upd_value', value: node.value ?? null, attr: {...node.attr}, index: null});
+        if (node) {
+            this.#publish(new Map([[peer.window, target]]),
+                {path, evt: 'upd_value', value: node.value ?? null, attr: {...node.attr}, index: null});
+        }
     }
 
-    #release(window, path) {
+    /** Stop the service of `path` when no page receives it. */
+    #close(path) {
         const served = this.#served.get(path);
-        if (!served?.peers.delete(window) || served.peers.size) return;
+        if (!served || served.peers.size) return;
         served.registration.close();
         this.#served.delete(path);
     }
@@ -159,19 +205,19 @@ export class DataSubscriptions {
     #changed(path, change) {
         const ancestor = change.level === 'container';
         const node = ancestor ? this.#app.data.getNode(path) : change.node;
-        // A change that came from a page does not go back to that page.
-        const peers = [...this.#served.get(path).peers].filter(window =>
-            change.reason !== REMOTE + ':' + this.#frames.connections.find(peer => peer.window === window)?.session);
-        this.#publish(peers, {
+        this.#publish(this.#served.get(path).peers, {
             path: ancestor ? path : change.path,
             evt: ancestor ? (node ? 'upd_value' : 'del') : change.evt,
             value: node?.value ?? null, attr: {...node?.attr},
             index: change.index ?? null,
-        });
+        }, change.reason);
     }
 
-    #publish(windows, record) {
-        const peers = this.#frames.connections.filter(peer => peer.ready && windows.includes(peer.window));
-        this.#frames.publishTo(peers, EXT_DATA_CHANGE, record);
+    /** Send `record` to the pages of `targets`. A change that came from a page does not go back to that page. */
+    #publish(targets, record, reason) {
+        const peers = this.#frames.connections.filter(peer => peer.ready && targets.has(peer.window)
+            && reason !== REMOTE + ':' + peer.session);
+        this.#frames.publishTo(peers.filter(peer => !targets.get(peer.window).copy), EXT_DATA_CHANGE, record);
+        this.#frames.publishTo(peers.filter(peer => targets.get(peer.window).copy), EXT_DATA_CHANGE, record, {copy: true});
     }
 }

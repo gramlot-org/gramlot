@@ -155,22 +155,22 @@ test('MultiFramePage: the settings panel, the theme fields and the tabs field', 
     assert.ok(tabs.classList.contains('gramlot-multiframe-no-tabs'));
 }));
 
-test('MultiFramePage: a setting goes to the page of a frame that subscribes to _gramlot.settings', () => mounted(async (app, window) => {
+test('MultiFramePage: the settings go to the page of each frame with copy_paths', () => mounted(async (app, window) => {
     await settle();
     const frame = window.document.getElementById('multiframe-frame_0-iframe');
     const sent = [];
     frame.contentWindow.postMessage = message => sent.push(message);
     app.data.setItem('_gramlot.settings.lbl_position', 'TC');
     const receive = message => window.dispatchEvent(new window.MessageEvent('message', {source: frame.contentWindow, origin: 'null',
-        data: {type: 'gramlot:message', session: 'child-session', ready: true, channels: {dataSubscriber: true},
+        data: {type: 'gramlot:message', session: 'child-session', ready: true, channels: {},
             pageId: 'child-page', recipient: sent[0]?.session, ...message}}));
-    // The page in the frame connects and registers the branch, as each Gramlot page does: it receives the whole branch.
+    // The page in the frame connects: it receives the whole branch, to write at the same path.
     receive({kind: 'hello'});
-    receive({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'subscribe', path: '_gramlot.settings'})});
+    receive({kind: 'ready'});
     const published = () => sent.filter(message => message.channel === 'publish').map(message => fromTytx(message.wire));
     assert.equal(published().length, 1);
-    assert.deepEqual({topic: published()[0].topic, path: published()[0].payload.path},
-        {topic: 'ext_data_change', path: '_gramlot.settings'});
+    assert.deepEqual({topic: published()[0].topic, copy: published()[0].copy, path: published()[0].payload.path},
+        {topic: 'ext_data_change', copy: true, path: '_gramlot.settings'});
     assert.equal(published()[0].payload.value.getItem('lbl_position'), 'TC');
     app.data.setItem('_gramlot.settings.lbl_position', 'L');
     assert.deepEqual(published().at(-1).payload,

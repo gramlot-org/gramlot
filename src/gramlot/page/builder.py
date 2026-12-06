@@ -17,7 +17,7 @@ from genro_builders.builder.pointers import pointer_transform
 # Loading the Gramlot Source classes adds GramlotBuilderBag to the TYTX subtype
 # dictionary of X, so every GramlotBuilder user can encode and decode it.
 from .name_syntax import NAME_SYNTAX, NameSyntax
-from .source import SYMBOLIC_ATTRIBUTES, GramlotBuilderBag
+from .source import FRAME_DATA_ATTRIBUTES, SYMBOLIC_ATTRIBUTES, GramlotBuilderBag
 
 # P19: `data` is ambiguous between the legacy data-element and the HTML5 element.
 DATA_FORBIDDEN = "data is forbidden: write dataSetter for a Data value or html_data for the HTML5 <data> element"
@@ -212,7 +212,7 @@ class GramlotBuilder(HtmlBuilder):
     _name = "gramlot"
     _source_class = GramlotBuilderBag
     # The attributes of the symbolic resolution are node metadata, never rendered, as ``_anchor``.
-    _meta_attrs = HtmlBuilder._meta_attrs | SYMBOLIC_ATTRIBUTES
+    _meta_attrs = HtmlBuilder._meta_attrs | SYMBOLIC_ATTRIBUTES | FRAME_DATA_ATTRIBUTES
     # Builder applies it on the inherited HtmlBuilder grammar; its data-elements replace Builder's.
     _grammar_documents = ("../collections/binding.json", "../collections/webcomponent.json", "../collections/buttons.json")
 

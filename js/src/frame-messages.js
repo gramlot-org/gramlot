@@ -92,13 +92,16 @@ export class FrameMessages {
      */
     broadcast(topic, payload) {
         if (this.#closed || this.#app.state !== 'started') return;
-        this.publishTo(this.children.filter(peer => peer.ready), topic, payload, true);
+        this.publishTo(this.children.filter(peer => peer.ready), topic, payload, {all: true});
     }
-    /** Send the publication to each connection of `peers`; with `all`, for all the pages below them. */
-    publishTo(peers, topic, payload, all = false) {
+    /**
+     * Send the publication to each connection of `peers`. `flags` go beside the payload: `all` sends the
+     * publication to all the pages below; `copy` makes a page write an `ext_data_change` record at the same path.
+     */
+    publishTo(peers, topic, payload, flags = {}) {
         if (!peers.length) return;
         assertTransportData(payload);
-        const wire = toTytx(all ? {topic, payload, all: true} : {topic, payload});
+        const wire = toTytx({topic, payload, ...flags});
         for (const peer of peers) this.#send(peer, {kind: 'message', recipient: peer.session, channel: 'publish', wire});
     }
 
@@ -233,7 +236,9 @@ export class FrameMessages {
                 if (this.#app.state !== 'started' || !connection.ready) return;
                 if (typeof payload.topic !== 'string' || !payload.topic) return;
                 // A change of the Data of the other page is in the Data of this page before the subscribers run.
-                if (payload.topic === EXT_DATA_CHANGE) this.#subscriptions.received(connection, payload.payload);
+                if (payload.topic === EXT_DATA_CHANGE) {
+                    this.#subscriptions.received(connection, payload.payload, payload.copy === true);
+                }
                 this.#app._subscriptions.publish(payload.topic, payload.payload, {pageId: connection.pageId});
                 // A publication for all the pages below goes on to the child pages of this page.
                 if (payload.all === true && peer.parent && this.#app.state === 'started') {
