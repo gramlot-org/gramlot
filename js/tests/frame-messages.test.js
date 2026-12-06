@@ -387,11 +387,16 @@ test('one change gives one record to a page that receives more than one path wit
     receive({kind: 'hello'}); receive({kind: 'ready'});
     // The connection sends one record for each outermost path; copy has the copy_paths paths at or below it.
     assert.deepEqual(records(), [['shared', ['shared.inner']], ['_gramlot.settings', ['_gramlot.settings']]]);
-    // The page registers paths that it receives: the current value does not go a second time.
+    // The page registers paths that it receives: no second publication. The current value of each path
+    // goes on the channel, for the dataSubscriber of that path only.
     register('_gramlot.settings');
     register('_gramlot.settings.lbl_position');
     register('shared.inner');
     assert.equal(records().length, 2);
+    assert.deepEqual(registered(sent).map(({op, record}) => [op, record.path, record.evt]), [
+        ['value', '_gramlot.settings', 'upd_value'], ['value', '_gramlot.settings.lbl_position', 'upd_value'],
+        ['value', 'shared.inner', 'upd_value']]);
+    assert.equal(registered(sent)[1].record.value, 'TC');
     // One change, one record, also with three paths of this page above the change.
     app.data.setItem('_gramlot.settings.lbl_position', 'L');
     assert.deepEqual(records().slice(2), [['_gramlot.settings.lbl_position', ['_gramlot.settings']]]);
@@ -438,6 +443,13 @@ test('a page writes the part of a record of a path above a dataSubscriber path o
     change({path: '_gramlot.settings', evt: 'upd_value', value: new Bag({touchMode: 'off'}), attr: {}, index: null},
         ['_gramlot.settings']);
     assert.equal(app.data.getNode('prefs.label'), null);
+    // The current value of a path that the page registered comes on the channel: the dataSubscriber of
+    // that path writes it, and no subscriber of ext_data_change runs.
+    from({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'value',
+        record: {path: '_gramlot.settings.lbl_position', evt: 'upd_value', value: 'TC', attr: {}, index: null}})});
+    assert.equal(app.data.getItem('prefs.label'), 'TC');
+    assert.equal(app.data.getNode('_gramlot.settings.lbl_position'), null);
+    assert.equal(seen.length, 2);
     // A record above a copy path: the page writes the copy path only.
     change({path: 'shared', evt: 'upd_value', value: new Bag({inner: new Bag({x: 1}), other: 2}), attr: {}, index: null},
         ['shared.inner']);

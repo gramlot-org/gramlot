@@ -26,6 +26,9 @@ const LITERAL_PATH = /^[^.?#\[\]!:]+(?:\.[^.?#\[\]!:]+)*$/;
  * - The page wrote the path in `copy_paths` of the iframe of the other page. The other page writes each
  *   record at the same path of its Data.
  *
+ * A page that registers a path that it receives already gets no second publication: the current value comes
+ * as the message `{op: 'value', record}` on the family channel, for the `dataSubscriber` of that path only.
+ *
  * One change gives one record for each page, also when the page receives more than one path that contains
  * the change. The record then has the path of the outermost of these paths, or the path of the change below
  * it. The page that receives it writes the part of each `dataSubscriber` and of each `copy_paths` path.
@@ -103,14 +106,31 @@ export class DataSubscriptions {
         }
     }
 
-    /** Family channel: the page `peer` registers or removes one path of the Data of this page. */
+    /**
+     * Family channel: the page `peer` registers or removes one path of the Data of this page, or sends the
+     * current value of a path that this page registered.
+     */
     receive(peer, message) {
+        if (message.op === 'value') {
+            const record = message.record;
+            if (typeof record?.path !== 'string') throw new TypeError('dataSubscriber value requires a record with a path');
+            for (const {destinationPath, extPath, ...target} of [...this.#subscriptions]) {
+                if (extPath === record.path && this.#matches(target, peer)) this.#apply(peer, record, extPath, destinationPath);
+            }
+            return;
+        }
         if (typeof message.path !== 'string' || !LITERAL_PATH.test(message.path)) {
             throw new TypeError('dataSubscriber requires a literal ext path');
         }
         if (message.op === 'subscribe') {
             if (peer.origin !== this.#frames.origin) throw new Error('dataSubscriber requires a page of the same origin');
-            if (this.#serve(peer, message.path, 'requested')) this.#current(peer, message.path);
+            if (this.#serve(peer, message.path, 'requested')) {
+                this.#current(peer, message.path);
+                return;
+            }
+            // The page receives the path already: the current value goes to its `dataSubscriber` only.
+            const record = this.#record(message.path);
+            if (record) this.#frames.send(peer.window, CHANNEL, {op: 'value', record});
         } else if (message.op === 'unsubscribe') {
             const target = this.#served.get(message.path)?.peers.get(peer.window);
             if (!target) return;
@@ -210,10 +230,16 @@ export class DataSubscriptions {
         return fresh;
     }
 
+    /** The record of the current value of `path`, or null when the path has no value. */
+    #record(path) {
+        const node = this.#app.data.getNode(path);
+        return node ? {path, evt: 'upd_value', value: node.value ?? null, attr: {...node.attr}, index: null} : null;
+    }
+
     /** Send to the page `peer` the current value of `path`, when the path has a value. */
     #current(peer, path) {
-        const node = this.#app.data.getNode(path);
-        if (node) this.#publish([peer.window], {path, evt: 'upd_value', value: node.value ?? null, attr: {...node.attr}, index: null});
+        const record = this.#record(path);
+        if (record) this.#publish([peer.window], record);
     }
 
     /** True when the page of `window` receives a path above `path`. */
