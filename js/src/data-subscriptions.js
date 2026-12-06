@@ -6,7 +6,7 @@ export const EXT_DATA_CHANGE = 'ext_data_change';
 // The family channel on which a page registers the Data paths that it wants from another page.
 const CHANNEL = 'dataSubscriber';
 // The reason of a write that comes from another page; the session of that page follows it.
-const REMOTE = 'gramlot-ext-data-change';
+const EXT_REASON = 'gramlot-ext-data-change';
 // The same rule as the server path of `dataBinder`.
 const LITERAL_PATH = /^[^.?#\[\]!:]+(?:\.[^.?#\[\]!:]+)*$/;
 
@@ -20,7 +20,7 @@ const LITERAL_PATH = /^[^.?#\[\]!:]+(?:\.[^.?#\[\]!:]+)*$/;
  *
  * A page sends a path to another page in three cases:
  * - The other page has an element `dataSubscriber` for the path. It registers the path with the message
- *   `{op: 'subscribe', path}` on the family channel `dataSubscriber`, and writes each record in the local
+ *   `{op: 'subscribe', path}` on the family channel `dataSubscriber`, and writes each record in the destination
  *   path of the element.
  * - The page wrote the path in `publish_paths` of the iframe of the other page. The other page writes nothing.
  * - The page wrote the path in `copy_paths` of the iframe of the other page. The other page writes each
@@ -45,23 +45,23 @@ export class DataSubscriptions {
     }
 
     /**
-     * Write in `localPath` the changes of the Data path `remotePath` of other pages: the parent page
+     * Write in `destinationPath` the changes of the Data path `extPath` of other pages: the parent page
      * (`parent`), one child page (`iframe`: the id or the Source node of its iframe; `pageId`), or all the
      * child pages (`iframe: '*'`). Returns the function that stops the subscription.
      */
-    subscribe({localPath, remotePath, parent = false, iframe, pageId}) {
-        if (typeof localPath !== 'string' || !localPath || localPath.includes('?')) {
-            throw new TypeError('dataSubscriber requires a nonempty local Data path');
+    subscribe({destinationPath, extPath, parent = false, iframe, pageId}) {
+        if (typeof destinationPath !== 'string' || !destinationPath || destinationPath.includes('?')) {
+            throw new TypeError('dataSubscriber requires a nonempty destination Data path');
         }
-        if (typeof remotePath !== 'string' || !LITERAL_PATH.test(remotePath)) {
-            throw new TypeError('dataSubscriber requires a literal remote path');
+        if (typeof extPath !== 'string' || !LITERAL_PATH.test(extPath)) {
+            throw new TypeError('dataSubscriber requires a literal ext path');
         }
         if (typeof parent !== 'boolean') throw new TypeError('parent must be boolean');
         if (pageId !== undefined && (typeof pageId !== 'string' || !pageId)) throw new TypeError('pageId must be a nonempty string');
         if (!parent && iframe === undefined && pageId === undefined) {
             throw new Error('dataSubscriber requires parent, iframe or pageId');
         }
-        const subscription = {localPath, remotePath, parent, iframe, pageId};
+        const subscription = {destinationPath, extPath, parent, iframe, pageId};
         this.#subscriptions.add(subscription);
         this.sync();
         return () => {
@@ -81,7 +81,7 @@ export class DataSubscriptions {
         if (!peer.channels?.[CHANNEL]) return;
         const wanted = new Set();
         for (const subscription of this.#subscriptions) {
-            if (this.#matches(subscription, peer)) wanted.add(subscription.remotePath);
+            if (this.#matches(subscription, peer)) wanted.add(subscription.extPath);
         }
         const registered = this.#registered.get(peer.window) ?? new Set();
         for (const path of wanted) {
@@ -106,7 +106,7 @@ export class DataSubscriptions {
     /** Family channel: the page `peer` registers or removes one path of the Data of this page. */
     receive(peer, message) {
         if (typeof message.path !== 'string' || !LITERAL_PATH.test(message.path)) {
-            throw new TypeError('dataSubscriber requires a literal remote path');
+            throw new TypeError('dataSubscriber requires a literal ext path');
         }
         if (message.op === 'subscribe') {
             if (peer.origin !== this.#frames.origin) throw new Error('dataSubscriber requires a page of the same origin');
@@ -121,13 +121,13 @@ export class DataSubscriptions {
     }
 
     /**
-     * The page `peer` sent `record` as `ext_data_change`: write it in the local path of each subscription.
+     * The page `peer` sent `record` as `ext_data_change`: write it in the destination path of each subscription.
      * `copy` has the paths that the parent page wrote in `copy_paths`: write the record at the same paths too.
      */
     received(peer, record, copy = []) {
         if (typeof record?.path !== 'string') throw new TypeError('ext_data_change requires a record with a path');
-        for (const {localPath, remotePath, ...target} of [...this.#subscriptions]) {
-            if (this.#matches(target, peer)) this.#apply(peer, record, remotePath, localPath);
+        for (const {destinationPath, extPath, ...target} of [...this.#subscriptions]) {
+            if (this.#matches(target, peer)) this.#apply(peer, record, extPath, destinationPath);
         }
         if (!Array.isArray(copy)) throw new TypeError('ext_data_change requires copy as a list of paths');
         if (!copy.length) return;
@@ -145,22 +145,22 @@ export class DataSubscriptions {
     }
 
     /**
-     * Write in `localPath` the part of `record` that is at or below `remotePath` (as `DataBinder.apply`).
-     * A record of a path above `remotePath` has the whole branch: its node at `remotePath` is the part.
+     * Write in `destinationPath` the part of `record` that is at or below `extPath` (as `DataBinder.apply`).
+     * A record of a path above `extPath` has the whole branch: its node at `extPath` is the part.
      */
-    #apply(peer, record, remotePath, localPath) {
+    #apply(peer, record, extPath, destinationPath) {
         const {data} = this.#app;
-        const reason = REMOTE + ':' + peer.session;
-        if (record.path === remotePath || record.path.startsWith(remotePath + '.')) {
-            const path = localPath + record.path.slice(remotePath.length);
+        const reason = EXT_REASON + ':' + peer.session;
+        if (record.path === extPath || record.path.startsWith(extPath + '.')) {
+            const path = destinationPath + record.path.slice(extPath.length);
             if (record.evt === 'del') data.popNode(path, reason);
             else if (record.evt === 'upd_attrs') data.getNode(path).setAttr(record.attr, reason, false, false);
             else data.setItem(path, record.value, record.attr, record.index ?? '>', false, false, reason);
-        } else if (remotePath.startsWith(record.path + '.') && record.evt !== 'upd_attrs') {
+        } else if (extPath.startsWith(record.path + '.') && record.evt !== 'upd_attrs') {
             const node = record.evt !== 'del' && record.value instanceof Bag
-                ? record.value.getNode(remotePath.slice(record.path.length + 1)) : null;
-            if (node) data.setItem(localPath, node.value, {...node.attr}, '>', false, false, reason);
-            else if (data.getNode(localPath)) data.popNode(localPath, reason);
+                ? record.value.getNode(extPath.slice(record.path.length + 1)) : null;
+            if (node) data.setItem(destinationPath, node.value, {...node.attr}, '>', false, false, reason);
+            else if (data.getNode(destinationPath)) data.popNode(destinationPath, reason);
         }
     }
 
@@ -252,7 +252,7 @@ export class DataSubscriptions {
      */
     #publish(windows, record, reason) {
         for (const peer of this.#frames.connections) {
-            if (!peer.ready || !windows.includes(peer.window) || reason === REMOTE + ':' + peer.session) continue;
+            if (!peer.ready || !windows.includes(peer.window) || reason === EXT_REASON + ':' + peer.session) continue;
             const copy = [];
             for (const [path, served] of this.#served) {
                 if (served.peers.get(peer.window)?.copy && (path === record.path

@@ -83,7 +83,7 @@
       }
     },
     "dataSubscriber": {
-      "doc": "One-way subscription to a Data path of another page of the family: the parent page, one child page or all the child pages. Each change of the remote path goes to the local path.",
+      "doc": "One-way subscription to a Data path of another page of the family: the parent page, one child page or all the child pages. Each change of the ext path goes to the destination path.",
       "sub_tags": "",
       "parent_tags": null,
       "inherits_from": null,
@@ -91,7 +91,7 @@
       "attributes": {
         "parameters": [
           {
-            "name": "local_path",
+            "name": "destination_path",
             "kind": "positional_or_keyword",
             "role": "attribute",
             "annotation": {
@@ -102,7 +102,7 @@
             "has_default": false
           },
           {
-            "name": "remote_path",
+            "name": "ext_path",
             "kind": "positional_or_keyword",
             "role": "attribute",
             "annotation": {

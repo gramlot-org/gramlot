@@ -417,7 +417,7 @@ test('a page writes the part of a record of a path above a dataSubscriber path o
     outer.postMessage = (message, origin) => toParent.push({message, origin});
     const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
     const builder = new GramlotBuilder();
-    builder.root.dataSubscriber({local_path: 'prefs.label', remote_path: '_gramlot.settings.lbl_position', parent: true});
+    builder.root.dataSubscriber({destination_path: 'prefs.label', ext_path: '_gramlot.settings.lbl_position', parent: true});
     app.src.startSource(builder.source);
     const session = toParent[0].message.session;
     const from = message => window.dispatchEvent(new window.MessageEvent('message', {source: outer,
@@ -446,16 +446,16 @@ test('a page writes the part of a record of a path above a dataSubscriber path o
     app.dispose(); window.close(); outer.close();
 });
 
-test('dataSubscriber writes in its local path the changes of the remote path of the pages that it names', () => {
+test('dataSubscriber writes in its destination path the changes of the ext path of the pages that it names', () => {
     const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
     const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
     const builder = new GramlotBuilder();
     builder.root.iframe({id: 'child', srcdoc: ''});
     builder.root.iframe({id: 'other', srcdoc: ''});
     const pane = builder.root.div({datapath: 'prefs'});
-    pane.dataSubscriber({local_path: '.labels', remote_path: 'shared.labels', iframe: 'child'});
-    pane.dataSubscriber({local_path: '.any', remote_path: 'shared.any', iframe: '*'});
-    pane.dataSubscriber({local_path: '.byPage', remote_path: 'shared.byPage', pageId: 'other-page'});
+    pane.dataSubscriber({destination_path: '.labels', ext_path: 'shared.labels', iframe: 'child'});
+    pane.dataSubscriber({destination_path: '.any', ext_path: 'shared.any', iframe: '*'});
+    pane.dataSubscriber({destination_path: '.byPage', ext_path: 'shared.byPage', pageId: 'other-page'});
     app.src.startSource(builder.source);
     const peer = name => {
         const frame = window.document.getElementById(name);
@@ -475,7 +475,7 @@ test('dataSubscriber writes in its local path the changes of the remote path of 
     other.receive({kind: 'hello'}); other.receive({kind: 'ready'});
     assert.deepEqual(registered(child.sent), [{op: 'subscribe', path: 'shared.labels'}, {op: 'subscribe', path: 'shared.any'}]);
     assert.deepEqual(registered(other.sent), [{op: 'subscribe', path: 'shared.any'}, {op: 'subscribe', path: 'shared.byPage'}]);
-    // The record of the named iframe goes to the local path; the path below the remote path is kept.
+    // The record of the named iframe goes to the destination path; the path below the ext path is kept.
     child.change({path: 'shared.labels', evt: 'upd_value', value: new Bag({position: 'R'}), attr: {}, index: null});
     child.change({path: 'shared.labels.position', evt: 'upd_value', value: 'L', attr: {}, index: null});
     assert.equal(app.data.getItem('prefs.labels.position'), 'L');
@@ -497,7 +497,7 @@ test('dataSubscriber writes in its local path the changes of the remote path of 
     app.dispose(); window.close();
 });
 
-test('dataSubscriber requires the page to subscribe, a literal remote path and a local path', () => {
+test('dataSubscriber requires the page to subscribe, a literal ext path and a destination path', () => {
     const start = attrs => {
         const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
         const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
@@ -505,7 +505,7 @@ test('dataSubscriber requires the page to subscribe, a literal remote path and a
         builder.root.dataSubscriber(attrs);
         try { app.src.startSource(builder.source); } finally { app.dispose(); window.close(); }
     };
-    assert.throws(() => start({local_path: 'a', remote_path: 'b'}), /requires parent, iframe or pageId/);
-    assert.throws(() => start({local_path: 'a', remote_path: '.b', parent: true}), /literal remote path/);
-    assert.throws(() => start({local_path: 'a', remote_path: 'b', parent: 'yes'}), /invalid value for attribute 'parent'/);
+    assert.throws(() => start({destination_path: 'a', ext_path: 'b'}), /requires parent, iframe or pageId/);
+    assert.throws(() => start({destination_path: 'a', ext_path: '.b', parent: true}), /literal ext path/);
+    assert.throws(() => start({destination_path: 'a', ext_path: 'b', parent: 'yes'}), /invalid value for attribute 'parent'/);
 });
