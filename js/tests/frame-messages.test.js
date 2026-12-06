@@ -213,73 +213,187 @@ test('a page sends a publication for all the pages below to its own child pages'
     from(outer, 'parent-session', {kind: 'message', channel: 'publish', wire: wire(true)});
     assert.equal(seen.length, 2);
     assert.deepEqual(published(toChild), [{topic: 'refresh', payload: {step: 1}, all: true}]);
-    // The page writes the settings that its parent sent in its Data; a child page that connects later gets them.
-    from(outer, 'parent-session', {kind: 'message', channel: 'publish', wire: toTytx({topic: 'settings_change',
-        payload: {path: 'touchMode', evt: 'ins', value: 'on', attr: {}, index: null}, all: true})});
-    assert.equal(app.data.getItem('_gramlot.settings.touchMode'), 'on');
-    assert.equal(published(toChild).at(-1).topic, 'settings_change');
-    toChild.length = 0;
-    from(frame.contentWindow, 'child-again', {kind: 'hello'});
-    const again = published(toChild);
-    assert.equal(again.length, 1);
-    assert.deepEqual({topic: again[0].topic, all: again[0].all, path: again[0].payload.path, evt: again[0].payload.evt},
-        {topic: 'settings_change', all: true, path: '', evt: 'upd_value'});
-    assert.equal(again[0].payload.value.getItem('touchMode'), 'on');
-    // An attribute change and a deletion from the parent change the Data of the page.
-    from(outer, 'parent-session', {kind: 'message', channel: 'publish', wire: toTytx({topic: 'settings_change',
-        payload: {path: 'touchMode', evt: 'upd_attrs', value: 'on', attr: {caption: 'Touch'}, index: null}, all: true})});
-    assert.equal(app.data.getNode('_gramlot.settings.touchMode').getAttr('caption'), 'Touch');
-    from(outer, 'parent-session', {kind: 'message', channel: 'publish', wire: toTytx({topic: 'settings_change',
-        payload: {path: 'touchMode', evt: 'del', value: null, attr: {}, index: null}, all: true})});
-    assert.equal(app.data.getNode('_gramlot.settings.touchMode'), null);
     app.dispose(); window.close(); outer.close();
 });
 
-test('notifyChildren sends settings_change: the whole branch at connect, then one record for each change', () => {
+const registered = sent => sent.filter(x => x.message.channel === 'dataSubscriber').map(x => fromTytx(x.message.wire));
+const CHANNELS = {dataSubscriber: true};
+
+test('a page serves a Data path that a child page registers: the current value, then one record for each change', () => {
     const {app, window, sent, receive} = fixture();
     app.data.setItem('_gramlot.settings.lbl_position', 'TC');
     app.data.setItem('_gramlot.settings.grid.density', 'compact');
     const local = [];
-    app.subscribe('settings_change', payload => local.push(payload));
-    const stop = app.notifyChildren();
-    assert.throws(() => app.notifyChildren(), /already sends the Data branch _gramlot.settings/);
+    app.subscribe('ext_data_change', payload => local.push(payload));
+    receive({kind: 'hello', ready: true, channels: CHANNELS});
+    const register = (op, path) => receive({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op, path})});
     assert.deepEqual(published(sent), []);
-    // The child page connects: it receives the whole branch as one record.
-    receive({kind: 'hello', ready: true});
-    const first = published(sent);
+    // A path with no value sends nothing at the registration; its first value sends a record.
+    register('subscribe', 'missing.value');
+    assert.deepEqual(published(sent), []);
+    app.data.setItem('missing.value', 1);
+    assert.deepEqual(published(sent), [{topic: 'ext_data_change',
+        payload: {path: 'missing.value', evt: 'ins', value: 1, attr: {}, index: 0}}]);
+    // The registration of a path with a value sends the current value as one record, to that page only.
+    register('subscribe', '_gramlot.settings');
+    const first = published(sent).slice(1);
     assert.equal(first.length, 1);
     assert.deepEqual({topic: first[0].topic, all: first[0].all, path: first[0].payload.path, evt: first[0].payload.evt},
-        {topic: 'settings_change', all: true, path: '', evt: 'upd_value'});
+        {topic: 'ext_data_change', all: undefined, path: '_gramlot.settings', evt: 'upd_value'});
     assert.equal(first[0].payload.value.getItem('lbl_position'), 'TC');
     assert.equal(first[0].payload.value.getItem('grid.density'), 'compact');
-    // A repeated message of the same connection does not send the branch again.
-    receive({kind: 'ready', ready: true});
-    assert.equal(published(sent).length, 1);
-    // A change of a value sends its record: the path below the branch, the value and the attributes.
+    // A change of a value sends its record: the path in this page, the value and the attributes.
     app.data.setItem('_gramlot.settings.lbl_position', 'L', {caption: 'Label'});
-    assert.deepEqual(published(sent).at(-1), {topic: 'settings_change', all: true,
-        payload: {path: 'lbl_position', evt: 'upd_value_attr', value: 'L', attr: {caption: 'Label'}, index: null}});
+    assert.deepEqual(published(sent).at(-1), {topic: 'ext_data_change',
+        payload: {path: '_gramlot.settings.lbl_position', evt: 'upd_value_attr', value: 'L', attr: {caption: 'Label'}, index: null}});
     app.data.setItem('_gramlot.settings.grid.density', 'wide');
     assert.deepEqual({path: published(sent).at(-1).payload.path, value: published(sent).at(-1).payload.value},
-        {path: 'grid.density', value: 'wide'});
+        {path: '_gramlot.settings.grid.density', value: 'wide'});
     // A change of the attributes only sends a record too.
     app.data.getNode('_gramlot.settings.lbl_position').setAttr({caption: 'Position'});
     assert.deepEqual(published(sent).at(-1).payload,
-        {path: 'lbl_position', evt: 'upd_attrs', value: 'L', attr: {caption: 'Position'}, index: null});
+        {path: '_gramlot.settings.lbl_position', evt: 'upd_attrs', value: 'L', attr: {caption: 'Position'}, index: null});
     // A new value and a deletion.
     app.data.setItem('_gramlot.settings.touchMode', 'on');
     assert.deepEqual({path: published(sent).at(-1).payload.path, evt: published(sent).at(-1).payload.evt,
-        value: published(sent).at(-1).payload.value}, {path: 'touchMode', evt: 'ins', value: 'on'});
+        value: published(sent).at(-1).payload.value}, {path: '_gramlot.settings.touchMode', evt: 'ins', value: 'on'});
     app.data.popNode('_gramlot.settings.touchMode');
     assert.deepEqual({path: published(sent).at(-1).payload.path, evt: published(sent).at(-1).payload.evt},
-        {path: 'touchMode', evt: 'del'});
-    // A change outside the branch sends nothing; the page does not deliver settings_change to itself.
+        {path: '_gramlot.settings.touchMode', evt: 'del'});
+    // The replacement of the branch above the path sends the registered path.
+    app.data.setItem('_gramlot', new Bag({settings: new Bag({lbl_position: 'R'})}));
+    assert.deepEqual({path: published(sent).at(-1).payload.path, evt: published(sent).at(-1).payload.evt},
+        {path: '_gramlot.settings', evt: 'upd_value'});
+    assert.equal(published(sent).at(-1).payload.value.getItem('lbl_position'), 'R');
+    // A change outside the registered paths sends nothing; this page does not deliver the records to itself.
     const count = published(sent).length;
     app.data.setItem('other.value', 1);
     assert.equal(published(sent).length, count);
     assert.deepEqual(local, []);
-    stop();
+    // After the removal of the registration the page sends nothing more.
+    register('unsubscribe', '_gramlot.settings');
     app.data.setItem('_gramlot.settings.lbl_position', 'TL');
     assert.equal(published(sent).length, count);
     app.dispose(); window.close();
+});
+
+test('each page subscribes to _gramlot.settings of its parent page and writes each record before its subscribers run', () => {
+    const outer = new JSDOM('<iframe></iframe>', {url: 'https://parent.test/'}).window;
+    const window = outer.document.querySelector('iframe').contentWindow;
+    window.document.body.innerHTML = '<main></main>';
+    const toParent = [];
+    outer.postMessage = (message, origin) => toParent.push({message, origin});
+    const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
+    const builder = new GramlotBuilder();
+    builder.root.iframe({id: 'child', srcdoc: ''});
+    app.src.startSource(builder.source);
+    const frame = window.document.getElementById('child');
+    const toChild = [];
+    frame.contentWindow.postMessage = (message, origin) => toChild.push({message, origin});
+    const session = toParent[0].message.session;
+    const from = (source, name, message) => window.dispatchEvent(new window.MessageEvent('message', {source,
+        origin: 'https://parent.test',
+        data: {type: 'gramlot:message', session: name, ready: true, channels: CHANNELS, pageId: name, recipient: session, ...message}}));
+    const change = payload => from(outer, 'parent-session', {kind: 'message', channel: 'publish',
+        wire: toTytx({topic: 'ext_data_change', payload})});
+    // The page registers the path in its parent page one time, when the parent page is ready.
+    from(outer, 'parent-session', {kind: 'hello'});
+    from(outer, 'parent-session', {kind: 'ready'});
+    assert.deepEqual(registered(toParent), [{op: 'subscribe', path: '_gramlot.settings'}]);
+    const seen = [];
+    app.subscribe('ext_data_change', (payload, metadata) => seen.push(
+        {path: payload.path, pageId: metadata.pageId, value: app.data.getItem('_gramlot.settings.touchMode')}));
+    // The record is in the Data before the subscriber runs; the subscriber reads the page that sent it.
+    change({path: '_gramlot.settings.touchMode', evt: 'ins', value: 'on', attr: {}, index: null});
+    assert.deepEqual(seen, [{path: '_gramlot.settings.touchMode', pageId: 'parent-session', value: 'on'}]);
+    // A child page of this page registers the same path: it receives the current value, then the records
+    // that came from the parent page. The parent page registers the path too: its records do not go back.
+    from(frame.contentWindow, 'child-session', {kind: 'hello'});
+    from(frame.contentWindow, 'child-session', {kind: 'message', channel: 'dataSubscriber',
+        wire: toTytx({op: 'subscribe', path: '_gramlot.settings'})});
+    from(outer, 'parent-session', {kind: 'message', channel: 'dataSubscriber',
+        wire: toTytx({op: 'subscribe', path: '_gramlot.settings'})});
+    assert.equal(published(toChild).length, 1);
+    assert.equal(published(toChild)[0].payload.value.getItem('touchMode'), 'on');
+    assert.equal(published(toParent).length, 1);
+    change({path: '_gramlot.settings.touchMode', evt: 'upd_attrs', value: 'on', attr: {caption: 'Touch'}, index: null});
+    assert.equal(app.data.getNode('_gramlot.settings.touchMode').getAttr('caption'), 'Touch');
+    assert.deepEqual(published(toChild).at(-1).payload,
+        {path: '_gramlot.settings.touchMode', evt: 'upd_attrs', value: 'on', attr: {caption: 'Touch'}, index: null});
+    change({path: '_gramlot.settings.touchMode', evt: 'del', value: null, attr: {}, index: null});
+    assert.equal(app.data.getNode('_gramlot.settings.touchMode'), null);
+    assert.equal(published(toChild).at(-1).payload.evt, 'del');
+    assert.equal(published(toParent).length, 1);
+    // A change that this page makes goes to the two pages.
+    app.data.setItem('_gramlot.settings.lbl_position', 'L');
+    assert.equal(published(toParent).at(-1).payload.path, '_gramlot.settings.lbl_position');
+    assert.equal(published(toChild).at(-1).payload.path, '_gramlot.settings.lbl_position');
+    // A record of a path that this page did not subscribe changes nothing.
+    change({path: 'other.value', evt: 'ins', value: 1, attr: {}, index: null});
+    assert.equal(app.data.getNode('other.value'), null);
+    app.dispose(); window.close(); outer.close();
+});
+
+test('dataSubscriber writes in its local path the changes of the remote path of the pages that it names', () => {
+    const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
+    const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
+    const builder = new GramlotBuilder();
+    builder.root.iframe({id: 'child', srcdoc: ''});
+    builder.root.iframe({id: 'other', srcdoc: ''});
+    const pane = builder.root.div({datapath: 'prefs'});
+    pane.dataSubscriber({local_path: '.labels', remote_path: 'shared.labels', iframe: 'child'});
+    pane.dataSubscriber({local_path: '.any', remote_path: 'shared.any', iframe: '*'});
+    pane.dataSubscriber({local_path: '.byPage', remote_path: 'shared.byPage', pageId: 'other-page'});
+    app.src.startSource(builder.source);
+    const peer = name => {
+        const frame = window.document.getElementById(name);
+        const sent = [];
+        frame.contentWindow.postMessage = message => sent.push({message});
+        const receive = message => window.dispatchEvent(new window.MessageEvent('message', {source: frame.contentWindow,
+            origin: 'https://parent.test', data: {type: 'gramlot:message', session: `${name}-session`, ready: true,
+                channels: CHANNELS, pageId: `${name}-page`, recipient: sent[0]?.message.session, ...message}}));
+        const change = payload => receive({kind: 'message', channel: 'publish', wire: toTytx({topic: 'ext_data_change', payload})});
+        return {sent, receive, change};
+    };
+    const child = peer('child'), other = peer('other');
+    // A page that did not name the session of this page receives no registration.
+    child.receive({kind: 'hello'});
+    assert.deepEqual(registered(child.sent), []);
+    child.receive({kind: 'ready'});
+    other.receive({kind: 'hello'}); other.receive({kind: 'ready'});
+    assert.deepEqual(registered(child.sent), [{op: 'subscribe', path: 'shared.labels'}, {op: 'subscribe', path: 'shared.any'}]);
+    assert.deepEqual(registered(other.sent), [{op: 'subscribe', path: 'shared.any'}, {op: 'subscribe', path: 'shared.byPage'}]);
+    // The record of the named iframe goes to the local path; the path below the remote path is kept.
+    child.change({path: 'shared.labels', evt: 'upd_value', value: new Bag({position: 'R'}), attr: {}, index: null});
+    child.change({path: 'shared.labels.position', evt: 'upd_value', value: 'L', attr: {}, index: null});
+    assert.equal(app.data.getItem('prefs.labels.position'), 'L');
+    // The same path from a page that the node does not name changes nothing.
+    other.change({path: 'shared.labels.position', evt: 'upd_value', value: 'X', attr: {}, index: null});
+    assert.equal(app.data.getItem('prefs.labels.position'), 'L');
+    // iframe '*' takes the records of all the child pages; pageId takes the records of that page.
+    child.change({path: 'shared.any', evt: 'ins', value: 1, attr: {}, index: null});
+    assert.equal(app.data.getItem('prefs.any'), 1);
+    other.change({path: 'shared.any', evt: 'upd_value', value: 2, attr: {}, index: null});
+    assert.equal(app.data.getItem('prefs.any'), 2);
+    child.change({path: 'shared.byPage', evt: 'ins', value: 'child', attr: {}, index: null});
+    assert.equal(app.data.getNode('prefs.byPage'), null);
+    other.change({path: 'shared.byPage', evt: 'ins', value: 'other', attr: {}, index: null});
+    assert.equal(app.data.getItem('prefs.byPage'), 'other');
+    // The removal of the node removes its registration.
+    builder.source.getNode('#2').value.popNode('#0');
+    assert.deepEqual(registered(child.sent).at(-1), {op: 'unsubscribe', path: 'shared.labels'});
+    app.dispose(); window.close();
+});
+
+test('dataSubscriber requires the page to subscribe, a literal remote path and a local path', () => {
+    const start = attrs => {
+        const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
+        const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
+        const builder = new GramlotBuilder();
+        builder.root.dataSubscriber(attrs);
+        try { app.src.startSource(builder.source); } finally { app.dispose(); window.close(); }
+    };
+    assert.throws(() => start({local_path: 'a', remote_path: 'b'}), /requires parent, iframe or pageId/);
+    assert.throws(() => start({local_path: 'a', remote_path: '.b', parent: true}), /literal remote path/);
+    assert.throws(() => start({local_path: 'a', remote_path: 'b', parent: 'yes'}), /invalid value for attribute 'parent'/);
 });

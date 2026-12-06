@@ -23,7 +23,7 @@ import {GramlotHtmlRenderer} from './gramlot-html-renderer.js';
 import {displayItem, XHTML_NS} from './attributes.js';
 import {DragPreparation} from './drag-preparation.js';
 import {DragDrop} from './drag-drop.js';
-import {SETTINGS} from '../parent-changes.js';
+import {SETTINGS} from '../data-subscriptions.js';
 
 // The Data path of the label position of the page.
 const LABEL_POSITION_SETTING = `${SETTINGS}.lbl_position`;

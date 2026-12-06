@@ -4,15 +4,11 @@
  * `settingsOpen`, `showTabs`.
  */
 gramlot.addProxy('multiframe', {
-    /**
-     * Connect the settings of appearance, palette and theme to this document and to its frames.
-     * Send to the frames the changes of the settings (`_gramlot.settings`), with the publication `settings_change`.
-     */
+    /** Connect the settings of appearance, palette and theme to this document and to its frames. */
     mount(node) {
         const path = node.parentNode.absDatapath('.');
         const releaseTheme = gramlot.dom.mountIndexTheme(path);
-        const releaseSettings = gramlot.notifyChildren();
-        gramlot.src.renderer.onDispose(node.parentNode, () => { releaseSettings(); releaseTheme(); });
+        gramlot.src.renderer.onDispose(node.parentNode, () => releaseTheme());
     },
 
     /** The action of an icon of the menubar: show the frame of the icon. */

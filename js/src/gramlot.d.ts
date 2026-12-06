@@ -79,10 +79,11 @@ export type Publication = string | {topic: string; nodeId: string} |
     {topic: string; parent?: boolean; iframe?: string | SourceBagNode; pageId?: string; server?: boolean};
 
 /**
- * The record of the standard publication `settings_change`: one change below the Data branch
- * `_gramlot.settings`. `path` is relative to the branch; an empty `path` is the whole branch.
+ * The record of the publication `ext_data_change`: one change of a Data path that this page subscribed in
+ * another page with `dataSubscriber`. `path` is the path in the page that sent the record. The subscriber
+ * reads that page in `metadata.pageId`.
  */
-export interface SettingsChange {
+export interface ExtDataChange {
     path: string; evt: 'ins' | 'upd_value' | 'upd_attrs' | 'del';
     value: unknown; attr: Record<string, unknown>; index: number | null;
 }
@@ -137,12 +138,6 @@ export class Gramlot {
     proxyMethod(name: string, node: SourceBagNode): {group: object; method: (...args: unknown[]) => unknown};
     publish(topic: {topic: string; server: true; pageId?: string}, payload?: Record<string, unknown>): Promise<'ok'>;
     publish(topic: Publication, payload?: Record<string, unknown>): void | Promise<'ok'>;
-    /**
-     * Send to the child pages the changes below the Data branch `_gramlot.settings`, as the publication
-     * `settings_change` with one `SettingsChange` record for each change. A child page that connects receives
-     * the whole branch. Returns the function that stops it.
-     */
-    notifyChildren(): () => void;
     /** Subscribe to a local page topic, synchronously in registration order. */
     registerDocument(document:Document):void;
     getCollection(name:string): {readonly name:string; toDocument():unknown; register(window:Window):void} | undefined;
