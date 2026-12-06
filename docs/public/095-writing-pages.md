@@ -639,13 +639,19 @@ delegation: the core registers them in the logic group `gramlot_index`.
 
 ### Own the iframe contents and optional panels
 
-The inherited `panel(pane, node)` already creates the iframe. Override it only
-when your application needs a different Source composition; for example:
+The inherited `panel(pane, node)` calls `self.openframe(pane, caption, url)`.
+`openframe` adds the iframe of the page `url` to `pane` and returns it. The iframe has
+`copy_paths="_gramlot.settings"`: the page in the frame receives the settings of the
+index page in its own `_gramlot.settings`
+([Data binding §175](097-data-binding.md#gc-095-175)). The other keywords of
+`openframe` are attributes of the iframe. A `url` that is not a nonempty string raises
+`ValueError`. Override `panel` only when your application needs a different Source
+composition; for example:
 
 ```python
     def panel(self, pane, node):
-        pane.iframe(src=node.attr["url"], title=node.attr["title"],
-                    width="100%", height="100%", border=0)
+        self.openframe(pane, caption=node.attr["title"], url=node.attr["url"],
+                       publish_paths="app.selection")
 ```
 
 Each child page has its own Page lifecycle, Source, Data and browser context.
@@ -831,6 +837,7 @@ or options raise an error; no general widget collection is implied.
 ```javascript
 gramlot.publish({topic: 'refresh', iframe: 'detail'}, {text: 'Hello'});
 gramlot.publish({topic: 'refresh', parent: true}, {text: 'Reply'});
+gramlot.publish({topic: 'refresh', iframe: '*'}, {text: 'Hello'});
 // Development: a registered direct Gramlot child, including an opened window.
 gramlot.publish({topic: 'refresh', pageId: childPageId}, {text: 'Hello'});
 ```
@@ -841,9 +848,13 @@ development implementation, `pageId` selects a registered direct Gramlot child,
 including a popup. The descriptor replaces the
 first topic argument, as in legacy; there is no third routing argument.
 
+`iframe: '*'` sends the publication to each ready child page. Each of these pages
+delivers it to its subscribers and sends it to its own child pages. With no ready
+child page the publication is local only, with no error.
+
 Local subscribers run first, then forwarding uses `postMessage`, even for same-origin
 frames. The receiving page activates its ordinary subscriptions and does not forward
-again automatically. The target must be a connected, ready Gramlot page. Invalid or
+again automatically, except a publication of `iframe: '*'`. The target must be a connected, ready Gramlot page. Invalid or
 unready targets fail before local delivery; no queue, replay or acknowledgement is
 provided. A local callback error prevents forwarding. Reloading a child establishes
 a new session; disposed/stale sessions are rejected.
@@ -889,7 +900,7 @@ controllers expose application outcomes in Data. The acknowledgement does not
 imply completion, rollback or a database commit.
 This is development behavior, not released adapter parity.
 
-Recursive `iframe:'*'`, unrelated browser windows, forms, cross-owner/user recipients and combined
+Unrelated browser windows, forms, cross-owner/user recipients and combined
 remote `nodeId` routing are not supported. Unsupported descriptor keys fail explicitly.
 
 ### Write PageStore Data from a task on the server loop
