@@ -5936,3 +5936,25 @@ inspector non si vede").
    `multiframe`.
 4. The state of a page is in the Data of that page only. The page in a
    frame does not see it: it receives only the paths of `copy_paths`.
+
+<a id="gc-000-amendment-11-123"></a>
+
+### Amendment 11.123 — Bootstrap order and message fields of the trial — 2026-12-06
+
+Recorded on the delegation of the owner of 2026-12-06 ("dai per approvato
+valutando attentamente in base ai transcript e chiedendo solo se noti
+discrepanze"). The items follow from amendments 11.115, 11.116, 11.118 and
+11.119. The owner did not decide them one by one.
+
+1. `PageBootstrap.run` makes `new Gramlot(config)` and sets `window.gramlot`
+   before it imports the JavaScript files. A required file calls
+   `gramlot.addProxy` when it loads. The check of the Logic rules comes after
+   the imports. This supersedes Q12.2 of amendment 11.48 item 14.
+2. Load order of the CSS: the theme, `Page.css`, the required files of the
+   page classes, the files of the page. This adds the required files to
+   amendment 11.87 item 7.
+3. A publication for all the child pages has the field `all: true` in the
+   message between the pages. A page that receives it sends it to its own
+   child pages.
+4. A browser window that a page opens for the page of an iframe is a child
+   page of that page.
