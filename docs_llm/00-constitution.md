@@ -5689,3 +5689,18 @@ Owner decisions of 2026-12-06 ("usa dataSubscriber"; "mettili subito tutti";
 10. Postponed: a server feature like legacy `setInClientData`, and `fired`.
 
 Rules: [GC-095 §175](public/097-data-binding.md#gc-095-175).
+
+<a id="gc-000-amendment-11-112"></a>
+
+### Amendment 11.112 — `main_wrapper` — 2026-12-06
+
+Owner decision of 2026-12-05 ("ok main_wrapper, procedi").
+
+1. A base page class defines `main_wrapper(self, root)` to act before or
+   after the `main` of its subclasses.
+2. When a page has `main_wrapper`, the server calls it in place of `main`.
+   `main_wrapper` calls `self.main(root)`.
+3. A base class above another base class with `main_wrapper` calls
+   `super().main_wrapper(root)`.
+4. The form follows `mainWrapper` of GenroPy legacy.
+5. Python has it now. JavaScript and Rust follow Python.
