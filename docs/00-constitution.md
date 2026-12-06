@@ -5934,8 +5934,8 @@ Rules: [GC-095 §075](public/097-data-binding.md#gc-095-075).
 
 ### Amendment 11.110 — The tab of a detachable panel has no key — 2026-12-06
 
-Owner decision of 2026-12-06 ("toglilo"; "per gli shortcut per ora non li
-mettiamo ma se li mettiamo vorrei il meccanismo del legacy"; "l'uso completo
+Owner decision of 2026-12-06 ("toglilo"; "per gli shortcut per ora nn li
+mettimao ma se li mettiamo vorrei il meccanismo del legacy"; "l'uso completo
 da tastiera puo essere oggetto di una revisione successiva e facendo in modi
 di poter personalizzare gli shortcut"). It supersedes "keyboard detachment"
 of the correction of 2026-11-28 and "keyboard-operable" of the decisions of
@@ -5954,8 +5954,9 @@ Rules: [GC-105 §960](public/105-components.md#gc-105-960).
 
 ### Amendment 11.111 — Data of another page — 2026-12-06
 
-Owner decisions of 2026-12-06 ("usa dataSubscriber"; "mettili subito tutti";
-"xxx manda e basta, yyy scrive"; "publish e copy"; "teniamo strade separate").
+Owner decisions of 2026-12-06 ("us adatasubscriber"; "no mettli subito tutti";
+"xxx manda e basta", "yyy scrive"; "publish e copy ?"; "teniamo strade
+separate").
 
 1. The element `dataSubscriber(destination_path, ext_path)` writes in a page
    the changes of one Data path of another page. The changes go one way.
@@ -5993,3 +5994,194 @@ Owner decision of 2026-12-05 ("ok main_wrapper, procedi").
    `super().main_wrapper(root)`.
 4. The form follows `mainWrapper` of GenroPy legacy.
 5. Python has it now. JavaScript and Rust follow Python.
+
+<a id="gc-000-amendment-11-113"></a>
+
+### Amendment 11.113 — The automatic `foo_data.tytx` rule leaves the core — 2026-12-06
+
+Owner decisions of 2026-12-05 ("ma anche il data non è una regola ma è uno
+storage che ogni pagin a decode di aprire direi"; "b"; "è un loavorto unico.
+fatta la prova passerai tutte le pagine"). It supersedes "Automatic page Data
+companion" of 2026-10-24.
+
+1. The core does not load `foo_data.tytx` by itself.
+   `GramlotFileServer.resolve_data` and the field `data` of the answer of
+   `main` go.
+2. `GalleryPage` reads the data of a lesson from the storage. This applies to
+   the galleries only.
+3. The change of the core comes in one work with the move of all the pages
+   of today to `GalleryPage`, after the trial. Until then the rule stays in
+   the code.
+
+<a id="gc-000-amendment-11-114"></a>
+
+### Amendment 11.114 — The label position setting is a page default — 2026-12-06
+
+Owner decisions of 2026-12-05 ("uelo che noi kettiamo dall 3sterno e solo il
+default"; "se una cosa è nei settings è ovvio che non è costante"; "era
+lbl_posiion aturalmente"; "Sì, quel path") and of 2026-12-06 ("Sì, anche
+card"; "Sì, resta"). It supersedes the label position override and the
+example-default choice of 11.84.
+
+1. A value that a setting can change is in the Data. The settings of the
+   framework are below `_gramlot.settings`.
+2. `_gramlot.settings.lbl_position` is the default label position of a page.
+3. It is a default only. The position of a group and the position of the
+   node come after it.
+4. The field "Label position" has no `example` choice.
+5. The default applies also to a widget with `lbl_variant="card"`.
+6. A page without that value uses the default `TL` of the component.
+7. The value goes to the child pages with `copy_paths` (amendment 11.111),
+   not with the postMessage bridge of 11.84.
+8. The galleries of today keep the override of 11.84 until they move to
+   `GalleryPage`.
+
+<a id="gc-000-amendment-11-115"></a>
+
+### Amendment 11.115 — The files that a page requires — 2026-12-06
+
+Owner decisions of 2026-12-05 ("dobbiamo dire che comunque le js require e
+css requires servono per caricare nel bootstrap dei files"; "ora un fil css
+si aggiunge e basta. uno js si aggiunge e alsuo interno fa quello che
+vuiolel"; "in questo caso foo.js è una requires automatica"; "si"; "ok"). It
+supersedes the rule "`foo.js`, else `foo_aux.js`" of 11.55 item 1 and 11.86
+item 3. For the files beside a class it supersedes 11.57 item 4 and 11.48
+items 1 and 2.
+
+1. `js_requires` and `css_requires` load files in the bootstrap. A CSS file
+   is added. A JavaScript file is added and does what it wants.
+2. The class of a page says which JavaScript file the page loads without a
+   declaration: `js_auto_requires`. The base `Page` says `foo.js` for the
+   page `foo`. `GalleryPage` says `foo_aux.js`: in a gallery `foo.js` is the
+   JavaScript version of the lesson.
+3. No server reads inside these files. The server has no option for them.
+4. For the galleries, the file of a require is beside the Python file of
+   the class that declares it. Resource folders and package or site levels
+   come with the final version on Kajenn, on the model of GenroPy legacy.
+5. Open point: the URL of these files. The owner did not decide its form.
+
+<a id="gc-000-amendment-11-116"></a>
+
+### Amendment 11.116 — `gramlot.addProxy` and the path of an action — 2026-12-06
+
+Owner decisions of 2026-12-05 ("oppure per proteccere potrebbe fare
+gramlot.addProxy('foo', fooobjcet)"; "se mettimao clearProxy possiamo fare
+sia override totale che incrementale"; "no sono vietati. sia clear che
+override"; "il metodo cge devo chiamare è gramlot.foo.calcola direi"; "solo
+se ho fatto add proxy logic") and of 2026-12-06 ("oppure opuo essere
+gramlot.frameManager.open"; "A, resta così"). It adds to the proxies of
+GC-225 §015 and to the named logic of 11.86 and of the decision of
+2026-12-02.
+
+1. A required JavaScript file gives methods to the page with
+   `gramlot.addProxy('foo', object)`. The methods are then at `gramlot.foo`.
+2. `addProxy` on a name that it created before replaces the methods with the
+   same name and keeps the others. `gramlot.clearProxy('foo')` removes the
+   proxy.
+3. `addProxy` and `clearProxy` on a member of `gramlot` that `addProxy` did
+   not create are errors. `src`, `rpc`, `dom` and `utl` are such members.
+4. An `action` or a `func` has the path of the method from `gramlot`, with
+   no parentheses: `action="gramlot.foo.calcola"`. The path is in the place
+   of inline code.
+5. `gramlot.addProxy('logic', object)` adds methods to the page logic. The
+   short form `action="salva"` names a method of the page logic.
+6. An action path from `gramlot` names only a proxy that `addProxy`
+   created. The own methods of `gramlot` are not actions: that rule is
+   postponed.
+7. The proxy of `MultiFramePage` is `gramlot.frameManager`. Its method `open`
+   shows the frame of an icon.
+
+<a id="gc-000-amendment-11-117"></a>
+
+### Amendment 11.117 — `application` and `storage` of a page — 2026-12-06
+
+Owner decisions of 2026-12-05 ("intendevo che gia eravamo d'accordo nell
+avere sel.application.storage.read"; "tutte e due diventano nomi riservati";
+"non credo pcomplichi piu di tabto"; "L'application") and of 2026-12-06
+("Sì, resta lì").
+
+1. A page has `application`: the application that serves it. The server sets
+   it before it calls a method of the page.
+2. `storage` and `db` are reserved names of a page. `self.storage` gives the
+   storage of the application. The form of `self.db` is postponed.
+3. A page on a host without an application gets an error from
+   `self.storage`.
+4. `application.storage` is in the Kajenn adapter of gramlot-py-server.
+5. The application of a gallery declares the storage mount of the gallery,
+   at startup. The site does not declare it.
+
+<a id="gc-000-amendment-11-118"></a>
+
+### Amendment 11.118 — A publication to all the child pages — 2026-12-06
+
+Owner decision of 2026-12-05 ("e la pagian base se campia il tema o altro
+fa una pubish a tutti i figli"). It records one more variant of 11.72, in
+the legacy form.
+
+1. `gramlot.publish({topic, iframe: '*'}, payload)` sends the publication to
+   each ready child page.
+2. Each of these pages delivers it to its subscribers and sends it to its
+   own child pages.
+3. The local subscribers run first, as in 11.72. With no ready child page
+   the publication is local only.
+4. The standard publication `parent_change` of 2026-12-05 is not in the
+   code: `ext_data_change` of amendment 11.111 replaced it.
+
+Rules: [GC-095 §115](public/095-writing-pages.md#gc-095-115).
+
+<a id="gc-000-amendment-11-119"></a>
+
+### Amendment 11.119 — A browser window for the page of a tab — 2026-12-06
+
+Owner decisions of 2026-12-05 ("Sì, finestra separata"; "potrei immaginare
+un MAIUSOLO + detach per farlo come finestra searata cge si rucarica ?";
+"Sì, registra") and of 2026-12-06 ("B, subito"; "Sì, resta"). It adds to
+"Detachable tab presentation" of 2026-10-25, which keeps its rule for the
+window inside the page.
+
+1. The drag of the title of a detachable tab out of the strip opens the
+   window inside the page. The content does not start again.
+2. Shift + the same drag opens the page of the panel in a separate browser
+   window. The page starts again from its URL.
+3. This applies to a panel that has an iframe with a page. Another panel
+   opens the window inside the page.
+4. The panel stays in its tab beside the browser window.
+5. The browser window receives the paths of `publish_paths` and
+   `copy_paths` of the iframe (amendment 11.111).
+6. No key opens the browser window (amendment 11.110).
+
+Rules: [GC-105 §960](public/105-components.md#gc-105-960).
+
+<a id="gc-000-amendment-11-120"></a>
+
+### Amendment 11.120 — `MultiFramePage` and the first trial — 2026-12-06
+
+Owner decisions of 2026-12-05 ("class Page(MultiFramePage)"; "nota che
+ultipage frame puomavere come figlie page 1 page 2 e page 3 non deve
+necessariamente avere le gallery ma solo il meccanismo per mettere pagfine
+figlie in quel modo e settare temi ecc"; "nel legacy è a 2 livelli. qui
+siamo a 3"; "menubar"; "preferisco openframe"; "quind i settings comuni a
+tutti sono nelle pagine base poi il gestore delle gallery aggiunge le sue";
+"ok mi pare che andiamo bene"; "poi solo se diamo persistenza dobbiamo dire
+se sono individuali o per tutti"; "utente"; "la prima prova è solopython e
+solo 2 gallery con solo un paio di esempi ciascuna").
+
+1. `MultiFramePage` is a generic page of the framework, in the core. Its
+   child pages are any pages, also pages that are not Gramlot pages.
+2. The pages have three levels: `MultiFramePage`, then `IndexPage`, then the
+   page that an `IndexPage` opens. In the galleries the third level is
+   `GalleryPage`.
+3. `menubar(self, bar)` writes the bar of icons of the page.
+   `self.openframe(bar, caption, icon, url)` adds an icon that shows the
+   frame of a page. `self.opensettings(bar)` adds the icon of the settings.
+4. The stack of the frames is always there. A setting shows or hides the
+   tabs of the frames.
+5. `settings(self, pane)` writes the panel of the settings. The base page
+   `FramePage` writes appearance, palette and theme. A page adds its fields
+   with `super().settings(pane)`.
+6. The values are "settings" until they are saved. Settings of the user and
+   settings of the application come with persistence. Appearance, palette
+   and theme are then values of the user.
+7. The first trial is Python only, with two galleries and four lessons.
+   JavaScript and Rust translate the Python code after the trial. Until then
+   the asymmetry of 11.47 item 11 is accepted for this code.
