@@ -179,3 +179,5 @@ await writeFile(path('dist/libraries.json'), JSON.stringify(libraries, null, 2) 
 for (const name of ['gramlot.js', 'gramlot.min.js', 'gramlot-markdown.js', 'runtime-notices.json', 'libraries.json']) {
     await copyFile(path(`dist/${name}`), path(`../src/gramlot/resources/${name}`));
 }
+// The Python server serves the optional inspector for `gramlot.dev.openInspector` (amendment 11.124).
+await copyFile(path('tools/gramlot-tools-inspector.js'), path('../src/gramlot/resources/gramlot-tools-inspector.js'));

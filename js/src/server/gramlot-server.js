@@ -117,6 +117,8 @@ const prefixed = (prefix, url) => url.startsWith('/') && !url.startsWith('//') ?
  */
 export class GramlotServer {
     get markdownUrl() { return this.runtimeUrl.replace(/[^/]+$/, 'gramlot-markdown.js'); }
+    /** The URL of the optional inspector, beside the runtime: `gramlot.dev.openInspector` loads it. */
+    get inspectorUrl() { return this.runtimeUrl.replace(/[^/]+$/, 'gramlot-tools-inspector.js'); }
 
     constructor({runtimeUrl = '/assets/gramlot.js', rpcUrl = '/gramlot/rpc', closeUrl = '/gramlot/close', uploadUrl = null,
                  rootId = 'gramlot-root', pageTtl = 1800, maxPages = 1000, collections = [], uploadsEnabled = false,
@@ -503,6 +505,7 @@ export class GramlotServer {
                 '@gramlot/gramlot': prefixed(prefix, this.runtimeUrl),
                 '@gramlot/gramlot/components':prefixed(prefix,this.runtimeUrl),
                 '@gramlot/gramlot/markdown':prefixed(prefix,this.markdownUrl),
+                '@gramlot/gramlot/tools/inspector':prefixed(prefix,this.inspectorUrl),
                 ...Object.fromEntries((resources.collections ?? []).map(({name,url})=>[`@gramlot/collections/${encodeURIComponent(name)}`,prefixed(prefix,url)])),
                 // A page module imports a declared core collection for gramlots.
                 ...Object.fromEntries((resources.collections ?? []).filter(({name})=>declared.has(name))

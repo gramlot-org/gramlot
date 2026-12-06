@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {Gramlot, Handler, SourceHandler, RpcHandler, DomHandler, UtilitiesHandler, GramlotBuilder,
-    GramlotRenderer, InOut, DeviceHandler} from '../src/index.js';
+    GramlotRenderer, InOut, DeviceHandler, DevHandler} from '../src/index.js';
 
 function page() {
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
@@ -16,14 +16,14 @@ test('a Gramlot instance has lifecycle, Data, formatting context, the server ada
     for (const name of ['publish', 'subscribe', 'unsubscribe']) assert.equal(typeof app[name], 'function');
     assert.equal(app.subscriptions, undefined);
     assert.deepEqual(Object.keys(app).sort(),
-        ['abort', 'capabilities', 'commands', 'data', 'devices', 'dom', 'dvc', 'locale', 'logic', 'pageId', 'rpc', 'serverAdapter', 'src', 'state',
+        ['abort', 'capabilities', 'commands', 'data', 'dev', 'devices', 'dom', 'dvc', 'locale', 'logic', 'pageId', 'rpc', 'serverAdapter', 'src', 'state',
             'timeZone', 'uploadUrl', 'utl']);
 });
 
 test('each proxy is an instance of its handler and of Handler, pointing back to the page', () => {
     const app = page();
     for (const [name, handlerClass] of [['src', SourceHandler], ['rpc', RpcHandler], ['dom', DomHandler],
-        ['utl', UtilitiesHandler], ['dvc', DeviceHandler]]) {
+        ['utl', UtilitiesHandler], ['dvc', DeviceHandler], ['dev', DevHandler]]) {
         assert.ok(app[name] instanceof handlerClass, name);
         assert.ok(app[name] instanceof Handler, name);
         assert.equal(app[name].gramlot, app, name);
@@ -58,4 +58,12 @@ test('navigate uses the owning document and rejects executable, relative or cred
     for(const url of ['javascript:alert(1)','data:text/html,x','file:///tmp/x','/gallery/',
         'https://name:password@example.test/',null,{}]) assert.throws(()=>handler.navigate(url));
     assert.equal(calls.length,1);
+});
+
+test('gramlot.dev has the command that opens the inspector of the page', () => {
+    const app = page();
+    assert.equal(typeof app.dev.openInspector, 'function');
+    // No inspector is open: dispose removes nothing.
+    app.dev.dispose();
+    app.dispose();
 });

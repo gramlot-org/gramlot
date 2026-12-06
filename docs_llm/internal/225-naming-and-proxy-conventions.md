@@ -3532,6 +3532,12 @@ Internal names, not for page authors:
 - JavaScript, logic: `addMethods` and `clearMethods` of `LogicRegistry`; `importFiles` of `PageBootstrap`.
 - Python: `FRAME_DATA_ATTRIBUTES` in `page/source.py`; `require_folder`, `require_url` and `require_file` of `GramlotFileServer`.
 
+Names of the inspector command — 2026-12-06 (amendment 11.124):
+
+- `gramlot.dev.openInspector()`. Owner, 2026-12-06: “l'nspector deve aprisi con un comando, ad esempio gramlot.openInspector”, “Sì, gramlot.dev”. It follows `genro.dev.openInspector` of GenroPy legacy.
+- The session chose `DevHandler` (`js/src/handlers/dev-handler.js`). It follows the theme-plus-Handler convention of `DeviceHandler`.
+- The session chose `inspector_url` of the Python `GramlotServer`. It follows `markdown_url`. The served file is `gramlot-tools-inspector.js`, the name of the built tool.
+
 Legacy parity runtime names — owner, 2026-11-07 (legacy parity): Source node
 `watch(watchId, conditionCb, action, delay)`, `unwatch(watchId)`, `fireNode(runKwargs)`
 keep legacy names and signatures (`gnrdomsource.js:179, 1930-1955`); browser-only. Trigger

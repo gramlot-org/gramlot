@@ -92,7 +92,7 @@ js/src/              Browser runtime and JavaScript authoring
   builder/           Gramlot authoring dialect, GramlotBuilderBag and its node
   binding/           Data routing, formulas, controllers, named logic, inline code
   components/        Input components, command buttons and containers
-  handlers/          The proxies src, rpc, dom and utl of a Gramlot instance
+  handlers/          The proxies src, rpc, dom, utl and dev of a Gramlot instance
   renderer/          Source events and DOM lifetime
   view/              HTML and SVG element handling
   bootstrap.js       PageBootstrap
@@ -135,7 +135,7 @@ Their methods are part of the contract. Plain Bags are valid for Data, not Sourc
 | Python `Page` | Declares metadata, `main(root)`, exposed Source methods and endpoints | Subclass for an application page |
 | Python `GramlotServer` | Resolves page files, allocates page IDs, returns bootstrap HTML and answers every envelope with `call` | Used or specialized by a server adapter |
 | `GramlotBuilder` in Python/JS | Authors the Gramlot dialect over Python `BuilderBase` / JS `HtmlBuilder` with loaded collections | Page roots are backed by it |
-| JS `Gramlot` | Holds lifecycle and Data; its proxies `src` (`SourceHandler`: the Source and every change of it), `rpc` (`RpcHandler`: the exchange with the server), `dom` (`DomHandler`: the DOM and its correspondence with the Source), `utl` (`UtilitiesHandler`: page utilities) hold the themed members | Browser runtime bootstrap |
+| JS `Gramlot` | Holds lifecycle and Data; its proxies `src` (`SourceHandler`: the Source and every change of it), `rpc` (`RpcHandler`: the exchange with the server), `dom` (`DomHandler`: the DOM and its correspondence with the Source), `utl` (`UtilitiesHandler`: page utilities), `dev` (`DevHandler`: development tools) hold the themed members | Browser runtime bootstrap |
 | JS `GramlotHtmlRenderer`, `GramlotSvgRenderer` | Extend Builder `HtmlRenderer` and `SvgRenderer`, inheriting their attribute and style adaptation; render to strings. `GramlotRenderer` extends `GramlotHtmlRenderer` and keeps the live DOM and application references | Framework runtime |
 | Python `GramlotHtmlRenderer`, `GramlotSvgRenderer` | Render a Gramlot Source to static HTML/SVG with the same attribute and style rules as JS; the text of a number node differs ([static rendering](095-writing-pages.md#gc-095-125)) | Static pages, pre-rendering |
 | JS `HttpTransport` | Sends the envelope to `rpcUrl` and the close message to `closeUrl`; `dispose` releases nothing; `supportsCallSync` is true and `callSync` sends a synchronous `XMLHttpRequest` | Runtime transport of `gramlot.rpc` |
@@ -429,9 +429,19 @@ the runtime export the same names, so one page module loads in both. A Python pa
 imports `decimal.Decimal`, `datetime` and `genro_bag.Bag` from their packages
 ([Data binding](097-data-binding.md#gc-095-045)).
 
-The runtime never imports the inspector. To inspect a page from the same window,
-map `@gramlot/gramlot` to the runtime URL the page already uses (the inspector
-module imports it), then:
+`gramlot.dev.openInspector()` opens the inspector on the page that calls it. The
+command imports `@gramlot/gramlot/tools/inspector` at the first call: the runtime
+bundle does not contain the inspector. The command adds one `gramlot-tools-inspector`
+element to the page, sets its `gramlot` and returns the element. The Python server
+serves the built file at `inspector_url`, a sibling of the runtime URL, and names it
+in the import map of the page.
+
+```python
+root.button("Inspector", action="gramlot.dev.openInspector()")
+```
+
+To place the element yourself, map `@gramlot/gramlot` to the runtime URL the page
+already uses (the inspector module imports it), then:
 
 ```html
 <gramlot-tools-inspector id="inspector"></gramlot-tools-inspector>

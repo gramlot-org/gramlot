@@ -43,7 +43,7 @@ see 025 for Worker lifecycle/constraints. Full setup:
 resources, conformance), renderer/ (static HTML/SVG), db/ (reserved), collections/ (exported grammars),
 resources/ (runtime bundles, themes, branding). `js/src`: server/ (JS server contracts, file page loading,
 conformance), builder/ (dialect, GramlotBuilderBag/node), binding/, components/, handlers/ (src, rpc, dom,
-utl), renderer/, view/, bootstrap.js, http-transport.js, server-adapter.js. `js/tools`: built
+utl, dev), renderer/, view/, bootstrap.js, http-transport.js, server-adapter.js. `js/tools`: built
 inspector; `themes/`; `tools/`: inspector source. `tests`/`js/tests`: contracts and fixtures. `docs/public`:
 manual; `docs/internal`: working decisions; `docs_llm`: concise mirrors; `ports`: bounded reviews. Generic
 Bag/builders live separately; `build` is generated output. No component inventory implied. Example pages and
@@ -70,7 +70,7 @@ Their methods are part of the contract. Plain Bags are valid for Data, not Sourc
 | Python `Page` | Metadata, `main(root)`, exposed Source methods and endpoints |
 | Python `GramlotServer` | Page resolution, IDs, bootstrap, every envelope through `call` |
 | Python/JS `GramlotBuilder` | Gramlot dialect over Python `BuilderBase` / JS `HtmlBuilder` with loaded collections |
-| JS `Gramlot` | Lifecycle and Data; proxies `src` (`SourceHandler`), `rpc` (`RpcHandler`), `dom` (`DomHandler`), `utl` (`UtilitiesHandler`) hold the themed members |
+| JS `Gramlot` | Lifecycle and Data; proxies `src` (`SourceHandler`), `rpc` (`RpcHandler`), `dom` (`DomHandler`), `utl` (`UtilitiesHandler`), `dev` (`DevHandler`) hold the themed members |
 | JS `GramlotHtmlRenderer`, `GramlotSvgRenderer` | Extend Builder `HtmlRenderer`/`SvgRenderer`, inherit their attribute/style adaptation; string rendering. `GramlotRenderer` extends `GramlotHtmlRenderer` and keeps live DOM and references |
 | Python `GramlotHtmlRenderer`, `GramlotSvgRenderer` | Static HTML/SVG rendering of a Gramlot Source, same rules as JS; number node text differs ([static rendering](095-writing-pages.md#gc-095-125)) |
 | JS `HttpTransport` | Envelope to `rpcUrl`, close message to `closeUrl` (transport of `gramlot.rpc`); `dispose` releases nothing; `supportsCallSync` true, `callSync` = synchronous `XMLHttpRequest` |
@@ -264,8 +264,11 @@ values: `Bag`, `BagNode`, `createDecimal` (exact Decimal). A date or time is a `
 and runtime export the same names: one page module loads in both. A Python page imports `decimal.Decimal`,
 `datetime`, `genro_bag.Bag` ([Data binding](097-data-binding.md#gc-095-045)).
 
-The runtime never imports the inspector. Same window: map `@gramlot/gramlot` to the page's runtime URL,
-`import '@gramlot/gramlot/tools/inspector'`, declare `<gramlot-tools-inspector id="inspector">`, set
+`gramlot.dev.openInspector()` opens the inspector on the calling page: it imports
+`@gramlot/gramlot/tools/inspector` at the first call (not in the runtime bundle), adds one
+`gramlot-tools-inspector`, sets its `gramlot`, returns it. The Python server serves the file at
+`inspector_url` (sibling of the runtime URL) and names it in the import map. Manual placement, same window:
+map `@gramlot/gramlot` to the page's runtime URL, `import '@gramlot/gramlot/tools/inspector'`, declare `<gramlot-tools-inspector id="inspector">`, set
 `.gramlot = window.gramlot` (live `Gramlot` or `null`, else `TypeError`; no discovery). Other window/frame:
 `attachInspectorAgent(gramlot, port)` in the page on one `MessageChannel` end, `new InspectorConnection(port)`
 beside the inspector; `targets` = unique `{id, title, connection}`, `selectedTarget` picks one. `embedded`

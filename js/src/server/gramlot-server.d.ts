@@ -122,6 +122,8 @@ export class GramlotServer {
     runtimeUrl: string;
     /** Shared optional Markdown module, alongside the runtime. */
     readonly markdownUrl: string;
+    /** Optional inspector module, alongside the runtime. */
+    readonly inspectorUrl: string;
     /** URL of the request envelopes. */
     rpcUrl: string;
     websocketUrl: string | null;

@@ -5958,3 +5958,38 @@ discrepanze"). The items follow from amendments 11.115, 11.116, 11.118 and
    child pages.
 4. A browser window that a page opens for the page of an iframe is a child
    page of that page.
+
+<a id="gc-000-amendment-11-124"></a>
+
+### Amendment 11.124 — A command opens the inspector — 2026-12-06
+
+Owner decisions of 2026-12-06 ("l'nspector deve aprisi con un comando, ad
+esempio gramlot.openInspector poi che si un bottone o dove sia conta poco";
+"Sì, gramlot.dev"; "per sempificare mettiamo il simbolo dell'ìinspector nella
+pagime galleri nell header"; "poi decidiamo il posizionamento ma va bene").
+
+1. A command opens the inspector: `gramlot.dev.openInspector()`. The name
+   follows `genro.dev.openInspector` of GenroPy legacy. A button, a symbol or
+   other code can call the command.
+2. `gramlot.dev` is the proxy of `Gramlot` for the development tools.
+3. The command inspects the page that calls it. It does not inspect another
+   page.
+4. The pages of the new gallery show a symbol for the inspector in their
+   header. The owner decides the position of the symbol later.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+items follow from items 1 and 2. The owner did not decide them one by one.
+
+5. The class of `gramlot.dev` is `DevHandler`.
+6. The command imports `@gramlot/gramlot/tools/inspector` at the first call.
+   The runtime bundle does not contain the inspector. No page loads the
+   inspector before the command.
+7. The command adds one `gramlot-tools-inspector` element to the page and
+   gives it the `Gramlot` instance of that page. A call with the element in
+   the page returns that element.
+8. A server serves the built inspector file as a sibling of the runtime file.
+   The import map of a page names it. The Python server has the property
+   `inspector_url`.
+
+This changes item 2 of amendment 11.61: the core runtime has the command and
+the servers serve the tool. The tool stays optional.

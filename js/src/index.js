@@ -12,6 +12,7 @@ export {SourceHandler} from './handlers/source-handler.js';
 export {RpcHandler} from './handlers/rpc-handler.js';
 export {DomHandler} from './handlers/dom-handler.js';
 export {UtilitiesHandler} from './handlers/utilities-handler.js';
+export {DevHandler} from './handlers/dev-handler.js';
 export {PageBootstrap} from './bootstrap.js';
 // A page module served for its Logic imports @gramlot/gramlot/page; the bootstrap import map points it here.
 export {Exposed, Page, FramePage, codeMirrorWithOptions} from './server/page.js';

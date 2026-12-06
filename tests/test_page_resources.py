@@ -434,6 +434,8 @@ class BootstrapTests(unittest.IsolatedAsyncioTestCase):
                 for key in ("page", "components", ""):
                     self.assertEqual(imports["@gramlot/gramlot" + ("/" + key if key else "")], runtime)
                 self.assertEqual(imports["@gramlot/gramlot/markdown"], prefix + "/static/gramlot-markdown.js")
+                # The optional inspector that gramlot.dev.openInspector loads.
+                self.assertEqual(imports["@gramlot/gramlot/tools/inspector"], prefix + "/static/gramlot-tools-inspector.js")
                 for collection in server.collections:
                     self.assertIn("@gramlot/collections/" + collection.name, imports)
                 self.assertLess(opened.html.index('type="importmap"'), opened.html.index('type="module"'))

@@ -16,6 +16,7 @@ import type {RpcHandler} from './handlers/rpc-handler.js';
 import type {DomHandler} from './handlers/dom-handler.js';
 import type {DeviceHandler} from './handlers/device-handler.js';
 import type {UtilitiesHandler} from './handlers/utilities-handler.js';
+import type {DevHandler} from './handlers/dev-handler.js';
 
 /** The options of a `Gramlot` instance. */
 export interface GramlotOptions {
@@ -114,6 +115,8 @@ export class Gramlot {
     dom: DomHandler;
     /** Page utilities grouped by theme. */
     utl: UtilitiesHandler;
+    /** The development tools of the page: `openInspector`. */
+    dev: DevHandler;
     /** The lifecycle state. */
     state: GramlotState;
     /** The controller aborted on dispose; its abort aborts every call of `rpc` in flight. */

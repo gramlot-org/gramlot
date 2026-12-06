@@ -18,6 +18,7 @@ import {DomHandler} from './handlers/dom-handler.js';
 import {SubscriptionsHandler} from './handlers/subscriptions-handler.js';
 import {DeviceHandler} from './handlers/device-handler.js';
 import {UtilitiesHandler} from './handlers/utilities-handler.js';
+import {DevHandler} from './handlers/dev-handler.js';
 import buttons from './components/buttons.js';
 import {ComponentCollection} from './components/registry.js';
 import {formatValue} from './format.js';
@@ -59,6 +60,7 @@ export class Gramlot {
         this.dvc = new DeviceHandler(this);
         this.dom = new DomHandler(this, new PageTheme(this));
         this.utl = new UtilitiesHandler(this, document);
+        this.dev = new DevHandler(this, document);
         this.state = 'ready';
         Object.defineProperty(this, '_frames', {value: new FrameMessages(this, document)});
         if (websocketUrl !== null) this._pageStore = new PageStoreConnection(this, websocketUrl, document);
@@ -182,6 +184,7 @@ export class Gramlot {
             this._pageStore?.close();
             for (const name of [...this.rpc.connections.keys()]) this.rpc.unregisterConnection(name);
             this._frames.dispose();
+            this.dev.dispose();
             if (this.rpc.transport) {
                 try { this.rpc.transport.close(this.pageId); }
                 finally { this.rpc.transport.dispose(); }

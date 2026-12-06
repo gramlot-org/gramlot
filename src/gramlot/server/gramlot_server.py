@@ -141,6 +141,11 @@ class GramlotServer:
     def markdown_url(self):
         return self.runtime_url[:self.runtime_url.rfind("/") + 1] + "gramlot-markdown.js"
 
+    @property
+    def inspector_url(self):
+        """The URL of the optional inspector, beside the runtime: ``gramlot.dev.openInspector`` loads it."""
+        return self.runtime_url[:self.runtime_url.rfind("/") + 1] + "gramlot-tools-inspector.js"
+
     def __init__(self, *, runtime_url="/assets/gramlot.js",
                  rpc_url="/gramlot/rpc", close_url="/gramlot/close",
                  root_id="gramlot-root",
@@ -641,6 +646,7 @@ class GramlotServer:
                                                 "@gramlot/gramlot": _prefixed(prefix, self.runtime_url),
                                                 "@gramlot/gramlot/components": _prefixed(prefix, self.runtime_url),
                                                 "@gramlot/gramlot/markdown": _prefixed(prefix, self.markdown_url),
+                                                "@gramlot/gramlot/tools/inspector": _prefixed(prefix, self.inspector_url),
                                                 **{"@gramlot/collections/" + quote(item["name"], safe="-_.!~*'()"):
                                                    item["url"] for item in collection_records},
                                                 # A page module imports a declared core collection for gramlots.
