@@ -256,7 +256,8 @@ test('bootstrap: the import map shares one runtime for page and component import
 });
 
 // Mirror of test_requires_are_files_beside_the_class_that_declares_them in tests/test_page_resources.py.
-// A JavaScript class that declares requires says its file: `static module_url = import.meta.url`.
+// The server writes `module_url` on the page class that it loads. A class in another file that declares
+// requires says its file: `static module_url = import.meta.url`.
 test('file server: requires are files beside the class that declares them', () => folder(async root => {
     const located = declaration => jsPage({...declaration, located: true});
     await write(root, 'themed.js', located({cssRequires: 'tema, sub/extra', jsRequires: 'calcoli'}));
@@ -267,6 +268,15 @@ test('file server: requires are files beside the class that declares them', () =
     await write(root, 'calcoli.js');
     await write(root, 'missing.js', located({jsRequires: 'calcoli, assente'}));
     await write(root, 'unlocated.js', jsPage({jsRequires: 'calcoli'}));
+    const base = await write(root, 'lib/base.js', `import {Page} from ${JSON.stringify(PAGE_MODULE)};
+export class BasePage extends Page {
+    static js_requires = 'calcoli';
+    main(root) { root.div('ok'); }
+}
+`);
+    await write(root, 'unlocated_base.js', `import {BasePage} from ${JSON.stringify(pathToFileURL(base).href)};
+export class Page extends BasePage {}
+`);
     await write(root, 'invalid.js', located({cssRequires: '../tema'}));
     await write(root, 'blank.js', jsPage({cssRequires: ' , '}));
     const server = new GramlotFileServer(root);
@@ -276,8 +286,13 @@ test('file server: requires are files beside the class that declares them', () =
         js: [{url: '/calcoli.js', group: 'calcoli'}, {url: '/themed_aux.js', group: null}]});
     await assert.rejects(server.openPage('/missing'), error => error instanceof InvalidResourceName &&
         error.message.startsWith('Page.js_requires: no file "assente.js" beside the module '));
-    await assert.rejects(server.openPage('/unlocated'), error => error instanceof InvalidResourceName &&
-        error.message === 'Page.js_requires: the class does not say its file; add "static module_url = import.meta.url"');
+    // A page class with no line: its file is the page file.
+    assert.deepEqual(await resolved(server, 'unlocated'), {css: [], js: [{url: '/calcoli.js', group: 'calcoli'}]});
+    assert.equal((await server.resolvePage('/unlocated')).module_url, pathToFileURL(join(realpathSync(root), 'unlocated.js')).href);
+    // A class with its own line keeps it.
+    assert.equal((await server.resolvePage('/themed')).module_url, pathToFileURL(join(realpathSync(root), 'themed.js')).href);
+    await assert.rejects(server.openPage('/unlocated_base'), error => error instanceof InvalidResourceName &&
+        error.message === 'BasePage.js_requires: the class does not say its file; add "static module_url = import.meta.url"');
     await assert.rejects(server.openPage('/invalid'), /Invalid resource name/);
     assert.equal(server.pages.size, 0);
     const {pageId} = await server.openPage('/blank');

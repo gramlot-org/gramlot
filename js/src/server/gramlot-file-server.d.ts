@@ -34,7 +34,7 @@ export class GramlotFileServer extends GramlotServer {
     reload: boolean;
     /** Map `a/b` to `a/b.js`, else `a/b/b.js`, below the real pages folder; or raise `PageNotFound`. */
     locatePage(path: string): Promise<string>;
-    /** Import the page module of `path` and return its `Page` export. */
+    /** Import the page module of `path` and return its `Page` export. A class with no own `module_url` gets the URL of the page file. */
     resolvePage(path: string): Promise<typeof Page>;
     /** `Page.css` URLs as written, then the requires of the classes of the page, then its automatic files. */
     resolveResources(path: string, PageClass: typeof Page): Promise<Resources>;

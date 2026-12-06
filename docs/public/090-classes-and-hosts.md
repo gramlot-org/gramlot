@@ -618,9 +618,10 @@ files in the bootstrap:
 
 - The file of a name is beside the file of the class that declares it. A base
   class outside the pages folder keeps its files beside itself.
-- A Python class needs no more. A JavaScript class that declares requires says its
-  file in one line: `static module_url = import.meta.url;`. Without the line the
-  name raises `InvalidResourceName`.
+- A Python class needs no more. For a JavaScript page class the server knows the
+  file: it writes `module_url` on the class that it loads. A JavaScript class in
+  another file says its file in one line: `static module_url = import.meta.url;`.
+  Without the line the name raises `InvalidResourceName`.
 - The files of the base classes load first, then the files of the page class,
   then the automatic files of the page.
 - A JavaScript file of `js_requires` is code that runs when the page starts. Its

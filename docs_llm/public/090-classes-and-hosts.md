@@ -350,7 +350,8 @@ Resource fields: Python `css_requires = ""`/`js_requires = ""`; JS
 `static css_requires = ''`/`static js_requires = ''`. Name = file without extension (`<name>.css`,
 `<name>.js`), beside the file of the class that declares it (a base class outside the pages folder
 included); `GramlotFileServer` loads them in the bootstrap: base classes first, then the page class,
-then the automatic files. A Python class needs no more; a JS class says its file with
+then the automatic files. A Python class needs no more; the server writes `module_url` on the JS page
+class that it loads; a JS class in another file says its file with
 `static module_url = import.meta.url;` (missing → `InvalidResourceName`). A `js_requires` file runs
 when the page starts; its `Logic` export, when present, fills the logic group of its name. No file →
 `InvalidResourceName` before registration. URL: below the pages folder → its URL there; else

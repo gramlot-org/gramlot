@@ -36,7 +36,8 @@ export const REQUIRES_URL = '/gramlot/requires';
  * The _aux suffix is reserved.
  *
  * css_requires and js_requires declare files. The file of a name is beside the file of the class
- * that declares it; the class says its file with `static module_url = import.meta.url`. The files
+ * that declares it. The server writes `module_url` on the page class that it loads; a class in another
+ * file says its file with `static module_url = import.meta.url`. The files
  * of the base classes load first; the automatic files of the page load last. A name with no file
  * raises InvalidResourceName. There are no resource levels.
  * Modules are trusted ESM application files. Without reload
@@ -89,8 +90,16 @@ export class GramlotFileServer extends GramlotServer {
         throw new PageNotFound('Page not found');
     }
 
+    /** The page class of `path`: the `Page` export of the page file. A JavaScript class does not know its file:
+     * the server writes the URL of the page file on the class as `module_url`. A class with its own
+     * `module_url` keeps it. Python reads the file of the module of the class. */
     async resolvePage(path) {
-        return (await import(await this._moduleUrl(await this.locatePage(path)))).Page;
+        const url = await this._moduleUrl(await this.locatePage(path));
+        const PageClass = (await import(url)).Page;
+        if (typeof PageClass === 'function' && PageClass !== Page && !Object.hasOwn(PageClass, 'module_url')) {
+            PageClass.module_url = url;
+        }
+        return PageClass;
     }
 
     async resolvePageStore(PageClass, path) {
@@ -170,8 +179,9 @@ export class GramlotFileServer extends GramlotServer {
         return {css, js};
     }
 
-    /** The folder of the file of the class `owner`, or null. The class says its file in its own
-     * `static module_url = import.meta.url`. Python `require_folder` reads the file of the module of the class. */
+    /** The folder of the file of the class `owner`, or null. The file is in the own `module_url` of the class:
+     * `resolvePage` writes it on a page class; a class in another file has `static module_url = import.meta.url`.
+     * Python `require_folder` reads the file of the module of the class. */
     requireFolder(owner) {
         if (!Object.hasOwn(owner, 'module_url') || typeof owner.module_url !== 'string') return null;
         return dirname(fileURLToPath(owner.module_url));

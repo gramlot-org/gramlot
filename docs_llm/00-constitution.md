@@ -6189,3 +6189,24 @@ owner did not decide these items one by one.
 6. The JavaScript server answers the URL of a required file after it opened a
    page of the class in the same process. Python finds the class in
    `sys.modules`; JavaScript has no such list.
+
+### Amendment 11.132 — The server writes `module_url` on the page class — 2026-12-06
+
+Owner decision of 2026-12-06. Question: who writes `module_url` for a
+JavaScript lesson? Answer: "Il server". The other choice was the line
+`static module_url = import.meta.url;` in each lesson.
+
+1. The JavaScript file server writes `module_url` on the page class that it
+   loads. The page file has no line for it.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+2. `GramlotFileServer.resolvePage` writes the field. The value is the URL from
+   which the server imports the page file. A class with its own `module_url`
+   keeps it.
+3. A page class that declares `css_requires` or `js_requires` needs no line:
+   its file is the page file. This changes item 5 of amendment 11.131 for the
+   page class.
+4. A class in another file keeps the line of amendment 11.130: the server
+   does not load that file as a page.
