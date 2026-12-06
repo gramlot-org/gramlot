@@ -367,6 +367,42 @@ test('publish_paths and copy_paths of an iframe send the paths to the page in th
     app.dispose(); window.close();
 });
 
+test('a browser window opened for the page of an iframe receives publish_paths and copy_paths of the iframe', () => {
+    const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
+    const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
+    const builder = new GramlotBuilder();
+    builder.root.iframe({id: 'child', src: '/one/', publish_paths: 'shared.a', copy_paths: '_gramlot.settings'});
+    app.src.startSource(builder.source);
+    app.data.setItem('shared.a', 1);
+    app.data.setItem('_gramlot.settings.lbl_position', 'TC');
+    const page = name => {
+        const sent = [];
+        const popup = {opener: window, location: {origin: 'https://parent.test'}, closed: false,
+            postMessage(message) { sent.push({message}); }, close() { this.closed = true; }};
+        const receive = message => window.dispatchEvent(new window.MessageEvent('message', {source: popup,
+            origin: 'https://parent.test', data: {type: 'gramlot:message', session: `${name}-session`, ready: true,
+                channels: {}, pageId: `${name}-page`, recipient: sent[0]?.message.session, ...message}}));
+        return {popup, sent, receive};
+    };
+    const opened = [];
+    const separate = page('separate'), other = page('other');
+    window.open = (...args) => { opened.push(args); return separate.popup; };
+    assert.equal(app._frames.openWindow(window.document.getElementById('child'), 'popup'), separate.popup);
+    assert.deepEqual(opened, [['https://parent.test/one/', '_blank', 'popup']]);
+    separate.receive({kind: 'hello'}); separate.receive({kind: 'ready'});
+    other.receive({kind: 'hello'}); other.receive({kind: 'ready'});
+    assert.deepEqual(app._frames.children.map(peer => peer.kind), ['popup', 'popup']);
+    // The page in the window receives the current values, then each change, as the page in the iframe.
+    assert.deepEqual(published(separate.sent).map(({topic, copy, payload}) => [topic, copy, payload.path]),
+        [['ext_data_change', undefined, 'shared.a'], ['ext_data_change', ['_gramlot.settings'], '_gramlot.settings']]);
+    app.data.setItem('_gramlot.settings.lbl_position', 'L');
+    assert.deepEqual(published(separate.sent).at(-1), {topic: 'ext_data_change', copy: ['_gramlot.settings'],
+        payload: {path: '_gramlot.settings.lbl_position', evt: 'upd_value', value: 'L', attr: {}, index: null}});
+    // A window that `openWindow` did not open receives nothing.
+    assert.deepEqual(published(other.sent), []);
+    app.dispose(); window.close();
+});
+
 test('one change gives one record to a page that receives more than one path with the change', () => {
     const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
     const app = new Gramlot({element: window.document.querySelector('main'), transport: false});

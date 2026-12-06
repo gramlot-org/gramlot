@@ -192,12 +192,16 @@ export class DataSubscriptions {
             && this.#frames.frameElement(iframe) === this.#app.dom.getDomNode(peer.node);
     }
 
-    /** Send to the page in an iframe the paths that this page wrote in `publish_paths` and `copy_paths` of the iframe. */
+    /**
+     * Send to a child page the paths that this page wrote in `publish_paths` and `copy_paths` of an iframe:
+     * the iframe of the page, or the iframe of the page that a browser window shows (`FrameMessages.openWindow`).
+     */
     #declare(peer) {
-        if (peer.parent || peer.node == null) return;
+        const node = peer.node ?? peer.frame;
+        if (peer.parent || node == null) return;
         const fresh = [];
         for (const [attribute, copy] of [['publish_paths', false], ['copy_paths', true]]) {
-            const value = peer.node.getAttr(attribute);
+            const value = node.getAttr(attribute);
             if (value == null) continue;
             if (typeof value !== 'string') throw new TypeError(`${attribute} requires Data paths separated by commas`);
             for (const path of value.split(',').map(path => path.trim())) {

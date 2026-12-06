@@ -13,6 +13,8 @@ export class FrameMessages {
     #peers = new Map();
     #channels = new Map();
     #closed = false;
+    // The browser windows that `openWindow` opened: window → the Source node of the iframe of the page.
+    #windows = new WeakMap();
     #listener; #load; #hide; #show; #watch; #subscriptions;
 
     constructor(app, document) {
@@ -69,6 +71,17 @@ export class FrameMessages {
         return typeof target === 'string'
             ? this.#document.getElementById(target)
             : node instanceof SourceBagNode ? this.#app.dom.getDomNode(node) : null;
+    }
+
+    /**
+     * Open the page of the iframe `frame` in a browser window. The window is a child page of this page:
+     * it receives the paths of `publish_paths` and `copy_paths` of the iframe.
+     */
+    openWindow(frame, features) {
+        const window = this.#window.open(frame.src, '_blank', features);
+        const node = this.#app.dom.getBaseSourceNode(frame);
+        if (window && node) this.#windows.set(window, node);
+        return window;
     }
 
     connect() {
@@ -282,7 +295,8 @@ export class FrameMessages {
         try {
             if (window && window !== this.#window && window.opener === this.#window
                 && window.location.origin === this.#window.location.origin) {
-                return {window, origin: this.#origin(this.#document.baseURI), parent: false, kind: 'popup'};
+                return {window, origin: this.#origin(this.#document.baseURI), parent: false, kind: 'popup',
+                    frame: this.#windows.get(window) ?? null};
             }
         } catch { /* Cross-origin windows cannot enroll as popups. */ }
         return null;

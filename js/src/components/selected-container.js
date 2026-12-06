@@ -146,14 +146,14 @@ function SelectedContainer(HTMLElement) {
         }
         /**
          * Open the page of the panel in a separate browser window. The panel stays in its tab.
+         * The window receives the paths of `publish_paths` and `copy_paths` of the iframe.
          * The page is the `src` of the iframe of the panel. Returns false when the panel has no iframe with a page.
          */
         openPanelWindow(record) {
             const frame = record.child.localName === 'iframe' ? record.child : record.child.querySelector('iframe');
             if (!frame?.getAttribute('src')) return false;
             const rect = this.getBoundingClientRect();
-            this.ownerDocument.defaultView.open(frame.src, '_blank',
-                `popup,width=${Math.round(rect.width)},height=${Math.round(rect.height)}`);
+            this.#context.openFrameWindow(frame, `popup,width=${Math.round(rect.width)},height=${Math.round(rect.height)}`);
             return true;
         }
         /** Detach the panel: a window inside the page, or with `separate` a browser window for its page. */
