@@ -5769,7 +5769,11 @@ items 1 and 2.
 4. For the galleries, the file of a require is beside the Python file of
    the class that declares it. Resource folders and package or site levels
    come with the final version on Kajenn, on the model of GenroPy legacy.
-5. Open point: the URL of these files. The owner did not decide its form.
+5. For the trial, a file outside the pages folder has the URL
+   `/gramlot/requires/<module>/<name>`, with the name of the Python module
+   of the class (owner, 2026-12-06: "Sì, resta"). For these files this is an
+   exception to "Do not expose Python paths/package metadata in bootstrap"
+   of 2026-10-23. The final form comes with the resource system on Kajenn.
 
 <a id="gc-000-amendment-11-116"></a>
 
