@@ -6,11 +6,11 @@ TEXTS = {
     "en": {"navigation": "Navigation", "settings": "Settings", "tools": "Application tools",
            "appearance": "Theme", "palette": "Colors", "theme": "Color mode",
            "palettes": "default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue",
-           "themes": "auto:System,light:Light,dark:Dark", "tabs": "Tabs"},
+           "themes": "auto:System,light:Light,dark:Dark", "tabs": "Tabs", "search": "Search"},
     "it": {"navigation": "Navigazione", "settings": "Impostazioni", "tools": "Strumenti dell'applicazione",
            "appearance": "Tema", "palette": "Colori", "theme": "Modalità colore",
            "palettes": "default:Predefiniti del tema,compact:Blu e ardesia,mimi:Salvia e verde,joanna:Grigio caldo e blu",
-           "themes": "auto:Sistema,light:Chiaro,dark:Scuro", "tabs": "Schede"},
+           "themes": "auto:Sistema,light:Chiaro,dark:Scuro", "tabs": "Schede", "search": "Cerca"},
 }
 
 

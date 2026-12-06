@@ -82,8 +82,13 @@ class IndexPage(FramePage):
                        "drawer_label": self._texts()["navigation"]})
         pane.dataFormula(".navigationDrawer", func="gramlot_index.indexNavigationDrawer", open="^.navigationOpen", _init=True)
         pane.dataController(func="gramlot_index.indexNavigationChange", **{f"subscribe_{self.shell_id}Navigation_closable_change": True})
+        # The search field above the tree, as the ``searchOn`` bar of the GenroPy legacy menu.
+        search = self._texts()["search"]
+        pane.input(id=f"{self.shell_id}-navigation-search", type="search", class_="gramlot-index-search",
+                   value="^.navigationSearch", default="", live=True, placeholder=search, aria_label=search)
         pane.tree(node_label="tree", storepath=".navigation",
-                  labelAttribute="title", hideValues=True, selectedPath="^.navigationSelection")
+                  labelAttribute="title", hideValues=True, selectedPath="^.navigationSelection",
+                  searchText="^.navigationSearch")
 
     def center(self, pane):
         pane.tabContainer(node_label="tabs", tabMode="tabBar", height="100%",

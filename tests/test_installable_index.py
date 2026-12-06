@@ -134,6 +134,21 @@ def test_sidebar_tool_selection_order_and_empty_rail():
     assert 'index-rail-region' not in render()
 
 
+def test_the_search_field_of_the_index_writes_the_search_text_of_the_tree():
+    collections = [json.loads(files('gramlot').joinpath(f'collections/{name}.json').read_text())
+                   for name in ('layout', 'tree', 'inputs', 'buttons')]
+    builder = GramlotBuilder(collections=collections)
+    Root().main(builder.root)
+    field = builder.source.get_node_by_attr("id", "index-navigation-search")
+    assert field.node_tag == "input" and field.attr["type"] == "search"
+    assert field.attr["value"] == "^.navigationSearch" and field.attr["placeholder"] == "Search"
+    tree = builder.source.get_node_by_attr("searchText", "^.navigationSearch")
+    assert tree.node_tag == "tree" and tree.attr["storepath"] == ".navigation"
+    # The field is above the tree, in the same pane.
+    labels = [node.label for node in tree.parent_bag.nodes]
+    assert labels.index(field.label) < labels.index(tree.label)
+
+
 def test_page_locale_and_time_zone_are_optional_text():
     from typing import get_type_hints
     hints = get_type_hints(Page)
@@ -155,6 +170,7 @@ def test_index_texts_follow_the_language_of_the_page_locale():
     attr = attributes(Italian)
     assert attr("index-navigation-button")["caption"] == "Navigazione"
     assert attr("index-settings-button")["caption"] == "Impostazioni"
+    assert attr("index-navigation-search")["placeholder"] == "Cerca"
     assert attr("index-rail")["aria_label"] == "Strumenti dell'applicazione"
     assert attr("index-settings")["title"] == "Impostazioni"
     assert attr("index-theme")["lbl"] == "Modalità colore"

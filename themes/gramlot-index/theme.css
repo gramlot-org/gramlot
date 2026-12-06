@@ -66,6 +66,11 @@
 .gramlot-index-header { display: flex; align-items: center; gap: .65rem; height: 100%; padding-inline: .75rem; }
 .gramlot-index-header h1 { margin: 0; font-size: 1.1rem; line-height: 1.25; }
 .gramlot-index-header img { display: block; max-inline-size: min(32vw, 10rem); max-block-size: 30px; }
+/* The search field above the navigation tree. */
+.gramlot-index-search { display: block; box-sizing: border-box; inline-size: calc(100% - 16px); margin: 8px;
+    padding: 4px 10px; font: inherit; color: var(--gramlot-ink); background: var(--gramlot-surface);
+    border: 1px solid var(--gramlot-border); border-radius: 999px; }
+.gramlot-index-search:focus-visible { outline: 2px solid var(--gramlot-focus-ring); outline-offset: 1px; }
 /* A document index supplies the containing block for its percentage-height frame.
    A nested index continues to use the size of its containing panel. */
 #gramlot-root:has(> .gramlot-index-frame) {

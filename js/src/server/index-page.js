@@ -8,11 +8,11 @@ const TEXTS = {
     en: {navigation:'Navigation', settings:'Settings', tools:'Application tools',
         appearance:'Theme', palette:'Colors', theme:'Color mode',
         palettes:'default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue',
-        themes:'auto:System,light:Light,dark:Dark'},
+        themes:'auto:System,light:Light,dark:Dark', search:'Search'},
     it: {navigation:'Navigazione', settings:'Impostazioni', tools:"Strumenti dell'applicazione",
         appearance:'Tema', palette:'Colori', theme:'Modalità colore',
         palettes:'default:Predefiniti del tema,compact:Blu e ardesia,mimi:Salvia e verde,joanna:Grigio caldo e blu',
-        themes:'auto:Sistema,light:Chiaro,dark:Scuro'},
+        themes:'auto:Sistema,light:Chiaro,dark:Scuro', search:'Cerca'},
 };
 
 export class IndexPage extends FramePage {
@@ -105,8 +105,13 @@ export class IndexPage extends FramePage {
         pane.dataFormula({result_path: '.navigationDrawer', func: 'gramlot_index.indexNavigationDrawer', open: '^.navigationOpen', _init: true});
         pane.dataController({func: 'gramlot_index.indexNavigationChange',
             [`subscribe_${this.constructor.shellId}Navigation_closable_change`]: true});
+        // The search field above the tree, as the `searchOn` bar of the GenroPy legacy menu.
+        const search = this.#texts().search;
+        pane.input({id: `${this.constructor.shellId}-navigation-search`, type: 'search', class: 'gramlot-index-search',
+            value: '^.navigationSearch', default: '', live: true, placeholder: search, aria_label: search});
         pane.tree({node_label: 'tree', storepath: '.navigation',
-            labelAttribute: 'title', hideValues: true, selectedPath: '^.navigationSelection'});
+            labelAttribute: 'title', hideValues: true, selectedPath: '^.navigationSelection',
+            searchText: '^.navigationSearch'});
     }
     center(pane) {
         pane.tabContainer({node_label: 'tabs', tabMode: 'tabBar', height: '100%', selectedPage: '^.active'});

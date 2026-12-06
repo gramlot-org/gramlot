@@ -125,3 +125,14 @@ test('open pages with equal navigation titles keep unique tab labels and distinc
     assert.equal(f.state.getItem('active'), '/one');
     assert.deepEqual([...f.behavior.entries.values()].map(entry => entry.pane.getAttr('title')), ['One','One (1)']);
 });
+
+test('the search field above the tree writes the search text of the tree', async t => {
+    const f = fixture(t);
+    const field = f.window.document.getElementById('index-navigation-search');
+    assert.equal(field.getAttribute('type'), 'search');
+    assert.equal(field.getAttribute('placeholder'), 'Search');
+    field.value = 'two'; field.dispatchEvent(new f.window.Event('input', {bubbles: true})); await settle();
+    assert.equal(f.state.getItem('navigationSearch'), 'two');
+    const tree = f.app.dom.getBaseSourceNode(f.window.document.querySelector('gramlot-tree'));
+    assert.equal(tree.getAttr('searchText'), '^.navigationSearch');
+});

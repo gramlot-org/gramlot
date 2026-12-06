@@ -6282,3 +6282,25 @@ items follow from items 1 and 2. The owner did not decide them one by one.
 
 This changes item 2 of amendment 11.61: the core runtime has the command and
 the servers serve the tool. The tool stays optional.
+
+<a id="gc-000-amendment-11-125"></a>
+
+### Amendment 11.125 — A search field in the index page — 2026-12-06
+
+Owner decision of 2026-12-06. Question: does the search field above the tree
+of the lessons enter 0.6.0? Answer: "Sì, in IndexPage".
+
+1. `IndexPage` has a search field above the navigation tree. Each index page
+   has it, not only a gallery.
+2. The field follows the `searchOn` bar above the menu tree of GenroPy legacy
+   (`frameplugin_menu.py`).
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+3. The field writes `navigationSearch` at the `datapath` of the page. The
+   tree reads it as its `searchText`.
+4. The id of the field is `<shell_id>-navigation-search`. Its CSS class is
+   `gramlot-index-search`. Its placeholder is the text `search` of the page
+   language.
+5. No class attribute removes the field.

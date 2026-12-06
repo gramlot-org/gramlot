@@ -3583,6 +3583,13 @@ Names of the inspector command — 2026-12-06 (amendment 11.124):
 - The session chose `DevHandler` (`js/src/handlers/dev-handler.js`). It follows the theme-plus-Handler convention of `DeviceHandler`.
 - The session chose `inspector_url` of the Python `GramlotServer`. It follows `markdown_url`. The served file is `gramlot-tools-inspector.js`, the name of the built tool.
 
+Names of the search field of the index page — 2026-12-06 (amendment 11.125). The session chose them:
+
+- `navigationSearch` is the Data key of the search text. It follows `navigationSelection` and `navigationOpen`.
+- `<shell_id>-navigation-search` is the id of the field. It follows `<shell_id>-navigation-button`.
+- `gramlot-index-search` is the CSS class of the field, in `themes/gramlot-index/theme.css`. It follows `gramlot-index-header`.
+- `search` is the key of the text in `TEXTS` of `FramePage`.
+
 Legacy parity runtime names — owner, 2026-11-07 (legacy parity): the Source node
 methods `watch(watchId, conditionCb, action, delay)`, `unwatch(watchId)` and
 `fireNode(runKwargs)` keep the legacy names and signatures (`gnrdomsource.js:179,

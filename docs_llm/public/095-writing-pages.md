@@ -289,12 +289,14 @@ drawer and settings texts in English. Its error titles follow the browser locale
 `IndexPage.left` declares the tree and `IndexPage.center` its tabContainer.
 Call the corresponding superclass hook when adding content to either region.
 `behavior(shell)` declares the standard startup controller. `datapath` defaults
-to `index`; its Data contains `navigation`, `navigationSelection`, `active` and
+to `index`; its Data contains `navigation`, `navigationSelection`, `navigationSearch`, `active` and
 `opened`. Active pages are identified by URL; opened records retain panel labels
 and navigation paths. `shell_id` (JS `shellId`) defaults to `index`. For multiple
 indexes in one document, give each shell a distinct ID and Data path. Relative
 paths such as `.leftIndex` inherit the containing Source's datapath. The tree and
 tabs use `.navigation`, `^.navigationSelection` and `^.active` in their own scope.
+The search field above the tree writes `^.navigationSearch`. The tree reads it as
+its `searchText` and shows only the entries that match.
 There is no tab-count or eviction policy.
 
 The owning Source node retains the coordinator through its internal `_internal.indexContext`
