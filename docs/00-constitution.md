@@ -5929,3 +5929,23 @@ items 1 and 2 of amendment 11.107: the button is blocked, not disabled.
 5. The other rules of amendment 11.107 stay.
 
 Rules: [GC-095 §075](public/097-data-binding.md#gc-095-075).
+
+<a id="gc-000-amendment-11-110"></a>
+
+### Amendment 11.110 — The tab of a detachable panel has no key — 2026-12-06
+
+Owner decision of 2026-12-06 ("toglilo"; "per gli shortcut per ora non li
+mettiamo ma se li mettiamo vorrei il meccanismo del legacy"; "l'uso completo
+da tastiera puo essere oggetto di una revisione successiva e facendo in modi
+di poter personalizzare gli shortcut"). It supersedes "keyboard detachment"
+of the correction of 2026-11-28 and "keyboard-operable" of the decisions of
+2026-10-25 and 2026-11-26.
+
+1. The drag of the tab title out of the strip detaches a `detachable=True`
+   panel. No key does this action.
+2. Gramlot components get no keyboard shortcuts for now. When shortcuts come,
+   they use the mechanism of GenroPy legacy.
+3. Full use from the keyboard is the subject of a later revision. In that
+   revision the user can customize the shortcuts.
+
+Rules: [GC-105 §960](public/105-components.md#gc-105-960).
