@@ -5660,3 +5660,32 @@ of the correction of 2026-11-28 and "keyboard-operable" of the decisions of
    revision the user can customize the shortcuts.
 
 Rules: [GC-105 §960](public/105-components.md#gc-105-960).
+
+<a id="gc-000-amendment-11-111"></a>
+
+### Amendment 11.111 — Data of another page — 2026-12-06
+
+Owner decisions of 2026-12-06 ("usa dataSubscriber"; "mettili subito tutti";
+"xxx manda e basta, yyy scrive"; "publish e copy"; "teniamo strade separate").
+
+1. The element `dataSubscriber(destination_path, ext_path)` writes in a page
+   the changes of one Data path of another page. The changes go one way.
+2. `parent`, `iframe` (an id or `*`) and `pageId` name the other page, as in
+   `publish`. An element without one of them is an error.
+3. `ext_path` is a literal absolute path. `destination_path` can be relative.
+4. Each change is one publication of the topic `ext_data_change`. Its record
+   is `{path, evt, value, attr, index}`, as in `DataBinder`. `path` is the
+   path in the page that sends.
+5. A parent page writes `publish_paths` and `copy_paths` on an iframe.
+   `publish_paths` sends the records only. `copy_paths` also makes the page
+   in the frame write them at the same path. Each value is one string of
+   paths, separated by commas.
+6. A page does not subscribe to the settings of its parent page. The parent
+   page writes `copy_paths="_gramlot.settings"` on its iframes.
+7. A browser window for the page of an iframe receives the paths of the iframe.
+8. `dataSubscriber` and `copy_paths` work between pages of the same origin.
+   Open point: Gramlot applications on different hosts.
+9. `dataBinder` keeps its own `change` message and publishes no event.
+10. Postponed: a server feature like legacy `setInClientData`, and `fired`.
+
+Rules: [GC-095 §175](public/097-data-binding.md#gc-095-175).
