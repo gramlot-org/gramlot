@@ -10,8 +10,8 @@ the lifecycle of a branch. Page structure is in [Writing pages](095-writing-page
 calls to the server are in [Calling the server](098-server-calls.md) and
 [Remote content and lazy Data](099-remote-content.md).
 
-The Binding and Controllers families of the gallery of
-[gramlot-examples](https://gramlot-examples.readthedocs.io/en/latest/) show each
+The folders **Data and bindings** and **Logic, actions and events** of the
+[gallery](https://gallery-py.gramlot.dev/) show each
 section in Python and JavaScript.
 
 <a id="gc-095-040"></a>

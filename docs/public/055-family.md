@@ -135,8 +135,9 @@ adapter repository documents its installation, configuration and deployment.
 - **Trying it first:** open an example in the gallery and choose **Code** to see
   the available implementations. See [Try Gramlot](025-try.md).
 
-The [examples manual](https://gramlot-examples.readthedocs.io/en/latest/)
-presents the shared lessons by topic, with Python and JavaScript source.
+The [gallery](https://gallery-py.gramlot.dev/) presents the shared lessons by topic, with
+Python, JavaScript and Rust source. The
+[examples manual](https://gramlot-examples.readthedocs.io/en/latest/) is the guide to the gallery.
 
 ### From page to browser
 

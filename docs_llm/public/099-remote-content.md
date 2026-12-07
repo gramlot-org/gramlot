@@ -6,8 +6,8 @@ Document ID: **GC-099**.
 
 `remote`: element content = a Source fragment built on the server. `dataRemote`: a value an endpoint
 computes when its path is read. Same method names and request rule as `dataRpc`
-([Calling the server](098-server-calls.md)). Gallery: Controllers family of
-[gramlot-examples](https://gramlot-examples.readthedocs.io/en/latest/).
+([Calling the server](098-server-calls.md)). Gallery: folder RPC and data exchange of the
+[gallery](https://gallery-py.gramlot.dev/).
 
 <a id="gc-095-105"></a>
 

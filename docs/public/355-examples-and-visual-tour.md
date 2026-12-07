@@ -5,21 +5,20 @@ Document ID: **GC-355**.
 <a id="gc-355-005"></a>
 ## 005 · Read, run and inspect
 
-The [example manual](https://gramlot-examples.readthedocs.io/en/latest/) contains
-one page per catalogue lesson, complete Python/JavaScript source and an embedded
-Gramlot playground. Open the playground in its own tab for more room. These are
-real framework pages exported by the serverless package, not imitation HTML demos.
-The embedded application is JavaScript; showing Python source does not mean the
-Read the Docs host executes a Python server.
+The [gallery](https://gallery-py.gramlot.dev/) shows each lesson as a page that
+runs, with its explanation and its Python, JavaScript and Rust source. The
+[examples manual](https://gramlot-examples.readthedocs.io/en/latest/) is the
+guide to the gallery: how to use it, how to run it on your computer and how to
+change a lesson with Remote Edit.
 
-For Python endpoints, resolver round trips, filesystem tools use the Python gallery when a lesson requires its server. The server adapter owns startup;
-see [Try Gramlot](025-try.md). No public localhost URL is embedded in this manual.
-The selected lessons below link to the current example manual. Use matching
-core, examples and host packages when running them locally.
+Some lessons need a server: Python endpoints, resolver round trips and
+filesystem tools. Use the Python gallery for them. The server adapter owns
+startup; see [Try Gramlot](025-try.md). The selected lessons below name their
+place in the tree of the gallery. Use matching core, examples and host packages
+when running them locally.
 
 Use Gallery Settings to choose **Theme**, **Colors**, and **Color mode** separately.
 Compact is a practical starting point; Mimi is denser and Joanna more spacious.
-The Guide drawer is closed initially and can be opened from its visible handle.
 
 <a id="gc-355-010"></a>
 ## 010 · Forms, regions and panels
@@ -85,20 +84,22 @@ Each lesson explains what to do and what should change. Start with the first
 three, then choose the feature you need. This is a reading route, not a second
 copy of the catalogue.
 
-| Lesson | Observe |
-| --- | --- |
-| [Your first page: headings and text](https://gramlot-examples.readthedocs.io/en/latest/lessons/html_svg/01-html_basics/01-hello_world.html) | One call creates one element. |
-| [Native form controls](https://gramlot-examples.readthedocs.io/en/latest/lessons/html_svg/02-native_controls/01-forms.html) | Start with familiar HTML controls. |
-| [Bind values with absolute and relative paths](https://gramlot-examples.readthedocs.io/en/latest/lessons/binding/01-paths_and_updates/01-pointers.html) | Edit one value and watch its bound views. |
-| [Calculate a value with dataFormula](https://gramlot-examples.readthedocs.io/en/latest/lessons/controllers/01-logic/01-formula.html) | Change a subscribed argument; compare a non-subscribed pointer. |
-| [One hierarchical menu, four presentations](https://gramlot-examples.readthedocs.io/en/latest/lessons/menus/01_presentations.html) | Use the same hierarchy as popup, toolbar and contextual menu. |
-| [Toolbar: groups, priority and overflow](https://gramlot-examples.readthedocs.io/en/latest/lessons/menus/02_toolbar.html) | Shrink the bar and observe grouped overflow. |
-| [Dialog: modal editing](https://gramlot-examples.readthedocs.io/en/latest/lessons/layout/04-dialog.html) | Edit a draft while the rest of the page is blocked. |
-| [Floating: keep the page usable](https://gramlot-examples.readthedocs.io/en/latest/lessons/layout/05-floating.html) | Keep using the background while the editor stays open. |
-| [Tray workspace](https://gramlot-examples.readthedocs.io/en/latest/lessons/layout/07-tray.html) | Move and resize cards, then save and restore their layout Bag. |
-| [Color Maker: one block, three contexts](https://gramlot-examples.readthedocs.io/en/latest/lessons/composition/01-color_maker.html) | Reuse one helper under independent Data paths. |
+Open the [gallery](https://gallery-py.gramlot.dev/), select **Base** and open the
+lesson in the tree.
 
-The [complete catalogue](https://gramlot-examples.readthedocs.io/en/latest/lessons/index.html)
+| Lesson | Folder in Base | Observe |
+| --- | --- | --- |
+| Hello, Gramlot! | HTML and SVG basics → HTML basics | One call creates one element. |
+| Binding paths | Data and bindings → Data paths and updates | Edit one value and watch its bound views. |
+| Calculate a value with dataFormula | Logic, actions and events → Formulas and page logic | Change a subscribed argument; compare a non-subscribed pointer. |
+| Menus | Menus and toolbars | Use the same hierarchy as popup, toolbar and contextual menu. |
+| Toolbars and slotbars | Menus and toolbars | Shrink the bar and observe grouped overflow. |
+| Dialog: modal editing | Containers and layout | Edit a draft while the rest of the page is blocked. |
+| Floating: keep the page usable | Containers and layout | Keep using the background while the editor stays open. |
+| Tray workspace | Containers and layout | Move and resize cards, then save and restore their layout Bag. |
+| Reusable color maker | Composition and reuse | Reuse one helper under independent Data paths. |
+
+The gallery
 also covers validation, typed fields, remote data, editors and application tools.
 
 <a id="gc-355-030"></a>

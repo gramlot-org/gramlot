@@ -35,8 +35,8 @@ Reuse ordinary language functions before extending the framework. A helper
 receives a parent Source node and declares its children. Calling it under two
 parents with different `datapath` values gives each copy its own relative Data.
 It can be imported from another module, just like other Python or JavaScript code.
-The [Color Maker lesson](https://gramlot-examples.readthedocs.io/en/latest/lessons/composition/01-color_maker.html)
-demonstrates this composition.
+The lesson *Reusable color maker* of the [gallery](https://gallery-py.gramlot.dev/)
+demonstrates this composition: open **Base**, then **Composition and reuse**.
 
 There is no separate recipe declaration, registry or expansion stage in the
 main/remote pipeline. A reusable helper does not need such a mechanism.

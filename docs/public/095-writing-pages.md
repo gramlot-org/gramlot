@@ -36,10 +36,10 @@ a fresh Page, so its fields are not persistent application state.
 
 **Examples.** The gallery of gramlot-examples shows these guides in Python and
 JavaScript, in families by topic, from HTML and SVG structure to binding,
-controllers, server calls, input components and containers. Choose a lesson in the
-[examples manual](https://gramlot-examples.readthedocs.io/en/latest/), or open the
+controllers, server calls, input components and containers. Open the
 hosted gallery for [Python](https://gallery-py.gramlot.dev/) or
-[JavaScript](https://gallery-js.gramlot.dev/). Prepared collections load through the ordinary bootstrap. Host resource names
+[JavaScript](https://gallery-js.gramlot.dev/). To run the gallery on your computer, read the
+[examples manual](https://gramlot-examples.readthedocs.io/en/latest/). Prepared collections load through the ordinary bootstrap. Host resource names
 in `js_requires` and authorization rules require corresponding host services;
 they are separate from the portable collection mechanism.
 

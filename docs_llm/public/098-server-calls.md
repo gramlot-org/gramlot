@@ -5,8 +5,8 @@ Document ID: **GC-098**.
 <!-- The section moved here from Writing pages keeps its block ID and anchor. -->
 
 An endpoint is a page method the browser calls for a value. Server fragments and lazy values:
-[Remote content and lazy Data](099-remote-content.md). Gallery: Controllers family of
-[gramlot-examples](https://gramlot-examples.readthedocs.io/en/latest/).
+[Remote content and lazy Data](099-remote-content.md). Gallery: folder RPC and data exchange of the
+[gallery](https://gallery-py.gramlot.dev/).
 
 <a id="gc-095-100"></a>
 

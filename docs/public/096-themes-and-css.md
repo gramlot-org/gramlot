@@ -935,8 +935,9 @@ authoring choice you intended to change. To keep a change, edit the appropriate
 Python/JS declaration, stylesheet or application data through its normal persistence.
 Inspector Styles previews are temporary; **Download CSS** exports their theme overrides.
 
-Practice the same steps in the gallery lesson *Style and visibility*, listed in the
-[examples manual](https://gramlot-examples.readthedocs.io/en/latest/).
+Practice the same steps in the lesson *Styles and visibility* of the
+[gallery](https://gallery-py.gramlot.dev/): open **Base**, then **Data and bindings** and
+**Binding the presentation**.
 
 ### Let Data select a class and a width
 

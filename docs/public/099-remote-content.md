@@ -8,8 +8,8 @@ Document ID: **GC-099**.
 `dataRemote` puts at a Data path a value that an endpoint computes when the path is
 read. Both name a server method, as `dataRpc` does
 ([Calling the server](098-server-calls.md)), and follow the same request rule. The
-Controllers family of the gallery of
-[gramlot-examples](https://gramlot-examples.readthedocs.io/en/latest/) has lessons on
+folder **RPC and data exchange** of the
+[gallery](https://gallery-py.gramlot.dev/) has lessons on
 remote content, cached remote content and remote Data.
 
 <a id="gc-095-105"></a>

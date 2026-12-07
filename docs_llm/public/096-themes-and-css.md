@@ -265,7 +265,7 @@ pointer. Shortcut precedence composes inline CSS before the browser cascade;
 style property. Reverse-direction table distinguishes Data edits, literal Source
 edits, DevTools DOM edits and theme-variable previews. DOM/CSS edits do not write
 Source/Data or source files; later projection can overwrite them. Inspector theme
-previews can be exported with Download CSS. Practice in the gallery lesson *Style and visibility* ([examples manual](https://gramlot-examples.readthedocs.io/en/latest/)).
+previews can be exported with Download CSS. Practice in the lesson *Styles and visibility* of the [gallery](https://gallery-py.gramlot.dev/) (Base → Data and bindings → Binding the presentation).
 The full `style_state.py` example uses `datapath="appearance"` for relative paths,
 setters, two bound selects, a bound class,
 bound width with max-width 100%, a checkbox and bound visibility. No JS file is

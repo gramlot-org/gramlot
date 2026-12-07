@@ -32,8 +32,8 @@ creates a fresh Page: its fields are not persistent state.
 
 **Examples.** The gramlot-examples gallery shows these guides in Python and JavaScript, in families by
 topic (HTML/SVG structure, binding, controllers, server calls, input components, containers):
-[examples manual](https://gramlot-examples.readthedocs.io/en/latest/), hosted
-[Python](https://gallery-py.gramlot.dev/) and [JavaScript](https://gallery-js.gramlot.dev/) galleries.
+hosted
+[Python](https://gallery-py.gramlot.dev/) and [JavaScript](https://gallery-js.gramlot.dev/) galleries. Local use: [examples manual](https://gramlot-examples.readthedocs.io/en/latest/).
 It runs without resource and identity systems: `js_requires` groups and `auth` allow/deny need a
 server with them.
 

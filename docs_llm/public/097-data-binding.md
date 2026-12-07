@@ -7,7 +7,7 @@ Document ID: **GC-097**.
 Data and its connection to the Source: pointers, initial values, formulas, controllers, named logic,
 bound controls, buttons, lifecycle. Page structure: [Writing pages](095-writing-pages.md); server
 calls: [Calling the server](098-server-calls.md), [Remote content and lazy Data](099-remote-content.md).
-Gallery families Binding and Controllers of [gramlot-examples](https://gramlot-examples.readthedocs.io/en/latest/).
+Gallery folders Data and bindings and Logic, actions and events: [gallery](https://gallery-py.gramlot.dev/).
 
 <a id="gc-095-040"></a>
 
