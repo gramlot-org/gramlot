@@ -37,10 +37,11 @@ export class ChartRenderer {
      * without resolvers, where the context goes to the adapter that hands the values to the engine;
      * nothing keeps the Bag after the draw.
      */
-    update(structure,{data,path}) {
+    update(structure,{data,path,enginePath}) {
         if (typeof path !== 'string' || !path) throw new TypeError(`seriesOptions requires a Data path: ${path}`);
         const engine=structure.getItem('engine') ?? 'echarts';
         const context=chartContext(this.#view,structure,data.getItem(path,null,true));
+        if(engine==='uplot'&&enginePath!=null)context.engineOptions=data.getItem(enginePath,null,true);
         context.domains=this.#options.domains ? this.#options.domains(context) : null;
         if(this.#options.theme)context.theme=this.#options.theme();
         const Adapter=requireChartCapability(engine,context.type.id);

@@ -111,11 +111,10 @@ for(const [name,engine] of Object.entries({chromium,webkit})) {
   await page.locator('#metrics-pane-engine').selectOption('plotly');
   await chart.locator('.js-plotly-plot .main-svg').first().waitFor();
   await page.locator('#metrics-pane-engine').selectOption('vega');await chart.locator('.pieSlices').waitFor();
-  // uPlot shares the same line configuration, with explicit numeric/date X requirements.
+  // uPlot shares the same line configuration, with ordinal category labels.
   await page.locator('#metrics-pane-chartType').selectOption('line');
   await page.locator('#metrics-pane-engine').selectOption('uplot');
-  await chart.getByRole('alert').waitFor();
-  assert.match(await chart.getByRole('alert').textContent(),/numeric or date/);
+  await chart.locator('.uplot canvas').waitFor();
   assert.equal(await page.evaluate(()=>window.qualification.data.getItem('metrics.config.captionField')),'team');
   await page.evaluate(()=>{
    const data=window.qualification.data,Bag=data.getItem('metrics.rows').constructor,rows=new Bag();
@@ -123,7 +122,7 @@ for(const [name,engine] of Object.entries({chromium,webkit})) {
    data.setItem('metrics.rows',rows);
   });
   await chart.locator('.uplot canvas').waitFor();
-  assert.deepEqual(await page.locator('#metrics-pane-chartType option').evaluateAll(nodes=>nodes.filter(n=>!n.hidden).map(n=>n.value)),['line']);
+  assert.deepEqual(await page.locator('#metrics-pane-chartType option').evaluateAll(nodes=>nodes.filter(n=>!n.hidden).map(n=>n.value)),['bar','line','area','scatter']);
   assert.match(await chart.locator('.u-legend').textContent(),/hours/);
   const canvas=await chart.locator('canvas').elementHandle();
   const pixels=await canvas.evaluate(node=>node.toDataURL());

@@ -282,7 +282,7 @@ Collection: charts. Engine adapter rendering the original rows and observing con
 **Composition.** Rendering surface composed by chartPane.
 
 
-**Limits and lifecycle.** Numeric X is required by uPlot; mapBar3D is ECharts-only.
+**Limits and lifecycle.** uPlot draws line, area, grouped bar and scatter. Aligned X values are distinct and ascending, or ordinal in category order. Scatter accepts unordered numbers and dates. Bind engineOptions and seriesOptions to Data Bags. engineOptions carries xScale, leftScale, rightScale, timeZone, syncKey, focusProximity, bands (upper, lower, fill) and xFields (measure to X column). Series accept path, width, dash, fill, points, size and spanGaps. Null measures mark gaps in store rows. Independent X requires line, area or scatter without fixed domains. Sample bars use half a step of padding at each end. Native uPlot hooks and plugins stay inside the adapter. The option Bags do not register callbacks or plugins. Named page Logic methods are a possible future extension only. mapBar3D is ECharts-only.
 
 
 | Parameters | Contract |
@@ -301,7 +301,7 @@ Collection: charts. Engine adapter rendering the original rows and observing con
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField, chartType, captionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `valueFields` | `{"binding":"read","dtype":"T","nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -330,6 +330,7 @@ Collection: charts. Store field discovery for the shared chart configuration con
 
 | Parameters | Contract |
 | --- | --- |
+| `engine` | `{"binding":"read","dtype":"T"}` |
 | `timeFieldId, storepath, rowMode, configpath, categoryId, mapMeasureId, mapLabelId, secondCategoryId, geometryId, measureMenuId, measureRoleIds` | `{"dtype":"T"}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2411,7 +2412,7 @@ Collection: charts. Compares values across categories with vertical bars. chartV
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2454,7 +2455,7 @@ Collection: charts. Shows how values change along an ordered category, such as t
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2497,7 +2498,7 @@ Collection: charts. Shows how values change along an ordered category, filling t
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2540,7 +2541,7 @@ Collection: charts. Shows the parts of a total for each category, with the measu
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2583,7 +2584,7 @@ Collection: charts. Shows the parts of a total along an ordered category, with t
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2626,7 +2627,7 @@ Collection: charts. Compares values across categories with horizontal bars; suit
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2669,7 +2670,7 @@ Collection: charts. Shows the share of each category in a total. chartView with 
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2712,7 +2713,7 @@ Collection: charts. Shows the share of each category in a total, as a ring. char
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2755,7 +2756,7 @@ Collection: charts. Shows each row as a point, to reveal relations and clusters.
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2799,7 +2800,7 @@ Collection: charts. Shows a value for each pair of two dimensions as 3D columns.
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -2842,7 +2843,7 @@ Collection: charts. Shows values along two dimensions as lines in 3D space. char
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -2885,7 +2886,7 @@ Collection: charts. Shows each row as a point in 3D space. chartView with chartT
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -2928,7 +2929,7 @@ Collection: charts. Shows a measured surface over a grid of two numeric dimensio
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -2971,7 +2972,7 @@ Collection: charts. Colours each territory of a GeoJSON map by one measure. char
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, captionField` | `{"binding":"read","dtype":"T","required":true}` |
 | `mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -3013,7 +3014,7 @@ Collection: charts. Raises 3D columns on the territories of a GeoJSON map. chart
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3056,7 +3057,7 @@ Collection: charts. Draws the territories of a GeoJSON map in 3D, one map per me
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3100,7 +3101,7 @@ Collection: charts. Draws paths of coordinates on a 3D map. chartView with chart
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `geometryField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -3143,7 +3144,7 @@ Collection: charts. Draws polygons of coordinates as 3D shapes. chartView with c
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `geometryField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -3185,7 +3186,7 @@ Collection: charts. Shows how a quantity shrinks through ordered stages. chartVi
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3228,7 +3229,7 @@ Collection: charts. Compares items on several measures; each measure is an axis,
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3271,7 +3272,7 @@ Collection: charts. Compares rows on several measures; each measure is a vertica
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3315,7 +3316,7 @@ Collection: charts. Colours each cell of a grid of two categories by one measure
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -3358,7 +3359,7 @@ Collection: charts. Shows flows between nodes; the width of each link is its val
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -3400,7 +3401,7 @@ Collection: charts. Shows the open, high, low and close of each period, as used 
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, open, high, low, close` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3443,7 +3444,7 @@ Collection: charts. Shows the spread of each group with five statistics: minimum
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, min, q1, median, q3, max` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3486,7 +3487,7 @@ Collection: charts. Shows a hierarchy as nested rectangles whose area is the val
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3529,7 +3530,7 @@ Collection: charts. Shows a hierarchy as rings; the angle of each sector is the 
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.

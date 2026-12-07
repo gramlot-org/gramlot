@@ -434,7 +434,7 @@ Collection: **charts**. Browser element: `gramlot-chart-view`.
 **Composition.** Rendering surface composed by chartPane.
 
 
-**Limits and lifecycle.** Numeric X is required by uPlot; mapBar3D is ECharts-only.
+**Limits and lifecycle.** uPlot draws line, area, grouped bar and scatter. Aligned X values are distinct and ascending, or ordinal in category order. Scatter accepts unordered numbers and dates. Bind engineOptions and seriesOptions to Data Bags. engineOptions carries xScale, leftScale, rightScale, timeZone, syncKey, focusProximity, bands (upper, lower, fill) and xFields (measure to X column). Series accept path, width, dash, fill, points, size and spanGaps. Null measures mark gaps in store rows. Independent X requires line, area or scatter without fixed domains. Sample bars use half a step of padding at each end. Native uPlot hooks and plugins stay inside the adapter. The option Bags do not register callbacks or plugins. Named page Logic methods are a possible future extension only. mapBar3D is ECharts-only.
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
@@ -458,6 +458,7 @@ Collection: **charts**. Browser element: `gramlot-chart-view`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -495,6 +496,7 @@ Collection: **charts**. Browser element: `gramlot-chart-fields`.
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `engine` | T | — | read | — |
 | `timeFieldId` | T | — | — | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -2883,6 +2885,7 @@ Collection: **charts**. Browser element: `gramlot-chart-bar`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -2939,6 +2942,7 @@ Collection: **charts**. Browser element: `gramlot-chart-line`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -2995,6 +2999,7 @@ Collection: **charts**. Browser element: `gramlot-chart-area`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3051,6 +3056,7 @@ Collection: **charts**. Browser element: `gramlot-chart-stacked-bar`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3107,6 +3113,7 @@ Collection: **charts**. Browser element: `gramlot-chart-stacked-area`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3163,6 +3170,7 @@ Collection: **charts**. Browser element: `gramlot-chart-horizontal-bar`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3219,6 +3227,7 @@ Collection: **charts**. Browser element: `gramlot-chart-pie`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3275,6 +3284,7 @@ Collection: **charts**. Browser element: `gramlot-chart-donut`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3331,6 +3341,7 @@ Collection: **charts**. Browser element: `gramlot-chart-scatter`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3387,6 +3398,7 @@ Collection: **charts**. Browser element: `gramlot-chart-bar3d`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | required=true |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3443,6 +3455,7 @@ Collection: **charts**. Browser element: `gramlot-chart-line3d`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | required=true |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3499,6 +3512,7 @@ Collection: **charts**. Browser element: `gramlot-chart-scatter3d`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | required=true |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3555,6 +3569,7 @@ Collection: **charts**. Browser element: `gramlot-chart-surface`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | required=true |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3611,6 +3626,7 @@ Collection: **charts**. Browser element: `gramlot-chart-map`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3666,6 +3682,7 @@ Collection: **charts**. Browser element: `gramlot-chart-map-bar3d`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3722,6 +3739,7 @@ Collection: **charts**. Browser element: `gramlot-chart-map3d`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3778,6 +3796,7 @@ Collection: **charts**. Browser element: `gramlot-chart-lines3d`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | required=true |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3834,6 +3853,7 @@ Collection: **charts**. Browser element: `gramlot-chart-polygons3d`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | required=true |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3890,6 +3910,7 @@ Collection: **charts**. Browser element: `gramlot-chart-funnel`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3946,6 +3967,7 @@ Collection: **charts**. Browser element: `gramlot-chart-radar`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4002,6 +4024,7 @@ Collection: **charts**. Browser element: `gramlot-chart-parallel`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4058,6 +4081,7 @@ Collection: **charts**. Browser element: `gramlot-chart-heatmap`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | required=true |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4114,6 +4138,7 @@ Collection: **charts**. Browser element: `gramlot-chart-sankey`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | required=true |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4170,6 +4195,7 @@ Collection: **charts**. Browser element: `gramlot-chart-candlestick`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4229,6 +4255,7 @@ Collection: **charts**. Browser element: `gramlot-chart-boxplot`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4289,6 +4316,7 @@ Collection: **charts**. Browser element: `gramlot-chart-treemap`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4345,6 +4373,7 @@ Collection: **charts**. Browser element: `gramlot-chart-sunburst`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |

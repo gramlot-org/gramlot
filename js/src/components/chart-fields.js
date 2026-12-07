@@ -34,21 +34,21 @@ export function chartRows(store) {
 }
 
 /** Schema comes from the complete store, independently of any grid filter. */
-export function chartFields(store) {
+export function chartFields(store, allowGaps=false) {
     const rows = store.getRows();
     const fields = [...new Set(rows.flatMap(row => store.rowMode === 'attributes'
         ? Object.keys(row.getAttr()) : row.staticValue.getNodes().map(cell => cell.label)))];
     const measures = fields.filter(field => rows.every(row => {
         const value = store.value(row,field);
-        return typeof value === 'number' && Number.isFinite(value);
-    }));
+        return Number.isFinite(value) || (allowGaps && value === null);
+    }) && rows.some(row=>Number.isFinite(store.value(row,field))));
     const dates=fields.filter(field=>rows.some(row=>store.value(row,field) instanceof Date)&&rows.every(row=>{const value=store.value(row,field);return value==null||(value instanceof Date&&Number.isFinite(value.getTime()));}));
     return {fields,measures,dates};
 }
 
 export const ChartFields = defineComponent({
     name:'chartFields',tag:'gramlot-chart-fields',base:Container,sourceContext:true,
-    parameters:{timeFieldId:{dtype:'T'},storepath:{dtype:'T'},rowMode:{dtype:'T'},configpath:{dtype:'T'},categoryId:{dtype:'T'},mapMeasureId:{dtype:'T'},mapLabelId:{dtype:'T'},secondCategoryId:{dtype:'T'},geometryId:{dtype:'T'},measureMenuId:{dtype:'T'},measureRoleIds:{dtype:'T'}},
+    parameters:{engine:{dtype:'T',binding:'read'},timeFieldId:{dtype:'T'},storepath:{dtype:'T'},rowMode:{dtype:'T'},configpath:{dtype:'T'},categoryId:{dtype:'T'},mapMeasureId:{dtype:'T'},mapLabelId:{dtype:'T'},secondCategoryId:{dtype:'T'},geometryId:{dtype:'T'},measureMenuId:{dtype:'T'},measureRoleIds:{dtype:'T'}},
     implementation:Base => class extends Base {
         #context; #store; #release; #signature; #active=false;
         constructor() { super(); const style=this.ownerDocument.createElement('style');style.textContent=':host{display:none}';this.shadowRoot.append(style); }
@@ -58,14 +58,14 @@ export const ChartFields = defineComponent({
         #connectStore() {
             const binding=this.#context.sourceNode.rootBuilder.binding;
             const store=binding.collectionStore(this.#context.attrDatapath('storepath'),this.parameters.rowMode);
-            if(store.key===this.#store?.key)return;
+            if(store.key===this.#store?.key){this.#sync(store);return;}
             this.#release?.();this.#store=store;this.#signature=undefined;
             this.#release=store.subscribe(()=>this.#sync(store));
             this.#sync(store);
         }
         #sync(store) {
             if(!chartRows(store)?.length)return;
-            const {fields,measures,dates}=chartFields(store);
+            const {fields,measures,dates}=chartFields(store,this.parameters.engine==='uplot');
             const signature=JSON.stringify([fields,measures,dates]);
             if(signature===this.#signature)return;
             const node=this.#context.sourceNode;
