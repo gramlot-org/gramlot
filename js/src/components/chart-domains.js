@@ -12,7 +12,7 @@ export function chartLabel(value,kind){return kind==='time'?new Date(value).toIS
 
 /** Rendering extents only: source measures are neither grouped nor replaced. */
 export function chartDomains(view,{category,fields,settings,structure,type}) {
-    const {source,kind}=chartData(view,category,fields);
+    const {source,kind}=chartData(view,category,fields,undefined,structure.getItem('engine')==='uplot');
     const categories=[...new Set(source.map(row=>row[0]))];
     const dimension={kind,values:categories,range:chartRange(categories)};
     const axes={};

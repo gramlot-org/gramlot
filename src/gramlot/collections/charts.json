@@ -536,6 +536,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -751,6 +781,10 @@
               "dtype": "T",
               "binding": "read"
             },
+            "engineOptions": {
+              "dtype": "X",
+              "binding": "read"
+            },
             "seriesOptions": {
               "dtype": "X",
               "binding": "read"
@@ -795,6 +829,17 @@
       "collection_key": null,
       "attributes": {
         "parameters": [
+          {
+            "name": "engine",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
           {
             "name": "timeFieldId",
             "kind": "keyword_only",
@@ -933,6 +978,10 @@
         "render_tag": "gramlot-chart-fields",
         "gramlot_component": {
           "parameters": {
+            "engine": {
+              "dtype": "T",
+              "binding": "read"
+            },
             "timeFieldId": {
               "dtype": "T"
             },
@@ -1777,6 +1826,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -1968,6 +2047,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -2400,6 +2483,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -2591,6 +2704,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -3023,6 +3140,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -3214,6 +3361,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -3646,6 +3797,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -3837,6 +4018,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -4269,6 +4454,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -4460,6 +4675,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -4892,6 +5111,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -5083,6 +5332,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -5515,6 +5768,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -5706,6 +5989,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -6138,6 +6425,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -6329,6 +6646,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -6761,6 +7082,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -6952,6 +7303,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -7383,6 +7738,36 @@
             "has_default": false
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -7576,6 +7961,10 @@
               "dtype": "T",
               "binding": "read",
               "required": true
+            },
+            "engineOptions": {
+              "dtype": "X",
+              "binding": "read"
             },
             "seriesOptions": {
               "dtype": "X",
@@ -8006,6 +8395,36 @@
             "has_default": false
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -8199,6 +8618,10 @@
               "dtype": "T",
               "binding": "read",
               "required": true
+            },
+            "engineOptions": {
+              "dtype": "X",
+              "binding": "read"
             },
             "seriesOptions": {
               "dtype": "X",
@@ -8629,6 +9052,36 @@
             "has_default": false
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -8822,6 +9275,10 @@
               "dtype": "T",
               "binding": "read",
               "required": true
+            },
+            "engineOptions": {
+              "dtype": "X",
+              "binding": "read"
             },
             "seriesOptions": {
               "dtype": "X",
@@ -9252,6 +9709,36 @@
             "has_default": false
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -9445,6 +9932,10 @@
               "dtype": "T",
               "binding": "read",
               "required": true
+            },
+            "engineOptions": {
+              "dtype": "X",
+              "binding": "read"
             },
             "seriesOptions": {
               "dtype": "X",
@@ -9875,6 +10366,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -10057,6 +10578,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -10484,6 +11009,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -10675,6 +11230,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -11107,6 +11666,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -11298,6 +11887,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -11729,6 +12322,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -11921,6 +12544,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -12352,6 +12979,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -12544,6 +13201,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -12976,6 +13637,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -13167,6 +13858,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -13599,6 +14294,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -13790,6 +14515,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -14222,6 +14951,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -14413,6 +15172,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -14844,6 +15607,36 @@
             "has_default": false
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -15037,6 +15830,10 @@
               "dtype": "T",
               "binding": "read",
               "required": true
+            },
+            "engineOptions": {
+              "dtype": "X",
+              "binding": "read"
             },
             "seriesOptions": {
               "dtype": "X",
@@ -15467,6 +16264,36 @@
             "has_default": false
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -15660,6 +16487,10 @@
               "dtype": "T",
               "binding": "read",
               "required": true
+            },
+            "engineOptions": {
+              "dtype": "X",
+              "binding": "read"
             },
             "seriesOptions": {
               "dtype": "X",
@@ -16091,6 +16922,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -16312,6 +17173,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -16759,6 +17624,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -16990,6 +17885,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -17442,6 +18341,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -17633,6 +18562,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {
@@ -18065,6 +18998,36 @@
             "default": null
           },
           {
+            "name": "engineOptions",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "seriesOptions",
             "kind": "keyword_only",
             "role": "attribute",
@@ -18256,6 +19219,10 @@
             },
             "secondCaptionField": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "engineOptions": {
+              "dtype": "X",
               "binding": "read"
             },
             "seriesOptions": {

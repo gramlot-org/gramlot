@@ -3,6 +3,15 @@
 Document ID: **GC-225**. Started: **2026-10-06**. Each rule names the owner
 decision it comes from. Sections marked **Open** record a question, not a rule.
 
+uPlot charts — 2026-12-07, follow-up to #208. Owner: “procedi a realizzare il tutto”
+and “deve essere cinfigurabile tramite bag e ricevere dati da bag come le altre”.
+Use the existing chartType and render_ inventory for bar, line, area and scatter.
+The engineOptions Bag follows seriesOptions. Its uPlot settings use xScale,
+leftScale, rightScale, timeZone, syncKey, focusProximity, bands and xFields.
+Each band names the two measures in series order and a fill. xFields maps a
+measure to its X column. Per-measure path, width, dash, fill, points, size and
+spanGaps follow uPlot series vocabulary. Source data stays in the chart store.
+
 Chart type syntax — 2026-11-07, owner decisions of 2026-11-07: each chart type declares its `syntax` (the
 word of the owner: "ogni chart type dovrebbe dichiarare la propria sintassi") and its `doc` in its descriptor in
 `chart-types/`. A role of the syntax has `name`, `parameter` (the chartView parameter it fills), `count` (1 or

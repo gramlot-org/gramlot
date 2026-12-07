@@ -755,6 +755,18 @@ root.chartPane(storepath="sales.rows", configpath="sales.chart", height="500px")
 
 Supply rows and a configuration Bag in Data. chartPane composes the shared controls; chartView renders supported types using ECharts, Plotly, Vega or uPlot; one element per chart type, such as chartCandlestick, declares its columns as attributes. Temporal playback selects prepared rows; it does not calculate business aggregates. Map territories must match GeoJSON names. Geographic 3D bars are ECharts-only.
 
+Choose **Bars** to compare harmonics or **Lines** to follow a waveform. For example, under a
+container with its own datapath, bind one numeric array and the style Bag for its measure.
+```python
+pane.dataSetter(".samples", [1.0, 0.55, 0.22, 0.08])
+pane.dataSetter(".styles", Bag(dict(level=Bag(dict(axis="left", color="#2879ab")))))
+pane.chartView(engine="uplot", chartType="bar", rowMode="samples",
+               storepath=".samples", captionField="harmonic", valueFields="level",
+               seriesOptions="^.styles", sampleStart=1, sampleStep=1,
+               sampleMin=0, sampleMax=1, axes=False, legend=False, height="180px")
+```
+
+
 Each chart type has its own element: chartBar, chartLine, chartPie, chartFunnel, chartCandlestick
 and the others listed below. The element is chartView with a fixed chartType. Its attributes are the
 columns the type reads. A fixed measure is its own attribute: chartCandlestick takes open, high, low

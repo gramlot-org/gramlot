@@ -582,9 +582,63 @@ A gridId links the chart to an existing grid view, so filtering remains the grid
 
 ### Engines and time
 
-Only supported types are offered. uPlot requires numeric X values. Engine changes recreate the
-external engine, not the Data. Playback uses prepared calendar snapshots with stable domains;
+The configurator offers the types implemented by each adapter. Changing engines keeps the original Data. Playback uses prepared calendar snapshots with stable domains;
 previous and empty policies distinguish missing periods. Disposal stops playback and subscriptions.
+
+### Plotting a signal with uPlot
+
+Choose **Bars** to compare harmonics or **Lines** to follow a waveform. For example, under a
+container with its own datapath, bind one numeric array and the style Bag for its measure.
+
+```python
+pane.dataSetter(".samples", [1.0, 0.55, 0.22, 0.08])
+pane.dataSetter(".styles", Bag(dict(level=Bag(dict(axis="left", color="#2879ab")))))
+pane.chartView(engine="uplot", chartType="bar", rowMode="samples",
+               storepath=".samples", captionField="harmonic", valueFields="level",
+               seriesOptions="^.styles", sampleStart=1, sampleStep=1,
+               sampleMin=0, sampleMax=1, axes=False, legend=False, height="180px")
+```
+
+Replacing `.samples` updates the canvas. The bounds keep the amplitude scale fixed. Bars
+start at zero and extend the visible X range by half a step on each side, so both end
+bars stay whole. A sample array holds one finite measure. For several measures, use
+rows in a Bag. The bars of each row appear side by side.
+
+For **Lines**, **Area** and **Bars**, supply distinct increasing numbers or dates.
+Text and Boolean categories use ordinal positions in row order. **Scatter** accepts
+unordered numbers or dates, including repeated positions. A null measure in a row
+leaves a gap. A line can bridge gaps with `spanGaps=True`.
+
+In chartPane, open **uPlot options** to set the scales, line style, time zone and cursor.
+For a chartView bind `engineOptions="^.options"` to a Bag in the same block.
+The following settings belong to that Bag.
+
+| Setting | Effect |
+| --- | --- |
+| `xScale` | Use `linear`, `ordinal` for equal spacing, or `log` for positive numeric X on lines, areas and scatter. |
+| `leftScale`, `rightScale` | Use `linear`, `asinh` or `log`. A logarithmic scale requires positive values and bounds. Bars need a zero baseline. |
+| `timeZone` | Set an IANA name such as `Europe/Rome` for date labels. |
+| `syncKey`, `focusProximity` | Give charts the same key to share the X cursor. Set a focus distance in pixels to highlight a nearby series. |
+| `bands` | Each child Bag names `upper` and `lower` measures on one axis and a CSS `fill` colour. Use aligned lines or areas. |
+| `xFields` | Map each measure to its X column in a child Bag. Unmapped measures use captionField. Use numeric or date columns of one kind for lines, areas or scatter without fixed domains. |
+
+In `seriesOptions`, each measure keeps its axis, colour and caption. Choose `path` as
+`linear`, `stepped` or `spline` for lines and areas. Set `width` in pixels, `dash`
+to a list of stroke and gap lengths, `fill` to a CSS colour, `points` to a Boolean and
+`size` to the point diameter. Scatter uses `size` and `fill`. Bars use `fill`.
+Changing the configuration rebuilds the plot. A data refresh can reset a manual zoom.
+
+### uPlot hooks and plugins
+
+uPlot provides hooks that run when a plot is ready, after each draw and when the
+plot is destroyed. A plugin can combine these hooks, for example to draw a
+threshold marker again after a resize and release its resources when the chart closes.
+
+As with the other engines, Gramlot keeps this code inside the adapter. A page
+cannot register hooks or plugins through `engineOptions` or `seriesOptions`.
+A future extension could let a page name a method in its Logic to supply a plugin
+or respond to a hook. This is a design possibility only. There is no setting
+for it in the current chart API.
 
 ### Legend and colours
 

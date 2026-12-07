@@ -1,5 +1,20 @@
 # 070 · Release and current development status
 
+**2026-12-07 · uPlot Cartesian charts, follow-up to #208.** The owner asked to implement
+the missing features (“procedi a realizzare il tutto”) using Bags for settings and data.
+The shared configurator and adapter now cover lines, areas, grouped bars and scatter.
+The engineOptions and seriesOptions Bags configure scales, cursor groups, focus, time
+zones, independent X columns, bands, gaps and styles. No change to Synthlot or other
+engines' rendering contracts. The sample bar range adds half an interval at each end.
+The build, 158 chart tests, 22 Python chart/reference tests, generated references and
+36-page Sphinx site passed. Chromium and WebKit verified grouped and fixed-bound bars,
+redraw to silence, cursor sync, independent series, bands and configuration error recovery.
+Owner decision on 2026-12-07 (“per ora stiamo coerenti ma documenta la posibilita”):
+keep hooks and plugins internal to adapters, consistent with the other chart engines.
+GC-480 describes named page Logic as a possible future extension. No callback or
+plugin registration through a Bag is approved or implemented. Owner acceptance
+of the charts and publication remain separate.
+
 **2026-12-02 · markdownEditor with a Gramlot toolbar (issue #184).** `markdownEditor` is now a frame container in Python and JavaScript, as `htmlEditor`. Its center holds the internal `markdownEditorCanvas`; `top.bar` holds the `markdownEditor` commands: history, block format (paragraph, headings 1–6, quote, code block), bold, italic, inline code, lists, indent, outdent, link, image and horizontal line. The hand-made ProseMirror buttons are removed. Markdown input rules make headings, quotes, lists and code blocks; Enter splits a list item, Tab and Shift+Tab indent and outdent it; pasted plain text is parsed as Markdown. The schema has no table, so there is no table command. Owner decision of 2026-12-02 for both editors: `toolbar` takes `True`, `False` or a list of group names, command names and `-` dividers, in one bar with a divider between groups. The jsdom suite and `scripts/verify_markdown_editor_browser.mjs` pass in Chromium and WebKit. The PR targets a release after 0.5.x.
 
 **2026-12-01 · ChatPane model selector, asynchronous status and optional top (#167).** Owner decision of 2026-12-01 for 0.5.0. `ChatPane(models=...)` adds a model selector beside the attachment button; the choice is written to `.model` and reaches the hook as `request_model` (Python) or the `model` context field (JavaScript). The status row shows `chats.<chat_id>.feedback` whenever it is not empty, so an application that answers later can use it. ChatPane no longer creates a 44px top region. The JavaScript ChatPane now wires `chatDraftKey`. Pages that put content in `frame.top` without a height get the height of the content. Record: GC-390 §055.
