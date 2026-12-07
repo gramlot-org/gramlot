@@ -18,7 +18,6 @@ import traceback
 import weakref
 from dataclasses import dataclass
 from uuid import uuid4
-from genro_bag import Bag
 from genro_tytx import from_tytx, to_tytx
 
 from ..page.base import Page, resolve_declared
@@ -461,10 +460,6 @@ class GramlotServer:
         order and without mount prefix, or raise ``PageNotFound``."""
         raise PageNotFound(f"Page resources not found: {path}")
 
-    def resolve_data(self, path):
-        """Optional initial Data Bag for this page path; absent in the neutral server."""
-        return None
-
     @property
     def capabilities(self):
         """The capabilities announced in the bootstrap; none in the base server."""
@@ -698,12 +693,6 @@ class GramlotServer:
         response = {"id": request["id"], "contentType": request["contentType"]}
         try:
             response["value"] = await self._run(request, owner, identity, response)
-            if request["contentType"] == "source" and request["name"] == "main":
-                data = self.resolve_data(self._pages[request["pageId"]][3])
-                if data is not None:
-                    if not isinstance(data, Bag):
-                        raise TypeError("Initial page data must be a Bag")
-                    response["data"] = data
             return to_tytx(response)
         except Exception as error:
             response.pop("value", None)

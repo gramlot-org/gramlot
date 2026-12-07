@@ -1066,16 +1066,22 @@ number text passes it as a string.
 
 <a id="gc-095-155"></a>
 
-## 155 · Automatic initial Data
+## 155 · Start data of a page
 
 Block ID: **GC-095-155**.
 
-Place `foo_data.tytx` beside `foo.py` and/or `foo.js` to supply an optional initial Data Bag. The page needs no dataRemote or dataSetter declaration for this file. Its contents must decode to a Bag, preserving typed values, nested Bags and node attributes; ordinary JSON objects are not accepted.
+The framework does not load a data file for a page. A file `foo_data.tytx` beside `foo.py` or `foo.js` has no effect by itself. The answer of `main` has the Source only.
 
-The file is applied before Source installation, defaults and rendering. An explicit dataSetter can still write a value during installation; defaults fill missing values. Endpoints, dataRemote and later Data writes keep their existing behavior. No file means no automatic initialization. A malformed file fails startup rather than silently ignoring the dataset. Every page load gets a fresh Bag; client edits do not modify the file.
+A page gets its data with the logic of the application. An endpoint, `dataRpc` or `dataRemote` reads the database or calls the network. The start data of a page are usually almost empty. Use `default` for small interface values.
 
-This convention supplies initial example/application data; it is not a dynamic query or persistence mechanism. Use default for small interface-state values and endpoints/resolvers for server-driven data. The file host reads the companion inside its pages directory and does not expose it as a public companion URL. The serverless exporter embeds it for the Worker, including file-origin exports.
+A page with a file of sample data reads the file in `main`. It writes each node with `dataSetter`:
 
-The pilot is `02-binding/01-paths_and_updates/foo` in gramlot-examples (lesson b12), shared by Python, JavaScript and the executable documentation. Other lessons have not been migrated.
+```python
+start = from_tytx(Path(__file__).with_name("catalogue_data.tytx").read_text())
+for node in start.nodes:
+    root.dataSetter(node.label, node.value)
+```
+
+The file server answers only `.css` and `.js` files of the pages folder. A `.tytx` file has no public URL.
 
 Use the common `icon` and reactive `icon_` attributes for icon presentation; register custom page names with `addIcon`. See [the shared icon contract](350-menus-toolbars-and-windows.md#icons-one-name-or-asset-one-presentation-namespace).

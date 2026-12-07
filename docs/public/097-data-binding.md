@@ -107,7 +107,7 @@ above.
 | Situation | Use |
 | --- | --- |
 | Local interface preference, such as a preview color or selected tab | `default` for `value`, or `default_<attribute>` on its bound declaration. Defaults fill missing/null Data only. |
-| Sample dataset accompanying `foo.py` or `foo.js` | `foo_data.tytx`: a serialized Data Bag loaded by the host before rendering. |
+| Sample dataset in a file beside the page | The page reads the file in `main` and writes each node with `dataSetter`. The framework does not load the file. See [start data of a page](095-writing-pages.md#gc-095-155). |
 | Data computed by the server | An endpoint, `dataRpc`, or `dataRemote`, depending on when it is needed. |
 | A Source fragment explicitly installs a Data value | `dataSetter`; its declaration is consumed after writing. |
 

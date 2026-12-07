@@ -6,7 +6,6 @@ import {declaredCollections} from '../../dist/declared-collections.js';
  *
  * @module
  */
-import {Bag} from '@genrojs/bag';
 import {Collection} from '@genrojs/builders';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {GramlotBuilder} from '../builder/gramlot-builder.js';
@@ -250,9 +249,6 @@ export class GramlotServer {
 
     /** {css: [url], js: [{url, group}]} in load order and without mount prefix, or PageNotFound. */
     async resolveResources(path, PageClass) { throw new PageNotFound(`Page resources not found: ${path}`); }
-
-    /** Optional initial Data Bag for this page path; no companion in the neutral server. */
-    async resolveData(path) { return null; }
 
     resolvePageStore(PageClass, path) { return PageStore; }
 
@@ -553,13 +549,6 @@ export class GramlotServer {
         const response = {id: request.id, contentType: request.contentType};
         try {
             response.value = (await this.#run(request, owner, identity, response)) ?? null;
-            if (request.contentType === 'source' && request.name === 'main') {
-                const data = await this.resolveData(this.pages.get(request.pageId).path);
-                if (data !== null) {
-                    if (!(data instanceof Bag)) throw new TypeError('Initial page data must be a Bag');
-                    response.data = data;
-                }
-            }
             return toTytx(response);
         } catch (error) {
             delete response.value;

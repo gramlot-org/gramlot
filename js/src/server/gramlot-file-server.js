@@ -4,10 +4,7 @@
  *
  * @module
  */
-import {Bag} from '@genrojs/bag';
-import {SourceBag} from '@genrojs/builders';
-import {fromTytx} from '@genrojs/tytx';
-import {readFile, readdir, realpath, stat} from 'node:fs/promises';
+import {readdir, realpath, stat} from 'node:fs/promises';
 import {basename, dirname, extname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gramlotDev} from './assets.js';
@@ -132,19 +129,6 @@ export class GramlotFileServer extends GramlotServer {
             if (typeof cls !== 'function' || !(cls.prototype instanceof Page)) throw new TypeError(`Invalid Page export: ${file}`);
             if (!seenClasses.has(cls)) { seenClasses.add(cls); yield cls; }
         }
-    }
-
-    /** Read foo_data.tytx beside foo.js. Data files are not public companion URLs. */
-    async resolveData(path) {
-        const pageFile = await this.locatePage(path);
-        const filename = join(dirname(pageFile), `${basename(pageFile, extname(pageFile))}_data.tytx`);
-        let real;
-        try { real = await realpath(filename); }
-        catch (error) { if (error.code === 'ENOENT') return null; throw error; }
-        if (!inside(real, await realpath(this.pagesDir))) throw new Error('Data companion leaves the pages folder');
-        const data = fromTytx(await readFile(real, 'utf8'));
-        if (!(data instanceof Bag) || data instanceof SourceBag) throw new TypeError('Initial page data must be a Data Bag');
-        return data;
     }
 
     /** Page.css URLs as written, then the requires of the classes of the page from the base class to the

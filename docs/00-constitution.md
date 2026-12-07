@@ -6499,3 +6499,30 @@ owner did not decide these items one by one.
    page class.
 4. A class in another file keeps the line of amendment 11.130: the server
    does not load that file as a page.
+
+<a id="gc-000-amendment-11-133"></a>
+
+### Amendment 11.133 — A page gets its data with the logic of the application — 2026-12-07
+
+Owner decision of 2026-12-07. Question: how does a page outside the galleries
+get its start data? Answer: "tipicamente è labusiness logc dell'applicazionel.
+ad esempio dal db o da chiamte di rete. i dati inziali sono virtulamente
+nulli."
+
+1. A page gets its data with the logic of the application, for example from
+   the database or from network calls.
+2. The start data of a page are almost empty.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+3. The framework gives no mechanism in place of the `foo_data.tytx` rule.
+4. Item 3 of amendment 11.113 is done. `GramlotFileServer.resolve_data`,
+   `GramlotServer.resolve_data` and the field `data` of the answer of `main`
+   are not in the Python and JavaScript servers.
+5. The browser still reads a field `data` in the answer of `main` from a host
+   that sends it. The Rust server sends it.
+6. A page with a file of sample data reads the file in `main` and writes each
+   node with `dataSetter`. The docs example `toolbars/catalogue.py` does this.
+7. The serverless build of gramlot-js-server does not put `foo_data.tytx` in
+   the bundle.
