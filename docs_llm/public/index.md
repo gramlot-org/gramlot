@@ -29,7 +29,7 @@ Environment Page bases can supply collections; pages add missing collections.
 Guides: [inputs](410-inputs.md), [buttons](415-buttons.md), [layout](420-layout.md),
 [tree](425-tree.md), [editors](430-editors.md), [typst](435-typst.md),
 [uploads](440-uploads.md), [grid](445-grid.md), [chat](450-chat.md),
-[grouplets](455-grouplets.md). See the [widget reference](345-widget-reference.md),
+[grouplets](455-grouplets.md), [QR and drawing](495-drawing.md), [barcodes](500-barcodes.md). See the [widget reference](345-widget-reference.md),
 [collection authoring](340-components-and-collections-guide.md),
 [components](105-components.md), [themes](096-themes-and-css.md),
 [menus and windows](350-menus-toolbars-and-windows.md), and

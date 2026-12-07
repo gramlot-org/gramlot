@@ -24,6 +24,12 @@
 const jsdelivr = (name, version, file) => `https://cdn.jsdelivr.net/npm/${name}@${version}/${file}`;
 
 export const libraries = Object.freeze({
+    leanQr: Object.freeze({packages: {'lean-qr': '2.7.4'}, local: 'lean-qr',
+        url: jsdelivr('lean-qr', '2.7.4', 'index.mjs'),
+        integrity: 'sha384-R2XOQVMHRN7DgfgEt8OIJ5+5TFiNvs43QGN57APei6uXVgq+0k2fcHKEqgrHQL2C', format: 'module'}),
+    jsBarcode: Object.freeze({packages: {jsbarcode: '3.12.3'}, local: 'jsbarcode/dist/JsBarcode.all.min.js',
+        url: jsdelivr('jsbarcode', '3.12.3', 'dist/JsBarcode.all.min.js'),
+        integrity: 'sha384-vmcSy8TM1KhZWBIKMKTR8AxbrJQCuConAolGY+42odu9ZGIzw8L8xAT/u7ul4X2U', format: 'script', global: 'JsBarcode'}),
     echarts: Object.freeze({packages: {echarts: '6.1.0'}, local: 'echarts/dist/echarts.esm.min.mjs',
         url: jsdelivr('echarts', '6.1.0', 'dist/echarts.esm.min.mjs'),
         integrity: 'sha384-2svH5QplTeBKhRXWxXOJE2P6pRpgnqVq8l8U1dYXUBXvc2zJ/FMMardtnPnnCXnt', format: 'module'}),

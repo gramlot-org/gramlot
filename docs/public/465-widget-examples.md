@@ -1065,7 +1065,7 @@ No dedicated lesson identified in the reviewed catalogue.
 
 
 <a id="gc-465-setup-drawing"></a>
-## Drawing and annotations: setup
+## QR codes, drawing and annotations: setup
 
 [Collection manual](495-drawing.md). The environment must supply the collection and the services described in that manual. The following body belongs in `main(self, root)`; it is not a standalone application.
 
@@ -1085,3 +1085,32 @@ Initialize the annotations Bag before mounting. image supplies an optional image
 Drawing annotations retained in Data.
 
 - [06-drawing](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/06-editors/06-drawing.md)
+
+<a id="gc-465-qrcode"></a>
+### `qrCode`
+
+Bind pane.qrCode(value="^.url", size=200) to a URL and replace the URL in Data.
+
+No dedicated lesson identified in the reviewed catalogue.
+
+
+<a id="gc-465-setup-barcodes"></a>
+## Linear barcodes: setup
+
+[Collection manual](500-barcodes.md). The environment must supply the collection and the services described in that manual. The following body belongs in `main(self, root)`; it is not a standalone application.
+
+```python
+pane = root.div(datapath="label")
+pane.dataSetter(".number", "4006381333931")
+pane.barCode(value="^.number", format="EAN13")
+```
+
+JsBarcode loads on first use. Choose CODE128 for general text within its character set. Use UPC for UPC-A. Choose EAN13 or EAN8 for the corresponding retail identifiers. Keep the value as text so leading zeros reach the encoder.
+
+
+<a id="gc-465-barcode"></a>
+### `barCode`
+
+Change a valid EAN-13 check digit to see the image clear. Restore the correct digit to redraw it.
+
+No dedicated lesson identified in the reviewed catalogue.

@@ -2,7 +2,7 @@
 
 Document ID: **GC-345**.
 
-This reference covers all **92 component declarations** in the 13 packaged
+This reference covers all **94 component declarations** in the 14 packaged
 component collections covered here. It is regenerated from their effective
 metadata. Widgets are grouped by purpose; inherited and shared parameters are
 documented once and linked from each applicable widget. Use the manual matching your installed packages when comparing available features.
@@ -63,7 +63,8 @@ connects these controls to runnable lessons and screenshots.
 | [grouplets](455-grouplets.md) | [grouplet](#gc-345-grouplet), [groupletCard](#gc-345-groupletcard) |
 | [charts](480-charts.md) | [chartPane](#gc-345-chartpane), [chartView](#gc-345-chartview), [chartFields](#gc-345-chartfields), [chartGeoJSON](#gc-345-chartgeojson), [chartTimeline](#gc-345-charttimeline), [gauge](#gc-345-gauge), [chartBar](#gc-345-chartbar), [chartLine](#gc-345-chartline), [chartArea](#gc-345-chartarea), [chartStackedBar](#gc-345-chartstackedbar), [chartStackedArea](#gc-345-chartstackedarea), [chartHorizontalBar](#gc-345-charthorizontalbar), [chartPie](#gc-345-chartpie), [chartDonut](#gc-345-chartdonut), [chartScatter](#gc-345-chartscatter), [chartBar3D](#gc-345-chartbar3d), [chartLine3D](#gc-345-chartline3d), [chartScatter3D](#gc-345-chartscatter3d), [chartSurface](#gc-345-chartsurface), [chartMap](#gc-345-chartmap), [chartMapBar3D](#gc-345-chartmapbar3d), [chartMap3D](#gc-345-chartmap3d), [chartLines3D](#gc-345-chartlines3d), [chartPolygons3D](#gc-345-chartpolygons3d), [chartFunnel](#gc-345-chartfunnel), [chartRadar](#gc-345-chartradar), [chartParallel](#gc-345-chartparallel), [chartHeatmap](#gc-345-chartheatmap), [chartSankey](#gc-345-chartsankey), [chartCandlestick](#gc-345-chartcandlestick), [chartBoxplot](#gc-345-chartboxplot), [chartTreemap](#gc-345-charttreemap), [chartSunburst](#gc-345-chartsunburst) |
 | [audio](490-audio.md) | [audioAnalyser](#gc-345-audioanalyser) |
-| [drawing](495-drawing.md) | [drawingPane](#gc-345-drawingpane) |
+| [drawing](495-drawing.md) | [drawingPane](#gc-345-drawingpane), [qrCode](#gc-345-qrcode) |
+| [barcodes](500-barcodes.md) | [barCode](#gc-345-barcode) |
 
 ## Shared parameter contracts
 
@@ -76,7 +77,7 @@ Each widget below links only the shared contracts it supports. A shared name can
 
 The value type and writeback behavior depend on the control. Use a Data pointer for binding; see [Data binding](097-data-binding.md).
 
-Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [toggleButton](#gc-345-togglebutton), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [htmlPreview](#gc-345-htmlpreview), [markdownEditorCanvas](#gc-345-markdowneditorcanvas), [markdownPreview](#gc-345-markdownpreview), [typstPreview](#gc-345-typstpreview), [imageUploader](#gc-345-imageuploader), [chartGeoJSON](#gc-345-chartgeojson).
+Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [toggleButton](#gc-345-togglebutton), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [htmlPreview](#gc-345-htmlpreview), [markdownEditorCanvas](#gc-345-markdowneditorcanvas), [markdownPreview](#gc-345-markdownpreview), [typstPreview](#gc-345-typstpreview), [imageUploader](#gc-345-imageuploader), [chartGeoJSON](#gc-345-chartgeojson), [qrCode](#gc-345-qrcode), [barCode](#gc-345-barcode).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -94,6 +95,7 @@ Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButt
 | `value` | T | '' | read | — | [htmlPreview](#gc-345-htmlpreview), [markdownPreview](#gc-345-markdownpreview), [typstPreview](#gc-345-typstpreview) |
 | `value` | T or None | None | twoWay | — | [imageUploader](#gc-345-imageuploader) |
 | `value` | X or None | None | twoWay | — | [chartGeoJSON](#gc-345-chartgeojson) |
+| `value` | T or None | None | read | — | [qrCode](#gc-345-qrcode), [barCode](#gc-345-barcode) |
 
 <a id="gc-345-225"></a>
 <a id="gc-345-shared-state"></a>
@@ -295,6 +297,76 @@ Applies to: [stackContainer](#gc-345-stackcontainer), [tabContainer](#gc-345-tab
 | `selectedPage` | T or None | None | twoWay | — | All listed above |
 | `selected` | L or None | None | twoWay | — | All listed above |
 
+<a id="gc-345-665"></a>
+## QR codes and linear barcodes
+
+
+<a id="gc-345-655"></a>
+<a id="gc-345-qrcode"></a>
+### `qrCode`
+
+Show text or a URL as a QR code on the page.
+
+Collection: **drawing**. Browser element: `gramlot-qr-code`.
+
+[QR images and annotation tools](495-drawing.md#gc-495-start).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-qrcode).
+
+
+**Data contract.** Bind value to text and size to a positive integer in CSS pixels (default 200). Both are read-only inputs.
+
+
+**Interaction and events.** Changes redraw the image in the browser. No Data write, navigation, pairing or scan occurs.
+
+
+**Composition.** Leaf in the standard drawing collection. Put a descriptive caption or a usable link beside the image.
+
+
+**Limits and lifecycle.** Empty or null clears the code. An invalid value, size or encoding failure leaves a message and no previous symbol. Allow room for the four-module border.
+
+Shared contracts: [Values and bindings](#gc-345-shared-value).
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `size` | L | 200 | read | — |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-345-660"></a>
+<a id="gc-345-barcode"></a>
+### `barCode`
+
+Show a text identifier as a linear barcode in a selected format.
+
+Collection: **barcodes**. Browser element: `gramlot-bar-code`.
+
+[Choosing a linear barcode format](500-barcodes.md#gc-500-start).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-barcode).
+
+
+**Data contract.** Use a text value to preserve leading zeros. Bind format to a listed identifier or omit it for CODE128.
+
+
+**Interaction and events.** A change to either input redraws the symbol. The component never writes back a calculated check digit.
+
+
+**Composition.** Leaf in the optional barcodes collection. Declare the collection on the page or an inherited page base.
+
+
+**Limits and lifecycle.** Null or empty text clears the image. Invalid data or an unsupported format removes the symbol and displays a message. JsBarcode applies format-specific checks.
+
+Shared contracts: [Values and bindings](#gc-345-shared-value).
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `format` | T | 'CODE128' | read | enum=['CODE128', 'CODE128A', 'CODE128B', 'CODE128C', 'CODE39', 'CODE93', 'CODE93FULLASCII', 'EAN13', 'EAN8', 'EAN5', 'EAN2', 'UPC', 'UPCE', 'ITF', 'ITF14', 'MSI', 'MSI10', 'MSI11', 'MSI1010', 'MSI1110', 'PHARMACODE', 'CODABAR'] |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
 <a id="gc-345-490"></a>
 ## Audio and drawing
 
@@ -346,7 +418,7 @@ SVG annotation editing over an original Data Bag.
 
 Collection: **drawing**. Browser element: `gramlot-drawing-pane`.
 
-[Annotation Bags and drawing tools](495-drawing.md#gc-495-start).
+[QR images and annotation tools](495-drawing.md#gc-495-start).
 
 
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-drawingpane).

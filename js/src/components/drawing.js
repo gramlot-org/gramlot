@@ -6,6 +6,7 @@ import {defineCollection, defineComponent} from './registry.js';
 import {Container} from './container.js';
 import {randomId} from '../random-id.js';
 
+import {QrCode} from './qr-code.js';
 import {SVG_NS} from '../renderer/attributes.js';
 
 /** An editable image annotation layer whose durable state is a Data Bag. */
@@ -285,4 +286,5 @@ export const DrawingPane = defineComponent({
         }
     }
 });
-export default defineCollection({name:'drawing',dependencies:[inputs,layout],components:[DrawingPane]});
+export default defineCollection({name:'drawing',dependencies:[inputs,layout],
+    assets: {leanQrLicense: new URL('./licenses/lean-qr.txt', import.meta.url)}, components:[DrawingPane, QrCode]});

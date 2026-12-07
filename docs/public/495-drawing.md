@@ -1,11 +1,11 @@
-# Drawing and annotations
+# QR codes, drawing and annotations
 
 Document ID: **GC-495**.
 
 <a id="gc-495-start"></a>
 ## Start here
 
-Annotate an image or an empty surface using the shared drawingPane. Annotation records stay in the supplied Data Bag.
+Use `pane.qrCode(value="^.url", size=200)` for a QR image. Lean QR encodes the text locally. For linear symbols see [barcodes](500-barcodes.md). Use drawingPane to annotate an image or an empty surface. Annotation records stay in the supplied Data Bag.
 
 The environment Page base supplies the collections used below. [Configure them once](340-components-and-collections-guide.md#gc-340-050). [Setup examples are in the appendix](465-widget-examples.md#gc-465-setup-drawing).
 
@@ -27,6 +27,7 @@ application's own persistence contract; the drawing component does not perform a
 ## Choose a component
 
 - [`drawingPane`](#gc-495-drawingpane): SVG annotation editing over an original Data Bag.
+- [`qrCode`](#gc-495-qrcode): Show text or a URL as a QR code on the page.
 
 
 <a id="gc-495-005"></a>
@@ -38,6 +39,55 @@ Types: T text, B Boolean, L integer, R real, X structured value; other codes are
 
 Each widget below links only the shared contracts it supports. A shared name can have different types, defaults or bindings; separate rows preserve those differences.
 
+
+<a id="gc-495-220"></a>
+<a id="gc-495-shared-value"></a>
+## Values and bindings
+
+The value type and writeback behavior depend on the control. Use a Data pointer for binding; see [Data binding](097-data-binding.md).
+
+Applies to: [qrCode](#gc-495-qrcode).
+
+| Parameter | Type | Default | Binding | Constraints | Applies to |
+| --- | --- | --- | --- | --- | --- |
+| `value` | T or None | None | read | — | All listed above |
+
+<a id="gc-495-665"></a>
+## QR codes and linear barcodes
+
+
+<a id="gc-495-655"></a>
+<a id="gc-495-qrcode"></a>
+### `qrCode`
+
+Show text or a URL as a QR code on the page.
+
+Collection: **drawing**. Browser element: `gramlot-qr-code`.
+
+[QR images and annotation tools](495-drawing.md#gc-495-start).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-qrcode).
+
+
+**Data contract.** Bind value to text and size to a positive integer in CSS pixels (default 200). Both are read-only inputs.
+
+
+**Interaction and events.** Changes redraw the image in the browser. No Data write, navigation, pairing or scan occurs.
+
+
+**Composition.** Leaf in the standard drawing collection. Put a descriptive caption or a usable link beside the image.
+
+
+**Limits and lifecycle.** Empty or null clears the code. An invalid value, size or encoding failure leaves a message and no previous symbol. Allow room for the four-module border.
+
+Shared contracts: [Values and bindings](#gc-495-shared-value).
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `size` | L | 200 | read | — |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-495-490"></a>
 ## Audio and drawing
@@ -51,7 +101,7 @@ SVG annotation editing over an original Data Bag.
 
 Collection: **drawing**. Browser element: `gramlot-drawing-pane`.
 
-[Annotation Bags and drawing tools](495-drawing.md#gc-495-start).
+[QR images and annotation tools](495-drawing.md#gc-495-start).
 
 
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-drawingpane).

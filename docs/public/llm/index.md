@@ -24,7 +24,7 @@ examples, not a pattern for reusable blocks.
 standard collection to every site's Page base, in Python and JavaScript. Do not
 import `gramlot.collections.*` or repeat `gramlots = [...]` for these collections.
 Write component declarations directly. Explicit imports and collection declarations
-are for custom additions. A missing standard component is a server/package defect,
+are for custom additions and optional core collections (`barcodes`, `typst`). A missing standard component is a server/package defect,
 not a reason for a one-off page import. The packaged inventory drives grammar and
 bootstrap resources; it does not scan installed packages. External engines load on
 first use in hosted pages. File exports embed the required resource bytes.
@@ -57,12 +57,13 @@ are identical; a missing default is different from `None`.
 - [grouplets](../../../docs_llm/public/455-grouplets.md): Reusable remote fragments.
 - [charts](../../../docs_llm/public/480-charts.md): Shared charts, lazy engines and temporal snapshots.
 - [audio](../../../docs_llm/public/490-audio.md): Microphone waveform and spectrum in Data.
-- [drawing](../../../docs_llm/public/495-drawing.md): Image annotations stored in a Bag.
+- [drawing](../../../docs_llm/public/495-drawing.md): Standard QR codes and image annotations.
+- [barcodes](../../../docs_llm/public/500-barcodes.md): Optional linear barcodes.
 
 ## Authoring essentials
 
 Pages inherit all standard collections from GramlotServer. Use
-`Page.gramlots` only for custom collections. Source owns the interface
+`Page.gramlots` for custom or optional collections. Source owns the interface
 structure and widget lifecycle; Data Bags hold current values. Logic is behavior,
 not a state registry. Use relative datapaths to make blocks reusable. External editor
 engines load when needed. Database authorization and persistence belong to the server.

@@ -4,8 +4,7 @@
 standard collection to every site's Page base, in Python and JavaScript. Do not
 import `gramlot.collections.*` or repeat `gramlots = [...]` for these collections.
 Write component declarations directly. Explicit imports and collection declarations
-are for custom additions and for `typst`, the core collection outside the standard
-set (§050). A missing standard component is a server/package defect,
+are for custom additions and for the optional core collections `typst` and `barcodes` (§050). A missing standard component is a server/package defect,
 not a reason for a one-off page import. The packaged inventory drives grammar and
 bootstrap resources; it does not scan installed packages. External engines load on
 first use in hosted pages. File exports embed the required resource bytes.
@@ -124,8 +123,15 @@ descriptor. Built-in prepared collections use the same selection shape.
 The runtime bundle carries every standard collection (`bundledCollections`, GC-325 §165): a page loads no
 file of a standard collection; a third-party library loads on first use.
 
+<a id="gc-340-050-barcodes"></a>
+The standard `drawing` collection supplies `qrCode`. Only linear [barCode](500-barcodes.md)
+requires `barcodes`. In Python import `from gramlot.collections.barcodes import mygramlot as barcodes`
+and set `gramlots = [barcodes]` on the Page class. In JavaScript use
+`import barcodes from '@gramlot/gramlot/collections/barcodes'` and `static gramlots = [barcodes]`.
+Both encoders run in the browser and load independently on first use.
+
 <a id="gc-340-050-typst"></a>
-`typst` (`typstPreview`, compiler WebAssembly about 41 MiB) is the core collection
+`typst` (`typstPreview`, compiler WebAssembly about 41 MiB) is another collection
 outside the standard set (owner, 2026-11-08, #84). A page declares it: Python
 `from gramlot.collections.typst import mygramlot as typst`, `gramlots = [typst]`;
 JS `import typst from '@gramlot/gramlot/collections/typst'`, `static gramlots =

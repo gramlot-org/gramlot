@@ -772,3 +772,11 @@ component releases event handlers and Data registrations. Save annotations throu
 application's own persistence contract; the drawing component does not perform a server save.
 """,
 })
+
+COLLECTION_EXPLANATIONS['barcodes'] = """### Reading the printed identifier
+
+The image includes the human-readable identifier. Some formats compute a check digit
+when supplied with the payload alone. The original Data stays unchanged. To verify
+a complete EAN-13, supply all thirteen digits. An incorrect check digit clears the
+image. Give the symbol enough space and check the printed result with the intended scanner.
+"""

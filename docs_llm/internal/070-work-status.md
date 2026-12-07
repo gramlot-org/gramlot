@@ -1,5 +1,17 @@
 # 070 · Release and current development status
 
+**2026-12-07 · QR and linear barcode display.** The owner confirmed standard
+`qrCode` and optional `barcodes` with `barCode` (“ok”), selecting “Tutti i formati
+standard di JsBarcode, con Code 128 predefinito”. The standard drawing collection
+uses Lean QR 2.7.4. The declared collection uses JsBarcode 3.12.3 for 22 linear
+formats, excluding its dummy GenericBarcode. Both load on demand and read text
+from Data. Device pairing, authorization and scanning are outside this change.
+The runtime build, 107 targeted JS tests and 68 Python tests passed. Chromium
+and WebKit rendered all formats from local assets and the CDN. An independent
+ZXing check recovered the QR, Code 128 and EAN-13 inputs from screenshots in
+both browsers. The reference and strict Sphinx checks passed. Pending owner
+review and integration. No publication.
+
 **2026-12-07 · uPlot Cartesian charts, follow-up to #208.** The owner asked to implement
 the missing features (“procedi a realizzare il tutto”) using Bags for settings and data.
 The shared configurator and adapter now cover lines, areas, grouped bars and scatter.

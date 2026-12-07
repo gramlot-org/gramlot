@@ -7,14 +7,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 # Core collections outside the standard set: a page declares them in Page.gramlots (GC-340 §050).
 DECLARED = tuple(json.loads((ROOT / 'src/gramlot/collections/declared.json').read_text()))
-COLLECTIONS = ('inputs', 'buttons', 'layout', 'tree', 'editors', 'typst', 'uploads', 'grid', 'chat', 'grouplets', 'charts', 'audio', 'drawing')
+COLLECTIONS = ('inputs', 'buttons', 'layout', 'tree', 'editors', 'typst', 'uploads', 'grid', 'chat', 'grouplets', 'charts', 'audio', 'drawing', 'barcodes')
 from widget_reference_content import COLLECTION_GUIDES
 from widget_manual_content import COLLECTION_EXPLANATIONS
 from widget_coverage import COVERAGE, behavior_sections, coverage_documents
 
 COLLECTION_IDS = {
     'inputs': 410, 'buttons': 415, 'layout': 420, 'tree': 425, 'editors': 430,
-    'typst': 435, 'uploads': 440, 'grid': 445, 'chat': 450, 'grouplets': 455, 'charts': 480, 'audio': 490, 'drawing': 495,
+    'typst': 435, 'uploads': 440, 'grid': 445, 'chat': 450, 'grouplets': 455, 'charts': 480, 'audio': 490, 'drawing': 495, 'barcodes': 500,
 }
 
 # Human explanations complement the executable parameter contract.
@@ -26,6 +26,8 @@ DESCRIPTIONS = {
  'chartTimeline': 'Prepared calendar snapshots and playback bounds from the original store.',
  'gauge': 'One value of the node on a needle dial, a progress ring or a half-circle arc.',
  'audioAnalyser': 'Live microphone waveform and spectrum arrays written into Data.',
+ 'qrCode': 'Show text or a URL as a QR code on the page.',
+ 'barCode': 'Show a text identifier as a linear barcode in a selected format.',
  'drawingPane': 'SVG annotation editing over an original Data Bag.',
 
  'grid': 'Virtualized Bag rows with a declarative column structure; database access belongs to the store/provider.',
@@ -88,7 +90,8 @@ DESCRIPTIONS = {
 }
 DETAILS = {
  'audio': ('490-audio.md#gc-490-start', 'Microphone samples and lifecycle'),
- 'drawing': ('495-drawing.md#gc-495-start', 'Annotation Bags and drawing tools'),
+ 'drawing': ('495-drawing.md#gc-495-start', 'QR images and annotation tools'),
+ 'barcodes': ('500-barcodes.md#gc-500-start', 'Choosing a linear barcode format'),
  'charts': ('480-charts.md#gc-480-start', 'Shared charts, engines and temporal snapshots'),
  'grid': ('445-grid.md#gc-445-start', 'Bag rows, column structure and selection stores'),
  'chat': ('450-chat.md#gc-450-start', 'ChatPane composition and server responsibilities'),
@@ -123,6 +126,7 @@ def type_name(spec):
     return str(value) + (' or None' if spec.get('nullable') else '')
 
 FAMILIES = {
+    'QR codes and linear barcodes': ('qrCode', 'barCode'),
     'Audio and drawing': ('audioAnalyser', 'drawingPane'),
     'Charts': ('chartPane', 'chartView', 'chartFields', 'chartGeoJSON', 'chartTimeline', 'gauge'),
     'Grids and search': ('grid', 'searchBox'),
@@ -174,6 +178,7 @@ def shared_group(widget, parameter):
     if parameter in ('lbl', 'lbl_position'): return 'labels'
     if parameter == 'placeholder': return 'placeholder'
     if parameter in ('icon', 'icon', 'icon_size', 'labelPosition'): return 'icons'
+    if widget == 'barCode' and parameter == 'format': return None
     if parameter in ('locale', 'format', 'workdate'): return 'formatting'
     if widget in ('dialog', 'floatingPane'): return 'windows'
     if widget in ('borderContainer', 'framePane') and parameter in ('design', 'persist'): return 'regions'
@@ -278,6 +283,7 @@ connects these controls to runnable lessons and screenshots.
     stable = {'textbox': 'gc-345-015', 'passwordbox': 'gc-345-035', 'textBoxArea': 'gc-345-030', 'checkbox': 'gc-345-020', 'radioButton': 'gc-345-040', 'radioButtonText': 'gc-345-025', 'checkBoxText': 'gc-345-100', 'colorpicker': 'gc-345-045', 'filteringSelect': 'gc-345-075', 'callbackSelect': 'gc-345-080', 'comboBox': 'gc-345-085', 'dbSelect': 'gc-345-090', 'dbComboBox': 'gc-345-095', 'numberTextBox': 'gc-345-060', 'horizontalSlider': 'gc-345-050', 'verticalSlider': 'gc-345-055', 'dateTextBox': 'gc-345-065', 'dateCalendar': 'gc-345-105', 'timeTextBox': 'gc-345-070', 'button': 'gc-345-110', 'toggleButton': 'gc-345-115', 'dropDownButton': 'gc-345-120', 'menu': 'gc-345-125', 'menuline': 'gc-345-130', 'spacer': 'gc-345-135', 'formlet': 'gc-345-155', 'groupBox': 'gc-345-160', 'contentPane': 'gc-345-165', 'borderContainer': 'gc-345-170', 'framePane': 'gc-345-150', 'stackContainer': 'gc-345-175', 'tabContainer': 'gc-345-180', 'dialog': 'gc-345-140', 'floatingPane': 'gc-345-145', 'tree': 'gc-345-185', 'codeMirror': 'gc-345-190', 'htmlEditorCanvas': 'gc-345-195', 'htmlPreview': 'gc-345-200', 'markdownEditorCanvas': 'gc-345-205', 'markdownPreview': 'gc-345-210', 'typstPreview': 'gc-345-215', 'trayPane': 'gc-345-405', 'transformPane': 'gc-345-410', 'uploader': 'gc-345-340', 'imageUploader': 'gc-345-345', 'attachmentManager': 'gc-345-350', 'editingStatus': 'gc-345-355', 'rowActions': 'gc-345-360'}
     stable.update(grid='gc-345-365', searchBox='gc-345-370', chatMessages='gc-345-375',
                   grouplet='gc-345-380', groupletCard='gc-345-385')
+    stable.update(qrCode='gc-345-655', barCode='gc-345-660')
     stable.update(knob='gc-345-645', starRating='gc-345-650')
     stable['gauge'] = 'gc-345-500'
     stable['formTrayPane'] = 'gc-345-415'
@@ -334,7 +340,7 @@ connects these controls to runnable lessons and screenshots.
         brief += [heading, explanation]
         brief += compact_table(((parameter, spec, widgets) for (parameter, _), (spec, widgets) in rows.items()), scoped=True)
     family_ids = {
-        'Charts': 445, 'Chart types': 640, 'Audio and drawing': 490,
+        'QR codes and linear barcodes': 665, 'Charts': 445, 'Chart types': 640, 'Audio and drawing': 490,
         'Grids and search': 430, 'Conversations': 435, 'Reusable fragments': 440,
         'Text fields': 300, 'Choices and selectors': 305, 'Numbers, dates and time': 310,
         'Buttons, menus and toolbars': 315, 'Forms and containers': 320,

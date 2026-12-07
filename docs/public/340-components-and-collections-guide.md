@@ -4,8 +4,7 @@
 standard collection to every site's Page base, in Python and JavaScript. Do not
 import `gramlot.collections.*` or repeat `gramlots = [...]` for these collections.
 Write component declarations directly. Explicit imports and collection declarations
-are for custom additions and for `typst`, the core collection outside the standard
-set (§050). A missing standard component is a server/package defect,
+are for custom additions and for the optional core collections `typst` and `barcodes` (§050). A missing standard component is a server/package defect,
 not a reason for a one-off page import. The packaged inventory drives grammar and
 bootstrap resources; it does not scan installed packages. External engines load on
 first use in hosted pages. File exports embed the required resource bytes.
@@ -456,8 +455,15 @@ a standard collection, and a third-party library loads on first use. The host in
 the matching verified prepared artifacts. A grammar-only JSON file
 is not a substitute for this package descriptor in `Page.gramlots`.
 
+<a id="gc-340-050-barcodes"></a>
+The standard `drawing` collection supplies `qrCode`. Only linear [barCode](500-barcodes.md)
+requires `barcodes`. In Python import `from gramlot.collections.barcodes import mygramlot as barcodes`
+and set `gramlots = [barcodes]` on the Page class. In JavaScript use
+`import barcodes from '@gramlot/gramlot/collections/barcodes'` and `static gramlots = [barcodes]`.
+Both encoders run in the browser and load independently on first use.
+
 <a id="gc-340-050-typst"></a>
-The core ships one prepared collection outside the standard set: `typst`
+The other optional core collection is `typst`
 (`typstPreview`). Its compiler is a WebAssembly module of about 41 MiB, so a page
 that uses it declares it (owner, 2026-11-08, gramlot-org/gramlot#84). The
 declaration accumulates along the class hierarchy (§065), so a base class can

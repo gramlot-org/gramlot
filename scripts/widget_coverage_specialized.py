@@ -221,3 +221,20 @@ for _name, _element in _CHART_ELEMENTS.items():
             'Leaf rendering surface: chartView with a fixed chartType.',
             'The Builders reject the element without a required role. A misspelt attribute is accepted by the Builders: the missing role then shows the syntax diagnosis in place of the chart.',
             'js/src/components/charts.js js/src/components/chart-types/index.js', 'js/tests/chart-type-elements.test.js', '', '')
+
+COVERAGE['qrCode'] = _record(
+    'Bind value to text and size to a positive integer in CSS pixels (default 200). Both are read-only inputs.',
+    'Changes redraw the image in the browser. No Data write, navigation, pairing or scan occurs.',
+    'Leaf in the standard drawing collection. Put a descriptive caption or a usable link beside the image.',
+    'Empty or null clears the code. An invalid value, size or encoding failure leaves a message and no previous symbol. Allow room for the four-module border.',
+    'js/src/components/qr-code.js js/src/components/code-image.js',
+    'js/tests/code-image.test.js scripts/verify_codes_browser.mjs tests/test_gramlot_server.py',
+    '', 'Bind pane.qrCode(value="^.url", size=200) to a URL and replace the URL in Data.')
+COVERAGE['barCode'] = _record(
+    'Use a text value to preserve leading zeros. Bind format to a listed identifier or omit it for CODE128.',
+    'A change to either input redraws the symbol. The component never writes back a calculated check digit.',
+    'Leaf in the optional barcodes collection. Declare the collection on the page or an inherited page base.',
+    'Null or empty text clears the image. Invalid data or an unsupported format removes the symbol and displays a message. JsBarcode applies format-specific checks.',
+    'js/src/components/barcodes.js js/src/components/code-image.js',
+    'js/tests/code-image.test.js scripts/verify_codes_browser.mjs tests/test_gramlot_server.py',
+    '', 'Change a valid EAN-13 check digit to see the image clear. Restore the correct digit to redraw it.')

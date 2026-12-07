@@ -307,3 +307,30 @@ def test_typst_is_declared_by_the_page_not_standard():
     result = call(server, opened.page_id, "source", "main")
     assert "error" not in result
     assert result["value"].nodes[0].node_tag == "typstPreview"
+
+
+def test_qr_is_standard_and_linear_barcodes_require_the_page_declaration():
+    import json
+    import re
+    from gramlot.collections.barcodes import mygramlot as barcodes
+
+    class Qr(Page):
+        def main(self, root):
+            root.qrCode(value="^.url", size=200)
+
+    class Both(Qr):
+        gramlots = [barcodes]
+
+        def main(self, root):
+            super().main(root)
+            root.barCode(value="^.number", format="EAN13")
+
+    for page, expected in [(Qr, ["qrCode"]), (Both, ["qrCode", "barCode"])]:
+        server = memory_server(page)
+        opened = asyncio.run(server.open_page("/"))
+        imports = json.loads(re.search(r'<script type="importmap"[^>]*>(.*?)</script>', opened.html, re.S)[1])["imports"]
+        assert "@gramlot/libraries/leanQr" in imports
+        assert ("@gramlot/libraries/jsBarcode" in imports) == (page is Both)
+        assert ("@gramlot/collections/barcodes" in imports) == (page is Both)
+        result = call(server, opened.page_id, "source", "main")
+        assert [node.node_tag for node in result["value"].nodes] == expected

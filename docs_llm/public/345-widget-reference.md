@@ -36,6 +36,7 @@ The value type and writeback behavior depend on the control. Use a Data pointer 
 | `value` | `{"binding":"read","default":"","dtype":"T"}` | htmlPreview, markdownPreview, typstPreview |
 | `value` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` | imageUploader |
 | `value` | `{"binding":"twoWay","default":null,"dtype":"X","nullable":true}` | chartGeoJSON |
+| `value` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` | qrCode, barCode |
 
 <a id="gc-345-225"></a>
 <a id="gc-345-shared-state"></a>
@@ -157,6 +158,70 @@ StackContainer and tabContainer select one child panel; selectedPage uses its pa
 | --- | --- | --- |
 | `selectedPage` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` | stackContainer, tabContainer |
 | `selected` | `{"binding":"twoWay","default":null,"dtype":"L","nullable":true}` | stackContainer, tabContainer |
+
+<a id="gc-345-665"></a>
+## QR codes and linear barcodes
+
+
+<a id="gc-345-655"></a>
+<a id="gc-345-qrcode"></a>
+### `qrCode`
+
+Collection: drawing. Show text or a URL as a QR code on the page.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-qrcode).
+
+
+**Data contract.** Bind value to text and size to a positive integer in CSS pixels (default 200). Both are read-only inputs.
+
+
+**Interaction and events.** Changes redraw the image in the browser. No Data write, navigation, pairing or scan occurs.
+
+
+**Composition.** Leaf in the standard drawing collection. Put a descriptive caption or a usable link beside the image.
+
+
+**Limits and lifecycle.** Empty or null clears the code. An invalid value, size or encoding failure leaves a message and no previous symbol. Allow room for the four-module border.
+
+Shared contracts: [Values and bindings](#gc-345-shared-value).
+
+
+| Parameters | Contract |
+| --- | --- |
+| `size` | `{"binding":"read","default":200,"dtype":"L"}` |
+
+Child grammar: `''`; parent grammar: `None`.
+
+<a id="gc-345-660"></a>
+<a id="gc-345-barcode"></a>
+### `barCode`
+
+Collection: barcodes. Show a text identifier as a linear barcode in a selected format.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-barcode).
+
+
+**Data contract.** Use a text value to preserve leading zeros. Bind format to a listed identifier or omit it for CODE128.
+
+
+**Interaction and events.** A change to either input redraws the symbol. The component never writes back a calculated check digit.
+
+
+**Composition.** Leaf in the optional barcodes collection. Declare the collection on the page or an inherited page base.
+
+
+**Limits and lifecycle.** Null or empty text clears the image. Invalid data or an unsupported format removes the symbol and displays a message. JsBarcode applies format-specific checks.
+
+Shared contracts: [Values and bindings](#gc-345-shared-value).
+
+
+| Parameters | Contract |
+| --- | --- |
+| `format` | `{"binding":"read","default":"CODE128","dtype":"T","enum":["CODE128","CODE128A","CODE128B","CODE128C","CODE39","CODE93","CODE93FULLASCII","EAN13","EAN8","EAN5","EAN2","UPC","UPCE","ITF","ITF14","MSI","MSI10","MSI11","MSI1010","MSI1110","PHARMACODE","CODABAR"]}` |
+
+Child grammar: `''`; parent grammar: `None`.
 
 <a id="gc-345-490"></a>
 ## Audio and drawing

@@ -71,7 +71,7 @@ and component contracts:
 [Inputs](410-inputs.md) · [Buttons and menus](415-buttons.md) ·
 [Layout](420-layout.md) · [Tree](425-tree.md) · [Editors](430-editors.md) ·
 [Typst](435-typst.md) · [Uploads](440-uploads.md) · [Grid](445-grid.md) ·
-[Chat](450-chat.md) · [Grouplets](455-grouplets.md)
+[Chat](450-chat.md) · [Grouplets](455-grouplets.md) · [QR and drawing](495-drawing.md) · [Barcodes](500-barcodes.md)
 
 Use the [widget and parameter reference](345-widget-reference.md) to find a
 component, or [How components and collections work](340-components-and-collections-guide.md)

@@ -241,8 +241,10 @@ COLLECTION_GUIDES.update({
         'Microphone access requires permission and a secure browser context. Waveform and spectrum '
         'are arrays stored as Bag values, not a node per sample. Bind status and error to display '
         'feedback. Stopping, pagehide and disposal release the microphone and audio context.'),
-    'drawing': ('Drawing and annotations',
-        'Annotate an image or an empty surface using the shared drawingPane. '
+    'drawing': ('QR codes, drawing and annotations',
+        'Use `pane.qrCode(value="^.url", size=200)` for a QR image. Lean QR encodes the text locally. '
+        'For linear symbols see [barcodes](500-barcodes.md). '
+        'Use drawingPane to annotate an image or an empty surface. '
         'Annotation records stay in the supplied Data Bag.',
         'from genro_bag import Bag\n'
         'pane = root.div(datapath="drawing")\n'
@@ -253,3 +255,13 @@ COLLECTION_GUIDES.update({
         'application operation. Its shared menu offers selection, arrows, circles, freehand, '
         'text, color, pen width and deletion.'),
 })
+
+COLLECTION_GUIDES['barcodes'] = (
+    'Linear barcodes',
+    'Use `barCode` to display a text identifier. For a QR image use standard [qrCode](495-drawing.md#gc-495-qrcode).',
+    'pane = root.div(datapath="label")\n'
+    'pane.dataSetter(".number", "4006381333931")\n'
+    'pane.barCode(value="^.number", format="EAN13")',
+    'JsBarcode loads on first use. Choose CODE128 for general text within its character set. '
+    'Use UPC for UPC-A. Choose EAN13 or EAN8 for the corresponding retail identifiers. '
+    'Keep the value as text so leading zeros reach the encoder.')

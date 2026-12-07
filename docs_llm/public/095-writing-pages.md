@@ -41,6 +41,11 @@ server with them.
 
 ## 170 · Choosing the right component
 
+Use [qrCode](495-drawing.md#gc-495-qrcode) directly for a QR image, e.g. `pane.qrCode(value="^.url", size=200)`.
+For a linear symbol, [declare barcodes](340-components-and-collections-guide.md#gc-340-050-barcodes)
+and use `pane.barCode(value="^.product", format="EAN13")`. Keep identifiers as text.
+Both components observe Data. Scanning and access authorization are separate operations.
+
 Make the behavior visible: give the reader a control to try, an observable result and a reason to use that variant.
 
 Give a component family one catalogue entry when its variants answer the same question. Keep small comparisons side by side. For longer examples use a native `tabContainer` with a named `contentPane` for each part. In each language keep the tab order in the source and identify each pane with a descriptive method name or a short section comment. Keep the complete source in Code. Use a separate lesson for a distinct task or prerequisite.

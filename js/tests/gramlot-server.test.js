@@ -747,3 +747,22 @@ test('typst is outside the standard set: a page declares it in Page.gramlots (#8
     const asset = collectionAssets().find(entry => entry.url === typst.module);
     assert.ok(asset.file.pathname.endsWith('/dist/components/typst/assets/index.js'));
 });
+
+test('qrCode is standard, barCode and its local library belong to the declared barcodes collection', async () => {
+    const {default: barcodes} = await import('@gramlot/gramlot/collections/barcodes');
+    class Labels extends EmptyPage {
+        static gramlots = [barcodes];
+        main(root) {
+            root.qrCode({value: '^url', size: 200});
+            root.barCode({value: '^number', format: 'EAN13'});
+        }
+    }
+    const server = memoryServer(Labels);
+    assert.ok(!server.collections.some(item => item.name === 'barcodes'));
+    const {pageId, html} = await server.openPage('/');
+    const imports = JSON.parse(html.match(/<script type="importmap"[^>]*>(.*?)<\/script>/s)[1]).imports;
+    assert.equal(imports['@gramlot/libraries/jsBarcode'], barcodes.libraries.jsBarcode);
+    assert.equal(imports['@gramlot/gramlot/collections/barcodes'], barcodes.module);
+    const result = await main(server, pageId);
+    assert.deepEqual(result.value.getNodes().map(node => node.nodeTag), ['qrCode', 'barCode']);
+});

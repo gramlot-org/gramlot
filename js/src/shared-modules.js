@@ -40,6 +40,7 @@ import * as fieldState from './components/field-state.js';
 import * as gridFormulas from './components/grid-formulas.js';
 import * as gridStructure from './components/grid-structure.js';
 import * as labelbox from './components/labelbox.js';
+import * as codeImage from './components/code-image.js';
 import * as parameters from './components/parameters.js';
 import * as popup from './components/popup.js';
 import * as validation from './components/validation.js';
@@ -84,6 +85,7 @@ export const sharedModules = Object.freeze({
     './components/grid-formulas.js': gridFormulas,
     './components/grid-structure.js': gridStructure,
     './components/labelbox.js': labelbox,
+    './components/code-image.js': codeImage,
     './components/parameters.js': parameters,
     './components/popup.js': popup,
     './components/validation.js': validation,

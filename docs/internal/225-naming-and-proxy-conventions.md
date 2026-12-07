@@ -3558,3 +3558,12 @@ These names add no proxy. The legacy `genro.watch` has no global counterpart: no
 handler theme of this document holds it.
 
 The layout components `trayPane` (window cards) and `formTrayPane` (form fields) share the internal `TrayBase` class factory. Both use `autoSnap` and tray-local `placement.left` and `placement.top`. The public component name owns the card presentation.
+
+<a id="gc-225-codes-20261207"></a>
+### QR and linear barcode names · 2026-12-07
+
+Owner correction “qrCode e poi anche barCode”, followed by “ok” for standard
+`qrCode` and optional `barcodes`. The authoring names map to `gramlot-qr-code`
+and `gramlot-bar-code`. The standard drawing collection owns `qrCode`.
+`value`, `size` and `format` follow the existing read parameter conventions.
+The library manifest keys are `leanQr` and `jsBarcode`. No new proxy is involved.
