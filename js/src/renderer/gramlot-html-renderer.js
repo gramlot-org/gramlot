@@ -9,7 +9,7 @@ import {GramlotSvgRenderer} from './gramlot-svg-renderer.js';
 import {webcomponentCode} from '../webcomponent.js';
 import {
     SVG_NS, XHTML_NS, boundaryAttributes, displayItem, domNames, isExpression,
-    requireNoScriptAttributes, requireStyleClassAttributes, splitNativeAttributes, textValue, withDataSrcdocSandbox, withoutBindingAttributes,
+    requireNoScriptAttributes, requireStyleClassAttributes, splitNativeAttributes, textValue, withDataSrcdocSandbox, withFrameQuery, withoutBindingAttributes,
     withoutNullValues,
 } from './attributes.js';
 
@@ -62,7 +62,8 @@ export class GramlotHtmlRenderer extends HtmlRenderer {
      */
     _handleMeta(node, runtimeAttrs) {
         const prefixes = this.builder.constructor.dialectPrefixes;
-        const evaluated = this.evaluateExpressions(node, runtimeAttrs);
+        let evaluated = this.evaluateExpressions(node, runtimeAttrs);
+        if (node.nodeTag === 'iframe') evaluated = withFrameQuery(evaluated);
         requireNoScriptAttributes(node, evaluated, prefixes);
         let [tag, attrs] = super._handleMeta(node, withDataSrcdocSandbox(node, evaluated, prefixes));
         requireStyleClassAttributes(node, attrs, prefixes);

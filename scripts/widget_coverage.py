@@ -38,7 +38,7 @@ def coverage_documents(root, collections, ids, guides):
     manual = ['# Widget coverage matrix\n\nDocument ID: **GC-460**.\n',
               '<a id="gc-460-005"></a>\n## Scope and evidence\n',
               f'This audit covers all **{len(entries)} component declarations in {len(collections)} packaged collections**. '
-              'The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob and star rating entries document the local development preview. '
+              'The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob, star rating and multiValueEditor entries document the local development preview. '
               'The inventory comes from packaged grammars; the behavior paragraphs were reviewed against implementation and test assertions on 2026-11-04. '
               'The reference documents purpose, parameters/defaults, Data, interaction/events, composition and limits for each declaration. '
               'An explicitly absent callback or unsupported behavior is part of the contract, not a missing implementation to invent.\n',
@@ -94,7 +94,7 @@ def coverage_documents(root, collections, ids, guides):
                     if not (root / path).is_file():
                         raise ValueError(f'Missing {kind} evidence for {widget}: {path}')
             def evidence_path(path):
-                if widget in ('knob', 'starRating'):
+                if widget in ('knob', 'starRating', 'multiValueEditor'):
                     return f'`{path}`'
                 return f'[{Path(path).name}]({REPOSITORY}{path})'
             manual += [f'\n<a id="gc-460-{widget.lower()}"></a>\n### `{widget}`\n',
@@ -103,7 +103,7 @@ def coverage_documents(root, collections, ids, guides):
                        f'[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-{widget.lower()}).\n']
             appendix += [f'\n<a id="gc-465-{widget.lower()}"></a>\n### `{widget}`\n', record['example_note'] + '\n']
             appendix.extend(f'- [{Path(p).stem}]({EXAMPLES}{p})' for p in record['examples'])
-            if not record['examples'] and widget not in ('knob', 'starRating'):
+            if not record['examples'] and widget not in ('knob', 'starRating', 'multiValueEditor'):
                 appendix.append('No dedicated lesson identified in the reviewed catalogue.\n')
     manual += ['\n<a id="gc-460-020"></a>\n## Structural declarations\n',
                'The three Grid authoring declarations below are additional Source grammar, excluded from the 53-widget count. Parameters and behavior are in [the structural reference](345-widget-reference.md#gc-345-390).\n']

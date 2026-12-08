@@ -9,6 +9,7 @@ import {InlineCompiler} from './inline.js';
 import {isLogicMethod, callLogic} from './hooks.js';
 import {RemoteBinding} from './remote.js';
 import {DataBinder} from './data-binder.js';
+import {DataSubscriber} from './data-subscriber.js';
 import {AskDialog} from './ask-dialog.js';
 import {LockScreen} from './lock-screen.js';
 import {ErrorNotifications} from './error-notifications.js';
@@ -588,6 +589,7 @@ export class NodeBinding {
     #stamps = new Set();
     #provider = null;
     #binder = null;
+    #subscriber = null;
     #remote = null;
     // The registrations of `remote` and of the `remote_<k>` parameters: their changes request the fragment again.
     #remoteRegistrations = new Set();
@@ -657,7 +659,7 @@ export class NodeBinding {
         }
         const node = this.node;
         const dataElement = node._getMeta('data_element');
-        if (dataElement && !PROVIDERS[node.nodeTag] && node.nodeTag !== 'dataBinder') return;
+        if (dataElement && !PROVIDERS[node.nodeTag] && node.nodeTag !== 'dataBinder' && node.nodeTag !== 'dataSubscriber') return;
         if (!dataElement && typeof node.getAttr('remote') === 'string') this.#remote ??= new RemoteBinding(this);
         else if (this.#remote) {
             this.#remote.close();
@@ -732,6 +734,11 @@ export class NodeBinding {
         if (node.nodeTag === 'dataBinder') {
             this.#binder ??= new DataBinder(this);
             this.#binder.register();
+            return;
+        }
+        if (node.nodeTag === 'dataSubscriber') {
+            this.#subscriber ??= new DataSubscriber(this);
+            this.#subscriber.register();
             return;
         }
         this.#provider ??= new PROVIDERS[node.nodeTag](this);
@@ -839,6 +846,7 @@ export class NodeBinding {
     #closeRegistrations() {
         this.runtime.releaseDependencies(this);
         this.#binder?.unregister();
+        this.#subscriber?.unregister();
         for (const registration of this.#registrations.splice(0)) registration.close();
         this.#storeRegistration = null;
         this.#datapathRegistrations.clear();

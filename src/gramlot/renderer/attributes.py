@@ -4,6 +4,7 @@ Same table and same functions as ``js/src/renderer/attributes.js`` (source plan 
 """
 
 import re
+from urllib.parse import quote, unquote_plus, urlencode
 
 XHTML_NS = "http://www.w3.org/1999/xhtml"
 SVG_NS = "http://www.w3.org/2000/svg"
@@ -103,6 +104,32 @@ def is_javascript_url(value):
     return bool(JAVASCRIPT_SCHEME.match(URL_LEADING_CONTROLS.sub("", URL_TABS_AND_NEWLINES.sub("", value))))
 
 
+def with_frame_query(attrs):
+    """Project resolved src_* parameters into an iframe URL without changing the Source."""
+    result = dict(attrs)
+    result.pop("lazy", None)
+    result.pop("onStarted", None)
+    params = {}
+    for key, value in attrs.items():
+        if key.startswith("src_") and key != "src_":
+            del result[key]
+            if value is not None and value != "":
+                params[key[4:]] = text_value(value)
+    if not result.get("src") or not params:
+        return result
+
+    path, marker, fragment = result["src"].partition("#")
+    base, _, query = path.partition("?")
+    fields = [field for field in query.split("&")
+              if field and unquote_plus(field.partition("=")[0]) not in params]
+    # The wrapper list is also a navigation key. Keep its separator literal.
+    for name, value in params.items():
+        safe = "!'()*," if name == "wrapper" else "!'()*"
+        fields.append(urlencode({name: value}, quote_via=quote, safe=safe))
+    result["src"] = base + "?" + "&".join(fields) + marker + fragment
+    return result
+
+
 def with_data_srcdoc_sandbox(node, attrs, prefixes=()):
     """``attrs`` of an ``iframe`` whose ``srcdoc`` comes from Data, with an empty ``sandbox`` first.
 
@@ -113,7 +140,7 @@ def with_data_srcdoc_sandbox(node, attrs, prefixes=()):
     a literal ``srcdoc`` gets none. The names are read without the dialect ``prefixes`` (``html_``);
     ``sandbox`` takes the prefix of ``srcdoc``.
     """
-    if node.node_tag != "iframe":
+    if node.node_tag not in ("iframe", "html_iframe"):
         return attrs
 
     def bare(name):

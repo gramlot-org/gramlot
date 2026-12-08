@@ -4,10 +4,11 @@ from .page import GramlotBuilder, Page, endpoint, source, upload
 from .page.page_store import PageStore
 from .renderer import GramlotHtmlRenderer, GramlotSvgRenderer
 
-__all__ = ["GramlotCollection", "GramlotBuilder", "GramlotHtmlRenderer", "GramlotSvgRenderer", "Page", "PageStore", "FramePage", "IndexPage", "endpoint", "source", "upload"]
+__all__ = ["GramlotCollection", "GramlotBuilder", "GramlotHtmlRenderer", "GramlotSvgRenderer", "Page", "PageStore", "FramePage", "IndexPage", "MultiFramePage", "endpoint", "source", "upload"]
 
 from .page.frame_page import FramePage
 from .page.index_page import IndexPage
+from .page.multi_frame_page import MultiFramePage
 
 from .page.chat import ChatPane, ChatPageStore
 __all__ += ['ChatPane', 'ChatPageStore']

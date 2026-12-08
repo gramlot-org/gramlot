@@ -84,6 +84,25 @@ class Page(_PageDatabases):
     installable = False
     app_icon = None
 
+    # The application that serves the page. The server sets it before it calls a method of the page.
+    application = None
+
+    _page_store_access = None
+
+    def page_store(self, page_id=None, path=None):
+        """Open a temporary, exclusive Bag binding on this or another owned page."""
+        if self._page_store_access is None:
+            raise RuntimeError("Page store access requires a registered page")
+        return self._page_store_access(page_id).access(path)
+
+    @property
+    def storage(self):
+        """The storage of the application that serves the page. ``storage`` and ``db`` are reserved
+        names of the page: they give those of the application."""
+        if self.application is None:
+            raise RuntimeError("This page host does not provide an application")
+        return self.application.storage
+
     @property
     def request_identity(self):
         """Trusted host identity for this Page invocation, or None."""
@@ -106,8 +125,13 @@ class Page(_PageDatabases):
     # The theme of the page: None takes the base theme of the server (GramlotServer css_theme), a theme name
     # replaces it, False loads no theme. ``css`` is the CSS added after the theme.
     css_theme = None
+    # Files that the server puts in the bootstrap, comma-separated names without extension. The file of a
+    # name is beside the Python file of the class that declares it: ``<name>.css``, ``<name>.js``.
     css_requires = ""
     js_requires = ""
+    # The JavaScript file that a page loads without a declaration, when the file exists beside the page
+    # file. ``{page}`` is the name of the page file without its extension; ``""`` loads no such file.
+    js_auto_requires = "{page}"
     source_builder = GramlotBuilder
 
     def main(self, root):

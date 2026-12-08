@@ -162,7 +162,7 @@ export const BorderContainer = defineComponent({
                 .detach{display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;
                     color:inherit;background:transparent;border:0;border-radius:4px;padding:3px;min-width:24px;min-height:24px}
                 .detach:hover{background:var(--gramlot-selected,#e8f1fc)}
-                .detach:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}
+                .detach:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
                 .detach svg{width:16px;height:16px;pointer-events:none}
                 .control-box[data-drawer-motion] .viewport{transition:opacity var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out);opacity:1;visibility:visible}
                 .control-box[data-drawer-motion] .viewport[hidden]{display:block;opacity:0;visibility:hidden;
@@ -180,7 +180,7 @@ export const BorderContainer = defineComponent({
                 .separator[data-draggable=false]::before{display:none}
                 .separator[data-axis=x][data-draggable=false]{width:0!important}
                 .separator[data-axis=y][data-draggable=false]{height:0!important}
-                .separator:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:1px}
+                .separator:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,1px)}
                 .drawer{position:absolute;z-index:3;cursor:pointer;appearance:none;font:inherit;
                     font-size:var(--gramlot-drawer-font-size,11px);line-height:1.2;white-space:nowrap;
                     --drawer-background:var(--gramlot-drawer-background,var(--gramlot-text-secondary,#777));

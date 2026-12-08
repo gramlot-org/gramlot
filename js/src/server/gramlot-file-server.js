@@ -4,12 +4,9 @@
  *
  * @module
  */
-import {Bag} from '@genrojs/bag';
-import {SourceBag} from '@genrojs/builders';
-import {fromTytx} from '@genrojs/tytx';
-import {readFile, readdir, realpath, stat} from 'node:fs/promises';
+import {readdir, realpath, stat} from 'node:fs/promises';
 import {basename, dirname, extname, join, relative, resolve, sep} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {gramlotDev} from './assets.js';
 import {fileBelow, inside, realFile} from './files.js';
 import {Page, PageStore} from './page.js';
@@ -22,18 +19,25 @@ const encodeSegment = segment => encodeURIComponent(segment)
 
 // The URL suffixes of the files below the pages folder that reach the browser (GC-230 §145).
 const COMPANION_SUFFIXES = ['.css', '.js'];
+/** The URL prefix of a required file outside the pages folder. */
+export const REQUIRES_URL = '/gramlot/requires';
 
 /** Minimal reference GramlotServer on one pages folder, with APIs shared by Node.js and Bun.
  * The Python counterpart is src/gramlot/server/gramlot_file_server.py. Page path foo: the
  * file page foo.js first, then the folder page foo/foo.js; the file wins when both
- * exist. Beside the page file: foo.css (CSS) and foo.md (README). The page logic
- * (group null) is the Logic export of the page module itself, else foo_aux.js
- * (a JS module whose Logic export, when present, holds the methods); both at once
- * raise an Error. The page module then
- * reaches the browser, so its imports must resolve there too. The _aux suffix is
- * reserved. There are
- * no resource levels: a name in css_requires/js_requires raises
- * InvalidResourceName. Modules are trusted ESM application files. Without reload
+ * exist. Beside the page file: foo.css (CSS), foo.md (README) and the automatic JavaScript
+ * file of the page, which Page.js_auto_requires names: foo_aux.js for Page. The page file
+ * foo.js is the page on the server: it does not go to the browser. A JavaScript file is
+ * free code: it runs when the page starts and it can add its methods with
+ * gramlot.addProxy. A Logic export, when the file has one, fills the logic group null.
+ * The _aux suffix is reserved.
+ *
+ * css_requires and js_requires declare files. The file of a name is beside the file of the class
+ * that declares it. The server writes `module_url` on the page class that it loads; a class in another
+ * file says its file with `static module_url = import.meta.url`. The files
+ * of the base classes load first; the automatic files of the page load last. A name with no file
+ * raises InvalidResourceName. There are no resource levels.
+ * Modules are trusted ESM application files. Without reload
  * the runtime module cache applies, keyed by the real path
  * of the page module; with reload the page module is imported again
  * when its modification time changes. reload null takes the value from GRAMLOT_DEV
@@ -46,6 +50,9 @@ export class GramlotFileServer extends GramlotServer {
         super(options);
         this._pagesDir = resolve(pagesDir);
         this.reload = reload ?? gramlotDev() !== null;
+        // The classes that declare a required file outside the pages folder, by class name. Python
+        // `require_file` finds the class in `sys.modules` from the module name in the URL.
+        this._requireOwners = new Map();
     }
 
     get pagesDir() { return this._pagesDir; }
@@ -80,8 +87,16 @@ export class GramlotFileServer extends GramlotServer {
         throw new PageNotFound('Page not found');
     }
 
+    /** The page class of `path`: the `Page` export of the page file. A JavaScript class does not know its file:
+     * the server writes the URL of the page file on the class as `module_url`. A class with its own
+     * `module_url` keeps it. Python reads the file of the module of the class. */
     async resolvePage(path) {
-        return (await import(await this._moduleUrl(await this.locatePage(path)))).Page;
+        const url = await this._moduleUrl(await this.locatePage(path));
+        const PageClass = (await import(url)).Page;
+        if (typeof PageClass === 'function' && PageClass !== Page && !Object.hasOwn(PageClass, 'module_url')) {
+            PageClass.module_url = url;
+        }
+        return PageClass;
     }
 
     async resolvePageStore(PageClass, path) {
@@ -116,43 +131,92 @@ export class GramlotFileServer extends GramlotServer {
         }
     }
 
-    /** Read foo_data.tytx beside foo.js. Data files are not public companion URLs. */
-    async resolveData(path) {
-        const pageFile = await this.locatePage(path);
-        const filename = join(dirname(pageFile), `${basename(pageFile, extname(pageFile))}_data.tytx`);
-        let real;
-        try { real = await realpath(filename); }
-        catch (error) { if (error.code === 'ENOENT') return null; throw error; }
-        if (!inside(real, await realpath(this.pagesDir))) throw new Error('Data companion leaves the pages folder');
-        const data = fromTytx(await readFile(real, 'utf8'));
-        if (!(data instanceof Bag) || data instanceof SourceBag) throw new TypeError('Initial page data must be a Data Bag');
-        return data;
-    }
-
-    /** Page.css URLs as written, then the companion foo.css and the page logic. */
+    /** Page.css URLs as written, then the requires of the classes of the page from the base class to the
+     * page class, then the automatic files of the page: foo.css and the file of Page.js_auto_requires. */
     async resolveResources(path, PageClass) {
-        if (parseRequires(PageClass.css_requires).length || parseRequires(PageClass.js_requires).length) {
-            throw new InvalidResourceName('requires need a GramlotServer with a resource system');
-        }
         const pageFile = await this.locatePage(path);
-        const stem = join(dirname(pageFile), basename(pageFile, extname(pageFile)));
+        const stem = basename(pageFile, extname(pageFile));
         const css = [...PageClass.css], js = [];
-        if (await realFile(`${stem}.css`)) css.push(await this.url(`${stem}.css`));
-        const logic = [];
-        // The module is already in the runtime cache: resolvePage imported it with the same URL.
-        if ('Logic' in await import(await this._moduleUrl(pageFile))) logic.push(await this.url(pageFile));
-        if (await realFile(`${stem}_aux.js`)) logic.push(await this.url(`${stem}_aux.js`));
-        if (logic.length === 2) throw new Error(`Two logic modules for one page: ${logic.join(' and ')}`);
-        if (logic.length) js.push({url: logic[0], group: null});
+        // The classes of the page from the base class to the page class, as `reversed(cls.__mro__)`.
+        const owners = [];
+        for (let owner = PageClass; typeof owner === 'function' && owner !== Function.prototype;
+            owner = Object.getPrototypeOf(owner)) owners.unshift(owner);
+        for (const owner of owners) {
+            for (const name of parseRequires(Object.hasOwn(owner, 'css_requires') ? owner.css_requires : '')) {
+                css.push(await this.requireUrl(owner, name, '.css', 'css_requires'));
+            }
+            for (const name of parseRequires(Object.hasOwn(owner, 'js_requires') ? owner.js_requires : '')) {
+                js.push({url: await this.requireUrl(owner, name, '.js', 'js_requires'), group: name});
+            }
+        }
+        const companionCss = join(dirname(pageFile), `${stem}.css`);
+        if (await realFile(companionCss)) css.push(await this.url(companionCss));
+        if (typeof PageClass.js_auto_requires !== 'string') {
+            throw new InvalidResourceName('Page.js_auto_requires must be a string');
+        }
+        const automatic = parseRequires(PageClass.js_auto_requires.replaceAll('{page}', stem));
+        if (automatic.length > 1) throw new InvalidResourceName('Page.js_auto_requires names one file');
+        for (const name of automatic) {
+            const companionJs = join(dirname(pageFile), `${name}.js`);
+            if (await realFile(companionJs)) js.push({url: await this.url(companionJs), group: null});
+        }
         return {css, js};
     }
 
+    /** The folder of the file of the class `owner`, or null. The file is in the own `module_url` of the class:
+     * `resolvePage` writes it on a page class; a class in another file has `static module_url = import.meta.url`.
+     * Python `require_folder` reads the file of the module of the class. */
+    requireFolder(owner) {
+        if (!Object.hasOwn(owner, 'module_url') || typeof owner.module_url !== 'string') return null;
+        return dirname(fileURLToPath(owner.module_url));
+    }
+
+    /** The URL of the file `<name><suffix>` beside the file of the class `owner`, which declares `name` in
+     * `field`. A file below the pages folder has its URL there. Any other file has the URL
+     * `/gramlot/requires/<name of owner>/<name><suffix>`. */
+    async requireUrl(owner, name, suffix, field) {
+        const folder = this.requireFolder(owner);
+        if (folder === null) {
+            throw new InvalidResourceName(`${owner.name}.${field}: the class does not say its file; ` +
+                'add "static module_url = import.meta.url"');
+        }
+        const filename = await realFile(join(folder, ...`${name}${suffix}`.split('/')));
+        if (filename === null) {
+            throw new InvalidResourceName(`${owner.name}.${field}: no file "${name}${suffix}" ` +
+                `beside the module ${owner.module_url}`);
+        }
+        if (inside(filename, await realpath(this.pagesDir))) return this.url(filename);
+        const registered = this._requireOwners.get(owner.name);
+        if (registered !== undefined && registered.module_url !== owner.module_url) {
+            throw new InvalidResourceName(`${owner.name}.${field}: two classes named ${owner.name} declare requires`);
+        }
+        this._requireOwners.set(owner.name, owner);
+        return `${REQUIRES_URL}/${encodeSegment(owner.name)}/` +
+            `${name}${suffix}`.split('/').map(encodeSegment).join('/');
+    }
+
+    /** The file of the URL path `/gramlot/requires/<class>/<name>.css` or `.js` (mount prefix removed,
+     * percent-decoded), or null. A page of the class was opened and the class declares `name` in
+     * `css_requires` or `js_requires`: no other file beside the file of a class is served. */
+    async requireFile(path) {
+        const [className, ...parts] = path.slice(REQUIRES_URL.length + 1).split('/');
+        const resource = parts.join('/');
+        const dot = resource.lastIndexOf('.');
+        const name = resource.slice(0, Math.max(dot, 0)), extension = resource.slice(dot + 1);
+        const field = {css: 'css_requires', js: 'js_requires'}[extension];
+        const owner = this._requireOwners.get(className);
+        if (owner === undefined || field === undefined || dot < 0) return null;
+        if (!parseRequires(Object.hasOwn(owner, field) ? owner[field] : '').includes(name)) return null;
+        return realFile(join(this.requireFolder(owner), ...resource.split('/')));
+    }
+
     /** The file of the URL path `path` (mount prefix removed, percent-decoded) when it ends in .css or
-     * .js and its real path is a file below the pages folder: page modules, companions (foo.css,
-     * foo_aux.js) and Page.css files placed there; else null. Any other file of the folder is never
-     * served (GC-230 §145). */
+     * .js and it is the file of a require (`requireFile`) or its real path is a file below the pages
+     * folder: page modules, companions (foo.css, foo_aux.js) and Page.css files placed there; else null.
+     * Any other file of the folder is never served (GC-230 §145). */
     async companionFile(path) {
         if (!COMPANION_SUFFIXES.some(suffix => path.endsWith(suffix))) return null;
+        if (path.startsWith(REQUIRES_URL + '/')) return this.requireFile(path);
         return fileBelow(this.pagesDir, path);
     }
 

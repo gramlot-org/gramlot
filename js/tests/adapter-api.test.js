@@ -4,6 +4,7 @@
  * and base theme; and the browser side: the ServerAdapter of the page and the transport contract. The Python
  * counterpart is tests/test_adapter_api.py, with the same inputs and outcomes.
  */
+import {getUuid} from '@genrojs/toolbox';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp, mkdir, rm, symlink, writeFile} from 'node:fs/promises';
@@ -81,7 +82,7 @@ test('close closes the owned page of the close message', () => folder(async root
     const {pageId} = await server.openPage('/', {owner: 'one'});
     server.close(JSON.stringify({pageId}), {owner: 'two'});
     assert.equal((await call(server, pageId, 'data', 'echo', {value: 1}, {owner: 'one'})).value, 1);
-    server.close(JSON.stringify({pageId: '0'.repeat(32)}), {owner: 'one'});
+    server.close(JSON.stringify({pageId: getUuid()}), {owner: 'one'});
     server.close(JSON.stringify({pageId, other: 1}), {owner: 'one'});
     assert.equal((await call(server, pageId, 'data', 'echo', {value: 1}, {owner: 'one'})).error.code, 'page_expired');
 }));

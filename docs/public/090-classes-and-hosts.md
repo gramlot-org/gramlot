@@ -92,7 +92,7 @@ js/src/              Browser runtime and JavaScript authoring
   builder/           Gramlot authoring dialect, GramlotBuilderBag and its node
   binding/           Data routing, formulas, controllers, named logic, inline code
   components/        Input components, command buttons and containers
-  handlers/          The proxies src, rpc, dom and utl of a Gramlot instance
+  handlers/          The proxies src, rpc, dom, utl and dev of a Gramlot instance
   renderer/          Source events and DOM lifetime
   view/              HTML and SVG element handling
   bootstrap.js       PageBootstrap
@@ -121,9 +121,9 @@ JavaScript pages must extend `Page` in hosted and standalone execution.
 `Page.css` is a list of stylesheet URLs, in Python and JavaScript, for every server.
 Standalone loads them before starting the Page and releases its stylesheet links on
 disposal. Pages also declare `css_requires` and `js_requires` as comma-separated
-strings of resource names; only a `GramlotServer` with a resource system interprets
-them. `GramlotFileServer` and the current adapters have none and raise an error for
-any name; the resource system comes with genro-kajenn, part of Genro, the framework
+strings of names. `GramlotFileServer` and the current adapters load the file of
+each name from beside the class that declares it. Resource levels come with
+genro-kajenn, part of Genro, the framework
 that succeeds GenroPy (built on Kajenn, Gramlot and Asqueel) (section 030).
 
 Rendering requires `SourceBag` and `SourceBagNode`, associated with their builder.
@@ -135,7 +135,7 @@ Their methods are part of the contract. Plain Bags are valid for Data, not Sourc
 | Python `Page` | Declares metadata, `main(root)`, exposed Source methods and endpoints | Subclass for an application page |
 | Python `GramlotServer` | Resolves page files, allocates page IDs, returns bootstrap HTML and answers every envelope with `call` | Used or specialized by a server adapter |
 | `GramlotBuilder` in Python/JS | Authors the Gramlot dialect over Python `BuilderBase` / JS `HtmlBuilder` with loaded collections | Page roots are backed by it |
-| JS `Gramlot` | Holds lifecycle and Data; its proxies `src` (`SourceHandler`: the Source and every change of it), `rpc` (`RpcHandler`: the exchange with the server), `dom` (`DomHandler`: the DOM and its correspondence with the Source), `utl` (`UtilitiesHandler`: page utilities) hold the themed members | Browser runtime bootstrap |
+| JS `Gramlot` | Holds lifecycle and Data; its proxies `src` (`SourceHandler`: the Source and every change of it), `rpc` (`RpcHandler`: the exchange with the server), `dom` (`DomHandler`: the DOM and its correspondence with the Source), `utl` (`UtilitiesHandler`: page utilities), `dev` (`DevHandler`: development tools) hold the themed members | Browser runtime bootstrap |
 | JS `GramlotHtmlRenderer`, `GramlotSvgRenderer` | Extend Builder `HtmlRenderer` and `SvgRenderer`, inheriting their attribute and style adaptation; render to strings. `GramlotRenderer` extends `GramlotHtmlRenderer` and keeps the live DOM and application references | Framework runtime |
 | Python `GramlotHtmlRenderer`, `GramlotSvgRenderer` | Render a Gramlot Source to static HTML/SVG with the same attribute and style rules as JS; the text of a number node differs ([static rendering](095-writing-pages.md#gc-095-125)) | Static pages, pre-rendering |
 | JS `HttpTransport` | Sends the envelope to `rpcUrl` and the close message to `closeUrl`; `dispose` releases nothing; `supportsCallSync` is true and `callSync` sends a synchronous `XMLHttpRequest` | Runtime transport of `gramlot.rpc` |
@@ -416,12 +416,13 @@ The rest of the identity kit is not packaged.
 | `@gramlot/gramlot/runtime` | The bundled browser runtime, the file a server serves at its runtime URL (section 020) | One ES module with the exports of `@gramlot/gramlot` |
 | `@gramlot/gramlot/components` | Authoring of components ([Components](105-components.md#gc-105-025)) | `defineComponent`, `defineCollection`, `ComponentCollection`, `NativeControl`, `ChoiceGroup`, `Labelbox`, `FieldState` |
 | `@gramlot/gramlot/components/inputs`, `@gramlot/gramlot/components/layout` | The `inputs` and `layout` collections ([Components](105-components.md#gc-105-035)) | The collection as default export; `toDocument()` gives its grammar |
-| `@gramlot/gramlot/index-page-runtime` | The browser behavior of `IndexPage` alone ([Writing pages](095-writing-pages.md#gc-095-110)) | `IndexLogic` (export it as the `Logic` of the index page module); `mountIndexPage(renderer, root, onSelection, prepareEntry, options)`, which returns `{dispose()}` (`options.state` is the Data path of the index state); `THEME_READY` and `THEME_SET`, the types of the theme messages between the index and its iframes; `THEMES` (`light`, `dark`) and `APPEARANCES` (`base`, `compact`, `mimi`, `joanna`) |
+| `@gramlot/gramlot/index-page-runtime` | The browser behavior of `IndexPage` alone ([Writing pages](095-writing-pages.md#gc-095-110)) | `IndexLogic` (export it as the `Logic` of the automatic JavaScript file of the index page); `mountIndexPage(renderer, root, onSelection, prepareEntry, options)`, which returns `{dispose()}` (`options.state` is the Data path of the index state); `THEME_READY` and `THEME_SET`, the types of the theme messages between the index and its iframes; `THEMES` (`light`, `dark`) and `APPEARANCES` (`base`, `compact`, `mimi`, `joanna`) |
 | `@gramlot/gramlot/tools/inspector` | The optional inspector of a live page: a palette with the Data and Source trees, styles, a property editor and path breakpoints | Importing it defines the custom element `gramlot-tools-inspector` (class `GramlotToolsInspector`); also `InspectorConnection` and `attachInspectorAgent` |
 | `@gramlot/gramlot/tools/inspector-agent` | The page side of an inspector connection, without the runtime or the palette | `attachInspectorAgent(gramlot, port)`, which returns `{dispose()}` |
 
-**Typed literals.** A page module is imported by the server, which runs its `main`, and by
-the browser, for its `Logic`. In the browser the import map resolves only
+**Typed literals.** A page module is imported by the server, which runs its `main`. The
+browser imports it too when the page class names it in `js_auto_requires`
+(section 030). In the browser the import map resolves only
 `@gramlot/gramlot/page`, so that name exports what a module needs to author typed
 values: `Bag` and `BagNode`, and `createDecimal` for an exact Decimal. A date or a
 time is a `Date`, which needs no import. The server entry point of the same name and
@@ -429,9 +430,19 @@ the runtime export the same names, so one page module loads in both. A Python pa
 imports `decimal.Decimal`, `datetime` and `genro_bag.Bag` from their packages
 ([Data binding](097-data-binding.md#gc-095-045)).
 
-The runtime never imports the inspector. To inspect a page from the same window,
-map `@gramlot/gramlot` to the runtime URL the page already uses (the inspector
-module imports it), then:
+`gramlot.dev.openInspector()` opens the inspector on the page that calls it. The
+command imports `@gramlot/gramlot/tools/inspector` at the first call: the runtime
+bundle does not contain the inspector. The command adds one `gramlot-tools-inspector`
+element to the page, sets its `gramlot` and returns the element. The Python server
+serves the built file at `inspector_url`, a sibling of the runtime URL, and names it
+in the import map of the page.
+
+```python
+root.button("Inspector", action="gramlot.dev.openInspector()")
+```
+
+To place the element yourself, map `@gramlot/gramlot` to the runtime URL the page
+already uses (the inspector module imports it), then:
 
 ```html
 <gramlot-tools-inspector id="inspector"></gramlot-tools-inspector>
@@ -568,42 +579,63 @@ leaves the pages folder is rejected. Files with the page's name, beside the file
 page or in its folder:
 
 - `orders.css`: the page stylesheet;
-- `orders_aux.js`: the page's auxiliary JavaScript module, exporting `Logic`;
+- the automatic JavaScript file of the page: `orders.js` beside `orders.py`,
+  `orders_aux.js` beside the JavaScript page `orders.js`;
 - `orders.md`: the README.
 
-**Page logic.** The page logic, group null, comes from one module:
+**Automatic JavaScript file.** The class of a page names the JavaScript file that
+the page loads in the browser without a declaration: `js_auto_requires`
+(JavaScript `static js_auto_requires`). `{page}` in its value is the name of the
+page file without its extension. The file loads when it exists beside the page
+file. An empty value loads no file. A value with two names raises
+`InvalidResourceName`, before the page is registered.
 
-- JavaScript page: the `Logic` export of the page module `orders.js`, else
-  `orders_aux.js`;
-- Python page: `orders.js` beside `orders.py`, else `orders_aux.js`. Its `Logic`
-  export is the logic; its `Page` export, the JavaScript version of the same page,
-  stays unused. Python cannot read the exports of a JavaScript file: the server
-  sends `orders.js` as the logic module, and an `orders.js` without `Logic` gives
-  no logic methods.
+- Python `Page`: `"{page}"`. The page `orders.py` loads `orders.js`.
+- JavaScript `Page`: `"{page}_aux"`. The page `orders.js` loads `orders_aux.js`.
+  The page file `orders.js` is the page on the server: the bootstrap does not
+  name it.
+- A Python page class with `js_auto_requires = "{page}_aux"` loads
+  `orders_aux.js`. `orders.js` beside it is then the JavaScript version of the
+  same page: the two pages share `orders_aux.js`.
 
-`Logic` is written only when the page has logic methods: a logic module without it
-has none, and a `func="..."` that names a method reports the missing method.
-
-Both modules for one page raise an error (`Error` in JavaScript, `ValueError` in
-Python), before the page is registered. The page module is imported by the browser
-for its `Logic`, so every import of it resolves in the browser; a JavaScript `Page`
-with server-only imports keeps its logic in `orders_aux.js`.
+The file is JavaScript code that runs when the page starts. Its `Logic` export,
+when it has one, is the page logic, group null. `Logic` is written only when the
+page has logic methods: a file without it has none, and a `func="..."` that names
+a method reports the missing method. No server reads inside the file.
 
 The `_aux` suffix is reserved: `orders_aux.js` is never a page, and no page is
-called `*_aux`. Python and JavaScript pages may share one folder: `orders.js` is
-the JavaScript page and the logic of `orders.py`.
+called `*_aux`.
 
 **Load order.** The theme of the page, the `Page.css` URLs as written, then
-`orders.css` and the page logic. The same URL repeated loads once, in its last position. The same
+`orders.css` and the automatic JavaScript file. The same URL repeated loads once, in its last position. The same
 JavaScript URL declared with two different groups is an error.
 
 **Resource fields.** Python pages declare `css_requires = ""` and
 `js_requires = ""`; JavaScript pages declare `static css_requires = ''` and
-`static js_requires = ''`. The names are interpreted only by a `GramlotServer` with a
-resource system, which comes with genro-kajenn, part of Genro, the framework that
-succeeds GenroPy (built on Kajenn, Gramlot and Asqueel). `GramlotFileServer` and
-the current adapters have none: on `GramlotFileServer` a name in either field raises
-`InvalidResourceName` ("requires need a GramlotServer with a resource system"). The core
+`static js_requires = ''`. A name is a file without its extension: `<name>.css`
+for `css_requires`, `<name>.js` for `js_requires`. `GramlotFileServer` loads the
+files in the bootstrap:
+
+- The file of a name is beside the file of the class that declares it. A base
+  class outside the pages folder keeps its files beside itself.
+- A Python class needs no more. For a JavaScript page class the server knows the
+  file: it writes `module_url` on the class that it loads. A JavaScript class in
+  another file says its file in one line: `static module_url = import.meta.url;`.
+  Without the line the name raises `InvalidResourceName`.
+- The files of the base classes load first, then the files of the page class,
+  then the automatic files of the page.
+- A JavaScript file of `js_requires` is code that runs when the page starts. Its
+  `Logic` export, when it has one, fills the logic group of its name.
+- A name with no file raises `InvalidResourceName`, before the page is registered.
+- A file below the pages folder has its URL there. Any other file has the URL
+  `/gramlot/requires/<module>/<name>`: `<module>` is the name of the Python module
+  of the class, or the name of the JavaScript class. Two JavaScript classes with
+  the same name in two files raise `InvalidResourceName`. The server answers only
+  the names that a class declares.
+
+There are no resource levels (package, site, custom): they come with genro-kajenn,
+part of Genro, the framework that succeeds GenroPy (built on Kajenn, Gramlot and
+Asqueel). The core
 parses both fields with the same rules in both languages:
 
 - an empty or missing field declares no resource;
@@ -628,7 +660,7 @@ are not served by this rule.
 **Import map.** Before the bootstrap script, the bootstrap HTML carries
 `<script type="importmap">`, with the bootstrap nonce, that maps
 `@gramlot/gramlot/page` to the runtime URL with the mount prefix. The runtime exports
-`Page`, so a page module imported for its `Logic` loads the runtime
+`Page`, so a page module that the browser imports loads the runtime
 already in the page: one runtime instance. It also exports the typed literals of
 section 024, so a page module that imports them loads in the browser. A strict CSP
 needs no new source: the import map carries the nonce.

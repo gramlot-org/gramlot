@@ -1,21 +1,8 @@
 """Bag navigation and retained page tabs on the reusable five-region frame."""
 
 from genro_bag import Bag
-from .base import source
-from .frame_page import FramePage
-
-# Built-in texts by language of the page locale; English when the language has none.
-TEXTS = {
-    "en": {"navigation": "Navigation", "settings": "Settings", "tools": "Application tools",
-           "appearance": "Theme", "palette": "Colors", "theme": "Color mode",
-           "palettes": "default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue",
-           "themes": "auto:System,light:Light,dark:Dark"},
-    "it": {"navigation": "Navigazione", "settings": "Impostazioni", "tools": "Strumenti dell'applicazione",
-           "appearance": "Tema", "palette": "Colori", "theme": "Modalità colore",
-           "palettes": "default:Predefiniti del tema,compact:Blu e ardesia,mimi:Salvia e verde,joanna:Grigio caldo e blu",
-           "themes": "auto:Sistema,light:Chiaro,dark:Scuro"},
-}
-
+from .frame_page import TEXTS, FramePage
+from .search_field import _search_field
 
 class IndexPage(FramePage):
     title = "Application"
@@ -23,18 +10,12 @@ class IndexPage(FramePage):
     datapath = "index"
     navigation = None
     navigation_selection = None
+    # The URL of the page that fills the center while no page is open, as ``index_url`` of GenroPy legacy.
+    index_url = None
     logo_url = None
     sidebar_tools = ("navigation", "toolbar", "settings")
-    settings_id = None
     theme_group = None
     css = ("/themes/gramlot-index/theme.css",)
-
-    def _language(self):
-        language = (self.locale or "").split("-")[0].lower()
-        return language if language in TEXTS else "en"
-
-    def _texts(self):
-        return TEXTS[self._language()]
 
     def main(self, root):
         navigation = self.navigation
@@ -97,40 +78,42 @@ class IndexPage(FramePage):
         header.h1(self.title)
         return header
 
-    def settings(self, pane):
-        fields = pane.formlet(columns=1, lbl_position="L", lbl_text_align="right",
-                              box_c_width="100%", gap="8px 12px")
-        prefix = self.settings_id or self.shell_id
-        texts = self._texts()
-        for name, label, choices in (
-            ("appearance", texts["appearance"], "base:Base,compact:Compact,mimi:Mimi,joanna:Joanna,mela:Mela"),
-            ("palette", texts["palette"], texts["palettes"]),
-            ("theme", texts["theme"], texts["themes"]),
-        ):
-            fields.filteringSelect(id=f"{prefix}-{name}", lbl=label, value=f"^.{name}", values=choices,
-                                   validate_notnull=True)
-        return fields
-
     def left(self, pane):
         pane.set_attr({"width": "240px", "splitter": True, "nodeId": f"{self.shell_id}Navigation",
                        "drawer": "^.navigationDrawer",
                        "drawer_label": self._texts()["navigation"]})
         pane.dataFormula(".navigationDrawer", func="gramlot_index.indexNavigationDrawer", open="^.navigationOpen", _init=True)
         pane.dataController(func="gramlot_index.indexNavigationChange", **{f"subscribe_{self.shell_id}Navigation_closable_change": True})
+        # The search field above the tree, as the ``searchOn`` bar of the GenroPy legacy menu.
+        texts = self._texts()
+        _search_field(pane, "^.navigationSearch", texts["search"], clear_label=texts["clearSearch"],
+                      field_class="gramlot-index-search-field", id=f"{self.shell_id}-navigation-search",
+                      class_="gramlot-index-search")
         pane.tree(node_label="tree", storepath=".navigation",
-                  labelAttribute="title", hideValues=True, selectedPath="^.navigationSelection")
+                  labelAttribute="title", hideValues=True, selectedPath="^.navigationSelection",
+                  searchText="^.navigationSearch")
 
     def center(self, pane):
+        tabs = {}
+        if self.index_url is not None:
+            # The page of ``index_url`` has no tab. It gives its place to the tabs when a page opens.
+            pane.dataFormula(".indexHidden", func="gramlot_index.indexHidden", active="^.active", _init=True)
+            pane.dataFormula(".tabsHidden", func="gramlot_index.indexTabsHidden", active="^.active", _init=True)
+            self.openframe(pane, caption=self.title, url=self.index_url, id=f"{self.shell_id}-index",
+                           hidden="^.indexHidden")
+            tabs["hidden"] = "^.tabsHidden"
         pane.tabContainer(node_label="tabs", tabMode="tabBar", height="100%",
-                          selectedPage="^.active")
+                          selectedPage="^.active", **tabs)
 
     def behavior(self, shell):
         shell.dataController(func="indexMount", _onStart=True)
 
-    @source
-    def index_panel(self, pane, selection):
-        self.panel(pane, selection.get_node("#0"))
+    def openframe(self, pane, caption, url=None, **kwargs):
+        """Add to ``pane`` the frame of the page ``url``; return the iframe.
 
-    def panel(self, pane, node):
-        pane.iframe(src=node.attr["url"], title=node.attr.get("title", node.label),
-                    width="100%", height="100%", border=0)
+        The page in the frame receives the settings of this page in its own ``_gramlot.settings``.
+        The other keywords are attributes of the iframe."""
+        if not isinstance(url, str) or not url:
+            raise ValueError("IndexPage.openframe needs the url of the page")
+        return pane.iframe(src=url, title=caption, width="100%", height="100%", border=0,
+                           copy_paths="_gramlot.settings", **kwargs)

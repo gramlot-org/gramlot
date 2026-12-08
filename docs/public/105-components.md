@@ -958,8 +958,15 @@ default. Rows have no stripe by default; set
 
 These components are built in: no additional collection declaration is needed. Python and JavaScript use the same case-insensitive names.
 
+Use `variant` on `button`, `toggleButton` and `dropDownButton` for emphasis.
+Omit it or use `standard` for an ordinary action, `primary` for the main action,
+`secondary` for a supporting action and `quiet` for a discreet action.
+The presentation can follow Data, for example `pane.button("Apply", variant="^.emphasis")`
+or `pane.button("Apply", {variant: "^.emphasis"})` in JavaScript. The same
+control keeps its focus and command binding when emphasis changes.
+
 ```python
-pane.button("Save", icon="confirm", action="this.SET('saved', true)", ask="Save now?")
+pane.button("Save", variant="primary", icon="confirm", action="this.SET('saved', true)", ask="Save now?")
 pane.toggleButton("Enabled", value="^enabled", disabled="^locked")
 
 dropdown = pane.dropDownButton("Export", id="export", persist=True,
@@ -1246,7 +1253,7 @@ Substitute stackContainer to retain the same selection and notification contract
 
 The IndexPage uses `tabMode="tabBar"`. The strip shows equal-width tabs with a sliding selection indicator. Horizontal tabs share the available width up to 200 px each. When their 80 px minimum no longer fits, the » menu lists the overflow tabs with their badges. Choosing one activates its existing panel and reveals its title when space permits. Drag a title to reorder the buttons. Arrow keys move focus and Enter selects the focused tab. Use the close button, middle click or Delete to close a closable panel. A single docked tab remains visible when detachable.
 
-During a drag, the title and badge follow the pointer and neighboring tabs slide aside to show the proposed drop position. Escape cancels the gesture. A small arrow on the lifted tab indicates that releasing it will detach the panel. On a detachable panel, release its tab more than 24 px across either edge perpendicular to the strip to open the panel in a floating window. The floating panel leaves the tab bar and its overflow menu. Closing the window restores the same panel and selects its tab in its previous position. Press Shift+Enter on the tab for the same action. IndexPage opens navigation entries as detachable panels. Set `detachable=False` on a navigation entry to keep it docked. Entries can supply `badge` and `badge_color` to the opened contentPane. Changing the navigation entry’s badge updates the tab and its overflow menu item. A directly authored contentPane can also bind `badge="^.notices"`. Zero is visible and an empty or null badge is hidden.
+During a drag, the title and badge follow the pointer and neighboring tabs slide aside to show the proposed drop position. Escape cancels the gesture. A small arrow on the lifted tab indicates that releasing it will detach the panel. On a detachable panel, release its tab more than 24 px across either edge perpendicular to the strip to open the panel in a floating window. The floating panel leaves the tab bar and its overflow menu. Closing the window restores the same panel and selects its tab in its previous position. Hold Shift at the release to open the page of the panel in a browser window: see [§960](#gc-105-960). IndexPage opens navigation entries as detachable panels. Set `detachable=False` on a navigation entry to keep it docked. Entries can supply `badge` and `badge_color` to the opened contentPane. Changing the navigation entry’s badge updates the tab and its overflow menu item. A directly authored contentPane can also bind `badge="^.notices"`. Zero is visible and an empty or null badge is hidden.
 
 Direct panels accept `icon` (registered name or image asset, matching button icons), `badge` (number or short text) and `badge_color` (CSS background color). These are parent-owned presentation metadata, including when the child is another container. Null/empty badges disappear; zero remains visible. A badge stays reactive while its panel is unselected; `hidden=True` hides the entire tab. Captions and badges are text; icons are image assets, never injected HTML. Icons are decorative; the tab accessible name includes its caption and badge. Badge foreground defaults to the theme's contrasting text token; authors choosing a custom fill must keep that contrast suitable.
 
@@ -1765,8 +1772,8 @@ workspace; see GP-020 for its `--remote-edit` startup flag.
 ## 960 · Detachable tab panels
 
 Set `detachable=True` on a child `contentPane` of a `tabContainer`. Drag its tab label
-out of the strip to place the panel in a nonmodal floating window. From the keyboard,
-focus the tab and press **Shift+Enter**. A single detachable tab keeps its label.
+out of the strip to place the panel in a nonmodal floating window. No key does this
+action. A single detachable tab keeps its label.
 The floating has the usual move, resize and close controls. Closing it returns
 the panel to its original tab and selects that tab; it does not delete Source.
 
@@ -1791,6 +1798,13 @@ removing the container releases the floating presentation. Ordinary tab closing
 with `closable=True` still deletes Source and follows its separate `onClose`
 contract. `detachable` defaults to false. This first version covers tab panels;
 groupBox detachment and drag-to-dock targets are not implemented.
+
+Hold Shift when you release the tab to open the page of the panel in a separate
+browser window. This applies to a panel that has an iframe with a page (`src`). The
+panel stays in its tab. The window is a child page of the page: it receives the paths
+of `publish_paths` and `copy_paths` of the iframe
+([Data binding §175](097-data-binding.md#gc-095-175)). A panel without such an iframe
+opens the floating window.
 
 
 <a id="gc-105-965"></a>
@@ -1994,9 +2008,14 @@ class Page(BasePage):
 ```
 
 The page's Logic module delegates to `VisualEditorLogic` from `@gramlot/gramlot`.
-The gallery's **Tools → Advanced tools → Visual editor** supplies a complete
+The gallery's **Examples → Tools → Visual editor** supplies a complete
 Python/JavaScript pair. Ordinary environment collections remain available; the
 heavy external editors are still loaded only when needed.
+
+Open **Catalogue** and choose one root in [gramlotCatalog](500-catalog.md).
+Use **Gramlot** for widgets, **HTML** for native elements and **SVG** for
+vector graphics. To add a circle, first drag `svg` onto `pageRoot`, then
+drag `circle` onto that SVG node. Switching roots keeps the current query.
 
 The catalogue uses installed widget metadata and the destination's child metadata.
 Drop a widget onto Source; only required values are asked before creation. Select

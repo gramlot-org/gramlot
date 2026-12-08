@@ -7,8 +7,8 @@ Document ID: **GC-098**.
 An **endpoint** is a page method the browser calls for a value. This guide shows how
 a page declares endpoints and how the Source calls them. Fragments of Source built
 on the server and values loaded when they are read are in
-[Remote content and lazy Data](099-remote-content.md). The Controllers family of
-the gallery of [gramlot-examples](https://gramlot-examples.readthedocs.io/en/latest/)
+[Remote content and lazy Data](099-remote-content.md). The folder **RPC and data exchange** of
+the [gallery](https://gallery-py.gramlot.dev/)
 has lessons on endpoints, calls on change and calls on click.
 
 <a id="gc-095-100"></a>

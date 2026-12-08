@@ -183,7 +183,15 @@ try {
             await page.evaluate(() => gramlot.data.setItem('index.active', '/one'));
             await page.waitForFunction(() => gramlot.data.getItem('index.navigationSelection') === 'one');
 
-            await first.press('Shift+Enter');
+            // Drag the tab out of the strip: the panel opens in a floating window.
+            const dragOut = async tab => {
+                const box = await tab.boundingBox();
+                await page.mouse.move(box.x + box.width/2, box.y+10);
+                await page.mouse.down();
+                await page.mouse.move(box.x + box.width/2, box.y+80, {steps:6});
+                await page.mouse.up();
+            };
+            await dragOut(first);
             await bar.getByRole('tab', {name:'Two',exact:true}).waitFor();
             assert.equal(await data('index.active'), '/two');
             await tabs.getByRole('dialog',{name:'One',exact:true}).getByRole('button',{name:'Close window'}).click();
@@ -194,7 +202,7 @@ try {
             await first.waitFor();
             assert.equal(await data('index.active'), '/one');
             assert.equal(await bar.getByRole('tab').count(), 1);
-            await first.press('Shift+Enter');
+            await dragOut(first);
             await tabs.getByRole('dialog',{name:'One'}).getByRole('button',{name:'Close window'}).click();
             await first.waitFor();
 

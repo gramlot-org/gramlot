@@ -58,6 +58,13 @@ const CASES = {
         root.dataSetter({destination_path: 'e', value: '^.literal'});
         root.div('ok');
     },
+    frameQuery(root, data) {
+        data.setItem('term', 'caffè & #1');
+        root.iframe({src: '../demo?x=a%20b&wrapper=old#child', src_wrapper: 'data,gallery',
+            src_q: '^term', src_order_id: 0, src_flag: false, src_empty: '', src_missing: '^missing'});
+        root.iframe({src: '^later', src_wrapper: 'data'});
+        root.iframe({src: 'page#part', src_q: '^missing'});
+    },
     srcdoc(root, data) {
         data.setItem('doc', '<script>run()</script>');
         data.setItem('w', 'x', {_wdg: {srcdoc: '<b>w</b>'}});
@@ -139,6 +146,13 @@ def dataElements(root, data):
     root.dataSetter(destination_path="e", value="^.literal")
     root.div("ok")
 
+def frameQuery(root, data):
+    data.set_item('term', 'caffè & #1')
+    root.iframe(src='../demo?x=a%20b&wrapper=old#child', src_wrapper='data,gallery',
+                src_q='^term', src_order_id=0, src_flag=False, src_empty='', src_missing='^missing')
+    root.iframe(src='^later', src_wrapper='data')
+    root.iframe(src='page#part', src_q='^missing')
+
 def srcdoc(root, data):
     data.set_item("doc", "<script>run()</script>")
     data.set_item("w", "x", _attributes={"_wdg": {"srcdoc": "<b>w</b>"}})
@@ -169,7 +183,7 @@ def rendered(case, **opts):
     case(builder.root, builder.data)
     return builder.render(**opts)
 
-cases = {case.__name__: rendered(case) for case in (shortcuts, names, native, nulls, text, mask, foreign, dataElements, srcdoc)}
+cases = {case.__name__: rendered(case) for case in (shortcuts, names, native, nulls, text, mask, foreign, dataElements, frameQuery, srcdoc)}
 documents = {case.__name__: rendered(case, doctype=True) for case in (htmlRoot, otherRoot)}
 print(json.dumps({"cases": cases, "documents": documents}))
 `;
@@ -203,6 +217,8 @@ const EXPECTED = {
     mask: '<div></div><div></div><div>Ciao 0</div><div>Ciao false</div><div>Ciao a%sb</div><div>1234.5</div>',
     foreign: `<svg><foreignObject width="5" xmlns="${SVG}"><div xmlns="${HTML}" data-x="1" style="color: green"></div></foreignObject></svg>`,
     dataElements: '<div>ok</div>',
+    frameQuery: '<iframe src="../demo?x=a%20b&amp;wrapper=data,gallery&amp;q=caff%C3%A8%20%26%20%231&amp;order_id=0&amp;flag=false#child"></iframe>'
+        + '<iframe></iframe><iframe src="page#part"></iframe>',
     srcdoc: '<iframe sandbox="" title="p" srcdoc="&lt;script&gt;run()&lt;/script&gt;"></iframe>'
         + '<iframe sandbox="" srcdoc="&lt;script&gt;run()&lt;/script&gt;"></iframe>'
         + '<iframe sandbox=""></iframe><iframe sandbox=""></iframe>'
@@ -442,4 +458,29 @@ print(builder.render(), end="")
 `], {encoding: 'utf8'});
     assert.equal(py, '<p>1.0</p><p>1.00</p><p>2.5</p>');
     assert.equal(rendered(root => { root.p(1.0); root.p('1.00'); root.p(2.5); }), '<p>1</p><p>1.00</p><p>2.5</p>');
+});
+
+
+test('iframe src_* uses local bindings, waits for src and updates the same frame from the original URL', () => {
+    const {document, app, main} = mounted(root => {
+        root.div({datapath: 'panel'}).iframe({lazy: false, src: '^.url', src_wrapper: '^.mode', src_q: '^.query'});
+    });
+    const frame = document.querySelector('iframe');
+    const node = main.getNodes()[0].value.getNodes()[0];
+    app.data.setItem('panel.mode', 'data');
+    assert.equal(frame.hasAttribute('src'), false);
+    assert.equal(frame.hasAttribute('src_wrapper'), false);
+    app.data.setItem('panel.url', '../page#child');
+    assert.equal(frame.getAttribute('src'), '../page?wrapper=data#child');
+    app.data.setItem('panel.query', 'a+b');
+    app.data.setItem('panel.mode', 'data,gallery');
+    assert.equal(frame.getAttribute('src'), '../page?wrapper=data,gallery&q=a%2Bb#child');
+    app.data.setItem('panel.query', null);
+    node.setAttr({src_wrapper: 'gallery'});
+    assert.equal(frame.getAttribute('src'), '../page?wrapper=gallery#child');
+    assert.equal(node.getAttr('src'), '^.url');
+    app.data.setItem('panel.url', null);
+    assert.equal(frame.hasAttribute('src'), false);
+    assert.equal(document.querySelector('iframe'), frame);
+    app.dispose();
 });

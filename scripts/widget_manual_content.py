@@ -1,7 +1,63 @@
 """Explanatory prose for the generated collection manuals."""
 
 COLLECTION_EXPLANATIONS = {
+    "catalog": """## Select a component or a visual resource
+
+On the Components tab, choose one toolbar icon to search **Gramlot**, **HTML**
+or **SVG**. Gramlot starts selected and lists the active collections. Switching
+roots keeps the search text and clears the previous selection. Try searching
+for `circle` and selecting SVG to see the shape and its declaration.
+Search can open unresolved groups without constructing their widgets. Only a
+selection builds the detail view. A trusted sample can run live. Other items
+show the declaration and any required parameter placeholders.
+
+Set `catalog.selectedPage` to `components` or `resources`. Each tab retains
+its own `searchText` and `selectedPath`. For example, set
+`catalog.components.selectedPath` to `inputs.horizontalSlider` to open the
+slider and its preview. A branch such as `inputs` is a valid selection too.
+
+Select a component such as `buttons.button` to see its **Variant** selector.
+The choices come from the component grammar. Each choice updates the same
+live control and adds `variant` to the Python snippet. Choose **Default** to
+remove the override. Variants share the component's tree entry and drag tag.
+
+The Visual resources tab previews themes, appearances and palettes in a
+sandboxed frame. Styles display the CSS variable and its inherited value.
+Icons include the names registered on this page. The host chooses how to use
+a selection. The catalog never applies a theme or inserts a widget.
+""",
     "inputs": """
+## Edit several properties together
+
+Use `multiValueEditor` when you know the Data address but the property list can
+change. For example, a palette can edit a button draft stored in the attributes
+of the Data node `.button`. Bind the preview to the same attributes, such as
+`^.button?disabled`. The editor writes each accepted change immediately.
+
+```python
+from genro_bag import Bag
+
+pane = root.div(datapath="draft")
+pane.dataSetter(".button", None, variant="primary", disabled=False)
+fields = Bag()
+fields.set_item("variant", None, dtype="T", widget="filteringSelect",
+                values="standard,primary,secondary,quiet")
+pane.dataSetter(".fields", fields)
+pane.multiValueEditor(storepath=".button", rowMode="attributes", fields="^.fields")
+```
+
+The optional `.fields` Bag supplies suggestions for missing properties.
+Use `label` for a caption and `dtype` for a stable type. Text, Boolean,
+integer, real, decimal, date and time use `T`, `B`, `L`, `R`, `N`, `D` and `H`.
+Use `widget="colorpicker"` for a color string or `widget="filteringSelect"`
+with `values` for a choice. A new choice starts at its first code.
+For a free property, enter its name, choose Text, Number or Boolean and
+press **+**. A field definition takes precedence over that selection.
+Press **×** to remove a property.
+
+For a flat Bag, omit `rowMode` and use the Bag address as
+`storepath`. The editor then changes the values of its children.
+
 ## Choose the value contract before the appearance
 
 Use `textbox` for a single string, `textBoxArea` for multiline plain text and

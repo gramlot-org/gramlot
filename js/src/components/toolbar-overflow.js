@@ -45,9 +45,10 @@ export class ToolbarOverflow {
           :host([role=toolbar]) ::slotted(*){flex-shrink:0}
           :host([role=toolbar]) .toolbar-viewport[data-measuring]{flex:none;width:max-content;height:max-content;overflow:visible}
           .toolbar-more{flex:0 0 auto;width:max(var(--gramlot-field-height,32px),var(--gramlot-touch-target,0px));height:max(var(--gramlot-field-height,32px),var(--gramlot-touch-target,0px));padding:0;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;display:grid;place-items:center}
-          :host([aria-orientation=horizontal]) .toolbar-more{height:max(calc(var(--gramlot-toolbar-icon-size) + 8px),var(--gramlot-touch-target,0px))}
-          .toolbar-more svg{display:block;width:18px;height:18px;pointer-events:none}
-          .toolbar-more:hover,.toolbar-more:focus-visible{background:var(--gramlot-selected,Highlight)}
+          :host([aria-orientation=horizontal]) .toolbar-more{height:max(var(--gramlot-field-height,0px),calc(var(--gramlot-toolbar-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,4px)),var(--gramlot-touch-target,0px))}
+          .toolbar-more svg{display:block;width:min(18px,var(--gramlot-toolbar-icon-size,18px));height:min(18px,var(--gramlot-toolbar-icon-size,18px));pointer-events:none}
+          .toolbar-more:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
+          .toolbar-more:hover,.toolbar-more:focus-visible{background:var(--gramlot-selected,Highlight);color:var(--gramlot-ink,HighlightText)}
           :host([role=toolbar][aria-orientation=vertical]) .toolbar-more{width:100%}
           .toolbar-more[hidden]{display:none}
           .toolbar-overflow{position:fixed;inset:auto;margin:0;padding:5px;box-sizing:border-box;min-width:min(16rem,var(--gramlot-popup-available-width));width:max-content;
@@ -99,7 +100,9 @@ export class ToolbarOverflow {
         const menu=this.#menu,win=menu.ownerDocument.defaultView;
         if(!menu.permanent || !menu.isConnected)return;
         const vertical=menu.parameters.orientation==='vertical',axis=vertical?'height':'width';
-        this.#button.style.setProperty('--gramlot-toolbar-icon-size', menu.parameters.icon_size + 'px');
+        const size = menu.toolbarIconSize;
+        if(size != null)this.#button.style.setProperty('--gramlot-toolbar-icon-size',size+'px');
+        else this.#button.style.removeProperty('--gramlot-toolbar-icon-size');
         const style=win.getComputedStyle(menu);
         // clientWidth rounds fractional CSS pixels. Use the content box to avoid
         // fitting an extra command at fractional zoom or with a toolbar border.

@@ -4,7 +4,7 @@ import {LabelMenu} from './label-menu.js';
 export const labelboxPositions = ['TL', 'TC', 'TR', 'L', 'R', 'BL', 'BC', 'BR'];
 export const labelboxStyle = `.gramlot-labelbox>.label-box>.label-menu-trigger{font:inherit;color:inherit;background:transparent;border:0;padding:0;min-width:0;min-height:var(--gramlot-touch-target,0px);height:auto;display:inline-flex;align-items:center;gap:.4em;cursor:pointer;text-align:inherit;line-height:inherit}
 .gramlot-labelbox>.label-box>.label-menu-trigger::after{content:'';width:.35em;height:.35em;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-.1em) rotate(45deg);flex:none}
-.gramlot-labelbox>.label-box>.label-menu-trigger:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:3px;border-radius:2px}
+.gramlot-labelbox>.label-box>.label-menu-trigger:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,3px);border-radius:2px}
 .gramlot-labelbox>.label-box>.label-menu-trigger:disabled{opacity:.5;cursor:default}
 .gramlot-labelbox>.label-box>label[hidden]{display:none}
 .gramlot-labelbox[hidden]{display:none!important}
@@ -40,18 +40,18 @@ gramlot-form-tray-pane > .gramlot-labelbox[data-selected]>.label-box{padding-inl
 .gramlot-labelbox>.label-box>.tray-close{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:26px;height:26px;display:grid;place-items:center;padding:4px;border:0;border-radius:4px;background:transparent;color:inherit;cursor:pointer;opacity:.65}
 .tray-close svg{width:18px;height:18px;pointer-events:none}
 .gramlot-labelbox>.label-box>.tray-close:hover{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
-.tray-close:focus-visible{opacity:1;outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}
+.tray-close:focus-visible{opacity:1;outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
 .tray-settings-button{opacity:.65}
 .tray-settings-button:hover,.tray-settings-button:focus-visible{opacity:1}
 .tray-settings-button svg{width:18px;height:18px;pointer-events:none}
 .gramlot-labelbox>.label-box>.tray-settings-button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
-.tray-settings-button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}
+.tray-settings-button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
 
  .gramlot-labelbox>.label-box>.tray-rotate{position:absolute;left:3px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;padding:4px;border:0;border-radius:4px;background:transparent;color:inherit;cursor:grab;touch-action:none;opacity:.7}
 .gramlot-labelbox>.label-box>.tray-rotate[hidden]{display:none}
 .tray-rotate svg{width:18px;height:18px;pointer-events:none}
 .gramlot-labelbox>.label-box>.tray-rotate:hover{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
-.tray-rotate:focus-visible{opacity:1;outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}
+.tray-rotate:focus-visible{opacity:1;outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
 .gramlot-labelbox[data-rotating]>.label-box>.tray-rotate{cursor:grabbing}
 .gramlot-labelbox[data-moving]>.label-box{cursor:grabbing}
 .gramlot-labelbox[data-resizable]>.control-box{overflow:auto}
@@ -59,7 +59,7 @@ gramlot-form-tray-pane > .gramlot-labelbox[data-selected]>.label-box{padding-inl
 .gramlot-labelbox>.tray-resize[hidden]{display:none}
 .gramlot-labelbox>.tray-resize svg{width:16px;height:16px;pointer-events:none}
 .gramlot-labelbox>.tray-resize:hover,.gramlot-labelbox>.tray-resize:focus-visible{opacity:1}
-.gramlot-labelbox>.tray-resize:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}`;
+.gramlot-labelbox>.tray-resize:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}`;
 
 export function createLabelbox(document, controlBox) {
     const box = document.createElement('div'), labelBox = document.createElement('div');

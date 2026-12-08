@@ -81,10 +81,17 @@ def test_frame_regions_inherit_and_omit_undefined_hooks():
     assert [n.attr['region'] for n in shell.value.get_node('frame').value.nodes] == ['top', 'right', 'center']
 
 
-def test_panel_receives_selected_node():
-    selection = Bag(); selection.set_item('one', None, url='/one', title='One')
-    b = GramlotBuilder(); Root().index_panel(b.source, selection)
-    assert b.source.nodes[0].attr['src'] == '/one'
+def test_index_opens_urls_without_a_source_endpoint():
+    assert not hasattr(Root, "index_panel")
+
+
+def test_openframe_adds_the_frame_of_a_page_with_the_settings():
+    b = GramlotBuilder(); Root().openframe(b.source, caption='One', url='/one', id='one-frame')
+    attr = b.source.nodes[0].attr
+    assert (attr['src'], attr['title'], attr['id']) == ('/one', 'One', 'one-frame')
+    assert attr['copy_paths'] == '_gramlot.settings'
+    with pytest.raises(ValueError, match='IndexPage.openframe needs the url of the page'):
+        Root().openframe(b.source, caption='One')
 
 
 def test_index_import_and_icons_without_generated_browser_resources(tmp_path):
@@ -124,6 +131,69 @@ def test_sidebar_tool_selection_order_and_empty_rail():
     assert 'index-rail-region' not in render()
 
 
+def test_the_search_field_of_the_index_writes_the_search_text_of_the_tree():
+    collections = [json.loads(files('gramlot').joinpath(f'collections/{name}.json').read_text())
+                   for name in ('layout', 'tree', 'inputs', 'buttons')]
+    builder = GramlotBuilder(collections=collections)
+    Root().main(builder.root)
+    field = builder.source.get_node_by_attr("id", "index-navigation-search")
+    assert field.node_tag == "input" and field.attr["type"] == "search"
+    assert field.attr["value"] == "^.navigationSearch" and field.attr["placeholder"] == "Search"
+    tree = builder.source.get_node_by_attr("searchText", "^.navigationSearch")
+    assert tree.node_tag == "tree" and tree.attr["storepath"] == ".navigation"
+    wrapper = field.parent_node
+    assert wrapper.attr["class_"] == "gramlot-search-field gramlot-index-search-field"
+    assert wrapper.attr["connect_onkeydown"] == "gramlot_search.clear"
+    assert field.attr["class_"] == "gramlot-index-search" and field.attr["live"] is True
+    icon, query, clear = wrapper.value.nodes
+    assert query is field
+    assert icon.node_tag == "span" and icon.attr["aria_hidden"] == "true"
+    assert icon.attr["class_"] == "gramlot-search-icon"
+    assert clear.node_tag == "html_button" and clear.attr["type"] == "button"
+    assert clear.attr["class_"] == "gramlot-search-clear"
+    assert clear.attr["aria_label"] == clear.attr["title"] == "Clear search"
+    assert clear.attr["connect_onclick"] == "gramlot_search.clear"
+    assert wrapper.parent_bag is tree.parent_bag
+    labels = [node.label for node in tree.parent_bag.nodes]
+    assert labels.index(wrapper.label) < labels.index(tree.label)
+
+
+def test_index_url_fills_the_center_while_no_page_is_open():
+    collections = [json.loads(files('gramlot').joinpath(f'collections/{name}.json').read_text())
+                   for name in ('layout', 'tree', 'inputs', 'buttons')]
+
+    def source(page_class):
+        builder = GramlotBuilder(collections=collections)
+        page_class().main(builder.root)
+        return builder.source
+
+    class Welcome(Root):
+        title = 'Catalog'
+        index_url = '/welcome'
+
+    built = source(Welcome)
+    frame = built.get_node_by_attr("id", "index-index")
+    assert frame.node_tag == "iframe"
+    assert (frame.attr["src"], frame.attr["title"]) == ("/welcome", "Catalog")
+    # The page in the frame receives the settings, as each frame of ``openframe``.
+    assert frame.attr["copy_paths"] == "_gramlot.settings"
+    assert frame.attr["hidden"] == "^.indexHidden"
+    tabs = built.get_node_by_attr("selectedPage", "^.active")
+    assert tabs.node_tag == "tabContainer" and tabs.attr["hidden"] == "^.tabsHidden"
+    # The frame and the tabs are in the same pane; the frame has no tab.
+    assert frame.parent_bag is tabs.parent_bag
+    formulas = {node.attr["func"]: node.attr for node in frame.parent_bag.nodes if node.node_tag == "dataFormula"}
+    assert set(formulas) == {"gramlot_index.indexHidden", "gramlot_index.indexTabsHidden"}
+    assert all(attr["active"] == "^.active" and attr["_init"] is True for attr in formulas.values())
+    # With no ``index_url`` the center has only the tabs.
+    assert Root.index_url is None
+    plain = source(Root)
+    assert plain.get_node_by_attr("id", "index-index") is None
+    tabs = plain.get_node_by_attr("selectedPage", "^.active")
+    assert "hidden" not in tabs.attr
+    assert [node.node_tag for node in tabs.parent_bag.nodes] == ["tabContainer"]
+
+
 def test_page_locale_and_time_zone_are_optional_text():
     from typing import get_type_hints
     hints = get_type_hints(Page)
@@ -145,9 +215,22 @@ def test_index_texts_follow_the_language_of_the_page_locale():
     attr = attributes(Italian)
     assert attr("index-navigation-button")["caption"] == "Navigazione"
     assert attr("index-settings-button")["caption"] == "Impostazioni"
+    assert attr("index-navigation-search")["placeholder"] == "Cerca"
     assert attr("index-rail")["aria_label"] == "Strumenti dell'applicazione"
     assert attr("index-settings")["title"] == "Impostazioni"
-    assert attr("index-theme")["lbl"] == "Modalità colore"
+    assert attr("index-appearance")["lbl"] == "Tema"
+    assert attr("index-density")["lbl"] == "Densità"
+    assert attr("index-density")["value"] == "^.density"
+    assert [attr("index-density")[key] for key in ("min", "max", "step", "live")] == [-4, 4, 1, True]
+    assert attr("index-density")["connect_ondblclick"] == 'gramlot_index.indexResetDensity'
+    assert attr("index-palette")["lbl"] == "Palette"
+    assert attr("index-palette")["values"].split(",")[0] == "default:Predefiniti del tema"
+    assert attr("index-theme")["lbl"] == "Modalità"
+    assert attr("index-focusRing")["lbl"] == "Contorno focus"
+    assert attr("index-focusRing")["value"] == "^.focusRing"
+    assert attr("index-focusRing")["values"] == "none:Nessuno,thin:Sottile,dashed:Tratteggiato,standard:Standard,custom:Personalizzato"
+    for name in ("width", "style", "color", "offset"):
+        assert attr(f"index-outline-{name}")["value"] == f"^.{name}"
     assert attr("index-theme")["values"] == "auto:Sistema,light:Chiaro,dark:Scuro"
 
     class French(Root):

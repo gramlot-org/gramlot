@@ -106,8 +106,8 @@ test('collection registration is realm-local, repeatable and rejects conflicting
     inputs.register(one); inputs.register(one); inputs.register(two);
     assert.notEqual(one.customElements.get(Textbox.tag), two.customElements.get(Textbox.tag));
     assert.throws(() => defineCollection({name:'conflict',components:[Textbox]}).register(one), /already registered/);
-    const custom = defineComponent({...Textbox, name:'searchbox', tag:'app-searchbox',
-        parameters:{...Textbox.parameters, placeholder:{dtype:'T',qualification:'intl_str',default:'Search',target:'control'}}});
+    const custom = defineComponent({extends:Textbox, name:'searchbox', tag:'app-searchbox',
+        parameters:{placeholder:{dtype:'T',qualification:'intl_str',default:'Search',target:'control'}}});
     const collection = defineCollection({name:'app',components:[custom]}); collection.register(one);
     const el = one.document.createElement('app-searchbox');
     el.projectAttributes({}, attrs => attrs);

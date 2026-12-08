@@ -3,6 +3,7 @@ import {validateCatalogue, catalogueAllows, validateCatalogueSource} from './vis
 import {editorTypes, scalarType, scalarText, parseScalar} from './editor-values.js';
 import {SourcePicker} from './source-picker.js';
 import {appearanceStyles, paletteStyles} from './index-page-styles.js';
+import {densityStyles} from './density.js';
 import {toolIcons} from './visual-editor-icons.js';
 import {Bag} from '@genrojs/bag';
 import {chatRender, chatComposerState, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
@@ -18,28 +19,25 @@ function editorData(node) { return visualEditorScope(node).absDatapath('.'); }
 function editorField(node, name) {
     return node.rootBuilder.binding.nodeIds.get(visualEditorScope(node).getAttr('visualEditorId') + name);
 }
-// Catalogue taxonomy: the schema remains authoritative for the available tags.
-const catalogueSections = [
-    ['html.structure', 'Structure', 'main header footer nav section article aside div address search'],
-    ['html.text', 'Text and headings', 'h1 h2 h3 h4 h5 h6 hgroup p span a b strong i em small s u mark abbr cite code pre blockquote q br wbr hr time data dfn kbd samp var bdi bdo ruby rt rp sub sup ins del_'],
-    ['html.lists', 'Lists', 'ul ol li dl dt dd'],
-    ['html.forms', 'Forms', 'form input textarea select selectedcontent option optgroup datalist label fieldset legend output progress meter html_button'],
-    ['html.tables', 'Tables', 'table caption colgroup col thead tbody tfoot tr th td'],
-    ['html.media', 'Media and embedded content', 'img picture source audio video track canvas iframe embed object param map area'],
-    ['html.interaction', 'Disclosure and menus', 'details summary html_dialog html_menu'],
-    ['html.document', 'Document and metadata', 'html head body title base meta link style script noscript template slot'],
-    ['components.layout.containers', 'Containers', 'borderContainer contentPane framePane stackContainer tabContainer'],
-    ['components.layout.windows', 'Windows', 'dialog floatingPane'],
-    ['components.layout.composition', 'Composition', 'formlet groupBox trayPane formTrayPane transformPane'],
-    ['components.inputs.text', 'Text', 'textbox textBoxArea passwordbox'],
-    ['components.inputs.choices', 'Choices', 'checkbox radioButton radioButtonText checkBoxText filteringSelect comboBox callbackSelect dbSelect dbComboBox'],
-    ['components.inputs.numbers', 'Numbers and colors', 'numberTextBox horizontalSlider verticalSlider knob starRating colorpicker'],
-    ['components.inputs.dates', 'Dates and times', 'dateTextBox timeTextBox dateCalendar'],
-    ['components.commands', 'Buttons and menus', 'button toggleButton dropDownButton menu menuline spacer'],
-    ['components.data', 'Trees and grids', 'tree grid searchBox'],
-    ['components.editors', 'Editors and previews', 'codeMirror htmlPreview markdownPreview typstPreview']
-];
-const sectionTitles = {html:'HTML', components:'Gramlot', 'components.layout':'Layout', 'components.inputs':'Inputs'};
+function openEditorDocument(node, source, filename) {
+    const editor = visualEditorScope(node);
+    if (typeof filename !== 'string' || !filename.trim()) throw new TypeError('filename must be a non-empty string');
+    const app = editor.rootBuilder.binding.gramlot;
+    const target = editor.builder.source.getNode(sourceRoot(editor));
+    const candidate = app.src.prepareSource(source, target.builder);
+    const roots = candidate.getNodes();
+    if (roots.length !== 1 || roots[0].label !== 'pageRoot') throw new Error('Expected one pageRoot Source');
+    validateCatalogueSource(editor.GET('.catalogue.components.scope'), candidate);
+    app.src.renderer.validateCandidate(candidate, {replacingNode:target});
+    if (editor.GET('.assistantRun')) editor.SET('.assistantRun.blocked', true);
+    editor.SET('.selection', null);
+    target.setValue(candidate, true, {_text:null}, true);
+    editor.SET('.filename', filename);
+    editor.SET('.insertionOpen', false);
+    editor.SET('.sourceSearch', '');
+    editor.SET('.selection', 'pageRoot');
+    editor.SET('.modified', false);
+}
 const styleParameters = Object.fromEntries(['class','style','width','height','padding','margin','color','background']
     .map(name => [name, {dtype:'T', nullable:true}]));
 // These prefixes belong to the renderer's existing Labelbox attribute contract.
@@ -67,7 +65,7 @@ const specifications = (node, tag, current = null) => {
     const component = info._meta?.gramlot_component;
     const textContent = (!current || !(current.getValue(true) instanceof current.builder.source.constructor)) &&
         (!component || (component.command && !Object.hasOwn(component.parameters, 'caption')));
-    return {...(textContent ? {_text:{dtype:'T', nullable:true}} : {}), ...styleParameters, ...(component?.labelbox ? labelboxParameters : {}), ...(component?.parameters ?? {}),
+    return {...(textContent ? {_text:{dtype:'T', nullable:true, label:component?.command ? 'caption' : 'Text'}} : {}), ...styleParameters, ...(component?.labelbox ? labelboxParameters : {}), ...(component?.parameters ?? {}),
         ...(node._getMeta('gramlot_component')?.childParameters ?? {})};
 };
 
@@ -92,7 +90,7 @@ export class VisualEditorLogic {
         const content = mode === 'code' ? editor.GET('.codeDocument.content') : wire;
         if (mode === 'code' && !editor.GET('.codeDocument.writable')) { node.SET('.error', 'Page code editing is disabled by the host'); return; }
         const run = (editor.GET('.assistantRun.run') ?? 0) + 1;
-        const scope = editor.GET('.catalogueScope');
+        const scope = editor.GET('.catalogue.components.scope');
         const schema = {commonParameters:styleParameters, labelboxParameters, widgets:{}};
         for (const [tag, info] of Object.entries(node.builder.schema)) {
             if (!catalogueAllows(scope, tag, info._meta ?? {})) continue;
@@ -178,7 +176,7 @@ export class VisualEditorLogic {
         if (!target) throw new Error('The Source target no longer exists');
         let changed = target;
         if (action === 'insert') {
-            if (!node.builder.schema[tag] || ['script','style','iframe','object','embed'].includes(tag) ||
+            if (!node.builder.schema[tag] || ['script','style','iframe','html_iframe','object','embed'].includes(tag) ||
                 node.builder.schema[tag]._meta?.data_element) throw new Error('Choose a visual widget from the catalogue');
             if (target.value instanceof candidate.constructor && target.value.getNode(label)) throw new Error('This node label is already in use');
             changed = target.builder.commandOnNode(target, tag, text ?? null, {...attributes, node_label:label});
@@ -209,7 +207,7 @@ export class VisualEditorLogic {
             }
         };
         candidate.getNodes().forEach(validateChildren);
-        validateCatalogueSource(visualEditorScope(node).GET('.catalogueScope'), candidate);
+        validateCatalogueSource(visualEditorScope(node).GET('.catalogue.components.scope'), candidate);
         app.src.renderer.validateCandidate(candidate, {replacingNode:design});
         const current = node.builder.source.getNode(`${sourceRoot(node)}.${path}`);
         let selected = path;
@@ -363,7 +361,7 @@ export class VisualEditorLogic {
         const parent = path ? node.builder.source.getNode(`${sourceRoot(node)}.${path}`) : null;
         if (!parent) throw new Error('Choose a destination in the Source tree');
         const source = node.rootBuilder.binding.gramlot.src.prepareSource(saved.getValue(true), parent.builder);
-        validateCatalogueSource(visualEditorScope(node).GET('.catalogueScope'), source);
+        validateCatalogueSource(visualEditorScope(node).GET('.catalogue.components.scope'), source);
         const branch = source.getNodes()[0];
         parent.builder.validateParent(branch.nodeTag, parent.nodeTag);
         const body = parent.getValue(true);
@@ -384,7 +382,7 @@ export class VisualEditorLogic {
         const root = node.builder.wrapSource(fields);
         root.p(`Paste ${saved.getAttr('name')} into ${parent.label} [${parent.nodeTag}]`, {class:'visual-editor-hint'});
         const form = root.formlet({columns:2, gap:'4px 6px', lbl_position:'TL', box_c_width:'100%', align_items:'start'});
-        for (const [name, spec] of required) this.parameterField(node, form, branch.nodeTag, name, spec, 'insertion', spec.default);
+        for (const [name, spec] of required) this.parameterField(node, form, name, spec, 'insertion', spec.default);
         node.SET('.insertionOpen', true);
     }
     appendBranch(parent, branch, label) {
@@ -406,7 +404,7 @@ export class VisualEditorLogic {
         if (!parent) throw new Error('The destination no longer exists');
         const app = node.rootBuilder.binding.gramlot;
         const source = app.src.prepareSource(node.GET('.insertion.clipboard'), parent.builder);
-        validateCatalogueSource(visualEditorScope(node).GET('.catalogueScope'), source);
+        validateCatalogueSource(visualEditorScope(node).GET('.catalogue.components.scope'), source);
         const branch = source.getNodes()[0];
         const attrs = {...branch.getAttr()};
         for (const [name, spec] of Object.entries(specifications(parent, branch.nodeTag))) {
@@ -429,7 +427,7 @@ export class VisualEditorLogic {
         candidateParent.builder.validateChildren(candidateParent.nodeTag, [...(children instanceof node.builder.source.constructor
             ? children.getNodes().map(child => child.nodeTag) : []), branch.nodeTag]);
         const inserted = this.appendBranch(candidateParent, branch, label);
-        validateCatalogueSource(visualEditorScope(node).GET('.catalogueScope'), candidate);
+        validateCatalogueSource(visualEditorScope(node).GET('.catalogue.components.scope'), candidate);
         app.src.renderer.validateCandidate(candidate, {replacingNode:design});
         this.appendBranch(parent, inserted, label);
         node.SET('.insertionOpen', false);
@@ -489,7 +487,7 @@ export class VisualEditorLogic {
         if (request.signal.aborted) return;
         if (design.value.toTytx() !== before) throw new Error('Source changed while preparing preview; it was retained');
         const candidate = this.page.src.prepareSource(wire, design.builder);
-        validateCatalogueSource(editor.GET('.catalogueScope'), candidate);
+        validateCatalogueSource(editor.GET('.catalogue.components.scope'), candidate);
         this.page.src.renderer.validateCandidate(candidate, {replacingNode:design});
         if (editor.GET('.assistantRun')) editor.SET('.assistantRun.blocked', true);
         editor.SET('.selection', null);
@@ -530,7 +528,7 @@ export class VisualEditorLogic {
     openUpload(node) { node.SET('.uploadOpen', true); }
     sourceUploaded(node, {item, result}) {
         try {
-            this.loadSource(node, {source:result, filename:item.value.getItem('name')});
+            openEditorDocument(node, result, item.value.getItem('name'));
             node.SET('.fileStatus', 'Source opened');
             node.SET('.uploadOpen', false);
         } catch (error) {
@@ -554,24 +552,8 @@ export class VisualEditorLogic {
     }
     markSaved(node) { visualEditorScope(node).SET('.modified', false); }
     loadSource(node, {source, filename}) {
-        const editor = visualEditorScope(node);
         if (typeof source !== 'string') throw new TypeError('source must be Source TYTX');
-        if (typeof filename !== 'string' || !filename.trim()) throw new TypeError('filename must be a non-empty string');
-        const app = editor.rootBuilder.binding.gramlot;
-        const target = editor.builder.source.getNode(sourceRoot(editor));
-        const candidate = app.src.prepareSource(source, target.builder);
-        const roots = candidate.getNodes();
-        if (roots.length !== 1 || roots[0].label !== 'pageRoot') throw new Error('Expected one pageRoot Source');
-        validateCatalogueSource(editor.GET('.catalogueScope'), candidate);
-        app.src.renderer.validateCandidate(candidate, {replacingNode:target});
-        if (editor.GET('.assistantRun')) editor.SET('.assistantRun.blocked', true);
-        editor.SET('.selection', null);
-        target.setValue(candidate, true, {_text:null}, true);
-        editor.SET('.filename', filename);
-        editor.SET('.insertionOpen', false);
-        editor.SET('.sourceSearch', '');
-        editor.SET('.selection', 'pageRoot');
-        this.markSaved(editor);
+        openEditorDocument(node, source, filename);
     }
     toggleNavigation(node) { node.SET('.navigationOpen', node.GET('.navigationOpen') === 'close' ? true : 'close'); }
     toggleClipboard(node) { node.SET('.clipboardVisible', !node.GET('.clipboardVisible')); }
@@ -583,12 +565,8 @@ export class VisualEditorLogic {
     closeCode(node) { node.SET('.codeOpen', 'close'); }
     closeClipboard(node) { node.SET('.clipboardOpen', false); }
     closeInsertion(node) { node.SET('.insertionOpen', false); }
-    /** Empty the search field whose Data path the button names in `searchPath`. */
-    clearSearch(node) { node.SET(`.${node.getAttr('searchPath')}`, ''); }
     /** Formula: true when `value` is false, null or empty, for a `hidden` or `readonly` attribute. */
     isFalse({value}) { return !value; }
-    /** Formula: true when the search text `value` is empty. */
-    isEmptyText({value}) { return value === ''; }
     /** Formula: Save is disabled when the code is read-only, busy or unchanged. */
     codeSaveDisabled({writable, busy, content, saved}) { return !writable || busy || content === saved; }
     openCatalogue(node) { node.SET(`${editorData(node)}.catalogueOpen`, true); }
@@ -608,15 +586,17 @@ export class VisualEditorLogic {
         const editor = visualEditorScope(node);
         const document = node.rootBuilder.binding.renderer.destination.ownerDocument;
         editor.SET('.appearanceProfile', 'compact');
+        editor.SET('.appearanceDensity', 0);
         editor.SET('.appearancePalette', 'joanna');
         editor.SET('.appearanceMode', document.documentElement.getAttribute('data-theme') || 'dark');
     }
-    applyEditorAppearance(node, {profile, palette, mode}) {
-        if (!profile || !palette || !mode) return;
-        if (!Object.hasOwn(appearanceStyles, profile) || !Object.hasOwn(paletteStyles, palette) || !['light','dark'].includes(mode))
-            throw new Error('Choose a declared theme, palette and color mode');
+    applyEditorAppearance(node, {profile, density, palette, mode}) {
+        if (!profile || density == null || !palette || !mode) return;
+        if (!Object.hasOwn(appearanceStyles, profile) || !Number.isInteger(density) || !Object.hasOwn(densityStyles, density) ||
+            !Object.hasOwn(paletteStyles, palette) || !['light','dark'].includes(mode))
+            throw new Error('Choose a declared theme, density, palette and color mode');
         const editor = visualEditorScope(node);
-        editor.SET('.appearanceCss', appearanceStyles[profile] + '\n' + paletteStyles[palette]);
+        editor.SET('.appearanceCss', [appearanceStyles[profile], paletteStyles[palette], densityStyles[density]].join('\n'));
         node.rootBuilder.binding.renderer.destination.ownerDocument.documentElement.setAttribute('data-theme', mode);
     }
     initializeEditor(node, {dataRoot}) {
@@ -624,7 +604,7 @@ export class VisualEditorLogic {
         const main = node.rootBuilder.source.getItem('main');
         const tree = editor.value.getNodeByAttr('id', editor.getAttr('visualEditorId') + '-source-tree');
         tree.setAttr({storepath:'*S.' + main.relativePath(editor) + '.layout.center.design'});
-        const scope = node.GET('.catalogueScope');
+        const scope = node.GET('.catalogue.components.scope');
         validateCatalogue(scope);
         if (Array.isArray(scope)) for (const tag of scope) {
             if (!node.builder.schema[tag]) throw new Error(`Unknown catalogue tag: ${tag}`);
@@ -633,7 +613,7 @@ export class VisualEditorLogic {
         node.SET('.clipboard', new Bag());
         node.SET('.clipboardVisible', false);
         node.SET('.clipboardDropEffect', 'move');
-        node.SET('.sourceDropEffect', 'move');
+        node.SET('.sourceDropEffect', 'copy');
         node.SET('.dataRoot', dataRoot);
         node.SET('.filename', 'page.grmlt');
         node.SET('.fileStatus', '');
@@ -647,35 +627,8 @@ export class VisualEditorLogic {
             const parents = context.split('.').map(() => '#parent').join('.');
             node.builder.source.getNode(sourceRoot(node)).setAttr({datapath:`${context}.${parents}`});
         }
-        const catalogue = new Bag();
-        const groups = new Map([['', catalogue]]);
-        const ensureGroup = (path, caption) => {
-            if (groups.has(path)) return groups.get(path);
-            const segments = path.split('.'), label = segments.pop(), parentPath = segments.join('.');
-            const parent = ensureGroup(parentPath, sectionTitles[parentPath]);
-            const bag = new Bag();
-            parent.setItem(label, bag, {caption});
-            groups.set(path, bag);
-            return bag;
-        };
-        for (const [path, caption, tags] of catalogueSections) {
-            if (tags.split(' ').some(tag => node.builder.schema[tag] && catalogueAllows(scope, tag, node.builder.schema[tag]._meta ?? {}))) ensureGroup(path, caption);
-        }
-        for (const [tag, info] of Object.entries(node.builder.schema).sort(([a], [b]) => a.localeCompare(b))) {
-            if (!catalogueAllows(scope, tag, info._meta ?? {})) continue;
-            if (info._meta?.data_element || info._meta?.subbuilder || info._meta?.container) continue;
-            const root = info._meta?.gramlot_component ? 'components' : 'html';
-            const section = catalogueSections.find(([path, , tags]) => path.startsWith(root + '.') && tags.split(' ').includes(tag));
-            const path = section ? section[0] : `${root}.other`;
-            ensureGroup(path, section ? section[1] : 'Other elements').setItem(tag, null, {caption:tag, tag});
-        }
-        node.SET('.catalogue', catalogue);
     }
-    prepareWidget(node, {item, dragValues}) {
-        node.SET('.sourceDropEffect', 'copy');
-        if (!item.attr.tag) return false;
-        dragValues['app/widget'] = {tag:item.attr.tag};
-    }
+    endSourceDrag(node) { node.SET('.sourceDropEffect', 'copy'); }
     prepareSource(node, {path, dragValues}) {
         node.SET('.sourceDropEffect', 'move');
         dragValues['app/source'] = {path};
@@ -690,7 +643,7 @@ export class VisualEditorLogic {
             const targetPath = `${sourceRoot(node)}.${path}`;
             const moving = node.builder.source.getNode(sourcePath);
             if (!moving || sourcePath === `${sourceRoot(node)}.pageRoot`) throw new Error('The page root cannot be moved');
-            validateCatalogueSource(visualEditorScope(node).GET('.catalogueScope'), moving.parentBag);
+            validateCatalogueSource(visualEditorScope(node).GET('.catalogue.components.scope'), moving.parentBag);
             if (moving.resolver) throw new Error('Resolver-backed Source nodes cannot be moved in this trial');
             if (sourcePath === targetPath || targetPath.startsWith(sourcePath + '.')) throw new Error('A node cannot be moved into itself');
             const parent = item, origin = moving.parentBag, Source = node.builder.source.constructor;
@@ -735,7 +688,7 @@ export class VisualEditorLogic {
         const root = node.builder.wrapSource(fields);
         root.p(`Insert ${tag} into ${item.label} [${item.nodeTag}]`, {class:'visual-editor-hint'});
         const form = root.formlet({columns:2, gap:'4px 6px', lbl_position:'TL', box_c_width:'100%', align_items:'start'});
-        for (const [name, spec] of required) this.parameterField(node, form, tag, name, spec, 'insertion', spec.default);
+        for (const [name, spec] of required) this.parameterField(node, form, name, spec, 'insertion', spec.default);
         node.SET('.insertionOpen', true);
     }
     showProperties(node, {path}) {
@@ -790,7 +743,7 @@ export class VisualEditorLogic {
                     target = advanced;
                 }
                 const value = name === '_text' ? current.getValue(true) : current.getAttr(name);
-                this.parameterField(node, target, current.nodeTag, name, spec, 'properties', value ?? spec.default);
+                this.parameterField(node, target, name, spec, 'properties', value ?? spec.default);
             }
         }
         const more = tabs.contentPane({nodeId:visualEditorScope(node).getAttr('visualEditorId') + 'MoreAttributes', pageName:'attributes', title:'More attributes', overflow:'auto', padding:'4px', min_height:0});
@@ -913,7 +866,7 @@ export class VisualEditorLogic {
         const design = editor.builder.source.getNode(sourceRoot(editor)), app = editor.rootBuilder.binding.gramlot;
         const candidate = app.src.prepareSource(design.getValue(true).toTytx(), design.builder);
         candidate.getNode(path).setAttr(attrs, true, false, false);
-        validateCatalogueSource(editor.GET('.catalogueScope'), candidate);
+        validateCatalogueSource(editor.GET('.catalogue.components.scope'), candidate);
         app.src.renderer.validateCandidate(candidate, {replacingNode:design});
         current.setAttr(attrs, true, false, false);
         if (row && !remove) {
@@ -937,7 +890,7 @@ export class VisualEditorLogic {
             const title = prefix === 'lbl' ? 'Label' : 'Box';
             const section = form.div({class:'visual-labelbox-section', grid_column:'1 / -1'});
             const heading = section.div({class:'visual-labelbox-heading'});
-            if (prefix === 'lbl') this.parameterField(node, heading, current.nodeTag, 'lbl', entries.lbl,
+            if (prefix === 'lbl') this.parameterField(node, heading, 'lbl', entries.lbl,
                 'properties', current.getAttr('lbl'));
             else heading.span(title, {class:'visual-labelbox-title'});
             heading.button({icon:toolIcons.properties, title:`Edit ${title.toLowerCase()} attributes`,
@@ -961,11 +914,11 @@ export class VisualEditorLogic {
         if (!parameterName || editingPath !== node.GET('.selection')) return;
         const current = node.builder.source.getNode(`${sourceRoot(node)}.${editingPath}`);
         const spec = specifications(current.parentNode, current.nodeTag, current)[parameterName];
-        this.parameterField(node, node.builder.wrapSource(target), current.nodeTag, parameterName, spec,
+        this.parameterField(node, node.builder.wrapSource(target), parameterName, spec,
             'properties', current.getAttr(parameterName) ?? spec.default, true);
     }
-    parameterField(node, form, tag, name, spec, scope, value, compact = false) {
-        const label = name === 'lbl' ? 'Label' : name === '_text' && node.builder.schema[tag]._meta?.gramlot_component?.command ? 'caption' : name === '_text' ? 'Text' : name;
+    parameterField(node, form, name, spec, scope, value, compact = false) {
+        const label = name === 'lbl' ? 'Label' : name === '_text' ? spec.label : name;
         const parameterPath = `${editorData(node)}.${scope}.parameters.${name}`;
         if (spec.enum) {
             node.SET(parameterPath, value ?? '');
@@ -1059,7 +1012,7 @@ export class VisualEditorLogic {
             children.getNodes().some(child => child !== current && child.getAttr(name) === value)) throw new Error(`${name} is already in use`);
     }
     validateCatalogueTag(node, tag) {
-        const scope = visualEditorScope(node).GET('.catalogueScope');
+        const scope = visualEditorScope(node).GET('.catalogue.components.scope');
         if (!catalogueAllows(scope, tag, node.builder.schema[tag]?._meta ?? {}))
             throw new Error(`Tag ${tag} is outside the editor catalogue`);
     }

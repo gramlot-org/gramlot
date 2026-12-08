@@ -13,6 +13,29 @@ defaults:
     working-directory: gramlot
 
 jobs:
+  contrast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: gramlot
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build core browser resources
+        run: |
+          npm --prefix js ci --ignore-scripts
+          npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
+          npm --prefix js run build
+      - name: Install Chromium
+        run: js/node_modules/.bin/playwright install --with-deps chromium
+      - name: Check theme and menu contrast
+        run: npm --prefix js run test:contrast
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: theme-contrast
+          path: gramlot/js/build/contrast/report.json
   inspector:
     runs-on: ubuntu-latest
     steps:

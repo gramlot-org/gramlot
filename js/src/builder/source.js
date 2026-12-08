@@ -7,6 +7,7 @@ import {resolvePointerAttribute} from '../binding/pointer.js';
 
 // The inline code attributes of each tag, besides `connect_on<event>` and the `==` expressions of any tag.
 const CODE_ATTRIBUTES = {
+    iframe: ['onStarted'],
     dataFormula: ['formula', '_if', '_else', '_ask_if', '_ask_onCancel'],
     dataController: ['script', '_if', '_else', '_ask_if', '_ask_onCancel'],
     dataRpc: ['_ask_if', '_ask_onCancel', '_if', '_else', '_onCalling', '_onResult', '_onError'],
@@ -206,6 +207,8 @@ function structFormulaCode(grid) {
 
 /** Source attributes of the symbolic resolution, which never reach the DOM: the metadata of a node like `_anchor`. */
 export const SYMBOLIC_ATTRIBUTES = ['_workspace', '_workspace_path', 'childname'];
+/** The attributes of an iframe that name the Data paths that the page sends to the page in the frame. */
+export const FRAME_DATA_ATTRIBUTES = ['publish_paths', 'copy_paths'];
 
 /** The legacy `stringHash` of a text: 32-bit `h * 31 + code` over its UTF-16 units, as a positive number. */
 export function stringHash(text) {
@@ -836,6 +839,9 @@ export class GramlotBuilderBagNode extends SourceBagNode {
 
 /** Gramlot Source Bag: every node it creates is a GramlotBuilderBagNode. */
 export class GramlotBuilderBag extends SourceBag {
+    /** Use the same document Builder as the nodes in this Bag. */
+    get rootBuilder() { return this.root._builder; }
+
     get nodeClass() {
         return GramlotBuilderBagNode;
     }

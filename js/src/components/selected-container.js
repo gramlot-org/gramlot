@@ -144,8 +144,22 @@ function SelectedContainer(HTMLElement) {
             if (!initial && previous) this.#context.publish('selected', this.#payload(previous, false));
             if (target) this.#context.publish('selected', this.#payload(target, true));
         }
-        detachPanel(record, position = null) {
+        /**
+         * Open the page of the panel in a separate browser window. The panel stays in its tab.
+         * The window receives the paths of `publish_paths` and `copy_paths` of the iframe.
+         * The page is the `src` of the iframe of the panel. Returns false when the panel has no iframe with a page.
+         */
+        openPanelWindow(record) {
+            const frame = record.child.localName === 'iframe' ? record.child : record.child.querySelector('iframe');
+            if (!frame?.getAttribute('src')) return false;
+            const rect = this.getBoundingClientRect();
+            this.#context.openFrameWindow(frame, `popup,width=${Math.round(rect.width)},height=${Math.round(rect.height)}`);
+            return true;
+        }
+        /** Detach the panel: a window inside the page, or with `separate` a browser window for its page. */
+        detachPanel(record, position = null, separate = false) {
             if (!record.config.detachable || record.config.hidden || record.config.disabled) return;
+            if (separate && this.openPanelWindow(record)) return;
             if (record.surface) { record.surface.focus(); return; }
             const doc = this.ownerDocument, mount = doc.createElement('div');
             this.shadowRoot.append(mount);
@@ -262,7 +276,7 @@ export const TabContainer = defineComponent({
                     background:var(--gramlot-tab-badge-background,var(--gramlot-brand-blue,#3766b5));color:var(--gramlot-tab-badge-color,white)}
                 @media(hover:hover){.tabs button:not(:disabled):hover{background:var(--gramlot-tab-hover-background,var(--gramlot-selected,#e8f1fc))}}
                 .tabs button:disabled{opacity:.5;cursor:default}
-                .tabs button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-3px}
+                .tabs button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-3px)}
                 .tab-entry[data-detachable] [role=tab]{touch-action:none;user-select:none;cursor:grab}
                 .close{align-self:center;flex:none;min-height:var(--gramlot-touch-target,20px);min-width:var(--gramlot-touch-target,20px);
                     padding:0;margin-inline-end:3px;border-radius:var(--tab-radius);font-size:1.15em}
@@ -300,9 +314,9 @@ export const TabContainer = defineComponent({
             this.control.dataset.align = tabAlign;
             if (tabMode === 'tabBar' && !this.#tabBar) {
                 this.#tabBar = createTabBar(this.ownerDocument);
-                this.#tabBar.detachTab = (root, position) => {
+                this.#tabBar.detachTab = (root, position, separate) => {
                     for (const [record, entry] of this.#tabs) {
-                        if (entry.root === root) { this.detachPanel(record, position); break; }
+                        if (entry.root === root) { this.detachPanel(record, position, separate); break; }
                     }
                 };
                 this.tabStrip.replaceWith(this.#tabBar);
@@ -368,7 +382,7 @@ export const TabContainer = defineComponent({
                         const vertical = this.tabStrip.getAttribute('aria-orientation') === 'vertical';
                         if (!this.#tabBar && outsideTabStrip(this.tabStrip, vertical, event)) {
                             suppressClick = true;
-                            this.detachPanel(record, {left:event.clientX-12, top:event.clientY-12});
+                            this.detachPanel(record, {left:event.clientX-12, top:event.clientY-12}, event.shiftKey);
                         }
                     });
                     for (const type of ['pointercancel','lostpointercapture']) {
@@ -388,11 +402,6 @@ export const TabContainer = defineComponent({
                         if (event.key === 'Escape' && pointerId !== null) {
                             button.releasePointerCapture(pointerId);
                             pointerId = null;
-                            return;
-                        }
-                        if (event.key === 'Enter' && event.shiftKey && root.hasAttribute('data-detachable')) {
-                            event.preventDefault();
-                            this.detachPanel(record);
                             return;
                         }
                         if (event.key === 'Delete') { event.preventDefault(); this.closePanel(record); this.#focusAfterClose(); return; }
@@ -420,13 +429,7 @@ export const TabContainer = defineComponent({
                 entry.caption.style.color = record.config.caption_color ?? '';
                 if (record.config.tab_align === 'end') entry.root.dataset.tabAlign = 'end';
                 else delete entry.root.dataset.tabAlign;
-                if (entry.root.hasAttribute('data-detachable')) {
-                    entry.button.title = `${caption} · Drag out or press Shift+Enter to detach`;
-                    entry.button.setAttribute('aria-keyshortcuts', 'Shift+Enter');
-                } else {
-                    entry.button.title = caption;
-                    entry.button.removeAttribute('aria-keyshortcuts');
-                }
+                entry.button.title = entry.root.hasAttribute('data-detachable') ? `${caption} · Drag out to detach` : caption;
                 renderIcon(this, entry.icon, record.config.icon);
                 entry.icon.style.cssText = projectIconAttributes(record.config, {style:entry.icon.style.cssText}, this.ownerDocument).style;
                 entry.badge.textContent = record.config.badge ?? '';

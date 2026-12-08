@@ -121,7 +121,7 @@ Collection: inputs. Single-line text with label, validation and optional live up
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-textbox).
 
 
-**Data contract.** A nullable two-way string. Null displays as empty, while clearing an edited field writes an empty string.
+**Data contract.** A nullable two-way string. Null displays as empty, while clearing an edited field writes an empty string. Use `variant='search'` for a search field with a magnifier and a clear button.
 
 
 **Interaction and events.** Change commits the string. With `live=True`, input commits outside IME composition. There is no component-specific change callback.
@@ -139,6 +139,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | --- | --- |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["search"],"nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -345,6 +346,36 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 
 Child grammar: `''`; parent grammar: `None`.
 
+<a id="gc-410-660"></a>
+<a id="gc-410-multivalueeditor"></a>
+### `multiValueEditor`
+
+Collection: inputs. Edit the attributes of a Data node or the scalar entries of a flat Bag.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-multivalueeditor).
+
+
+**Data contract.** Set `storepath` to the Data address of a flat Bag (default `rowMode='values'`) or a node whose attributes you want to edit (`rowMode='attributes'`).
+
+
+**Interaction and events.** Each control writes to its property through a two-way binding. Adding or removing a property updates the same Data. External changes update the editor.
+
+
+**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.
+
+
+**Limits and lifecycle.** Use a letter or underscore followed by letters, digits, underscores or hyphens (ASCII). Prototype names, nested objects and lazy children are skipped. Specify `dtype` to preserve the type of an empty field. For a dialog with Cancel, edit a draft Bag and let the dialog apply it on acceptance.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `storepath` | `{"dtype":"T","required":true}` |
+| `rowMode` | `{"default":"values","dtype":"T","enum":["values","attributes"]}` |
+| `fields` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
+
+Child grammar: `*`; parent grammar: `None`.
+
 <a id="gc-410-045"></a>
 <a id="gc-410-colorpicker"></a>
 ### `colorpicker`
@@ -386,7 +417,7 @@ Collection: inputs. Search a closed set of local choices; Data stores the select
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-filteringselect).
 
 
-**Data contract.** A nullable string code resolves to a caption in local `values`. Search matches captions case-insensitively and identity lookup compares codes.
+**Data contract.** A nullable string code resolves to a caption in local `values`. Search matches captions case-insensitively and identity lookup compares codes. Use `variant='search'` for a search field with suggestions. Clearing it writes null.
 
 
 **Interaction and events.** Mouse or keyboard choice commits the code. Clearing commits null and Escape cancels the draft. There is no component-specific selection callback.
@@ -406,6 +437,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `values` | `{"binding":"read","default":"","dtype":"T"}` |
 | `separator` | `{"binding":"read","default":",","dtype":"T"}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["search"],"nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
 

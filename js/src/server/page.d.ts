@@ -4,6 +4,7 @@
  *
  * @module
  */
+import type {Bag} from '@genrojs/bag';
 import type {PreparedCollection} from './gramlot-server.js';
 import type {GramlotBuilder} from '../builder/gramlot-builder.js';
 
@@ -49,9 +50,14 @@ export class Exposed {
 
 /** Server-side page base; unrelated to browser view components. */
 export class Page extends Exposed {
+    pageStore<T>(callback: (bag: Bag) => T | Promise<T>, options?: {pageId?: string; path?: string}): Promise<T>;
     addIcon(name: string, asset: string): void;
     /** Trusted host identity of the current invocation, or null. */
     readonly requestIdentity: unknown;
+    /** The application that serves the page, or null. The server sets it before it calls a method of the page. */
+    application: {storage: unknown} | null;
+    /** The storage of the application that serves the page; an error on a host without an application. */
+    readonly storage: unknown;
     /** The title of the page document. */
     static title: string;
     /** Class-local prepared collections; inherited declarations accumulate. */
@@ -70,6 +76,11 @@ export class Page extends Exposed {
     static css_requires: string;
     /** Comma-separated names of the JS resources of the page. */
     static js_requires: string;
+    /** The URL of the file of the class. `GramlotFileServer` writes it on the page class that it loads. A class in
+     * another file that declares `css_requires` or `js_requires` has `static module_url = import.meta.url`. */
+    static module_url?: string;
+    /** The JavaScript file that the page loads without a declaration: `{page}` is the name of the page file. */
+    static js_auto_requires: string;
     /** The builder class that authors the Source of the page. */
     static sourceBuilder: typeof GramlotBuilder;
     /** The id of the page, set by the server. */
@@ -79,6 +90,7 @@ export class Page extends Exposed {
 }
 
 export {IndexPage} from "./index-page.js";
+export {MultiFramePage} from "./multi-frame-page.js";
 export {IndexLogic, mountIndexPage} from "../index-page-runtime.js";
 
 export {FramePage} from "./frame-page.js";

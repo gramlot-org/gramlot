@@ -8,6 +8,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdtemp, mkdir, rm, symlink, unlink, utimes, writeFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
 import {realpathSync} from 'node:fs';
 import {
     GramlotFileServer, GramlotServer, ServerCapacity, InvalidResourceName, Page, PageNotFound, parseRequires,
@@ -26,10 +27,10 @@ const PAGE_MODULE = new URL('../src/server/page.js', import.meta.url).href;
 const URL_FORMS = ['/themes/x.css', '//cdn.example.org/a.css', 'https://cdn.example.org/lib.css',
     './local.css', 'theme.css'];
 
-const jsPage = ({css = [], cssRequires = '', jsRequires = '', logic = false} = {}) =>
+const jsPage = ({css = [], cssRequires = '', jsRequires = '', logic = false, located = false} = {}) =>
     `import {Page as Base} from ${JSON.stringify(PAGE_MODULE)};
 export class Page extends Base {
-    static css = ${JSON.stringify(css)};
+${located ? '    static module_url = import.meta.url;\n' : ''}    static css = ${JSON.stringify(css)};
     static css_requires = ${JSON.stringify(cssRequires)};
     static js_requires = ${JSON.stringify(jsRequires)};
     main(root) { root.div('ok'); }
@@ -38,6 +39,7 @@ ${logic ? 'export class Logic {}\n' : ''}`;
 const pyPage = ({css = [], cssRequires = '', jsRequires = ''} = {}) =>
     `from gramlot import Page as Base
 class Page(Base):
+    js_auto_requires = "{page}_aux"
     css = tuple(${JSON.stringify(css)})
     css_requires = ${JSON.stringify(cssRequires)}
     js_requires = ${JSON.stringify(jsRequires)}
@@ -206,19 +208,35 @@ test('file server: Page.css then the companions, beside the file page and in the
     assert.deepEqual(await resolved(server, 'plain'), {css: ['/themes/base.css'], js: []});
 }));
 
-test('file server: the Logic export of the page module is the page logic, else the _aux companion, never both', () => folder(async root => {
+// Mirror of test_the_page_class_names_its_automatic_javascript_file in tests/test_page_resources.py.
+// The JavaScript `Page` says `{page}_aux`: the page file `foo.js` is the page on the server.
+test('file server: the page class names its automatic JavaScript file', () => folder(async root => {
+    const auto = value => jsPage().replace('    main(root)', `    static js_auto_requires = ${value};\n    main(root)`);
     await write(root, 'single.js', jsPage({logic: true}));
-    await write(root, 'nested/nested.js', jsPage({logic: true}));
-    await write(root, 'twice.js', jsPage({logic: true}));
-    await write(root, 'twice_aux.js', 'export class Logic {}\n');
+    await write(root, 'single_aux.js', 'export class Logic {}\n');
+    await write(root, 'nested/nested.js', jsPage());
+    await write(root, 'nested/nested_aux.js', 'export class Logic {}\n');
+    await write(root, 'bare.js', jsPage({logic: true}));
+    // A page class that names the page file: the page file goes to the browser.
+    await write(root, 'lesson.js', auto('"{page}"'));
+    await write(root, 'lesson_aux.js', 'export class Logic {}\n');
+    await write(root, 'none.js', auto('""'));
+    await write(root, 'none_aux.js');
+    await write(root, 'two.js', auto('"{page},{page}_aux"'));
+    await write(root, 'number.js', auto('1'));
     const server = new GramlotFileServer(root);
-    assert.deepEqual(await resolved(server, 'single'), {css: [], js: [{url: '/single.js', group: null}]});
-    assert.deepEqual(await resolved(server, 'nested'), {css: [], js: [{url: '/nested/nested.js', group: null}]});
-    await assert.rejects(server.openPage('/twice'), error => error.constructor === Error &&
-        error.message === 'Two logic modules for one page: /twice.js and /twice_aux.js');
+    assert.deepEqual(await resolved(server, 'single'), {css: [], js: [{url: '/single_aux.js', group: null}]});
+    assert.deepEqual(await resolved(server, 'nested'), {css: [], js: [{url: '/nested/nested_aux.js', group: null}]});
+    assert.deepEqual(await resolved(server, 'bare'), {css: [], js: []});
+    assert.deepEqual(await resolved(server, 'lesson'), {css: [], js: [{url: '/lesson.js', group: null}]});
+    assert.deepEqual(await resolved(server, 'none'), {css: [], js: []});
+    await assert.rejects(server.openPage('/two'), error => error instanceof InvalidResourceName &&
+        error.message === 'Page.js_auto_requires names one file');
+    await assert.rejects(server.openPage('/number'), error => error instanceof InvalidResourceName &&
+        error.message === 'Page.js_auto_requires must be a string');
     assert.equal(server.pages.size, 0);
     const opened = await server.openPage('/single', {prefix: '/app'});
-    assert.deepEqual(bootstrapArguments(opened.html).resources.js, [{url: '/app/single.js', group: null}]);
+    assert.deepEqual(bootstrapArguments(opened.html).resources.js, [{url: '/app/single_aux.js', group: null}]);
 }));
 
 test('bootstrap: the import map shares one runtime for page and component imports, with the mount prefix and the nonce', async () => {
@@ -237,21 +255,127 @@ test('bootstrap: the import map shares one runtime for page and component import
     }
 });
 
-test('file server: requires names need a GramlotServer with a resource system', () => folder(async root => {
-    await write(root, 'themed.js', jsPage({cssRequires: 'tema'}));
-    await write(root, 'logic.js', jsPage({jsRequires: 'calcoli'}));
-    await write(root, 'invalid.js', jsPage({cssRequires: '../tema'}));
+// Mirror of test_requires_are_files_beside_the_class_that_declares_them in tests/test_page_resources.py.
+// The server writes `module_url` on the page class that it loads. A class in another file that declares
+// requires says its file: `static module_url = import.meta.url`.
+test('file server: requires are files beside the class that declares them', () => folder(async root => {
+    const located = declaration => jsPage({...declaration, located: true});
+    await write(root, 'themed.js', located({cssRequires: 'tema, sub/extra', jsRequires: 'calcoli'}));
+    await write(root, 'themed.css');
+    await write(root, 'themed_aux.js');
+    await write(root, 'tema.css');
+    await write(root, 'sub/extra.css');
+    await write(root, 'calcoli.js');
+    await write(root, 'missing.js', located({jsRequires: 'calcoli, assente'}));
+    await write(root, 'unlocated.js', jsPage({jsRequires: 'calcoli'}));
+    const base = await write(root, 'lib/base.js', `import {Page} from ${JSON.stringify(PAGE_MODULE)};
+export class BasePage extends Page {
+    static js_requires = 'calcoli';
+    main(root) { root.div('ok'); }
+}
+`);
+    await write(root, 'unlocated_base.js', `import {BasePage} from ${JSON.stringify(pathToFileURL(base).href)};
+export class Page extends BasePage {}
+`);
+    await write(root, 'invalid.js', located({cssRequires: '../tema'}));
     await write(root, 'blank.js', jsPage({cssRequires: ' , '}));
     const server = new GramlotFileServer(root);
-    for (const path of ['/themed', '/logic']) {
-        await assert.rejects(server.openPage(path), error => error instanceof InvalidResourceName &&
-            error.message === 'requires need a GramlotServer with a resource system', path);
-    }
+    // The requires first, then the automatic files of the page.
+    assert.deepEqual(await resolved(server, 'themed'), {
+        css: ['/tema.css', '/sub/extra.css', '/themed.css'],
+        js: [{url: '/calcoli.js', group: 'calcoli'}, {url: '/themed_aux.js', group: null}]});
+    await assert.rejects(server.openPage('/missing'), error => error instanceof InvalidResourceName &&
+        error.message.startsWith('Page.js_requires: no file "assente.js" beside the module '));
+    // A page class with no line: its file is the page file.
+    assert.deepEqual(await resolved(server, 'unlocated'), {css: [], js: [{url: '/calcoli.js', group: 'calcoli'}]});
+    assert.equal((await server.resolvePage('/unlocated')).module_url, pathToFileURL(join(realpathSync(root), 'unlocated.js')).href);
+    // A class with its own line keeps it.
+    assert.equal((await server.resolvePage('/themed')).module_url, pathToFileURL(join(realpathSync(root), 'themed.js')).href);
+    await assert.rejects(server.openPage('/unlocated_base'), error => error instanceof InvalidResourceName &&
+        error.message === 'BasePage.js_requires: the class does not say its file; add "static module_url = import.meta.url"');
     await assert.rejects(server.openPage('/invalid'), /Invalid resource name/);
     assert.equal(server.pages.size, 0);
     const {pageId} = await server.openPage('/blank');
     assert.ok((await sourceText(server, pageId)).includes('ok'));
 }));
+
+// Mirror of test_requires_of_a_base_class_outside_the_pages_folder in tests/test_page_resources.py.
+// The URL has the name of the class in place of the name of the Python module (amendment 11.131).
+test('file server: requires of a base class outside the pages folder', async () => {
+    const outside = await mkdtemp(join(tmpdir(), 'gramlot-base-pages-'));
+    try {
+        await writeFile(join(outside, 'package.json'), '{"type":"module"}');
+        const base = await write(outside, 'trial_base_pages/index.js',
+            `import {Page} from ${JSON.stringify(PAGE_MODULE)};
+export class BasePage extends Page {
+    static module_url = import.meta.url;
+    static css_requires = 'base_style';
+    static js_requires = 'base_tools';
+}
+export class MiddlePage extends BasePage {
+    static module_url = import.meta.url;
+    static js_requires = 'middle_tools';
+}
+`);
+        for (const name of ['base_style.css', 'base_tools.js', 'middle_tools.js', 'private.js', 'private.css']) {
+            await write(outside, `trial_base_pages/${name}`, '/* file */');
+        }
+        // A second file with a class of the same name: its requires are an error.
+        const other = await write(outside, 'other/index.js',
+            `import {Page} from ${JSON.stringify(PAGE_MODULE)};
+export class BasePage extends Page {
+    static module_url = import.meta.url;
+    static js_requires = 'other_tools';
+}
+`);
+        await write(outside, 'other/other_tools.js');
+        await folder(async root => {
+            await write(root, 'child.js',
+                `import {MiddlePage} from ${JSON.stringify(pathToFileURL(base).href)};
+export class Page extends MiddlePage {
+    static module_url = import.meta.url;
+    static js_requires = 'own_tools';
+    main(root) { root.div('ok'); }
+}
+`);
+            await write(root, 'own_tools.js');
+            await write(root, 'child_aux.js');
+            await write(root, 'twin.js',
+                `import {BasePage} from ${JSON.stringify(pathToFileURL(other).href)};
+export class Page extends BasePage { main(root) { root.div('ok'); } }
+`);
+            const server = new GramlotFileServer(root);
+            const real = join(realpathSync(outside), 'trial_base_pages');
+            // No page of the class was opened: the server does not know the class.
+            assert.equal(await server.companionFile('/gramlot/requires/BasePage/base_tools.js'), null);
+            // From the base class to the page class; the automatic file of the page is last.
+            assert.deepEqual(await resolved(server, 'child'), {
+                css: ['/gramlot/requires/BasePage/base_style.css'],
+                js: [{url: '/gramlot/requires/BasePage/base_tools.js', group: 'base_tools'},
+                    {url: '/gramlot/requires/MiddlePage/middle_tools.js', group: 'middle_tools'},
+                    {url: '/own_tools.js', group: 'own_tools'},
+                    {url: '/child_aux.js', group: null}]});
+            assert.equal(await server.companionFile('/gramlot/requires/BasePage/base_tools.js'), join(real, 'base_tools.js'));
+            assert.equal(await server.companionFile('/gramlot/requires/BasePage/base_style.css'), join(real, 'base_style.css'));
+            assert.equal(await server.companionFile('/gramlot/requires/MiddlePage/middle_tools.js'), join(real, 'middle_tools.js'));
+            // Only a declared name of the class is served: no other file beside the class, no other class.
+            for (const path of ['/gramlot/requires/BasePage/private.js', '/gramlot/requires/BasePage/private.css',
+                '/gramlot/requires/BasePage/base_tools.css', '/gramlot/requires/BasePage/index.js',
+                '/gramlot/requires/BasePage/middle_tools.js', '/gramlot/requires/MiddlePage/base_tools.js',
+                '/gramlot/requires/BasePage/../trial_base_pages/base_tools.js', '/gramlot/requires/Page/own_tools.js',
+                '/gramlot/requires/NotOpened/base_tools.js', '/gramlot/requires/BasePage', '/gramlot/requires/']) {
+                assert.equal(await server.companionFile(path), null, path);
+            }
+            const opened = await server.openPage('/child', {prefix: '/app'});
+            assert.deepEqual(bootstrapArguments(opened.html).resources.js[0],
+                {url: '/app/gramlot/requires/BasePage/base_tools.js', group: 'base_tools'});
+            await assert.rejects(server.openPage('/twin'), error => error instanceof InvalidResourceName &&
+                error.message === 'BasePage.js_requires: two classes named BasePage declare requires');
+        });
+    } finally {
+        await rm(outside, {recursive: true, force: true});
+    }
+});
 
 test('file server: a repeated URL loads once, in its last position', () => folder(async root => {
     await write(root, 'index.js', jsPage({css: ['/index.css', '/themes/a.css', '/themes/b.css', '/themes/a.css']}));
@@ -319,22 +443,26 @@ test('neutral server: the contract, C03 before registration, capacity, expiry an
     assert.equal(await mainCode('one'), 'page_expired');
 });
 
+// The two file servers have the same rules for the requires (files beside the class that declares them) and
+// for the automatic file. The Python pages of this test name foo_aux.js, as the JavaScript `Page` does.
 test('Python and JavaScript give the same parser outcomes, descriptors, links and load order', () => folder(async root => {
     const pages = {
         'area/invoices': {css: ['/themes/base.css', 'theme.css', '/themes/base.css']},
         orders: {css: ['//cdn.example.org/a.css', 'https://cdn.example.org/lib.css', './local.css']},
-        themed: {cssRequires: 'tema'},
+        themed: {cssRequires: 'tema', jsRequires: 'sub/calcoli', located: true},
         index: {},
     };
     for (const [path, declaration] of Object.entries(pages)) {
         const name = path.split('/').at(-1);
         const base = path === 'orders' ? `orders/${name}` : path;
-        // Python lists foo.js beside a Python page without reading its exports; the JS server lists a page
-        // module only when it exports Logic: it exports Logic, so both lists are equal.
-        await write(root, `${base}.js`, jsPage({...declaration, logic: true}));
+        // The two pages of one name share foo_aux.js (amendment 11.129).
+        await write(root, `${base}.js`, jsPage(declaration));
         await write(root, `${base}.py`, pyPage(declaration));
+        await write(root, `${base}_aux.js`, 'export class Logic {}\n');
     }
-    for (const companion of ['area/invoices.css', 'orders/orders.css', 'index.css']) await write(root, companion);
+    for (const companion of ['area/invoices.css', 'orders/orders.css', 'index.css', 'tema.css', 'sub/calcoli.js']) {
+        await write(root, companion);
+    }
     const inputs = ['', ' , ,', ' business ,gui,, business,\tgui_2 ', 'a/b,a-b', ' theme　, gui\u0085', '..',
         'a/../b', 'a b', 'à', '﻿theme', 'a.css', 'print:media', 'a//b'];
     const orders = [
@@ -376,10 +504,11 @@ print(json.dumps({
     for (const resources of orders) javascript.orders.push(await outcome(() => loadOrder(resources)));
     assert.deepEqual(javascript, python);
     assert.deepEqual(javascript.descriptors[0], {css: ['/themes/base.css', 'theme.css', '/themes/base.css',
-        '/area/invoices.css'], js: [{url: '/area/invoices.js', group: null}]});
+        '/area/invoices.css'], js: [{url: '/area/invoices_aux.js', group: null}]});
     assert.deepEqual(javascript.links[0], ['/app/themes/gramlot-base/theme.css', 'theme.css', '/app/themes/base.css',
         '/app/area/invoices.css']);
-    assert.deepEqual(javascript.descriptors[2], ['InvalidResourceName', 'requires need a GramlotServer with a resource system']);
+    assert.deepEqual(javascript.descriptors[2], {css: ['/tema.css'],
+        js: [{url: '/sub/calcoli.js', group: 'sub/calcoli'}, {url: '/themed_aux.js', group: null}]});
 }));
 
 test('Python and JavaScript write the same bootstrap HTML, page ID and nonce aside (S07, decision 1)', async () => {

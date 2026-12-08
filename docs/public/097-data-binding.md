@@ -10,8 +10,8 @@ the lifecycle of a branch. Page structure is in [Writing pages](095-writing-page
 calls to the server are in [Calling the server](098-server-calls.md) and
 [Remote content and lazy Data](099-remote-content.md).
 
-The Binding and Controllers families of the gallery of
-[gramlot-examples](https://gramlot-examples.readthedocs.io/en/latest/) show each
+The folders **Data and bindings** and **Logic, actions and events** of the
+[gallery](https://gallery-py.gramlot.dev/) show each
 section in Python and JavaScript.
 
 <a id="gc-095-040"></a>
@@ -107,7 +107,7 @@ above.
 | Situation | Use |
 | --- | --- |
 | Local interface preference, such as a preview color or selected tab | `default` for `value`, or `default_<attribute>` on its bound declaration. Defaults fill missing/null Data only. |
-| Sample dataset accompanying `foo.py` or `foo.js` | `foo_data.tytx`: a serialized Data Bag loaded by the host before rendering. |
+| Sample dataset in a file beside the page | The page reads the file in `main` and writes each node with `dataSetter`. The framework does not load the file. See [start data of a page](095-writing-pages.md#gc-095-155). |
 | Data computed by the server | An endpoint, `dataRpc`, or `dataRemote`, depending on when it is needed. |
 | A Source fragment explicitly installs a Data value | `dataSetter`; its declaration is consumed after writing. |
 
@@ -306,27 +306,20 @@ function round(x) { return Math.round(x * 100) / 100; }   // private to the file
 ```
 
 ```javascript
-// orders.js: the page module, with the page's name. The JavaScript page uses Page and
-// Logic; the Python page orders.py beside it takes Logic only.
-import {Page as BasePage} from '@gramlot/gramlot/page';
-
-export class Page extends BasePage {
-    main(root) { root.dataFormula({result_path: '.total', func: 'add', a: '^.a', b: '^.b'}); }
-}
-
+// The automatic JavaScript file of the page: orders.js beside the Python page orders.py,
+// orders_aux.js beside the JavaScript page orders.js.
 export class Logic {
     add(kwargs) { return kwargs.a + kwargs.b; }
     reset(node, kwargs) { this.page.logic.business.discount(kwargs); }
 }
 ```
 
-- The page logic is the `Logic` export of the page module: `orders.js` for the
-  JavaScript page, and `orders.js` beside `orders.py` for the Python page, whose
-  `Page` export stays unused. A separate companion `orders_aux.js` that exports
-  `Logic` is also accepted; a page with both raises an error. Use the companion when
-  the JavaScript `Page` imports server-only modules: the page module is imported by
-  the browser too, so all its imports must resolve there. A page module without
-  `Logic`, also beside a Python page, gives no logic methods: write `Logic` only when
+- The page logic is the `Logic` export of the automatic JavaScript file of the
+  page: `orders.js` beside `orders.py` for a Python page, `orders_aux.js` beside
+  `orders.js` for a JavaScript page. The page class names the file in
+  `js_auto_requires`
+  ([Classes and server adapters](090-classes-and-hosts.md#gc-090-030)). A file
+  without `Logic` gives no logic methods: write `Logic` only when
   the page has methods. A misspelt export (`logic`) is not an error at load; it shows
   when a `func="..."` looks for its method, and the error names the method and the
   resources of the group.
@@ -353,10 +346,10 @@ the methods.
 Named logic works under a Content Security Policy without `'unsafe-eval'`.
 [Classes and server adapters](090-classes-and-hosts.md#gc-090-030) describes
 resource lookup and file layout. With `GramlotFileServer`, which the current
-adapters and the gallery use, only the page logic exists (the `Logic` of `foo.js`,
-or `foo_aux.js`), and its methods are the root group: `func='add'`. A dotted name
-such as `business.discount` needs a `js_requires` group, that is a `GramlotServer`
-with a resource system, which comes with genro-kajenn. Gallery lesson: *Named
+adapters and the gallery use, the page logic is the `Logic` of the
+automatic JavaScript file, and its methods are the root group: `func='add'`. A dotted name
+such as `business.discount` needs a `js_requires` group: the file `business.js`
+beside the class that declares the name. Gallery lesson: *Named
 logic*.
 
 The same method name registered twice in the same group: the last registration
@@ -752,10 +745,10 @@ Intended differences:
 - R3: a Gramlot button calls `stopPropagation` but not `preventDefault`, and gets
   `type="button"` when the author wrote none. Legacy called both and set no
   type (section 075).
-- `css_requires` and `js_requires` need a `GramlotServer` with a resource system,
-  which comes with genro-kajenn, part of Genro, the framework that succeeds GenroPy
-  (built on Kajenn, Gramlot and Asqueel); `GramlotFileServer` and the current
-  adapters raise an error for any name. When the same method name is registered
+- `css_requires` and `js_requires` name files beside the class that declares them.
+  There are no resource levels: they come with genro-kajenn, part of Genro, the
+  framework that succeeds GenroPy (built on Kajenn, Gramlot and Asqueel). A name
+  with no file is an error. When the same method name is registered
   twice in a group, the last registration wins.
 - `data(...)` is not a declaration: `root.data(...)` raises an error naming
   `dataSetter` and `html_data`; on other nodes `data` is the Data Bag property. The
@@ -957,3 +950,114 @@ responses page-local. `ChatPageStore.conversation_messages(chat_id)` selects the
 authoritative message Bag and `conversation_authors()` supplies the user and
 responder labels. Serialize processing in the shared store's lock. Reset semantics
 and application authorization remain the application's responsibility.
+
+
+<a id="gc-095-175"></a>
+
+## 175 · Data of another page: `dataSubscriber`, `publish_paths` and `copy_paths`
+
+A page can receive the changes of a Data path of another page of its family: its
+parent page or one of its child pages. The changes go through the frame connection
+of [Writing pages §115](095-writing-pages.md#gc-095-115). No server and no WebSocket
+are necessary. `dataBinder` (§160) is a different element: it binds a branch to a store.
+
+### The element `dataSubscriber`
+
+`dataSubscriber` writes in `destination_path` the value and the attributes of the
+path `ext_path` of another page. The changes go one way: from the other page to
+this page.
+
+```python
+pane.dataSubscriber(".labels", "shared.labels", parent=True)
+pane.dataSubscriber(".record", "form.record", iframe="detail")
+pane.dataSubscriber(".any", "shared.any", iframe="*")
+pane.dataSubscriber(".one", "shared.one", pageId=child_page_id)
+```
+
+```javascript
+pane.dataSubscriber({destination_path: '.labels', ext_path: 'shared.labels', parent: true});
+pane.dataSubscriber({destination_path: '.record', ext_path: 'form.record', iframe: 'detail'});
+pane.dataSubscriber({destination_path: '.any', ext_path: 'shared.any', iframe: '*'});
+pane.dataSubscriber({destination_path: '.one', ext_path: 'shared.one', pageId: childPageId});
+```
+
+One attribute names the other page. An element without one of them is an error.
+
+| Attribute | Page |
+| --- | --- |
+| `parent=True` | The parent page: the page of the frame parent or of the opener. |
+| `iframe="detail"` | The page in the iframe with that HTML id. JavaScript code can give the Source node of the iframe. |
+| `iframe="*"` | Each child page. |
+| `pageId` | The child page with that page id. |
+
+The two paths have different rules:
+
+- `ext_path` is a literal absolute path of the Data of the other page. A relative
+  path, an attribute suffix (`?name`) and a `#` reference are errors.
+- `destination_path` is a path of the Data of this page. It can be relative to the
+  `datapath` of the node. An attribute suffix is an error.
+
+The page receives the current value of `ext_path` when the two pages connect. A
+path with no value sends nothing until its first value. An element made after the
+connection receives the current value too. A change below `ext_path` goes to the
+same relative path below `destination_path`. A deletion removes the node.
+
+### `publish_paths` and `copy_paths` of an iframe
+
+The parent page can name the paths that the page in an iframe receives. Two
+attributes of `iframe` do this:
+
+- `publish_paths`: the parent page sends the changes of these paths. The page in
+  the iframe writes nothing: its subscribers of `ext_data_change` receive the records.
+- `copy_paths`: the parent page sends the changes of these paths. The page in the
+  iframe writes each change at the same path of its Data. It needs no declaration.
+
+```python
+pane.iframe(src="/detail/", id="detail",
+            publish_paths="shared.a, shared.b", copy_paths="app.settings")
+```
+
+```javascript
+pane.iframe({src: '/detail/', id: 'detail',
+             publish_paths: 'shared.a, shared.b', copy_paths: 'app.settings'});
+```
+
+Each value is one string of literal absolute paths, separated by commas. A list
+is an error. Gramlot reads the two attributes when the page in the iframe connects.
+They are not attributes of the HTML element. When a component opens the page of an
+iframe in a browser window, that window receives the paths of the iframe.
+
+### The record and the topic `ext_data_change`
+
+Each change is one publication of the topic `ext_data_change`. Its payload is the
+record of the change:
+
+| Field | Value |
+| --- | --- |
+| `path` | The path of the change in the page that sends it. |
+| `evt` | `ins`, `upd_value`, `upd_value_attr`, `upd_attrs` or `del`. |
+| `value` | The value of the node. |
+| `attr` | The attributes of the node. |
+| `index` | The position of the node when the change gives it, otherwise `null`. |
+
+A page can subscribe to the topic. The subscriber receives the record, and reads
+the page that sent it in `metadata.pageId`. Gramlot writes the record in the Data
+before the subscribers run.
+
+```javascript
+gramlot.subscribe('ext_data_change', (record, metadata) => {
+    console.log(metadata.pageId, record.path, record.evt, record.value);
+});
+```
+
+These rules apply to each record:
+
+- One change gives one record for each page, also when the page receives more than
+  one path that contains the change. The record has the outermost of these paths,
+  or the path of the change below it.
+- A record of a path above an `ext_path` or above a copy path has the whole branch.
+  The page writes the part at its own path. When the branch has no value at that
+  path, the page removes its local value.
+- A change that a page receives from another page does not go back to that page.
+- `dataSubscriber` and `copy_paths` need pages of the same origin.
+- Values travel as TYTX text.

@@ -68,6 +68,15 @@ function browser(html, url) {
     return {window, beacons};
 }
 
+/**
+ * In a browser `window.gramlot` is the global `gramlot` of the JS files. Node imports the files of a test with
+ * its own global object: give that object the `gramlot` of the jsdom `window` while `run` works.
+ */
+async function withGlobalGramlot(window, run) {
+    Object.defineProperty(globalThis, 'gramlot', {get: () => window.gramlot, configurable: true});
+    try { return await run(); } finally { delete globalThis.gramlot; }
+}
+
 /** The argument the server writes into `new PageBootstrap(…)`. */
 function bootstrapArguments(html) {
     const match = html.match(/import \{PageBootstrap\} from "[^"]*";await new PageBootstrap\((.*)\)\.run\(\);<\/script>/s);
@@ -81,8 +90,9 @@ async function withFetch(wire, run, onMain = () => {}) {
     const requests = [];
     globalThis.fetch = async (url, options) => {
         requests.push(url);
-        onMain(url);
-        const {id, contentType} = fromTytx(options.body);
+        const request = fromTytx(options.body);
+        onMain(url, request);
+        const {id, contentType} = request;
         return {ok: true, status: 200, text: async () => toTytx({id, contentType, value: wire})};
     };
     try { return await run(requests); } finally { globalThis.fetch = original; }
@@ -116,7 +126,10 @@ test('D9: PageBootstrap writes each CSS link once, in received order; the server
     // The base theme of the server comes first.
     assert.deepEqual(links(window.document), [`${root}/themes/gramlot-base/theme.css`, `${root}/themes/b.css`,
         `${root}/themes/a.css`, 'theme.css', `${root}/index.css`]);
-    assert.equal(window.document.head.querySelectorAll('link').length, 5);
+    assert.equal(window.document.head.querySelectorAll('link[rel="stylesheet"]').length, 5);
+    // The JS files are fetched early and run later, in order.
+    assert.deepEqual([...window.document.head.querySelectorAll('link[rel="modulepreload"]')].map(link => link.getAttribute('href')),
+        [`${root}/index_aux.js`]);
     assert.equal(app.state, 'started');
     assert.equal(window.gramlot, app);
     assert.equal(window.document.getElementById('ok').textContent, 'ok');
@@ -227,6 +240,76 @@ test('the companion is registered before start(), and two pages are isolated', (
     assert.equal(two.logic.conta(), 1);
     one.dispose();
     two.dispose();
+}));
+
+test('a JS file is free code: it finds gramlot and adds its methods with addProxy', () => folder(async root => {
+    await write(root, 'base.js', `gramlot.addProxy('foo', {calcola(node, kwargs) { return ['base', this === gramlot.foo, kwargs.a]; },
+        resta() { return 'kept'; }, totals: {somma(node, kwargs) { return kwargs.a + kwargs.b; }}});
+gramlot.addProxy('old', {gone() {}});
+gramlot.addProxy('logic', {salva(node, kwargs) { return ['salva', this === gramlot.logic, this.page === gramlot]; }, vecchio() {}});
+`);
+    await write(root, 'page.js', `gramlot.addProxy('foo', {calcola(node, kwargs) { return ['page', this === gramlot.foo, kwargs.a]; }});
+gramlot.clearProxy('old');
+gramlot.addProxy('old', {fresh() { return 'fresh'; }});
+export class Logic { vecchio() { return 'Logic export'; } }
+`);
+    const {window} = browser(EMPTY_PAGE, pathToFileURL(`${root}/index`).href);
+    const resources = {css: [], js: [{url: 'base.js', group: 'base'}, {url: 'page.js', group: null}]};
+    const app = await withGlobalGramlot(window, () => withFetch(emptyWire(), () =>
+        new PageBootstrap({config: CONFIG, resources, document: window.document}).run()));
+    globalThis.gramlot = app;
+    const node = {nodeTag: 'button', label: 'probe'};
+    const call = (name, kwargs) => { const {group, method} = app.src.logicRegistry.resolve(name, node); return method.call(group, node, kwargs); };
+    // The second addProxy replaces the method with the same name and keeps the others.
+    assert.deepEqual(call('gramlot.foo.calcola', {a: 1}), ['page', true, 1]);
+    assert.equal(call('gramlot.foo.resta'), 'kept');
+    assert.equal(call('gramlot.foo.totals.somma', {a: 1, b: 2}), 3);
+    // clearProxy and then addProxy replace the proxy completely.
+    assert.deepEqual(Object.keys(app.old), ['fresh']);
+    // The short name is the method of the page logic; the long form names the same method.
+    assert.deepEqual(call('salva'), ['salva', true, true]);
+    assert.deepEqual(call('gramlot.logic.salva'), ['salva', true, true]);
+    // The Logic export of a file is registered after the code of every file.
+    assert.equal(call('vecchio'), 'Logic export');
+    for (const [name, message] of [
+        ['gramlot.missing.calcola', /button 'probe': 'gramlot\.missing\.calcola' not found: gramlot has no proxy 'missing' that addProxy created/],
+        ['gramlot.dom.getDomNode', /gramlot has no proxy 'dom' that addProxy created/],
+        ['gramlot.foo', /the path names no method/],
+        ['gramlot.foo.altro', /the proxy has no method 'altro'/],
+        ['gramlot.foo.totals', /the proxy has no method 'totals'/],
+        ['gramlot.foo.resta.x', /'resta' is not an object of the proxy/],
+        ['gramlot.foo.toString', /the proxy has no method 'toString'/],
+    ]) assert.throws(() => call(name), message, name);
+    // The proxies and the other members of the framework are protected.
+    for (const name of ['src', 'rpc', 'dom', 'utl', 'dvc', 'data', 'publish', 'addProxy', 'pageId']) {
+        assert.throws(() => app.addProxy(name, {}), new RegExp(`gramlot\\.addProxy: '${name}' is a member of gramlot, not a proxy that addProxy created`));
+        assert.throws(() => app.clearProxy(name), new RegExp(`gramlot\\.clearProxy: '${name}' is a member of gramlot`));
+    }
+    assert.throws(() => app.addProxy('a.b', {}), /invalid proxy name "a\.b"/);
+    assert.throws(() => app.addProxy('bar', null), /the second argument is an object/);
+    assert.throws(() => app.addProxy('logic', {page() {}}), /a logic method cannot be named 'page'/);
+    assert.throws(() => app.addProxy('logic', {valore: 1}), /the member 'valore' of the proxy 'logic' is not a method/);
+    // A proxy that does not exist has nothing to remove.
+    app.clearProxy('nothing');
+    // clearProxy('logic') removes the methods of the page logic and keeps its groups.
+    assert.deepEqual(Object.keys(app.logic).sort(), ['base', 'salva', 'vecchio']);
+    app.clearProxy('logic');
+    assert.deepEqual(Object.keys(app.logic), ['base']);
+    assert.throws(() => call('salva'), /named logic 'salva' not found/);
+    app.dispose();
+    delete globalThis.gramlot;
+}));
+
+test('a JS file that fails removes window.gramlot and closes the page', () => folder(async root => {
+    await write(root, 'bad.js', `gramlot.addProxy('dom', {});\n`);
+    const {window, beacons} = browser(EMPTY_PAGE, pathToFileURL(`${root}/index`).href);
+    await withGlobalGramlot(window, () => withFetch(emptyWire(), async requests => {
+        await assert.rejects(new PageBootstrap({config: CONFIG, resources: {css: [], js: [{url: 'bad.js', group: null}]},
+            document: window.document}).run(), /bad\.js: import failed: gramlot\.addProxy: 'dom' is a member of gramlot/);
+        assert.deepEqual(requests, [], 'no main request');
+    }));
+    assert.equal(window.gramlot, undefined);
+    assert.equal(beacons.length, 1);
 }));
 
 test('a page closed during the imports mounts nothing and sends the close beacon', () => folder(async root => {
@@ -440,7 +523,7 @@ export class Page extends Base {
     const opened = await server.openPage('/', {prefix: root});
     const args = bootstrapArguments(opened.html);
     assert.deepEqual(args.resources.collections.map(record => record.name).sort(),
-        ['audio', 'charts', 'chat', 'drawing', 'editors', 'grid', 'grouplets', 'inputs', 'layout', 'tree', 'uploads']);
+        ['audio', 'catalog', 'charts', 'chat', 'drawing', 'editors', 'grid', 'grouplets', 'inputs', 'layout', 'tree', 'uploads']);
     // An import of any record fails: the URLs name missing files.
     args.resources.collections = args.resources.collections.map(record =>
         ({...record, url: pathToFileURL(`${root}/missing/${record.name}.js`).href}));
@@ -455,3 +538,14 @@ export class Page extends Base {
         app.dispose();
     });
 }));
+
+test('only the wrapper selection reaches the main Source from the page URL', async () => {
+    for (const [query, params] of [['?other=x', {}], ['?wrapper=data%2Cgallery&other=x#intro', {wrapper: 'data,gallery'}]]) {
+        const {window} = browser(EMPTY_PAGE, 'https://example.org/' + query);
+        const calls = [];
+        await withFetch(emptyWire(), () => new PageBootstrap({config: CONFIG, resources: {css: [], js: []}, document: window.document}).run(),
+            (_, request) => calls.push([request.name, {...request.params}]));
+        assert.deepEqual(calls, [['main', params]]);
+        window.close();
+    }
+});

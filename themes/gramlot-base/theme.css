@@ -36,34 +36,54 @@
     --gramlot-error: #b13d48;
     --gramlot-error-background: #fceef0;
 
-    --gramlot-button-height: 24px;
-    --gramlot-button-padding: 2px 8px;
+    --gramlot-button-height: 20px;
+    --gramlot-button-padding: 1px 7px;
+    --gramlot-button-gap: 4px;
+    --gramlot-button-border: 0;
     --gramlot-button-background: color-mix(in srgb, var(--gramlot-surface) 84%, var(--gramlot-ink));
     --gramlot-button-hover: color-mix(in srgb, var(--gramlot-surface) 74%, var(--gramlot-ink));
-    --gramlot-button-icon-size: 24px;
-    --gramlot-button-icon-padding: 5px;
-    --gramlot-field-height: 2.75rem;
-    --gramlot-field-padding: .55rem .75rem;
-    --gramlot-field-font-size: .875rem;
+    --gramlot-button-icon-size: 14px;
+    --gramlot-button-icon-padding: 3px;
+    --gramlot-toolbar-gap: 3px;
+    --gramlot-tab-hover-background: color-mix(in srgb, var(--gramlot-selected) 70%, var(--gramlot-surface));
+    --gramlot-tab-height: 22px;
+    --gramlot-tab-padding: 1px 7px;
+    --gramlot-tab-strip-padding: 2px 3px;
+    --gramlot-tab-gap: 2px;
+    --gramlot-tab-radius: 5px;
+    --gramlot-search-width: 240px;
+    --gramlot-search-height: 22px;
+    --gramlot-search-font-size: 13px;
+    --gramlot-field-height: 20px;
+    --gramlot-field-padding: 1px 6px;
+    --gramlot-field-font-size: 13px;
+    --gramlot-field-line-height: min(1.2em, calc(var(--gramlot-field-height) - 2px));
+    --gramlot-field-radius: var(--gramlot-radius-sm);
     --gramlot-field-background: var(--gramlot-surface);
     --gramlot-choice-background: color-mix(in srgb, var(--gramlot-surface) 89%, var(--gramlot-ink));
     --gramlot-choice-border-width: 0px;
     --gramlot-field-readonly-background: var(--gramlot-surface-subtle);
     --gramlot-label-size: 1em;
+    --gramlot-label-gap: 3px;
+    --gramlot-tree-row-height: 23px;
+    --gramlot-grid-row-height: 22px;
+    --gramlot-grid-header-height: 24px;
+    --gramlot-grid-group-height: 21px;
+    --gramlot-grid-cell-padding: 2px 6px;
     --gramlot-font-ui: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     --gramlot-font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --gramlot-editor-keyword: light-dark(#754052, #d5a7bc);
     --gramlot-editor-string: light-dark(#35634d, #a7c5ac);
     --gramlot-editor-number: light-dark(#80552d, #d6b58e);
     --gramlot-editor-function: light-dark(#365f87, #a5bfdc);
-    --gramlot-space-1: 0.25rem;
-    --gramlot-space-2: 0.5rem;
-    --gramlot-space-3: 0.75rem;
-    --gramlot-space-4: 1rem;
-    --gramlot-space-6: 1.5rem;
-    --gramlot-space-8: 2rem;
-    --gramlot-space-12: 3rem;
-    --gramlot-radius-sm: 0.375rem;
+    --gramlot-space-1: 3px;
+    --gramlot-space-2: 6px;
+    --gramlot-space-3: 9px;
+    --gramlot-space-4: 12px;
+    --gramlot-space-6: 18px;
+    --gramlot-space-8: 24px;
+    --gramlot-space-12: 36px;
+    --gramlot-radius-sm: 4px;
     --gramlot-radius: 0.5rem;
     --gramlot-radius-lg: 0.75rem;
     --gramlot-shadow: 0 1px 2px rgb(24 35 51 / 5%), 0 8px 24px rgb(24 35 51 / 5%);
@@ -125,7 +145,7 @@
 }
 
 @layer gramlot.base {
-  html { font-size: 14px; scroll-behavior: smooth; }
+  html { font-size: 13px; scroll-behavior: smooth; }
   body {
     min-block-size: 100vh;
     background: var(--gramlot-background);
@@ -143,10 +163,24 @@
   :where(li + li) { margin-block-start: 0.25rem; }
   :where(a) { color: var(--gramlot-action); text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; }
   :where(a:hover) { color: var(--gramlot-action-hover); }
+  .gramlot-focus-ring {
+    --gramlot-focus-outline: var(--gramlot-focus-custom-outline, 2px solid var(--gramlot-focus-ring, Highlight));
+    --gramlot-focus-thin-outline: var(--gramlot-focus-custom-outline, 1px solid var(--gramlot-focus-ring, Highlight));
+  }
+  .gramlot-focus-editor:not([data-preset="custom"]) { display: none; }
+  .gramlot-focus-preview {
+    width: fit-content;
+    margin: 14px auto;
+    padding: 3px 14px;
+    background: var(--gramlot-surface);
+    color: var(--gramlot-ink);
+    outline: var(--gramlot-focus-outline, none);
+    outline-offset: var(--gramlot-focus-custom-offset, 1px);
+  }
   :where(a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
     textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible) {
-    outline: 2px solid var(--gramlot-focus-ring);
-    outline-offset: 2px;
+    outline: var(--gramlot-focus-outline,none);
+    outline-offset: var(--gramlot-focus-custom-offset,2px);
   }
   :where(code, kbd, samp, pre) { font-family: var(--gramlot-font-code); }
   :where(code, kbd) { border-radius: var(--gramlot-radius-sm); background: var(--gramlot-surface-subtle); padding: 0.1em 0.3em; font-size: 0.9em; }
@@ -171,14 +205,14 @@
     box-sizing: border-box;
     min-block-size: max(var(--gramlot-button-height), var(--gramlot-touch-target, 0px));
     min-inline-size: var(--gramlot-touch-target, 0px);
-    border: 0;
+    border: var(--gramlot-button-border);
     border-radius: var(--gramlot-radius-sm);
     background: var(--gramlot-button-background);
     color: var(--gramlot-button-color, var(--gramlot-ink));
     padding: var(--gramlot-button-padding);
     font: inherit;
     font-size: var(--gramlot-field-font-size);
-    line-height: 1.25;
+    line-height: var(--gramlot-field-line-height, 1.25);
     text-align: center;
     text-decoration: none;
     cursor: pointer;
@@ -189,14 +223,17 @@
   }
   :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button):active:not(:disabled) { filter: brightness(.9); }
   :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button):focus-visible {
-    outline: 1px solid var(--gramlot-focus-ring);
-    outline-offset: -1px;
+    outline: var(--gramlot-focus-outline,none);
+    outline-offset: var(--gramlot-focus-custom-offset,1px);
   }
   :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button):disabled { opacity: .55; cursor: not-allowed; }
-  :where(.button--secondary, button.secondary) { background: var(--gramlot-selected); color: var(--gramlot-action); }
-  :where(.button--secondary, button.secondary):hover:not(:disabled) { background: var(--gramlot-selected); color: var(--gramlot-action-hover); }
-  :where(.button--quiet, button.quiet) { background: transparent; color: var(--gramlot-action); }
-  :where(.button--quiet, button.quiet):hover:not(:disabled) { background: var(--gramlot-selected); color: var(--gramlot-action-hover); }
+  /* Paint the native control only. Command hosts style their inner control. */
+  :where(button, input, .button):where(.button--primary) { background: var(--gramlot-action); color: var(--gramlot-surface); border-color: transparent; }
+  :where(button, input, .button):where(.button--primary):hover:not(:disabled) { background: var(--gramlot-action-hover); }
+  :where(button, input, .button):where(.button--secondary, button.secondary) { background: var(--gramlot-selected); color: var(--gramlot-action); border-color: transparent; }
+  :where(button, input, .button):where(.button--secondary, button.secondary):hover:not(:disabled) { background: var(--gramlot-selected); color: var(--gramlot-action-hover); border-color: var(--gramlot-action); }
+  :where(button, input, .button):where(.button--quiet, button.quiet) { background: transparent; color: var(--gramlot-action); border: 0; }
+  :where(button, input, .button):where(.button--quiet, button.quiet):hover:not(:disabled) { background: var(--gramlot-selected); color: var(--gramlot-action-hover); }
   @media (forced-colors: active) {
     :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button) { border: 1px solid ButtonText; }
   }
@@ -209,21 +246,45 @@
     min-inline-size: 0;
     min-block-size: var(--gramlot-field-height);
     border: 1px solid var(--gramlot-border-control);
-    border-radius: var(--gramlot-radius-sm);
+    border-radius: var(--gramlot-field-radius);
     background: var(--gramlot-field-background);
     color: var(--gramlot-ink);
     padding: var(--gramlot-field-padding);
     font-size: var(--gramlot-field-font-size);
     line-height: var(--gramlot-field-line-height,1.5);
   }
+  :where(input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"])) {
+    block-size: var(--gramlot-field-height);
+  }
   :where(select) {
     background-color: var(--gramlot-choice-background);
     border-width: var(--gramlot-choice-border-width);
   }
-  :where(select):focus-visible { outline: 1px solid var(--gramlot-focus-ring); outline-offset: -1px; }
+  :where(select:not([multiple]):is(:not([size]), [size="1"])) {
+    appearance: none;
+    block-size: var(--gramlot-field-height);
+    padding-inline-end: 1.7em;
+    background-image:
+      linear-gradient(45deg, transparent 39%, currentColor 40% 60%, transparent 61%),
+      linear-gradient(135deg, transparent 39%, currentColor 40% 60%, transparent 61%);
+    background-size: .38em .38em;
+    background-position: right .95em center, right .65em center;
+    background-repeat: no-repeat;
+  }
+  :where(select:dir(rtl):not([multiple]):is(:not([size]), [size="1"])) {
+    background-position: left .65em center, left .95em center;
+  }
+  :where(select):focus-visible { outline: var(--gramlot-focus-thin-outline,none); outline-offset: var(--gramlot-focus-custom-offset,-1px); }
   :where(select).pointer-focus:focus { outline: none; }
   :where(select)[aria-invalid="true"], :where(select):user-invalid { background-color: var(--gramlot-error-background); }
-  @media (forced-colors: active) { :where(select) { border: 1px solid ButtonText; } }
+  @media (forced-colors: active) {
+    :where(select) {
+      appearance: auto;
+      background-image: none;
+      border: 1px solid ButtonText;
+      padding-inline-end: revert;
+    }
+  }
   :where(textarea) { min-block-size: 7rem; resize: vertical; }
   :where(input, textarea)::placeholder { color: var(--gramlot-text-secondary); opacity: 1; }
   :where(input, select, textarea):disabled { opacity: 0.6; cursor: not-allowed; }
@@ -232,7 +293,7 @@
   :where(input[type="checkbox"], input[type="radio"], input[type="range"], input[type="color"], progress) { accent-color: var(--gramlot-brand-blue); }
   :where(input[type="checkbox"], input[type="radio"]) { inline-size: 1.125rem; block-size: 1.125rem; margin: 0; vertical-align: -0.2em; cursor: pointer; }
   :where(input[type="range"]) { inline-size: 100%; cursor: pointer; }
-  :where(input[type="color"]) { min-inline-size: 3rem; min-block-size: 2.75rem; border: 1px solid var(--gramlot-border-control); border-radius: var(--gramlot-radius-sm); background: var(--gramlot-surface); cursor: pointer; }
+  :where(input[type="color"]) { min-inline-size: 3rem; min-block-size: var(--gramlot-field-height); border: 1px solid var(--gramlot-border-control); border-radius: var(--gramlot-field-radius); background: var(--gramlot-surface); cursor: pointer; }
   :where(input[type="file"]) { max-inline-size: 100%; color: var(--gramlot-text-secondary); font-size: 0.875rem; }
   :where(input[type="file"])::file-selector-button { margin-inline-end: 0.75rem; border: 1px solid var(--gramlot-border-control); border-radius: var(--gramlot-radius-sm); background: var(--gramlot-surface); color: var(--gramlot-ink); padding: 0.5rem 0.75rem; font: inherit; cursor: pointer; }
   :where(fieldset) { min-inline-size: 0; margin: 0 0 1rem; border: 1px solid var(--gramlot-border); border-radius: var(--gramlot-radius); padding: 1rem; }
@@ -301,12 +362,16 @@
   :root[data-gramlot-touch="on"] {--gramlot-drawer-reveal:1;--gramlot-touch-target:44px; --gramlot-field-height:44px; --gramlot-field-font-size:16px;
     --gramlot-field-padding:8px 10px; --gramlot-field-line-height:1.35;
     --gramlot-label-size:14px; --gramlot-label-gap:6px; --gramlot-space-2:10px;
-    --gramlot-calendar-width:322px; --gramlot-choice-toggle-width:44px;}
+    --gramlot-calendar-width:322px; --gramlot-choice-toggle-width:44px;
+    --gramlot-tree-row-height:44px; --gramlot-grid-row-height:44px; --gramlot-grid-header-height:44px;
+    --gramlot-button-icon-size:24px;}
   @media (pointer: coarse) {
     :root:not([data-gramlot-touch="off"]) {--gramlot-drawer-reveal:1;--gramlot-touch-target:44px; --gramlot-field-height:44px; --gramlot-field-font-size:16px;
     --gramlot-field-padding:8px 10px; --gramlot-field-line-height:1.35;
     --gramlot-label-size:14px; --gramlot-label-gap:6px; --gramlot-space-2:10px;
-    --gramlot-calendar-width:322px; --gramlot-choice-toggle-width:44px;}
+    --gramlot-calendar-width:322px; --gramlot-choice-toggle-width:44px;
+    --gramlot-tree-row-height:44px; --gramlot-grid-row-height:44px; --gramlot-grid-header-height:44px;
+    --gramlot-button-icon-size:24px;}
   }
   button, select, input:not([type=checkbox]):not([type=radio]), summary {
     min-block-size:var(--gramlot-touch-target, revert-layer);
@@ -336,44 +401,62 @@
     --gramlot-grid-row-hover-background: var(--gramlot-selected);
     --gramlot-grid-radius: var(--gramlot-radius-sm);
     --gramlot-grid-font-size: 1rem;
-    --gramlot-grid-line-height: 1.35;
+    --gramlot-grid-line-height: 1.25;
     --gramlot-grid-header-weight: 600;
-    --gramlot-grid-row-height: 32px;
-    --gramlot-grid-header-height: 32px;
-    --gramlot-grid-group-height: 24px;
-    --gramlot-grid-cell-padding: .3rem .65rem;
     --gramlot-grid-row-header-width: 44px;
     --gramlot-grid-column-min-width: 40px;
     --gramlot-grid-column-width: 10rem;
 }
 
 /* Chat controls reserve focus paint inside their measured composer regions. */
-.gramlot-chat-editor:focus-visible { outline:2px solid var(--gramlot-focus-ring);outline-offset:-2px; }
+.gramlot-chat-editor:focus-visible { outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px); }
 .gramlot-chat-send-icon { pointer-events:none;display:block;flex:none;width:16px;height:16px;background:currentColor;
   mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 19V5M5 12l7-7 7 7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
+/* Text search in navigation, catalogs and editor tools. */
+.gramlot-search-field {
+  display:flex;align-items:center;gap:5px;flex:none;min-width:0;box-sizing:border-box;
+  inline-size:var(--gramlot-search-width);max-inline-size:100%;
+  min-block-size:max(var(--gramlot-search-height),var(--gramlot-touch-target,0px));
+  padding-inline:8px 1px;border:1px solid var(--gramlot-border);border-radius:999px;
+  background:var(--gramlot-field-background);color:var(--gramlot-ink);
+  font-size:var(--gramlot-search-font-size);line-height:1.2;
+}
+.gramlot-search-field:hover,.gramlot-search-field:focus-within { border-color:var(--gramlot-border-control); }
+.gramlot-search-field:focus-within { outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px); }
+.gramlot-search-icon,.gramlot-search-clear::before {
+  display:block;flex:none;width:14px;height:14px;background:currentColor;
+  mask:center/contain no-repeat;pointer-events:none;
+}
+.gramlot-search-icon {
+  color:var(--gramlot-text-secondary);opacity:.6;
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M21 21L16 16M18 10A8 8 0 1 1 2 10A8 8 0 0 1 18 10'/%3E%3C/svg%3E");
+}
+.gramlot-search-field input[type=search] {
+  flex:1;width:100%;min-width:0;min-block-size:0;align-self:stretch;box-sizing:border-box;
+  appearance:none;margin:0;padding:0;border:0;border-radius:0;outline:none;
+  box-shadow:none;background:transparent;color:inherit;font:inherit;
+}
+.gramlot-search-field input::placeholder { color:var(--gramlot-text-secondary);opacity:.75; }
+.gramlot-search-field input::-webkit-search-cancel-button,
+.gramlot-search-field input::-webkit-search-decoration { -webkit-appearance:none; }
+.gramlot-search-field .gramlot-search-clear {
+  display:grid;place-items:center;flex:none;width:max(24px,var(--gramlot-touch-target,0px));
+  height:calc(max(var(--gramlot-search-height),var(--gramlot-touch-target,0px)) - 2px);min-height:0;
+  padding:0;margin:0;border:0;border-radius:50%;background:transparent;
+  color:var(--gramlot-text-secondary);box-shadow:none;cursor:pointer;
+}
+.gramlot-search-clear::before {
+  content:'';
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M6 6L18 18M18 6L6 18'/%3E%3C/svg%3E");
+}
+.gramlot-search-field .gramlot-search-clear:hover { color:var(--gramlot-ink);background:var(--gramlot-surface-subtle); }
+.gramlot-search-clear:focus-visible { outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-3px); }
+.gramlot-search-field input:placeholder-shown ~ .gramlot-search-clear,
+.gramlot-search-field .gramlot-search-clear[hidden] { display:none; }
+
 /* Reusable VisualEditor composition. */
 .visual-search-toolbar { flex:none;min-width:0;padding:2px 4px 3px;box-sizing:border-box; }
-.visual-search-field { display:flex;align-items:center;gap:4px;width:100%;min-width:0;box-sizing:border-box;
-  min-height:24px;padding:0 6px;border:1px solid transparent;
-  border-radius:999px;background:var(--gramlot-field-background,var(--gramlot-surface));color:var(--gramlot-ink); }
-.visual-search-field:focus-within { border-color:var(--gramlot-action);box-shadow:inset 0 0 0 1px var(--gramlot-action); }
-.visual-search-icon { flex:none;display:block;width:13px;height:13px;background:currentColor;opacity:.6;
-  mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='m15 15 6 6' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
-.visual-search-field input[type=search] { flex:1;width:100%;min-width:0;box-sizing:border-box;min-height:0;
-  margin:0;padding:1px 0;border:0;border-radius:0;outline:0;box-shadow:none;background:transparent;color:inherit;font:inherit; }
-.visual-search-field input[type=search]:focus,
-.visual-search-field input[type=search]:focus-visible { outline:none;box-shadow:none;background:transparent; }
-.visual-search-field input[type=search]::-webkit-search-cancel-button,
-.visual-search-field input[type=search]::-webkit-search-decoration { -webkit-appearance:none; }
-.visual-search-field .visual-search-clear { display:grid;place-items:center;flex:none;width:20px;min-width:20px;height:20px;min-height:20px;
-  padding:0;margin:0;border:0;border-radius:50%;background:transparent;color:inherit;box-shadow:none;cursor:pointer; }
-.visual-search-clear::before { content:'';width:14px;height:14px;background:currentColor;opacity:.6;
-  mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M10 1a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M6 7.2L7.2 6L10 8.8L12.8 6L14 7.2L11.2 10L14 12.8L12.8 14L10 11.2L7.2 14L6 12.8L8.8 10z'/%3E%3C/svg%3E"); }
-.visual-search-clear:hover { background:var(--gramlot-selected); }
-.visual-search-clear:focus-visible { outline:2px solid var(--gramlot-action);outline-offset:1px; }
-.visual-search-clear[hidden] { display:none; }
-
 .visual-editor-fields {
   --gramlot-field-padding:1px 5px;
   --gramlot-formlet-gap:4px;
@@ -412,8 +495,8 @@
   padding:0 2px;border:0;border-left:1px solid var(--gramlot-border);border-radius:0;font:inherit;background:var(--gramlot-surface-subtle);color:var(--gramlot-ink); }
 .visual-editor-attribute-command { flex:none;margin-left:auto;width:22px;min-width:22px;height:23px;
   --gramlot-button-padding:0 5px;--gramlot-field-height:23px;
-  --gramlot-button-background:transparent;--gramlot-border-control:transparent; }
-.visual-editor-attribute-row input:focus-visible,.visual-editor-attribute-row select:focus-visible { outline:1px solid var(--gramlot-focus-ring);outline-offset:-1px; }
+  --gramlot-button-background:transparent;--gramlot-button-border:0;--gramlot-border-control:transparent; }
+.visual-editor-attribute-row input:focus-visible,.visual-editor-attribute-row select:focus-visible { outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px); }
 
 /* Tool density is local: authored widgets in the canvas retain their own sizing. */
 .visual-editor-sidebar,.visual-editor-popup,.visual-editor-fields,.visual-editor-chat,
@@ -451,7 +534,6 @@
 .visual-toolbar-divider { width:1px;height:16px;background:var(--gramlot-border);margin:0 3px; }
 .visual-editor-filename { font-size:12px;color:var(--gramlot-text-secondary);padding:0 4px;white-space:nowrap; }
 .visual-editor-sidebar,.visual-editor-chat { background:color-mix(in srgb,var(--gramlot-background) 65%,var(--gramlot-surface)); }
-.visual-editor-sidebar .visual-search-field { background:color-mix(in srgb,var(--gramlot-surface) 65%,transparent); }
 .visual-editor-workspace { background:var(--gramlot-surface); }
 .visual-editor-canvas { box-sizing:border-box;min-height:100%;padding:2px;display:flex;flex-direction:column; }
 .visual-editor-canvas > div { flex:1;min-height:180px;box-sizing:border-box;background:var(--gramlot-surface); }
@@ -514,3 +596,23 @@
 /* The layer of `_lockScreen` over the locked element of a `dataRpc` (legacy hiderLocked); the element is `inert`. */
 .gramlot-lock-layer { z-index:999; }
 .gramlot-waiting-message { text-align:center; font-size:2em; font-weight:600; color:var(--gramlot-text-secondary, #555555); }
+
+/* The signed density steps align with the centres of the slider thumb at both limits. */
+.gramlot-density { min-width:0; width:100%; }
+.gramlot-density-scale {
+  display:grid; grid-template-columns:repeat(8,minmax(0,1fr)) 0;
+  margin-inline:8px; color:var(--gramlot-text-secondary);
+  font-size:max(.85em,11px); font-variant-numeric:tabular-nums; line-height:1.55;
+}
+.gramlot-density-scale > span {
+  position:relative; width:1.8em; margin-inline-start:-.9em;
+  text-align:center; border-radius:4px; white-space:nowrap; margin-top:5px;
+}
+.gramlot-density-scale > span::before {
+  content:""; position:absolute; inset-block-start:-5px; inset-inline-start:50%;
+  height:3px; border-inline-start:1px solid currentColor;
+}
+.gramlot-density-scale > .selected {
+  background:var(--gramlot-selected); color:var(--gramlot-ink); font-weight:700;
+}
+.gramlot-density-scale > .selected::before { border-color:var(--gramlot-action); border-width:2px; }

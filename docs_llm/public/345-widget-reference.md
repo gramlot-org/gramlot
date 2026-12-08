@@ -132,7 +132,10 @@ Dialog and floatingPane share controls, geometry and state. Their movement, resi
 | `beforeClose` | `{"dtype":"T","nullable":true}` | dialog, floatingPane |
 | `width, height, left, top` | `{"binding":"twoWay","dtype":"T","nullable":true}` | dialog, floatingPane |
 | `minWidth, minHeight` | `{"binding":"read","dtype":"T","nullable":true}` | dialog, floatingPane |
+| `autoSize` | `{"binding":"read","default":false,"dtype":["B","T"]}` | dialog, floatingPane |
+| `windowRatio, parentRatio` | `{"binding":"read","default":null,"dtype":["R","L"],"nullable":true}` | dialog, floatingPane |
 | `movable, resizable, collapsible, titlebar` | `{"binding":"read","default":true,"dtype":"B"}` | floatingPane |
+| `constrainTo` | `{"annotation":{"kind":"any"},"binding":"read","default":null,"nullable":true}` | floatingPane |
 | `docked` | `{"binding":"twoWay","default":false,"dtype":"B"}` | floatingPane |
 | `detachable` | `{"binding":"read","default":false,"dtype":"B"}` | floatingPane |
 
@@ -614,7 +617,7 @@ Collection: inputs. Single-line text with label, validation and optional live up
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-textbox).
 
 
-**Data contract.** A nullable two-way string. Null displays as empty, while clearing an edited field writes an empty string.
+**Data contract.** A nullable two-way string. Null displays as empty, while clearing an edited field writes an empty string. Use `variant='search'` for a search field with a magnifier and a clear button.
 
 
 **Interaction and events.** Change commits the string. With `live=True`, input commits outside IME composition. There is no component-specific change callback.
@@ -632,6 +635,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["search"],"nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -838,6 +842,36 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 
 Child grammar: `''`; parent grammar: `None`.
 
+<a id="gc-345-660"></a>
+<a id="gc-345-multivalueeditor"></a>
+### `multiValueEditor`
+
+Collection: inputs. Edit the attributes of a Data node or the scalar entries of a flat Bag.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-multivalueeditor).
+
+
+**Data contract.** Set `storepath` to the Data address of a flat Bag (default `rowMode='values'`) or a node whose attributes you want to edit (`rowMode='attributes'`).
+
+
+**Interaction and events.** Each control writes to its property through a two-way binding. Adding or removing a property updates the same Data. External changes update the editor.
+
+
+**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.
+
+
+**Limits and lifecycle.** Use a letter or underscore followed by letters, digits, underscores or hyphens (ASCII). Prototype names, nested objects and lazy children are skipped. Specify `dtype` to preserve the type of an empty field. For a dialog with Cancel, edit a draft Bag and let the dialog apply it on acceptance.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `storepath` | `{"dtype":"T","required":true}` |
+| `rowMode` | `{"default":"values","dtype":"T","enum":["values","attributes"]}` |
+| `fields` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
+
+Child grammar: `*`; parent grammar: `None`.
+
 <a id="gc-345-045"></a>
 <a id="gc-345-colorpicker"></a>
 ### `colorpicker`
@@ -879,7 +913,7 @@ Collection: inputs. Search a closed set of local choices; Data stores the select
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-filteringselect).
 
 
-**Data contract.** A nullable string code resolves to a caption in local `values`. Search matches captions case-insensitively and identity lookup compares codes.
+**Data contract.** A nullable string code resolves to a caption in local `values`. Search matches captions case-insensitively and identity lookup compares codes. Use `variant='search'` for a search field with suggestions. Clearing it writes null.
 
 
 **Interaction and events.** Mouse or keyboard choice commits the code. Clearing commits null and Escape cancels the draft. There is no component-specific selection callback.
@@ -899,6 +933,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `values` | `{"binding":"read","default":"","dtype":"T"}` |
 | `separator` | `{"binding":"read","default":",","dtype":"T"}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["search"],"nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -1349,6 +1384,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state), [
 | Parameters | Contract |
 | --- | --- |
 | `action` | `{"dtype":"T","nullable":true}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["standard","primary","secondary","quiet"],"nullable":true}` |
 
 Child grammar: `*`; parent grammar: `None`.
 
@@ -1379,6 +1415,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Parameters | Contract |
 | --- | --- |
 | `action` | `{"dtype":"T","nullable":true}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["standard","primary","secondary","quiet"],"nullable":true}` |
 
 Child grammar: `*`; parent grammar: `None`.
 
@@ -1410,6 +1447,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state), [
 | --- | --- |
 | `action` | `{"dtype":"T","nullable":true}` |
 | `persist` | `{"default":false,"dtype":"B"}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["standard","primary","secondary","quiet"],"nullable":true}` |
 
 Child grammar: `*`; parent grammar: `None`.
 
@@ -1920,7 +1958,7 @@ Collection: layout. A modal window containing a framePane; remains modal when co
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-dialog).
 
 
-**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize.
+**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize. For a dialog, windowRatio or parentRatio requests a proportional size. With autoSize the ratio caps the fitted content. A manual resize suspends fitting and ratios until the next opening.
 
 
 **Interaction and events.** The window publishes opened and closed. A close request calls the optional beforeClose Logic with reason and waits for its boolean decision. A pending decision deduplicates close requests, and an obsolete decision cannot close a later window session. Escape requests closure through the same guard.
@@ -1948,7 +1986,7 @@ Collection: layout. A nonmodal window containing a framePane.
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-floatingpane).
 
 
-**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize.
+**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize. Use constrainTo with a nodeId or Source reference for local geometry. The parentRatio uses the container, windowRatio the viewport. With autoSize a ratio caps the fitted content. Resizing manually suspends automatic sizing until reopening.
 
 
 **Interaction and events.** The window publishes opened and closed. A close request calls the optional beforeClose Logic with reason and waits for its boolean decision. A pending decision deduplicates close requests, and an obsolete decision cannot close a later window session. Activating a floating window raises it above its peers.
@@ -2039,6 +2077,34 @@ Collection: tree. Shared contextual row actions for the tree presentation.
 | `state` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
 
 Child grammar: `button,dropDownButton`; parent grammar: `None`.
+
+<a id="gc-345-655"></a>
+<a id="gc-345-gramlotcatalog"></a>
+### `gramlotCatalog`
+
+Collection: catalog. Search the components and visual resources available on a page and preview a selection.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-gramlotcatalog).
+
+
+**Data contract.** Give each catalog its own datapath. selectedPage selects components or resources. Each tab owns a searchText, a store Bag and a two-way selectedPath relative to that Bag.
+
+
+**Interaction and events.** The toolbar selects one root (Gramlot, HTML or SVG). Search text persists across roots. The active root determines components.store and is reported in components.root. Expand a collection or search across unopened branches. Changing the selection through Data also displays the corresponding detail. A variant selector updates the existing live sample and the snippet. Default removes the variant override. Variants share one tree entry. Set draggable=True to offer component tags to a drop target.
+
+
+**Composition.** The two tabs compose standard trees, search fields and detail panels. Component names come from the active page and its HTML and SVG grammars. Resource names come from the theme and icon inventories.
+
+
+**Limits and lifecycle.** Only curated, self-contained fragments run live. Selecting another tag never executes its code. Appearance previews use a sandboxed frame and leave the host theme intact.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `draggable` | `{"default":false,"dtype":"B"}` |
+
+Child grammar: `*`; parent grammar: `None`.
 
 <a id="gc-345-335"></a>
 ## File uploads

@@ -4,7 +4,6 @@ import type {UploadTransfer} from './upload.js';
  *
  * @module
  */
-import type {Bag} from '@genrojs/bag';
 import type {GramlotBuilder} from '../builder/gramlot-builder.js';
 import type {Page} from './page.js';
 import type {Resources} from './resources.js';
@@ -122,9 +121,13 @@ export class GramlotServer {
     runtimeUrl: string;
     /** Shared optional Markdown module, alongside the runtime. */
     readonly markdownUrl: string;
+    /** Optional inspector module, alongside the runtime. */
+    readonly inspectorUrl: string;
     /** URL of the request envelopes. */
     rpcUrl: string;
     websocketUrl: string | null;
+    /** The object that gives the pages the API of the application (`storage`), or null. The server keeps a weak reference to it. */
+    application: {storage: unknown} | null;
     uploadUrl: string | null;
     /** URL of the page close endpoint. */
     closeUrl: string;
@@ -150,8 +153,6 @@ export class GramlotServer {
     constructor(options?: GramlotServerOptions);
     /** The Page class of `path`, or `PageNotFound`. */
     pageManifest(options?: {prefix?: string}): Promise<Record<string, unknown>>;
-    /** Optional initial Data Bag; null when the page has no companion. */
-    resolveData(path: string): Promise<Bag | null>;
     resolvePage(path: string): Promise<typeof Page>;
     /** The resources of the page at `path` in load order and without mount prefix, or `PageNotFound`. */
     resolveResources(path: string, PageClass: typeof Page): Promise<Resources>;

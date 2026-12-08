@@ -220,7 +220,7 @@ class GramlotSourceClassTests(unittest.TestCase):
             "remote", "runtime_to_evaluate", "abs_datapath", "_compose_relative_datapath",
             "_resolve_symbolic_datapath", "get_child", "workspace_name", "workspace_datapath",
             "_workspace_datapath", "row_field", "_row_datapath", "_symbolic_node"})
-        self.assertEqual(own[GramlotBuilderBag], {"_node_class", "authorized_copy"})
+        self.assertEqual(own[GramlotBuilderBag], {"_node_class", "root_builder", "authorized_copy"})
 
     def test_a_double_equals_value_is_not_a_pointer(self):
         builder = GramlotBuilder()

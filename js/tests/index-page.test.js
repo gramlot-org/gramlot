@@ -37,16 +37,6 @@ test('root manifest has mount-scoped URLs, no session; child does not advertise 
     await assert.rejects(server.pageManifest(), PageNotFound); App.installable=old;
 });
 
-test('index panel hook receives a BagNode snapshot and authors an iframe', () => {
-    const b = new GramlotBuilder(); const selection = new Bag();
-    selection.setItem('one', null, {title:'One', url:'/one'});
-    new App().index_panel(b.root, {selection});
-    const iframe = b.source.getNodes()[0];
-    assert.equal(iframe.nodeTag, 'iframe');
-    assert.equal(iframe.getAttr('src'), '/one');
-    assert.equal(iframe.getAttr('title'), 'One');
-});
-
 test('container index creates Source on demand, deduplicates pending requests and retains loaded panels', async t => {
     const {default: layout} = await import('../src/components/layout.js');
     const {default: tree} = await import('../src/components/tree.js');
@@ -203,7 +193,8 @@ test('the index coordinator reads its state at the Data path and keeps no Bag or
     const index = mountIndexPage(renderer, root, () => {}, () => {}, {async createEntry({pane}) {
         app.src.builder.wrapSource(pane).div('content');
     }});
-    assert.equal(router.size, before + 5);
+    // Two index subscriptions, four theme choices, the focus preset and four outline fields.
+    assert.equal(router.size, before + 11);
     const settle = () => new Promise(resolve => setTimeout(resolve, 0));
     // A navigation Bag replaced at its address is the one the next selection reads.
     const replaced = new Bag(); replaced.setItem('two', null, {title:'Two', url:'/two'});

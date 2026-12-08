@@ -1,6 +1,8 @@
 import {validateCatalogue} from '../visual-editor-catalogue.js';
 import {Bag} from '@genrojs/bag';
 import {toolIcons} from '../visual-editor-icons.js';
+import {searchField} from '../search-field.js';
+import {densitySlider} from './density-slider.js';
 
 export class VisualEditor {
     constructor(root, {datapath = '__editor', dataRoot = '', editorId = 'visual', uploadOperation = 'import_source', codeDocument = null, catalogue = null, fileCommands = true, canvasCss = null, ...attributes} = {}) {
@@ -11,7 +13,7 @@ export class VisualEditor {
             throw new TypeError('canvasCss must be a list of CSS texts');
         this.dataRoot = dataRoot;
         const pane = this.pane = root.main({node_label:editorId, datapath, visualEditorId:editorId, ...attributes, nodeId:`${editorId}Editor`, class:`visual-editor-shell ${attributes.class ?? ''}`, overflow:'hidden', tabindex:0, connect_onkeydown:'clipboardShortcut'});
-        pane.dataSetter({destination_path:'.catalogueScope', value:catalogue});
+        pane.dataSetter({destination_path:'.catalogue.components.scope', value:catalogue});
         pane.dataSetter({destination_path:'.canvasCss', value:canvasCss});
         pane.dataSetter({destination_path:'.uploadQueue', value:new Bag()});
         pane.dataController({func:'initializeEditor', dataRoot:this.dataRoot, _init:true});
@@ -21,7 +23,8 @@ export class VisualEditor {
         pane.dataController({func:'highlightSelection', path:'^.selection', _init:true});
         pane.style('^.appearanceCss');
         pane.dataController({func:'initializeEditorAppearance', _onBuilt:true});
-        pane.dataController({func:'applyEditorAppearance', profile:'^.appearanceProfile', palette:'^.appearancePalette', mode:'^.appearanceMode'});
+        pane.dataController({func:'applyEditorAppearance', profile:'^.appearanceProfile', density:'^.appearanceDensity',
+            palette:'^.appearancePalette', mode:'^.appearanceMode'});
         const rail = this.rail = pane.menu({presentation:'bar', orientation:'vertical', aria_label:'Editor panels', class:'visual-editor-rail'});
         this.toolButton(rail.menuline({group:true}), 'Source / Data', 'toggleNavigation', toolIcons.navigation);
         this.toolButton(rail.menuline({group:true}), 'Catalogue', 'openCatalogue', toolIcons.catalogue);
@@ -63,7 +66,7 @@ export class VisualEditor {
         const documentRoot = pane.parentBag.root;
         const sourceRoot = documentRoot === pane.builder.source.root ? pane.builder.source : documentRoot;
         source.tree({storepath:`*S.${sourceRoot.relativePath(pane)}.layout.center.design`, hideValues:true, getLabel:'sourceLabel', searchText:'^.sourceSearch', selectedPath:'^.selection',
-            draggable:true, dragTags:`${editorId}Source`, effectAllowed:'all', onDrag:'prepareSource', dropTarget:true,
+            draggable:true, dragTags:`${editorId}Source`, effectAllowed:'all', onDrag:'prepareSource', onDragEnd:'endSourceDrag', dropTarget:true,
             dropTypes:'app/widget,app/source,app/clipboard', dropTags:`widget,${editorId}Source,${editorId}Clipboard`, dropEffect:'^.sourceDropEffect', onDrop:'dropNode',
             id:`${editorId}-source-tree`, class:'visual-source-tree', flex:1, min_height:0});
         const shelf = sourceStack.contentPane({node_label:'clipboard', region:'bottom', height:'112px', splitter:true, minSize:80, title:'Clipboard', detachable:true, hidden:'^.clipboardHidden', display:'flex', flex_direction:'column',
@@ -83,10 +86,9 @@ export class VisualEditor {
         center.setAttr({overflow:'auto', class:'visual-editor-workspace'});
         const design = center.div({node_label:'design', class:'visual-editor-canvas'});
         design.div({node_label:'pageRoot', ...(this.dataRoot ? {datapath:this.dataRoot} : {})});
-        const window = pane.floatingPane({title:'Widget catalogue', open:'^.catalogueOpen', default_open:false, width:'280px', height:'400px', class:'visual-editor-popup', movable:true, resizable:true});
-        this.search(window.frame.top, 'catalogueSearch', 'Search widgets');
-        window.frame.center.tree({storepath:'.catalogue', hideValues:true, labelAttribute:'caption', searchText:'^.catalogueSearch',
-            draggable:true, dragTags:'widget', effectAllowed:'all', onDrag:'prepareWidget', id:`${editorId}-widget-tree`});
+        const window = pane.floatingPane({title:'Widget catalogue', open:'^.catalogueOpen', default_open:false,
+            width:'min(540px, 92vw)', height:'min(460px, 75dvh)', class:'visual-editor-popup', movable:true, resizable:true});
+        window.frame.center.gramlotCatalog({datapath:'.catalogue', draggable:true, height:'100%', id:`${editorId}-catalog`});
         const properties = sidebar.contentPane({region:'bottom', height:'^.propertiesHeight', default_height:'200px', minSize:140, splitter:true,
             title:'^.propertiesTitle', detachable:true, hidden:'^.propertiesHidden',
             display:'flex', flex_direction:'column', overflow:'hidden', min_height:0});
@@ -112,10 +114,12 @@ export class VisualEditor {
         const buttons = bar.menuline({group:true, gap:'8px'});
         buttons.button('Cancel', {action:'closeInsertion'});
         buttons.button('Insert', {action:'insertWidget'});
-        const settings = pane.floatingPane({class:'visual-editor-popup', title:'Appearance', open:'^.appearanceOpen', default_open:false, width:'280px', height:'260px', movable:true, resizable:true});
+        const settings = pane.floatingPane({class:'visual-editor-popup', title:'Appearance', open:'^.appearanceOpen', default_open:false, width:'280px', height:'320px', movable:true, resizable:true});
         const form = settings.frame.center.formlet({columns:1, lbl_position:'TL', gap:'4px', padding:'6px'});
         form.filteringSelect({validate_notnull:true, lbl:'Theme', value:'^.appearanceProfile', values:'base:Base,compact:Compact,mimi:Mimi,joanna:Joanna,mela:Mela'});
-        form.filteringSelect({validate_notnull:true, lbl:'Colors', value:'^.appearancePalette', values:'default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue'});
+        densitySlider(form, {label:'Density', value:'^.appearanceDensity'});
+        form.filteringSelect({validate_notnull:true, lbl:'Palette', value:'^.appearancePalette',
+            values:'default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue'});
         form.filteringSelect({validate_notnull:true, lbl:'Mode', value:'^.appearanceMode', values:'light:Light,dark:Dark'});
         pane.dataFormula({result_path:'.errorHidden', func:'isFalse', value:'^.error', _init:true});
         pane.p('^.error', {role:'alert', class:'visual-editor-error', hidden:'^.errorHidden'});
@@ -157,11 +161,7 @@ export class VisualEditor {
     }
     search(pane, path, label) {
         const bar = pane.menu({presentation:'bar', aria_label:label, class:'visual-search-toolbar'});
-        const field = bar.menuline({group:true, flex:1, min_width:0}).div({class:'visual-search-field'});
-        field.span({class:'visual-search-icon', aria_hidden:'true'});
-        field.input({type:'search', value:`^.${path}`, default:'', live:true, placeholder:label, aria_label:label});
-        pane.dataFormula({result_path:`.${path}Empty`, func:'isEmptyText', value:`^.${path}`, _init:true});
-        field.html_button({type:'button', class:'visual-search-clear', aria_label:`Clear ${label.toLowerCase()}`,
-            hidden:`^.${path}Empty`, searchPath:path, connect_onclick:'clearSearch'});
+        searchField(bar.menuline({group:true, flex:1, min_width:0}), `^.${path}`, label,
+            {clearLabel:`Clear ${label.toLowerCase()}`});
     }
 }

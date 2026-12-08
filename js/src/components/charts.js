@@ -5,6 +5,8 @@ import {Bag} from '@genrojs/bag';
 import {collectionKey} from '../stores/bag-collection-store.js';
 import {defineCollection, defineComponent} from '@gramlot/gramlot/components';
 import {Container} from './container.js';
+import layout from './layout.js';
+import grid from './grid.js';
 import {gridSearch} from './grid-search.js';
 import {ChartSampleView} from './chart-sample-view.js';
 import {ChartDataView} from './chart-data-view.js';
@@ -204,4 +206,4 @@ function chartTypeElement(type) {
 }
 const chartTypeElements=chartTypes.map(chartTypeElement);
 
-export default defineCollection({name:'charts',assets:{echartsGlLicense:new URL('./licenses/echarts-gl.txt',import.meta.url),clayglLicense:new URL('./licenses/claygl.txt',import.meta.url),plotlyLicense:new URL('./licenses/plotly.txt',import.meta.url),vegaLicense:new URL('./licenses/vega.txt',import.meta.url),uplotLicense:new URL('./licenses/uplot.txt',import.meta.url)},components:[ChartPane,ChartView,ChartFields,ChartGeoJSON,ChartTimeline,Gauge,...chartTypeElements]});
+export default defineCollection({name:'charts',dependencies:[layout,grid],assets:{echartsGlLicense:new URL('./licenses/echarts-gl.txt',import.meta.url),clayglLicense:new URL('./licenses/claygl.txt',import.meta.url),plotlyLicense:new URL('./licenses/plotly.txt',import.meta.url),vegaLicense:new URL('./licenses/vega.txt',import.meta.url),uplotLicense:new URL('./licenses/uplot.txt',import.meta.url)},components:[ChartPane,ChartView,ChartFields,ChartGeoJSON,ChartTimeline,Gauge,...chartTypeElements]});

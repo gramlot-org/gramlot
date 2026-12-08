@@ -36,7 +36,7 @@ button,input{font:inherit}
 .drop[aria-disabled=true]{opacity:.55;cursor:default}
 .icon{inline-size:1.9rem;block-size:1.9rem;background:var(--gramlot-text-secondary,currentColor);mask:url("${icons.upload}") center / contain no-repeat}
 .choose{padding:0;border:0;background:none;color:var(--gramlot-action,#1a5fb4);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:.15em}
-button:focus-visible{outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-1px}
+button:focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
 .hint{color:var(--gramlot-text-secondary,inherit);font-size:.875em}
 .message:empty,.summary:empty,.preview:empty,.files:empty{display:none}
 .message{color:var(--gramlot-error,#b13d48)}

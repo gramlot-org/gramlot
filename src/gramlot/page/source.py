@@ -22,6 +22,8 @@ REMOTE_CONTROLS = ("_cachedRemote", "_if", "_else", "_onRemote", "_onCalling", "
                    "_userChanges")
 # Source attributes of the symbolic resolution, never rendered: the metadata of a node like ``_anchor``.
 SYMBOLIC_ATTRIBUTES = frozenset({"_workspace", "_workspace_path", "childname"})
+# The attributes of an iframe that name the Data paths that the page sends to the page in the frame.
+FRAME_DATA_ATTRIBUTES = frozenset({"publish_paths", "copy_paths"})
 
 
 def string_hash(text):
@@ -287,6 +289,11 @@ class GramlotBuilderBag(SourceBag):
     """Source Bag whose nodes are GramlotBuilderBagNode."""
 
     _node_class = GramlotBuilderBagNode
+
+    @property
+    def root_builder(self):
+        """Use the same document Builder as the nodes in this Bag."""
+        return self.root._builder
 
     def authorized_copy(self, auth):
         """A copy of this Source without the elements whose ``auth`` rule ``auth`` refuses.

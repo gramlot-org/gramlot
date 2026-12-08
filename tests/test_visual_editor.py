@@ -6,13 +6,21 @@ from gramlot import GramlotBuilder, VisualEditor
 
 def test_composition_uses_independent_roots_and_exposes_source_regions():
     root=Path(__file__).parents[1]/'src/gramlot/collections'
-    builder=GramlotBuilder(collections=[json.loads((root/name/'grammar.json').read_text()) for name in ('inputs','layout','tree','uploads','editors')])
+    builder=GramlotBuilder(collections=[json.loads((root/name/'grammar.json').read_text()) for name in ('inputs','layout','tree','catalog','uploads','editors')])
     first=VisualEditor(builder.root,editor_id='one',datapath='editors.one',data_root='pages.one',height='400px')
     second=VisualEditor(builder.root.section(node_label='nested'),editor_id='two',datapath='editors.two',data_root='pages.two',
                         code_document=dict(language='python',key='page',path='page.py',content='# Draft',revision='r1',writable=True))
     assert first.frame.node_tag=='framePane'
     assert second.design.static_value.get_node('pageRoot').attr['datapath']=='pages.two'
     assert first.pane.attr['visualEditorId']=='one'
+    appearance = first.pane.static_value.get_node_by_attr('func', 'applyEditorAppearance')
+    assert appearance.attr['density'] == '^.appearanceDensity'
+    fields = [first.pane.static_value.get_node_by_attr('value', '^.appearance' + name)
+              for name in ('Profile', 'Density', 'Palette', 'Mode')]
+    assert [field.attr['lbl'] for field in fields] == ['Theme', 'Density', 'Palette', 'Mode']
+    assert fields[1].node_tag == 'horizontalSlider'
+    assert [fields[1].attr[key] for key in ('min', 'max', 'step', 'live')] == [-4, 4, 1, True]
+    assert fields[2].attr['values'].startswith('default:Theme default,')
     assert second.pane.attr['codeDocumentKey']=='page'
     def trees(node):
         for child in node.static_value.nodes:
@@ -25,7 +33,7 @@ def test_composition_uses_independent_roots_and_exposes_source_regions():
 
 def test_default_editor_uses_real_data_root_and_excludes_reserved_state():
     root=Path(__file__).parents[1]/'src/gramlot/collections'
-    builder=GramlotBuilder(collections=[json.loads((root/name/'grammar.json').read_text()) for name in ('inputs','layout','tree','uploads')])
+    builder=GramlotBuilder(collections=[json.loads((root/name/'grammar.json').read_text()) for name in ('inputs','layout','tree','catalog','uploads')])
     editor=VisualEditor(builder.root)
     assert editor.pane.attr['datapath']=='__editor'
     assert 'datapath' not in editor.design.static_value.get_node('pageRoot').attr
@@ -43,12 +51,15 @@ def test_default_editor_uses_real_data_root_and_excludes_reserved_state():
 def test_catalogue_scope_is_serialized_and_upload_rejects_nested_components():
     from gramlot import SourceImport
     root=Path(__file__).parents[1]/'src/gramlot/collections'
-    builder=GramlotBuilder(collections=[json.loads((root/name/'grammar.json').read_text()) for name in ('inputs','layout','tree','uploads')])
+    builder=GramlotBuilder(collections=[json.loads((root/name/'grammar.json').read_text()) for name in ('inputs','layout','tree','catalog','uploads')])
     editor=VisualEditor(builder.root,catalogue='html',file_commands=False,canvas_css=['body { color: red; }'])
     assert any(n.attr.get('hidden') is True for n in editor.toolbar.static_value.nodes)
-    scope=next(n for n in editor.pane.static_value.nodes if n.attr.get('destination_path')=='.catalogueScope')
+    scope=next(n for n in editor.pane.static_value.nodes if n.attr.get('destination_path')=='.catalogue.components.scope')
     assert scope.attr['value']=='html'
-    assert 'catalogueScope' not in editor.design.static_value.get_node('pageRoot').attr
+    picker = editor.pane.static_value.get_node_by_attr('id', 'visual-catalog')
+    assert picker.node_tag == 'gramlotCatalog'
+    assert picker.attr['datapath'] == '.catalogue' and picker.attr['draggable'] is True
+    assert 'scope' not in editor.design.static_value.get_node('pageRoot').attr
     for tag,allowed in [('a',True),('button',False)]:
         source=GramlotBuilder()
         page=source.root.div(node_label='pageRoot')

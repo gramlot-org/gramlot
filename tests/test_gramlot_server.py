@@ -57,12 +57,71 @@ class NumberAuthPage(Page):
 class CallTests(unittest.TestCase):
     def test_bootstrap_config_carries_rpc_url_close_url_and_capabilities(self):
         opened = asyncio.run(GramlotFileServer(PAGES).open_page("/"))
+        self.assertRegex(opened.page_id, r"^Z[0-9A-Za-z]{21}$")
         self.assertIn(f'"config":{{"pageId":"{opened.page_id}","rpcUrl":"/gramlot/rpc",'
                       '"closeUrl":"/gramlot/close","rootId":"gramlot-root","capabilities":[],'
                       f'"nameSyntax":{json.dumps(NAME_SYNTAX.to_dict(), separators=(",", ":"))}}}', opened.html)
         self.assertIn('name="viewport" content="width=device-width,initial-scale=1"', opened.html)
         self.assertNotIn("mainUrl", opened.html)
         self.assertNotIn("sourceUrl", opened.html)
+
+    def test_root_builder_holds_the_current_page_at_every_level(self):
+        builds = []
+
+        class Owner(Page):
+            def main(self, root):
+                nested = root.div().div()
+                circle = root.svg().circle()
+                builds.append((self, root.root_builder.page, nested.root_builder.page,
+                               circle.root_builder.page, circle.builder))
+
+            @source
+            def fragment(self, root):
+                self.main(root)
+
+        server = memory_server(Owner)
+        page_id = open_page(server)
+        for name in ("main", "fragment"):
+            response = call(server, page_id, "source", name)
+            self.assertNotIn("error", response)
+            page, root_page, nested_page, svg_page, dialect = builds[-1]
+            self.assertIs(root_page, page)
+            self.assertIs(nested_page, page)
+            self.assertIs(svg_page, page)
+            self.assertNotIsInstance(dialect, Page.source_builder)
+        self.assertIsNot(builds[0][0], builds[1][0])
+        self.assertIsNone(Page.source_builder().page)
+
+    def test_page_menu_slots_expand_before_transport(self):
+        class Base(Page):
+            def slot_actions(self, bar):
+                bar.menuline(caption="Actions").menu(slots="item@nested")
+
+        class Owner(Base):
+            def main(self, root):
+                self.label = "main"
+                root.menu(presentation="bar", slots="actions, 10, *, |, item@01").menuline("last")
+
+            @source
+            def fragment(self, root):
+                self.label = "remote"
+                root.div().menu(slots="item@02")
+
+            def slot_item(self, bar, parameter):
+                bar.menuline(f"{self.label}:{parameter}")
+
+        server = memory_server(Owner)
+        page_id = open_page(server)
+        menu = call(server, page_id, "source", "main")["value"].nodes[0]
+        self.assertNotIn("slots", menu.attr)
+        actions, gap, flex, divider, item, last = menu.value.nodes
+        self.assertEqual(actions.value.nodes[0].value.nodes[0].attr["command"], "main:nested")
+        self.assertEqual((gap.node_tag, gap.attr["size"]), ("spacer", 10))
+        self.assertEqual((flex.node_tag, flex.attr["flex"]), ("spacer", 1))
+        self.assertEqual((divider.node_tag, divider.value), ("menuline", "-"))
+        self.assertEqual((item.attr["command"], last.attr["command"]), ("main:01", "last"))
+        div = call(server, page_id, "source", "fragment")["value"].nodes[0]
+        self.assertEqual(div.value.nodes[0].value.nodes[0].attr["command"], "remote:02")
 
     def test_main_and_fragments_build_their_source(self):
         server = GramlotFileServer(PAGES)

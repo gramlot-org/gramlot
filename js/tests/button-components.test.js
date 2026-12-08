@@ -46,6 +46,37 @@ test('built-in command grammar is portable, case insensitive and keeps html_butt
     assert.equal(element('native').localName, 'button');
     app.dispose();
 });
+test('button variants project onto existing controls and preserve authored classes and toggle state', () => {
+    const names = ['button', 'toggleButton', 'dropDownButton'];
+    const variants = ['standard', 'primary', 'secondary', 'quiet'];
+    const builder = new GramlotBuilder();
+    for (const name of names) {
+        const meta = buttons.toDocument().elements[name]._meta.gramlot_component;
+        assert.deepEqual(meta.variants, variants.map(name => ({name})));
+        assert.deepEqual(meta.parameters.variant.enum, variants);
+        assert.equal(builder.root[name + 'Primary'], undefined);
+        assert.throws(() => builder.root[name]('Test', {variant: 'unknown'}), /Unknown component variant/);
+    }
+    const {app, element} = fixture(root => {
+        const pane = root.div({datapath: 'commands'});
+        for (const name of names) pane[name]('Test', {id: name, class: 'authored', variant: '^.tone'});
+    });
+    const controls = names.map(name => element(name).control);
+    app.data.setItem('commands.tone', 'primary');
+    element('toggleButton').control.click();
+    for (const variant of ['secondary', 'quiet', 'standard', null]) {
+        app.data.setItem('commands.tone', variant);
+        names.forEach((name, index) => {
+            const button = element(name);
+            assert.equal(button.control, controls[index]);
+            assert.ok(button.classList.contains('authored'));
+            assert.equal(button.controlBox.dataset.variant, variant ?? undefined);
+            assert.equal(button.hasAttribute('variant'), false);
+        });
+        assert.equal(element('toggleButton').control.getAttribute('aria-pressed'), 'true');
+    }
+    app.dispose();
+});
 test('toggle LED uses boolean Data, commits before action, obeys readonly and disposes', () => {
     const {app, click, element} = fixture(root => {
         root.dataSetter({destination_path: 'enabled', value: false});

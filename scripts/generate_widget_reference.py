@@ -7,14 +7,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 # Core collections outside the standard set: a page declares them in Page.gramlots (GC-340 §050).
 DECLARED = tuple(json.loads((ROOT / 'src/gramlot/collections/declared.json').read_text()))
-COLLECTIONS = ('inputs', 'buttons', 'layout', 'tree', 'editors', 'typst', 'uploads', 'grid', 'chat', 'grouplets', 'charts', 'audio', 'drawing')
+COLLECTIONS = ('inputs', 'buttons', 'layout', 'tree', 'editors', 'typst', 'uploads', 'grid', 'chat', 'grouplets', 'charts', 'audio', 'drawing', 'catalog')
 from widget_reference_content import COLLECTION_GUIDES
 from widget_manual_content import COLLECTION_EXPLANATIONS
 from widget_coverage import COVERAGE, behavior_sections, coverage_documents
 
 COLLECTION_IDS = {
     'inputs': 410, 'buttons': 415, 'layout': 420, 'tree': 425, 'editors': 430,
-    'typst': 435, 'uploads': 440, 'grid': 445, 'chat': 450, 'grouplets': 455, 'charts': 480, 'audio': 490, 'drawing': 495,
+    'typst': 435, 'uploads': 440, 'grid': 445, 'chat': 450, 'grouplets': 455, 'charts': 480, 'audio': 490, 'drawing': 495, 'catalog': 500,
 }
 
 # Human explanations complement the executable parameter contract.
@@ -39,6 +39,7 @@ DESCRIPTIONS = {
  'checkbox': 'Boolean value, displayed as a checkbox or a switch.',
  'radioButton': 'One Boolean radio option; the Source-scoped group keeps its members mutually exclusive.',
  'radioButtonText': 'A group of local radio choices storing one option code.',
+ 'multiValueEditor': 'Edit the attributes of a Data node or the scalar entries of a flat Bag.',
  'colorpicker': 'Browser color input, with a bound color value.',
  'horizontalSlider': 'A bounded numeric range displayed horizontally.',
  'knob': 'Edit a bounded number by rotating a dial through a 270-degree arc.',
@@ -74,6 +75,7 @@ DESCRIPTIONS = {
  'tabContainer': 'Selected panels with shaped or underlined tabs on any side.',
  'tree': 'Hierarchical Bag presentation with selection, disclosure and declared drag behavior.',
  'editingStatus': 'Changes and validation feedback from the nearest Source form state.',
+ 'gramlotCatalog': 'Search the components and visual resources available on a page and preview a selection.',
  'rowActions': 'Shared contextual row actions for the tree presentation.',
  'attachmentManager': 'Reusable attachment queue and list backed by application operations.',
  'imageUploader': 'Editable image value with local crop or an application-owned upload destination.',
@@ -87,6 +89,7 @@ DESCRIPTIONS = {
  'typstPreview': 'Typst document preview with client SVG and PDF compilation; compiler resources are separate from ordinary forms.',
 }
 DETAILS = {
+ 'catalog': ('095-writing-pages.md#gc-095-170', 'Choosing a component or a resource'),
  'audio': ('490-audio.md#gc-490-start', 'Microphone samples and lifecycle'),
  'drawing': ('495-drawing.md#gc-495-start', 'Annotation Bags and drawing tools'),
  'charts': ('480-charts.md#gc-480-start', 'Shared charts, engines and temporal snapshots'),
@@ -118,7 +121,7 @@ def type_name(spec):
     value = spec.get('dtype')
     if value is None:
         a = spec['annotation']
-        value = a.get('name', json.dumps(a, sort_keys=True))
+        value = 'Any' if a.get('kind') == 'any' else a.get('name', json.dumps(a, sort_keys=True))
     if isinstance(value, list): value = ' / '.join(value)
     return str(value) + (' or None' if spec.get('nullable') else '')
 
@@ -130,13 +133,13 @@ FAMILIES = {
     'Reusable fragments': ('grouplet', 'groupletCard'),
     'Text fields': ('textbox', 'passwordbox', 'textBoxArea'),
     'Choices and selectors': ('checkbox', 'radioButton', 'radioButtonText', 'checkBoxText',
-                              'colorpicker', 'filteringSelect', 'callbackSelect', 'comboBox', 'dbSelect', 'dbComboBox'),
+                              'multiValueEditor', 'colorpicker', 'filteringSelect', 'callbackSelect', 'comboBox', 'dbSelect', 'dbComboBox'),
     'Numbers, dates and time': ('numberTextBox', 'horizontalSlider', 'verticalSlider', 'knob', 'starRating',
                               'dateTextBox', 'dateCalendar', 'timeTextBox'),
     'Buttons, menus and toolbars': ('button', 'toggleButton', 'dropDownButton', 'menu', 'menuline', 'spacer'),
     'Forms and containers': ('editingStatus', 'formlet', 'groupBox', 'contentPane', 'borderContainer', 'framePane', 'stackContainer', 'tabContainer', 'trayPane', 'formTrayPane', 'transformPane'),
     'Dialogs and floating windows': ('dialog', 'floatingPane'),
-    'Trees': ('tree', 'rowActions'),
+    'Trees': ('tree', 'rowActions', 'gramlotCatalog'),
     'File uploads': ('uploader', 'imageUploader', 'attachmentManager'),
     'Editors and document previews': ('codeMirror', 'htmlEditorCanvas', 'htmlPreview', 'markdownEditorCanvas', 'markdownPreview', 'typstPreview', 'terminal'),
 }
@@ -279,6 +282,8 @@ connects these controls to runnable lessons and screenshots.
     stable.update(grid='gc-345-365', searchBox='gc-345-370', chatMessages='gc-345-375',
                   grouplet='gc-345-380', groupletCard='gc-345-385')
     stable.update(knob='gc-345-645', starRating='gc-345-650')
+    stable['multiValueEditor'] = 'gc-345-660'
+    stable['gramlotCatalog'] = 'gc-345-655'
     stable['gauge'] = 'gc-345-500'
     stable['formTrayPane'] = 'gc-345-415'
     stable['terminal'] = 'gc-345-270'
@@ -484,6 +489,12 @@ def structural_reference(grammar, *, compact=False):
 
 
 def generated_documents():
+    # Keep the runtime independent of the manual and of the examples repository.
+    # The browser adds descriptions supplied directly by active component grammars.
+    catalog = {'components': DESCRIPTIONS,
+               'collections': {name: {'description': guide[1], 'example': guide[2]}
+                               for name, guide in COLLECTION_GUIDES.items()}}
+    yield ROOT / 'js/src/components/catalog-notes.json', json.dumps(catalog, indent=2, ensure_ascii=False) + '\n'
     for view, text in zip(('docs', 'docs_llm'), render()):
         yield ROOT / view / 'public/345-widget-reference.md', text
     yield from coverage_documents(ROOT, COLLECTIONS, COLLECTION_IDS, COLLECTION_GUIDES)

@@ -63,8 +63,8 @@ export const GroupletCard = defineComponent({
                 }
                 button:focus-visible,
                 input:focus-visible {
-                    outline: 2px solid var(--gramlot-focus-ring, Highlight);
-                    outline-offset: 2px;
+                    outline: var(--gramlot-focus-outline,none);
+                    outline-offset: var(--gramlot-focus-custom-offset,2px);
                 }
                 .card-title {
                     flex: 1;

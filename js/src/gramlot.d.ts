@@ -16,6 +16,7 @@ import type {RpcHandler} from './handlers/rpc-handler.js';
 import type {DomHandler} from './handlers/dom-handler.js';
 import type {DeviceHandler} from './handlers/device-handler.js';
 import type {UtilitiesHandler} from './handlers/utilities-handler.js';
+import type {DevHandler} from './handlers/dev-handler.js';
 
 /** The options of a `Gramlot` instance. */
 export interface GramlotOptions {
@@ -71,9 +72,22 @@ export interface FormatOptions {
     mask?: string;
 }
 
-/** Legacy-shaped publication. Frame forwarding follows synchronous local delivery. */
+/**
+ * Legacy-shaped publication. Frame forwarding follows synchronous local delivery.
+ * `iframe: '*'` sends to all the child pages; each child page sends it to its own child pages.
+ */
 export type Publication = string | {topic: string; nodeId: string} |
     {topic: string; parent?: boolean; iframe?: string | SourceBagNode; pageId?: string; server?: boolean};
+
+/**
+ * The record of the publication `ext_data_change`: one change of a Data path that this page subscribed in
+ * another page with `dataSubscriber`. `path` is the path in the page that sent the record. The subscriber
+ * reads that page in `metadata.pageId`.
+ */
+export interface ExtDataChange {
+    path: string; evt: 'ins' | 'upd_value' | 'upd_value_attr' | 'upd_attrs' | 'del';
+    value: unknown; attr: Record<string, unknown>; index: number | null;
+}
 
 /** One Gramlot page: lifecycle, Data and the four proxies `src`, `rpc`, `dom`, `utl`. */
 export class Gramlot {
@@ -101,6 +115,8 @@ export class Gramlot {
     dom: DomHandler;
     /** Page utilities grouped by theme. */
     utl: UtilitiesHandler;
+    /** The development tools of the page: `openInspector`. */
+    dev: DevHandler;
     /** The lifecycle state. */
     state: GramlotState;
     /** The controller aborted on dispose; its abort aborts every call of `rpc` in flight. */
@@ -114,6 +130,15 @@ export class Gramlot {
     /** Create the page instance; the construction order is the one of the source plan. */
     constructor(options?: GramlotOptions);
     /** Publish one named payload; forwarding uses postMessage and requires a ready page. */
+    /**
+     * Add the members of `object` to the proxy `gramlot.<name>` and return the proxy; the first call creates it.
+     * `logic` is the page logic. A member of `gramlot` that this method did not create is an error.
+     */
+    addProxy(name: string, object: Record<string, unknown>): Record<string, unknown>;
+    /** Remove the proxy `gramlot.<name>` that `addProxy` created; `logic` removes the methods of the page logic. */
+    clearProxy(name: string): void;
+    /** The `{group, method}` of the path `gramlot.<proxy>.<method>` of a proxy that `addProxy` created. */
+    proxyMethod(name: string, node: SourceBagNode): {group: object; method: (...args: unknown[]) => unknown};
     publish(topic: {topic: string; server: true; pageId?: string}, payload?: Record<string, unknown>): Promise<'ok'>;
     publish(topic: Publication, payload?: Record<string, unknown>): void | Promise<'ok'>;
     /** Subscribe to a local page topic, synchronously in registration order. */
