@@ -437,3 +437,83 @@ test('choice rows keep pointer hover, keyboard target and stripe apart', async t
     f.key('choice','ArrowUp'); assert.deepEqual(targets(), ['B']);
     f.key('choice','Enter'); assert.equal(f.app.data.getItem('choice'),'b');
 });
+
+test('filteringSelect search keeps choice semantics, Escape, clear and the same control across variants', async t => {
+    const f = fixture(t, (root, app) => {
+        app.data.setItem('appearance', 'search');
+        app.data.setItem('choice', 'b');
+        root.filteringSelect({id:'search', value:'^choice', variant:'^appearance',
+            placeholder:'Find a page', values:'a:Alpha,b:Beta', readonly:'^locked', disabled:'^disabled'});
+    });
+    await settle();
+    const host = f.host('search'), input = host.control;
+    const lens = () => host.shadowRoot.querySelector('.search-lens');
+    const clear = () => host.shadowRoot.querySelector('.clear');
+    assert.ok(lens());
+    assert.equal(input.value,'Beta');
+    assert.equal(input.placeholder,'Find a page');
+    f.type('search','Al'); await settle();
+    assert.equal(host.choices.textContent,'Alpha');
+    f.key('search','Escape'); await settle();
+    assert.equal(input.value,'Beta');
+    assert.equal(f.app.data.getItem('choice'),'b');
+    assert.equal(host.choices.hidden,true);
+    f.type('search','Al'); await settle();
+    f.key('search','Enter');
+    assert.equal(f.app.data.getItem('choice'),'a');
+    f.type('search','Be'); await settle();
+    clear().click(); await settle();
+    assert.equal(host.shadowRoot.activeElement,input);
+    assert.equal(host.choices.hidden,true);
+    assert.equal(input.value,'');
+    assert.equal(f.app.data.getItem('choice'),null);
+    input.click(); await settle();
+    assert.equal(host.choices.children.length,2);
+    f.key('search','ArrowDown');
+    f.key('search','Enter');
+    assert.equal(f.app.data.getItem('choice'),'b');
+    for (const key of ['locked','disabled']) {
+        f.app.data.setItem(key,true);
+        assert.equal(clear().disabled,true);
+        clear().click();
+        assert.equal(f.app.data.getItem('choice'),'b');
+        f.app.data.setItem(key,false);
+    }
+    f.type('search','Al'); await settle();
+    f.app.data.setItem('appearance',null);
+    assert.equal(f.host('search').control,input);
+    assert.equal(lens(),null);
+    assert.equal(clear(),null);
+    assert.equal(input.value,'Al');
+    f.key('search','Escape'); await settle();
+    assert.equal(input.value,'Beta');
+    host.toggle.click(); await settle();
+    assert.equal(host.choices.children.length,2);
+    f.app.data.setItem('appearance','search');
+    assert.ok(lens());
+    assert.equal(input.placeholder,'Find a page');
+});
+
+for (const live of [false,true]) test('textbox search clears through its normal binding, live=' + live, t => {
+    const f = fixture(t, (root, app) => {
+        app.data.setItem('query','Start');
+        root.textbox({id:'search', value:'^query', variant:'search', live, readonly:'^locked', disabled:'^disabled'});
+    });
+    const host = f.host('search'), clear = host.shadowRoot.querySelector('.clear');
+    f.type('search','Draft');
+    assert.equal(f.app.data.getItem('query'),live ? 'Draft' : 'Start');
+    clear.click();
+    assert.equal(host.shadowRoot.activeElement,host.control);
+    assert.equal(host.control.value,'');
+    assert.equal(f.app.data.getItem('query'),'');
+    f.app.data.setItem('query','Restored');
+    assert.equal(host.control.value,'Restored');
+    for (const key of ['locked','disabled']) {
+        f.app.data.setItem(key,true);
+        assert.equal(clear.disabled,true);
+        clear.click();
+        assert.equal(f.app.data.getItem('query'),'Restored');
+        f.app.data.setItem(key,false);
+        assert.equal(clear.disabled,false);
+    }
+});

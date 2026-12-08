@@ -4,7 +4,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {Gramlot, GramlotBuilder, Bag, FramePage, IndexPage, IndexLogic, mountIndexPage} from '../src/index.js';
-import {fromTytx, toTytx} from '@genrojs/tytx';
 import layout from '../src/components/layout.js';
 import tree from '../src/components/tree.js';
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -32,23 +31,26 @@ test('openframe adds the frame of a page with the settings', () => {
         {name: 'TypeError', message: 'IndexPage.openframe needs the url of the page'});
 });
 
-test('the panel of a selected node is a frame of openframe', () => {
-    class Root extends IndexPage { static navigation = new Bag(); }
-    const selection = new Bag();
-    selection.setItem('one', null, {url: '/one', title: 'One'});
-    const b = new GramlotBuilder();
-    new Root().index_panel(b.root, {selection});
-    assert.equal(b.source.getNodes()[0].getAttr('src'), '/one');
-    assert.equal(b.source.getNodes()[0].getAttr('copy_paths'), '_gramlot.settings');
-});
-
 test('FramePage writes the fields of the settings that every page has', () => {
     class App extends FramePage { static settingsId = 'app'; static locale = 'it-IT'; }
     const b = new GramlotBuilder(null, {collections: [layout, inputs]});
     new App().settings(b.root);
-    const fields = ['appearance', 'palette', 'theme'].map(name => b.source.getNodeByAttr('id', `app-${name}`));
-    assert.deepEqual(fields.map(node => node.nodeTag), ['filteringSelect', 'filteringSelect', 'filteringSelect']);
-    assert.deepEqual(fields.map(node => node.getAttr('lbl')), ['Tema', 'Colori', 'Modalità colore']);
+    const names = ['appearance', 'density', 'palette', 'theme', 'focusRing'];
+    const fields = names.map(name => b.source.getNodeByAttr('id', `app-${name}`));
+    assert.deepEqual(fields.map(node => node.nodeTag), names.map(name => name === 'density' ? 'horizontalSlider' : 'filteringSelect'));
+    assert.deepEqual(fields.map(node => node.getAttr('lbl')), ['Tema', 'Densità', 'Palette', 'Modalità', 'Contorno focus']);
+    assert.deepEqual(fields.map(node => node.getAttr('value')), names.map(name => '^.' + name));
+    const density = fields[1];
+    assert.deepEqual(['min','max','step','live'].map(key => density.getAttr(key)), [-4,4,1,true]);
+    assert.equal(density.getAttr('connect_ondblclick'), 'gramlot_index.indexResetDensity');
+    assert.equal(density.parentNode.getAttr('class'), 'gramlot-density');
+    assert.equal(fields[2].getAttr('values').split(',')[0], 'default:Predefiniti del tema');
+    for (const [name,tag] of Object.entries({width:'numberTextBox',style:'filteringSelect',color:'colorpicker',offset:'numberTextBox'})) {
+        const node = b.source.getNodeByAttr('id', 'app-outline-' + name);
+        assert.equal(node.nodeTag, tag);
+        assert.equal(node.getAttr('value'), '^.' + name);
+        assert.equal(node.parentNode.getAttr('datapath'), '.outline');
+    }
 });
 
 function fixture(t, createEntry) {
@@ -112,23 +114,17 @@ test('pending selection, failed retry and disposal retain Source lifecycle owner
     assert.equal(f.state.getItem('active'), '/one');
 });
 
-test('ordinary IndexLogic opens the panel hook through Source RPC without gallery controls', async t => {
+test('ordinary IndexLogic opens an ordinary URL locally and retains its iframe', async t => {
     const window = new JSDOM('<main id="gramlot-root"></main>', {url:'https://index.test/'}).window;
-    layoutWindow(window);
-    window.ResizeObserver = class {observe() {} disconnect() {} unobserve() {}};
+    const layoutTest = layoutWindow(window);
     const navigation = new Bag();
     navigation.setItem('hello', null, {title:'Hello', url:'/hello'});
     navigation.setItem('again', null, {title:'Same page', url:'/hello'});
     class App extends IndexPage {static navigation = navigation;}
     const calls = [];
     const transport = {async close() {}, dispose() {}, async call(text) {
-        const {id, contentType, name, params} = fromTytx(text);
-        calls.push(name);
-        assert.equal(name, 'index_panel');
-        assert.ok(params.selection instanceof Bag);
-        const fragment = new GramlotBuilder();
-        new App().index_panel(fragment.root, params);
-        return toTytx({id, contentType, value:fragment.toTytx()});
+        calls.push(text);
+        throw new Error('Selecting a URL must not call the server');
     }};
     const app = new Gramlot({document:window.document, transport, collections:[layout, tree, inputs]});
     t.after(()=>{app.dispose();window.close();});
@@ -139,9 +135,12 @@ test('ordinary IndexLogic opens the panel hook through Source RPC without galler
     const state = app.data.getItem('index');
     state.setItem('navigationSelection','hello'); await settle();
     const iframe = window.document.querySelector('iframe');
+    layoutTest.resize(iframe, 640, 480);
     assert.equal(iframe.getAttribute('src'), '/hello');
     state.setItem('navigationSelection','again'); await settle();
-    assert.deepEqual(calls, ['index_panel']);
+    assert.deepEqual(calls, []);
+    assert.equal(iframe.title, 'Hello');
+    assert.equal(app.src.renderer.elements.get(iframe).node.getAttr('copy_paths'), '_gramlot.settings');
     assert.equal(window.document.querySelector('iframe'), iframe);
     assert.equal(state.getItem('active'), '/hello');
 });
@@ -166,12 +165,31 @@ test('the search field above the tree writes the search text of the tree', async
     assert.equal(f.state.getItem('navigationSearch'), 'two');
     const tree = f.app.dom.getBaseSourceNode(f.window.document.querySelector('gramlot-tree'));
     assert.equal(tree.getAttr('searchText'), '^.navigationSearch');
+    const wrapper = field.closest('.gramlot-search-field.gramlot-index-search-field');
+    const clear = wrapper.querySelector('button.gramlot-search-clear');
+    assert.equal(clear.title, 'Clear search');
+    assert.equal(clear.getAttribute('aria-label'), clear.title);
+    clear.focus();
+    clear.click();
+    assert.equal(f.state.getItem('navigationSearch'), '');
+    assert.equal(field.value, '');
+    assert.equal(f.window.document.activeElement, field);
+    const press = (key, isComposing = false) => field.dispatchEvent(new f.window.KeyboardEvent('keydown',
+        {key, isComposing, bubbles:true, cancelable:true}));
+    f.state.setItem('navigationSearch', 'one');
+    assert.equal(press('Enter'), true);
+    assert.equal(press('Escape', true), true);
+    assert.equal(field.value, 'one');
+    assert.equal(press('Escape'), false);
+    assert.equal(f.state.getItem('navigationSearch'), '');
+    assert.equal(field.value, '');
+    assert.equal(f.window.document.activeElement, field);
+    assert.equal(press('Escape'), true, 'An empty search leaves Escape to the enclosing window');
 });
 
 test('indexUrl fills the center while no page is open', async t => {
     const window = new JSDOM('<main id="gramlot-root"></main>', {url:'https://index.test/'}).window;
-    layoutWindow(window);
-    window.ResizeObserver = class { observe() {} disconnect() {} unobserve() {} };
+    const layoutTest = layoutWindow(window);
     window.HTMLElement.prototype.showPopover = function() {};
     const nav = new Bag();
     nav.setItem('one', null, {url: '/one', title: 'One'});
@@ -193,6 +211,7 @@ test('indexUrl fills the center while no page is open', async t => {
     // The renderer makes the element of the tabs again when the first page opens: read it at each check.
     const tabs = () => window.document.querySelector('gramlot-tab-container');
     assert.equal(frame.tagName, 'IFRAME');
+    layoutTest.resize(frame, 640, 480);
     assert.equal(frame.getAttribute('src'), '/welcome');
     assert.equal(frame.getAttribute('title'), 'Catalog');
     // The page in the frame receives the settings, as each frame of `openframe` of the Python `IndexPage`.

@@ -20,7 +20,7 @@ export class CalendarView {
         const style = doc.createElement('style');
         style.textContent = `.calendar{width:var(--gramlot-calendar-width,18em);max-width:100%;font:inherit;color:inherit}
             .calendar button{min-height:var(--gramlot-touch-target,0px);font:inherit;color:inherit;border:1px solid transparent;border-radius:3px;background:transparent;cursor:pointer;padding:.25em}
-            .calendar button:focus-visible{outline:2px solid var(--gramlot-focus-ring,#4369c5);outline-offset:-2px}
+            .calendar button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
             .calendar button:disabled{opacity:.5;cursor:default}
             .calendar-header,.calendar-footer{display:flex;align-items:center;justify-content:space-between;gap:.4em}
             .calendar-month{font-weight:600;text-align:center}

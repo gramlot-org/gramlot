@@ -132,10 +132,6 @@ class Page(_PageDatabases):
     # The JavaScript file that a page loads without a declaration, when the file exists beside the page
     # file. ``{page}`` is the name of the page file without its extension; ``""`` loads no such file.
     js_auto_requires = "{page}"
-    # A base class defines ``main_wrapper(self, root)`` to act before or after the ``main`` of its subclasses.
-    # The server then calls ``main_wrapper`` in place of ``main``; ``main_wrapper`` calls ``self.main``.
-    # A base class above another base class with ``main_wrapper`` calls ``super().main_wrapper(root)``.
-    main_wrapper = None
     source_builder = GramlotBuilder
 
     def main(self, root):

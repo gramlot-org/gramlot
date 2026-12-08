@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from genro_toolbox import get_uuid
 from genro_tytx import from_tytx, to_tytx
 
-from ..page.base import Page, resolve_declared
+from ..page.base import MARKERS, Page, resolve_declared
 from ..page.builder import GramlotBuilder
 from ..page.page_store import PageStore
 from ..page.name_syntax import NAME_SYNTAX
@@ -759,9 +759,37 @@ class GramlotServer:
                 if send is not None:
                     send(to_tytx(dict(op="closed", pageId=page_id)))
 
+    def _wrapped_main(self, page, selection, params):
+        """Compose from the inside out. Resolve every name before running page code."""
+        if not isinstance(selection, str) or not re.fullmatch(r"[a-z][a-z0-9]*(,[a-z][a-z0-9]*)*", selection):
+            raise SourceNotFound("Invalid wrapper selection")
+        build = functools.partial(page.main, **params)
+        for name in reversed(selection.split(",")):
+            method = inspect.getattr_static(type(page), f"wrapper_{name}", None)
+            if not inspect.isfunction(method) or any(hasattr(method, key) for key in MARKERS):
+                raise SourceNotFound(f"Unknown wrapper: {name}")
+            wrapper = method.__get__(page, type(page))
+            build = self._wrap_source(wrapper, build)
+        return build
+
+    @staticmethod
+    def _wrap_source(wrapper, build):
+        if inspect.iscoroutinefunction(wrapper):
+            # The adapter owns one invocation for the entire chain.
+            async def proceed(pane):
+                result = build(pane)
+                return await result if inspect.isawaitable(result) else result
+
+            async def wrapped(root):
+                return await wrapper(root, proceed)
+        else:
+            def wrapped(root):
+                return wrapper(root, build)
+        return wrapped
+
     async def _run(self, request, owner, identity, response):
         """Run the fragment or endpoint of a checked request: the value of the response. ``name`` is
-        ``main`` (the ``main_wrapper`` of the page when it has one), a method of the page or a path ``a.b.c.method`` read from the page
+        ``main`` with optional middleware, a method of the page or a path ``a.b.c.method`` read from the page
         (``resolve_declared``) that ``name_syntax`` matches; the ``auth`` of the method's marker is
         its only authorization. A call that names a page of its owner that has not expired renews the
         page, whatever the outcome of the method; any other call renews nothing (GC-230 §010)."""
@@ -776,8 +804,7 @@ class GramlotServer:
             return await self._upload_control(page, request["pageId"], owner, identity, name, params)
         source = request["contentType"] == "source"
         if source and name == "main":
-            # The page class says with ``main_wrapper`` that a base class acts around ``main``.
-            function, rule = page.main_wrapper or page.main, None
+            function, rule = page.main, None
         else:
             marker = "__gramlot_source__" if source else "__gramlot_endpoint__"
             declared = resolve_declared(page, name, marker) if self.name_syntax.matches(name) else None
@@ -794,7 +821,11 @@ class GramlotServer:
         if not source:
             return await self._invoke(function, **params)
         inherited = params.pop("_inheritedAttributes", None)
-        builder = page.source_builder(name, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
+        if name == "main" and "wrapper" in params:
+            selection = params.pop("wrapper")
+            function = self._wrapped_main(page, selection, params)
+            params = {}
+        builder = page.source_builder(name, page=page, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
                                       name_syntax=self.name_syntax)
         # remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
         # node of the fragment inherits them, as the root_wrapper of legacy makeRoot.

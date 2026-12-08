@@ -2,6 +2,7 @@
 /** Bag navigation and retained page tabs on the reusable five-region frame. */
 import {Bag} from '@genrojs/bag';
 import {FramePage} from './frame-page.js';
+import {searchField} from '../search-field.js';
 
 export class IndexPage extends FramePage {
     static title = 'Application';
@@ -77,9 +78,10 @@ export class IndexPage extends FramePage {
         pane.dataController({func: 'gramlot_index.indexNavigationChange',
             [`subscribe_${this.constructor.shellId}Navigation_closable_change`]: true});
         // The search field above the tree, as the `searchOn` bar of the GenroPy legacy menu.
-        const search = this._texts().search;
-        pane.input({id: `${this.constructor.shellId}-navigation-search`, type: 'search', class: 'gramlot-index-search',
-            value: '^.navigationSearch', default: '', live: true, placeholder: search, aria_label: search});
+        const texts = this._texts();
+        searchField(pane, '^.navigationSearch', texts.search, {clearLabel:texts.clearSearch,
+            fieldClass:'gramlot-index-search-field', id:`${this.constructor.shellId}-navigation-search`,
+            class:'gramlot-index-search'});
         pane.tree({node_label: 'tree', storepath: '.navigation',
             labelAttribute: 'title', hideValues: true, selectedPath: '^.navigationSelection',
             searchText: '^.navigationSearch'});
@@ -99,10 +101,6 @@ export class IndexPage extends FramePage {
     behavior(shell) {
         shell.dataController({func: 'indexMount', _onStart: true});
     }
-    index_panel(pane, {selection}) { this.panel(pane, selection.getNode('#0')); }
-    panel(pane, node) {
-        this.openframe(pane, {caption: node.attr.title ?? node.label, url: node.attr.url});
-    }
     /** Add to `pane` the frame of the page `url`; return the iframe.
      * The page in the frame receives the settings of this page in its own `_gramlot.settings`.
      * The other keys are attributes of the iframe. */
@@ -112,4 +110,3 @@ export class IndexPage extends FramePage {
             copy_paths: '_gramlot.settings', ...kwargs});
     }
 }
-IndexPage.registerSource('index_panel');

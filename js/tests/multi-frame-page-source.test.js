@@ -22,7 +22,7 @@ class Frames extends MultiFramePage {
 }
 
 function built(page) {
-    const builder = new GramlotBuilder(null, {collections: [layout, tree, inputs]});
+    const builder = new GramlotBuilder(null, {page, collections: [layout, tree, inputs]});
     page.main(builder.root);
     return builder;
 }
@@ -42,6 +42,25 @@ const byId = builder => Object.fromEntries(nodes(builder.source).filter(node => 
 /** The values that the page gives to its Data at start, by path. */
 const startValues = every => Object.fromEntries(every.filter(node => node.getAttr('destination_path'))
     .map(node => [node.getAttr('destination_path'), node.getAttr('value')]));
+
+test('a declared menubar builds the same frames and settings as the method', () => {
+    class Declared extends MultiFramePage {
+        static menubar = 'one,two@/two/,*,settings';
+        slot_one(bar) { this.openframe(bar, {caption: 'One', icon: 'play', url: '/one/'}); }
+        slot_two(bar, url) { this.openframe(bar, {caption: 'Two', icon: 'home', url, tip: 'Second'}); }
+    }
+    assert.equal(built(new Declared()).toTytx(), built(new Frames()).toTytx());
+});
+
+test('settings only and unknown menu slot', () => {
+    class SettingsOnly extends MultiFramePage { static menubar = '*,settings'; }
+    const page = new SettingsOnly();
+    const ids = byId(built(page));
+    assert.deepEqual(page.frames, []);
+    assert.equal(ids['multiframe-settings-button'].getAttr('action'), 'gramlot.frameManager.toggleSettings');
+    class Unknown extends MultiFramePage { static menubar = 'unknown'; }
+    assert.throws(() => built(new Unknown()), /slot_unknown/);
+});
 
 test('openframe adds one icon and one panel for each frame', () => {
     const page = new Frames();
@@ -75,14 +94,16 @@ test('start values, settings and controllers', () => {
     const ids = byId(builder);
     assert.equal(ids['multiframe-settings-button'].getAttr('action'), 'gramlot.frameManager.toggleSettings');
     // The fields of FramePage, then the field of the tabs.
-    for (const name of ['appearance', 'palette', 'theme', 'showTabs']) assert.ok(`multiframe-${name}` in ids, name);
+    for (const name of ['appearance', 'density', 'palette', 'theme', 'showTabs']) assert.ok(`multiframe-${name}` in ids, name);
+    assert.equal(ids['multiframe-density'].nodeTag, 'horizontalSlider');
+    assert.equal(ids['multiframe-density'].getAttr('value'), '^.density');
     assert.equal(ids['multiframe-showTabs'].getAttr('value'), '^.showTabs');
     const panels = every.filter(node => node.getAttr('pageName'));
     assert.deepEqual(panels.map(panel => [panel.getAttr('pageName'), panel.getAttr('title'), panel.getAttr('detachable')]),
         [['frame_0', 'One', true], ['frame_1', 'Two', true]]);
     const funcs = new Set(every.filter(node => node.getAttr('func')).map(node => node.getAttr('func')));
     assert.deepEqual(funcs, new Set(['gramlot.frameManager.mount', 'gramlot.frameManager.frameSelected',
-        'gramlot.frameManager.framesClass']));
+        'gramlot.frameManager.framesClass', 'gramlot_index.indexDensityScale']));
 });
 
 test('showTabs of the class is the start value', () => {

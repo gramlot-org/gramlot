@@ -356,6 +356,72 @@ const memoryServer = (PageClass, options) => new (class extends GramlotServer {
     async resolveResources() { return {css: [], js: []}; }
 })(options);
 
+test('the root Builder holds the current Page at every level', async () => {
+    const builds = [];
+    class Owner extends Page {
+        main(root) {
+            const nested = root.div().div();
+            const circle = root.svg().circle();
+            builds.push([this, root.rootBuilder.page, nested.rootBuilder.page, circle.rootBuilder.page, circle.builder]);
+        }
+        fragment(root) { this.main(root); }
+    }
+    Owner.registerSource('fragment');
+    const server = memoryServer(Owner);
+    const {pageId} = await server.openPage('/');
+    for (const name of ['main', 'fragment']) {
+        const response = await call(server, pageId, 'source', name);
+        assert.equal(response.error, undefined);
+        const [page, rootPage, nestedPage, svgPage, dialect] = builds.at(-1);
+        assert.equal(rootPage, page);
+        assert.equal(nestedPage, page);
+        assert.equal(svgPage, page);
+        assert.ok(!(dialect instanceof GramlotBuilder));
+    }
+    assert.notEqual(builds[0][0], builds[1][0]);
+    assert.equal(new GramlotBuilder().page, null);
+});
+
+test('Page menu slots expand before transport in main and remote fragments', async () => {
+    class Base extends Page {
+        slot_actions(bar) { bar.menuline({caption: 'Actions'}).menu({slots: 'item@nested'}); }
+    }
+    class Owner extends Base {
+        main(root) {
+            this.label = 'main';
+            root.menu({presentation: 'bar', slots: 'actions, 10, *, |, item@01'}).menuline('last');
+        }
+        fragment(root) {
+            this.label = 'remote';
+            root.div().menu({slots: 'item@02'});
+        }
+        slot_item(bar, parameter) { bar.menuline(`${this.label}:${parameter}`); }
+    }
+    Owner.registerSource('fragment');
+    const server = memoryServer(Owner);
+    const {pageId} = await server.openPage('/');
+    const menu = (await main(server, pageId)).value.getNodes()[0];
+    assert.ok(!Object.hasOwn(menu.attr, 'slots'));
+    const [actions, gap, flex, divider, item, last] = menu.value.getNodes();
+    assert.equal(actions.value.getNodes()[0].value.getNodes()[0].attr.command, 'main:nested');
+    assert.deepEqual([gap.nodeTag, gap.attr.size], ['spacer', 10]);
+    assert.deepEqual([flex.nodeTag, flex.attr.flex], ['spacer', 1]);
+    assert.deepEqual([divider.nodeTag, divider.value], ['menuline', '-']);
+    assert.deepEqual([item.attr.command, last.attr.command], ['main:01', 'last']);
+    const div = (await call(server, pageId, 'source', 'fragment')).value.getNodes()[0];
+    assert.equal(div.value.getNodes()[0].value.getNodes()[0].attr.command, 'remote:02');
+});
+
+test('menu slots without a Page and invalid declarations', () => {
+    const root = new GramlotBuilder().root;
+    assert.equal(root.menu({slots: '0,*,|'}).value.getNodes().length, 3);
+    assert.throws(() => root.menu({slots: 'unknown'}), /requires a Page/);
+    const builder = new GramlotBuilder(null, {page: new Page()});
+    assert.throws(() => builder.root.menu({slots: 'unknown'}), /slot_unknown/);
+    assert.throws(() => root.menu({slots: 'bad.name'}), /Invalid menu slot/);
+    assert.throws(() => root.menu({slots: ['*']}), /must be a string/);
+});
+
 test('closeAll empties the registry', async () => {
     const server = memoryServer(EmptyPage);
     const {pageId} = await server.openPage('/', {owner: 'one'});

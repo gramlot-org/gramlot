@@ -958,8 +958,15 @@ default. Rows have no stripe by default; set
 
 These components are built in: no additional collection declaration is needed. Python and JavaScript use the same case-insensitive names.
 
+Use `variant` on `button`, `toggleButton` and `dropDownButton` for emphasis.
+Omit it or use `standard` for an ordinary action, `primary` for the main action,
+`secondary` for a supporting action and `quiet` for a discreet action.
+The presentation can follow Data, for example `pane.button("Apply", variant="^.emphasis")`
+or `pane.button("Apply", {variant: "^.emphasis"})` in JavaScript. The same
+control keeps its focus and command binding when emphasis changes.
+
 ```python
-pane.button("Save", icon="confirm", action="this.SET('saved', true)", ask="Save now?")
+pane.button("Save", variant="primary", icon="confirm", action="this.SET('saved', true)", ask="Save now?")
 pane.toggleButton("Enabled", value="^enabled", disabled="^locked")
 
 dropdown = pane.dropDownButton("Export", id="export", persist=True,
@@ -1995,9 +2002,14 @@ class Page(BasePage):
 ```
 
 The page's Logic module delegates to `VisualEditorLogic` from `@gramlot/gramlot`.
-The gallery's **Tools → Advanced tools → Visual editor** supplies a complete
+The gallery's **Examples → Tools → Visual editor** supplies a complete
 Python/JavaScript pair. Ordinary environment collections remain available; the
 heavy external editors are still loaded only when needed.
+
+Open **Catalogue** and choose one root in [gramlotCatalog](500-catalog.md).
+Use **Gramlot** for widgets, **HTML** for native elements and **SVG** for
+vector graphics. To add a circle, first drag `svg` onto `pageRoot`, then
+drag `circle` onto that SVG node. Switching roots keeps the current query.
 
 The catalogue uses installed widget metadata and the destination's child metadata.
 Drop a widget onto Source; only required values are asked before creation. Select

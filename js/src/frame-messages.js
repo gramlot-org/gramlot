@@ -1,6 +1,7 @@
 import {toTytx, fromTytx} from '@genrojs/tytx';
 import {SourceBagNode, sourceTarget} from '@genrojs/builders';
 import {assertTransportData} from './references.js';
+import {invokeHook} from './binding/hooks.js';
 import {randomId} from './random-id.js';
 import {EXT_DATA_CHANGE, DataSubscriptions} from './data-subscriptions.js';
 
@@ -80,7 +81,7 @@ export class FrameMessages {
     openWindow(frame, features) {
         const window = this.#window.open(frame.src, '_blank', features);
         const node = this.#app.dom.getBaseSourceNode(frame);
-        if (window && node) this.#windows.set(window, node);
+        if (window && node?.nodeTag === 'iframe') this.#windows.set(window, node);
         return window;
     }
 
@@ -94,7 +95,10 @@ export class FrameMessages {
     ready() {
         if (this.#closed) return;
         this.connect();
-        for (const peer of this.#peers.values()) this.#announce(peer);
+        for (const peer of this.#peers.values()) {
+            this.#announce(peer);
+            this.#started(peer);
+        }
         // This page is started: register its `dataSubscriber` paths in the pages that are ready.
         this.#subscriptions.sync();
     }
@@ -225,6 +229,14 @@ export class FrameMessages {
         for (const {handler} of this.#channels.values()) handler.changed(connection);
         return fresh;
     }
+    // Announce first so a command sent by the hook follows the parent's handshake.
+    #started(connection) {
+        if (connection.kind !== 'iframe' || connection.parent || !connection.ready || connection.started
+            || this.#app.state !== 'started') return;
+        connection.started = true;
+        const handler = connection.node.getAttr('onStarted');
+        if (handler) invokeHook(this.#app.src.binding, connection.node, 'onStarted', handler, {pageId: connection.pageId});
+    }
     #receive(event) {
         if (this.#closed || event.data?.type !== TYPE) return;
         const peer = this.#peer(event.source);
@@ -235,7 +247,9 @@ export class FrameMessages {
             if (message.kind === 'ready' && message.recipient !== this.#session) return;
             if (!message.channels || typeof message.channels !== 'object' || Array.isArray(message.channels)) return;
             const fresh = this.#remember(peer, message);
-            if (message.kind === 'hello' || fresh) this.#announce(this.#peers.get(peer.window));
+            const connection = this.#peers.get(peer.window);
+            if (message.kind === 'hello' || fresh) this.#announce(connection);
+            this.#started(connection);
             return;
         }
         const connection = this.#peers.get(peer.window);
@@ -273,7 +287,7 @@ export class FrameMessages {
     #child(frame) {
         if (frame?.localName !== 'iframe' || !frame.isConnected || !frame.contentWindow) return null;
         const node = this.#app.dom.getBaseSourceNode(frame);
-        if (!node || !this.#app.src.binding.bindingFor(node) || this.#app.dom.getDomNode(node) !== frame) return null;
+        if (node?.nodeTag !== 'iframe' || !this.#app.src.binding.bindingFor(node) || this.#app.dom.getDomNode(node) !== frame) return null;
         const sandbox = frame.getAttribute('sandbox');
         const opaque = sandbox !== null && !sandbox.split(/\s+/).includes('allow-same-origin');
         const origin = opaque ? 'null' : this.#origin(frame.hasAttribute('srcdoc')

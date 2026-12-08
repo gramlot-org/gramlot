@@ -1,4 +1,5 @@
 /* @ts-self-types="./gramlot-server.d.ts" */
+import {collectionGraph} from './collection-graph.js';
 import {standardCollections} from '../../dist/standard-collections.js';
 import {declaredCollections} from '../../dist/declared-collections.js';
 /**
@@ -35,6 +36,26 @@ const OUTCOME_CODES = new Map([[PageExpired, 'page_expired'], [SourceNotFound, '
     [EndpointNotFound, 'not_found'], [NotAuthenticated, 'not_authenticated'], [NotAuthorized, 'not_authorized']]);
 
 const isMapping = value => value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+
+/** Resolve the entire selection before any middleware runs. Never invoke getters or remote methods. */
+function wrappedMain(page, {wrapper, ...params}) {
+    if (typeof wrapper !== 'string' || !/^[a-z][a-z0-9]*(,[a-z][a-z0-9]*)*$/.test(wrapper)) {
+        throw new SourceNotFound('Invalid wrapper selection');
+    }
+    let build = root => page.main(root, params);
+    for (const name of wrapper.split(',').reverse()) {
+        const key = 'wrapper' + name[0].toUpperCase() + name.slice(1);
+        let proto = Object.getPrototypeOf(page);
+        while (proto && !Object.hasOwn(proto, key)) proto = Object.getPrototypeOf(proto);
+        const method = proto && Object.getOwnPropertyDescriptor(proto, key).value;
+        if (typeof method !== 'function' || method[SOURCE_METHOD] || method[ENDPOINT_METHOD] || method[UPLOAD_METHOD]) {
+            throw new SourceNotFound(`Unknown wrapper: ${name}`);
+        }
+        const next = build;
+        build = root => method.call(page, root, next);
+    }
+    return build;
+}
 
 /** Copy resolved grammar metadata, retaining its compiled validation functions.
  * Cardinality Maps and parent Sets remain local to each builder. */
@@ -206,26 +227,8 @@ export class GramlotServer {
         return this.environmentPages.get(PageClass);
     }
 
-    /** Resolve named dependencies among prepared records; reject ambiguous identities. */
     collectionGraph(collections) {
-        const byName = new Map(), visiting = new Set(), done = new Set(), ordered = [];
-        for (const collection of collections) {
-            if (typeof collection?.name !== 'string' || !collection.name || !Array.isArray(collection.dependencies)) throw new TypeError('Expected prepared collection descriptors');
-            const previous = byName.get(collection.name);
-            if (previous && previous !== collection && JSON.stringify(previous) !== JSON.stringify(collection)) throw new Error(`Conflicting collection identity: ${collection.name}`);
-            byName.set(collection.name, collection);
-        }
-        const visit = name => {
-            if (done.has(name)) return;
-            if (visiting.has(name)) throw new Error(`Collection dependency cycle: ${name}`);
-            const collection = byName.get(name);
-            if (!collection) throw new Error(`Missing collection dependency: ${name}`);
-            visiting.add(name);
-            for (const dependency of collection.dependencies) visit(dependency);
-            visiting.delete(name); done.add(name); ordered.push(collection);
-        };
-        for (const name of byName.keys()) visit(name);
-        return ordered;
+        return collectionGraph(collections);
     }
 
     /** Retain compilation only; every builder keeps independent schema, Source and Data. */
@@ -588,8 +591,8 @@ export class GramlotServer {
     }
 
     /**
-     * Run the fragment or endpoint of a checked request: the value of the response. `name` is `main` (the
-     * `mainWrapper` of the page when it has one), a method of the page or a path `a.b.c.method` read from the page (`resolveDeclared`) that `nameSyntax`
+     * Run the fragment or endpoint of a checked request: the value of the response. `name` is `main` with optional middleware,
+     * a method of the page or a path `a.b.c.method` read from the page (`resolveDeclared`) that `nameSyntax`
      * matches; the `auth` of the method's marker is its only authorization. A call that names a page of its
      * owner that has not expired renews the page, whatever the outcome of the method; any other call renews
      * nothing (GC-230 §010).
@@ -603,8 +606,7 @@ export class GramlotServer {
         if (contentType === 'upload') return this.#uploadControl(page, pageId, owner, identity, name, params);
         const source = contentType === 'source';
         let instance = page;
-        // The page class says with `mainWrapper` that a base class acts around `main`.
-        let callable = page.mainWrapper ?? page.main;
+        let callable = page.main;
         let rule = null;
         if (!source || name !== 'main') {
             const marker = source ? SOURCE_METHOD : ENDPOINT_METHOD;
@@ -624,13 +626,15 @@ export class GramlotServer {
         if (!source) return callable.call(instance, params);
         const {_inheritedAttributes: inherited, ...sourceParams} = params;
         const builder = new record.PageClass.sourceBuilder(name,
-            {auth: elementRule => this.#authOutcome(elementRule, owner, identity), nameSyntax: this.nameSyntax});
+            {page, auth: elementRule => this.#authOutcome(elementRule, owner, identity), nameSyntax: this.nameSyntax});
         // remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
         // node of the fragment inherits them, as the root_wrapper of legacy makeRoot.
         if (inherited !== undefined) builder.source.parentNode.setAttr(inherited, false);
         this.loadCollections(builder, this.pageCollections(record.PageClass));
-        const result = await callable.call(instance, builder.root, sourceParams);
-        if (result !== undefined && result !== null) throw new TypeError('Source methods populate root and return no value');
+        const value = name === 'main' && Object.hasOwn(sourceParams, 'wrapper')
+            ? await wrappedMain(page, sourceParams)(builder.root)
+            : await callable.call(instance, builder.root, sourceParams);
+        if (value !== undefined && value !== null) throw new TypeError('Source methods populate root and return no value');
         const icons = page._icons.definitions();
         if (Object.keys(icons).length) response.icons = icons;
         return builder.toTytx();

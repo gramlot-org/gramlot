@@ -1,4 +1,5 @@
 import tree from './tree.js';
+import {MultiValueEditor} from './multi-value-editor.js';
 import {checkBoxChoices} from './check-box-text.js';
 import {EditingStatus} from './editing-status.js';
 import {defineComponent, defineCollection} from './registry.js';
@@ -9,6 +10,7 @@ import {Labelbox} from './labelbox.js';
 import {TypedEditor, numberEditor, dateEditor, timeEditor} from './typed-editor.js';
 import {CalendarControl} from './date-calendar.js';
 import {FieldState} from './field-state.js';
+import {searchField, searchVariant} from './search-field.js';
 import {ChoiceEditor, localChoices, callbackChoices} from './choice-editor.js';
 import {databaseChoices, databaseParameters} from './database-choices.js';
 
@@ -18,7 +20,13 @@ export const Textbox = defineComponent({
         value: {dtype: 'T', nullable: true, binding: 'twoWay'},
         placeholder: {dtype: 'T', qualification: 'intl_str', default: '', target: 'control'}
     },
-    implementation: textEditor('input', 'text')
+    variants:[searchVariant],
+    implementation: Base => searchField(textEditor('input', 'text')(Base), field => {
+        const {Event} = field.ownerDocument.defaultView;
+        field.control.value = '';
+        field.control.dispatchEvent(new Event('input', {bubbles:true, composed:true}));
+        field.control.dispatchEvent(new Event('change', {bubbles:true}));
+    })
 });
 export const Checkbox = defineComponent({
     name: 'checkbox', tag: 'gramlot-checkbox', base: NativeControl, mixins: [Labelbox, FieldState],
@@ -260,7 +268,16 @@ export const TimeTextBox = defineComponent({
 });
 export const FilteringSelect = defineComponent({
     name: 'filteringSelect', tag: 'gramlot-filtering-select', base: ChoiceEditor, mixins: [Labelbox, FieldState],
-    parameters: {values: {dtype: 'T', default: '', binding: 'read'}, separator: {dtype: 'T', default: ',', binding: 'read'}}, implementation: localChoices
+    parameters: {values: {dtype: 'T', default: '', binding: 'read'}, separator: {dtype: 'T', default: ',', binding: 'read'}},
+    variants:[{...searchVariant, css:searchVariant.css + '.search-entry>.choice-toggle{display:none}'}],
+    implementation: Base => class extends searchField(localChoices(Base), field => field.choose({id:null, caption:''})) {
+        constructor() {
+            super();
+            this.control.addEventListener('click', () => {
+                if (this.parameters.variant === 'search' && this.choices.hidden) this.search('');
+            });
+        }
+    }
 });
 export const CallbackSelect = defineComponent({
     name: 'callbackSelect', tag: 'gramlot-callback-select', base: ChoiceEditor, mixins: [Labelbox, FieldState],
@@ -324,4 +341,4 @@ export const CheckBoxText = defineComponent({
 });
 export default defineCollection({name: 'inputs', dependencies:[tree], components: [EditingStatus, Textbox, Checkbox, RadioButtonText,
     TextBoxArea, Passwordbox, RadioButton, Colorpicker, HorizontalSlider, VerticalSlider, Knob, StarRating,
-    NumberTextBox, DateTextBox, TimeTextBox, FilteringSelect, CallbackSelect, ComboBox, DbSelect, DbComboBox, CheckBoxText, DateCalendar]});
+    NumberTextBox, DateTextBox, TimeTextBox, FilteringSelect, CallbackSelect, ComboBox, DbSelect, DbComboBox, CheckBoxText, DateCalendar, MultiValueEditor]});

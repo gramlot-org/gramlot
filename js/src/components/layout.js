@@ -81,7 +81,7 @@ export const GroupBox = defineComponent({
                 .gramlot-group-labelbox>.label-box>.actions button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:var(--gramlot-radius-sm,4px);background:transparent;
                     padding:var(--gramlot-group-action-padding,.2em .4em);min-width:var(--gramlot-touch-target,var(--gramlot-group-action-size,24px));min-height:var(--gramlot-touch-target,var(--gramlot-group-action-size,24px))}
                 .gramlot-group-labelbox>.label-box>.actions button:hover{background:var(--gramlot-field-readonly-background,#ddd)}.gramlot-group-labelbox>.label-box>.actions button:disabled{opacity:.5}
-                .gramlot-group-labelbox>.label-box>.actions button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight)}
+                .gramlot-group-labelbox>.label-box>.actions button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,0px)}
                 .gramlot-group-labelbox>.copy-menu{max-width:var(--gramlot-popup-available-width,100vw);position:fixed;inset:auto;margin:0;padding:var(--gramlot-popup-padding,4px);max-height:var(--gramlot-popup-available-height,100vh);overflow:auto;border:1px solid var(--gramlot-border-control,#aaa);
                     background:var(--gramlot-field-background,Canvas);color:var(--gramlot-ink,CanvasText);border-radius:var(--gramlot-radius-sm,4px)}
                 .gramlot-group-labelbox>.copy-menu button{display:block;width:100%;text-align:left}

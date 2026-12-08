@@ -4,6 +4,8 @@ from gramlot.server import UploadTarget
 from genro_bag import Bag
 from genro_builders.builder import SourceBag
 from genro_tytx import from_tytx
+from .frame_page import density_slider
+from .search_field import _search_field
 from .visual_editor_catalogue import validate_catalogue, validate_catalogue_source
 TOOL_ICONS = {'navigation': 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M9%204v16M5.5%208h1M5.5%2012h1%22%2F%3E%3C%2Fsvg%3E', 'catalogue': 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%223%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2214%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Cpath%20d%3D%22M14%2017.5h7M17.5%2014v7%22%2F%3E%3C%2Fsvg%3E', 'properties': 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%206h16M4%2012h16M4%2018h16%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%226%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2212%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2218%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E', 'new': 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V8Z%20M14%202v6h6%20M8%2015h8%20M12%2011v8%22%2F%3E%3C%2Fsvg%3E', 'download': 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v12m-5-5%205%205%205-5%20M4%2016v4a1%201%200%200%200%201%201h14a1%201%200%200%200%201-1v-4%22%2F%3E%3C%2Fsvg%3E', 'copy': 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M16%208V5a2%202%200%200%200-2-2H5a2%202%200%200%200-2%202v9a2%202%200%200%200%202%202h3%22%2F%3E%3C%2Fsvg%3E'}
 
@@ -66,7 +68,7 @@ class VisualEditor:
                          tabindex=0, connect_onkeydown="clipboardShortcut", **attributes)
         pane.set_attr(nodeId=f"{editor_id}Editor", class_="visual-editor-shell " + pane.attr.get("class", ""))
         self.pane = pane
-        pane.dataSetter(".catalogueScope", catalogue)
+        pane.dataSetter(".catalogue.components.scope", catalogue)
         pane.dataSetter(".canvasCss", canvas_css)
         pane.dataSetter(".uploadQueue", Bag())
         pane.dataController(func="initializeEditor", dataRoot=self.data_root, _init=True)
@@ -76,7 +78,8 @@ class VisualEditor:
         pane.dataController(func="highlightSelection", path="^.selection", _init=True)
         pane.style('^.appearanceCss')
         pane.dataController(func='initializeEditorAppearance', _onBuilt=True)
-        pane.dataController(func='applyEditorAppearance', profile='^.appearanceProfile', palette='^.appearancePalette', mode='^.appearanceMode')
+        pane.dataController(func='applyEditorAppearance', profile='^.appearanceProfile', density='^.appearanceDensity',
+                            palette='^.appearancePalette', mode='^.appearanceMode')
         rail = pane.menu(presentation='bar', orientation='vertical', aria_label='Editor panels', class_='visual-editor-rail')
         self.rail = rail
         self.tool_button(rail.menuline(group=True), 'Source / Data', 'toggleNavigation', TOOL_ICONS['navigation'])
@@ -119,7 +122,7 @@ class VisualEditor:
         self.search(source, "sourceSearch", "Search Source")
         source.tree(storepath=f"*S.{'.'.join(pane.fullpath.split('.')[1:])}.layout.center.design", hideValues=True, getLabel="sourceLabel", searchText="^.sourceSearch",
                     selectedPath="^.selection", draggable=True, dragTags=f"{editor_id}Source", effectAllowed="all",
-                    onDrag="prepareSource", dropTarget=True, dropTypes="app/widget,app/source,app/clipboard", dropTags=f"widget,{editor_id}Source,{editor_id}Clipboard",
+                    onDrag="prepareSource", onDragEnd="endSourceDrag", dropTarget=True, dropTypes="app/widget,app/source,app/clipboard", dropTags=f"widget,{editor_id}Source,{editor_id}Clipboard",
                     dropEffect="^.sourceDropEffect", onDrop="dropNode", id=f"{editor_id}-source-tree", class_="visual-source-tree", flex=1, min_height=0)
         shelf = source_stack.contentPane(node_label="clipboard", region="bottom", height="112px", splitter=True, minSize=80, title="Clipboard", detachable=True, hidden="^.clipboardHidden", display="flex", flex_direction="column",
                                        min_height=0, overflow="hidden", dropTarget=True, dropTypes="app/source", dropTags=f"{editor_id}Source",
@@ -139,12 +142,11 @@ class VisualEditor:
         center.setAttr(dict(overflow="auto", class_="visual-editor-workspace"))
         design = center.div(node_label="design", class_="visual-editor-canvas")
         design.div(node_label="pageRoot", **({"datapath": self.data_root} if self.data_root else {}))
-        window = pane.floatingPane(title="Widget catalogue", open="^.catalogueOpen", default_open=False, width="280px", height="400px", class_="visual-editor-popup",
-                                   movable=True, resizable=True)
-        self.search(window.frame.top, "catalogueSearch", "Search widgets")
-        window.frame.center.tree(storepath=".catalogue", hideValues=True, labelAttribute="caption",
-                                 searchText="^.catalogueSearch", draggable=True, dragTags="widget",
-                                 effectAllowed="all", onDrag="prepareWidget", id=f"{editor_id}-widget-tree")
+        window = pane.floatingPane(title="Widget catalogue", open="^.catalogueOpen", default_open=False,
+                                   width="min(540px, 92vw)", height="min(460px, 75dvh)",
+                                   class_="visual-editor-popup", movable=True, resizable=True)
+        window.frame.center.gramlotCatalog(datapath=".catalogue", draggable=True, height="100%",
+                                           id=f"{editor_id}-catalog")
         properties = sidebar.contentPane(region='bottom', height='^.propertiesHeight', default_height='200px', minSize=140, splitter=True,
                                           title='^.propertiesTitle', detachable=True, hidden='^.propertiesHidden',
                                           display='flex', flex_direction='column', overflow='hidden', min_height=0)
@@ -175,10 +177,12 @@ class VisualEditor:
         buttons = bar.menuline(group=True, gap="8px")
         buttons.button("Cancel", action="closeInsertion")
         buttons.button("Insert", action="insertWidget")
-        settings = pane.floatingPane(class_="visual-editor-popup", title='Appearance', open='^.appearanceOpen', default_open=False, width='280px', height='260px', movable=True, resizable=True)
+        settings = pane.floatingPane(class_="visual-editor-popup", title='Appearance', open='^.appearanceOpen', default_open=False, width='280px', height='320px', movable=True, resizable=True)
         form = settings.frame.center.formlet(columns=1, lbl_position='TL', gap='4px', padding='6px')
         form.filteringSelect(validate_notnull=True, lbl='Theme', value='^.appearanceProfile', values='base:Base,compact:Compact,mimi:Mimi,joanna:Joanna,mela:Mela')
-        form.filteringSelect(validate_notnull=True, lbl='Colors', value='^.appearancePalette', values='default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue')
+        density_slider(form, label='Density', value='^.appearanceDensity')
+        form.filteringSelect(validate_notnull=True, lbl='Palette', value='^.appearancePalette',
+                             values='default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue')
         form.filteringSelect(validate_notnull=True, lbl='Mode', value='^.appearanceMode', values='light:Light,dark:Dark')
         pane.dataFormula('.errorHidden', func='isFalse', value='^.error', _init=True)
         pane.p("^.error", role="alert", class_='visual-editor-error', hidden='^.errorHidden')
@@ -229,9 +233,5 @@ class VisualEditor:
 
     def search(self, pane, path, label):
         bar = pane.menu(presentation="bar", aria_label=label, class_="visual-search-toolbar")
-        field = bar.menuline(group=True, flex=1, min_width=0).div(class_="visual-search-field")
-        field.span(class_="visual-search-icon", aria_hidden="true")
-        field.input(type="search", value=f"^.{path}", default="", live=True, placeholder=label, aria_label=label)
-        pane.dataFormula(f".{path}Empty", func="isEmptyText", value=f"^.{path}", _init=True)
-        field.html_button(type="button", class_="visual-search-clear", aria_label=f"Clear {label.lower()}",
-                          hidden=f"^.{path}Empty", searchPath=path, connect_onclick="clearSearch")
+        _search_field(bar.menuline(group=True, flex=1, min_width=0), f"^.{path}", label,
+                      clear_label=f"Clear {label.lower()}")

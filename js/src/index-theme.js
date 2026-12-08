@@ -1,3 +1,5 @@
+import {applyFocusRing, focusDefaults, validFocus} from './focus-ring.js';
+import {densityStyles} from './density.js';
 import {appearanceStyles, paletteStyles} from './index-page-styles.js';
 
 export const THEME_READY = 'index:theme-ready';
@@ -6,15 +8,18 @@ const THEME_CHANGE = 'index:theme-change';
 export const THEMES = new Set(['auto', 'light', 'dark']);
 export const APPEARANCES = new Set(Object.keys(appearanceStyles));
 
-const defaults = {theme:'auto', appearance:'base', palette:'default'};
+const defaults = {theme:'auto', appearance:'base', density:0, palette:'default', ...focusDefaults};
+const keys = Object.keys(defaults);
 // A phone screen has a short side below this size in CSS pixels. Tablets and computers have a larger one.
 export const PHONE_SCREEN_SIDE = 600;
-const PHONE_APPEARANCE = 'compact';
-const choices = {theme:THEMES, appearance:APPEARANCES, palette:new Set(Object.keys(paletteStyles))};
-const valid = (key, value) => Object.hasOwn(choices, key) && choices[key].has(value);
+const phoneDefaults = {appearance:'compact'};
+const choices = {theme:THEMES, appearance:APPEARANCES, density:new Set(Object.keys(densityStyles).map(Number)),
+    palette:new Set(Object.keys(paletteStyles))};
+const valid = (key, value) => typeof key === 'string' && (Object.hasOwn(choices, key)
+    ? choices[key].has(value) : Object.hasOwn(focusDefaults, key) && validFocus(key, value));
 // The server serves each static theme by path; query parameters and fragments do not select another file.
 const stylesheetUrl = link => link.href.split(/[?#]/, 1)[0];
-const complete = values => values && Object.keys(defaults).every(key => valid(key, values[key]));
+const complete = values => values && keys.every(key => valid(key, values[key]));
 
 /** Document presentation. An index keeps its selection in its Source-scoped Data.
  * Ordinary framed pages receive the same styles and relay them to their owned descendants.
@@ -38,6 +43,7 @@ export class PageTheme {
             this.#overlays = new Set([
                 'gramlot-compact/theme.css', 'mimi/theme.css', 'joanna/theme.css', 'mela/theme.css',
                 'palettes/compact.css', 'palettes/mimi.css', 'palettes/joanna.css',
+                'densities/compact.css', 'densities/wide.css',
             ].map(path => new URL(path, root).href));
         }
         this.#window.addEventListener('message', this.#receive);
@@ -63,7 +69,7 @@ export class PageTheme {
             const url = new URL(src, this.#document.baseURI);
             if (!frame.hasAttribute('srcdoc') && url.href !== 'about:blank' && this.#originOf(url) !== this.#origin) return false;
             const node = this.#app.dom.getBaseSourceNode(frame);
-            return node && this.#app.dom.getDomNode(node) === frame;
+            return node?.nodeTag === 'iframe' && this.#app.dom.getDomNode(node) === frame;
         });
     }
     #receive = event => {
@@ -84,12 +90,12 @@ export class PageTheme {
     };
     #change(key, value) {
         if (!this.#current || !valid(key, value) || this.#current[key] === value) return;
-        this.#ownProfiles();
+        if (Object.hasOwn(choices, key)) this.#ownProfiles();
         this.#apply({...this.#current, [key]:value});
         if (this.#framed) this.#post(this.#window.parent, {type:THEME_CHANGE, key, value});
         else this.#save();
     }
-    // Only links to an exact framework profile/palette at the server's declared theme root
+    // Only links to an exact framework profile, density or palette at the server's declared theme root
     // can compete with the index preference. Page styles and inline styles remain authored.
     #ownProfiles() {
         if (!this.#overlays || this.#styleObserver) return;
@@ -133,17 +139,20 @@ export class PageTheme {
         if (media === null) link.removeAttribute('media');
         else link.setAttribute('media', media);
     }
-    #apply({theme, appearance, palette}) {
-        this.#current = {theme, appearance, palette};
+    #apply(values) {
+        const {theme, appearance, palette, density} = values;
+        // Project only declared settings. Frame messages also carry protocol fields.
+        this.#current = Object.fromEntries(keys.map(key => [key, values[key]]));
         const html = this.#document.documentElement;
+        applyFocusRing(html, this.#current);
         if (theme === 'auto') html.removeAttribute('data-theme');
         else html.setAttribute('data-theme', theme);
-        const css = appearanceStyles[appearance] + '\n' + paletteStyles[palette];
+        const css = [appearanceStyles[appearance], paletteStyles[palette], densityStyles[density]].join('\n');
         if (css.trim() && !this.#style) {
             this.#style = this.#document.createElement('style');
             this.#document.head.append(this.#style);
         }
-        if (this.#style) this.#style.textContent = css;
+        if (this.#style && this.#style.textContent !== css) this.#style.textContent = css;
         this.#projecting = true;
         try {
             for (const {path} of this.#indexes) for (const [key,value] of Object.entries(this.#current)) {
@@ -159,7 +168,9 @@ export class PageTheme {
     };
     #read(key) {
         try {
-            const value = JSON.parse(this.#window.localStorage.getItem(key));
+            const value = {...focusDefaults, ...JSON.parse(this.#window.localStorage.getItem(key))};
+            // Discard a stale spacing preference independently of the other saved choices.
+            if (!valid('density', value.density)) value.density = defaults.density;
             return complete(value) ? value : null;
         } catch (error) { if (error.name !== 'SecurityError' && !(error instanceof SyntaxError)) throw error; return null; }
     }
@@ -176,13 +187,14 @@ export class PageTheme {
     setFrameAppearance(appearance) {
         if (!APPEARANCES.has(appearance)) throw new TypeError('Unknown frame appearance');
         if (this.#inherited || this.#indexes.size) return;
-        this.#apply({theme:THEMES.has(this.#original) ? this.#original : 'auto', palette:'default', appearance});
+        this.#apply({...defaults, theme:THEMES.has(this.#original) ? this.#original : 'auto',
+            appearance});
     }
-    /** The appearance default depends on the screen, not on the window: a phone gets the compact profile. */
+    /** The screen sets the initial profile independently of the browser window. */
     #default(key) {
-        if (key !== 'appearance') return defaults[key];
+        if (!Object.hasOwn(phoneDefaults,key)) return defaults[key];
         const {width, height} = this.#window.screen;
-        return Math.min(width, height) < PHONE_SCREEN_SIDE ? PHONE_APPEARANCE : defaults.appearance;
+        return Math.min(width, height) < PHONE_SCREEN_SIDE ? phoneDefaults[key] : defaults[key];
     }
     mount(path) {
         const group = this.#app.data.getItem(`${path}.themeGroup`);
@@ -190,7 +202,7 @@ export class PageTheme {
         const entry = {path, key};
         this.#indexes.add(entry);
         const initial = {};
-        for (const key of Object.keys(defaults)) {
+        for (const key of keys) {
             const value = this.#app.data.getItem(`${path}.${key}`);
             initial[key] = valid(key, value) ? value : this.#default(key);
             if (key === 'theme' && value == null && THEMES.has(this.#original)) initial.theme = this.#original;
@@ -198,7 +210,7 @@ export class PageTheme {
         const saved = this.#framed ? null : this.#read(key);
         if (saved) this.#ownProfiles();
         this.#apply(saved ?? this.#current ?? initial);
-        const registrations = Object.keys(defaults).map(key => this.#app.src.binding.router.register({
+        const registrations = keys.map(key => this.#app.src.binding.router.register({
             path:`${path}.${key}`, recipient:{receive:() => {
                 if (!this.#projecting) this.#change(key, this.#app.data.getItem(`${path}.${key}`));
             }},
@@ -216,6 +228,7 @@ export class PageTheme {
         this.#style?.remove();
         for (const link of this.#suspended.keys()) this.#restoreLink(link);
         if (this.#current) {
+            applyFocusRing(this.#document.documentElement, focusDefaults);
             if (this.#original === null) this.#document.documentElement.removeAttribute('data-theme');
             else this.#document.documentElement.setAttribute('data-theme', this.#original);
         }

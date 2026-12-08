@@ -9,13 +9,13 @@ export const choiceFieldStyles = `
 .choice-toggle::after{content:'';width:.4em;height:.4em;border-inline-end:1.5px solid currentColor;
     border-block-end:1.5px solid currentColor;transform:translateY(-.1em) rotate(45deg);pointer-events:none}
 .choice-toggle:disabled{opacity:.5;cursor:default}
-.choice-toggle:focus-visible{outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-3px}
+.choice-toggle:focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-3px)}
 .choice-field>:is(input#control,input.summary){border-width:var(--gramlot-choice-border-width,1px)}
 .choice-field>:is(input#control,input.summary):not([aria-invalid=true]){background:var(--gramlot-choice-background,var(--gramlot-field-background,Canvas))}
 .choice-field>input.summary[aria-invalid=true]{background:var(--gramlot-error-background,Canvas)}
 .choice-field:not(.pointer-focus)>:is(input#control,input.summary):focus-visible,
 .choice-field:not(.pointer-focus):has(>.choice-toggle:focus-visible)>:is(input#control,input.summary){
-    outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-1px}
+    outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
 .choice-field.pointer-focus>:is(input#control,input.summary):focus,.choice-field:has(>input)>.choice-toggle:focus{outline:none}
 @media(forced-colors:active){.choice-field>:is(input#control,input.summary){border:1px solid ButtonText}}
 .choice-field>input::-webkit-calendar-picker-indicator{opacity:0}

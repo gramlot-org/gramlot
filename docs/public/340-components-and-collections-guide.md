@@ -120,6 +120,8 @@ default in `element.parameters`.
 | `name` | Builder authoring name, such as `searchbox` |
 | `tag` | Custom-element tag, such as `acme-searchbox` |
 | `base` | Factory receiving the destination realm's `HTMLElement` and returning a class |
+| `extends` | Parent descriptor in place of `base`, as in [specializing a component](#gc-340-075) |
+| `css` | Static technical CSS text appended inside the open shadow root |
 | `mixins` | Ordered class-transforming functions, each with parameter metadata |
 | `parameters` | The concrete component's parameter declarations |
 | `implementation` | Factory receiving the composed base class and returning the final class |
@@ -190,6 +192,38 @@ it is not a guarantee that every misspelled extra attribute will be caught.
 There is also a recorded upstream Python limitation for some boolean-or-pointer
 union signatures: nested regex validation is weaker than in JavaScript. Do not
 rely on that discrepancy as an accepted input format.
+
+### Component variants
+
+Declare `variants` on the component definition. Each entry supplies a unique
+name and optional default attributes. For example, a definition with an
+`icon` parameter could include `variants: [{name: 'save', attributes: {icon: 'save'}}]`.
+The exported grammar provides the values of the reactive text parameter
+`variant`. Leave it unset for the base component. Keep the same authoring tag.
+
+The renderer applies variant defaults before explicit attributes. A change of
+variant must discard the previous defaults. Source retains the original
+attributes and bindings. A component that can update its own structure may
+implement `setVariant(newVariant, oldVariant)` using names or null. Without
+that hook, the renderer rebuilds the component on a variant change. Keep state
+that must survive reconstruction in Data.
+
+A variant can change the layout inside the component's open shadow root.
+For example, a component built on `Container` can arrange its control box
+as a grid when the user selects `matrix`.
+
+```javascript
+variants: [
+    {name: 'standard'},
+    {name: 'matrix', css: '.control-box { display: grid }'}
+]
+```
+
+Declare `css` as static stylesheet text in the JavaScript definition. The
+instance appends it after its own styles before calling `setVariant`. Switching
+to `standard` or clearing `variant` removes the grid rule. Other instances keep
+their own layout. The Builder grammar carries names and default attributes
+only. Keep shared colors and typography in the theme.
 
 <a id="gc-340-030"></a>
 ## 030 · Base classes and mixins: metadata and methods
@@ -638,7 +672,7 @@ precede it; do not rely on incidental import timing.
 | Desired change | Mechanism | Important boundary |
 | --- | --- | --- |
 | Change one occurrence's label, placeholder or size | Pass attributes in Python, possibly bound to Data | No new component or registration |
-| Change defaults or reusable browser behavior | Define a new descriptor using shared bases/mixins/implementation | A descriptor is not a class to subclass directly |
+| Change defaults or reusable browser behavior | Use `extends` with the parent descriptor | Give the derived component its own tag |
 | Keep an authoring name but select another component | Load a later grammar declaration mapping that name to a distinct custom-element tag | Replaces the complete grammar element, not a parameter patch |
 | Redefine an existing custom-element tag | Not supported | A conflicting tag in the same browser realm raises |
 | Replace an already registered command/group | Not supported by the current registry | Duplicate namespace or command raises; use a distinct command identity |
@@ -650,29 +684,27 @@ mechanism. Do not confuse styling a component with replacing its implementation.
 <a id="gc-340-075"></a>
 ## 075 · Specialize a component while keeping both names
 
-Reuse the sample's implementation and explicitly composed metadata:
+Use `extends: Searchbox` to keep the existing input, label, validation and
+bindings. The new component changes two defaults and sets a minimum width
+on its internal control box.
 
 <!-- example-file: ui/quick-searchbox.js -->
 ```javascript
-import {
-    defineComponent, NativeControl, Labelbox, FieldState
-} from '@gramlot/gramlot/components';
-import {Searchbox, searchImplementation} from './searchbox.js';
+import {defineComponent} from '@gramlot/gramlot/components';
+import {Searchbox} from './searchbox.js';
 
 export const QuickSearchbox = defineComponent({
     name: 'quickSearchbox',
     tag: 'acme-quick-searchbox',
-    base: NativeControl,
-    mixins: [Labelbox, FieldState],
+    extends: Searchbox,
+    css: '.control-box { min-inline-size: 10em }',
     parameters: {
-        ...Searchbox.parameters,
         live: {dtype: 'B', default: true, binding: 'read'},
         placeholder: {
             ...Searchbox.parameters.placeholder,
             default: 'Search immediately'
         }
-    },
-    implementation: searchImplementation
+    }
 });
 ```
 
@@ -680,12 +712,22 @@ Export it in a collection's `components` list and rebuild. Python can then use
 both `pane.searchbox(...)` and `pane.quickSearchbox(...)`. An explicit
 `live=False` still overrides QuickSearchbox's default for that occurrence.
 
-This example reuses a factory that the collection author deliberately exports.
-For a behavior change, a factory may return a class extending the class returned
-by `searchImplementation(Base)` and override a hook, preserving `super` where
-necessary. That is ordinary class composition, not mutation of a registered class.
-Changing read/write semantics requires its own contract and tests; it is more than
-changing a label or a default.
+Pass the descriptor itself. Each window builds the parent class once, even
+when the child is registered first. Extending a component does not register
+the parent's tag. List both components to expose both names.
+
+The child inherits the effective parameter specifications, child rules and
+capabilities. Local mixins and an optional `implementation` build on the
+parent class. Replace a parameter by supplying its complete specification.
+For method changes, use `implementation: Base => class extends Base { … }`
+and call `super` where the base behavior must run.
+
+Technical styles accumulate in the same shadow root, from parent to child.
+The active local variant's CSS comes last. Normal CSS specificity still
+applies. Each component declares its own variants, including their defaults
+and styles. Even a matching name starts fresh. A child without variants has
+no generated `variant` parameter. Only a local `setVariant` handles changes
+in place. Without it, changing the variant rebuilds the element.
 
 Prefer occurrence attributes or page-level Source composition when that meets the
 need. A reusable Python method can declare ordinary nodes, but there is no general
@@ -707,7 +749,7 @@ import acme from './acme.js';
 import {QuickSearchbox} from './quick-searchbox.js';
 
 const SiteSearchbox = defineComponent({
-    ...QuickSearchbox,
+    extends: QuickSearchbox,
     name: 'searchbox',
     tag: 'site-searchbox'
 });
@@ -727,9 +769,9 @@ renders `site-searchbox`. The base custom element `acme-searchbox` can remain
 registered under its distinct tag; it has not been redefined.
 
 The override is a whole element declaration. Parameters, child rules and render
-metadata are those of the replacement. This example deliberately carries the
-full descriptor through `...QuickSearchbox`. A replacement missing a base
-parameter does not inherit it merely because the authoring name is the same.
+metadata are those of the replacement. This example inherits the contract
+through `extends: QuickSearchbox`. Matching the authoring name alone does
+not transfer parameters.
 Other names from earlier collections remain available.
 
 Two components in one collection cannot have the same case-insensitive authoring

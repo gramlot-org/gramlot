@@ -4,14 +4,35 @@ from .base import Page
 # Built-in texts by language of the page locale; English when the language has none.
 TEXTS = {
     "en": {"navigation": "Navigation", "settings": "Settings", "tools": "Application tools",
-           "appearance": "Theme", "palette": "Colors", "theme": "Color mode",
+           "appearance": "Theme", "density": "Density", "palette": "Palette", "theme": "Mode",
+           "focusRing": "Focus ring", "preview": "Preview",
+           "rings": "none:None,thin:Thin,dashed:Dashed,standard:Standard,custom:Custom",
+           "width": "Width (px)", "style": "Style", "color": "Color", "offset": "Offset (px)",
+           "styles": "solid:Solid,dashed:Dashed,dotted:Dotted,double:Double",
            "palettes": "default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue",
-           "themes": "auto:System,light:Light,dark:Dark", "tabs": "Tabs", "search": "Search"},
+           "themes": "auto:System,light:Light,dark:Dark", "tabs": "Tabs", "search": "Search", "clearSearch": "Clear search"},
     "it": {"navigation": "Navigazione", "settings": "Impostazioni", "tools": "Strumenti dell'applicazione",
-           "appearance": "Tema", "palette": "Colori", "theme": "Modalità colore",
+           "appearance": "Tema", "density": "Densità", "palette": "Palette", "theme": "Modalità",
+           "focusRing": "Contorno focus", "preview": "Anteprima",
+           "rings": "none:Nessuno,thin:Sottile,dashed:Tratteggiato,standard:Standard,custom:Personalizzato",
+           "width": "Spessore (px)", "style": "Stile", "color": "Colore", "offset": "Distanza (px)",
+           "styles": "solid:Continuo,dashed:Tratteggiato,dotted:Punteggiato,double:Doppio",
            "palettes": "default:Predefiniti del tema,compact:Blu e ardesia,mimi:Salvia e verde,joanna:Grigio caldo e blu",
-           "themes": "auto:Sistema,light:Chiaro,dark:Scuro", "tabs": "Schede", "search": "Cerca"},
+           "themes": "auto:Sistema,light:Chiaro,dark:Scuro", "tabs": "Schede", "search": "Cerca", "clearSearch": "Cancella ricerca"},
 }
+
+
+def density_slider(pane, *, label, field_id=None, value="^.density"):
+    """Edit a page's density on a signed scale. A double click restores the central step."""
+    group = pane.div(lbl=label, class_="gramlot-density")
+    group.horizontalSlider(id=field_id, lbl=label, box_l_display="none", box_gap=0, width="100%",
+                           value=value, min=-4, max=4, step=1, live=True,
+                           connect_ondblclick='gramlot_index.indexResetDensity')
+    scale = group.div(class_="gramlot-density-scale", aria_hidden="true")
+    for step in range(-4, 5):
+        caption = f"−{-step}" if step < 0 else f"+{step}" if step > 0 else "0"
+        scale.span(caption, data_step=step)
+    scale.dataController(func="gramlot_index.indexDensityScale", density=value, _init=True)
 
 
 class FramePage(Page):
@@ -29,7 +50,7 @@ class FramePage(Page):
         return TEXTS[self._language()]
 
     def settings(self, pane):
-        """Write the fields of the settings that every page has: appearance, palette and theme.
+        """Write the fields of the settings that every page has: appearance, density, palette, mode and focus ring.
 
         A page class that has a panel of settings calls it. A page adds its fields to the result of
         ``super().settings(pane)``."""
@@ -37,13 +58,28 @@ class FramePage(Page):
                               box_c_width="100%", gap="8px 12px")
         prefix = self.settings_id or self.shell_id
         texts = self._texts()
+        fields.filteringSelect(id=f"{prefix}-appearance", lbl=texts["appearance"], value="^.appearance",
+                               values="base:Base,compact:Compact,mimi:Mimi,joanna:Joanna,mela:Mela",
+                               validate_notnull=True)
+        density_slider(fields, label=texts["density"], field_id=f"{prefix}-density")
         for name, label, choices in (
-            ("appearance", texts["appearance"], "base:Base,compact:Compact,mimi:Mimi,joanna:Joanna,mela:Mela"),
             ("palette", texts["palette"], texts["palettes"]),
             ("theme", texts["theme"], texts["themes"]),
+            ("focusRing", texts["focusRing"], texts["rings"]),
         ):
             fields.filteringSelect(id=f"{prefix}-{name}", lbl=label, value=f"^.{name}", values=choices,
                                    validate_notnull=True)
+        group = fields.div(class_="gramlot-focus-editor", data_preset="^.focusRing")
+        outline = group.formlet(datapath=".outline", columns=2, lbl_position="TL",
+                                lbl_text_align="left", gap="8px 12px")
+        outline.numberTextBox(id=f"{prefix}-outline-width", lbl=texts["width"], value="^.width",
+                              dtype="L", min=1, max=6, validate_notnull=True)
+        outline.filteringSelect(id=f"{prefix}-outline-style", lbl=texts["style"], value="^.style",
+                                values=texts["styles"], validate_notnull=True)
+        outline.colorpicker(id=f"{prefix}-outline-color", lbl=texts["color"], value="^.color")
+        outline.numberTextBox(id=f"{prefix}-outline-offset", lbl=texts["offset"], value="^.offset",
+                              dtype="L", min=-6, max=6, validate_notnull=True)
+        group.div(texts["preview"], class_="gramlot-focus-preview")
         return fields
 
     def main(self, root):

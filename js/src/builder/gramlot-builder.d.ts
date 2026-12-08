@@ -7,15 +7,18 @@ import {HtmlBuilder} from '@genrojs/builders';
 import type {SourceAttributes, SourceBag, SourceBagNode, ValidateNodeOptions} from '@genrojs/builders';
 import type {GramlotHtmlRenderer} from '../renderer/gramlot-html-renderer.js';
 import type {SourceReference} from '../references.js';
+import type {Page} from '../server/page.js';
 import type {NameSyntax} from './name-syntax.js';
 
 /** Gramlot Source node. */
 export interface GramlotSourceNode extends SourceBagNode {
+    readonly rootBuilder: GramlotBuilder;
     /** Existing shared top toolbar of a frameGrid; never creates a second bar. */
     readonly toolbar: GramlotSourceNode;
 }
 
 export interface GramlotSourceBag extends SourceBag {
+    readonly rootBuilder: GramlotBuilder;
     getNode(path: string | number, isStatic?: boolean, autocreate?: boolean, defaultValue?: unknown): GramlotSourceNode | null;
 }
 
@@ -34,7 +37,8 @@ export class GramlotBuilder extends HtmlBuilder {
     static get dialectPrefixes(): string[];
     /** Create a builder; `collections` are grammar documents loaded into it; `auth` evaluates the `auth` rules of the elements when the Source is serialised; `nameSyntax` checks the method names of `remote` (default `NAME_SYNTAX`). */
     constructor(name?: string | null, options?: {collections?: unknown[];
-        auth?: ((rule: string) => null | 'not_authenticated' | 'not_authorized') | null; nameSyntax?: NameSyntax});
+        auth?: ((rule: string) => null | 'not_authenticated' | 'not_authorized') | null; nameSyntax?: NameSyntax; page?: Page | null});
+    readonly page: Page | null;
     /** The `auth` evaluator, or null: without it every element is serialised. */
     readonly auth: ((rule: string) => null | 'not_authenticated' | 'not_authorized') | null;
     /** The NameSyntax of the method names of `remote`: the server's, the page's, or the core default `NAME_SYNTAX`. */

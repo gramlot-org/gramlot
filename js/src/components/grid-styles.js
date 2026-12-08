@@ -5,7 +5,7 @@ export const gridStyles = `
 .row-delete{text-align:center}
 .row-delete button{display:inline-grid;place-items:center;padding:.15em .3em;border:0;border-radius:var(--gramlot-radius-sm,4px);background:transparent;color:inherit;cursor:pointer}
 .row-delete button:hover{background:var(--gramlot-button-hover,ButtonFace)}
-.row-delete button:focus-visible{outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-1px}
+.row-delete button:focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
 .row-delete img{width:1em;height:1em}
 .column-filter{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:inherit;cursor:pointer;padding:2px;margin-inline-start:4px;vertical-align:middle;line-height:0;opacity:.6}
 th:has(.column-filter){padding-inline-end:28px}
@@ -13,7 +13,7 @@ th:has(.column-filter){padding-inline-end:28px}
 .column-filter.active{opacity:1;color:var(--gramlot-action,Highlight)}
 .column-filter.active svg{fill:currentColor}
 .column-filtered{box-shadow:inset 0 -2px var(--gramlot-action,Highlight)}
-.column-filter:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight)}
+.column-filter:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,0px)}
 .column-filter-panel{position:fixed;inset:auto;margin:0;padding:0;border:1px solid var(--gramlot-border,GrayText);border-radius:8px;background:var(--gramlot-surface,Canvas);color:var(--gramlot-ink,CanvasText);font:inherit;box-shadow:0 8px 24px #0003;width:310px;max-width:var(--gramlot-popup-available-width);max-height:var(--gramlot-popup-available-height);overflow:auto}
 .column-filter-panel slot{display:contents}
 
@@ -27,7 +27,7 @@ th:has(.column-filter){padding-inline-end:28px}
     --gramlot-field-font-size:1em;
     --gramlot-field-line-height:var(--gramlot-grid-line-height,1.35);
     --gramlot-field-radius:0px;
-    --gramlot-field-focus-outline:1px solid var(--gramlot-focus-ring,Highlight);
+    --gramlot-field-focus-outline:var(--gramlot-focus-thin-outline,none);
     --gramlot-field-focus-offset:-1px;
     --gramlot-field-resize:none;
 }
@@ -112,8 +112,8 @@ th:has(.column-filter){padding-inline-end:28px}
     }
     .row-space { pointer-events: none; inline-size: 1px; }
     .body-viewport:focus-visible {
-        outline: 2px solid var(--gramlot-focus-ring, Highlight);
-        outline-offset: -2px;
+        outline: var(--gramlot-focus-outline,none);
+        outline-offset: var(--gramlot-focus-custom-offset,-2px);
     }
     table {
         border-spacing: 0;
@@ -184,7 +184,7 @@ th:has(.column-filter){padding-inline-end:28px}
     }
     .grid-set-check { margin: 0; flex: none; }
     .cell-scroll { overflow: auto; overscroll-behavior: contain; }
-    .cell-scroll:focus-visible { outline: 1px solid var(--gramlot-focus-ring, Highlight); outline-offset: -1px; }
+    .cell-scroll:focus-visible { outline: var(--gramlot-focus-thin-outline,none); outline-offset: var(--gramlot-focus-custom-offset,-1px); }
     tbody tr { background: var(--gramlot-grid-background, var(--gramlot-surface, Canvas)); }
     tbody tr.alternate { background: var(--gramlot-grid-row-alt-background, var(--gramlot-surface-subtle, Canvas)); }
     tbody tr[aria-selected=true] {
@@ -195,7 +195,7 @@ th:has(.column-filter){padding-inline-end:28px}
     tbody tr:hover:not([aria-selected=true]) { background: var(--gramlot-grid-row-hover-background, var(--gramlot-selected, Highlight)); }
     th[data-field] { padding-inline-end: 14px; cursor: grab; user-select: none; }
     th[data-field]:hover { background-color: color-mix(in srgb, var(--gramlot-grid-header-background) 92%, var(--gramlot-grid-header-color)); }
-    th:focus-visible, .column-resize:focus-visible { outline: 2px solid var(--gramlot-focus-ring, Highlight); outline-offset: -2px; }
+    th:focus-visible, .column-resize:focus-visible { outline: var(--gramlot-focus-outline,none); outline-offset: var(--gramlot-focus-custom-offset,-2px); }
     .column-caption { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .grid-set-check-all { float: inline-start; margin: 0; margin-inline-end: .4em; block-size: 1lh; cursor: pointer; }
     .grid-set-check-all + .column-caption { display: flow-root; }
@@ -242,7 +242,7 @@ th:has(.column-filter){padding-inline-end:28px}
     .row-height-handle:hover, .row-height-handle:focus-visible {
         background: color-mix(in srgb, var(--gramlot-focus-ring, Highlight) 35%, transparent);
     }
-    .row-height-handle:focus-visible { outline: 2px solid var(--gramlot-focus-ring, Highlight); outline-offset: -2px; }
+    .row-height-handle:focus-visible { outline: var(--gramlot-focus-outline,none); outline-offset: var(--gramlot-focus-custom-offset,-2px); }
     .resizing-row, .resizing-row * { cursor: row-resize; user-select: none; }
     tbody tr[draggable=true] { cursor: grab; }
     tbody tr.row-dragging { opacity: .45; }

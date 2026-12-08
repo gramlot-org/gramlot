@@ -29,7 +29,7 @@ class Frames(MultiFramePage):
 def built(page):
     collections = [json.loads(files("gramlot").joinpath(f"collections/{name}.json").read_text())
                    for name in ("layout", "tree", "inputs", "buttons")]
-    builder = GramlotBuilder(collections=collections)
+    builder = GramlotBuilder(collections=collections, page=page)
     page.main(builder.source)
     return builder
 
@@ -51,6 +51,35 @@ def by_id(builder):
 def start_values(every):
     """The values that the page gives to its Data at start, by path."""
     return {node.attr["destination_path"]: node.attr.get("value") for node in every if node.attr.get("destination_path")}
+
+
+def test_declared_menubar_builds_the_same_frames_and_settings_as_the_method():
+    class Declared(MultiFramePage):
+        menubar = "one,two@/two/,*,settings"
+
+        def slot_one(self, bar):
+            self.openframe(bar, caption="One", icon="play", url="/one/")
+
+        def slot_two(self, bar, url):
+            self.openframe(bar, caption="Two", icon="home", url=url, tip="Second")
+
+    assert built(Declared()).to_tytx() == built(Frames()).to_tytx()
+
+
+def test_settings_only_and_unknown_menu_slot():
+    class SettingsOnly(MultiFramePage):
+        menubar = "*,settings"
+
+    page = SettingsOnly()
+    ids = by_id(built(page))
+    assert page.frames == []
+    assert ids["multiframe-settings-button"].attr["action"] == "gramlot.frameManager.toggleSettings"
+
+    class Unknown(MultiFramePage):
+        menubar = "unknown"
+
+    with pytest.raises(AttributeError, match="slot_unknown"):
+        built(Unknown())
 
 
 def test_openframe_adds_one_icon_and_one_panel_for_each_frame():
@@ -82,14 +111,17 @@ def test_start_values_settings_and_controllers():
     ids = by_id(builder)
     assert ids["multiframe-settings-button"].attr["action"] == "gramlot.frameManager.toggleSettings"
     # The fields of FramePage, then the field of the tabs.
-    for name in ("appearance", "palette", "theme", "showTabs"):
+    for name in ("appearance", "density", "palette", "theme", "showTabs"):
         assert f"multiframe-{name}" in ids
+    assert ids["multiframe-density"].node_tag == "horizontalSlider"
+    assert ids["multiframe-density"].attr["value"] == "^.density"
     assert ids["multiframe-showTabs"].attr["value"] == "^.showTabs"
     panels = [node for node in every if node.attr.get("pageName")]
     assert [(panel.attr["pageName"], panel.attr["title"], panel.attr["detachable"]) for panel in panels] == [
         ("frame_0", "One", True), ("frame_1", "Two", True)]
     funcs = {node.attr["func"] for node in every if node.attr.get("func")}
-    assert funcs == {"gramlot.frameManager.mount", "gramlot.frameManager.frameSelected", "gramlot.frameManager.framesClass"}
+    assert funcs == {"gramlot.frameManager.mount", "gramlot.frameManager.frameSelected",
+                     "gramlot.frameManager.framesClass", "gramlot_index.indexDensityScale"}
 
 
 def test_show_tabs_of_the_class_is_the_start_value():

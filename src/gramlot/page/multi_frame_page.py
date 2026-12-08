@@ -7,7 +7,8 @@ from .frame_page import FramePage
 class MultiFramePage(FramePage):
     """A page that shows other pages, each one in its frame.
 
-    The page writes its bar of icons in ``menubar(self, bar)``. It writes the bar with the methods that it
+    Declare the menu slots in ``menubar = "home,*,settings"``, or write the icons in
+    ``menubar(self, bar)``. The page builds the bar with the methods that it
     inherits: ``self.openframe(bar, caption=..., icon=..., url=...)`` adds the icon of a frame and
     ``self.opensettings(bar)`` adds the icon of the settings. ``settings(self, pane)`` writes the panel of
     the settings: the fields of ``FramePage`` and the field that shows or hides the tabs.
@@ -40,11 +41,14 @@ class MultiFramePage(FramePage):
         region = frame.left
         region.set_attr({"id": f"{self.shell_id}-menubar-region", "width": "42px",
                          "class": "gramlot-index-rail-region", "datapath": self.datapath})
-        bar = region.menu(id=f"{self.shell_id}-menubar", class_="gramlot-index-rail",
+        menubar = self.menubar
+        slots = menubar if isinstance(menubar, str) else None
+        bar = region.menu(slots=slots, id=f"{self.shell_id}-menubar", class_="gramlot-index-rail",
                           presentation="bar", orientation="vertical",
                           labelPosition="tooltip", icon_size=24, width="100%", height="100%",
                           aria_label=self._texts()["tools"])
-        self.menubar(bar)
+        if slots is None:
+            menubar(bar)
         urls = Bag()
         for record in self.frames:
             urls.set_item(record["code"], record["url"])
@@ -62,7 +66,11 @@ class MultiFramePage(FramePage):
 
     def menubar(self, bar):
         """Write the bar of icons: the page defines it."""
-        raise NotImplementedError("A MultiFramePage defines menubar(self, bar)")
+        raise NotImplementedError("A MultiFramePage defines menubar as a slot sequence or a method")
+
+    def slot_settings(self, bar):
+        """Add the standard settings button to the declared menu."""
+        self.opensettings(bar)
 
     def openframe(self, bar, caption, icon=None, url=None, **kwargs):
         """Add to ``bar`` the icon that shows the frame of the page ``url``; return the menuline.

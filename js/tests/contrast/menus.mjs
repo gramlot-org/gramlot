@@ -66,6 +66,12 @@ export async function exerciseMenus(page, scan, switchTheme, theme) {
     await leaveMenu();
     await key('ArrowDown');
     await focused('rail-checked');
+    // Measure the opt-in outline without moving keyboard focus or changing selection.
+    const outline = () => button('rail-checked').evaluate(el => getComputedStyle(el).outlineStyle);
+    assert.equal(await outline(), 'none');
+    await page.evaluate(() => document.documentElement.classList.add('gramlot-focus-ring'));
+    await focused('rail-checked');
+    assert.equal(await outline(), 'solid');
     await scan('rail-selected-focus');
     await hovered('bar-save');
     await scan('bar-hover');

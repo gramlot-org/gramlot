@@ -17,8 +17,9 @@ startup; see [Try Gramlot](025-try.md). The selected lessons below name their
 place in the tree of the gallery. Use matching core, examples and host packages
 when running them locally.
 
-Use Gallery Settings to choose **Theme**, **Colors**, and **Color mode** separately.
-Compact is a practical starting point; Mimi is denser and Joanna more spacious.
+Choose **Theme**, **Density**, **Palette** and **Mode** in Gallery Settings.
+Try Mela and drag Density from −4 to +4. The controls grow while text size,
+shapes and colors stay the same. Double-click the slider to return to 0.
 
 <a id="gc-355-010"></a>
 ## 010 · Forms, regions and panels

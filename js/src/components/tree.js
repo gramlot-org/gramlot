@@ -135,15 +135,15 @@ export const Tree = defineComponent({
                 :host{position:relative}
                 .control-box{overflow:auto;padding:4px;min-height:32px}
                 ul{list-style:none;margin:0;padding:0} ul ul{padding-inline-start:20px}
-                .row{display:flex;align-items:center;min-height:var(--gramlot-tree-row-height,28px);gap:2px;border-radius:3px;cursor:default}
+                .row{display:flex;align-items:center;line-height:min(1.5em,var(--gramlot-tree-row-height,28px));min-height:max(var(--gramlot-tree-row-height,28px),var(--gramlot-touch-target,0px));gap:2px;border-radius:3px;cursor:default}
                 .row:hover{background:var(--gramlot-tree-hover-background,var(--gramlot-field-readonly-background,#f2f4f7))}
                 .canBeDropped{outline:2px solid var(--gramlot-brand-blue,#3766b5);outline-offset:-2px}
                 .cannotBeDropped{outline:2px dashed currentColor;outline-offset:-2px}.draggedItem{opacity:.75}
-                [role=treeitem][aria-selected=true]>.row{background:var(--gramlot-tree-selected-background,#e3edff);
-                    color:var(--gramlot-tree-selected-color,#214f91)}
+                [role=treeitem][aria-selected=true]>.row{background:var(--gramlot-tree-selected-background,var(--gramlot-selected,Highlight));
+                    color:var(--gramlot-tree-selected-color,var(--gramlot-ink,HighlightText))}
                 [role=treeitem]:focus{outline:none}
-                [role=treeitem]:focus-visible>.row{outline:2px solid var(--gramlot-brand-blue,#3766b5);outline-offset:-2px}
-                button{border:0;background:transparent;color:inherit;width:max(20px,var(--gramlot-touch-target,0px));height:24px;padding:0;font:inherit;cursor:pointer}
+                [role=treeitem]:focus-visible>.row{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
+                button{border:0;background:transparent;color:inherit;width:max(20px,var(--gramlot-touch-target,0px));height:max(var(--gramlot-tree-row-height,24px),var(--gramlot-touch-target,0px));padding:0;font:inherit;cursor:pointer}
                 .expander{display:grid;place-items:center;flex:none}
                 .expander svg{display:block;width:14px;height:14px;pointer-events:none}
                 [aria-expanded=true]>.row>.expander svg{transform:rotate(90deg)}

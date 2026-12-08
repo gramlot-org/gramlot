@@ -25,7 +25,8 @@ export function MenuContainer(HTMLElement) {
                   max-width:min(28rem,var(--gramlot-popup-available-width));max-height:var(--gramlot-popup-available-height);overflow:auto;
                   background:var(--gramlot-field-background,Canvas);border:1px solid var(--gramlot-border-control,#888);border-radius:var(--gramlot-radius-sm,5px);box-shadow:0 4px 14px #0003}
                 :host([role=toolbar][aria-orientation=vertical]){flex-direction:column;align-items:stretch}
-                :host([role=toolbar]){display:flex;gap:var(--gramlot-toolbar-gap,4px);align-items:center}
+                :host([role=toolbar]){display:flex;gap:var(--gramlot-toolbar-gap,4px);align-items:center;
+                  --gramlot-toolbar-icon-size:var(--gramlot-button-icon-size,24px)}
                 :host([role=menu]) ::slotted([role=separator]){margin:5px 7px 5px 2.5rem;border-top:1px solid var(--gramlot-border-control,#888)}
                 :host([role=toolbar][aria-orientation=horizontal]) ::slotted([role=separator]){border-top:0;border-left:1px solid var(--gramlot-border-control,#888);align-self:stretch;margin:4px}
                 :host([role=toolbar][aria-orientation=vertical]) ::slotted([role=separator]){border-left:0;border-top:1px solid var(--gramlot-border-control,#888);align-self:stretch;margin:4px}
@@ -47,6 +48,10 @@ export function MenuContainer(HTMLElement) {
             });
         }
         get permanent() { return this.parameters.presentation === 'bar'; }
+        // Only a declared size overrides the live density token.
+        get toolbarIconSize() {
+            return this.menuBinding?.node.hasAttr('icon_size') ? this.parameters.icon_size : null;
+        }
         get opened() { return this.permanent || this.#opened; }
         get items() { return [...this.querySelectorAll('gramlot-menu-line')].filter(item => item.menuOwner===this && !item.parameters.group && !item.hasAttribute('data-menu-expanded')); }
         get overflow() { return this.#overflow; }
@@ -232,9 +237,9 @@ export function menuLine(Base) {
             this.#check.setAttribute('aria-hidden','true');
             this.control.prepend(this.#check); this.control.append(this.#caption,this.#arrow);
             const style=doc.createElement('style');
-            style.textContent=`:host{color:var(--gramlot-ink,CanvasText)} .control-box{color:inherit;height:100%} :host button{color:inherit}
+            style.textContent=`:host{color:var(--gramlot-ink,CanvasText)} .control-box{color:inherit;height:100%} :host button:where(:not(.standard-button)){color:inherit}
                 .menu-check:empty,.menu-arrow:empty{display:none}
-                button.menu-row{display:grid;grid-template-columns:var(--gramlot-menu-check-track,0px) var(--gramlot-menu-icon-track,0px) minmax(0,1fr) var(--gramlot-menu-arrow-track,0px);column-gap:0;
+                button.menu-row{color:var(--gramlot-ink,CanvasText);display:grid;grid-template-columns:var(--gramlot-menu-check-track,0px) var(--gramlot-menu-icon-track,0px) minmax(0,1fr) var(--gramlot-menu-arrow-track,0px);column-gap:0;
                   align-items:center;width:100%;min-height:max(24px,var(--gramlot-touch-target,0px));padding:2px 7px;
                   line-height:1.3;text-align:left;border:0;border-radius:var(--gramlot-radius-sm,5px);background:transparent;cursor:default}
                 .menu-row .menu-check,.menu-row .icon,.menu-row .menu-arrow{display:flex;align-items:center;justify-content:start;min-width:0}
@@ -242,20 +247,24 @@ export function menuLine(Base) {
                 .menu-row .menu-caption{grid-column:3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
                 .menu-row .menu-arrow{grid-column:4;font-size:1.2em;line-height:1}
                 button.menu-row:hover:not(:disabled),button.menu-row:focus-visible,button.menu-row[aria-expanded=true]{
-                  background:var(--gramlot-selected,Highlight);color:var(--gramlot-action-hover,HighlightText);outline:none}
+                  background:var(--gramlot-selected,Highlight);color:var(--gramlot-action-hover,HighlightText)}
+                button.menu-row:focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
                 button.menu-row:disabled{opacity:.45;cursor:default}
                 :host button.toolbar-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--gramlot-button-gap,6px);
                   box-sizing:border-box;width:100%;height:100%;min-width:max(var(--gramlot-field-height,38px),var(--gramlot-touch-target,0px));min-height:max(var(--gramlot-field-height,38px),var(--gramlot-touch-target,0px));padding:var(--gramlot-button-padding,6px 5px);border:1px solid transparent;border-radius:var(--gramlot-radius-sm,8px);
                   background:transparent;cursor:pointer;line-height:1.2;white-space:nowrap}
                 :host button.toolbar-button .icon{display:inline-flex;align-items:center;justify-content:center;
-                  width:var(--gramlot-toolbar-icon-size);height:var(--gramlot-toolbar-icon-size);font-size:var(--gramlot-toolbar-icon-size);line-height:1}
-                #control.toolbar-button.icon-only{--gramlot-button-icon-size:var(--gramlot-toolbar-icon-size);border:0;background:transparent}
+                  width:var(--gramlot-toolbar-icon-size,24px);height:var(--gramlot-toolbar-icon-size,24px);font-size:var(--gramlot-toolbar-icon-size,24px);line-height:1}
+                #control.toolbar-button.icon-only{--gramlot-button-icon-size:var(--gramlot-toolbar-icon-size,24px);border:0;background:transparent}
                 :host(:not([data-menu-group-rows])) #control.toolbar-button.icon-only{
-                  min-height:max(calc(var(--gramlot-toolbar-icon-size) + 8px),var(--gramlot-touch-target,0px));padding-block:3px}
-                #control.toolbar-button.icon-only:hover:not(:disabled){background:color-mix(in srgb,currentColor 17%,transparent)}
-                #control.toolbar-button.icon-only:is([aria-checked=true],[aria-expanded=true]){background:var(--gramlot-selected,Highlight)}
+                  min-height:max(var(--gramlot-field-height,0px),calc(var(--gramlot-toolbar-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,4px)),var(--gramlot-touch-target,0px));padding-block:var(--gramlot-button-icon-padding,3px)}
+                #control.toolbar-button.icon-only:where(:hover:not(:disabled)){background:color-mix(in srgb,currentColor 17%,transparent)}
+                #control.toolbar-button:is([aria-checked=true],[aria-expanded=true]){
+                  background:var(--gramlot-selected,Highlight);color:var(--gramlot-ink,HighlightText)}
                 @media(forced-colors:active){#control.toolbar-button.icon-only{background:ButtonFace;border:1px solid ButtonText}#control.toolbar-button.icon-only[aria-checked=true]{background:Highlight;color:HighlightText}}
-                :host button.toolbar-button:not([aria-checked=true]):not([aria-expanded=true]) .icon img{color-scheme:var(--gramlot-toolbar-icon-scheme,inherit)}
+                /* Stock SVGs follow the button's actual foreground, independent of the OS color scheme. */
+                .toolbar-button .icon.standard-icon{--gramlot-icon-original:hidden;--gramlot-icon-color:currentColor}
+                @media(forced-colors:active){.toolbar-button .icon.standard-icon>span{forced-color-adjust:none}}
                 .icon{position:relative;color:var(--gramlot-toolbar-icon-color,inherit)}
                 .menu-caption{opacity:var(--gramlot-icon-opacity,1)}
                 .icon[data-badge]::after{content:attr(data-badge);position:absolute;inset-block-start:-.3em;inset-inline-end:-.6em;
@@ -263,8 +272,7 @@ export function menuLine(Base) {
                   background:var(--gramlot-icon-badge-background,var(--gramlot-tab-badge-background,var(--gramlot-brand-blue,#3766b5)));color:var(--gramlot-tab-badge-color,white);pointer-events:none}
                 :host button.toolbar-button .icon:empty{display:none}
                 :host button.toolbar-button:hover:not(:disabled){background:color-mix(in srgb,currentColor 10%,transparent)}
-                :host button.toolbar-button:focus-visible{outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-1px}
-                :host button.toolbar-button[aria-checked=true],:host button.toolbar-button[aria-expanded=true]{background:var(--gramlot-selected,color-mix(in srgb,currentColor 14%,transparent))}
+                :host button.toolbar-button:focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
                 :host button.toolbar-button:disabled{opacity:.45;cursor:default}
                 :host button.toolbar-below{flex-direction:column;gap:3px;min-width:54px}
                 :host button.toolbar-below .menu-caption{font-size:11px;line-height:1.2}
@@ -352,7 +360,7 @@ export function menuLine(Base) {
                 for(let node=this;node && node!==owner;node=node.parentElement){
                     if(node.localName==='gramlot-menu-line' && node.parameters[name]!=null)return node.parameters[name];
                 }
-                return owner?.parameters[name];
+                return name === 'icon_size' ? owner?.toolbarIconSize : owner?.parameters[name];
             };
             const tooltipOwner = this.closest('gramlot-menu')?.closest('gramlot-menu[role=toolbar]');
             const showTooltip = owner?.parameters.showTooltip ?? tooltipOwner?.parameters.showTooltip ?? true;
@@ -364,7 +372,8 @@ export function menuLine(Base) {
             this.control.classList.toggle('toolbar-button',toolbar && !standardButton);
             this.control.classList.toggle('toolbar-below',toolbar && labelPosition==='below');
             this.control.classList.toggle('toolbar-tooltip',toolbar && labelPosition==='tooltip');
-            if(toolbar)this.control.style.setProperty('--gramlot-toolbar-icon-size',`${inherited('icon_size')}px`);
+            const size = toolbar ? inherited('icon_size') : null;
+            if(size != null)this.control.style.setProperty('--gramlot-toolbar-icon-size',`${size}px`);
             else this.control.style.removeProperty('--gramlot-toolbar-icon-size');
             this.toggleAttribute('data-menu-group-rows',Boolean(popup || owner?.parameters.orientation==='vertical'));
             this.control.classList.toggle('menu-row', popup);

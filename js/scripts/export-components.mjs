@@ -39,3 +39,6 @@ await writeFile(new URL('../../src/gramlot/collections/drawing.json', import.met
 
 import audio from '../src/components/audio.js';
 await writeFile(new URL('../../src/gramlot/collections/audio.json', import.meta.url), JSON.stringify(audio.toDocument(), null, 2) + '\n');
+
+import catalog from '../src/components/catalog.js';
+await writeFile(new URL('../../src/gramlot/collections/catalog.json', import.meta.url), JSON.stringify(catalog.toDocument(), null, 2) + '\n');

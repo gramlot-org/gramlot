@@ -7,7 +7,8 @@ import {FramePage} from './frame-page.js';
  * A page that shows other pages, each one in its frame. The Python counterpart is
  * src/gramlot/page/multi_frame_page.py.
  *
- * The page writes its bar of icons in `menubar(bar)`. It writes the bar with the methods that it
+ * Declare menu slots with `static menubar = 'home,*,settings'` or write the icons in
+ * `menubar(bar)`. The page builds the bar with the methods that it
  * inherits: `this.openframe(bar, {caption, icon, url})` adds the icon of a frame and
  * `this.opensettings(bar)` adds the icon of the settings. `settings(pane)` writes the panel of the
  * settings: the fields of `FramePage` and the field that shows or hides the tabs.
@@ -26,6 +27,7 @@ export class MultiFramePage extends FramePage {
     static datapath = 'multiframe';
     // The tabs of the frames show at start; the field of the settings changes it.
     static showTabs = true;
+    static menubar = null;
     static themeGroup = null;
     static css = ['/themes/gramlot-index/theme.css'];
     // The file of this class. The files of `css_requires` and `js_requires` are beside it. A Python class
@@ -35,7 +37,7 @@ export class MultiFramePage extends FramePage {
     static js_requires = 'multi_frame_page';
 
     main(root) {
-        const {shellId, datapath, showTabs, themeGroup} = this.constructor;
+        const {shellId, datapath, showTabs, themeGroup, menubar} = this.constructor;
         if (themeGroup !== null && (typeof themeGroup !== 'string' || !themeGroup.trim())) {
             throw new TypeError('MultiFramePage.themeGroup must be nonempty text');
         }
@@ -44,10 +46,10 @@ export class MultiFramePage extends FramePage {
         const frame = root.framePane({id:`${shellId}-frame`, class:'gramlot-index-frame', height:'100%', min_height:0});
         const region = frame.left;
         region.setAttr({id:`${shellId}-menubar-region`, width:'42px', class:'gramlot-index-rail-region', datapath});
-        const bar = region.menu({id:`${shellId}-menubar`, class:'gramlot-index-rail',
+        const bar = region.menu({slots:menubar, id:`${shellId}-menubar`, class:'gramlot-index-rail',
             presentation:'bar', orientation:'vertical', labelPosition:'tooltip', icon_size:24,
             width:'100%', height:'100%', aria_label:this._texts().tools});
-        this.menubar(bar);
+        if (menubar === null) this.menubar(bar);
         const urls = new Bag();
         for (const record of this.frames) urls.setItem(record.code, record.url);
         for (const [destination_path,value] of Object.entries({
@@ -64,8 +66,11 @@ export class MultiFramePage extends FramePage {
 
     /** Write the bar of icons: the page defines it. */
     menubar(bar) {
-        throw new Error('A MultiFramePage defines menubar(bar)');
+        throw new Error('A MultiFramePage defines menubar as a slot sequence or a method');
     }
+
+    /** Add the standard settings button to the declared menu. */
+    slot_settings(bar) { this.opensettings(bar); }
 
     /** Add to `bar` the icon that shows the frame of the page `url`; return the menuline.
      * The other keys are attributes of the menuline. */

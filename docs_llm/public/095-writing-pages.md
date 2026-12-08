@@ -41,13 +41,99 @@ server with them.
 
 ## 170 · Choosing the right component
 
+Use [gramlotCatalog](500-catalog.md) to choose a widget or a visual resource.
+The Components toolbar searches one root at a time. Choose Gramlot, HTML
+or SVG. Setting `components.selectedPath` also selects the matching root.
+Give each instance its own `datapath` and height. Read the selected path from
+Data. The containing page decides what to do with the selection.
+
+**Gallery lessons and advanced examples.** A widget or component lesson
+has one teaching goal. Show as many variants of that component as help the
+reader compare its behavior. Include other mechanisms only when the reader
+needs them to observe that behavior.
+
+When the goal is to show how several components or mechanisms work together,
+present the example as a composition. These examples normally belong in the
+advanced gallery. Judge placement by what the reader learns, regardless of
+the number of controls or lines of code.
+
+Use [dialog sizing](350-menus-toolbars-and-windows.md#gc-350-042) for
+content that changes after opening. Choose `windowRatio` for the viewport
+or `parentRatio` for a nested dialog. With `autoSize` the ratio is a cap.
+For a [local floating pane](350-menus-toolbars-and-windows.md#gc-350-043),
+set `constrainTo` to the container's Source reference or `nodeId`.
+Use `parentRatio` to size it against that container. Set `movable` independently.
+A manual resize suspends automatic sizing until the next opening.
+
+Use an [application index](#gc-095-110) for navigation. Put page-specific controls
+in the destination page. A family of pages can share optional middleware
+around the construction of `main` in Python and JavaScript.
+
+A plain URL runs `main(root)` directly. With `?wrapper=data,gallery`, the
+outer method `wrapper_data(self, root, next)` passes a container to
+`next(root)`. The inner method `wrapper_gallery(self, root, next)` can create
+a pane and call `next(pane)` to build `main` in it. JavaScript uses
+`wrapperData(root, next)` and `wrapperGallery(root, next)`. Each wrapper may
+do work on return or stop by omitting the call. Return the continuation
+when forwarding an asynchronous result. Use an async wrapper and
+`await next(pane)` for work after an asynchronous step.
+
+Use comma-separated names starting with a lowercase ASCII letter followed by
+lowercase letters or digits. Gramlot passes only `wrapper` from the URL to
+the initial Source request and consumes it before calling `main`. Unknown
+names and invalid selections fail before the chain runs. Use ordinary page
+methods, including inherited methods. Keep authorization independent of
+middleware because the caller can omit or reorder it.
+
+Use `html_iframe` for native navigation with ordinary HTML attributes and
+Gramlot bindings. Use `iframe` for a managed child page. Both produce an
+HTML iframe and apply the same sandbox rule to Data-bound `srcdoc`.
+Only the managed frame accepts `src_*`, `lazy`, `onStarted`, `copy_paths`
+and `publish_paths` and participates in Gramlot family messaging.
+
+The live renderer waits for a visible frame with positive layout dimensions
+before assigning `src` or `srcdoc`. This includes a displayed panel below the
+viewport. A hidden stack panel waits until its first selection. Hiding it again
+keeps its page and edits. A later change of URL still navigates the frame.
+Use `lazy=False` in Python or `lazy: false` in JavaScript to start immediately.
+Static HTML rendering emits the address directly.
+
+Use `connect_onload` for the browser load event. Use `onStarted` to send a
+command once a direct Gramlot child is ready. A named Logic method receives
+`(node, {pageId})`. Inline Source code runs with the iframe node as `this`
+and the child's `pageId` in scope. Repeated announcements and switching panels
+do not repeat this hook. A new child session can fire it again. An ordinary
+HTML document never announces Gramlot readiness.
+
+A managed iframe can pass query parameters separately from its address. For example,
+`pane.iframe(src="^.url", src_wrapper="data")` in Python and
+`pane.iframe({src: '^.url', src_wrapper: 'data'})` in JavaScript request
+the child's `data` middleware. The child must define that wrapper.
+
+Each `src_<name>` supplies a scalar query parameter named `<name>`.
+Use `src_wrapper="^.mode"` for a reactive selection. A change to a bound
+parameter or address recomputes the URL from the original `src`. Changing
+the resulting URL navigates the iframe. An unset `src` stays unset.
+Null and empty string values contribute nothing. Zero and false are values.
+Parameters replace matching query keys and preserve unrelated fields and
+the fragment. The browser receives only the composed `src`. Other query
+parameters remain in the child URL and do not become arguments to `main`.
+
+For a full-height page, give the outer container a definite available height.
+Keep that sizing local to the page that owns the layout. A percentage height
+depends on its containing block. For a CodeMirror that fills a bounded pane,
+set both `box_height="100%"` on its Labelbox and `height="100%"` on the editor.
+This keeps long documents scrollable inside the editor.
+
 Make the behavior visible: give the reader a control to try, an observable result and a reason to use that variant.
 
 Give a component family one catalogue entry when its variants answer the same question. Keep small comparisons side by side. For longer examples use a native `tabContainer` with a named `contentPane` for each part. In each language keep the tab order in the source and identify each pane with a descriptive method name or a short section comment. Keep the complete source in Code. Use a separate lesson for a distinct task or prerequisite.
 
 Use `knob` for a numeric dial and `starRating` for a whole-number rating. Bind `starRating.max` to a positive integer when the scale is dynamic. Use a shared relative value pointer for peer controls and equal bounds for numeric editors. Keep Code, captions and Explanation in English in all three gallery implementations.
 
-Display toolbar icons as commands in a native toolbar. A grid of individually bordered form buttons is prohibited for these commands and their catalogue. Use a compact silhouette and a distinct fill for a push button. In an icon toolbar, keep the resting command transparent and highlight it on hover, selection or while its popup is open. Reserve shadows for surfaces that need elevation. Preserve the touch target and visible keyboard focus. For placement, grouping, overflow and shared SVG names, use the [toolbar recipe](350-menus-toolbars-and-windows.md#gc-350-050).
+Choose button emphasis through `variant`, for example `pane.button("Save", variant="primary")`. See [command buttons](105-components.md#gc-105-095). Keep the component tag unchanged when its variant changes.
+
+Display toolbar icons as commands in a native toolbar. A grid of individually bordered form buttons is prohibited for these commands and their catalogue. Use a compact silhouette and a distinct fill or visible edge for a push button. In an icon toolbar, keep the resting command transparent and highlight it on hover, selection or while its popup is open. Reserve shadows for surfaces that need elevation. Preserve the touch target and visible keyboard focus. For placement, grouping, overflow and shared SVG names, use the [toolbar recipe](350-menus-toolbars-and-windows.md#gc-350-050).
 
 Use the Gramlot container, widget, collection or binding whenever it provides
 the behaviour a page needs. A local reconstruction in HTML, CSS, Python or
@@ -120,6 +206,12 @@ HTML attributes such as `type`, `name` and `disabled`.
 <a id="gc-095-010"></a>
 
 ## 010 · From a page to the browser
+
+During `main` and remote Source construction, use `root.root_builder.page` or
+`node.root_builder.page` to reach the current Page in Python. JavaScript uses
+`root.rootBuilder.page` or `node.rootBuilder.page`. This also works inside SVG.
+The reference stays with the authoring Builder. A Builder created without a
+Page has `None` in Python or `null` in JavaScript.
 
 The server returns bootstrap; `Gramlot` prepares/subscribes Data and Source; server runs
 `main(root)` and sends typed SourceBag/TYTX; generic builder associates it; Gramlot
@@ -275,11 +367,9 @@ are not normalized. A node without a URL only groups children. A folder can
 have both a URL and resolver-backed children: selecting its label opens its own
 page; its expansion arrow loads its children.
 
-Override `panel(pane, node)` to construct a selected page differently. It runs
-on first opening; the default creates an iframe using `node.attr["url"]` and
-the `title` attribute, falling back to the BagNode label for the caption. The
-coordinator transports the selected node's attributes in a one-node Bag to
-`index_panel`, which invokes the hook. The original navigation remains a Bag.
+The browser creates the iframe locally. Its title comes from the navigation
+node's `title` or its label. Selecting the URL requires no Source RPC to the
+index. The destination still loads its own page and may call a server.
 
 The index rail, the navigation drawer, the settings pane and the error titles of
 `mountIndexPage` use the language of the page `locale`. English and Italian are
@@ -297,6 +387,13 @@ paths such as `.leftIndex` inherit the containing Source's datapath. The tree an
 tabs use `.navigation`, `^.navigationSelection` and `^.active` in their own scope.
 The search field above the tree writes `^.navigationSearch`. The tree reads it as
 its `searchText` and shows only the entries that match.
+Use `textbox(variant="search", live=True, value="^.query")` for free text
+and `filteringSelect(variant="search", values=..., value="^.choice")` for
+a search that selects a code. Keep the FrameGrid `searchBox` for column
+filters. All use the same compact rounded presentation with a magnifier and
+a clear button that appears when the field contains text. Base sets
+`--gramlot-search-width` to 240px. Search fields shrink in narrower
+containers and keep their preferred width when more space is available.
 Set `index_url` (JS `indexUrl`) to the URL of a page. That page fills the center
 while no page is open. It is in a frame with no tab. It receives the settings, as
 each frame of `openframe`. The frame hides when a page opens. The tabs hide while
@@ -343,15 +440,23 @@ one), `static datapath` and the same five region hooks. Its file `index_aux.js` 
 as Logic. Custom Logic delegates to the coordinator; Logic
 classes themselves cannot inherit under the existing Logic contract.
 
-The gallery builds one Bag level from the filesystem at each directory request.
-Each directory has a NavigationResolver; a numbered `00-index.py` / `00-index.js`
-gives it its own page URL. A descriptive `00-index.md` uses the gallery-owned
-Markdown panel, with its first H1 as the title. The reusable resolver uses the ordinary RPC service and owns nested
-resolver cancellation, without filesystem access in core. Discovery and URL
-staging belong to the gallery and its host. Lesson views, the gallery Inspector and installation controls belong to its own region hooks and browser presentation. The core shares the index theme with same-origin Gramlot pages in its owned frames.
+The gallery builds a navigation Bag from its catalogue. An executable
+`00-index.py` or `00-index.js` supplies its own introduction. A Markdown
+overview uses the gallery's welcome page with a fragment identifying the text.
+The catalogue requests `?wrapper=data,gallery` before any fragment. The
+destination supplies the lesson views and Inspector. The index
+shares its theme with same-origin Gramlot pages in its frames.
 
+Applications with lazy directories can use `NavigationResolver` to request
+children over RPC and cancel nested requests. File discovery belongs to the
+application and its host. Opening a known URL remains local.
 
 ### Build a site with the gallery's structure
+
+Call the base `settings(pane)` to keep Theme, Density, Palette and Mode.
+For a project default, set `.density` to an integer from −4 to +4 in the
+shell's Data. Leave individual dimensions unset in a catalog example so the
+same control follows each choice. [Appearance settings](096-themes-and-css.md#gc-096-065)
 
 The shared index builds a Navigation rail, title header and Settings panel from standard Gramlot components. Set `title`, `logo_url` (JavaScript `logoUrl`) and a navigation Bag. Set `navigation_selection` (JS `navigationSelection`) to a navigation path to open that page on startup. Set `index_url` (JS `indexUrl`) to the URL of the page that fills the center while no page is open. Each subclass can add tools with `toolbar(rail)`, header content with `header(pane)`, and settings with `settings(pane)`. Call the superclass hooks to preserve their content. The header hook returns its header; settings returns the formlet, ready for more fields. Set `theme_group` (JS `themeGroup`) to the same string on separate index pages to share the preference across browser tabs on the same origin. With no group, each pathname has its own preference. The standard settings IDs use the shell ID as their prefix. A project can set `settings_id` (JS `settingsId`) to choose a distinct prefix. The standard Navigation action writes the local `.navigationOpen`; the Settings action writes `.settingsOpen`. A click on the drawer handle updates the same navigation field. [Shared themes and retained tabs](096-themes-and-css.md#gc-096-045)
 
@@ -517,44 +622,22 @@ method to `IndexLogic.prototype.indexMount.call(this, node, params)` rather than
 subclassing a Logic class. The sidebar tools and the navigation drawer need no
 delegation: the core registers them in the logic group `gramlot_index`.
 
-### Own the iframe contents and optional panels
+### Build the destination page
 
-The inherited `panel(pane, node)` calls `self.openframe(pane, caption, url)`.
-`openframe` adds the iframe of the page `url` to `pane` and returns it. The iframe has
-`copy_paths="_gramlot.settings"`: the page in the frame receives the settings of the
-index page in its own `_gramlot.settings`
-([Data binding §175](097-data-binding.md#gc-095-175)). The other keywords of
-`openframe` are attributes of the iframe. A `url` that is not a nonempty string raises
-`ValueError`. The JavaScript method is `openframe(pane, {caption, url, ...attributes})`;
-it throws `TypeError`. Override `panel` only when your application needs a different Source
-composition; for example:
+The selected iframe copies `_gramlot.settings` from the index to the same
+[Data path](097-data-binding.md#gc-095-175) in the child. Each child owns its
+Source, Data and lifecycle. Use <a href="#gc-095-115">frame publish</a> to
+request a change in the parent.
 
-```python
-    def panel(self, pane, node):
-        self.openframe(pane, caption=node.attr["title"], url=node.attr["url"],
-                       publish_paths="app.selection")
-```
+For an explicitly authored frame, including the initial `index_url`, use
+`self.openframe(pane, caption, url)` or `this.openframe(pane, {caption, url})`.
+It returns the iframe and accepts additional iframe attributes. An empty or
+non-string URL raises `ValueError` in Python and `TypeError` in JavaScript.
 
-Each child page has its own Page lifecycle, Source, Data and browser context.
-Use <a href="#gc-095-115">frame publish</a> for explicit communication. A parent theme does
-not automatically style an iframe; the child loads its own theme, and synchronized
-appearance needs the application-owned message bridge demonstrated by the gallery.
-
-A right-hand Code viewer, Inspector, automatic hiding of unused regions and
-restoration of preferences are also gallery specializations. They are not added
-by naming a region "Code". Build their contents through Source and keep their
-state in Data; use the existing `mountIndexPage` selection/preparation callbacks
-when coordinating them with the selected page. Keep the standard coordinator
-as the owner of URL selection and retained tabs.
-
-A descriptive `00-index.md` is likewise a navigation convention: the gallery
-uses its first H1 for the title and renders it with its sanitized Markdown
-formatter inside the selected panel. The core FileServer does not execute
-Markdown as a Page. An application adopting this convention must explicitly
-supply that reader and Markdown panel; otherwise use `00-index.py` as above.
-See the gallery's
-[filesystem and staging contract](https://github.com/gramlot-org/gramlot-examples/blob/main/docs/010-gallery.md#ge-010-310)
-for the implemented reference. No dependency from core to the gallery is required.
+When migrating a server-side `panel(pane, node)` override, move the shared
+presentation to the destination's wrapper. The index no longer calls
+`index_panel`. For documents such as Markdown, supply a URL for a page that
+renders the document. The core file server executes pages.
 
 ### The manifest belongs to the root
 

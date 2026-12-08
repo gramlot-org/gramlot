@@ -35,7 +35,7 @@ function fixture(t, parent = null, canReconnect = false) {
         const peer = {messages: [], postMessage(message, origin) { this.messages.push({message, origin}); }};
         const frame = {contentWindow: peer, isConnected: true, localName: 'iframe',
             getAttribute: name => name === 'src' ? './' : null, hasAttribute: () => false};
-        frame.node = {frame};
+        frame.node = {frame, nodeTag: 'iframe', getAttr: () => null};
         frames.push(frame);
         return peer;
     }

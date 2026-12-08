@@ -312,7 +312,7 @@ test('Shift + drag of a tab title opens the page of the panel in a separate brow
         const b = new GramlotBuilder(null, {collections: [layout, inputs]});
         app.data.setItem('page', 'a');
         const container = b.root.tabContainer({id: 'pages', selectedPage: '^page', tabMode});
-        container.contentPane({id: 'a', pageName: 'a', title: 'Alpha', detachable: true}).iframe({id: 'frame-a', src: '/one/'});
+        container.contentPane({id: 'a', pageName: 'a', title: 'Alpha', detachable: true}).iframe({id: 'frame-a', src: '/one/', lazy: false});
         container.contentPane({id: 'b', pageName: 'b', title: 'Beta', detachable: true}).p('No page');
         container.contentPane({id: 'c', pageName: 'c', title: 'Gamma', detachable: true}).iframe({id: 'frame-c'});
         app.src.startSource(b.toTytx());

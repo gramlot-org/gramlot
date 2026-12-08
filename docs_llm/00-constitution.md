@@ -64,6 +64,8 @@
 - **6.1** Component = control contract; controller = reaction; recipe = Source
   composition; service/handler = shared contract; mixin = class capability.
 - **6.2** Approve concrete composition, precedence and lifecycle incrementally.
+- **6.3** Inherit and override structural CSS in components. Keep common visual
+  choices in shared themes ([§11.144](#gc-000-amendment-11-144)).
 
 ## 7. Integration repositories
 
@@ -6238,6 +6240,96 @@ owner did not decide these items one by one.
 7. The serverless build of gramlot-js-server does not put `foo_data.tytx` in
    the bundle.
 
+### Amendment 11.134 — Local index navigation and lesson ownership — 2026-12-07
+
+Owner instruction in the discussion of gramlot-examples #55, 2026-12-07,
+“ok procediamo allora a rendere generica la IndexPage e a spostare nel wrapper la parte specifica delle gallery sia in python che in js. per ora non tocchiamo le singole lezioni”.
+
+This supersedes the server-side panel hook in 11.90 for Python and JavaScript.
+The browser opens a navigation URL in a local iframe and retains its tab by
+exact URL. It copies the page settings. A destination can still use server services.
+The gallery index owns catalogue navigation. The lesson wrapper owns the heading,
+Inspector, Example, Explanation and Code and passes the example container to the
+existing lesson method under 11.112. Individual lessons are outside this change.
+
+<a id="gc-000-amendment-11-135"></a>
+
+### Amendment 11.135 — Optional page middleware — 2026-12-07
+
+Owner, discussion of gramlot-examples #55, “devi vedere i wrapper come dei middlware”
+and “ok procediamo a implementare i wrapper come middleware sia in python che in js e adattiamo le gallery senza toccare per ora le singole lezioni”.
+
+This supersedes 11.112 and the reference to it in 11.134 for Python and JavaScript.
+With no selection the page builds `main(root)` directly. The URL parameter `wrapper`
+selects named page middleware in order. Each may act before and after `next(pane)`,
+choose the container or stop. The last continuation builds `main`. Selection is
+optional and caller-controlled, so authorization must remain independent.
+The gallery requests start data and presentation explicitly. IndexPage remains
+generic and individual lessons stay unchanged.
+
+<a id="gc-000-amendment-11-136"></a>
+
+### Amendment 11.136 — Iframe query parameters — 2026-12-07
+
+Owner, gramlot-examples #55 discussion, “ok procediamo allora a implementare il meccanismo src_* per gli iframe in gramlot e usiamolo per correggere stack e gallery tray sia in python che in js”.
+
+This extends 11.135 and supersedes its exclusion of individual lesson changes
+for Stack and Gallery tray. An iframe may declare query parameters as
+`src_<name>` alongside its own `src`. The renderer resolves the parameters
+in the iframe's Source context. The child selects its own middleware from
+the resulting URL. The two lessons request `data` for embedded examples.
+
+<a id="gc-000-amendment-11-137"></a>
+
+### Amendment 11.137 — Native and managed iframes — 2026-12-07
+
+Owner, “si lazy=True di default. procediamo allora a distinguere html_iframe e iframe e a implementare lazy e onStarted sia in python che in js. poi semplifichiamo la lezione stack e ricontrolliamo le gallery”.
+
+This supersedes the common iframe identity under 11.136. Both declarations
+render an HTML iframe and retain the sandbox rule for bound srcdoc.
+`html_iframe` uses native navigation. `iframe` owns `src_*`, family messaging
+and Data sharing. By default it waits for first display, then keeps the page
+mounted when hidden. `lazy=False` in Python or `lazy: false` in JavaScript
+starts navigation immediately. `onStarted` runs once per ready child session.
+
+<a id="gc-000-amendment-11-138"></a>
+
+### Amendment 11.138 — Automatic dialog sizing — 2026-12-07
+
+Owner, “si concordo. procediamo allora a implementare autoSize, windowRatio e parentRatio per i dialog sia in python che in js. se lo ridimensiono manualmente sospendiamo l'automatismo fino alla riapertura”.
+
+This extends the window sizing contract for modal dialogs only. A ratio sets
+the requested size or limits content fitting with autoSize. A manual resize
+suspends automatic sizing until the next opening. Moving a dialog leaves
+automatic sizing active. Existing floatingPane geometry is unchanged.
+
+<a id="gc-000-amendment-11-139"></a>
+
+### Amendment 11.139 — Local floating windows — 2026-12-07
+
+Owner, “ok teniamo separati movable e constrainTo, eliminiamo _floatingArea e usiamo il nodeId o il riferimento source. procediamo allora sia in python che in js e poi sistemiamo System monitor”.
+
+Extends 11.138 to floatingPane. This supersedes the earlier marker proposal
+and viewport-only maximization for constrained windows. The optional
+`constrainTo` selects a container by nodeId or Source reference. That
+container bounds placement, movement, resizing, visibility and maximization.
+Without it the viewport remains the reference. Movement is independently
+enabled by `movable`. Source and Data ownership and dialog modality stay
+unchanged. System monitor uses an explicit workspace in both builders.
+
+<a id="gc-000-amendment-11-140"></a>
+
+### Amendment 11.140 — One Toolbox page identifier — 2026-12-08
+
+Owner, “per il pageID: DEVE tassativamentre essere l'id di 22 caratteri che è creato in toolbox python.  deve essere usabile ovunque e deve esserec solo lui”.
+
+Every page opening uses the 22-character identifier defined by Python
+`genro_toolbox.get_uuid()`. Each runtime calls its official Toolbox implementation.
+This supersedes host-specific page ID generation, including hexadecimal UUIDs
+and random tokens. A page keeps that same ID across transports and reconnects.
+The rule covers server, Worker and static pages. Ownership checks, nonces and
+request identifiers remain independent. See [GC-230 §010](internal/230-server-protocol.md#gc-230-010).
+
 <a id="gc-000-amendment-11-141"></a>
 
 ### Amendment 11.141 — Scoped access to live stores — 2026-12-08
@@ -6259,3 +6351,185 @@ Page access checks the destination's ownership. Kajenn SPA also uses its
 registry for user and connection scopes. Other hosts supply page scope.
 This decision does not authorize access across unrelated owners or require
 a distributed transport. See [GC-225](internal/225-naming-and-proxy-conventions.md).
+
+<a id="gc-000-amendment-11-142"></a>
+
+### Amendment 11.142 — Component variants without aliases — 2026-12-08
+
+Owner, button review #215: “nella 0.6 mettiamo il concetto di variants senza alias”
+and “se la ckasse primaria definisce setVariant allora usa setVariant se bon revbuold”.
+
+A component may declare named variants with attribute defaults. The canonical
+Source tag stays the same. A reactive `variant` selects the specialization.
+Explicit attributes take precedence over variant defaults. A change can affect
+internal structure. The component handles it through `setVariant` when provided,
+otherwise the renderer rebuilds the affected presentation from Source and Data.
+Keep one catalogue entry per component. No generated authoring names or extra
+registrations. This adds a capability and leaves existing component-specific
+parameters such as `tabMode` and checkbox `mode` unchanged. The suggested
+naming shortcuts remain open for a later review.
+
+<a id="gc-000-amendment-11-143"></a>
+
+### Amendment 11.143 — Optional keyboard focus outline — 2026-12-08
+
+Owner, Tree #214 discussion: “metterei nei settings il ring cosi ho dove abilitare e disabiliate”,
+“si” to disabled by default, then “nei settings darei un select tra none e magari sottile tratteggiato colore”
+and “direi una bag di proprietà che produce il css”.
+
+This supersedes always drawing the Gramlot keyboard outline and the proposed
+binary control. Settings selects a preset or a custom outline derived from a
+property Bag. The preference follows the page theme into owned frames. Keyboard
+operation, selection, validation and drag feedback remain independent. The
+wider style editor is future work tracked in [#220](https://github.com/gramlot-org/gramlot/issues/220).
+
+<a id="gc-000-amendment-11-144"></a>
+
+### Amendment 11.144 — Component inheritance and technical CSS — 2026-12-08
+
+Owner, Gallery review, on separating technical CSS from shared theme styling
+and deriving Foo from Egg, “esatto : i tecnici possono esse ereditati e ridefiniti”,
+then “sì, mettiamolo nella costituzione e vediamo come implementare l’ereditarietà dei componenti e dei loro css tecnici”.
+
+A component owns the technical CSS that makes its structure work, including
+layout, positioning and overflow. A derived component inherits those rules
+and can add or override them. Apply technical CSS from base to specialization.
+Shared themes own common visual choices, including colors, typography, density
+and interaction states. For example, a component centers an icon and the
+theme supplies its size.
+
+This extends §6 and the shared theme principle of §11.84. It supersedes no
+previous decision. The declaration API and composition details remain open.
+[§11.142](#gc-000-amendment-11-142) still governs variants. Variant-specific
+technical CSS is under consideration.
+
+<a id="gc-000-amendment-11-145"></a>
+
+### Amendment 11.145 — Internal technical CSS for variants — 2026-12-08
+
+Owner, after reviewing the optional `css` field on a variant, “ora metterei
+alle varnti la possibilita di definire i css tecnici interni”.
+
+This resolves the open variant question in [§11.144](#gc-000-amendment-11-144)
+and extends [§11.142](#gc-000-amendment-11-142). A variant may supply internal
+technical CSS. Its rules apply after the component's own rules only while that
+variant is active. Shared themes retain common aesthetic choices. The existing
+Source tag, attribute precedence and reactive variant contract are unchanged.
+The general component inheritance API remains open.
+
+<a id="gc-000-amendment-11-146"></a>
+
+### Amendment 11.146 — Variants belong to the declaring component — 2026-12-08
+
+Owner, after proposing final variants, “no le variantiforse sono solo finali
+e non vengono estese . credo sia troppo complesso”. The owner confirmed the
+second option (a derived component declares its own variants) with “per ora
+siol da rivedere se fosse una scelta infelice”.
+
+For now, a derived component inherits the parent's base behavior, parameters
+and technical CSS. Each component declares its own final variants. The parent's
+variant names, defaults, variant CSS and generated `variant` parameter do not
+carry over. Only local declarations generate the derived component's variant
+choices. Revisit this decision if practical use exposes a limitation.
+
+This clarifies [§11.144](#gc-000-amendment-11-144) and
+[§11.145](#gc-000-amendment-11-145) and supersedes no previous decision.
+The inheritance API and dispatch of inherited variant hooks remain open.
+
+<a id="gc-000-amendment-11-147"></a>
+
+### Amendment 11.147 — Component extension and local variant hooks — 2026-12-08
+
+Owner, “sì, setVariant resta locale al componente. procediamo con extends”.
+
+This settles the open API and hook questions in
+[§11.146](#gc-000-amendment-11-146). A component may declare `extends` with
+another component's descriptor. It inherits the parent's base behavior,
+parameters and technical CSS and can specialize them. Its own technical
+rules follow the inherited rules ([§11.144](#gc-000-amendment-11-144)).
+Each component owns its variant declarations and `setVariant` hook. An
+ancestor's hook cannot handle a descendant's variants or suppress the
+rebuild required by [§11.142](#gc-000-amendment-11-142) without a local hook.
+The decision to keep variants local remains reviewable.
+
+<a id="gc-000-amendment-11-148"></a>
+
+### Amendment 11.148 — Declarative menu composition — 2026-12-08
+
+Owner, after reviewing the GenroPy bar syntax and the proposal “La renderei
+una capacità generale di `menu`. Concordi?”, answered “si”.
+
+The shared `menu` authoring API may expand a comma-separated sequence into
+ordinary Source children. Preserve their order. Use `*` for a flexible spacer,
+an integer for a fixed gap in pixels and `|` for a visible divider. Named
+entries represent content and may take a parameter with `@`. Reuse `menuline`
+and `spacer`. This extends the shared menu and bar decision of 2026-10-22
+and supersedes no previous decision. The entry point and named entry
+resolution remain open. No separate slotBar widget is introduced.
+
+<a id="gc-000-amendment-11-149"></a>
+
+### Amendment 11.149 — Menu authoring parameter — 2026-12-08
+
+Owner, “sì, slots va bene. vediamo ora come risolvere i nomi degli slot”.
+The sequence in [§11.148](#gc-000-amendment-11-148) is the `slots` parameter
+of `menu`. This resolves the parameter name and supersedes no previous
+decision. Named slot resolution remains open.
+
+<a id="gc-000-amendment-11-150"></a>
+
+### Amendment 11.150 — Page access through the root Builder — 2026-12-08
+
+Owner, “allorab mettiamo che il builder ad ognio livello conosce page”
+and “la rot conosce page e ogni livello conosce root”.
+When building main or a Source fragment, the root Builder holds the current
+Page instance. Every level reaches it through the root Builder, including
+nodes with a different local dialect. The reference stays local to the build
+and is never part of serialized Source. This supersedes no previous decision.
+
+<a id="gc-000-amendment-11-151"></a>
+
+### Amendment 11.151 — Resolve named menu slots on the Page — 2026-12-08
+
+Owner, “ok procediamo con la risoluzione degli slot sulla page”.
+For each named entry in `menu(slots=...)`, call the current Page's
+`slot_<name>` method with the menu and, when supplied, the parameter
+following `@`. Use the root Builder of §11.150. This resolves the open
+lookup in §§11.148–149 and supersedes no previous decision.
+
+<a id="gc-000-amendment-11-152"></a>
+
+### Amendment 11.152 — Four independent appearance settings — 2026-12-08
+
+Owner, “ok procediamo cosi. mettiamo nei settings le 4 scelte indipendenti
+e poi vediamo come viene intanto nel catalog e poi nel resto”.
+
+This extends §11.120 items 5–6 and §11.144. The settings of FramePage
+separate Theme (visual treatment), Density (measurements and spacing),
+Palette (colors) and Mode (system, light or dark). Selecting a theme no
+longer selects a density or palette in Settings. Desktop single-line fields
+use 17, 20 and 22 CSS pixels for Compact, Base and Wide. Touch keeps its
+44px target. The choices follow the same preference and owned-frame rules.
+Standalone profile stylesheets retain their complete presentation.
+
+<a id="gc-000-amendment-11-153"></a>
+
+### Amendment 11.153 — Declarative MultiFramePage menubar — 2026-12-08
+
+Owner, “sì procediamo con menubar dichiarativa nella MultiFramePage”.
+A page can declare its bar as a `menubar` string using the standard menu
+slots (§§11.148–151). The inherited `settings` slot opens the existing
+settings panel. A page can still build its bar with the method of §11.120
+item 3. This extends that item and supersedes no previous decision.
+
+<a id="gc-000-amendment-11-154"></a>
+
+### Amendment 11.154 — Density as a spacing adjustment — 2026-12-08
+
+Owner, “e rappresenta glispazi extra. 0 è fair enough poi uno se lo aggiusta”
+and “ok procedi con lo slider nei settings e vediamo come viene nella gallery”.
+This supersedes the three Density presets in §11.152. The slider adjusts
+spacing live in integer steps from −4 through +4. Zero is the natural size,
+also restored by double-click. Each step changes desktop field height by
+one CSS pixel, with related changes to gaps and padding. Fonts, corner radii,
+palette and mode stay fixed. Touch retains a 44px minimum.

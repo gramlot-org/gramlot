@@ -49,6 +49,7 @@ function TabBar(HTMLElement) {
                 :host([data-position=horizontal]) slot{display:block;min-width:0;flex:1;overflow:clip}
                 .more{flex:none;width:max(30px,var(--gramlot-touch-target,0px));min-height:max(24px,var(--gramlot-touch-target,0px));font:bold 17px system-ui;
                     color:inherit;background:transparent;border:0;border-radius:5px;cursor:pointer}
+                button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
                 .more:hover,.more:focus-visible,[role=menuitem]:is(:hover,:focus-visible){background:var(--gramlot-selected,ButtonFace)}
                 [role=menu]{position:fixed;inset:auto;margin:0;padding:4px;box-sizing:border-box;
                     min-width:min(10rem,var(--gramlot-popup-available-width));max-width:var(--gramlot-popup-available-width);

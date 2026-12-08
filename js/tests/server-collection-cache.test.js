@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {GramlotFileServer} from '../src/server/gramlot-file-server.js';
 import {GramlotBuilder} from '../src/builder/gramlot-builder.js';
+import {collectionGraph} from '../src/server/collection-graph.js';
 import {GramlotServer} from '../src/server/gramlot-server.js';
 import {Page} from '../src/server/page.js';
 const grammar=JSON.parse(await readFile(new URL('../../tests/fixtures/collections/controls.json',import.meta.url),'utf8'));
@@ -105,4 +106,11 @@ test('environment Page includes host collections without mutating imported class
  assert.deepEqual(right.environmentPage(Example).gramlots,right.collections);
  assert.deepEqual(Example.gramlots,[]);
  assert.deepEqual(left.pageCollections(bound),left.collections);
+});
+
+test('selected collection roots include their dependencies exactly once in order', () => {
+    const records = [record('other'), record('view', grammar, ['base']), record('base'), record('grid', grammar, ['base'])];
+    assert.deepEqual(collectionGraph(records, ['grid', 'view', 'grid']).map(c => c.name), ['base', 'grid', 'view']);
+    assert.deepEqual(collectionGraph(records, []), []);
+    assert.throws(() => collectionGraph(records, ['missing']), /Missing collection dependency/);
 });

@@ -16,17 +16,20 @@ omits reference metadata and numeric heading prefixes; source IDs and anchors st
 Python server. Interactive styling uses [Data bindings](097-data-binding.md).
 
 
-Choose **density**, **color palette** and **light/dark mode** independently.
-Start with the current profiles in [§060](#gc-096-060), application palette CSS in
-[§065](#gc-096-065), and the [visual tour](355-examples-and-visual-tour.md).
-The defaults below are component minimums: authored icons, content and touch policy
-can require more space.
+In Settings, choose **Theme**, **Density**, **Palette** and **Mode** independently.
+Try the same Variant selector in the catalog while changing just Density.
+The desktop measurements below apply to single-line fields. Touch targets
+retain a minimum of 44px.
 
-| Profile | Field minimum | Body text | Use |
-| --- | --- | --- | --- |
-| Mimi | 24px | 12.5px | Dense desktop data tools |
-| Compact | 28px | 13px | Everyday compact interfaces |
-| Joanna | 32px | 14px | More relaxed desktop forms |
+| Density | Field height | Text |
+| --- | --- | --- |
+| −4 | 16px | 13px |
+| 0 | 20px | 13px |
+| +4 | 24px | 13px |
+
+A standalone page can load a complete [profile](#gc-096-060) or a density
+stylesheet such as `/themes/densities/compact.css` or `/themes/densities/wide.css`
+after Base. A complete profile carries its own spacing and colors.
 
 For example, load Compact and then the Sage palette in a Python page:
 
@@ -37,7 +40,7 @@ class Page(GramlotPage):
 ```
 
 Here `GramlotPage` is imported from `gramlot.Page`. The host supplies Base first.
-For Mimi or Joanna density, put the corresponding profile after Compact. Palette
+For a complete Mimi or Joanna profile, put the corresponding profile after Compact. Palette
 CSS belongs after the density profile. Component attributes can still override
 local geometry; prefer shared tokens for application-wide consistency.
 
@@ -77,11 +80,9 @@ not filesystem paths.
 
 Block ID: **GC-096-015**.
 
-Load Base → optional Compact → application CSS → same-name companion. Compact
-is an overlay, not a replacement. A comparison shows reduced text/control/gap
-sizes and the narrower rem-based content area at the same viewport. Density is independent of light/dark mode.
-Base/Compact: root font 14/13px, line height 1.5/1.35, stack/grid gap 1/.6rem,
-control minimum height 2.75rem/28px, card padding .75–1rem/.6rem, table padding
+Load Base → optional Compact → application CSS → same-name companion. The standalone Compact overlay is distinct from the Density slider in Settings.
+Base/Compact: root font 13/13px, line height 1.5/1.35, stack/grid gap 1/.6rem,
+single-line height 20px/28px, card padding .75–1rem/.6rem, table padding
 .7rem .8rem/.4rem .5rem. A shared application Page base can own the URL tuple;
 subclass replacement is not automatic merging. The full guide includes a complete
 inheritance example and stylesheet placement. Root-relative URLs receive mount
@@ -145,7 +146,9 @@ explicit `lbl_*`/`box_*` Source styles retain their precedence.
 
 In Base, dropdown selectors use `--gramlot-choice-background` to distinguish
 the control from the panel in light and dark mode. The resting border width is
-zero. The arrow remains visible and keyboard focus draws a one-pixel ring just
+zero. Single-line HTML selects use the field height and a CSS arrow.
+Forced colors restore the browser arrow. With the Standard preset, keyboard
+focus draws a one-pixel ring just
 inside the control. Native select elements, editable choices and the multiple
 choice popup share this treatment, including in IndexPage settings.
 
@@ -197,17 +200,17 @@ are used for capture; no application DOM manipulation is introduced.
 Block ID: **GC-096-030**.
 
 The full guide enumerates every Base `--gramlot-*` declaration, meaning and
-light/dark value; Compact changes only spacing/radius tokens. Groups:
+light/dark value. Other appearance profiles supply their own colors. Groups:
 
 - Colours: `brand-blue`, `brand-yellow`, `ink`, `background`, `surface`,
-  `surface-subtle`, `text-secondary`, `border`, `border-control`, `navigation`,
+  `header-background`, `header-color`, `surface-subtle`, `text-secondary`, `border`, `border-control`, `navigation`,
   `navigation-text`, `action`, `action-hover`, `selected`, `success`,
   `success-background`, `warning`, `warning-background`, `error`,
   `error-background`, `focus-ring` (all with the `--gramlot-` prefix).
-- Spacing `space-1/2/3/4/6/8/12`: Base .25/.5/.75/1/1.5/2/3rem;
-  Compact .2/.4/.5/.6/.9/1.2/1.8rem. Some are available but unused by Base.
-- Radius `radius-sm/radius/radius-lg`: Base .375/.5/.75rem;
-  Compact .25/.35/.4rem.
+- Spacing `space-1/2/3/4/6/8/12`: Base 3/6/9/12/18/24/36px,
+  standalone Compact 3/4/8/8/12/16/24px. Some are available but unused by Base.
+- Radius `radius-sm/radius/radius-lg`: Base 4px/.5rem/.75rem,
+  standalone Compact 4/4/6px.
 - `font-ui`: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   `font-code`: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace.
 - `page-width`: 72rem, consumed by `.example-page`.
@@ -215,7 +218,7 @@ light/dark value; Compact changes only spacing/radius tokens. Groups:
   dark `0 1px 2px rgb(0 0 0 / 15%), 0 8px 24px rgb(0 0 0 / 12%)`.
   Compact retains the token but removes card shadows explicitly.
 
-The Base keyboard focus follows `--gramlot-action` in both automatic and explicit dark mode.
+The standard Base keyboard focus color follows `--gramlot-action` in both automatic and explicit dark mode.
 `surface` is also primary-button text. Font sizes/card padding are not dedicated
 tokens; no automatic font download. Index CSS reads `--sidebar-width` with 240px
 fallback, written by shell resize behaviour; it is not a general design token.
@@ -225,6 +228,14 @@ fallback, written by shell resize behaviour; it is not a general design token.
 ## 035 · Ready-made HTML styles and classes
 
 Block ID: **GC-096-035**.
+
+Gramlot buttons declare emphasis with `variant`. For native HTML controls and
+button-like links, the CSS classes are `button--primary`, `button--secondary`
+and `button--quiet`. Ordinary buttons use `--gramlot-button-background` and the CSS border shorthand
+`--gramlot-button-border`. Compact, Joanna and Mimi use a one-pixel control
+border on the panel surface. Base and Mela use a distinct fill. Keep the
+default styling for ordinary actions. Toolbar commands remain plain unless
+a menu line explicitly requests `button--standard`.
 
 Base styles semantic HTML/forms/tables/details/dialogs/progress/meter. Classes:
 `example-page`, `stack`, `grid`, `card`, `muted`, `actions` (wrapping flex row of actions, gap
@@ -280,7 +291,7 @@ layout space. Neither is authorization. Real statuses also need meaningful text.
 
 Block ID: **GC-096-045**.
 
-`IndexPage.css` includes the packaged index chrome after the host base theme. Its settings bind to `.theme` (auto/light/dark), `.appearance` (base/compact/mimi/joanna/mela) and `.palette` (default/compact/mimi/joanna). Defaults are auto/base/default. On a phone the appearance default is compact: the short side of the screen, in CSS pixels, is below 600. The window size has no effect. Before mount a project may seed its Data. Top-level preferences persist and synchronize across browser tabs per origin and pathname. An explicit `theme_group` / `themeGroup` shares a preference between different index URLs on that origin. A parent choice supersedes child defaults and saved preferences. A change in a nested index updates the parent and other retained tabs. New ordinary Gramlot pages require only their normal startup: the receiver is part of the runtime. Page CSS remains in the child document. Peer checks require same origin and an iframe rendered by that Gramlot instance, including the file origin/window rules. Sandbox previews without allow-same-origin and unrelated frames stay isolated. A received choice temporarily suspends only canonical linked profile/palette URLs under the declared theme root. Base and application CSS keep their place in the cascade. Disposal restores previously active links; an initially disabled link stays disabled. Standalone pages retain authored profiles. Prefer application overlay, common tokens with mode
+`IndexPage.css` includes the packaged index chrome after the host base theme. Its settings bind to `.theme` (auto/light/dark), `.appearance` (base/compact/mimi/joanna/mela), `.density` (integer −4 to +4) and `.palette` (default/compact/mimi/joanna). Defaults are auto/base/0/default. The initial phone appearance is compact when the short side of the screen, in CSS pixels, is below 600. The window size has no effect. Before mount a project may seed its Data. Top-level preferences persist and synchronize across browser tabs per origin and pathname. An explicit `theme_group` / `themeGroup` shares a preference between different index URLs on that origin. A parent choice supersedes child defaults and saved preferences. A change in a nested index updates the parent and other retained tabs. New ordinary Gramlot pages require only their normal startup: the receiver is part of the runtime. Page CSS remains in the child document. Peer checks require same origin and an iframe rendered by that Gramlot instance, including the file origin/window rules. Sandbox previews without allow-same-origin and unrelated frames stay isolated. A received choice temporarily suspends only canonical linked profile/palette URLs under the declared theme root. Base and application CSS keep their place in the cascade. Disposal restores previously active links; an initially disabled link stays disabled. Standalone pages retain authored profiles. Prefer application overlay, common tokens with mode
 variants, shared classes and local companions. Keep installed framework files
 intact. No discovery/registry or general widget token API. Shadow roots require
 component-documented hooks. Application themes do not change Read the Docs styling.
@@ -373,19 +384,21 @@ preference is made permanent by this work. The profiles await visual acceptance.
 <a id="gc-096-065"></a>
 ## 065. Choose colors independently of density
 
-In Gallery Settings, Theme selects the appearance and density, Colors selects the
-surface/text/accent combination, and Color mode selects Light or Dark. The gallery
-remembers these three choices independently and applies them to open and newly
-opened previews without reloading their content. Theme default removes the color
-override and restores the selected theme's own colors.
+**Theme** controls corners, borders, shadows and typeface. **Density**
+adjusts spacing and control heights. **Palette** chooses the color scales.
+**Mode** chooses System, Light or Dark. Changing one keeps the other three
+and updates the open pages in place. Drag the slider from −4 to +4 to preview each step.
+Each step changes single-line field height by 1px. Double-click to return to 0.
+A missing or obsolete saved density resets to 0 and leaves the other choices intact.
 
-| Colors | Packaged stylesheet | Combination |
+| Palette | Packaged stylesheet | Combination |
 | --- | --- | --- |
+| Theme default | Base | Neutral surfaces, blue accent |
 | Blue & slate | `/themes/palettes/compact.css` | Cool gray surfaces, blue accent |
 | Sage & green | `/themes/palettes/mimi.css` | Green-tinted neutrals, green accent |
 | Warm gray & blue | `/themes/palettes/joanna.css` | Warm gray surfaces, blue accent |
 
-The three color-only stylesheets contain no typography, dimensions, spacing or
+The color-only stylesheets contain no typography, dimensions, spacing or
 radii. Each includes light/dark colors, focus, selected, readonly and semantic
 status colors. They may also be loaded by an application after its chosen theme:
 
@@ -401,6 +414,29 @@ existing `data-theme="light"` / `data-theme="dark"` convention remains unchanged
 The color combinations are provisional visual choices to try with real content.
 
 
+<a id="gc-096-070"></a>
+## 070 · Keyboard focus outline
+
+The Settings field `focusRing` accepts `none` (default), `standard` (component
+width and offset), `thin` (1px solid), `dashed` (1px dashed) and `custom`.
+Only custom uses a fixed color. Its preview reflects the derived outline.
+Preserve its values across preset changes.
+PageTheme persists the preference with the theme and forwards it to owned
+frames. Disabling the outline can make keyboard position hard to identify.
+
+The `outline` Data Bag holds `width` (1–6 px), `style` (solid, dashed,
+dotted or double), `color` (six-digit hex with a leading #) and `offset`
+(−6 to 6 px). The initial values are 1, solid, `#456bc4` and 1.
+The `gramlot-focus-ring` class enables the outline on a containing element.
+Settings manages it on the document root. Components inherit
+`--gramlot-focus-outline` or `--gramlot-focus-thin-outline` with a default of
+`none`, and use `--gramlot-focus-custom-offset` before their own offset.
+Keep selection, validation and drag indicators independent of this preference.
+
+A selected Tree row uses `--gramlot-selected` and `--gramlot-ink`.
+Use `--gramlot-tree-selected-background` or `--gramlot-tree-selected-color`
+to override either one independently. Changing palettes updates the mounted row.
+
 <a id="gc-096-080"></a>
 
 ## Mela: desktop and touch
@@ -411,10 +447,9 @@ controls into native macOS/iOS controls. The design reference is Apple's
 [button guidance](https://developer.apple.com/design/human-interface-guidelines/buttons).
 
 Load Base, Compact, then `/themes/mela/theme.css`. In the gallery select
-**Theme → Mela**, **Colors → Theme default**, and Light or Dark. A palette can
-still override colors while retaining Mela's dimensions.
+**Theme → Mela**, then choose the density, palette and mode independently.
 
-Desktop uses 13px type and a 28px field minimum; at viewport widths up to 640px
+The standalone Mela profile uses 13px type and a 28px desktop field minimum; at viewport widths up to 640px
 or with a coarse pointer, type is 16px and fields/command targets use 44px.
 The existing touch-mode support remains available. Light/dark honor the standard
 `data-theme` choice and the system preference when no explicit choice exists.

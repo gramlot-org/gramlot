@@ -4,6 +4,9 @@ export class MultiFramePage extends FramePage {
     static datapath: string;
     /** The tabs of the frames show at start; the field of the settings changes it. */
     static showTabs: boolean;
+    /** Menu slot sequence, or null for the instance method. */
+    static menubar: string | null;
+    slot_settings(bar: any): void;
     static themeGroup: string | null;
     /** The file of the class: the files of `css_requires` and `js_requires` are beside it. */
     static module_url: string;

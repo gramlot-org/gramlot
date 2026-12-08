@@ -24,6 +24,8 @@ export {GramlotSvgRenderer} from './renderer/gramlot-svg-renderer.js';
 export {Bag, BagNode} from '@genrojs/bag';
 export {default as createDOMPurify} from 'dompurify';
 export {loadMarkdown} from './markdown-loader.js';
+export function renderMarkdownHtml(text: string, document: Document): Promise<string>;
+export declare function withFrameQuery(attrs: Record<string, unknown> & {src: string}): Record<string, unknown> & {src: string};
 export {createDecimal, toTytx, fromTytx, fromTytxIter} from '@genrojs/tytx';
 export {References} from './references.js';
 export type {SourceReference} from './references.js';
@@ -39,7 +41,7 @@ export {IndexPage} from "./server/index-page.js";
 export {MultiFramePage} from "./server/multi-frame-page.js";
 export {IndexLogic, mountIndexPage} from "./index-page-runtime.js";
 
-export {parseDateExpression} from '@genrojs/toolbox';
+export {getUuid, parseDateExpression} from '@genrojs/toolbox';
 export {objectExtract} from './object-extract.js';
 export type {DateExpressionOptions, DateExpressionResult, DateExpressionErrorCode} from '@genrojs/toolbox';
 

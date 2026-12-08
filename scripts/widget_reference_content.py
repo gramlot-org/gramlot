@@ -2,6 +2,14 @@
 
 # title, purpose, minimal main() body, behavior and boundaries
 COLLECTION_GUIDES = {
+    'catalog': (
+        'Component and resource catalog',
+        'Browse the widgets, native tags, themes, styles and icons available to a page.',
+        'root.gramlotCatalog(datapath="catalog", height="420px")',
+        'Give the catalog a height and an independent Data address. Read or set '
+        '`catalog.components.selectedPath` to choose a group or a widget. '
+        'For a palette, enable `draggable=True` and let the receiving editor handle the drop.',
+    ),
     'inputs': (
         'Inputs',
         'Use a component when you need typed values, shared labels, validation or choices. '

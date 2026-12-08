@@ -17,7 +17,7 @@ from gramlot.page.visual_editor import VisualEditor
 root = Path(sys.argv[1])
 def builder():
     return GramlotBuilder(collections=[json.loads((root / f'{name}.json').read_text())
-                                       for name in ('inputs', 'layout', 'tree', 'uploads', 'editors', 'grid', 'charts', 'chat')])
+                                       for name in ('inputs', 'layout', 'tree', 'catalog', 'uploads', 'editors', 'grid', 'charts', 'chat')])
 navigation = Bag()
 navigation.set_item('hello', None, title='Hello', url='/hello')
 class App(IndexPage):

@@ -290,6 +290,11 @@ class GramlotBuilderBag(SourceBag):
 
     _node_class = GramlotBuilderBagNode
 
+    @property
+    def root_builder(self):
+        """Use the same document Builder as the nodes in this Bag."""
+        return self.root._builder
+
     def authorized_copy(self, auth):
         """A copy of this Source without the elements whose ``auth`` rule ``auth`` refuses.
 

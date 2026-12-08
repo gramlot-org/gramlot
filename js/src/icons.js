@@ -42,6 +42,7 @@ export function renderIcon(element, target, value) {
     target.setAttribute('iconslot', '');
     target.setAttribute('aria-hidden', 'true');
     const asset = iconSource(element, value);
+    target.classList.toggle('standard-icon', Object.hasOwn(standardIcons, value));
     for (const name of ['size','color','opacity','original']) target.style.removeProperty(`--gramlot-icon-${name}`);
     Object.assign(target.style, {position:'relative', display:'inline-block', flex:'none', verticalAlign:'middle',
         width:'var(--gramlot-icon-size,var(--gramlot-toolbar-icon-size,1em))',

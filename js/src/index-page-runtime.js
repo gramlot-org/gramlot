@@ -99,13 +99,10 @@ export function mountIndexPage(renderer, root, onSelection = () => {}, prepareEn
             activate(entry);
             if (context.disposed || entries.get(url) !== entry) return;
             if (createEntry) await createEntry(entry);
-            else {
-                const selection = new Bag();
-                const selected = entry.node;
-                selection.setItem(selected.label, null, {...selected.attr});
-                const mounted = await renderer.binding.gramlot.src.remoteSource(entry.pane, 'index_panel', {selection});
-                if (!mounted) throw new Error('Panel loading was cancelled');
-            }
+            else builder.wrapSource(entry.pane).iframe({
+                src: url, title: baseTitle, width: '100%', height: '100%', border: 0,
+                copy_paths: '_gramlot.settings',
+            });
             if (context.disposed || entries.get(url) !== entry) return;
             read('opened').setItem(paneLabel, null, {url, path: entry.path, title: entry.title});
             prepareEntry(entry);
@@ -200,6 +197,17 @@ export function mountIndexPage(renderer, root, onSelection = () => {}, prepareEn
 export class IndexLogic {
     indexMount(node) {
         mountIndexPage(this.page.src.renderer, node.parentNode);
+    }
+    /** The same slider edits the page settings and the visual editor preview. */
+    indexResetDensity(node) {
+        node.SET(node.getAttr('value'), 0);
+    }
+    indexDensityScale(node, {density}) {
+        for (const tick of node.parentNode.value.getNodes()) {
+            if (tick.nodeTag !== 'span') continue;
+            const selected = tick.getAttr('data_step') === density;
+            if (selected !== (tick.getAttr('class') === 'selected')) tick.setAttr({class:selected ? 'selected' : ''});
+        }
     }
     /** The Navigation tool: open or close the navigation region. */
     indexToggleNavigation(node) {

@@ -90,8 +90,9 @@ async function withFetch(wire, run, onMain = () => {}) {
     const requests = [];
     globalThis.fetch = async (url, options) => {
         requests.push(url);
-        onMain(url);
-        const {id, contentType} = fromTytx(options.body);
+        const request = fromTytx(options.body);
+        onMain(url, request);
+        const {id, contentType} = request;
         return {ok: true, status: 200, text: async () => toTytx({id, contentType, value: wire})};
     };
     try { return await run(requests); } finally { globalThis.fetch = original; }
@@ -522,7 +523,7 @@ export class Page extends Base {
     const opened = await server.openPage('/', {prefix: root});
     const args = bootstrapArguments(opened.html);
     assert.deepEqual(args.resources.collections.map(record => record.name).sort(),
-        ['audio', 'charts', 'chat', 'drawing', 'editors', 'grid', 'grouplets', 'inputs', 'layout', 'tree', 'uploads']);
+        ['audio', 'catalog', 'charts', 'chat', 'drawing', 'editors', 'grid', 'grouplets', 'inputs', 'layout', 'tree', 'uploads']);
     // An import of any record fails: the URLs name missing files.
     args.resources.collections = args.resources.collections.map(record =>
         ({...record, url: pathToFileURL(`${root}/missing/${record.name}.js`).href}));
@@ -537,3 +538,14 @@ export class Page extends Base {
         app.dispose();
     });
 }));
+
+test('only the wrapper selection reaches the main Source from the page URL', async () => {
+    for (const [query, params] of [['?other=x', {}], ['?wrapper=data%2Cgallery&other=x#intro', {wrapper: 'data,gallery'}]]) {
+        const {window} = browser(EMPTY_PAGE, 'https://example.org/' + query);
+        const calls = [];
+        await withFetch(emptyWire(), () => new PageBootstrap({config: CONFIG, resources: {css: [], js: []}, document: window.document}).run(),
+            (_, request) => calls.push([request.name, {...request.params}]));
+        assert.deepEqual(calls, [['main', params]]);
+        window.close();
+    }
+});

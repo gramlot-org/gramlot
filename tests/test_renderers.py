@@ -261,6 +261,26 @@ class SrcdocSandboxTests(unittest.TestCase):
             root.iframe(html_srcdoc="^doc")
         self.assertEqual(rendered(authoring), '<iframe sandbox="" srcdoc="d"></iframe>')
 
+class FrameTests(unittest.TestCase):
+    def test_frame_declarations_remain_distinct_in_source(self):
+        builder = GramlotBuilder()
+        pane = builder.root.div()
+        self.assertEqual(pane.html_iframe(src="/native").node_tag, "html_iframe")
+        self.assertEqual(pane.iframe(src="/page", lazy=False, src_wrapper="data",
+                                     onStarted="childReady").node_tag, "iframe")
+        self.assertEqual(builder.render(), '<div><iframe src="/native"></iframe>'
+                         '<iframe src="/page?wrapper=data"></iframe></div>')
+
+    def test_native_frame_sandbox_and_managed_attributes(self):
+        builder = GramlotBuilder()
+        builder.data.set_item("doc", "text")
+        builder.root.html_iframe(srcdoc="^doc")
+        self.assertEqual(builder.render(), '<iframe sandbox="" srcdoc="text"></iframe>')
+        for name in ("onStarted", "lazy", "publish_paths", "copy_paths", "src_wrapper"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "plain HTML iframe"):
+                GramlotBuilder().root.html_iframe(**{name: "x"})
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -5,7 +5,7 @@ export const editingStatusStyles = `
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;border-radius:var(--gramlot-radius-sm,4px)}
 .control-box>button{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .5rem;white-space:nowrap}
 button:hover{background:var(--gramlot-surface-subtle,ButtonFace)}
-button:focus-visible{outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-1px}
+button:focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
 svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .count{font-variant-numeric:tabular-nums;color:var(--gramlot-text-secondary,GrayText)}
 .invalid{color:var(--gramlot-error,#b3261e)}

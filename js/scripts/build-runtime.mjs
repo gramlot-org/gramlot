@@ -13,16 +13,23 @@ import {runtimeOptions} from './runtime-options.mjs';
 import {libraries} from '../src/libraries.js';
 const root = new URL('../', import.meta.url);
 const path = value => fileURLToPath(new URL(value, root));
-const compactStyle = await readFile(path('../themes/gramlot-compact/theme.css'), 'utf8');
-const appearanceStyles = {base:'', compact:compactStyle};
-for (const name of ['mimi', 'joanna', 'mela']) {
-    appearanceStyles[name] = compactStyle + '\n' + await readFile(path(`../themes/${name}/theme.css`), 'utf8');
+const base = await readFile(path('../themes/gramlot-base/theme.css'), 'utf8');
+const themeTokens = base.slice(base.indexOf('@layer gramlot.tokens {'), base.indexOf('@layer gramlot.base {'));
+// A standalone stylesheet is a full profile. Settings applies only its visual treatment.
+const appearanceStyles = {base:''};
+for (const name of ['compact', 'mimi', 'joanna', 'mela']) {
+    const folder = name === 'compact' ? 'gramlot-compact' : name;
+    const css = await readFile(path(`../themes/${folder}/theme.css`), 'utf8');
+    const marker = '/* Standalone profile */';
+    const end = css.indexOf(marker);
+    if (end < 0) throw new Error(`Missing standalone section in ${folder}`);
+    appearanceStyles[name] = css.slice(0, end);
 }
 const paletteStyles = {default:''};
 for (const name of ['compact','mimi','joanna']) {
     paletteStyles[name] = await readFile(path(`../themes/palettes/${name}.css`), 'utf8');
 }
-await writeFile(path('src/index-page-styles.js'), '// Generated from canonical themes; edit themes/, not this file.\nexport const appearanceStyles = ' + JSON.stringify(appearanceStyles) + ';\nexport const paletteStyles = ' + JSON.stringify(paletteStyles) + ';\n');
+await writeFile(path('src/index-page-styles.js'), '// Generated from canonical themes; edit themes/, not this file.\nexport const themeTokens = ' + JSON.stringify(themeTokens) + ';\nexport const appearanceStyles = ' + JSON.stringify(appearanceStyles) + ';\nexport const paletteStyles = ' + JSON.stringify(paletteStyles) + ';\n');
 await mkdir(path('dist/'), {recursive: true});
 // Build both authoring registries from the SVG files distributed with the themes.
 const iconDirectory = path('../assets/icons');

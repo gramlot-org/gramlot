@@ -59,6 +59,11 @@ Block ID: **GC-230-005**.
 
 Block ID: **GC-230-010**.
 
+- Generate `pageId` once per opening with Toolbox (`get_uuid()` in Python and
+  Rust, `getUuid()` in JavaScript). It is a case-sensitive `Z` followed by 21
+  base62 characters. Use the same value in the bootstrap, calls, routing and
+  close. Reconnecting to an existing page preserves it. A new opening, including
+  a static page opened from disk, generates a fresh ID. See [11.140](../00-constitution.md#gc-000-amendment-11-140).
 - Opening a page registers it with a `pageId` and an **owner** and answers the
   bootstrap: the HTML document with `<title>` from `Page.title`, the import map
   mapping `@gramlot/gramlot/page` to the runtime URL, the root `div` (`gramlot-root`),

@@ -4,12 +4,12 @@ import {JSDOM} from 'jsdom';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {Gramlot, GramlotBuilder, Bag} from '../src/index.js';
 
-function fixture() {
+function fixture(child = {}) {
     const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
     const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
     const builder = new GramlotBuilder();
-    builder.root.iframe({id: 'child', srcdoc: ''});
-    builder.root.iframe({id: 'other', srcdoc: ''});
+    builder.root.iframe({lazy: false, id: 'child', srcdoc: '', ...child});
+    builder.root.iframe({lazy: false, id: 'other', srcdoc: ''});
     app.src.startSource(builder.source);
     const frame = window.document.getElementById('child');
     const sent = [];
@@ -191,7 +191,7 @@ test('a page sends a publication for all the pages below to its own child pages'
     outer.postMessage = (message, origin) => toParent.push({message, origin});
     const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
     const builder = new GramlotBuilder();
-    builder.root.iframe({id: 'child', srcdoc: ''});
+    builder.root.iframe({lazy: false, id: 'child', srcdoc: ''});
     app.src.startSource(builder.source);
     const frame = window.document.getElementById('child');
     const toChild = [];
@@ -285,7 +285,7 @@ test('a page writes at the same path the records that its parent page sends with
     outer.postMessage = (message, origin) => toParent.push({message, origin});
     const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
     const builder = new GramlotBuilder();
-    builder.root.iframe({id: 'child', srcdoc: '', copy_paths: '_gramlot.settings'});
+    builder.root.iframe({lazy: false, id: 'child', srcdoc: '', copy_paths: '_gramlot.settings'});
     app.src.startSource(builder.source);
     const frame = window.document.getElementById('child');
     const toChild = [];
@@ -333,8 +333,8 @@ test('publish_paths and copy_paths of an iframe send the paths to the page in th
     const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
     const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
     const builder = new GramlotBuilder();
-    builder.root.iframe({id: 'child', srcdoc: '', publish_paths: 'shared.a, shared.b', copy_paths: '_gramlot.settings'});
-    builder.root.iframe({id: 'other', srcdoc: ''});
+    builder.root.iframe({lazy: false, id: 'child', srcdoc: '', publish_paths: 'shared.a, shared.b', copy_paths: '_gramlot.settings'});
+    builder.root.iframe({lazy: false, id: 'other', srcdoc: ''});
     app.src.startSource(builder.source);
     app.data.setItem('shared.a', 1);
     app.data.setItem('_gramlot.settings.lbl_position', 'TC');
@@ -371,7 +371,7 @@ test('a browser window opened for the page of an iframe receives publish_paths a
     const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
     const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
     const builder = new GramlotBuilder();
-    builder.root.iframe({id: 'child', src: '/one/', publish_paths: 'shared.a', copy_paths: '_gramlot.settings'});
+    builder.root.iframe({lazy: false, id: 'child', src: '/one/', publish_paths: 'shared.a', copy_paths: '_gramlot.settings'});
     app.src.startSource(builder.source);
     app.data.setItem('shared.a', 1);
     app.data.setItem('_gramlot.settings.lbl_position', 'TC');
@@ -407,7 +407,7 @@ test('one change gives one record to a page that receives more than one path wit
     const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
     const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
     const builder = new GramlotBuilder();
-    builder.root.iframe({id: 'child', srcdoc: '', publish_paths: 'shared', copy_paths: 'shared.inner,_gramlot.settings'});
+    builder.root.iframe({lazy: false, id: 'child', srcdoc: '', publish_paths: 'shared', copy_paths: 'shared.inner,_gramlot.settings'});
     app.src.startSource(builder.source);
     app.data.setItem('shared.inner.x', 1);
     app.data.setItem('shared.other', 2);
@@ -498,8 +498,8 @@ test('dataSubscriber writes in its destination path the changes of the ext path 
     const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
     const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
     const builder = new GramlotBuilder();
-    builder.root.iframe({id: 'child', srcdoc: ''});
-    builder.root.iframe({id: 'other', srcdoc: ''});
+    builder.root.iframe({lazy: false, id: 'child', srcdoc: ''});
+    builder.root.iframe({lazy: false, id: 'other', srcdoc: ''});
     const pane = builder.root.div({datapath: 'prefs'});
     pane.dataSubscriber({destination_path: '.labels', ext_path: 'shared.labels', iframe: 'child'});
     pane.dataSubscriber({destination_path: '.any', ext_path: 'shared.any', iframe: '*'});
@@ -556,4 +556,27 @@ test('dataSubscriber requires the page to subscribe, a literal ext path and a de
     assert.throws(() => start({destination_path: 'a', ext_path: 'b'}), /requires parent, iframe or pageId/);
     assert.throws(() => start({destination_path: 'a', ext_path: '.b', parent: true}), /literal ext path/);
     assert.throws(() => start({destination_path: 'a', ext_path: 'b', parent: 'yes'}), /invalid value for attribute 'parent'/);
+});
+
+test('onStarted runs once per ready child session and can publish immediately', () => {
+    const {app, window, frame, sent, receive} = fixture({
+        onStarted: "this.SET('started', pageId); this.builder.binding.gramlot.publish('childStarted', {pageId})",
+    });
+    const starts = [];
+    app.subscribe('childStarted', ({pageId}) => {
+        starts.push(pageId);
+        app.publish({topic: 'initialize', iframe: 'child'}, {pageId});
+    });
+    frame.dispatchEvent(new window.Event('load'));
+    receive({kind: 'hello', ready: false});
+    assert.equal(app.data.getItem('started'), null);
+    receive({kind: 'ready'});
+    receive({kind: 'hello'});
+    receive({kind: 'ready'});
+    assert.equal(app.data.getItem('started'), 'child-page');
+    receive({kind: 'hello', session: 'replacement', pageId: 'new-child'});
+    assert.deepEqual(starts, ['child-page', 'new-child']);
+    assert.deepEqual(sent.filter(x => x.message.channel === 'publish').map(x => x.message.recipient),
+        ['child-session', 'replacement']);
+    app.dispose(); window.close();
 });

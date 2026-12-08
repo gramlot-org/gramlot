@@ -31,6 +31,7 @@ import {formatValue} from './format.js';
  */
 export class Gramlot {
     #mobileEnvironment;
+    #wrapper;
     #collections;
     // The names of the proxies that addProxy created.
     #proxies = new Set();
@@ -40,6 +41,7 @@ export class Gramlot {
                  websocketUrl = null} = {}) {
         this.#collections = [buttons, ...collections.filter(collection => collection instanceof ComponentCollection)];
         this.registerDocument(document);
+        this.#wrapper = new URLSearchParams(document.defaultView.location.search).get('wrapper');
         this.commands = new CommandRegistry();
         Object.defineProperty(this, '_icons', {value:new IconRegistry()});
         this.pageId = pageId;
@@ -135,6 +137,8 @@ export class Gramlot {
     registerDocument(document) {
         for (const collection of this.#collections) collection.register(document.defaultView);
     }
+    /** Enumerate the page's registered components without exposing the mutable collection list. */
+    *_activeCollections() { yield* this.#collections; }
     /** The prepared collection already activated by this page. */
     getCollection(name) { return this.#collections.find(collection => collection.name === name); }
     subscribe(topic, callback) { return this._subscriptions.subscribe(topic, callback); }
@@ -153,7 +157,8 @@ export class Gramlot {
     async loadMain() {
         let wire;
         try {
-            wire = await this.rpc.callEnvelope('source', 'main');
+            const params = this.#wrapper === null ? {} : {wrapper: this.#wrapper};
+            wire = await this.rpc.callEnvelope('source', 'main', params);
         } catch (error) {
             // The dispose aborts the call at once (RpcHandler.call): the start rejects naming the dispose.
             if (this.state === 'disposed') throw new Error('Gramlot was disposed during main', {cause: error});

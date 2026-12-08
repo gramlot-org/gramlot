@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {JSDOM} from 'jsdom';
-import {fromTytx, toTytx} from '@genrojs/tytx';
 import {Gramlot, GramlotBuilder, IndexPage, IndexLogic, Bag} from '../src/index.js';
 import layout from '../src/components/layout.js';
 import tree from '../src/components/tree.js';
@@ -54,17 +53,7 @@ for (const language of ['Python', 'JavaScript']) test(`${language} IndexPages ow
     window.HTMLDialogElement.prototype.show = function(){this.open = true;};
     window.HTMLDialogElement.prototype.close = function(){this.open = false;};
     window.HTMLElement.prototype.showPopover = function(){};
-    const requests = [];
-    const transport = {close:async()=>{}, dispose(){}, call(text) {
-        const request = fromTytx(text);
-        assert.equal(request.name, 'index_panel');
-        return new Promise(resolve => requests.push({finish(){
-            const fragment = new GramlotBuilder();
-            new IndexPage().index_panel(fragment.root, request.params);
-            resolve(toTytx({id:request.id, contentType:request.contentType, value:fragment.toTytx()}));
-        }}));
-    }};
-    const app = new Gramlot({document:window.document, transport, collections});
+    const app = new Gramlot({document:window.document, transport:false, collections});
     t.after(()=>{app.dispose();window.close();});
     app.src.logicRegistry.register(IndexLogic, {resource:'test:index-ownership'});
     const logicKeys = Reflect.ownKeys(app.logic);
@@ -104,8 +93,7 @@ for (const language of ['Python', 'JavaScript']) test(`${language} IndexPages ow
     assert.equal(one.value.getNode('frame.left.tree').getAttr('storepath'), '.navigation');
     first.setItem('navigationSelection', 'hello');
     second.setItem('navigationSelection', 'hello');
-    assert.equal(requests.length, 2, 'same URL belongs to separate parent indexes');
-    requests[1].finish(); await settle(); requests[0].finish(); await settle();
+    await settle();
     assert.equal(first.getItem('active'), '/hello');
     assert.equal(second.getItem('active'), '/hello');
     for (const owner of [one, two]) {
@@ -138,12 +126,12 @@ for (const language of ['Python', 'JavaScript']) test(`${language} IndexPages ow
     assert.equal(first.getItem('active'), null);
     assert.equal(second.getItem('active'), '/hello');
     first.setItem('navigationSelection', 'hello');
-    assert.equal(requests.length, 3);
+    assert.equal(firstContext.entries.size, 1);
     firstPanel.parentBag.popNode(firstPanel.label);
     assert.equal(one._internal.indexContext, undefined);
     assert.equal(firstContext.disposed, true);
     assert.equal(firstContext.entries.size, 0);
-    requests[2].finish(); await settle();
+    await settle();
     assert.equal(firstContext.entries.size, 0, 'late completion cannot revive removed Source');
     assert.equal(two._internal.indexContext, secondContext);
     assert.equal(second.getItem('active'), '/hello');

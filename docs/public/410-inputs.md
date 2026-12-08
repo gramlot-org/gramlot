@@ -17,6 +17,27 @@ For typed fields, incomplete text belongs to Source editing state; Data retains 
 
 [All collections](345-widget-reference.md) · [Shared labels and validation](105-components.md#gc-105-020) · [Bindings](097-data-binding.md)
 
+## Edit several properties together
+
+Use `multiValueEditor` when you know the Data address but the property list can
+change. For example, a palette can edit a button draft stored in the attributes
+of the Data node `.button`. Bind the preview to the same attributes, such as
+`^.button?disabled`. The editor writes each accepted change immediately.
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-inputs).
+
+The optional `.fields` Bag supplies suggestions for missing properties.
+Use `label` for a caption and `dtype` for a stable type. Text, Boolean,
+integer, real, decimal, date and time use `T`, `B`, `L`, `R`, `N`, `D` and `H`.
+Use `widget="colorpicker"` for a color string or `widget="filteringSelect"`
+with `values` for a choice. A new choice starts at its first code.
+For a free property, enter its name, choose Text, Number or Boolean and
+press **+**. A field definition takes precedence over that selection.
+Press **×** to remove a property.
+
+For a flat Bag, omit `rowMode` and use the Bag address as
+`storepath`. The editor then changes the values of its children.
+
 ## Choose the value contract before the appearance
 
 Use `textbox` for a single string, `textBoxArea` for multiline plain text and
@@ -106,6 +127,7 @@ a record store nor a save implementation. See [editing sessions](340-components-
 - [`dbComboBox`](#gc-410-dbcombobox): Remote suggestions with free text; the application owns authorization and persistence.
 - [`checkBoxText`](#gc-410-checkboxtext): Multiple choices from text, a Bag, a remote list or the shared checkbox tree.
 - [`dateCalendar`](#gc-410-datecalendar): An inline civil-date calendar.
+- [`multiValueEditor`](#gc-410-multivalueeditor): Edit the attributes of a Data node or the scalar entries of a flat Bag.
 
 
 <a id="gc-410-005"></a>
@@ -280,7 +302,7 @@ Collection: **inputs**. Browser element: `gramlot-textbox`.
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-textbox).
 
 
-**Data contract.** A nullable two-way string. Null displays as empty, while clearing an edited field writes an empty string.
+**Data contract.** A nullable two-way string. Null displays as empty, while clearing an edited field writes an empty string. Use `variant='search'` for a search field with a magnifier and a clear button.
 
 
 **Interaction and events.** Change commits the string. With `live=True`, input commits outside IME composition. There is no component-specific change callback.
@@ -297,6 +319,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | --- | --- | --- | --- | --- |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
+| `variant` | T or None | None | read | enum=['search'] |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -530,6 +553,39 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
+<a id="gc-410-660"></a>
+<a id="gc-410-multivalueeditor"></a>
+### `multiValueEditor`
+
+Edit the attributes of a Data node or the scalar entries of a flat Bag.
+
+Collection: **inputs**. Browser element: `gramlot-multi-value-editor`.
+
+[Field behavior, typed values, choices and validation](105-components.md#gc-105-040).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-multivalueeditor).
+
+
+**Data contract.** Set `storepath` to the Data address of a flat Bag (default `rowMode='values'`) or a node whose attributes you want to edit (`rowMode='attributes'`).
+
+
+**Interaction and events.** Each control writes to its property through a two-way binding. Adding or removing a property updates the same Data. External changes update the editor.
+
+
+**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.
+
+
+**Limits and lifecycle.** Use a letter or underscore followed by letters, digits, underscores or hyphens (ASCII). Prototype names, nested objects and lazy children are skipped. Specify `dtype` to preserve the type of an empty field. For a dialog with Cancel, edit a draft Bag and let the dialog apply it on acceptance.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `storepath` | T | — | — | required=true |
+| `rowMode` | T | 'values' | — | enum=['values', 'attributes'] |
+| `fields` | X or None | None | read | — |
+
+Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
 <a id="gc-410-045"></a>
 <a id="gc-410-colorpicker"></a>
 ### `colorpicker`
@@ -578,7 +634,7 @@ Collection: **inputs**. Browser element: `gramlot-filtering-select`.
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-filteringselect).
 
 
-**Data contract.** A nullable string code resolves to a caption in local `values`. Search matches captions case-insensitively and identity lookup compares codes.
+**Data contract.** A nullable string code resolves to a caption in local `values`. Search matches captions case-insensitively and identity lookup compares codes. Use `variant='search'` for a search field with suggestions. Clearing it writes null.
 
 
 **Interaction and events.** Mouse or keyboard choice commits the code. Clearing commits null and Escape cancels the draft. There is no component-specific selection callback.
@@ -597,6 +653,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `lbl_values` | T or None | — | read | — |
 | `values` | T | '' | read | — |
 | `separator` | T | ',' | read | — |
+| `variant` | T or None | None | read | enum=['search'] |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 

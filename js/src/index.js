@@ -23,6 +23,8 @@ export {GramlotSvgRenderer} from './renderer/gramlot-svg-renderer.js';
 export {Bag, BagNode} from '@genrojs/bag';
 export {default as createDOMPurify} from 'dompurify';
 export {loadMarkdown} from './markdown-loader.js';
+export {renderMarkdownHtml} from './markdown-fragment.js';
+export {withFrameQuery} from './renderer/attributes.js';
 // createDecimal and Bag are the typed literals of a page module, as in server/page.js: the import map of the browser
 // resolves @gramlot/gramlot/page to this entry only.
 export {createDecimal, toTytx, fromTytx, fromTytxIter} from '@genrojs/tytx';
@@ -37,7 +39,7 @@ export {MultiFramePage} from './server/multi-frame-page.js';
 export {IndexLogic, mountIndexPage} from './index-page-runtime.js';
 export {NavigationResolver} from './navigation-resolver.js';
 
-export {parseDateExpression} from '@genrojs/toolbox';
+export {getUuid, parseDateExpression} from '@genrojs/toolbox';
 export {objectExtract} from './object-extract.js';
 
 export {fileSystemTree, FileSystemLogic, FileSystemController, DirectoryResolver} from "./filesystem.js";

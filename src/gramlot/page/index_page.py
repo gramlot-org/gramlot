@@ -1,8 +1,8 @@
 """Bag navigation and retained page tabs on the reusable five-region frame."""
 
 from genro_bag import Bag
-from .base import source
 from .frame_page import TEXTS, FramePage
+from .search_field import _search_field
 
 class IndexPage(FramePage):
     title = "Application"
@@ -85,9 +85,10 @@ class IndexPage(FramePage):
         pane.dataFormula(".navigationDrawer", func="gramlot_index.indexNavigationDrawer", open="^.navigationOpen", _init=True)
         pane.dataController(func="gramlot_index.indexNavigationChange", **{f"subscribe_{self.shell_id}Navigation_closable_change": True})
         # The search field above the tree, as the ``searchOn`` bar of the GenroPy legacy menu.
-        search = self._texts()["search"]
-        pane.input(id=f"{self.shell_id}-navigation-search", type="search", class_="gramlot-index-search",
-                   value="^.navigationSearch", default="", live=True, placeholder=search, aria_label=search)
+        texts = self._texts()
+        _search_field(pane, "^.navigationSearch", texts["search"], clear_label=texts["clearSearch"],
+                      field_class="gramlot-index-search-field", id=f"{self.shell_id}-navigation-search",
+                      class_="gramlot-index-search")
         pane.tree(node_label="tree", storepath=".navigation",
                   labelAttribute="title", hideValues=True, selectedPath="^.navigationSelection",
                   searchText="^.navigationSearch")
@@ -106,13 +107,6 @@ class IndexPage(FramePage):
 
     def behavior(self, shell):
         shell.dataController(func="indexMount", _onStart=True)
-
-    @source
-    def index_panel(self, pane, selection):
-        self.panel(pane, selection.get_node("#0"))
-
-    def panel(self, pane, node):
-        self.openframe(pane, caption=node.attr.get("title", node.label), url=node.attr["url"])
 
     def openframe(self, pane, caption, url=None, **kwargs):
         """Add to ``pane`` the frame of the page ``url``; return the iframe.

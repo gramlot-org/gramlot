@@ -7,6 +7,7 @@ import {resolvePointerAttribute} from '../binding/pointer.js';
 
 // The inline code attributes of each tag, besides `connect_on<event>` and the `==` expressions of any tag.
 const CODE_ATTRIBUTES = {
+    iframe: ['onStarted'],
     dataFormula: ['formula', '_if', '_else', '_ask_if', '_ask_onCancel'],
     dataController: ['script', '_if', '_else', '_ask_if', '_ask_onCancel'],
     dataRpc: ['_ask_if', '_ask_onCancel', '_if', '_else', '_onCalling', '_onResult', '_onError'],
@@ -838,6 +839,9 @@ export class GramlotBuilderBagNode extends SourceBagNode {
 
 /** Gramlot Source Bag: every node it creates is a GramlotBuilderBagNode. */
 export class GramlotBuilderBag extends SourceBag {
+    /** Use the same document Builder as the nodes in this Bag. */
+    get rootBuilder() { return this.root._builder; }
+
     get nodeClass() {
         return GramlotBuilderBagNode;
     }

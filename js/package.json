@@ -103,6 +103,7 @@
     "./components/chat": "./src/components/chat.js",
     "./components/selection_trial": "./src/experiments/selection-trial.js",
     "./components/charts": "./src/components/charts.js",
+    "./components/catalog": "./src/components/catalog.js",
     "./components/drawing": "./src/components/drawing.js"
   },
   "files": [

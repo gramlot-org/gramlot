@@ -1,3 +1,5 @@
+import {floatingArea, followArea} from './floating-area.js';
+import {WindowSizing} from './window-sizing.js';
 import {SVG_NS} from '../renderer/attributes.js';
 
 // Shared presentation only; Source ownership remains with the caller.
@@ -8,9 +10,59 @@ export class WindowSurface {
         #context; #observer; #scheduled = false; #live = false;
         #open = false; #collapsed = false; #maximized = false; #pending = null; #generation = 0;
         #geometry = null; #gesture = null; #previousFocus = null; #written = new Map();
-        #resize = () => { if (this.#open && !this.#docked) this.#fit(); };
+        #pendingSize = null;
+        #sizing;
+        #target = null;
+        #unfollow;
+        area = null;
+        #setArea(target) {
+            if (target === this.#target) return;
+            this.#unfollow?.();
+            this.#unfollow = null;
+            this.#target = target;
+            this.area = null;
+            this.#cancelGesture();
+            this.#geometry = null;
+            this.#displayArea();
+            if (!target) return;
+            this.#unfollow = followArea(target,(rect,previous)=>{
+                this.area = rect;
+                this.#displayArea();
+                if (!rect.visible) return;
+                for (const key of ['left','top','width','height']) this.root.style[key] = rect[key]+'px';
+                if (previous && (!previous.visible || rect.width !== previous.width || rect.height !== previous.height)) {
+                    this.#resize();
+                }
+            });
+        }
+        #displayArea() {
+            const local = !!this.area && !this.#docked;
+            this.root.toggleAttribute('data-area',local);
+            this.root.hidden = local && !this.area.visible;
+        }
+        // A floating window stores and publishes coordinates in its own area.
+        #rect() {
+            const r=this.shell.getBoundingClientRect();
+            if (!this.area || this.#docked) return r;
+            const origin=this.root.getBoundingClientRect();
+            return {left:r.left-origin.left,top:r.top-origin.top,width:r.width,height:r.height};
+        }
+        #limit(rect) {
+            const viewport=this.ownerDocument.documentElement;
+            const padding=this.area ? 0 : 8;
+            const w=this.area?.width ?? viewport.clientWidth, h=this.area?.height ?? viewport.clientHeight;
+            const width=Math.min(rect.width,Math.max(0,w-2*padding)),height=Math.min(rect.height,Math.max(0,h-2*padding));
+            return {left:Math.max(padding,Math.min(rect.left,w-width-padding)),
+                top:Math.max(padding,Math.min(rect.top,h-height-padding)),width,height};
+        }
+        #resize = () => {
+            if (!this.#open || this.#docked || this.#pendingSize || this.#gesture) return;
+            if (this.#sizing?.active && !this.#collapsed && !this.#maximized) this.#applySize();
+            this.#fit();
+        };
         constructor(host, root, {modal, validateContent, content = null}) {
             this.host = host; this.root = root; this.modal = modal;
+            if (modal || host.localName === 'gramlot-floating-pane') this.#sizing = new WindowSizing(this,this.#resize);
             this.validateContent = validateContent; this.content = content;
             const doc = this.ownerDocument;
             const shadow = this.root; shadow.classList.add('window-surface');
@@ -21,6 +73,9 @@ export class WindowSurface {
                   border-radius:var(--gramlot-window-radius,10px);color:inherit;font:inherit;
                   background:var(--gramlot-surface,Canvas);box-shadow:0 2px 6px #00000014,0 16px 36px #00000029;overflow:hidden;
                   max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+                .window-surface[data-area]{display:block;position:fixed;pointer-events:none;overflow:clip}
+                .window-surface[data-area][hidden]{display:none}
+                .window-surface[data-area] dialog{position:absolute;pointer-events:auto;max-width:100%;max-height:100%}
                 .window-surface dialog[open]{display:flex;flex-direction:column}
                 .window-surface dialog[data-docked]{position:relative!important;inset:0!important;width:100%!important;height:var(--collapsed-height,100%)!important;
                   min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
@@ -32,9 +87,12 @@ export class WindowSurface {
                   background:var(--gramlot-header-background,#303946);color:var(--gramlot-header-color,#fff);border-bottom:1px solid var(--gramlot-border,#d5dce5)}
                 .window-surface .title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;font-size:1em;font-weight:600}
                 .window-surface .titlebar[data-movable]{cursor:move;touch-action:none;user-select:none}
+                :host(gramlot-floating-pane) .titlebar{gap:1px;min-height:max(24px,var(--gramlot-touch-target,0px));padding:0 2px 0 8px}
+                :host(gramlot-floating-pane) .title{font-size:max(.875em,12px);line-height:1.2}
+                :host(gramlot-floating-pane) .titlebar button{flex:none;padding:0;line-height:1;font-size:1em}
                 .window-surface button{font:inherit;color:inherit;background:transparent;border:0;border-radius:4px;cursor:pointer;min-width:max(24px,var(--gramlot-touch-target,0px));min-height:max(24px,var(--gramlot-touch-target,0px))}
                 .window-surface button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
-                .window-surface button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}
+                .window-surface button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
                 .window-surface .titlebar:focus-visible{outline:none}
                 .window-surface .titlebar:focus-visible .title{text-decoration:underline dotted;text-underline-offset:4px;text-decoration-thickness:1px}
                 .window-surface .body{flex:1;min-height:0;min-width:0;display:flex;overflow:hidden}
@@ -124,6 +182,9 @@ export class WindowSurface {
             this.ownerDocument.defaultView.addEventListener('resize',this.#resize);this.#schedule();
         }
         disconnect() {
+            this.#stopWaitingForSize();
+            this.#sizing?.close();
+            this.#setArea(null);
             surfaces.get(this.ownerDocument).delete(this);
             this.#live=false;this.#generation++;this.#pending=null;this.#observer.disconnect();
             this.ownerDocument.defaultView.removeEventListener('resize',this.#resize);this.#cancelGesture();
@@ -139,6 +200,10 @@ export class WindowSurface {
                     this.#cancelGesture();this.#geometry=null;this.#collapsed=false;this.#maximized=false;
                 }
                 for(const [name,value] of this.#written)if(value!==this.parameters[name])this.#written.delete(name);
+                if (this.#sizing && this.#open && ['autoSize','windowRatio','parentRatio'].some(changed)) {
+                    this.#sizing.observe();
+                    if (!this.#collapsed && !this.#maximized) this.#resize();
+                }
                 if(previous.open!==this.parameters.open) { this.#generation++;this.#pending=null; }
                 if(previous.movable!==this.parameters.movable || previous.resizable!==this.parameters.resizable || previous.docked!==this.parameters.docked || previous.titlebar!==this.parameters.titlebar)this.#cancelGesture();
             }
@@ -157,12 +222,17 @@ export class WindowSurface {
             this.titlebar.hidden=p.titlebar===false;
             // Before any measurement: an undocked window is measured with its floating size.
             this.shell.toggleAttribute('data-docked',this.#docked);
+            if(this.#docked)this.#stopWaitingForSize();
             if(!p.open) { this.#close(false);return; }
+            if (!this.modal && this.#sizing) {
+                this.#setArea(floatingArea(this.#context.sourceNode,p.constrainTo));
+                this.#displayArea();
+            }
             if(!this.#open) {
                 this.#previousFocus=this.#activeElement();
                 this.#collapsed=false;this.#maximized=false;this.body.hidden=false;this.shell.removeAttribute('data-collapsed');
                 if(this.modal)this.shell.showModal();else this.shell.show();
-                this.#open=true;if(!p.docked){this.#applySize();this.#fit();this.#raise();}
+                this.#open=true;this.#sizing?.open();if(!p.docked){this.#applySize();this.#fit();this.#raise();}
                 this.#context.publish('opened',{});
             } else if(!p.docked && !this.#geometry) { this.#applySize();this.#fit(); }
             this.#setMaximized(p.maximizable&&p.maximized,false);
@@ -172,25 +242,50 @@ export class WindowSurface {
         }
         #activeElement() { let active=this.ownerDocument.activeElement;while(active?.shadowRoot?.activeElement)active=active.shadowRoot.activeElement;return active; }
         #restoreFocus() { const previous=this.#previousFocus;this.#previousFocus=null;if(previous?.isConnected)previous.focus({preventScroll:true}); }
+        #stopWaitingForSize() {
+            this.#pendingSize?.disconnect();
+            this.#pendingSize=null;
+        }
+        // A selected container can connect its children before assigning their slots.
+        // Keep the requested size until the dialog has a box, even in a later tab.
+        #measure() {
+            const rect=this.#rect();
+            if(rect.width && rect.height) {
+                this.#stopWaitingForSize();
+                return rect;
+            }
+            if(!this.#pendingSize) {
+                this.#pendingSize=new this.ownerDocument.defaultView.ResizeObserver(()=>{
+                    if(this.#pendingSize && this.#measure())this.#schedule();
+                });
+                this.#pendingSize.observe(this.shell);
+            }
+            return null;
+        }
         #applySize() {
             const p=this.parameters,s=this.shell.style;
             this.shell.removeAttribute('data-maximized');
             s.width=p.width??'var(--gramlot-window-width,36rem)';s.height=p.height??'var(--gramlot-window-height,24rem)';
             s.minWidth=p.minWidth??'min(220px, calc(100vw - 16px))';s.minHeight=p.minHeight??'min(140px, calc(100dvh - 16px))';
-            s.left=p.left??'0px';s.top=p.top??'0px';
-            if(this.#geometry){this.#paint(this.#geometry);return;}
-            if(!this.#geometry) {
-                const r=this.shell.getBoundingClientRect(),w=this.ownerDocument.defaultView;
-                if(p.left==null)s.left=`${Math.max(8,(w.document.documentElement.clientWidth-r.width)/2)}px`;
-                if(p.top==null)s.top=`${Math.max(8,(w.document.documentElement.clientHeight-r.height)/2)}px`;
+            if (this.area) {
+                s.minWidth=`min(100%, ${p.minWidth ?? '220px'})`;
+                s.minHeight=`min(100%, ${p.minHeight ?? '140px'})`;
             }
+            s.left=p.left??'0px';s.top=p.top??'0px';
+            if (this.#sizing?.active) {
+                if (this.#sizing.apply(this.#geometry)) return;
+            } else if(this.#geometry){this.#paint(this.#geometry);return;}
+            const r=this.#measure(),viewport=this.ownerDocument.documentElement;
+            if(!r)return;
+            if(p.left==null)s.left=`${Math.max(this.area ? 0 : 8,((this.area?.width ?? viewport.clientWidth)-r.width)/2)}px`;
+            if(p.top==null)s.top=`${Math.max(this.area ? 0 : 8,((this.area?.height ?? viewport.clientHeight)-r.height)/2)}px`;
         }
         #fit() {
             if(this.#docked)return;
             if(this.#maximized){this.#renderGeometry();return;}
-            const r=this.shell.getBoundingClientRect(),w=this.ownerDocument.defaultView;
-            const width=Math.min(r.width,Math.max(0,w.document.documentElement.clientWidth-16)),height=Math.min(r.height,Math.max(0,w.document.documentElement.clientHeight-16));
-            const rect={left:Math.max(8,Math.min(r.left,w.document.documentElement.clientWidth-width-8)),top:Math.max(8,Math.min(r.top,w.document.documentElement.clientHeight-height-8)),width,height};
+            const r=this.#measure();
+            if(!r)return;
+            const rect=this.#limit(r);
             this.#paint(rect);if(!this.#collapsed)this.#geometry=rect;
             else this.#geometry={...this.#geometry,left:rect.left,top:rect.top,width:rect.width};
         }
@@ -203,11 +298,13 @@ export class WindowSurface {
             const peers=[...surfaces.get(this.ownerDocument)].filter(n=>n.opened&&!n.modal&&n!==this);
             peers.sort((a,b)=>Number(a.shell.style.zIndex)-Number(b.shell.style.zIndex)).forEach((n,i)=>n.shell.style.zIndex=String(base+i));
             this.shell.style.zIndex=String(base+peers.length);
+            for (const peer of [...peers,this]) if (peer.area) peer.root.style.zIndex=peer.shell.style.zIndex;
         }
         // #geometry always holds the normal expanded rectangle, never viewport size.
         // Collapsed without its own title bar, the window keeps only the framePane top region.
         #renderGeometry() {
             const docked=this.#docked,barless=this.#barless;
+            this.#displayArea();
             this.shell.toggleAttribute('data-docked',docked);
             this.shell.toggleAttribute('data-maximized',this.#maximized);
             this.body.hidden=this.#collapsed&&!barless;
@@ -221,14 +318,19 @@ export class WindowSurface {
             this.shell.style.removeProperty('--collapsed-height');
             if(!this.#maximized&&!this.#geometry) {
                 // First floating presentation of a window opened docked.
-                this.#applySize();const r=this.shell.getBoundingClientRect();
+                this.#applySize();const r=this.#measure();
+                if(!r)return;
                 this.#geometry={left:r.left,top:r.top,width:r.width,height:r.height};
             }
             const viewport=this.ownerDocument.documentElement;
-            const rect=this.#maximized?{left:0,top:0,width:viewport.clientWidth,height:viewport.clientHeight}:{...this.#geometry};
+            const rect=this.#maximized?{left:0,top:0,width:this.area?.width ?? viewport.clientWidth,height:this.area?.height ?? viewport.clientHeight}:{...this.#geometry};
             if(this.#collapsed)rect.height=collapsedHeight+2;
             this.shell.style.minWidth=this.#maximized?'0':this.parameters.minWidth??'min(220px, calc(100vw - 16px))';
             this.shell.style.minHeight=this.#collapsed||this.#maximized?'0':this.parameters.minHeight??'min(140px, calc(100dvh - 16px))';
+            if (this.area && !this.#maximized) {
+                this.shell.style.minWidth=`min(100%, ${this.parameters.minWidth ?? '220px'})`;
+                if (!this.#collapsed) this.shell.style.minHeight=`min(100%, ${this.parameters.minHeight ?? '140px'})`;
+            }
             this.#paint(rect);
             const movable=this.parameters.movable&&!this.#maximized;
             this.titlebar.toggleAttribute('data-movable',movable);this.titlebar.tabIndex=movable?0:-1;
@@ -237,9 +339,11 @@ export class WindowSurface {
         }
         #setMaximized(value,write) {
             if(!this.#open)return;
+            const restoring = !value && this.#maximized;
             if(value!==this.#maximized){this.#cancelGesture();this.#maximized=value;if(value)this.#raise();}
             this.#renderGeometry();
-            if(!value)this.#fit();
+            if(restoring && this.#sizing?.active)this.#resize();
+            else if(!value)this.#fit();
             this.maximizeButton.textContent=value?'❐':'□';
             this.maximizeButton.setAttribute('aria-label',value?'Restore size':'Maximize window');
             this.maximizeButton.title=value?'Restore size':'Maximize window';
@@ -248,6 +352,7 @@ export class WindowSurface {
         }
         #setCollapsed(value,write) {
             if(!this.#open)return;
+            const expanding = !value && this.#collapsed;
             if(value!==this.#collapsed) {
                 this.#cancelGesture();
                 if(value && this.body.contains(this.#activeElement()))this.collapseButton.focus();
@@ -258,6 +363,7 @@ export class WindowSurface {
             this.collapseButton.title=value?'Expand window':'Collapse window';
             this.collapseButton.setAttribute('aria-expanded',String(!value));
             this.#renderGeometry();this.#fit();
+            if(expanding && this.#sizing?.active)this.#resize();
             if(write){this.parameters.collapsed=value;this.#context.writeParameter('collapsed',value);}
         }
         async requestClose(reason='application') {
@@ -282,6 +388,9 @@ export class WindowSurface {
         }
         #close(write) {
             if(!this.#open)return;
+            this.#stopWaitingForSize();
+            this.#sizing?.close();
+            this.#setArea(null);
             this.#generation++;this.#pending=null;this.#cancelGesture();this.#open=false;
             if(this.shell.open)this.shell.close();this.shell.removeAttribute('aria-busy');this.closeButton.disabled=false;
             this.#restoreFocus();
@@ -298,7 +407,7 @@ export class WindowSurface {
             if(event.button!==0||!this.#open||this.parameters.docked||this.#maximized||kind==='move'&&!this.parameters.movable||kind==='resize'&&(!this.parameters.resizable||this.#collapsed))return;
             if(kind==='move'&&event.target.closest('button'))return;
             event.preventDefault();this.#cancelGesture();
-            const r=this.shell.getBoundingClientRect();
+            const r=this.#rect();
             this.#gesture={kind,id:event.pointerId,handle,x:event.clientX,y:event.clientY,rect:{left:r.left,top:r.top,width:r.width,height:r.height}};
             handle.setPointerCapture(event.pointerId);if(handle===event.currentTarget)handle.focus();
         }
@@ -318,8 +427,7 @@ export class WindowSurface {
                 rect.width=Math.max(parseFloat(style.minWidth)||0,rect.width+dx);
                 rect.height=Math.max(parseFloat(style.minHeight)||0,rect.height+dy);
             }
-            rect.width=Math.min(rect.width,Math.max(0,w.document.documentElement.clientWidth-16));rect.height=Math.min(rect.height,Math.max(0,w.document.documentElement.clientHeight-16));
-            rect.left=Math.max(8,Math.min(rect.left,w.document.documentElement.clientWidth-rect.width-8));rect.top=Math.max(8,Math.min(rect.top,w.document.documentElement.clientHeight-rect.height-8));
+            Object.assign(rect,this.#limit(rect));
             this.#paint(rect);
             if(this.#collapsed){this.#geometry={...this.#geometry,left:rect.left,top:rect.top,width:rect.width};}
             else this.#geometry=rect;
@@ -328,7 +436,7 @@ export class WindowSurface {
             const g=this.#gesture;if(!g||g.id!==event.pointerId)return;
             this.#gesture=null;if(g.handle.hasPointerCapture(g.id))g.handle.releasePointerCapture(g.id);
             if(g.kind==='detach')return;
-            if(commit)this.#commitGeometry(g.kind);else {this.#paint(g.rect);if(!this.#collapsed)this.#geometry=g.rect;else this.#geometry={...this.#geometry,left:g.rect.left,top:g.rect.top,width:g.rect.width};}
+            if(commit)this.#commitGeometry(g.kind,g.rect);else {this.#paint(g.rect);if(!this.#collapsed)this.#geometry=g.rect;else this.#geometry={...this.#geometry,left:g.rect.left,top:g.rect.top,width:g.rect.width};}
         }
         #cancelGesture() { if(this.#gesture)this.#endGesture({pointerId:this.#gesture.id},false); }
         get #detachable() { return this.parameters.detachable===true; }
@@ -338,10 +446,11 @@ export class WindowSurface {
          */
         #detachUnder(g,event) {
             const r=this.#dockedRect();
-            const offsetX=Math.min(Math.max(0,g.x-r.left),r.width),offsetY=Math.min(Math.max(0,g.y-r.top),r.height);
-            this.#geometry={...r,left:event.clientX-offsetX,top:event.clientY-offsetY};
+            const x=this.area?.left ?? 0,y=this.area?.top ?? 0;
+            const offsetX=Math.min(Math.max(0,g.x-x-r.left),r.width),offsetY=Math.min(Math.max(0,g.y-y-r.top),r.height);
+            this.#geometry={...r,left:event.clientX-x-offsetX,top:event.clientY-y-offsetY};
             this.#writeDocked(false);
-            const s=this.shell.getBoundingClientRect();
+            const s=this.#rect();
             Object.assign(g,{kind:'move',x:event.clientX,y:event.clientY,rect:{left:s.left,top:s.top,width:s.width,height:s.height}});
         }
         /** Double click on the move handle of a detachable window: dock a floating window, detach a docked one in place. */
@@ -358,9 +467,9 @@ export class WindowSurface {
         }
         // The rectangle of the docked window as its floating geometry; collapsed, the expanded height is not on screen.
         #dockedRect() {
-            const r=this.shell.getBoundingClientRect();
+            const r=this.#rect();
             const height=this.#collapsed?this.#geometry?.height??Math.max(r.width*9/16,140):r.height;
-            return {left:r.left,top:r.top,width:r.width,height};
+            return {left:r.left-(this.area?.left ?? 0),top:r.top-(this.area?.top ?? 0),width:r.width,height};
         }
         /**
          * The local parameter changes first: the projection of the written value then finds nothing to cancel.
@@ -374,8 +483,11 @@ export class WindowSurface {
             if(!value)for(const name of ['width','height'])this.#writeGeometry(name,`${this.#geometry[name]}px`);
         }
         #writeGeometry(name,value) { this.#written.set(name,value);this.#context.writeParameter(name,value); }
-        #commitGeometry(kind) {
-            const r=this.shell.getBoundingClientRect();
+        #commitGeometry(kind,start) {
+            const r=this.#rect();
+            if (this.#sizing && (kind==='move' ? r.left!==start.left || r.top!==start.top : r.width!==start.width || r.height!==start.height)) {
+                this.#sizing.commit(kind);
+            }
             for(const key of kind==='move'?['left','top']:['width','height']) {
                 this.#writeGeometry(key,`${r[key]}px`);
             }
@@ -384,13 +496,13 @@ export class WindowSurface {
             if(event.target!==event.currentTarget||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(event.key))return;
             if(this.parameters.docked||this.#maximized||kind==='move'&&!this.parameters.movable||kind==='resize'&&(!this.parameters.resizable||this.#collapsed)||event.key==='Home'&&kind!=='move')return;
             event.preventDefault();event.stopPropagation();
-            const r=this.shell.getBoundingClientRect(),step=event.shiftKey?1:10;
+            const r=this.#rect(),step=event.shiftKey?1:10;
             if(event.key==='Home') {
                 const x=parseFloat(this.parameters.left),y=parseFloat(this.parameters.top);
                 this.#adjust({left:r.left,top:r.top,width:r.width,height:r.height},(Number.isFinite(x)?x:8)-r.left,(Number.isFinite(y)?y:8)-r.top,kind);
-                this.#commitGeometry(kind);return;
+                this.#commitGeometry(kind,r);return;
             }
             this.#adjust({left:r.left,top:r.top,width:r.width,height:r.height},event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0,event.key==='ArrowUp'?-step:event.key==='ArrowDown'?step:0,kind);
-            this.#commitGeometry(kind);
+            this.#commitGeometry(kind,r);
         }
 }

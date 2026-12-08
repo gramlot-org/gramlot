@@ -47,8 +47,9 @@ Source; component parameter projection supplies omitted defaults.
 <a id="gc-340-020"></a>
 ## 020 · Definition
 
-`defineComponent` contains `name`, `tag`, `base`, ordered `mixins`, `parameters`,
-`implementation` and optional `subTags`. It returns a descriptor, not a class.
+`defineComponent` takes `name`, `tag`, either a root `base` factory or a parent
+descriptor in `extends`, ordered `mixins`, `parameters`, `implementation` (optional
+on derived components), optional `css` and `subTags`. It returns a descriptor.
 Authoring names are case-insensitive; collection names do not namespace them.
 Tags identify browser custom elements. Advanced family flags require the owning
 runtime contract. Source children and private component DOM are distinct;
@@ -65,6 +66,29 @@ to a parent child parameter of the same name; the child keeps it (a tile
 `intl_str` is metadata, not translation. Arbitrary metadata does not implement
 validation. Open extra attributes do not guarantee typo detection. The recorded
 Python nested-regex union limitation remains; no permissive input contract follows.
+
+### Component variants
+
+Declare `variants` on the component definition. Each entry supplies a unique
+name and optional default attributes. For example, a definition with an
+`icon` parameter could include `variants: [{name: 'save', attributes: {icon: 'save'}}]`.
+The exported grammar provides the values of the reactive text parameter
+`variant`. Leave it unset for the base component. Keep the same authoring tag.
+
+The renderer applies variant defaults before explicit attributes. A change of
+variant must discard the previous defaults. Source retains the original
+attributes and bindings. A component that can update its own structure may
+implement `setVariant(newVariant, oldVariant)` using names or null. Without
+that hook, the renderer rebuilds the component on a variant change. Keep state
+that must survive reconstruction in Data.
+
+Optional `css` is static technical CSS text on a JavaScript variant entry,
+for example `{name: 'matrix', css: '.control-box { display: grid }'}` on
+`Container`. Requires an open shadow root. Apply after component styles,
+before `setVariant`, only on the active instance. Replace on change and
+remove on null or a variant without CSS. Rebuilt elements project it anew.
+Export only names and default attributes to the Builder grammar. Shared
+aesthetics belong to the theme.
 
 <a id="gc-340-030"></a>
 ## 030 · Composition
@@ -182,12 +206,17 @@ CSS cascading is separate and does not pierce shadow DOM.
 <a id="gc-340-075"></a>
 ## 075 · Specialize under another name
 
-The example `quickSearchbox` reuses the exported implementation factory and full
-parameter specifications, with its own DOM tag, `live=True` default and changed
-placeholder. Both names can coexist when exported. Explicit occurrence attributes
-still win. A behavior override uses class factories and preserves base contracts;
-it is not descriptor mutation. Prefer ordinary Source composition for page layout;
-there is no general recipe API.
+Use `extends: Searchbox` and a distinct tag. Inherit effective parameters,
+child rules and capabilities. Apply local mixins, then optional implementation.
+Replace parameter specifications as a whole. Each window reuses the parent's
+class regardless of registration order. Export both to register both tags.
+The `quickSearchbox` example changes live and placeholder defaults.
+
+Static `css` text appends to the open shadow root in base-to-derived order,
+then active local variant CSS. Normal specificity applies. Do not inherit
+variant names, defaults, styles, the generated `variant` parameter or
+`setVariant`. Same-name variants are independent. Only local variants generate
+the enum. Without a local hook a resolved variant change rebuilds the element.
 
 <a id="gc-340-080"></a>
 ## 080 · Replace the authoring name

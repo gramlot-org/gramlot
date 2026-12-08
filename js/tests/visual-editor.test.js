@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {fromTytx, toTytx} from '@genrojs/tytx';
 import {JSDOM} from 'jsdom';
 import {Gramlot, GramlotBuilder, Bag} from '../src/index.js';
 import inputs from '../src/components/inputs.js';
 import layout from '../src/components/layout.js';
 import tree from '../src/components/tree.js';
 import uploads from '../src/components/uploads.js';
+import catalog from '../src/components/catalog.js';
 import {VisualEditor} from '../src/server/visual-editor.js';
+import {densityStyles} from '../src/density.js';
+import {appearanceStyles, paletteStyles} from '../src/index-page-styles.js';
 import {VisualEditorLogic as Logic} from '../src/visual-editor.js';
 import {SourceImport} from '../src/server/source-import.js';
 class Page {
@@ -26,7 +30,7 @@ function fixture(t, dataRoot = 'pageData', seed = true, second = false, catalogu
     window.HTMLDialogElement.prototype.show = window.HTMLDialogElement.prototype.showModal = function () {this.open = true;};
     window.HTMLDialogElement.prototype.close = function () {this.open = false;};
     window.HTMLElement.prototype.showPopover = function () {};
-    const collections = [inputs, layout, tree, uploads];
+    const collections = [inputs, layout, tree, catalog, uploads];
     const app = new Gramlot({document:window.document, transport:false, collections});
     app.src.logicRegistry.register(Logic, {group:null, resource:'visual-source-test'});
     const builder = new GramlotBuilder(null, {collections});
@@ -54,28 +58,48 @@ function fixture(t, dataRoot = 'pageData', seed = true, second = false, catalogu
     return {app, source, node, window, call, drop};
 }
 
-test('catalogue keeps every installed widget once, with logical HTML and Gramlot branches', t => {
-    const f = fixture(t), catalogue = f.app.data.getItem('visualEditor.catalogue');
-    assert.equal(catalogue.getNode('components.commands.button').getAttr('tag'), 'button');
-    assert.equal(catalogue.getNode('components.layout.containers.borderContainer').getAttr('tag'), 'borderContainer');
-    assert.equal(catalogue.getNode('html.text.p').getAttr('tag'), 'p');
-    const tags = [];
-    const visit = bag => {for (const node of bag.getNodes()) {
-        if (node.value instanceof Bag) {assert.equal(node.getAttr('tag'), null); visit(node.value);}
-        else tags.push(node.getAttr('tag'));
-    }};
-    visit(catalogue);
+test('the editor uses the shared draggable catalogue and its active collections', t => {
+    const f = fixture(t), picker = f.window.document.querySelector('gramlot-catalog#visual-catalog');
+    assert.equal(picker.parameters.draggable, true);
+    const store = f.node.GET('.catalogue.components.store');
+    assert.equal(store.getNode('buttons.button',false).getAttr('tag'), 'button');
+    assert.equal(store.getNode('layout.borderContainer',false).getAttr('tag'), 'borderContainer');
     const expected = Object.entries(f.node.builder.schema).filter(([, info]) =>
-        !info._meta?.data_element && !info._meta?.subbuilder && !info._meta?.container).map(([tag]) => tag);
-    assert.deepEqual(tags.sort(), expected.sort());
+        info._meta?.gramlot_component).map(([tag]) => tag);
+    assert.deepEqual(catalogueTags(f), expected.sort());
+});
+
+test('an SVG container accepts a shape from the SVG root', async t => {
+    const f = fixture(t);
+    f.drop('svg');
+    assert.equal(f.node.GET('.error'), '');
+    f.drop('circle', 'pageRoot.svg_0');
+    assert.equal(f.node.GET('.error'), '');
+    await tick();
+    assert.equal(f.source.getNode(rootPath + '.svg_0.circle_0').nodeTag, 'circle');
+});
+
+test('the clear button acts on its own editor search and restores focus', t => {
+    const {app,window} = fixture(t);
+    app.data.setItem('visualEditor.sourceSearch', 'paragraph');
+    app.data.setItem('visualEditor.dataSearch', 'name');
+    const input = window.document.querySelector('input[placeholder="Search Source"]');
+    const clear = input.parentElement.querySelector('.gramlot-search-clear');
+    assert.equal(clear.getAttribute('aria-label'), 'Clear search source');
+    clear.focus();
+    clear.click();
+    assert.equal(window.document.activeElement, input);
+    assert.equal(input.value, '');
+    assert.equal(app.data.getItem('visualEditor.sourceSearch'), '');
+    assert.equal(app.data.getItem('visualEditor.dataSearch'), 'name');
 });
 
 test('native tree search reveals a widget below collapsed catalogue groups', async t => {
     const f = fixture(t);
-    f.app.data.setItem('visualEditor.catalogueSearch', 'borderContainer');
+    f.app.data.setItem('visualEditor.catalogue.components.searchText', 'borderContainer');
     await new Promise(resolve => setTimeout(resolve, 300));
-    const tree = f.window.document.getElementById('visual-widget-tree');
-    assert.equal(tree.shadowRoot.querySelector('[data-path="components.layout.containers.borderContainer"] mark').textContent, 'borderContainer');
+    const tree = f.window.document.querySelector('#visual-catalog gramlot-tree');
+    assert.equal(tree.shadowRoot.querySelector('[data-path="layout.borderContainer"] mark').textContent, 'borderContainer');
 });
 
 test('drop inserts immediately, selects the node and opens editable properties', async t => {
@@ -406,7 +430,10 @@ test('uploaded Source opens and an invalid Source preserves the edited page', as
     const builder = new GramlotBuilder();
     builder.root.div({node_label:'pageRoot'}).p('Imported design');
     const item = {value:new Bag({name:'example.grmlt'})};
-    f.call('sourceUploaded', {item, result:builder.toTytx()});
+    const target = new SourceImport();
+    target.write(new TextEncoder().encode(builder.toTytx()));
+    const {result} = fromTytx(toTytx(target.finish()));
+    f.call('sourceUploaded', {item, result});
     const design = f.source.getNode('main.visual.layout.center.design');
     assert.match(design.value.toTytx(), /Imported design/);
     assert.equal(f.app.data.getItem('visualEditor.filename'), 'example.grmlt');
@@ -920,10 +947,29 @@ test('appearance rail applies canonical themes without changing page Source, sel
     document.querySelector('.visual-editor-rail gramlot-button[aria-label="Appearance"]').shadowRoot.querySelector('button').click();
     await tick();
     assert.equal(f.node.GET('.appearanceOpen'),true);
-    for (const [profile,palette,mode] of [['compact','joanna','dark'],['mimi','mimi','light'],['base','default','light']]) {
-        f.node.SET('.appearanceProfile',profile); f.node.SET('.appearancePalette',palette); f.node.SET('.appearanceMode',mode);
+    assert.equal(f.node.GET('.appearanceProfile'), 'compact');
+    assert.equal(f.node.GET('.appearanceDensity'), 0);
+    assert.equal(f.node.GET('.appearancePalette'), 'joanna');
+    const fields = ['Profile','Density','Palette','Mode'].map(name =>
+        f.node.value.getNodeByAttr('value', '^.appearance' + name));
+    assert.deepEqual(fields.map(field => field.getAttr('lbl')), ['Theme','Density','Palette','Mode']);
+    assert.equal(fields[1].nodeTag, 'horizontalSlider');
+    assert.deepEqual(['min','max','step','live'].map(key => fields[1].getAttr(key)), [-4,4,1,true]);
+    assert.match(fields[2].getAttr('values'), /^default:Theme default,/);
+    for (const density of ['0','base',-5,5,1.5,true]) {
+        assert.throws(() => f.call('applyEditorAppearance', {profile:'base', density, palette:'default', mode:'light'}),
+            /declared theme, density/);
+    }
+    for (const [profile,density,palette,mode] of [
+        ['compact',0,'joanna','dark'], ['compact',4,'joanna','dark'], ['compact',-4,'joanna','dark'],
+        ['mimi',2,'mimi','light'], ['mela',-1,'default','dark'], ['joanna',1,'compact','light'],
+        ['base',0,'default','light']
+    ]) {
+        f.node.SET('.appearanceProfile',profile); f.node.SET('.appearanceDensity',density);
+        f.node.SET('.appearancePalette',palette); f.node.SET('.appearanceMode',mode);
         await tick();
         assert.equal(document.documentElement.getAttribute('data-theme'),mode);
+        assert.equal(f.node.GET('.appearanceCss'),[appearanceStyles[profile],paletteStyles[palette],densityStyles[density]].join('\n'));
         assert.equal(document.querySelector('.visual-editor-shell > style').textContent,f.node.GET('.appearanceCss'));
         assert.equal(f.source.getNode('main.visual.layout.center.design').value.toTytx(),before);
         assert.equal(document.getElementById('visual-source-tree'),tree);
@@ -1074,20 +1120,22 @@ function catalogueTags(f) {
     const visit=bag=>{for(const entry of bag.getNodes()) {
         if(entry.value instanceof Bag) visit(entry.value); else tags.push(entry.getAttr('tag'));
     }};
-    visit(f.node.GET('.catalogue'));return tags.sort();
+    visit(f.node.GET('.catalogue.components.store'));return tags.sort();
 }
 
 test('HTML catalogue uses grammar membership and excludes components, webcomponent and empty categories', t => {
     const f=fixture(t,'pageData',false,false,'html'), tags=catalogueTags(f);
     for(const tag of ['a','img','div','input','html_button','html_dialog']) assert.ok(tags.includes(tag),tag);
     for(const tag of ['button','dialog','webcomponent','grid','dataController','svg']) assert.ok(!tags.includes(tag),tag);
-    assert.equal(f.node.GET('.catalogue').getNode('components'),null);
+    assert.equal(f.node.GET('.catalogue.components.store').getNode('buttons'),null);
+    const roots = f.window.document.querySelectorAll('#visual-catalog gramlot-menu-line');
+    assert.deepEqual([...roots].map(line => line.parameters.caption), ['HTML']);
 });
 
 test('explicit catalogue lists remain local and reject disallowed direct and AI insertions atomically', async t => {
     const f=fixture(t,'pageData',false,true,['div','a']);await tick();
     assert.deepEqual(catalogueTags(f),['a','div']);
-    assert.ok(f.app.data.getItem('otherEditor.catalogue').getNode('components.commands.button'));
+    assert.ok(f.app.data.getItem('otherEditor.catalogue.components.store').getNode('buttons.button',false));
     const before=f.source.getNode(rootPath).parentBag.toTytx();
     f.drop('img');assert.match(f.node.GET('.error'),/outside the editor catalogue/);
     f.node.SET('.insertion',new Bag({parentPath:'pageRoot',tag:'button'}));f.call('insertWidget');
@@ -1149,7 +1197,7 @@ test('host load/currentSource/markSaved track only the page Source and survive r
     assert.equal(f.node.GET('.modified'),true);
     assert.equal(f.app.data.getItem('otherEditor.modified'),false);
     assert.match(f.call('currentSource'),/updated/);
-    assert.ok(!f.call('currentSource').includes('catalogueScope'));
+    assert.ok(!f.call('currentSource').includes('catalogue.components.scope'));
     f.call('markSaved');assert.equal(f.node.GET('.modified'),false);
     link.parentBag.popNode(link.label);assert.equal(f.node.GET('.modified'),true);
     f.call('loadSource',{source:b.toTytx(),filename:'again.grmlt'});

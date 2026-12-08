@@ -42,6 +42,23 @@ For typed fields, incomplete text belongs to Source editing state; Data retains 
 
 `dbSelect` and `dbComboBox` describe remote choices, not a built-in database. The generic `method` contract uses an application endpoint; Asqueel query capabilities require its server integration. A file-only export cannot execute Python endpoints or provide a database integration; a JavaScript Worker endpoint may supply its own values.
 
+Use `multiValueEditor` when you know the Data address but the property list can
+change. For example, a palette can edit a button draft stored in the attributes
+of the Data node `.button`. Bind the preview to the same attributes, such as
+`^.button?disabled`. The editor writes each accepted change immediately.
+```python
+from genro_bag import Bag
+
+pane = root.div(datapath="draft")
+pane.dataSetter(".button", None, variant="primary", disabled=False)
+fields = Bag()
+fields.set_item("variant", None, dtype="T", widget="filteringSelect",
+                values="standard,primary,secondary,quiet")
+pane.dataSetter(".fields", fields)
+pane.multiValueEditor(storepath=".button", rowMode="attributes", fields="^.fields")
+```
+
+
 
 <a id="gc-465-editingstatus"></a>
 ### `editingStatus`
@@ -196,6 +213,12 @@ Shows inline and popup choices sharing their bound code list.
 Shows inline and popup calendars sharing typed date Data.
 
 - [03-date_calendar](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/01-inputs/06-dates_and_times/03-date_calendar.md)
+
+<a id="gc-465-multivalueeditor"></a>
+### `multiValueEditor`
+
+The local Base gallery lesson `01-inputs/07-forms_and_validation/06-multi_value_editor.py` edits button attributes and counter values in two separate property editors.
+
 
 <a id="gc-465-setup-buttons"></a>
 ## Menus and buttons: setup
@@ -1073,3 +1096,22 @@ Initialize the annotations Bag before mounting. image supplies an optional image
 Drawing annotations retained in Data.
 
 - [06-drawing](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/06-editors/06-drawing.md)
+
+<a id="gc-465-setup-catalog"></a>
+## Component and resource catalog: setup
+
+[Collection manual](500-catalog.md). The environment must supply the collection and the services described in that manual. The following body belongs in `main(self, root)`; it is not a standalone application.
+
+```python
+root.gramlotCatalog(datapath="catalog", height="420px")
+```
+
+Give the catalog a height and an independent Data address. Read or set `catalog.components.selectedPath` to choose a group or a widget. For a palette, enable `draggable=True` and let the receiving editor handle the drop.
+
+
+<a id="gc-465-gramlotcatalog"></a>
+### `gramlotCatalog`
+
+Use root.gramlotCatalog(datapath="catalog", height="420px"). Read catalog.components.selectedPath.
+
+No dedicated lesson identified in the reviewed catalogue.

@@ -1820,6 +1820,26 @@
             "default": ""
           },
           {
+            "name": "variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -2268,8 +2288,22 @@
               "qualification": "intl_str",
               "default": "",
               "target": "control"
+            },
+            "variant": {
+              "dtype": "T",
+              "binding": "read",
+              "nullable": true,
+              "default": null,
+              "enum": [
+                "search"
+              ]
             }
           },
+          "variants": [
+            {
+              "name": "search"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -34116,6 +34150,26 @@
             "default": ","
           },
           {
+            "name": "variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -34574,8 +34628,22 @@
               "dtype": "T",
               "default": ",",
               "binding": "read"
+            },
+            "variant": {
+              "dtype": "T",
+              "binding": "read",
+              "nullable": true,
+              "default": null,
+              "enum": [
+                "search"
+              ]
             }
           },
+          "variants": [
+            {
+              "name": "search"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -49184,6 +49252,114 @@
           "dataScope": false,
           "command": false,
           "labelbox": true
+        }
+      }
+    },
+    "multiValueEditor": {
+      "doc": "Edit scalar values of a flat Bag or attributes of a Data node.",
+      "sub_tags": "*",
+      "parent_tags": null,
+      "inherits_from": null,
+      "ns": null,
+      "node_label": null,
+      "collection_key": null,
+      "attributes": {
+        "parameters": [
+          {
+            "name": "storepath",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": false
+          },
+          {
+            "name": "rowMode",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": "values"
+          },
+          {
+            "name": "fields",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "attr",
+            "kind": "var_keyword",
+            "role": "attribute",
+            "annotation": {
+              "kind": "any"
+            },
+            "has_default": false
+          }
+        ],
+        "accepts_var_keyword": true,
+        "accepts_var_positional": false
+      },
+      "_meta": {
+        "render_tag": "gramlot-multi-value-editor",
+        "gramlot_component": {
+          "parameters": {
+            "storepath": {
+              "dtype": "T",
+              "required": true
+            },
+            "rowMode": {
+              "dtype": "T",
+              "default": "values",
+              "enum": [
+                "values",
+                "attributes"
+              ]
+            },
+            "fields": {
+              "dtype": "X",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            }
+          },
+          "presentationDefaults": [],
+          "dataScope": false,
+          "command": false,
+          "sourceContext": true
         }
       }
     }

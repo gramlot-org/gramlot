@@ -276,7 +276,7 @@ export const TabContainer = defineComponent({
                     background:var(--gramlot-tab-badge-background,var(--gramlot-brand-blue,#3766b5));color:var(--gramlot-tab-badge-color,white)}
                 @media(hover:hover){.tabs button:not(:disabled):hover{background:var(--gramlot-tab-hover-background,var(--gramlot-selected,#e8f1fc))}}
                 .tabs button:disabled{opacity:.5;cursor:default}
-                .tabs button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-3px}
+                .tabs button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-3px)}
                 .tab-entry[data-detachable] [role=tab]{touch-action:none;user-select:none;cursor:grab}
                 .close{align-self:center;flex:none;min-height:var(--gramlot-touch-target,20px);min-width:var(--gramlot-touch-target,20px);
                     padding:0;margin-inline-end:3px;border-radius:var(--tab-radius);font-size:1.15em}

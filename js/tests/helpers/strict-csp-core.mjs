@@ -15,6 +15,7 @@ import inputs from '../../src/components/inputs.js';
 import layout from '../../src/components/layout.js';
 import tree from '../../src/components/tree.js';
 import uploads from '../../src/components/uploads.js';
+import catalog from '../../src/components/catalog.js';
 import editors from '../../src/components/editors.js';
 import grid from '../../src/components/grid.js';
 import charts from '../../src/components/charts.js';
@@ -25,7 +26,7 @@ import {layoutWindow} from './layout-window.js';
 const python = JSON.parse(readFileSync(0, 'utf8'));
 // The browser methods of MultiFramePage: the file calls `gramlot.addProxy` when Node imports it.
 const MULTI_FRAME_JS = new URL('../../../src/gramlot/page/multi_frame_page.js', import.meta.url);
-const COLLECTIONS = [inputs, layout, tree, uploads, editors, grid, charts, drawing, chat];
+const COLLECTIONS = [inputs, layout, tree, catalog, uploads, editors, grid, charts, drawing, chat];
 // A text that starts with a Source symbol: it must stay text.
 const TEXT = '^text =with symbols';
 

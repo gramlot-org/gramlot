@@ -2,7 +2,7 @@
 import json
 from importlib.resources import files
 import pytest
-from gramlot import GramlotBuilder
+from gramlot import GramlotBuilder, Page
 
 
 def builder():
@@ -82,3 +82,16 @@ def test_svg_icon_and_entry_presentation_are_distinct():
     assert item.attr['caption'] == 'Save copy'
     assert item.attr['width'] == '140px'
     assert bar.attr['icon_size'] == 28
+
+
+def test_menu_slots_without_a_page_and_invalid_declarations():
+    root = GramlotBuilder().root
+    assert len(root.menu(slots="0,*,|").static_value) == 3
+    with pytest.raises(ValueError, match="requires a Page"):
+        root.menu(slots="unknown")
+    with pytest.raises(AttributeError, match="slot_unknown"):
+        GramlotBuilder(page=Page()).root.menu(slots="unknown")
+    with pytest.raises(ValueError, match="Invalid menu slot"):
+        root.menu(slots="bad.name")
+    with pytest.raises(TypeError, match="must be a string"):
+        root.menu(slots=["*"])

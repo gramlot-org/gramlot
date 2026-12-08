@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from genro_toolbox import get_uuid
 from genro_tytx import from_tytx, to_tytx
 from gramlot import Page, endpoint, source
 from gramlot.server import (NAME_SYNTAX, GramlotFileServer, GramlotServer, InvalidRequest, InvalidResourceName,
@@ -74,7 +75,7 @@ class BodyAndCloseTests(Folder):
         page_id = asyncio.run(server.open_page("/", owner="one")).page_id
         server.close(json.dumps({"pageId": page_id}), owner="two")
         self.assertEqual(call(server, page_id, "data", "echo", {"value": 1}, owner="one")["value"], 1)
-        server.close(json.dumps({"pageId": "0" * 32}), owner="one")
+        server.close(json.dumps({"pageId": get_uuid()}), owner="one")
         server.close(json.dumps({"pageId": page_id, "other": 1}), owner="one")
         self.assertEqual(call(server, page_id, "data", "echo", {"value": 1}, owner="one")["error"]["code"],
                          "page_expired")

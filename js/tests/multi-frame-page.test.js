@@ -21,11 +21,13 @@ const REQUIRES = 'gramlot/requires/gramlot.page.multi_frame_page';
 
 const PAGE = `from gramlot import MultiFramePage
 class Page(MultiFramePage):
-    def menubar(self, bar):
+    menubar = "one,two,*,settings"
+
+    def slot_one(self, bar):
         self.openframe(bar, caption="One", icon="play", url="/one/")
+
+    def slot_two(self, bar):
         self.openframe(bar, caption="Two", icon="home", url="/two/")
-        bar.spacer(flex=1)
-        self.opensettings(bar)
 `;
 
 const PYTHON_HOST = `
@@ -63,8 +65,7 @@ async function mounted(run) {
         assert.deepEqual(resources.js, [{url: `${root}/${REQUIRES}/multi_frame_page.js`, group: 'multi_frame_page'}]);
         assert.equal(resources.css.at(-1), `${root}/${REQUIRES}/multi_frame_page.css`);
         const {window} = new JSDOM(html, {url: pathToFileURL(`${root}/`).href});
-        layoutWindow(window);
-        window.ResizeObserver = class {observe() {} unobserve() {} disconnect() {}};
+        const layoutTest = layoutWindow(window);
         window.HTMLElement.prototype.showPopover = function() {};
         const append = window.document.head.append.bind(window.document.head);
         window.document.head.append = (...nodes) => {
@@ -78,7 +79,7 @@ async function mounted(run) {
         };
         Object.defineProperty(globalThis, 'gramlot', {get: () => window.gramlot, configurable: true});
         app = await new PageBootstrap({...bootstrapArguments(html), document: window.document}).run();
-        await run(app, window);
+        await run(app, window, layoutTest);
     } finally {
         app?.dispose();
         delete globalThis.gramlot;
@@ -89,7 +90,7 @@ async function mounted(run) {
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 20));
 
-test('MultiFramePage: the icons show the frames and each frame loads at its first show', () => mounted(async (app, window) => {
+test('MultiFramePage: the icons show the frames and each frame loads at its first show', () => mounted(async (app, window, layoutTest) => {
     assert.equal(app.state, 'started');
     assert.deepEqual(Object.keys(app.frameManager).sort(), ['frameSelected', 'framesClass', 'mount', 'open', 'toggleSettings']);
     await settle();
@@ -101,6 +102,7 @@ test('MultiFramePage: the icons show the frames and each frame loads at its firs
     assert.equal(read('active'), 'frame_0');
     assert.equal(read('opened.frame_0'), '/one/');
     assert.equal(read('opened.frame_1'), null);
+    layoutTest.resize(frame('frame_0'), 640, 480);
     assert.equal(frame('frame_0').getAttribute('src'), '/one/');
     assert.ok(!frame('frame_1').getAttribute('src'));
     assert.equal(icon('frame_0').getAttribute('aria-checked'), 'true');
@@ -114,6 +116,7 @@ test('MultiFramePage: the icons show the frames and each frame loads at its firs
     await settle();
     assert.equal(read('active'), 'frame_1');
     assert.equal(read('opened.frame_1'), '/two/');
+    layoutTest.resize(frame('frame_1'), 640, 480);
     assert.equal(frame('frame_1').getAttribute('src'), '/two/');
     assert.equal(frame('frame_0').getAttribute('src'), '/one/');
     assert.equal(icon('frame_0').getAttribute('aria-checked'), 'false');
@@ -139,10 +142,24 @@ test('MultiFramePage: the settings panel, the theme fields and the tabs field', 
     toggle();
     assert.equal(read('settingsOpen'), false);
     // The fields that every page has, then the field of the tabs.
-    for (const name of ['appearance', 'palette', 'theme', 'showTabs']) assert.ok(document.getElementById(`multiframe-${name}`), name);
+    for (const name of ['appearance', 'density', 'palette', 'theme', 'showTabs']) assert.ok(document.getElementById(`multiframe-${name}`), name);
     // mount connected the theme: the Data has the values and a change reaches the document.
     // The screen of jsdom has no size: the appearance default is the one of a phone.
-    assert.deepEqual([read('theme'), read('appearance'), read('palette')], ['auto', 'compact', 'default']);
+    assert.deepEqual([read('theme'), read('appearance'), read('density'), read('palette')], ['auto', 'compact', 0, 'default']);
+    const slider = document.getElementById('multiframe-density').control;
+    const steps = [...document.querySelectorAll('.gramlot-density-scale > span')];
+    assert.deepEqual(steps.map(step => step.textContent), ['−4','−3','−2','−1','0','+1','+2','+3','+4']);
+    const selected = () => steps.filter(step => step.classList.contains('selected')).map(step => step.textContent);
+    assert.deepEqual(selected(), ['0']);
+    slider.value = '3';
+    slider.dispatchEvent(new window.Event('input', {bubbles:true}));
+    await settle();
+    assert.equal(read('density'), 3);
+    assert.deepEqual(selected(), ['+3']);
+    slider.dispatchEvent(new window.MouseEvent('dblclick', {bubbles:true, composed:true}));
+    await settle();
+    assert.equal(read('density'), 0);
+    assert.deepEqual(selected(), ['0']);
     app.data.setItem('multiframe.theme', 'dark');
     await settle();
     assert.equal(document.documentElement.getAttribute('data-theme'), 'dark');

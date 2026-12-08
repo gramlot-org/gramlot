@@ -26,7 +26,7 @@ function graphicalRange(Base) {
                   border-radius:var(--gramlot-radius-sm,4px);color:var(--gramlot-action,Highlight);
                   touch-action:none;user-select:none;cursor:pointer}
                 .option:has(.knob){border-radius:50%}
-                .option:not(.pointer-focus):has(input:focus-visible){outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-1px}
+                .option:not(.pointer-focus):has(input:focus-visible){outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
                 .option:has(:disabled){opacity:.45;cursor:default}
                 .option input[type=range]{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;pointer-events:none}
                 .range-art{display:block;pointer-events:none;max-width:100%}

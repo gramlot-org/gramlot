@@ -16,7 +16,7 @@ import {HtmlBuilder, META_ATTRS, SourceBagNode, sourceTarget} from '@genrojs/bui
 import {toTytx} from '@genrojs/tytx';
 // Loading the Gramlot Source classes adds GramlotBuilderBag to the TYTX subtype
 // dictionary of X, so every GramlotBuilder user can encode and decode it.
-import {GramlotBuilderBag} from './source.js';
+import {FRAME_DATA_ATTRIBUTES, GramlotBuilderBag} from './source.js';
 import {NAME_SYNTAX, NameSyntax} from './name-syntax.js';
 import {GramlotHtmlRenderer} from '../renderer/gramlot-html-renderer.js';
 // Byte copy of src/gramlot/collections/binding.json: the JS package ships js/ only.
@@ -73,9 +73,23 @@ function frameGridExportFormats(exportRows) {
     return formats;
 }
 
+function validateComponent(component, attrs) {
+    if (!component) return;
+    if (pointerTransform(attrs.value)) throw new Error("'value' does not accept pointer suffixes");
+    const {variant} = attrs;
+    if (component.variants && variant != null && !(typeof variant === 'string' && /^[=^].+/.test(variant))
+        && !component.parameters.variant.enum.includes(variant)) {
+        throw new TypeError(`Unknown component variant: ${variant}`);
+    }
+}
+
 function dataElementError(tag, attrs) {
     if (['input', 'textarea', 'select', 'webcomponent'].includes(tag) && pointerTransform(attrs.value)) {
         return "'value' does not accept pointer suffixes; use an ordinary value pointer";
+    }
+    if (tag === 'html_iframe' && Object.keys(attrs).some(name =>
+        ['lazy', 'onStarted', ...FRAME_DATA_ATTRIBUTES].includes(name) || name.startsWith('src_'))) {
+        return 'plain HTML iframe: use iframe for Gramlot frame attributes';
     }
     if (tag === 'html_button' && Object.keys(attrs).some(name =>
         ['action', 'ask', '_delay', 'fire'].includes(name) || name.startsWith('fire_'))) {
@@ -280,14 +294,18 @@ export class GramlotBuilder extends HtmlBuilder {
         return prefixes;
     }
 
-    constructor(name = null, {collections = [], auth = null, nameSyntax = NAME_SYNTAX} = {}) {
+    constructor(name = null, {collections = [], auth = null, nameSyntax = NAME_SYNTAX, page = null} = {}) {
         if (!(nameSyntax instanceof NameSyntax)) throw new TypeError(`nameSyntax must be a NameSyntax, not ${nameSyntax}`);
         super(name);
         this._binding = null;
         this._auth = auth;
+        this._page = page;
         this._nameSyntax = nameSyntax;
         for (const collection of collections) this.loadCollection(collection);
     }
+
+    /** The Page building this Source, or null outside a page build. */
+    get page() { return this._page; }
 
     /** The `auth` evaluator, `rule => null | 'not_authenticated' | 'not_authorized'`, or null:
      * without it every element is serialised. */
@@ -348,19 +366,26 @@ export class GramlotBuilder extends HtmlBuilder {
     /** Builder's element call from the Proxy on a Source Bag. */
     bagCall(bag, tag, value, attrs) {
         tag = this.#authoredTag(tag);
-        [value, attrs] = this.menuArguments(tag, value, attrs);
-        return super.bagCall(bag, tag, value, attrs);
+        const [content, attributes, slots] = this.menuArguments(tag, value, attrs);
+        const child = super.bagCall(bag, tag, content, attributes);
+        if (slots != null) this.#menuSlots(this.wrapSource(child), slots);
+        return child;
     }
 
     /** Builder's element call from the Proxy on a Source node. */
     commandOnNode(node, tag, value, attrs) {
         tag = this.#authoredTag(tag);
-        [value, attrs] = this.menuArguments(tag, value, attrs);
-        return super.commandOnNode(node, tag, value, attrs);
+        const [content, attributes, slots] = this.menuArguments(tag, value, attrs);
+        const child = super.commandOnNode(node, tag, content, attributes);
+        if (slots != null) this.#menuSlots(this.wrapSource(child), slots);
+        return child;
     }
 
     menuArguments(tag, value, attrs = {}) {
-        if (tag === 'menu' && value == null) return [new GramlotBuilderBag(null, this), attrs];
+        if (tag === 'menu') {
+            const {slots, ...attributes} = attrs;
+            return [value ?? new GramlotBuilderBag(null, this), attributes, slots];
+        }
         if (tag === 'menuline' && value != null && value !== '-') {
             if (Object.hasOwn(attrs, 'command')) throw new TypeError('menuline command must be declared once');
             return [null, {...attrs, command: value}];
@@ -368,11 +393,31 @@ export class GramlotBuilder extends HtmlBuilder {
         return [value, attrs];
     }
 
+    /** Expand the menu declaration into ordinary Source children in author order. */
+    #menuSlots(bar, slots) {
+        if (typeof slots !== 'string') throw new TypeError('menu slots must be a string');
+        for (const entry of slots.split(',')) {
+            const token = entry.trim();
+            if (token === '*') bar.spacer({flex: 1});
+            else if (token === '|') bar.menuline('-');
+            else if (/^[0-9]+$/.test(token)) bar.spacer({size: Number(token)});
+            else {
+                const marker = token.indexOf('@');
+                const name = marker < 0 ? token : token.slice(0, marker);
+                if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(name)) throw new TypeError(`Invalid menu slot: '${token}'`);
+                const page = bar.rootBuilder.page;
+                if (page == null) throw new TypeError(`Menu slot '${name}' requires a Page`);
+                const method = `slot_${name}`;
+                if (typeof page[method] !== 'function') throw new TypeError(`Missing Page method: ${method}`);
+                if (marker < 0) page[method](bar);
+                else page[method](bar, token.slice(marker + 1));
+            }
+        }
+    }
+
     /** Builder's value check, plus the excluded attributes (authoring names the tag). */
     validateNodeValues(tag, value, attrs = {}) {
-        if (this.schema[tag]?._meta?.gramlot_component && pointerTransform(attrs.value)) {
-            throw new Error("'value' does not accept pointer suffixes");
-        }
+        validateComponent(this.schema[tag]?._meta?.gramlot_component, attrs);
         if (tag === 'webcomponent') webcomponentCode(attrs);
         const excluded = excludedAttribute(attrs);
         if (excluded) throw new Error(`${tag}: attribute '${excluded}' is excluded from Gramlot`);
@@ -383,9 +428,7 @@ export class GramlotBuilder extends HtmlBuilder {
 
     /** Builder's node check, plus the excluded attributes (a Source node names tag and label). */
     validateNode(node, options = {}) {
-        if (node._getMeta('gramlot_component') && pointerTransform((options.attrs ?? node.getAttr()).value)) {
-            throw new Error("'value' does not accept pointer suffixes");
-        }
+        validateComponent(node._getMeta('gramlot_component'), options.attrs ?? node.getAttr());
         if (node.nodeTag === 'webcomponent') webcomponentCode(options.attrs ?? node.getAttr());
         const excluded = excludedAttribute(options.attrs ?? node.getAttr());
         if (excluded) throw new Error(`${node.nodeTag} '${node.label}': attribute '${excluded}' is excluded from Gramlot`);
@@ -395,10 +438,10 @@ export class GramlotBuilder extends HtmlBuilder {
         return super.validateNode(node, options);
     }
 
-    /** Both button declarations occupy the native button slot in HTML content models. */
+    /** The plain HTML declarations occupy their native slots in content models. */
     _validateChildren(parentTag, info, tags, includeMinimum) {
         return super._validateChildren(parentTag, info,
-            tags.map(tag => tag === 'html_button' ? 'button' : tag === 'html_dialog' ? 'dialog' : tag), includeMinimum);
+            tags.map(tag => ['html_button', 'html_dialog', 'html_iframe'].includes(tag) ? tag.slice(5) : tag), includeMinimum);
     }
 
     /** Custom elements are outside the native HTML child catalogue, as components are. */
