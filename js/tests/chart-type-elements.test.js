@@ -8,6 +8,10 @@ import {chartTypes} from '../src/components/chart-types/index.js';
 
 const elementName = id => `chart${id[0].toUpperCase()}${id.slice(1)}`;
 
+test('charts declares the collections used by the Source that chartPane builds at runtime', () => {
+    assert.deepEqual(charts.dependencies.map(collection => collection.name), ['layout', 'grid']);
+});
+
 test('one element per chart type, with the doc of the type and its roles as attributes', () => {
     const elements = charts.toDocument().elements;
     for (const type of chartTypes) {
