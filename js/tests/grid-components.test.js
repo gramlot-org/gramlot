@@ -84,6 +84,20 @@ for (const mode of ['values','attributes']) test(`${mode}: row invalidations coa
     release();
 });
 
+test('Grid separates selected rows, active indication and hover without resizing the editor', () => {
+    const selected = /tbody tr\[aria-selected=true\] \{([^}]+)\}/.exec(gridStyles)[1];
+    assert.match(selected, /--gramlot-grid-selected-background, .*--md-sys-color-surface-container-highest/);
+    assert.match(selected, /--gramlot-grid-color, .*--md-sys-color-on-surface/);
+    assert.doesNotMatch(selected, /outline/);
+    assert.match(gridStyles, /:host\(:focus-within\) tbody tr\[aria-selected=true\] \{[^}]*--md-sys-color-primary/);
+    assert.match(gridStyles, /tbody tr:hover:not\(\[aria-selected=true\]\) \{[^}]*--gramlot-grid-row-hover-background[^}]*--md-sys-state-hover-state-layer-opacity/);
+    assert.match(gridStyles, /@media \(forced-colors: active\)[^}]*background: Highlight; color: HighlightText/);
+    const editor = /\.cell-editor\{([^}]+)\}/.exec(gridStyles)[1];
+    assert.match(editor, /--gramlot-field-radius:0px/);
+    assert.match(editor, /--gramlot-field-block-size:min\(var\(--grid-editor-height\)/);
+    assert.doesNotMatch(editor, /--gramlot-field-font-size:/);
+});
+
 test('full invalidation absorbs pending row changes and pulls the final order once', t => {
     const f = fixture(t);
     f.rows.setItem('r2',null,{code:'B',amount:8}); f.flush();

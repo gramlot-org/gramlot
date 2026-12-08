@@ -133,9 +133,15 @@ test('resource samples show the selected density without restyling the host', as
     const store = app.data.getItem('a.resources.store');
     assert.deepEqual(store.getNodes().slice(0,4).map(node => node.getAttr('caption')),
         ['Theme', 'Density', 'Palette', 'Mode']);
-    assert.equal(store.getNode('palettes.default',false).getAttr('caption'), 'Theme default');
+    assert.deepEqual(store.getItem('palettes').getNodes().map(row => row.getAttr('caption')).sort(),
+        ['Blue', 'Green', 'Indigo', 'Neutral', 'Orange', 'Purple', 'Red', 'Teal']);
     const root = window.document.documentElement;
     const before = root.getAttribute('style');
+    const styles = store.getItem('styles').getNodes().map(row => row.getAttr('resource'));
+    assert.ok(styles.includes('--md-sys-color-primary'));
+    assert.ok(styles.includes('--md-comp-search-bar-container-shape'));
+    assert.ok(styles.includes('--gramlot-sys-color-success'));
+    assert.ok(!styles.some(name => name.startsWith('--md-ref-')));
     const levels = store.getItem('densities').getNodes();
     assert.deepEqual(levels.map(node => node.getAttr('caption')), ['−4','−3','−2','−1','0','+1','+2','+3','+4']);
     const densities = levels.map(node => node.getAttr('resource'));

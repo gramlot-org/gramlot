@@ -41,6 +41,7 @@ test('the Builder rejects a chart type element without a required role', () => {
 
 test('the element is chartView with a fixed type; its roles compose valueFields in reading order', async t => {
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
+    window.matchMedia = () => new window.EventTarget();
     window.ResizeObserver = class {observe() {} disconnect() {}};
     const updates = [];
     t.mock.method(ChartRenderer.prototype, 'prepare', async () => {});

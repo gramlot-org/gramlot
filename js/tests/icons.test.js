@@ -3,6 +3,7 @@ import {Container} from '../src/components/container.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
+import {readFileSync, readdirSync} from 'node:fs';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
 import {IconRegistry} from '../src/icons.js';
 import {Page, GramlotServer} from '../src/server/index.js';
@@ -89,4 +90,19 @@ test('a widget needs only an iconslot; the framework projects names and bindings
     assert.equal(host.shadowRoot.querySelector('[iconslot] img').src,new IconRegistry().resolve('home'));
     assert.equal(host.style.getPropertyValue('--gramlot-icon-size'),'28px');
     app.dispose();window.close();
+});
+
+test('the offline registry embeds local Rounded symbols with adaptive ink', () => {
+    const directory = new URL('../../assets/icons/', import.meta.url);
+    const registry = new IconRegistry();
+    const files = readdirSync(directory).filter(name => name.endsWith('.svg'));
+    assert.ok(files.includes('save.svg') && files.includes('folder.svg'));
+    for (const file of files) {
+        const name = file.slice(0, -4);
+        const svg = readFileSync(new URL(file, directory), 'utf8');
+        assert.match(svg, /Google Material Symbols Rounded:/, name);
+        assert.match(svg, /fill="ButtonText"/, name);
+        assert.doesNotMatch(svg, /<(?:script|use|image)\b/, name);
+        assert.equal(registry.resolve(name), 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'), name);
+    }
 });

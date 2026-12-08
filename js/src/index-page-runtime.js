@@ -1,5 +1,6 @@
 /* @ts-self-types="./index-page-runtime.d.ts" */
 import {Bag} from '@genrojs/bag';
+import {stylingDefaults} from './styling.js';
 
 // Built-in texts by language of the page locale; English when the language has none.
 const TEXTS = {
@@ -198,9 +199,17 @@ export class IndexLogic {
     indexMount(node) {
         mountIndexPage(this.page.src.renderer, node.parentNode);
     }
-    /** The same slider edits the page settings and the visual editor preview. */
-    indexResetDensity(node) {
-        node.SET(node.getAttr('value'), 0);
+    /** Center a mixer control or the visual editor's density preview. */
+    indexResetSlider(node) {
+        node.SET(node.getAttr('value'), (node.getAttr('min') + node.getAttr('max')) / 2);
+    }
+    indexResetWidgets(node) {
+        node.SET('.lbl_position', 'TL');
+        for (const key of ['variant','color','background','border','shadow','radius']) node.SET('.widgets.' + key, 'theme');
+    }
+    indexResetStyling(node) {
+        node.SET('.density', 0);
+        for (const [path, value] of Object.entries(stylingDefaults)) node.SET('.' + path, value);
     }
     indexDensityScale(node, {density}) {
         for (const tick of node.parentNode.value.getNodes()) {

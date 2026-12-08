@@ -1,3 +1,4 @@
+import {widgetDefaults} from '../view/labelbox.js';
 import {trackChoiceFocus} from '../view/choice-focus.js';
 import {callLogic, invokeHook} from '../binding/hooks.js';
 /* @ts-self-types="./gramlot-renderer.d.ts" */
@@ -27,6 +28,7 @@ import {DragDrop} from './drag-drop.js';
 
 // The Data path of the label position of the page.
 const LABEL_POSITION_SETTING = '_gramlot.settings.lbl_position';
+const WIDGET_SETTINGS = '_gramlot.settings.widgets';
 
 /**
  * Own the live DOM lifecycle driven by typed Source insert/update/delete events.
@@ -138,10 +140,14 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         }
         if (this.html.hasLabelbox(node) || component?.presentationDefaults.length) {
             const ancestors = [];
+            let widget = Boolean(attrs.lbl || attrs.lbl_values);
             for (let parent = node.parentNode; parent; parent = parent.parentNode) {
+                if (widget && parent.getAttr('data_settings_controls')) widget = false;
                 if (this.#presentationDefaults.has(parent)) ancestors.unshift(this.#presentationDefaults.get(parent));
             }
-            attrs = Object.assign({}, this.html.hasLabelbox(node) ? this.labelSettings : null, ...ancestors, attrs);
+            const preferences = widget && this.binding.data.getItem(WIDGET_SETTINGS, null, true);
+            attrs = Object.assign({}, this.html.hasLabelbox(node) ? this.labelSettings : null,
+                preferences ? widgetDefaults(preferences) : null, ...ancestors, attrs);
         }
         this.#rebuildAttributes.delete(node);
         attrs = this.#withoutHeldBags(attrs, component);
@@ -244,10 +250,11 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         if (deferred) this.#waitForFrame(record);
         if (record.labelbox) {
             record.cleanup.push(() => record.labelbox.menu?.dispose());
-            // A node with a Labelbox reads the label position of the page: a change of it draws the node again.
-            const registration = this.binding.router.register({path: LABEL_POSITION_SETTING,
-                recipient: {receive: () => this.project(node)}});
-            record.cleanup.push(() => registration.close());
+            // Both the page position and the optional box defaults travel with copy_paths.
+            for (const path of [LABEL_POSITION_SETTING, WIDGET_SETTINGS]) {
+                const registration = this.binding.router.register({path, recipient:{receive:() => this.project(node)}});
+                record.cleanup.push(() => registration.close());
+            }
         }
         record.shape = ControlAdapter.shape(record.element, resolved);
         // Registered before any listener: a failed first projection leaves a record the failed-build

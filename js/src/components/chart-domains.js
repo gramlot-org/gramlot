@@ -1,6 +1,11 @@
 import {chartData} from './chart-data.js';
 
-export const chartPalette=['#5470c6','#91cc75','#fac858','#ee6666','#73c0de','#3ba272','#fc8452','#9a60b4','#ea7ccc'];
+// Material Color Utilities Hct.from(hue, 65, 48), in this order:
+// 260, 32, 170, 315, 82, 220, 355, 135, 285. A fixed tone keeps stored
+// measure colors readable on light and dark plots without rewriting Data.
+export const chartPalette=Object.freeze([
+    '#0072d3','#c5492b','#008261','#9950cb','#956b00','#007d96','#c04381','#428100','#6062e4'
+]);
 export function chartRange(values,zero=false) {
     let min=zero?0:Infinity,max=zero?0:-Infinity;
     for(const value of values)if(Number.isFinite(value)){min=Math.min(min,value);max=Math.max(max,value);}

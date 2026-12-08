@@ -1,7 +1,8 @@
+import {CHART_THEME} from './chart-theme.js';
 import {chartCell,chartName,chartCaption} from './chart-type-data.js';
 
 /** X categories from `captionField`, Y categories from `secondCaptionField`, one measure as cell color. */
-export function chartHeatmapOptions({view,category,structure,fields,settings,seriesOptions}) {
+export function chartHeatmapOptions({view,category,structure,fields,settings,seriesOptions,theme=CHART_THEME}) {
     const second=structure.getItem('secondCaptionField');
     const [field]=fields;
     const xs=[],ys=[],xIndex=new Map(),yIndex=new Map(),seen=new Set(),data=[];
@@ -25,5 +26,5 @@ export function chartHeatmapOptions({view,category,structure,fields,settings,ser
         yAxis:{type:'category',data:ys,name:second,splitArea:{show:true}},
         visualMap:{type:'continuous',min,max,calculable:true,orient:'horizontal',left:'center',bottom:10,
             inRange:{color:['#f3f6fb',settings[0].color]}},
-        series:[{id:field,name,type:'heatmap',data,emphasis:{itemStyle:{borderColor:'#333',borderWidth:1}}}]};
+        series:[{id:field,name,type:'heatmap',data,emphasis:{itemStyle:{borderColor:theme.text,borderWidth:1}}}]};
 }

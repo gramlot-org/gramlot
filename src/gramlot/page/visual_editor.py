@@ -7,19 +7,12 @@ from genro_tytx import from_tytx
 from .frame_page import density_slider
 from .search_field import _search_field
 from .visual_editor_catalogue import validate_catalogue, validate_catalogue_source
-TOOL_ICONS = {'navigation': 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M9%204v16M5.5%208h1M5.5%2012h1%22%2F%3E%3C%2Fsvg%3E', 'catalogue': 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%223%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2214%22%20width%3D%227%22%20height%3D%227%22%20rx%3D%221%22%2F%3E%3Cpath%20d%3D%22M14%2017.5h7M17.5%2014v7%22%2F%3E%3C%2Fsvg%3E', 'properties': 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%206h16M4%2012h16M4%2018h16%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%226%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2212%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2218%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E', 'new': 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V8Z%20M14%202v6h6%20M8%2015h8%20M12%2011v8%22%2F%3E%3C%2Fsvg%3E', 'download': 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v12m-5-5%205%205%205-5%20M4%2016v4a1%201%200%200%200%201%201h14a1%201%200%200%200%201-1v-4%22%2F%3E%3C%2Fsvg%3E', 'copy': 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%2212%22%20height%3D%2213%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M16%208V5a2%202%200%200%200-2-2H5a2%202%200%200%200-2%202v9a2%202%200%200%200%202%202h3%22%2F%3E%3C%2Fsvg%3E'}
 
-
-TOOL_ICONS["open"] = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%207V5a2%202%200%200%201%202-2h5l2%202h7a2%202%200%200%201%202%202v2M3%209h18l-2%2011H4z%22%2F%3E%3C%2Fsvg%3E"
-
-
-TOOL_ICONS['cut'] = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%226%22%20cy%3D%226%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2218%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22m8%208%2012%2012M8%2016%2020%204%22%2F%3E%3C%2Fsvg%3E'
-
-
-TOOL_ICONS['paste'] = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%237b8795%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%225%22%20y%3D%225%22%20width%3D%2214%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%222%22%20width%3D%226%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%3Cpath%20d%3D%22M9%2012h6m-6%204h6%22%2F%3E%3C%2Fsvg%3E'
-
-
-TOOL_ICONS["appearance"] = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%228%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%2F%3E%3Cpath%20d%3D%22M12%204a8%208%200%200%201%200%2016z%22%20fill%3D%22black%22%2F%3E%3C%2Fsvg%3E'
+TOOL_ICONS = {
+    'navigation': 'navigation', 'catalogue': 'applications', 'properties': 'settings',
+    'new': 'new', 'download': 'download', 'copy': 'copy', 'open': 'open',
+    'cut': 'cut', 'paste': 'paste', 'appearance': 'palette',
+}
 
 
 class SourceImport(UploadTarget):
@@ -172,17 +165,17 @@ class VisualEditor:
         dialog.frame.center.div(nodeId=f"{editor_id}InsertFields", class_="visual-editor-fields", padding="6px").span("")
         dialog.frame.center.p("^.error", role="alert")
         bar = dialog.frame.bottom.menu(presentation="bar", aria_label="Insertion commands",
-                                       padding="3px 6px", border_top="1px solid var(--gramlot-border)")
+                                       padding="3px 6px", border_top="var(--gramlot-border-width,1px) solid var(--gramlot-border)")
         bar.spacer(flex=1)
         buttons = bar.menuline(group=True, gap="8px")
         buttons.button("Cancel", action="closeInsertion")
         buttons.button("Insert", action="insertWidget")
         settings = pane.floatingPane(class_="visual-editor-popup", title='Appearance', open='^.appearanceOpen', default_open=False, width='280px', height='320px', movable=True, resizable=True)
         form = settings.frame.center.formlet(columns=1, lbl_position='TL', gap='4px', padding='6px')
-        form.filteringSelect(validate_notnull=True, lbl='Theme', value='^.appearanceProfile', values='base:Base,compact:Compact,mimi:Mimi,joanna:Joanna,mela:Mela')
+        form.filteringSelect(validate_notnull=True, lbl='Theme', value='^.appearanceProfile', values='base:Filled,tonal:Tonal,outlined:Outlined,elevated:Elevated')
         density_slider(form, label='Density', value='^.appearanceDensity')
         form.filteringSelect(validate_notnull=True, lbl='Palette', value='^.appearancePalette',
-                             values='default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue')
+                             values='default:Blue,indigo:Indigo,purple:Purple,green:Green,teal:Teal,orange:Orange,red:Red,neutral:Neutral')
         form.filteringSelect(validate_notnull=True, lbl='Mode', value='^.appearanceMode', values='light:Light,dark:Dark')
         pane.dataFormula('.errorHidden', func='isFalse', value='^.error', _init=True)
         pane.p("^.error", role="alert", class_='visual-editor-error', hidden='^.errorHidden')
@@ -193,9 +186,8 @@ class VisualEditor:
     @staticmethod
     def tool_button(parent, caption, action, icon, **attributes):
         attributes.setdefault('title', caption)
-        button = parent.button(aria_label=caption, action=action, class_='button--quiet visual-editor-tool', **attributes)
-        button.span(class_='visual-tool-icon', aria_hidden='true', style=f'mask-image:url("{icon}")')
-        return button
+        return parent.button(aria_label=caption, action=action, icon=icon,
+                             class_='button--quiet visual-editor-tool', **attributes)
 
     def code_document(self, document, *, frame=None):
         if document['language'] not in ('python', 'javascript'):

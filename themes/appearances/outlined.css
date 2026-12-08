@@ -1,0 +1,22 @@
+@layer gramlot.tokens {
+  :root {
+    --gramlot-button-background: var(--md-sys-color-surface);
+    --gramlot-button-color: var(--md-sys-color-primary);
+    --gramlot-header-background: var(--md-sys-color-surface);
+    --gramlot-header-color: var(--md-sys-color-on-surface);
+    --gramlot-comp-tab-bar-selected-background: var(--md-sys-color-surface);
+    --gramlot-comp-tab-bar-selected-color: var(--md-sys-color-primary);
+    --gramlot-grid-header-background: var(--md-sys-color-surface-container-lowest);
+    --gramlot-grid-header-color: var(--md-sys-color-primary);
+    --gramlot-comp-tab-bar-track: var(--md-sys-color-surface);
+    --gramlot-border: var(--md-sys-color-outline-variant);
+    --gramlot-tab-selected-background: var(--md-sys-color-surface);
+    --gramlot-tab-selected-color: var(--md-sys-color-primary);
+    --gramlot-grid-group-background: var(--md-sys-color-surface-container-low);
+    --gramlot-comp-tab-bar-shape: var(--md-sys-shape-corner-extra-small);
+    --gramlot-button-border: var(--gramlot-border-width,1px) solid var(--gramlot-border-control);
+    --gramlot-comp-tab-bar-shadow: inset 0 0 0 var(--gramlot-border-width,1px) var(--md-sys-color-primary);
+    --gramlot-comp-header-shadow: inset 0 calc(-1 * var(--gramlot-border-width,1px)) var(--gramlot-border);
+    --gramlot-comp-tree-shape: var(--md-sys-shape-corner-extra-small);
+  }
+}

@@ -57,7 +57,10 @@ export function renderIcon(element, target, value) {
         target.replaceChildren(image, tint);
     }
     if (image.getAttribute('src') !== asset) image.setAttribute('src', asset);
-    target.style.setProperty('--gramlot-icon-image', 'url(' + JSON.stringify(asset) + ')');
+    const slot = Object.hasOwn(standardIcons, value) ? '--gramlot-comp-icon-image-' + value : null;
+    const url = 'url(' + JSON.stringify(asset) + ')';
+    image.style.content = slot ? 'var(' + slot + ', normal)' : '';
+    target.style.setProperty('--gramlot-icon-image', slot ? 'var(' + slot + ', ' + url + ')' : url);
 }
 
 /** Read resolved attributes, so normal Source bindings also drive icon presentation. */

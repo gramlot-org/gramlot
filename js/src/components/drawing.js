@@ -12,8 +12,8 @@ import {SVG_NS} from '../renderer/attributes.js';
 const DRAWING_TOOLS=['select','freehand','arrow','circle','text'];
 const DRAWING_COLORS=[['#dd2222','Red'],['#e6a700','Yellow'],['#16834a','Green'],['#1677d2','Blue'],['#ffffff','White'],['#202733','Black']];
 const DRAWING_SIZES=[1,3,5,7,12,20];
-const circleIcon=color=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="${SVG_NS}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="${color}" stroke="#8793a3" stroke-width="1.5"/></svg>`);
-const strokeIcon=size=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="${SVG_NS}" viewBox="0 0 24 24"><path d="M4 12h16" stroke="#7e93ad" stroke-width="${size}" stroke-linecap="round"/></svg>`);
+const circleIcon=color=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="${SVG_NS}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="${color}" style="color-scheme:light dark" stroke="ButtonText" stroke-width="1.5"/></svg>`);
+const strokeIcon=size=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="${SVG_NS}" viewBox="0 0 24 24"><path d="M4 12h16" style="color-scheme:light dark" stroke="ButtonText" stroke-width="${size}" stroke-linecap="round"/></svg>`);
 
 /** The toolbar state derived from the tool state Bag `state`, written under `toolbar`: checked items and menu icons. */
 function drawingToolbarState(state) {
@@ -65,9 +65,9 @@ export const DrawingPane = defineComponent({
             const d=this.ownerDocument;
             const style=d.createElement('style');
             style.textContent=`:host{display:block;height:100%;min-height:0}.control-box{height:100%;display:flex;flex-direction:row;min-height:0;position:relative}
-                slot{display:contents} ::slotted(gramlot-menu){flex:0 0 56px;box-sizing:border-box;padding:6px;background:var(--gramlot-surface,Canvas);border-right:1px solid var(--gramlot-border-control,#a8b2bf);overflow:hidden}
+                slot{display:contents} ::slotted(gramlot-menu){flex:0 0 56px;box-sizing:border-box;padding:6px;background:var(--gramlot-surface,Canvas);border-right:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,ButtonBorder);overflow:hidden}
                 .canvas{display:block;flex:1;width:0;height:100%;min-width:0;min-height:0;background:var(--gramlot-drawing-background,var(--gramlot-surface-subtle,#eee));touch-action:none;user-select:none}
-                .text-editor{position:absolute;z-index:2;min-width:120px;padding:2px 4px;border:1px solid #3977bc;border-radius:3px;background:white;color:#222;box-shadow:0 2px 8px #0003}
+                .text-editor{position:absolute;z-index:2;min-width:120px;padding:2px 4px;border:1px solid var(--gramlot-action,Highlight);border-radius:var(--gramlot-field-radius,4px);background:var(--gramlot-field-background,Field);color:var(--gramlot-ink,FieldText);box-shadow:var(--gramlot-sys-elevation-shadow-2);font:inherit}
                 .text-editor[hidden]{display:none}.shape{cursor:pointer}.shape.selected{outline:2px dashed var(--gramlot-action,Highlight);outline-offset:2px}`;
             this.shadowRoot.append(style);this.control.replaceChildren();
             this.#editor=d.createElement('input');this.#editor.type='text';this.#editor.className='text-editor';this.#editor.hidden=true;this.#editor.setAttribute('aria-label','Annotation text');
@@ -146,12 +146,11 @@ export const DrawingPane = defineComponent({
             const bar=root.menu({node_label:'bar',datapath:this.#statePath,presentation:'bar',orientation:'vertical',labelPosition:'tooltip',icon_size:20,aria_label:'Image annotations'});
             sourceTarget(bar)._internal.drawingController=this;
             bar.dataController({func:`${logic}.toolbarState`,tool:'^.tool',color:'^.color',size:'^.size'});
-            const paths={select:'M5 3l13 11-6 .5-3 5z',freehand:'M4 20l3.5-.7L19 7.8 16.2 5 4.7 16.5z M14.7 6.5l2.8 2.8',arrow:'M4 19L19 4 M12 4h7v7',circle:'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0z',text:'M4 5h16 M12 5v14 M8 19h8',delete:'M4 7h16 M9 7V4h6v3 M7 7l1 13h8l1-13 M10 10v7 M14 10v7'};
-            const icon=key=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="${SVG_NS}" viewBox="0 0 24 24" fill="none" stroke="#7e93ad" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`);
+            const icons={select:'cursor',freehand:'edit',arrow:'arrow-up-right',circle:'circle',text:'text'};
             for(const [tool,label] of [['select','Select'],['freehand','Draw'],['arrow','Arrow'],['circle','Circle'],['text','Text']]){
-                bar.menuline({caption:label,tooltip:label,icon:icon(tool),checked:`^.toolbar.tool_${tool}`,drawingTool:tool,action:`${logic}.setTool`});
+                bar.menuline({caption:label,tooltip:label,icon:icons[tool],checked:`^.toolbar.tool_${tool}`,drawingTool:tool,action:`${logic}.setTool`});
             }
-            bar.contentPane({height:'1px',margin:'6px 4px',background:'var(--gramlot-border-control,#a8b2bf)'});
+            bar.contentPane({height:'1px',margin:'6px 4px',background:'var(--gramlot-border-control,ButtonBorder)'});
             const colorMenu=bar.menuline({caption:'Color',tooltip:'Color',icon:'^.toolbar.colorIcon'}).menu({aria_label:'Annotation colors'});
             for(const [color,label] of DRAWING_COLORS){
                 colorMenu.menuline({caption:label,icon:circleIcon(color),checked:`^.toolbar.color_${color.slice(1)}`,
@@ -162,7 +161,7 @@ export const DrawingPane = defineComponent({
             for(const size of DRAWING_SIZES)sizeMenu.menuline({caption:`${size} px`,icon:strokeIcon(Math.min(size,12)),checked:`^.toolbar.size_${size}`,drawingSize:size,action:`${logic}.setSize`});
             sizeMenu.contentPane({padding:'8px'}).numberTextBox({value:`^${this.#statePath}.size`,lbl:'Custom size',aria_label:'Pen size',dtype:'L',min:1,max:20,width:'140px'});
             bar.contentPane({flex:'1',min_height:'12px'});
-            bar.menuline({caption:'Delete',tooltip:'Delete',icon:icon('delete'),action:`${logic}.deleteSelection`});
+            bar.menuline({caption:'Delete',tooltip:'Delete',icon:'delete',action:`${logic}.deleteSelection`});
             const app=builder.binding.gramlot,source=app.src.prepareSource(fragment);
             app.src.renderer.validateCandidate(source);this.#built=true;node.setValue(source);
         }

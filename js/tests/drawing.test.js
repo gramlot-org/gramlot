@@ -114,6 +114,10 @@ test('toolbar SVG icons retain their namespace when bound color and size change'
             for(const line of f.pane.querySelectorAll('gramlot-menu-line')) {
                 const uri=line.parameters.icon;
                 if(!uri)continue;
+                if(!uri.startsWith('data:')) {
+                    assert.ok(['cursor','edit','arrow-up-right','circle','text','delete'].includes(uri),uri);
+                    continue;
+                }
                 const document=new f.window.DOMParser().parseFromString(decodeURIComponent(uri.split(',')[1]),'image/svg+xml');
                 assert.equal(document.querySelector('parsererror'),null);
                 assert.equal(document.documentElement.namespaceURI,f.svg.namespaceURI);

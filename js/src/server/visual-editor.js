@@ -109,17 +109,17 @@ export class VisualEditor {
         const dialog = pane.dialog({class:'visual-editor-popup', title:'Required parameters', open:'^.insertionOpen', width:'400px', height:'280px', movable:true, resizable:true});
         dialog.frame.center.div({nodeId:`${editorId}InsertFields`, class:'visual-editor-fields', padding:'6px'}).span('');
         dialog.frame.center.p('^.error', {role:'alert'});
-        const bar = dialog.frame.bottom.menu({presentation:'bar', aria_label:'Insertion commands', padding:'3px 6px', border_top:'1px solid var(--gramlot-border)'});
+        const bar = dialog.frame.bottom.menu({presentation:'bar', aria_label:'Insertion commands', padding:'3px 6px', border_top:'var(--gramlot-border-width,1px) solid var(--gramlot-border)'});
         bar.spacer({flex:1});
         const buttons = bar.menuline({group:true, gap:'8px'});
         buttons.button('Cancel', {action:'closeInsertion'});
         buttons.button('Insert', {action:'insertWidget'});
         const settings = pane.floatingPane({class:'visual-editor-popup', title:'Appearance', open:'^.appearanceOpen', default_open:false, width:'280px', height:'320px', movable:true, resizable:true});
         const form = settings.frame.center.formlet({columns:1, lbl_position:'TL', gap:'4px', padding:'6px'});
-        form.filteringSelect({validate_notnull:true, lbl:'Theme', value:'^.appearanceProfile', values:'base:Base,compact:Compact,mimi:Mimi,joanna:Joanna,mela:Mela'});
+        form.filteringSelect({validate_notnull:true, lbl:'Theme', value:'^.appearanceProfile', values:'base:Filled,tonal:Tonal,outlined:Outlined,elevated:Elevated'});
         densitySlider(form, {label:'Density', value:'^.appearanceDensity'});
         form.filteringSelect({validate_notnull:true, lbl:'Palette', value:'^.appearancePalette',
-            values:'default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue'});
+            values:'default:Blue,indigo:Indigo,purple:Purple,green:Green,teal:Teal,orange:Orange,red:Red,neutral:Neutral'});
         form.filteringSelect({validate_notnull:true, lbl:'Mode', value:'^.appearanceMode', values:'light:Light,dark:Dark'});
         pane.dataFormula({result_path:'.errorHidden', func:'isFalse', value:'^.error', _init:true});
         pane.p('^.error', {role:'alert', class:'visual-editor-error', hidden:'^.errorHidden'});
@@ -127,9 +127,8 @@ export class VisualEditor {
         if (codeDocument !== null) this.codeDocument(codeDocument);
     }
     toolButton(parent, caption, action, icon, attributes = {}) {
-        const button = parent.button({aria_label:caption, title:caption, action, class:'button--quiet visual-editor-tool', ...attributes});
-        button.span({class:'visual-tool-icon', aria_hidden:'true', style:`mask-image:url("${icon}")`});
-        return button;
+        return parent.button({aria_label:caption, title:caption, action, icon,
+            class:'button--quiet visual-editor-tool', ...attributes});
     }
     codeDocument(document, frame = this.frame) {
         if (!['python', 'javascript'].includes(document.language)) throw new TypeError('Expected a Python or JavaScript page document');

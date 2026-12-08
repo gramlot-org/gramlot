@@ -11,6 +11,13 @@ The environment Page base supplies the collections used below. [Configure them o
 
 Supply rows and a configuration Bag in Data. chartPane composes the shared controls; chartView renders supported types using ECharts, Plotly, Vega or uPlot; one element per chart type, such as chartCandlestick, declares its columns as attributes. Temporal playback selects prepared rows; it does not calculate business aggregates. Map territories must match GeoJSON names. Geographic 3D bars are ECharts-only.
 
+Gramlot assigns new measures and categories a common cycle of nine colors.
+The series keep their colors when you switch mode or engine. With a time
+domain, pie and donut charts keep each category's position even when it
+disappears from a frame. An existing `seriesOptions` color stays in Data.
+Tree charts choose black or white text for each fill, including custom node
+colors. An explicit sunburst label color takes precedence.
+
 [All collections](345-widget-reference.md) · [Shared labels and validation](105-components.md#gc-105-020) · [Bindings](097-data-binding.md)
 
 

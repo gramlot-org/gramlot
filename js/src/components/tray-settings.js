@@ -18,10 +18,16 @@ export function createTraySettings(box) {
         svg.append(path);button.append(svg);box.labelbox.labelBox.append(button);
         const popup=doc.createElement('div');popup.className='tray-settings-popup';
         popup.setAttribute('popover','auto');popup.setAttribute('role','dialog');
-        const style=doc.createElement('style');style.textContent=`.tray-settings-popup{position:fixed;inset:auto;margin:0;padding:10px;min-width:64px;box-sizing:border-box;border:1px solid var(--gramlot-border-control,#b9c2ce);border-radius:7px;background:var(--gramlot-surface,#fff);color:var(--gramlot-ink,#203149);box-shadow:0 4px 14px #0002;font:12px system-ui;max-height:var(--gramlot-popup-available-height,90vh);overflow:auto}
+        const style=doc.createElement('style');style.textContent=`.tray-settings-popup{position:fixed;inset:auto;margin:0;padding:10px;min-width:64px;box-sizing:border-box;
+          border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,ButtonBorder);border-radius:var(--md-sys-shape-corner-small,8px);
+          background:var(--md-sys-color-surface-container,Canvas);color:var(--md-sys-color-on-surface,CanvasText);
+          box-shadow:var(--gramlot-sys-elevation-shadow-2);
+          font:var(--md-sys-typescale-body-small-size,12px)/var(--md-sys-typescale-body-small-line-height,16px) var(--md-sys-typescale-body-small-font,sans-serif);
+          max-height:var(--gramlot-popup-available-height,90vh);overflow:auto}
           .tray-settings-popup:popover-open{display:grid;justify-items:center;gap:7px}
-          .tray-settings-popup input{writing-mode:vertical-lr;direction:rtl;width:24px;height:130px;margin:0;touch-action:none;accent-color:var(--gramlot-brand-blue,#3766b5)}
-          .tray-settings-popup output{font-weight:600;white-space:nowrap}`;
+          .tray-settings-popup input{writing-mode:vertical-lr;direction:rtl;width:max(24px,var(--gramlot-touch-target,0px));height:130px;margin:0;touch-action:none;accent-color:var(--md-sys-color-primary,Highlight)}
+          .tray-settings-popup input:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,1px)}
+          .tray-settings-popup output{font-weight:var(--md-sys-typescale-emphasized-body-small-weight,500);white-space:nowrap}`;
         const output=doc.createElement('output'),upper=doc.createElement('span'),lower=doc.createElement('span');
         upper.textContent=key==='layer'?'+10':'200%';lower.textContent=key==='layer'?'−10':'10%';
         const input=doc.createElement('input');input.type='range';input.min=String(min);input.max=String(max);input.step='1';

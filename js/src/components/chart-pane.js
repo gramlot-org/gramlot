@@ -113,9 +113,8 @@ export const ChartPane = defineComponent({
             const layout=frame.center.borderContainer({id:`${prefix}-layout`,height:'100%'});
             const config=layout.contentPane({region:'right',width:'260px',drawer:`^${configpath}.drawer`,
                 drawer_style:'display:none',detachable:true,title:'Chart configuration',padding:'8px',
-                border_left:'1px solid var(--gramlot-border)',background:'var(--gramlot-surface)',
-                overflow:'auto',display:'grid',gap:'4px',align_content:'start',
-                style:'font-size:12px;--gramlot-field-height:26px;--gramlot-field-padding:2px 5px;--gramlot-grid-row-height:26px'});
+                border_left:'var(--gramlot-border-width,1px) solid var(--gramlot-border)',background:'var(--gramlot-surface)',
+                overflow:'auto',display:'grid',gap:'var(--gramlot-space-1,4px)',align_content:'start'});
             const attrs={id:`${prefix}-view`,configpath,storepath,rowMode:this.parameters.rowMode};
             for(const key of ['mapLabelMode','mapBarScale','selectedTerritory','timeEmpty','timeField','timeValue','timeStep','engine','mapValueField','mapLabelField','geoJSON','geometryField','chartType','captionField','secondCaptionField','valueFields','seriesOptions','engineOptions'])attrs[key]=`^${configpath}.${key==='timeStep'?'timeUnit':key}`;
             if(this.parameters.gridId)attrs.gridId=this.parameters.gridId;
@@ -125,7 +124,7 @@ export const ChartPane = defineComponent({
             frame.dataController({func:chartTimeLogic(node.rootBuilder.binding),configpath,_timing:`^${configpath}.timeInterval`});
             frame.dataFormula({result_path:`${configpath}.timeAtEnd`,func:`${logic}.timeAtEnd`,index:`^${configpath}.timeIndex`,max:`^${configpath}.timeMax`,_onBuilt:true});
             const timeline=frame.bottom.contentPane({datapath:configpath,display:`^${configpath}.controlState.timelineDisplay`,align_items:'center',flex_wrap:'wrap',gap:'10px',padding:'8px 12px',role:'toolbar',aria_label:'Playback controls',
-                background:'var(--gramlot-surface-subtle)',border_top:'1px solid var(--gramlot-border)'});
+                background:'var(--gramlot-surface-subtle)',border_top:'var(--gramlot-border-width,1px) solid var(--gramlot-border)'});
             const transport=timeline.div({display:'flex',align_items:'center',gap:'2px',flex_shrink:'0'});
             transport.button({icon:'previous',aria_label:'Previous period',title:'Previous period',id:`${prefix}-time-previous`,
                 disabled:`^${configpath}.controlState.previousDisabled`,action:`${logic}.previous`});

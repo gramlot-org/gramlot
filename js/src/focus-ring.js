@@ -26,5 +26,6 @@ export function applyFocusRing(root, values) {
             ? `1px ${focusRing === 'thin' ? 'solid' : 'dashed'} var(--gramlot-focus-ring, Highlight)`
             : '';
     root.style.setProperty('--gramlot-focus-custom-outline', outline);
+    root.style.setProperty('--gramlot-focus-custom-color', custom ? values['outline.color'] : '');
     root.style.setProperty('--gramlot-focus-custom-offset', custom ? `${values['outline.offset']}px` : '');
 }

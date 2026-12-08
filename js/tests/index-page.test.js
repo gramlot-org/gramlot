@@ -190,11 +190,21 @@ test('the index coordinator reads its state at the Data path and keeps no Bag or
     const router = renderer.binding.router, before = router.size;
     assert.throws(() => mountIndexPage(renderer, root, () => {}, () => {}, {state:app.data.getItem('index')}),
         /IndexPage state must be a Data path/);
+    const register = t.mock.method(router, 'register');
     const index = mountIndexPage(renderer, root, () => {}, () => {}, {async createEntry({pane}) {
         app.src.builder.wrapSource(pane).div('content');
     }});
-    // Two index subscriptions, four theme choices, the focus preset and four outline fields.
-    assert.equal(router.size, before + 11);
+    const paths = [
+        'navigationSelection', 'active', 'theme', 'appearance', 'density', 'palette',
+        'focusRing', 'outline.width', 'outline.style', 'outline.color', 'outline.offset',
+        'styling.weight', 'styling.roundness', 'styling.elevation', 'styling.transparency',
+        'styling.contrast', 'styling.saturation', 'styling.borders',
+        'preset.selected', 'preset.edit', 'preset.cancel', 'preset.save'
+    ].map(key => `index.${key}`);
+    paths.push('_gramlot.settings.lbl_position', '_gramlot.settings.widgets');
+    assert.deepEqual(register.mock.calls.map(call => call.arguments[0].path).sort(), paths.sort());
+    register.mock.restore();
+    assert.equal(router.size, before + paths.length);
     const settle = () => new Promise(resolve => setTimeout(resolve, 0));
     // A navigation Bag replaced at its address is the one the next selection reads.
     const replaced = new Bag(); replaced.setItem('two', null, {title:'Two', url:'/two'});

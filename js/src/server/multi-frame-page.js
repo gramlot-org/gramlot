@@ -45,7 +45,7 @@ export class MultiFramePage extends FramePage {
         this.frames = [];
         const frame = root.framePane({id:`${shellId}-frame`, class:'gramlot-index-frame', height:'100%', min_height:0});
         const region = frame.left;
-        region.setAttr({id:`${shellId}-menubar-region`, width:'42px', class:'gramlot-index-rail-region', datapath});
+        region.setAttr({id:`${shellId}-menubar-region`, width:'calc(max(36px, var(--gramlot-touch-target, 0px)) + 6px)', class:'gramlot-index-rail-region', datapath});
         const bar = region.menu({slots:menubar, id:`${shellId}-menubar`, class:'gramlot-index-rail',
             presentation:'bar', orientation:'vertical', labelPosition:'tooltip', icon_size:24,
             width:'100%', height:'100%', aria_label:this._texts().tools});
@@ -59,7 +59,7 @@ export class MultiFramePage extends FramePage {
         })) frame.dataSetter({datapath,destination_path,value});
         super.main(frame.center);
         const settings = frame.center.floatingPane({id:`${shellId}-settings`, title:this._texts().settings, datapath,
-            open:'^.settingsOpen', width:'390px', height:'420px'});
+            open:'^.settingsOpen', width:'390px', height:'var(--gramlot-comp-settings-height, 478px)'});
         settings.frame.center.setAttr({padding:'12px', overflow:'auto'});
         this.settings(settings.frame.center);
     }

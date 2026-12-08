@@ -39,7 +39,7 @@ class MultiFramePage(FramePage):
         self.frames = []
         frame = root.framePane(id=f"{self.shell_id}-frame", class_="gramlot-index-frame", height="100%", min_height=0)
         region = frame.left
-        region.set_attr({"id": f"{self.shell_id}-menubar-region", "width": "42px",
+        region.set_attr({"id": f"{self.shell_id}-menubar-region", "width": "calc(max(36px, var(--gramlot-touch-target, 0px)) + 6px)",
                          "class": "gramlot-index-rail-region", "datapath": self.datapath})
         menubar = self.menubar
         slots = menubar if isinstance(menubar, str) else None
@@ -60,7 +60,7 @@ class MultiFramePage(FramePage):
             frame.dataSetter(path, value, datapath=self.datapath)
         super().main(frame.center)
         settings = frame.center.floatingPane(id=f"{self.shell_id}-settings", title=self._texts()["settings"],
-                                             datapath=self.datapath, open="^.settingsOpen", width="390px", height="420px")
+                                             datapath=self.datapath, open="^.settingsOpen", width="390px", height="var(--gramlot-comp-settings-height, 478px)")
         settings.frame.center.set_attr({"padding": "12px", "overflow": "auto"})
         self.settings(settings.frame.center)
 

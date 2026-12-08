@@ -62,8 +62,12 @@ export async function exerciseMenus(page, scan, switchTheme, theme) {
     await scan('rest');
     await hovered('rail-save');
     await scan('rail-hover');
-    await button('rail-save').click();
     await leaveMenu();
+    // Enter both shadow trees by sequential keyboard navigation, without focusing a button by script.
+    await key('Tab');
+    await focused('bar-save');
+    await key('Tab');
+    await focused('rail-save');
     await key('ArrowDown');
     await focused('rail-checked');
     // Measure the opt-in outline without moving keyboard focus or changing selection.
@@ -75,8 +79,9 @@ export async function exerciseMenus(page, scan, switchTheme, theme) {
     await scan('rail-selected-focus');
     await hovered('bar-save');
     await scan('bar-hover');
-    await button('bar-save').click();
     await leaveMenu();
+    await key('Shift+Tab');
+    await focused('bar-save');
     await key('ArrowRight');
     await key('ArrowLeft');
     await focused('bar-save');

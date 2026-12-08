@@ -1,3 +1,4 @@
+import {CHART_THEME} from './chart-theme.js';
 import {Bag} from '@genrojs/bag';
 import {chartPalette} from './chart-domains.js';
 import {chartCaption,chartHierarchy} from './chart-type-data.js';
@@ -15,10 +16,12 @@ function sunburstLabel(seriesOptions,field) {
 
 /** Concentric rings from a nested Bag, the top level at the center. */
 export function chartSunburstOptions(context) {
-    const data=chartHierarchy(context,'Sunburst',chartPalette);
     const [field]=context.fields;
-    return {backgroundColor:'#ffffff',tooltip:{trigger:'item',formatter:'{b}: {c}'},
+    const label=sunburstLabel(context.seriesOptions,field);
+    const data=chartHierarchy(context,'Sunburst',chartPalette,label.color);
+    const {theme=CHART_THEME}=context;
+    return {backgroundColor:theme.background,tooltip:{trigger:'item',formatter:'{b}: {c}'},
         series:[{id:field,name:chartCaption(context.seriesOptions,field),type:'sunburst',radius:[0,'92%'],center:['50%','50%'],
-            sort:null,nodeClick:'rootToNode',label:sunburstLabel(context.seriesOptions,field),
-            itemStyle:{borderColor:'#ffffff',borderWidth:1},data}]};
+            sort:null,nodeClick:'rootToNode',label,
+            itemStyle:{borderColor:theme.background,borderWidth:1},data}]};
 }

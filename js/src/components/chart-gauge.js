@@ -1,3 +1,4 @@
+import {watchTheme} from '../theme.js';
 import {loadLibrary} from '../libraries.js';
 import {defineComponent} from './registry.js';
 import {Container} from './container.js';
@@ -15,8 +16,8 @@ const GAUGE_SECTIONS = [
         ['caption','A label under the value.']]}
 ];
 
-const LIGHT = {accent: '#235db2', ink: '#202936', muted: '#526174', track: '#e9edf2'};
-const DARK = {accent: '#6ea8fe', ink: '#e8edf3', muted: '#a3b0c0', track: '#3a4554'};
+const LIGHT = {accent: '#6750a4', ink: '#1d1b20', muted: '#49454f', track: '#e6e0e9'};
+const DARK = {accent: '#d0bcff', ink: '#e6e0e9', muted: '#cac4d0', track: '#36343b'};
 
 /** One value on a dial, a ring or an arc. The node value is the value; it never writes Data. */
 export const Gauge = defineComponent({
@@ -27,7 +28,7 @@ export const Gauge = defineComponent({
         presentation: {dtype: 'T', default: 'needle', binding: 'read'}, caption: {dtype: 'T', default: '', nullable: true, binding: 'read'}
     },
     implementation: Base => class extends Base {
-        #chart; #surface; #notice; #resize; #text; #theme; #dark; #active = false;
+        #chart; #surface; #notice; #resize; #text; #releaseTheme; #active = false;
         constructor() {
             super();
             const doc = this.ownerDocument;
@@ -42,8 +43,6 @@ export const Gauge = defineComponent({
             const view = doc.defaultView;
             this.#resize = new view.ResizeObserver(() => this.#chart?.resize());
             this.#text = new view.MutationObserver(() => this.#render());
-            this.#theme = new view.MutationObserver(() => this.#render());
-            this.#dark = view.matchMedia('(prefers-color-scheme: dark)');
         }
         projectAttributes(attrs, adapt) {
             const rest = super.projectAttributes(attrs, adapt);
@@ -54,8 +53,7 @@ export const Gauge = defineComponent({
             this.#active = true;
             // The node text is where the renderer writes the resolved node value.
             this.#text.observe(this, {childList: true, subtree: true, characterData: true});
-            this.#theme.observe(this.ownerDocument.documentElement, {attributes: true, attributeFilter: ['data-theme', 'class']});
-            this.#dark.addEventListener('change', this.#onTheme);
+            this.#releaseTheme = watchTheme(this, () => this.#palette(), () => this.#render());
             this.#resize.observe(this.#surface);
             // ECharts loads on first use; the chart starts when it arrives, if the gauge is still connected.
             this.ready = loadLibrary('echarts', this.ownerDocument, () => import('echarts/dist/echarts.esm.min.mjs')).then(echarts => {
@@ -64,18 +62,17 @@ export const Gauge = defineComponent({
                 this.#render();
             });
         }
-        #onTheme = () => this.#render();
         #palette() {
             const dark = this.#isDark();
             const base = dark ? DARK : LIGHT;
             const style = this.ownerDocument.defaultView.getComputedStyle(this);
             const read = (name, fallback) => style.getPropertyValue(name).trim() || fallback;
-            return {accent: read('--gramlot-brand-blue', base.accent), ink: read('--gramlot-ink', base.ink),
+            return {fontFamily: read('--gramlot-font-ui', 'Roboto, sans-serif'), accent: read('--gramlot-action', base.accent), ink: read('--gramlot-ink', base.ink),
                 muted: read('--gramlot-text-secondary', base.muted), track: read('--gramlot-surface-subtle', base.track)};
         }
         #isDark() {
             const theme = this.ownerDocument.documentElement.getAttribute('data-theme');
-            return theme ? theme === 'dark' : this.#dark.matches;
+            return theme ? theme === 'dark' : this.ownerDocument.defaultView.matchMedia('(prefers-color-scheme: dark)').matches;
         }
         #render() {
             if (!this.#chart) return;
@@ -101,8 +98,7 @@ export const Gauge = defineComponent({
         }
         disconnectedCallback() {
             this.#active = false;
-            this.#text.disconnect(); this.#theme.disconnect(); this.#resize.disconnect();
-            this.#dark.removeEventListener('change', this.#onTheme);
+            this.#text.disconnect(); this.#releaseTheme(); this.#resize.disconnect();
             this.#chart?.dispose(); this.#chart = null;
         }
     }

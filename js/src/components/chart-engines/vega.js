@@ -77,7 +77,7 @@ export class VegaAdapter {
         const spec=this.#spec(theme);
         spec.data=[{name:'slices',values:fields.length?source.map((row,index)=>({index,label:kind==='time'?new Date(row[0]).toISOString().slice(0,10):String(row[0]),value:row[1]})):[],
             transform:[{type:'pie',field:'value',sort:false}]}];
-        spec.scales=[{name:'color',type:'ordinal',domain:domains?domains.labels:{data:'slices',field:'label'},range:domains?chartPalette:{scheme:'tableau10'}}];
+        spec.scales=[{name:'color',type:'ordinal',domain:domains?domains.labels:{data:'slices',field:'label'},range:[...chartPalette]}];
         spec.legends=legend?[{fill:'color',orient:'bottom',direction:'horizontal',columns:3,title:null}]:[];
         const center={x:{signal:'width / 2'},y:{signal:'height / 2'}};
         spec.marks=[{name:'pieSlices',type:'arc',from:{data:'slices'},encode:{update:{...center,
@@ -85,13 +85,13 @@ export class VegaAdapter {
             fill:{scale:'color',field:'label'},stroke:{value:theme.background},tooltip:{signal:'datum.label + ": " + datum.value'}}}},
             {name:'sliceLabels',type:'text',from:{data:'slices'},encode:{update:{...center,
                 radius:{signal:'min(width,height) * 0.30'},theta:{signal:'(datum.startAngle + datum.endAngle) / 2'},
-                text:{field:'label'},align:{value:'center'},baseline:{value:'middle'},fill:{value:'#222'},
+                text:{field:'label'},align:{value:'center'},baseline:{value:'middle'},fill:{value:'#ffffff'},font:{value:theme.fontFamily},
                 limit:{signal:'min(width,height) * 0.25'}}}}];
         return spec;
     }
     #spec(theme) {
         return {background:theme.background,autosize:{type:'fit',contains:'padding',resize:true},padding:12,
-            data:[],scales:[],axes:[],marks:[],config:{axis:{labelColor:theme.text,titleColor:theme.text,domainColor:theme.axis,tickColor:theme.axis,gridColor:theme.grid},legend:{labelColor:theme.text}}};
+            data:[],scales:[],axes:[],marks:[],config:{axis:{labelFont:theme.fontFamily,titleFont:theme.fontFamily,labelColor:theme.text,titleColor:theme.text,domainColor:theme.axis,tickColor:theme.axis,gridColor:theme.grid},legend:{labelColor:theme.text,labelFont:theme.fontFamily,titleFont:theme.fontFamily}}};
     }
     resize() {
         if(this.#disposed||!this.#view)return;

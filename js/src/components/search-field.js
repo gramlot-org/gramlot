@@ -9,16 +9,17 @@ export const searchFieldStyles = `
     box-sizing:border-box;inline-size:100%;min-inline-size:0;min-height:0;
     height:max(var(--gramlot-search-height,26px),var(--gramlot-touch-target,0px));
     font:inherit;line-height:1.2;padding:0 28px;padding-inline-end:calc(max(24px,var(--gramlot-touch-target,0px)) + 2px);
-    border:1px solid var(--gramlot-border,GrayText);border-radius:999px;
-    transition:border-color .15s}
+    border:var(--gramlot-border-width,1px) solid var(--gramlot-border,GrayText);border-radius:var(--md-comp-search-bar-container-shape,var(--md-sys-shape-corner-full,999px));
+    transition:border-color var(--md-sys-motion-duration-short3,150ms) var(--md-sys-motion-easing-standard,ease)}
 .search-entry>input:is(#control,[role=searchbox]):not([aria-invalid=true]){
     background:var(--gramlot-field-background,Canvas);color:inherit}
-.search-entry>input:is(#control,[role=searchbox]):is(:hover,:focus){border-color:var(--gramlot-border-control,GrayText)}
+.search-entry>input:is(#control,[role=searchbox]):hover{border-color:var(--gramlot-border-control,GrayText)}
+.search-entry>input:is(#control,[role=searchbox]):focus{border-color:var(--md-sys-color-primary,Highlight)}
 .search-entry>input:is(#control,[role=searchbox])[aria-invalid=true]{border-color:var(--gramlot-error,Mark)}
-.search-entry>input::placeholder{color:var(--gramlot-text-secondary,GrayText);opacity:.75}
-.search-lens{position:absolute;inset-inline-start:8px;pointer-events:none;color:var(--gramlot-text-secondary,GrayText);opacity:.6}
+.search-entry>input::placeholder{color:var(--gramlot-text-secondary,GrayText);opacity:1}
+.search-lens{position:absolute;inset-inline-start:8px;pointer-events:none;color:var(--gramlot-text-secondary,GrayText)}
 .search-entry :is(.clear,.info){position:absolute;display:grid;place-items:center;padding:0;
-    inline-size:max(24px,var(--gramlot-touch-target,0px));min-block-size:0;block-size:calc(max(var(--gramlot-search-height,26px),var(--gramlot-touch-target,0px)) - 2px);
+    inline-size:max(24px,var(--gramlot-touch-target,0px));min-block-size:0;block-size:max(calc(var(--gramlot-search-height,26px) - 2px),var(--gramlot-touch-target,0px));
     inset-inline-end:1px;border:0;border-radius:50%;background:transparent;color:var(--gramlot-text-secondary,GrayText);cursor:pointer}
 .search-entry :is(.clear,.info):hover{color:var(--gramlot-ink,CanvasText);background:var(--gramlot-surface-subtle,ButtonFace)}
 .search-entry input:placeholder-shown~.clear,.search-entry .clear:disabled,.search-entry .info[hidden]{display:none}

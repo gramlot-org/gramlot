@@ -18,8 +18,8 @@ function EditorControl(HTMLElement) {
             const style = this.ownerDocument.createElement('style');
             style.textContent = `:host{display:block;height:300px;min-height:0;min-width:0}
                 .control-box,.editor-control{height:100%;min-height:0;min-width:0}
-                .editor-control{border:1px solid var(--gramlot-border-control,GrayText);border-radius:var(--gramlot-radius-sm,4px);overflow:hidden}
-                :host([data-editor-disabled]) .editor-control{opacity:.6}
+                .editor-control{border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,GrayText);border-radius:var(--gramlot-radius-sm,4px);overflow:hidden}
+                :host([data-editor-disabled]) .editor-control{opacity:var(--md-sys-state-disabled-state-layer-opacity,.38)}
                 .editor-status{padding:1em;color:var(--gramlot-text-secondary,GrayText)}`;
             this.shadowRoot.append(style);
             // Engine transactions emit one normalized control event. Native contenteditable
@@ -56,7 +56,9 @@ function EditorControl(HTMLElement) {
             if (!Number.isFinite(p.fontSize) || p.fontSize < 8 || p.fontSize > 48) throw new TypeError('fontSize must be from 8 to 48');
             this.control.disabled = p.disabled; this.control.readOnly = p.readonly;
             this.toggleAttribute('data-editor-disabled', p.disabled);
-            this.control.style.fontFamily = p.fontFamily; this.control.style.fontSize = `${p.fontSize}px`;
+            this.control.style.fontFamily = p.fontFamily === 'monospace'
+                ? 'var(--gramlot-sys-typescale-code-font, monospace)' : p.fontFamily;
+            this.control.style.fontSize = `${p.fontSize}px`;
             this.editor?.configure();
             return rest;
         }

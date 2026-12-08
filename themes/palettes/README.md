@@ -1,3 +1,15 @@
-# Independent color combinations
+# Independent color palettes
 
-Load one color-only stylesheet after the appearance profile. `compact.css` is blue and slate, `mimi.css` sage and green, and `joanna.css` warm gray and blue. Each supports explicit light/dark mode and the system preference. No file changes spacing, typography, radii or control sizes. Gallery Settings applies and remembers the override independently of its theme; Theme default removes the override. These combinations are provisional.
+Settings offers Blue (the `default` key in Base), Indigo, Purple, Green, Teal,
+Orange, Red and Neutral. The last seven options each have a lowercase CSS
+filename. For example, load `/themes/palettes/teal.css` after the theme to
+choose Teal on a standalone page. All palettes support system, light and dark
+modes. Switching palettes leaves density, typography and shape unchanged.
+
+The runtime build generates the colors with Material Color Utilities from
+`js/scripts/material-colors.mjs`. Chromatic choices use Vibrant. Neutral uses
+Monochrome with enhanced contrast for legible pressed states. Each palette
+retains separate status roles for success and warning.
+
+The older files `compact.css`, `mimi.css` and `joanna.css` remain available
+to standalone pages outside the Settings list.

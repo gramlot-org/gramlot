@@ -12,14 +12,14 @@ const themes = {};
 for (const name of ['gramlot-base','gramlot-compact','mimi','joanna','mela']) themes[name] = await readFile(new URL(`../themes/${name}/theme.css`, import.meta.url),'utf8');
 const indexCss = await readFile(new URL('../themes/gramlot-index/theme.css', import.meta.url),'utf8');
 const palettes = [''];
-for (const name of ['compact','mimi','joanna']) {
+for (const name of ['indigo','purple','green','teal','orange','red','neutral']) {
     palettes.push(await readFile(new URL(`../themes/palettes/${name}.css`, import.meta.url),'utf8'));
 }
 
 async function checkRail(page, engine) {
     const toggle=page.locator('#rail-toggle button');
     const opener=page.locator('#rail-opener button.toolbar-button');
-    const check=async (button, state, selected=false)=>{
+    const check=async (button, state, selected=false, hover=false)=>{
         // Sample the painted SVG against its actual backdrop, including translucent hover.
         const png=await button.locator('.icon').screenshot({animations:'disabled'});
         const result=await button.evaluate(async (control,{png,selected})=>{
@@ -35,8 +35,8 @@ async function checkRail(page, engine) {
                 const v=c/255;
                 return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
             },0);
-            // The navigation glyph has a clear corner and a horizontal stroke at y=4.
-            const background=rgb(0,0);
+            // Sample inside the open pane of side_navigation, away from the circular selection edge.
+            const background=rgb(15,12);
             const base=luminance(background)+.05;
             const ratios=[3,4,5].map(y=>{
                 const stroke=luminance(rgb(12,y))+.05;
@@ -47,16 +47,20 @@ async function checkRail(page, engine) {
                 ctx.fillRect(0,0,1,1);
                 return rgb(0,0);
             };
-            const expected=token(selected?'--gramlot-ink':'--gramlot-header-color');
+            const expected=token(selected?'--gramlot-comp-toolbar-selected-color':'--gramlot-header-color');
             return {original:getComputedStyle(icon.querySelector('img')).visibility,
                 masked:mask.maskImage!=='none',paint:mask.backgroundColor,expected:'rgb('+expected.join(', ')+')',
-                background,selection:token('--gramlot-selected'),contrast:Math.max(...ratios)};
+                background,selection:token('--gramlot-comp-toolbar-selected-background'),contrast:Math.max(...ratios)};
         },{png:png.toString('base64'),selected});
         const label=engine+' '+state+' '+JSON.stringify(result);
         assert.equal(result.original,'hidden',label);
         assert.ok(result.masked,label);
         assert.equal(result.paint,result.expected,label);
-        if(selected) assert.deepEqual(result.background,result.selection,label);
+        if(selected) {
+            const ink=result.expected.match(/\d+/g).map(Number);
+            const fill=result.selection.map((c,i)=>hover ? Math.round(.92*c+.08*ink[i]) : c);
+            assert.ok(result.background.every((c,i)=>Math.abs(c-fill[i])<=(hover ? 1 : 0)),label+' expected '+fill);
+        }
         assert.ok(result.contrast>=3,label);
         return result.background;
     };
@@ -66,19 +70,19 @@ async function checkRail(page, engine) {
             document.querySelector('#theme').textContent=css;
             gramlot.data.setItem('railChecked',false);
         },{mode,css:themes['gramlot-base']+indexCss+(mode==='dark-light-selection'?
-            '.gramlot-index-rail{--gramlot-selected:#eaf0fc;--gramlot-ink:#243449}':'')});
+            '.gramlot-index-rail{--gramlot-comp-toolbar-selected-background:#eaf0fc;--gramlot-comp-toolbar-selected-color:#243449}':'')});
         await page.mouse.move(0,0);
         const idle=await check(toggle,mode+' idle');
         await toggle.hover();
         assert.notDeepEqual(await check(toggle,mode+' hover'),idle,mode+' hover background');
         await page.evaluate(()=>gramlot.data.setItem('railChecked',true));
         assert.equal(await toggle.getAttribute('aria-checked'),'true');
-        await check(toggle,mode+' checked hover',true);
+        await check(toggle,mode+' checked hover',true,true);
         await page.mouse.move(0,0);
         await check(toggle,mode+' checked',true);
         await opener.click();
         assert.equal(await opener.getAttribute('aria-expanded'),'true');
-        await check(opener,mode+' expanded hover',true);
+        await check(opener,mode+' expanded hover',true,true);
         await page.mouse.move(0,0);
         await check(opener,mode+' expanded',true);
         await page.keyboard.press('Escape');
@@ -89,7 +93,8 @@ async function checkRail(page, engine) {
 }
 
 async function checkPresentation(page, theme, css) {
-    await page.mouse.move(0,0);
+    // Rest the pointer on a visible non-control before comparing the idle variants.
+    await page.locator('h2').first().hover();
     for(const mode of ['light','dark']) {
         for(const [index,palette] of palettes.entries()) {
             const result=await page.evaluate(({mode,css})=>{
@@ -141,6 +146,26 @@ async function checkPresentation(page, theme, css) {
             assert.deepEqual(result.standard,result.ordinary,label+' toolbar opt-in');
         }
         await page.locator('#theme').evaluate((el,css)=>el.textContent=css,css);
+        // The same local pair must reach native buttons and shadow controls.
+        const pair = await page.evaluate(() => {
+            const sample = document.getElementById('samples');
+            const container = '--md-comp-button-filled-container-color';
+            const label = '--md-comp-button-filled-label-text-color';
+            const read = () => ['primary', 'native-primary'].map(id => {
+                const host = document.getElementById(id);
+                const style = getComputedStyle(host.shadowRoot?.querySelector('#control') ?? host);
+                return [style.backgroundColor, style.color];
+            });
+            const before = read();
+            sample.style.setProperty(container, '#123456');
+            sample.style.setProperty(label, '#ffffff');
+            const local = read();
+            sample.style.removeProperty(container);
+            sample.style.removeProperty(label);
+            return {before, local, restored:read()};
+        });
+        assert.deepEqual(pair.local, Array(2).fill(['rgb(18, 52, 86)', 'rgb(255, 255, 255)']));
+        assert.deepEqual(pair.restored, pair.before);
         const ordinary=page.locator('#ordinary button');
         const fill=el=>getComputedStyle(el).backgroundColor;
         const before=await ordinary.evaluate(fill);
@@ -239,7 +264,7 @@ try {
             await page.locator('#ask button').click();await page.locator('dialog button[type=submit]').click();
             assert.equal(await data('result'),'confirmed');
             await checkRail(page,engine);
-            for(const profile of ['base','compact']) {
+            for(const profile of Object.keys(appearanceStyles)) {
                 for(let density=-4;density<=4;density++) {
                     await page.locator('#theme').evaluate((el,css)=>el.textContent=css,
                         themes['gramlot-base']+appearanceStyles[profile]+densityStyles[density]);
@@ -249,15 +274,18 @@ try {
                             const heights = ['plain','ordinary','icon-only','tool-icon','tool','toggle','drop'].map(id=>{
                                 const host=document.getElementById(id);
                                 const button=host.shadowRoot ? host.control : host;
-                                return [id,button.getBoundingClientRect().height,getComputedStyle(button).fontSize];
+                                const style=getComputedStyle(button);
+                                return [id,button.getBoundingClientRect().height,style.fontSize,style.borderTopLeftRadius];
                             });
                             const icons=['icon-only','tool-icon','tool-large'].map(id=>document.getElementById(id).icon.getBoundingClientRect().width);
                             return {heights,icons};
                         });
                         const label=[engine,profile,density,touch].join(' ');
-                        for(const [id,height,font] of metrics.heights) {
-                            assert.equal(height,touch==='on'?44:20+density,label+' '+id);
-                            assert.equal(font,touch==='on'?'16px':'13px',label+' '+id);
+                        for(const [id,height,font,radius] of metrics.heights) {
+                            assert.equal(height,touch==='on'?44:23+density,label+' '+id);
+                            assert.equal(font,touch==='on'?'14px':'13px',label+' '+id);
+                            if(touch==='on') assert.ok(parseFloat(radius)>=22,label+' '+id+' touch shape '+radius);
+                            else assert.equal(radius,'4px',label+' '+id+' desktop shape');
                         }
                         assert.deepEqual(metrics.icons,touch==='on'?[24,24,24]:[14,14,24],label+' icon sizes');
                     }
@@ -275,17 +303,19 @@ try {
                         }
                     }
                     if(theme==='gramlot-base') {
-                        const height=touch==='on'?44:20;
+                        const height=touch==='on'?44:23;
                         const dimensions=el=>({
                             height:el.getBoundingClientRect().height,
                             color:getComputedStyle(el).color,
                             font:getComputedStyle(el).fontSize,
+                            weight:getComputedStyle(el).fontWeight,
                             border:getComputedStyle(el).borderTopWidth,
                         });
                         const native=await page.locator('#plain').evaluate(dimensions);
                         assert.equal(native.height,height);
                         assert.equal(native.border,'0px');
-                        assert.deepEqual(await page.locator('#ask button').evaluate(dimensions),native);
+                        // The previous confirmation can still hold the command's temporary block.
+                        assert.deepEqual(await page.locator('#ask button:not([aria-disabled=true])').evaluate(dimensions),native);
                         await page.locator('#ask button').click();
                         const confirm=page.locator('dialog button[type=submit]');
                         assert.deepEqual(await confirm.evaluate(dimensions),native);
@@ -298,6 +328,21 @@ try {
                         });
                         assert.deepEqual(focusStyle,['2px','1px']);
                         await confirm.click();
+                    }
+                    if(theme==='gramlot-base') {
+                        for(const target of ['#primary button','#icon-only button','#tool-icon button']) {
+                            const button=page.locator(target);
+                            await button.hover();
+                            const read=el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).borderTopLeftRadius,getComputedStyle(el).filter];
+                            const hovered=await button.evaluate(read);
+                            await page.mouse.down();
+                            const pressed=await button.evaluate(read);
+                            assert.notEqual(pressed[0],hovered[0],target+' pressed state replaces hover');
+                            assert.equal(pressed[1],touch==='on'?'8px':'4px',target+' pressed radius');
+                            assert.equal(pressed[2],'none');
+                            await page.mouse.up();
+                            await page.locator('h2').first().hover();
+                        }
                     }
                     const size=await page.locator('#drop button.arrow').boundingBox();
                     const main=await page.locator('#drop button.split').boundingBox();

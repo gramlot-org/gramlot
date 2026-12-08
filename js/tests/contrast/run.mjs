@@ -73,7 +73,7 @@ async function exercise(browser, theme, source, initialMode) {
             if (step === 'palette') {
                 const action = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--gramlot-action'));
                 const before = await action();
-                palette = {'mimi': 'joanna', 'joanna': 'compact'}[theme] ?? 'mimi';
+                palette = source === 'system' ? 'teal' : 'orange';
                 sheet = await page.addStyleTag({url: `/themes/palettes/${palette}.css`});
                 assert.notEqual(await action(), before, 'palette did not change');
             } else if (step === 'mode') {

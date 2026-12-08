@@ -778,6 +778,13 @@ root.chartPane(storepath="sales.rows", configpath="sales.chart", height="500px")
 
 Supply rows and a configuration Bag in Data. chartPane composes the shared controls; chartView renders supported types using ECharts, Plotly, Vega or uPlot; one element per chart type, such as chartCandlestick, declares its columns as attributes. Temporal playback selects prepared rows; it does not calculate business aggregates. Map territories must match GeoJSON names. Geographic 3D bars are ECharts-only.
 
+Gramlot assigns new measures and categories a common cycle of nine colors.
+The series keep their colors when you switch mode or engine. With a time
+domain, pie and donut charts keep each category's position even when it
+disappears from a frame. An existing `seriesOptions` color stays in Data.
+Tree charts choose black or white text for each fill, including custom node
+colors. An explicit sunburst label color takes precedence.
+
 Choose **Bars** to compare harmonics or **Lines** to follow a waveform. For example, under a
 container with its own datapath, bind one numeric array and the style Bag for its measure.
 ```python

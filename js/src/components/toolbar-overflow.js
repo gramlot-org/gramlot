@@ -15,11 +15,11 @@ export class ToolbarOverflow {
         this.#button.className='toolbar-more'; this.#button.hidden=true;
         this.#button.title='More commands';
         const icon=doc.createElementNS(SVG_NS,'svg');
-        icon.setAttribute('viewBox','0 0 24 24'); icon.setAttribute('aria-hidden','true'); icon.setAttribute('focusable','false');
+        // Google Material Symbols Rounded, keyboard_double_arrow_right (Apache 2.0). Use the control's ink.
+        icon.setAttribute('viewBox','0 -960 960 960'); icon.setAttribute('aria-hidden','true'); icon.setAttribute('focusable','false');
         const path=doc.createElementNS(SVG_NS,'path');
-        path.setAttribute('d','m5 6 6 6-6 6m8-12 6 6-6 6'); path.setAttribute('fill','none');
-        path.setAttribute('stroke','currentColor'); path.setAttribute('stroke-width','1.8');
-        path.setAttribute('stroke-linecap','round'); path.setAttribute('stroke-linejoin','round');
+        path.setAttribute('d','M383-480 228-636q-11-11-11.5-27.5T228-692q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L284-268q-11 11-27.5 11.5T228-268q-11-11-11-28t11-28l155-156Zm264 0L492-636q-11-11-11.5-27.5T492-692q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L548-268q-11 11-27.5 11.5T492-268q-11-11-11-28t11-28l155-156Z');
+        path.setAttribute('fill','currentColor');
         icon.append(path); this.#button.append(icon);
         this.#button.setAttribute('aria-label','More commands'); this.#button.setAttribute('aria-haspopup','menu');
         this.#button.setAttribute('aria-expanded','false');
@@ -44,17 +44,24 @@ export class ToolbarOverflow {
           :host([role=toolbar][aria-orientation=vertical]) .toolbar-viewport{flex-direction:column;align-items:stretch;overflow:clip;width:100%}
           :host([role=toolbar]) ::slotted(*){flex-shrink:0}
           :host([role=toolbar]) .toolbar-viewport[data-measuring]{flex:none;width:max-content;height:max-content;overflow:visible}
-          .toolbar-more{flex:0 0 auto;width:max(var(--gramlot-field-height,32px),var(--gramlot-touch-target,0px));height:max(var(--gramlot-field-height,32px),var(--gramlot-touch-target,0px));padding:0;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;display:grid;place-items:center}
+          .toolbar-more{flex:0 0 auto;width:max(var(--gramlot-field-height,32px),var(--gramlot-touch-target,0px));height:max(var(--gramlot-field-height,32px),var(--gramlot-touch-target,0px));padding:0;border:0;border-radius:var(--md-comp-icon-button-small-container-shape-square,4px);--_container-color:transparent;background:var(--_container-color);color:inherit;font:inherit;display:grid;place-items:center}
           :host([aria-orientation=horizontal]) .toolbar-more{height:max(var(--gramlot-field-height,0px),calc(var(--gramlot-toolbar-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,4px)),var(--gramlot-touch-target,0px))}
           .toolbar-more svg{display:block;width:min(18px,var(--gramlot-toolbar-icon-size,18px));height:min(18px,var(--gramlot-toolbar-icon-size,18px));pointer-events:none}
           .toolbar-more:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
-          .toolbar-more:hover,.toolbar-more:focus-visible{background:var(--gramlot-selected,Highlight);color:var(--gramlot-ink,HighlightText)}
+          .toolbar-more[aria-expanded=true]{--_container-color:var(--gramlot-comp-toolbar-selected-background,var(--md-sys-color-secondary-container,Highlight));
+             color:var(--gramlot-comp-toolbar-selected-color,var(--md-sys-color-on-secondary-container,HighlightText))}
+          .toolbar-more[aria-expanded=true]:focus-visible{outline-color:var(--gramlot-focus-custom-color,currentColor)}
+          .toolbar-more:hover:not(:active){background:color-mix(in srgb,currentColor calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%),var(--_container-color))}
+          .toolbar-more:active{background:color-mix(in srgb,currentColor calc(var(--md-sys-state-pressed-state-layer-opacity,.10) * 100%),var(--_container-color));
+             border-radius:var(--md-comp-icon-button-small-pressed-container-shape,4px)}
+          @media(forced-colors:active){.toolbar-more:is([aria-expanded=true],:hover,:active){forced-color-adjust:none;background:Highlight;color:HighlightText}}
           :host([role=toolbar][aria-orientation=vertical]) .toolbar-more{width:100%}
           .toolbar-more[hidden]{display:none}
           .toolbar-overflow{position:fixed;inset:auto;margin:0;padding:5px;box-sizing:border-box;min-width:min(16rem,var(--gramlot-popup-available-width));width:max-content;
              max-width:var(--gramlot-popup-available-width);max-height:var(--gramlot-popup-available-height);overflow:auto;
-             background:var(--gramlot-field-background,Canvas);color:var(--gramlot-ink,CanvasText);border:1px solid var(--gramlot-border-control,#888);border-radius:var(--gramlot-radius-lg,9px);box-shadow:0 8px 28px #0004}
-          .toolbar-overflow ::slotted([role=separator]){margin:5px 7px;border-top:1px solid var(--gramlot-border-control,#888)}
+             background:var(--md-sys-color-surface-container,Canvas);color:var(--md-sys-color-on-surface,CanvasText);
+             border:var(--gramlot-border-width,1px) solid var(--gramlot-border,ButtonBorder);border-radius:var(--md-sys-shape-corner-extra-small,4px);box-shadow:var(--gramlot-sys-elevation-shadow-2)}
+          .toolbar-overflow ::slotted([role=separator]){margin:5px 7px;border-top:var(--gramlot-border-width,1px) solid var(--gramlot-border,ButtonBorder)}
         `;
         menu.shadowRoot.append(style,this.#viewport,this.#button,this.#panel);
     }

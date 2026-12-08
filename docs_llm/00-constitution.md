@@ -6533,3 +6533,26 @@ spacing live in integer steps from −4 through +4. Zero is the natural size,
 also restored by double-click. Each step changes desktop field height by
 one CSS pixel, with related changes to gaps and padding. Fonts, corner radii,
 palette and mode stay fixed. Touch retains a 44px minimum.
+
+<a id="gc-000-amendment-11-155"></a>
+
+### Amendment 11.155 — Material 3 for Gramlot applications — 2026-12-08
+
+Owner, Material 3 discussion on 2026-12-08, from “sì confermo la B” through
+“sì confermo corner-full per le search box sia desktop sia touch”, then
+“ok procedi tu con il resto delle scelte e passa all’implementazione con gli agenti. poi vediamo il risultato nella gallery e correggiamo”.
+
+Material 3 is the visual reference for current and future applications.
+Gramlot keeps its own components and inherited technical CSS (§11.144).
+No Google widget wrappers, Material Web or Lit runtime. Use GC-225 for the
+catalog names, CSS projection and Gramlot extensions. The system includes
+46 color roles, separate success and warning families, emphasized weights,
+a code face, desktop body text at 13/16px, the Material touch scale and
+15 corner tokens. Desktop text and icon buttons and outlined fields use
+4px corners. Search uses the full corner on desktop and touch.
+
+This replaces earlier visual defaults where they differ. It preserves
+configurable focus (§11.143), the four independent choices (§11.152) and
+the density scale and minimum touch target (§11.154). The owner delegated
+remaining visual choices for implementation and Gallery review. These
+choices await visual acceptance. This does not authorize a release.

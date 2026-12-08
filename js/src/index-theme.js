@@ -1,25 +1,81 @@
 import {applyFocusRing, focusDefaults, validFocus} from './focus-ring.js';
+import {stylingDefaults, stylingStyles} from './styling.js';
+import {widgetSettings} from './view/labelbox.js';
 import {densityStyles} from './density.js';
 import {appearanceStyles, paletteStyles} from './index-page-styles.js';
 
 export const THEME_READY = 'index:theme-ready';
 export const THEME_SET = 'index:theme-set';
 const THEME_CHANGE = 'index:theme-change';
+const THEME_PRESET = 'index:theme-preset';
 export const THEMES = new Set(['auto', 'light', 'dark']);
 export const APPEARANCES = new Set(Object.keys(appearanceStyles));
 
-const defaults = {theme:'auto', appearance:'base', density:0, palette:'default', ...focusDefaults};
+const defaults = {theme:'auto', appearance:'base', density:0, palette:'default', ...focusDefaults, ...stylingDefaults};
 const keys = Object.keys(defaults);
 // A phone screen has a short side below this size in CSS pixels. Tablets and computers have a larger one.
 export const PHONE_SCREEN_SIDE = 600;
-const phoneDefaults = {appearance:'compact'};
+const phoneDefaults = {appearance:'tonal'};
 const choices = {theme:THEMES, appearance:APPEARANCES, density:new Set(Object.keys(densityStyles).map(Number)),
     palette:new Set(Object.keys(paletteStyles))};
 const valid = (key, value) => typeof key === 'string' && (Object.hasOwn(choices, key)
-    ? choices[key].has(value) : Object.hasOwn(focusDefaults, key) && validFocus(key, value));
+    ? choices[key].has(value)
+    : key === 'styling.borders' ? Number.isInteger(value) && value >= 0 && value <= 4
+    : Object.hasOwn(stylingDefaults, key) ? Number.isInteger(value) && Math.abs(value) <= 4
+    : Object.hasOwn(focusDefaults, key) && validFocus(key, value));
 // The server serves each static theme by path; query parameters and fragments do not select another file.
 const stylesheetUrl = link => link.href.split(/[?#]/, 1)[0];
 const complete = values => values && keys.every(key => valid(key, values[key]));
+
+// A preset is a snapshot of the base treatment and the eight mixer controls.
+// Palette, color mode and keyboard focus are independent preferences.
+const presetKeys = ['appearance', 'density', ...Object.keys(stylingDefaults)];
+const snapshot = values => Object.fromEntries(presetKeys.map(key => [key, values[key]]));
+const matches = (preset, values) => presetKeys.every(key => preset.values[key] === values[key]);
+const preset = (name, appearance, density, {weight=0, roundness=0, elevation=0, transparency=0,
+    contrast=0, saturation=0, borders=2} = {}) => ({id:name, name, values:{
+    appearance, density, 'styling.weight':weight, 'styling.roundness':roundness,
+    'styling.elevation':elevation, 'styling.transparency':transparency,
+    'styling.contrast':contrast, 'styling.saturation':saturation, 'styling.borders':borders,
+}});
+const factoryPresets = [
+    preset('Standard', 'base', 0),
+    preset('Soft', 'tonal', 0),
+    preset('Flat', 'tonal', -1, {roundness:-3, elevation:-4, borders:0, saturation:-1}),
+    preset('Blueprint', 'outlined', -3, {roundness:-4, elevation:-4, contrast:3, borders:2, saturation:2}),
+    preset('Pillow', 'tonal', 4, {roundness:4, weight:1, elevation:1, borders:0, saturation:3}),
+    preset('Relief', 'elevated', 2, {roundness:1, weight:1, elevation:4, borders:1, transparency:2}),
+    preset('Elegant', 'outlined', 1, {roundness:2, weight:-2, elevation:-3, borders:1, saturation:-2, transparency:3}),
+    preset('High Visibility', 'base', 3, {weight:4, roundness:-2, elevation:-4, borders:3, contrast:4, saturation:4, transparency:-4}),
+    preset('Monochrome', 'outlined', -2, {roundness:-4, weight:2, elevation:-4, contrast:4, saturation:-4}),
+];
+const personalId = name => 'user-' + encodeURIComponent(name.toLowerCase());
+const validName = name => typeof name === 'string' && name.isWellFormed() && name.trim() && !/[\x00-\x1f\x7f]/.test(name);
+const presetErrors = {
+    en:{empty:'Enter a name.', duplicate:'This name is taken. Choose a different name.',
+        storage:'The browser could not save this preset.'},
+    it:{empty:'Inserisci un nome.', duplicate:'Nome già utilizzato. Scegli un altro nome.',
+        storage:'Il browser non ha potuto salvare questo preset.'},
+};
+
+function readPresets(win, key) {
+    try {
+        const records = JSON.parse(win.localStorage.getItem(key) ?? '[]');
+        if (!Array.isArray(records)) return [];
+        const seen = new Set(factoryPresets.map(item => item.name.toLowerCase()));
+        const items = [];
+        for (const record of records) {
+            if (!validName(record?.name) || seen.has(record.name.toLowerCase()) ||
+                !record.values || !presetKeys.every(key => valid(key, record.values[key]))) continue;
+            seen.add(record.name.toLowerCase());
+            items.push({id:personalId(record.name), name:record.name, values:snapshot(record.values)});
+        }
+        return items;
+    } catch (error) {
+        if (error.name !== 'SecurityError' && !(error instanceof SyntaxError)) throw error;
+        return [];
+    }
+}
 
 /** Document presentation. An index keeps its selection in its Source-scoped Data.
  * Ordinary framed pages receive the same styles and relay them to their owned descendants.
@@ -42,7 +98,9 @@ export class PageTheme {
             this.#baseUrl = new URL('gramlot-base/theme.css', root).href;
             this.#overlays = new Set([
                 'gramlot-compact/theme.css', 'mimi/theme.css', 'joanna/theme.css', 'mela/theme.css',
+                ...Object.keys(appearanceStyles).filter(name => name !== 'base').map(name => `appearances/${name}.css`),
                 'palettes/compact.css', 'palettes/mimi.css', 'palettes/joanna.css',
+                ...Object.keys(paletteStyles).filter(name => name !== 'default').map(name => `palettes/${name}.css`),
                 'densities/compact.css', 'densities/wide.css',
             ].map(path => new URL(path, root).href));
         }
@@ -81,13 +139,23 @@ export class PageTheme {
             this.#apply(message);
             return;
         }
-        if (message.type !== THEME_READY && message.type !== THEME_CHANGE) return;
+        if (![THEME_READY, THEME_CHANGE, THEME_PRESET].includes(message.type)) return;
         if (!this.#frames().some(frame => frame.contentWindow === event.source)) return;
         if (message.type === THEME_READY && this.#current) this.#post(event.source, {type:THEME_SET, ...this.#current});
+        if (message.type === THEME_PRESET && (this.#indexes.size || this.#inherited) &&
+            message.values && presetKeys.every(key => valid(key, message.values[key]))) {
+            this.#loadPreset(snapshot(message.values));
+        }
         if (message.type === THEME_CHANGE && valid(message.key, message.value) && (this.#indexes.size || this.#inherited)) {
             this.#change(message.key, message.value);
         }
     };
+    #loadPreset(values) {
+        this.#ownProfiles();
+        this.#apply({...this.#current, ...values});
+        if (this.#framed) this.#post(this.#window.parent, {type:THEME_PRESET, values});
+        else this.#save();
+    }
     #change(key, value) {
         if (!this.#current || !valid(key, value) || this.#current[key] === value) return;
         if (Object.hasOwn(choices, key)) this.#ownProfiles();
@@ -147,38 +215,146 @@ export class PageTheme {
         applyFocusRing(html, this.#current);
         if (theme === 'auto') html.removeAttribute('data-theme');
         else html.setAttribute('data-theme', theme);
-        const css = [appearanceStyles[appearance], paletteStyles[palette], densityStyles[density]].join('\n');
+        const css = [appearanceStyles[appearance], paletteStyles[palette], densityStyles[density]].join('\n') + stylingStyles(values);
         if (css.trim() && !this.#style) {
             this.#style = this.#document.createElement('style');
             this.#document.head.append(this.#style);
         }
-        if (this.#style && this.#style.textContent !== css) this.#style.textContent = css;
+        if (this.#style && this.#style.textContent !== css) {
+            this.#style.textContent = css;
+            this.#document.dispatchEvent(new this.#window.Event('index:theme-applied'));
+        }
         this.#projecting = true;
         try {
             for (const {path} of this.#indexes) for (const [key,value] of Object.entries(this.#current)) {
                 if (this.#app.data.getItem(`${path}.${key}`) !== value) this.#app.data.setItem(`${path}.${key}`, value);
             }
+            for (const entry of this.#indexes) this.#showPresets(entry);
         } finally { this.#projecting = false; }
         for (const frame of this.#frames()) this.#post(frame.contentWindow, {type:THEME_SET, ...this.#current});
     }
+    #showPresets(entry) {
+        const items = [...entry.personal, ...factoryPresets];
+        const selected = items.find(item => item.id === entry.source && matches(item, this.#current))
+            ?? items.find(item => matches(item, this.#current));
+        if (selected) entry.source = selected.id;
+        const options = items.map(item => item.id + ':' + item.name).join('\n');
+        const data = this.#app.data;
+        for (const [field, value] of [['options', options], ['selected', selected?.id ?? null]]) {
+            const path = entry.path + '.preset.' + field;
+            if (data.getItem(path) !== value) data.setItem(path, value);
+        }
+    }
+    #presetAction(entry, action) {
+        if (this.#projecting) return;
+        const path = entry.path + '.preset.';
+        const data = this.#app.data;
+        const items = [...entry.personal, ...factoryPresets];
+        if (action === 'selected') {
+            const selected = items.find(item => item.id === data.getItem(path + 'selected'));
+            if (!selected) return;
+            entry.source = selected.id;
+            this.#loadPreset(selected.values);
+            return;
+        }
+        if (action === 'cancel') {
+            data.setItem(path + 'open', false);
+            return;
+        }
+        if (action === 'edit') {
+            const source = items.find(item => item.id === entry.source);
+            let name = source?.name ?? '';
+            if (source && factoryPresets.includes(source)) {
+                let suffix = 2;
+                while (items.some(item => item.name.toLowerCase() === name.toLowerCase())) name = source.name + ' ' + suffix++;
+            }
+            data.setItem(path + 'draft', name);
+            data.setItem(path + 'error', '');
+            data.setItem(path + 'open', true);
+            return;
+        }
+        if (!data.getItem(path + 'open')) return;
+        const texts = presetErrors[data.getItem(path + 'language')] ?? presetErrors.en;
+        const name = data.getItem(path + 'draft')?.trim();
+        if (!validName(name)) return data.setItem(path + 'error', texts.empty);
+        const id = personalId(name);
+        const personal = readPresets(this.#window, entry.library);
+        if (factoryPresets.some(item => item.name.toLowerCase() === name.toLowerCase()) ||
+            (id !== entry.source && personal.some(item => item.id === id))) {
+            return data.setItem(path + 'error', texts.duplicate);
+        }
+        const updated = [{id, name, values:snapshot(this.#current)}, ...personal.filter(item => item.id !== id)];
+        try {
+            this.#window.localStorage.setItem(entry.library, JSON.stringify(updated.map(({name,values}) => ({name,values}))));
+        } catch (error) {
+            if (!['SecurityError','QuotaExceededError'].includes(error.name)) throw error;
+            return data.setItem(path + 'error', texts.storage);
+        }
+        entry.source = id;
+        for (const index of this.#indexes) if (index.library === entry.library) index.personal = updated;
+        this.#apply(this.#current);
+        if (!this.#framed) this.#save();
+        data.setItem(path + 'open', false);
+    }
+    // Widget defaults use the Data copy channel of the index. Only the owner persists them.
+    #restoreWidgets(key) {
+        try {
+            const saved = JSON.parse(this.#window.localStorage.getItem(key));
+            if (!saved) return;
+            this.#projecting = true;
+            try {
+                for (const [field, options] of Object.entries(widgetSettings)) {
+                    const path = '_gramlot.settings.' + field;
+                    if (options.includes(saved[field]) && this.#app.data.getItem(path) !== saved[field]) {
+                        this.#app.data.setItem(path, saved[field]);
+                    }
+                }
+            } finally { this.#projecting = false; }
+        } catch (error) {
+            if (error.name !== 'SecurityError' && !(error instanceof SyntaxError)) throw error;
+        }
+    }
+    #saveWidgets(key) {
+        if (this.#projecting) return;
+        const values = {};
+        for (const [field, options] of Object.entries(widgetSettings)) {
+            const value = this.#app.data.getItem('_gramlot.settings.' + field);
+            if (options.includes(value)) values[field] = value;
+        }
+        try { this.#window.localStorage.setItem(key, JSON.stringify(values)); }
+        catch (error) { if (!['SecurityError','QuotaExceededError'].includes(error.name)) throw error; }
+    }
     #storage = event => {
+        for (const entry of this.#indexes) if (event.key === entry.key + ':widgets') this.#restoreWidgets(event.key);
+        for (const entry of this.#indexes) if (event.key === entry.library || event.key === entry.library + ':source') {
+            if (event.key === entry.library) entry.personal = readPresets(this.#window, entry.library);
+            else entry.source = event.newValue;
+            this.#projecting = true;
+            try { this.#showPresets(entry); } finally { this.#projecting = false; }
+        }
         if (!event.key || ![...this.#indexes].some(index => index.key === event.key)) return;
         const value = this.#read(event.key);
         if (value) { this.#ownProfiles(); this.#apply(value); }
     };
     #read(key) {
         try {
-            const value = {...focusDefaults, ...JSON.parse(this.#window.localStorage.getItem(key))};
-            // Discard a stale spacing preference independently of the other saved choices.
-            if (!valid('density', value.density)) value.density = defaults.density;
+            const value = {...focusDefaults, ...stylingDefaults, ...JSON.parse(this.#window.localStorage.getItem(key))};
+            // Retiring one profile must not discard the user's other settings.
+            for (const key of ['density', 'appearance', 'palette']) {
+                if ((key === 'density' || Object.hasOwn(value, key)) && !valid(key, value[key])) value[key] = this.#default(key);
+            }
+            for (const name of Object.keys(stylingDefaults)) {
+                if (!valid(name, value[name])) value[name] = stylingDefaults[name];
+            }
             return complete(value) ? value : null;
         } catch (error) { if (error.name !== 'SecurityError' && !(error instanceof SyntaxError)) throw error; return null; }
     }
     #save() {
         try {
             const value = JSON.stringify(this.#current);
-            for (const key of new Set([...this.#indexes].map(index => index.key))) {
+            for (const {key, library, source, personal} of this.#indexes) {
                 this.#window.localStorage.setItem(key, value);
+                if (source && personal.length) this.#window.localStorage.setItem(library + ':source', source);
             }
         }
         catch (error) { if (!['SecurityError','QuotaExceededError'].includes(error.name)) throw error; }
@@ -199,7 +375,10 @@ export class PageTheme {
     mount(path) {
         const group = this.#app.data.getItem(`${path}.themeGroup`);
         const key = 'gramlot.index.theme:' + (group == null ? this.#window.location.pathname : `group:${group}`);
-        const entry = {path, key};
+        const library = key + ':presets';
+        const entry = {path, key, library, personal:readPresets(this.#window, library)};
+        try { entry.source = this.#window.localStorage.getItem(library + ':source'); }
+        catch (error) { if (error.name !== 'SecurityError') throw error; }
         this.#indexes.add(entry);
         const initial = {};
         for (const key of keys) {
@@ -215,6 +394,20 @@ export class PageTheme {
                 if (!this.#projecting) this.#change(key, this.#app.data.getItem(`${path}.${key}`));
             }},
         }));
+        if (!this.#framed) {
+            const widgetKey = key + ':widgets';
+            this.#restoreWidgets(widgetKey);
+            for (const path of ['_gramlot.settings.lbl_position','_gramlot.settings.widgets']) {
+                registrations.push(this.#app.src.binding.router.register({
+                    path, recipient:{receive:() => this.#saveWidgets(widgetKey)},
+                }));
+            }
+        }
+        for (const action of ['selected','edit','cancel','save']) {
+            registrations.push(this.#app.src.binding.router.register({
+                path:path + '.preset.' + action, recipient:{receive:() => this.#presetAction(entry, action)},
+            }));
+        }
         return () => {
             for (const registration of registrations) registration.close();
             this.#indexes.delete(entry);
@@ -225,7 +418,10 @@ export class PageTheme {
         this.#window.removeEventListener('storage', this.#storage);
         this.#styleObserver?.disconnect();
         this.#baseSheet?.remove();
-        this.#style?.remove();
+        if (this.#style) {
+            this.#style.remove();
+            this.#document.dispatchEvent(new this.#window.Event('index:theme-applied'));
+        }
         for (const link of this.#suspended.keys()) this.#restoreLink(link);
         if (this.#current) {
             applyFocusRing(this.#document.documentElement, focusDefaults);

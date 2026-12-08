@@ -312,7 +312,8 @@ test('tool starts with one empty selected root and its properties open', async t
     assert.equal(f.app.data.getItem('visualEditor.catalogueOpen'), false);
     assert.equal(f.window.document.querySelectorAll('#visual-editor-frame gramlot-button img').length, 0);
     for (const button of f.window.document.querySelectorAll('#visual-editor-frame [slot="top"] gramlot-button')) {
-        assert.match(button.querySelector('.visual-tool-icon').style.maskImage, /data:image\/svg\+xml,/);
+        const icon = button.shadowRoot.querySelector('[iconslot].standard-icon img');
+        assert.match(icon.getAttribute('src'), /^data:image\/svg\+xml;base64,/);
     }
 });
 
@@ -947,22 +948,22 @@ test('appearance rail applies canonical themes without changing page Source, sel
     document.querySelector('.visual-editor-rail gramlot-button[aria-label="Appearance"]').shadowRoot.querySelector('button').click();
     await tick();
     assert.equal(f.node.GET('.appearanceOpen'),true);
-    assert.equal(f.node.GET('.appearanceProfile'), 'compact');
+    assert.equal(f.node.GET('.appearanceProfile'), 'tonal');
     assert.equal(f.node.GET('.appearanceDensity'), 0);
-    assert.equal(f.node.GET('.appearancePalette'), 'joanna');
+    assert.equal(f.node.GET('.appearancePalette'), 'default');
     const fields = ['Profile','Density','Palette','Mode'].map(name =>
         f.node.value.getNodeByAttr('value', '^.appearance' + name));
     assert.deepEqual(fields.map(field => field.getAttr('lbl')), ['Theme','Density','Palette','Mode']);
     assert.equal(fields[1].nodeTag, 'horizontalSlider');
     assert.deepEqual(['min','max','step','live'].map(key => fields[1].getAttr(key)), [-4,4,1,true]);
-    assert.match(fields[2].getAttr('values'), /^default:Theme default,/);
+    assert.equal(fields[2].getAttr('values'), 'default:Blue,indigo:Indigo,purple:Purple,green:Green,teal:Teal,orange:Orange,red:Red,neutral:Neutral');
     for (const density of ['0','base',-5,5,1.5,true]) {
         assert.throws(() => f.call('applyEditorAppearance', {profile:'base', density, palette:'default', mode:'light'}),
             /declared theme, density/);
     }
     for (const [profile,density,palette,mode] of [
-        ['compact',0,'joanna','dark'], ['compact',4,'joanna','dark'], ['compact',-4,'joanna','dark'],
-        ['mimi',2,'mimi','light'], ['mela',-1,'default','dark'], ['joanna',1,'compact','light'],
+        ['tonal',0,'purple','dark'], ['tonal',4,'purple','dark'], ['tonal',-4,'purple','dark'],
+        ['base',2,'teal','light'], ['elevated',-1,'default','dark'], ['outlined',1,'indigo','light'],
         ['base',0,'default','light']
     ]) {
         f.node.SET('.appearanceProfile',profile); f.node.SET('.appearanceDensity',density);

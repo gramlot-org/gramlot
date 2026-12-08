@@ -121,7 +121,7 @@ def test_start_values_settings_and_controllers():
         ("frame_0", "One", True), ("frame_1", "Two", True)]
     funcs = {node.attr["func"] for node in every if node.attr.get("func")}
     assert funcs == {"gramlot.frameManager.mount", "gramlot.frameManager.frameSelected",
-                     "gramlot.frameManager.framesClass", "gramlot_index.indexDensityScale"}
+                     "gramlot.frameManager.framesClass"}
 
 
 def test_show_tabs_of_the_class_is_the_start_value():

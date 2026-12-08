@@ -25,6 +25,10 @@ of a menu.
 | Vertical toolbar | `frame.left.menu(presentation="bar", orientation="vertical")` | First level is a vertical rail |
 | Classic named menu bar | Add captioned menulines, each with `.menu()` | File, Edit, View open their hierarchies |
 
+Press Tab or Shift+Tab to reach a bar. Use the arrow keys to move between
+commands and Enter to activate one. Escape closes an open menu and returns
+focus to its trigger. Selection remains visible when the focus moves away.
+
 The opening modifiers are separate from the activation modifiers carried in a
 command message. The same command definition can appear in several presentations;
 each occurrence has its own Source node and sender identity.

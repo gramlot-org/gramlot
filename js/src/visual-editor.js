@@ -585,9 +585,9 @@ export class VisualEditorLogic {
     initializeEditorAppearance(node) {
         const editor = visualEditorScope(node);
         const document = node.rootBuilder.binding.renderer.destination.ownerDocument;
-        editor.SET('.appearanceProfile', 'compact');
+        editor.SET('.appearanceProfile', 'tonal');
         editor.SET('.appearanceDensity', 0);
-        editor.SET('.appearancePalette', 'joanna');
+        editor.SET('.appearancePalette', 'default');
         editor.SET('.appearanceMode', document.documentElement.getAttribute('data-theme') || 'dark');
     }
     applyEditorAppearance(node, {profile, density, palette, mode}) {
@@ -772,7 +772,7 @@ export class VisualEditorLogic {
         heading.span('Attribute', {class:'visual-editor-attribute-name'});
         const headingValue = heading.div({class:'visual-editor-attribute-value'});
         headingValue.span('Value');
-        headingValue.button('+', {action:'beginAttribute', editingPath:path,
+        headingValue.button({icon:'new', action:'beginAttribute', editingPath:path,
             'aria-label':scope === 'styles' ? 'Add style attribute' : 'Add attribute', title:'Add attribute', class:'visual-editor-attribute-command'});
         for (const row of node.GET('.properties.attributeRows').getNodes()) {
             const name = row.value.getItem('name'), type = row.value.getItem('type'), key = row.label;
@@ -783,7 +783,7 @@ export class VisualEditorLogic {
             const cell = line.div({class:'visual-editor-attribute-value'});
             cell.input({value:`^${base}.attributeRows.${key}.text`, disabled:!editable,
                 'aria-label':`${name} attribute value`, title:editable ? type : 'Non-scalar values are read-only'});
-            cell.button('×', {action:'removeAttribute', attributeRow:key, editingPath:path, disabled:!editable,
+            cell.button({icon:'delete', action:'removeAttribute', attributeRow:key, editingPath:path, disabled:!editable,
                 'aria-label':`Remove ${name} attribute`, title:`Remove ${name}`, class:'visual-editor-attribute-command'});
             // Both tabs bind the same row; one controller owns each write.
             if (editable && scope === 'attributes') line.dataController({func:'changeAttribute', value:`^${base}.attributeRows.${key}.text`,
@@ -797,8 +797,8 @@ export class VisualEditorLogic {
         valueCell.input({value:`^${base}.attributeDraft.text`, live:true, 'aria-label':'New attribute value', placeholder:'Value'});
         const types = valueCell.select({value:`^${base}.attributeDraft.type`, 'aria-label':'New attribute type'});
         for (const type of editorTypes) types.option(type, {value:type});
-        valueCell.button('✓', {action:'addAttribute', editingPath:path, 'aria-label':'Apply new attribute', title:'Apply (Enter)', class:'visual-editor-attribute-command'});
-        valueCell.button('×', {action:'cancelAttribute', 'aria-label':'Cancel new attribute', title:'Cancel (Escape)', class:'visual-editor-attribute-command'});
+        valueCell.button({icon:'confirm', action:'addAttribute', editingPath:path, 'aria-label':'Apply new attribute', title:'Apply (Enter)', class:'visual-editor-attribute-command'});
+        valueCell.button({icon:'cancel', action:'cancelAttribute', 'aria-label':'Cancel new attribute', title:'Cancel (Escape)', class:'visual-editor-attribute-command'});
     }
     beginAttribute(node, {editingPath}) {
         const editor = visualEditorScope(node);

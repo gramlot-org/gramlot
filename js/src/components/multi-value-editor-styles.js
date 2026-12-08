@@ -13,7 +13,7 @@ export const propertyStyles = {
     control:field,
     remove:action,
     add:{...line, grid_template_columns:'minmax(0, 1.5fr) minmax(0, 1fr) auto',
-        margin_top:'0.625rem', padding_top:'0.625rem', border_top:'1px solid var(--gramlot-border, ButtonBorder)'},
+        margin_top:'0.625rem', padding_top:'0.625rem', border_top:'var(--gramlot-border-width,1px) solid var(--gramlot-border, ButtonBorder)'},
     newName:field,
     newType:field,
     insert:action

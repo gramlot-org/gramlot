@@ -176,8 +176,9 @@ test('The label position of the page (_gramlot.settings.lbl_position) is the def
     const app=new Gramlot({document:window.document,transport:false,collections:[inputs,layout]});
     const builder=new GramlotBuilder(null,{collections:[inputs,layout]});
     builder.root.input({id:'plain',lbl:'Plain'});
-    builder.root.input({id:'own',lbl:'Own',lbl_position:'TR'});
-    builder.root.formlet({id:'form',lbl_position:'BL'}).textbox({id:'grouped',lbl:'Grouped'});
+    builder.root.input({id:'own',lbl:'Own',lbl_position:'TR',box_border:'2px solid red'});
+    builder.root.textbox({id:'unlabeled'});
+    builder.root.formlet({id:'form',lbl_position:'BL',box_background:'ivory'}).textbox({id:'grouped',lbl:'Grouped'});
     app.src.startSource(builder.toTytx());scheduling.flush();
     const position=id=>window.document.getElementById(id).closest('.gramlot-labelbox').dataset.position;
     const positions=()=>['plain','own','grouped'].map(position);
@@ -188,8 +189,25 @@ test('The label position of the page (_gramlot.settings.lbl_position) is the def
     assert.deepEqual(positions(),['L','TR','BL']);
     app.data.setItem('_gramlot.settings.lbl_position','R');
     assert.deepEqual(positions(),['R','TR','BL']);
+    const box = id => window.document.getElementById(id).closest('.gramlot-labelbox');
+    const original = window.document.getElementById('plain');
+    for (const [key,value] of Object.entries({variant:'card',border:'primary',background:'secondary',shadow:'3',radius:'medium',color:'primary'})) {
+        app.data.setItem('_gramlot.settings.widgets.' + key,value);
+    }
+    assert.equal(box('plain').dataset.variant,'card');
+    // Inspect the projected styles here. The browser test checks CSS variable resolution.
+    const style = id => box(id).labelbox.previous.box.style;
+    assert.match(style('plain'),/box-shadow:\s*var\(--gramlot-sys-elevation-shadow-3\)/);
+    assert.match(style('plain'),/border-radius:\s*var\(--md-sys-shape-corner-medium\)/);
+    assert.match(style('own'),/border:\s*2px solid red/);
+    assert.match(style('grouped'),/background:\s*ivory/);
+    assert.equal(box('unlabeled').dataset.variant,undefined);
+    assert.deepEqual(positions(),['R','TR','BL']);
+    assert.equal(window.document.getElementById('plain'),original);
     // The whole branch changes, as when the parent page sends its settings.
     app.data.popNode('_gramlot.settings');
+    assert.equal(box('plain').dataset.variant,undefined);
+    assert.equal(box('plain').style.boxShadow,'');
     assert.deepEqual(positions(),['TL','TR','BL']);
     app.dispose();window.close();
 });

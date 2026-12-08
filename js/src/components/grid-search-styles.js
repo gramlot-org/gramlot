@@ -7,17 +7,16 @@ export const gridSearchStyles = searchFieldStyles + `
 .control-box{position:relative}
 .search-entry:has(.info:not([hidden])) .clear{inset-inline-end:calc(max(24px,var(--gramlot-touch-target,0px)) + 1px)}
 .search-entry:has(.info:not([hidden])) input:is(#control,[role=searchbox]){padding-inline-end:calc(2 * max(24px,var(--gramlot-touch-target,0px)) + 4px)}
-.info{opacity:.7}
-input:disabled{opacity:.5}
+input:disabled{opacity:var(--md-sys-state-disabled-state-layer-opacity,.38)}
 .error{position:absolute;inset-block-start:calc(100% + .35rem);inset-inline:0;z-index:1;
-    border:1px solid var(--gramlot-border,GrayText);border-radius:var(--gramlot-radius,.5rem);
-    background:var(--gramlot-field-background,Canvas);color:var(--gramlot-error,Mark);
-    font-size:.85em;padding:.5rem .75rem;box-shadow:var(--gramlot-shadow,0 2px 5px #0002)}
+    border:var(--gramlot-border-width,1px) solid var(--gramlot-border,GrayText);border-radius:var(--gramlot-radius,.5rem);
+    background:var(--gramlot-error-background,var(--md-sys-color-error-container,Canvas));color:var(--md-sys-color-on-error-container,CanvasText);
+    font-size:var(--md-sys-typescale-label-medium-size,12px);padding:.5rem .75rem;box-shadow:var(--gramlot-shadow,var(--gramlot-sys-elevation-shadow-2,none))}
 .error:empty{display:none}
 .search-help{position:fixed;inset:auto;margin:0;inline-size:19rem;max-inline-size:calc(100vw - 1rem);
     max-block-size:var(--gramlot-popup-available-height,80vh);overflow:auto;padding:1rem;
-    border:1px solid var(--gramlot-border,GrayText);border-radius:var(--gramlot-radius-lg,.75rem);
+    border:var(--gramlot-border-width,1px) solid var(--gramlot-border,GrayText);border-radius:var(--gramlot-radius-lg,.75rem);
     background:var(--gramlot-surface,Canvas);color:var(--gramlot-ink,CanvasText);
-    box-shadow:var(--gramlot-shadow,0 3px 12px #0002);font:inherit;font-size:inherit;line-height:1.5}
+    box-shadow:var(--gramlot-shadow,var(--gramlot-sys-elevation-shadow-2,none));font:inherit;font-size:inherit;line-height:1.5}
 .search-help p{margin:.6rem 0 0}.search-help p:last-child{color:var(--gramlot-text-secondary,GrayText)}
 `;

@@ -62,6 +62,25 @@ function fixture(t, {collection = tree, tag = 'tree', two = false, attrs = {}, l
         row: path => [...host.shadowRoot.querySelectorAll('[role=treeitem]')].find(row => row.dataset.path === path)};
 }
 
+test('Tree selection persists after focus leaves and keeps the configured keyboard outline independent', async t => {
+    const f = fixture(t);
+    const css = [...f.host.shadowRoot.querySelectorAll('style')].map(style => style.textContent).join('');
+    const selection = /\[role=treeitem\]\[aria-selected=true\]>\.row\{([^}]+)\}/.exec(css)[1];
+    assert.match(selection, /--gramlot-tree-selected-background,.*--md-sys-color-secondary-container/);
+    assert.match(selection, /--gramlot-tree-selected-color,.*--md-sys-color-on-secondary-container/);
+    assert.doesNotMatch(selection, /box-shadow|outline/);
+    assert.match(css, /:host\(:focus-within\) \[aria-selected=true\]>\.row\{box-shadow:.*--md-sys-color-primary/);
+    assert.match(css, /:focus-visible>\.row\{outline:var\(--gramlot-focus-outline,none\)/);
+    assert.match(css, /@media\(forced-colors:active\)[^}]+background:Highlight;color:HighlightText/);
+    await tick();
+    f.app.data.setItem('model.selection', 'other');
+    await settle();
+    const row = f.row('other');
+    row.focus();
+    row.blur();
+    assert.equal(row.getAttribute('aria-selected'), 'true');
+});
+
 test('row action presentation follows the focused row and reactive state', async t => {
     class Logic {
         presentation(node, {item, state}) {

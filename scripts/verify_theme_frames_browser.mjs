@@ -96,21 +96,111 @@ try {
                 await page.waitForFunction(() => window.app?.state === 'started');
                 const owned = await childFrame(page, 'owned');
                 await checkRing(page, owned, engine, 'none', null);
+                await page.getByRole('tab',{name:'Styling'}).click();
+                assert.equal(await page.locator('.gramlot-styling input[type=range]').count(),8);
+                await page.getByRole('tab',{name:'Widgets'}).click();
+                const preview = page.locator('#frame-widget-preview');
+                const boxState = () => preview.evaluate(field => {
+                    const box = field.closest('.gramlot-labelbox');
+                    return [box.dataset.position,box.dataset.variant ?? null,box.style.boxShadow,box.style.borderRadius];
+                });
+                await choose(page,'widget-position','Top center');
+                await choose(page,'widget-variant','Card');
+                await choose(page,'widget-shadow','Level 3');
+                await page.getByText('Rounded',{exact:true}).waitFor();
+                await choose(page,'widget-radius','Extra large');
+                assert.equal((await boxState())[3],'var(--md-sys-shape-corner-extra-large)');
+                await choose(page,'widget-radius','Medium');
+                assert.deepEqual(await boxState(),['TC','card','var(--gramlot-sys-elevation-shadow-3)','var(--md-sys-shape-corner-medium)']);
+                assert.equal(await page.locator('#frame-widget-position').evaluate(el => el.closest('.gramlot-labelbox').dataset.variant),undefined);
+                await page.getByRole('button',{name:'Reset widgets'}).click();
+                assert.deepEqual(await boxState(),['TL',null,'','']);
+                await page.getByRole('tab',{name:'Styling'}).click();
                 const slider = page.locator('#frame-density input[type=range]');
-                await checkDensity(page,owned,0,'20px');
+                await checkDensity(page,owned,0,'23px');
+                const range = name => page.locator('#frame-' + name + ' input[type=range]');
+                const picker = page.locator('#frame-preset input');
+                const command = name => page.getByRole('button',{name,exact:true});
+                const draft = page.locator('#frame-preset-name input');
+                await choose(page, 'preset', 'Pillow');
+                await checkDensity(page, owned, 4, '27px');
+                await command('Save preset').click();
+                assert.equal(await draft.inputValue(), 'Pillow 2');
+                await draft.fill('Pillow');
+                await command('Save').click();
+                await page.getByText('This name is taken. Choose a different name.').waitFor();
+                await draft.fill('My copy, v1');
+                await command('Save').click();
+                await draft.waitFor({state:'hidden'});
+                assert.equal(await picker.inputValue(), 'My copy, v1');
+                await slider.press('Home');
+                await command('Save preset').click();
+                assert.equal(await draft.inputValue(), 'My copy, v1');
+                await draft.fill('Derivative');
+                await command('Save').click();
+                await draft.waitFor({state:'hidden'});
+                await choose(page,'preset','My copy, v1');
+                await checkDensity(page,owned,4,'27px');
+                await choose(page,'preset','Derivative');
+                await checkDensity(page,owned,-4,'19px');
+                await slider.press('ArrowRight');
+                await command('Save preset').click();
+                await command('Save').click();
+                await draft.waitFor({state:'hidden'});
+                await choose(page,'preset','Flat');
+                await choose(page,'preset','Derivative');
+                await checkDensity(page,owned,-3,'20px');
+                await command('Save preset').click();
+                await draft.fill('Not saved');
+                await command('Cancel').click();
+                await draft.waitFor({state:'hidden'});
+                await choose(page,'preset','Standard');
+                await checkDensity(page,owned,0,'23px');
+                const borders = range('borders');
+                assert.equal(await borders.inputValue(), '2');
+                await borders.press('Home');
+                for (const [step,width] of ['0px','0.5px','1px','2px','3px'].entries()) {
+                    if (step) await borders.press('ArrowRight');
+                    await owned.waitForFunction(width => getComputedStyle(document.documentElement)
+                        .getPropertyValue('--gramlot-border-width').trim() === width, width, {timeout:5000});
+                }
+                await page.locator('#frame-borders input[type=range]').dblclick();
+                assert.equal(await borders.inputValue(), '2');
+                await borders.press('Home');
+                for (const key of ['weight','roundness','elevation','contrast','saturation','transparency']) {
+                    await range(key).press(key === 'transparency' ? 'End' : 'Home');
+                }
+                await owned.waitForFunction(() => {
+                    const css = getComputedStyle(document.documentElement);
+                    return css.getPropertyValue('--md-sys-elevation-level3').trim() === '0px' &&
+                        css.getPropertyValue('--md-sys-color-primary').trim() === '#5e5e5e' &&
+                        css.getPropertyValue('--md-comp-dialog-container-color').includes('84%');
+                });
+                assert.deepEqual(await owned.evaluate(() => {
+                    const css = getComputedStyle(document.documentElement);
+                    return ['--md-sys-typescale-body-medium-weight','--md-sys-shape-corner-extra-small',
+                        '--md-sys-shape-corner-full'].map(role => css.getPropertyValue(role).trim())
+                        .concat(css.getPropertyValue('--gramlot-comp-icon-image-settings').includes('data:image/svg+xml'));
+                }), ['200','0px','9999px',true]);
+                await slider.press('End');
+                await page.getByRole('button',{name:'Reset all'}).click();
+                assert.equal(await borders.inputValue(), '2');
+                await checkDensity(page,owned,0,'23px');
+                await owned.waitForFunction(() => !getComputedStyle(document.documentElement)
+                    .getPropertyValue('--gramlot-comp-icon-image-settings'));
                 await slider.press('Home');
                 for (let value = -4; value <= 4; value++) {
                     if (value !== -4) await slider.press('ArrowRight');
-                    await checkDensity(page,owned,value,(20 + value) + 'px');
+                    await checkDensity(page,owned,value,(23 + value) + 'px');
                 }
-                const box = await slider.boundingBox();
-                await slider.dblclick({position:{x:box.width - 8,y:box.height / 2}});
-                await checkDensity(page,owned,0,'20px');
+                await page.locator('#frame-density input[type=range]').dblclick();
+                await checkDensity(page,owned,0,'23px');
                 await slider.press('ArrowRight');
                 await slider.press('ArrowRight');
-                await checkDensity(page,owned,2,'22px');
+                await checkDensity(page,owned,2,'25px');
                 assert.deepEqual(await page.evaluate(() => ['appearance','palette','theme'].map(key =>
                     app.data.getItem('project.' + key))),['base','default','auto']);
+                await page.getByRole('tab',{name:'General'}).click();
                 const width = page.locator('#frame-outline-width input');
                 assert.ok(await width.isHidden());
                 await choose(page, 'focusRing', 'Standard');
@@ -118,7 +208,7 @@ try {
                     await page.evaluate(value => app.data.setItem('project.theme', value), value);
                     await owned.waitForFunction(value => document.documentElement.getAttribute('data-theme') === value, value);
                     await checkRing(page, owned, engine, 'standard', ['2px', 'solid', '1px',
-                        value === 'dark' ? 'rgb(145, 173, 244)' : 'rgb(69, 107, 196)']);
+                        value === 'dark' ? 'rgb(164, 201, 255)' : 'rgb(0, 95, 172)']);
                 }
                 if (kind === 'http') {
                     const foreign = await childFrame(page, 'foreign');
@@ -126,12 +216,12 @@ try {
                     await owned.waitForFunction(() => document.documentElement.getAttribute('data-theme') === 'dark');
                     assert.equal(await theme(foreign), null);
                     assert.equal(await foreign.evaluate(() =>
-                        getComputedStyle(document.documentElement).getPropertyValue('--gramlot-field-height').trim()),'20px');
+                        getComputedStyle(document.documentElement).getPropertyValue('--gramlot-field-height').trim()),'23px');
                     assert.equal(await foreign.evaluate(() => document.documentElement.classList.contains('gramlot-focus-ring')), false);
                     await choose(page, 'focusRing', 'Thin');
-                    await checkRing(page, owned, engine, 'thin', ['1px', 'solid', '1px', 'rgb(145, 173, 244)']);
+                    await checkRing(page, owned, engine, 'thin', ['1px', 'solid', '1px', 'rgb(164, 201, 255)']);
                     await choose(page, 'focusRing', 'Dashed');
-                    await checkRing(page, owned, engine, 'dashed', ['1px', 'dashed', '1px', 'rgb(145, 173, 244)']);
+                    await checkRing(page, owned, engine, 'dashed', ['1px', 'dashed', '1px', 'rgb(164, 201, 255)']);
                     await choose(page, 'focusRing', 'Custom');
                     await width.waitFor();
                     await width.fill('3');
@@ -151,7 +241,7 @@ try {
                     await width.waitFor();
                     const restored = await childFrame(page, 'owned');
                     await checkRing(page, restored, engine, 'custom', custom);
-                    await checkDensity(page,restored,2,'22px');
+                    await checkDensity(page,restored,2,'25px');
                     await choose(page, 'focusRing', 'None');
                     assert.ok(await width.isHidden());
                     await checkRing(page, restored, engine, 'none', null);

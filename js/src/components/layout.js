@@ -33,7 +33,7 @@ export const Formlet = defineComponent({
             super();
             const style = this.ownerDocument.createElement('style');
             style.textContent = `.control-box{display:grid;gap:inherit;align-items:start}
-                :host{gap:var(--gramlot-formlet-gap,8px 16px)}`;
+                :host{gap:var(--gramlot-formlet-gap,var(--gramlot-space-2,8px) var(--gramlot-space-4,16px))}`;
             this.shadowRoot.append(style);
             this.#labels = new FormletLabels(this);
         }
@@ -72,19 +72,24 @@ export const GroupBox = defineComponent({
             this.control.setAttribute('role', 'group');
             const doc = this.ownerDocument;
             const style = doc.createElement('style');
-            style.textContent = `.gramlot-group-labelbox{gap:0;border:1px solid var(--gramlot-border-control,#aaa);border-radius:var(--gramlot-radius-sm,4px)}
-                .gramlot-group-labelbox>.label-box{display:flex;align-items:center;gap:.4em;padding:var(--gramlot-group-header-padding,.35em .65em);background:var(--gramlot-surface-subtle,#eef1f5)}
+            style.textContent = `.gramlot-group-labelbox{gap:0;border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,var(--md-sys-color-outline,ButtonBorder));border-radius:var(--gramlot-radius-sm,4px)}
+                .gramlot-group-labelbox>.label-box{display:flex;align-items:center;gap:.4em;padding:var(--gramlot-group-header-padding,.35em .65em);background:var(--gramlot-surface-subtle,var(--md-sys-color-surface-container,Canvas));color:var(--gramlot-label-color,var(--md-sys-color-on-surface,CanvasText))}
                 .gramlot-group-labelbox>.label-box[hidden]{display:none}.gramlot-group-labelbox>.label-box label{flex:1;min-width:0}
                 .gramlot-group-labelbox>.control-box{padding:var(--gramlot-group-padding,.65em)}.gramlot-group-labelbox[data-variant=underline]{border:0}
-                .gramlot-group-labelbox[data-variant=underline]>.label-box{background:transparent;border-bottom:1px solid var(--gramlot-border-control,#aaa)}
+                .gramlot-group-labelbox[data-variant=underline]>.label-box{background:transparent;border-bottom:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,var(--md-sys-color-outline,ButtonBorder))}
                 .gramlot-group-labelbox>.label-box>.actions{display:flex;align-items:center}.gramlot-group-labelbox>.label-box>.actions[hidden]{display:none}
                 .gramlot-group-labelbox>.label-box>.actions button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:var(--gramlot-radius-sm,4px);background:transparent;
                     padding:var(--gramlot-group-action-padding,.2em .4em);min-width:var(--gramlot-touch-target,var(--gramlot-group-action-size,24px));min-height:var(--gramlot-touch-target,var(--gramlot-group-action-size,24px))}
-                .gramlot-group-labelbox>.label-box>.actions button:hover{background:var(--gramlot-field-readonly-background,#ddd)}.gramlot-group-labelbox>.label-box>.actions button:disabled{opacity:.5}
+                .gramlot-group-labelbox>.label-box>.actions button:hover{background:color-mix(in srgb,currentColor calc(100% * var(--md-sys-state-hover-state-layer-opacity,.08)),transparent)}.gramlot-group-labelbox>.label-box>.actions button:disabled{opacity:var(--md-sys-state-disabled-state-layer-opacity,.38)}
                 .gramlot-group-labelbox>.label-box>.actions button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,0px)}
-                .gramlot-group-labelbox>.copy-menu{max-width:var(--gramlot-popup-available-width,100vw);position:fixed;inset:auto;margin:0;padding:var(--gramlot-popup-padding,4px);max-height:var(--gramlot-popup-available-height,100vh);overflow:auto;border:1px solid var(--gramlot-border-control,#aaa);
-                    background:var(--gramlot-field-background,Canvas);color:var(--gramlot-ink,CanvasText);border-radius:var(--gramlot-radius-sm,4px)}
-                .gramlot-group-labelbox>.copy-menu button{display:block;width:100%;text-align:left}
+                .gramlot-group-labelbox>.copy-menu{max-width:var(--gramlot-popup-available-width,100vw);position:fixed;inset:auto;margin:0;padding:var(--gramlot-popup-padding,4px);max-height:var(--gramlot-popup-available-height,100vh);overflow:auto;border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,var(--md-sys-color-outline,ButtonBorder));
+                    background:var(--md-comp-menu-container-color,var(--md-sys-color-surface-container,Canvas));color:var(--md-sys-color-on-surface,CanvasText);
+                    border-radius:var(--md-sys-shape-corner-extra-small,4px);box-shadow:var(--gramlot-sys-elevation-shadow-2)}
+                .gramlot-group-labelbox>.copy-menu button{display:block;width:100%;text-align:left;min-height:var(--gramlot-touch-target,24px);
+                    border:0;border-radius:var(--md-sys-shape-corner-extra-small,4px);background:transparent;color:inherit;font:inherit;cursor:pointer}
+                .gramlot-group-labelbox>.copy-menu button:hover{background:color-mix(in srgb,currentColor calc(100% * var(--md-sys-state-hover-state-layer-opacity,.08)),transparent)}
+                .gramlot-group-labelbox>.copy-menu button:focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
+                .gramlot-group-labelbox :is(.copy-menu,.actions) button:active{background:color-mix(in srgb,currentColor calc(100% * var(--md-sys-state-pressed-state-layer-opacity,.10)),transparent)}
                 .gramlot-group-labelbox>.label-box>.actions>.status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}`;
             this.actions = doc.createElement('span'); this.actions.className = 'actions';
             this.copyButton = doc.createElement('button'); this.copyButton.type = 'button';

@@ -19,16 +19,17 @@ export class CalendarView {
         const doc = container.ownerDocument;
         const style = doc.createElement('style');
         style.textContent = `.calendar{width:var(--gramlot-calendar-width,18em);max-width:100%;font:inherit;color:inherit}
-            .calendar button{min-height:var(--gramlot-touch-target,0px);font:inherit;color:inherit;border:1px solid transparent;border-radius:3px;background:transparent;cursor:pointer;padding:.25em}
+            .calendar button{min-height:var(--gramlot-touch-target,0px);min-width:var(--gramlot-touch-target,0px);font:inherit;color:inherit;border:1px solid transparent;border-radius:var(--md-sys-shape-corner-full,999px);background:transparent;cursor:pointer;padding:.25em}
             .calendar button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
-            .calendar button:disabled{opacity:.5;cursor:default}
+            .calendar button:disabled{opacity:var(--md-sys-state-disabled-state-layer-opacity,.38);cursor:default}
             .calendar-header,.calendar-footer{display:flex;align-items:center;justify-content:space-between;gap:.4em}
-            .calendar-month{font-weight:600;text-align:center}
+            .calendar-month{font-weight:var(--md-sys-typescale-emphasized-label-medium-weight,600);text-align:center}
             .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:.4em 0}
-            .calendar-weekday{text-align:center;font-size:.85em;color:var(--gramlot-text-secondary,#64748b)}
-            .calendar button[aria-pressed=true]{background:var(--gramlot-brand-blue,#4369c5);color:white}
-            .calendar button[data-today=true]{border-color:var(--gramlot-brand-blue,#4369c5)}
-            .calendar button:hover:not(:disabled){background:var(--gramlot-selected,#e5ebf7);color:var(--gramlot-ink,#203047)}`;
+            .calendar-weekday{text-align:center;font-size:var(--md-sys-typescale-label-small-size,11px);color:var(--gramlot-text-secondary,var(--md-sys-color-on-surface-variant,GrayText))}
+            .calendar button[aria-pressed=true]{background:var(--md-sys-color-primary,Highlight);color:var(--md-sys-color-on-primary,HighlightText)}
+            .calendar button[data-today=true]{border-color:var(--md-sys-color-primary,Highlight)}
+            .calendar button:hover:not(:disabled,[aria-pressed=true]){background:color-mix(in srgb,currentColor calc(100% * var(--md-sys-state-hover-state-layer-opacity,.08)),transparent)}
+            @media(forced-colors:active){.calendar button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}}`;
         container.classList.add('calendar');
         this.header = doc.createElement('div'); this.header.className = 'calendar-header';
         this.month = doc.createElement('span'); this.month.className = 'calendar-month'; this.month.setAttribute('aria-live', 'polite');

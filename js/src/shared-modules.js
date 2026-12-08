@@ -33,6 +33,8 @@ import * as collectionFilter from './stores/collection-filter.js';
 import * as idSet from './stores/id-set.js';
 import * as bagCollectionStore from './stores/bag-collection-store.js';
 import * as bagCollectionView from './stores/bag-collection-view.js';
+import * as theme from './theme.js';
+import * as buttonStyles from './components/button-styles.js';
 import * as bases from './components/bases.js';
 import * as choices from './components/choices.js';
 import * as container from './components/container.js';
@@ -79,6 +81,8 @@ export const sharedModules = Object.freeze({
     './stores/id-set.js': idSet,
     './stores/bag-collection-store.js': bagCollectionStore,
     './stores/bag-collection-view.js': bagCollectionView,
+    './theme.js': theme,
+    './components/button-styles.js': buttonStyles,
     './components/bases.js': bases,
     './components/choices.js': choices,
     './components/container.js': container,

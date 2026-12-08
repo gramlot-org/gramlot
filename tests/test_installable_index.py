@@ -218,13 +218,14 @@ def test_index_texts_follow_the_language_of_the_page_locale():
     assert attr("index-navigation-search")["placeholder"] == "Cerca"
     assert attr("index-rail")["aria_label"] == "Strumenti dell'applicazione"
     assert attr("index-settings")["title"] == "Impostazioni"
-    assert attr("index-appearance")["lbl"] == "Tema"
+    assert attr("index-appearance")["lbl"] == "Stile di base"
+    assert [attr("index-borders")[key] for key in ("lbl", "min", "max", "value")] == ["Bordi", 0, 4, "^.styling.borders"]
     assert attr("index-density")["lbl"] == "Densità"
     assert attr("index-density")["value"] == "^.density"
     assert [attr("index-density")[key] for key in ("min", "max", "step", "live")] == [-4, 4, 1, True]
-    assert attr("index-density")["connect_ondblclick"] == 'gramlot_index.indexResetDensity'
+    assert attr("index-density")["connect_ondblclick"] == 'gramlot_index.indexResetSlider'
     assert attr("index-palette")["lbl"] == "Palette"
-    assert attr("index-palette")["values"].split(",")[0] == "default:Predefiniti del tema"
+    assert attr("index-palette")["values"] == "default:Blu,indigo:Indaco,purple:Viola,green:Verde,teal:Petrolio,orange:Arancio,red:Rosso,neutral:Neutro"
     assert attr("index-theme")["lbl"] == "Modalità"
     assert attr("index-focusRing")["lbl"] == "Contorno focus"
     assert attr("index-focusRing")["value"] == "^.focusRing"

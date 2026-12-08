@@ -76,7 +76,9 @@ function resources(app) {
             caption:Object.hasOwn(labels, key) ? labels[key] : key, description, resource:key
         }])), {caption, description});
     }
-    branch('appearances','Theme','Typography and visual treatment.', () => Object.keys(appearanceStyles));
+    branch('appearances','Theme','Material surfaces and controls.', () => Object.keys(appearanceStyles), {
+        base:'Filled', tonal:'Tonal', outlined:'Outlined', elevated:'Elevated'
+    });
     const density = {caption:'Density', description:'Control height and spacing.'};
     store.setItem('densities', new CatalogBranch(() => Object.keys(densityStyles).map(key => {
         const level = Number(key);
@@ -84,11 +86,12 @@ function resources(app) {
         return [key, {caption, description:density.description, resource:level}];
     }), ([,a],[,b]) => a.resource - b.resource), density);
     branch('palettes','Palette','Colors shared by all themes.', () => Object.keys(paletteStyles), {
-        default:'Theme default', compact:'Blue & slate', mimi:'Sage & green', joanna:'Warm gray & blue'
+        default:'Blue', indigo:'Indigo', purple:'Purple', green:'Green',
+        teal:'Teal', orange:'Orange', red:'Red', neutral:'Neutral'
     });
     branch('themes','Mode','Color mode for the page.', () => [...THEMES]);
     branch('styles','Styles','Semantic CSS properties inherited by the catalog.',
-        () => [...new Set(themeTokens.match(/--gramlot-[\w-]+(?=\s*:)/g))]);
+        () => [...new Set(themeTokens.match(/--(?:gramlot|md-(?:sys|comp))-[\w-]+(?=\s*:)/g))]);
     branch('icons','Icons','Standard icons and names registered on this page.',
         () => [...Object.keys(standardIcons), ...Object.keys(app._icons.definitions())]);
     return store;
@@ -168,7 +171,7 @@ function resourcePreview(pane, section, name, host) {
     } else if (section === 'styles') {
         const value = host.ownerDocument.defaultView.getComputedStyle(host).getPropertyValue(name).trim();
         if (host.ownerDocument.defaultView.CSS.supports('color', value)) {
-            pane.div({background:`var(${name})`,height:'60px',border:'1px solid var(--gramlot-border)'});
+            pane.div({background:`var(${name})`,height:'60px',border:'var(--gramlot-border-width,1px) solid var(--gramlot-border)'});
         }
         pane.pre(`var(${name})\n${value}`,{white_space:'pre-wrap'});
     } else {
@@ -183,7 +186,7 @@ function resourcePreview(pane, section, name, host) {
         pane.html_iframe({title:'Theme sample',sandbox:'',width:'100%',height:'140px',border:0,
             srcdoc:`<!doctype html><html${mode}><style>${css}
             body{font-family:var(--gramlot-font-ui);font-size:var(--gramlot-field-font-size);color:var(--gramlot-ink);background:var(--gramlot-background)}
-            article{background:var(--gramlot-surface);border:1px solid var(--gramlot-border);border-radius:var(--gramlot-radius)}
+            article{background:var(--gramlot-surface);border:var(--gramlot-border-width,1px) solid var(--gramlot-border);border-radius:var(--gramlot-radius)}
             article>*{display:flex;align-items:center;box-sizing:border-box;min-height:var(--gramlot-field-height);padding:var(--gramlot-field-padding)}
             strong{background:var(--gramlot-selected)}</style>
             <article><span>Sample panel</span><strong>Selected item</strong></article></html>`});

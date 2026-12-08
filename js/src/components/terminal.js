@@ -1,3 +1,4 @@
+import {watchTheme} from '../theme.js';
 import {loadLibrary} from '../libraries.js';
 import {defineComponent} from './registry.js';
 import {projectParameters} from './parameters.js';
@@ -56,7 +57,7 @@ function TerminalElement(HTMLElement) {
             this.engineStyle = this.ownerDocument.createElement('style');
             const style = this.ownerDocument.createElement('style');
             style.textContent = `:host{display:block;height:300px;min-height:0;min-width:0}
-                .terminal-control{height:100%;min-height:0;padding:4px;background:#000;box-sizing:border-box}
+                .terminal-control{height:100%;min-height:0;padding:4px;background:var(--gramlot-surface,Canvas);box-sizing:border-box}
                 .terminal-status{padding:1em;color:var(--gramlot-text-secondary,GrayText)}`;
             this.control = this.ownerDocument.createElement('div');
             this.control.className = 'terminal-control';
@@ -73,7 +74,26 @@ export const Terminal = defineComponent({name: 'terminal', tag: 'gramlot-termina
         connected: {dtype: 'B', default: false, binding: 'write'},
         rows: {dtype: 'L', default: 0, binding: 'write'}, columns: {dtype: 'L', default: 0, binding: 'write'}},
     implementation: Base => class extends Base {
-        #context; #generation = 0; #session = null; #socket = null; #terminal = null; #fit = null; #observer = null;
+        #context; #generation = 0; #session = null; #socket = null; #terminal = null; #fit = null; #observer = null; #releaseTheme;
+        #colors() {
+            const style = this.ownerDocument.defaultView.getComputedStyle(this);
+            const read = token => style.getPropertyValue(token).trim() || undefined;
+            // Keep the session's ANSI palette. Only the terminal UI follows the page.
+            return {
+                background:read('--gramlot-surface'), foreground:read('--gramlot-ink'),
+                cursor:read('--gramlot-action'), cursorAccent:read('--md-sys-color-on-primary'),
+                selectionBackground:read('--md-sys-color-secondary-container'),
+                selectionForeground:read('--md-sys-color-on-secondary-container'),
+                selectionInactiveBackground:read('--md-sys-color-surface-container-highest')
+            };
+        }
+        #family() {
+            const family = this.parameters.fontFamily;
+            if (family !== 'monospace') return family;
+            // xterm measures its glyphs in a canvas, which cannot resolve CSS var().
+            return this.ownerDocument.defaultView.getComputedStyle(this)
+                .getPropertyValue('--gramlot-sys-typescale-code-font').trim() || family;
+        }
         setSourceContext(context) { this.#context = context; }
         connectedCallback() { this.#start(); }
         disconnectedCallback() { this.#stop(); }
@@ -82,7 +102,7 @@ export const Terminal = defineComponent({name: 'terminal', tag: 'gramlot-termina
             if (typeof p.session !== 'string' || !p.session) throw new TypeError('terminal requires a session name');
             if (!Number.isInteger(p.fontSize) || p.fontSize < 8 || p.fontSize > 48) throw new TypeError('fontSize must be from 8 to 48');
             if (this.#terminal) {
-                this.#terminal.options.fontSize = p.fontSize; this.#terminal.options.fontFamily = p.fontFamily;
+                this.#terminal.options.fontSize = p.fontSize; this.#terminal.options.fontFamily = this.#family();
                 this.#fit.fit();
             }
             if (this.isConnected && this.#session !== null && this.#session !== p.session) { this.#stop(); this.#start(); }
@@ -102,10 +122,11 @@ export const Terminal = defineComponent({name: 'terminal', tag: 'gramlot-termina
                 this.control.textContent = ''; this.control.classList.remove('terminal-status');
                 this.engineStyle.textContent = style;
                 const p = this.parameters;
-                const terminal = this.#terminal = new Terminal({fontSize: p.fontSize, fontFamily: p.fontFamily, convertEol: false});
+                const terminal = this.#terminal = new Terminal({fontSize: p.fontSize, fontFamily: this.#family(), theme: this.#colors(), convertEol: false});
                 const fit = this.#fit = new FitAddon();
                 terminal.loadAddon(fit);
                 terminal.open(this.control);
+                this.#releaseTheme = watchTheme(this, () => this.#colors(), theme => { terminal.options.theme = theme; });
                 const socket = this.#socket = new document.defaultView.WebSocket(this.#context.terminalUrl(this.#session));
                 socket.binaryType = 'arraybuffer';
                 terminal.onData(text => this.#send(inputFrame(text)));
@@ -149,6 +170,7 @@ export const Terminal = defineComponent({name: 'terminal', tag: 'gramlot-termina
         }
         #stop() {
             ++this.#generation;
+            this.#releaseTheme?.(); this.#releaseTheme = null;
             this.#observer?.disconnect(); this.#observer = null;
             if (this.#socket) { this.#socket.close(1000); this.#socket = null; this.#write('connected', false); }
             this.#terminal?.dispose(); this.#terminal = null; this.#fit = null;

@@ -4,7 +4,13 @@ import {Bag} from '@genrojs/bag';
 import createDOMPurify from 'dompurify';
 import {defineComponent, defineCollection} from './registry.js';
 import {Container} from './container.js';
-import {SVG_NS} from '../renderer/attributes.js';
+
+// The author may supply a CSS variable, so resolve contrast in the same scope as the fill.
+function setBadgeColor(badge, color) {
+    badge.style.backgroundColor = color ?? '';
+    badge.style.color = color ?
+        `var(--gramlot-tree-colored-badge-color,var(--gramlot-tree-badge-color,contrast-color(${color})))` : '';
+}
 
 export const RowActions = defineComponent({
     name: 'rowActions', tag: 'gramlot-row-actions', base: Container,
@@ -135,30 +141,44 @@ export const Tree = defineComponent({
                 :host{position:relative}
                 .control-box{overflow:auto;padding:4px;min-height:32px}
                 ul{list-style:none;margin:0;padding:0} ul ul{padding-inline-start:20px}
-                .row{display:flex;align-items:center;line-height:min(1.5em,var(--gramlot-tree-row-height,28px));min-height:max(var(--gramlot-tree-row-height,28px),var(--gramlot-touch-target,0px));gap:2px;border-radius:3px;cursor:default}
-                .row:hover{background:var(--gramlot-tree-hover-background,var(--gramlot-field-readonly-background,#f2f4f7))}
-                .canBeDropped{outline:2px solid var(--gramlot-brand-blue,#3766b5);outline-offset:-2px}
+                .row{display:flex;align-items:center;line-height:min(1.5em,var(--gramlot-tree-row-height,28px));min-height:max(var(--gramlot-tree-row-height,28px),var(--gramlot-touch-target,0px));gap:3px;border-radius:var(--gramlot-comp-tree-shape,4px);cursor:default}
+                .row:hover{background:var(--gramlot-tree-hover-background,color-mix(in srgb,currentColor calc(100% * var(--md-sys-state-hover-state-layer-opacity,.08)),transparent))}
+                .canBeDropped{outline:2px solid var(--md-sys-color-primary,Highlight);outline-offset:-2px}
                 .cannotBeDropped{outline:2px dashed currentColor;outline-offset:-2px}.draggedItem{opacity:.75}
-                [role=treeitem][aria-selected=true]>.row{background:var(--gramlot-tree-selected-background,var(--gramlot-selected,Highlight));
-                    color:var(--gramlot-tree-selected-color,var(--gramlot-ink,HighlightText))}
+                [role=treeitem][aria-selected=true]>.row{
+                    background-color:var(--gramlot-tree-selected-background,var(--md-comp-list-list-item-selected-container-color,var(--md-sys-color-secondary-container,Highlight)));
+                    color:var(--gramlot-tree-selected-color,var(--md-comp-list-list-item-selected-label-text-color,var(--md-sys-color-on-secondary-container,HighlightText)))}
+                [aria-selected=true]>.row .caption{font-weight:var(--md-sys-typescale-label-large-weight,500)}
+                [aria-selected=true]>.row:hover{background-image:linear-gradient(color-mix(in srgb,currentColor calc(100% * var(--md-sys-state-hover-state-layer-opacity,.08)),transparent) 0 100%)}
+                :host(:focus-within) [aria-selected=true]>.row{box-shadow:inset 3px 0 var(--md-sys-color-primary,Highlight)}
                 [role=treeitem]:focus{outline:none}
                 [role=treeitem]:focus-visible>.row{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
                 button{border:0;background:transparent;color:inherit;width:max(20px,var(--gramlot-touch-target,0px));height:max(var(--gramlot-tree-row-height,24px),var(--gramlot-touch-target,0px));padding:0;font:inherit;cursor:pointer}
                 .expander{display:grid;place-items:center;flex:none}
-                .expander svg{display:block;width:14px;height:14px;pointer-events:none}
-                [aria-expanded=true]>.row>.expander svg{transform:rotate(90deg)}
+                .expander::before{content:"";width:18px;height:18px;background:currentColor;pointer-events:none;
+                    mask:url("${iconSource(this, 'next')}") center/contain no-repeat}
+                [aria-expanded=true]>.row>.expander::before{transform:rotate(90deg)}
                 .spacer{width:max(20px,var(--gramlot-touch-target,0px));flex:none}.caption{min-width:0;overflow-wrap:anywhere}
-                .badge{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:18px;
-                    height:16px;padding:0 3px;border-radius:3px;font-size:10px;line-height:1;
-                    background:var(--gramlot-tree-badge-background,#e7eaf0);color:var(--gramlot-tree-badge-color,#394452)}
-                .badge[data-colored]{color:var(--gramlot-tree-colored-badge-color,white)}
-                .icon{width:var(--gramlot-icon-size,16px);height:var(--gramlot-icon-size,16px);flex:none;background:var(--gramlot-icon-color,currentColor);opacity:var(--gramlot-icon-opacity,.7);mask:center/contain no-repeat;
-                    mask-image:url("data:image/svg+xml,%3Csvg xmlns='${SVG_NS}' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' d='M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h8'/%3E%3C/svg%3E")}
-                .branch-icon{mask-image:url("data:image/svg+xml,%3Csvg xmlns='${SVG_NS}' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' d='M3 7V4h7l3 3h8v13H3z'/%3E%3C/svg%3E")}
-                .opened-icon{mask-image:url("data:image/svg+xml,%3Csvg xmlns='${SVG_NS}' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' d='M3 19V4h7l3 3h8v3M3 20l3-9h16l-3 9z'/%3E%3C/svg%3E")}
-                .loading>.row{opacity:.65}.error>.row .caption{text-decoration:underline dotted}
-                mark{background:#ffe493;color:#302300;font-weight:600;border-radius:2px;padding:0 1px}
-                .search-status{padding:4px;color:var(--gramlot-text-secondary,#555);font-size:.9em}
+                .badge{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;
+                    min-width:var(--md-comp-badge-large-size,16px);min-height:var(--md-comp-badge-large-size,16px);padding:0 4px;
+                    border-radius:var(--md-comp-badge-large-shape,var(--md-sys-shape-corner-full,999px));
+                    font-size:var(--md-sys-typescale-label-small-size,11px);font-weight:var(--md-sys-typescale-label-small-weight,500);
+                    line-height:var(--md-sys-typescale-label-small-line-height,16px);font-variant-numeric:tabular-nums;
+                    background:var(--gramlot-tree-badge-background,var(--md-comp-badge-large-color,var(--md-sys-color-error,Highlight)));
+                    color:var(--gramlot-tree-badge-color,var(--md-comp-badge-large-label-text-color,var(--md-sys-color-on-error,HighlightText)))}
+                .icon{width:var(--gramlot-icon-size,16px);height:var(--gramlot-icon-size,16px);flex:none;background:var(--gramlot-icon-color,currentColor);opacity:var(--gramlot-icon-opacity,1);mask:center/contain no-repeat;
+                    mask-image:url("${iconSource(this, 'document')}")}
+                .branch-icon{mask-image:url("${iconSource(this, 'folder')}")}
+                .opened-icon{mask-image:url("${iconSource(this, 'open')}")}
+                .loading>.row{color:var(--gramlot-text-secondary,GrayText)}.error>.row .caption{text-decoration:underline dotted}
+                mark{background:var(--md-sys-color-tertiary-container,Mark);color:var(--md-sys-color-on-tertiary-container,MarkText);font-weight:var(--md-sys-typescale-emphasized-label-medium-weight,600);border-radius:var(--md-sys-shape-corner-extra-small,4px);padding:0 1px}
+                .search-status{padding:4px;color:var(--gramlot-text-secondary,GrayText);font-size:var(--md-sys-typescale-label-medium-size,12px)}
+                @media(forced-colors:active){
+                    [role=treeitem][aria-selected=true]>.row{forced-color-adjust:none;background:Highlight;color:HighlightText}
+                    :host(:focus-within) [aria-selected=true]>.row .caption{text-decoration:underline}
+                    .icon,.expander::before{forced-color-adjust:none;background:currentColor}
+                    .badge{forced-color-adjust:auto;border:1px solid currentColor}
+                }
                 [hidden]{display:none}`;
             this.shadowRoot.append(style);
             const actions = this.ownerDocument.createElement('slot');
@@ -387,14 +407,6 @@ export const Tree = defineComponent({
                     if (branch) {
                         expander.className = 'expander';
                         expander.type = 'button'; expander.tabIndex = -1;
-                        const chevron = this.ownerDocument.createElementNS(SVG_NS, 'svg');
-                        chevron.setAttribute('viewBox', '0 0 24 24');
-                        chevron.setAttribute('aria-hidden', 'true'); chevron.setAttribute('focusable', 'false');
-                        const chevronPath = this.ownerDocument.createElementNS(SVG_NS, 'path');
-                        chevronPath.setAttribute('d', 'm9 5 7 7-7 7'); chevronPath.setAttribute('fill', 'none');
-                        chevronPath.setAttribute('stroke', 'currentColor'); chevronPath.setAttribute('stroke-width', '1.8');
-                        chevronPath.setAttribute('stroke-linecap', 'round'); chevronPath.setAttribute('stroke-linejoin', 'round');
-                        chevron.append(chevronPath); expander.append(chevron);
                         expander.addEventListener('click', event => {
                             event.stopPropagation(); entry.focus(); toggle();
                         });
@@ -475,8 +487,7 @@ export const Tree = defineComponent({
                         if (color != null && typeof color !== 'string') throw new TypeError('tree badge_color must be text');
                         badge.textContent = value == null ? '' : String(value);
                         badge.hidden = value == null || value === '';
-                        badge.style.backgroundColor = color ?? '';
-                        badge.toggleAttribute('data-colored', color != null && color !== '');
+                        setBadgeColor(badge, color);
                         // labelState is read at its address for the callbacks of this draw; the tree keeps only the path.
                         const keywords = {item: node, path, opened, selected, state: this.#context.getStaticData(this.#context.attrDatapath('labelState'))};
                         const attribute = this.parameters.labelAttribute;
@@ -645,7 +656,7 @@ export const Tree = defineComponent({
                 const badge = document.createElement('span'); badge.className = 'badge'; badge.setAttribute('part', 'badge');
                 const badgeValue = node.getAttr('badge'); badge.textContent = badgeValue == null ? '' : String(badgeValue);
                 badge.hidden = badgeValue == null || badgeValue === '';
-                const color = node.getAttr('badge_color'); if (color) { badge.style.backgroundColor = color; badge.setAttribute('data-colored', ''); }
+                setBadgeColor(badge, node.getAttr('badge_color'));
                 const caption = document.createElement('span'); caption.className = 'caption';
                 caption.textContent = node.getAttr(this.parameters.internalNames ? 'fieldpath' : 'fullcaption');
                 favoriteRow.title = node.getAttr('fieldpath');

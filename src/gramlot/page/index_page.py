@@ -33,7 +33,7 @@ class IndexPage(FramePage):
         self.command_bar(frame)
         super().main(frame.center)
         settings = frame.center.floatingPane(id=f"{self.shell_id}-settings", title=self._texts()["settings"],
-                                             datapath=self.datapath, open="^.settingsOpen", width="390px", height="420px")
+                                             datapath=self.datapath, open="^.settingsOpen", width="390px", height="var(--gramlot-comp-settings-height, 478px)")
         settings.frame.center.set_attr({"padding": "12px", "overflow": "auto"})
         self.settings(settings.frame.center)
 
@@ -42,7 +42,7 @@ class IndexPage(FramePage):
         if not self.sidebar_tools:
             return
         region = frame.left
-        region.set_attr({"id": f"{self.shell_id}-rail-region", "width": "42px",
+        region.set_attr({"id": f"{self.shell_id}-rail-region", "width": "calc(max(36px, var(--gramlot-touch-target, 0px)) + 6px)",
                          "class": "gramlot-index-rail-region", "datapath": self.datapath})
         rail = region.menu(id=f"{self.shell_id}-rail", class_="gramlot-index-rail",
                                presentation="bar", orientation="vertical",

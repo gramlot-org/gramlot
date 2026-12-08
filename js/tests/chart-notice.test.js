@@ -25,6 +25,8 @@ test('an error shows icon, line and More info; the dialog explains the syntax of
     box.error(error.message, 'Candlestick: the configuration does not match the chart type', chartErrorSections(error, type('candlestick')));
     assert.equal(box.hidden, false);
     assert.equal(box.element.dataset.kind, 'error');
+    assert.match(box.element.querySelector('.chart-notice-icon').style.maskImage, /data:image\/svg\+xml;base64,/);
+    assert.equal(box.element.querySelector('svg'), null);
     assert.equal(box.text.getAttribute('role'), 'alert');
     assert.match(box.text.textContent, /takes 4 measures in the order open, high, low, close; received 5/);
     box.element.querySelector('button').click();

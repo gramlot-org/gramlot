@@ -32,7 +32,7 @@ export class IndexPage extends FramePage {
         this.commandBar(frame);
         super.main(frame.center);
         const settings = frame.center.floatingPane({id:`${shellId}-settings`, title:this._texts().settings, datapath,
-            open:'^.settingsOpen', width:'390px', height:'420px'});
+            open:'^.settingsOpen', width:'390px', height:'var(--gramlot-comp-settings-height, 478px)'});
         settings.frame.center.setAttr({padding:'12px', overflow:'auto'});
         this.settings(settings.frame.center);
     }
@@ -40,7 +40,7 @@ export class IndexPage extends FramePage {
         const {shellId, datapath, sidebarTools} = this.constructor;
         if (!sidebarTools.length) return;
         const region = frame.left;
-        region.setAttr({id:`${shellId}-rail-region`, width:'42px', class:'gramlot-index-rail-region', datapath});
+        region.setAttr({id:`${shellId}-rail-region`, width:'calc(max(36px, var(--gramlot-touch-target, 0px)) + 6px)', class:'gramlot-index-rail-region', datapath});
         const rail = region.menu({id:`${shellId}-rail`, class:'gramlot-index-rail',
             presentation:'bar', orientation:'vertical', labelPosition:'tooltip', icon_size:24,
             width:'100%', height:'100%', aria_label:this._texts().tools});

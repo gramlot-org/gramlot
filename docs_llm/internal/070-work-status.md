@@ -1,5 +1,28 @@
 # 070 · Release and current development status
 
+<a id="gc-070-material-develop"></a>
+
+**2026-12-09 · Integrate Material 3 in develop.**
+The owner requested integration (“ok integriamo allora”). This brings the
+Material 3 implementation of §11.155 into the Gallery core, retaining uPlot
+and both chart dependencies. The Radix trials remain outside develop.
+Flat label spacing selectors preserve the measured geometry across nine
+densities in light and dark on desktop and simulated touch. Styling uses
+the renderer's SVG namespace. The generated images were identical across
+the nine weight settings. The IndexPage test verifies all 24 registered
+paths and their release on disposal.
+
+The final build passed all 2,386 JavaScript tests. Python passed 617 tests
+and 445 subtests, with five expected failures for nested Regex validation.
+Chromium and WebKit passed the 64 appearance, palette and mode combinations,
+frame inheritance, native labels, buttons, selection, Tree, menu keyboard
+navigation, touch tabs, window controls, uPlot, page modules and Index/IDE.
+Inspector passed 40 unit tests and interaction in Chromium, Firefox and WebKit.
+The 522 contrast scans found no violations or errors. All 390 inconclusive
+check marks had separate measurements of at least 5.61:1. The strict public
+documentation build and checks passed for 37 pages. Physical phone testing
+and final visual acceptance remain separate. No package release.
+
 <a id="gc-070-gallery-develop-integration"></a>
 
 **2026-12-09 · Integrate the Gallery core with develop.**
@@ -19,6 +42,187 @@ expected failures for nested Regex validation in Genro Builders. After the
 CSS correction and rebuild, the affected Python subset passed 63 tests
 with one of the same expected failures.
 The broader #219 keyboard and focus work remains separate.
+
+<a id="gc-070-native-label-spacing"></a>
+
+**2026-12-08 · Native label spacing.** The owner flagged the gap in the
+native editing form. Base now separates adjacent native label and field
+pairs in a stack using the label gap within each pair and normal spacing
+between groups. At density zero Chromium and WebKit measured 4.5px and
+15px in the full Gallery. Tests cover all nine densities, touch and both
+color modes. No example overrides.
+
+<a id="gc-070-widget-settings"></a>
+
+**2026-12-08 · Widget defaults.** The owner requested “sliders invece di knobs”
+and a separate section for widget labels and boxes. Both FramePage ports
+use eight horizontal sliders with live values and the same presets.
+Widgets edits label position, card presentation, text, surface, border,
+shadow and corners. Following “su widgets manca rounded”, both ports
+show **Rounded** for the box radius and include Extra large. In the
+browser preview, Full let the card header overlap the outline, so the
+scale stops at Extra large. Widget defaults travel through the existing settings
+copy channel. The preview and reset are independent of the mixer.
+80 JavaScript and 23 Python tests passed. Chromium and WebKit verified
+the two tabs, storage and reset on desktop and simulated touch, plus
+live updates to labeled fields inside a nested Gallery lesson. The
+existing Gallery label-position field still edits the same Data path.
+See [GC-096 §060](../public/096-themes-and-css.md#gc-096-060).
+
+<a id="gc-070-material-presets"></a>
+
+**2026-12-08 · Styling presets.** The owner requested “facciamone un po’ ben diversi tra loro”
+and “la save mi da la possinilta di cambiare nome per fare un derivato”.
+Both FramePage ports expose nine presets, a picker and a named save dialog.
+The browser stores personal snapshots of base style and eight knobs.
+Palette, Mode and Focus ring stay independent. All nine were exercised in the full Gallery.
+49 JavaScript and 23 Python tests passed. Chromium and WebKit verified
+saving, deriving, updating, name protection, cancellation and reset over
+HTTP and from local files. The built-in visual choices await owner review. See [GC-096 §060](../public/096-themes-and-css.md#gc-096-060).
+
+<a id="gc-070-material-styling"></a>
+
+**2026-12-08 · Settings mixer.** The owner requested “fai un tab a parte. nei setting per styling”
+and “no ance la densita va nel mixer”. Both FramePage ports put Density and
+seven live adjustments in Styling. General remains the extension point for
+application fields. The owner added “metterei un knob anche  per i bordi da 0 a sottlissimi ecc”.
+Borders ranges from 0 to 4, with the original 1px at 2. Other knobs center at zero. The trial mappings
+await visual review. See [GC-096 §060](../public/096-themes-and-css.md#gc-096-060).
+Chromium and WebKit showed the mixer in the complete Gallery on desktop
+and simulated touch. Both restored default values after a collective reset.
+The five border steps passed at 1× and 2×. WebKit rendered 0.5px at 2×,
+while Chromium rounded up. Both showed the lighter stroke at step 1.
+
+<a id="gc-070-material-density-center"></a>
+
+**2026-12-08 · Desktop density center.**
+The owner asked “cinsidererei come o l'attuale + 3”. Base at zero now
+matches the previous +3 across all 25 density values. The previous zero
+is −3. The nine steps run from 19 to 27px for desktop fields and buttons.
+Preferences retain their numeric value. Double-click restores zero.
+The touch minimum remains 44px. See [GC-096 §060](../public/096-themes-and-css.md#gc-096-060).
+The 42 targeted JavaScript tests passed. Chromium and WebKit measured
+23 → 19 → 27 → 23px in the full Gallery at zero, minimum, maximum and reset.
+
+The release coordination chat reports the 0.6 dependency ranges aligned
+in the integration and examples repositories. The distribution of the
+Kajenn database fix and existing HTTP adapter and example failures remain
+with release coordination.
+
+<a id="gc-070-material-chart-colors"></a>
+
+**2026-12-08 · Chart series colors.**
+The owner requested “sistema i colori delle serie dei grafici sempre nel framework”.
+[GC-480](../public/480-charts.md) describes the shared cycle of nine Material
+HCT colors. New measures and categories use the same defaults across engines.
+The mode and UI palette leave stored series colors intact. Pie and donut
+guides follow the slice. Hierarchy labels use contrasting ink unless the
+author specifies the sunburst label color. Existing node colors, measure
+overrides, continuous scales and financial color semantics are preserved.
+
+The 196 targeted JavaScript checks passed, including runtime bundle parity,
+temporal domains, stored colors and the supported radial engines. Across the
+eight Settings palettes, the minimum series contrast was 3.98:1 against the
+plot and 4.79:1 with white text. SVG checks covered all nine pie and donut
+leaders. Chromium and WebKit rendered the Gallery Sunburst in light and dark
+with stable fills and adaptive labels. No changes to the Gallery.
+
+<a id="gc-070-material-qualification"></a>
+
+**2026-12-08 · Material 3 framework qualification for 0.6.**
+The owner requested “procedi con tutte e 4 le fasi” and “sempre sul framework”.
+The four steps covered the token contract, component migration, independent
+visual review and local release checks. [GC-096](../public/096-themes-and-css.md)
+describes the styling contract and [GC-225](225-naming-and-proxy-conventions.md#gc-225-material)
+records the names. The build shares button styles and theme observation with
+prepared collections. The package dry run includes 97 local symbols and the
+icon license. All 191 system variables are declared in Base. A regression
+test checks literal system references in framework styles against that set.
+
+Controls, formlets, Tree, Grid, menus, tabs, drawers, windows, editors,
+Inspector and chart surfaces use the shared roles. Menu bars now participate
+in sequential focus and selected commands retain a contrasting outline
+(#219, verified locally). WebKit returns focus to the checkbox summary on
+Escape after a click. Narrow side panels shrink to the available width
+without changing their preferred size. The visual review confirmed this at
+360, 390 and 500 CSS pixels. Chart data colors and document paper retain
+their own semantics. Some engine-supplied series are faint.
+
+Chromium and WebKit passed the 64 appearance, palette and mode combinations,
+the five Gallery sections, frame and keyboard checks, and offline editing
+with both fonts and no network traffic. The 522 menu scans reported zero
+violations and errors. All 390 inconclusive results were check marks,
+measured separately at 5.61:1 or better. Inspector passed 40 unit tests,
+browser interaction in Chromium, WebKit and Firefox, and structure and style
+editing in Chromium and WebKit. All 71 isolated serverless tests passed.
+The core browser checks include updated page logic and Index/IDE fixtures.
+
+The full JavaScript run passed 2,367 tests. Two files could not import the
+icon catalog during regeneration. All 14 tests in those files passed after
+the build, along with the new system-reference check. Python passed 615
+tests plus 445 subtests with five expected failures. Two expiry checks
+failed under load and both passed separately with the original timeouts.
+
+The Gallery was only a test surface. Two FrameGrid commands lack their
+example collection in the lesson frame. The tested new_gallery manifests
+for the Python server, JS server, serverless and examples still exclude
+0.6.0. Coordinate those packages before release. Physical phone testing
+and the owner's visual acceptance remain open. No publication.
+
+<a id="gc-070-material-visual-review"></a>
+
+**2026-12-08 · Second Material Gallery review.**
+The owner asked to leave the former themes aside and have agents judge the
+look (“i vecchi temi lasciamlo stare” and “metti anche agenti tuoi per provare
+e giudicare il look”). The old standalone stylesheets remain available.
+Settings now offers Filled, Tonal, Outlined and Elevated plus eight independent
+palettes. Desktop starts with Filled and Blue, phones with Tonal and Blue.
+The names and visual defaults are trial choices under §11.155. All 91 named
+icons now use local Google Material Symbols Rounded. The visual review led to
+quieter command fills, stronger selected tabs, flatter Grid headers, centered
+rail controls, visible touch tab captions and a shorter desktop Settings panel.
+
+Targeted runs passed 301 component tests, 58 post-build checks and 52 Python
+tests. The 37-page public documentation check passed. Chromium and WebKit
+covered owned HTTP and file frames, focus, buttons and 128 Tree combinations.
+The 522 menu scans had no errors or violations. The 390 unclassified check
+marks measured at least 5.61 to 1 separately. A follow-up check of Tonal
+with Neutral found the selected tab above 11 to 1 in both modes. The full
+suite result below predates this review. A historical Index IDE browser script
+still calls the retired index_panel method. The new targeted tab-bar test
+passes in both engines.
+
+Touch was simulated. At 360 CSS pixels the two-column Buttons example
+leaves little room for captions and its last subtab needs horizontal scrolling.
+The Gallery examples were left untouched. Physical phone and owner visual
+acceptance remain open.
+
+<a id="gc-070-material-review"></a>
+
+**2026-12-08 · Material 3 implementation for visual review.**
+[GC-000 §11.155](../00-constitution.md#gc-000-amendment-11-155) records
+the owner's scope and delegation. See [GC-096](../public/096-themes-and-css.md)
+and [GC-225](225-naming-and-proxy-conventions.md#gc-225-material). Base and the
+profile palettes now use Material Color Utilities at build time. Gramlot
+controls keep inherited technical CSS and use system roles, component
+properties and local state layers. The local fonts travel with Base. The
+serverless HTML export permits data fonts. No Gallery CSS patch or dependency
+on Material Web or Lit. Grid editors use square corners in cells, with an
+outline for active selection. Profile treatments are trial choices.
+
+The full JavaScript run passed 2,364 tests. Subsequent targeted runs passed
+377 tests and 47 post-build checks, with overlapping coverage. Python had
+615 passes, five expected failures and two expiry failures under load.
+Both expiry checks passed separately. The public docs build and 37-page check
+passed. The serverless adapter passed 71 tests. Chromium and WebKit loaded
+all five Gallery sections, restored settings after reload, and exercised
+buttons, menus, focus, touch, owned frames and offline fonts. Menu contrast
+checks reported no violations or errors across 522 scans. All 390 incomplete
+axe results concerned check marks. Separate color measurements for enabled
+text, icons and check marks had a minimum ratio of 5.61 to 1.
+
+The full Gallery is running on an isolated local instance. Visual acceptance
+and a physical phone check remain open. No release or publication.
 
 <a id="gc-070-material-handoff"></a>
 

@@ -3,6 +3,8 @@ import {generate} from '@gramlot/builder/generate';
 import {mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import './material-theme.mjs';
+import {materialPalettes} from './material-colors.mjs';
 import {typstInputs} from './build-typst.mjs';
 import {build} from 'esbuild';
 import {mkdir, copyFile, cp, readFile, readdir, writeFile, rm} from 'node:fs/promises';
@@ -15,18 +17,14 @@ const root = new URL('../', import.meta.url);
 const path = value => fileURLToPath(new URL(value, root));
 const base = await readFile(path('../themes/gramlot-base/theme.css'), 'utf8');
 const themeTokens = base.slice(base.indexOf('@layer gramlot.tokens {'), base.indexOf('@layer gramlot.base {'));
-// A standalone stylesheet is a full profile. Settings applies only its visual treatment.
+// Appearance overlays never load a standalone profile's sizing or palette.
 const appearanceStyles = {base:''};
-for (const name of ['compact', 'mimi', 'joanna', 'mela']) {
-    const folder = name === 'compact' ? 'gramlot-compact' : name;
-    const css = await readFile(path(`../themes/${folder}/theme.css`), 'utf8');
-    const marker = '/* Standalone profile */';
-    const end = css.indexOf(marker);
-    if (end < 0) throw new Error(`Missing standalone section in ${folder}`);
-    appearanceStyles[name] = css.slice(0, end);
+for (const name of ['tonal', 'outlined', 'elevated']) {
+    appearanceStyles[name] = await readFile(path(`../themes/appearances/${name}.css`), 'utf8');
 }
 const paletteStyles = {default:''};
-for (const name of ['compact','mimi','joanna']) {
+for (const name of Object.keys(materialPalettes)) {
+    if (name === 'default') continue;
     paletteStyles[name] = await readFile(path(`../themes/palettes/${name}.css`), 'utf8');
 }
 await writeFile(path('src/index-page-styles.js'), '// Generated from canonical themes; edit themes/, not this file.\nexport const themeTokens = ' + JSON.stringify(themeTokens) + ';\nexport const appearanceStyles = ' + JSON.stringify(appearanceStyles) + ';\nexport const paletteStyles = ' + JSON.stringify(paletteStyles) + ';\n');

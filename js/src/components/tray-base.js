@@ -86,8 +86,8 @@ function trayBase(HTMLElement) {
         constructor() {
             super();
             const style = this.ownerDocument.createElement('style');
-            style.textContent = ':host{display:block;position:relative;isolation:isolate;overflow:hidden;min-height:0}.control-box{display:contents}:host::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-2147483648;display:var(--tray-grid-display,none);background-image:linear-gradient(to right,color-mix(in srgb,currentColor 13%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,currentColor 13%,transparent) 1px,transparent 1px);background-size:var(--tray-grid-size) var(--tray-grid-size)}';
-            style.textContent += '.tray-marquee{position:absolute;box-sizing:border-box;pointer-events:none;z-index:2147483647;border:1px solid var(--gramlot-brand-blue,#3766b5);background:color-mix(in srgb,var(--gramlot-brand-blue,#3766b5) 12%,transparent)}';
+            style.textContent = ':host{display:block;position:relative;isolation:isolate;overflow:hidden;min-height:0}.control-box{display:contents}:host::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-2147483648;display:var(--tray-grid-display,none);background-image:linear-gradient(to right,color-mix(in srgb,var(--md-sys-color-outline-variant,ButtonBorder) 50%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--md-sys-color-outline-variant,ButtonBorder) 50%,transparent) 1px,transparent 1px);background-size:var(--tray-grid-size) var(--tray-grid-size)}';
+            style.textContent += '.tray-marquee{position:absolute;box-sizing:border-box;pointer-events:none;z-index:2147483647;border:1px solid var(--md-sys-color-primary,Highlight);background:color-mix(in srgb,var(--md-sys-color-primary,Highlight) calc(100% * var(--md-sys-state-dragged-state-layer-opacity,.16)),transparent)}';
             this.shadowRoot.append(style);
         }
         projectAttributes(attrs) {

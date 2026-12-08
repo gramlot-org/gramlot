@@ -26,14 +26,14 @@ export class BrowserCameraProvider {
             const events=new win.AbortController(), listen={signal:events.signal};
             const dialog=doc.createElement('dialog'); dialog.className='gramlot-camera-dialog'; dialog.setAttribute('aria-label','Take photo');
             const style=doc.createElement('style'); style.textContent=`
-                .gramlot-camera-dialog{max-width:calc(100vw - 2rem);max-height:calc(100vh - 2rem);border:1px solid var(--gramlot-border,#d5dde6);
+                .gramlot-camera-dialog{max-width:calc(100vw - 2rem);max-height:calc(100vh - 2rem);border:var(--gramlot-border-width,1px) solid var(--gramlot-border,#d5dde6);
                     border-radius:14px;padding:20px;color:var(--gramlot-ink,#202a35);background:var(--gramlot-surface,#fff);
                     box-shadow:0 24px 64px #14243a42;font:14px/1.4 system-ui,sans-serif}
                 .gramlot-camera-dialog::backdrop{background:#152335a6}.gramlot-camera-dialog h2{margin:0 0 12px;font-size:1.15rem}
                 .gramlot-camera-dialog video{display:block;width:min(480px,calc(100vw - 5rem));max-height:55vh;background:#202a35;border-radius:8px}
                 .gramlot-camera-dialog [role=status]{margin:8px 0;color:var(--gramlot-text-secondary,#62748a)}
                 .gramlot-camera-dialog .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
-                .gramlot-camera-dialog button{font:inherit;cursor:pointer;padding:.4em .8em;border:1px solid var(--gramlot-border-control,#aab4c0);border-radius:6px;background:var(--gramlot-button-background,#fff);color:var(--gramlot-button-color,#202a35)}
+                .gramlot-camera-dialog button{font:inherit;cursor:pointer;padding:.4em .8em;border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,#aab4c0);border-radius:6px;background:var(--gramlot-button-background,#fff);color:var(--gramlot-button-color,#202a35)}
                 .gramlot-camera-dialog button.primary{background:var(--gramlot-action,#3766b5);color:#fff}.gramlot-camera-dialog button:disabled{opacity:.55}
             `;
             const heading=doc.createElement('h2'); heading.textContent='Take photo';

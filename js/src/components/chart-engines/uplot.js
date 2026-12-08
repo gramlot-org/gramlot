@@ -126,10 +126,10 @@ export class UPlotAdapter {
             this.#plot=null;this.#signature=null;
             const {category,fields,captions,settings,time,domains,legend,axes:showAxes,theme}=figure;
             // The plot draws axes and grid on a canvas: the theme colours go to the uPlot options.
-            this.#style.textContent=styleText+`\n.uplot{color:${theme.text};background:${theme.background};font-size:12px}.u-legend{font-size:12px;max-height:90px;overflow:auto}`;
+            this.#style.textContent=styleText+`\n.uplot{color:${theme.text};background:${theme.background};font:var(--md-sys-typescale-body-small-size,12px) var(--gramlot-font-ui,sans-serif)}.u-legend{font:inherit;max-height:90px;overflow:auto}`;
             const rect=this.#element.getBoundingClientRect();
             // A hidden axis draws no title, tick labels, ticks or grid, and uPlot gives its space to the plot.
-            const axis=label=>({show:showAxes,label,stroke:theme.axis,font:'12px sans-serif',ticks:{stroke:theme.grid}});
+            const axis=label=>({show:showAxes,label,stroke:theme.axis,font:`12px ${theme.fontFamily}`,labelFont:`12px ${theme.fontFamily}`,ticks:{stroke:theme.grid}});
             const {type,labels,styles,faceted,xScale,leftScale,rightScale,bands,timeZone,syncKey,focus,step}=figure;
             const x={time,distr:xScale==='log'?3:1};
             const xAxis={...axis(faceted?[...new Set(figure.xFields)].join(', '):category),grid:{stroke:theme.grid}};

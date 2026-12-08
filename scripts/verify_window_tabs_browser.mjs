@@ -47,21 +47,22 @@ const colors = tab => tab.evaluate(el => {
     const shadow = el.getRootNode();
     const strip = getComputedStyle(shadow.querySelector('[role=tablist]')).backgroundColor;
     const panel = getComputedStyle(shadow.querySelector('.panels')).backgroundColor;
-    const layer = [getComputedStyle(el).backgroundColor,getComputedStyle(el.parentElement).backgroundColor,strip]
-        .find(color => color !== 'rgba(0, 0, 0, 0)');
-    // color-mix() and plain tokens can serialize differently. Compare the rendered sRGB channels.
+    // Composite the Material state layer on its actual tab and strip before checking contrast.
+    const layers = [strip, getComputedStyle(el.parentElement).backgroundColor, getComputedStyle(el).backgroundColor];
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 1;
     const context = canvas.getContext('2d');
-    function hex(color) {
+    function hex(...paints) {
         context.clearRect(0,0,1,1);
-        context.fillStyle = color;
-        context.fillRect(0,0,1,1);
+        for (const paint of paints) {
+            context.fillStyle = paint;
+            context.fillRect(0,0,1,1);
+        }
         const [r,g,b,a] = context.getImageData(0,0,1,1).data;
-        if (a !== 255) throw new Error('Expected an opaque tab color, got ' + color);
+        if (a !== 255) throw new Error('Expected an opaque tab composite, got ' + paints.join(' over '));
         return '#' + [r,g,b].map(c => c.toString(16).padStart(2,'0')).join('');
     }
-    return {strip:hex(strip),panel:hex(panel),background:hex(layer),ink:hex(getComputedStyle(el).color)};
+    return {strip:hex(strip),panel:hex(panel),background:hex(...layers),ink:hex(...layers,getComputedStyle(el).color)};
 });
 
 for (const name of engines.length ? engines : ['chromium','webkit']) {
@@ -74,6 +75,7 @@ for (const name of engines.length ? engines : ['chromium','webkit']) {
                 <main id="gramlot-root"></main><script type="module" src="/test.js"></script>`}));
         await page.goto('https://fixture.test/');
         const tools = page.locator('#tools');
+        assert.equal(await tools.locator('dialog').evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'8px');
         const metrics = () => tools.evaluate(w => {
             const container = w.querySelector('#pages');
             const rect = element => element.getBoundingClientRect();
@@ -95,12 +97,12 @@ for (const name of engines.length ? engines : ['chromium','webkit']) {
             assert.ok(desktop.height <= 26 && desktop.targets.every(size => size >= 24));
             const overlay=await page.addStyleTag({content:'/* Density */'});
             for (let density=-4;density<=4;density++) {
-                const height=22+density;
+                const height=25+density;
                 await overlay.evaluate((el,css)=>el.textContent=css,densityStyles[density]);
                 const current = await metrics();
                 assert.deepEqual(current.tabs,[height,height],name+' '+mode+' '+density+' tabs');
                 // Top padding, the tab entry's top border and the strip's bottom border.
-                assert.equal(current.strip,height+4+density/2,name+' '+mode+' '+density+' strip');
+                assert.equal(current.strip,height+5.5+density/2,name+' '+mode+' '+density+' strip');
             }
             await overlay.evaluate(el=>el.remove());
             const normal = await colors(style);
@@ -125,6 +127,7 @@ for (const name of engines.length ? engines : ['chromium','webkit']) {
         const touch = await metrics();
         assert.ok([...touch.targets,...touch.tabs].every(size => size >= 44));
         await page.evaluate(() => {document.documentElement.dataset.gramlotTouch = 'off'; app.data.setItem('modal',true);});
+        assert.equal(await page.locator('#sample dialog').evaluate(el=>getComputedStyle(el).borderTopLeftRadius),'12px');
         assert.ok(await page.locator('#sample').evaluate(dialog => dialog.titlebar.getBoundingClientRect().height >= 32 && dialog.maximizeButton.hidden));
         console.log('PASS', name, 'floating title commands, Base tab colors and contrast, light and dark, touch targets and modal size');
     } finally { await browser.close(); }

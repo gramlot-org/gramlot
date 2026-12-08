@@ -426,11 +426,13 @@ test('choice rows keep pointer hover, keyboard target and stripe apart', async t
     const css = [...host.shadowRoot.querySelectorAll('style')].map(style => style.textContent).join('');
     const rule = selector => css.slice(css.indexOf(`${selector}{`)).split('}')[0];
     assert.match(rule('.choice:hover:not([aria-selected=true])'),
-        /background:var\(--gramlot-choice-hover-background,var\(--gramlot-surface-subtle,transparent\)\)/);
+        /background:var\(--gramlot-choice-hover-background,.*--md-sys-state-hover-state-layer-opacity/);
     assert.doesNotMatch(rule('.choice:hover:not([aria-selected=true])'), /--gramlot-selected/);
     assert.match(rule('.choice:nth-child(even)'), /background:var\(--gramlot-choice-alternate-background,transparent\)/);
-    assert.match(rule('.choice[aria-selected=true]'), /background:var\(--gramlot-selected,Highlight\)/);
-    assert.match(rule('.choice[aria-selected=true]'), /box-shadow:inset 0 0 0 1px var\(--gramlot-focus-ring,Highlight\)/);
+    assert.match(rule('.choice[aria-selected=true]'), /background:var\(--gramlot-selected,var\(--md-sys-color-secondary-container,Highlight\)\)/);
+    assert.match(rule('.choice[aria-selected=true]'), /color:var\(--md-sys-color-on-secondary-container/);
+    assert.doesNotMatch(rule('.choice[aria-selected=true]'), /box-shadow/);
+    assert.match(rule(':host(:focus-within) .choice[aria-selected=true]'), /box-shadow:inset 0 0 0 1px var\(--md-sys-color-primary,Highlight\)/);
     host.control.focus(); f.key('choice','ArrowDown'); await settle();
     const targets = () => [...host.choices.children].filter(row => row.getAttribute('aria-selected') === 'true').map(row => row.textContent);
     assert.deepEqual(targets(), ['C']);

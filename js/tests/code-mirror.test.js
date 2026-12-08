@@ -55,10 +55,27 @@ test('live binding writes once; external updates preserve the engine and undo hi
     host.remove(); assert.equal(host.editor,null);
 });
 
+test('the default mono face follows the theme while an authored font remains local', async () => {
+    const {app,host} = fixture((root,app) => {
+        app.data.setItem('font','monospace');
+        base(root,{fontFamily:'^font'});
+    });
+    try {
+        await host.ready;
+        const view = host.editor.view;
+        assert.equal(host.control.style.fontFamily, 'var(--gramlot-sys-typescale-code-font, monospace)');
+        app.data.setItem('font','Courier');
+        assert.equal(host.control.style.fontFamily, 'Courier');
+        assert.equal(host.editor.view,view);
+    } finally {app.dispose();}
+});
+
 test('configuration and theme do not replace view, selection or undo history',async () => {
     const {app,host}=fixture((root,app)=>{app.data.setItem('wrap',true); app.data.setItem('language','python');base(root,{lineWrapping:'^wrap',language:'^language'});});
     await host.ready; const view=host.editor.view;
     view.dispatch({changes:{from:0,insert:'x'},selection:{anchor:1}});
+    host.style.setProperty('--gramlot-editor-keyword','#b2c5ff');
+    host.style.setProperty('--md-sys-color-secondary-container','#404659');
     app.data.setItem('wrap',false); app.data.setItem('language','markdown');
     assert.equal(host.editor.view,view); assert.equal(view.state.selection.main.head,1); assert.equal(undoDepth(view.state),1);
     assert.equal(view.contentDOM.classList.contains('cm-lineWrapping'),false); undo(view); assert.match(app.data.getItem('document.content'),/^def/);

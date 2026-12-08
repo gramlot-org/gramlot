@@ -404,7 +404,7 @@ export class GramlotToolsInspector extends HTMLElement {
         stylebar.a('Download CSS', {href: '^styles.downloadUrl', download: 'theme-overrides.css', 'aria-disabled': '^styles.noDownload'});
         styles.p('Temporary preview · Enter or leave a field to apply. Closing the connection clears previews.', {class: 'styles-help'});
         styles.p('^styles.status', {role: 'status', class: 'styles-status'});
-        styles.p('No --gramlot-* variables on this document root. Load a Gramlot theme, then Refresh.', {class: 'styles-empty', node_label: 'empty'});
+        styles.p('No Gramlot or Material variables on this document root. Load a theme, then Refresh.', {class: 'styles-empty', node_label: 'empty'});
         styles.div({node_label: 'rows', class: 'styles-rows'});
         const footer = palette.footer({class: 'path', hidden: '^stylesActive'});
         footer.span('Path: '); footer.em('^path');
@@ -604,9 +604,16 @@ export class GramlotToolsInspector extends HTMLElement {
             if (rebuild) ui.data.setItem(path, new Bag(fields));
             else for (const [key, value] of Object.entries(fields)) ui.data.setItem(`${path}.${key}`, value);
             if (!rebuild) continue;
-            const group = record.name.includes('-font-') ? 'Typography' : record.name.includes('-space-') ? 'Spacing'
-                : /-(radius|page-width)/.test(record.name) ? 'Dimensions' : record.name.endsWith('-shadow') ? 'Effects'
-                : color ? 'Colors' : 'Other';
+            const {name} = record;
+            const group = name.includes('-typescale-') || name.includes('-font-') ? 'Typography'
+                : name.includes('-shape-') ? 'Shape'
+                : name.includes('-motion-') ? 'Motion'
+                : name.includes('-elevation-') ? 'Elevation'
+                : name.includes('-state-') ? 'State'
+                : name.includes('-space-') ? 'Spacing'
+                : /-(radius|page-width)/.test(name) ? 'Dimensions'
+                : name.endsWith('-shadow') ? 'Effects'
+                : name.includes('-sys-color-') || color ? 'Colors' : 'Other';
             if (!groups.has(group)) {
                 const section = builder.root.section({class: 'styles-group'});
                 section.h3(group);

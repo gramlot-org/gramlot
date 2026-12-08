@@ -140,10 +140,12 @@ export const BorderContainer = defineComponent({
             const style = doc.createElement('style');
             style.textContent = `:host{min-height:0;overflow:hidden}
                 .control-box{height:100%;min-height:0;display:grid;
-                    grid-template-columns:var(--left,0px) minmax(0,1fr) var(--right,0px);
+                    --_duration:var(--gramlot-drawer-duration,var(--md-sys-motion-duration-medium1,250ms));
+                    --_easing:var(--gramlot-drawer-easing,var(--md-sys-motion-easing-standard,ease-out));
+                    grid-template-columns:minmax(0,var(--left,0px)) minmax(0,1fr) minmax(0,var(--right,0px));
                     grid-template-rows:var(--top,0px) minmax(0,1fr) var(--bottom,0px);
                     grid-template-areas:'top top top' 'left center right' 'bottom bottom bottom'}
-                .control-box[data-drawer-motion]{transition:grid-template-columns var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out),grid-template-rows var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out)}
+                .control-box[data-drawer-motion]{transition:grid-template-columns var(--_duration) var(--_easing),grid-template-rows var(--_duration) var(--_easing)}
                 .control-box[data-design=sidebar]{grid-template-areas:'left top right' 'left center right' 'left bottom right'}
                 .region{position:relative;min-width:0;min-height:0;overflow:visible}
                 .viewport{height:100%;min-width:0;min-height:0;overflow:auto}
@@ -156,23 +158,30 @@ export const BorderContainer = defineComponent({
                 .viewport.has-tools:not([hidden]){display:flex}
                 .viewport.has-tools>slot{display:block;flex:1;min-height:0;overflow:auto}
                 .region-tools{display:flex;flex:none;align-items:center;gap:6px;padding:var(--gramlot-region-header-padding,3px 7px);
-                    border-bottom:1px solid var(--gramlot-region-header-border,var(--gramlot-border,#d5dce5));background:var(--gramlot-region-header-background,var(--gramlot-surface-subtle,var(--gramlot-surface,#fff)))}
+                    border-bottom:var(--gramlot-border-width,1px) solid var(--gramlot-region-header-border,var(--gramlot-border,var(--md-sys-color-outline-variant,ButtonBorder)));background:var(--gramlot-region-header-background,var(--gramlot-surface-subtle,var(--md-sys-color-surface-container,Canvas)))}
                 .region-tools[hidden]{display:none}
-                .region-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--gramlot-region-title-size,12px);font-weight:600}
+                .region-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--gramlot-region-title-size,var(--md-sys-typescale-label-medium-size,12px));font-weight:var(--md-sys-typescale-emphasized-label-medium-weight,600)}
                 .detach{display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;
-                    color:inherit;background:transparent;border:0;border-radius:4px;padding:3px;min-width:24px;min-height:24px}
-                .detach:hover{background:var(--gramlot-selected,#e8f1fc)}
+                    color:inherit;background:transparent;border:0;border-radius:var(--md-comp-icon-button-small-container-shape-square,4px);padding:3px;min-width:max(24px,var(--gramlot-touch-target,0px));min-height:max(24px,var(--gramlot-touch-target,0px))}
+                .detach:hover:not(:active){background:color-mix(in srgb,currentColor calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%),transparent)}
+                .detach:active{background:color-mix(in srgb,currentColor calc(var(--md-sys-state-pressed-state-layer-opacity,.10) * 100%),transparent);
+                    border-radius:var(--md-comp-icon-button-small-pressed-container-shape,4px)}
                 .detach:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
                 .detach svg{width:16px;height:16px;pointer-events:none}
-                .control-box[data-drawer-motion] .viewport{transition:opacity var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out);opacity:1;visibility:visible}
+                .control-box[data-drawer-motion] .viewport{transition:opacity var(--_duration) var(--_easing);opacity:1;visibility:visible}
                 .control-box[data-drawer-motion] .viewport[hidden]{display:block;opacity:0;visibility:hidden;
-                    transition:opacity var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out),visibility 0s var(--gramlot-drawer-duration,.24s)}::slotted(*){min-height:0}
-                .separator{position:absolute;z-index:2;touch-action:none;user-select:none;background:var(--gramlot-splitter-background,var(--gramlot-border-control,#aaa))}
+                    transition:opacity var(--_duration) var(--_easing),visibility 0s var(--_duration)}::slotted(*){min-height:0}
+                .separator{position:absolute;z-index:2;touch-action:none;user-select:none;background:var(--gramlot-splitter-background,var(--md-sys-color-outline-variant,ButtonBorder))}
                 .separator[data-axis=x]{top:0;bottom:0;width:var(--gramlot-splitter-size,1px);cursor:col-resize}
                 .separator[data-axis=y]{left:0;right:0;height:var(--gramlot-splitter-size,1px);cursor:row-resize}
                 .separator[data-side=left]{right:0}.separator[data-side=right]{left:0}
                 .separator[data-side=top]{bottom:0}.separator[data-side=bottom]{top:0}
-                .separator:hover{background:var(--gramlot-splitter-hover,#91a4bd)}
+                .separator:hover{background:var(--gramlot-splitter-hover,var(--md-sys-color-outline,CanvasText))}
+                .separator:active{background:var(--md-sys-color-primary,Highlight)}
+                @media(forced-colors:active){
+                    .separator:not([data-draggable=false]){forced-color-adjust:none;background:CanvasText}
+                    .separator:not([data-draggable=false]):is(:hover,:active){background:Highlight}
+                    .separator .drawer{background:ButtonFace;color:ButtonText;opacity:1;border:1px solid ButtonText}}
                 .separator::before{content:'';position:absolute;inset:0}
                 .separator[data-axis=x]::before{left:calc((100% - max(100%,var(--gramlot-touch-target,12px))) / 2);width:max(100%,var(--gramlot-touch-target,12px))}
                 .separator[data-axis=y]::before{top:calc((100% - max(100%,var(--gramlot-touch-target,12px))) / 2);height:max(100%,var(--gramlot-touch-target,12px))}
@@ -182,20 +191,21 @@ export const BorderContainer = defineComponent({
                 .separator[data-axis=y][data-draggable=false]{height:0!important}
                 .separator:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,1px)}
                 .drawer{position:absolute;z-index:3;cursor:pointer;appearance:none;font:inherit;
-                    font-size:var(--gramlot-drawer-font-size,11px);line-height:1.2;white-space:nowrap;
-                    --drawer-background:var(--gramlot-drawer-background,var(--gramlot-text-secondary,#777));
-                    color:var(--gramlot-drawer-color,hsl(from var(--drawer-background) 0 0 clamp(20,calc((60 - l) * 1000),100)));
+                    font-size:var(--gramlot-drawer-font-size,var(--md-sys-typescale-label-small-size,11px));line-height:1.2;white-space:nowrap;
+                    --drawer-background:var(--gramlot-drawer-background,var(--md-sys-color-on-surface-variant,CanvasText));
+                    color:var(--gramlot-drawer-color,var(--md-sys-color-surface,Canvas));
                     background:var(--drawer-background);outline:none;
                     border:0;border-radius:0;box-shadow:none;
                     min-width:0;min-height:0;padding:0;
                     opacity:var(--gramlot-drawer-opacity,.20);
-                    transition:opacity var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out),
-                        transform var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out),
-                        width var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out),
-                        height var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out),
-                        max-width var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out),
-                        max-height var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out),
-                        margin var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out)}
+                    transition:opacity var(--_duration) var(--_easing),
+                        transform var(--_duration) var(--_easing),
+                        width var(--_duration) var(--_easing),
+                        height var(--_duration) var(--_easing),
+                        max-width var(--_duration) var(--_easing),
+                        max-height var(--_duration) var(--_easing),
+                        margin var(--_duration) var(--_easing)}
+                .drawer:focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-color:var(--gramlot-focus-custom-color,currentColor);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
                 .drawer:hover,.drawer:focus-visible{opacity:var(--gramlot-drawer-active-opacity,1)}
                 @media (hover:hover){
                     [data-axis=x]>.drawer:hover{transform:scale(var(--gramlot-drawer-hover-cross-scale,1.75),var(--gramlot-drawer-hover-length-scale,1.12))}
@@ -236,7 +246,7 @@ export const BorderContainer = defineComponent({
                 .separator[data-axis=x]>.drawer.drawer-reveal{margin-top:0;translate:0 -50%}
                 [data-axis=y]>.drawer:is([data-labelled],[data-icon]){margin-left:0;translate:-50% 0}
                 .drawer-reveal .drawer-content{opacity:var(--drawer-open);
-                    transition:opacity var(--gramlot-drawer-duration,.24s) var(--gramlot-drawer-easing,ease-out)}
+                    transition:opacity var(--_duration) var(--_easing)}
                 @media (hover:none),(pointer:coarse){.separator>.drawer.drawer-reveal:is([data-labelled],[data-icon]){--drawer-open:1}}
                 @media (hover:hover){.separator>.drawer.drawer-reveal:is([data-labelled],[data-icon]):hover{--drawer-open:1;transform:scale(var(--gramlot-drawer-label-hover-scale,1.04))}}
                 .separator>.drawer:is([data-labelled],[data-icon]):is(:active,[data-active]){transform:scale(var(--gramlot-drawer-label-hover-scale,1.04))}

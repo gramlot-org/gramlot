@@ -1,25 +1,29 @@
+import {buttonStyle} from './button-styles.js';
 import {ChartSyntaxError} from './chart-syntax.js';
 import {chartTypes} from './chart-types/index.js';
 
-// The icon is a styled glyph, not an svg: the svg inside a chart view is always the chart.
-const ICONS = {error:'!', info:'i'};
+import icons from '../../themes/gramlot-index/icons.json' with {type:'json'};
+
+// A CSS mask leaves the chart as the only SVG element in the view.
+const ICONS = {error:icons.warning, info:icons.info};
 
 /** Shadow-root styles of the notice; colours follow the `--gramlot-*` theme variables. */
 export const CHART_NOTICE_STYLE = `
-.chart-notice{display:flex;align-items:flex-start;gap:10px;padding:16px 20px;font:13px/1.45 var(--gramlot-font-ui,system-ui,sans-serif);color:var(--gramlot-ink,#243449)}
+.chart-notice{display:flex;align-items:flex-start;gap:10px;padding:16px 20px;font:var(--md-sys-typescale-body-medium-size,13px)/1.45 var(--gramlot-font-ui,system-ui,sans-serif);color:var(--gramlot-ink,#243449)}
 .chart-notice[hidden]{display:none}
-.chart-notice-icon{flex:none;display:grid;place-items:center;inline-size:20px;block-size:20px;border-radius:50%;font:700 13px/1 var(--gramlot-font-ui,system-ui,sans-serif);color:var(--gramlot-surface,#fff)}
-.chart-notice[data-kind=error] .chart-notice-icon{background:var(--gramlot-error,#b13d48)}
-.chart-notice[data-kind=info] .chart-notice-icon{background:var(--gramlot-text-secondary,#566579)}
+.chart-notice-icon{flex:none;inline-size:20px;block-size:20px;mask:center/contain no-repeat;background:var(--gramlot-action,Highlight)}
+.chart-notice[data-kind=error] .chart-notice-icon{background:var(--md-sys-color-error,CanvasText)}
+@media(forced-colors:active){.chart-notice .chart-notice-icon{forced-color-adjust:none;background:CanvasText}}
 .chart-notice-text{flex:1;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
-.chart-notice button{flex:none;font:inherit;padding:2px 10px;border:1px solid var(--gramlot-border-control,#a9b4c2);border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-surface,#fff);color:inherit;cursor:pointer}
-.chart-notice-dialog{max-inline-size:min(640px,calc(100vw - 32px));border:1px solid var(--gramlot-border,#d5dce5);border-radius:var(--gramlot-radius,6px);padding:20px 24px;background:var(--gramlot-surface,#fff);color:var(--gramlot-ink,#243449);font:13px/1.5 var(--gramlot-font-ui,system-ui,sans-serif)}
-.chart-notice-dialog h2{margin:0 0 12px;font-size:16px}
-.chart-notice-dialog h3{margin:14px 0 4px;font-size:13px}
+${buttonStyle('.chart-notice button,.chart-notice-dialog button')}
+.chart-notice-dialog{max-inline-size:min(640px,calc(100vw - 32px));border:var(--gramlot-border-width,1px) solid var(--gramlot-border,#d5dce5);border-radius:var(--md-sys-shape-corner-extra-large,28px);padding:20px 24px;background:var(--md-sys-color-surface-container-high,Canvas);box-shadow:var(--gramlot-sys-elevation-shadow-3,none);color:var(--gramlot-ink,#243449);font:var(--md-sys-typescale-body-medium-size,13px)/1.5 var(--gramlot-font-ui,system-ui,sans-serif)}
+.chart-notice-dialog::backdrop{background:color-mix(in srgb,var(--md-sys-color-scrim,black) 42%,transparent)}
+.chart-notice-dialog h2{margin:0 0 12px;font-size:var(--md-sys-typescale-title-medium-size,16px)}
+.chart-notice-dialog h3{margin:14px 0 4px;font-size:var(--md-sys-typescale-title-small-size,14px)}
 .chart-notice-dialog p{margin:0 0 6px}
 .chart-notice-dialog table{border-collapse:collapse;inline-size:100%}
-.chart-notice-dialog th,.chart-notice-dialog td{border-block-end:1px solid var(--gramlot-border,#d5dce5);padding:4px 6px;text-align:start;vertical-align:top}
-.chart-notice-dialog code{font-family:var(--gramlot-font-code,ui-monospace,monospace)}
+.chart-notice-dialog th,.chart-notice-dialog td{border-block-end:var(--gramlot-border-width,1px) solid var(--gramlot-border,#d5dce5);padding:4px 6px;text-align:start;vertical-align:top}
+.chart-notice-dialog code{font-family:var(--gramlot-sys-typescale-code-font,monospace)}
 .chart-notice-dialog form{margin-block-start:16px;text-align:end}`;
 
 function roleParameter(role, roles) {
@@ -118,7 +122,7 @@ export class ChartNotice {
     #show(kind, role, message, title, sections) {
         this.#box.dataset.kind = kind;
         this.#text.setAttribute('role', role);
-        this.#icon.textContent = ICONS[kind];
+        this.#icon.style.maskImage = 'url(' + JSON.stringify(ICONS[kind]) + ')';
         this.#text.textContent = message;
         this.#sections = {title, items:sections};
         this.#box.hidden = this.#text.hidden = false;

@@ -103,7 +103,7 @@ test('start values, settings and controllers', () => {
         [['frame_0', 'One', true], ['frame_1', 'Two', true]]);
     const funcs = new Set(every.filter(node => node.getAttr('func')).map(node => node.getAttr('func')));
     assert.deepEqual(funcs, new Set(['gramlot.frameManager.mount', 'gramlot.frameManager.frameSelected',
-        'gramlot.frameManager.framesClass', 'gramlot_index.indexDensityScale']));
+        'gramlot.frameManager.framesClass']));
 });
 
 test('showTabs of the class is the start value', () => {

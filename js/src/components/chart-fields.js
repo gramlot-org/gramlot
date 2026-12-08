@@ -1,4 +1,5 @@
 import {Bag} from '@genrojs/bag';
+import {chartPalette} from './chart-domains.js';
 import {defineComponent} from '@gramlot/gramlot/components';
 import {randomId} from '../random-id.js';
 import {Container} from './container.js';
@@ -74,12 +75,11 @@ export const ChartFields = defineComponent({
             const binding=node.rootBuilder.binding;
             const category=binding.nodeIds.get(this.parameters.categoryId);
             const menu=binding.nodeIds.get(this.parameters.measureMenuId);
-            const palette=['#5470c6','#ee6666','#3ba272','#fac858','#9a60b4','#73c0de'];
             for(const entry of [...options.getNodes()]) if(!measures.includes(entry.label))options.popNode(entry.label);
             measures.forEach((field,index)=>{
                 if(!options.getNode(field))options.setItem(field,new Bag());
                 const settings=options.getItem(field);
-                for(const [key,value] of Object.entries({axis:'left',color:palette[index%palette.length],caption:field.charAt(0).toUpperCase()+field.slice(1),selected:true})) {
+                for(const [key,value] of Object.entries({axis:'left',color:chartPalette[index%chartPalette.length],caption:field.charAt(0).toUpperCase()+field.slice(1),selected:true})) {
                     if(!settings.getNode(key))settings.setItem(key,value);
                 }
             });

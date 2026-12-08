@@ -3649,10 +3649,100 @@ and Mode. Density uses `density` with an integer from −4 to +4 (§11.154), the
 shell ID prefix and the same frame settings channel. The editor follows
 `appearanceProfile` with `appearanceDensity`. Catalog resources group the
 density samples under `densities`. The existing `gramlot_index` group exposes
-`indexDensityScale` for the tick selection and `indexResetDensity` for the
+`indexDensityScale` for editor tick selection and `indexResetSlider` for the
 double-click command. Both are named methods under the strict CSP policy.
 
 MultiFramePage (GC-000 §11.153). Declare the slot sequence as the Python
 class attribute `menubar` or JavaScript `static menubar`. The built-in
 `slot_settings(bar)` uses `opensettings`. The existing instance method
 `menubar` remains the imperative form.
+
+<a id="gc-225-material"></a>
+### Material 3 tokens — 2026-12-08
+
+Owner confirmation in the Material 3 design review (decisions 1–17,
+“sì confermo”, “ok”, then “procedi tu con il resto delle scelte e passa
+all’implementazione con gli agenti”). Use Google Material 3 34.0.21 names
+`md.ref`, `md.sys`, `md.comp` and the same hierarchy under `gramlot` for
+extensions. Prefix CSS names with two dashes and replace dots with hyphens.
+Resolve references during generation. System colors use `--md-sys-color-*`.
+Success and warning each add four `--gramlot-sys-color-*` roles following
+error. Code uses `--gramlot-sys-typescale-code-font`. Existing Gramlot
+component hooks remain scoped styling inputs. Component defaults use
+`--md-comp-*` for catalog roles and `--gramlot-comp-*` for missing roles.
+Internal build helpers live in js/scripts/material-colors.mjs
+(`materialColors(seed, dark)`) and material-theme.mjs. CSS shadows use
+`--gramlot-sys-elevation-shadow-1` through `-5` for the corresponding
+Material elevation levels. Further visual choices are delegated for trial,
+pending visual acceptance. No Material Web or Lit runtime.
+
+The internal document event `index:theme-applied` follows a page theme
+overlay change. The internal helper `watchTheme(element, read, redraw)` in `js/src/theme.js`
+watches computed theme values for mounted chart and terminal engines.
+The caller releases its observers at unmount.
+
+The follow-up review on 2026-12-08 requested distinct Material treatments,
+palettes and Material icons, leaving the old profiles alone. Settings uses
+`base` (Filled), `tonal`, `outlined` and `elevated`. The latter three are
+appearance overlays in `themes/appearances/`. Palette uses `default` (Blue),
+`indigo`, `purple`, `green`, `teal`, `orange`, `red` and `neutral`.
+`materialPalettes` declares seeds and schemes for `materialColors(seed, dark, variant)`.
+The internal variants are `vibrant`, `monochrome` and `tonalSpot`.
+The toolbar, tab bar, header, Settings, Tree and button use scoped `--gramlot-comp-*` properties
+for selected colors, container shape and shadows where the Gramlot treatment
+has no direct catalog role. Material Symbols Rounded keep the logical icon names.
+These names and treatments are trial choices delegated for visual review.
+
+For the 0.6 framework pass the owner requested “procedi con tutte e 4 le
+fasi” on 2026-12-08. Use the catalog family `--md-comp-badge-large-*` for
+badges shared by Tree, tabs and commands. Gramlot extension names follow
+the existing `--gramlot-comp-<component>-<role>` convention. Fixed technical
+geometry belongs to the component. Use public system roles for visual choices
+and resolve private CSS properties where the style is consumed.
+
+`--gramlot-focus-custom-color` projects the existing custom outline color
+when a selected control needs a different contrast pair. Clear it for all
+other presets. `--gramlot-sys-elevation-shadow-1` through `-5` combine the
+two Material shadow layers at their corresponding system levels. The
+additional logical icon names are `cursor`, `arrow-up-right`, `circle`,
+`text`, `crop` and `rotate-right`.
+
+`buttonStyle(selector)` in `js/src/components/button-styles.js` supplies
+technical CSS for native buttons inside component shadow roots. It has no
+Source registration. Retain the component's own geometry and behavior.
+
+The owner requested “sistema i colori delle serie dei grafici sempre nel framework”.
+Use the existing internal `chartPalette` for categorical colors and new
+measure defaults. Use `chartLabelColor` in chart-type-data.js for ink on an
+individual hierarchy fill. Keep the existing Data and seriesOptions contracts.
+No new public role or widget parameter is required.
+
+Settings tabs (2026-12-08). The owner requested “fai un tab a parte. nei setting per styling”
+and “no ance la densita va nel mixer”. The shared FramePage uses General
+and Styling. Density retains its existing Data path. The trial mixer uses
+relative styling.weight, styling.roundness, styling.elevation, styling.transparency,
+styling.contrast and styling.saturation. Use gramlot-styling for the layout,
+indexResetSlider and indexResetStyling for the existing index logic, and
+private --gramlot-comp-icon-image-<name> slots for standard SVG variants.
+These trial mappings are subject to visual review.
+
+The owner requested “metterei un knob anche  per i bordi da 0 a sottlissimi ecc”.
+The Borders slider binds styling.borders, ranging from 0 to 4 with
+midpoint 2. Use --gramlot-border-width for ordinary theme borders in the
+document and shadow roots. Focus indicators keep their own width.
+
+Styling presets (2026-12-08). The owner requested “i temi potrebbero essere dei preset del mixer”
+and “la save mi da la possinilta di cambiare nome per fare un derivato”.
+Use the index-relative preset branch for language, options, selected, draft, open and error.
+Use edit, cancel and save as local Source fire commands on that branch. The
+preset captures appearance, density and styling.* only. Use the existing
+index preference scope with a :presets suffix for the browser library. The :presets:source key distinguishes identical named snapshots. The index:theme-preset message transfers validated mixer values together from an owned frame.
+
+Widget settings and sliders (2026-12-08). The owner requested “sliders invece di knobs”
+and “una parte sui qidget dove mettere lblposition e box colo background border shadow e round”.
+Retain the existing mixer paths and use horizontalSlider with indexResetSlider.
+The Widgets tab binds the existing _gramlot.settings.lbl_position and a widgets
+branch with color, background, border, shadow, radius and variant. Use the
+existing copy_paths channel and Labelbox presentation defaults. The internal
+data_settings_controls marker isolates the preference editors. The :widgets preference key shares the index scope. The sample
+uses normal field defaults. indexResetWidgets restores only this section.

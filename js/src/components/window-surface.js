@@ -69,10 +69,12 @@ export class WindowSurface {
             const style = doc.createElement('style');
             style.textContent = `.window-surface{display:contents;font:inherit;color:var(--gramlot-ink,CanvasText)}
                 .window-surface *,.window-surface *::before,.window-surface *::after{box-sizing:border-box}
-                .window-surface dialog{position:fixed;inset:auto;margin:0;padding:0;border:1px solid var(--gramlot-border,#d5dce5);
-                  border-radius:var(--gramlot-window-radius,10px);color:inherit;font:inherit;
-                  background:var(--gramlot-surface,Canvas);box-shadow:0 2px 6px #00000014,0 16px 36px #00000029;overflow:hidden;
+                .window-surface dialog{position:fixed;inset:auto;margin:0;padding:0;border:var(--gramlot-border-width,1px) solid var(--gramlot-border,var(--md-sys-color-outline-variant,ButtonBorder));
+                  border-radius:var(--gramlot-window-radius,var(--md-sys-shape-corner-small,8px));color:inherit;font:inherit;
+                  background:var(--md-comp-dialog-container-color,var(--md-sys-color-surface-container-high,Canvas));box-shadow:var(--gramlot-sys-elevation-shadow-3);overflow:hidden;
                   max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+                :host(gramlot-dialog) dialog:where(:not([data-maximized],[data-docked])){
+                  border-radius:var(--md-sys-shape-corner-medium,12px)}
                 .window-surface[data-area]{display:block;position:fixed;pointer-events:none;overflow:clip}
                 .window-surface[data-area][hidden]{display:none}
                 .window-surface[data-area] dialog{position:absolute;pointer-events:auto;max-width:100%;max-height:100%}
@@ -82,28 +84,33 @@ export class WindowSurface {
                   border:0;border-radius:0;box-shadow:none;z-index:auto!important}
                 .window-surface dialog[data-docked] .titlebar,.window-surface dialog[data-docked] .resize{display:none!important}
                 .window-surface dialog[data-maximized]{max-width:100vw;max-height:100dvh;border-radius:0}
-                .window-surface dialog::backdrop{background:var(--gramlot-window-backdrop,#0006)}
+                .window-surface dialog::backdrop{background:var(--gramlot-window-backdrop,color-mix(in srgb,var(--md-sys-color-scrim,CanvasText) 32%,transparent))}
                 .window-surface .titlebar{display:flex;align-items:center;gap:4px;flex:none;min-height:max(32px,var(--gramlot-tab-height,32px));padding:3px 5px 3px 12px;
-                  background:var(--gramlot-header-background,#303946);color:var(--gramlot-header-color,#fff);border-bottom:1px solid var(--gramlot-border,#d5dce5)}
-                .window-surface .title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;font-size:1em;font-weight:600}
+                  background:var(--gramlot-header-background,var(--md-sys-color-surface-container-high,Canvas));color:var(--gramlot-header-color,var(--md-sys-color-on-surface,CanvasText));border-bottom:var(--gramlot-border-width,1px) solid var(--gramlot-border,var(--md-sys-color-outline-variant,ButtonBorder))}
+                .window-surface .title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;font-size:var(--md-sys-typescale-title-medium-size,16px);font-weight:600}
                 .window-surface .titlebar[data-movable]{cursor:move;touch-action:none;user-select:none}
                 :host(gramlot-floating-pane) .titlebar{gap:1px;min-height:max(24px,var(--gramlot-touch-target,0px));padding:0 2px 0 8px}
-                :host(gramlot-floating-pane) .title{font-size:max(.875em,12px);line-height:1.2}
+                :host(gramlot-floating-pane) .title{font-size:var(--md-sys-typescale-title-small-size,14px);line-height:1.2}
                 :host(gramlot-floating-pane) .titlebar button{flex:none;padding:0;line-height:1;font-size:1em}
-                .window-surface button{font:inherit;color:inherit;background:transparent;border:0;border-radius:4px;cursor:pointer;min-width:max(24px,var(--gramlot-touch-target,0px));min-height:max(24px,var(--gramlot-touch-target,0px))}
-                .window-surface button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+                .window-surface button{font:inherit;color:inherit;background:transparent;border:0;border-radius:var(--md-comp-icon-button-small-container-shape-square,4px);cursor:pointer;min-width:max(24px,var(--gramlot-touch-target,0px));min-height:max(24px,var(--gramlot-touch-target,0px))}
+                .window-surface button:hover:not(:active){background:color-mix(in srgb,currentColor calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%),transparent)}
+                .window-surface button:active{background:color-mix(in srgb,currentColor calc(var(--md-sys-state-pressed-state-layer-opacity,.10) * 100%),transparent);
+                  border-radius:var(--md-comp-icon-button-small-pressed-container-shape,4px)}
+                @media(forced-colors:active){
+                  .window-surface dialog{border-color:CanvasText}
+                  .window-surface button:is(:hover,:active){forced-color-adjust:none;background:Highlight;color:HighlightText}}
                 .window-surface button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
                 .window-surface .titlebar:focus-visible{outline:none}
                 .window-surface .titlebar:focus-visible .title{text-decoration:underline dotted;text-underline-offset:4px;text-decoration-thickness:1px}
                 .window-surface .body{flex:1;min-height:0;min-width:0;display:flex;overflow:hidden}
                 .window-surface slot{display:contents}
                 .window-surface ::slotted(*){flex:1;width:100%;height:100%;min-height:0;min-width:0}
-                .window-surface .resize{position:absolute;right:0;bottom:0;width:20px;height:20px;min-width:20px;min-height:20px;
+                .window-surface .resize{position:absolute;right:0;bottom:0;width:20px;height:20px;min-width:max(20px,var(--gramlot-touch-target,0px));min-height:max(20px,var(--gramlot-touch-target,0px));
                   display:grid;place-items:end;padding:2px;cursor:nwse-resize;touch-action:none;opacity:.65}
                 .window-surface .resize:hover,.window-surface .resize:focus-visible{opacity:1}
                 .window-surface .resize svg{width:14px;height:14px;pointer-events:none}
                 .window-surface [hidden]{display:none!important}
-                .window-surface .status{flex:none;font-size:.85em;padding:4px 10px;color:var(--gramlot-error,#b22)}
+                .window-surface .status{flex:none;font-size:var(--md-sys-typescale-body-small-size,12px);padding:4px 10px;color:var(--gramlot-error,var(--md-sys-color-error,CanvasText))}
                 .window-surface dialog[data-collapsed] .titlebar{border-bottom:0}`;
             this.shell = doc.createElement('dialog'); 
             this.titlebar = doc.createElement('header'); this.titlebar.className='titlebar';

@@ -154,7 +154,7 @@ export function databaseChoices(Base) {
             if (row.id === null) {
                 super.renderChoice(row, item);
                 item.style.color = 'var(--gramlot-text-secondary,GrayText)';
-                item.style.borderBottom = '1px solid var(--gramlot-border,#d5dce5)';
+                item.style.borderBottom = 'var(--gramlot-border-width,1px) solid var(--gramlot-border,var(--md-sys-color-outline-variant,ButtonBorder))';
                 item.style.marginBottom = 'var(--gramlot-space-1,.25rem)';
                 return;
             }

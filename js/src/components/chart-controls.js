@@ -95,17 +95,17 @@ export function chartControls(config, {configpath,storepath,rowMode,prefix}) {
         category(parent) { select(parent,'Category / territory field','captionField',columns,'categoryId'); },
         geoJSON(parent) {
             parent.chartGeoJSON({value:`^${configpath}.geoJSON`});
-            parent.div('Link the category / territory field to GeoJSON properties.name.',{style:'font-size:11px'});
+            parent.div('Link the category / territory field to GeoJSON properties.name.',{style:'font-size:var(--md-sys-typescale-body-small-size,12px)'});
         },
         mapMeasure(parent) {
             select(parent,'Map measure','mapValueField',[['','No measures']],'mapMeasureId');
             select(parent,'Map label field','mapLabelField',columns,'mapLabelId');
             select(parent,'Map labels','mapLabelMode',[['none','None'],['name','Names'],['value','Values'],['nameValue','Names and values']]);
-            parent.div('Calculated measures must be supplied as store columns.',{style:'font-size:11px'});
+            parent.div('Calculated measures must be supplied as store columns.',{style:'font-size:var(--md-sys-typescale-body-small-size,12px)'});
         },
         mapBarScale(parent) {
             select(parent,'Height scale','mapBarScale',[['zero','From zero'],['extent','Data range']]);
-            parent.div('Selected measures share one height scale. Data range truncates the baseline; tooltip values are unchanged.',{style:'font-size:11px'});
+            parent.div('Selected measures share one height scale. Data range truncates the baseline; tooltip values are unchanged.',{style:'font-size:var(--md-sys-typescale-body-small-size,12px)'});
         },
         secondDimension(parent) { select(parent,'Second dimension','secondCaptionField',columns,'secondCategoryId'); },
         geometry(parent) { select(parent,'Coordinate field','geometryField',columns,'geometryId'); },
@@ -115,7 +115,6 @@ export function chartControls(config, {configpath,storepath,rowMode,prefix}) {
             refs.measureMenuId=`${prefix}_measureMenuId`;
             menu.menuline({caption:'No measures',disabled:true});
             const grid=parent.grid({id:`${prefix}-measures`,storepath:`${configpath}.seriesOptions`,rowMode:'values',height:'120px',
-                style:'--gramlot-grid-row-height:24px;--gramlot-grid-font-size:12px;--gramlot-grid-cell-padding:2px 5px',
                 filter:{value:'^true',columns:['selected'],dtype:'T'}});
             const columns=grid.struct();
             columns.column({field:'caption',name:'Measure',width:'40%'});

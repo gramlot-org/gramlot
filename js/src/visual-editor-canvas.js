@@ -7,7 +7,7 @@ export class VisualEditorCanvas {
         this.frame = presentation.ownerDocument.createElement('iframe');
         this.frame.title = 'Page canvas';
         this.frame.className = 'visual-editor-canvas-frame';
-        this.frame.style.cssText = 'display:block;width:100%;height:100%;min-height:240px;border:0;background:white';
+        this.frame.style.cssText = 'display:block;width:100%;height:100%;min-height:240px;border:0;background:var(--gramlot-surface,Canvas)';
         presentation.before(this.frame);
         const document = this.frame.contentDocument;
         app.registerDocument(document);
@@ -15,7 +15,7 @@ export class VisualEditorCanvas {
         base.textContent = 'html,body{margin:0;min-height:100%;} .visual-editor-canvas{min-height:100vh;}';
         this.styles = document.createElement('style');
         const selection = document.createElement('style');
-        selection.textContent = '.gramlot-source-selected{outline:2px solid #8ab4f8!important;outline-offset:-2px!important;}';
+        selection.textContent = '.gramlot-source-selected{outline:2px solid var(--gramlot-action, Highlight)!important;outline-offset:-2px!important;}';
         document.head.append(base, this.styles, selection);
         this.body = document.body;
         this.renderer.mountDestination(design, this.body);

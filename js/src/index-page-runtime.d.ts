@@ -7,7 +7,9 @@ export function mountIndexPage(renderer: any, root: any,
         onLoad?: (url: string, status: 'loading' | 'ready' | 'error' | 'cancelled', error?: Error) => void}): {entries: Map<string, IndexEntry>; dispose(): void};
 export class IndexLogic {
     indexMount(node: any): void;
-    indexResetDensity(node: any): void;
+    indexResetSlider(node: any): void;
+    indexResetWidgets(node: any): void;
+    indexResetStyling(node: any): void;
     indexDensityScale(node: any, params: {density: number}): void;
     indexToggleNavigation(node: any): void;
     indexToggleSettings(node: any): void;

@@ -34,15 +34,18 @@ export function checkBoxChoices(Base) {
             this.summary.setAttribute('aria-controls', this.panel.id);
             this.optionsMessage = doc.createElement('div'); this.optionsMessage.setAttribute('role', 'status');
             const style = doc.createElement('style');
-            style.textContent = choiceFieldStyles + `.summary{min-width:0;box-sizing:border-box;font:inherit;text-align:start;width:100%;padding:var(--gramlot-field-padding,.25em .5em);min-height:var(--gramlot-field-height,28px);border:1px solid var(--gramlot-border-control,#7a8798);border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-field-background,Canvas);color:var(--gramlot-ink,CanvasText)}
-                .summary:disabled{opacity:.6}.summary[aria-invalid=true]{border-color:var(--gramlot-error,#8c1d18)}
-                [popover]{position:fixed;inset:auto;margin:0;padding:8px;max-width:var(--gramlot-popup-available-width,100vw);max-height:min(20rem,var(--gramlot-popup-available-height,100vh));overflow:auto;border:1px solid var(--gramlot-border-control,#7a8798);border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-surface,Canvas);color:var(--gramlot-ink,CanvasText);font:inherit}
+            style.textContent = choiceFieldStyles + `.summary{min-width:0;box-sizing:border-box;font:inherit;text-align:start;width:100%;padding:var(--gramlot-field-padding,.25em .5em);min-height:var(--gramlot-field-height,28px);border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,var(--md-sys-color-outline,ButtonBorder));border-radius:var(--gramlot-field-radius,var(--md-sys-shape-corner-extra-small,4px));background:var(--gramlot-field-background,Canvas);color:var(--gramlot-ink,CanvasText)}
+                [popover]{position:fixed;inset:auto;margin:0;padding:8px;max-width:var(--gramlot-popup-available-width,100vw);max-height:min(20rem,var(--gramlot-popup-available-height,100vh));overflow:auto;box-shadow:var(--gramlot-shadow,var(--gramlot-sys-elevation-shadow-2,none));border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,var(--md-sys-color-outline,ButtonBorder));border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-surface,Canvas);color:var(--gramlot-ink,CanvasText);font:inherit}
                 [hidden]{display:none!important}`;
             this.controlBox.prepend(style, this.#text.element);
             this.controlBox.append(this.panel, this.optionsMessage);
             this.summary.addEventListener('click', () => this.#opened ? this.closeChoices() : this.openChoices());
             this.summary.addEventListener('keydown', event => {
                 if (event.altKey && ['ArrowDown','ArrowUp'].includes(event.key)) { event.preventDefault(); this.openChoices(); }
+            });
+            // WebKit can leave focus on the document body after a checkbox click.
+            this.panel.addEventListener('click', event => {
+                if (event.target.type === 'checkbox') event.target.focus({preventScroll:true});
             });
             this.panel.addEventListener('keydown', event => {
                 if (event.key === 'Escape') {event.preventDefault(); event.stopPropagation(); this.closeChoices(); this.summary.focus();}

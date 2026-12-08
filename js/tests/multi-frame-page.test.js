@@ -145,21 +145,19 @@ test('MultiFramePage: the settings panel, the theme fields and the tabs field', 
     for (const name of ['appearance', 'density', 'palette', 'theme', 'showTabs']) assert.ok(document.getElementById(`multiframe-${name}`), name);
     // mount connected the theme: the Data has the values and a change reaches the document.
     // The screen of jsdom has no size: the appearance default is the one of a phone.
-    assert.deepEqual([read('theme'), read('appearance'), read('density'), read('palette')], ['auto', 'compact', 0, 'default']);
+    assert.deepEqual([read('theme'), read('appearance'), read('density'), read('palette')], ['auto', 'tonal', 0, 'default']);
     const slider = document.getElementById('multiframe-density').control;
-    const steps = [...document.querySelectorAll('.gramlot-density-scale > span')];
-    assert.deepEqual(steps.map(step => step.textContent), ['−4','−3','−2','−1','0','+1','+2','+3','+4']);
-    const selected = () => steps.filter(step => step.classList.contains('selected')).map(step => step.textContent);
-    assert.deepEqual(selected(), ['0']);
+    const selected = () => document.querySelector('.gramlot-styling .gramlot-slider-value').textContent;
+    assert.equal(selected(), '0');
     slider.value = '3';
     slider.dispatchEvent(new window.Event('input', {bubbles:true}));
     await settle();
     assert.equal(read('density'), 3);
-    assert.deepEqual(selected(), ['+3']);
+    assert.equal(selected(), '3');
     slider.dispatchEvent(new window.MouseEvent('dblclick', {bubbles:true, composed:true}));
     await settle();
     assert.equal(read('density'), 0);
-    assert.deepEqual(selected(), ['0']);
+    assert.equal(selected(), '0');
     app.data.setItem('multiframe.theme', 'dark');
     await settle();
     assert.equal(document.documentElement.getAttribute('data-theme'), 'dark');

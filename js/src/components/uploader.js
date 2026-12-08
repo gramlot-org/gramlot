@@ -1,4 +1,5 @@
 /** Select or drop files into a shared upload queue. */
+import {buttonStyle} from './button-styles.js';
 import {Bag} from '@genrojs/bag';
 import {defineComponent} from './registry.js';
 import {Container} from './container.js';
@@ -27,35 +28,35 @@ const TEXTS = {
 const STYLE = `
 :host{display:block}
 button,input{font:inherit}
+button{min-block-size:var(--gramlot-touch-target,0px)}
+.preview pre{font-family:var(--gramlot-sys-typescale-code-font,monospace)}
 .drop{display:grid;justify-items:center;gap:.3rem;padding:1.4rem 1rem;text-align:center;cursor:pointer;
   color:var(--gramlot-ink,inherit);background:var(--gramlot-surface-subtle,transparent);
   border:1.5px dashed var(--gramlot-border-control,#8a8a8a);border-radius:var(--gramlot-radius,4px);
-  transition:border-color .12s,background-color .12s}
+  transition:border-color var(--md-sys-motion-duration-short2,.1s),background-color var(--md-sys-motion-duration-short2,.1s)}
 .drop:hover,.drop[data-over]{border-color:var(--gramlot-action,#1a5fb4)}
-.drop[data-over]{background:color-mix(in srgb,var(--gramlot-action,#1a5fb4) 9%,transparent)}
-.drop[aria-disabled=true]{opacity:.55;cursor:default}
+.drop[data-over]{background:color-mix(in srgb,var(--gramlot-action,Highlight) calc(100% * var(--md-sys-state-dragged-state-layer-opacity,.16)),transparent)}
+.drop[aria-disabled=true]{opacity:var(--md-sys-state-disabled-state-layer-opacity,.38);cursor:default}
 .icon{inline-size:1.9rem;block-size:1.9rem;background:var(--gramlot-text-secondary,currentColor);mask:url("${icons.upload}") center / contain no-repeat}
-.choose{padding:0;border:0;background:none;color:var(--gramlot-action,#1a5fb4);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:.15em}
+.choose{padding:0;border:0;background:none;color:var(--gramlot-action,#1a5fb4);font-weight:var(--md-sys-typescale-emphasized-label-large-weight,700);cursor:pointer;text-decoration:underline;text-underline-offset:.15em}
 button:focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
-.hint{color:var(--gramlot-text-secondary,inherit);font-size:.875em}
+.hint{color:var(--gramlot-text-secondary,inherit);font-size:var(--md-sys-typescale-body-small-size,12px)}
 .message:empty,.summary:empty,.preview:empty,.files:empty{display:none}
 .message{color:var(--gramlot-error,#b13d48)}
-.summary{color:var(--gramlot-text-secondary,inherit);font-size:.875em}
+.summary{color:var(--gramlot-text-secondary,inherit);font-size:var(--md-sys-typescale-body-small-size,12px)}
 .files{display:grid;gap:.4rem;margin:.6rem 0 0;padding:0;list-style:none}
 .files li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.3rem .8rem;padding:.5rem .7rem;
-  background:var(--gramlot-surface,transparent);border:1px solid var(--gramlot-border,#d0d0d0);border-radius:var(--gramlot-radius,4px)}
+  background:var(--gramlot-surface,transparent);border:var(--gramlot-border-width,1px) solid var(--gramlot-border,#d0d0d0);border-radius:var(--gramlot-radius,4px)}
 .files li[data-selected]{border-color:var(--gramlot-action,#1a5fb4)}
 .file{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .6rem;min-inline-size:0}
-.name{padding:0;border:0;background:none;color:inherit;font-weight:600;cursor:pointer;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-inline-size:100%}
-.meta{color:var(--gramlot-text-secondary,inherit);font-size:.875em}
+.name{padding:0;border:0;background:none;color:inherit;font-weight:var(--md-sys-typescale-emphasized-label-large-weight,700);cursor:pointer;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-inline-size:100%}
+.meta{color:var(--gramlot-text-secondary,inherit);font-size:var(--md-sys-typescale-body-small-size,12px)}
 .files li[data-state=failed] .meta,.error{color:var(--gramlot-error,#b13d48)}
 .files li[data-state=completed] .meta{color:var(--gramlot-success,var(--gramlot-text-secondary,inherit))}
 .actions{display:flex;gap:.4rem}
-.actions button{padding:.2rem .6rem;border:0;border-radius:var(--gramlot-radius,4px);
-  background:var(--gramlot-button-background,ButtonFace);color:inherit;font-size:.875em;cursor:pointer}
-.actions button:hover{background:var(--gramlot-button-hover,ButtonFace)}
+${buttonStyle('.actions button, .start')}
 progress{grid-column:1/-1;inline-size:100%;block-size:.3rem;accent-color:var(--gramlot-action,#1a5fb4)}
-.error{grid-column:1/-1;font-size:.875em}
+.error{grid-column:1/-1;font-size:var(--md-sys-typescale-body-small-size,12px)}
 .start{justify-self:start}
 .preview{margin-block-start:.5rem}`;
 function sizeText(bytes, language) {
