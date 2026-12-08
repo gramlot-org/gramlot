@@ -57,6 +57,7 @@ class NumberAuthPage(Page):
 class CallTests(unittest.TestCase):
     def test_bootstrap_config_carries_rpc_url_close_url_and_capabilities(self):
         opened = asyncio.run(GramlotFileServer(PAGES).open_page("/"))
+        self.assertRegex(opened.page_id, r"^Z[0-9A-Za-z]{21}$")
         self.assertIn(f'"config":{{"pageId":"{opened.page_id}","rpcUrl":"/gramlot/rpc",'
                       '"closeUrl":"/gramlot/close","rootId":"gramlot-root","capabilities":[],'
                       f'"nameSyntax":{json.dumps(NAME_SYNTAX.to_dict(), separators=(",", ":"))}}}', opened.html)

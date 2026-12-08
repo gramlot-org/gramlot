@@ -7,6 +7,7 @@ import {declaredCollections} from '../../dist/declared-collections.js';
  * @module
  */
 import {Collection} from '@genrojs/builders';
+import {getUuid} from '@genrojs/toolbox';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {GramlotBuilder} from '../builder/gramlot-builder.js';
 import {NAME_SYNTAX} from '../builder/name-syntax.js';
@@ -444,7 +445,7 @@ export class GramlotServer {
         if (this.serverAdapter !== null) resources.serverAdapter = this.serverAdapter;
         this.prune();
         if (this.pages.size >= this.maxPages) throw new ServerCapacity('Page registry capacity reached');
-        const pageId = crypto.randomUUID().replaceAll('-', '');
+        const pageId = getUuid();
         const record = {PageClass, path, owner, expires:this.#expiry()};
         this.pages.set(pageId, record);
         try {

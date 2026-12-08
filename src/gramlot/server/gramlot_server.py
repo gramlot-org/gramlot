@@ -17,7 +17,7 @@ import time
 import traceback
 import weakref
 from dataclasses import dataclass
-from uuid import uuid4
+from genro_toolbox import get_uuid
 from genro_tytx import from_tytx, to_tytx
 
 from ..page.base import Page, resolve_declared
@@ -547,7 +547,7 @@ class GramlotServer:
 
     def register_page(self, cls, *, owner, path):
         """Allocate the page ID shared by the bootstrap, RPC and store channel."""
-        page_id = uuid4().hex
+        page_id = get_uuid()
         self._pages[page_id] = (self._expiry(), cls, owner, path)
         return page_id
 

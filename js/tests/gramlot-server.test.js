@@ -474,7 +474,7 @@ test('registerPage registers a page without writing its HTML', async () => {
     const server = memoryServer(TitledPage);
     const registered = await server.registerPage('/', {owner: 'one'});
     assert.deepEqual(Object.keys(registered).sort(), ['nameSyntax', 'pageId', 'resources', 'title']);
-    assert.match(registered.pageId, /^[0-9a-f]{32}$/);
+    assert.match(registered.pageId, /^Z[0-9A-Za-z]{21}$/);
     assert.equal(registered.title, 'Titled');
     assert.deepEqual(registered.resources.collections.map(item=>item.name), server.collections.map(item=>item.name));
     assert.ok(registered.resources.collections.some(item=>item.name === 'audio'));
