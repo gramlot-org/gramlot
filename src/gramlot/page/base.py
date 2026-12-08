@@ -87,6 +87,14 @@ class Page(_PageDatabases):
     # The application that serves the page. The server sets it before it calls a method of the page.
     application = None
 
+    _page_store_access = None
+
+    def page_store(self, page_id=None, path=None):
+        """Open a temporary, exclusive Bag binding on this or another owned page."""
+        if self._page_store_access is None:
+            raise RuntimeError("Page store access requires a registered page")
+        return self._page_store_access(page_id).access(path)
+
     @property
     def storage(self):
         """The storage of the application that serves the page. ``storage`` and ``db`` are reserved

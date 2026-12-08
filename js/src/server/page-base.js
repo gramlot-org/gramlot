@@ -110,6 +110,12 @@ export class Exposed {
 
 /** Server-side page base; unrelated to browser view components. */
 export class Page extends Exposed {
+    /** Open an exclusive two-way Bag binding for this invocation. */
+    async pageStore(callback, {pageId, path} = {}) {
+        if (!this._pageStoreAccess) throw new Error('Page store access requires a registered page');
+        return this._pageStoreAccess(pageId, path, callback);
+    }
+
     _icons = new IconRegistry();
     addIcon(name, asset) { this._icons.add(name, asset); }
 

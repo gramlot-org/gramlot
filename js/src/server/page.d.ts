@@ -4,6 +4,7 @@
  *
  * @module
  */
+import type {Bag} from '@genrojs/bag';
 import type {PreparedCollection} from './gramlot-server.js';
 import type {GramlotBuilder} from '../builder/gramlot-builder.js';
 
@@ -49,6 +50,7 @@ export class Exposed {
 
 /** Server-side page base; unrelated to browser view components. */
 export class Page extends Exposed {
+    pageStore<T>(callback: (bag: Bag) => T | Promise<T>, options?: {pageId?: string; path?: string}): Promise<T>;
     addIcon(name: string, asset: string): void;
     /** Trusted host identity of the current invocation, or null. */
     readonly requestIdentity: unknown;

@@ -170,6 +170,7 @@ class GramlotServer:
         self._shared_stores = {}
         from threading import RLock
         self._shared_stores_lock = RLock()
+        self._page_registry_lock = RLock()
         self._database_access = None
         self.application = None
         self._page_channels = {}
@@ -318,6 +319,28 @@ class GramlotServer:
             if store is not None:
                 store.close()
 
+    def store_for_call(self, source_page_id, page_id=None, *, owner):
+        """Resolve the target inside the authenticated request's ownership boundary.
+
+        HTTP-only pages with no recipe create an empty store on first access.
+        No owner means there is no authority to open *another* page's store.
+        """
+        target = source_page_id if page_id is None else page_id
+        if not isinstance(target, str) or owner is None and target != source_page_id:
+            raise PageExpired("Unknown, expired or unowned page")
+        with self._page_registry_lock:
+            record = self._pages.get(target)
+            if record is None or record[2] != owner or record[0] <= time.monotonic():
+                raise PageExpired("Unknown, expired or unowned page")
+            self._pages[target] = (self._expiry(), *record[1:])
+            store = self._page_stores.get(target)
+            if store is None:
+                store = self.create_page_store(PageStore, page_id=target, owner=owner)
+                store._invoke_store = self._invoke_store
+                store.start()
+                self._page_stores[target] = store
+            return store
+
     def page_store(self, page_id, *, owner):
         """Get and renew a live store only for the registered page's owner."""
         self._prune()
@@ -444,7 +467,8 @@ class GramlotServer:
             self.page_store(message["pageId"], owner=owner)
             destination = self.page_store(target, owner=owner)
             metadata = {"pageId": message["pageId"]}
-            dispatch = lambda: destination.publish(message["topic"], payload, metadata=metadata)
+            dispatch = functools.partial(destination.publish, message["topic"], payload, metadata=metadata)
+            dispatch.store = destination
             response["value"] = "ok"
         except Exception as error:
             response["error"] = {
@@ -558,6 +582,7 @@ class GramlotServer:
         page.application = self.application
         page.page_id = page_id
         page._request_identity = identity
+        page._page_store_access = functools.partial(self.store_for_call, page_id, owner=owner)
         return page
 
     def create_page_store(self, store_class, *, page_id, owner):
@@ -855,6 +880,7 @@ class GramlotServer:
         page = page_record[1]()
         page.page_id = page_id
         page._request_identity = identity
+        page._page_store_access = functools.partial(self.store_for_call, page_id, owner=owner)
         record = self._uploads.record(transfer_id, page_id, owner)
         self._upload_operation(page, record["operation"], owner, identity)
         transfer = self._uploads.admit(transfer_id, page_id, owner, token)
@@ -865,31 +891,39 @@ class GramlotServer:
         """Close the page named by the close message ``text``, ``{"pageId": str}`` as JSON, when
         ``owner`` owns it (GC-230 §125); an unknown or unowned page is left as it is. A text that is
         not JSON, or whose ``pageId`` is not a string, raises ``InvalidRequest``."""
+        self.close_page(self.close_page_id(text), owner=owner)
+
+    @staticmethod
+    def close_page_id(text):
+        """Read the page identifier once for the host's close operation."""
         try:
             message = json.loads(text)
         except ValueError as error:
             raise InvalidRequest("Close message is not JSON") from error
         if not isinstance(message, dict) or not isinstance(message.get("pageId"), str):
             raise InvalidRequest("Close message pageId must be a string")
-        self.close_page(message["pageId"], owner=owner)
+        return message["pageId"]
 
     def close_page(self, page_id, *, owner=None):
-        record = self._pages.get(page_id)
-        if record is not None and record[2] == owner:
+        with self._page_registry_lock:
+            record = self._pages.get(page_id)
+            if record is None or record[2] != owner:
+                return
             del self._pages[page_id]
-            self._close_terminals(page_id)
-            self._page_channels.pop(page_id, None)
             store = self._page_stores.pop(page_id, None)
-            if store is not None:
-                store.close()
+        self._close_terminals(page_id)
+        self._page_channels.pop(page_id, None)
+        if store is not None:
+            store.close()
 
     def close_all(self):
         """Forget every registered page; adapters call it on shutdown."""
-        self._pages = {}
+        with self._page_registry_lock:
+            self._pages = {}
+            stores, self._page_stores = self._page_stores, {}
         self._close_terminals()
         self._page_channels.clear()
-        for store in self._page_stores.values():
+        for store in stores.values():
             store.close()
-        self._page_stores.clear()
         for key in list(self._shared_stores):
             self.close_shared_store(key)

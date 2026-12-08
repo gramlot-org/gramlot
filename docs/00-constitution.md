@@ -6526,3 +6526,25 @@ owner did not decide these items one by one.
    node with `dataSetter`. The docs example `toolbars/catalogue.py` does this.
 7. The serverless build of gramlot-js-server does not put `foo_data.tytx` in
    the bundle.
+
+<a id="gc-000-amendment-11-141"></a>
+
+### Amendment 11.141 — Scoped access to live stores — 2026-12-08
+
+Owner, Kajenn #49 discussion: “with self.page_store(page_id,path='customers.c123') as customer”,
+“tutto quello che cambia nella subbag va trasmesso”, “usiamo spa” and
+“implementare quanto abbiamo deciso per gli store e i lock sia in python che in js e a sistemare la #49 di kajenn”.
+
+Page reuse is an execution choice. Keep mutable application state in stores.
+Protect the whole destination store during scoped access, regardless of the
+selected path. Begin with a snapshot of the selected branch and bind the
+temporary Bag in both directions for the duration of the operation. Preserve
+ordinary reactive ordering and derived changes. Suppress direct echoes.
+This supersedes application-wide serialization of independent Kajenn page
+requests. The framework owns locking and cleanup. The scope provides
+exclusive access, not rollback or automatic coalescing of reactions.
+
+Page access checks the destination's ownership. Kajenn SPA also uses its
+registry for user and connection scopes. Other hosts supply page scope.
+This decision does not authorize access across unrelated owners or require
+a distributed transport. See [GC-225](internal/225-naming-and-proxy-conventions.md).

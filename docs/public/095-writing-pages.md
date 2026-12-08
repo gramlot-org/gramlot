@@ -910,6 +910,23 @@ This is development behavior, not released adapter parity.
 Unrelated browser windows, forms, cross-owner/user recipients and combined
 remote `nodeId` routing are not supported. Unsupported descriptor keys fail explicitly.
 
+### Access server state from a Page endpoint
+
+Keep mutable state in the destination store even when the server reuses the
+Page. In Python, use `with self.page_store(page_id, path="record") as record:`
+or `async with` in a coroutine. In JavaScript, use
+`await this.pageStore(record => { ... }, {pageId, path: 'record'})`.
+Omit the page ID for the current page and the path for the entire Bag.
+Access to another page requires the same owner.
+
+The lock covers the whole destination store. Only the selected branch is
+copied into the temporary Bag. Its changes and the store's reactions flow
+in both directions until the context or callback ends. Use Bag operations
+that emit changes. Never retain the temporary Bag for later writes. An
+exception releases the lock and leaves already applied changes in place.
+JavaScript reuses ownership within one Page invocation, so sequence callbacks
+when their order matters. Other requests wait for that store only.
+
 ### Write PageStore Data from a task on the server loop
 
 A PageStore can run one asynchronous task for the life of its page:

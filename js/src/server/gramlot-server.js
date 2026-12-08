@@ -255,6 +255,31 @@ export class GramlotServer {
 
     createPageStore(StoreClass, {pageId, owner}) { return new StoreClass(); }
 
+    #pageForCall(pageId, record, owner, identity) {
+        const page = new record.PageClass();
+        page.application = this.application;
+        page.pageId = pageId;
+        if (record.store instanceof ChatPageStore) page.chat_files = record.store.attachments;
+        Object.defineProperty(page, 'requestIdentity', {value:identity, writable:false});
+        // A fresh Page is the reentrancy key for this invocation, never an entire session.
+        page._pageStoreAccess = (target = pageId, path, callback) => {
+            this.prune();
+            const destination = this.pages.get(target);
+            if (!destination || destination.owner !== owner || (owner == null && target !== pageId)) {
+                throw new PageExpired('Unknown, expired or unowned page');
+            }
+            destination.expires = this.#expiry();
+            if (!destination.store) {
+                // A page without a recipe or a WebSocket acquires its first store on demand.
+                const store = this.createPageStore(PageStore, {pageId:target, owner});
+                store.start();
+                destination.store = store;
+            }
+            return destination.store.access(page, path, callback);
+        };
+        return page;
+    }
+
     /** Resolve and renew the store only within its page owner's session. */
     pageStore(pageId, {owner} = {}) {
         this.prune();
@@ -574,11 +599,7 @@ export class GramlotServer {
         const record = this.pages.get(pageId);
         if (!record || record.owner !== owner) throw new PageExpired('Unknown, expired or unowned page');
         record.expires = this.#expiry();
-        const page = new record.PageClass();
-        page.application = this.application;
-        page.pageId = pageId;
-        if (record.store instanceof ChatPageStore) page.chat_files = record.store.attachments;
-        Object.defineProperty(page, 'requestIdentity', {value:identity, writable:false});
+        const page = this.#pageForCall(pageId, record, owner, identity);
         if (contentType === 'upload') return this.#uploadControl(page, pageId, owner, identity, name, params);
         const source = contentType === 'source';
         let instance = page;
@@ -669,11 +690,7 @@ export class GramlotServer {
         if (!this.uploads) throw new EndpointNotFound('Upload is unavailable');
         const record = this.pages.get(pageId);
         if (!record || record.owner !== owner) throw new PageExpired('Unknown, expired or unowned page');
-        const page = new record.PageClass();
-        page.application = this.application;
-        page.pageId = pageId;
-        if (record.store instanceof ChatPageStore) page.chat_files = record.store.attachments;
-        Object.defineProperty(page, 'requestIdentity', {value:identity, writable:false});
+        const page = this.#pageForCall(pageId, record, owner, identity);
         const upload = this.uploads.record(transferId, pageId, owner);
         this.#uploadOperation(page, upload.operation, owner, identity);
         const transfer = this.uploads.admit(transferId, pageId, owner, authorization);

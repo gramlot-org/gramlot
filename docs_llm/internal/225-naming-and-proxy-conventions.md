@@ -3562,3 +3562,11 @@ kind of `fireNode` is `fireNode` (legacy reason `node` already names a Data chan
 global counterpart.
 
 The layout components `trayPane` (window cards) and `formTrayPane` (form fields) share the internal `TrayBase` class factory. Both use `autoSnap` and tray-local `placement.left` and `placement.top`. The public component name owns the card presentation.
+
+Store access — 2026-12-08 (GC-000 §11.141). Server Page methods use Python
+`page_store(page_id=None, path=None)` and JavaScript
+`pageStore(callback, {pageId, path})` with optional options. The callback
+or context receives a Bag rooted at the selected branch. The Kajenn SPA
+scopes follow the same Python convention, `connection_store(path=None)`
+and `user_store(path=None)`. The store operation is `access` and the
+per-store lock is `lock`. These names refer to server APIs, not Source tags.
