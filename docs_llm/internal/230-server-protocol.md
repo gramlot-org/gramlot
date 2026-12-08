@@ -161,8 +161,7 @@ Block ID: **GC-230-015**.
   `a.b.c.method` read from the page (constitution 11.85;
   `resolve_declared`/`resolveDeclared`): every segment before the last is a public
   attribute (a getter runs), the last a method declared with the `contentType`'s
-  marker on the class of the object before it, whose `auth` is the only
-  authorization. In JS every object on the path is an `Exposed` instance, so an
+  marker on the class of the object before it, whose explicit `auth` overrides the page default (§030). In JS every object on the path is an `Exposed` instance, so an
   inherited member such as `constructor` never leads to a method. Any other name is
   not declared and answers `not_found`. A subclass of `GramlotServer` may declare a
   narrower syntax; a server whose syntax is not dotted resolves its names itself.
@@ -240,6 +239,11 @@ Block ID: **GC-230-030**.
 - The same attribute `auth` protects Source elements and endpoints. Its value is a
   rule in the syntax of the genro-routes `AuthPlugin` (`|`, `&`, `!` over tags), the
   legacy `_tags` of elements and `tags` of `@public_method`.
+- For each `main`, source or endpoint call, the server resolves the registered page
+  and owner. An explicit method rule takes precedence. Otherwise it calls the
+  fresh root page's `pageAuthTags()`, including for dotted method names. The
+  base page returns `None` / `null`. The host evaluates the selected rule with the
+  trusted identity of this call before invoking the target.
 - Endpoint: an unsatisfied rule answers `not_authenticated` or `not_authorized`
   (§025); the method does not run (`gramlot_server.py:227-231`,
   `gramlot-server.js:192-198`).

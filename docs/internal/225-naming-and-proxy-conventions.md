@@ -3838,3 +3838,5 @@ The module `js/src/page-loading.js` holds `pageLoadingStyle` and the build funct
 (`themeBackgroundStyles`). The server method `page_background_style(cls)` /
 `pageBackgroundStyle(PageClass)` follows `theme_css`/`themeCss`. These names were chosen in
 implementation.
+
+Page authorization (2026-12-05, constitution 11.159): the owner-selected page-authoring method is `pageAuthTags()` in Python and JavaScript. It takes no method name.

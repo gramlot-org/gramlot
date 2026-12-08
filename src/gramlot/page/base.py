@@ -155,6 +155,10 @@ class Page(_PageDatabases):
             raise RuntimeError("This page host does not provide an application")
         return self.application.storage
 
+    def pageAuthTags(self) -> str | None:
+        """Default server rule for main and Source/endpoint methods without an explicit rule."""
+        return None
+
     @property
     def request_identity(self):
         """Trusted host identity for this Page invocation, or None."""

@@ -81,7 +81,7 @@ differently by Python and JS (`\w`, `(?P<…>)`, inline flags, `IGNORECASE`) ref
 bootstrap, checked in the browser for the `remote` helper and names read from Data; outside it →
 `not_found`. Default `NAME_SYNTAX`: page method or path `a.b.c.method` (ASCII letter + letters/digits/`_`
 segments); segments before the last = public attributes (no leading `_`, getters run); the last = method with
-the content type's marker on the class of the object before it; its `auth` is the only authorization; JS path
+the content type's marker on the class of the object before it; its explicit `auth` overrides the root page’s `pageAuthTags()`; JS path
 objects are `Exposed` (no `constructor` route). Subclasses may narrow the syntax; a non-dotted syntax resolves
 its names itself. Python receives `params` as keywords, JS as one object; no type check.
 

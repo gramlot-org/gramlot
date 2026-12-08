@@ -651,7 +651,8 @@ export class GramlotServer {
     /**
      * Run the fragment or endpoint of the request on the page of `record`. `name` is `main` with optional
      * middleware, a method of the page or a path `a.b.c.method` read from the page (`resolveDeclared`) that
-     * `nameSyntax` matches; the `auth` of the method's marker is its only authorization.
+     * `nameSyntax` matches; an explicit method rule takes precedence over the root page's
+     * `pageAuthTags()` default.
      */
     async #runCall(record, {pageId, contentType, name, params}, owner, identity, response) {
         const page = this.#pageForCall(pageId, record, owner, identity);
@@ -670,7 +671,7 @@ export class GramlotServer {
             ({instance, method: callable} = declared);
             rule = callable[marker].auth;
         }
-        const refused = this.#authOutcome(rule, owner, identity);
+        const refused = this.#authOutcome(rule ?? page.pageAuthTags(), owner, identity);
         if (refused !== null) {
             const Refusal = [NotAuthenticated, NotAuthorized].find(ErrorClass => OUTCOME_CODES.get(ErrorClass) === refused);
             throw new Refusal(`Access refused: ${name}`);

@@ -869,8 +869,8 @@ class GramlotServer:
     async def _run_call(self, record, request, owner, identity, response):
         """Run the fragment or endpoint of the request on the page of ``record``. ``name`` is
         ``main`` with optional middleware, a method of the page or a path ``a.b.c.method`` read from the page
-        (``resolve_declared``) that ``name_syntax`` matches; the ``auth`` of the method's marker is
-        its only authorization."""
+        (``resolve_declared``) that ``name_syntax`` matches; an explicit method rule takes precedence
+        over the root page's ``pageAuthTags()`` default."""
         page = self.page_for_call(record[1], page_id=request["pageId"], owner=owner, identity=identity)
         name, params = request["name"], request["params"]
         if request["contentType"] == "upload":
@@ -887,6 +887,8 @@ class GramlotServer:
             instance, method = declared
             function = method.__get__(instance, type(instance))
             rule = getattr(method, marker)["auth"]
+        if rule is None:
+            rule = page.pageAuthTags()
         refused = self._auth_outcome(rule, owner, identity)
         if refused is not None:
             raise {OUTCOME_CODES[cls]: cls for cls in (NotAuthenticated, NotAuthorized)}[refused](
