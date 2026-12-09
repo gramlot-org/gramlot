@@ -132,6 +132,25 @@ The column caption is an external Labelbox menu, not part of the input capsule. 
 - [`searchBox`](#gc-445-searchbox): Search control connected to the enclosing grid Source context.
 
 
+<a id="gc-445-hierarchical"></a>
+## Show a path in the first column
+
+Set `hierarchical` to the path separator on the first column of a resident Grid.
+For example, the following structure presents `Colors/Surface/Primary` as three
+levels and shows the value of the same record in the second column.
+
+```python
+columns = pane.grid(storepath=".rows", rowMode="attributes").struct()
+columns.column("path", name="Variable", hierarchical="/")
+columns.column("value", name="Value")
+```
+
+A path segment with children has a disclosure button. Expand it with a click,
+Enter or Space. Ancestors missing from the records appear as unselectable group
+rows. Expansion belongs to each Grid and survives replacement of the rows Bag
+at the same address. It never writes group rows into Data. Both row modes work.
+A windowed provider cannot supply a complete hierarchy.
+
 <a id="gc-445-005"></a>
 <a id="gc-445-010"></a>
 Types: T text, B Boolean, L integer, R real, X structured value; other codes are TYTX. Binding: read = Data to widget; write = widget to Data; twoWay = both. A dash means no declared default/binding. None is a declared value. Constraints include enum, qualification, target and annotations. Tables describe component contracts; ordinary Source/CSS attributes are shared.
@@ -311,6 +330,7 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `edit` | keyword_only | B / dict | False | [] |
 | `check` | keyword_only | T | None | [] |
 | `checked` | keyword_only | T | None | [] |
+| `hierarchical` | keyword_only | T | None | [] |
 | `checkedField` | keyword_only | T | None | [] |
 | `title` | keyword_only | T | None | [] |
 | `formula` | keyword_only | T | None | [] |

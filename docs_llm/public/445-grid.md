@@ -24,6 +24,25 @@ Columns are described below, including nested column groups and validation const
 [All collections](345-widget-reference.md) · [Shared labels and validation](105-components.md#gc-105-020) · [Bindings](097-data-binding.md)
 
 
+<a id="gc-445-hierarchical"></a>
+## Show a path in the first column
+
+Set `hierarchical` to the path separator on the first column of a resident Grid.
+For example, the following structure presents `Colors/Surface/Primary` as three
+levels and shows the value of the same record in the second column.
+
+```python
+columns = pane.grid(storepath=".rows", rowMode="attributes").struct()
+columns.column("path", name="Variable", hierarchical="/")
+columns.column("value", name="Value")
+```
+
+A path segment with children has a disclosure button. Expand it with a click,
+Enter or Space. Ancestors missing from the records appear as unselectable group
+rows. Expansion belongs to each Grid and survives replacement of the rows Bag
+at the same address. It never writes group rows into Data. Both row modes work.
+A windowed provider cannot supply a complete hierarchy.
+
 <a id="gc-445-005"></a>
 <a id="gc-445-010"></a>
 

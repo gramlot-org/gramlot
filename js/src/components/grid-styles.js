@@ -2,6 +2,11 @@
  * A JS stylesheet module keeps the same source usable in Node and browser builds.
  */
 export const gridStyles = `
+.tree-cell{display:inline-flex;align-items:center;font:inherit;color:inherit;gap:.3em}
+button.tree-cell{border:0;background:transparent;padding:0;cursor:pointer}
+.tree-cell::before{content:"";width:.55em;flex:none}
+button.tree-cell::before{width:.43em;height:.43em;border:solid currentColor;border-width:0 .12em .12em 0;transform:rotate(-45deg)}
+button.tree-cell[aria-expanded=true]::before{transform:rotate(45deg)}
 .row-delete{text-align:center}
 .row-delete button{display:inline-grid;place-items:center;padding:.15em .3em;border:0;border-radius:var(--gramlot-radius-sm,4px);background:transparent;color:inherit;cursor:pointer}
 .row-delete button:hover{background:color-mix(in srgb,currentColor calc(100% * var(--md-sys-state-hover-state-layer-opacity,.08)),transparent)}

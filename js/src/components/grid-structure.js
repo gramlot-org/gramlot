@@ -2,7 +2,7 @@ import {Bag} from '@genrojs/bag';
 import {formulaDefinitions} from './grid-formulas.js';
 
 const TYPES = new Set(['T', 'B', 'L', 'R', 'N', 'D', 'H', 'DHZ']);
-const COLUMN_KEYS = new Set(['tag', 'field', 'name', 'title', 'dtype', 'width', 'align', 'format', 'columnset', 'white_space', 'max_height', 'edit', 'check', 'checked', 'checkedField',
+const COLUMN_KEYS = new Set(['tag', 'field', 'name', 'title', 'dtype', 'width', 'align', 'format', 'columnset', 'white_space', 'max_height', 'edit', 'check', 'checked', 'checkedField', 'hierarchical',
     'formula', 'calculated', 'hidden', 'totalize', 'footer_value', 'footer_format']);
 const FORMULA_PARAMETER = /^formula_[A-Za-z_$][\w$]*$/;
 const GROUP_KEYS = new Set(['tag', 'code', 'name', 'background', 'color']);
@@ -80,6 +80,10 @@ export class GridStructure {
                 requireIdentity(attrs.checkedField, 'checkedField');
                 if (attrs.edit) throw new TypeError('external check sets cannot edit row fields');
             }
+            if (attrs.hierarchical != null && (declared.length || attrs.hidden || attrs.check || attrs.dtype != null && attrs.dtype !== 'T' ||
+                typeof attrs.hierarchical !== 'string' || !attrs.hierarchical.length)) {
+                throw new TypeError('grid hierarchical requires a separator on the first visible, declared text column');
+            }
             requireFormulaAttributes(attrs);
             const column = Object.freeze({...attrs, name: attrs.name ?? attrs.field,
                 align: attrs.align ?? (['L', 'R', 'N'].includes(attrs.dtype) ? 'end' : 'start')});
@@ -119,6 +123,7 @@ export class GridStructure {
     moveColumn(field, targetField, after = false) {
         const label = this.#labels.get(field), targetLabel = this.#labels.get(targetField);
         if (label === undefined || targetLabel === undefined || label === targetLabel) return;
+        if (this.columns[0].hierarchical && (field === this.columns[0].field || targetField === this.columns[0].field && !after)) return;
         const bag = this.#cells(), labels = bag.keys();
         const from = labels.indexOf(label), targetIndex = labels.indexOf(targetLabel);
         if (from < 0 || targetIndex < 0) return;

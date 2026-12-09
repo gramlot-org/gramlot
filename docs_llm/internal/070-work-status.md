@@ -1,5 +1,11 @@
 # 070 · Release and current development status
 
+<a id="gc-070-grid-hierarchical"></a>
+## Resident hierarchical Grid, 2026-12-09
+
+The owner approved `hierarchical` on the first Grid column. Its value is the path separator. Each Grid keeps its own expanded branches. Missing ancestors are presentation rows and the store retains its original records. Both row modes are covered. See [GC-445](../public/445-grid.md#gc-445-hierarchical).
+
+
 <a id="gc-070-material-develop"></a>
 
 **2026-12-09 · Integrate Material 3 in develop.**

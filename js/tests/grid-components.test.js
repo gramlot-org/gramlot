@@ -28,7 +28,7 @@ function struct() {
     return bag;
 }
 
-function fixture(t, {mode = 'attributes', inline = false, two = false, empty = false, rowHeaders = false, rowResize = false, selfDragRows = false, locale = 'en-US', attrs = {}} = {}) {
+function fixture(t, {mode = 'attributes', inline = false, two = false, empty = false, hierarchical, rowHeaders = false, rowResize = false, selfDragRows = false, locale = 'en-US', attrs = {}} = {}) {
     t.mock.timers.enable({apis:['setTimeout']});
     const flush = () => t.mock.timers.tick(0);
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
@@ -45,7 +45,7 @@ function fixture(t, {mode = 'attributes', inline = false, two = false, empty = f
         const g = pane.grid({id, node_label: id, storepath: '.rows', rowMode: mode, rowHeaders, rowResize, selfDragRows, ...attrs, ...(inline ? {} : {structpath: '.structure'})});
         if (inline) {
             const s = g.struct();
-            s.column({field: 'code', name: 'Code'});
+            s.column({field: 'code', name: 'Code', ...(hierarchical ? {hierarchical} : {})});
             s.colgroup({code: 'numbers', name: 'Numbers'}).column({field: 'amount', name: 'Amount', dtype: 'N', format: '0.00', width: '120px'});
         }
     };
@@ -1428,4 +1428,39 @@ for (const check of ['single', 'multiple']) test(`${check}: narrow check cells c
  const textCell=f.host.shadowRoot.querySelector('td[data-field=code]');
  assert.equal(textCell.classList.contains('check-cell'),false);
  assert.equal(textCell.textContent,'A');
+});
+
+for (const mode of ['values', 'attributes']) test(`hierarchical first column projects real and virtual branches in ${mode} mode`, t => {
+    const {host, rows, flush, app} = fixture(t, {mode, empty:true, inline:true, hierarchical:'/', attrs:{selectionMode:'single', selectedId:'^.id'}});
+    const add = (label, code, amount) => rows.setItem(label, mode === 'values' ? new Bag({code,amount}) : null,
+        mode === 'attributes' ? {code,amount} : {});
+    add('r1','Colors/Surface/Primary',12);
+    add('r2','Colors/Surface',5);
+    add('r3','Shape/Radius',8);
+    flush();
+    const root = host.shadowRoot;
+    const toggle = name => [...root.querySelectorAll('button.tree-cell')].find(item => item.textContent === name).click();
+    const captions = () => [...root.querySelectorAll('tbody .tree-cell')].map(item => item.textContent);
+    assert.deepEqual(captions(), ['Colors','Shape']);
+    toggle('Colors'); toggle('Surface');
+    assert.deepEqual(captions(), ['Colors','Surface','Primary','Shape']);
+    assert.equal(root.querySelector('tr[data-row="r1"] td[data-field="amount"]').textContent,'12.00');
+    root.querySelector('tr[data-row="r1"]').click();
+    assert.equal(app.data.getItem('model.id'),'r1');
+    toggle('Colors');
+    assert.equal(app.data.getItem('model.id'),null);
+    toggle('Colors');
+    assert.deepEqual(captions(), ['Colors','Surface','Primary','Shape']);
+    add('r1','Shape/Radius/Small',6);
+    flush();
+    assert.deepEqual(captions(), ['Shape','Colors','Surface']);
+    assert.deepEqual(rows.keys(), ['r1','r2','r3']);
+});
+
+test('hierarchical requires a separator on the first declared column', () => {
+    for (const [field, separator] of [['amount','/'], ['code',''], ['code',true]]) {
+        const data = struct();
+        data.getNode('view_0.rows_0.' + field).setAttr({hierarchical:separator});
+        assert.throws(() => new GridStructure(data), /hierarchical/);
+    }
 });
