@@ -1,5 +1,10 @@
 # 070 · Release and current development status
 
+<a id="gc-070-grid-export-dialog"></a>
+## Grid export and print dialog, 2026-12-09
+
+Issue #225, approved by the owner ("Ok, procedi"). `grid:export` and `grid:printRows` open a dialog, modelled on the legacy export slot and `print_gridres`. Export asks file name, format, CSV separator and rows; print asks title, orientation and rows. The rows are all, visible or selected; the default is the selection when one exists, else the visible rows. With `hierarchical`, the dialogs also offer the rows of closed branches. Shift+click, or the parameter `ask` false, skips the dialog. The toolbar has one Export command; its dialog lists the formats. `AskDialog` accepts `select` fields with legacy `values`. Implemented with JavaScript and Python tests; not reviewed or accepted.
+
 <a id="gc-070-grid-hierarchical"></a>
 ## Resident hierarchical Grid, 2026-12-09
 

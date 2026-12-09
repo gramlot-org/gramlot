@@ -98,10 +98,12 @@ Use `searchBox` for the grid's filtering UI. It requires a FrameGrid target reso
 
 `frameGrid(...)` also composes toolbar tools, using options on the frame. Each tool is a toolbar `menuline` with a command of the `grid` namespace, delivered to the frame's target grid:
 
-- `export=True` (`grid:export`): an Export menu that downloads the visible rows, in view order with the current filter, and the visible columns, as `<grid label>.<extension>`. A list such as `export="csv,json"` restricts the formats. Formats: CSV (column captions, then the values as the grid shows them); JSON (an array of objects keyed by field with raw values, converted as the groupBox Copy JSON); TYTX (a typed Bag of the rows); XML (the same Bag under a `GenRoBag` root, values as text without type markers); Excel (an XLSX sheet with bold captions and typed number, date, boolean and text cells, written by the `write-excel-file` engine loaded on first use). TYTX and XML keep the row labels; values rows become nested Bags, attribute rows keep their fields as attributes.
-- `printRows=True` (`grid:printRows`): prints the visible rows as a plain table.
+- `export=True` (`grid:export`): an Export button that opens a dialog, as the legacy export slot. The dialog asks the file name (`downloadAs`, default the grid label), the format, the CSV separator (`csv_colseparator`, default `,`) and the rows (`scope`). With a `hierarchical` first column, it also asks `closedBranches`. A list such as `export="csv,json"` restricts the formats of the dialog. The file name is cleaned as in legacy: spaces, `.` and `/` become `_`, the name has at most 64 ASCII characters, and the format extension is added once. Shift+click exports at once with the default values (legacy `skipOn='Shift'`). Formats: CSV (column captions, then the values as the grid shows them); JSON (an array of objects keyed by field with raw values, converted as the groupBox Copy JSON); TYTX (a typed Bag of the rows); XML (the same Bag under a `GenRoBag` root, values as text without type markers); Excel (an XLSX sheet with bold captions and typed number, date, boolean and text cells, written by the `write-excel-file` engine loaded on first use). TYTX and XML keep the row labels; values rows become nested Bags, attribute rows keep their fields as attributes.
+- `printRows=True` (`grid:printRows`): a Print button that opens a dialog. The dialog asks a title (`print_title`), the orientation (`orientation`: `V` vertical, `H` horizontal, legacy print_gridres values) and the rows (`scope`, `closedBranches`). The rows print as a plain table.
+- Rows of export and print (`scope`): `all` (every row of the store, in view order, without the filter), `visible` (the rows of the current filter, in view order) or `selected` (the selected rows, offered only when rows are selected). The default is `selected` when rows are selected, else `visible`, as legacy `currentData`. With `hierarchical`, the rows of open branches only; `closedBranches` adds the rows of closed branches, in tree order. Virtual branch rows are never exported or printed. Legacy has no `closedBranches`: it exports the rows of open branches only.
+- A publication of `grid:export` or `grid:printRows` with the parameter `ask` false skips the dialog. Its parameters replace the default values.
 - `chart=True` or a chart type such as `chart="bar"` (`grid:chart`): a Chart tool that opens a chartPane of the rows. It requires the frameGrid's own `datapath`.
-- `advancedTools=True`: an "Advanced tools" menu. It contains `grid:lineNumbers`, which shows or hides the row numbers (`rowHeaders`; a `^` pointer writes Data, a literal changes the grid Source), and repeats the Export menu and print when they are enabled.
+- `advancedTools=True`: an "Advanced tools" menu. It contains `grid:lineNumbers`, which shows or hides the row numbers (`rowHeaders`; a `^` pointer writes Data, a literal changes the grid Source), and repeats Export and Print when they are enabled.
 - `addrow=True` (`grid:addrow`): appends a row to the store Bag; `addrow_defaults` gives its initial values. Formulas, totals and the editing session see it like any other row change.
 - `gridsemaphore=True`: an `editingStatus` in the toolbar. The frame becomes the form whose session the grid uses, so it requires the frameGrid's own `datapath`.
 
@@ -136,14 +138,9 @@ The column caption is an external Labelbox menu, not part of the input capsule. 
 ## Show a path in the first column
 
 Set `hierarchical` to the path separator on the first column of a resident Grid.
-For example, the following structure presents `Colors/Surface/Primary` as three
-levels and shows the value of the same record in the second column.
-
-```python
-columns = pane.grid(storepath=".rows", rowMode="attributes").struct()
-columns.column("path", name="Variable", hierarchical="/")
-columns.column("value", name="Value")
-```
+For example, `columns.column("path", name="Variable", hierarchical="/")` as the
+first column of the grid struct presents `Colors/Surface/Primary` as three levels.
+The next columns show the values of the same record.
 
 The Grid orders its resident collection view by the complete path, ascending, on load. This fixed order also applies to replacement records and overrides `sortedBy`. Header clicks, keyboard sort and manual row dragging cannot change it. Other Grids sharing the same Bag keep their own order. Keep presentation metadata in separate fields from the path.
 
@@ -152,6 +149,7 @@ Enter or Space. Ancestors missing from the records appear as unselectable group
 rows. Expansion belongs to each Grid and survives replacement of the rows Bag
 at the same address. It never writes group rows into Data. Both row modes work.
 A windowed provider cannot supply a complete hierarchy.
+
 
 <a id="gc-445-005"></a>
 <a id="gc-445-010"></a>

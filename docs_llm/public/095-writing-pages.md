@@ -790,9 +790,11 @@ placeholders. Missing names stay in braces. A whole Data pointer such as
 `^ui.confirmation` keeps its normal binding.
 
 Each field requires a unique simple `name`; optional `lbl` is its label. Supported
-fields: HTML `input` or `textarea`, input types `text`, `number`, `date`,
+fields: HTML `input`, `textarea` or `select`, input types `text`, `number`, `date`,
 `checkbox`, `email`, `password`, `url`, `tel`; options `default_value`, `required`,
-`min`, `max`, `step`, `placeholder`. Current arguments supply initial values before
+`min`, `max`, `step`, `placeholder`. A `select` field requires `values`, the legacy
+text of `code:caption` items separated by commas, such as `"xls:Excel,csv:CSV"`. An
+item without a caption shows its code. The field returns the code. Current arguments supply initial values before
 field defaults. The validity checks of the browser apply. Unsupported legacy widgets
 or options raise an error; no general widget collection is implied.
 

@@ -43,8 +43,8 @@ const DATA_INLINE_ATTRIBUTES = {dataFormula: 'formula', dataController: 'script'
 /** The P18 violation of a data-element's attributes, or null. */
 // Builder's framework call keywords, accepted by every element.
 const FRAMEWORK_ATTRIBUTES = new Set(['node_label', 'node_position', 'nodeId', 'target_id', 'datapath', 'iterate', 'store', '_tag', '_meta', 'ns']);
-// Export formats of the grid:export command, in menu order, with their captions.
-const EXPORT_FORMATS = {csv:'CSV', json:'JSON', tytx:'TYTX', xml:'XML', xlsx:'Excel'};
+// Export formats of the grid:export command, in dialog order.
+const EXPORT_FORMATS = ['csv', 'json', 'tytx', 'xml', 'xlsx'];
 // frameGrid composes these grid attributes itself; its own parameters reach the grid too.
 const FRAME_GRID_COMPOSED = new Set(['node_label', 'frameTarget', 'nodeId']);
 const FRAME_GRID_PARAMETERS = new Set(['storepath', 'rowMode', 'structpath']);
@@ -65,11 +65,11 @@ function keywordPatternError(spec, attrs) {
 
 /** frameGrid `export`: true for every format, false for none, or a comma-separated list such as 'csv,json'. */
 function frameGridExportFormats(exportRows) {
-    if (typeof exportRows === 'boolean') return exportRows ? Object.keys(EXPORT_FORMATS) : [];
+    if (typeof exportRows === 'boolean') return exportRows ? [...EXPORT_FORMATS] : [];
     if (typeof exportRows !== 'string' || !exportRows.trim()) throw new TypeError('frameGrid export requires a boolean or a list of formats');
     const formats = exportRows.split(',').map(item => item.trim());
-    const unknown = formats.find(item => !Object.hasOwn(EXPORT_FORMATS, item));
-    if (unknown !== undefined) throw new TypeError(`frameGrid export format '${unknown}' is not one of ${Object.keys(EXPORT_FORMATS).join(', ')}`);
+    const unknown = formats.find(item => !EXPORT_FORMATS.includes(item));
+    if (unknown !== undefined) throw new TypeError(`frameGrid export format '${unknown}' is not one of ${EXPORT_FORMATS.join(', ')}`);
     return formats;
 }
 
@@ -229,16 +229,14 @@ export class GramlotBuilder extends HtmlBuilder {
         if (duprow) bar.menuline({command:'grid:duprow', node_label:'duprow'});
         if (delrow === true) bar.menuline({command:'grid:delrow', node_label:'delrow', disabled:true, class:'button--standard',
             ...(delrow_label === null ? {} : {caption:delrow_label})});
-        const exportMenu = parent => {
-            const menu = parent.menuline({caption:'Export', icon:'download', labelPosition:'tooltip', node_label:'export'}).menu();
-            for (const name of exportFormats) menu.menuline({command:'grid:export', caption:EXPORT_FORMATS[name], parameters:{format:name}, node_label:name});
-        };
-        if (exportFormats.length) exportMenu(bar);
+        // One Export command: its dialog lists the formats (legacy export slot with ask).
+        const exportLine = parent => parent.menuline({command:'grid:export', labelPosition:'tooltip', node_label:'export', parameters:{formats:exportFormats}});
+        if (exportFormats.length) exportLine(bar);
         if (printRows) bar.menuline({command:'grid:printRows', node_label:'printRows'});
         if (advancedTools) {
             const tools = bar.menuline({caption:'Advanced tools', icon:'list', labelPosition:'tooltip', node_label:'advancedTools'}).menu();
             tools.menuline({command:'grid:lineNumbers', node_label:'lineNumbers'});
-            if (exportFormats.length) exportMenu(tools);
+            if (exportFormats.length) exportLine(tools);
             if (printRows) tools.menuline({command:'grid:printRows', node_label:'printRows'});
         }
         if (gridsemaphore) bar.menuline({group:true, node_label:'semaphore'}).editingStatus();

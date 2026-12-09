@@ -7,6 +7,7 @@ import {strFromU8, unzipSync} from 'fflate';
 import {SourceBag} from '@genrojs/builders';
 import {Bag, Gramlot, GramlotBuilder} from '../src/index.js';
 import grid from '../src/components/grid.js';
+import {exportFileName} from '../src/components/grid-tools.js';
 import inputs from '../src/components/inputs.js';
 import layout from '../src/components/layout.js';
 import {layoutWindow} from './helpers/layout-window.js';
@@ -20,13 +21,15 @@ function valueRows(records) {
     return rows;
 }
 
-async function mount(t, {tools, editable = true, mode = 'values', records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
+async function mount(t, {tools, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
     const printed = [];
     const virtualConsole = new VirtualConsole();
     virtualConsole.on('jsdomError', error => printed.push(error.message));
     const {window} = new JSDOM('<main id="gramlot-root"></main>', {virtualConsole});
     const layoutFrames = layoutWindow(window);
     for (const name of ['showPopover', 'hidePopover', 'scrollIntoView']) window.HTMLElement.prototype[name] = function() {};
+    // jsdom lacks native dialog presentation; browser qualification exercises showModal itself.
+    window.HTMLDialogElement.prototype.showModal = function() { this.open = true; };
     const app = new Gramlot({document:window.document, transport:false, collections, locale:'en-US'});
     grid.registerCommands(app);
     const errors = [];
@@ -38,7 +41,7 @@ async function mount(t, {tools, editable = true, mode = 'values', records = [{na
     const builder = new GramlotBuilder(null, {collections});
     const frame = builder.root.frameGrid({node_label:'orders', datapath:'model', storepath:'.rows', rowMode:mode, ...tools});
     const struct = frame.grid.struct();
-    struct.column({field:'name', name:'Name', ...(editable ? {edit:true} : {})});
+    struct.column({field:'name', name:'Name', ...(editable ? {edit:true} : {}), ...(hierarchical ? {hierarchical} : {})});
     struct.column({field:'quantity', name:'Qty', dtype:'L', ...(editable ? {edit:true} : {})});
     struct.column({field:'price', name:'Price', dtype:'L'});
     struct.column({field:'total', name:'Total', dtype:'L', formula:'quantity * price', calculated:true, totalize:true});
@@ -54,25 +57,58 @@ async function mount(t, {tools, editable = true, mode = 'values', records = [{na
         }
         return null;
     };
-    const click = async label => {
-        app.dom.getDomNode(find(source, label)).control.dispatchEvent(new window.MouseEvent('click', {bubbles:true, composed:true}));
+    const click = async (label, modifiers = {}) => {
+        app.dom.getDomNode(find(source, label)).control.dispatchEvent(new window.MouseEvent('click', {bubbles:true, composed:true, ...modifiers}));
         await tick(); layoutFrames.flush(); await tick();
     };
-    return {app, window, rows, source, gridNode, find, click, errors, printed, element:app.dom.getDomNode(gridNode)};
+    const dialog = () => window.document.querySelector('dialog.gramlot-ask');
+    // Set the dialog fields of `values`, then confirm it, or cancel it.
+    const answer = async (values = {}, {cancel = false} = {}) => {
+        assert.ok(dialog(), 'the dialog is open');
+        for (const [name, value] of Object.entries(values)) {
+            const control = dialog().querySelector(`[id$="_${name}"]`);
+            if (control.type === 'checkbox') control.checked = value;
+            else control.value = value;
+            for (const type of ['input', 'change']) control.dispatchEvent(new window.Event(type, {bubbles:true}));
+        }
+        if (cancel) dialog().querySelector('button[type=button]').click();
+        else dialog().querySelector('form').dispatchEvent(new window.Event('submit', {bubbles:true, cancelable:true}));
+        await tick(); layoutFrames.flush(); await tick();
+    };
+    const choices = name => [...dialog().querySelector(`[id$="_${name}"]`).options].map(option => [option.value, option.textContent]);
+    const saved = [];
+    t.mock.method(app.utl.inout, 'saveText', (content, filename, type) => saved.push({content, filename, type}));
+    const view = gridNode._internal.gridCollectionView;
+    const select = async (...labels) => {
+        labels.forEach((label, index) => app.dom.getDomNode(gridNode).shadowRoot.querySelector(`tr[data-row="${label}"]`)
+            .dispatchEvent(new window.MouseEvent('click', {bubbles:true, composed:true, ctrlKey:index > 0})));
+        await tick();
+    };
+    return {app, window, rows, source, gridNode, view, find, click, dialog, answer, choices, saved, select, errors, printed,
+        element:app.dom.getDomNode(gridNode)};
+}
+
+/** The grid sorted by name and filtered to quantity 1 and 2: Alpha and Beta are visible, Gamma is not. */
+async function filtered(t, options = {}) {
+    const f = await mount(t, {tools:{export:true}, ...options});
+    f.view.sort('name:a');
+    f.view.applyColumnFilter('quantity', [1, 2]);
+    await tick();
+    return f;
+}
+
+async function saveOne(t, f) {
+    await t.waitFor(() => assert.ok(f.saved.length > 0 || f.errors.length > 0), {timeout: 5000});
+    assert.deepEqual(f.errors, []);
+    assert.equal(f.saved.length, 1);
+    return f.saved[0];
 }
 
 async function exported(t, format, mode = 'values') {
-    const f = await mount(t, {mode, tools:{export:true}});
-    const saved = [];
-    t.mock.method(f.app.utl.inout, 'saveText', (content, filename, type) => saved.push({content, filename, type}));
-    f.gridNode._internal.gridCollectionView.sort('name:a');
-    f.gridNode._internal.gridCollectionView.applyColumnFilter('quantity', [1, 2]);
-    await tick();
-    await f.click(format);
-    await t.waitFor(() => assert.ok(saved.length > 0 || f.errors.length > 0), {timeout: 5000});
-    assert.deepEqual(f.errors, []);
-    assert.equal(saved.length, 1);
-    return saved[0];
+    const f = await filtered(t, {mode});
+    await f.click('export');
+    await f.answer({format});
+    return saveOne(t, f);
 }
 
 test('export CSV: visible rows in view order, captions and shown values', async t => {
@@ -115,22 +151,99 @@ test('export Excel: an XLSX workbook with captions and typed cells, loaded on fi
     assert.match(sheet, /<c r="B2"[^>]*><v>1<\/v><\/c>/, 'numbers are numeric cells');
 });
 
+const printedCells = f => [...f.window.document.querySelector('iframe.gramlot-grid-print').contentDocument.querySelectorAll('tr')]
+    .map(row => [...row.children].map(cell => cell.textContent));
+
 test('printRows prints the visible rows as a plain table', async t => {
     const f = await mount(t, {tools:{printRows:true}, records:[{name:'A "quoted", name', quantity:1, price:2}]});
     await f.click('printRows');
-    const frame = f.window.document.querySelector('iframe.gramlot-grid-print');
-    const cells = [...frame.contentDocument.querySelectorAll('tr')].map(row => [...row.children].map(cell => cell.textContent));
-    assert.deepEqual(cells, [['Name', 'Qty', 'Price', 'Total'], ['A "quoted", name', '1', '2', '2']]);
+    assert.deepEqual(f.choices('orientation'), [['V', 'Vertical'], ['H', 'Horizontal']]);
+    await f.answer();
+    assert.deepEqual(printedCells(f), [['Name', 'Qty', 'Price', 'Total'], ['A "quoted", name', '1', '2', '2']]);
     assert.ok(f.printed.some(message => /print/.test(message)), 'the frame print was requested');
+});
+
+test('print dialog: title, orientation and scope', async t => {
+    const f = await filtered(t, {tools:{printRows:true}});
+    await f.click('printRows');
+    await f.answer({print_title:'Orders', orientation:'H', scope:'all'});
+    const page = f.window.document.querySelector('iframe.gramlot-grid-print').contentDocument;
+    assert.equal(page.querySelector('h1').textContent, 'Orders');
+    assert.match(page.querySelector('style').textContent, /@page\{size:landscape\}/);
+    assert.deepEqual(printedCells(f).map(row => row[0]), ['Name', 'Alpha', 'Beta', 'Gamma']);
+});
+
+test('export dialog: fields, formats of the export switch, scope choices and defaults', async t => {
+    const f = await filtered(t, {tools:{export:'csv,json'}});
+    await f.click('export');
+    const fields = [...f.dialog().querySelectorAll('[id^="ask_"]:is(input, select)')].map(control => control.id.replace(/^ask_[0-9a-f]+_/, ''));
+    assert.deepEqual(fields, ['downloadAs', 'format', 'csv_colseparator', 'scope']);
+    assert.equal(f.dialog().querySelector('[id$="_downloadAs"]').value, 'grid');
+    assert.deepEqual(f.choices('format'), [['csv', 'CSV'], ['json', 'JSON']]);
+    assert.deepEqual(f.choices('scope'), [['all', 'All rows'], ['visible', 'Visible rows']], 'no selected rows: no selected choice');
+    assert.equal(f.dialog().querySelector('[id$="_scope"]').value, 'visible');
+    await f.answer({}, {cancel:true});
+    assert.equal(f.dialog(), null);
+    assert.deepEqual(f.saved, [], 'a cancelled dialog saves nothing');
+    await f.select('r2');
+    await f.click('export');
+    assert.deepEqual(f.choices('scope'), [['all', 'All rows'], ['visible', 'Visible rows'], ['selected', 'Selected rows']]);
+    assert.equal(f.dialog().querySelector('[id$="_scope"]').value, 'selected', 'legacy default: the selection when one exists');
+    await f.answer();
+    assert.deepEqual(await saveOne(t, f), {filename:'grid.csv', type:'text/csv', content:'Name,Qty,Price,Total\r\nAlpha,1,5,5\r\n'});
+});
+
+for (const [scope, names] of [['all', ['Alpha', 'Beta', 'Gamma']], ['visible', ['Alpha', 'Beta']], ['selected', ['Alpha', 'Gamma']]]) {
+    test(`export scope ${scope}: the rows of the scope in view order`, async t => {
+        const f = await filtered(t);
+        if (scope === 'selected') { f.view.applyColumnFilter('quantity', null); await tick(); await f.select('r3', 'r2'); }
+        await f.click('export');
+        await f.answer({format:'json', scope});
+        assert.deepEqual(JSON.parse((await saveOne(t, f)).content).map(row => row.name), names);
+    });
+}
+
+test('export file name and CSV separator: the name is cleaned as legacy, the extension added once', async t => {
+    const f = await filtered(t);
+    await f.click('export');
+    await f.answer({downloadAs:'Q4 report/v1.2.csv', csv_colseparator:';'});
+    assert.deepEqual(await saveOne(t, f), {filename:'Q4_report_v1_2.csv', type:'text/csv',
+        content:'Name;Qty;Price;Total\r\nAlpha;1;5;5\r\nBeta;2;3;6\r\n'});
+    assert.equal(exportFileName('città', 'json'), 'citt.json', 'ASCII only');
+    assert.equal(exportFileName('a'.repeat(80), 'csv'), `${'a'.repeat(64)}.csv`, 'at most 64 characters');
+});
+
+test('Shift and ask=false export at once with the defaults (legacy skipOn Shift)', async t => {
+    const f = await filtered(t);
+    await f.click('export', {shiftKey:true});
+    assert.equal(f.dialog(), null);
+    assert.equal((await saveOne(t, f)).filename, 'grid.csv');
+    f.gridNode.publish('export', {parameters:{ask:false, format:'json', scope:'all'}, modifiers:{}});
+    await t.waitFor(() => assert.equal(f.saved.length, 2), {timeout: 5000});
+    assert.deepEqual(JSON.parse(f.saved[1].content).map(row => row.name), ['Alpha', 'Beta', 'Gamma']);
+});
+
+test('hierarchical: the dialog offers closed branches; virtual branch rows are never exported', async t => {
+    const records = [{name:'Colors/Surface/Primary', quantity:1, price:1}, {name:'Colors/Surface', quantity:2, price:1}, {name:'Shape/Radius', quantity:3, price:1}];
+    const f = await mount(t, {tools:{export:true, printRows:true}, hierarchical:'/', records});
+    await f.click('export');
+    assert.equal(f.dialog().querySelector('[id$="_closedBranches"]').checked, false);
+    await f.answer({format:'json'});
+    assert.deepEqual(JSON.parse((await saveOne(t, f)).content), [], 'all branches closed: only virtual rows are on screen');
+    await f.click('export');
+    await f.answer({format:'json', closedBranches:true});
+    await t.waitFor(() => assert.equal(f.saved.length, 2), {timeout: 5000});
+    assert.deepEqual(JSON.parse(f.saved[1].content).map(row => row.name), ['Colors/Surface', 'Colors/Surface/Primary', 'Shape/Radius']);
+    await f.click('printRows');
+    await f.answer({closedBranches:true});
+    assert.equal(printedCells(f).length, 4);
 });
 
 test('advancedTools toggles the row numbers and lists export and print', async t => {
     const f = await mount(t, {tools:{advancedTools:true, export:true, printRows:true}});
-    const menu = f.find(f.source, 'advancedTools').value.getNodes()[0].value.getNodes().map(node => node.getAttr('command'));
-    assert.deepEqual(menu, ['grid:lineNumbers', null, 'grid:printRows']);
-    const formats = f.find(f.source, 'advancedTools').value.getNodes()[0].value.getNode('export').value.getNodes()[0].value.getNodes();
-    assert.deepEqual(formats.map(node => [node.getAttr('caption'), node.getAttr('parameters').format]),
-        [['CSV', 'csv'], ['JSON', 'json'], ['TYTX', 'tytx'], ['XML', 'xml'], ['Excel', 'xlsx']]);
+    const menu = f.find(f.source, 'advancedTools').value.getNodes()[0].value.getNodes();
+    assert.deepEqual(menu.map(node => node.getAttr('command')), ['grid:lineNumbers', 'grid:export', 'grid:printRows']);
+    assert.deepEqual(menu[1].getAttr('parameters'), {formats:['csv', 'json', 'tytx', 'xml', 'xlsx']});
     assert.equal(f.element.shadowRoot.querySelectorAll('tbody th[scope=row]').length, 0);
     await f.click('lineNumbers');
     assert.deepEqual(f.errors, []);
@@ -171,8 +284,7 @@ test('frameGrid tool switches are checked during authoring', () => {
     assert.throws(() => b.root.frameGrid({storepath:'rows', rowMode:'values', export:'csv,yes'}), /export format 'yes' is not one of csv, json, tytx, xml, xlsx/);
     assert.throws(() => b.root.frameGrid({storepath:'rows', rowMode:'values', export:1}), /export requires a boolean or a list of formats/);
     const restricted = b.root.frameGrid({storepath:'rows', rowMode:'values', export:'csv,json'});
-    assert.deepEqual(restricted.value.getNode('top').value.getNode('bar').value.getNode('export').value.getNodes()[0].value.getNodes()
-        .map(node => node.getAttr('parameters').format), ['csv', 'json']);
+    assert.deepEqual(restricted.value.getNode('top').value.getNode('bar').value.getNode('export').getAttr('parameters'), {formats:['csv', 'json']});
     assert.throws(() => b.root.frameGrid({storepath:'rows', rowMode:'values', addrow_defaults:{a:1}}), /addrow_defaults requires addrow/);
     assert.throws(() => b.root.frameGrid({storepath:'rows', rowMode:'values', gridsemaphore:true}), /gridsemaphore frameGrid requires its own datapath/);
 });
