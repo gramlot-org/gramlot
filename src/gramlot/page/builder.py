@@ -633,7 +633,11 @@ class GramlotBuilder(HtmlBuilder):
         return child
 
     def reference(self, node, kind="node"):
-        """Create a transportable reference to an existing Source node."""
+        """Create a transportable reference to an existing Source node.
+
+        A Source node given directly as an attribute value is converted with kind ``node``
+        by ``_add_element``. Call this method for kind ``dom``, or for a value built elsewhere.
+        """
         if not isinstance(node, SourceBagNode) or kind not in ("node", "dom"):
             raise ValueError("References require an element and kind 'node' or 'dom'")
         ref = node.attr.get("__ref")

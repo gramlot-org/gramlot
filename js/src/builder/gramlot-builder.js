@@ -482,7 +482,11 @@ export class GramlotBuilder extends HtmlBuilder {
         node.setValue(branch, true, attributes, true);
     }
 
-    /** Create a transportable reference descriptor for an authored node. */
+    /**
+     * Create a transportable reference descriptor for an authored node. A Source node given
+     * directly as an attribute value is converted with kind `node` by `setChild`. Call this
+     * method for kind `dom`, or for a value built elsewhere.
+     */
     reference(node, kind = 'node') {
         node = sourceTarget(node);
         if (!(node instanceof SourceBagNode) || !['node', 'dom'].includes(kind)) {

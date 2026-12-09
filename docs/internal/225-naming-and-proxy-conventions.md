@@ -1,7 +1,7 @@
 # 225 · Naming and proxy conventions
 
 
-**Grid column option, 2026-12-09.** The owner confirmed `hierarchical` on the first Grid column. Its value is the path separator, following the GenroPy column declaration. See [GC-445](../public/445-grid.md#gc-445-hierarchical).
+**Grid column option, 2026-12-09.** The owner confirmed `hierarchical` on the first Grid column. Its value is the path separator, following the GenroPy column declaration. See [GC-445](../public/445-grid.md#gc-445-390).
 
 Document ID: **GC-225**. Started: **2026-10-06**. Each rule names the owner
 decision it comes from. Sections marked **Open** record a question, not a rule.

@@ -3,7 +3,7 @@
 <a id="gc-070-grid-hierarchical"></a>
 ## Resident hierarchical Grid, 2026-12-09
 
-The owner approved `hierarchical` on the first Grid column. Its value is the path separator. The resident view sorts by the path on load and keeps that order across record changes. The path contains no presentation metadata. Header sorting and manual row reordering are disabled in this mode. Each Grid keeps its own expanded branches. Missing ancestors are presentation rows and the store retains its original records. Both row modes are covered. See [GC-445](../public/445-grid.md#gc-445-hierarchical).
+The owner approved `hierarchical` on the first Grid column. Its value is the path separator. The resident view sorts by the path on load and keeps that order across record changes. The path contains no presentation metadata. Header sorting and manual row reordering are disabled in this mode. Each Grid keeps its own expanded branches. Missing ancestors are presentation rows and the store retains its original records. Both row modes are covered. See [GC-445](../public/445-grid.md#gc-445-390).
 
 
 <a id="gc-070-material-develop"></a>
@@ -7302,6 +7302,8 @@ Verification: two Python SourceTests and two selected JS source-contract tests
 pass, covering Source transport, reference resolution, replacement and deletion.
 These verify the existing foundation, not the new convenience or messaging.
 No runtime/dependency changes, no completed port or release claim.
+Status 2026-12-09: release 0.2.18 implemented the automatic conversion; see
+[2670](#gc-070-2670).
 
 
 <a id="gc-070-900"></a>
@@ -23212,3 +23214,16 @@ because the gallery host lacks the PageStore WebSocket.
 Builder regex failure and unrelated JSDOM pointer capture diagnostics remain.
 Ten metrics tests, sixteen gallery JS tests, reference generation checks,
 strict Sphinx and public documentation checks passed. Pending owner review.
+
+<a id="gc-070-2670"></a>
+### 2670 · Automatic Source references documented (2026-12-09)
+
+Sections 890 and 895 say that the automatic conversion of a Source node argument
+is missing. Release 0.2.18 (commit `b8c95d28`, 2026-10-15) implemented it in both
+Builders: `GramlotBuilder._add_element` in Python and `setChild` in JavaScript.
+Issue gramlot-org/gramlot#229 was opened from the outdated text of 890 and 895.
+
+GC-095 §115 now has a "Source node references" section. It gives the rules,
+the places that resolve a descriptor, the limits and the GenroPy helper table.
+The `reference()` docstrings name the automatic conversion. GC-093 §030 has a
+note on its outdated "explicit references" line. Documentation only; no runtime change.
