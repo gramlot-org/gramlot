@@ -420,6 +420,7 @@ test('menu slots without a Page and invalid declarations', () => {
     assert.throws(() => builder.root.menu({slots: 'unknown'}), /slot_unknown/);
     assert.throws(() => root.menu({slots: 'bad.name'}), /Invalid menu slot/);
     assert.throws(() => builder.root.menu({slots: 'item@01'}), /Invalid menu slot: 'item@01'/);
+    assert.throws(() => builder.root.menu({slots: 'save_all'}), /Invalid menu slot: 'save_all'/);
     assert.throws(() => root.menu({slots: ['*']}), /must be a string/);
 });
 

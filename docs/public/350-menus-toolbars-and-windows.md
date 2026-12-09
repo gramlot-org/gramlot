@@ -172,7 +172,7 @@ the menu to the Source. An attribute without a slot of that name stays a menu
 attribute. JavaScript uses the same names and order with `root.menu({presentation:
 'bar', slots: 'save,10,|,*,details', save_mode: 'draft'})`. It calls
 `slot_save(bar, {mode: 'draft'})` and `slot_details(bar, {})`.
-A slot name cannot contain `@`.
+A slot name has only letters and digits, and starts with a letter. It cannot contain `@` or `_`.
 A named slot requires a Page and its matching method. A missing method
 raises an error during authoring. Only the resulting children travel in Source.
 

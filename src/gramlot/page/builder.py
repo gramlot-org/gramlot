@@ -96,7 +96,7 @@ def _menu_slot_parameters(slots, attributes):
     parameters = {}
     for entry in slots.split(","):
         name = entry.strip()
-        if name in parameters or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", name):
+        if name in parameters or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", name):
             continue
         prefix = f"{name}_"
         parameters[name] = {key[len(prefix):]: attributes.pop(key)
@@ -115,7 +115,7 @@ def _menu_slots(bar, slots, parameters):
         elif re.fullmatch(r"[0-9]+", token):
             bar.spacer(size=int(token))
         else:
-            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", token):
+            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", token):
                 raise ValueError(f"Invalid menu slot: {token!r}")
             page = bar.root_builder.page
             if page is None:

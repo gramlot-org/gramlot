@@ -126,7 +126,7 @@ function menuSlotParameters(slots, attributes) {
     const parameters = {};
     for (const entry of slots.split(',')) {
         const name = entry.trim();
-        if (Object.hasOwn(parameters, name) || !/^[A-Za-z][A-Za-z0-9_]*$/.test(name)) continue;
+        if (Object.hasOwn(parameters, name) || !/^[A-Za-z][A-Za-z0-9]*$/.test(name)) continue;
         const prefix = `${name}_`;
         parameters[name] = {};
         for (const key of Object.keys(attributes)) {
@@ -420,7 +420,7 @@ export class GramlotBuilder extends HtmlBuilder {
             else if (token === '|') bar.menuline('-');
             else if (/^[0-9]+$/.test(token)) bar.spacer({size: Number(token)});
             else {
-                if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(token)) throw new TypeError(`Invalid menu slot: '${token}'`);
+                if (!/^[A-Za-z][A-Za-z0-9]*$/.test(token)) throw new TypeError(`Invalid menu slot: '${token}'`);
                 const page = bar.rootBuilder.page;
                 if (page == null) throw new TypeError(`Menu slot '${token}' requires a Page`);
                 const method = `slot_${token}`;

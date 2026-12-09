@@ -95,6 +95,8 @@ def test_menu_slots_without_a_page_and_invalid_declarations():
         root.menu(slots="bad.name")
     with pytest.raises(ValueError, match="Invalid menu slot: 'item@01'"):
         GramlotBuilder(page=Page()).root.menu(slots="item@01")
+    with pytest.raises(ValueError, match="Invalid menu slot: 'save_all'"):
+        GramlotBuilder(page=Page()).root.menu(slots="save_all")
     with pytest.raises(TypeError, match="must be a string"):
         root.menu(slots=["*"])
 
