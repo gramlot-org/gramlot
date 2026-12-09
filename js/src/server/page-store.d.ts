@@ -10,9 +10,9 @@ export class PageStore {
     close(): void;
     sourceBuilder(): GramlotBuilder;
     sharedStore<T extends PageStore>(key: string[], factory: () => T): T;
-    bindPath(path: string, target: PageStore, targetPath: string, options: {authorize: () => boolean; writable?: boolean}): string;
+    bindPath(path: string, target: PageStore, targetPath: string, options: {authorize: () => boolean; writable?: boolean}): string | Promise<string>;
     isPathBound(path: string): boolean;
-    unbindPath(path: string): void;
+    unbindPath(path: string): void | Promise<void>;
     unbindPaths(): void;
     subscribe(binderId: string, path: string, send: (wire: string) => void): void | Promise<void>;
     unsubscribe(binderId: string): void | Promise<void>;

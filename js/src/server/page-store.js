@@ -182,9 +182,13 @@ export class PageStore {
             const message = fromTytx(wire);
             apply(this.data, message.path ? path + '.' + message.path : path, message, null);
         };
-        try { target.subscribe(record.id, targetPath, receive); }
+        // A held target queues the subscription. The returned Promise then gives the
+        // identifier or the error, and a failed subscription removes the binding.
+        let subscribed;
+        try { subscribed = target.subscribe(record.id, targetPath, receive); }
         catch (error) { this.unbindPath(path); throw error; }
-        return record.id;
+        if (!subscribed) return record.id;
+        return subscribed.then(() => record.id, error => { this.unbindPath(path); throw error; });
     }
 
     isPathBound(path) { return this.#bindings.has(path); }
@@ -194,8 +198,9 @@ export class PageStore {
         if (!record) return;
         this.#bindings.delete(path);
         record.target.#clients.delete(record);
-        record.target.unsubscribe(record.id);
+        const unsubscribed = record.target.unsubscribe(record.id);
         this.data.popNode(path);
+        return unsubscribed;
     }
 
     unbindPaths() { for (const path of this.#bindings.keys()) this.unbindPath(path); }
@@ -223,7 +228,12 @@ export class PageStore {
         return toTytx({op:'snapshot', binderId, path:'', exists:!!node, value:node?.value ?? null, attr:{...node?.attr}});
     }
 
-    unsubscribe(binderId) { return this.#external(() => { this.#subscribers.delete(binderId); }); }
+    // As in Python, removal does not require an open store. A store that closes while
+    // the removal waits has already cleared every registration.
+    unsubscribe(binderId) {
+        const removed = this.#external(() => { this.#subscribers.delete(binderId); });
+        return removed && removed.catch(error => { if (!this.closed) throw error; });
+    }
 
     change(binderId, message) {
         return this.#external(() => this.#change(binderId, message));
@@ -238,9 +248,14 @@ export class PageStore {
         for (const record of this.#bindings.values()) if (intersects(path, record.path)) {
             if (!record.authorize()) { this.unbindPath(record.path); throw new Error('Shared path access denied'); }
             if (!record.writable || path !== record.path && !path.startsWith(record.path + '.')) throw new Error('Shared path is read-only or an ancestor replacement was attempted');
-            record.target.change(record.id, {...message, path:path.slice(record.path.length + 1)});
-            record.target.#subscribers.get(record.id).send(record.target.#snapshot(record.id, record.targetPath));
-            return;
+            const target = record.target, relative = {...message, path:path.slice(record.path.length + 1)};
+            // The target omits the originating subscriber. Refresh this page's mirror too.
+            // A held target queues the write and the refresh together and returns a Promise.
+            return target.#external(() => {
+                const changed = target.#change(record.id, relative);
+                const receive = () => target.#subscribers.get(record.id).send(target.#snapshot(record.id, record.targetPath));
+                return changed ? changed.then(receive) : receive();
+            });
         }
         if (message.fired) throw new Error('Fired events are outside the PageStore contract');
         if (!['del','ins','upd','upd_value','upd_attrs'].includes(message.evt)) throw new TypeError('Unsupported datachange event');
