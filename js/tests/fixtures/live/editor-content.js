@@ -132,18 +132,22 @@ window.exerciseEditors=async()=>{
     check(body.querySelector('h2'),'Paragraph submenu applies a heading: '+body.innerHTML);
     check(line('top.bar.paragraph.menu_0.h2').getAttr('checked')===true&&line('top.bar.paragraph.menu_0.p').getAttr('checked')===false,'Heading line is checked');
     press('top.bar.link');await pause(200);
-    const popup=document.querySelector('.jodit-popup'),anchor=app.src.renderer.getDomNode(line('top.bar.link')).getBoundingClientRect();
+    const popup=html.shadowRoot.querySelector('.jodit-popup'),anchor=app.src.renderer.getDomNode(line('top.bar.link')).getBoundingClientRect();
     check(popup&&popup.querySelector('input'),'Link opens the Jodit link form');
-    // Jodit popups, tooltips and dialogs are in document.body. Only the editor CSS copy in document.head styles them (#224).
-    const outside=element=>element&&element.getRootNode()===document&&getComputedStyle(element).position==='fixed';
-    check(outside(popup),'The link popup is in the document and has the Jodit popup rules');
-    check(outside(document.querySelector('.jodit-ui-tooltip')),'The Jodit tooltip is in the document and has the Jodit tooltip rules');
+    // Jodit popups, tooltips and dialogs are in the editor shadow root, with the Jodit rules and variables (#224).
+    const inside=(element,zIndex)=>element&&element.getRootNode()===html.shadowRoot&&
+        getComputedStyle(element).position==='fixed'&&getComputedStyle(element).zIndex===zIndex;
+    check(inside(popup,'10000001'),'The link popup is in the shadow root and has the Jodit popup rules');
+    check(inside(html.shadowRoot.querySelector('.jodit-ui-tooltip'),'30000006'),'The Jodit tooltip is in the shadow root and has the Jodit tooltip rules');
     const box=popup.getBoundingClientRect();
     check(Math.abs(box.top-anchor.bottom)<40&&Math.abs(box.left-anchor.left)<200,'Link popup opens at its menuline: '+JSON.stringify({box,anchor}));
     // A dialog closes the open popup.
     const dialog=native.alert('Message','Title');
-    check(outside(document.querySelector('.jodit-dialog__panel')),'A Jodit dialog is in the document and has the Jodit dialog rules');
+    check(inside(html.shadowRoot.querySelector('.jodit-dialog__panel'),'20000004'),'A Jodit dialog is in the shadow root and has the Jodit dialog rules');
     dialog.close();
+    const jodit=/jodit/;
+    check(![...document.head.querySelectorAll('style,link')].some(node=>jodit.test(node.textContent+node.getAttribute('href'))),'The editor adds no Jodit style to document.head');
+    check(!document.querySelector('[class*="jodit"]'),'The editor adds no Jodit element to the document');
     press('top.bar.undo');await pause(200);
     check(!body.querySelector('h2'),'Toolbar Undo reverts the heading');
     app.data.setItem('locked',true);await pause(200);

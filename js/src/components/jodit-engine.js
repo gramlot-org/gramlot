@@ -42,13 +42,9 @@ Jodit.plugins.add('gramlotPlaceholder',GramlotPlaceholder);
 export function createHtmlEditor(host) {
     const document=host.ownerDocument, window=document.defaultView;
     if (!styles.has(host.shadowRoot)) {
-        const style=document.createElement('style');style.textContent=css+'\n'+theme;host.shadowRoot.append(style);styles.add(host.shadowRoot);
-    }
-    // Jodit puts its popups (link, image, table, color), tooltips and dialogs in document.body, out of the shadow root.
-    // Jodit getContainer and getPopupViewRoot (jodit/esm/core/global.js) select document.body when no shadowRoot option is set.
-    // This copy in document.head gives these elements their Jodit and theme rules.
-    if (!styles.has(document)) {
-        const style=document.createElement('style');style.textContent=css+'\n'+theme;document.head.append(style);styles.add(document);
+        // Jodit declares its --jd-* variables on :root. In a shadow root, :root selects no element; :host selects the host.
+        // Remove this change when Jodit declares them on :host too (xdan/jodit#1883).
+        const style=document.createElement('style');style.textContent=css.replaceAll(':root{',':host{')+'\n'+theme;host.shadowRoot.append(style);styles.add(host.shadowRoot);
     }
     const status=document.createElement('div');status.className='html-editor-status';status.setAttribute('role','status');
     const textarea=document.createElement('textarea');textarea.setAttribute('aria-label','HTML content');
@@ -72,6 +68,10 @@ export function createHtmlEditor(host) {
     const locked=()=>Boolean(host.parameters.readonly||host.parameters.disabled);
     const editor=Jodit.make(textarea,{
         globalFullSize:false,height:'100%',minHeight:200,readonly:locked(),
+        // Jodit puts its popups, tooltips and dialogs in this shadow root (getContainer and getPopupViewRoot).
+        // The editor CSS of the shadow root styles them, and the component writes nothing in the document.
+        // The shadowRoot option is not used: select-cells then reads the canvas coordinates in the host document (xdan/jodit#1884).
+        popupRoot:host.shadowRoot,
         // The iframe isolates document styles. Jodit's sanitizer hook cleans assigned
         // HTML; the codec rejects active rich edits and the canvas CSP blocks scripts.
         iframe:true,iframeStyle:'body{font-family:system-ui;padding:16px;background:white;color:#222}',
