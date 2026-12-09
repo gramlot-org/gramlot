@@ -577,6 +577,26 @@ frame = pane.frameGrid(storepath=".rows", rowMode="values", datapath="orders",
 The column caption is an external Labelbox menu, not part of the input capsule. It uses the shared `lbl_value`/`lbl_values` mechanism.
 
 `searchOn=True` exposes the available columns. An explicit column list can restrict choices; unknown fields are rejected. Typing applies filtering after a short pause and Enter applies immediately. Escape or the clear button clears it, and changing column clears the query. Invalid/incomplete expressions report an error and preserve the last accepted filter. Bind `searchTime` if the application wants the measured filter duration; this is an output, not the search text. The active view owns filtering and supplies the rows, so this control does not independently issue application database requests. Start with [grid composition and store responsibilities](445-grid.md#gc-445-start).
+
+## Show a path in the first column
+
+Set `hierarchical` to the path separator on the first column of a resident Grid.
+For example, the following structure presents `Colors/Surface/Primary` as three
+levels and shows the value of the same record in the second column.
+
+```python
+columns = pane.grid(storepath=".rows", rowMode="attributes").struct()
+columns.column("path", name="Variable", hierarchical="/")
+columns.column("value", name="Value")
+```
+
+The Grid orders its resident collection view by the complete path, ascending, on load. This fixed order also applies to replacement records and overrides `sortedBy`. Header clicks, keyboard sort and manual row dragging cannot change it. Other Grids sharing the same Bag keep their own order. Keep presentation metadata in separate fields from the path.
+
+A path segment with children has a disclosure button. Expand it with a click,
+Enter or Space. Ancestors missing from the records appear as unselectable group
+rows. Expansion belongs to each Grid and survives replacement of the rows Bag
+at the same address. It never writes group rows into Data. Both row modes work.
+A windowed provider cannot supply a complete hierarchy.
 """,
     "chat": """
 ## A live Source viewport and a conversation composition
@@ -830,23 +850,3 @@ component releases event handlers and Data registrations. Save annotations throu
 application's own persistence contract; the drawing component does not perform a server save.
 """,
 })
-
-# Sections written after the component list of a collection manual, verbatim, also in the compact view.
-COLLECTION_SECTIONS = {
-    "grid": """<a id="gc-445-hierarchical"></a>
-## Show a path in the first column
-
-Set `hierarchical` to the path separator on the first column of a resident Grid.
-For example, `columns.column("path", name="Variable", hierarchical="/")` as the
-first column of the grid struct presents `Colors/Surface/Primary` as three levels.
-The next columns show the values of the same record.
-
-The Grid orders its resident collection view by the complete path, ascending, on load. This fixed order also applies to replacement records and overrides `sortedBy`. Header clicks, keyboard sort and manual row dragging cannot change it. Other Grids sharing the same Bag keep their own order. Keep presentation metadata in separate fields from the path.
-
-A path segment with children has a disclosure button. Expand it with a click,
-Enter or Space. Ancestors missing from the records appear as unselectable group
-rows. Expansion belongs to each Grid and survives replacement of the rows Bag
-at the same address. It never writes group rows into Data. Both row modes work.
-A windowed provider cannot supply a complete hierarchy.
-""",
-}

@@ -449,8 +449,6 @@ export class GramlotBuilder extends HtmlBuilder {
 
     /** Builder's child insertion; a plain object `value` of `dataSetter` becomes `new Bag(value)` (P25). */
     setChild(bag, tag, value, attrs, parentOverride = null) {
-        attrs = Object.fromEntries(Object.entries(attrs ?? {}).map(([key, value]) =>
-            [key, sourceTarget(value) instanceof SourceBagNode ? this.reference(value) : value]));
         const plain = tag === 'dataSetter' && attrs?.value !== null && typeof attrs?.value === 'object'
             && Object.getPrototypeOf(attrs.value) === Object.prototype;
         const actual = plain ? {...attrs, value: new Bag(attrs.value)} : attrs;
@@ -480,21 +478,28 @@ export class GramlotBuilder extends HtmlBuilder {
         node.setValue(branch, true, attributes, true);
     }
 
-    /** Create a transportable reference descriptor for an authored node. */
-    reference(node, kind = 'node') {
+    /**
+     * Create a transportable reference descriptor for an authored node. A Source node given as an
+     * attribute value becomes this descriptor when the Source is rendered or serialized
+     * (`GramlotBuilderBagNode.referenceAttributes`). The browser gets the DOM element with
+     * `gramlot.dom.getDomNode(node)`.
+     */
+    reference(node) {
         node = sourceTarget(node);
-        if (!(node instanceof SourceBagNode) || !['node', 'dom'].includes(kind)) {
-            throw new TypeError('Reference requires an element and node/dom kind');
-        }
+        if (!(node instanceof SourceBagNode)) throw new TypeError('Reference requires an element');
         let id = node.getAttr('__ref');
         if (id === null || id === undefined) {
             id = randomId();
             node.setAttr({__ref: id});
         }
-        return {$gramlotRef: id, kind};
+        return {$gramlotRef: id, kind: 'node'};
     }
 
     /** The Source encoded as TYTX text, as the Python `to_tytx`. With an `auth` evaluator, the elements
-     * whose `auth` rule it refuses are left out (GramlotBuilderBag.authorizedCopy). */
-    toTytx() { return toTytx(this.auth === null ? this.source : this.source.authorizedCopy(this.auth)); }
+     * whose `auth` rule it refuses are left out (GramlotBuilderBag.authorizedCopy). A Source node given as
+     * an attribute value is serialized as its reference (GramlotBuilderBag.referenceAttributes). */
+    toTytx() {
+        this.source.referenceAttributes();
+        return toTytx(this.auth === null ? this.source : this.source.authorizedCopy(this.auth));
+    }
 }

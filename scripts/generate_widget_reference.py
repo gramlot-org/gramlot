@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DECLARED = tuple(json.loads((ROOT / 'src/gramlot/collections/declared.json').read_text()))
 COLLECTIONS = ('inputs', 'buttons', 'layout', 'tree', 'editors', 'typst', 'uploads', 'grid', 'chat', 'grouplets', 'charts', 'audio', 'drawing', 'catalog')
 from widget_reference_content import COLLECTION_GUIDES
-from widget_manual_content import COLLECTION_EXPLANATIONS, COLLECTION_SECTIONS
+from widget_manual_content import COLLECTION_EXPLANATIONS
 from widget_coverage import COVERAGE, behavior_sections, coverage_documents
 
 COLLECTION_IDS = {
@@ -432,16 +432,15 @@ connects these controls to runnable lessons and screenshots.
                              COLLECTION_EXPLANATIONS[name].strip(), flags=re.S)
         detailed_header = (header + f'{explanation}\n\n'
                            f'## Choose a component\n\n{selection}\n\n')
-        sections = [COLLECTION_SECTIONS[name] + '\n'] if name in COLLECTION_SECTIONS else []
         # The component/parameter bodies remain generated, never maintained separately.
-        out = [detailed_header, *sections, '<a id="gc-345-005"></a>\n<a id="gc-345-010"></a>\n'
+        out = [detailed_header, '<a id="gc-345-005"></a>\n<a id="gc-345-010"></a>\n'
                'Types: T text, B Boolean, L integer, R real, X structured value; other codes are TYTX. '
                'Binding: read = Data to widget; write = widget to Data; twoWay = both. '
                'A dash means no declared default/binding. None is a declared value. '
                'Constraints include enum, qualification, target and annotations. '
                'Tables describe component contracts; ordinary Source/CSS attributes are shared.\n',
                *out[1 + len(docs):]]
-        brief = [header, *sections, *brief[1:]]
+        brief = [header, *brief[1:]]
     return tuple(('\n'.join(view) + '\n').replace('gc-345-', f'gc-{document_id}-')
                  for view in (out, brief))
 

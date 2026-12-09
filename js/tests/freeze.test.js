@@ -147,7 +147,7 @@ test('discarded frozen descendants retain references only until the branch is re
     panel.setValue(replacement.source);
     assert.equal(renderer.references.resolve({$gramlotRef: 'same', kind: 'node'}), child);
     renderer.unfreeze(panel);
-    assert.equal(renderer.references.resolve({$gramlotRef: 'same', kind: 'dom'}), document.querySelector('strong'));
+    assert.equal(renderer.getDomNode(renderer.references.resolve({$gramlotRef: 'same', kind: 'node'})), document.querySelector('strong'));
     assert.equal(renderer.records.has(child), false);
     renderer.dispose();
 });
