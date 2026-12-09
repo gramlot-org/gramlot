@@ -44,6 +44,9 @@ export function createHtmlEditor(host) {
     if (!styles.has(host.shadowRoot)) {
         const style=document.createElement('style');style.textContent=css+'\n'+theme;host.shadowRoot.append(style);styles.add(host.shadowRoot);
     }
+    // Jodit puts its popups (link, image, table, color), tooltips and dialogs in document.body, out of the shadow root.
+    // Jodit getContainer and getPopupViewRoot (jodit/esm/core/global.js) select document.body when no shadowRoot option is set.
+    // This copy in document.head gives these elements their Jodit and theme rules.
     if (!styles.has(document)) {
         const style=document.createElement('style');style.textContent=css+'\n'+theme;document.head.append(style);styles.add(document);
     }

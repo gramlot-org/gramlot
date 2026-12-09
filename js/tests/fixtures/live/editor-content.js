@@ -134,8 +134,16 @@ window.exerciseEditors=async()=>{
     press('top.bar.link');await pause(200);
     const popup=document.querySelector('.jodit-popup'),anchor=app.src.renderer.getDomNode(line('top.bar.link')).getBoundingClientRect();
     check(popup&&popup.querySelector('input'),'Link opens the Jodit link form');
+    // Jodit popups, tooltips and dialogs are in document.body. Only the editor CSS copy in document.head styles them (#224).
+    const outside=element=>element&&element.getRootNode()===document&&getComputedStyle(element).position==='fixed';
+    check(outside(popup),'The link popup is in the document and has the Jodit popup rules');
+    check(outside(document.querySelector('.jodit-ui-tooltip')),'The Jodit tooltip is in the document and has the Jodit tooltip rules');
     const box=popup.getBoundingClientRect();
     check(Math.abs(box.top-anchor.bottom)<40&&Math.abs(box.left-anchor.left)<200,'Link popup opens at its menuline: '+JSON.stringify({box,anchor}));
+    // A dialog closes the open popup.
+    const dialog=native.alert('Message','Title');
+    check(outside(document.querySelector('.jodit-dialog__panel')),'A Jodit dialog is in the document and has the Jodit dialog rules');
+    dialog.close();
     press('top.bar.undo');await pause(200);
     check(!body.querySelector('h2'),'Toolbar Undo reverts the heading');
     app.data.setItem('locked',true);await pause(200);
