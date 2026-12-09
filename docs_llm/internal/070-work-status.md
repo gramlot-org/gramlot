@@ -3,7 +3,7 @@
 <a id="gc-070-grid-hierarchical"></a>
 ## Resident hierarchical Grid, 2026-12-09
 
-The owner approved `hierarchical` on the first Grid column. Its value is the path separator. Each Grid keeps its own expanded branches. Missing ancestors are presentation rows and the store retains its original records. Both row modes are covered. See [GC-445](../public/445-grid.md#gc-445-hierarchical).
+The owner approved `hierarchical` on the first Grid column. Its value is the path separator. The resident view sorts by the path on load and keeps that order across record changes. The path contains no presentation metadata. Header sorting and manual row reordering are disabled in this mode. Each Grid keeps its own expanded branches. Missing ancestors are presentation rows and the store retains its original records. Both row modes are covered. See [GC-445](../public/445-grid.md#gc-445-hierarchical).
 
 
 <a id="gc-070-material-develop"></a>

@@ -224,7 +224,7 @@ export const Grid = defineComponent({
             this.#interaction = new GridHeaderInteraction(this.#head, this.control, () => this.#structure, (field, multiple) => this.#sort(field, multiple),
                 () => this.#rowLayout, () => this.#scheduleLayout());
             this.#rowInteraction = new GridRowInteraction(this.#body, this.control, () => this.#rowLayout, row => this.#labelOf(row),
-                () => this.#collectionView, () => this.parameters.selfDragRows, () => this.#scheduleLayout());
+                () => this.#collectionView, () => this.parameters.selfDragRows && !this.#hierarchy, () => this.#scheduleLayout());
             this.#resizeObserver = new doc.defaultView.ResizeObserver(() => this.#scheduleLayout());
         }
         connectedCallback() {
@@ -488,10 +488,6 @@ export const Grid = defineComponent({
                 this.#collectionView = store;
                 this.#observeStore();
             }
-            if (!this.#windowInfo() && this.#requestedSort !== this.parameters.sortedBy) {
-                this.#collectionView.sort(this.parameters.sortedBy);
-                this.#requestedSort = this.parameters.sortedBy;
-            }
             const filter = this.parameters.filter;
             const signature = JSON.stringify(filter);
             if (!this.#windowInfo() && this.#requestedFilter !== signature) {
@@ -547,6 +543,17 @@ export const Grid = defineComponent({
             const structpath = this.#context.attrDatapath('structpath');
             const model = this.#structureDirty
                 ? new GridStructure(this.#context.getStaticData(structpath), {data:this.#context.sourceNode.data, path:structpath}) : this.#structure;
+            const column = model.columns[0];
+            const info = this.#windowInfo();
+            if (column.hierarchical && info) throw new TypeError('grid hierarchical requires a complete resident store');
+            if (column.hierarchical) {
+                const pathOrder = column.field + ':a';
+                if (this.#collectionView.sortedBy !== pathOrder) this.#collectionView.sort(pathOrder);
+                this.#requestedSort = undefined;
+            } else if (!info && this.#requestedSort !== this.parameters.sortedBy) {
+                this.#collectionView.sort(this.parameters.sortedBy);
+                this.#requestedSort = this.parameters.sortedBy;
+            }
             const store = this.#collectionStore();
             this.#formulas.configure(model, this.#collectionView, store);
             this.#requireStoredCriteria();
@@ -559,21 +566,18 @@ export const Grid = defineComponent({
             this.#cellEditor.configure(model.columns);
             this.#structure = model;
             this.#checkSets.configure();
-            const column = model.columns[0];
             const rows = this.#collectionView.getRows();
-            if (column.hierarchical && this.#windowInfo()) throw new TypeError('grid hierarchical requires a complete resident store');
             const definition = JSON.stringify([column.field, column.hierarchical]);
             if (definition !== this.#hierarchyColumn) {
                 this.#hierarchyColumn = definition;
                 this.#hierarchy = column.hierarchical ? new GridHierarchy() : null;
             }
             const labels = this.#hierarchy
-                ? this.#hierarchy.project(rows, column, (row, field) => this.#formulas.value(row, field), this.#collectionView.sortedBy)
+                ? this.#hierarchy.project(rows, column, (row, field) => this.#formulas.value(row, field))
                 : rows.map(row => row.label);
             this.#rowInteraction.cancel(); this.#rowInteraction.cancelDrag();
             this.#rowLayout.retain(this.#hierarchy ? labels : store.getRows().map(row => row.label));
             if (this.#structureDirty) this.#rowLayout.resetMeasurements();
-            const info = this.#windowInfo();
             this.#rowLayout.setWindow(info);
             this.#rowLayout.setRows(labels);
             this.#visibleLabels = labels;
@@ -601,7 +605,7 @@ export const Grid = defineComponent({
             this.#footer.update(this.#formulas, store.getRows());
             this.#declareDerived(structureChanged);
             this.#columnFilters.update(this.#collectionView, model.columns, this.parameters.columnFilters, this.#context.format);
-            this.#renderSort();
+            if (!this.#hierarchy) this.#renderSort();
             this.#checkSets.projectHeaders();
             this.#renderWindow(true);
             this.#renderSelection();
@@ -685,7 +689,7 @@ export const Grid = defineComponent({
             if (field !== undefined) throw new TypeError(`grid cannot ${kind} the view value '${field}'`);
         }
         #sort(field, multiple) {
-            if (this.#structure.columns.find(column => column.field === field)?.check) return;
+            if (this.#hierarchy || this.#structure.columns.find(column => column.field === field)?.check) return;
             try {
                 if (this.#formulas.viewFields.has(field)) throw new TypeError(`grid cannot sort by the view value '${field}'`);
                 const criteria = this.#windowInfo() ? parseSort(this.#windowInfo().sortedBy) : this.#collectionView.criteria;
@@ -742,12 +746,14 @@ export const Grid = defineComponent({
                     cell.dataset.field = column.field;
                     cell.draggable = true; cell.tabIndex = 0;
                     cell.setAttribute('aria-label', column.title ?? column.name);
-                    cell.title = column.check ? `${column.title ?? column.name} · ${this.#texts().reorder}` : this.#texts().sort;
-                    const indicator = doc.createElementNS(SVG_NS, 'svg');
-                    indicator.classList.add('sort-indicator'); indicator.setAttribute('viewBox', '0 0 16 16');
-                    indicator.setAttribute('aria-hidden', 'true');
-                    const arrow = doc.createElementNS(SVG_NS, 'path');
-                    arrow.setAttribute('d', 'M4 10L8 6L12 10'); indicator.append(arrow); cell.append(indicator);
+                    cell.title = column.check || this.#hierarchy ? `${column.title ?? column.name} · ${this.#texts().reorder}` : this.#texts().sort;
+                    if (!this.#hierarchy) {
+                        const indicator = doc.createElementNS(SVG_NS, 'svg');
+                        indicator.classList.add('sort-indicator'); indicator.setAttribute('viewBox', '0 0 16 16');
+                        indicator.setAttribute('aria-hidden', 'true');
+                        const arrow = doc.createElementNS(SVG_NS, 'path');
+                        arrow.setAttribute('d', 'M4 10L8 6L12 10'); indicator.append(arrow); cell.append(indicator);
+                    }
                     if (this.parameters.columnFilters && !column.check && !this.#formulas.viewFields.has(column.field)) cell.append(this.#columnFilters.button(column));
                     const handle = doc.createElement('span');
                     handle.className = 'column-resize'; handle.tabIndex = 0;
@@ -887,7 +893,7 @@ export const Grid = defineComponent({
                 else tr.setAttribute('aria-selected', String(this.#selection.isSelected(label)));
                 // Under a filter the numbering covers the visible rows only.
                 const partial = this.#collectionView.isFiltered();
-                tr.draggable = Boolean(node) && this.parameters.selfDragRows;
+                tr.draggable = Boolean(node) && this.parameters.selfDragRows && !this.#hierarchy;
                 let heading = tr.querySelector('th[scope=row]');
                 if (this.#rowHeaders) {
                     if (!heading) {

@@ -8,10 +8,10 @@ export class GridHierarchy {
         else this.#open.add(path);
     }
 
-    project(rows, column, read, sorted) {
+    project(rows, column, read) {
         const roots = new Map();
         const occupied = new Set(rows.map(row => row.label));
-        for (const [rank, row] of rows.entries()) {
+        for (const row of rows) {
             const value = read(row, column.field);
             if (typeof value !== 'string') throw new TypeError('grid hierarchical paths must be text');
             let children = roots, parent = null;
@@ -19,21 +19,15 @@ export class GridHierarchy {
                 let item = children.get(caption);
                 if (!item) {
                     const path = parent ? parent.path + column.hierarchical + caption : caption;
-                    item = {path, caption, rank, depth:parent ? parent.depth + 1 : 0, children:new Map(), labels:[]};
+                    item = {path, caption, depth:parent ? parent.depth + 1 : 0, children:new Map(), labels:[]};
                     children.set(caption, item);
                 }
                 parent = item;
                 children = item.children;
             }
-            if (!parent.labels.length) parent.rank = rank;
             parent.labels.push(row.label);
         }
         const entries = new Map();
-        function visitChildren(children) {
-            const items = [...children.values()];
-            if (sorted) items.sort((a, b) => a.rank - b.rank);
-            items.forEach(visit);
-        }
         const visit = item => {
             const branch = item.children.size > 0;
             const opened = branch && this.#open.has(item.path);
@@ -47,9 +41,9 @@ export class GridHierarchy {
             item.labels.forEach((label, index) => entries.set(label, {
                 path:item.path, caption:item.caption, depth:item.depth, virtual, branch:branch && index === 0, opened
             }));
-            if (opened) visitChildren(item.children);
+            if (opened) item.children.forEach(visit);
         };
-        visitChildren(roots);
+        roots.forEach(visit);
         this.entries = entries;
         return [...entries.keys()];
     }

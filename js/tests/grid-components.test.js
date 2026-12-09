@@ -1453,7 +1453,7 @@ for (const mode of ['values', 'attributes']) test(`hierarchical first column pro
     assert.deepEqual(captions(), ['Colors','Surface','Primary','Shape']);
     add('r1','Shape/Radius/Small',6);
     flush();
-    assert.deepEqual(captions(), ['Shape','Colors','Surface']);
+    assert.deepEqual(captions(), ['Colors','Surface','Shape']);
     assert.deepEqual(rows.keys(), ['r1','r2','r3']);
 });
 
@@ -1463,4 +1463,43 @@ test('hierarchical requires a separator on the first declared column', () => {
         data.getNode('view_0.rows_0.' + field).setAttr({hierarchical:separator});
         assert.throws(() => new GridStructure(data), /hierarchical/);
     }
+});
+
+test('hierarchical grids keep a fixed path order for loaded and replaced stores without mutating shared records', t => {
+    const f = fixture(t, {empty:true, attrs:{selfDragRows:true, sortedBy:'amount:a'}});
+    const rows = new Bag();
+    rows.setItem('z',null,{code:'Z/B',amount:1});
+    rows.setItem('a2',null,{code:'A/Y',amount:2});
+    rows.setItem('a1',null,{code:'A/C',amount:3});
+    f.app.data.setItem('model.rows',rows);
+    f.flush();
+    const cell = f.app.data.getNode('model.structure.view_0.rows_0.code');
+    cell.setAttr({hierarchical:'/'});
+    f.flush();
+    const root = f.host.shadowRoot, view = f.source._internal.gridCollectionView;
+    const captions = () => [...root.querySelectorAll('tbody .tree-cell')].map(el => el.textContent);
+    assert.deepEqual(captions(), ['A','Z']);
+    root.querySelector('button.tree-cell').click();
+    assert.deepEqual(captions(), ['A','C','Y','Z']);
+    assert.equal(view.sortedBy,'code:a');
+    for (const header of root.querySelectorAll('th[data-field]')) {
+        header.click();
+        header.dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'Enter',shiftKey:true,bubbles:true}));
+        assert.doesNotMatch(header.title,/ascending|descending/i);
+    }
+    f.source.setAttr({sortedBy:'amount:d'});
+    f.flush();
+    assert.equal(view.sortedBy,'code:a');
+    assert.equal(root.querySelector('.sort-indicator, [aria-sort], tbody tr[draggable=true]'),null);
+    assert.deepEqual(captions(), ['A','C','Y','Z']);
+    const replacement = new Bag();
+    replacement.setItem('r1',null,{code:'D/P',amount:1});
+    replacement.setItem('r2',null,{code:'B/P',amount:2});
+    f.app.data.setItem('model.rows',replacement);
+    f.flush();
+    assert.deepEqual(captions(), ['B','D']);
+    assert.deepEqual(replacement.keys(), ['r1','r2']);
+    cell.setAttr({hierarchical:null});
+    f.flush();
+    assert.equal(view.sortedBy,'amount:d');
 });

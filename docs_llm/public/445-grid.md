@@ -37,6 +37,8 @@ columns.column("path", name="Variable", hierarchical="/")
 columns.column("value", name="Value")
 ```
 
+The Grid orders its resident collection view by the complete path, ascending, on load. This fixed order also applies to replacement records and overrides `sortedBy`. Header clicks, keyboard sort and manual row dragging cannot change it. Other Grids sharing the same Bag keep their own order. Keep presentation metadata in separate fields from the path.
+
 A path segment with children has a disclosure button. Expand it with a click,
 Enter or Space. Ancestors missing from the records appear as unselectable group
 rows. Expansion belongs to each Grid and survives replacement of the rows Bag
