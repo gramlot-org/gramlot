@@ -40,6 +40,8 @@ def test_floating_constraint_uses_the_existing_source_reference_or_node_id():
     b = GramlotBuilder(collections=[layout])
     area = b.root.div(nodeId='tools')
     local = b.root.floatingPane(constrainTo=area, movable=False, parentRatio=0.6)
+    assert local.attr['constrainTo'] is area
+    b.to_tytx()
     assert local.attr['constrainTo'] == {'$gramlotRef': area.attr['__ref'], 'kind': 'node'}
     assert local.attr['movable'] is False
     assert local.attr['parentRatio'] == 0.6

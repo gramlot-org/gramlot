@@ -27,13 +27,46 @@ class SourceTests(unittest.TestCase):
         root = builder.root
         panel = root.div("homer", class_="family", data_name="simpson")
         panel.span("bart")
-        reference = builder.reference(panel, "dom")
+        reference = builder.reference(panel)
         self.assertEqual(reference["$gramlotRef"], builder.reference(panel)["$gramlotRef"])
         restored = from_tytx(to_tytx(builder.source))
         node = restored.nodes[0]
         self.assertEqual(node.attr["__ref"], reference["$gramlotRef"])
         self.assertEqual(node.attr["class_"], "family")
         self.assertEqual(node.value.nodes[0].value, "bart")
+
+    def test_reference_has_only_the_node_kind(self):
+        builder = GramlotBuilder()
+        panel = builder.root.div("homer")
+        self.assertEqual(builder.reference(panel)["kind"], "node")
+        with self.assertRaises(TypeError):
+            builder.reference(panel, "dom")
+
+    def test_source_node_attribute_becomes_reference_at_serialization(self):
+        builder = GramlotBuilder()
+        root = builder.root
+        panel = root.div("homer")
+        created = root.button("Created", target=panel)
+        later = root.button("Later")
+        later.set_attr({"target": panel})
+        self.assertIs(created.attr["target"], panel)
+        self.assertIs(later.attr["target"], panel)
+        restored = from_tytx(builder.to_tytx())
+        descriptor = {"$gramlotRef": panel.attr["__ref"], "kind": "node"}
+        self.assertEqual(created.attr["target"], descriptor)
+        self.assertEqual(later.attr["target"], descriptor)
+        self.assertEqual(restored.nodes[0].attr["__ref"], descriptor["$gramlotRef"])
+        self.assertEqual([node.attr["target"] for node in restored.nodes[1:]], [descriptor, descriptor])
+
+    def test_source_node_attribute_becomes_reference_at_render(self):
+        builder = GramlotBuilder()
+        root = builder.root
+        panel = root.div("homer", id="panel")
+        later = root.button("Later")
+        later.set_attr({"target": panel})
+        html = builder.render()
+        self.assertEqual(later.attr["target"], {"$gramlotRef": panel.attr["__ref"], "kind": "node"})
+        self.assertNotIn("target", html)
 
     def test_typed_literals_have_the_wire_types_of_the_javascript_page(self):
         # The twin of js/tests/fixtures/page-literals/typed-literals.js (js/tests/page-literals.test.js): the same

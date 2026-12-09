@@ -290,7 +290,7 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
             record.cleanup.push(() => actions.detach());
         }
         this.#connectEvents(record);
-        this.references?.register(node, record.element);
+        this.references?.register(node);
         for (const element of children) {
             const child = this.elements.get(element);
             if (!child) continue;
@@ -440,6 +440,7 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
                 const next = this.pending.shift();
                 if (next.evt !== 'del' && !this.attached(next.node)) continue;
                 if (next.evt !== 'del' && next.evt !== 'upd_attrs') this.#requireGramlotClasses(next);
+                if (next.evt !== 'del') this.#referenceAttributes(next);
                 const errors = this.binding.handleSourceEvent(next);
                 try { this.#applyStructure(next, errors); }
                 catch (error) {
@@ -503,6 +504,18 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
             }
         };
         walk(event.node);
+    }
+
+    /**
+     * A Source node given as an attribute value becomes its reference before the semantic and the structural
+     * work of the event (#241): the attributes of the node, and of its new Source branch outside `upd_attrs`.
+     * A target already mounted receives `__ref` with an event, so `update` registers it again.
+     */
+    #referenceAttributes(event) {
+        for (const node of Array.isArray(event.node) ? event.node : [event.node]) {
+            node.referenceAttributes();
+            if (event.evt !== 'upd_attrs' && node.staticValue instanceof GramlotBuilderBag) node.staticValue.referenceAttributes();
+        }
     }
 
     /** Release only the view; Source bindings and their semantic resources stay active. */
@@ -608,7 +621,7 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
             // A remaining shape change rebuilt the element inside project.
             if (event === 'upd_attrs' && this.records.get(node) === record) {
                 this.references?.remove(node);
-                this.references?.register(node, record.element);
+                this.references?.register(node);
             }
         } else {
             this.#rebuild(node);
