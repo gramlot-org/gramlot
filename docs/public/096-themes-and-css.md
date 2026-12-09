@@ -863,6 +863,15 @@ written as `4`, and `rounded="1rem"` as `1rem`. Every other shortcut writes its 
 unchanged, including `shadow`, which takes a complete `box-shadow` value such as
 `shadow="0 2px 6px gray"`.
 
+A shortcut value that starts with `--` is a CSS custom property. Gramlot writes it
+as `var(...)`: `background_color="--gramlot-error"` gives
+`background-color: var(--gramlot-error)`. The same rule applies to `icon_color` and
+`icon_size`. Some properties take a CSS name that starts with `--`, not a variable.
+Their values stay unchanged: `position_anchor`, `font_palette`, `transition`,
+`transition_property`, `grid_area`, `grid_row`, `grid_row_start`, `grid_row_end`,
+`grid_column`, `grid_column_start`, `grid_column_end` and `grid_template_areas`.
+`style="…"` and `style_*` also stay unchanged.
+
 SVG presentation attributes remain SVG attributes, not HTML style shortcuts, so
 `svg(width=100)` is valid. `width`/`height` on `img`, `canvas` and `embed`, and
 `width`/`border` on `table`, remain HTML attributes and take plain numbers.

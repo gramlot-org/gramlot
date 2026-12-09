@@ -164,6 +164,26 @@ def without_null_values(attrs):
     return {name: value for name, value in attrs.items() if value is not None}
 
 
+# Style keywords whose value is a CSS name: there a leading ``--`` is a dashed ident, not a variable (#246).
+CSS_NAME_ATTRIBUTES = frozenset({"position_anchor", "font_palette", "transition", "transition_property",
+                                 "grid_area", "grid_row", "grid_row_start", "grid_row_end", "grid_column",
+                                 "grid_column_start", "grid_column_end", "grid_template_areas"})
+
+
+def css_variable(value):
+    """A CSS value ``--name`` becomes ``var(--name)``; any other value is unchanged (#246)."""
+    return f"var({value})" if isinstance(value, str) and value.startswith("--") else value
+
+
+def with_css_variables(attrs, is_style):
+    """The style keywords of ``attrs`` (``is_style(name)``) with ``css_variable`` applied to their values.
+
+    ``style``, ``style_<name>`` and the CSS-name keywords stay literal (#246).
+    """
+    return {name: value if name == "style" or name.startswith("style_") or name in CSS_NAME_ATTRIBUTES
+            or not is_style(name) else css_variable(value) for name, value in attrs.items()}
+
+
 def dom_names(attrs):
     """DOM attribute names: ``data_*``/``aria_*`` → ``data-*``/``aria-*``, ``xmlns_x`` → ``xmlns:x``."""
     result = {}

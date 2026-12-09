@@ -6,7 +6,7 @@ from genro_builders.contrib.svg import SvgBuilder
 
 from .attributes import (
     SVG_NS, XHTML_NS, boundary_attributes, display_item, dom_names, is_expression,
-    require_no_script_attributes, require_style_class_attributes, split_native_attributes, text_value, with_data_srcdoc_sandbox, with_frame_query, without_binding_attributes,
+    require_no_script_attributes, require_style_class_attributes, split_native_attributes, text_value, with_css_variables, with_data_srcdoc_sandbox, with_frame_query, without_binding_attributes,
     without_null_values,
 )
 from .svg_renderer import GramlotSvgRenderer
@@ -94,7 +94,8 @@ class GramlotHtmlRenderer(HtmlRenderer):
 
     def adapt_attrs(self, attrs):
         """``_meta``, binding attributes and None values out; ``html_<name>`` is the literal attribute ``<name>``
-        and ``gramlot_<name>`` an error; Builder's style shortcuts on the rest; DOM names."""
+        and ``gramlot_<name>`` an error; Builder's style shortcuts on the rest, a ``--name`` value as ``var(--name)``;
+        DOM names."""
         own = f"{self.builder._name}_"
         prefixes = self.builder.dialect_prefixes
         literal = {}
@@ -109,7 +110,7 @@ class GramlotHtmlRenderer(HtmlRenderer):
                 literal[name[len(prefix):]] = value
             else:
                 styled[name] = value
-        return dom_names({**super().adapt_attrs(styled), **literal})
+        return dom_names({**super().adapt_attrs(with_css_variables(styled, self._is_style_contribution)), **literal})
 
     def rendered_item(self, node, item, runtime_attrs, *, tag, **opts):
         """The HTML string of one node: noConvertStyle put back, display directives consumed, ``_text`` as node text."""

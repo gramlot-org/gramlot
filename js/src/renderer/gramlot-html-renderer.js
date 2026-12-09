@@ -9,7 +9,7 @@ import {GramlotSvgRenderer} from './gramlot-svg-renderer.js';
 import {webcomponentCode} from '../webcomponent.js';
 import {
     SVG_NS, XHTML_NS, boundaryAttributes, displayItem, domNames, isExpression,
-    requireNoScriptAttributes, requireStyleClassAttributes, splitNativeAttributes, textValue, withDataSrcdocSandbox, withFrameQuery, withoutBindingAttributes,
+    requireNoScriptAttributes, requireStyleClassAttributes, splitNativeAttributes, textValue, withCssVariables, withDataSrcdocSandbox, withFrameQuery, withoutBindingAttributes,
     withoutNullValues,
 } from './attributes.js';
 
@@ -116,7 +116,7 @@ export class GramlotHtmlRenderer extends HtmlRenderer {
 
     /**
      * `_meta`, binding attributes and null values out; `html_<name>` is the literal attribute `<name>`
-     * and `gramlot_<name>` an error; Builder's style shortcuts on the rest; DOM names.
+     * and `gramlot_<name>` an error; Builder's style shortcuts on the rest, a `--name` value as `var(--name)`; DOM names.
      */
     adaptAttrs(attrs) {
         const {_meta, ...rest} = attrs;
@@ -133,7 +133,7 @@ export class GramlotHtmlRenderer extends HtmlRenderer {
             if (prefix) literal[name.slice(prefix.length)] = value;
             else styled[name] = value;
         }
-        return domNames({...super.adaptAttrs(styled), ...literal});
+        return domNames({...super.adaptAttrs(withCssVariables(styled, name => this._isStyleContribution(name))), ...literal});
     }
 
     /** The HTML string of one node: noConvertStyle put back, display directives consumed, `_text` as node text. */

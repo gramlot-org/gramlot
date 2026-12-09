@@ -215,6 +215,7 @@ in these sub-keys, Python and JS alike: `rounded` and its side/corner forms (`ro
 `transform_translate_x`/`transform_translate_y` (`translateX(10px)`), `filter_blur` (`blur(2px)`). The first two
 are legacy behaviour; legacy `filter` has no blur. Only a number converts: `rounded="4"` stays `4`,
 `rounded="1rem"` stays `1rem`. Every other shortcut is unchanged, `shadow` included (a full `box-shadow` value).
+A shortcut value `--name` becomes `var(--name)`, also for `icon_color`/`icon_size` (#246). Unchanged: `style`, `style_*` and the CSS-name properties `position_anchor`, `font_palette`, `transition`, `transition_property`, `grid_area`, `grid_row[_start|_end]`, `grid_column[_start|_end]`, `grid_template_areas`.
 SVG stays SVG (`svg(width=100)` valid); width/height on
 img/canvas/embed and width/border on table remain HTML attributes with plain numbers.
 The full guide adds a three-column Python → Source → DOM comparison: literal
