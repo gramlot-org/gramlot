@@ -155,7 +155,7 @@ from gramlot import Page as BasePage
 
 class Page(BasePage):
     def main(self, root):
-        root.menu(presentation="bar", slots="save@draft,10,|,*,details")
+        root.menu(presentation="bar", slots="save,10,|,*,details", save_mode="draft")
 
     def slot_save(self, bar, mode):
         bar.menuline("documents:save", parameters={"mode": mode})
@@ -164,10 +164,15 @@ class Page(BasePage):
         bar.menuline("documents:toggleDetails")
 ```
 
-The Builder calls `slot_save(bar, "draft")`, inserts a 10-pixel gap,
-a divider and a flexible spacer, then calls `slot_details(bar)`. JavaScript
-uses the same names and order with `root.menu({presentation: 'bar', slots:
-'save@draft,10,|,*,details'})`. The parameter after `@` stays a string.
+The Builder calls `slot_save(bar, mode="draft")`, inserts a 10-pixel gap,
+a divider and a flexible spacer, then calls `slot_details(bar)`. An attribute
+`<slot>_<parameter>` of the menu gives the keyword `<parameter>` to the slot
+`<slot>`. The Builder removes these attributes from the menu before it adds
+the menu to the Source. An attribute without a slot of that name stays a menu
+attribute. JavaScript uses the same names and order with `root.menu({presentation:
+'bar', slots: 'save,10,|,*,details', save_mode: 'draft'})`. It calls
+`slot_save(bar, {mode: 'draft'})` and `slot_details(bar, {})`.
+A slot name has only letters and digits, and starts with a letter. It cannot contain `@` or `_`.
 A named slot requires a Page and its matching method. A missing method
 raises an error during authoring. Only the resulting children travel in Source.
 

@@ -45,9 +45,9 @@ const startValues = every => Object.fromEntries(every.filter(node => node.getAtt
 
 test('a declared menubar builds the same frames and settings as the method', () => {
     class Declared extends MultiFramePage {
-        static menubar = 'one,two@/two/,*,settings';
+        static menubar = 'one,two,*,settings';
         slot_one(bar) { this.openframe(bar, {caption: 'One', icon: 'play', url: '/one/'}); }
-        slot_two(bar, url) { this.openframe(bar, {caption: 'Two', icon: 'home', url, tip: 'Second'}); }
+        slot_two(bar) { this.openframe(bar, {caption: 'Two', icon: 'home', url: '/two/', tip: 'Second'}); }
     }
     assert.equal(built(new Declared()).toTytx(), built(new Frames()).toTytx());
 });
