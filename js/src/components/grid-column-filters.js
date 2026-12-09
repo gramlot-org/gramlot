@@ -1,3 +1,4 @@
+import {displayText} from '../formatted-content.js';
 import {sourceTarget} from '@genrojs/builders';
 import {Bag} from '@genrojs/bag';
 import {positionPopup} from './popup.js';
@@ -189,7 +190,7 @@ export class GridColumnFilters {
         try {
             this.#set('title',title);
             for(const entry of entries) {
-                const caption=entry.value===null?'Empty':cellText(entry.value,column,this.#format);
+                const caption=entry.value===null?'Empty':displayText(cellText(entry.value,column,this.#format),this.#host.ownerDocument);
                 const attrs={key:entry.key,value:entry.value,caption,count:entry.count};
                 let node=existing.get(entry.key);
                 if(node){existing.delete(entry.key);node.setAttr(attrs);}

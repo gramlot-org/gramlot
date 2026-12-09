@@ -49,9 +49,11 @@ test('mask follows formatting; null and the empty zero section bypass it', t => 
 test('unsupported inputs and incomplete context fail explicitly instead of coercing', t => {
     const app = page(t);
     const options = {pattern: '0.00', locale: 'it-IT'};
-    for (const value of [undefined, '', '123', true, {}, [], NaN, Infinity, 123n]) {
+    for (const value of [undefined, '', '123', {}, [], NaN, Infinity, 123n]) {
         assert.throws(() => app.format(value, options), /finite JavaScript numbers/);
     }
+    // A boolean is dtype B: its format is the boolean grammar (#221), not a numeric pattern.
+    assert.equal(app.format(true, 'Sì;No'), 'Sì');
     assert.throws(() => app.format(1), /explicit pattern/);
     assert.equal(app.format(1, '0.00'), new Intl.NumberFormat(app.locale, {minimumFractionDigits: 2}).format(1));
     assert.throws(() => app.format(1, {...options, locale: 'zz-ZZ'}), /Unsupported format locale/);

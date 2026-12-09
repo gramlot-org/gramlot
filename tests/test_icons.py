@@ -104,3 +104,27 @@ def test_previous_theme_preset_keeps_its_colors_and_uses_zero_padding(tmp_path):
     restored = settings.bootstrap({})["siteIconPresets"]["base"]
     assert restored["icon"]["color"] == "primary"
     assert all(restored[key]["padding"] == 0 for key in boxes)
+
+
+class MetaformatsTest(unittest.TestCase):
+    def test_names_are_page_local_and_reject_duplicates(self):
+        first, second = Page(), Page()
+        first.addMetaformat('onoff', "{icon:'confirm'};{icon:'cancel'}")
+        self.assertNotIn('_metaformats', second.__dict__)
+        for name in ('onoff', 'tick', 'semaphore'):
+            with self.assertRaisesRegex(ValueError, 'Duplicate metaformat'):
+                first.addMetaformat(name, 'x')
+        with self.assertRaisesRegex(ValueError, 'Invalid metaformat name'):
+            first.addMetaformat('1bad', 'x')
+
+    def test_main_carries_definitions(self):
+        class FormatPage(Page):
+            def main(self, root):
+                self.addMetaformat('onoff', "{icon:'confirm'};{icon:'cancel'}")
+                root.div('x')
+        server = memory_server(FormatPage)
+        page_id = open_page(server)
+        response = call(server, page_id, 'source', 'main')
+        self.assertNotIn('error', response)
+        self.assertEqual(response['metaformats'], {'onoff': "{icon:'confirm'};{icon:'cancel'}"})
+        server.close_page(page_id)

@@ -9,6 +9,13 @@ from .builder import GramlotBuilder
 from .databases import _PageDatabases
 from .name_syntax import NAME_SYNTAX
 
+# The metaformats of Gramlot, as STANDARD_METAFORMATS in js/src/boolean-format.js (#221).
+STANDARD_METAFORMATS = {
+    "semaphore": "{icon:'circle', icon_color:'var(--gramlot-success)'};"
+                 "{icon:'circle', icon_color:'var(--gramlot-error)'};{icon:'circle', icon_color:'grey'}",
+    "tick": "{icon:'confirm'};",
+}
+
 MARKERS = {"__gramlot_source__": "@source", "__gramlot_endpoint__": "@endpoint", "__gramlot_upload__": "@upload",
            "__gramlot_terminal__": "@terminal"}
 # The name of a declared method, one segment of NAME_SYNTAX, as in JS page-base.js: an ASCII letter, then
@@ -110,6 +117,17 @@ class Page(_PageDatabases):
         if self._site_icon_settings is None:
             raise RuntimeError("Site icon settings are disabled")
         self._site_icon_settings.save_preset(theme, preset)
+
+    def addMetaformat(self, name, format):
+        """Register a page-local boolean metaformat, read as ``#name`` in a format (#221)."""
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", name):
+            raise ValueError(f"Invalid metaformat name: {name}")
+        if not isinstance(format, str):
+            raise ValueError(f"Metaformat {name} must be a format string")
+        metaformats = self.__dict__.setdefault("_metaformats", {})
+        if name in STANDARD_METAFORMATS or name in metaformats:
+            raise ValueError(f"Duplicate metaformat: {name}")
+        metaformats[name] = format
 
     gramlots = ()
     title = "Gramlot"

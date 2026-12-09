@@ -52,6 +52,8 @@ export class Exposed {
 export class Page extends Exposed {
     pageStore<T>(callback: (bag: Bag) => T | Promise<T>, options?: {pageId?: string; path?: string}): Promise<T>;
     addIcon(name: string, asset: string): void;
+    /** Register a page-local boolean metaformat, read as `#name` in a format. */
+    addMetaformat(name: string, format: string): void;
     /** Trusted host identity of the current invocation, or null. */
     readonly requestIdentity: unknown;
     /** The application that serves the page, or null. The server sets it before it calls a method of the page. */

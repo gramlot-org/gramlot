@@ -728,6 +728,7 @@ class GramlotServer:
             response.pop("value", None)
             response.pop("data", None)
             response.pop("icons", None)
+            response.pop("metaformats", None)
             response["error"] = {"code": OUTCOME_CODES.get(type(error), "application_error"),
                                  "name": type(error).__name__, "message": str(error)}
             if gramlot_dev() == "DEBUG":
@@ -842,6 +843,8 @@ class GramlotServer:
             raise TypeError("Source methods must build into root and return None")
         if page.__dict__.get("_icons"):
             response["icons"] = dict(page._icons)
+        if page.__dict__.get("_metaformats"):
+            response["metaformats"] = dict(page._metaformats)
         return builder.to_tytx()
 
     def _upload_operation(self, page, name, owner, identity):

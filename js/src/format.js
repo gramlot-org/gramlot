@@ -1,4 +1,5 @@
 import {getDateType, isDecimal} from '@genrojs/tytx';
+import {booleanDisplay} from './boolean-format.js';
 /** Bounded numeric patterns and temporal styles for Gramlot's formatting contract. */
 
 // Intl construction is expensive. Reuse configuration, never formatted values or
@@ -32,6 +33,7 @@ export function applyMask(text, mask) {
 
 function inferredType(value) {
     // TYTX's documented inference; dtype can override this ambiguity.
+    if (typeof value === 'boolean') return 'B';
     if (value instanceof Date) return getDateType(value);
     if (isDecimal(value)) return 'N';
     if (typeof value === 'number') return Number.isInteger(value) ? 'L' : 'R';
@@ -85,9 +87,11 @@ function numericPattern(pattern) {
 
 /** Internal implementation; the only public entry point is Gramlot.format. */
 export function formatValue(value, options = {}, context = {}) {
+    if (typeof options === 'string') options = {pattern: options};
+    // A boolean format has a segment for null (#221).
+    if (options?.dtype === 'B') return formatBoolean(value, options, context);
     // A null value bypasses both the pattern and the mask, by contract.
     if (value === null) return '';
-    if (typeof options === 'string') options = {pattern: options};
     if (!options || typeof options !== 'object' || Array.isArray(options)) {
         throw new TypeError('Format options must be a pattern string or an options object');
     }
@@ -96,6 +100,7 @@ export function formatValue(value, options = {}, context = {}) {
     }
     options = {...options, locale: options.locale ?? context.locale, timeZone: options.timeZone ?? context.timeZone};
     const dtype = options.dtype === undefined ? inferredType(value) : options.dtype;
+    if (dtype === 'B') return formatBoolean(value, options, context);
     const temporal = ['D', 'H', 'DHZ'].includes(dtype);
     if (!temporal && !['L', 'R', 'N'].includes(dtype)) throw new RangeError(`Unsupported format dtype: ${dtype}`);
     if (temporal) {
@@ -133,4 +138,18 @@ export function formatValue(value, options = {}, context = {}) {
         text = affix.prefix + formatter.format(number) + affix.suffix;
     }
     return applyMask(text, mask);
+}
+
+/**
+ * A boolean value (true, false or null) through its format (#221): a string, or a FormattedContent
+ * when the segment holds elements or markup. A boolean format has no mask.
+ */
+function formatBoolean(value, options, context) {
+    if (value !== null && typeof value !== 'boolean') throw new TypeError('B formatting requires a boolean or null');
+    if (options.mask != null) throw new RangeError('A boolean format has no mask');
+    for (const key of Object.keys(options)) {
+        if (!['pattern', 'locale', 'mask', 'dtype', 'timeZone'].includes(key)) throw new RangeError(`Unsupported format option: ${key}`);
+    }
+    if (options.pattern == null) return value === null ? '' : String(value);
+    return booleanDisplay(value, options.pattern, {locale: options.locale ?? context.locale, metaformats: context.metaformats});
 }

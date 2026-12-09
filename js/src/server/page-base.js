@@ -1,4 +1,5 @@
 import {IconRegistry} from '../icons.js';
+import {MetaformatRegistry} from '../boolean-format.js';
 /* @ts-self-types="./page.d.ts" */
 /**
  * Server-side page base class, the `Exposed` base of the classes reached by a method path, and the
@@ -134,6 +135,9 @@ export class Page extends Exposed {
 
     _icons = new IconRegistry();
     addIcon(name, asset) { this._icons.add(name, asset); }
+    _metaformats = new MetaformatRegistry();
+    /** Register a page-local boolean metaformat, read as `#name` in a format (#221). */
+    addMetaformat(name, format) { this._metaformats.add(name, format); }
 
     canSaveSiteIcons() { return this._canSaveSiteIcons(); }
     async saveSiteIcons({selection}) {

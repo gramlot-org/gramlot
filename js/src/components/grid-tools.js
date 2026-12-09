@@ -1,3 +1,4 @@
+import {displayText} from '../formatted-content.js';
 import {Bag} from '@genrojs/bag';
 import {loadLibrary} from '../libraries.js';
 import {isDecimal} from '@genrojs/tytx';
@@ -115,7 +116,7 @@ export class GridTools {
     #table(nodes) {
         const columns = this.#host.columns().filter(column => !column.check);
         const rows = new GridRows(this.#host.reader(), this.#context.format).read(columns, nodes);
-        return {captions:columns.map(column => column.name), cells:rows.map(row => row.cells)};
+        return {captions:columns.map(column => column.name), cells:rows.map(row => row.cells.map(cell => displayText(cell, this.#host.document)))};
     }
 
     /** CSV of the row nodes, with the column captions; `separator` divides the fields. */

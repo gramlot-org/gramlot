@@ -1,0 +1,92 @@
+/**
+ * The DOM and the text of a FormattedContent (#221): element dicts, sanitized markup and plain text.
+ *
+ * @module
+ */
+import createDOMPurify from 'dompurify';
+import {HtmlBuilder, HtmlRenderer} from '@genrojs/builders';
+import {FormattedContent} from './boolean-format.js';
+import {projectIconAttributes, renderIcon} from './icons.js';
+import {domNames, requireNoScriptAttributes, withCssVariables} from './renderer/attributes.js';
+
+const ICON_KEYS = ['icon', 'icon_size', 'icon_color', 'icon_opacity'];
+// The attributes a `tag:false` element set on its host, removed at the next render of the host.
+const hostAttributes = new WeakMap();
+
+/** The node that names a format element in the errors of requireNoScriptAttributes. */
+function formatNode(tag) {
+    return {nodeTag: String(tag), label: 'format', parentNode: null, _getMeta: () => undefined};
+}
+
+/** The DOM attributes of an element dict: the same style shortcuts and `--name` rule as the Source renderer. */
+function elementAttributes(tag, attrs) {
+    const renderer = new HtmlRenderer(new HtmlBuilder());
+    requireNoScriptAttributes(formatNode(tag), attrs);
+    return domNames(renderer.adaptAttrs(withCssVariables(attrs, name => renderer._isStyleContribution(name))));
+}
+
+/** The node list of a text part: well-formed markup (it contains < or >) sanitized with DOMPurify, otherwise text. */
+function textNodes(text, document) {
+    if (/[<>]/.test(text)) {
+        const parsed = new document.defaultView.DOMParser().parseFromString(`<root>${text}</root>`, 'application/xml');
+        if (!parsed.getElementsByTagName('parsererror').length) {
+            const template = document.createElement('template');
+            template.innerHTML = createDOMPurify(document.defaultView).sanitize(text, {USE_PROFILES:{html:true}});
+            return [...template.content.childNodes];
+        }
+    }
+    return [document.createTextNode(text)];
+}
+
+/** The plain text of one text part: the text of well-formed markup, otherwise the text itself. */
+function partText(text, document) {
+    return textNodes(text, document).map(node => node.textContent).join('');
+}
+
+/** The text of a display value for text-only consumers: a string as it is, a FormattedContent as its text or name. */
+export function displayText(value, document) {
+    if (!(value instanceof FormattedContent)) return value == null ? '' : String(value);
+    const text = value.parts.filter(part => part.kind === 'text').map(part => partText(part.text, document)).join('');
+    return text.trim() ? text : value.name;
+}
+
+/**
+ * Replace the children of `host` with the parts of `content`. `iconContext` is the element whose icon
+ * registry resolves icon names. A `tag:false` element sets its attributes on `host`. A segment without
+ * text is read by its localized name.
+ */
+export function renderFormatted(content, host, iconContext = host) {
+    const document = host.ownerDocument;
+    for (const name of hostAttributes.get(host) ?? []) host.removeAttribute(name);
+    hostAttributes.delete(host);
+    const nodes = [];
+    let hasText = false;
+    for (const part of content.parts) {
+        if (part.kind === 'text') {
+            const parsed = textNodes(part.text, document);
+            hasText ||= parsed.some(node => node.textContent.trim());
+            nodes.push(...parsed);
+            continue;
+        }
+        const {attrs, tag} = part;
+        const icon = Object.fromEntries(ICON_KEYS.filter(key => attrs[key] != null).map(key => [key, attrs[key]]));
+        const rest = Object.fromEntries(Object.entries(attrs).filter(([key]) => !ICON_KEYS.includes(key)));
+        if (tag === false && icon.icon != null) throw new RangeError('A boolean format element with tag:false has no icon');
+        const element = tag === false ? host : document.createElement(tag);
+        const written = Object.entries(elementAttributes(tag || 'span', rest)).filter(([, value]) => value != null);
+        for (const [name, value] of written) element.setAttribute(name, value === true ? '' : String(value));
+        if (tag === false) hostAttributes.set(host, written.map(([name]) => name));
+        if (icon.icon != null) renderIcon(iconContext, element, icon.icon);
+        const style = projectIconAttributes(icon, {style: element.getAttribute('style') ?? ''}, document).style;
+        if (style) element.setAttribute('style', style);
+        if (tag !== false) nodes.push(element);
+    }
+    if (hasText) host.replaceChildren(...nodes);
+    else {
+        const named = document.createElement('span');
+        named.setAttribute('role', 'img');
+        named.setAttribute('aria-label', content.name);
+        named.append(...nodes);
+        host.replaceChildren(named);
+    }
+}
