@@ -301,7 +301,7 @@ window, the Worker builds Source; no Node-only imports. `css_requires`/`js_requi
 (030); the `GramlotWorkerServer` compiles no code and never runs the page logic.
 
 Export shape: one HTML file. Worker script = Page + `GramlotWorkerServer`, no inline compiler
-(`binding/inline.js` absent). Page logic (`Logic` of the page module, else `foo_aux.js`) = separate window-only
+(`binding/inline.js` absent). Page logic (the file of `Page.js_auto_requires`: `foo_aux.js` for a JS page `foo.js`, amendment 11.129) = separate window-only
 bundle through a blob URL, resource order kept. CSP hash profile: `script-src` sha256 of the final script
 bytes, `'unsafe-eval'`, `blob:`, no `'unsafe-inline'` (one added byte is blocked); `'unsafe-eval'` lets the
 window compile inline code of the received Source (035); `connect-src *` until a page can declare its own
@@ -403,7 +403,7 @@ header. The adapter writes it with the opening's nonce through a `{nonce}` place
 
 Under strict, inline code fails with an `EvalError`: `<tag> '<label>' '<attribute>':
 inline code blocked by the Content Security Policy of the page (no 'unsafe-eval'); move
-the code to named logic (a method of the page companion _aux.js) or serve the page with
+the code to named logic (a method of the page's class Logic) or serve the page with
 the permissive CSP profile, which allows 'unsafe-eval'`; for inline code in the node
 value the prefix is `<tag> '<label>' node value`; browser error kept as `cause`;
 nothing is written. One bootstrap module script carries the nonce and imports the runtime; a script without the nonce is blocked. The standalone export has its

@@ -2,6 +2,7 @@
 import json
 import re
 from widget_manual_content import COLLECTION_EXPLANATIONS
+from widget_reference_content import COLLECTION_SECTIONS
 from pathlib import Path
 
 from widget_coverage_inputs import COVERAGE as INPUTS
@@ -78,10 +79,10 @@ def coverage_documents(root, collections, ids, guides):
                      'The environment must supply the collection and the services described in that manual. '
                      'The following body belongs in `main(self, root)`; it is not a standalone application.\n',
                      f'```python\n{example}\n```\n', notes + '\n']
-        explanation = COLLECTION_EXPLANATIONS[collection]
-        for match in re.finditer(r'```[^\n]*\n.*?```', explanation, re.S):
-            context = explanation[:match.start()].rstrip().split('\n\n')[-1]
-            appendix.extend([context, match[0], '\n'])
+        for explanation in (COLLECTION_EXPLANATIONS[collection], COLLECTION_SECTIONS.get(collection, '')):
+            for match in re.finditer(r'```[^\n]*\n.*?```', explanation, re.S):
+                context = explanation[:match.start()].rstrip().split('\n\n')[-1]
+                appendix.extend([context, match[0], '\n'])
         for widget, owner in entries.items():
             if owner != collection:
                 continue

@@ -139,11 +139,7 @@ Set `hierarchical` to the path separator on the first column of a resident Grid.
 For example, the following structure presents `Colors/Surface/Primary` as three
 levels and shows the value of the same record in the second column.
 
-```python
-columns = pane.grid(storepath=".rows", rowMode="attributes").struct()
-columns.column("path", name="Variable", hierarchical="/")
-columns.column("value", name="Value")
-```
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
 
 The Grid orders its resident collection view by the complete path, ascending, on load. This fixed order also applies to replacement records and overrides `sortedBy`. Header clicks, keyboard sort and manual row dragging cannot change it. Other Grids sharing the same Bag keep their own order. Keep presentation metadata in separate fields from the path.
 
