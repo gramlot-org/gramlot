@@ -4514,6 +4514,7 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `edit` | keyword_only | B / dict | False | [] |
 | `check` | keyword_only | T | None | [] |
 | `checked` | keyword_only | T | None | [] |
+| `hierarchical` | keyword_only | T | None | [] |
 | `checkedField` | keyword_only | T | None | [] |
 | `title` | keyword_only | T | None | [] |
 | `formula` | keyword_only | T | None | [] |
