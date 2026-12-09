@@ -223,6 +223,26 @@ test('Shift and ask=false export at once with the defaults (legacy skipOn Shift)
     assert.deepEqual(JSON.parse(f.saved[1].content).map(row => row.name), ['Alpha', 'Beta', 'Gamma']);
 });
 
+test('invalid export and print parameters are explicit errors and save nothing', async t => {
+    const f = await mount(t, {tools:{export:true, printRows:true}});
+    const cases = [
+        ['export', {formats:['csv', 'pdf']}, /grid export formats must list formats of csv, json, tytx, xml, xlsx/],
+        ['export', {formats:[]}, /grid export formats must list formats/],
+        ['export', {ask:false, format:'pdf'}, /grid export format must be one of csv, json, tytx, xml, xlsx/],
+        ['export', {ask:false, csv_colseparator:''}, /grid export csv_colseparator requires a text/],
+        ['export', {ask:false, scope:'page'}, /grid rows scope must be one of all, visible, selected/],
+        ['printRows', {ask:false, orientation:'L'}, /grid print orientation must be H or V/],
+    ];
+    for (const [topic, parameters, message] of cases) {
+        f.errors.length = 0;
+        f.gridNode.publish(topic, {parameters, modifiers:{}});
+        await t.waitFor(() => assert.ok(f.errors.length > 0), {timeout: 5000});
+        assert.match(f.errors[0], message);
+    }
+    assert.equal(f.dialog(), null);
+    assert.deepEqual(f.saved, []);
+});
+
 test('hierarchical: the dialog offers closed branches; virtual branch rows are never exported', async t => {
     const records = [{name:'Colors/Surface/Primary', quantity:1, price:1}, {name:'Colors/Surface', quantity:2, price:1}, {name:'Shape/Radius', quantity:3, price:1}];
     const f = await mount(t, {tools:{export:true, printRows:true}, hierarchical:'/', records});
