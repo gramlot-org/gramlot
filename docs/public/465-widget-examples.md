@@ -635,6 +635,16 @@ frame = pane.frameGrid(storepath=".rows", rowMode="values", datapath="orders",
 ```
 
 
+Set `hierarchical` to the path separator on the first column of a resident Grid.
+For example, the following structure presents `Colors/Surface/Primary` as three
+levels and shows the value of the same record in the second column.
+```python
+columns = pane.grid(storepath=".rows", rowMode="attributes").struct()
+columns.column("path", name="Variable", hierarchical="/")
+columns.column("value", name="Value")
+```
+
+
 
 <a id="gc-465-grid"></a>
 ### `grid`
