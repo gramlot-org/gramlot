@@ -106,7 +106,7 @@ export class PageTheme {
         }
         this.#window.addEventListener('message', this.#receive);
         app.abort.signal.addEventListener('abort', () => this.dispose(), {once:true});
-        if (this.#framed) this.#post(this.#window.parent, {type:THEME_READY, devices:app.devices});
+        if (this.#framed) this.#post(this.#window.parent, {type:THEME_READY});
         else this.#window.addEventListener('storage', this.#storage);
     }
     get #framed() { return this.#window.parent !== this.#window; }

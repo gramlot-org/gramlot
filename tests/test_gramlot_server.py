@@ -284,6 +284,27 @@ class DeclarationTests(unittest.TestCase):
             with self.subTest(label=label), self.assertRaisesRegex(TypeError, f"^{label} cannot declare main$"):
                 decorator(main)
 
+    def test_a_marked_method_cannot_use_the_name_of_a_page_attribute(self):
+        for decorator, label, name in ((endpoint, "@endpoint", "title"), (source, "@source", "storage"),
+                                       (endpoint, "@endpoint", "manifest"), (endpoint, "@endpoint", "db")):
+            function = decorator(lambda self: None)
+            with self.subTest(label=label, name=name), self.assertRaisesRegex(
+                    TypeError, f"^{label} {name} uses the name of an attribute of "):
+                type("Colliding", (Page,), {name: function})
+
+    def test_a_marked_method_can_replace_a_marked_method(self):
+        class Base(Page):
+            @endpoint
+            def rows(self):
+                return 1
+
+        class Derived(Base):
+            @endpoint
+            def rows(self):
+                return 2
+
+        self.assertEqual(endpoint_methods(Derived)["rows"](Derived()), 2)
+
     def test_a_name_is_a_source_method_or_an_endpoint_not_both(self):
         class Both(Page):
             @source

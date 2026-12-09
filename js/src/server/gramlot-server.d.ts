@@ -89,7 +89,6 @@ export interface GramlotServerOptions {
 
 /** The result of `registerPage`. */
 export interface RegisteredPage {
-    devices?: Array<'desktop' | 'tablet' | 'phone'>;
     locale?: string;
     timeZone?: string;
     /** The id of the registered page. */

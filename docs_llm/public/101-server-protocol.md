@@ -39,7 +39,7 @@ owner §135) and returns page ID, HTML, nonce. HTML: `<title>` from `Page.title`
 declared core collection of the page, e.g. `typst`; + `@gramlot/libraries/<name>` → local copy of each library a
 collection ships, GC-325 §165), root `div` (`gramlot-root`), module script running `PageBootstrap` with
 `{config, resources}`; import map and script share the nonce. `config` = `{pageId, rpcUrl, closeUrl, rootId,
-capabilities, nameSyntax}` (+ `devices`, `locale`, `timeZone` when declared); `nameSyntax` =
+capabilities, nameSyntax}` (+ `locale`, `timeZone` when declared); `nameSyntax` =
 `{kind: "regex", pattern, flags}`. `resources` = `{css: [url], js: [{url, group}]}` (+ `collections`,
 `serverAdapter`). `css`: theme first (server `css_theme`/`cssTheme`, default `gramlot-base`, `False`/`false`
 none; the page's own `css_theme` replaces it), then `Page.css` and the companion; each URL once, last
@@ -73,7 +73,8 @@ Block ID: **GC-101-015**.
 (`@endpoint`/`registerEndpoint`), one TYTX value (scalar, Bag, null; never code), written in Data. Fragment
 methods populate the root and return nothing; endpoints return the value. Inline code runs only inside a
 fragment; a `GramlotBuilderBag` inside `data` activates nothing. `main` reserved; declared names
-`^[A-Za-z][A-Za-z0-9_]*$`; not both fragment and endpoint. Request `name` follows the server syntax
+`^[A-Za-z][A-Za-z0-9_]*$`; not both fragment and endpoint; not the name of a base-class attribute (`title`, `storage`, `manifest`…;
+Python `TypeError` at class definition, JS at `register*`; JS statics do not collide; declared replaces declared). Request `name` follows the server syntax
 `name_syntax`/`nameSyntax` (`NameSyntax`): genro-builders portable regex matched whole, constructs read
 differently by Python and JS (`\w`, `(?P<…>)`, inline flags, `IGNORECASE`) refused at creation; carried by the
 bootstrap, checked in the browser for the `remote` helper and names read from Data; outside it →
@@ -361,17 +362,6 @@ root 404. No page registered, no envelope or endpoint; public metadata. Server o
 `page_manifest(prefix=...)`/`pageManifest({prefix})`; the adapter maps HTTP. Only the root bootstrap links the
 manifest; mounted at `/demo` → scope, id, start URL `/demo/`. Page side:
 [Writing pages](095-writing-pages.md#gc-095-110).
-
-<a id="gc-101-315"></a>
-
-### 315 · Device suitability
-
-Block ID: **GC-101-315**.
-
-`Page.devices` (tuple/array of `desktop`, `tablet`, `phone`; empty = undeclared) → copy in `config.devices`
-(HTTP) or the `registerPage` result (Worker) → frozen `gramlot.devices`. Information only, not permission,
-redirect or layout; adapters do not interpret it.
-
 
 <a id="gc-101-320"></a>
 

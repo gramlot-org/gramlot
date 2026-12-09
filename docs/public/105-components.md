@@ -767,24 +767,9 @@ database and grid integrations, which are not provided. Try the gallery lessons
 A literal regular expression starting with `^` must be enclosed, for example `(?:^[A-Z]+$)`, because a leading `^` is a Data pointer in Source. This is ordinary regex grouping, not another validation syntax; `validate_regex="^.pattern"` deliberately reads a pattern from Data.
 
 <a id="gc-105-080"></a>
-## 080 · Touch interaction and device suitability
+## 080 · Touch interaction
 
 Block ID: **GC-105-080**.
-
-Declare the devices for which a page is designed, independently of its theme:
-
-```python
-class Page(BasePage):
-    devices = ("desktop", "tablet", "phone")
-```
-
-JavaScript uses `static devices = ['desktop', 'tablet', 'phone']`.
-The default empty declaration means **unspecified**, not unsupported. The server
-passes it to the browser as `gramlot.devices`, a frozen array. This metadata is
-informational: it does not redirect users, restrict access or make an arbitrary
-layout responsive. The author still checks content, navigation and overflow.
-The gallery lessons *Textbox and labelbox*, *Date calendar* and *Required values
-and length* declare it.
 
 With Base loaded, a primary coarse pointer automatically activates touch sizing.
 Applications can explicitly choose through the existing DOM proxy:
@@ -802,12 +787,9 @@ choice rows gain touch targets. Palette, light/dark mode, validation, keyboard
 editing and Data binding retain their meaning. Validation messages remain
 available on focus, so reading them does not require hover.
 
-The gallery offers **Normal / Mobile** immediately above the example. Normal
-uses available width and ordinary theme density; Mobile uses up to 390 CSS pixels
-and forces touch sizing. Both views share the same iframe and preserve Data and
-unaccepted editor text. A Mobile button tooltip reports the page's declaration
-(or that it is unspecified). This is a layout preview, not emulation of a real
-phone keyboard, gestures or operating system. Check final applications on devices.
+The gallery settings offer **Touch mode** (Automatic, On, Off) for the examples.
+This is a layout preview, not emulation of a real phone keyboard, gestures or
+operating system. Check final applications on devices.
 
 
 Popup triggers appear inside the field on the right: dateTextBox reserves text

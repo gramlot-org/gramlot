@@ -331,6 +331,29 @@ test('main cannot be declared; a name is a Source method or an endpoint, not bot
         {name: 'TypeError', message: 'both is declared both as Source method and endpoint'});
 });
 
+test('a marked method cannot use the name of a member of a base class', () => {
+    class Colliding extends EmptyPage {
+        manifest() {}
+        get storage() { return null; }
+        application() {}
+        toString() { return ''; }
+        title() {}
+    }
+    assert.throws(() => Colliding.registerEndpoint('manifest'),
+        {name: 'TypeError', message: 'registerEndpoint manifest uses the name of an attribute of Page'});
+    assert.throws(() => Colliding.registerSource('application'),
+        {name: 'TypeError', message: 'registerSource application uses the name of an attribute of Page'});
+    assert.throws(() => Colliding.registerEndpoint('toString'),
+        {name: 'TypeError', message: 'registerEndpoint toString uses the name of an attribute of Object'});
+    assert.throws(() => Colliding.registerEndpoint('storage'), {name: 'TypeError', message: /requires an own method/});
+    // A static attribute is not a member of the instance: no collision.
+    Colliding.registerEndpoint('title');
+    class Base extends EmptyPage { rows() { return 1; } }
+    Base.registerEndpoint('rows');
+    class Derived extends Base { rows() { return 2; } }
+    Derived.registerEndpoint('rows');
+});
+
 // Phase 18 (Fable M3): the namespace URIs and the name-segment rule are defined in one place in js/src.
 test('Fable M3: HTML_NS/SVG_NS and SEGMENT are each defined once in js/src', async () => {
     const {readdir, readFile} = await import('node:fs/promises');

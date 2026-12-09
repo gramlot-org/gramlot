@@ -654,7 +654,6 @@ class GramlotServer:
                            **({"websocketUrl": _prefixed(prefix, self.websocket_url)}
                               if self.websocket_url is not None else {}),
                            **({"uploadUrl": _prefixed(prefix, "/gramlot/upload")} if self._uploads is not None else {}),
-                           **({"devices": list(cls.devices)} if cls.devices else {}),
                            **({"locale": cls.locale} if cls.locale is not None else {}),
                            **({"timeZone": cls.time_zone} if cls.time_zone is not None else {})},
                 "resources": {"collections": collection_records,

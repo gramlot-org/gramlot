@@ -70,6 +70,22 @@ function declare(PageClass, methodName, marker, auth) {
     if (method[marker]) {
         throw new TypeError(`${marker === SOURCE_METHOD ? 'Source method' : marker === ENDPOINT_METHOD ? 'Endpoint' : 'Upload operation'} already registered: ${methodName}`);
     }
+    if (PageClass.prototype instanceof Page) {
+        // A marked method cannot use the name of a member of a base class: the method would replace
+        // it (as Python ``Page.__init_subclass__``). A marked method of a base class can be replaced.
+        // The instance fields of Page (``application``) are members too; static attributes are not.
+        for (let proto = Object.getPrototypeOf(PageClass.prototype); proto; proto = Object.getPrototypeOf(proto)) {
+            const inherited = Object.getOwnPropertyDescriptor(proto, methodName);
+            if (!inherited) continue;
+            if (![SOURCE_METHOD, ENDPOINT_METHOD, UPLOAD_METHOD].some(existing => inherited.value?.[existing])) {
+                throw new TypeError(`${register} ${methodName} uses the name of an attribute of ${proto.constructor.name}`);
+            }
+            break;
+        }
+        if (Object.hasOwn(new Page(), methodName)) {
+            throw new TypeError(`${register} ${methodName} uses the name of an attribute of Page`);
+        }
+    }
     if ([SOURCE_METHOD, ENDPOINT_METHOD, UPLOAD_METHOD].some(existing => method[existing])) {
         const message = marker !== UPLOAD_METHOD && !method[UPLOAD_METHOD]
             ? `${methodName} is declared both as Source method and endpoint`
@@ -121,7 +137,6 @@ export class Page extends Exposed {
 
     static gramlots = [];
     static title = 'Gramlot';
-    static devices = [];
     static locale = null;
     static timeZone = null;
     static installable = false;
