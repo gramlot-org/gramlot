@@ -1,5 +1,6 @@
 import {getDateType, isDecimal} from '@genrojs/tytx';
 import {booleanDisplay} from './boolean-format.js';
+import {COLOR_FORMATS, colorDisplay} from './color-format.js';
 /** Bounded numeric patterns and temporal styles for Gramlot's formatting contract. */
 
 // Intl construction is expensive. Reuse configuration, never formatted values or
@@ -90,6 +91,8 @@ export function formatValue(value, options = {}, context = {}) {
     if (typeof options === 'string') options = {pattern: options};
     // A boolean format has a segment for null (#221).
     if (options?.dtype === 'B') return formatBoolean(value, options, context);
+    // A text value has named formats: the colour formats (#245).
+    if (typeof value === 'string' && COLOR_FORMATS.has(options?.pattern) || options?.dtype === 'T') return formatText(value, options);
     // A null value bypasses both the pattern and the mask, by contract.
     if (value === null) return '';
     if (!options || typeof options !== 'object' || Array.isArray(options)) {
@@ -152,4 +155,14 @@ function formatBoolean(value, options, context) {
     }
     if (options.pattern == null) return value === null ? '' : String(value);
     return booleanDisplay(value, options.pattern, {locale: options.locale ?? context.locale, metaformats: context.metaformats});
+}
+
+/** A text value through a named text format: the colour formats (#245). Null shows nothing. */
+function formatText(value, options) {
+    for (const key of Object.keys(options)) {
+        if (!['pattern', 'locale', 'mask', 'dtype', 'timeZone'].includes(key)) throw new RangeError(`Unsupported text format option: ${key}`);
+    }
+    if (options.mask != null) throw new RangeError('A colour format has no mask');
+    if (value === null) return '';
+    return colorDisplay(value, options.pattern);
 }

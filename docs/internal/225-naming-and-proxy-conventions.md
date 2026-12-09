@@ -890,6 +890,10 @@ supported patterns and helper exposure are still to be documented and confirmed.
 Natural-language date parsing remains a separate responsibility. This is an
 accepted API name and implementation assignment, not a claim of shipped support.
 
+Format names (#245, 2026-12-09): a named format is lowercase, with words
+separated by `-`: `color`, `color-text`, `color-text-name`. A boolean metaformat
+is a name after `#`, with the same rule as icon names.
+
 <a id="gc-225-065"></a>
 ## 065 · Date-expression parser port
 

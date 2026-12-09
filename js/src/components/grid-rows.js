@@ -19,6 +19,8 @@ export function cellText(value, column, format) {
     if (typeof value === 'string' && pattern === 'icon' && (!dtype || dtype === 'T')) return value;
     // A boolean with a format: a string or a FormattedContent (#221).
     if (typeof value === 'boolean' && pattern != null) return format(value, {dtype: 'B', pattern});
+    // A text value with a format: a colour format (#245).
+    if (typeof value === 'string' && pattern != null) return format(value, {dtype: 'T', pattern});
     if (typeof value === 'string' || typeof value === 'boolean') {
         if (dtype && !['T', 'B'].includes(dtype) || pattern != null) throw new TypeError(`grid ${column.field} requires a typed numeric or temporal value`);
         return String(value);

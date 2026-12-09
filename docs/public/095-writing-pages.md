@@ -1344,6 +1344,27 @@ The standard metaformats are `#semaphore` (a green, red or grey circle) and
 in JavaScript. A page name cannot replace a standard or registered name, and it
 does not pass to other pages.
 
+### Colours (text values)
+
+A text value that holds a CSS colour has three named formats:
+
+```python
+pane.div("^.color", format="color")             # the swatch only
+pane.div("^.color", format="color-text")        # the swatch, then the value
+pane.div("^.color", format="color-text-name")   # the swatch, the value and its CSS name
+grid.struct().column(field="value", format="color-text")
+```
+
+- The browser decides what is a colour. A value that is not a colour shows as
+  text only, without a swatch. A column with colours and other text can use
+  `color-text` on every row.
+- `color` gives the swatch an accessible name: the value.
+- `color-text-name` adds the standard CSS name of a hex value, if one exists:
+  `#ff0000 red`. When a colour has two names, Gramlot shows the most recent one
+  (`cyan`, `magenta`, `grey`).
+- The grid footer, the column filter and `_F` show the text without the swatch.
+- A colour format has no mask.
+
 ### Page context and declarative text
 
 Declare the page context in Python:

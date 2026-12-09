@@ -1174,6 +1174,14 @@ stays text. A segment without text has a localized name (true / false / not assi
 used by footer, column filter and `_F`. No mask. Standard metaformats `#semaphore`, `#tick`;
 pages add names with `addMetaformat(name, format)` (Python and JS; no replacement, page-local).
 
+### Colours (text values)
+
+Text formats `color` (swatch only, aria-label = value), `color-text` (swatch + value),
+`color-text-name` (swatch + value + standard CSS name of a hex, `#ff0000 red`; most recent
+name of a pair: cyan, magenta, grey). The browser recognizes the colour; a non-colour value
+is text only, so a mixed column can use `color-text`. Footer, column filter and `_F` show the
+text without swatch. No mask.
+
 ### Page context and declarative text
 
 Declare the page context in Python:
