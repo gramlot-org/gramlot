@@ -71,11 +71,11 @@ export class GramlotBuilder extends HtmlBuilder {
     /** Keep the mixed leading text when a scalar element gains children. */
     promoteNodeValue(node: SourceBagNode, oldValue: unknown, branch: SourceBag): void;
     /**
-     * Create a transportable reference descriptor for an authored node. A Source node given
-     * directly as an attribute value is converted with kind `node` by `setChild`. Call this
-     * method for kind `dom`, or for a value built elsewhere.
+     * Create a transportable reference descriptor for an authored node. A Source node given as an
+     * attribute value becomes this descriptor when the Source is rendered or serialized. The browser
+     * gets the DOM element with `gramlot.dom.getDomNode(node)`.
      */
-    reference(node: SourceBagNode, kind?: 'node' | 'dom'): SourceReference;
+    reference(node: SourceBagNode): SourceReference;
     /** The Source encoded as TYTX text; with an `auth` evaluator, without the elements whose `auth` rule it refuses. */
     toTytx(): string;
 }

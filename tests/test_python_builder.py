@@ -55,7 +55,7 @@ class BuilderTests(unittest.TestCase):
         self.assertIs(builder.root, builder.source)
         panel = builder.root.div("before", id="panel")
         child = panel.span("after")
-        builder.reference(child, "dom")
+        builder.reference(child)
 
         wire = from_tytx(to_tytx(builder.source))
         node = wire.nodes[0]
@@ -219,8 +219,8 @@ class GramlotSourceClassTests(unittest.TestCase):
         self.assertEqual(own[GramlotBuilderBagNode], {
             "remote", "runtime_to_evaluate", "abs_datapath", "_compose_relative_datapath",
             "_resolve_symbolic_datapath", "get_child", "workspace_name", "workspace_datapath",
-            "_workspace_datapath", "row_field", "_row_datapath", "_symbolic_node"})
-        self.assertEqual(own[GramlotBuilderBag], {"_node_class", "root_builder", "authorized_copy"})
+            "_workspace_datapath", "row_field", "_row_datapath", "_symbolic_node", "reference_attributes"})
+        self.assertEqual(own[GramlotBuilderBag], {"_node_class", "root_builder", "authorized_copy", "reference_attributes"})
 
     def test_a_double_equals_value_is_not_a_pointer(self):
         builder = GramlotBuilder()
