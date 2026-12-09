@@ -51,6 +51,18 @@ def _named_child(bag, name):
 class GramlotBuilderBagNode(SourceBagNode):
     """Source node of a Gramlot document."""
 
+    def reference_attributes(self):
+        """Replace each attribute value that is a Source node with its reference (``GramlotBuilder.reference``).
+
+        The author can give a Source node as an attribute value at any time. The render and the
+        serialization call this method, so the Source carries only descriptors at that point (#241).
+        The replacement sends no event: the attribute keeps its meaning.
+        """
+        references = {name: self.root_builder.reference(value) for name, value in self.attr.items()
+                      if isinstance(value, SourceBagNode)}
+        if references:
+            self.set_attr(references, trigger=False)
+
     def runtime_to_evaluate(self):
         items = super().runtime_to_evaluate()
         for name, raw in items.items():
@@ -294,6 +306,14 @@ class GramlotBuilderBag(SourceBag):
     def root_builder(self):
         """Use the same document Builder as the nodes in this Bag."""
         return self.root._builder
+
+    def reference_attributes(self):
+        """Apply ``GramlotBuilderBagNode.reference_attributes`` to every node, nested Source branches included; return this Bag."""
+        for node in self:
+            node.reference_attributes()
+            if isinstance(node.static_value, GramlotBuilderBag):
+                node.static_value.reference_attributes()
+        return self
 
     def authorized_copy(self, auth):
         """A copy of this Source without the elements whose ``auth`` rule ``auth`` refuses.

@@ -655,7 +655,7 @@ export class NodeBinding {
         // Data elements have semantic lifetime but no rendered item to register their reference.
         if (this.node._getMeta('data_element')) {
             this.runtime.renderer.references.remove(this.node);
-            this.runtime.renderer.references.register(this.node, null);
+            this.runtime.renderer.references.register(this.node);
         }
         const node = this.node;
         const dataElement = node._getMeta('data_element');

@@ -523,7 +523,9 @@ class GramlotBuilder(HtmlBuilder):
     def to_tytx(self):
         """The Source encoded as TYTX text, as the JS ``toTytx``. With an ``auth``
         evaluator, the elements whose ``auth`` rule it refuses are left out
-        (``GramlotBuilderBag.authorized_copy``)."""
+        (``GramlotBuilderBag.authorized_copy``). A Source node given as an attribute
+        value is serialized as its reference (``GramlotBuilderBag.reference_attributes``)."""
+        self.source.reference_attributes()
         return to_tytx(self.source if self.auth is None else self.source.authorized_copy(self.auth))
 
     @property
@@ -618,8 +620,6 @@ class GramlotBuilder(HtmlBuilder):
                 raise ValueError("menuline command must be declared once")
             attr["command"] = node_value
             node_value = None
-        attr = {key: self.reference(value) if isinstance(value, SourceBagNode) else value
-                for key, value in attr.items()}
         if node_tag == "dataSetter" and isinstance(attr.get("value"), dict):
             attr["value"] = Bag(attr["value"])
         child = super()._add_element(build_where, node_value, node_label, node_tag, **attr)
@@ -642,12 +642,17 @@ class GramlotBuilder(HtmlBuilder):
             node.attr.setdefault("_text", original_value)
         return child
 
-    def reference(self, node, kind="node"):
-        """Create a transportable reference to an existing Source node."""
-        if not isinstance(node, SourceBagNode) or kind not in ("node", "dom"):
-            raise ValueError("References require an element and kind 'node' or 'dom'")
+    def reference(self, node):
+        """Create a transportable reference to an existing Source node.
+
+        A Source node given as an attribute value becomes this descriptor when the Source
+        is rendered or serialized (``GramlotBuilderBagNode.reference_attributes``).
+        The browser gets the DOM element with ``gramlot.dom.getDomNode(node)``.
+        """
+        if not isinstance(node, SourceBagNode):
+            raise ValueError("References require an element")
         ref = node.attr.get("__ref")
         if ref is None:
             ref = uuid4().hex
             node.set_attr({"__ref": ref})
-        return {"$gramlotRef": ref, "kind": kind}
+        return {"$gramlotRef": ref, "kind": "node"}

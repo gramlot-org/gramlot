@@ -66,10 +66,9 @@ test('JS Source is readable by Python using the same Bag wire contract', () => {
     const source = builder.root;
     const panel = source.div('homer', {class_: 'family', data_name: 'simpson'});
     panel.span('bart');
-    const ref = builder.reference(panel, 'dom');
-    assert.equal(builder.reference(panel).$gramlotRef, ref.$gramlotRef);
+    const ref = builder.reference(panel);
+    assert.deepEqual(builder.reference(panel), {$gramlotRef: ref.$gramlotRef, kind: 'node'});
     assert.throws(() => builder.reference(source), /requires an element/);
-    assert.throws(() => builder.reference(panel, 'other'), /node\/dom/);
     const result = execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c',
         'import sys,json; import gramlot; from genro_builders.builder import SourceBag; from genro_tytx import from_tytx; b=from_tytx(sys.stdin.read()); assert isinstance(b,SourceBag); ' +
         'n=b.nodes[0]; print(json.dumps([n.attr, n.value.nodes[0].value]))'],
@@ -81,6 +80,32 @@ test('JS Source is readable by Python using the same Bag wire contract', () => {
     assert.equal(child, 'bart');
     assert.equal(source.div('x', {color: 'red'}).attr.color, 'red');
     assert.throws(() => source.br().span('x'), /child|void|allowed/i);
+});
+
+test('a Source node given as an attribute value becomes a reference at serialization (#241)', () => {
+    const builder = new GramlotBuilder();
+    const panel = sourceTarget(builder.root.div('homer'));
+    const created = sourceTarget(builder.root.button('Created', {target: panel}));
+    const later = sourceTarget(builder.root.button('Later'));
+    later.setAttr({target: panel});
+    assert.equal(created.getAttr('target'), panel);
+    assert.equal(later.getAttr('target'), panel);
+    const restored = fromTytx(builder.toTytx());
+    const descriptor = {$gramlotRef: panel.getAttr('__ref'), kind: 'node'};
+    assert.deepEqual(created.getAttr('target'), descriptor);
+    assert.deepEqual(later.getAttr('target'), descriptor);
+    assert.equal(restored.getNodes()[0].getAttr('__ref'), descriptor.$gramlotRef);
+    assert.deepEqual(restored.getNodes().slice(1).map(node => node.getAttr('target')), [descriptor, descriptor]);
+});
+
+test('a Source node given as an attribute value becomes a reference at static render (#241)', () => {
+    const builder = new GramlotBuilder();
+    const panel = sourceTarget(builder.root.div('homer', {id: 'panel'}));
+    const later = sourceTarget(builder.root.button('Later'));
+    later.setAttr({target: panel});
+    const html = builder.renderer_html.render(later);
+    assert.deepEqual(later.getAttr('target'), {$gramlotRef: panel.getAttr('__ref'), kind: 'node'});
+    assert.equal(html.includes('target'), false);
 });
 
 test('page isolation, expiration, capacity and bootstrap escaping', async () => {

@@ -51,7 +51,7 @@ test('renderer uses the generic traversal and retains reactive mount ownership',
 
     const block = sourceBlock(builder, root => {
         const panel = root.div(null, {id: 'panel'});
-        builder.reference(panel, 'dom');
+        builder.reference(panel);
         panel.span('A');
     });
     const panelNode = block.getNodes()[0];
@@ -60,7 +60,7 @@ test('renderer uses the generic traversal and retains reactive mount ownership',
 
     assert.equal(document.getElementById('panel').textContent, 'A');
     assert.equal(renderer.records.size, 3); // main fragment, div, span
-    assert.equal(renderer.references.resolve({$gramlotRef: 'panel-ref', kind: 'dom'}).id, 'panel');
+    assert.equal(renderer.getDomNode(renderer.references.resolve({$gramlotRef: 'panel-ref', kind: 'node'})).id, 'panel');
 
     const mountedPanel = source.getNode('main').value.getNodes()[0];
     mountedPanel.setAttr({title: 'changed'});
@@ -194,18 +194,32 @@ test('nested typed branches retain ordering and disposable ownership', () => {
     renderer.dispose();
 });
 
+test('a Source node given as an attribute value becomes a reference when the mounted Source receives it (#241)', () => {
+    const {document, builder, renderer} = setup();
+    const panel = sourceTarget(builder.root.div('panel', {id: 'panel'}));
+    const created = sourceTarget(builder.root.button('Created', {target: panel}));
+    const later = sourceTarget(builder.root.button('Later'));
+    later.setAttr({target: panel});
+    const descriptor = {$gramlotRef: panel.getAttr('__ref'), kind: 'node'};
+    assert.deepEqual(created.getAttr('target'), descriptor);
+    assert.deepEqual(later.getAttr('target'), descriptor);
+    assert.equal(renderer.references.resolve(descriptor), panel);
+    assert.equal(renderer.getDomNode(renderer.references.resolve(descriptor)), document.getElementById('panel'));
+    assert.equal(document.querySelector('[target]'), null);
+});
+
 test('replacement may reuse a removed descendant reference without leaking metadata', () => {
     const {document, builder, source, renderer} = setup();
     const block = sourceBlock(builder, root => root.section().span('old'));
     const section = block.getNodes()[0];
     section.value.getNodes()[0].setAttr({__ref: 'replaceable'});
     source.setItem('main', block);
-    const previous = renderer.references.resolve({$gramlotRef: 'replaceable', kind: 'dom'});
+    const previous = renderer.getDomNode(renderer.references.resolve({$gramlotRef: 'replaceable', kind: 'node'}));
     const replacement = sourceBlock(builder, root => root.span('new'));
     replacement.getNodes()[0].setAttr({__ref: 'replaceable'});
     renderer.validateCandidate(replacement, {replacingNode: section});
     section.setValue(replacement);
-    const current = renderer.references.resolve({$gramlotRef: 'replaceable', kind: 'dom'});
+    const current = renderer.getDomNode(renderer.references.resolve({$gramlotRef: 'replaceable', kind: 'node'}));
     assert.notEqual(current, previous);
     assert.equal(previous.isConnected, false);
     assert.equal(current.textContent, 'new');
