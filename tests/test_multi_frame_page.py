@@ -55,13 +55,13 @@ def start_values(every):
 
 def test_declared_menubar_builds_the_same_frames_and_settings_as_the_method():
     class Declared(MultiFramePage):
-        menubar = "one,two@/two/,*,settings"
+        menubar = "one,two,*,settings"
 
         def slot_one(self, bar):
             self.openframe(bar, caption="One", icon="play", url="/one/")
 
-        def slot_two(self, bar, url):
-            self.openframe(bar, caption="Two", icon="home", url=url, tip="Second")
+        def slot_two(self, bar):
+            self.openframe(bar, caption="Two", icon="home", url="/two/", tip="Second")
 
     assert built(Declared()).to_tytx() == built(Frames()).to_tytx()
 

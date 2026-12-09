@@ -89,10 +89,23 @@ HTML_EDITOR = {"namespace": "htmlEditor", "commands": HTML_EDITOR_COMMANDS, "gro
                            "alignments": HTML_EDITOR_ALIGNMENTS}}
 
 
-def _menu_slots(bar, slots):
-    """Expand the menu declaration into ordinary Source children in author order."""
+def _menu_slot_parameters(slots, attributes):
+    """Remove the ``<slot>_<parameter>`` attributes of each named slot; return them by slot name."""
     if not isinstance(slots, str):
         raise TypeError("menu slots must be a string")
+    parameters = {}
+    for entry in slots.split(","):
+        name = entry.strip()
+        if name in parameters or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", name):
+            continue
+        prefix = f"{name}_"
+        parameters[name] = {key[len(prefix):]: attributes.pop(key)
+                            for key in list(attributes) if key.startswith(prefix)}
+    return parameters
+
+
+def _menu_slots(bar, slots, parameters):
+    """Expand the menu declaration into ordinary Source children in author order."""
     for entry in slots.split(","):
         token = entry.strip()
         if token == "*":
@@ -102,17 +115,13 @@ def _menu_slots(bar, slots):
         elif re.fullmatch(r"[0-9]+", token):
             bar.spacer(size=int(token))
         else:
-            name, marker, parameter = token.partition("@")
-            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", name):
+            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", token):
                 raise ValueError(f"Invalid menu slot: {token!r}")
             page = bar.root_builder.page
             if page is None:
-                raise ValueError(f"Menu slot '{name}' requires a Page")
-            method = getattr(page, f"slot_{name}")
-            if marker:
-                method(bar, parameter)
-            else:
-                method(bar)
+                raise ValueError(f"Menu slot '{token}' requires a Page")
+            method = getattr(page, f"slot_{token}")
+            method(bar, **parameters[token])
 
 
 def editor_toolbar(bar, editor, entries):
@@ -601,6 +610,7 @@ class GramlotBuilder(HtmlBuilder):
         """Builder's element insertion; a dict ``value`` of ``dataSetter`` becomes ``Bag(value)`` (P25)."""
         if node_tag == "menu":
             slots = attr.pop("slots", None)
+            slot_parameters = None if slots is None else _menu_slot_parameters(slots, attr)
         if node_tag == "menu" and node_value is None:
             node_value = GramlotBuilderBag(builder=self)
         if node_tag == "menuline" and node_value is not None and node_value != "-":
@@ -614,7 +624,7 @@ class GramlotBuilder(HtmlBuilder):
             attr["value"] = Bag(attr["value"])
         child = super()._add_element(build_where, node_value, node_label, node_tag, **attr)
         if node_tag == "menu" and slots is not None:
-            _menu_slots(child, slots)
+            _menu_slots(child, slots, slot_parameters)
         return child
 
     def _command_on_node(self, node, child_tag, *args, **attrs):
