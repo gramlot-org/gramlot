@@ -743,11 +743,49 @@ pane.button("Refresh", target=target,
             action="target.publish('refresh', {text: 'Updated'})")
 ```
 
-Passing the Source node directly as a Python or JS attribute creates a
-`$gramlotRef` descriptor. At execution Gramlot resolves the current mounted node.
-An explicit `builder.reference(node, kind="dom")` requests its DOM element.
-Conversion applies to direct authored arguments, not arbitrary nested data.
-Removed references fail explicitly, including after an ask wait.
+The button receives the `div` as its `target` attribute. Gramlot resolves it to
+the mounted node when the action runs. The next section gives the rules.
+
+### Source node references
+
+Pass a Source node directly as an attribute value of another node. The Builder
+replaces it with the descriptor `{"$gramlotRef": id, "kind": "node"}`. You do not
+call `builder.reference()` for this. The Python and JS Builders apply the same rule.
+
+- The Builder keeps the id in the `__ref` attribute of the target node.
+  The same node always gives the same id.
+- The descriptor and `__ref` are Source data. They go to the browser with the
+  Source, also through TYTX.
+- In the browser, Gramlot resolves the descriptor to the mounted node when the code
+  runs. A removed node gives an error, also after an ask wait.
+
+Gramlot resolves descriptors in these places:
+
+- the declared arguments of `dataController`, `dataFormula`, `dataRpc` and
+  `remote` providers;
+- `selfsubscribe_*` handlers and button `action` arguments;
+- `constrainTo` of a [local floating pane](350-menus-toolbars-and-windows.md#gc-350-043).
+
+In other browser code, call `gramlot.dom.reference(descriptor)`.
+
+Limits:
+
+- The Builder converts only a direct attribute value given when the node is created.
+  A node in a dict, in a list or in an attribute set later stays a live object.
+  A transport boundary rejects a live object.
+- The default kind is `node`. Call `builder.reference(node, kind="dom")` to get the DOM
+  element. A component is a custom element, so its DOM element is the component instance.
+- A reference is valid only in its page. A node built by another server request is not
+  available as an object: give it a `nodeId`.
+
+GenroPy authors find the legacy helpers here:
+
+| GenroPy | Gramlot |
+|---|---|
+| node as a keyword value (`js_sourceNode`) | node as an attribute value, kind `node` |
+| `js_domNode` | `builder.reference(node, kind="dom")` |
+| `js_widget` | `builder.reference(node, kind="dom")`: the component instance |
+| `js_form` | no equivalent: Gramlot has no form object |
 
 `target.publish` addresses its `selfsubscribe_refresh` handler. Rendered-node inline
 handlers receive the single payload as `p_0`; dotted named Logic handlers receive
