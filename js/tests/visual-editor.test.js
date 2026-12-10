@@ -1126,13 +1126,14 @@ function catalogueTags(f) {
     visit(f.node.GET('.catalogue.components.store'));return tags.sort();
 }
 
-test('HTML catalogue uses grammar membership and excludes components, webcomponent and empty categories', t => {
+test('HTML catalogue uses grammar membership and excludes components, webcomponent and empty categories', async t => {
     const f=fixture(t,'pageData',false,false,'html'), tags=catalogueTags(f);
     for(const tag of ['a','img','div','input','html_button','html_dialog']) assert.ok(tags.includes(tag),tag);
     for(const tag of ['button','dialog','webcomponent','grid','dataController','svg']) assert.ok(!tags.includes(tag),tag);
     assert.equal(f.node.GET('.catalogue.components.store').getNode('buttons'),null);
     const tabs = f.window.document.querySelector('#visual-catalog gramlot-tab-container');
-    assert.equal(tabs.querySelectorAll('gramlot-border-container').length,1);
+    await tick();
+    assert.deepEqual([...tabs.shadowRoot.querySelectorAll('[role=tab]')].map(tab => tab.getAttribute('aria-label')), ['HTML', 'Icons']);
     assert.equal(f.node.GET('.catalogue.selectedPage'),'html');
 });
 
