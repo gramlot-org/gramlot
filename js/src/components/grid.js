@@ -147,6 +147,17 @@ export const Grid = defineComponent({
             if (!this.#hierarchy) return this.#collectionView.getRows();
             return this.#rowNodes(this.#visibleLabels.filter(label => !this.#hierarchy.entries.get(label).virtual));
         }
+        /**
+         * The rows of an export or print `scope`, in view order: `selected`, `visible` (the current filter) or `all`
+         * (no filter). With hierarchical, the rows of open branches, or of every branch with `closedBranches`.
+         */
+        #scopeRows(scope, closedBranches) {
+            if (scope === 'selected') return this.#selection.nodes;
+            const rows = this.#collectionView.getRows(scope === 'visible');
+            if (!this.#hierarchy) return rows;
+            const column = this.#structure.columns[0];
+            return this.#rowNodes(this.#hierarchy.records(rows, column, (row, field) => this.#formulas.value(row, field), closedBranches));
+        }
         #windowStart = -1;
         #windowEnd = -1;
         #topSpace;
@@ -440,7 +451,8 @@ export const Grid = defineComponent({
             this.#footer = new GridFooter(context.sourceNode, context.format, this.#bodyViewport.parentElement);
             this.#selection = new GridSelection(context, {view:() => ({getRows:() => this.#selectableRows()}), store:() => this.#collectionStore(),
                 mode:() => this.#selectionMode(), rowData:node => this.#rowData(node)});
-            this.#tools = new GridTools(context, {columns:() => this.#structure.columns, rows:() => this.#selectableRows(),
+            this.#tools = new GridTools(context, {columns:() => this.#structure.columns, rows:(scope, closedBranches) => this.#scopeRows(scope, closedBranches),
+                hierarchical:() => this.#hierarchy !== null,
                 selected:() => this.#selection.nodes, selectionMode:() => this.#selectionMode(),
                 reader:() => this.#formulas, store:() => ({mode:this.parameters.rowMode}),
                 parameters:() => this.parameters, document:this.ownerDocument});

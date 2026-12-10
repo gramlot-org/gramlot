@@ -2,7 +2,16 @@ import {GramlotBuilder} from '../builder/gramlot-builder.js';
 import {randomId} from '../random-id.js';
 
 const SPEC_KEYS = new Set(['title', 'msg', 'fields', '_if', 'askIf']);
-const FIELD_KEYS = new Set(['name', 'lbl', 'tag', 'type', 'default_value', 'required', 'min', 'max', 'step', 'placeholder']);
+const FIELD_KEYS = new Set(['name', 'lbl', 'tag', 'type', 'values', 'default_value', 'required', 'min', 'max', 'step', 'placeholder']);
+
+/** The `[code, caption]` pairs of a legacy `values` text: `code:caption` items separated by commas, caption optional. */
+function fieldChoices(values) {
+    if (typeof values !== 'string' || !values) throw new TypeError('ask field values require a text of code:caption items');
+    return values.split(',').map(item => {
+        const separator = item.indexOf(':');
+        return separator < 0 ? [item, item] : [item.slice(0, separator), item.slice(separator + 1)];
+    });
+}
 
 /**
  * A bounded native dialog authored through Source/Data and named Logic. One instance per page, owned by
@@ -52,7 +61,9 @@ export class AskDialog {
             for (const key of Object.keys(field)) {
                 if (!FIELD_KEYS.has(key)) throw new Error(`Unsupported ask field option: ${key}`);
             }
-            if (field.tag && !['input', 'textarea'].includes(field.tag)) throw new Error(`Unsupported ask widget: ${field.tag}`);
+            if (field.tag && !['input', 'textarea', 'select'].includes(field.tag)) throw new Error(`Unsupported ask widget: ${field.tag}`);
+            if ((field.tag === 'select') !== (field.values !== undefined)) throw new Error('ask field values require the select widget');
+            if (field.values !== undefined) fieldChoices(field.values);
             if (field.type && !['text', 'number', 'date', 'checkbox', 'email', 'password', 'url', 'tel'].includes(field.type)) {
                 throw new Error(`Unsupported ask input type: ${field.type}`);
             }
@@ -114,6 +125,10 @@ export class AskDialog {
                         if (field[key] !== undefined) attrs[key] = field[key];
                     }
                     if (field.tag === 'textarea') row.textarea(attrs);
+                    else if (field.tag === 'select') {
+                        const select = row.select(attrs);
+                        for (const [code, caption] of fieldChoices(field.values)) select.option(caption, {value: code});
+                    }
                     else row.input({...attrs, type: field.type ?? 'text'});
                 }
                 const buttons = form.div({style: 'display:flex;justify-content:flex-end;gap:8px;margin-top:16px;'});

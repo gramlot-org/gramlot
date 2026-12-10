@@ -44,8 +44,10 @@ export class GramlotHtmlRenderer extends HtmlRenderer {
      * hook: its `runtimeValues` computes no expression. The node's own builder still validates its
      * dialect values and its own renderer writes its attributes. A data-element renders nothing: recognized
      * before runtimeValues (R08, revision 10); Gramlot grammars declare no Builder `@component`.
+     * A Source node given as an attribute value becomes its reference first (#241).
      */
     render(node, opts = {}) {
+        node.referenceAttributes();
         if (node._getMeta('data_element')) return null;
         const [item, runtimeAttrs] = node.rootBuilder.runtimeValues(node);
         const renderer = this.getRender(node.builder);

@@ -8,7 +8,19 @@ export class GridHierarchy {
         else this.#open.add(path);
     }
 
+    /** Project `rows` as the tree on screen: the rows of open branches, virtual branch rows included. */
     project(rows, column, read) {
+        this.entries = this.#entries(rows, column, read, path => this.#open.has(path));
+        return [...this.entries.keys()];
+    }
+
+    /** The keys of the records of `rows` in tree order; with `closedBranches`, also the records inside closed branches. */
+    records(rows, column, read, closedBranches) {
+        const entries = this.#entries(rows, column, read, closedBranches ? () => true : path => this.#open.has(path));
+        return [...entries].filter(([, entry]) => !entry.virtual).map(([label]) => label);
+    }
+
+    #entries(rows, column, read, isOpen) {
         const roots = new Map();
         const occupied = new Set(rows.map(row => row.label));
         for (const row of rows) {
@@ -30,7 +42,7 @@ export class GridHierarchy {
         const entries = new Map();
         const visit = item => {
             const branch = item.children.size > 0;
-            const opened = branch && this.#open.has(item.path);
+            const opened = branch && isOpen(item.path);
             const virtual = !item.labels.length;
             if (virtual) {
                 let key = '@group:' + item.path;
@@ -44,7 +56,6 @@ export class GridHierarchy {
             if (opened) item.children.forEach(visit);
         };
         roots.forEach(visit);
-        this.entries = entries;
-        return [...entries.keys()];
+        return entries;
     }
 }

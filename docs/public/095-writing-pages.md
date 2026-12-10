@@ -882,9 +882,11 @@ the mounted node when the action runs. The next section gives the rules.
 
 ### Source node references
 
-Pass a Source node directly as an attribute value of another node. The Builder
-replaces it with the descriptor `{"$gramlotRef": id, "kind": "node"}`. You do not
-call `builder.reference()` for this. The Python and JS Builders apply the same rule.
+Pass a Source node directly as an attribute value of another node. You can give it
+when you create the node or later with `set_attr`/`setAttr`. When Gramlot renders or
+serializes the Source, it replaces the node with the descriptor
+`{"$gramlotRef": id, "kind": "node"}`. You do not call `builder.reference()` for this.
+The Python and JS Builders apply the same rule.
 
 - The Builder keeps the id in the `__ref` attribute of the target node.
   The same node always gives the same id.
@@ -900,14 +902,14 @@ Gramlot resolves descriptors in these places:
 - `selfsubscribe_*` handlers and button `action` arguments;
 - `constrainTo` of a [local floating pane](350-menus-toolbars-and-windows.md#gc-350-043).
 
-In other browser code, call `gramlot.dom.reference(descriptor)`.
+In other browser code, call `gramlot.dom.reference(descriptor)` to get the Source node.
+Call `gramlot.dom.getDomNode(node)` to get its DOM element.
 
 Limits:
 
-- The Builder converts only a direct attribute value given when the node is created.
-  A node in a dict, in a list or in an attribute set later stays a live object.
-  A transport boundary rejects a live object.
-- The default kind is `node`. Call `builder.reference(node, kind="dom")` to get the DOM
+- Gramlot converts only a direct attribute value. A node in a dict or in a list
+  stays a live object. A transport boundary rejects a live object.
+- The only kind is `node`. In the browser, `gramlot.dom.getDomNode(node)` gives the DOM
   element. A component is a custom element, so its DOM element is the component instance.
 - A reference is valid only in its page. A node built by another server request is not
   available as an object: give it a `nodeId`.
@@ -917,8 +919,8 @@ GenroPy authors find the legacy helpers here:
 | GenroPy | Gramlot |
 |---|---|
 | node as a keyword value (`js_sourceNode`) | node as an attribute value, kind `node` |
-| `js_domNode` | `builder.reference(node, kind="dom")` |
-| `js_widget` | `builder.reference(node, kind="dom")`: the component instance |
+| `js_domNode` | node as an attribute value, then `gramlot.dom.getDomNode(node)` |
+| `js_widget` | node as an attribute value, then `gramlot.dom.getDomNode(node)`: the component instance |
 | `js_form` | no equivalent: Gramlot has no form object |
 
 `target.publish` addresses its `selfsubscribe_refresh` handler. Rendered-node inline
@@ -962,9 +964,11 @@ placeholders. Missing names stay in braces. A whole Data pointer such as
 `^ui.confirmation` keeps its normal binding.
 
 Each field requires a unique simple `name`; optional `lbl` is its label. Supported
-fields: HTML `input` or `textarea`, input types `text`, `number`, `date`,
+fields: HTML `input`, `textarea` or `select`, input types `text`, `number`, `date`,
 `checkbox`, `email`, `password`, `url`, `tel`; options `default_value`, `required`,
-`min`, `max`, `step`, `placeholder`. Current arguments supply initial values before
+`min`, `max`, `step`, `placeholder`. A `select` field requires `values`, the legacy
+text of `code:caption` items separated by commas, such as `"xls:Excel,csv:CSV"`. An
+item without a caption shows its code. The field returns the code. Current arguments supply initial values before
 field defaults. The validity checks of the browser apply. Unsupported legacy widgets
 or options raise an error; no general widget collection is implied.
 
