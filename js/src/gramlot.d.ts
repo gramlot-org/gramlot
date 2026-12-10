@@ -24,8 +24,6 @@ export interface GramlotOptions {
     websocketUrl?: string | null;
     /** Formatting locale of this page; null/omitted uses the browser locale. */
     locale?: string | null;
-    /** Declared device suitability; empty means unspecified. */
-    devices?: Array<'desktop' | 'tablet' | 'phone'>;
     /** Timezone for instants; null/omitted uses the browser timezone. */
     timeZone?: string | null;
     /** The id of the server page, as registered by the server. */
@@ -92,7 +90,6 @@ export interface ExtDataChange {
 /** One Gramlot page: lifecycle, Data and the four proxies `src`, `rpc`, `dom`, `utl`. */
 export class Gramlot {
     readonly commands: CommandRegistry;
-    readonly devices: readonly ('desktop' | 'tablet' | 'phone')[];
     locale: string;
     timeZone: string;
     /** The id of the server page. */

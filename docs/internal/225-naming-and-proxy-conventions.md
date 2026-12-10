@@ -1,7 +1,9 @@
 # 225 · Naming and proxy conventions
 
 
-**Grid column option, 2026-12-09.** The owner confirmed `hierarchical` on the first Grid column. Its value is the path separator, following the GenroPy column declaration. See [GC-445](../public/445-grid.md#gc-445-hierarchical).
+**Grid export and print dialog, 2026-12-09.** The owner approved the export and print dialog of issue #225 ("Ok, procedi"). Names come from legacy GenroPy where it has one: `downloadAs` and `csv_colseparator` (export slot `opt_downloadAs`, `opt_csv_colseparator`), `print_title` and `orientation` with the values `H` and `V` (`print_gridres` printParams), `ask` (the legacy `ask` attribute), the ask field option `values` (legacy `code:caption` text). Legacy has no name for the three row scopes or for closed branches. The command parameter `scope` (`all`, `visible`, `selected`) takes the word of the issue. `closedBranches` follows the camelCase parameter convention. `formats` is the plural of the existing parameter `format`. `ROW_SCOPES` follows the upper-case constant convention of `EXPORT_FORMATS`. `exportFileName` follows the camelCase function convention.
+
+**Grid column option, 2026-12-09.** The owner confirmed `hierarchical` on the first Grid column. Its value is the path separator, following the GenroPy column declaration. See [GC-445](../public/445-grid.md#gc-445-390).
 
 Document ID: **GC-225**. Started: **2026-10-06**. Each rule names the owner
 decision it comes from. Sections marked **Open** record a question, not a rule.
@@ -1030,7 +1032,7 @@ Theme naming correction — owner 2026-10-17: “per i temi chiamali mimi e joan
 Validation presentation refinement, owner 2026-10-17: FieldState reuses the error-background token and its existing message timer. Internal data-fading marks only the tooltip opacity transition; no public parameters are added. NativeControl sets standard assistance attributes on its internal text editor.
 
 
-Touch preview (2026-10-17): Page.devices uses desktop/tablet/phone identifiers in both languages (empty means undeclared), passed as bootstrap devices and frozen gramlot.devices. The existing DOM proxy exposes setTouchMode('auto'|'on'|'off'); data-gramlot-touch and --gramlot-touch-target follow the DOM marker and semantic token conventions. Gallery-owned preview controls use gallery-preview-* identities and the existing settings-set message, with touchMode. This implements the owner's touch/page/preview request without another proxy or component alias.
+Touch preview (2026-10-17): Page.devices uses desktop/tablet/phone identifiers in both languages (empty means undeclared), passed as bootstrap devices and frozen gramlot.devices. The existing DOM proxy exposes setTouchMode('auto'|'on'|'off'); data-gramlot-touch and --gramlot-touch-target follow the DOM marker and semantic token conventions. Gallery-owned preview controls use gallery-preview-* identities and the existing settings-set message, with touchMode. This implements the owner's touch/page/preview request without another proxy or component alias. Page.devices and gramlot.devices were removed on 2026-12-09 (amendment 11.156, issue #228).
 
 
 Layout increment — owner-approved scope, 2026-10-17: `formlet`, `groupBox` and `checkbox(variant="switch")` keep identical Python/JS authoring names. Descriptor exports Formlet/GroupBox use gramlot-formlet/gramlot-group-box tags in the layout collection. Existing columns, col_min_width, lbl_*, box_*, lbl_variant and copy retain the reviewed PoC roles. `subTags` on a component definition maps to the existing portable `sub_tags` field (default empty, containers `*`). Internal Container owns the slotted content; readDataScope is the renderer-installed Data-reading capability used by groupBox, not an application proxy. Formlet defaults resolve on their declaring Source node and never mutate descendant Source. Shared labelbox remains the field presentation owner. Switch tokens follow --gramlot-switch-<role>.

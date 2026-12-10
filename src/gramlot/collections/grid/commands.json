@@ -32,7 +32,7 @@
           "icon": "download",
           "label": "Export",
           "publish": "export",
-          "tooltip": "Export the visible rows"
+          "tooltip": "Export the grid rows"
         },
         "lineNumbers": {
           "label": "Line numbers",
@@ -43,7 +43,7 @@
           "icon": "print",
           "label": "Print",
           "publish": "printRows",
-          "tooltip": "Print the visible rows"
+          "tooltip": "Print the grid rows"
         }
       },
       "description": "Grid toolbar tools"

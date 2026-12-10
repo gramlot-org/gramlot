@@ -161,7 +161,8 @@ print(json.dumps({"wire": to_tytx(builder.source), "ref": ref}))
     assert.equal(identity.get(mounted.getNodes()[0].value.getNodes()[0]), 'child');
     assert.equal(app.dom.reference(ref), child);
     assert.ok(app.src.renderer.records.has(child));
-    assert.equal(app.dom.reference({...ref, kind: 'dom'}).textContent, 'after');
+    assert.equal(app.dom.getDomNode(app.dom.reference(ref)).textContent, 'after');
+    assert.throws(() => app.dom.reference({...ref, kind: 'dom'}), /Expected a node reference/);
     app.dispose();
 });
 

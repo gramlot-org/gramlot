@@ -97,6 +97,91 @@ test('closing a store rejects queued access', async t => {
     await Promise.all([first, assert.rejects(second, /closed/)]);
 });
 
+// An access callback that awaits holds the target store. Shared-path operations queue.
+function holdStore(store) {
+    const {promise, resolve} = Promise.withResolvers();
+    return {held:store.access({}, undefined, () => promise), release:resolve};
+}
+
+function noUnhandledRejections(t) {
+    const rejections = [];
+    const collect = error => rejections.push(error);
+    process.on('unhandledRejection', collect);
+    t.after(() => process.off('unhandledRejection', collect));
+    return async () => {
+        await new Promise(done => setTimeout(done, 10));
+        assert.deepEqual(rejections, []);
+    };
+}
+
+test('a write to a held shared path reaches the target and the page mirror after release', async t => {
+    const settled = noUnhandledRejections(t);
+    const target = areaStore(t), page = areaStore(t);
+    page.bindPath('view', target, 'shape', {authorize:() => true, writable:true});
+    page.subscribe('client', 'view', () => {});
+    const {held, release} = holdStore(target);
+    const written = page.change('client', {path:'base', evt:'upd_value', value:5, attr:{}});
+    assert.ok(written instanceof Promise);
+    assert.equal(target.data.getItem('shape.base'), 1);
+    release();
+    await Promise.all([held, written]);
+    assert.equal(target.data.getItem('shape.base'), 5);
+    assert.equal(page.data.getItem('view.base'), 5);
+    assert.equal(page.data.getItem('view.area'), 10);
+    await settled();
+});
+
+test('a write to a held shared path gives its error to the caller', async t => {
+    const settled = noUnhandledRejections(t);
+    const target = areaStore(t), page = areaStore(t);
+    page.bindPath('view', target, 'shape', {authorize:() => true, writable:true});
+    page.subscribe('client', 'view', () => {});
+    const {held, release} = holdStore(target);
+    const written = page.change('client', {path:'base', evt:'upd_value', value:5, attr:{}});
+    target.close();
+    release();
+    await held;
+    await assert.rejects(written, /closed/);
+    await settled();
+});
+
+test('binding a held target gives the identifier after release, or the error and no binding', async t => {
+    const settled = noUnhandledRejections(t);
+    const target = areaStore(t), page = areaStore(t);
+    const first = holdStore(target);
+    const bound = page.bindPath('view', target, 'shape', {authorize:() => true});
+    assert.ok(bound instanceof Promise);
+    first.release();
+    await first.held;
+    assert.match(await bound, /^bound_/);
+    assert.equal(page.data.getItem('view.base'), 1);
+
+    const closing = areaStore(t), other = areaStore(t);
+    const second = holdStore(closing);
+    const failed = other.bindPath('view', closing, 'shape', {authorize:() => true});
+    closing.close();
+    second.release();
+    await second.held;
+    await assert.rejects(failed, /closed/);
+    assert.equal(other.isPathBound('view'), false);
+    await settled();
+});
+
+test('unbinding from a held target completes when the target closes', async t => {
+    const settled = noUnhandledRejections(t);
+    const target = areaStore(t), page = areaStore(t);
+    page.bindPath('view', target, 'shape', {authorize:() => true});
+    const {held, release} = holdStore(target);
+    const unbound = page.unbindPath('view');
+    assert.ok(unbound instanceof Promise);
+    assert.equal(page.data.getNode('view'), null);
+    target.close();
+    release();
+    await held;
+    await unbound;
+    await settled();
+});
+
 test('a plain HTTP page can access its own store or another owned page', async t => {
     class Plain extends Page {
         main(root) {}

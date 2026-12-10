@@ -62,7 +62,6 @@ export class Page extends Exposed {
     static title: string;
     /** Class-local prepared collections; inherited declarations accumulate. */
     static gramlots: PreparedCollection[];
-    static devices: Array<'desktop' | 'tablet' | 'phone'>;
     static locale: string | null;
     static timeZone: string | null;
     static installable: boolean;

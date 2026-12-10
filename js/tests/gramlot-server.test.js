@@ -66,10 +66,9 @@ test('JS Source is readable by Python using the same Bag wire contract', () => {
     const source = builder.root;
     const panel = source.div('homer', {class_: 'family', data_name: 'simpson'});
     panel.span('bart');
-    const ref = builder.reference(panel, 'dom');
-    assert.equal(builder.reference(panel).$gramlotRef, ref.$gramlotRef);
+    const ref = builder.reference(panel);
+    assert.deepEqual(builder.reference(panel), {$gramlotRef: ref.$gramlotRef, kind: 'node'});
     assert.throws(() => builder.reference(source), /requires an element/);
-    assert.throws(() => builder.reference(panel, 'other'), /node\/dom/);
     const result = execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c',
         'import sys,json; import gramlot; from genro_builders.builder import SourceBag; from genro_tytx import from_tytx; b=from_tytx(sys.stdin.read()); assert isinstance(b,SourceBag); ' +
         'n=b.nodes[0]; print(json.dumps([n.attr, n.value.nodes[0].value]))'],
@@ -81,6 +80,32 @@ test('JS Source is readable by Python using the same Bag wire contract', () => {
     assert.equal(child, 'bart');
     assert.equal(source.div('x', {color: 'red'}).attr.color, 'red');
     assert.throws(() => source.br().span('x'), /child|void|allowed/i);
+});
+
+test('a Source node given as an attribute value becomes a reference at serialization (#241)', () => {
+    const builder = new GramlotBuilder();
+    const panel = sourceTarget(builder.root.div('homer'));
+    const created = sourceTarget(builder.root.button('Created', {target: panel}));
+    const later = sourceTarget(builder.root.button('Later'));
+    later.setAttr({target: panel});
+    assert.equal(created.getAttr('target'), panel);
+    assert.equal(later.getAttr('target'), panel);
+    const restored = fromTytx(builder.toTytx());
+    const descriptor = {$gramlotRef: panel.getAttr('__ref'), kind: 'node'};
+    assert.deepEqual(created.getAttr('target'), descriptor);
+    assert.deepEqual(later.getAttr('target'), descriptor);
+    assert.equal(restored.getNodes()[0].getAttr('__ref'), descriptor.$gramlotRef);
+    assert.deepEqual(restored.getNodes().slice(1).map(node => node.getAttr('target')), [descriptor, descriptor]);
+});
+
+test('a Source node given as an attribute value becomes a reference at static render (#241)', () => {
+    const builder = new GramlotBuilder();
+    const panel = sourceTarget(builder.root.div('homer', {id: 'panel'}));
+    const later = sourceTarget(builder.root.button('Later'));
+    later.setAttr({target: panel});
+    const html = builder.renderer_html.render(later);
+    assert.deepEqual(later.getAttr('target'), {$gramlotRef: panel.getAttr('__ref'), kind: 'node'});
+    assert.equal(html.includes('target'), false);
 });
 
 test('page isolation, expiration, capacity and bootstrap escaping', async () => {
@@ -331,6 +356,29 @@ test('main cannot be declared; a name is a Source method or an endpoint, not bot
         {name: 'TypeError', message: 'both is declared both as Source method and endpoint'});
 });
 
+test('a marked method cannot use the name of a member of a base class', () => {
+    class Colliding extends EmptyPage {
+        manifest() {}
+        get storage() { return null; }
+        application() {}
+        toString() { return ''; }
+        title() {}
+    }
+    assert.throws(() => Colliding.registerEndpoint('manifest'),
+        {name: 'TypeError', message: 'registerEndpoint manifest uses the name of an attribute of Page'});
+    assert.throws(() => Colliding.registerSource('application'),
+        {name: 'TypeError', message: 'registerSource application uses the name of an attribute of Page'});
+    assert.throws(() => Colliding.registerEndpoint('toString'),
+        {name: 'TypeError', message: 'registerEndpoint toString uses the name of an attribute of Object'});
+    assert.throws(() => Colliding.registerEndpoint('storage'), {name: 'TypeError', message: /requires an own method/});
+    // A static attribute is not a member of the instance: no collision.
+    Colliding.registerEndpoint('title');
+    class Base extends EmptyPage { rows() { return 1; } }
+    Base.registerEndpoint('rows');
+    class Derived extends Base { rows() { return 2; } }
+    Derived.registerEndpoint('rows');
+});
+
 // Phase 18 (Fable M3): the namespace URIs and the name-segment rule are defined in one place in js/src.
 test('Fable M3: HTML_NS/SVG_NS and SEGMENT are each defined once in js/src', async () => {
     const {readdir, readFile} = await import('node:fs/promises');
@@ -384,30 +432,30 @@ test('the root Builder holds the current Page at every level', async () => {
 
 test('Page menu slots expand before transport in main and remote fragments', async () => {
     class Base extends Page {
-        slot_actions(bar) { bar.menuline({caption: 'Actions'}).menu({slots: 'item@nested'}); }
+        slot_actions(bar) { bar.menuline({caption: 'Actions'}).menu({slots: 'item', item_value: 'nested'}); }
     }
     class Owner extends Base {
         main(root) {
             this.label = 'main';
-            root.menu({presentation: 'bar', slots: 'actions, 10, *, |, item@01'}).menuline('last');
+            root.menu({presentation: 'bar', slots: 'actions, 10, *, |, item', item_value: '01', item_suffix: '!'}).menuline('last');
         }
         fragment(root) {
             this.label = 'remote';
-            root.div().menu({slots: 'item@02'});
+            root.div().menu({slots: 'item', item_value: '02'});
         }
-        slot_item(bar, parameter) { bar.menuline(`${this.label}:${parameter}`); }
+        slot_item(bar, {value, suffix = ''}) { bar.menuline(`${this.label}:${value}${suffix}`); }
     }
     Owner.registerSource('fragment');
     const server = memoryServer(Owner);
     const {pageId} = await server.openPage('/');
     const menu = (await main(server, pageId)).value.getNodes()[0];
-    assert.ok(!Object.hasOwn(menu.attr, 'slots'));
+    assert.deepEqual(['slots', 'item_value', 'item_suffix'].filter(name => Object.hasOwn(menu.attr, name)), []);
     const [actions, gap, flex, divider, item, last] = menu.value.getNodes();
     assert.equal(actions.value.getNodes()[0].value.getNodes()[0].attr.command, 'main:nested');
     assert.deepEqual([gap.nodeTag, gap.attr.size], ['spacer', 10]);
     assert.deepEqual([flex.nodeTag, flex.attr.flex], ['spacer', 1]);
     assert.deepEqual([divider.nodeTag, divider.value], ['menuline', '-']);
-    assert.deepEqual([item.attr.command, last.attr.command], ['main:01', 'last']);
+    assert.deepEqual([item.attr.command, last.attr.command], ['main:01!', 'last']);
     const div = (await call(server, pageId, 'source', 'fragment')).value.getNodes()[0];
     assert.equal(div.value.getNodes()[0].value.getNodes()[0].attr.command, 'remote:02');
 });
@@ -419,7 +467,23 @@ test('menu slots without a Page and invalid declarations', () => {
     const builder = new GramlotBuilder(null, {page: new Page()});
     assert.throws(() => builder.root.menu({slots: 'unknown'}), /slot_unknown/);
     assert.throws(() => root.menu({slots: 'bad.name'}), /Invalid menu slot/);
+    assert.throws(() => builder.root.menu({slots: 'item@01'}), /Invalid menu slot: 'item@01'/);
+    assert.throws(() => builder.root.menu({slots: 'save_all'}), /Invalid menu slot: 'save_all'/);
     assert.throws(() => root.menu({slots: ['*']}), /must be a string/);
+});
+
+test('menu slot parameters come from prefixed menu attributes', () => {
+    const calls = [];
+    class Owner extends Page {
+        slot_save(bar, parameters) { calls.push(['save', parameters]); }
+        slot_details(bar, parameters) { calls.push(['details', parameters]); }
+    }
+    const builder = new GramlotBuilder(null, {page: new Owner()});
+    const menu = builder.root.menu({presentation: 'bar', slots: 'save,10,|,*,details',
+        save_mode: 'draft', save_count: 2, other_mode: 'kept'});
+    assert.deepEqual(calls, [['save', {mode: 'draft', count: 2}], ['details', {}]]);
+    assert.deepEqual(['presentation', 'slots', 'save_mode', 'save_count', 'other_mode'].map(name => menu.attr[name]),
+        ['bar', undefined, undefined, undefined, 'kept']);
 });
 
 test('closeAll empties the registry', async () => {

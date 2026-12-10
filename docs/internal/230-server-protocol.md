@@ -70,7 +70,7 @@ Block ID: **GC-230-010**.
   the resources (`css`, `js`) and a module script that imports `PageBootstrap` and
   runs it with `{config, resources}` (`GramlotServer.open_page`, JS `openPage`).
 - `config` is `{pageId, rpcUrl, closeUrl, rootId, capabilities, nameSyntax}`, with
-  `devices`, `locale` and `timeZone` when the page declares them (read by `Gramlot`):
+  `locale` and `timeZone` when the page declares them (read by `Gramlot`):
   `rpcUrl` receives every envelope, `closeUrl` the close message, `capabilities` is
   the list of the MAY features the server offers (§040), `nameSyntax` the name
   syntax the server declares (§015), as `{kind: "regex", pattern, flags}`. Replaces
@@ -132,6 +132,9 @@ Block ID: **GC-230-015**.
 - Names: `main` is reserved to the whole page; `main` is refused as a declared
   fragment or endpoint name (`base.py` `_mark`, `page-base.js` `declare`). A declared
   method name matches `^[A-Za-z][A-Za-z0-9_]*$` in both languages (`DECLARED_NAME`).
+  A declared method cannot use the name of a non-declared attribute of a base class
+  (`base.py` `Page.__init_subclass__`, `page-base.js` `declare`; issue #228). JS
+  checks the prototype chain and the instance fields of `Page`; statics do not collide.
 - Name syntax: the `name` of a request follows the syntax the server declares,
   `GramlotServer.name_syntax` (JS `nameSyntax`), a `NameSyntax`: a portable regex in
   the format of genro-builders (`Regex(pattern, flags)`, exported as
@@ -697,20 +700,6 @@ The root bootstrap adds the manifest link; child pages do not. An application
 mounted at `/demo` uses `/demo/` for the default scope, id and start URL. Directory
 exports materialize the same method as JSON with relative URLs. This resource
 does not introduce a service worker, offline behavior or another RPC transport.
-
-
-<a id="gc-230-315"></a>
-### 315 · Device suitability metadata
-
-Block ID: **GC-230-315**. Development addition, owner 2026-10-17.
-
-Page.devices is a Python tuple / JS array of desktop, tablet and phone identifiers.
-An empty default means undeclared. For a nonempty declaration, HTTP bootstrap
-config includes a copied devices array. registerPage returns the same optional
-field for Worker hosts; standalone startup forwards it into GramlotOptions.
-The client freezes its own copy as gramlot.devices. This is informational metadata,
-not a permission, redirect rule or responsive transformation. Transport hosts do
-not interpret its contents.
 
 
 <a id="gc-230-uploader-preview"></a>

@@ -67,7 +67,7 @@ Block ID: **GC-101-010**.
   default) and a module script that imports `PageBootstrap` and runs it with
   `{config, resources}`. The import map and the module script carry the same nonce.
 - `config` is `{pageId, rpcUrl, closeUrl, rootId, capabilities, nameSyntax}`, plus
-  `devices`, `locale` and `timeZone` when the page declares them. `rpcUrl` receives
+  `locale` and `timeZone` when the page declares them. `rpcUrl` receives
   every request envelope and `closeUrl` the close message. `capabilities` lists the
   optional features the server offers (§040). `nameSyntax` is the syntax of a method
   name the server accepts (§015), written `{kind: "regex", pattern, flags}`.
@@ -131,6 +131,12 @@ Block ID: **GC-101-015**.
 - `main` is reserved to the whole page: it cannot be declared as a fragment or an
   endpoint. A declared method name matches `^[A-Za-z][A-Za-z0-9_]*$` in both
   languages. The same method cannot be both a fragment and an endpoint.
+- A declared method cannot use the name of an attribute of a base class, such as
+  `title`, `locale`, `storage` or `manifest` of `Page`: it would replace the attribute.
+  Python raises `TypeError` when the class is defined, JavaScript when
+  `registerSource`, `registerEndpoint` or `registerUpload` is called. A JavaScript
+  static attribute is not an attribute of the instance and does not collide. A declared
+  method can replace a declared method of a base class.
 - The `name` of a request follows the syntax the server declares,
   `GramlotServer.name_syntax` (JavaScript `nameSyntax`), a `NameSyntax`. It is a
   regex matched against the whole name, in the portable format of genro-builders
@@ -651,19 +657,6 @@ adapter maps HTTP requests and responses. The bootstrap of the root page adds th
 manifest link; other pages do not. An application mounted at `/demo` uses `/demo/`
 for the default scope, id and start URL. The page side is described in
 [Writing pages](095-writing-pages.md#gc-095-110).
-
-<a id="gc-101-315"></a>
-
-### 315 · Device suitability
-
-Block ID: **GC-101-315**.
-
-`Page.devices` is a Python tuple or a JavaScript array of `desktop`, `tablet` and
-`phone`. An empty value declares nothing. A non-empty value reaches the browser as a
-copy in `config.devices` (HTTP) or in the result of `registerPage` (Worker), and the
-runtime exposes it frozen as `gramlot.devices`. It is information only: not a
-permission, a redirect rule or a layout change. Adapters do not interpret it.
-
 
 <a id="gc-101-320"></a>
 

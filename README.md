@@ -37,8 +37,9 @@ Read [What's new in 0.4.0](WHATS_NEW.md) for the gallery tour and icon migration
   JavaScript; the Data Bag holds the values. Pointers (`^`, `=`, `==`) bind
   attributes, text and form controls to Data in both directions.
 - **Behaviour.** `dataSetter`, `dataFormula` and `dataController`, with named
-  logic in the `Logic` class of the page module; buttons, events, messages between
-  nodes and frames, and confirmations before an action.
+  logic in the `Logic` class of the JavaScript file of the page (`foo.js` for a
+  Python page `foo.py`, `foo_aux.js` for a JavaScript page `foo.js`); buttons,
+  events, messages between nodes and frames, and confirmations before an action.
 - **Server calls.** Endpoints called with `dataRpc`, Source fragments built on the
   server and mounted with `remote`, values loaded when read with `dataRemote`.
 - **Components.** Input components with labelbox and validation, command buttons,

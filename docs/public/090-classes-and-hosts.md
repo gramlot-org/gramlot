@@ -528,8 +528,8 @@ and it never executes the page logic.
 
 - the Worker script holds the Page and the `GramlotWorkerServer`; it has no inline
   compiler (`binding/inline.js` is not in its bundle);
-- the page logic (the `Logic` export of the page module, else the companion
-  `foo_aux.js`) is a separate bundle that runs in the window only, reached through
+- the page logic (the file that `Page.js_auto_requires` names: a JavaScript page
+  `foo.js` loads `foo_aux.js`, amendment 11.129) is a separate bundle that runs in the window only, reached through
   a blob URL that replaces its URL, with the order of the resources kept;
 - the Content Security Policy is a hash profile: `script-src` holds the sha256 of
   the final script bytes, `'unsafe-eval'` and `blob:`, without `'unsafe-inline'`;
@@ -703,8 +703,8 @@ opening, through a `{nonce}` placeholder in its configuration:
 
 Under the strict profile an inline declaration fails with an `EvalError`:
 `<tag> '<label>' '<attribute>': inline code blocked by the Content Security Policy
-of the page (no 'unsafe-eval'); move the code to named logic (a method of the page
-companion _aux.js) or serve the page with the permissive CSP profile, which allows
+of the page (no 'unsafe-eval'); move the code to named logic (a method of the page's
+class Logic) or serve the page with the permissive CSP profile, which allows
 'unsafe-eval'`. For inline code in the node value, `'<attribute>'` is written
 `node value`: `<tag> '<label>' node value: inline code blocked …`. The browser error
 stays as `cause`. Nothing is written to the Data.

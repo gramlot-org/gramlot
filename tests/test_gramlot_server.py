@@ -95,31 +95,32 @@ class CallTests(unittest.TestCase):
     def test_page_menu_slots_expand_before_transport(self):
         class Base(Page):
             def slot_actions(self, bar):
-                bar.menuline(caption="Actions").menu(slots="item@nested")
+                bar.menuline(caption="Actions").menu(slots="item", item_value="nested")
 
         class Owner(Base):
             def main(self, root):
                 self.label = "main"
-                root.menu(presentation="bar", slots="actions, 10, *, |, item@01").menuline("last")
+                root.menu(presentation="bar", slots="actions, 10, *, |, item", item_value="01",
+                          item_suffix="!").menuline("last")
 
             @source
             def fragment(self, root):
                 self.label = "remote"
-                root.div().menu(slots="item@02")
+                root.div().menu(slots="item", item_value="02")
 
-            def slot_item(self, bar, parameter):
-                bar.menuline(f"{self.label}:{parameter}")
+            def slot_item(self, bar, value, suffix=""):
+                bar.menuline(f"{self.label}:{value}{suffix}")
 
         server = memory_server(Owner)
         page_id = open_page(server)
         menu = call(server, page_id, "source", "main")["value"].nodes[0]
-        self.assertNotIn("slots", menu.attr)
+        self.assertEqual([name for name in ("slots", "item_value", "item_suffix") if name in menu.attr], [])
         actions, gap, flex, divider, item, last = menu.value.nodes
         self.assertEqual(actions.value.nodes[0].value.nodes[0].attr["command"], "main:nested")
         self.assertEqual((gap.node_tag, gap.attr["size"]), ("spacer", 10))
         self.assertEqual((flex.node_tag, flex.attr["flex"]), ("spacer", 1))
         self.assertEqual((divider.node_tag, divider.value), ("menuline", "-"))
-        self.assertEqual((item.attr["command"], last.attr["command"]), ("main:01", "last"))
+        self.assertEqual((item.attr["command"], last.attr["command"]), ("main:01!", "last"))
         div = call(server, page_id, "source", "fragment")["value"].nodes[0]
         self.assertEqual(div.value.nodes[0].value.nodes[0].attr["command"], "remote:02")
 
@@ -283,6 +284,27 @@ class DeclarationTests(unittest.TestCase):
                                  (source(auth="x"), "@source"), (endpoint(auth="x"), "@endpoint")):
             with self.subTest(label=label), self.assertRaisesRegex(TypeError, f"^{label} cannot declare main$"):
                 decorator(main)
+
+    def test_a_marked_method_cannot_use_the_name_of_a_page_attribute(self):
+        for decorator, label, name in ((endpoint, "@endpoint", "title"), (source, "@source", "storage"),
+                                       (endpoint, "@endpoint", "manifest"), (endpoint, "@endpoint", "db")):
+            function = decorator(lambda self: None)
+            with self.subTest(label=label, name=name), self.assertRaisesRegex(
+                    TypeError, f"^{label} {name} uses the name of an attribute of "):
+                type("Colliding", (Page,), {name: function})
+
+    def test_a_marked_method_can_replace_a_marked_method(self):
+        class Base(Page):
+            @endpoint
+            def rows(self):
+                return 1
+
+        class Derived(Base):
+            @endpoint
+            def rows(self):
+                return 2
+
+        self.assertEqual(endpoint_methods(Derived)["rows"](Derived()), 2)
 
     def test_a_name_is_a_source_method_or_an_endpoint_not_both(self):
         class Both(Page):
