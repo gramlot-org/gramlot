@@ -43,11 +43,47 @@ function partText(text, document) {
     return textNodes(text, document).map(node => node.textContent).join('');
 }
 
-/** The text of a display value for text-only consumers: a string as it is, a FormattedContent as its text or name. */
+/** The text of a colour part: the value, then its standard name when the format asks for it (#245). */
+function colorText(part) {
+    return part.name ? `${part.value} ${part.name}` : part.value;
+}
+
+/** Whether the document reads `value` as a CSS colour: the browser parses it as the `color` property. */
+function isColor(value, document) {
+    const style = document.createElement('span').style;
+    style.color = value;
+    return style.color !== '';
+}
+
+/**
+ * The text of a display value for text-only consumers: a string as it is, a FormattedContent as its
+ * text (a colour without its swatch) or its name.
+ */
 export function displayText(value, document) {
     if (!(value instanceof FormattedContent)) return value == null ? '' : String(value);
-    const text = value.parts.filter(part => part.kind === 'text').map(part => partText(part.text, document)).join('');
+    const text = value.parts.map(part => part.kind === 'text' ? partText(part.text, document)
+        : part.kind === 'color' ? colorText(part) : '').join('');
     return text.trim() ? text : value.name;
+}
+
+/**
+ * The nodes of a colour part: a swatch before the text, or the swatch alone with the value as its
+ * accessible name. A value that is not a colour is text only.
+ */
+function colorNodes(part, document) {
+    if (!isColor(part.value, document)) return [document.createTextNode(colorText(part))];
+    const swatch = document.createElement('span');
+    swatch.style.cssText = 'display:inline-block;width:.8em;height:.8em;vertical-align:middle;'
+        + 'border:1px solid currentColor;box-sizing:border-box';
+    swatch.style.background = part.value;
+    if (!part.text) {
+        swatch.setAttribute('role', 'img');
+        swatch.setAttribute('aria-label', part.value);
+        return [swatch];
+    }
+    swatch.setAttribute('aria-hidden', 'true');
+    swatch.style.marginInlineEnd = '.3em';
+    return [swatch, document.createTextNode(colorText(part))];
 }
 
 /**
@@ -62,6 +98,11 @@ export function renderFormatted(content, host, iconContext = host) {
     const nodes = [];
     let hasText = false;
     for (const part of content.parts) {
+        if (part.kind === 'color') {
+            hasText = true;
+            nodes.push(...colorNodes(part, document));
+            continue;
+        }
         if (part.kind === 'text') {
             const parsed = textNodes(part.text, document);
             hasText ||= parsed.some(node => node.textContent.trim());
