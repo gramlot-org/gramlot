@@ -1,3 +1,4 @@
+import {collectionStyles} from './helpers/collection-styles.js';
 import {layoutWindow} from './helpers/layout-window.js';
 import inputs from '../src/components/inputs.js';
 import test from 'node:test';
@@ -19,9 +20,9 @@ test('index chrome loads after the host theme', async () => {
     const links = async server => JSON.parse(/"css":(\[.*?\])/.exec((await server.openPage('/')).html)[1]);
     const indexCss = '/themes/gramlot-index/theme.css';
     assert.deepEqual(IndexPage.css, [indexCss]);
-    assert.deepEqual(await links(new Listing()), ['/themes/gramlot-base/theme.css',indexCss]);
-    assert.deepEqual(await links(new Listing({cssTheme:'mimi'})), ['/themes/mimi/theme.css',indexCss]);
-    assert.deepEqual(await links(new Listing({cssTheme:false})), [indexCss]);
+    assert.deepEqual(await links(new Listing()), ['/themes/gramlot-base/theme.css', ...collectionStyles(), indexCss]);
+    assert.deepEqual(await links(new Listing({cssTheme:'mimi'})), ['/themes/mimi/theme.css', ...collectionStyles(), indexCss]);
+    assert.deepEqual(await links(new Listing({cssTheme:false})), [...collectionStyles(), indexCss]);
 });
 test('root manifest has mount-scoped URLs, no session; child does not advertise it', async () => {
     const server = new Server();
@@ -195,7 +196,7 @@ test('the index coordinator reads its state at the Data path and keeps no Bag or
         app.src.builder.wrapSource(pane).div('content');
     }});
     const paths = [
-        'navigationSelection', 'active', 'theme', 'appearance', 'density', 'palette',
+        'navigationSelection', 'active', 'themeName', 'theme', 'appearance', 'density', 'palette',
         'focusRing', 'outline.width', 'outline.style', 'outline.color', 'outline.offset',
         'styling.weight', 'styling.roundness', 'styling.elevation', 'styling.transparency',
         'styling.contrast', 'styling.saturation', 'styling.borders',

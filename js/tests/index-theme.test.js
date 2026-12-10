@@ -9,7 +9,7 @@ import {appearanceStyles, paletteStyles} from '../src/index-page-styles.js';
 import {PHONE_SCREEN_SIDE, THEME_READY, THEME_SET} from '../src/index-theme.js';
 
 const origin = 'https://app.test';
-const dark = {theme:'dark', appearance:'outlined', palette:'teal', density:2};
+const dark = {themeName:'base', theme:'dark', appearance:'outlined', palette:'teal', density:2};
 const custom = {focusRing:'custom', 'outline.width':2, 'outline.style':'dotted', 'outline.color':'#314159', 'outline.offset':-1};
 // jsdom has a 0 x 0 screen. The fixture gives a desktop screen unless the test passes another one.
 const desktopScreen = {width:1440, height:900};
@@ -169,7 +169,7 @@ test('ordinary child pages adopt the parent theme before or after startup, then 
     assert.equal(messages.filter(({message})=>message.type==='index:theme-change').length,0);
     app.data.setItem('project.appearance','base');
     assert.deepEqual(messages.at(-1).message,{type:'index:theme-change',key:'appearance',value:'base'});
-    incoming(parent,{type:THEME_SET,theme:'auto',appearance:'base',palette:'default',density:0,...focusDefaults,...stylingDefaults});
+    incoming(parent,{type:THEME_SET,themeName:'base',theme:'auto',appearance:'base',palette:'default',density:0,...focusDefaults,...stylingDefaults});
     assert.equal(window.document.documentElement.hasAttribute('data-theme'),false);
     assert.equal(window.document.activeElement,input);
     assert.equal(input.value,'draft');
@@ -258,7 +258,7 @@ test('an inherited theme supersedes only canonical linked profiles, densities an
     const disabled=add('/themes/palettes/compact.css',true);
     const localStyle=window.document.createElement('style');
     localStyle.textContent='.brand { color: red; }'; window.document.head.append(localStyle);
-    incoming(owner,{type:THEME_SET,theme:'auto',appearance:'base',palette:'default',density:0,...focusDefaults,...stylingDefaults});
+    incoming(owner,{type:THEME_SET,themeName:'base',theme:'auto',appearance:'base',palette:'default',density:0,...focusDefaults,...stylingDefaults});
     assert.equal(joanna.media,'not all');
     for (const link of densities) assert.equal(link.media,'not all');
     assert.equal(appCss.disabled,false);
@@ -315,7 +315,7 @@ test('missing or stale density starts at zero while preserving other preferences
         mount();
         for (const [key,value] of Object.entries({...saved,density:0})) assert.equal(app.data.getItem('project.' + key),value);
         app.data.setItem('project.density',2);
-        assert.deepEqual(JSON.parse(window.localStorage.getItem('gramlot.index.theme:/app')),{...saved,density:2,...stylingDefaults});
+        assert.deepEqual(JSON.parse(window.localStorage.getItem('gramlot.index.theme:/app')),{themeName:'base',...saved,density:2,...stylingDefaults});
     }
 });
 

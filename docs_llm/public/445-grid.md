@@ -28,14 +28,9 @@ Columns are described below, including nested column groups and validation const
 ## Show a path in the first column
 
 Set `hierarchical` to the path separator on the first column of a resident Grid.
-For example, the following structure presents `Colors/Surface/Primary` as three
-levels and shows the value of the same record in the second column.
-
-```python
-columns = pane.grid(storepath=".rows", rowMode="attributes").struct()
-columns.column("path", name="Variable", hierarchical="/")
-columns.column("value", name="Value")
-```
+With `hierarchical="/"`, the path `Colors/Surface/Primary` has three levels.
+Additional columns show values from the same record.
+[See the grid setup example](465-widget-examples.md#gc-465-setup-grid).
 
 Searching with the Grid search box opens the ancestors of every matching row. You can collapse branches while searching. Changing the query reveals its matches, and clearing it restores the branches you had open before searching.
 

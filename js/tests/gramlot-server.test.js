@@ -1,3 +1,4 @@
+import {collectionStyles} from './helpers/collection-styles.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sourceTarget} from '@genrojs/builders';
@@ -124,7 +125,8 @@ test('page isolation, expiration, capacity and bootstrap escaping', async () => 
     assert.ok(html.includes('&lt;/title&gt;'));
     // The CSS URLs are JSON inside the module script (S07, D9): no attribute to break out of.
     assert.ok(!html.includes('<link'));
-    assert.ok(html.includes('"css":["/themes/gramlot-base/theme.css","/x\\" onload=\\"bad"]'));
+    const css = ['/themes/gramlot-base/theme.css', ...collectionStyles(), '/x" onload="bad'];
+    assert.ok(html.includes('"css":' + JSON.stringify(css)));
     await assert.rejects(server.openPage('/'), ServerCapacity);
     server.pages.get(pageId).expires = 0;
     assert.equal(await code(main(server, pageId)), 'page_expired');

@@ -18,6 +18,13 @@ delegates its attributes to multiValueEditor. bagEditor places a Tree above
 that editor. The public deployment picks up these changes after merge and
 successful bundle qualification.
 
+PR #253 checks the hosted stylesheet order against the standard collection
+inventory in both languages. Theme messages include the selected profile.
+The collection builder compares bundled inputs relative to the physical
+project directory so a symlinked project receives the same duplicate-module
+check. Chromium and WebKit exercised both Bag editors on the catalog bundle
+mounted on the deployment runtime.
+
 <a id="gc-070-grid-export-dialog"></a>
 ## Grid export and print dialog, 2026-12-09
 

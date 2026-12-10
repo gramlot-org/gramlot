@@ -4,6 +4,7 @@
  * and base theme; and the browser side: the ServerAdapter of the page and the transport contract. The Python
  * counterpart is tests/test_adapter_api.py, with the same inputs and outcomes.
  */
+import {collectionStyles} from './helpers/collection-styles.js';
 import {getUuid} from '@genrojs/toolbox';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -155,7 +156,7 @@ const links = async (server, path = '/') => bootstrap((await server.openPage(pat
 test('the theme link of the bootstrap of a custom server is a file it serves', async () => {
     const server = memoryServer(Home);
     const css = await links(server);
-    assert.deepEqual(css, ['/themes/gramlot-base/theme.css']);
+    assert.deepEqual(css, ['/themes/gramlot-base/theme.css', ...collectionStyles()]);
     assert.ok(await server.themeFile(css[0]));
 });
 
@@ -163,24 +164,24 @@ test('the base theme comes first and a listed base theme loads once', () => fold
     await write(root, 'index.js', jsPage({css: ['/themes/gramlot-base/theme.css', '/local.css']}));
     await write(root, 'plain.js', jsPage({css: ['/local.css']}));
     const server = new GramlotFileServer(root);
-    assert.deepEqual(await links(server), ['/themes/gramlot-base/theme.css', '/local.css']);
-    assert.deepEqual(await links(server, '/plain'), ['/themes/gramlot-base/theme.css', '/local.css']);
+    assert.deepEqual(await links(server), [...collectionStyles(), '/themes/gramlot-base/theme.css', '/local.css']);
+    assert.deepEqual(await links(server, '/plain'), ['/themes/gramlot-base/theme.css', ...collectionStyles(), '/local.css']);
 }));
 
 test('the page replaces the theme or loads none', () => folder(async root => {
     await write(root, 'mimi.js', jsPage({theme: 'mimi'}));
     await write(root, 'none.js', jsPage({css: ['/local.css'], theme: false}));
     const server = new GramlotFileServer(root);
-    assert.deepEqual(await links(server, '/mimi'), ['/themes/mimi/theme.css']);
-    assert.deepEqual(await links(server, '/none'), ['/local.css']);
-    assert.deepEqual(await links(new GramlotFileServer(root, {cssTheme: 'joanna'}), '/none'), ['/local.css']);
+    assert.deepEqual(await links(server, '/mimi'), ['/themes/mimi/theme.css', ...collectionStyles()]);
+    assert.deepEqual(await links(server, '/none'), [...collectionStyles(), '/local.css']);
+    assert.deepEqual(await links(new GramlotFileServer(root, {cssTheme: 'joanna'}), '/none'), [...collectionStyles(), '/local.css']);
 }));
 
 test('the server option chooses the base theme', () => folder(async root => {
     await write(root, 'index.js', jsPage());
     assert.deepEqual(await links(new GramlotFileServer(root, {cssTheme: 'gramlot-compact'})),
-        ['/themes/gramlot-compact/theme.css']);
-    assert.deepEqual(await links(new GramlotFileServer(root, {cssTheme: false})), []);
+        ['/themes/gramlot-compact/theme.css', ...collectionStyles()]);
+    assert.deepEqual(await links(new GramlotFileServer(root, {cssTheme: false})), collectionStyles());
 }));
 
 test('a theme that is not a name is refused', () => folder(async root => {

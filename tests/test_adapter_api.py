@@ -12,6 +12,7 @@ from pathlib import Path
 
 from genro_toolbox import get_uuid
 from genro_tytx import from_tytx, to_tytx
+from collection_styles import collection_styles
 from gramlot import Page, endpoint, source
 from gramlot.server import (NAME_SYNTAX, GramlotFileServer, GramlotServer, InvalidRequest, InvalidResourceName,
                             NameSyntax)
@@ -140,28 +141,28 @@ class ThemeTests(Folder):
         self.page("index.py", css=["/themes/gramlot-base/theme.css", "/local.css"])
         self.page("plain.py", css=["/local.css"])
         server = GramlotFileServer(self.root)
-        self.assertEqual(self.links(server), ["/themes/gramlot-base/theme.css", "/local.css"])
-        self.assertEqual(self.links(server, "/plain"), ["/themes/gramlot-base/theme.css", "/local.css"])
+        self.assertEqual(self.links(server), [*collection_styles(), "/themes/gramlot-base/theme.css", "/local.css"])
+        self.assertEqual(self.links(server, "/plain"), ["/themes/gramlot-base/theme.css", *collection_styles(), "/local.css"])
 
     def test_the_page_replaces_the_theme_or_loads_none(self):
         self.page("mimi.py", theme="mimi")
         self.page("none.py", css=["/local.css"], theme=False)
         server = GramlotFileServer(self.root)
-        self.assertEqual(self.links(server, "/mimi"), ["/themes/mimi/theme.css"])
-        self.assertEqual(self.links(server, "/none"), ["/local.css"])
-        self.assertEqual(self.links(GramlotFileServer(self.root, css_theme="joanna"), "/none"), ["/local.css"])
+        self.assertEqual(self.links(server, "/mimi"), ["/themes/mimi/theme.css", *collection_styles()])
+        self.assertEqual(self.links(server, "/none"), [*collection_styles(), "/local.css"])
+        self.assertEqual(self.links(GramlotFileServer(self.root, css_theme="joanna"), "/none"), [*collection_styles(), "/local.css"])
 
     def test_the_theme_link_of_the_bootstrap_of_a_custom_server_is_a_file_it_serves(self):
         server = memory_server(Home)
         links = self.links(server)
-        self.assertEqual(links, ["/themes/gramlot-base/theme.css"])
+        self.assertEqual(links, ["/themes/gramlot-base/theme.css", *collection_styles()])
         self.assertTrue(server.theme_file(links[0]).is_file())
 
     def test_the_server_option_chooses_the_base_theme(self):
         self.page("index.py")
         self.assertEqual(self.links(GramlotFileServer(self.root, css_theme="gramlot-compact")),
-                         ["/themes/gramlot-compact/theme.css"])
-        self.assertEqual(self.links(GramlotFileServer(self.root, css_theme=False)), [])
+                         ["/themes/gramlot-compact/theme.css", *collection_styles()])
+        self.assertEqual(self.links(GramlotFileServer(self.root, css_theme=False)), collection_styles())
 
     def test_a_theme_that_is_not_a_name_is_refused(self):
         for value in (None, "", "a/b", "../x", "a.css", 3, True):

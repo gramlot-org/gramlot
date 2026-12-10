@@ -38,7 +38,7 @@ test('FramePage writes the fields of the settings that every page has', () => {
     const names = ['appearance', 'density', 'palette', 'theme', 'focusRing'];
     const fields = names.map(name => b.source.getNodeByAttr('id', `app-${name}`));
     assert.deepEqual(fields.map(node => node.nodeTag), names.map(name => name === 'density' ? 'horizontalSlider' : 'filteringSelect'));
-    assert.deepEqual(fields.map(node => node.getAttr('lbl')), ['Stile di base', 'Densità', 'Palette', 'Modalità', 'Contorno focus']);
+    assert.deepEqual(fields.map(node => node.getAttr('lbl')), ['Variante', 'Densità', 'Palette', 'Schema', 'Contorno focus']);
     assert.deepEqual(fields.map(node => node.getAttr('value')), names.map(name => '^.' + name));
     const borders = b.source.getNodeByAttr('id', 'app-borders');
     assert.deepEqual(['lbl','min','max','value'].map(key => borders.getAttr(key)), ['Bordi',0,4,'^.styling.borders']);
@@ -46,7 +46,7 @@ test('FramePage writes the fields of the settings that every page has', () => {
     assert.deepEqual(['min','max','step','live'].map(key => density.getAttr(key)), [-4,4,1,true]);
     assert.equal(density.getAttr('connect_ondblclick'), 'gramlot_index.indexResetSlider');
     assert.equal(density.parentNode.getAttr('class'), 'gramlot-styling');
-    assert.equal(fields[2].getAttr('values'), 'default:Blu,indigo:Indaco,purple:Viola,green:Verde,teal:Petrolio,orange:Arancio,red:Rosso,neutral:Neutro');
+    assert.equal(fields[2].getAttr('values'), 'default:Del tema,indigo:Indaco,purple:Viola,green:Verde,teal:Petrolio,orange:Arancio,red:Rosso,neutral:Neutro');
     for (const [name,tag] of Object.entries({width:'numberTextBox',style:'filteringSelect',color:'colorpicker',offset:'numberTextBox'})) {
         const node = b.source.getNodeByAttr('id', 'app-outline-' + name);
         assert.equal(node.nodeTag, tag);

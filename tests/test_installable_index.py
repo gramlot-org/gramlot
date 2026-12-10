@@ -1,5 +1,6 @@
 import asyncio
 import base64
+from collection_styles import collection_styles
 from gramlot import Page, FramePage, IndexPage, GramlotBuilder
 from genro_bag import Bag
 from importlib.resources import files
@@ -29,9 +30,9 @@ def test_index_chrome_loads_after_the_selected_host_theme():
         def resolve_resources(self,path,cls): return {'css':list(cls.css), 'js':[]}
     index_css = '/themes/gramlot-index/theme.css'
     assert IndexPage.css == (index_css,)
-    assert css_links(Listing()) == ['/themes/gramlot-base/theme.css', index_css]
-    assert css_links(Listing(css_theme='mimi')) == ['/themes/mimi/theme.css', index_css]
-    assert css_links(Listing(css_theme=False)) == [index_css]
+    assert css_links(Listing()) == ['/themes/gramlot-base/theme.css', *collection_styles(), index_css]
+    assert css_links(Listing(css_theme='mimi')) == ['/themes/mimi/theme.css', *collection_styles(), index_css]
+    assert css_links(Listing(css_theme=False)) == [*collection_styles(), index_css]
 
 def test_manifest_mount_and_root_only():
     server=Server()
@@ -218,15 +219,15 @@ def test_index_texts_follow_the_language_of_the_page_locale():
     assert attr("index-navigation-search")["placeholder"] == "Cerca"
     assert attr("index-rail")["aria_label"] == "Strumenti dell'applicazione"
     assert attr("index-settings")["title"] == "Impostazioni"
-    assert attr("index-appearance")["lbl"] == "Stile di base"
+    assert attr("index-appearance")["lbl"] == "Variante"
     assert [attr("index-borders")[key] for key in ("lbl", "min", "max", "value")] == ["Bordi", 0, 4, "^.styling.borders"]
     assert attr("index-density")["lbl"] == "Densità"
     assert attr("index-density")["value"] == "^.density"
     assert [attr("index-density")[key] for key in ("min", "max", "step", "live")] == [-4, 4, 1, True]
     assert attr("index-density")["connect_ondblclick"] == 'gramlot_index.indexResetSlider'
     assert attr("index-palette")["lbl"] == "Palette"
-    assert attr("index-palette")["values"] == "default:Blu,indigo:Indaco,purple:Viola,green:Verde,teal:Petrolio,orange:Arancio,red:Rosso,neutral:Neutro"
-    assert attr("index-theme")["lbl"] == "Modalità"
+    assert attr("index-palette")["values"] == "default:Del tema,indigo:Indaco,purple:Viola,green:Verde,teal:Petrolio,orange:Arancio,red:Rosso,neutral:Neutro"
+    assert attr("index-theme")["lbl"] == "Schema"
     assert attr("index-focusRing")["lbl"] == "Contorno focus"
     assert attr("index-focusRing")["value"] == "^.focusRing"
     assert attr("index-focusRing")["values"] == "none:Nessuno,thin:Sottile,dashed:Tratteggiato,standard:Standard,custom:Personalizzato"
