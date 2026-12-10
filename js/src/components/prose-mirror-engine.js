@@ -7,7 +7,7 @@ import {Slice} from 'prosemirror-model';
 import {toggleMark,setBlockType,wrapIn,lift,baseKeymap} from 'prosemirror-commands';
 import {keymap} from 'prosemirror-keymap';
 import {history,undo,redo,closeHistory} from 'prosemirror-history';
-import {inputRules,wrappingInputRule,textblockTypeInputRule,undoInputRule} from 'prosemirror-inputrules';
+import {InputRule,inputRules,wrappingInputRule,textblockTypeInputRule,undoInputRule} from 'prosemirror-inputrules';
 import {wrapInList,splitListItem,liftListItem,sinkListItem} from 'prosemirror-schema-list';
 import {createMarkdownCodec} from './markdown-codec.js';
 import {markdownRenderer as md} from './markdown-document.js';
@@ -30,9 +30,31 @@ const TOGGLES=new Set(['bold','italic','code','ul','ol','link']);
 // Commands that open a form at their menuline.
 const FORMS=new Set(['link','image']);
 
-/** Markdown input rules of the rich schema: headings, quote, lists and fenced code. New lists are tight, as typed. */
+/**
+ * Input rule that replaces the Markdown of an inline mark with the marked text.
+ * Group 1 is the whole Markdown and group 2 is the text. Text that is already code is not changed.
+ * A getAttrs result of false cancels the rule.
+ */
+function markInputRule(pattern,markType,getAttrs=()=>null) {
+    return new InputRule(pattern,(state,match,start,end)=>{
+        const from=start+match[0].length-match[1].length,marks=state.doc.resolve(from).marks();
+        if(marks.some(mark=>mark.type===state.schema.marks.code))return null;
+        const attrs=getAttrs(match);
+        if(attrs===false)return null;
+        return state.tr.replaceWith(from,end,state.schema.text(match[2],markType.create(attrs).addToSet(marks))).removeStoredMark(markType);
+    });
+}
+
+/** Markdown input rules of the rich schema: headings, quote, lists, fenced code and the inline marks. New lists are tight, as typed. */
 function markdownInputRules(schema) {
+    const {strong,em,code,link}=schema.marks;
     return inputRules({rules:[
+        markInputRule(/(?:^|[^*\\])(\*\*([^*\s](?:[^*]*[^*\s])?)\*\*)$/,strong),
+        markInputRule(/(?:^|[^\w\\])(__([^_\s](?:[^_]*[^_\s])?)__)$/,strong),
+        markInputRule(/(?:^|[^*\\])(\*([^*\s](?:[^*]*[^*\s])?)\*)$/,em),
+        markInputRule(/(?:^|[^\w_\\])(_([^_\s](?:[^_]*[^_\s])?)_)$/,em),
+        markInputRule(/(?:^|[^`\\])(`([^`]+)`)$/,code),
+        markInputRule(/(?:^|[^!\\])(\[([^\]]+)\]\(([^()\s]+)\))$/,link,match=>md.validateLink(match[3]) ? {href:match[3]} : false),
         textblockTypeInputRule(/^(#{1,6})\s$/,schema.nodes.heading,match=>({level:match[1].length})),
         wrappingInputRule(/^\s*>\s$/,schema.nodes.blockquote),
         wrappingInputRule(/^\s*([-+*])\s$/,schema.nodes.bullet_list,{tight:true}),

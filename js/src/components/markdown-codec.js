@@ -16,7 +16,7 @@ export function createMarkdownCodec(document) {
         }}}),marks:baseSchema.spec.marks.update('link',link)});
     const parser = new MarkdownParser(schema,defaultMarkdownParser.tokenizer,defaultMarkdownParser.tokens);
     const serializer = new MarkdownSerializer({...defaultMarkdownSerializer.nodes,
-        source_block:(state,node)=>{state.write(node.attrs.source);state.closeBlock(node);}},defaultMarkdownSerializer.marks);
+        source_block:(state,node)=>{state.text(node.attrs.source,false);state.closeBlock(node);}},defaultMarkdownSerializer.marks);
     function parse(value) {
         if (typeof value !== 'string') throw new TypeError('Markdown editor value must be a string');
         const opaque=source=>schema.nodes.source_block.create({source});
