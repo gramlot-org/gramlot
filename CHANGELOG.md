@@ -45,6 +45,8 @@ in `.github/release-notes/`.
 - Material 3 themes, colour roles and Material Symbols Rounded icons. Settings has independent Theme, Density, Palette and Mode choices, and the tabs Focus ring, Styling and Widgets. Density is a slider from −4 to +4.
 - uPlot charts: grouped bars, areas, scatter and chart options from a Bag.
 - Grid: `hierarchical` on the first column shows a path as a tree.
+- Grid: `grid:export` and `grid:printRows` open a dialog. Export asks the file name, the format, the CSV separator and the rows. Print asks a title, the orientation and the rows. The rows are `all`, `visible` or `selected`. Shift+click, or `ask` false, skips the dialog. The frameGrid toolbar has one Export command; its parameter `formats` lists the formats.
+- `AskDialog` accepts `select` fields with `code:caption` values.
 - Scoped access to a live store: Python `page_store(page_id, path=...)` and JavaScript `pageStore(callback, {pageId, path})` lock the whole store.
 
 ### Changed
@@ -52,6 +54,10 @@ in `.github/release-notes/`.
 - Python requires `genro-toolbox` 0.20.0 or later. The JavaScript package requires `@genrojs/toolbox` 0.20.0 or later.
 - The base theme CSS contains the Roboto fonts. It grows from about 33 KB to about 178 KB.
 - Buttons use the Material 3 look. The classes `button--secondary` and `button--quiet` still apply.
+
+### Fixed
+
+- `htmlEditor`: Jodit popups, tooltips and dialogs stay in the shadow root of the editor. In a modal `<dialog>` they can be clicked. The editor adds no CSS to `document.head`.
 
 ## [0.5.3] — 2026-12-03
 
