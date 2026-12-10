@@ -400,6 +400,20 @@ class PlainButtonTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             builder.root.table().html_button('Not a table row')
 
+    def test_child_refused_under_dialog_or_iframe_names_the_html_element(self):
+        for parent in ("dialog", "iframe"):
+            with self.subTest(parent=parent):
+                builder = GramlotBuilder()
+                with self.assertRaisesRegex(
+                    ValueError,
+                    f"'tr' not allowed as child of '{parent}'; for the HTML element use `html_{parent}`",
+                ):
+                    getattr(builder.root, parent)().tr()
+        builder = GramlotBuilder()
+        with self.assertRaises(ValueError) as caught:
+            builder.root.html_dialog().tr()
+        self.assertNotIn("for the HTML element", str(caught.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

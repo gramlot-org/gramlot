@@ -35,3 +35,13 @@ test('a page builder whose collections do not start with the standard ones compo
     assert.deepEqual(builder._collection.toDocument(), new GramlotBuilder(null, {collections})._collection.toDocument());
     assert.equal(builder.schemaTag('chartbar'), null);
 });
+
+test('a child refused under dialog or iframe names the html_* element', () => {
+    for (const parent of ['dialog', 'iframe']) {
+        const builder = new GramlotBuilder(null, {collections: standard()});
+        assert.throws(() => builder.root[parent]().tr(),
+            new RegExp(`'tr' not allowed as child of '${parent}'; for the HTML element use \`html_${parent}\``));
+    }
+    const builder = new GramlotBuilder(null, {collections: standard()});
+    assert.throws(() => builder.root.html_dialog().tr(), error => !error.message.includes('for the HTML element'));
+});

@@ -600,8 +600,13 @@ class GramlotBuilder(HtmlBuilder):
     def _validate_children_tags(self, node_tag, sub_tags_compiled, children_tags):
         """The plain HTML declarations occupy their native slots in content models."""
         native = {"html_button": "button", "html_dialog": "dialog", "html_iframe": "iframe"}
-        return super()._validate_children_tags(node_tag, sub_tags_compiled,
-                                              [native.get(tag, tag) for tag in children_tags])
+        try:
+            return super()._validate_children_tags(node_tag, sub_tags_compiled,
+                                                  [native.get(tag, tag) for tag in children_tags])
+        except ValueError as error:
+            if node_tag not in native.values():
+                raise
+            raise ValueError(f"{error}; for the HTML element use `html_{node_tag}`") from error
 
     def custom_require_sub_tag_validation(self, node):
         """Custom elements are outside the native HTML child catalogue, as components are."""

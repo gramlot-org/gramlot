@@ -453,8 +453,13 @@ export class GramlotBuilder extends HtmlBuilder {
 
     /** The plain HTML declarations occupy their native slots in content models. */
     _validateChildren(parentTag, info, tags, includeMinimum) {
-        return super._validateChildren(parentTag, info,
-            tags.map(tag => ['html_button', 'html_dialog', 'html_iframe'].includes(tag) ? tag.slice(5) : tag), includeMinimum);
+        try {
+            return super._validateChildren(parentTag, info,
+                tags.map(tag => ['html_button', 'html_dialog', 'html_iframe'].includes(tag) ? tag.slice(5) : tag), includeMinimum);
+        } catch (error) {
+            if (!['button', 'dialog', 'iframe'].includes(parentTag)) throw error;
+            throw new Error(`${error.message}; for the HTML element use \`html_${parentTag}\``, {cause: error});
+        }
     }
 
     /** Custom elements are outside the native HTML child catalogue, as components are. */
