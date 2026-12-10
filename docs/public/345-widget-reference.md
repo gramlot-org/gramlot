@@ -2519,6 +2519,7 @@ Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
 | `favorites` | X or None | None | read | — |
 | `favoritesLabel` | T | 'Favorites' | read | — |
 | `autoCollapse` | B | False | read | — |
+| `navigation` | B | False | read | — |
 | `resolveLazy` | B | True | read | — |
 | `selectedPath` | T or None | None | twoWay | — |
 | `onChecked` | B / T or None | None | — | — |

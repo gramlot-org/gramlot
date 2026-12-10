@@ -83,7 +83,7 @@ export class IndexPage extends FramePage {
             fieldClass:'gramlot-index-search-field', id:`${this.constructor.shellId}-navigation-search`,
             class:'gramlot-index-search'});
         pane.tree({node_label: 'tree', storepath: '.navigation',
-            labelAttribute: 'title', hideValues: true, selectedPath: '^.navigationSelection',
+            labelAttribute: 'title', hideValues: true, navigation: true, selectedPath: '^.navigationSelection',
             searchText: '^.navigationSearch'});
     }
     center(pane) {

@@ -1296,6 +1296,8 @@ Class callbacks return a CSS class string. `getLabelClass` replaces the node's l
 
 A branch with the Bag node attribute `section=True` shows its caption and disclosure arrow without a folder icon. Its arrow and keyboard controls follow normal expansion, including `autoCollapse`. Selecting the caption selects the branch.
 
+`navigation=True` makes a navigation tree. A branch row opens and closes its branch and never selects it. A branch has no disclosure arrow and a semibold caption. Opening a branch closes its siblings, as `autoCollapse` does. A leaf row selects its leaf.
+
 Structural parts include tree, group, node, branch, leaf, row, caption, icon, expander, spacer, value-node, value-row and value. Default icon parts distinguish branch-icon, leaf-icon, opened-icon and closed-icon. Named callbacks and live Bag attribute changes refresh the presentation. Callback results must satisfy their contract; asynchronous results and legacy string label callbacks are unsupported.
 
 `searchText` filters captions and loads unresolved branches, stopping at nodes marked

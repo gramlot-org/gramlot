@@ -90,7 +90,7 @@ class IndexPage(FramePage):
                       field_class="gramlot-index-search-field", id=f"{self.shell_id}-navigation-search",
                       class_="gramlot-index-search")
         pane.tree(node_label="tree", storepath=".navigation",
-                  labelAttribute="title", hideValues=True, selectedPath="^.navigationSelection",
+                  labelAttribute="title", hideValues=True, navigation=True, selectedPath="^.navigationSelection",
                   searchText="^.navigationSearch")
 
     def center(self, pane):

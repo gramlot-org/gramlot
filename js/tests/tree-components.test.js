@@ -1879,3 +1879,29 @@ test('expansion follows the tree path when a branch value is replaced', async t 
     await settle();
     assert.equal(f.row('folder').getAttribute('aria-expanded'), 'false', 'a removed path forgets its expansion');
 });
+
+test('navigation mode: a branch row opens and closes its branch, never selects it, and closes its siblings', async t => {
+    const f = fixture(t, {attrs: {navigation: true}}); await tick();
+    f.store.setItem('folder.left', new Bag({one: 1}));
+    f.store.setItem('second', new Bag({child: 3})); await tick();
+    const expanded = path => f.row(path).getAttribute('aria-expanded');
+    const click = path => f.row(path).querySelector('.row').click();
+    assert.equal(f.row('folder').querySelector('button'), null, 'a branch has no disclosure arrow');
+    assert.ok(f.row('folder').querySelector('.row').querySelector('.spacer'), 'the arrow place stays as a spacer');
+    assert.ok(f.row('folder').closest('.tree').classList.contains('navigation'));
+    click('folder'); await tick();
+    assert.equal(expanded('folder'), 'true');
+    assert.equal(f.app.data.getItem('model.selection') ?? null, null, 'opening a branch selects nothing');
+    click('second'); await tick();
+    assert.equal(expanded('second'), 'true');
+    assert.equal(expanded('folder'), 'false', 'opening a branch closes its siblings');
+    click('second'); await tick();
+    assert.equal(expanded('second'), 'false');
+    click('second'); click('second.child'); await tick();
+    assert.equal(f.app.data.getItem('model.selection'), 'second.child', 'a leaf row selects its leaf');
+    const entry = f.row('folder');
+    entry.dispatchEvent(new entry.ownerDocument.defaultView.KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+    await tick();
+    assert.equal(expanded('folder'), 'true', 'Enter opens a branch');
+    assert.equal(f.app.data.getItem('model.selection'), 'second.child');
+});
