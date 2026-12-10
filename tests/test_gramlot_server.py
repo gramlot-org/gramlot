@@ -95,31 +95,32 @@ class CallTests(unittest.TestCase):
     def test_page_menu_slots_expand_before_transport(self):
         class Base(Page):
             def slot_actions(self, bar):
-                bar.menuline(caption="Actions").menu(slots="item@nested")
+                bar.menuline(caption="Actions").menu(slots="item", item_value="nested")
 
         class Owner(Base):
             def main(self, root):
                 self.label = "main"
-                root.menu(presentation="bar", slots="actions, 10, *, |, item@01").menuline("last")
+                root.menu(presentation="bar", slots="actions, 10, *, |, item", item_value="01",
+                          item_suffix="!").menuline("last")
 
             @source
             def fragment(self, root):
                 self.label = "remote"
-                root.div().menu(slots="item@02")
+                root.div().menu(slots="item", item_value="02")
 
-            def slot_item(self, bar, parameter):
-                bar.menuline(f"{self.label}:{parameter}")
+            def slot_item(self, bar, value, suffix=""):
+                bar.menuline(f"{self.label}:{value}{suffix}")
 
         server = memory_server(Owner)
         page_id = open_page(server)
         menu = call(server, page_id, "source", "main")["value"].nodes[0]
-        self.assertNotIn("slots", menu.attr)
+        self.assertEqual([name for name in ("slots", "item_value", "item_suffix") if name in menu.attr], [])
         actions, gap, flex, divider, item, last = menu.value.nodes
         self.assertEqual(actions.value.nodes[0].value.nodes[0].attr["command"], "main:nested")
         self.assertEqual((gap.node_tag, gap.attr["size"]), ("spacer", 10))
         self.assertEqual((flex.node_tag, flex.attr["flex"]), ("spacer", 1))
         self.assertEqual((divider.node_tag, divider.value), ("menuline", "-"))
-        self.assertEqual((item.attr["command"], last.attr["command"]), ("main:01", "last"))
+        self.assertEqual((item.attr["command"], last.attr["command"]), ("main:01!", "last"))
         div = call(server, page_id, "source", "fragment")["value"].nodes[0]
         self.assertEqual(div.value.nodes[0].value.nodes[0].attr["command"], "remote:02")
 
