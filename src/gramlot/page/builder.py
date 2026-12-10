@@ -38,8 +38,8 @@ FRAMEWORK_ATTRIBUTES = frozenset({"node_label", "node_position", "nodeId", "targ
 # Source meta attributes of every node (Builder JS META_ATTRS).
 META_ATTRIBUTES = frozenset({"_meta", "datapath", "nodeId", "ns", "form", "formId", "_anchor", "updateOn",
                              "_workspace", "_workspace_path", "childname"})
-# Export formats of the grid:export command, in menu order, with their captions.
-EXPORT_FORMATS = {"csv": "CSV", "json": "JSON", "tytx": "TYTX", "xml": "XML", "xlsx": "Excel"}
+# Export formats of the grid:export command, in dialog order.
+EXPORT_FORMATS = ("csv", "json", "tytx", "xml", "xlsx")
 # frameGrid composes these grid attributes itself; its own parameters reach the grid too.
 FRAME_GRID_COMPOSED = frozenset({"node_label", "frameTarget", "nodeId"})
 FRAME_GRID_PARAMETERS = frozenset({"storepath", "rowMode", "structpath"})
@@ -428,19 +428,18 @@ class GramlotBuilder(HtmlBuilder):
         if delrow is True:
             bar.menuline(command="grid:delrow", node_label="delrow", disabled=True, **{"class": "button--standard"},
                          **({"caption": delrow_label} if delrow_label is not None else {}))
-        def export_menu(parent):
-            menu = parent.menuline(caption="Export", icon="download", labelPosition="tooltip", node_label="export").menu()
-            for name in export_formats:
-                menu.menuline(command="grid:export", caption=EXPORT_FORMATS[name], parameters={"format": name}, node_label=name)
+        # One Export command: its dialog lists the formats (legacy export slot with ask).
+        def export_line(parent):
+            parent.menuline(command="grid:export", labelPosition="tooltip", node_label="export", parameters={"formats": export_formats})
         if export_formats:
-            export_menu(bar)
+            export_line(bar)
         if printRows:
             bar.menuline(command="grid:printRows", node_label="printRows")
         if advancedTools:
             tools = bar.menuline(caption="Advanced tools", icon="list", labelPosition="tooltip", node_label="advancedTools").menu()
             tools.menuline(command="grid:lineNumbers", node_label="lineNumbers")
             if export_formats:
-                export_menu(tools)
+                export_line(tools)
             if printRows:
                 tools.menuline(command="grid:printRows", node_label="printRows")
         if gridsemaphore:
