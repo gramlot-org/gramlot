@@ -1,11 +1,11 @@
-# Component and resource catalog
+# Component and icon catalog
 
 Document ID: **GC-500**.
 
 <a id="gc-500-start"></a>
 ## Start here
 
-Browse the widgets, native tags, themes, styles and icons available to a page.
+Browse the widgets, native tags and icons available to a page.
 
 The environment Page base supplies the collections used below. [Configure them once](340-components-and-collections-guide.md#gc-340-050). [Setup examples are in the appendix](465-widget-examples.md#gc-465-setup-catalog).
 
@@ -30,22 +30,22 @@ Contract JSON omits only undeclared keys: no default is not the same as null. dt
 <a id="gc-500-gramlotcatalog"></a>
 ### `gramlotCatalog`
 
-Collection: catalog. Search the components and visual resources available on a page and preview a selection.
+Collection: catalog. Explore components and compare the icons available on a page.
 
 
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-gramlotcatalog).
 
 
-**Data contract.** Give each catalog its own datapath. selectedPage selects components or resources. Each tab owns a searchText, a store Bag and a two-way selectedPath relative to that Bag.
+**Data contract.** Give each catalog its own datapath. selectedPage selects html, svg, gramlot or icons. The component tree owns components.searchText and components.selectedPath.
 
 
-**Interaction and events.** The toolbar selects one root (Gramlot, HTML or SVG). Search text persists across roots. The active root determines components.store and is reported in components.root. Expand a collection or search across unopened branches. Changing the selection through Data also displays the corresponding detail. A variant selector updates the existing live sample and the snippet. Default removes the variant override. Variants share one tree entry. Set draggable=True to offer component tags to a drop target.
+**Interaction and events.** Select HTML, SVG or Gramlot directly in the tab strip. Search text persists across roots. The active root determines components.store and is reported in components.root. Expand a collection or search across unopened branches. Changing the selection through Data also displays the corresponding detail. A variant selector updates the existing live sample and the snippet. Default removes the variant override. Variants share one tree entry. Set draggable=True to offer component tags to a drop target.
 
 
-**Composition.** The two tabs compose standard trees, search fields and detail panels. Component names come from the active page and its HTML and SVG grammars. Resource names come from the theme and icon inventories.
+**Composition.** Reference groups description, preview, properties and CSS variables into independent disclosures. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 125 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.
 
 
-**Limits and lifecycle.** Only curated, self-contained fragments run live. Selecting another tag never executes its code. Appearance previews use a sandboxed frame and leave the host theme intact.
+**Limits and lifecycle.** The Examples tab before Test runs the selected descriptor recipe in its own Data scope and shows its JavaScript source. Each standard Gramlot name has a Phosphor Regular and a Phosphor Fill preview. Page-registered images appear in the Original column. Preview controls apply inside this icon grid.
 
 
 | Parameters | Contract |

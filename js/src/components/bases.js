@@ -1,3 +1,4 @@
+import {applyTextInputDefaults, isTextInput} from '../text-input-defaults.js';
 import {projectParameters} from './parameters.js';
 import {parseChoices} from './choices.js';
 
@@ -86,12 +87,7 @@ export function NativeControl(HTMLElement) {
         constructor() {
             super();
             this.control = this.createControl();
-            if (this.control.localName === 'textarea' || this.control.localName === 'input' && ['text', 'password'].includes(this.control.type)) {
-                this.control.setAttribute('autocomplete', 'off');
-                this.control.setAttribute('autocorrect', 'off');
-                this.control.setAttribute('autocapitalize', 'off');
-                this.control.setAttribute('spellcheck', 'false');
-            }
+            if (isTextInput(this.control.localName,this.control.type)) applyTextInputDefaults(this.control);
             this.control.id = 'control';
             const option = this.ownerDocument.createElement('label');
             option.className = 'option';

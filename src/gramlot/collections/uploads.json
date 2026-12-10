@@ -365,6 +365,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Queue a file locally",
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.queue',value:new Bag()});\n            pane.uploader({storepath:'.queue',operation:'receive',autoUpload:false,manualUpload:false,\n                caption:'Choose a sample file'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -625,6 +631,12 @@
               "default": null
             }
           },
+          "examples": [
+            {
+              "title": "Pick and crop an image",
+              "source": "build(pane) {\n            pane.imageUploader({value:'^.image',storepath:'.queue',cropWidth:240,cropHeight:180,outputWidth:320,outputHeight:240});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -856,6 +868,12 @@
               "binding": "twoWay"
             }
           },
+          "examples": [
+            {
+              "title": "Inspect an attachment panel before selecting a record",
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.queue',value:new Bag()});\n            pane.attachmentManager({storepath:'.queue',contextPath:'.record',operation:'receive',ready:false,\n                listMethod:'list_attachments',readMethod:'read_attachment',removeMethod:'remove_attachment'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,

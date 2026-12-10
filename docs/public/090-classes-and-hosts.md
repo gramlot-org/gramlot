@@ -430,6 +430,9 @@ the runtime export the same names, so one page module loads in both. A Python pa
 imports `decimal.Decimal`, `datetime` and `genro_bag.Bag` from their packages
 ([Data binding](097-data-binding.md#gc-095-045)).
 
+Press **Ctrl+Shift+D** or **Ctrl+Shift+I** to open the focused page's Inspector, including
+from a field or the Visual Editor canvas. Both shortcuts use Control on macOS too.
+
 `gramlot.dev.openInspector()` opens the inspector on the page that calls it. The
 command imports `@gramlot/gramlot/tools/inspector` at the first call: the runtime
 bundle does not contain the inspector. The command adds one `gramlot-tools-inspector`

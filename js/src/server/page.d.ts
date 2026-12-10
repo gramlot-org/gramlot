@@ -59,6 +59,9 @@ export class Page extends Exposed {
     /** The storage of the application that serves the page; an error on a host without an application. */
     readonly storage: unknown;
     /** The title of the page document. */
+    canSaveSiteIcons(): boolean;
+    saveSiteIcons(params: {selection:import('../gramlot.js').SiteIcons}): Promise<null>;
+    saveThemeIconPreset(params: {theme:string; preset:import('../gramlot.js').SiteIconPreset}): Promise<null>;
     static title: string;
     /** Class-local prepared collections; inherited declarations accumulate. */
     static gramlots: PreparedCollection[];

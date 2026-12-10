@@ -150,7 +150,7 @@ class GramlotServer:
                  rpc_url="/gramlot/rpc", close_url="/gramlot/close",
                  root_id="gramlot-root",
                  page_ttl=1800, max_pages=1000, collections=(), css_theme="gramlot-base",
-                 websocket_url=None, library_source="cdn"):
+                 websocket_url=None, library_source="cdn", site_icons=None):
         if library_source not in ("cdn", "local"):
             raise ValueError(f"The library source must be 'cdn' or 'local', not {library_source!r}")
         if css_theme is not False and not _theme_name(css_theme):
@@ -183,6 +183,8 @@ class GramlotServer:
         self._collection_documents = {}
         self._prepared_grammars = {}
         self.css_theme = css_theme
+        self.site_icons = site_icons
+        self._site_icon_settings = None
         self.library_source = library_source
         self.libraries = json.loads(LIBRARIES.read_text(encoding="utf-8"))
 
@@ -582,6 +584,8 @@ class GramlotServer:
         page.application = self.application
         page.page_id = page_id
         page._request_identity = identity
+        page._site_icon_settings = self._site_icon_settings
+        page._can_save_site_icons = lambda: self._site_icon_settings is not None and self._auth_outcome("admin", owner, identity) is None
         page._page_store_access = functools.partial(self.store_for_call, page_id, owner=owner)
         return page
 
@@ -654,6 +658,8 @@ class GramlotServer:
                            **({"websocketUrl": _prefixed(prefix, self.websocket_url)}
                               if self.websocket_url is not None else {}),
                            **({"uploadUrl": _prefixed(prefix, "/gramlot/upload")} if self._uploads is not None else {}),
+                           **(self._site_icon_settings.bootstrap(self.site_icons) if self._site_icon_settings else
+                              {"siteIcons": self.site_icons} if self.site_icons is not None else {}),
                            **({"locale": cls.locale} if cls.locale is not None else {}),
                            **({"timeZone": cls.time_zone} if cls.time_zone is not None else {})},
                 "resources": {"collections": collection_records,

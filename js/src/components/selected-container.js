@@ -228,12 +228,29 @@ const tabChildParameters = {
 };
 
 export const StackContainer = defineComponent({
+    examples:[{
+        title: "Switch between two pages",
+        build(pane) {
+            pane.filteringSelect({value:'^.page',default:'notes',values:'notes:Notes,preview:Preview',lbl:'Page'});
+            const pages = pane.stackContainer({selectedPage:'^.page',default_selectedPage:'notes',height:'10rem'});
+            pages.contentPane({pageName:'notes',title:'Notes'}).textBoxArea({value:'^.notes', default:'Review chapter one', lbl:'Notes'});
+            pages.contentPane({pageName:'preview',title:'Preview'}).p('^.notes');
+        }
+    }],
     name:'stackContainer', tag:'gramlot-stack-container', base:SelectedContainer, subTags:'*',
     sourceContext: true, childParameters: selectionChildParameters,
     implementation: Base => class extends Base {},
 });
 
 export const TabContainer = defineComponent({
+    examples:[{
+        title: "Switch between two pages",
+        build(pane) {
+            const pages = pane.tabContainer({selectedPage:'^.page',default_selectedPage:'notes',height:'10rem'});
+            pages.contentPane({pageName:'notes',title:'Notes'}).textBoxArea({value:'^.notes', default:'Review chapter one', lbl:'Notes'});
+            pages.contentPane({pageName:'preview',title:'Preview'}).p('^.notes');
+        }
+    }],
     name:'tabContainer', tag:'gramlot-tab-container', base:SelectedContainer, subTags:'*',
     sourceContext: true, childParameters: {...selectionChildParameters, title:{...selectionChildParameters.title, required:true}, detachable:{dtype:'B'}, ...tabChildParameters},
     parameters: {
@@ -270,7 +287,7 @@ export const TabContainer = defineComponent({
                     font:inherit;line-height:1.2;color:inherit;border:0;background:transparent;cursor:pointer;white-space:nowrap;min-width:0;
                     padding:var(--gramlot-tab-padding,4px 10px);min-height:max(var(--gramlot-touch-target,0px),var(--gramlot-tab-height,28px));border-radius:inherit}
                 .tabs button[aria-selected=true]{font-weight:var(--md-sys-typescale-emphasized-label-large-weight,600)}
-                .icon.standard-icon{--gramlot-icon-original:hidden;--gramlot-icon-color:currentColor}
+                .icon.standard-icon{--gramlot-icon-original:hidden;--gramlot-icon-default-color:currentColor}
                 .icon,.badge{flex:none}.icon:empty{display:none}.caption{overflow:hidden;text-overflow:ellipsis}
                 @media(hover:hover){.tabs button:not(:disabled,:active):hover{
                     background:var(--gramlot-tab-hover-background,color-mix(in srgb,currentColor calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%),var(--gramlot-tab-background,var(--md-sys-color-surface-container,Canvas))))}}

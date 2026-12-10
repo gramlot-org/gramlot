@@ -67,3 +67,30 @@ test('gramlot.dev has the command that opens the inspector of the page', () => {
     app.dev.dispose();
     app.dispose();
 });
+
+test('legacy Inspector shortcuts work inside a field, respect modifiers and release the page listener', () => {
+    const app = page();
+    const document = app.src.renderer.destination.ownerDocument;
+    const field = document.body.appendChild(document.createElement('input'));
+    let opened = 0;
+    app.dev.openInspector = async () => { opened++; };
+    const press = (key, options = {}) => {
+        const event = new document.defaultView.KeyboardEvent('keydown', {
+            key, ctrlKey:true, shiftKey:true, bubbles:true, cancelable:true, ...options
+        });
+        field.dispatchEvent(event);
+        return event.defaultPrevented;
+    };
+    field.addEventListener('keydown', event => event.stopPropagation());
+    assert.ok(press('D'));
+    assert.ok(press('i'));
+    assert.ok(press('D', {repeat:true}));
+    for (const extra of [{metaKey:true},{altKey:true},{ctrlKey:false},{shiftKey:false},{isComposing:true}]) {
+        assert.equal(press('D', extra),false);
+    }
+    assert.equal(press('S'),false);
+    assert.equal(opened,2);
+    app.dispose();
+    assert.equal(press('D'),false);
+    assert.equal(opened,2);
+});

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Core collections outside the standard set: a page declares them in Page.gramlots (GC-340 §050).
 DECLARED = tuple(json.loads((ROOT / 'src/gramlot/collections/declared.json').read_text()))
 COLLECTIONS = ('inputs', 'buttons', 'layout', 'tree', 'editors', 'typst', 'uploads', 'grid', 'chat', 'grouplets', 'charts', 'audio', 'drawing', 'catalog')
-from widget_reference_content import COLLECTION_GUIDES
+from widget_reference_content import COLLECTION_GUIDES, GRID_HIERARCHY_GUIDE
 from widget_manual_content import COLLECTION_EXPLANATIONS
 from widget_coverage import COVERAGE, behavior_sections, coverage_documents
 
@@ -39,6 +39,8 @@ DESCRIPTIONS = {
  'checkbox': 'Boolean value, displayed as a checkbox or a switch.',
  'radioButton': 'One Boolean radio option; the Source-scoped group keeps its members mutually exclusive.',
  'radioButtonText': 'A group of local radio choices storing one option code.',
+ 'bagNodeEditor': 'Edit the selected Data node value and its typed attributes.',
+ 'bagEditor': 'Browse a Data Bag and edit its selected node below the Tree.',
  'multiValueEditor': 'Edit the attributes of a Data node or the scalar entries of a flat Bag.',
  'colorpicker': 'Browser color input, with a bound color value.',
  'horizontalSlider': 'A bounded numeric range displayed horizontally.',
@@ -75,7 +77,7 @@ DESCRIPTIONS = {
  'tabContainer': 'Selected panels with shaped or underlined tabs on any side.',
  'tree': 'Hierarchical Bag presentation with selection, disclosure and declared drag behavior.',
  'editingStatus': 'Changes and validation feedback from the nearest Source form state.',
- 'gramlotCatalog': 'Search the components and visual resources available on a page and preview a selection.',
+ 'gramlotCatalog': 'Explore components and compare the icons available on a page.',
  'rowActions': 'Shared contextual row actions for the tree presentation.',
  'attachmentManager': 'Reusable attachment queue and list backed by application operations.',
  'imageUploader': 'Editable image value with local crop or an application-owned upload destination.',
@@ -133,7 +135,7 @@ FAMILIES = {
     'Reusable fragments': ('grouplet', 'groupletCard'),
     'Text fields': ('textbox', 'passwordbox', 'textBoxArea'),
     'Choices and selectors': ('checkbox', 'radioButton', 'radioButtonText', 'checkBoxText',
-                              'multiValueEditor', 'colorpicker', 'filteringSelect', 'callbackSelect', 'comboBox', 'dbSelect', 'dbComboBox'),
+                              'multiValueEditor', 'bagNodeEditor', 'bagEditor', 'colorpicker', 'filteringSelect', 'callbackSelect', 'comboBox', 'dbSelect', 'dbComboBox'),
     'Numbers, dates and time': ('numberTextBox', 'horizontalSlider', 'verticalSlider', 'knob', 'starRating',
                               'dateTextBox', 'dateCalendar', 'timeTextBox'),
     'Buttons, menus and toolbars': ('button', 'toggleButton', 'dropDownButton', 'menu', 'menuline', 'spacer'),
@@ -283,6 +285,7 @@ connects these controls to runnable lessons and screenshots.
                   grouplet='gc-345-380', groupletCard='gc-345-385')
     stable.update(knob='gc-345-645', starRating='gc-345-650')
     stable['multiValueEditor'] = 'gc-345-660'
+    stable.update(bagNodeEditor='gc-345-665', bagEditor='gc-345-670')
     stable['gramlotCatalog'] = 'gc-345-655'
     stable['gauge'] = 'gc-345-500'
     stable['formTrayPane'] = 'gc-345-415'
@@ -441,6 +444,9 @@ connects these controls to runnable lessons and screenshots.
                'Tables describe component contracts; ordinary Source/CSS attributes are shared.\n',
                *out[1 + len(docs):]]
         brief = [header, *brief[1:]]
+        if name == 'grid':
+            out.insert(1, GRID_HIERARCHY_GUIDE)
+            brief.insert(1, GRID_HIERARCHY_GUIDE)
     return tuple(('\n'.join(view) + '\n').replace('gc-345-', f'gc-{document_id}-')
                  for view in (out, brief))
 

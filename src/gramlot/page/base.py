@@ -85,7 +85,7 @@ class Page(_PageDatabases):
         """Register a page-local icon name for an image asset."""
         if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", name):
             raise ValueError(f"Invalid icon name: {name}")
-        standard = json.loads(files("gramlot.page").joinpath("index_icons.json").read_text())
+        standard = json.loads(files("gramlot.page").joinpath("base_icon_names.json").read_text())
         icons = self.__dict__.setdefault("_icons", {})
         if name in standard or name in icons:
             raise ValueError(f"Duplicate icon: {name}")
@@ -94,6 +94,22 @@ class Page(_PageDatabases):
             (not re.match(r"^[a-z][a-z0-9+.-]*:", asset, re.I) and re.search(r"[/.]", asset))):
             raise ValueError(f"Invalid icon asset: {asset}")
         icons[name] = asset
+
+    @endpoint
+    def canSaveSiteIcons(self):
+        return self._can_save_site_icons()
+
+    @endpoint(auth="admin")
+    def saveSiteIcons(self, selection):
+        if self._site_icon_settings is None:
+            raise RuntimeError("Site icon settings are disabled")
+        self._site_icon_settings.save_selection(selection)
+
+    @endpoint(auth="admin")
+    def saveThemeIconPreset(self, theme, preset):
+        if self._site_icon_settings is None:
+            raise RuntimeError("Site icon settings are disabled")
+        self._site_icon_settings.save_preset(theme, preset)
 
     gramlots = ()
     title = "Gramlot"

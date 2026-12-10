@@ -8,6 +8,7 @@ import layout from '../src/components/layout.js';
 import tree from '../src/components/tree.js';
 import uploads from '../src/components/uploads.js';
 import catalog from '../src/components/catalog.js';
+import grid from '../src/components/grid.js';
 import {VisualEditor} from '../src/server/visual-editor.js';
 import {densityStyles} from '../src/density.js';
 import {appearanceStyles, paletteStyles} from '../src/index-page-styles.js';
@@ -25,12 +26,13 @@ const rootPath = 'main.visual.layout.center.design.pageRoot';
 const tick = () => new Promise(resolve => setTimeout(resolve, 30));
 function fixture(t, dataRoot = 'pageData', seed = true, second = false, catalogue = null) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>', {pretendToBeVisual:true});
+    window.matchMedia = () => new window.EventTarget();
     window.ResizeObserver = class {observe() {} unobserve() {} disconnect() {}};
     Object.defineProperty(window.document, 'fonts', {value:new window.EventTarget()});
     window.HTMLDialogElement.prototype.show = window.HTMLDialogElement.prototype.showModal = function () {this.open = true;};
     window.HTMLDialogElement.prototype.close = function () {this.open = false;};
     window.HTMLElement.prototype.showPopover = function () {};
-    const collections = [inputs, layout, tree, catalog, uploads];
+    const collections = [inputs, layout, tree, grid, catalog, uploads];
     const app = new Gramlot({document:window.document, transport:false, collections});
     app.src.logicRegistry.register(Logic, {group:null, resource:'visual-source-test'});
     const builder = new GramlotBuilder(null, {collections});
@@ -1129,8 +1131,9 @@ test('HTML catalogue uses grammar membership and excludes components, webcompone
     for(const tag of ['a','img','div','input','html_button','html_dialog']) assert.ok(tags.includes(tag),tag);
     for(const tag of ['button','dialog','webcomponent','grid','dataController','svg']) assert.ok(!tags.includes(tag),tag);
     assert.equal(f.node.GET('.catalogue.components.store').getNode('buttons'),null);
-    const roots = f.window.document.querySelectorAll('#visual-catalog gramlot-menu-line');
-    assert.deepEqual([...roots].map(line => line.parameters.caption), ['HTML']);
+    const tabs = f.window.document.querySelector('#visual-catalog gramlot-tab-container');
+    assert.equal(tabs.querySelectorAll('gramlot-border-container').length,1);
+    assert.equal(f.node.GET('.catalogue.selectedPage'),'html');
 });
 
 test('explicit catalogue lists remain local and reject disallowed direct and AI insertions atomically', async t => {
@@ -1242,6 +1245,14 @@ test('isolated canvas keeps live bindings and selection while CSS stays in its o
     assert.ok(frame);
     const input=f.app.src.renderer.records.get(inputNode).element;
     assert.equal(input.ownerDocument,frame.contentDocument);
+    let inspected = 0;
+    f.app.dev.openInspector = async () => { inspected++; };
+    const shortcut = new frame.contentWindow.KeyboardEvent('keydown', {
+        key:'D',ctrlKey:true,shiftKey:true,bubbles:true,cancelable:true
+    });
+    input.dispatchEvent(shortcut);
+    assert.ok(shortcut.defaultPrevented);
+    assert.equal(inspected,1);
     assert.equal(f.source.getNode(rootPath+'.name'),inputNode);
     assert.equal(input.value,'Ada');
     assert.equal(frame.contentWindow.getComputedStyle(frame.contentDocument.body).backgroundColor,'rgb(255, 0, 0)');

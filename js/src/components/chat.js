@@ -3,6 +3,14 @@ import {defineCollection, defineComponent} from './registry.js';
 import {Container} from './container.js';
 
 export const ChatMessages = defineComponent({
+    examples:[{
+        title: "Show a short conversation",
+        build(pane) {
+            const conversation = pane.chatMessages({height:'180px'});
+            conversation.article('Which book is next?',{data_role:'user'});
+            conversation.article('The Dispossessed',{data_role:'assistant'});
+        }
+    }],
     name: 'chatMessages', tag: 'gramlot-chat-messages', base: Container, subTags: '*',
     implementation: Base => class extends Base {
         constructor() {

@@ -7,6 +7,14 @@ import {Container} from './container.js';
 import {readUploadContext} from './upload-engine.js';
 
 export const AttachmentManager = defineComponent({
+    examples:[{
+        title: "Inspect an attachment panel before selecting a record",
+        build(pane) {
+            pane.dataSetter({destination_path:'.queue',value:new Bag()});
+            pane.attachmentManager({storepath:'.queue',contextPath:'.record',operation:'receive',ready:false,
+                listMethod:'list_attachments',readMethod:'read_attachment',removeMethod:'remove_attachment'});
+        }
+    }],
     name:'attachmentManager', tag:'gramlot-attachment-manager', base:Container, sourceContext:true,
     parameters:{operation:{dtype:'T'},storepath:{dtype:'T'},contextPath:{dtype:'T'},
         ready:{dtype:'B',default:false,binding:'read'},listMethod:{dtype:'T'},readMethod:{dtype:'T'},removeMethod:{dtype:'T'},

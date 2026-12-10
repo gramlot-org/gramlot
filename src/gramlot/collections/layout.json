@@ -308,6 +308,12 @@
               "nullable": true
             }
           },
+          "examples": [
+            {
+              "title": "Rotate a label",
+              "source": "build(pane) {\n            pane.horizontalSlider({value:'^.angle', default:0, min:-45, max:45, lbl:'Angle'});\n            pane.transformPane({rotate:'^.angle',height:'6rem'}).div('Rotate me');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -949,6 +955,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Open a modal dialog",
+              "source": "build(pane) {\n            pane.button('Open note',{action:\"this.SET('.open',true)\"});\n            const note = pane.dialog({open:'^.open',title:'Note',width:'260px',height:'140px'});\n            note.frame.center.textBoxArea({value:'^.note',lbl:'Note',rows:2});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -1736,6 +1748,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Open a floating note",
+              "source": "build(pane) {\n            pane.button('Open note',{action:\"this.SET('.open',true)\"});\n            const note = pane.floatingPane({open:'^.open',title:'Note',width:'260px',height:'140px'});\n            note.frame.center.textBoxArea({value:'^.note',lbl:'Note',rows:2});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -1890,6 +1908,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Arrange a heading and body",
+              "source": "build(pane) {\n            const frame = pane.framePane({height:'9rem'});\n            frame.top.div('Reading list');\n            frame.center.div('The Left Hand of Darkness');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -2212,6 +2236,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Arrange a card on the tray",
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.layout',value:new Bag()});\n            const tray = pane.trayPane({storepath:'.layout',height:'180px'});\n            tray.div('Research',{node_label:'topic',lbl:'Topic'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -2526,6 +2556,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Arrange a card on the tray",
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.layout',value:new Bag()});\n            const tray = pane.formTrayPane({storepath:'.layout',height:'180px'});\n            tray.textbox({node_label:'topic',lbl:'Topic',value:'^.topic',default:'Research'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -2648,6 +2684,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Lay out a two-field form",
+              "source": "build(pane) {\n            const form = pane.formlet({columns:2});\n            form.textbox({lbl:'Title',value:'^.title'});\n            form.numberTextBox({lbl:'Copies',value:'^.copies',default:1});\n        }"
+            }
+          ],
           "presentationDefaults": [
             "lbl_",
             "box_"
@@ -2843,6 +2885,12 @@
               ]
             }
           },
+          "examples": [
+            {
+              "title": "Group a contact field",
+              "source": "build(pane) {\n            const contact = pane.groupBox({lbl:'Contact',datapath:'.contact'});\n            contact.textbox({lbl:'Email',value:'^.email'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": true,
           "command": false,
@@ -2877,6 +2925,12 @@
         "render_tag": "gramlot-content-pane",
         "gramlot_component": {
           "parameters": {},
+          "examples": [
+            {
+              "title": "Divide a workspace into regions",
+              "source": "build(pane) {\n            const layout = pane.borderContainer({height:'10rem'});\n            layout.contentPane({region:'left', width:'30%',splitter:true}).div('Topics');\n            layout.contentPane({region:'center'}).div('Selected topic');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false
@@ -2966,6 +3020,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Divide a workspace into regions",
+              "source": "build(pane) {\n            const layout = pane.borderContainer({height:'10rem'});\n            layout.contentPane({region:'left', width:'30%',splitter:true}).div('Topics');\n            layout.contentPane({region:'center'}).div('Selected topic');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -3095,6 +3155,12 @@
               "binding": "twoWay"
             }
           },
+          "examples": [
+            {
+              "title": "Switch between two pages",
+              "source": "build(pane) {\n            pane.filteringSelect({value:'^.page',default:'notes',values:'notes:Notes,preview:Preview',lbl:'Page'});\n            const pages = pane.stackContainer({selectedPage:'^.page',default_selectedPage:'notes',height:'10rem'});\n            pages.contentPane({pageName:'notes',title:'Notes'}).textBoxArea({value:'^.notes', default:'Review chapter one', lbl:'Notes'});\n            pages.contentPane({pageName:'preview',title:'Preview'}).p('^.notes');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -3274,6 +3340,12 @@
               ]
             }
           },
+          "examples": [
+            {
+              "title": "Switch between two pages",
+              "source": "build(pane) {\n            const pages = pane.tabContainer({selectedPage:'^.page',default_selectedPage:'notes',height:'10rem'});\n            pages.contentPane({pageName:'notes',title:'Notes'}).textBoxArea({value:'^.notes', default:'Review chapter one', lbl:'Notes'});\n            pages.contentPane({pageName:'preview',title:'Preview'}).p('^.notes');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,

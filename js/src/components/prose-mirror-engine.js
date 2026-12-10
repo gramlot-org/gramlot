@@ -1,3 +1,4 @@
+import {applyTextInputDefaults} from '../text-input-defaults.js';
 /** Locally bundled optional ProseMirror engine, initialized only by markdownEditor. */
 import {buttonStyle} from './button-styles.js';
 import {EditorState} from 'prosemirror-state';
@@ -134,6 +135,7 @@ export function createMarkdownEditor(host) {
     const closeForm=()=>{if(form.matches(':popover-open'))form.hidePopover();form.replaceChildren();form.onsubmit=null;};
     const field=(caption,value)=>{
         const label=document.createElement('label'),input=document.createElement('input');
+        applyTextInputDefaults(input);
         label.textContent=caption;input.value=value;input.name=caption.toLowerCase();label.append(input);form.append(label);return input;
     };
     const button=(caption,type,action)=>{

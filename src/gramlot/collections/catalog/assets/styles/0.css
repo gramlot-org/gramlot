@@ -1,0 +1,63 @@
+/* src/components/catalog.css */
+.gramlot-catalog-preview {
+  color-scheme: light;
+  color: CanvasText;
+  background: Canvas;
+  --gramlot-ink: CanvasText;
+  --gramlot-surface: Canvas;
+  --gramlot-surface-subtle: color-mix(in srgb, CanvasText 6%, Canvas);
+  --gramlot-text-secondary: color-mix(in srgb, CanvasText 75%, Canvas);
+  --gramlot-border: color-mix(in srgb, CanvasText 18%, Canvas);
+  --gramlot-border-control: color-mix(in srgb, CanvasText 35%, Canvas);
+  --gramlot-field-background: Canvas;
+  --gramlot-grid-background: Canvas;
+  --gramlot-grid-empty-background: var(--gramlot-surface-subtle);
+  --gramlot-grid-row-alt-background: color-mix(in srgb, CanvasText 3%, Canvas);
+  --gramlot-grid-header-background: var(--gramlot-surface-subtle);
+  --gramlot-grid-color: CanvasText;
+  --gramlot-grid-header-color: CanvasText;
+  --gramlot-grid-border-color: var(--gramlot-border);
+  --gramlot-grid-header-border-color: var(--gramlot-border-control);
+  --gramlot-grid-column-border-color: var(--gramlot-border);
+  --gramlot-grid-row-border-color: var(--gramlot-border);
+  --gramlot-grid-selected-background: color-mix(in srgb, Highlight 24%, Canvas);
+  --md-comp-data-table-row-item-unselected-container-color: Canvas;
+  --md-comp-data-table-row-item-label-text-color: CanvasText;
+}
+.gramlot-catalog-preview[data-preview-scheme=dark] {
+  color-scheme: dark;
+}
+.gramlot-catalog-icons {
+  --catalog-section: var(--md-sys-color-secondary-container, var(--gramlot-grid-header-background));
+  --catalog-group: color-mix(in srgb, var(--catalog-section) 65%, Canvas);
+  --catalog-subgroup: color-mix(in srgb, var(--catalog-section) 36%, Canvas);
+}
+.gramlot-catalog-icons::part(row):hover {
+  background-image: none;
+}
+.gramlot-catalog-icons::part(icon-sample) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin: 8px;
+  padding: 5px;
+  border: 1px solid var(--catalog-preview-outline);
+  border-radius: var(--catalog-preview-radius);
+  --gramlot-icon-color: var(--catalog-preview-ink);
+  --gramlot-icon-size: var(--catalog-preview-size);
+  --gramlot-icon-opacity: var(--catalog-preview-opacity);
+  --gramlot-icon-box-background: transparent;
+  --gramlot-icon-box-outline: none;
+  background-color: var(--catalog-preview-surface);
+}
+.gramlot-catalog-icons::part(icon-sample):hover {
+  --gramlot-icon-color: var(--catalog-preview-hover-ink);
+  --gramlot-icon-opacity: var(--catalog-preview-hover-opacity);
+  background-color: var(--catalog-preview-hover-surface);
+  border-color: var(--catalog-preview-hover-outline);
+  border-radius: var(--catalog-preview-hover-radius);
+}
+.gramlot-catalog-icons::part(cell) {
+  vertical-align: middle;
+}

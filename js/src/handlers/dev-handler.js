@@ -10,14 +10,30 @@ import {Handler} from './handler.js';
 // a literal: a bundle of the core sources does not contain the tool.
 const INSPECTOR_MODULE = '@gramlot/gramlot/tools/inspector';
 
+// A rendering canvas has its own document but inspects the same owning page.
+export function connectInspectorShortcut(target, dev) {
+    const keydown = event => {
+        if (!event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey || event.isComposing) return;
+        const key = event.key.toLowerCase();
+        if (key !== 'd' && key !== 'i') return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!event.repeat) void dev.openInspector();
+    };
+    target.addEventListener('keydown', keydown, true);
+    return () => target.removeEventListener('keydown', keydown, true);
+}
+
 /** The development tools of one Gramlot page. */
 export class DevHandler extends Handler {
     #document;
     #inspector = null;
+    #disconnectShortcut;
 
-    constructor(gramlot, document) {
+    constructor(gramlot, document, keyTarget = document) {
         super(gramlot);
         this.#document = document;
+        this.#disconnectShortcut = connectInspectorShortcut(keyTarget, this);
     }
 
     /**
@@ -28,6 +44,7 @@ export class DevHandler extends Handler {
      */
     async openInspector() {
         await import(INSPECTOR_MODULE);
+        if (this.gramlot.state === 'disposed') throw new Error('Inspector page was disposed');
         // The close command of the inspector removes its element from the page.
         if (this.#inspector?.isConnected) return this.#inspector;
         this.#inspector = this.#document.createElement('gramlot-tools-inspector');
@@ -38,6 +55,7 @@ export class DevHandler extends Handler {
 
     /** Remove the inspector of this page, if it is open. `Gramlot.dispose` calls this method. */
     dispose() {
+        this.#disconnectShortcut();
         this.#inspector?.remove();
         this.#inspector = null;
     }

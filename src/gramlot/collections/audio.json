@@ -324,6 +324,12 @@
               "binding": "twoWay"
             }
           },
+          "examples": [
+            {
+              "title": "Start microphone analysis",
+              "source": "build(pane) {\n            pane.checkbox({value:'^.running',default:false,label:'Analyze microphone'});\n            pane.audioAnalyser({running:'^.running',status:'^.status',error:'^.error',height:'100px'});\n            pane.p('^.status');\n            pane.p('^.error');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,

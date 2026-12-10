@@ -10,6 +10,12 @@
         "gramlot_component": {
           "command": false,
           "dataScope": false,
+          "examples": [
+            {
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.marks',value:new Bag()});\n            pane.drawingPane({annotations:'^.marks',height:'250px',aspectRatio:1.6});\n        }",
+              "title": "Annotate a blank canvas"
+            }
+          ],
           "parameters": {
             "annotations": {
               "binding": "read",

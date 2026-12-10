@@ -241,6 +241,17 @@
             "default": null
           },
           {
+            "name": "checkStateField",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "title",
             "kind": "keyword_only",
             "role": "attribute",

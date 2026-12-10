@@ -10,6 +10,12 @@
         "gramlot_component": {
           "command": false,
           "dataScope": false,
+          "examples": [
+            {
+              "source": "build(pane) {\n            pane.checkbox({value:'^.running',default:false,label:'Analyze microphone'});\n            pane.audioAnalyser({running:'^.running',status:'^.status',error:'^.error',height:'100px'});\n            pane.p('^.status');\n            pane.p('^.error');\n        }",
+              "title": "Start microphone analysis"
+            }
+          ],
           "parameters": {
             "error": {
               "binding": "twoWay",

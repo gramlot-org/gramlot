@@ -19,6 +19,8 @@
     "checkbox": "Boolean value, displayed as a checkbox or a switch.",
     "radioButton": "One Boolean radio option; the Source-scoped group keeps its members mutually exclusive.",
     "radioButtonText": "A group of local radio choices storing one option code.",
+    "bagNodeEditor": "Edit the selected Data node value and its typed attributes.",
+    "bagEditor": "Browse a Data Bag and edit its selected node below the Tree.",
     "multiValueEditor": "Edit the attributes of a Data node or the scalar entries of a flat Bag.",
     "colorpicker": "Browser color input, with a bound color value.",
     "horizontalSlider": "A bounded numeric range displayed horizontally.",
@@ -55,7 +57,7 @@
     "tabContainer": "Selected panels with shaped or underlined tabs on any side.",
     "tree": "Hierarchical Bag presentation with selection, disclosure and declared drag behavior.",
     "editingStatus": "Changes and validation feedback from the nearest Source form state.",
-    "gramlotCatalog": "Search the components and visual resources available on a page and preview a selection.",
+    "gramlotCatalog": "Explore components and compare the icons available on a page.",
     "rowActions": "Shared contextual row actions for the tree presentation.",
     "attachmentManager": "Reusable attachment queue and list backed by application operations.",
     "imageUploader": "Editable image value with local crop or an application-owned upload destination.",
@@ -70,7 +72,7 @@
   },
   "collections": {
     "catalog": {
-      "description": "Browse the widgets, native tags, themes, styles and icons available to a page.",
+      "description": "Browse the widgets, native tags and icons available to a page.",
       "example": "root.gramlotCatalog(datapath=\"catalog\", height=\"420px\")"
     },
     "inputs": {

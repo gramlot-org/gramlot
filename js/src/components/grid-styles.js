@@ -2,6 +2,9 @@
  * A JS stylesheet module keeps the same source usable in Node and browser builds.
  */
 export const gridStyles = `
+/* Row navigation and empty cell space are interaction surfaces; only value text starts a selection. */
+:where(.header-viewport,.body-viewport,.header-viewport *,.body-viewport *){-webkit-user-select:none;user-select:none}
+.cell-text,span.tree-cell>span:last-child{-webkit-user-select:text;user-select:text}
 .tree-cell{display:inline-flex;align-items:center;font:inherit;color:inherit;gap:.3em}
 button.tree-cell{border:0;background:transparent;padding:0;cursor:pointer}
 .tree-cell::before{content:"";width:.55em;flex:none}
@@ -190,10 +193,10 @@ th:has(.column-filter){padding-inline-end:28px}
     .cell-scroll { overflow: auto; overscroll-behavior: contain; }
     .cell-scroll:focus-visible { outline: var(--gramlot-focus-thin-outline,none); outline-offset: var(--gramlot-focus-custom-offset,-1px); }
     tbody tr {
-        background-color: var(--md-comp-data-table-row-item-unselected-container-color, var(--gramlot-grid-background, var(--md-sys-color-surface, Canvas)));
+        background-color: var(--grid-hierarchy-background, var(--md-comp-data-table-row-item-unselected-container-color, var(--gramlot-grid-background, var(--md-sys-color-surface, Canvas))));
         color: var(--md-comp-data-table-row-item-label-text-color, var(--gramlot-grid-color, var(--md-sys-color-on-surface, CanvasText)));
     }
-    tbody tr.alternate { background-color: var(--gramlot-grid-row-alt-background, var(--gramlot-surface-subtle, Canvas)); }
+    tbody tr.alternate { background-color: var(--grid-hierarchy-background, var(--gramlot-grid-row-alt-background, var(--gramlot-surface-subtle, Canvas))); }
     tbody tr[aria-selected=true] {
         background-color: var(--gramlot-grid-selected-background, var(--md-comp-data-table-row-item-selected-container-color, var(--md-sys-color-surface-container-highest, Highlight)));
         color: var(--md-comp-data-table-row-item-label-text-color, var(--gramlot-grid-color, var(--md-sys-color-on-surface, HighlightText)));

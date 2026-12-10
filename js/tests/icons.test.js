@@ -6,6 +6,7 @@ import {JSDOM} from 'jsdom';
 import {readFileSync, readdirSync} from 'node:fs';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
 import {IconRegistry} from '../src/icons.js';
+import {stylingDefaults, stylingStyles} from '../src/styling.js';
 import {Page, GramlotServer} from '../src/server/index.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 
@@ -92,6 +93,51 @@ test('a widget needs only an iconslot; the framework projects names and bindings
     app.dispose();window.close();
 });
 
+test('hosted icons use the mount root and every upstream drawing is packaged', () => {
+    const {window} = new JSDOM('<html data-gramlot-theme-root="/nested/themes/"><main id="gramlot-root"></main></html>');
+    const app = new Gramlot({document:window.document,transport:false});
+    const b = new GramlotBuilder();
+    app._icons.add('brand','/brand.svg');
+    b.root.button('Save',{id:'save',icon:'^choice'});
+    app.data.setItem('choice','save');
+    app.src.startSource(b.toTytx());
+    const img = window.document.querySelector('#save').shadowRoot.querySelector('[iconslot] img');
+    assert.equal(img.getAttribute('src'),'/nested/themes/gramlot-index/phosphor/save.svg');
+    app.data.setItem('choice','brand');
+    assert.equal(img.getAttribute('src'),'/brand.svg');
+    const root = new URL('../../themes/gramlot-index/phosphor/', import.meta.url);
+    const names = JSON.parse(readFileSync(new URL('names.json',root),'utf8'));
+    const keys = readdirSync(new URL('../../assets/icons/',import.meta.url)).filter(n=>n.endsWith('.svg')).map(n=>n.slice(0,-4));
+    const groups = JSON.parse(readFileSync(new URL('base-groups.json', root),'utf8'));
+    const base = Object.values(groups).flat();
+    assert.equal(new Set(base).size, base.length);
+    for (const [path, members] of Object.entries(groups)) {
+        assert.match(path, /^[a-z-]+>[a-z-]+$/);
+        assert.ok(members.length >= 2, path);
+        for (const name of members) assert.ok(Object.hasOwn(names, name), name);
+    }
+    for (const [name, entry] of Object.entries(names)) assert.ok(base.includes(name) || entry.sectors?.length, name);
+    assert.equal(base.length, 125);
+    for (const key of keys) assert.ok(base.includes(key), key);
+    for (const [name,{source}] of Object.entries(names)) {
+        for (const weight of ['regular','fill','thin','light','bold']) {
+            const suffix = weight === 'regular' ? '.svg' : '-' + weight + '.svg';
+            const file = (['regular','fill'].includes(weight) ? '' : 'weights/') + name + suffix;
+            assert.ok(readFileSync(new URL(file,root),'utf8').includes('assets/'+weight+'/'+source+suffix+'. MIT'),file);
+        }
+    }
+    app.dispose(); window.close();
+});
+
+test('hosted weight settings use native Phosphor weights under the page mount', () => {
+    const root = '/nested/themes/';
+    for (const [step, style] of [[-4,'thin'],[-3,'thin'],[-2,'light'],[-1,'light'],[1,'bold'],[4,'bold']]) {
+        const css = stylingStyles({...stylingDefaults, 'styling.weight':step}, root);
+        assert.ok(css.includes('--gramlot-comp-icon-image-save:url("/nested/themes/gramlot-index/phosphor/weights/save-' + style + '.svg")'));
+    }
+    assert.ok(!stylingStyles(stylingDefaults, root).includes('--gramlot-comp-icon-image-save'));
+});
+
 test('the offline registry embeds local Rounded symbols with adaptive ink', () => {
     const directory = new URL('../../assets/icons/', import.meta.url);
     const registry = new IconRegistry();
@@ -105,4 +151,75 @@ test('the offline registry embeds local Rounded symbols with adaptive ink', () =
         assert.doesNotMatch(svg, /<(?:script|use|image)\b/, name);
         assert.equal(registry.resolve(name), 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'), name);
     }
+});
+
+test('site icons travel through mounted pages and resolve for each site independently', async () => {
+    class IconPage extends Page { main(root) { root.button('Travel',{icon:'bus'}); } }
+    class Server extends GramlotServer {
+        resolvePage() { return IconPage; }
+        resolveResources() { return {css:[],js:[]}; }
+    }
+    const siteIcons = {sets:['sport'], names:['bus','truck'], assets:{crest:'assets/crest.svg'}};
+    const server = new Server({siteIcons});
+    for (const path of ['/', '/club/roster']) {
+        const {pageId,html} = await server.openPage(path, {prefix:'/mounted'});
+        const bootstrap = JSON.parse(html.match(/new PageBootstrap\((.+?)\)\.run\(/s)[1]);
+        assert.deepEqual(bootstrap.config.siteIcons,siteIcons);
+        const {window} = new JSDOM(html,{url:'https://test.local/mounted' + path});
+        const app = new Gramlot({...bootstrap.config,document:window.document,transport:false});
+        const registry = app._icons;
+        for (const name of ['trophy','bus','truck','bank']) {
+            assert.equal(registry.resolve(name,'/mounted/themes/'),'/mounted/themes/gramlot-index/phosphor/' + name + '.svg');
+        }
+        assert.equal(registry.resolve('crest','/mounted/themes/'),'https://test.local/mounted/assets/crest.svg');
+        assert.throws(() => registry.resolve('train','/mounted/themes/'), /Unknown icon/);
+        assert.throws(() => registry.add('bus','/other.svg'), /Duplicate icon/);
+        assert.throws(() => registry.receive({crest:'https://test.local/mounted/assets/crest.svg'}), /Duplicate icon/);
+        const b = new GramlotBuilder();
+        b.root.button('Bus',{id:'bus', icon:'bus'});
+        app.src.startSource(b.toTytx());
+        assert.equal(window.document.querySelector('#bus').shadowRoot.querySelector('img').getAttribute('src'),
+            '/mounted/themes/gramlot-index/phosphor/bus.svg');
+        app.dispose(); window.close(); await server.closePage(pageId);
+    }
+    const other = new IconRegistry();
+    assert.throws(() => other.resolve('bus','/themes/'), /Unknown icon/);
+    assert.throws(() => other.resolve('crest','/themes/'), /Unknown icon/);
+    assert.throws(() => new IconRegistry({sets:['unknown']}), /Unknown icon set/);
+    assert.throws(() => new IconRegistry({names:['unknown']}), /Unknown site icon/);
+    assert.throws(() => new IconRegistry({assets:{bank:'bank.svg'}}), /Duplicate icon/);
+    assert.throws(() => new IconRegistry({sector:['sport']}), /Invalid site icon/);
+});
+
+
+test('site saves are permission checked, independent and visible to a newly opened page', async t => {
+    const {mkdtemp, rm} = await import('node:fs/promises');
+    const {tmpdir} = await import('node:os');
+    const {join} = await import('node:path');
+    const {GramlotFileServer} = await import('../src/server/gramlot-file-server.js');
+    const {iconPresetContract} = await import('../src/icon-presets.js');
+    const directory = await mkdtemp(join(tmpdir(),'gramlot-site-icons-'));
+    t.after(() => rm(directory,{force:true,recursive:true}));
+    const {fileURLToPath} = await import('node:url');
+    const pages = fileURLToPath(new URL('./fixtures/pages/',import.meta.url));
+    class Server extends GramlotFileServer {
+        evaluateAuth(rule,{identity}) {return rule === null || identity === 'admin' ? null : 'not_authorized';}
+    }
+    const server = new Server(pages, {siteIconDirectory:directory});
+    const {pageId} = await server.openPage('/',{owner:'first'});
+    const rpc = async (name,params,identity) => fromTytx(await server.call(
+        toTytx({id:'test',pageId,name,params,contentType:'data'}),{owner:'first',identity}));
+    const selection = {sets:[],names:['bus'],assets:{}};
+    const preset = structuredClone(iconPresetContract.defaults);
+    preset.icon.color = 'primary';
+    assert.equal((await rpc('canSaveSiteIcons',{},'guest')).value,false);
+    assert.equal((await rpc('saveSiteIcons',{selection},'guest')).error.code,'not_authorized');
+    assert.equal((await rpc('saveSiteIcons',{selection},'admin')).error,undefined);
+    assert.equal((await rpc('saveThemeIconPreset',{theme:'joanna',preset},'admin')).error,undefined);
+    assert.ok((await rpc('saveThemeIconPreset',{theme:'other',preset},'admin')).error);
+    const reopened = new Server(pages, {siteIconDirectory:directory});
+    const {html} = await reopened.openPage('/',{owner:'second',prefix:'/gallery'});
+    const {config} = JSON.parse(html.match(/new PageBootstrap\((.+?)\)\.run\(/s)[1]);
+    assert.deepEqual(config.siteIcons,selection);
+    assert.deepEqual(config.siteIconPresets,{joanna:preset});
 });

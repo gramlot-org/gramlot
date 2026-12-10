@@ -12,7 +12,7 @@ function palette({seed, variant}) {
     const light = declarations(false);
     const dark = declarations(true);
     return `@layer gramlot.tokens {
-  :root {
+  :root, [data-theme="light"] {
     color-scheme: light;
 ${light}
   }
@@ -22,7 +22,7 @@ ${light}
 ${dark.replaceAll('    --','      --')}
     }
   }
-  :root[data-theme="dark"], .gramlot-toolbar-graphite {
+  :root[data-theme="dark"], [data-theme="dark"], .gramlot-toolbar-graphite {
     color-scheme: dark;
 ${dark}
   }

@@ -48,6 +48,22 @@ export function chartFields(store, allowGaps=false) {
 }
 
 export const ChartFields = defineComponent({
+    examples:[{
+        title: "Choose fields in chart settings",
+        build(pane) {
+            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];
+            for (const [index,record] of records.entries()) {
+                for (const [field,value] of Object.entries(record)) {
+                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});
+                }
+            }
+            pane.dataSetter({destination_path:'.settings.chartType',value:'bar'});
+            pane.dataSetter({destination_path:'.settings.captionField',value:'week'});
+            pane.dataSetter({destination_path:'.settings.drawer',value:true});
+            pane.dataSetter({destination_path:'.settings.seriesOptions.visits.selected',value:true});
+            pane.chartPane({storepath:'.rows',rowMode:'values',configpath:'.settings',height:'300px'});
+        }
+    }],
     name:'chartFields',tag:'gramlot-chart-fields',base:Container,sourceContext:true,
     parameters:{engine:{dtype:'T',binding:'read'},timeFieldId:{dtype:'T'},storepath:{dtype:'T'},rowMode:{dtype:'T'},configpath:{dtype:'T'},categoryId:{dtype:'T'},mapMeasureId:{dtype:'T'},mapLabelId:{dtype:'T'},secondCategoryId:{dtype:'T'},geometryId:{dtype:'T'},measureMenuId:{dtype:'T'},measureRoleIds:{dtype:'T'}},
     implementation:Base => class extends Base {

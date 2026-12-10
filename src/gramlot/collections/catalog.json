@@ -54,6 +54,12 @@
               "default": false
             }
           },
+          "examples": [
+            {
+              "title": "Browse a second catalog",
+              "source": "build(pane) {\n            pane.gramlotCatalog({datapath:'.browser',height:'320px'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,

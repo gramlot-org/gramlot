@@ -3,7 +3,7 @@ import {buttonStyle} from './button-styles.js';
 import {Bag} from '@genrojs/bag';
 import {defineComponent} from './registry.js';
 import {Container} from './container.js';
-import icons from '../../themes/gramlot-index/icons.json' with {type:'json'};
+import {iconSource} from '../icons.js';
 import {UploadEngine, readUploadContext} from './upload-engine.js';
 
 // Built-in texts by language of the page locale; English when the language has none.
@@ -25,7 +25,7 @@ const TEXTS = {
         status:{queued:'in coda', preparing:'in preparazione', uploading:'in caricamento', completed:'caricato',
             failed:'non riuscito', cancelled:'annullato', uncertain:'da verificare'}},
 };
-const STYLE = `
+const uploaderStyle = uploadIcon => `
 :host{display:block}
 button,input{font:inherit}
 button{min-block-size:var(--gramlot-touch-target,0px)}
@@ -37,7 +37,7 @@ button{min-block-size:var(--gramlot-touch-target,0px)}
 .drop:hover,.drop[data-over]{border-color:var(--gramlot-action,#1a5fb4)}
 .drop[data-over]{background:color-mix(in srgb,var(--gramlot-action,Highlight) calc(100% * var(--md-sys-state-dragged-state-layer-opacity,.16)),transparent)}
 .drop[aria-disabled=true]{opacity:var(--md-sys-state-disabled-state-layer-opacity,.38);cursor:default}
-.icon{inline-size:1.9rem;block-size:1.9rem;background:var(--gramlot-text-secondary,currentColor);mask:url("${icons.upload}") center / contain no-repeat}
+.icon{inline-size:1.9rem;block-size:1.9rem;background:var(--gramlot-text-secondary,currentColor);mask:url(${JSON.stringify(uploadIcon)}) center / contain no-repeat}
 .choose{padding:0;border:0;background:none;color:var(--gramlot-action,#1a5fb4);font-weight:var(--md-sys-typescale-emphasized-label-large-weight,700);cursor:pointer;text-decoration:underline;text-underline-offset:.15em}
 button:focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
 .hint{color:var(--gramlot-text-secondary,inherit);font-size:var(--md-sys-typescale-body-small-size,12px)}
@@ -68,6 +68,14 @@ function sizeText(bytes, language) {
 }
 
 export const Uploader = defineComponent({
+    examples:[{
+        title: "Queue a file locally",
+        build(pane) {
+            pane.dataSetter({destination_path:'.queue',value:new Bag()});
+            pane.uploader({storepath:'.queue',operation:'receive',autoUpload:false,manualUpload:false,
+                caption:'Choose a sample file'});
+        }
+    }],
     name:'uploader', tag:'gramlot-uploader', base:Container, sourceContext:true,
     parameters:{operation:{dtype:'T'}, storepath:{dtype:'T'}, contextPath:{dtype:'T',nullable:true,default:null}, accept:{dtype:'T', default:'', binding:'read'},
         multiple:{dtype:'B', default:false, binding:'read'}, autoUpload:{dtype:'B', default:true, binding:'read'},
@@ -84,7 +92,7 @@ export const Uploader = defineComponent({
             this.control.replaceChildren();
             const doc = this.ownerDocument;
             const style = doc.createElement('style');
-            style.textContent = STYLE;
+            style.textContent = uploaderStyle(iconSource(this, 'upload'));
             this.drop = doc.createElement('div'); this.drop.className = 'drop';
             const icon = doc.createElement('span'); icon.className = 'icon'; icon.setAttribute('aria-hidden', 'true');
             this.lead = doc.createElement('div');

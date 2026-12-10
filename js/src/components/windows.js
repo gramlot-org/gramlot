@@ -55,9 +55,25 @@ WindowShell.parameters={
 };
 const ratio = {dtype:['R','L'],nullable:true,default:null,binding:'read'};
 const sizing = {autoSize:{dtype:['B','T'],default:false,binding:'read'},windowRatio:ratio,parentRatio:ratio};
-export const Dialog=defineComponent({name:'dialog',tag:'gramlot-dialog',base:WindowShell,sourceContext:true,subTags:'framePane',
+export const Dialog=defineComponent({examples:[{
+        title: "Open a modal dialog",
+        build(pane) {
+            pane.button('Open note',{action:"this.SET('.open',true)"});
+            const note = pane.dialog({open:'^.open',title:'Note',width:'260px',height:'140px'});
+            note.frame.center.textBoxArea({value:'^.note',lbl:'Note',rows:2});
+        }
+    }],
+    name:'dialog',tag:'gramlot-dialog',base:WindowShell,sourceContext:true,subTags:'framePane',
     parameters:sizing,
     implementation:Base=>class extends Base{}});
-export const FloatingPane=defineComponent({name:'floatingPane',tag:'gramlot-floating-pane',base:WindowShell,sourceContext:true,subTags:'framePane',
+export const FloatingPane=defineComponent({examples:[{
+        title: "Open a floating note",
+        build(pane) {
+            pane.button('Open note',{action:"this.SET('.open',true)"});
+            const note = pane.floatingPane({open:'^.open',title:'Note',width:'260px',height:'140px'});
+            note.frame.center.textBoxArea({value:'^.note',lbl:'Note',rows:2});
+        }
+    }],
+    name:'floatingPane',tag:'gramlot-floating-pane',base:WindowShell,sourceContext:true,subTags:'framePane',
     parameters:{...sizing,constrainTo:{annotation:{kind:'any'},nullable:true,default:null,binding:'read'},
         movable:bool(true),resizable:bool(true),collapsible:bool(true),docked:bool(false,'twoWay'),titlebar:bool(true),detachable:bool(false)},implementation:Base=>class extends Base{}});

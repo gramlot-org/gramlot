@@ -61,6 +61,21 @@ function chartPaneLogic(binding) {
 
 /** One shared Source composition for Python and JavaScript callers. */
 export const ChartPane = defineComponent({
+    examples:[{
+        title: "Configure a weekly chart",
+        build(pane) {
+            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];
+            for (const [index,record] of records.entries()) {
+                for (const [field,value] of Object.entries(record)) {
+                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});
+                }
+            }
+            pane.dataSetter({destination_path:'.settings.chartType',value:'bar'});
+            pane.dataSetter({destination_path:'.settings.captionField',value:'week'});
+            pane.dataSetter({destination_path:'.settings.seriesOptions.visits.selected',value:true});
+            pane.chartPane({storepath:'.rows',rowMode:'values',configpath:'.settings',height:'300px'});
+        }
+    }],
     name:'chartPane',tag:'gramlot-chart-pane',base:Container,sourceContext:true,subTags:'*',
     parameters:{configDefaults:{dtype:'X',nullable:true},storepath:{dtype:'T'},configpath:{dtype:'T'},rowMode:{dtype:'T',default:'attributes'},gridId:{dtype:'T',nullable:true}},
     implementation:Base => class extends Base {

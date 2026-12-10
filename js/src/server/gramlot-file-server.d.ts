@@ -13,6 +13,7 @@ export interface GramlotFileServerOptions extends GramlotServerOptions {
     /** Discover trusted candidate Page classes without running page methods. */
     iterPageClasses(): AsyncGenerator<typeof Page>;
     /** Import the page module again when it changes; `null` takes the value from `GRAMLOT_DEV`. */
+    siteIconDirectory?: string;
     reload?: boolean | null;
 }
 

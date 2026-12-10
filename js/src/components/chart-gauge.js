@@ -21,6 +21,13 @@ const DARK = {accent: '#d0bcff', ink: '#e6e0e9', muted: '#cac4d0', track: '#3634
 
 /** One value on a dial, a ring or an arc. The node value is the value; it never writes Data. */
 export const Gauge = defineComponent({
+    examples:[{
+        title: "Adjust a dial",
+        build(pane) {
+            pane.horizontalSlider({value:'^.level', default:65, min:0,max:100,lbl:'Level'});
+            pane.gauge('^.level',{caption:'Capacity',min:0,max:100,mask:'{}%',height:'200px'});
+        }
+    }],
     name: 'gauge', tag: 'gramlot-gauge', base: Container,
     parameters: {
         min: {dtype: 'R', default: 0, binding: 'read'}, max: {dtype: 'R', default: 100, binding: 'read'},

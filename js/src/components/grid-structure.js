@@ -2,7 +2,7 @@ import {Bag} from '@genrojs/bag';
 import {formulaDefinitions} from './grid-formulas.js';
 
 const TYPES = new Set(['T', 'B', 'L', 'R', 'N', 'D', 'H', 'DHZ']);
-const COLUMN_KEYS = new Set(['tag', 'field', 'name', 'title', 'dtype', 'width', 'align', 'format', 'columnset', 'white_space', 'max_height', 'edit', 'check', 'checked', 'checkedField', 'hierarchical',
+const COLUMN_KEYS = new Set(['tag', 'field', 'name', 'title', 'dtype', 'width', 'align', 'format', 'columnset', 'white_space', 'max_height', 'edit', 'check', 'checked', 'checkedField', 'checkStateField', 'hierarchical',
     'formula', 'calculated', 'hidden', 'totalize', 'footer_value', 'footer_format']);
 const FORMULA_PARAMETER = /^formula_[A-Za-z_$][\w$]*$/;
 const GROUP_KEYS = new Set(['tag', 'code', 'name', 'background', 'color']);
@@ -72,6 +72,10 @@ export class GridStructure {
             for (const key of ['name', 'title', 'format']) if (attrs[key] != null && typeof attrs[key] !== 'string') throw new TypeError(`grid ${key} must be text`);
             if (attrs.edit != null && typeof attrs.edit !== 'boolean' && (typeof attrs.edit !== 'object' || Array.isArray(attrs.edit))) throw new TypeError('grid edit requires a boolean or editor options');
             if (attrs.edit != null && typeof attrs.edit === 'object') for (const [key, value] of Object.entries(attrs.edit)) requireIndependentBags(value, key);
+            if (attrs.checkStateField != null) {
+                if (attrs.check !== 'multiple') throw new TypeError('checkStateField requires a multiple check column');
+                requireIdentity(attrs.checkStateField,'checkStateField');
+            }
             if (attrs.check != null || attrs.checked != null || attrs.checkedField != null) {
                 if (!['multiple','single'].includes(attrs.check) || typeof attrs.checked !== 'string' ||
                     !attrs.checked.startsWith('^') || attrs.checked.length < 2 || attrs.checked.includes('?')) {

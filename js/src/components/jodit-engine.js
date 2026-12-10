@@ -1,3 +1,4 @@
+import {applyTextInputDefaults} from '../text-input-defaults.js';
 /** Locally bundled optional Jodit engine, initialized only by htmlEditor. */
 import {Jodit} from 'jodit';
 import createDOMPurify from 'dompurify';
@@ -47,7 +48,7 @@ export function createHtmlEditor(host) {
         const style=document.createElement('style');style.textContent=css.replaceAll(':root{',':host{')+'\n'+theme;host.shadowRoot.append(style);styles.add(host.shadowRoot);
     }
     const status=document.createElement('div');status.className='html-editor-status';status.setAttribute('role','status');
-    const textarea=document.createElement('textarea');textarea.setAttribute('aria-label','HTML content');
+    const textarea=document.createElement('textarea');applyTextInputDefaults(textarea);textarea.setAttribute('aria-label','HTML content');
     host.control.append(status,textarea);
     // Each projected document carries an inert history marker before its editable body. Its codec retains the
     // head and protected nodes when Jodit restores an older body through Undo/Redo.

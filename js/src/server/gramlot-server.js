@@ -143,7 +143,7 @@ export class GramlotServer {
 
     constructor({runtimeUrl = '/assets/gramlot.js', rpcUrl = '/gramlot/rpc', closeUrl = '/gramlot/close', uploadUrl = null,
                  rootId = 'gramlot-root', pageTtl = 1800, maxPages = 1000, collections = [], uploadsEnabled = false,
-                 cssTheme = 'gramlot-base', librarySource = 'cdn', websocketUrl = null} = {}) {
+                 cssTheme = 'gramlot-base', librarySource = 'cdn', websocketUrl = null, siteIcons} = {}) {
         if (!['cdn', 'local'].includes(librarySource)) {
             throw new TypeError(`The library source must be 'cdn' or 'local', not ${JSON.stringify(librarySource)}`);
         }
@@ -155,7 +155,7 @@ export class GramlotServer {
             !Number.isSafeInteger(maxPages) || maxPages < 1) {
             throw new TypeError('Page TTL must be finite and positive; capacity must be a positive safe integer');
         }
-        Object.assign(this, {runtimeUrl, rpcUrl, closeUrl, rootId, pageTtl, maxPages, cssTheme, librarySource, websocketUrl, uploadUrl});
+        Object.assign(this, {runtimeUrl, rpcUrl, closeUrl, rootId, pageTtl, maxPages, cssTheme, librarySource, websocketUrl, uploadUrl, siteIcons});
         this.libraries = libraries;
         this.pages = new Map();
         this.sharedStores = new Map();
@@ -261,6 +261,8 @@ export class GramlotServer {
     #pageForCall(pageId, record, owner, identity) {
         const page = new record.PageClass();
         page.application = this.application;
+        page._siteIconSettings = this._siteIconSettings;
+        page._canSaveSiteIcons = () => Boolean(this._siteIconSettings) && this.#authOutcome('admin',owner,identity) === null;
         page.pageId = pageId;
         if (record.store instanceof ChatPageStore) page.chat_files = record.store.attachments;
         Object.defineProperty(page, 'requestIdentity', {value:identity, writable:false});
@@ -512,6 +514,8 @@ export class GramlotServer {
                     rootId: this.rootId, capabilities: this.capabilities, nameSyntax,
                     ...(websocketUrl !== null ? {websocketUrl:prefixed(prefix, websocketUrl)} : {}),
                     ...(this.uploadUrl !== null ? {uploadUrl:prefixed(prefix,this.uploadUrl)} : {}),
+                    ...(this._siteIconSettings ? await this._siteIconSettings.bootstrap(this.siteIcons) :
+                        this.siteIcons === undefined ? {} : {siteIcons:this.siteIcons}),
                     ...(locale === undefined ? {} : {locale}), ...(timeZone === undefined ? {} : {timeZone})},
                 resources: {...(resources.collections ? {collections: resources.collections.map(record => ({...record,url:prefixed(prefix,record.url)}))} : {}),
                     css: resources.css.map(url => prefixed(prefix, url)),

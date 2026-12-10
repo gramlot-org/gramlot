@@ -4,7 +4,7 @@
  * to the frame, rotation 0.
  */
 import {buttonStyle} from './button-styles.js';
-import icons from '../../themes/gramlot-index/icons.json' with {type:'json'};
+import {iconSource} from '../icons.js';
 import {ImageCropSession} from './image-crop.js';
 import {ImageRectangleSelection, RECTANGLE_SELECTION_STYLE} from './image-rectangle-selection.js';
 
@@ -83,7 +83,7 @@ export class ImageCropDialog {
             button.dataset.cropHandle = mode; button.setAttribute('aria-label',caption); button.title = caption;
             const symbol = document.createElement('span');
             symbol.setAttribute('aria-hidden','true');
-            symbol.style.maskImage = 'url(' + JSON.stringify(icons[icon]) + ')';
+            symbol.style.maskImage = 'url(' + JSON.stringify(iconSource(symbol, icon)) + ')';
             button.append(symbol);
             return button;
         };

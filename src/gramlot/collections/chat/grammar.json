@@ -10,6 +10,12 @@
         "gramlot_component": {
           "command": false,
           "dataScope": false,
+          "examples": [
+            {
+              "source": "build(pane) {\n            const conversation = pane.chatMessages({height:'180px'});\n            conversation.article('Which book is next?',{data_role:'user'});\n            conversation.article('The Dispossessed',{data_role:'assistant'});\n        }",
+              "title": "Show a short conversation"
+            }
+          ],
           "parameters": {},
           "presentationDefaults": []
         },

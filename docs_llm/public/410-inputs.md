@@ -359,7 +359,7 @@ Collection: inputs. Edit the attributes of a Data node or the scalar entries of 
 **Data contract.** Set `storepath` to the Data address of a flat Bag (default `rowMode='values'`) or a node whose attributes you want to edit (`rowMode='attributes'`).
 
 
-**Interaction and events.** Each control writes to its property through a two-way binding. Adding or removing a property updates the same Data. External changes update the editor.
+**Interaction and events.** Edit a value in the Properties table. Confirm a name in the last row to add a property. A new empty row appears below. On the named row, choose a dtype from the badge and enter its value. Fields with a declared type or widget open their value editor directly. Use the remove command on the property row to delete it. Integer fields have step buttons and support the Up and Down arrow keys. Each typed control writes directly to its bound property. External changes update the editor.
 
 
 **Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.
@@ -372,6 +372,66 @@ Collection: inputs. Edit the attributes of a Data node or the scalar entries of 
 | --- | --- |
 | `storepath` | `{"dtype":"T","required":true}` |
 | `rowMode` | `{"default":"values","dtype":"T","enum":["values","attributes"]}` |
+| `fields` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
+
+Child grammar: `*`; parent grammar: `None`.
+
+<a id="gc-410-665"></a>
+<a id="gc-410-bagnodeeditor"></a>
+### `bagNodeEditor`
+
+Collection: inputs. Edit the selected Data node value and its typed attributes.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-bagnodeeditor).
+
+
+**Data contract.** Set `storepath` to a Data Bag address and bind `selectedPath` to the Tree selection relative to that Bag.
+
+
+**Interaction and events.** The value field writes to the selected node. The attributes editor writes to individual attributes. Changing or clearing selection replaces the detail.
+
+
+**Composition.** The component builds a scalar field and a multiValueEditor in attributes mode. Optional `fields` describes attribute editors.
+
+
+**Limits and lifecycle.** A missing node clears the detail. For a Bag or an unsupported scalar type, only the attributes are editable.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `storepath` | `{"dtype":"T","required":true}` |
+| `selectedPath` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `fields` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
+
+Child grammar: `*`; parent grammar: `None`.
+
+<a id="gc-410-670"></a>
+<a id="gc-410-bageditor"></a>
+### `bagEditor`
+
+Collection: inputs. Browse a Data Bag and edit its selected node below the Tree.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-bageditor).
+
+
+**Data contract.** Set `storepath` to a Data Bag address. Optionally bind `selectedPath` two ways to share the selection with the page.
+
+
+**Interaction and events.** Select a Tree row to edit it in the detail below. Expand a nested Bag to select a child. Without a binding the selection belongs to this editor.
+
+
+**Composition.** The component builds one Tree above one bagNodeEditor. Optional `fields` describes attribute editors in the detail.
+
+
+**Limits and lifecycle.** The editor addresses page Data. Tree selection paths are relative to its store.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `storepath` | `{"dtype":"T","required":true}` |
+| `selectedPath` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` |
 | `fields` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
 
 Child grammar: `*`; parent grammar: `None`.

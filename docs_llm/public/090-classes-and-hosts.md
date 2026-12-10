@@ -264,6 +264,9 @@ values: `Bag`, `BagNode`, `createDecimal` (exact Decimal). A date or time is a `
 and runtime export the same names: one page module loads in both. A Python page imports `decimal.Decimal`,
 `datetime`, `genro_bag.Bag` ([Data binding](097-data-binding.md#gc-095-045)).
 
+Press **Ctrl+Shift+D** or **Ctrl+Shift+I** to open the focused page's Inspector, including
+from a field or the Visual Editor canvas. Both shortcuts use Control on macOS too.
+
 `gramlot.dev.openInspector()` opens the inspector on the calling page: it imports
 `@gramlot/gramlot/tools/inspector` at the first call (not in the runtime bundle), adds one
 `gramlot-tools-inspector`, sets its `gramlot`, returns it. The Python server serves the file at

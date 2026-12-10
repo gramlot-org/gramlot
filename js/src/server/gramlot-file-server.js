@@ -7,6 +7,7 @@
 import {readdir, realpath, stat} from 'node:fs/promises';
 import {basename, dirname, extname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {SiteIconSettings} from './site-icon-settings.js';
 import {gramlotDev} from './assets.js';
 import {fileBelow, inside, realFile} from './files.js';
 import {Page, PageStore} from './page.js';
@@ -46,8 +47,9 @@ export const REQUIRES_URL = '/gramlot/requires';
  * the one of GramlotServer); the adapter adds the HTTP part (methods, media types, headers).
  */
 export class GramlotFileServer extends GramlotServer {
-    constructor(pagesDir, {reload = null, ...options} = {}) {
+    constructor(pagesDir, {reload = null, siteIconDirectory, ...options} = {}) {
         super(options);
+        if (siteIconDirectory != null) this._siteIconSettings = new SiteIconSettings(siteIconDirectory);
         this._pagesDir = resolve(pagesDir);
         this.reload = reload ?? gramlotDev() !== null;
         // The classes that declare a required file outside the pages folder, by class name. Python

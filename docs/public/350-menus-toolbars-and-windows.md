@@ -501,6 +501,75 @@ For zoom, bind the magnifier's caption to the percentage (for example, `caption=
 
 ## 055 · Choose a shared SVG by the action
 
+Hosted pages use Phosphor for the 125 base Gramlot icon names. Write `bar.menuline(caption="Save", icon="save")` to use the Phosphor floppy disk. Use `align-left` for text alignment. Gramlot maps it to Phosphor’s `text-align-left`. Keep using the Gramlot name in bindings and commands.
+
+The host serves the drawings with the installed themes, including on mounted pages and in frames. Under that theme root, `gramlot-index/phosphor/save.svg` is Regular and `gramlot-index/phosphor/save-fill.svg` is Fill. A page may pass an explicit image URL when it needs a fixed drawing or register its own name with `addIcon`. Use the page's actual theme root for those URLs. The mapping to upstream names is distributed in `gramlot-index/phosphor/names.json`, with the Phosphor MIT license beside it. To refresh the shipped drawings from the repository, run `python scripts/prepare_phosphor_icons.py phosphor-icons-core-2.1.1.tgz` with the official npm archive. The script verifies its checksum before generating the SVG files.
+
+### Base, sector and custom icons
+
+Every hosted page can use any of the 125 base names. The Icons tab groups them by task under **base**. Each name has one primary group and subgroup. Sector branches can display the same drawing again. For example, `truck` belongs to `base>business>shipping` and also appears under transport and logistics. Choose `confirm` for the action and `success` for its outcome, `users` for people and `group` for a shared folder.
+
+A site can enable whole sets (`transport`, `sport`, `logistics`, `commerce`, `health`), pick individual names, and supply local artwork. Configure the server serving its pages once. A mounted application with its own server takes its own selection. Here a club uses all sport icons, the bus drawing and its crest. The bus keeps its public name and a page can use `root.button("Team bus", icon="bus")`.
+
+```python
+from gramlot.server import GramlotFileServer
+
+site_icons = {
+    "sets": ["sport"],
+    "names": ["bus"],
+    "assets": {"club-crest": "assets/club-crest.svg"},
+}
+server = GramlotFileServer(pages_dir, site_icons=site_icons)
+```
+
+JavaScript uses the same object with the option `siteIcons`. Serve the crest at the indicated asset URL. A relative site asset is resolved from the application mount on every page. Sector previews in the Catalog remain browsable before a site enables them. A name already supplied by the base or selected for the site cannot be redefined. Page-specific artwork still uses `Page.addIcon`.
+
+In Catalog → Icons, **Nel sito** edits a draft initialized from the current site. Base drawings have a locked check everywhere they appear. Select an optional drawing or check a sector to include all its optional drawings. A partial selection shows a mixed checkbox. Removing one member of a whole sector keeps its other members as individual names. The custom branch and its count follow the draft. The assets branch lets you include registered artwork. **Copia site_icons** copies a Python assignment containing the sets, individual names and original asset URLs. Each Catalog instance owns its draft.
+
+To enable shared editing, configure the same private `site_icon_directory` on all file-server mounts of the site (`siteIconDirectory` in JavaScript). **Salva set del sito** saves the checked optional names, sectors and asset URLs there. New pages read that selection before rendering. Configure different directories for independent sites. The Gallery accepts an explicit `GRAMLOT_SITE_ICON_DIRECTORY` and defaults to `$XDG_STATE_HOME/gramlot/newgallery/icons` (or `~/.local/state/gramlot/newgallery/icons`).
+
+Use the **Size (px)** slider in the Icons toolbar to set one size for every preview state (16–48 px). In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` and `--gramlot-icon-box-radius`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
+
+#### Complete base inventory
+
+| Group | Subgroup | Gramlot names |
+| --- | --- | --- |
+| navigation | destinations | `applications`, `arrow-up-right`, `home`, `navigation` |
+| navigation | paging | `first`, `last`, `next`, `previous` |
+| navigation | disclosure | `caret-down`, `caret-up` |
+| navigation | shortcuts | `bookmark`, `favorite`, `pin` |
+| workspace | panels | `panel-bottom`, `panel-left`, `panel-right`, `panel-top` |
+| workspace | windows | `collapse`, `detach`, `expand` |
+| workspace | layout | `columns`, `layers` |
+| workspace | zoom | `zoom-in`, `zoom-out` |
+| files | documents | `archive`, `attachment`, `document`, `new`, `open`, `print`, `save` |
+| files | folders | `folder`, `folder-new`, `group` |
+| files | transfer | `download`, `export`, `import`, `upload` |
+| edit | clipboard | `copy`, `cut`, `duplicate`, `paste`, `select-all` |
+| edit | history | `history`, `redo`, `undo` |
+| edit | align | `align-center`, `align-justify`, `align-left`, `align-right` |
+| edit | paragraph | `horizontal-rule`, `indent`, `list-bulleted`, `list-numbered`, `outdent`, `paragraph` |
+| edit | type | `bold`, `italic`, `strikethrough`, `text`, `underline` |
+| edit | links | `link`, `unlink` |
+| data | views | `chart`, `database`, `list`, `table`, `tree` |
+| data | query | `filter`, `filter-clear`, `refresh`, `search`, `sort-ascending`, `sort-descending`, `tag` |
+| communication | contacts | `email`, `location`, `phone` |
+| communication | messages | `chat`, `send`, `share` |
+| communication | notifications | `notification`, `notification-off` |
+| access | people | `user`, `user-add`, `users` |
+| access | session | `login`, `logout` |
+| access | permissions | `key`, `lock`, `unlock` |
+| business | payments | `bank`, `credit-card`, `receipt` |
+| business | shipping | `package`, `truck` |
+| business | schedule | `calendar`, `clock` |
+| media | graphics | `circle`, `crop`, `cursor`, `eraser`, `image`, `palette`, `rotate-right` |
+| media | playback | `pause`, `play`, `stop` |
+| system | actions | `cancel`, `confirm`, `delete`, `edit`, `more` |
+| system | feedback | `error`, `info`, `loading`, `success`, `warning` |
+| system | visibility | `eye`, `eye-off` |
+| system | reference | `book`, `help` |
+| system | tools | `code`, `inspector`, `settings` |
+
 Use the open-book icon `book` for Documentation. The four pane-position icons are `panel-top`, `panel-bottom`, `panel-left` and `panel-right`. Reuse the same SVG keys on field or page actions. Hosts serving the shared themes expose each SVG at `/themes/gramlot-index/icons/<key>.svg`. <a href="../../gramlot-themes-and-icons.zip">Download the themes, icons and authoring skill</a>.
 
 

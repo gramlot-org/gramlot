@@ -82,7 +82,13 @@ EditorControl.parameters = {
     live:{dtype:'B', default:true, binding:'read'}
 };
 const toggle = {dtype:'B', default:true, binding:'read'};
-export const CodeMirror = defineComponent({name:'codeMirror', tag:'gramlot-code-mirror', base:EditorControl, sourceContext:true, mixins:[Labelbox,FieldState],
+export const CodeMirror = defineComponent({examples:[{
+        title: "Edit a JSON document",
+        build(pane) {
+            pane.codeMirror({value:'^.text',default:'{"title":"Reading list"}',language:'json',height:'140px',lbl:'Document'});
+        }
+    }],
+    name:'codeMirror', tag:'gramlot-code-mirror', base:EditorControl, sourceContext:true, mixins:[Labelbox,FieldState],
     parameters:{value:{dtype:'T', default:'', binding:'twoWay'}, language:{dtype:'T', default:'text', binding:'read', enum:languages},
         lineNumbers:toggle, lineWrapping:toggle, indentUnit:{dtype:'L',default:4,binding:'read'},
         fontSize:{dtype:'L',default:14,binding:'read'}, fontFamily:{dtype:'T',default:'monospace',binding:'read'},

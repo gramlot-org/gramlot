@@ -22,6 +22,14 @@ const COPY_FEEDBACK_DURATION = 1600;
 
 
 export const Formlet = defineComponent({
+    examples:[{
+        title: "Lay out a two-field form",
+        build(pane) {
+            const form = pane.formlet({columns:2});
+            form.textbox({lbl:'Title',value:'^.title'});
+            form.numberTextBox({lbl:'Copies',value:'^.copies',default:1});
+        }
+    }],
     name: 'formlet', tag: 'gramlot-formlet', base: Container, subTags: '*', presentationDefaults: ['lbl_', 'box_'],
     parameters: {
         columns: {dtype: ['L', 'T'], default: 1, binding: 'read'},
@@ -56,6 +64,13 @@ export const Formlet = defineComponent({
 });
 
 export const GroupBox = defineComponent({
+    examples:[{
+        title: "Group a contact field",
+        build(pane) {
+            const contact = pane.groupBox({lbl:'Contact',datapath:'.contact'});
+            contact.textbox({lbl:'Email',value:'^.email'});
+        }
+    }],
     name: 'groupBox', tag: 'gramlot-group-box', base: Container, subTags: '*', dataScope: true, mixins: [Labelbox],
     parameters: {
         copy: {dtype: 'B', default: false, binding: 'read'},

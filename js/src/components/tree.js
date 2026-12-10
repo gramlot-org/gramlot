@@ -1,4 +1,4 @@
-import {iconSource} from '../icons.js';
+import {iconSource,renderIcon} from '../icons.js';
 /** Bag hierarchy, lazy branch expansion, captions and path selection. */
 import {Bag} from '@genrojs/bag';
 import createDOMPurify from 'dompurify';
@@ -13,6 +13,17 @@ function setBadgeColor(badge, color) {
 }
 
 export const RowActions = defineComponent({
+    examples:[{
+        title: "Run an action on a topic",
+        build(pane) {
+            pane.dataSetter({destination_path:'.topics.Science.Astronomy',value:'Stars and galaxies'});
+            pane.dataSetter({destination_path:'.topics.History',value:'Archives'});
+            const tree = pane.tree({storepath:'.topics',selectedPath:'^.selected',height:'12rem'});
+            tree.rowActions({position:'end'}).button({icon:'confirm',aria_label:'Mark for review',action:"this.SET('.status', 'Marked for review')"});
+            pane.p('^.selected');
+            pane.p('^.status');
+        }
+    }],
     name: 'rowActions', tag: 'gramlot-row-actions', base: Container,
     subTags: 'button,dropDownButton', sourceContext: true, parameters: {
         position: {dtype: 'T', default: 'end'},
@@ -59,6 +70,15 @@ export const RowActions = defineComponent({
 });
 
 export const Tree = defineComponent({
+    examples:[{
+        title: "Select a topic",
+        build(pane) {
+            pane.dataSetter({destination_path:'.topics.Science.Astronomy',value:'Stars and galaxies'});
+            pane.dataSetter({destination_path:'.topics.History',value:'Archives'});
+            pane.tree({storepath:'.topics',selectedPath:'^.selected',height:'12rem'});
+            pane.p('^.selected');
+        }
+    }],
     name: 'tree', tag: 'gramlot-tree', base: Container, subTags: 'rowActions[:1]', sourceContext: true, dragSource: true,
     parameters: {
         storepath: {dtype: 'T'},
@@ -142,6 +162,7 @@ export const Tree = defineComponent({
                 .control-box{overflow:auto;padding:4px;min-height:32px}
                 ul{list-style:none;margin:0;padding:0} ul ul{padding-inline-start:20px}
                 .row{display:flex;align-items:center;line-height:min(1.5em,var(--gramlot-tree-row-height,28px));min-height:max(var(--gramlot-tree-row-height,28px),var(--gramlot-touch-target,0px));gap:3px;border-radius:var(--gramlot-comp-tree-shape,4px);cursor:default}
+                .row:not(.value-row),.row:not(.value-row) :is(.caption,.caption *,.badge,.icon,.expander,.spacer){-webkit-user-select:none;user-select:none}
                 .row:hover{background:var(--gramlot-tree-hover-background,color-mix(in srgb,currentColor calc(100% * var(--md-sys-state-hover-state-layer-opacity,.08)),transparent))}
                 .canBeDropped{outline:2px solid var(--md-sys-color-primary,Highlight);outline-offset:-2px}
                 .cannotBeDropped{outline:2px dashed currentColor;outline-offset:-2px}.draggedItem{opacity:.75}
@@ -168,6 +189,7 @@ export const Tree = defineComponent({
                     color:var(--gramlot-tree-badge-color,var(--md-comp-badge-large-label-text-color,var(--md-sys-color-on-error,HighlightText)))}
                 .icon{width:var(--gramlot-icon-size,16px);height:var(--gramlot-icon-size,16px);flex:none;background:var(--gramlot-icon-color,currentColor);opacity:var(--gramlot-icon-opacity,1);mask:center/contain no-repeat;
                     mask-image:url("${iconSource(this, 'document')}")}
+                .icon:has(img){background:transparent;opacity:1}
                 .branch-icon{mask-image:url("${iconSource(this, 'folder')}")}
                 .opened-icon{mask-image:url("${iconSource(this, 'open')}")}
                 .loading>.row{color:var(--gramlot-text-secondary,GrayText)}.error>.row .caption{text-decoration:underline dotted}
@@ -513,8 +535,19 @@ export const Tree = defineComponent({
                             : [branch ? 'branch-icon' : 'leaf-icon', ...(branch ? [opened ? 'opened-icon' : 'closed-icon'] : [])];
                         icon.className = ['icon', ...iconClasses].join(' ');
                         icon.setAttribute('part', ['icon', ...iconClasses].join(' '));
-                        const asset = iconSource(this, node.attr.icon ?? this.parameters.icon);
+                        const name = node.attr.icon ?? this.parameters.icon;
+                        const asset = iconSource(this, name);
                         icon.style.maskImage = asset ? 'url(' + JSON.stringify(asset) + ')' : '';
+                        if (name || !customIcon) {
+                            renderIcon(this, icon, name ?? (branch ? opened ? 'open' : 'folder' : 'document'));
+                            icon.style.mask = 'none';
+                            icon.style.setProperty('--gramlot-toolbar-icon-size','16px');
+                            icon.style.setProperty('--gramlot-icon-default-color','currentColor');
+                            icon.style.setProperty('--gramlot-icon-original','hidden');
+                        } else {
+                            icon.replaceChildren();
+                            icon.removeAttribute('style');
+                        }
                         icon.hidden = !asset && customIcon && iconClasses.length === 0;
                         if (check) {
                             const value = checks.get(path);

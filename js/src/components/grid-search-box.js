@@ -1,3 +1,4 @@
+import {applyTextInputDefaults} from '../text-input-defaults.js';
 import {defineComponent} from './registry.js';
 import {Labelbox} from './labelbox.js';
 import {Container} from './container.js';
@@ -8,6 +9,18 @@ import {gridSearchStyles, gridSearchLabelStyle} from './grid-search-styles.js';
 
 /** FrameGrid's search slot. The collection view owns the accepted filter. */
 export const SearchBox = defineComponent({
+    examples:[{
+        title: "Filter inventory rows",
+        build(pane) {
+            for (const [key,title,count] of [['a','Postcards',12],['b','Letters',7]]) {
+                pane.dataSetter({destination_path:'.rows.'+key+'.title',value:title});
+                pane.dataSetter({destination_path:'.rows.'+key+'.count',value:count});
+            }
+            const frame = pane.frameGrid({storepath:'.rows',rowMode:'values',height:'180px'});
+            frame.toolbar.menuline({group:true}).searchBox({searchOn:'Item:title'});
+            frame.grid.struct().column({field:'title',name:'Item'});
+        }
+    }],
     name:'searchBox', tag:'gramlot-search-box', base:Container, sourceContext:true, mixins:[Labelbox],
     parameters:{lbl_position:{dtype:'T',default:'L',binding:'read'},searchLiteral:{dtype:'B',default:false,binding:'read'},searchHelp:{dtype:'B',default:false,binding:'read'},searchOn:{dtype:['B','T'], default:true, binding:'read'},
         searchTime:{dtype:'R', nullable:true, default:null, binding:'write'}},
@@ -20,7 +33,7 @@ export const SearchBox = defineComponent({
             const style = doc.createElement('style');
             style.textContent = gridSearchStyles;
             const {lens, clear} = searchControls(doc,'Clear filter');
-            this.#input = doc.createElement('input'); this.#input.type = 'text'; this.#input.setAttribute('role','searchbox'); this.#input.setAttribute('aria-label','Filter rows');
+            this.#input = doc.createElement('input'); this.#input.type = 'text'; applyTextInputDefaults(this.#input); this.#input.setAttribute('role','searchbox'); this.#input.setAttribute('aria-label','Filter rows');
             this.#input.setAttribute('aria-describedby','search-error');
             this.#input.placeholder = ' ';
             this.#error = doc.createElement('span'); this.#error.id = 'search-error'; this.#error.className = 'error'; this.#error.setAttribute('role','alert');

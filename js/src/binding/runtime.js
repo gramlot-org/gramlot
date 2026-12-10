@@ -185,7 +185,7 @@ export class BindingRuntime {
         const view = new BagCollectionView(store);
         if (previous) {
             previous.disconnect();
-            view.sort(previous.sortedBy);
+            view.copySortFrom(previous);
             view.copyFiltersFrom(previous);
         }
         node._internal.gridCollectionView = view;

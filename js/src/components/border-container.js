@@ -75,6 +75,14 @@ function applyAttributes(element, attrs, previous) {
 }
 
 export const ContentPane = defineComponent({
+    examples:[{
+        title: "Divide a workspace into regions",
+        build(pane) {
+            const layout = pane.borderContainer({height:'10rem'});
+            layout.contentPane({region:'left', width:'30%',splitter:true}).div('Topics');
+            layout.contentPane({region:'center'}).div('Selected topic');
+        }
+    }],
     name: 'contentPane', tag: 'gramlot-content-pane', base: Container, subTags: '*',
     implementation: Base => class extends Base {
         constructor() {
@@ -104,6 +112,14 @@ export const ContentPane = defineComponent({
 });
 
 export const BorderContainer = defineComponent({
+    examples:[{
+        title: "Divide a workspace into regions",
+        build(pane) {
+            const layout = pane.borderContainer({height:'10rem'});
+            layout.contentPane({region:'left', width:'30%',splitter:true}).div('Topics');
+            layout.contentPane({region:'center'}).div('Selected topic');
+        }
+    }],
     name: 'borderContainer', tag: 'gramlot-border-container', base: Container, subTags: '*',
     childParameters: {detachable:{dtype:'B',default:false}, title:{dtype:'T',default:''}, region: {required: true, enum: REGIONS, unique: true}, width: {}, height: {}, drawer_onclick: {inline: ['evt', 'show']}},
     parameters: {
@@ -555,6 +571,14 @@ export const BorderContainer = defineComponent({
 
 /** Five-region command frame; the existing border engine owns layout. */
 export const FramePane = defineComponent({
+    examples:[{
+        title: "Arrange a heading and body",
+        build(pane) {
+            const frame = pane.framePane({height:'9rem'});
+            frame.top.div('Reading list');
+            frame.center.div('The Left Hand of Darkness');
+        }
+    }],
     name: 'framePane', tag: 'gramlot-frame-pane', base: BorderContainer.base,
     parameters: {...BorderContainer.parameters, ...toolbarIconParameters},
     childParameters: {...BorderContainer.childParameters, region:{required:true, enum:REGIONS, binding:'read'}},

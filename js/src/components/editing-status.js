@@ -7,6 +7,14 @@ import {editingStatusStyles} from './editing-status-styles.js';
 
 /** Presentation of the nearest shared session. Registers and validation stay in EditingSession. */
 export const EditingStatus = defineComponent({
+    examples:[{
+        title: "Track changes to a title",
+        build(pane) {
+            const form = pane.div({form:true, datapath:'.record'});
+            form.textbox({value:'^.title', default:'Reading list', lbl:'Title', validate_notnull:true});
+            form.editingStatus();
+        }
+    }],
     name:'editingStatus', tag:'gramlot-editing-status', base:Container, sourceContext:true,
     parameters:{},
     implementation:Base => class extends Base {

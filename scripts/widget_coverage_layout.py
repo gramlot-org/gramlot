@@ -292,18 +292,15 @@ COVERAGE = {
         'Covers hierarchy, labels, callbacks, internal drag and checking. The tests also inspect resolver errors, live Source stores and favorites.',
     ),
     'gramlotCatalog': _record(
-        'Give each catalog its own datapath. selectedPage selects components or resources. Each tab '
-        'owns a searchText, a store Bag and a two-way selectedPath relative to that Bag.',
-        'The toolbar selects one root (Gramlot, HTML or SVG). Search text persists across roots. '
+        'Give each catalog its own datapath. selectedPage selects html, svg, gramlot or icons. The component tree owns components.searchText and components.selectedPath.',
+        'Select HTML, SVG or Gramlot directly in the tab strip. Search text persists across roots. '
         'The active root determines components.store and is reported in components.root. '
         'Expand a collection or search across unopened branches. Changing the selection through Data '
         'also displays the corresponding detail. A variant selector updates the existing live sample and '
         'the snippet. Default removes the variant override. Variants share one tree entry. '
         'Set draggable=True to offer component tags to a drop target.',
-        'The two tabs compose standard trees, search fields and detail panels. Component names come from '
-        'the active page and its HTML and SVG grammars. Resource names come from the theme and icon inventories.',
-        'Only curated, self-contained fragments run live. Selecting another tag never executes its code. '
-        'Appearance previews use a sandboxed frame and leave the host theme intact.',
+        'Reference groups description, preview, properties and CSS variables into independent disclosures. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 125 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.',
+        'The Examples tab before Test runs the selected descriptor recipe in its own Data scope and shows its JavaScript source. Each standard Gramlot name has a Phosphor Regular and a Phosphor Fill preview. Page-registered images appear in the Original column. Preview controls apply inside this icon grid.',
         (_JS + 'gramlot-catalog.js',), ('gramlot-catalog',), (),
         'Use root.gramlotCatalog(datapath="catalog", height="420px"). Read catalog.components.selectedPath.',
     ),

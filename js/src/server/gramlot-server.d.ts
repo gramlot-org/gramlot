@@ -63,6 +63,7 @@ import type {PageStore} from './page-store.js';
 
 /** The options of a `GramlotServer`. */
 export interface GramlotServerOptions {
+    siteIcons?: import('../gramlot.js').SiteIcons;
     /** URL of the runtime bundle. */
     runtimeUrl?: string;
     /** URL of the request envelopes. */
