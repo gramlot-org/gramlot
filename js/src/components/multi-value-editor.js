@@ -100,7 +100,7 @@ export function editorLogic(binding) {
         }
         remove(node) { host(node).removeProperty(node.getAttr('propertyName')); }
     }
-    binding.logicRegistry.register(Logic,{group,resource:'gramlot:inputs'});
+    binding.logicRegistry.register(Logic,{group,resource:'gramlot:systools'});
     groups.set(binding,group);
     return group;
 }

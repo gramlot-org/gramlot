@@ -49,6 +49,7 @@ import * as popup from './components/popup.js';
 import * as validation from './components/validation.js';
 import * as inputs from './components/inputs.js';
 import * as layout from './components/layout.js';
+import * as systools from './components/systools.js';
 import * as catalog from './components/catalog.js';
 import * as tree from './components/tree.js';
 import * as grid from './components/grid.js';
@@ -100,6 +101,7 @@ export const sharedModules = Object.freeze({
     './components/inputs.js': inputs,
     './components/layout.js': layout,
     './components/tree.js': tree,
+    './components/systools.js': systools,
     './components/catalog.js': catalog,
     './components/grid.js': grid,
     './components/editors.js': editors,

@@ -6,7 +6,7 @@ from gramlot.collections.catalog import mygramlot
 
 
 def test_catalog_is_a_prepared_component_with_its_own_scope():
-    assert {item.name for item in mygramlot.dependencies} == {"layout", "tree", "grid", "inputs"}
+    assert {item.name for item in mygramlot.dependencies} == {"layout", "tree", "grid", "inputs", "systools"}
     builder = GramlotBuilder(collections=[
         json.loads(item.resource(item.grammar).read_text())
         for item in (*mygramlot.dependencies, mygramlot)

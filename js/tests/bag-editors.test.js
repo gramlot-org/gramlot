@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {Bag, Gramlot, GramlotBuilder} from '../src/index.js';
 import tree from '../src/components/tree.js';
+import systools from '../src/components/systools.js';
 import inputs from '../src/components/inputs.js';
 import {layoutWindow} from './helpers/layout-window.js';
 
@@ -15,9 +16,9 @@ async function fixture(t, author) {
     window.HTMLElement.prototype.showPopover = function () {};
     window.HTMLElement.prototype.hidePopover = function () {};
     window.HTMLElement.prototype.scrollIntoView = function () {};
-    const app = new Gramlot({document:window.document, transport:false, collections:[tree,inputs], locale:'it-IT'});
+    const app = new Gramlot({document:window.document, transport:false, collections:[tree,inputs,systools], locale:'it-IT'});
     t.after(() => {app.dispose(); window.close();});
-    const builder = new GramlotBuilder(null, {collections:[tree,inputs]});
+    const builder = new GramlotBuilder(null, {collections:[tree,inputs,systools]});
     author(builder.root, app.data);
     app.src.startSource(builder.toTytx());
     await settle();

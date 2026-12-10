@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {collectionBuildId, verifyCollectionArtifact} from '../src/index.js';
 
 async function artifact() {
-    const root = new URL('../dist/components/inputs/', import.meta.url);
+    const root = new URL('../dist/components/systools/', import.meta.url);
     const files = new Map();
     const assetsRoot = new URL('assets/', root);
     for (const path of ['grammar.json', 'commands.json']) files.set(path, await readFile(new URL(path, root)));
@@ -18,8 +18,8 @@ async function artifact() {
     // Verify bytes without executing the collection's browser import-map dependencies.
     const wrapper = files.get('assets/index.js').toString();
     const buildId = /export const buildId = "(sha256:[a-f0-9]{64})";/.exec(wrapper)[1];
-    return {files, metadata:{name:'inputs',grammar:'grammar.json',commands:'commands.json',module:'assets/index.js',
-        css:['assets/styles/0.css'],dependencies:['tree'],files:[...files.keys()],buildId}};
+    return {files, metadata:{name:'systools',grammar:'grammar.json',commands:'commands.json',module:'assets/index.js',
+        css:['assets/styles/0.css'],dependencies:['layout','tree','inputs','grid'],files:[...files.keys()],buildId}};
 }
 test('shared API verifies the same prepared artifact as Python and the generator', async () => {
     const {files, metadata} = await artifact();

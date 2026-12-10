@@ -1,8 +1,8 @@
-"""Property editors use the same prepared inputs grammar in Python and JavaScript."""
+"""Property editors use the same prepared systools grammar in Python and JavaScript."""
 import json
 
 from gramlot import GramlotBuilder
-from gramlot.collections.inputs import mygramlot
+from gramlot.collections.systools import mygramlot
 
 
 def test_property_editors_share_an_address_scope_without_sharing_their_mode():

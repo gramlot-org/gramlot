@@ -1,0 +1,479 @@
+{
+  "document_format": {
+    "name": "builder_grammar",
+    "version": "1.1"
+  },
+  "grammar": {
+    "name": "systools",
+    "version": null,
+    "title": "systools",
+    "description": null
+  },
+  "abstracts": {},
+  "elements": {
+    "multiValueEditor": {
+      "doc": "Edit scalar values of a flat Bag or attributes of a Data node.",
+      "sub_tags": "*",
+      "parent_tags": null,
+      "inherits_from": null,
+      "ns": null,
+      "node_label": null,
+      "collection_key": null,
+      "attributes": {
+        "parameters": [
+          {
+            "name": "storepath",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": false
+          },
+          {
+            "name": "rowMode",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": "values"
+          },
+          {
+            "name": "fields",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "attr",
+            "kind": "var_keyword",
+            "role": "attribute",
+            "annotation": {
+              "kind": "any"
+            },
+            "has_default": false
+          }
+        ],
+        "accepts_var_keyword": true,
+        "accepts_var_positional": false
+      },
+      "_meta": {
+        "render_tag": "gramlot-multi-value-editor",
+        "gramlot_component": {
+          "parameters": {
+            "storepath": {
+              "dtype": "T",
+              "required": true
+            },
+            "rowMode": {
+              "dtype": "T",
+              "default": "values",
+              "enum": [
+                "values",
+                "attributes"
+              ]
+            },
+            "fields": {
+              "dtype": "X",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            }
+          },
+          "examples": [
+            {
+              "title": "Edit button attributes",
+              "source": "build(pane) {\n                pane.button('Add a book', {\n                    title: '^.button?title', default_title: 'Add to the reading list',\n                    disabled: '^.button?disabled', default_disabled: false\n                });\n                pane.multiValueEditor({storepath: '.button', rowMode: 'attributes'});\n            }"
+            },
+            {
+              "title": "Edit counter values",
+              "source": "build(pane) {\n                pane.numberTextBox({lbl: 'Count', value: '^.counter.count', default: 12});\n                pane.multiValueEditor({storepath: '.counter'});\n            }"
+            }
+          ],
+          "presentationDefaults": [],
+          "dataScope": false,
+          "command": false,
+          "sourceContext": true
+        }
+      }
+    },
+    "bagNodeEditor": {
+      "doc": "Edit the value and attributes of the selected Data Bag node.",
+      "sub_tags": "*",
+      "parent_tags": null,
+      "inherits_from": null,
+      "ns": null,
+      "node_label": null,
+      "collection_key": null,
+      "attributes": {
+        "parameters": [
+          {
+            "name": "storepath",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": false
+          },
+          {
+            "name": "selectedPath",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "fields",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "attr",
+            "kind": "var_keyword",
+            "role": "attribute",
+            "annotation": {
+              "kind": "any"
+            },
+            "has_default": false
+          }
+        ],
+        "accepts_var_keyword": true,
+        "accepts_var_positional": false
+      },
+      "_meta": {
+        "render_tag": "gramlot-bag-node-editor",
+        "gramlot_component": {
+          "parameters": {
+            "storepath": {
+              "dtype": "T",
+              "required": true
+            },
+            "selectedPath": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "fields": {
+              "dtype": "X",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            }
+          },
+          "examples": [
+            {
+              "title": "Edit the selected record field",
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.record.title',value:'Notebook',unit:'text'});\n            pane.dataSetter({destination_path:'.record.quantity',value:3,unit:'pieces'});\n            pane.tree({storepath:'.record',selectedPath:'^.selection',default_selectedPath:'title'});\n            pane.bagNodeEditor({storepath:'.record',selectedPath:'^.selection'});\n        }"
+            }
+          ],
+          "presentationDefaults": [],
+          "dataScope": false,
+          "command": false,
+          "sourceContext": true
+        }
+      }
+    },
+    "bagEditor": {
+      "doc": "Browse a Data Bag in a Tree and edit the selected node beneath it.",
+      "sub_tags": "*",
+      "parent_tags": null,
+      "inherits_from": null,
+      "ns": null,
+      "node_label": null,
+      "collection_key": null,
+      "attributes": {
+        "parameters": [
+          {
+            "name": "storepath",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": false
+          },
+          {
+            "name": "selectedPath",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "fields",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "attr",
+            "kind": "var_keyword",
+            "role": "attribute",
+            "annotation": {
+              "kind": "any"
+            },
+            "has_default": false
+          }
+        ],
+        "accepts_var_keyword": true,
+        "accepts_var_positional": false
+      },
+      "_meta": {
+        "render_tag": "gramlot-bag-editor",
+        "gramlot_component": {
+          "parameters": {
+            "storepath": {
+              "dtype": "T",
+              "required": true
+            },
+            "selectedPath": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "twoWay"
+            },
+            "fields": {
+              "dtype": "X",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            }
+          },
+          "examples": [
+            {
+              "title": "Browse and edit a notebook",
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.record.title',value:'Notebook',language:'English'});\n            pane.dataSetter({destination_path:'.record.stock.quantity',value:3,unit:'pieces'});\n            pane.bagEditor({storepath:'.record',selectedPath:'^.selection',default_selectedPath:'title'});\n        }"
+            }
+          ],
+          "presentationDefaults": [],
+          "dataScope": false,
+          "command": false,
+          "sourceContext": true
+        }
+      }
+    },
+    "cssVariableEditor": {
+      "doc": "Browse and edit theme CSS variables in a searchable hierarchical Grid. Omit variables to show all or supply a list of CSS property names.",
+      "sub_tags": "*",
+      "parent_tags": null,
+      "inherits_from": null,
+      "ns": null,
+      "node_label": null,
+      "collection_key": null,
+      "attributes": {
+        "parameters": [
+          {
+            "name": "variables",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "generic",
+                  "origin": {
+                    "kind": "type",
+                    "module": "builtins",
+                    "name": "list"
+                  },
+                  "arguments": [
+                    {
+                      "kind": "dtype",
+                      "dtype": "T"
+                    }
+                  ]
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "attr",
+            "kind": "var_keyword",
+            "role": "attribute",
+            "annotation": {
+              "kind": "any"
+            },
+            "has_default": false
+          }
+        ],
+        "accepts_var_keyword": true,
+        "accepts_var_positional": false
+      },
+      "_meta": {
+        "render_tag": "gramlot-css-variable-editor",
+        "gramlot_component": {
+          "parameters": {
+            "variables": {
+              "annotation": {
+                "kind": "generic",
+                "origin": {
+                  "kind": "type",
+                  "module": "builtins",
+                  "name": "list"
+                },
+                "arguments": [
+                  {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  }
+                ]
+              },
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            }
+          },
+          "examples": [
+            {
+              "title": "Edit the border width",
+              "source": "build(pane) { pane.cssVariableEditor({variables:['--gramlot-border-width'], height:'14rem'}); }"
+            }
+          ],
+          "presentationDefaults": [],
+          "dataScope": false,
+          "command": false,
+          "sourceContext": true
+        }
+      }
+    }
+  }
+}
