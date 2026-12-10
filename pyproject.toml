@@ -40,6 +40,7 @@ artifacts = [
 include = [
     "/src/gramlot/**/*.py",
     "/src/gramlot/page/index_icons.json",
+    "/src/gramlot/page/base_icon_names.json",
     "/src/gramlot/page/*.js",
     "/src/gramlot/page/*.css",
     "/src/gramlot/py.typed",
