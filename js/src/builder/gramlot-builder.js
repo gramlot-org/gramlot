@@ -120,6 +120,24 @@ function excludedAttribute(attrs) {
         || EXCLUDED_ATTRIBUTE_PREFIXES.some(prefix => name.startsWith(prefix)));
 }
 
+/** Remove the `<slot>_<parameter>` attributes of each named slot; return them by slot name. */
+function menuSlotParameters(slots, attributes) {
+    if (typeof slots !== 'string') throw new TypeError('menu slots must be a string');
+    const parameters = {};
+    for (const entry of slots.split(',')) {
+        const name = entry.trim();
+        if (Object.hasOwn(parameters, name) || !/^[A-Za-z][A-Za-z0-9]*$/.test(name)) continue;
+        const prefix = `${name}_`;
+        parameters[name] = {};
+        for (const key of Object.keys(attributes)) {
+            if (!key.startsWith(prefix)) continue;
+            parameters[name][key.slice(prefix.length)] = attributes[key];
+            delete attributes[key];
+        }
+    }
+    return parameters;
+}
+
 /** Gramlot vocabulary and inert authoring on the shared builder grammar. */
 export class GramlotBuilder extends HtmlBuilder {
     static _name = 'gramlot';
@@ -366,25 +384,26 @@ export class GramlotBuilder extends HtmlBuilder {
     /** Builder's element call from the Proxy on a Source Bag. */
     bagCall(bag, tag, value, attrs) {
         tag = this.#authoredTag(tag);
-        const [content, attributes, slots] = this.menuArguments(tag, value, attrs);
+        const [content, attributes, slots, slotParameters] = this.menuArguments(tag, value, attrs);
         const child = super.bagCall(bag, tag, content, attributes);
-        if (slots != null) this.#menuSlots(this.wrapSource(child), slots);
+        if (slots != null) this.#menuSlots(this.wrapSource(child), slots, slotParameters);
         return child;
     }
 
     /** Builder's element call from the Proxy on a Source node. */
     commandOnNode(node, tag, value, attrs) {
         tag = this.#authoredTag(tag);
-        const [content, attributes, slots] = this.menuArguments(tag, value, attrs);
+        const [content, attributes, slots, slotParameters] = this.menuArguments(tag, value, attrs);
         const child = super.commandOnNode(node, tag, content, attributes);
-        if (slots != null) this.#menuSlots(this.wrapSource(child), slots);
+        if (slots != null) this.#menuSlots(this.wrapSource(child), slots, slotParameters);
         return child;
     }
 
     menuArguments(tag, value, attrs = {}) {
         if (tag === 'menu') {
             const {slots, ...attributes} = attrs;
-            return [value ?? new GramlotBuilderBag(null, this), attributes, slots];
+            const slotParameters = slots == null ? null : menuSlotParameters(slots, attributes);
+            return [value ?? new GramlotBuilderBag(null, this), attributes, slots, slotParameters];
         }
         if (tag === 'menuline' && value != null && value !== '-') {
             if (Object.hasOwn(attrs, 'command')) throw new TypeError('menuline command must be declared once');
@@ -394,23 +413,19 @@ export class GramlotBuilder extends HtmlBuilder {
     }
 
     /** Expand the menu declaration into ordinary Source children in author order. */
-    #menuSlots(bar, slots) {
-        if (typeof slots !== 'string') throw new TypeError('menu slots must be a string');
+    #menuSlots(bar, slots, parameters) {
         for (const entry of slots.split(',')) {
             const token = entry.trim();
             if (token === '*') bar.spacer({flex: 1});
             else if (token === '|') bar.menuline('-');
             else if (/^[0-9]+$/.test(token)) bar.spacer({size: Number(token)});
             else {
-                const marker = token.indexOf('@');
-                const name = marker < 0 ? token : token.slice(0, marker);
-                if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(name)) throw new TypeError(`Invalid menu slot: '${token}'`);
+                if (!/^[A-Za-z][A-Za-z0-9]*$/.test(token)) throw new TypeError(`Invalid menu slot: '${token}'`);
                 const page = bar.rootBuilder.page;
-                if (page == null) throw new TypeError(`Menu slot '${name}' requires a Page`);
-                const method = `slot_${name}`;
+                if (page == null) throw new TypeError(`Menu slot '${token}' requires a Page`);
+                const method = `slot_${token}`;
                 if (typeof page[method] !== 'function') throw new TypeError(`Missing Page method: ${method}`);
-                if (marker < 0) page[method](bar);
-                else page[method](bar, token.slice(marker + 1));
+                page[method](bar, parameters[token]);
             }
         }
     }
@@ -451,8 +466,6 @@ export class GramlotBuilder extends HtmlBuilder {
 
     /** Builder's child insertion; a plain object `value` of `dataSetter` becomes `new Bag(value)` (P25). */
     setChild(bag, tag, value, attrs, parentOverride = null) {
-        attrs = Object.fromEntries(Object.entries(attrs ?? {}).map(([key, value]) =>
-            [key, sourceTarget(value) instanceof SourceBagNode ? this.reference(value) : value]));
         const plain = tag === 'dataSetter' && attrs?.value !== null && typeof attrs?.value === 'object'
             && Object.getPrototypeOf(attrs.value) === Object.prototype;
         const actual = plain ? {...attrs, value: new Bag(attrs.value)} : attrs;
@@ -482,21 +495,28 @@ export class GramlotBuilder extends HtmlBuilder {
         node.setValue(branch, true, attributes, true);
     }
 
-    /** Create a transportable reference descriptor for an authored node. */
-    reference(node, kind = 'node') {
+    /**
+     * Create a transportable reference descriptor for an authored node. A Source node given as an
+     * attribute value becomes this descriptor when the Source is rendered or serialized
+     * (`GramlotBuilderBagNode.referenceAttributes`). The browser gets the DOM element with
+     * `gramlot.dom.getDomNode(node)`.
+     */
+    reference(node) {
         node = sourceTarget(node);
-        if (!(node instanceof SourceBagNode) || !['node', 'dom'].includes(kind)) {
-            throw new TypeError('Reference requires an element and node/dom kind');
-        }
+        if (!(node instanceof SourceBagNode)) throw new TypeError('Reference requires an element');
         let id = node.getAttr('__ref');
         if (id === null || id === undefined) {
             id = randomId();
             node.setAttr({__ref: id});
         }
-        return {$gramlotRef: id, kind};
+        return {$gramlotRef: id, kind: 'node'};
     }
 
     /** The Source encoded as TYTX text, as the Python `to_tytx`. With an `auth` evaluator, the elements
-     * whose `auth` rule it refuses are left out (GramlotBuilderBag.authorizedCopy). */
-    toTytx() { return toTytx(this.auth === null ? this.source : this.source.authorizedCopy(this.auth)); }
+     * whose `auth` rule it refuses are left out (GramlotBuilderBag.authorizedCopy). A Source node given as
+     * an attribute value is serialized as its reference (GramlotBuilderBag.referenceAttributes). */
+    toTytx() {
+        this.source.referenceAttributes();
+        return toTytx(this.auth === null ? this.source : this.source.authorizedCopy(this.auth));
+    }
 }

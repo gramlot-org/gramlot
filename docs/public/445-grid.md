@@ -126,13 +126,6 @@ The column caption is an external Labelbox menu, not part of the input capsule. 
 
 `searchOn=True` exposes the available columns. An explicit column list can restrict choices; unknown fields are rejected. Typing applies filtering after a short pause and Enter applies immediately. Escape or the clear button clears it, and changing column clears the query. Invalid/incomplete expressions report an error and preserve the last accepted filter. Bind `searchTime` if the application wants the measured filter duration; this is an output, not the search text. The active view owns filtering and supplies the rows, so this control does not independently issue application database requests. Start with [grid composition and store responsibilities](445-grid.md#gc-445-start).
 
-## Choose a component
-
-- [`grid`](#gc-445-grid): Virtualized Bag rows with a declarative column structure; database access belongs to the store/provider.
-- [`searchBox`](#gc-445-searchbox): Search control connected to the enclosing grid Source context.
-
-
-<a id="gc-445-hierarchical"></a>
 ## Show a path in the first column
 
 Set `hierarchical` to the path separator on the first column of a resident Grid.
@@ -148,6 +141,12 @@ Enter or Space. Ancestors missing from the records appear as unselectable group
 rows. Expansion belongs to each Grid and survives replacement of the rows Bag
 at the same address. It never writes group rows into Data. Both row modes work.
 A windowed provider cannot supply a complete hierarchy.
+
+## Choose a component
+
+- [`grid`](#gc-445-grid): Virtualized Bag rows with a declarative column structure; database access belongs to the store/provider.
+- [`searchBox`](#gc-445-searchbox): Search control connected to the enclosing grid Source context.
+
 
 <a id="gc-445-005"></a>
 <a id="gc-445-010"></a>

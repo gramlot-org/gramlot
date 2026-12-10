@@ -89,10 +89,23 @@ HTML_EDITOR = {"namespace": "htmlEditor", "commands": HTML_EDITOR_COMMANDS, "gro
                            "alignments": HTML_EDITOR_ALIGNMENTS}}
 
 
-def _menu_slots(bar, slots):
-    """Expand the menu declaration into ordinary Source children in author order."""
+def _menu_slot_parameters(slots, attributes):
+    """Remove the ``<slot>_<parameter>`` attributes of each named slot; return them by slot name."""
     if not isinstance(slots, str):
         raise TypeError("menu slots must be a string")
+    parameters = {}
+    for entry in slots.split(","):
+        name = entry.strip()
+        if name in parameters or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", name):
+            continue
+        prefix = f"{name}_"
+        parameters[name] = {key[len(prefix):]: attributes.pop(key)
+                            for key in list(attributes) if key.startswith(prefix)}
+    return parameters
+
+
+def _menu_slots(bar, slots, parameters):
+    """Expand the menu declaration into ordinary Source children in author order."""
     for entry in slots.split(","):
         token = entry.strip()
         if token == "*":
@@ -102,17 +115,13 @@ def _menu_slots(bar, slots):
         elif re.fullmatch(r"[0-9]+", token):
             bar.spacer(size=int(token))
         else:
-            name, marker, parameter = token.partition("@")
-            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", name):
+            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", token):
                 raise ValueError(f"Invalid menu slot: {token!r}")
             page = bar.root_builder.page
             if page is None:
-                raise ValueError(f"Menu slot '{name}' requires a Page")
-            method = getattr(page, f"slot_{name}")
-            if marker:
-                method(bar, parameter)
-            else:
-                method(bar)
+                raise ValueError(f"Menu slot '{token}' requires a Page")
+            method = getattr(page, f"slot_{token}")
+            method(bar, **parameters[token])
 
 
 def editor_toolbar(bar, editor, entries):
@@ -514,7 +523,9 @@ class GramlotBuilder(HtmlBuilder):
     def to_tytx(self):
         """The Source encoded as TYTX text, as the JS ``toTytx``. With an ``auth``
         evaluator, the elements whose ``auth`` rule it refuses are left out
-        (``GramlotBuilderBag.authorized_copy``)."""
+        (``GramlotBuilderBag.authorized_copy``). A Source node given as an attribute
+        value is serialized as its reference (``GramlotBuilderBag.reference_attributes``)."""
+        self.source.reference_attributes()
         return to_tytx(self.source if self.auth is None else self.source.authorized_copy(self.auth))
 
     @property
@@ -601,6 +612,7 @@ class GramlotBuilder(HtmlBuilder):
         """Builder's element insertion; a dict ``value`` of ``dataSetter`` becomes ``Bag(value)`` (P25)."""
         if node_tag == "menu":
             slots = attr.pop("slots", None)
+            slot_parameters = None if slots is None else _menu_slot_parameters(slots, attr)
         if node_tag == "menu" and node_value is None:
             node_value = GramlotBuilderBag(builder=self)
         if node_tag == "menuline" and node_value is not None and node_value != "-":
@@ -608,13 +620,11 @@ class GramlotBuilder(HtmlBuilder):
                 raise ValueError("menuline command must be declared once")
             attr["command"] = node_value
             node_value = None
-        attr = {key: self.reference(value) if isinstance(value, SourceBagNode) else value
-                for key, value in attr.items()}
         if node_tag == "dataSetter" and isinstance(attr.get("value"), dict):
             attr["value"] = Bag(attr["value"])
         child = super()._add_element(build_where, node_value, node_label, node_tag, **attr)
         if node_tag == "menu" and slots is not None:
-            _menu_slots(child, slots)
+            _menu_slots(child, slots, slot_parameters)
         return child
 
     def _command_on_node(self, node, child_tag, *args, **attrs):
@@ -632,12 +642,17 @@ class GramlotBuilder(HtmlBuilder):
             node.attr.setdefault("_text", original_value)
         return child
 
-    def reference(self, node, kind="node"):
-        """Create a transportable reference to an existing Source node."""
-        if not isinstance(node, SourceBagNode) or kind not in ("node", "dom"):
-            raise ValueError("References require an element and kind 'node' or 'dom'")
+    def reference(self, node):
+        """Create a transportable reference to an existing Source node.
+
+        A Source node given as an attribute value becomes this descriptor when the Source
+        is rendered or serialized (``GramlotBuilderBagNode.reference_attributes``).
+        The browser gets the DOM element with ``gramlot.dom.getDomNode(node)``.
+        """
+        if not isinstance(node, SourceBagNode):
+            raise ValueError("References require an element")
         ref = node.attr.get("__ref")
         if ref is None:
             ref = uuid4().hex
             node.set_attr({"__ref": ref})
-        return {"$gramlotRef": ref, "kind": kind}
+        return {"$gramlotRef": ref, "kind": "node"}

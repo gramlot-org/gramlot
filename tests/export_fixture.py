@@ -8,5 +8,5 @@ root = builder.root
 panel = root.div("homer", id="panel")
 panel.span("bart", id="child")
 root.input(value="marge", id="name")
-reference = builder.reference(panel, "dom")
+reference = builder.reference(panel)
 print(json.dumps({"wire": to_tytx(builder.source), "reference": reference}))
