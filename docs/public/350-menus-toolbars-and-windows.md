@@ -104,7 +104,7 @@ class Page(GramlotPage):
         view.menuline("documents:toggleDetails", checked="^.details")
 ```
 
-Place the handlers in the page's JavaScript Logic module, for example `editor_aux.js`:
+Place the handlers in the JavaScript Logic module of the page. For a Python page `editor.py`, this module is `editor.js` beside it:
 
 ```javascript
 export class Logic {
