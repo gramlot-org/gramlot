@@ -28,9 +28,11 @@
   color-scheme: dark;
 }
 .gramlot-catalog-icons {
-  --catalog-section: var(--md-sys-color-secondary-container, var(--gramlot-grid-header-background));
-  --catalog-group: color-mix(in srgb, var(--catalog-section) 65%, Canvas);
-  --catalog-subgroup: color-mix(in srgb, var(--catalog-section) 36%, Canvas);
+  --catalog-section: #383838;
+  --catalog-group: #4b4b4b;
+}
+.gramlot-catalog-icons::part(selected-row) {
+  --gramlot-grid-selected-background: color-mix(in srgb, var(--grid-hierarchy-background, Canvas) 78%, Highlight);
 }
 .gramlot-catalog-icons::part(row):hover {
   background-image: none;
@@ -41,7 +43,8 @@
   justify-content: center;
   vertical-align: middle;
   margin: 8px;
-  padding: 5px;
+  padding: var(--catalog-preview-padding);
+  --gramlot-icon-box-padding: 0px;
   border: 1px solid var(--catalog-preview-outline);
   border-radius: var(--catalog-preview-radius);
   --gramlot-icon-color: var(--catalog-preview-ink);
@@ -54,6 +57,7 @@
 .gramlot-catalog-icons::part(icon-sample):hover {
   --gramlot-icon-color: var(--catalog-preview-hover-ink);
   --gramlot-icon-opacity: var(--catalog-preview-hover-opacity);
+  padding: var(--catalog-preview-hover-padding);
   background-color: var(--catalog-preview-hover-surface);
   border-color: var(--catalog-preview-hover-outline);
   border-radius: var(--catalog-preview-hover-radius);

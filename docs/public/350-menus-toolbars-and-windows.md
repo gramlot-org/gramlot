@@ -507,7 +507,7 @@ The host serves the drawings with the installed themes, including on mounted pag
 
 ### Base, sector and custom icons
 
-Every hosted page can use any of the 125 base names. The Icons tab groups them by task under **base**. Each name has one primary group and subgroup. Sector branches can display the same drawing again. For example, `truck` belongs to `base>business>shipping` and also appears under transport and logistics. Choose `confirm` for the action and `success` for its outcome, `users` for people and `group` for a shared folder.
+Every hosted page can use any of the 125 base names. The Icons tab organizes them into 11 task groups directly under **base**. Open a group to see its drawings, for example `base>formatting>align-left`. Sector branches can display the same drawing again. For example, `truck` belongs to `base>business>truck` and also appears under transport and logistics. Choose `confirm` for the action and `success` for its outcome, `users` for people and `group` for a shared folder.
 
 A site can enable whole sets (`transport`, `sport`, `logistics`, `commerce`, `health`), pick individual names, and supply local artwork. Configure the server serving its pages once. A mounted application with its own server takes its own selection. Here a club uses all sport icons, the bus drawing and its crest. The bus keeps its public name and a page can use `root.button("Team bus", icon="bus")`.
 
@@ -528,47 +528,23 @@ In Catalog → Icons, **Nel sito** edits a draft initialized from the current si
 
 To enable shared editing, configure the same private `site_icon_directory` on all file-server mounts of the site (`siteIconDirectory` in JavaScript). **Salva set del sito** saves the checked optional names, sectors and asset URLs there. New pages read that selection before rendering. Configure different directories for independent sites. The Gallery accepts an explicit `GRAMLOT_SITE_ICON_DIRECTORY` and defaults to `$XDG_STATE_HOME/gramlot/newgallery/icons` (or `~/.local/state/gramlot/newgallery/icons`).
 
-Use the **Size (px)** slider in the Icons toolbar to set one size for every preview state (16–48 px). In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` and `--gramlot-icon-box-radius`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
+Use the **Icon size (px)** slider in the Icons toolbar to set one size for every preview state (16–48 px). Drag the Options divider to resize the drawer. Each box state has a Padding control (0–16 px per side) independent of glyph size. In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` `--gramlot-icon-box-radius` and `--gramlot-icon-box-padding`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
 
 #### Complete base inventory
 
-| Group | Subgroup | Gramlot names |
-| --- | --- | --- |
-| navigation | destinations | `applications`, `arrow-up-right`, `home`, `navigation` |
-| navigation | paging | `first`, `last`, `next`, `previous` |
-| navigation | disclosure | `caret-down`, `caret-up` |
-| navigation | shortcuts | `bookmark`, `favorite`, `pin` |
-| workspace | panels | `panel-bottom`, `panel-left`, `panel-right`, `panel-top` |
-| workspace | windows | `collapse`, `detach`, `expand` |
-| workspace | layout | `columns`, `layers` |
-| workspace | zoom | `zoom-in`, `zoom-out` |
-| files | documents | `archive`, `attachment`, `document`, `new`, `open`, `print`, `save` |
-| files | folders | `folder`, `folder-new`, `group` |
-| files | transfer | `download`, `export`, `import`, `upload` |
-| edit | clipboard | `copy`, `cut`, `duplicate`, `paste`, `select-all` |
-| edit | history | `history`, `redo`, `undo` |
-| edit | align | `align-center`, `align-justify`, `align-left`, `align-right` |
-| edit | paragraph | `horizontal-rule`, `indent`, `list-bulleted`, `list-numbered`, `outdent`, `paragraph` |
-| edit | type | `bold`, `italic`, `strikethrough`, `text`, `underline` |
-| edit | links | `link`, `unlink` |
-| data | views | `chart`, `database`, `list`, `table`, `tree` |
-| data | query | `filter`, `filter-clear`, `refresh`, `search`, `sort-ascending`, `sort-descending`, `tag` |
-| communication | contacts | `email`, `location`, `phone` |
-| communication | messages | `chat`, `send`, `share` |
-| communication | notifications | `notification`, `notification-off` |
-| access | people | `user`, `user-add`, `users` |
-| access | session | `login`, `logout` |
-| access | permissions | `key`, `lock`, `unlock` |
-| business | payments | `bank`, `credit-card`, `receipt` |
-| business | shipping | `package`, `truck` |
-| business | schedule | `calendar`, `clock` |
-| media | graphics | `circle`, `crop`, `cursor`, `eraser`, `image`, `palette`, `rotate-right` |
-| media | playback | `pause`, `play`, `stop` |
-| system | actions | `cancel`, `confirm`, `delete`, `edit`, `more` |
-| system | feedback | `error`, `info`, `loading`, `success`, `warning` |
-| system | visibility | `eye`, `eye-off` |
-| system | reference | `book`, `help` |
-| system | tools | `code`, `inspector`, `settings` |
+| Group | Icons | Gramlot names |
+| --- | ---: | --- |
+| access | 8 | `key`, `lock`, `login`, `logout`, `unlock`, `user`, `user-add`, `users` |
+| business | 7 | `bank`, `calendar`, `clock`, `credit-card`, `package`, `receipt`, `truck` |
+| communication | 8 | `chat`, `email`, `location`, `notification`, `notification-off`, `phone`, `send`, `share` |
+| data | 12 | `chart`, `database`, `filter`, `filter-clear`, `list`, `refresh`, `search`, `sort-ascending`, `sort-descending`, `table`, `tag`, `tree` |
+| edit | 10 | `copy`, `cut`, `duplicate`, `history`, `link`, `paste`, `redo`, `select-all`, `undo`, `unlink` |
+| files | 14 | `archive`, `attachment`, `document`, `download`, `export`, `folder`, `folder-new`, `group`, `import`, `new`, `open`, `print`, `save`, `upload` |
+| formatting | 15 | `align-center`, `align-justify`, `align-left`, `align-right`, `bold`, `horizontal-rule`, `indent`, `italic`, `list-bulleted`, `list-numbered`, `outdent`, `paragraph`, `strikethrough`, `text`, `underline` |
+| media | 10 | `circle`, `crop`, `cursor`, `eraser`, `image`, `palette`, `pause`, `play`, `rotate-right`, `stop` |
+| navigation | 13 | `applications`, `arrow-up-right`, `bookmark`, `caret-down`, `caret-up`, `favorite`, `first`, `home`, `last`, `navigation`, `next`, `pin`, `previous` |
+| system | 17 | `book`, `cancel`, `code`, `confirm`, `delete`, `edit`, `error`, `eye`, `eye-off`, `help`, `info`, `inspector`, `loading`, `more`, `settings`, `success`, `warning` |
+| workspace | 11 | `collapse`, `columns`, `detach`, `expand`, `layers`, `panel-bottom`, `panel-left`, `panel-right`, `panel-top`, `zoom-in`, `zoom-out` |
 
 Use the open-book icon `book` for Documentation. The four pane-position icons are `panel-top`, `panel-bottom`, `panel-left` and `panel-right`. Reuse the same SVG keys on field or page actions. Hosts serving the shared themes expose each SVG at `/themes/gramlot-index/icons/<key>.svg`. <a href="../../gramlot-themes-and-icons.zip">Download the themes, icons and authoring skill</a>.
 

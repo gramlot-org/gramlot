@@ -1016,7 +1016,7 @@ export const Grid = defineComponent({
             }
         }
         #renderTreeCell(content, label) {
-            const {caption, icon, color, depth, path, branch, opened} = this.#hierarchy.entries.get(label);
+            const {caption, icon, color, fontWeight, depth, path, branch, opened} = this.#hierarchy.entries.get(label);
             const tag = branch ? 'button' : 'span';
             let item = content.firstElementChild;
             if (item?.localName !== tag || !item.classList.contains('tree-cell')) {
@@ -1036,7 +1036,8 @@ export const Grid = defineComponent({
             item.style.marginInlineStart = depth + 'em';
             const text = item.lastElementChild;
             text.textContent = caption;
-            text.style.color = color ?? '';
+            item.style.color = color ?? '';
+            item.style.fontWeight = fontWeight ?? '';
             if (icon) {
                 if (item.firstElementChild === text) item.prepend(this.ownerDocument.createElement('span'));
                 renderIcon(this, item.firstElementChild, icon);

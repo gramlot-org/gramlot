@@ -53,7 +53,8 @@ each segment. For example, `months/[[01]]gennaio` has the identifier
 original values.
 
 Each metadata node has the full identifier path as its literal label and a Bag
-value with optional `caption`, `icon` and `color` fields. With the slash separator
+value with optional `caption`, `icon`, `color`, `fontWeight` and `background` fields.
+`color` paints the hierarchy label and disclosure. Set `fontWeight=700` for a bold section title. `background` paints the entire unselected row and accepts a CSS color or theme variable. With the slash separator
 in the example above, a JSON metadata document can contain:
 
 ```json

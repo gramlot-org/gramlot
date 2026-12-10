@@ -112,7 +112,7 @@ test('hosted icons use the mount root and every upstream drawing is packaged', (
     const base = Object.values(groups).flat();
     assert.equal(new Set(base).size, base.length);
     for (const [path, members] of Object.entries(groups)) {
-        assert.match(path, /^[a-z-]+>[a-z-]+$/);
+        assert.match(path, /^[a-z-]+$/);
         assert.ok(members.length >= 2, path);
         for (const name of members) assert.ok(Object.hasOwn(names, name), name);
     }
@@ -212,6 +212,7 @@ test('site saves are permission checked, independent and visible to a newly open
     const selection = {sets:[],names:['bus'],assets:{}};
     const preset = structuredClone(iconPresetContract.defaults);
     preset.icon.color = 'primary';
+    preset.boxSelected.padding = 8;
     assert.equal((await rpc('canSaveSiteIcons',{},'guest')).value,false);
     assert.equal((await rpc('saveSiteIcons',{selection},'guest')).error.code,'not_authorized');
     assert.equal((await rpc('saveSiteIcons',{selection},'admin')).error,undefined);
@@ -222,4 +223,22 @@ test('site saves are permission checked, independent and visible to a newly open
     const {config} = JSON.parse(html.match(/new PageBootstrap\((.+?)\)\.run\(/s)[1]);
     assert.deepEqual(config.siteIcons,selection);
     assert.deepEqual(config.siteIconPresets,{joanna:preset});
+});
+
+test('previous theme presets keep their colors and use zero box padding', async t => {
+    const {mkdtemp, rm, writeFile} = await import('node:fs/promises');
+    const {join} = await import('node:path');
+    const {tmpdir} = await import('node:os');
+    const {SiteIconSettings} = await import('../src/server/site-icon-settings.js');
+    const {iconPresetContract} = await import('../src/icon-presets.js');
+    const directory = await mkdtemp(join(tmpdir(), 'gramlot-legacy-icons-'));
+    t.after(() => rm(directory, {force:true, recursive:true}));
+    const preset = structuredClone(iconPresetContract.defaults);
+    preset.icon.color = 'primary';
+    const boxes = ['box', 'boxHover', 'boxSelected', 'boxChecked'];
+    for (const key of boxes) delete preset[key].padding;
+    await writeFile(join(directory, 'base.json'), JSON.stringify(preset));
+    const {siteIconPresets} = await new SiteIconSettings(directory).bootstrap({});
+    assert.equal(siteIconPresets.base.icon.color, 'primary');
+    for (const key of boxes) assert.equal(siteIconPresets.base[key].padding, 0);
 });

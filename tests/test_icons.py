@@ -71,6 +71,7 @@ def test_persistent_icon_settings_through_page_rpc(tmp_path):
     selection = {"sets": ["sport"], "names": ["bus"], "assets": {}}
     preset = json.loads((ASSETS / "preset.json").read_text())["defaults"]
     preset["boxHover"]["radius"] = 0
+    preset["boxChecked"]["padding"] = 12
     assert rpc("canSaveSiteIcons")["value"] is False
     assert rpc("canSaveSiteIcons", identity="administrator")["value"] is True
     assert rpc("saveSiteIcons", {"selection":selection})["error"]["code"] == "not_authenticated"
@@ -87,3 +88,19 @@ def test_persistent_icon_settings_through_page_rpc(tmp_path):
     config = json.loads(re.search(r"new PageBootstrap\((.+?)\)\.run\(", html, re.S)[1])["config"]
     assert config["siteIcons"] == selection
     assert config["siteIconPresets"] == {"mimi":preset}
+
+
+def test_previous_theme_preset_keeps_its_colors_and_uses_zero_padding(tmp_path):
+    import json
+    from gramlot.server.site_icon_settings import SiteIconSettings
+
+    settings = SiteIconSettings(tmp_path)
+    preset = json.loads(json.dumps(settings.contract["defaults"]))
+    preset["icon"]["color"] = "primary"
+    boxes = ("box", "boxHover", "boxSelected", "boxChecked")
+    for key in boxes:
+        del preset[key]["padding"]
+    (tmp_path / "base.json").write_text(json.dumps(preset))
+    restored = settings.bootstrap({})["siteIconPresets"]["base"]
+    assert restored["icon"]["color"] == "primary"
+    assert all(restored[key]["padding"] == 0 for key in boxes)

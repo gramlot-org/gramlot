@@ -1,5 +1,9 @@
 # 070 · Release and current development status
 
+### Hosted Phosphor catalog · 2026-12-10
+
+The owner requested two or three displayed levels. The 125 base icons now occupy 11 task groups. Catalog previews use a resizable Options drawer, compact sliders and independent box padding per state. GC-350 §055 documents the hosted icon sets and theme presets tracked by [#252](https://github.com/gramlot-org/gramlot/issues/252).
+
 <a id="gc-070-hosted-catalog"></a>
 ## Independent catalog deployment, 2026-12-10
 

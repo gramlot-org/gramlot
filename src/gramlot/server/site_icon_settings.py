@@ -41,7 +41,9 @@ class SiteIconSettings:
         for preset in presets.values():
             preset["iconHover"].pop("size", None)
             for group in ("iconSelected", "boxSelected", "iconChecked", "boxChecked"):
-                preset.setdefault(group, self.contract["defaults"][group])
+                preset.setdefault(group, self.contract["defaults"][group].copy())
+            for group in ("box", "boxHover", "boxSelected", "boxChecked"):
+                preset[group].setdefault("padding", 0)
         return {"siteIcons": (initial or {}) if selection is None else selection, "siteIconPresets": presets}
 
     def save_selection(self, selection):
