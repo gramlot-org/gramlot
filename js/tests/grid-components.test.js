@@ -1498,14 +1498,15 @@ for (const explicit of [false, true]) test(`hierarchical metadata uses ${explici
     assert.deepEqual(tree().map(item => item.textContent), ['aa', 'nn', 'bb']);
 
     if (explicit) f.app.data.setItem('model.rows_meta', new Bag({bb:{caption:'Ignored'}}));
-    const meta = new Bag({aa:{caption:'Zed', icon:'folder', background:'var(--section)'}, 'aa.nn':{caption:'Normal size', color:'red'}});
+    const meta = new Bag({aa:{caption:'Zed', icon:'folder', background:'var(--section)'}, 'aa.nn':{caption:'Normal size', color:'red', fontWeight:700}});
     f.app.data.setItem(path, meta);
     f.flush();
     assert.deepEqual(tree().map(item => item.textContent), ['Zed', 'Normal size', 'bb']);
     assert.equal(tree()[0].dataset.path, 'aa');
     assert.equal(tree()[0].closest('tr').style.getPropertyValue('--grid-hierarchy-background'),'var(--section)');
     assert.ok(tree()[0].querySelector('[iconslot]'));
-    assert.equal(tree()[1].lastElementChild.style.color, 'red');
+    assert.equal(tree()[1].style.color, 'red');
+    assert.equal(tree()[1].style.fontWeight, '700');
     meta.getNode(['aa.nn']).staticValue.setItem('caption', 'Renamed');
     f.flush();
     assert.equal(tree()[1].textContent, 'Renamed');
@@ -1515,7 +1516,7 @@ for (const explicit of [false, true]) test(`hierarchical metadata uses ${explici
     assert.equal(tree()[0].getAttribute('aria-expanded'), 'true');
     assert.equal(tree()[0].querySelector('[iconslot]'), null);
     assert.equal(tree()[0].closest('tr').style.getPropertyValue('--grid-hierarchy-background'),'');
-    assert.equal(tree()[1].lastElementChild.style.color, '');
+    assert.equal(tree()[1].style.color, '');
 });
 
 for (const mode of ['values','attributes']) test(`hierarchical ${mode} uses numeric path_order when supplied by the store`, t => {

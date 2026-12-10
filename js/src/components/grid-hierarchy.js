@@ -66,7 +66,7 @@ export class GridHierarchy {
             const meta = presentation.get(item.path);
             item.labels.forEach((label, index) => entries.set(label, {
                 path:item.path, caption:meta?.getItem('caption') ?? item.caption,
-                icon:meta?.getItem('icon'), color:meta?.getItem('color'), background:meta?.getItem('background'),
+                icon:meta?.getItem('icon'), color:meta?.getItem('color'), fontWeight:meta?.getItem('fontWeight'), background:meta?.getItem('background'),
                 depth:item.depth, virtual, branch:branch && index === 0, opened
             }));
             if (opened) item.children.forEach(visit);

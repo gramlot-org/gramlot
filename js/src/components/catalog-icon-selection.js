@@ -72,23 +72,22 @@ export function changeIconDraft(value, checked) {
 
 export function iconDraftRows(value, registry, directory) {
     const rows = new Bag(), selected = selection(value);
+    const heading = background => ({background, color:'white', fontWeight:700});
     const sections = {
-        base:{background:'var(--catalog-section)'}, sectors:{background:'var(--catalog-section)'},
-        custom:{background:'var(--catalog-section)'}
+        base:heading('var(--catalog-section)'), sectors:heading('var(--catalog-section)'),
+        custom:heading('var(--catalog-section)')
     };
     function drawing(key, path, name) {
         rows.setItem(key,null,{path,member:name,checkState:base.has(name) ? 'fixed' : null,
             regular:directory + name + '.svg',fill:directory + name + '-fill.svg'});
     }
-    for (const [section,names] of Object.entries(baseGroups)) {
-        const [group] = section.split('>');
-        sections['base>'+group] = {background:'var(--catalog-group)'};
-        sections['base>'+section] = {background:'var(--catalog-subgroup)'};
-        for (const name of names) drawing(name,'base>' + section + '>' + name,name);
+    for (const [group,names] of Object.entries(baseGroups)) {
+        sections['base>'+group] = heading('var(--catalog-group)');
+        for (const name of names) drawing(name,'base>' + group + '>' + name,name);
     }
     for (const [sector,names] of iconSectors) {
         const path = 'sectors>' + sector;
-        sections[path] = {background:'var(--catalog-group)'};
+        sections[path] = heading('var(--catalog-group)');
         const members = optional.get(sector);
         const count = members.filter(name => selected.has(name)).length;
         rows.setItem(path,null,{path,member:'set:' + sector,checkState:!members.length ? 'fixed' :
@@ -98,7 +97,7 @@ export function iconDraftRows(value, registry, directory) {
     rows.setItem('custom:',null,{path:'custom',checkState:'hidden'});
     for (const name of selected) drawing('custom>' + name,'custom>' + name,name);
     const artwork = Object.keys(registry.definitions());
-    if (artwork.length) sections.assets = {background:'var(--catalog-section)'};
+    if (artwork.length) sections.assets = heading('var(--catalog-section)');
     for (const name of artwork) {
         const member = 'asset:' + name;
         rows.setItem('assets>' + name,null,{path:'assets>' + name,member,original:name});

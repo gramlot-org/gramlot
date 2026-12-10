@@ -88,7 +88,7 @@ function iconsPage(tabs, node, app, group) {
     node.setRelativeData('.icons.rows',rows);
     node.setRelativeData('.icons.checked',checked);
     const page = tabs.borderContainer({pageName:'icons', title:'Icons', datapath:'.icons', height:'100%'});
-    const options = page.contentPane({region:'right', width:'210px', drawer:'close', drawer_label:'Options',
+    const options = page.contentPane({region:'right', width:'210px', splitter:true, drawer:'close', drawer_label:'Options',
         drawer_icon:'settings', drawer_minimize:false, padding:'12px', overflow:'auto'});
     const center = page.contentPane({region:'center', min_width:0, min_height:0, class:'gramlot-catalog-preview',
         'data-preview-scheme':'^.scheme', 'data-theme':'^.scheme'});
@@ -110,10 +110,10 @@ function iconsPage(tabs, node, app, group) {
     frame.dataController({func:group+'.chooseIcons',checked:'^.checked'});
     const toolbar = frame.toolbar;
     const sizeControl = toolbar.menuline({group:true});
-    sizeControl.span('Size (px)');
+    sizeControl.span('Icon size (px)');
     const [minSize,maxSize] = iconPresetContract.limits.size;
     sizeControl.horizontalSlider({value:'^.icon.size',aria_label:'Icon size in pixels',min:minSize,max:maxSize,
-        step:1,live:true,showValue:true,width:'8em'});
+        step:1,thin:true,live:true,showValue:true,width:'8em'});
     if (app._iconPresets.enabled) {
         node.setRelativeData('.icons.saveDisabled',true);
         frame.dataController({func:group+'.checkIconAccess',_onBuilt:true});
@@ -139,13 +139,13 @@ function iconsPage(tabs, node, app, group) {
             if (key === 'size') continue;
             const value = '^.'+key;
             const lbl = {color:'Color',opacity:'Opacity %',background:'Fill',border:'Border',
-                outline:'Stroke',radius:'Radius px'}[key];
+                outline:'Stroke',radius:'Radius px',padding:'Padding px'}[key];
             if (typeof initial === 'string')
                 form.filteringSelect({value,lbl,values:iconPresetContract.colors.join(','),validate_select:true,width:'100%'});
             else if (typeof initial === 'boolean') form.checkbox({value,lbl,mode:'switch'});
             else {
                 const [min,max] = iconPresetContract.limits[key];
-                form.horizontalSlider({value,lbl,min,max,step:1,live:true,showValue:true,width:'100%',min_width:0});
+                form.horizontalSlider({value,lbl,min,max,step:1,thin:true,live:true,showValue:true,width:'100%',min_width:0});
             }
         }
     }
@@ -332,7 +332,7 @@ function catalogLogic(binding) {
                 const stroke = values[box+'_border'] ? themeInk(values[box+'_outline']) : 'transparent';
                 return prefix+'ink:'+themeInk(values[icon+'_color'])+';'+prefix+'opacity:'+values[icon+'_opacity']/100+';'+
                     prefix+'surface:'+themeInk(values[box+'_background'])+';'+prefix+'outline:'+stroke+';'+
-                    prefix+'radius:'+values[box+'_radius']+'px;';
+                    prefix+'radius:'+values[box+'_radius']+'px;'+prefix+'padding:'+values[box+'_padding']+'px;';
             }
             const state = values.state ?? 'normal';
             return '--gramlot-icon-original:hidden;--catalog-preview-size:'+values.icon_size+'px;'+

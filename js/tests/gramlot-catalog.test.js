@@ -169,9 +169,7 @@ test('icon grid uses registered names and both Phosphor styles with independent 
     Object.defineProperty(grid.shadowRoot.querySelector('.body-viewport'), 'clientHeight', {value:640});
     grid.shadowRoot.querySelector('.tree-cell[data-path="base"]').click();
     await settle();
-    grid.shadowRoot.querySelector('.tree-cell[data-path="base>edit"]').click();
-    await settle();
-    const branch = () => grid.shadowRoot.querySelector('.tree-cell[data-path="base>edit>align"]');
+    const branch = () => grid.shadowRoot.querySelector('.tree-cell[data-path="base>formatting"]');
     assert.equal(branch().getAttribute('aria-expanded'),'false');
     assert.equal(grid.shadowRoot.querySelector('tr[data-row="align-center"]'),null);
     branch().click();
@@ -180,7 +178,7 @@ test('icon grid uses registered names and both Phosphor styles with independent 
     const leaf = grid.shadowRoot.querySelector('tr[data-row="align-left"]');
     assert.equal(leaf.querySelector('.tree-cell').textContent.trim(),'align-left');
     for (const field of ['regular','fill']) assert.ok(leaf.querySelector('[data-field='+field+'] [iconslot] img'));
-    assert.equal(grid.shadowRoot.querySelector('tr[data-row="@group:base>edit>align"] img'),null);
+    assert.equal(grid.shadowRoot.querySelector('tr[data-row="@group:base>formatting"] img'),null);
     const sections = [...host.querySelectorAll('details')].filter(panel => panel.querySelector('gramlot-formlet'));
     assert.deepEqual(sections.map(panel => panel.querySelector('summary').textContent),
         ['Icon','Icon box','Icon hover','Icon box hover','Icon selected','Icon box selected','Icon checked','Icon box checked']);

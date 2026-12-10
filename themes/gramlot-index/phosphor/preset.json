@@ -64,6 +64,10 @@
     "radius": [
       0,
       32
+    ],
+    "padding": [
+      0,
+      16
     ]
   },
   "defaults": {
@@ -80,13 +84,15 @@
       "background": "surface-container",
       "border": false,
       "outline": "outline",
-      "radius": 8
+      "radius": 8,
+      "padding": 5
     },
     "boxHover": {
       "background": "primary-container",
       "border": false,
       "outline": "outline",
-      "radius": 8
+      "radius": 8,
+      "padding": 5
     },
     "iconSelected": {
       "color": "on-secondary-container",
@@ -96,7 +102,8 @@
       "background": "secondary-container",
       "border": false,
       "outline": "outline",
-      "radius": 8
+      "radius": 8,
+      "padding": 5
     },
     "iconChecked": {
       "color": "on-tertiary-container",
@@ -106,7 +113,8 @@
       "background": "tertiary-container",
       "border": false,
       "outline": "outline",
-      "radius": 8
+      "radius": 8,
+      "padding": 5
     }
   }
 }

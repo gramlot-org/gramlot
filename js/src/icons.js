@@ -109,7 +109,7 @@ export function iconSource(element, value) {
     return (contexts.get(element) ?? defaults).resolve(value, root);
 }
 const styledRoots = new WeakSet();
-const stateProperties = ['opacity','color','background','outline','radius'];
+const stateProperties = ['opacity','color','background','outline','radius','padding'];
 function styleIconSlot(element) {
     const tree = element.getRootNode();
     const root = element.shadowRoot ?? (tree.host ? tree : element.ownerDocument);
@@ -136,7 +136,8 @@ export function renderIcon(element, target, value) {
     const standard = (contexts.get(element) ?? defaults).isStandard(value, element.ownerDocument.documentElement.getAttribute('data-gramlot-theme-root'));
     target.classList.toggle('standard-icon', standard);
     for (const name of ['size','color','opacity','original']) target.style.removeProperty(`--gramlot-icon-${name}`);
-    Object.assign(target.style, {position:'relative', display:'inline-block', flex:'none', verticalAlign:'middle',
+    target.style.setProperty('--_gramlot-box-padding','var(--gramlot-icon-box-padding,var(--_gramlot-active-icon-padding,var(--gramlot-site-icon-padding,0px)))');
+    Object.assign(target.style, {position:'relative', boxSizing:'content-box', padding:'var(--_gramlot-box-padding)', display:'inline-block', flex:'none', verticalAlign:'middle',
         width:'var(--gramlot-icon-size,var(--gramlot-site-icon-size,var(--gramlot-toolbar-icon-size,1em)))',
         height:'var(--gramlot-icon-size,var(--gramlot-site-icon-size,var(--gramlot-toolbar-icon-size,1em)))'});
     for (const [property, key] of [['backgroundColor','background'], ['outline','outline'], ['borderRadius','radius']])
@@ -146,7 +147,7 @@ export function renderIcon(element, target, value) {
     if (!image) {
         image = target.ownerDocument.createElement('img'); image.alt = ''; image.draggable = false;
         const tint = target.ownerDocument.createElement('span');
-        tint.style.cssText = 'position:absolute;inset:0;background:var(--gramlot-icon-color,var(--_gramlot-active-icon-color,var(--gramlot-site-icon-color,var(--gramlot-icon-default-color,transparent))));mask:var(--gramlot-icon-image) center / contain no-repeat;opacity:var(--gramlot-icon-opacity,var(--_gramlot-active-icon-opacity,var(--gramlot-site-icon-opacity,1)));pointer-events:none';
+        tint.style.cssText = 'position:absolute;inset:var(--_gramlot-box-padding);background:var(--gramlot-icon-color,var(--_gramlot-active-icon-color,var(--gramlot-site-icon-color,var(--gramlot-icon-default-color,transparent))));mask:var(--gramlot-icon-image) center / contain no-repeat;opacity:var(--gramlot-icon-opacity,var(--_gramlot-active-icon-opacity,var(--gramlot-site-icon-opacity,1)));pointer-events:none';
         image.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;visibility:var(--gramlot-icon-original,var(--_gramlot-active-icon-original,var(--gramlot-site-icon-original,visible)));opacity:var(--gramlot-icon-opacity,var(--_gramlot-active-icon-opacity,var(--gramlot-site-icon-opacity,1)))';
         target.replaceChildren(image, tint);
     }

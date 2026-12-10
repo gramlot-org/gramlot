@@ -25,7 +25,9 @@ export class SiteIconSettings {
             if (preset !== null) {
                 delete preset.iconHover.size;
                 for (const group of ['iconSelected','boxSelected','iconChecked','boxChecked'])
-                    preset[group] ??= iconPresetContract.defaults[group];
+                    preset[group] ??= {...iconPresetContract.defaults[group]};
+                for (const group of ['box','boxHover','boxSelected','boxChecked'])
+                    preset[group].padding ??= 0;
                 siteIconPresets[name] = preset;
             }
         }

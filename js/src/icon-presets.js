@@ -24,7 +24,7 @@ export function validateIconPreset(theme, preset) {
 export function iconPresetVariables(icon, box) {
     return {color:themeInk(icon.color), opacity:String(icon.opacity/100),
         background:themeInk(box.background), outline:box.border ? '1px solid '+themeInk(box.outline) : 'none',
-        radius:box.radius+'px'};
+        radius:box.radius+'px', padding:box.padding+'px'};
 }
 
 /** Each document inherits the active profile through PageTheme, including pages inside an index. */

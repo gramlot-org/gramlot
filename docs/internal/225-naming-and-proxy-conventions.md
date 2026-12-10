@@ -3751,7 +3751,7 @@ appearance overlays in `themes/appearances/`. Palette uses `default` (Blue),
 The internal variants are `vibrant`, `monochrome` and `tonalSpot`.
 The toolbar, tab bar, header, Settings, Tree and button use scoped `--gramlot-comp-*` properties
 for selected colors, container shape and shadows where the Gramlot treatment
-has no direct catalog role. Hosted pages use Phosphor behind the same logical Gramlot icon names. Upstream drawing names belong to the asset mapping. Hosted site configuration uses Python `site_icons`, JavaScript `siteIcons` and the manifest keys `sets`, `names` and `assets`. The Grid multiple membership column uses `checkStateField`, following `checkedField`, to name the record field for fixed, mixed or hidden checkboxes. Each base name occurs once in `base-groups.json` under `group>subgroup`. Sector and site membership reuse that name. Owner decision and migration: [#252](https://github.com/gramlot-org/gramlot/issues/252).
+has no direct catalog role. Hosted pages use Phosphor behind the same logical Gramlot icon names. Upstream drawing names belong to the asset mapping. Hosted site configuration uses Python `site_icons`, JavaScript `siteIcons` and the manifest keys `sets`, `names` and `assets`. The Grid multiple membership column uses `checkStateField`, following `checkedField`, to name the record field for fixed, mixed or hidden checkboxes. Each base name occurs once in `base-groups.json` under one task group per base name. Sector and site membership reuse that name. Owner decision and migration: [#252](https://github.com/gramlot-org/gramlot/issues/252).
 These names and treatments are trial choices delegated for visual review.
 
 For the 0.6 framework pass the owner requested “procedi con tutte e 4 le
