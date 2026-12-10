@@ -1,0 +1,129 @@
+{
+  "components": {
+    "chartPane": "Shared chart configuration, rendering surface and temporal playback over Data Bags.",
+    "chartView": "Engine adapter rendering the original rows and observing configuration and grid filters.",
+    "chartFields": "Store field discovery for the shared chart configuration controls.",
+    "chartGeoJSON": "Validated GeoJSON input and geographic data summary.",
+    "chartTimeline": "Prepared calendar snapshots and playback bounds from the original store.",
+    "gauge": "One value of the node on a needle dial, a progress ring or a half-circle arc.",
+    "audioAnalyser": "Live microphone waveform and spectrum arrays written into Data.",
+    "drawingPane": "SVG annotation editing over an original Data Bag.",
+    "grid": "Virtualized Bag rows with a declarative column structure; database access belongs to the store/provider.",
+    "searchBox": "Search control connected to the enclosing grid Source context.",
+    "chatMessages": "Scrollable live Source message viewport; ChatPane composes the conversation interface around it.",
+    "grouplet": "Reusable Source fragment loaded through the existing remote binding.",
+    "groupletCard": "A titled, foldable remote-content card with bound controls and an optional Markdown guide.",
+    "textbox": "Single-line text with label, validation and optional live updates.",
+    "passwordbox": "Masked text entry; masking does not encrypt or persist the value.",
+    "textBoxArea": "Multiline plain text with the same field and validation contract.",
+    "checkbox": "Boolean value, displayed as a checkbox or a switch.",
+    "radioButton": "One Boolean radio option; the Source-scoped group keeps its members mutually exclusive.",
+    "radioButtonText": "A group of local radio choices storing one option code.",
+    "multiValueEditor": "Edit the attributes of a Data node or the scalar entries of a flat Bag.",
+    "colorpicker": "Browser color input, with a bound color value.",
+    "horizontalSlider": "A bounded numeric range displayed horizontally.",
+    "knob": "Edit a bounded number by rotating a dial through a 270-degree arc.",
+    "starRating": "Choose a whole-number rating by clicking or dragging across a configurable row of stars.",
+    "verticalSlider": "A bounded numeric range displayed vertically.",
+    "numberTextBox": "Locale-aware numeric editing; Data keeps the declared numeric type.",
+    "dateTextBox": "Civil date editing with an optional calendar popup.",
+    "timeTextBox": "Civil time editing with locale-aware text parsing.",
+    "filteringSelect": "Search a closed set of local choices; Data stores the selected code.",
+    "callbackSelect": "Choices supplied by a page callback.",
+    "comboBox": "Suggestions with free text allowed.",
+    "dbSelect": "Remote choices through an application method or the configured Asqueel integration; the component itself supplies no database adapter.",
+    "dbComboBox": "Remote suggestions with free text; the application owns authorization and persistence.",
+    "checkBoxText": "Multiple choices from text, a Bag, a remote list or the shared checkbox tree.",
+    "dateCalendar": "An inline civil-date calendar.",
+    "button": "An application action button using the existing action/Logic contract.",
+    "toggleButton": "A command button with a bound Boolean selected state.",
+    "dropDownButton": "Separate main-action and submenu surfaces; distinct from a menu bar.",
+    "menu": "A hierarchy presented as a popup or a permanent horizontal/vertical toolbar.",
+    "menuline": "A command, separator, submenu parent or indivisible toolbar group.",
+    "spacer": "Fixed or elastic space in a menu/toolbar; it does not publish a command.",
+    "dialog": "A modal window containing a framePane; remains modal when collapsed or maximized.",
+    "floatingPane": "A nonmodal window containing a framePane.",
+    "formTrayPane": "Field cards with selection handles and palette-owned zoom and layer, using the shared tray geometry Bag.",
+    "trayPane": "Data-owned arrangement of labelled live cards with selection, movement, resize, layers, rotation, zoom and snapping.",
+    "transformPane": "Tracks translation, rotation and scale gestures; child Source bindings own the visual transform. Gestures write simple reactive pointers despite read-only binding metadata; onEnd reports final values.",
+    "framePane": "A border composition exposing top, bottom, left, right and center region builders.",
+    "formlet": "Responsive field layout with shared label alignment.",
+    "groupBox": "A labelled content group with an optional scoped Data copy command.",
+    "contentPane": "A content area or a child region/panel of a layout container.",
+    "borderContainer": "Five regions with optional splitters, drawers and nested layouts.",
+    "stackContainer": "One selected panel at a time, without a tab strip.",
+    "tabContainer": "Selected panels with shaped or underlined tabs on any side.",
+    "tree": "Hierarchical Bag presentation with selection, disclosure and declared drag behavior.",
+    "editingStatus": "Changes and validation feedback from the nearest Source form state.",
+    "gramlotCatalog": "Search the components and visual resources available on a page and preview a selection.",
+    "rowActions": "Shared contextual row actions for the tree presentation.",
+    "attachmentManager": "Reusable attachment queue and list backed by application operations.",
+    "imageUploader": "Editable image value with local crop or an application-owned upload destination.",
+    "uploader": "Shared file queue with progress, preview, selected-file metadata and application-owned upload targets.",
+    "codeMirror": "Code/text editor with composed language and editor options.",
+    "terminal": "Interactive terminal connected to a @terminal session of the page store.",
+    "htmlEditorCanvas": "Rich HTML editing area of the `htmlEditor` frame. Write `htmlEditor`, which composes it with the Gramlot toolbar.",
+    "htmlPreview": "Read-only HTML preview with the component sanitization contract.",
+    "markdownEditorCanvas": "Rich Markdown editing area of the `markdownEditor` frame. Write `markdownEditor`, which composes it with the Gramlot toolbar.",
+    "markdownPreview": "Rendered Markdown preview.",
+    "typstPreview": "Typst document preview with client SVG and PDF compilation; compiler resources are separate from ordinary forms."
+  },
+  "collections": {
+    "catalog": {
+      "description": "Browse the widgets, native tags, themes, styles and icons available to a page.",
+      "example": "root.gramlotCatalog(datapath=\"catalog\", height=\"420px\")"
+    },
+    "inputs": {
+      "description": "Use a component when you need typed values, shared labels, validation or choices. Use `html_input` when you want the native HTML tag. Both participate in Source/Data bindings; a component adds its own parameter and editing contract.",
+      "example": "pane = root.div(datapath=\"customer\")\npane.textbox(value=\"^.name\", lbl=\"Name\", live=True)\npane.numberTextBox(value=\"^.seats\", lbl=\"Seats\")"
+    },
+    "buttons": {
+      "description": "One command hierarchy can appear as a popup or a toolbar. A toolbar is `menu(presentation=\"bar\")`; its entries remain `menuline`, with ordinary Source children for embedded controls. A dropdown button is a different component.",
+      "example": "bar = root.menu(presentation=\"bar\")\nbar.menuline(\"documents:save\")\nbar.spacer(flex=1)\nbar.menuline(\"documents:close\")"
+    },
+    "layout": {
+      "description": "Choose `formlet` for aligned fields, `borderContainer` for regions, `tabContainer` for selectable panels and `framePane` for reusable toolbar/content compositions. `dialog` is modal; `floatingPane` keeps the rest of the page usable.",
+      "example": "tabs = root.tabContainer(height=\"240px\")\nfor key, title in ((\"details\", \"Details\"), (\"notes\", \"Notes\")):\n    panel = tabs.contentPane(node_label=key, title=title, datapath=key)\n    panel.textbox(value=\"^.text\", lbl=title)"
+    },
+    "tree": {
+      "description": "A tree presents a Data Bag. Nodes can carry captions and child resolvers; the tree owns disclosure and selection, while the Bag remains the data source.",
+      "example": "pane = root.div(datapath=\"catalog\")\npane.textbox(value=\"^.search\", placeholder=\"Search\", live=True)\npane.tree(storepath=\".items\", searchText=\"^.search\", height=\"280px\")"
+    },
+    "editors": {
+      "description": "Editors bind a retained editing instance to Data; previews display a value without editing it. Engine resources load when needed, independently of collection availability.",
+      "example": "pane = root.div(datapath=\"draft\")\npane.markdownEditor(value=\"^.text\", height=\"220px\")\npane.markdownPreview(value=\"^.text\")"
+    },
+    "typst": {
+      "description": "Render a Typst document using the preview component. Compiler/worker resources are separate from ordinary input and layout components.",
+      "example": "root.typstPreview(value=\"^document.source\", height=\"360px\")"
+    },
+    "uploads": {
+      "description": "Use an uploader for a file queue, an imageUploader for an editable image, or attachmentManager for an attachment list. Upload destinations remain application-owned.",
+      "example": "root.uploader(operation=\"receive\", storepath=\"uploads\",\n              selectedPath=\"^selectedUpload\")"
+    },
+    "grid": {
+      "description": "A grid displays rows from a Bag and columns from a Source struct or a separate structure Bag. Loading records is the responsibility of a selection store/provider. The grid itself is independent of SQL and Asqueel.",
+      "example": "grid = root.grid(storepath=\"customers\", rowMode=\"values\", height=\"280px\")\ncolumns = grid.struct()\ncolumns.column(\"name\", name=\"Customer\")\ncolumns.column(\"seats\", name=\"Seats\", dtype=\"L\")"
+    },
+    "chat": {
+      "description": "`chatMessages` is the scrolling live-Source message viewport. Python and JavaScript offer `ChatPane` as a composition helper. It combines this viewport with frames, a composer, status and ordinary toolbar controls.",
+      "example": "from gramlot import ChatPane\n\nchat = ChatPane(root, datapath=\"assistant\", height=\"480px\")\nchat.frame.top.strong(\"Assistant\")"
+    },
+    "grouplets": {
+      "description": "Reuse a Source-building method as a fragment. A grouplet provides the content host; groupletCard adds a title, folding and optional bound controls. Relative datapaths make the same fragment reusable with different Data.",
+      "example": "for key in (\"billing\", \"shipping\"):\n    root.groupletCard(title=key.title(), remote=\"address\", datapath=key,\n                      collapsible=True)"
+    },
+    "charts": {
+      "description": "Configure a chart over an existing Data Bag; engines load on demand.",
+      "example": "root.chartPane(storepath=\"sales.rows\", configpath=\"sales.chart\", height=\"500px\")"
+    },
+    "audio": {
+      "description": "Capture microphone samples through audioAnalyser and bind its outputs to Data. This component analyses live audio; it does not record or save an audio file.",
+      "example": "pane = root.div(datapath=\"audio\")\npane.checkbox(value=\"^.running\", lbl=\"Microphone\")\npane.audioAnalyser(running=\"^.running\", waveform=\"^.waveform\", spectrum=\"^.spectrum\",\n                   sampleRate=\"^.sampleRate\", status=\"^.status\", error=\"^.error\")"
+    },
+    "drawing": {
+      "description": "Annotate an image or an empty surface using the shared drawingPane. Annotation records stay in the supplied Data Bag.",
+      "example": "from genro_bag import Bag\npane = root.div(datapath=\"drawing\")\npane.dataSetter(\".annotations\", Bag())\npane.drawingPane(annotations=\"^.annotations\", height=\"360px\")"
+    }
+  }
+}

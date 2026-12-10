@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {absentPackagePlugin, libraryPlugin} from '../js/src/build-plugins.js';
 import {build} from '../js/node_modules/esbuild/lib/main.js';
 
 const [python, entry, ...engines] = process.argv.slice(2);
 const playwright = await import(pathToFileURL(entry));
 const root = fileURLToPath(new URL('../', import.meta.url));
-const {wire, fragments} = JSON.parse(execFileSync(python, ['-c', `
+const {wire} = JSON.parse(execFileSync(python, ['-c', `
 import json
 from pathlib import Path
 from genro_bag import Bag
@@ -22,14 +23,7 @@ for name in ('one', 'two'):
 index.main(b.root.div(node_label='indexHost', height='300px'))
 ide = IdePage()
 ide.main(b.root.div(node_label='ideHost', height='400px'))
-fragments = {}
-for name in ('one', 'two', 'three'):
-    selection = Bag()
-    selection.set_item(name, None, url=f'/{name}', title=name.title())
-    fragment = GramlotBuilder()
-    index.index_panel(fragment.root, selection)
-    fragments[f'/{name}'] = fragment.to_tytx()
-print(json.dumps({'wire': b.to_tytx(), 'fragments': fragments}))
+print(json.dumps({'wire': b.to_tytx()}))
 `], {cwd: root, encoding: 'utf8'}));
 const application = `
 import {Gramlot, Bag, IndexLogic, fromTytx, toTytx} from './js/src/index.js';
@@ -39,10 +33,8 @@ import layout from './js/src/components/layout.js';
 import tree from './js/src/components/tree.js';
 import editors from './js/src/components/editors.js';
 import uploads from './js/src/components/uploads.js';
-const fragments = ${JSON.stringify(fragments)};
 window.Bag = Bag;
-function fixtureResponse(type, method, args) {
-    if (type === 'source' && method === 'index_panel') return fragments[args.selection.getNodes()[0].attr.url];
+function fixtureResponse(method, args) {
     if (method === 'workspace_open') {
         const entries = new Bag();
         entries.setItem('file', null, {path: 'a.txt', caption: 'a.txt', is_directory: false});
@@ -54,7 +46,7 @@ function fixtureResponse(type, method, args) {
 const transport = {
     async call(wire) {
         const {id, contentType, name, params} = fromTytx(wire);
-        return toTytx({id, contentType, value:fixtureResponse(contentType, name, params)});
+        return toTytx({id, contentType, value:fixtureResponse(name, params)});
     },
     async close() {},
     dispose() {},
@@ -63,7 +55,7 @@ window.gramlot = new Gramlot({document, transport, collections: [inputs, layout,
 gramlot.src.logicRegistry.register(IdeLogic, {resource: 'verify:ide'});
 gramlot.src.logicRegistry.register(IndexLogic, {resource: 'verify:index'});
 gramlot.src.startSource(${JSON.stringify(wire)});`;
-const bundle = await build({stdin: {contents: application, resolveDir: root}, bundle: true, write: false,
+const bundle = await build({plugins:[absentPackagePlugin, libraryPlugin], stdin: {contents: application, resolveDir: root}, bundle: true, write: false,
     format: 'esm', platform: 'browser', target: 'es2022', loader: {'.css': 'text'}});
 const server = createServer((req, res) => {
     if (req.url === '/app.js') { res.setHeader('Content-Type', 'text/javascript'); res.end(bundle.outputFiles[0].text); }
@@ -183,7 +175,15 @@ try {
             await page.evaluate(() => gramlot.data.setItem('index.active', '/one'));
             await page.waitForFunction(() => gramlot.data.getItem('index.navigationSelection') === 'one');
 
-            await first.press('Shift+Enter');
+            // Drag the tab out of the strip: the panel opens in a floating window.
+            const dragOut = async tab => {
+                const box = await tab.boundingBox();
+                await page.mouse.move(box.x + box.width/2, box.y+10);
+                await page.mouse.down();
+                await page.mouse.move(box.x + box.width/2, box.y+80, {steps:6});
+                await page.mouse.up();
+            };
+            await dragOut(first);
             await bar.getByRole('tab', {name:'Two',exact:true}).waitFor();
             assert.equal(await data('index.active'), '/two');
             await tabs.getByRole('dialog',{name:'One',exact:true}).getByRole('button',{name:'Close window'}).click();
@@ -194,7 +194,7 @@ try {
             await first.waitFor();
             assert.equal(await data('index.active'), '/one');
             assert.equal(await bar.getByRole('tab').count(), 1);
-            await first.press('Shift+Enter');
+            await dragOut(first);
             await tabs.getByRole('dialog',{name:'One'}).getByRole('button',{name:'Close window'}).click();
             await first.waitFor();
 

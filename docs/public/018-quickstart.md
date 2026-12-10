@@ -89,7 +89,7 @@ Update the packages in the environment that actually starts your gallery:
   update core, examples and adapter, then restart the server.
 - [npm packages](https://gramlot-js-server.readthedocs.io/en/latest/010-tutorial.html#gn-110-035):
   update in the project directory, then restart or regenerate the export.
-- [Source checkouts](https://gramlot-examples.readthedocs.io/en/latest/docs/005-repository-map.html#ge-005-010):
+- [Source checkouts](https://gramlot-examples.readthedocs.io/en/latest/docs/030-using-the-gallery.html#ge-030-015):
   rebuild core and gallery browser bundles before restarting.
 
 Reloading a browser cannot update an installed package or rebuild JavaScript.

@@ -1,14 +1,35 @@
 import {Bag} from '@genrojs/bag';
 import {DATA_ROOT} from '@genrojs/builders';
+import {getUuid} from '@genrojs/toolbox';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {GramlotBuilder} from '../builder/gramlot-builder.js';
 import {StoreRecipe} from './store-recipe.js';
 
 const mapping = value => value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
-const intersects = (a,b) => a === b || a.startsWith(b + '.') || b.startsWith(a + '.');
+const intersects = (a,b) => !a || !b || a === b || a.startsWith(b + '.') || b.startsWith(a + '.');
 function checkPath(path, relative = false) {
     if (typeof path !== 'string' || !(relative && !path) && !/^[^.?#\[\]!:]+(?:\.[^.?#\[\]!:]+)*$/u.test(path)) {
         throw new TypeError('A store path must contain dot-separated literal labels');
+    }
+}
+
+function apply(data, path, message, reason) {
+    if (message.evt === 'del' || message.op === 'snapshot' && !message.exists) data.popNode(path, reason);
+    else if (message.evt === 'upd_attrs') {
+        const node = data.getNode(path);
+        if (!node) throw new Error('Attribute target does not exist');
+        node.setAttr(message.attr, reason ?? true, false, false);
+    } else data.setItem(path, message.value, message.attr, message.index ?? '>', false, false, reason);
+}
+
+function* deltas(event, pathlist) {
+    for (const node of Array.isArray(event.node) ? event.node : [event.node]) {
+        const parts = [...pathlist];
+        if (event.evt === 'ins' || event.evt === 'del') parts.push(node.label);
+        const frozen = fromTytx(toTytx({value:node.value, attr:{...node.attr},
+            oldvalue:event.oldvalue ?? null, attrs_diff:event.attrs_diff ?? null}));
+        yield {...frozen, path:parts.join('.'), event:{...event, node,
+            pathlist:[...(event.pathlist ?? [])], oldvalue:frozen.oldvalue, attrs_diff:frozen.attrs_diff}};
     }
 }
 
@@ -21,6 +42,10 @@ export class PageStore {
     #changes;
     #currentChange;
     #started;
+    #rootOrigin = null;
+    #owner = null;
+    #depth = 0;
+    #waiting = [];
 
     constructor() {
         this.builder = new GramlotBuilder();
@@ -33,6 +58,75 @@ export class PageStore {
         this.#currentChange = null;
         this.closed = false;
         this.#started = false;
+    }
+
+    // WebSocket traffic that arrives while a callback awaits belongs to another
+    // execution. Synchronous publications inside a recipe stay in the current turn.
+    #external(operation) {
+        if (this.#owner === null || this.#currentChange) return operation();
+        return this.#exclusive(Symbol(), operation);
+    }
+
+    async #exclusive(owner, operation) {
+        if (this.#owner !== null && this.#owner !== owner) {
+            await new Promise((resolve, reject) => this.#waiting.push({owner, resolve, reject}));
+        }
+        this.#owner = owner;
+        this.#depth++;
+        try {
+            this.#requireOpen();
+            return await operation();
+        } finally {
+            if (--this.#depth === 0) {
+                const next = this.#waiting.shift();
+                this.#owner = next?.owner ?? null;
+                next?.resolve();
+            }
+        }
+    }
+
+    /** A callback can re-enter from the same Page invocation. Other callers wait in order. */
+    async access(owner, path, callback) {
+        this.#requireOpen();
+        if (path !== undefined) checkPath(path);
+        return this.#exclusive(owner, () => this.#binding(path, callback));
+    }
+
+    async #binding(path, callback) {
+        const id = 'access_' + getUuid();
+        // An attached Bag emits its atomic replace event on the parent.
+        const holder = new Bag();
+        let bag, replacing = false;
+        try {
+            this.#subscribe(id, path ?? '', wire => {
+                const message = fromTytx(wire);
+                if (message.path) {
+                    apply(bag, message.path, message, id);
+                    return;
+                }
+                const value = message.evt === 'del' || message.exists === false ? new Bag() : message.value;
+                if (!(value instanceof Bag)) throw new TypeError('Store access requires a Bag branch');
+                if (message.op === 'snapshot') {
+                    bag = value;
+                    holder.setItem('branch', bag, message.attr);
+                } else if (message.evt !== 'upd_attrs') {
+                    replacing = true;
+                    try { bag.replace(value); }
+                    finally { replacing = false; }
+                }
+            });
+            holder.subscribe(id, {any:event => {
+                if (event.reason === id || event.reason === 'autocreate') return;
+                if (replacing && event.node === bag.parentNode) return;
+                for (const {path, value, attr} of deltas(event, event.pathlist.slice(1))) {
+                    this.#change(id, {path, value, attr, evt:event.evt, index:event.ind});
+                }
+            }});
+            return await callback(bag);
+        } finally {
+            holder.unsubscribe(id, {any:true});
+            this.#subscribers.delete(id);
+        }
     }
 
     main(root) {}
@@ -86,11 +180,15 @@ export class PageStore {
             try { allowed = authorize(); } catch { /* A failed access check revokes the binding. */ }
             if (!allowed) { this.unbindPath(path); return; }
             const message = fromTytx(wire);
-            this.#apply(message.path ? path + '.' + message.path : path, message, null);
+            apply(this.data, message.path ? path + '.' + message.path : path, message, null);
         };
-        try { target.subscribe(record.id, targetPath, receive); }
+        // A held target queues the subscription. The returned Promise then gives the
+        // identifier or the error, and a failed subscription removes the binding.
+        let subscribed;
+        try { subscribed = target.subscribe(record.id, targetPath, receive); }
         catch (error) { this.unbindPath(path); throw error; }
-        return record.id;
+        if (!subscribed) return record.id;
+        return subscribed.then(() => record.id, error => { this.unbindPath(path); throw error; });
     }
 
     isPathBound(path) { return this.#bindings.has(path); }
@@ -100,15 +198,21 @@ export class PageStore {
         if (!record) return;
         this.#bindings.delete(path);
         record.target.#clients.delete(record);
-        record.target.unsubscribe(record.id);
+        const unsubscribed = record.target.unsubscribe(record.id);
         this.data.popNode(path);
+        return unsubscribed;
     }
 
     unbindPaths() { for (const path of this.#bindings.keys()) this.unbindPath(path); }
 
     subscribe(binderId, path, send) {
-        this.#requireOpen();
         checkPath(path);
+        return this.#external(() => this.#subscribe(binderId, path, send));
+    }
+
+    #subscribe(binderId, path, send) {
+        this.#requireOpen();
+        checkPath(path, true);
         for (const record of this.#bindings.values()) {
             if (intersects(path, record.path) && !record.authorize()) this.unbindPath(record.path);
         }
@@ -119,50 +223,55 @@ export class PageStore {
     }
 
     #snapshot(binderId, path) {
+        if (!path) return toTytx({op:'snapshot', binderId, path:'', exists:true, value:this.data, attr:{}});
         const node = this.data.getNode(path);
         return toTytx({op:'snapshot', binderId, path:'', exists:!!node, value:node?.value ?? null, attr:{...node?.attr}});
     }
 
-    unsubscribe(binderId) { this.#subscribers.delete(binderId); }
+    // As in Python, removal does not require an open store. A store that closes while
+    // the removal waits has already cleared every registration.
+    unsubscribe(binderId) {
+        const removed = this.#external(() => { this.#subscribers.delete(binderId); });
+        return removed && removed.catch(error => { if (!this.closed) throw error; });
+    }
 
     change(binderId, message) {
+        return this.#external(() => this.#change(binderId, message));
+    }
+
+    #change(binderId, message) {
         this.#requireOpen();
         const registration = this.#subscribers.get(binderId);
         if (!registration) throw new Error('Unknown binder');
         checkPath(message.path, true);
-        const path = message.path ? registration.path + '.' + message.path : registration.path;
+        const path = message.path && registration.path ? registration.path + '.' + message.path : message.path || registration.path;
         for (const record of this.#bindings.values()) if (intersects(path, record.path)) {
             if (!record.authorize()) { this.unbindPath(record.path); throw new Error('Shared path access denied'); }
             if (!record.writable || path !== record.path && !path.startsWith(record.path + '.')) throw new Error('Shared path is read-only or an ancestor replacement was attempted');
-            record.target.change(record.id, {...message, path:path.slice(record.path.length + 1)});
-            record.target.#subscribers.get(record.id).send(record.target.#snapshot(record.id, record.targetPath));
-            return;
+            const target = record.target, relative = {...message, path:path.slice(record.path.length + 1)};
+            // The target omits the originating subscriber. Refresh this page's mirror too.
+            // A held target queues the write and the refresh together and returns a Promise.
+            return target.#external(() => {
+                const changed = target.#change(record.id, relative);
+                const receive = () => target.#subscribers.get(record.id).send(target.#snapshot(record.id, record.targetPath));
+                return changed ? changed.then(receive) : receive();
+            });
         }
         if (message.fired) throw new Error('Fired events are outside the PageStore contract');
         if (!['del','ins','upd','upd_value','upd_attrs'].includes(message.evt)) throw new TypeError('Unsupported datachange event');
         if (message.evt !== 'del' && !mapping(message.attr)) throw new TypeError('Change attributes must be a mapping');
-        this.#apply(path, message, binderId);
-    }
-
-    #apply(path, message, reason) {
-        if (message.evt === 'del' || message.op === 'snapshot' && !message.exists) this.data.popNode(path, reason);
-        else if (message.evt === 'upd_attrs') {
-            const node = this.data.getNode(path);
-            if (!node) throw new Error('Attribute target does not exist');
-            node.setAttr(message.attr, reason ?? true, false, false);
-        } else this.data.setItem(path, message.value, message.attr, message.index ?? '>', false, false, reason);
+        if (path) apply(this.data, path, message, binderId);
+        else {
+            this.#rootOrigin = binderId;
+            try { this.data.replace(message.value); }
+            finally { this.#rootOrigin = null; }
+        }
     }
 
     #receive(event) {
         if (event.reason === 'autocreate' || event.pathlist?.[0] !== DATA_ROOT) return;
-        for (const node of Array.isArray(event.node) ? event.node : [event.node]) {
-            const parts = event.pathlist.slice(1);
-            if (['ins','del'].includes(event.evt)) parts.push(node.label);
-            const frozen = fromTytx(toTytx({value:node.value, attr:{...node.attr},
-                oldvalue:event.oldvalue ?? null, attrs_diff:event.attrs_diff ?? null}));
-            this.#changes.push({...frozen, path:parts.join('.'), event:{...event, node,
-                pathlist:[...event.pathlist], oldvalue:frozen.oldvalue, attrs_diff:frozen.attrs_diff}});
-        }
+        if (event.node === this.data.parentNode) event = {...event, reason:this.#rootOrigin};
+        this.#changes.push(...deltas(event, event.pathlist.slice(1)));
         if (this.#currentChange) return;
         try {
             while (this.#changes.length) {
@@ -179,11 +288,11 @@ export class PageStore {
             const base = registration.path;
             if (origin === binderId || this.#subscribers.get(binderId) !== registration || !intersects(path, base)) continue;
             const message = {op:'change', binderId, origin};
-            if (path === base || path.startsWith(base + '.')) {
-                Object.assign(message, {path:path.slice(base.length + 1), evt:event.evt, index:event.ind ?? null, value, attr});
+            if (!base || path === base || path.startsWith(base + '.')) {
+                Object.assign(message, {path:base ? path.slice(base.length + 1) : path, evt:event.evt, index:event.ind ?? null, value, attr});
             } else {
                 if (event.evt === 'upd_attrs') continue;
-                const child = event.evt !== 'del' && value instanceof Bag ? value.getNode(base.slice(path.length + 1)) : null;
+                const child = event.evt !== 'del' && value instanceof Bag ? value.getNode(path ? base.slice(path.length + 1) : base) : null;
                 Object.assign(message, {path:'', evt:child ? 'upd_value' : 'del', index:null,
                     value:child?.value ?? null, attr:{...child?.attr}});
             }
@@ -191,7 +300,11 @@ export class PageStore {
         }
     }
 
-    publish(topic, payload = {}, {metadata = null, pageId = null} = {}) {
+    publish(topic, payload = {}, options = {}) {
+        return this.#external(() => this.#publish(topic, payload, options));
+    }
+
+    #publish(topic, payload, {metadata = null, pageId = null}) {
         this.#requireOpen();
         if (typeof topic !== 'string' || !topic || !mapping(payload)) throw new TypeError('Publication requires a topic and named data');
         if (pageId !== null) {
@@ -210,6 +323,7 @@ export class PageStore {
         for (const record of this.#clients) record.page.unbindPath(record.path);
         this.unbindPaths();
         this.closed = true;
+        for (const waiter of this.#waiting.splice(0)) waiter.reject(new Error('PageStore is closed'));
         this._publishToPage = this._sourceBuilder = this._sharedStore = null;
         this.#recipe.close();
         this.data.parent.unsubscribe('page-store', {any:true});

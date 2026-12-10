@@ -17,7 +17,7 @@ from genro_builders.builder.pointers import pointer_transform
 # Loading the Gramlot Source classes adds GramlotBuilderBag to the TYTX subtype
 # dictionary of X, so every GramlotBuilder user can encode and decode it.
 from .name_syntax import NAME_SYNTAX, NameSyntax
-from .source import SYMBOLIC_ATTRIBUTES, GramlotBuilderBag
+from .source import FRAME_DATA_ATTRIBUTES, SYMBOLIC_ATTRIBUTES, GramlotBuilderBag
 
 # P19: `data` is ambiguous between the legacy data-element and the HTML5 element.
 DATA_FORBIDDEN = "data is forbidden: write dataSetter for a Data value or html_data for the HTML5 <data> element"
@@ -38,8 +38,8 @@ FRAMEWORK_ATTRIBUTES = frozenset({"node_label", "node_position", "nodeId", "targ
 # Source meta attributes of every node (Builder JS META_ATTRS).
 META_ATTRIBUTES = frozenset({"_meta", "datapath", "nodeId", "ns", "form", "formId", "_anchor", "updateOn",
                              "_workspace", "_workspace_path", "childname"})
-# Export formats of the grid:export command, in menu order, with their captions.
-EXPORT_FORMATS = {"csv": "CSV", "json": "JSON", "tytx": "TYTX", "xml": "XML", "xlsx": "Excel"}
+# Export formats of the grid:export command, in dialog order.
+EXPORT_FORMATS = ("csv", "json", "tytx", "xml", "xlsx")
 # frameGrid composes these grid attributes itself; its own parameters reach the grid too.
 FRAME_GRID_COMPOSED = frozenset({"node_label", "frameTarget", "nodeId"})
 FRAME_GRID_PARAMETERS = frozenset({"storepath", "rowMode", "structpath"})
@@ -87,6 +87,41 @@ HTML_EDITOR = {"namespace": "htmlEditor", "commands": HTML_EDITOR_COMMANDS, "gro
                "submenus": {"paragraph": ("tag", "blocks"), "align": ("value", "alignments")},
                "choices": {"blocks": {key: (caption, None) for key, caption in HTML_EDITOR_BLOCKS.items()},
                            "alignments": HTML_EDITOR_ALIGNMENTS}}
+
+
+def _menu_slot_parameters(slots, attributes):
+    """Remove the ``<slot>_<parameter>`` attributes of each named slot; return them by slot name."""
+    if not isinstance(slots, str):
+        raise TypeError("menu slots must be a string")
+    parameters = {}
+    for entry in slots.split(","):
+        name = entry.strip()
+        if name in parameters or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", name):
+            continue
+        prefix = f"{name}_"
+        parameters[name] = {key[len(prefix):]: attributes.pop(key)
+                            for key in list(attributes) if key.startswith(prefix)}
+    return parameters
+
+
+def _menu_slots(bar, slots, parameters):
+    """Expand the menu declaration into ordinary Source children in author order."""
+    for entry in slots.split(","):
+        token = entry.strip()
+        if token == "*":
+            bar.spacer(flex=1)
+        elif token == "|":
+            bar.menuline("-")
+        elif re.fullmatch(r"[0-9]+", token):
+            bar.spacer(size=int(token))
+        else:
+            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", token):
+                raise ValueError(f"Invalid menu slot: {token!r}")
+            page = bar.root_builder.page
+            if page is None:
+                raise ValueError(f"Menu slot '{token}' requires a Page")
+            method = getattr(page, f"slot_{token}")
+            method(bar, **parameters[token])
 
 
 def editor_toolbar(bar, editor, entries):
@@ -185,6 +220,9 @@ def data_element_error(tag, attrs):
     """The P18 violation of a data-element's attributes, or None."""
     if tag in ("input", "textarea", "select", "webcomponent") and pointer_transform(attrs.get("value")):
         return "'value' does not accept pointer suffixes; use an ordinary value pointer"
+    if tag == "html_iframe" and any(
+            name in ("lazy", "onStarted", *FRAME_DATA_ATTRIBUTES) or name.startswith("src_") for name in attrs):
+        return "plain HTML iframe: use iframe for Gramlot frame attributes"
     if tag == "html_button" and any(
             name in ("action", "ask", "_delay", "fire") or name.startswith("fire_") for name in attrs):
         return "plain HTML button: use button for action, ask, fire or _delay"
@@ -212,17 +250,18 @@ class GramlotBuilder(HtmlBuilder):
     _name = "gramlot"
     _source_class = GramlotBuilderBag
     # The attributes of the symbolic resolution are node metadata, never rendered, as ``_anchor``.
-    _meta_attrs = HtmlBuilder._meta_attrs | SYMBOLIC_ATTRIBUTES
+    _meta_attrs = HtmlBuilder._meta_attrs | SYMBOLIC_ATTRIBUTES | FRAME_DATA_ATTRIBUTES
     # Builder applies it on the inherited HtmlBuilder grammar; its data-elements replace Builder's.
     _grammar_documents = ("../collections/binding.json", "../collections/webcomponent.json", "../collections/buttons.json")
 
-    def __init__(self, name=None, *, collections=(), auth=None, name_syntax=NAME_SYNTAX):
+    def __init__(self, name=None, *, collections=(), auth=None, name_syntax=NAME_SYNTAX, page=None):
         if not isinstance(name_syntax, NameSyntax):
             raise TypeError(f"name_syntax must be a NameSyntax, not {name_syntax!r}")
         super().__init__(name)
         self._binding_runtime = None
         self._collection = None
         self._auth = auth
+        self._page = page
         self._name_syntax = name_syntax
         for collection in collections:
             self.load_collection(collection)
@@ -389,19 +428,18 @@ class GramlotBuilder(HtmlBuilder):
         if delrow is True:
             bar.menuline(command="grid:delrow", node_label="delrow", disabled=True, **{"class": "button--standard"},
                          **({"caption": delrow_label} if delrow_label is not None else {}))
-        def export_menu(parent):
-            menu = parent.menuline(caption="Export", icon="download", labelPosition="tooltip", node_label="export").menu()
-            for name in export_formats:
-                menu.menuline(command="grid:export", caption=EXPORT_FORMATS[name], parameters={"format": name}, node_label=name)
+        # One Export command: its dialog lists the formats (legacy export slot with ask).
+        def export_line(parent):
+            parent.menuline(command="grid:export", labelPosition="tooltip", node_label="export", parameters={"formats": export_formats})
         if export_formats:
-            export_menu(bar)
+            export_line(bar)
         if printRows:
             bar.menuline(command="grid:printRows", node_label="printRows")
         if advancedTools:
             tools = bar.menuline(caption="Advanced tools", icon="list", labelPosition="tooltip", node_label="advancedTools").menu()
             tools.menuline(command="grid:lineNumbers", node_label="lineNumbers")
             if export_formats:
-                export_menu(tools)
+                export_line(tools)
             if printRows:
                 tools.menuline(command="grid:printRows", node_label="printRows")
         if gridsemaphore:
@@ -465,6 +503,11 @@ class GramlotBuilder(HtmlBuilder):
         return GramlotHtmlRenderer(builder=self)
 
     @property
+    def page(self):
+        """The Page building this Source, or None outside a page build."""
+        return self._page
+
+    @property
     def auth(self):
         """The ``auth`` evaluator, ``rule -> None | "not_authenticated" | "not_authorized"``,
         or None: without it every element is serialised."""
@@ -479,7 +522,9 @@ class GramlotBuilder(HtmlBuilder):
     def to_tytx(self):
         """The Source encoded as TYTX text, as the JS ``toTytx``. With an ``auth``
         evaluator, the elements whose ``auth`` rule it refuses are left out
-        (``GramlotBuilderBag.authorized_copy``)."""
+        (``GramlotBuilderBag.authorized_copy``). A Source node given as an attribute
+        value is serialized as its reference (``GramlotBuilderBag.reference_attributes``)."""
+        self.source.reference_attributes()
         return to_tytx(self.source if self.auth is None else self.source.authorized_copy(self.auth))
 
     @property
@@ -526,9 +571,15 @@ class GramlotBuilder(HtmlBuilder):
 
     def _validate_call_args(self, info, node_value, attr, node_tag=""):
         """Enforce required parameters declared by Gramlot's loaded grammar and the excluded attributes."""
-        if (info.get("_meta", {}) or {}).get("gramlot_component"):
+        component = (info.get("_meta", {}) or {}).get("gramlot_component")
+        if component:
             if pointer_transform(attr.get("value")):
                 raise ValueError("'value' does not accept pointer suffixes")
+            variant = attr.get("variant")
+            if (component.get("variants") and variant is not None
+                    and not (isinstance(variant, str) and len(variant) > 1 and variant.startswith(("^", "=")))
+                    and variant not in component["parameters"]["variant"]["enum"]):
+                raise ValueError(f"Unknown component variant: {variant}")
         if node_tag == "webcomponent":
             webcomponent_code(attr)
         excluded = next((name for name in attr if name in EXCLUDED_ATTRIBUTES
@@ -547,9 +598,10 @@ class GramlotBuilder(HtmlBuilder):
         return super()._validate_call_args(info, node_value, attr, node_tag)
 
     def _validate_children_tags(self, node_tag, sub_tags_compiled, children_tags):
-        """Both button declarations occupy the native button slot in HTML content models."""
+        """The plain HTML declarations occupy their native slots in content models."""
+        native = {"html_button": "button", "html_dialog": "dialog", "html_iframe": "iframe"}
         return super()._validate_children_tags(node_tag, sub_tags_compiled,
-                                              ["button" if tag == "html_button" else "dialog" if tag == "html_dialog" else tag for tag in children_tags])
+                                              [native.get(tag, tag) for tag in children_tags])
 
     def custom_require_sub_tag_validation(self, node):
         """Custom elements are outside the native HTML child catalogue, as components are."""
@@ -557,6 +609,9 @@ class GramlotBuilder(HtmlBuilder):
 
     def _add_element(self, build_where, node_value=None, node_label=None, node_tag="", **attr):
         """Builder's element insertion; a dict ``value`` of ``dataSetter`` becomes ``Bag(value)`` (P25)."""
+        if node_tag == "menu":
+            slots = attr.pop("slots", None)
+            slot_parameters = None if slots is None else _menu_slot_parameters(slots, attr)
         if node_tag == "menu" and node_value is None:
             node_value = GramlotBuilderBag(builder=self)
         if node_tag == "menuline" and node_value is not None and node_value != "-":
@@ -564,11 +619,12 @@ class GramlotBuilder(HtmlBuilder):
                 raise ValueError("menuline command must be declared once")
             attr["command"] = node_value
             node_value = None
-        attr = {key: self.reference(value) if isinstance(value, SourceBagNode) else value
-                for key, value in attr.items()}
         if node_tag == "dataSetter" and isinstance(attr.get("value"), dict):
             attr["value"] = Bag(attr["value"])
-        return super()._add_element(build_where, node_value, node_label, node_tag, **attr)
+        child = super()._add_element(build_where, node_value, node_label, node_tag, **attr)
+        if node_tag == "menu" and slots is not None:
+            _menu_slots(child, slots, slot_parameters)
+        return child
 
     def _command_on_node(self, node, child_tag, *args, **attrs):
         """Keep a scalar parent intact if insertion fails; retain mixed text."""
@@ -585,12 +641,17 @@ class GramlotBuilder(HtmlBuilder):
             node.attr.setdefault("_text", original_value)
         return child
 
-    def reference(self, node, kind="node"):
-        """Create a transportable reference to an existing Source node."""
-        if not isinstance(node, SourceBagNode) or kind not in ("node", "dom"):
-            raise ValueError("References require an element and kind 'node' or 'dom'")
+    def reference(self, node):
+        """Create a transportable reference to an existing Source node.
+
+        A Source node given as an attribute value becomes this descriptor when the Source
+        is rendered or serialized (``GramlotBuilderBagNode.reference_attributes``).
+        The browser gets the DOM element with ``gramlot.dom.getDomNode(node)``.
+        """
+        if not isinstance(node, SourceBagNode):
+            raise ValueError("References require an element")
         ref = node.attr.get("__ref")
         if ref is None:
             ref = uuid4().hex
             node.set_attr({"__ref": ref})
-        return {"$gramlotRef": ref, "kind": kind}
+        return {"$gramlotRef": ref, "kind": "node"}

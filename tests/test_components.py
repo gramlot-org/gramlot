@@ -119,6 +119,23 @@ class ApplicationCollectionTests(unittest.TestCase):
 
 
 class ButtonComponentTests(unittest.TestCase):
+    def test_portable_button_variants(self):
+        pane = GramlotBuilder().root.div(datapath='commands')
+        names = ['standard', 'primary', 'secondary', 'quiet']
+        for name in ['button', 'toggleButton', 'dropDownButton']:
+            with self.subTest(name=name):
+                command = getattr(pane, name)
+                node = command('Save', variant='primary')
+                meta = node.attr['_meta']['gramlot_component']
+                self.assertEqual(meta['variants'], [{'name': value} for value in names])
+                self.assertEqual(meta['parameters']['variant']['enum'], names)
+                self.assertEqual(node.attr['variant'], 'primary')
+                self.assertEqual(command('Save', variant='^.tone').attr['variant'], '^.tone')
+                with self.assertRaisesRegex(ValueError, 'Unknown component variant'):
+                    command('Save', variant='unknown')
+                with self.assertRaises(AttributeError):
+                    getattr(pane, name + 'Primary')
+
     def test_builtin_family_without_opt_in_collections(self):
         builder = GramlotBuilder()
         for name, tag, attrs in [

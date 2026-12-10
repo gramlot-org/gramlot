@@ -80,9 +80,10 @@ compact Markdown counterparts.
 
 ## Appendix: examples
 
-The [examples and visual tour](355-examples-and-visual-tour.md) links to the
-separate [examples manual](https://gramlot-examples.readthedocs.io/en/latest/),
-which contains lessons, source and runnable browser examples. Use the Python
+The [examples and visual tour](355-examples-and-visual-tour.md) names some lessons of the
+[gallery](https://gallery-py.gramlot.dev/). The gallery has the lessons, with their
+explanation and source. The separate [examples manual](https://gramlot-examples.readthedocs.io/en/latest/)
+tells how to use the gallery and how to run it on your computer. Use the Python
 gallery for lessons requiring Python endpoints. Select matching package versions.
 
 These guides describe current APIs. The [core README](https://github.com/gramlot-org/gramlot/blob/main/README.md)

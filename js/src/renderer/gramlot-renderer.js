@@ -1,3 +1,4 @@
+import {widgetDefaults} from '../view/labelbox.js';
 import {trackChoiceFocus} from '../view/choice-focus.js';
 import {callLogic, invokeHook} from '../binding/hooks.js';
 /* @ts-self-types="./gramlot-renderer.d.ts" */
@@ -8,6 +9,7 @@ import {callLogic, invokeHook} from '../binding/hooks.js';
  */
 import {Bag} from '@genrojs/bag';
 import {BuilderBase, SourceBag, sourceTarget} from '@genrojs/builders';
+import {variantAttributes} from '../components/parameters.js';
 import {HtmlElement} from '../view/html.js';
 import {ControlAdapter, RadioControl, RadioGroups, SelectControl} from '../view/controls.js';
 import {ButtonBinding} from '../view/button.js';
@@ -16,13 +18,17 @@ import {GroupletCardActions} from '../view/grouplet-card.js';
 import {NativeEventBinding} from '../view/events.js';
 import {References} from '../references.js';
 import {randomId} from '../random-id.js';
-import {GramlotBuilderBag, GramlotBuilderBagNode, SYMBOLIC_ATTRIBUTES} from '../builder/source.js';
+import {GramlotBuilderBag, GramlotBuilderBagNode, FRAME_DATA_ATTRIBUTES, SYMBOLIC_ATTRIBUTES} from '../builder/source.js';
 import {BindingRuntime} from '../binding/runtime.js';
 import {requireInstallable} from '../binding/installation.js';
 import {GramlotHtmlRenderer} from './gramlot-html-renderer.js';
 import {displayItem, XHTML_NS} from './attributes.js';
 import {DragPreparation} from './drag-preparation.js';
 import {DragDrop} from './drag-drop.js';
+
+// The Data path of the label position of the page.
+const LABEL_POSITION_SETTING = '_gramlot.settings.lbl_position';
+const WIDGET_SETTINGS = '_gramlot.settings.widgets';
 
 /**
  * Own the live DOM lifecycle driven by typed Source insert/update/delete events.
@@ -52,7 +58,7 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         this._binding = binding;
         this.source = source;
         this.destination = destination;
-        this.html = new HtmlElement({icons: binding.gramlot._icons, uploadContext: () => ({gramlot: binding.gramlot, window: destination.ownerDocument.defaultView}), metadataAttributes: ['__ref', ...SYMBOLIC_ATTRIBUTES],
+        this.html = new HtmlElement({icons: binding.gramlot._icons, uploadContext: () => ({gramlot: binding.gramlot, window: destination.ownerDocument.defaultView}), metadataAttributes: ['__ref', ...SYMBOLIC_ATTRIBUTES, ...FRAME_DATA_ATTRIBUTES],
             format: (value, options) => binding.gramlot.format(value, options),
             reportError: (node, error, title) => { if (this.records.has(node)) binding.reportError(error, title); },
             callLogic: (node, name, keywords) => {
@@ -74,6 +80,15 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         this.dragDrop = new DragDrop(this);
         this.subscription = `html-source-renderer-${this.instanceId}`;
         source.subscribe(this.subscription, {any: event => this.receive(event)});
+    }
+
+    /**
+     * The label defaults of the page: `lbl_position` from `_gramlot.settings.lbl_position`, when the page has
+     * that value. A group and the node itself come after it (`evaluateExpressions`).
+     */
+    get labelSettings() {
+        const position = this.binding.data.getItem(LABEL_POSITION_SETTING, null, true);
+        return position == null ? null : {lbl_position: position};
     }
 
     get binding() { return this._binding; }
@@ -116,8 +131,8 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
      * its `==` are evaluated once.
      */
     evaluateExpressions(node, runtimeAttrs) {
-        let attrs = this.#rebuildAttributes.get(node) ?? super.evaluateExpressions(node, runtimeAttrs);
         const component = node._getMeta('gramlot_component');
+        let attrs = this.#rebuildAttributes.get(node) ?? variantAttributes(component, super.evaluateExpressions(node, runtimeAttrs));
         if (component?.presentationDefaults.length) {
             const declared = node.getAttr();
             this.#presentationDefaults.set(node, Object.fromEntries(Object.entries(attrs)
@@ -125,10 +140,14 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         }
         if (this.html.hasLabelbox(node) || component?.presentationDefaults.length) {
             const ancestors = [];
+            let widget = Boolean(attrs.lbl || attrs.lbl_values);
             for (let parent = node.parentNode; parent; parent = parent.parentNode) {
+                if (widget && parent.getAttr('data_settings_controls')) widget = false;
                 if (this.#presentationDefaults.has(parent)) ancestors.unshift(this.#presentationDefaults.get(parent));
             }
-            attrs = Object.assign({}, ...ancestors, attrs);
+            const preferences = widget && this.binding.data.getItem(WIDGET_SETTINGS, null, true);
+            attrs = Object.assign({}, this.html.hasLabelbox(node) ? this.labelSettings : null,
+                preferences ? widgetDefaults(preferences) : null, ...ancestors, attrs);
         }
         this.#rebuildAttributes.delete(node);
         attrs = this.#withoutHeldBags(attrs, component);
@@ -215,6 +234,8 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         const children = Array.isArray(item) ? item : [];
         const text = Array.isArray(item) ? attrs._text : item;
         const resolved = this.#resolvedAttributes.get(node);
+        const deferred = node.nodeTag === 'iframe' && resolved.lazy !== false;
+        if (deferred) attrs = withoutFrameContent(attrs);
         const record = {
             node,
             binding: this.#nodeBinding(node),
@@ -226,7 +247,15 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
             ...this.html.create(node, document, tag, attrs, resolved.visible ?? null),
         };
         this.html.compose(record, text, children);
-        if (record.labelbox) record.cleanup.push(() => record.labelbox.menu?.dispose());
+        if (deferred) this.#waitForFrame(record);
+        if (record.labelbox) {
+            record.cleanup.push(() => record.labelbox.menu?.dispose());
+            // Both the page position and the optional box defaults travel with copy_paths.
+            for (const path of [LABEL_POSITION_SETTING, WIDGET_SETTINGS]) {
+                const registration = this.binding.router.register({path, recipient:{receive:() => this.project(node)}});
+                record.cleanup.push(() => registration.close());
+            }
+        }
         record.shape = ControlAdapter.shape(record.element, resolved);
         // Registered before any listener: a failed first projection leaves a record the failed-build
         // cleanup removes, listeners included (ASTRA-06).
@@ -261,7 +290,7 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
             record.cleanup.push(() => actions.detach());
         }
         this.#connectEvents(record);
-        this.references?.register(node, record.element);
+        this.references?.register(node);
         for (const element of children) {
             const child = this.elements.get(element);
             if (!child) continue;
@@ -411,6 +440,7 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
                 const next = this.pending.shift();
                 if (next.evt !== 'del' && !this.attached(next.node)) continue;
                 if (next.evt !== 'del' && next.evt !== 'upd_attrs') this.#requireGramlotClasses(next);
+                if (next.evt !== 'del') this.#referenceAttributes(next);
                 const errors = this.binding.handleSourceEvent(next);
                 try { this.#applyStructure(next, errors); }
                 catch (error) {
@@ -474,6 +504,18 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
             }
         };
         walk(event.node);
+    }
+
+    /**
+     * A Source node given as an attribute value becomes its reference before the semantic and the structural
+     * work of the event (#241): the attributes of the node, and of its new Source branch outside `upd_attrs`.
+     * A target already mounted receives `__ref` with an event, so `update` registers it again.
+     */
+    #referenceAttributes(event) {
+        for (const node of Array.isArray(event.node) ? event.node : [event.node]) {
+            node.referenceAttributes();
+            if (event.evt !== 'upd_attrs' && node.staticValue instanceof GramlotBuilderBag) node.staticValue.referenceAttributes();
+        }
     }
 
     /** Release only the view; Source bindings and their semantic resources stay active. */
@@ -579,7 +621,7 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
             // A remaining shape change rebuilt the element inside project.
             if (event === 'upd_attrs' && this.records.get(node) === record) {
                 this.references?.remove(node);
-                this.references?.register(node, record.element);
+                this.references?.register(node);
             }
         } else {
             this.#rebuild(node);
@@ -612,7 +654,10 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         const groupChanged = record.control instanceof RadioControl
             && !Object.is(previousGroup ?? null, resolved.group ?? null);
         if ((typeChanged || multipleChanged || groupChanged) && this.#isFrozen(node)) return;
-        if (record.shape !== ControlAdapter.shape(record.element, resolved)) {
+        const rebuildVariant = record.element.constructor.gramlotComponent?.variants
+            && (record.resolved.variant ?? null) !== (resolved.variant ?? null)
+            && typeof record.element.setVariant !== 'function';
+        if (rebuildVariant || record.shape !== ControlAdapter.shape(record.element, resolved)) {
             if (this.#isFrozen(node)) return;
             this.#rebuildAttributes.set(node, resolved);
             try { this.#rebuild(node); }
@@ -641,6 +686,10 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
                 (value, options) => this._binding.gramlot.format(value, options));
         }
         attrs = this.componentAttributes(node, attrs);
+        if (record.cancelFrameWait) {
+            if (resolved.lazy === false) record.cancelFrameWait();
+            else attrs = withoutFrameContent(attrs);
+        }
         this.html.update(record, node, attrs, branch ? attrs._text : text, resolved.visible ?? null, change);
         if (replaceControl && Control) {
             record.control = new Control(record.binding, record);
@@ -773,6 +822,39 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         return binding;
     }
 
+    // Wait for layout, not intersection with the viewport. A hidden stack panel has no box.
+    #waitForFrame(record) {
+        const {element, node} = record;
+        const view = element.ownerDocument.defaultView;
+        let visibility;
+        const show = () => {
+            if (!record.cancelFrameWait || !element.isConnected) return;
+            if (view.getComputedStyle(element).visibility !== 'visible') {
+                // A visibility change alone does not resize the frame.
+                if (!visibility) {
+                    visibility = new view.MutationObserver(show);
+                    for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {
+                        visibility.observe(ancestor, {attributes: true, attributeFilter: ['class', 'style', 'hidden']});
+                    }
+                }
+                return;
+            }
+            if (visibility && !element.getClientRects().length) return;
+            record.cancelFrameWait();
+            this.project(node);
+        };
+        const size = new view.ResizeObserver(([entry]) => {
+            if (entry.contentRect.width > 0 && entry.contentRect.height > 0) show();
+        });
+        record.cancelFrameWait = () => {
+            size.disconnect();
+            visibility?.disconnect();
+            record.cancelFrameWait = null;
+        };
+        record.cleanup.push(record.cancelFrameWait);
+        size.observe(element);
+    }
+
     #rebuild(node) {
         const record = this.records.get(node);
         const before = record.presentation?.nextSibling ?? record.end?.nextSibling ?? null;
@@ -843,4 +925,11 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         }
         if (errors.length) throw new AggregateError(errors, 'Renderer cleanup failed');
     }
+}
+
+
+// Keep the sandbox and layout attributes in place before either navigation attribute is written.
+function withoutFrameContent(attrs) {
+    const {src, srcdoc, ...rest} = attrs;
+    return rest;
 }

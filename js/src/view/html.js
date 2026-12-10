@@ -131,6 +131,8 @@ export class HtmlElement {
             element.setSourceContext({
                 sourceNode: node,
                 frameRecipient: () => frameRecipient(commandFrame(node)),
+                // Open the page of an iframe in a browser window; the window receives the Data paths of the iframe.
+                openFrameWindow: (frame, features) => node.rootBuilder.binding.gramlot._frames.openWindow(frame, features),
                 locale: node.rootBuilder.binding.gramlot.locale,
                 timeZone: node.rootBuilder.binding.gramlot.timeZone,
                 collectionView: (path, rowMode) => node.rootBuilder.binding.collectionView(node, path, rowMode),

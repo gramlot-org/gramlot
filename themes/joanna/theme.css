@@ -3,47 +3,205 @@
   :root {
     --gramlot-choice-background: var(--gramlot-field-background);
     --gramlot-choice-border-width: 1px;
+    --gramlot-button-border: 1px solid var(--gramlot-border-control);
+    --gramlot-button-background: var(--md-sys-color-surface-container-low);
+    --gramlot-button-color: var(--md-sys-color-primary);
+    --gramlot-button-hover: color-mix(in srgb, var(--gramlot-button-color) calc(100% * var(--md-sys-state-hover-state-layer-opacity)), var(--gramlot-button-background));
+    --gramlot-tab-background: var(--gramlot-surface-subtle);
+    --gramlot-tab-selected-background: var(--gramlot-surface);
+    --gramlot-tab-selected-color: var(--gramlot-action);
+    --gramlot-tab-border: var(--gramlot-border);
+  }
+}
+
+/* Standalone profile */
+/* Generated Material palette */
+@layer gramlot.tokens {
+  :root {
     color-scheme: light;
-    --gramlot-background: #f5f4f2;
-    --gramlot-surface: #ffffff;
-    --gramlot-header-background: #3f4249;
-    --gramlot-header-color: #ffffff;
-    --gramlot-surface-subtle: #eeece8;
-    --gramlot-ink: #292c31;
-    --gramlot-text-secondary: #5d636c;
-    --gramlot-border: #d5d2cc;
-    --gramlot-border-control: #858990;
-    --gramlot-action: #245fb4;
-    --gramlot-action-hover: #194880;
-    --gramlot-selected: #e6eef9;
-    --gramlot-field-background: #ffffff;
-    --gramlot-field-readonly-background: #eeece8;
-    --gramlot-label-color: #5d636c;
-    --gramlot-focus-ring: #245fb4;
-    --gramlot-brand-blue: #245fb4;
-    --gramlot-brand-yellow: #245fb4;
-    --gramlot-navigation: #292c31;
-    --gramlot-navigation-text: #f6f8fb;
-    --gramlot-error: #aa2637;
-    --gramlot-error-background: #fff0f1;
-    --gramlot-success: #236747;
-    --gramlot-success-background: #e9f4ec;
-    --gramlot-warning: #735313;
-    --gramlot-warning-background: #fff5da;
+    --md-sys-color-primary: #775084;
+    --md-sys-color-on-primary: #ffffff;
+    --md-sys-color-primary-container: #f9d8ff;
+    --md-sys-color-on-primary-container: #5d386a;
+    --md-sys-color-inverse-primary: #e5b6f2;
+    --md-sys-color-primary-fixed: #f9d8ff;
+    --md-sys-color-primary-fixed-dim: #e5b6f2;
+    --md-sys-color-on-primary-fixed: #2e0a3c;
+    --md-sys-color-on-primary-fixed-variant: #5d386a;
+    --md-sys-color-secondary: #69596d;
+    --md-sys-color-on-secondary: #ffffff;
+    --md-sys-color-secondary-container: #f2dcf3;
+    --md-sys-color-on-secondary-container: #514254;
+    --md-sys-color-secondary-fixed: #f2dcf3;
+    --md-sys-color-secondary-fixed-dim: #d5c0d7;
+    --md-sys-color-on-secondary-fixed: #241727;
+    --md-sys-color-on-secondary-fixed-variant: #514254;
+    --md-sys-color-tertiary: #81524f;
+    --md-sys-color-on-tertiary: #ffffff;
+    --md-sys-color-tertiary-container: #ffdad7;
+    --md-sys-color-on-tertiary-container: #663b39;
+    --md-sys-color-tertiary-fixed: #ffdad7;
+    --md-sys-color-tertiary-fixed-dim: #f5b7b3;
+    --md-sys-color-on-tertiary-fixed: #331110;
+    --md-sys-color-on-tertiary-fixed-variant: #663b39;
+    --md-sys-color-error: #ba1a1a;
+    --md-sys-color-on-error: #ffffff;
+    --md-sys-color-error-container: #ffdad6;
+    --md-sys-color-on-error-container: #93000a;
+    --md-sys-color-surface: #fff7fb;
+    --md-sys-color-on-surface: #1f1a1f;
+    --md-sys-color-surface-variant: #ebdfe9;
+    --md-sys-color-on-surface-variant: #4c444d;
+    --md-sys-color-surface-dim: #e1d7de;
+    --md-sys-color-surface-bright: #fff7fb;
+    --md-sys-color-surface-container-lowest: #ffffff;
+    --md-sys-color-surface-container-low: #fbf1f8;
+    --md-sys-color-surface-container: #f5ebf2;
+    --md-sys-color-surface-container-high: #efe5ed;
+    --md-sys-color-surface-container-highest: #eae0e7;
+    --md-sys-color-inverse-surface: #342f34;
+    --md-sys-color-inverse-on-surface: #f8eef5;
+    --md-sys-color-outline: #7d747d;
+    --md-sys-color-outline-variant: #cfc3cd;
+    --md-sys-color-shadow: #000000;
+    --md-sys-color-scrim: #000000;
+    --gramlot-sys-color-success: #3c6939;
+    --gramlot-sys-color-on-success: #ffffff;
+    --gramlot-sys-color-success-container: #bcf0b4;
+    --gramlot-sys-color-on-success-container: #245024;
+    --gramlot-sys-color-warning: #7d570d;
+    --gramlot-sys-color-on-warning: #ffffff;
+    --gramlot-sys-color-warning-container: #ffdeac;
+    --gramlot-sys-color-on-warning-container: #604100;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --md-sys-color-primary: #e5b6f2;
+      --md-sys-color-on-primary: #452152;
+      --md-sys-color-primary-container: #5d386a;
+      --md-sys-color-on-primary-container: #f9d8ff;
+      --md-sys-color-inverse-primary: #775084;
+      --md-sys-color-primary-fixed: #f9d8ff;
+      --md-sys-color-primary-fixed-dim: #e5b6f2;
+      --md-sys-color-on-primary-fixed: #2e0a3c;
+      --md-sys-color-on-primary-fixed-variant: #5d386a;
+      --md-sys-color-secondary: #d5c0d7;
+      --md-sys-color-on-secondary: #392c3d;
+      --md-sys-color-secondary-container: #514254;
+      --md-sys-color-on-secondary-container: #f2dcf3;
+      --md-sys-color-secondary-fixed: #f2dcf3;
+      --md-sys-color-secondary-fixed-dim: #d5c0d7;
+      --md-sys-color-on-secondary-fixed: #241727;
+      --md-sys-color-on-secondary-fixed-variant: #514254;
+      --md-sys-color-tertiary: #f5b7b3;
+      --md-sys-color-on-tertiary: #4c2523;
+      --md-sys-color-tertiary-container: #663b39;
+      --md-sys-color-on-tertiary-container: #ffdad7;
+      --md-sys-color-tertiary-fixed: #ffdad7;
+      --md-sys-color-tertiary-fixed-dim: #f5b7b3;
+      --md-sys-color-on-tertiary-fixed: #331110;
+      --md-sys-color-on-tertiary-fixed-variant: #663b39;
+      --md-sys-color-error: #ffb4ab;
+      --md-sys-color-on-error: #690005;
+      --md-sys-color-error-container: #93000a;
+      --md-sys-color-on-error-container: #ffdad6;
+      --md-sys-color-surface: #161217;
+      --md-sys-color-on-surface: #eae0e7;
+      --md-sys-color-surface-variant: #4c444d;
+      --md-sys-color-on-surface-variant: #cfc3cd;
+      --md-sys-color-surface-dim: #161217;
+      --md-sys-color-surface-bright: #3d373d;
+      --md-sys-color-surface-container-lowest: #110d12;
+      --md-sys-color-surface-container-low: #1f1a1f;
+      --md-sys-color-surface-container: #231e23;
+      --md-sys-color-surface-container-high: #2d282e;
+      --md-sys-color-surface-container-highest: #383339;
+      --md-sys-color-inverse-surface: #eae0e7;
+      --md-sys-color-inverse-on-surface: #342f34;
+      --md-sys-color-outline: #988e97;
+      --md-sys-color-outline-variant: #4c444d;
+      --md-sys-color-shadow: #000000;
+      --md-sys-color-scrim: #000000;
+      --gramlot-sys-color-success: #a1d39a;
+      --gramlot-sys-color-on-success: #0a390f;
+      --gramlot-sys-color-success-container: #245024;
+      --gramlot-sys-color-on-success-container: #bcf0b4;
+      --gramlot-sys-color-warning: #f0be6d;
+      --gramlot-sys-color-on-warning: #432c00;
+      --gramlot-sys-color-warning-container: #604100;
+      --gramlot-sys-color-on-warning-container: #ffdeac;
+    }
+  }
+  :root[data-theme="dark"], .gramlot-toolbar-graphite {
+    color-scheme: dark;
+    --md-sys-color-primary: #e5b6f2;
+    --md-sys-color-on-primary: #452152;
+    --md-sys-color-primary-container: #5d386a;
+    --md-sys-color-on-primary-container: #f9d8ff;
+    --md-sys-color-inverse-primary: #775084;
+    --md-sys-color-primary-fixed: #f9d8ff;
+    --md-sys-color-primary-fixed-dim: #e5b6f2;
+    --md-sys-color-on-primary-fixed: #2e0a3c;
+    --md-sys-color-on-primary-fixed-variant: #5d386a;
+    --md-sys-color-secondary: #d5c0d7;
+    --md-sys-color-on-secondary: #392c3d;
+    --md-sys-color-secondary-container: #514254;
+    --md-sys-color-on-secondary-container: #f2dcf3;
+    --md-sys-color-secondary-fixed: #f2dcf3;
+    --md-sys-color-secondary-fixed-dim: #d5c0d7;
+    --md-sys-color-on-secondary-fixed: #241727;
+    --md-sys-color-on-secondary-fixed-variant: #514254;
+    --md-sys-color-tertiary: #f5b7b3;
+    --md-sys-color-on-tertiary: #4c2523;
+    --md-sys-color-tertiary-container: #663b39;
+    --md-sys-color-on-tertiary-container: #ffdad7;
+    --md-sys-color-tertiary-fixed: #ffdad7;
+    --md-sys-color-tertiary-fixed-dim: #f5b7b3;
+    --md-sys-color-on-tertiary-fixed: #331110;
+    --md-sys-color-on-tertiary-fixed-variant: #663b39;
+    --md-sys-color-error: #ffb4ab;
+    --md-sys-color-on-error: #690005;
+    --md-sys-color-error-container: #93000a;
+    --md-sys-color-on-error-container: #ffdad6;
+    --md-sys-color-surface: #161217;
+    --md-sys-color-on-surface: #eae0e7;
+    --md-sys-color-surface-variant: #4c444d;
+    --md-sys-color-on-surface-variant: #cfc3cd;
+    --md-sys-color-surface-dim: #161217;
+    --md-sys-color-surface-bright: #3d373d;
+    --md-sys-color-surface-container-lowest: #110d12;
+    --md-sys-color-surface-container-low: #1f1a1f;
+    --md-sys-color-surface-container: #231e23;
+    --md-sys-color-surface-container-high: #2d282e;
+    --md-sys-color-surface-container-highest: #383339;
+    --md-sys-color-inverse-surface: #eae0e7;
+    --md-sys-color-inverse-on-surface: #342f34;
+    --md-sys-color-outline: #988e97;
+    --md-sys-color-outline-variant: #4c444d;
+    --md-sys-color-shadow: #000000;
+    --md-sys-color-scrim: #000000;
+    --gramlot-sys-color-success: #a1d39a;
+    --gramlot-sys-color-on-success: #0a390f;
+    --gramlot-sys-color-success-container: #245024;
+    --gramlot-sys-color-on-success-container: #bcf0b4;
+    --gramlot-sys-color-warning: #f0be6d;
+    --gramlot-sys-color-on-warning: #432c00;
+    --gramlot-sys-color-warning-container: #604100;
+    --gramlot-sys-color-on-warning-container: #ffdeac;
+  }
+}
+/* End Material palette */
+@layer gramlot.tokens {
+  :root {
     --gramlot-field-height: 32px;
     --gramlot-field-padding: 3px 9px;
     --gramlot-field-line-height: 1.3;
     --gramlot-field-font-size: 1rem;
     --gramlot-button-padding: 3px 9px;
     --gramlot-button-gap: 4px;
-    --gramlot-button-background: var(--gramlot-surface);
-    --gramlot-button-hover: var(--gramlot-selected);
     --gramlot-label-size: 1em;
     --gramlot-label-gap: 3px;
-    --gramlot-radius-sm: 6px;
-    --gramlot-radius: 6px;
-    --gramlot-radius-lg: 8px;
-    --gramlot-window-radius: 8px;
     --gramlot-toolbar-gap: 2px;
     --gramlot-tree-row-height: var(--gramlot-field-height);
     --gramlot-space-1: 3px;
@@ -55,74 +213,8 @@
     --gramlot-space-12: 30px;
     --gramlot-tab-height: 32px;
     --gramlot-tab-padding: 3px 9px;
-    --gramlot-tab-radius: 6px;
     --gramlot-tab-gap: 2px;
     --gramlot-tab-strip-padding: 2px;
-    --gramlot-tab-background: var(--gramlot-surface-subtle);
-    --gramlot-tab-selected-background: var(--gramlot-surface);
-    --gramlot-tab-selected-color: var(--gramlot-action);
-    --gramlot-tab-border: var(--gramlot-border);
-    --gramlot-shadow: 0 2px 8px rgb(0 0 0 / 10%);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --gramlot-background: #1b1c20;
-    --gramlot-surface: #25272c;
-    --gramlot-header-background: #41444c;
-    --gramlot-header-color: #f3f2ef;
-    --gramlot-surface-subtle: #303239;
-    --gramlot-ink: #f3f2ef;
-    --gramlot-text-secondary: #c4c3c0;
-    --gramlot-border: #454951;
-    --gramlot-border-control: #858c99;
-    --gramlot-action: #abcbff;
-    --gramlot-action-hover: #cedfff;
-    --gramlot-selected: #324765;
-    --gramlot-field-background: #25272c;
-    --gramlot-field-readonly-background: #303239;
-    --gramlot-label-color: #c4c3c0;
-    --gramlot-focus-ring: #abcbff;
-    --gramlot-brand-blue: #abcbff;
-    --gramlot-brand-yellow: #abcbff;
-    --gramlot-navigation: #1b1c20;
-    --gramlot-navigation-text: #f6f8fb;
-    --gramlot-error: #ffb4b4;
-    --gramlot-error-background: #48292f;
-    --gramlot-success: #98dfbd;
-    --gramlot-success-background: #243f32;
-    --gramlot-warning: #f3d58c;
-    --gramlot-warning-background: #413820;
-    }
-  }
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --gramlot-background: #1b1c20;
-    --gramlot-surface: #25272c;
-    --gramlot-header-background: #41444c;
-    --gramlot-header-color: #f3f2ef;
-    --gramlot-surface-subtle: #303239;
-    --gramlot-ink: #f3f2ef;
-    --gramlot-text-secondary: #c4c3c0;
-    --gramlot-border: #454951;
-    --gramlot-border-control: #858c99;
-    --gramlot-action: #abcbff;
-    --gramlot-action-hover: #cedfff;
-    --gramlot-selected: #324765;
-    --gramlot-field-background: #25272c;
-    --gramlot-field-readonly-background: #303239;
-    --gramlot-label-color: #c4c3c0;
-    --gramlot-focus-ring: #abcbff;
-    --gramlot-brand-blue: #abcbff;
-    --gramlot-brand-yellow: #abcbff;
-    --gramlot-navigation: #1b1c20;
-    --gramlot-navigation-text: #f6f8fb;
-    --gramlot-error: #ffb4b4;
-    --gramlot-error-background: #48292f;
-    --gramlot-success: #98dfbd;
-    --gramlot-success-background: #243f32;
-    --gramlot-warning: #f3d58c;
-    --gramlot-warning-background: #413820;
   }
 }
 @layer gramlot.base {
@@ -135,18 +227,8 @@
   hr { margin-block: var(--gramlot-space-6); }
 }
 @layer gramlot.components {
-  :where(button,input[type="button"],input[type="submit"],input[type="reset"],.button) {
-    min-block-size: var(--gramlot-field-height); padding: var(--gramlot-button-padding);
-    font-size: 1rem; line-height: 1.3; font-weight: 500;
-    background: var(--gramlot-button-background); color: var(--gramlot-ink); border-color: var(--gramlot-border-control);
-  }
-  :where(button,input[type="button"],input[type="submit"],input[type="reset"],.button):hover:not(:disabled) {
-    background: var(--gramlot-selected); color: var(--gramlot-action-hover); border-color: var(--gramlot-action);
-  }
   :where(label) { font-size: 1em; font-weight: 400; color: var(--gramlot-label-color); margin-block-end: var(--gramlot-label-gap); }
   :where(input[readonly],textarea[readonly]) { background: var(--gramlot-field-readonly-background); }
-  :where(.button--quiet,button.quiet) { background: transparent; color: var(--gramlot-action); border-color: transparent; }
-  :where(.button--quiet,button.quiet):hover:not(:disabled) { background: var(--gramlot-selected); border-color: transparent; }
   :where(textarea) { min-block-size: 4.5rem; }
   :where(input[type="color"]) { min-block-size: var(--gramlot-field-height); }
   :where(input[type="file"])::file-selector-button { padding: var(--gramlot-field-padding); }

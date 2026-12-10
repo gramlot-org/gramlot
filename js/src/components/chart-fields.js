@@ -1,4 +1,5 @@
 import {Bag} from '@genrojs/bag';
+import {chartPalette} from './chart-domains.js';
 import {defineComponent} from '@gramlot/gramlot/components';
 import {randomId} from '../random-id.js';
 import {Container} from './container.js';
@@ -34,21 +35,21 @@ export function chartRows(store) {
 }
 
 /** Schema comes from the complete store, independently of any grid filter. */
-export function chartFields(store) {
+export function chartFields(store, allowGaps=false) {
     const rows = store.getRows();
     const fields = [...new Set(rows.flatMap(row => store.rowMode === 'attributes'
         ? Object.keys(row.getAttr()) : row.staticValue.getNodes().map(cell => cell.label)))];
     const measures = fields.filter(field => rows.every(row => {
         const value = store.value(row,field);
-        return typeof value === 'number' && Number.isFinite(value);
-    }));
+        return Number.isFinite(value) || (allowGaps && value === null);
+    }) && rows.some(row=>Number.isFinite(store.value(row,field))));
     const dates=fields.filter(field=>rows.some(row=>store.value(row,field) instanceof Date)&&rows.every(row=>{const value=store.value(row,field);return value==null||(value instanceof Date&&Number.isFinite(value.getTime()));}));
     return {fields,measures,dates};
 }
 
 export const ChartFields = defineComponent({
     name:'chartFields',tag:'gramlot-chart-fields',base:Container,sourceContext:true,
-    parameters:{timeFieldId:{dtype:'T'},storepath:{dtype:'T'},rowMode:{dtype:'T'},configpath:{dtype:'T'},categoryId:{dtype:'T'},mapMeasureId:{dtype:'T'},mapLabelId:{dtype:'T'},secondCategoryId:{dtype:'T'},geometryId:{dtype:'T'},measureMenuId:{dtype:'T'},measureRoleIds:{dtype:'T'}},
+    parameters:{engine:{dtype:'T',binding:'read'},timeFieldId:{dtype:'T'},storepath:{dtype:'T'},rowMode:{dtype:'T'},configpath:{dtype:'T'},categoryId:{dtype:'T'},mapMeasureId:{dtype:'T'},mapLabelId:{dtype:'T'},secondCategoryId:{dtype:'T'},geometryId:{dtype:'T'},measureMenuId:{dtype:'T'},measureRoleIds:{dtype:'T'}},
     implementation:Base => class extends Base {
         #context; #store; #release; #signature; #active=false;
         constructor() { super(); const style=this.ownerDocument.createElement('style');style.textContent=':host{display:none}';this.shadowRoot.append(style); }
@@ -58,14 +59,14 @@ export const ChartFields = defineComponent({
         #connectStore() {
             const binding=this.#context.sourceNode.rootBuilder.binding;
             const store=binding.collectionStore(this.#context.attrDatapath('storepath'),this.parameters.rowMode);
-            if(store.key===this.#store?.key)return;
+            if(store.key===this.#store?.key){this.#sync(store);return;}
             this.#release?.();this.#store=store;this.#signature=undefined;
             this.#release=store.subscribe(()=>this.#sync(store));
             this.#sync(store);
         }
         #sync(store) {
             if(!chartRows(store)?.length)return;
-            const {fields,measures,dates}=chartFields(store);
+            const {fields,measures,dates}=chartFields(store,this.parameters.engine==='uplot');
             const signature=JSON.stringify([fields,measures,dates]);
             if(signature===this.#signature)return;
             const node=this.#context.sourceNode;
@@ -74,12 +75,11 @@ export const ChartFields = defineComponent({
             const binding=node.rootBuilder.binding;
             const category=binding.nodeIds.get(this.parameters.categoryId);
             const menu=binding.nodeIds.get(this.parameters.measureMenuId);
-            const palette=['#5470c6','#ee6666','#3ba272','#fac858','#9a60b4','#73c0de'];
             for(const entry of [...options.getNodes()]) if(!measures.includes(entry.label))options.popNode(entry.label);
             measures.forEach((field,index)=>{
                 if(!options.getNode(field))options.setItem(field,new Bag());
                 const settings=options.getItem(field);
-                for(const [key,value] of Object.entries({axis:'left',color:palette[index%palette.length],caption:field.charAt(0).toUpperCase()+field.slice(1),selected:true})) {
+                for(const [key,value] of Object.entries({axis:'left',color:chartPalette[index%chartPalette.length],caption:field.charAt(0).toUpperCase()+field.slice(1),selected:true})) {
                     if(!settings.getNode(key))settings.setItem(key,value);
                 }
             });

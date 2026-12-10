@@ -8,13 +8,14 @@ import {Gramlot} from '../src/gramlot.js';
 import inputs from '../src/components/inputs.js';
 import layout from '../src/components/layout.js';
 import uploads from '../src/components/uploads.js';
+import catalog from '../src/components/catalog.js';
 import editors from '../src/components/editors.js';
 import {VisualEditor, codeMirrorWithOptions} from '../src/server/page.js';
 import tree from '../src/components/tree.js';
 import grid from '../src/components/grid.js';
 import {Logic} from './fixtures/logic/avvio-logic.js';
 import {GramlotBuilder} from '../src/index.js';
-import {readXmlRecipe} from '../src/builder/xml-recipe.js';
+import {readXmlRecipe, readXmlRecipeDocument} from '../src/builder/xml-recipe.js';
 import {layoutWindow} from './helpers/layout-window.js';
 
 const avvio = readFileSync(new URL('./fixtures/logic/avvio.grmt.xml', import.meta.url), 'utf8');
@@ -131,7 +132,7 @@ test('a builder container such as frameGrid runs in the browser; its children na
 test('editor recipes yield the same SourceBag as direct JS composition', t => {
     const {window} = new JSDOM();
     t.after(() => window.close());
-    const collections = [inputs, layout, tree, uploads, editors];
+    const collections = [inputs, layout, tree, catalog, uploads, editors];
     const direct = new GramlotBuilder(null, {collections});
     codeMirrorWithOptions(direct.root, {datapath:'.doc', value:'^.draft'});
     new VisualEditor(direct.root, {height:'100dvh'});
@@ -204,4 +205,23 @@ test('later siblings retain their grammar parent during XML authoring', () => {
     } finally {
         window.close();
     }
+});
+
+test('recipe Data and Source share compound decoding and preserve literal suffixes', t => {
+    const {window} = new JSDOM();
+    t.after(() => window.close());
+    const read = text => readXmlRecipeDocument(text, new GramlotBuilder(null), window.DOMParser);
+    const {data, source} = read(`<gramlot><data><edit>
+        <topics title="a &amp; b" opts='{"active":true}::JS'>["html","data","2::L::T"]::JS</topics>
+        <literal>literal::JS::T</literal><empty _T="BAG"/><zero>0::L</zero>
+    </edit></data><main><div topics='["html","data","2::L::T"]::JS'/></main></gramlot>`);
+    const topics = data.getNode('edit.topics');
+    assert.deepEqual(topics.value, ['html', 'data', '2::L']);
+    assert.deepEqual(topics.value, source.node(0).getAttr('topics'));
+    assert.equal(topics.getAttr('title'), 'a & b');
+    assert.deepEqual(topics.getAttr('opts'), {active:true});
+    assert.equal(data.getItem('edit.literal'), 'literal::JS');
+    assert.equal(data.getItem('edit.zero'), 0);
+    assert.ok(data.getItem('edit.empty') instanceof Bag);
+    assert.throws(() => read('<gramlot><data><bad>42::JS</bad></data><main/></gramlot>'), /object or array/);
 });

@@ -37,8 +37,8 @@ Guides: [inputs](410-inputs.md), [buttons](415-buttons.md), [layout](420-layout.
 
 ## Appendix: examples
 
-The [visual tour](355-examples-and-visual-tour.md) and separate
-[examples manual](https://gramlot-examples.readthedocs.io/en/latest/) supplement
+The [visual tour](355-examples-and-visual-tour.md), the [gallery](https://gallery-py.gramlot.dev/) and the separate
+[examples manual](https://gramlot-examples.readthedocs.io/en/latest/) (guide to the gallery) supplement
 this manual. Python endpoints require a Python host; match installed packages.
 The [core README](https://github.com/gramlot-org/gramlot/blob/main/README.md)
 identifies the release.

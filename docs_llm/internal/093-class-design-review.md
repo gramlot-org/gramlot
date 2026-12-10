@@ -165,6 +165,8 @@ local; no acceptance, commit or publication.
   the scalar parent and existing same-label nodes unchanged.
 - References are explicit builder.reference(node, kind) operations, using Bag's
   attribute setter. No wrapper .node, .bag or node.reference API remains.
+  > **Note (2026-12-09):** release 0.2.18 added automatic conversion of a Source
+  > node given as an attribute value. See [GC-095 §115](../public/095-writing-pages.md#gc-095-115).
 - Bag JS owns opt-in synchronous addMutationValidator/removeMutationValidator.
   Validators inspect the proposed state before values, attributes, resolver,
   parent links, insertion/deletion/order or subscriber notifications change.

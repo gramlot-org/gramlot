@@ -2,7 +2,7 @@
 
 Document ID: **GC-345**.
 
-This reference covers all **92 component declarations** in the 13 packaged
+This reference covers all **94 component declarations** in the 14 packaged
 component collections covered here. It is regenerated from their effective
 metadata. Widgets are grouped by purpose; inherited and shared parameters are
 documented once and linked from each applicable widget. Use the manual matching your installed packages when comparing available features.
@@ -51,7 +51,7 @@ connects these controls to runnable lessons and screenshots.
 
 | Collection | Components |
 | --- | --- |
-| [inputs](410-inputs.md) | [editingStatus](#gc-345-editingstatus), [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar) |
+| [inputs](410-inputs.md) | [editingStatus](#gc-345-editingstatus), [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [multiValueEditor](#gc-345-multivalueeditor) |
 | [buttons](415-buttons.md) | [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menu](#gc-345-menu), [menuline](#gc-345-menuline), [spacer](#gc-345-spacer) |
 | [layout](420-layout.md) | [transformPane](#gc-345-transformpane), [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane), [framePane](#gc-345-framepane), [trayPane](#gc-345-traypane), [formTrayPane](#gc-345-formtraypane), [formlet](#gc-345-formlet), [groupBox](#gc-345-groupbox), [contentPane](#gc-345-contentpane), [borderContainer](#gc-345-bordercontainer), [stackContainer](#gc-345-stackcontainer), [tabContainer](#gc-345-tabcontainer) |
 | [tree](425-tree.md) | [tree](#gc-345-tree), [rowActions](#gc-345-rowactions) |
@@ -64,6 +64,7 @@ connects these controls to runnable lessons and screenshots.
 | [charts](480-charts.md) | [chartPane](#gc-345-chartpane), [chartView](#gc-345-chartview), [chartFields](#gc-345-chartfields), [chartGeoJSON](#gc-345-chartgeojson), [chartTimeline](#gc-345-charttimeline), [gauge](#gc-345-gauge), [chartBar](#gc-345-chartbar), [chartLine](#gc-345-chartline), [chartArea](#gc-345-chartarea), [chartStackedBar](#gc-345-chartstackedbar), [chartStackedArea](#gc-345-chartstackedarea), [chartHorizontalBar](#gc-345-charthorizontalbar), [chartPie](#gc-345-chartpie), [chartDonut](#gc-345-chartdonut), [chartScatter](#gc-345-chartscatter), [chartBar3D](#gc-345-chartbar3d), [chartLine3D](#gc-345-chartline3d), [chartScatter3D](#gc-345-chartscatter3d), [chartSurface](#gc-345-chartsurface), [chartMap](#gc-345-chartmap), [chartMapBar3D](#gc-345-chartmapbar3d), [chartMap3D](#gc-345-chartmap3d), [chartLines3D](#gc-345-chartlines3d), [chartPolygons3D](#gc-345-chartpolygons3d), [chartFunnel](#gc-345-chartfunnel), [chartRadar](#gc-345-chartradar), [chartParallel](#gc-345-chartparallel), [chartHeatmap](#gc-345-chartheatmap), [chartSankey](#gc-345-chartsankey), [chartCandlestick](#gc-345-chartcandlestick), [chartBoxplot](#gc-345-chartboxplot), [chartTreemap](#gc-345-charttreemap), [chartSunburst](#gc-345-chartsunburst) |
 | [audio](490-audio.md) | [audioAnalyser](#gc-345-audioanalyser) |
 | [drawing](495-drawing.md) | [drawingPane](#gc-345-drawingpane) |
+| [catalog](500-catalog.md) | [gramlotCatalog](#gc-345-gramlotcatalog) |
 
 ## Shared parameter contracts
 
@@ -262,9 +263,13 @@ Applies to: [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane).
 | `top` | T or None | — | twoWay | — | All listed above |
 | `minWidth` | T or None | — | read | — | All listed above |
 | `minHeight` | T or None | — | read | — | All listed above |
+| `autoSize` | B / T | False | read | — | All listed above |
+| `windowRatio` | R / L or None | None | read | — | All listed above |
+| `parentRatio` | R / L or None | None | read | — | All listed above |
 | `movable` | B | True | read | — | [floatingPane](#gc-345-floatingpane) |
 | `resizable` | B | True | read | — | [floatingPane](#gc-345-floatingpane) |
 | `collapsible` | B | True | read | — | [floatingPane](#gc-345-floatingpane) |
+| `constrainTo` | Any or None | None | read | annotation={"kind": "any"} | [floatingPane](#gc-345-floatingpane) |
 | `docked` | B | False | twoWay | — | [floatingPane](#gc-345-floatingpane) |
 | `titlebar` | B | True | read | — | [floatingPane](#gc-345-floatingpane) |
 | `detachable` | B | False | read | — | [floatingPane](#gc-345-floatingpane) |
@@ -434,7 +439,7 @@ Collection: **charts**. Browser element: `gramlot-chart-view`.
 **Composition.** Rendering surface composed by chartPane.
 
 
-**Limits and lifecycle.** Numeric X is required by uPlot; mapBar3D is ECharts-only.
+**Limits and lifecycle.** uPlot draws line, area, grouped bar and scatter. Aligned X values are distinct and ascending, or ordinal in category order. Scatter accepts unordered numbers and dates. Bind engineOptions and seriesOptions to Data Bags. engineOptions carries xScale, leftScale, rightScale, timeZone, syncKey, focusProximity, bands (upper, lower, fill) and xFields (measure to X column). Series accept path, width, dash, fill, points, size and spanGaps. Null measures mark gaps in store rows. Independent X requires line, area or scatter without fixed domains. Sample bars use half a step of padding at each end. Native uPlot hooks and plugins stay inside the adapter. The option Bags do not register callbacks or plugins. Named page Logic methods are a possible future extension only. mapBar3D is ECharts-only.
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
@@ -458,6 +463,7 @@ Collection: **charts**. Browser element: `gramlot-chart-view`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -495,6 +501,7 @@ Collection: **charts**. Browser element: `gramlot-chart-fields`.
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `engine` | T | — | read | — |
 | `timeFieldId` | T | — | — | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -838,7 +845,7 @@ Collection: **inputs**. Browser element: `gramlot-textbox`.
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-textbox).
 
 
-**Data contract.** A nullable two-way string. Null displays as empty, while clearing an edited field writes an empty string.
+**Data contract.** A nullable two-way string. Null displays as empty, while clearing an edited field writes an empty string. Use `variant='search'` for a search field with a magnifier and a clear button.
 
 
 **Interaction and events.** Change commits the string. With `live=True`, input commits outside IME composition. There is no component-specific change callback.
@@ -855,6 +862,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- | --- | --- | --- |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
+| `variant` | T or None | None | read | enum=['search'] |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -1088,6 +1096,39 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
+<a id="gc-345-660"></a>
+<a id="gc-345-multivalueeditor"></a>
+### `multiValueEditor`
+
+Edit the attributes of a Data node or the scalar entries of a flat Bag.
+
+Collection: **inputs**. Browser element: `gramlot-multi-value-editor`.
+
+[Field behavior, typed values, choices and validation](105-components.md#gc-105-040).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-multivalueeditor).
+
+
+**Data contract.** Set `storepath` to the Data address of a flat Bag (default `rowMode='values'`) or a node whose attributes you want to edit (`rowMode='attributes'`).
+
+
+**Interaction and events.** Each control writes to its property through a two-way binding. Adding or removing a property updates the same Data. External changes update the editor.
+
+
+**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.
+
+
+**Limits and lifecycle.** Use a letter or underscore followed by letters, digits, underscores or hyphens (ASCII). Prototype names, nested objects and lazy children are skipped. Specify `dtype` to preserve the type of an empty field. For a dialog with Cancel, edit a draft Bag and let the dialog apply it on acceptance.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `storepath` | T | — | — | required=true |
+| `rowMode` | T | 'values' | — | enum=['values', 'attributes'] |
+| `fields` | X or None | None | read | — |
+
+Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
 <a id="gc-345-045"></a>
 <a id="gc-345-colorpicker"></a>
 ### `colorpicker`
@@ -1136,7 +1177,7 @@ Collection: **inputs**. Browser element: `gramlot-filtering-select`.
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-filteringselect).
 
 
-**Data contract.** A nullable string code resolves to a caption in local `values`. Search matches captions case-insensitively and identity lookup compares codes.
+**Data contract.** A nullable string code resolves to a caption in local `values`. Search matches captions case-insensitively and identity lookup compares codes. Use `variant='search'` for a search field with suggestions. Clearing it writes null.
 
 
 **Interaction and events.** Mouse or keyboard choice commits the code. Clearing commits null and Escape cancels the draft. There is no component-specific selection callback.
@@ -1155,6 +1196,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `lbl_values` | T or None | — | read | — |
 | `values` | T | '' | read | — |
 | `separator` | T | ',' | read | — |
+| `variant` | T or None | None | read | enum=['search'] |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -1667,6 +1709,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state), [
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `action` | T or None | — | — | — |
+| `variant` | T or None | None | read | enum=['standard', 'primary', 'secondary', 'quiet'] |
 
 Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -1700,6 +1743,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `action` | T or None | — | — | — |
+| `variant` | T or None | None | read | enum=['standard', 'primary', 'secondary', 'quiet'] |
 
 Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -1734,6 +1778,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state), [
 | --- | --- | --- | --- | --- |
 | `action` | T or None | — | — | — |
 | `persist` | B | False | — | — |
+| `variant` | T or None | None | read | enum=['standard', 'primary', 'secondary', 'quiet'] |
 
 Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -2306,7 +2351,7 @@ Collection: **layout**. Browser element: `gramlot-dialog`.
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-dialog).
 
 
-**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize.
+**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize. For a dialog, windowRatio or parentRatio requests a proportional size. With autoSize the ratio caps the fitted content. A manual resize suspends fitting and ratios until the next opening.
 
 
 **Interaction and events.** The window publishes opened and closed. A close request calls the optional beforeClose Logic with reason and waits for its boolean decision. A pending decision deduplicates close requests, and an obsolete decision cannot close a later window session. Escape requests closure through the same guard.
@@ -2338,7 +2383,7 @@ Collection: **layout**. Browser element: `gramlot-floating-pane`.
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-floatingpane).
 
 
-**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize.
+**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize. Use constrainTo with a nodeId or Source reference for local geometry. The parentRatio uses the container, windowRatio the viewport. With autoSize a ratio caps the fitted content. Resizing manually suspends automatic sizing until reopening.
 
 
 **Interaction and events.** The window publishes opened and closed. A close request calls the optional beforeClose Logic with reason and waits for its boolean decision. A pending decision deduplicates close requests, and an obsolete decision cannot close a later window session. Activating a floating window raises it above its peers.
@@ -2450,6 +2495,37 @@ Collection: **tree**. Browser element: `gramlot-row-actions`.
 | `state` | X or None | None | read | — |
 
 Child grammar: `button,dropDownButton`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-345-655"></a>
+<a id="gc-345-gramlotcatalog"></a>
+### `gramlotCatalog`
+
+Search the components and visual resources available on a page and preview a selection.
+
+Collection: **catalog**. Browser element: `gramlot-catalog`.
+
+[Choosing a component or a resource](095-writing-pages.md#gc-095-170).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-gramlotcatalog).
+
+
+**Data contract.** Give each catalog its own datapath. selectedPage selects components or resources. Each tab owns a searchText, a store Bag and a two-way selectedPath relative to that Bag.
+
+
+**Interaction and events.** The toolbar selects one root (Gramlot, HTML or SVG). Search text persists across roots. The active root determines components.store and is reported in components.root. Expand a collection or search across unopened branches. Changing the selection through Data also displays the corresponding detail. A variant selector updates the existing live sample and the snippet. Default removes the variant override. Variants share one tree entry. Set draggable=True to offer component tags to a drop target.
+
+
+**Composition.** The two tabs compose standard trees, search fields and detail panels. Component names come from the active page and its HTML and SVG grammars. Resource names come from the theme and icon inventories.
+
+
+**Limits and lifecycle.** Only curated, self-contained fragments run live. Selecting another tag never executes its code. Appearance previews use a sandboxed frame and leave the host theme intact.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `draggable` | B | False | — | — |
+
+Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-345-335"></a>
 ## File uploads
@@ -2884,6 +2960,7 @@ Collection: **charts**. Browser element: `gramlot-chart-bar`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -2940,6 +3017,7 @@ Collection: **charts**. Browser element: `gramlot-chart-line`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -2996,6 +3074,7 @@ Collection: **charts**. Browser element: `gramlot-chart-area`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3052,6 +3131,7 @@ Collection: **charts**. Browser element: `gramlot-chart-stacked-bar`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3108,6 +3188,7 @@ Collection: **charts**. Browser element: `gramlot-chart-stacked-area`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3164,6 +3245,7 @@ Collection: **charts**. Browser element: `gramlot-chart-horizontal-bar`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3220,6 +3302,7 @@ Collection: **charts**. Browser element: `gramlot-chart-pie`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3276,6 +3359,7 @@ Collection: **charts**. Browser element: `gramlot-chart-donut`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3332,6 +3416,7 @@ Collection: **charts**. Browser element: `gramlot-chart-scatter`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3388,6 +3473,7 @@ Collection: **charts**. Browser element: `gramlot-chart-bar3d`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | required=true |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3444,6 +3530,7 @@ Collection: **charts**. Browser element: `gramlot-chart-line3d`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | required=true |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3500,6 +3587,7 @@ Collection: **charts**. Browser element: `gramlot-chart-scatter3d`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | required=true |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3556,6 +3644,7 @@ Collection: **charts**. Browser element: `gramlot-chart-surface`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | required=true |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3612,6 +3701,7 @@ Collection: **charts**. Browser element: `gramlot-chart-map`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3667,6 +3757,7 @@ Collection: **charts**. Browser element: `gramlot-chart-map-bar3d`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3723,6 +3814,7 @@ Collection: **charts**. Browser element: `gramlot-chart-map3d`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3779,6 +3871,7 @@ Collection: **charts**. Browser element: `gramlot-chart-lines3d`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | required=true |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3835,6 +3928,7 @@ Collection: **charts**. Browser element: `gramlot-chart-polygons3d`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | required=true |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3891,6 +3985,7 @@ Collection: **charts**. Browser element: `gramlot-chart-funnel`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -3947,6 +4042,7 @@ Collection: **charts**. Browser element: `gramlot-chart-radar`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4003,6 +4099,7 @@ Collection: **charts**. Browser element: `gramlot-chart-parallel`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4059,6 +4156,7 @@ Collection: **charts**. Browser element: `gramlot-chart-heatmap`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | required=true |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4115,6 +4213,7 @@ Collection: **charts**. Browser element: `gramlot-chart-sankey`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | required=true |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4171,6 +4270,7 @@ Collection: **charts**. Browser element: `gramlot-chart-candlestick`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4230,6 +4330,7 @@ Collection: **charts**. Browser element: `gramlot-chart-boxplot`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4290,6 +4391,7 @@ Collection: **charts**. Browser element: `gramlot-chart-treemap`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4346,6 +4448,7 @@ Collection: **charts**. Browser element: `gramlot-chart-sunburst`.
 | `geoJSON` | X or None | — | read | — |
 | `geometryField` | T | — | read | — |
 | `secondCaptionField` | T | — | read | — |
+| `engineOptions` | X | — | read | — |
 | `seriesOptions` | X | — | read | — |
 | `storepath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
@@ -4412,6 +4515,7 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `edit` | keyword_only | B / dict | False | [] |
 | `check` | keyword_only | T | None | [] |
 | `checked` | keyword_only | T | None | [] |
+| `hierarchical` | keyword_only | T | None | [] |
 | `checkedField` | keyword_only | T | None | [] |
 | `title` | keyword_only | T | None | [] |
 | `formula` | keyword_only | T | None | [] |

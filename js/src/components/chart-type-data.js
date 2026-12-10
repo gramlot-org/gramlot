@@ -38,6 +38,16 @@ function hierarchyColor(node,name) {
     if(typeof color!=='string'||!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(color))throw new TypeError(`Node ${name} has color ${String(color)}: write it as #rgb or #rrggbb.`);
     return color.length===4?'#'+[...color.slice(1)].map(digit=>digit+digit).join(''):color.toLowerCase();
 }
+// A branch can use any author-supplied hex color. Choose the higher contrast ink.
+function chartLabelColor(color) {
+    const [r,g,b]=[1,3,5].map(start=>{
+        const c=parseInt(color.slice(start,start+2),16)/255;
+        return c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4;
+    });
+    const luminance=0.2126*r+0.7152*g+0.0722*b;
+    return (luminance+0.05)**2>0.0525?'#000000':'#ffffff';
+}
+
 /** Shade of a branch colour for child `index` of `count`: the colour mixed with white, more for each next sibling. */
 export function hierarchyShade(color,index,count) {
     const amount=0.6*(index+1)/(count+1);
@@ -57,7 +67,7 @@ export function hierarchyShade(color,index,count) {
  * Each child takes its own shade of the colour of its parent. A `color` attribute sets the colour of a node
  * and is the base of the shades of its descendants.
  */
-export function chartHierarchy({view,category,fields},typeLabel,palette) {
+export function chartHierarchy({view,category,fields},typeLabel,palette,labelColor) {
     if(view.rowMode!=='attributes')throw new TypeError(`${typeLabel} needs rowMode='attributes': each node carries the caption and the measure as attributes.`);
     const [field]=fields;
     if(category==='color'||field==='color')throw new TypeError(`${typeLabel} reserves the attribute color for the colour of a node: give the caption and the measure other names.`);
@@ -65,17 +75,18 @@ export function chartHierarchy({view,category,fields},typeLabel,palette) {
     const read=(nodes,reader,colorFor)=>nodes.flatMap((node,index)=>{
         const name=chartName(reader.value(node,category),category);
         const color=hierarchyColor(node,name)??colorFor(index,nodes.length);
+        const label={color:labelColor??chartLabelColor(color)};
         const children=node.staticValue;
         if(children instanceof Bag) {
             if(node.getAttr(field)!=null)throw new TypeError(`Node ${name} has children and carries ${field}: the value of a parent is the sum of its children. Remove the attribute from ${name}.`);
             const items=read(children.getNodes(),attributes,(child,count)=>hierarchyShade(color,child,count));
             if(!items.length)return [];
-            return [{name,value:items.reduce((sum,item)=>sum+item.value,0),children:items,itemStyle:{color}}];
+            return [{name,value:items.reduce((sum,item)=>sum+item.value,0),children:items,itemStyle:{color},label}];
         }
         const value=chartCell(reader,node,field);
         if(value===null)return [];
         if(value<0)throw new TypeError(`Node ${name} has a negative ${field}: areas cannot be negative.`);
-        return [{name,value,itemStyle:{color}}];
+        return [{name,value,itemStyle:{color},label}];
     });
     const top=view.getRows();
     return top.flatMap((node,index)=>read([node],view,()=>palette[index%palette.length]));

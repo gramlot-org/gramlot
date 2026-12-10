@@ -5,11 +5,12 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {build} from '../js/node_modules/esbuild/lib/main.js';
+import {absentPackagePlugin, libraryPlugin} from '../js/src/build-plugins.js';
 
 const playwright = await import(pathToFileURL(process.argv[2]));
 const root = fileURLToPath(new URL('../', import.meta.url));
 const directory = await mkdtemp(join(tmpdir(), 'gramlot-tree-check-'));
-const output = await build({stdin: {resolveDir: root, contents: `
+const output = await build({plugins:[absentPackagePlugin,libraryPlugin],stdin: {resolveDir: root, contents: `
 import {Gramlot, GramlotBuilder, TreeStoreLogic, TreeStoreResolver} from './js/src/index.js';
 import {Bag} from './js/node_modules/@genrojs/bag/src/index.js';
 import tree from './js/src/components/tree.js';
@@ -30,10 +31,10 @@ const pane=b.root.div({datapath:'model',node_label:'pane'});
 pane.dataController({func:'treeStoreMount',storeMethod:'children',storeParams:{},_onBuilt:true});
 const t=pane.tree({id:'tree',storepath:'.store',hideValues:true,labelAttribute:'caption',
  selectedPath:'^.selection',checkedPaths:'^.checked'});
-t.rowActions({position:'end'}).button({id:'inspect',title:'Inspect','aria-label':'Inspect',icon:'i'}).dataController({func:'treeInspect'});
+t.rowActions({position:'end'}).button({id:'inspect',title:'Inspect','aria-label':'Inspect',icon:'info'}).dataController({func:'treeInspect'});
 app.src.startSource(b.toTytx());
-`}, bundle:true,write:false,format:'iife',platform:'browser'});
-await writeFile(join(directory,'index.html'), '<!doctype html><title>Tree integration</title><main id="gramlot-root"></main><script>'+output.outputFiles[0].text.replaceAll('</script','<\\/script')+'</script>');
+`}, bundle:true,write:false,format:'esm',platform:'browser'});
+await writeFile(join(directory,'index.html'), '<!doctype html><title>Tree integration</title><main id="gramlot-root"></main><script type="module">'+output.outputFiles[0].text.replaceAll('</script','<\\/script')+'</script>');
 try {
  for(const engine of ['chromium','webkit']) {
   const browser=await playwright[engine].launch({headless:true});

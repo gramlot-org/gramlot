@@ -1,5 +1,9 @@
 /** DOM-free component definitions and their portable Builder declarations. */
 import {webcomponentCode} from '../webcomponent.js';
+import {appendComponentStyle} from './parameters.js';
+
+// Parent and child may be registered by different collections, in either order.
+const componentClasses = new WeakMap();
 
 function freeze(value) {
     for (const child of Object.values(value)) if (child && typeof child === 'object') freeze(child);
@@ -17,10 +21,25 @@ function annotation(parameter) {
 }
 
 /** Compose effective metadata without invoking a DOM class factory. */
-export function defineComponent({name, tag, base, doc = null, mixins = [], parameters = {}, subTags = '', presentationDefaults = [], dataScope = false, command = false, childParameters = {}, sourceContext = false, dragSource = false, implementation}) {
+export function defineComponent({
+    name, tag, base, extends: parent, css, doc = null, mixins = [], parameters = {}, variants = [],
+    subTags = parent?.subTags ?? '', presentationDefaults = parent?.presentationDefaults ?? [],
+    dataScope = parent?.dataScope ?? false, command = parent?.command ?? false, childParameters = {},
+    sourceContext = parent?.sourceContext ?? false, dragSource = parent?.dragSource ?? false, implementation
+}) {
     webcomponentCode({code: tag});
     if (!/^[a-zA-Z][a-zA-Z0-9]*$/.test(name)) throw new TypeError('Invalid component authoring name');
-    const effective = {...base.parameters};
+    if (parent !== undefined) {
+        if (!componentClasses.has(parent)) throw new TypeError('extends requires a component descriptor');
+        if (base !== undefined) throw new TypeError('Choose either base or extends');
+        if (tag === parent.tag) throw new TypeError('A derived component requires its own tag');
+    } else if (typeof base !== 'function') throw new TypeError('A component requires a base factory or extends');
+    if ((!parent || implementation !== undefined) && typeof implementation !== 'function') {
+        throw new TypeError('Component implementation must be a class factory');
+    }
+    if (css !== undefined && typeof css !== 'string') throw new TypeError('Component CSS must be text');
+    const effective = {...(parent ?? base).parameters};
+    if (parent?.variants) delete effective.variant;
     for (const mixin of mixins) {
         for (const [key, spec] of Object.entries(mixin.parameters)) {
             if (Object.hasOwn(effective, key)) throw new Error(`Duplicate mixin parameter: ${key}`);
@@ -28,13 +47,68 @@ export function defineComponent({name, tag, base, doc = null, mixins = [], param
         }
     }
     Object.assign(effective, parameters);
+    if (!Array.isArray(variants)) throw new TypeError('Component variants must be a list');
+    if (variants.length) {
+        if (Object.hasOwn(effective, 'variant')) throw new TypeError('Duplicate component parameter: variant');
+        const names = new Set();
+        for (const variant of variants) {
+            if (!variant || typeof variant.name !== 'string' || !variant.name.trim() ||
+                Object.keys(variant).some(key => !['name', 'attributes', 'css'].includes(key)) ||
+                (Object.hasOwn(variant, 'css') && typeof variant.css !== 'string') ||
+                (Object.hasOwn(variant, 'attributes') && (!variant.attributes ||
+                    Object.getPrototypeOf(variant.attributes) !== Object.prototype || Object.hasOwn(variant.attributes, 'variant')))) {
+                throw new TypeError('A component variant requires a name and accepts an attributes dictionary and CSS text');
+            }
+            if (names.has(variant.name)) throw new TypeError(`Duplicate component variant: ${variant.name}`);
+            names.add(variant.name);
+        }
+        effective.variant = {dtype: 'T', binding: 'read', nullable: true, default: null, enum: [...names]};
+    }
     for (const spec of Object.values(effective)) {
         annotation(spec);
         if (spec.required !== undefined && (spec.required !== true || Object.hasOwn(spec, 'default'))) throw new TypeError('A required component parameter is true and has no default');
     }
-    return Object.freeze({name, tag, base, doc, subTags, presentationDefaults: Object.freeze([...presentationDefaults]), dataScope, command, mixins: Object.freeze([...mixins]),
-        labelbox: mixins.some(mixin => mixin.labelbox === true),
-        parameters: freeze(structuredClone(effective)), childParameters: freeze(structuredClone(childParameters)), sourceContext, dragSource, implementation});
+    const component = Object.freeze({name, tag, ...(parent ? {extends: parent} : {base}),
+        ...(css !== undefined ? {css} : {}), doc, subTags, presentationDefaults: Object.freeze([...presentationDefaults]),
+        dataScope, command, mixins: Object.freeze([...mixins]),
+        ...(variants.length ? {variants: freeze(structuredClone(variants))} : {}),
+        labelbox: parent?.labelbox || mixins.some(mixin => mixin.labelbox === true),
+        parameters: freeze(structuredClone(effective)),
+        childParameters: freeze(structuredClone({...parent?.childParameters, ...childParameters})),
+        sourceContext, dragSource, implementation});
+    componentClasses.set(component, new WeakMap());
+    return component;
+}
+
+function componentClass(component, window) {
+    const classes = componentClasses.get(component);
+    if (classes.has(window)) return classes.get(window);
+    let Base;
+    if (component.extends) {
+        const Parent = componentClass(component.extends, window);
+        // Hide the parent hook before applying local mixins and implementation.
+        Base = class extends Parent {
+            constructor() {
+                super();
+                // A parent may also install its hook as an instance field.
+                delete this.setVariant;
+            }
+        };
+        Object.defineProperty(Base.prototype, 'setVariant', {value: undefined, writable: true});
+    } else {
+        Base = component.base(window.HTMLElement);
+    }
+    for (const mixin of component.mixins) Base = mixin(Base);
+    if (component.implementation) Base = component.implementation(Base);
+    const Class = component.css === undefined ? Base : class extends Base {
+        constructor() {
+            super();
+            appendComponentStyle(this, component.css);
+        }
+    };
+    Object.defineProperty(Class, 'gramlotComponent', {value: component});
+    classes.set(window, Class);
+    return Class;
 }
 
 export class ComponentCollection {
@@ -80,6 +154,7 @@ export class ComponentCollection {
                         annotation: {kind: 'any'}, has_default: false}],
                     accepts_var_keyword: true, accepts_var_positional: false},
                 _meta: {render_tag: component.tag, gramlot_component: {parameters: structuredClone(component.parameters),
+                    ...(component.variants ? {variants: structuredClone(component.variants.map(({css, ...metadata}) => metadata))} : {}),
                     presentationDefaults: [...component.presentationDefaults], dataScope: component.dataScope, command: component.command,
                     ...(Object.keys(component.childParameters).length ? {childParameters: structuredClone(component.childParameters)} : {}),
                     ...(component.sourceContext ? {sourceContext: true} : {}),
@@ -93,11 +168,7 @@ export class ComponentCollection {
         const classes = [];
         for (const component of this.components) {
             if (window.customElements.get(component.tag)) throw new Error(`Custom element already registered: ${component.tag}`);
-            let Base = component.base(window.HTMLElement);
-            for (const mixin of component.mixins) Base = mixin(Base);
-            const Class = component.implementation(Base);
-            Object.defineProperty(Class, 'gramlotComponent', {value: component});
-            classes.push([component.tag, Class]);
+            classes.push([component.tag, componentClass(component, window)]);
         }
         for (const [tag, Class] of classes) window.customElements.define(tag, Class);
         this.#classes.set(window, classes);

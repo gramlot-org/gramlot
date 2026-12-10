@@ -2,6 +2,7 @@
 import {defineComponent} from './registry.js';
 import {projectParameters} from './parameters.js';
 import {labelboxContent} from '../view/labelbox.js';
+import {validateWindowSize} from './window-sizing.js';
 import {WindowSurface} from './window-surface.js';
 
 function WindowShell(HTMLElement) {
@@ -37,6 +38,7 @@ function WindowShell(HTMLElement) {
         disconnectedCallback() { this.surface.disconnect(); }
         projectAttributes(attrs) {
             const rest = projectParameters(this, attrs);
+            validateWindowSize(this.parameters);
             this.surface.configure(this.parameters);
             return rest;
         }
@@ -51,6 +53,11 @@ WindowShell.parameters={
     ...Object.fromEntries(['width','height','left','top'].map(name=>[name,{dtype:'T',nullable:true,binding:'twoWay'}])),
     ...Object.fromEntries(['minWidth','minHeight'].map(name=>[name,{dtype:'T',nullable:true,binding:'read'}])),
 };
-export const Dialog=defineComponent({name:'dialog',tag:'gramlot-dialog',base:WindowShell,sourceContext:true,subTags:'framePane',implementation:Base=>class extends Base{}});
+const ratio = {dtype:['R','L'],nullable:true,default:null,binding:'read'};
+const sizing = {autoSize:{dtype:['B','T'],default:false,binding:'read'},windowRatio:ratio,parentRatio:ratio};
+export const Dialog=defineComponent({name:'dialog',tag:'gramlot-dialog',base:WindowShell,sourceContext:true,subTags:'framePane',
+    parameters:sizing,
+    implementation:Base=>class extends Base{}});
 export const FloatingPane=defineComponent({name:'floatingPane',tag:'gramlot-floating-pane',base:WindowShell,sourceContext:true,subTags:'framePane',
-    parameters:{movable:bool(true),resizable:bool(true),collapsible:bool(true),docked:bool(false,'twoWay'),titlebar:bool(true),detachable:bool(false)},implementation:Base=>class extends Base{}});
+    parameters:{...sizing,constrainTo:{annotation:{kind:'any'},nullable:true,default:null,binding:'read'},
+        movable:bool(true),resizable:bool(true),collapsible:bool(true),docked:bool(false,'twoWay'),titlebar:bool(true),detachable:bool(false)},implementation:Base=>class extends Base{}});

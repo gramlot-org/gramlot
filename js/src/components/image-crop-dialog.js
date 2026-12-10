@@ -3,6 +3,8 @@
  * a rectangle selection on the whole image (ImageRectangleSelection); Apply frames the selected area and returns
  * to the frame, rotation 0.
  */
+import {buttonStyle} from './button-styles.js';
+import icons from '../../themes/gramlot-index/icons.json' with {type:'json'};
 import {ImageCropSession} from './image-crop.js';
 import {ImageRectangleSelection, RECTANGLE_SELECTION_STYLE} from './image-rectangle-selection.js';
 
@@ -22,42 +24,40 @@ export class ImageCropDialog {
         const style = document.createElement('style');
         style.textContent = `
             .gramlot-image-crop-dialog{box-sizing:border-box;width:min(100% - 2rem, 510px);max-width:calc(100vw - 2rem);max-height:calc(100vh - 2rem);
-                border:1px solid var(--gramlot-border,#d5dde6);border-radius:18px;padding:0;
+                border:var(--gramlot-border-width,1px) solid var(--gramlot-border,#d5dde6);border-radius:var(--md-sys-shape-corner-medium,12px);padding:0;
                 color:var(--gramlot-ink,#202a35);background:var(--gramlot-surface,#fff);
-                box-shadow:0 24px 64px #14243a42;font:14px/1.4 system-ui,sans-serif}
-            .gramlot-image-crop-dialog::backdrop{background:#152335a6}
+                box-shadow:var(--gramlot-sys-elevation-shadow-3);font:var(--md-sys-typescale-body-medium-size,14px)/1.4 var(--gramlot-font-ui,sans-serif)}
+            .gramlot-image-crop-dialog::backdrop{background:color-mix(in srgb,var(--md-sys-color-scrim,black) 42%,transparent)}
             .gramlot-image-crop-dialog *{box-sizing:border-box}
             .gramlot-image-crop-dialog .crop-heading{padding:22px 24px 16px}
-            .gramlot-image-crop-dialog h2{font-size:1.18rem;line-height:1.2;margin:0 0 4px;letter-spacing:-.02em}
+            .gramlot-image-crop-dialog h2{font-size:var(--md-sys-typescale-title-medium-size,16px);line-height:var(--md-sys-typescale-title-medium-line-height,24px);margin:0 0 4px;letter-spacing:-.02em}
             .gramlot-image-crop-dialog .crop-subtitle{margin:0;color:var(--gramlot-text-secondary,#62748a);font-size:.9em}
             .gramlot-image-crop-dialog .crop-body{padding:0 24px 20px}
-            .gramlot-image-crop-dialog .crop-position{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:8px;align-items:stretch;margin:0 auto;max-width:100%}
-            .gramlot-image-crop-dialog .crop-viewport{position:relative;overflow:auto;max-width:100%;border-radius:10px;background:#e8edf3;
-                box-shadow:0 0 0 1px #1f38511a}
-            .gramlot-image-crop-dialog .crop-viewport [aria-label="Crop preview"]:focus-visible{outline:2px solid var(--gramlot-focus-ring,#3766b5);outline-offset:-2px}
+            .gramlot-image-crop-dialog .crop-position{display:grid;grid-template-columns:minmax(0,1fr) max(34px,var(--gramlot-touch-target,0px));gap:8px;align-items:stretch;margin:0 auto;max-width:100%}
+            .gramlot-image-crop-dialog .crop-viewport{position:relative;overflow:auto;max-width:100%;border-radius:var(--gramlot-radius,8px);background:var(--gramlot-surface-subtle,Canvas);
+                box-shadow:0 0 0 1px var(--gramlot-border,ButtonBorder)}
+            .gramlot-image-crop-dialog .crop-viewport [aria-label="Crop preview"]:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
             .gramlot-image-crop-dialog .crop-handles{display:flex;flex-direction:column;align-items:center;justify-content:space-between}
-            .gramlot-image-crop-dialog .crop-handle{width:32px;height:32px;padding:0;display:grid;place-items:center;
-                border:1px solid transparent;border-radius:8px;background:transparent;color:var(--gramlot-text-secondary,#62748a);
-                opacity:.7;font-size:21px;line-height:1;touch-action:none}
+            .gramlot-image-crop-dialog .crop-handle{width:max(32px,var(--gramlot-touch-target,0px));height:max(32px,var(--gramlot-touch-target,0px));padding:0;display:grid;place-items:center;
+                border:1px solid transparent;border-radius:var(--md-comp-icon-button-small-container-shape-square,4px);background:transparent;color:var(--gramlot-text-secondary,#62748a);
+                line-height:1;touch-action:none}
+            .gramlot-image-crop-dialog .crop-handle span{display:block;width:20px;height:20px;background:currentColor;mask:center/contain no-repeat;pointer-events:none}
             .gramlot-image-crop-dialog .crop-handle:hover,.gramlot-image-crop-dialog .crop-handle:focus-visible{
-                opacity:1;background:var(--gramlot-field-background,#f2f5f9);color:var(--gramlot-action,#3766b5)}
-            .gramlot-image-crop-dialog .crop-handle:focus-visible{outline:2px solid var(--gramlot-focus-ring,#3766b5);outline-offset:2px}
+                background:var(--md-sys-color-secondary-container,Highlight);color:var(--md-sys-color-on-secondary-container,HighlightText)}
+            .gramlot-image-crop-dialog .crop-handle:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,2px)}
             .gramlot-image-crop-dialog .crop-rotate-handle{cursor:grab}
             .gramlot-image-crop-dialog .crop-zoom-handle{cursor:nwse-resize}
             .gramlot-image-crop-dialog .crop-help{margin:0 auto 0 0;flex:1 1 125px;color:var(--gramlot-text-secondary,#7c8793);
-                font-size:11px;font-style:italic;font-weight:400;line-height:1.35}
+                font-size:var(--md-sys-typescale-body-small-size,12px);font-style:italic;font-weight:var(--md-sys-typescale-body-small-weight,400);line-height:1.35}
             .gramlot-image-crop-dialog .crop-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 24px;
-                border-top:1px solid var(--gramlot-border,#e2e8ef)}
+                border-top:var(--gramlot-border-width,1px) solid var(--gramlot-border,#e2e8ef)}
             .gramlot-image-crop-dialog .crop-action-buttons{display:flex;gap:6px;margin-left:auto}
-            .gramlot-image-crop-dialog button{font:inherit;font-size:12px;line-height:1.2;font-weight:500;cursor:pointer;padding:.32rem .6rem;border-radius:6px;
-                border:1px solid var(--gramlot-border-control,#c3cdd9);background:var(--gramlot-button-background,#fff);color:var(--gramlot-button-color,#27384b)}
-            .gramlot-image-crop-dialog button.primary{background:var(--gramlot-action,#3766b5);border-color:var(--gramlot-action,#3766b5);color:#fff}
-            .gramlot-image-crop-dialog button:disabled{opacity:.55;cursor:default}
+            ${buttonStyle('.gramlot-image-crop-dialog .crop-actions button')}
             .gramlot-image-crop-dialog [role=alert]:not(:empty){color:var(--gramlot-error,#ae2020);margin-top:.75rem}
             .gramlot-image-crop-dialog.cropping{width:min(100vw - 2rem, 760px)}
             .gramlot-image-crop-dialog [hidden]{display:none}
             .gramlot-image-crop-dialog .crop-rectangle-view{height:min(60vh, 460px);padding:0 24px}
-            .gramlot-image-crop-dialog .crop-crop-handle{cursor:pointer;font-size:18px}
+            .gramlot-image-crop-dialog .crop-crop-handle{cursor:pointer}
             ${RECTANGLE_SELECTION_STYLE}
             @media(max-width:380px){.gramlot-image-crop-dialog{width:calc(100vw - 8px);max-width:calc(100vw - 8px)}
                 .gramlot-image-crop-dialog .crop-heading,.gramlot-image-crop-dialog .crop-body{padding-left:8px;padding-right:8px}
@@ -71,26 +71,30 @@ export class ImageCropDialog {
         frame.setAttribute('aria-label', 'Crop preview'); frame.setAttribute('role','group'); frame.tabIndex = 0;
         frame.setAttribute('aria-description','Use arrow keys to move the image. Use the adjacent controls to zoom or rotate.');
         Object.assign(frame.style, {position:'relative',overflow:'hidden',width:`${width}px`,height:`${height}px`,
-            maxWidth:'none',background:'#ddd',margin:'auto',touchAction:'none',userSelect:'none',cursor:'grab'});
+            maxWidth:'none',background:'var(--md-sys-color-surface-container-highest,Canvas)',margin:'auto',touchAction:'none',userSelect:'none',cursor:'grab'});
         this.#frameImage = document.createElement('img');
         this.#frameImage.src = image.src;
         this.#frameImage.alt = ''; this.#frameImage.draggable = false;
         Object.assign(this.#frameImage.style, {position:'absolute',left:'50%',top:'50%',maxWidth:'none',
             width:`${sourceWidth}px`,height:`${sourceHeight}px`,transformOrigin:'center center'});
         frame.append(this.#frameImage);
-        const handle = (mode,caption,glyph) => {
+        const handle = (mode,caption,icon) => {
             const button = document.createElement('button'); button.type = 'button'; button.className = `crop-handle crop-${mode}-handle`;
-            button.dataset.cropHandle = mode; button.setAttribute('aria-label',caption); button.title = caption; button.textContent = glyph;
+            button.dataset.cropHandle = mode; button.setAttribute('aria-label',caption); button.title = caption;
+            const symbol = document.createElement('span');
+            symbol.setAttribute('aria-hidden','true');
+            symbol.style.maskImage = 'url(' + JSON.stringify(icons[icon]) + ')';
+            button.append(symbol);
             return button;
         };
-        const rotateHandle = handle('rotate','Rotate image','↻');
-        const zoomHandle = handle('zoom','Zoom image','↘');
+        const rotateHandle = handle('rotate','Rotate image','rotate-right');
+        const zoomHandle = handle('zoom','Zoom image','zoom-in');
         // Crop is a command, not a drag gesture: it has no data-crop-handle.
-        const cropHandle = handle('crop','Crop: select an area on the whole image','⬚');
+        const cropHandle = handle('crop','Crop: select an area on the whole image','crop');
         delete cropHandle.dataset.cropHandle;
         const viewport = document.createElement('div'); viewport.className = 'crop-viewport'; viewport.append(frame);
         const position = document.createElement('div'); position.className = 'crop-position';
-        position.style.width = `${width + 42}px`;
+        position.style.width = `calc(${width + 8}px + max(34px,var(--gramlot-touch-target,0px)))`;
         const handles = document.createElement('div'); handles.className = 'crop-handles';
         handles.append(rotateHandle,zoomHandle,cropHandle); position.append(viewport,handles);
         const hint = document.createElement('p'); hint.className = 'crop-help';

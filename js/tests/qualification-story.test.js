@@ -174,9 +174,9 @@ async function runStory(t, server) {
         app = await new PageBootstrap({...args, document}).run();
         assert.equal(app.state, 'started');
         assert.equal(window.gramlot, app);
-        // Page.css then the same-name stylesheet, both with the mount prefix; the page module 09_end_to_end.js gives the Logic.
+        // Page.css then the same-name stylesheet, both with the mount prefix; 09_end_to_end_aux.js gives the Logic.
         assert.deepEqual(args.resources, {collections:standardCollections.map(({name,module,buildId})=>({name,url:PAGES+module,buildId})),css: [`${PAGES}/themes/gramlot-base/theme.css`, `${PAGES}/09_end_to_end.css`],
-            js: [{url: `${PAGES}/09_end_to_end.js`, group: null}]});
+            js: [{url: `${PAGES}/09_end_to_end_aux.js`, group: null}]});
         assert.deepEqual([...document.head.querySelectorAll('link[rel="stylesheet"]')].map(link => link.getAttribute('href')),
             args.resources.css);
         assert.equal(typeof app.logic.press, 'function');

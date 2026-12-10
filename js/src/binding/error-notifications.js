@@ -43,7 +43,7 @@ export class ErrorNotifications {
             const builder = new GramlotBuilder();
             builder.root.aside({nodeId:this.#id, class:'gramlot-error-notifications', popover:'manual',
                 'aria-label':'Error notifications',
-                style:'position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;margin:0;width:360px;max-width:calc(100vw - 24px);max-height:50vh;overflow:auto;box-sizing:border-box;padding:0;border:1px solid var(--gramlot-border-control,#aab4c2);border-radius:8px;background:var(--gramlot-surface,#fff);color:var(--gramlot-ink,#222);font:13px/1.4 system-ui;box-shadow:0 6px 24px #0003;'});
+                style:'position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;margin:0;width:360px;max-width:calc(100vw - 24px);max-height:50vh;overflow:auto;box-sizing:border-box;padding:0;border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,#aab4c2);border-radius:8px;background:var(--gramlot-surface,#fff);color:var(--gramlot-ink,#222);font:13px/1.4 system-ui;box-shadow:0 6px 24px #0003;'});
             // The texts of the notices live in a private Data area with the name of the panel. The writes send
             // no Data event: the error can come from a failed Data subscriber, which must not receive them.
             app.data.setItem(this.#id, new Bag(), null, '>', false, true, null, false, false);
@@ -62,7 +62,7 @@ export class ErrorNotifications {
         // The texts are Data of the notice, so a text that starts with '^' or '=' stays text.
         app.data.setItem(`${this.#id}.${id}`, new Bag({title, message, details}), null, '>', false, true, null, false, false);
         const fragment = new GramlotBuilder();
-        const notice = fragment.root.article({datapath:`${this.#id}.${id}`, role:'alert', style:'color:inherit;padding:12px;border-bottom:1px solid var(--gramlot-border,#ddd);'});
+        const notice = fragment.root.article({datapath:`${this.#id}.${id}`, role:'alert', style:'color:inherit;padding:12px;border-bottom:var(--gramlot-border-width,1px) solid var(--gramlot-border,#ddd);'});
         const header = notice.div({style:'display:flex;align-items:start;gap:12px;'});
         header.strong('^.title', {style:'flex:1;color:var(--gramlot-error,#b13d48);'});
         header.html_button('×', {type:'button', notice:id, connect_onclick:`${this.#group}.close`,

@@ -39,7 +39,7 @@ owner §135) and returns page ID, HTML, nonce. HTML: `<title>` from `Page.title`
 declared core collection of the page, e.g. `typst`; + `@gramlot/libraries/<name>` → local copy of each library a
 collection ships, GC-325 §165), root `div` (`gramlot-root`), module script running `PageBootstrap` with
 `{config, resources}`; import map and script share the nonce. `config` = `{pageId, rpcUrl, closeUrl, rootId,
-capabilities, nameSyntax}` (+ `devices`, `locale`, `timeZone` when declared); `nameSyntax` =
+capabilities, nameSyntax}` (+ `locale`, `timeZone` when declared); `nameSyntax` =
 `{kind: "regex", pattern, flags}`. `resources` = `{css: [url], js: [{url, group}]}` (+ `collections`,
 `serverAdapter`). `css`: theme first (server `css_theme`/`cssTheme`, default `gramlot-base`, `False`/`false`
 none; the page's own `css_theme` replaces it), then `Page.css` and the companion; each URL once, last
@@ -73,7 +73,8 @@ Block ID: **GC-101-015**.
 (`@endpoint`/`registerEndpoint`), one TYTX value (scalar, Bag, null; never code), written in Data. Fragment
 methods populate the root and return nothing; endpoints return the value. Inline code runs only inside a
 fragment; a `GramlotBuilderBag` inside `data` activates nothing. `main` reserved; declared names
-`^[A-Za-z][A-Za-z0-9_]*$`; not both fragment and endpoint. Request `name` follows the server syntax
+`^[A-Za-z][A-Za-z0-9_]*$`; not both fragment and endpoint; not the name of a base-class attribute (`title`, `storage`, `manifest`…;
+Python `TypeError` at class definition, JS at `register*`; JS statics do not collide; declared replaces declared). Request `name` follows the server syntax
 `name_syntax`/`nameSyntax` (`NameSyntax`): genro-builders portable regex matched whole, constructs read
 differently by Python and JS (`\w`, `(?P<…>)`, inline flags, `IGNORECASE`) refused at creation; carried by the
 bootstrap, checked in the browser for the `remote` helper and names read from Data; outside it →
@@ -122,7 +123,7 @@ non-string rule → `application_error`; a builder without evaluator keeps every
 `not_authenticated`, `not_authorized`; other results → `application_error`. `identity` travels with the call
 (`call(text, owner=…, identity=…)`/`call(text, {owner, identity})`), never stored on the shared server. The fresh Page exposes this trusted value read-only as `request_identity`/`requestIdentity`, or None/null if absent. Applications use it for record checks; client fields are not authentication. Base
 evaluator: every rule `not_authenticated`; identity-aware servers override it and announce `auth`. `auth`
-protects what the server builds, not page source: a JS page module served for its `Logic` is readable; a
+protects what the server builds, not page source: the URL of a JS page module answers, so its source is readable; a
 Worker page runs in the browser.
 
 <a id="gc-101-035"></a>
@@ -276,8 +277,9 @@ Block ID: **GC-101-145**.
 `GramlotFileServer`; `None`/`null` outside the themes folder; JS needs Node.js or Bun, a Worker has no files),
 media type by extension; `GET`/`HEAD` `.css`/`.js` → file whose real path is inside the pages folder
 (page modules, `foo.css`, `foo_aux.js`, `Page.css` files there; `companion_file`/`companionFile`; NUL in the
-path names no file); nothing else from the folder. A JS page module holding `Logic` is served (source readable,
-`auth` rules included; `main` still runs on the server); `foo_aux.js` pages and Python modules are not.
+path names no file); nothing else from the folder. A JS page module is a `.js` file of the folder: its URL answers (source readable,
+`auth` rules included; `main` still runs on the server); the bootstrap names it only when the page class names it in
+`js_auto_requires`. Python modules are never served.
 Root-relative bootstrap resources → 200 `text/css`/`text/javascript`.
 
 <a id="gc-101-150"></a>
@@ -361,25 +363,12 @@ root 404. No page registered, no envelope or endpoint; public metadata. Server o
 manifest; mounted at `/demo` → scope, id, start URL `/demo/`. Page side:
 [Writing pages](095-writing-pages.md#gc-095-110).
 
-<a id="gc-101-315"></a>
-
-### 315 · Device suitability
-
-Block ID: **GC-101-315**.
-
-`Page.devices` (tuple/array of `desktop`, `tablet`, `phone`; empty = undeclared) → copy in `config.devices`
-(HTTP) or the `registerPage` result (Worker) → frozen `gramlot.devices`. Information only, not permission,
-redirect or layout; adapters do not interpret it.
-
-
 <a id="gc-101-320"></a>
 
-## 320 · Optional initial Data companion
+## 320 · The `data` field of the `main` answer
 
 Block ID: **GC-101-320**.
 
-The successful `source/main` response retains `id`, `contentType` and `value` (the existing Source representation). If the page has a same-name `_data.tytx` companion, the envelope additionally carries `data`, a TYTX-encoded Bag. Missing companions omit that field. Errors carry neither value nor data. Remote Source responses and endpoint values are unchanged.
+The successful `source/main` response has `id`, `contentType` and `value` (the Source). The Python and JavaScript servers send no `data` field. They do not load a `_data.tytx` file, and `GramlotServer` has no `resolveData` / `resolve_data`. Remote Source responses and endpoint values are unchanged.
 
-`GramlotServer.resolveData(path)` / `resolve_data(path)` supplies this optional Bag; the neutral server returns null/None, the file server reads the companion, and the Worker reads its embedded serialized copy. The registered page path is used only after normal owner/expiry validation. `RpcHandler.call` keeps returning the value; `callEnvelope` exposes the checked envelope to startup. Startup validates Source and Data before installing the companion into the existing Builder-owned Data root, then installs main normally. A Data installation is not rolled back after a later Source installation error, consistent with existing startup rules.
-
-This adds an initial-Data mechanism without replacing dataSetter, defaults, endpoints or resolvers. The initial main result is not replaced by a {source, data} value.
+The browser accepts an optional `data` field from a host that sends it. The field is a TYTX-encoded Data Bag. `RpcHandler.call` keeps returning the value; `callEnvelope` exposes the checked envelope to startup. Startup validates Source and Data, installs the Bag into the existing Builder-owned Data root, then installs main normally. A Data installation is not rolled back after a later Source installation error. Errors carry neither value nor data.

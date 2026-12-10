@@ -13,6 +13,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from genro_toolbox import get_uuid
 from genro_tytx import from_tytx, to_tytx
 
 OWNER_COOKIE = "gramlot_owner"
@@ -73,6 +74,9 @@ def check_protocol(base_url, page_path, *, page_ttl=None):
     _expect("GC-230-115", isinstance(config.get("rpcUrl"), str) and isinstance(config.get("closeUrl"), str)
             and isinstance(config.get("capabilities"), list),
             f"bootstrap config {config!r} lacks rpcUrl, closeUrl or a capabilities array")
+    _expect("GC-230-010", isinstance(config.get("pageId"), str)
+            and re.fullmatch(r"Z[0-9A-Za-z]{21}", config["pageId"]) is not None,
+            "bootstrap pageId must be a 22-character Toolbox identifier")
     syntax = config.get("nameSyntax")
     _expect("GC-230-010", isinstance(syntax, dict) and syntax.get("kind") == "regex"
             and isinstance(syntax.get("pattern"), str) and type(syntax.get("flags")) is int,
@@ -160,7 +164,7 @@ def check_protocol(base_url, page_path, *, page_ttl=None):
                                        content_type=content_type)
         _expect("GC-230-120", status == 200 and isinstance(received, dict) and received.get("value") == "media-type",
                 f"rpc as {content_type} answers {status} {body[:200]!r}, not the endpoint value")
-        status, _, body = request("POST", config["closeUrl"], json.dumps({"pageId": "0" * 32}).encode(),
+        status, _, body = request("POST", config["closeUrl"], json.dumps({"pageId": get_uuid()}).encode(),
                                   content_type=content_type)
         try:
             closed = json.loads(body)
@@ -176,7 +180,7 @@ def check_protocol(base_url, page_path, *, page_ttl=None):
         received = None
     _expect("GC-230-120", status == 200 and isinstance(received, dict) and received.get("value") == "bom",
             f"rpc with a leading byte order mark answers {status} {body[:200]!r}, not the endpoint value")
-    status, _, body = request("POST", config["closeUrl"], BOM + json.dumps({"pageId": "0" * 32}).encode())
+    status, _, body = request("POST", config["closeUrl"], BOM + json.dumps({"pageId": get_uuid()}).encode())
     try:
         closed = json.loads(body)
     except ValueError:
@@ -218,7 +222,7 @@ def check_protocol(base_url, page_path, *, page_ttl=None):
             f"after a close without the cookies of the page, check_endpoint answers {status} {body[:200]!r}: "
             "the close of another owner closed the page")
 
-    outcome("GC-230-025", envelope("source", "main") | {"pageId": "0" * 32}, "page_expired", "main of an unknown page")
+    outcome("GC-230-025", envelope("source", "main") | {"pageId": get_uuid()}, "page_expired", "main of an unknown page")
     outcome("GC-230-025", envelope("source", "gramlot_conformance_missing"), "not_found", "an unknown fragment")
     outcome("GC-230-025", envelope("data", "gramlot_conformance_missing"), "not_found", "an unknown endpoint")
     outcome("GC-230-025", envelope("data", "main"), "not_found", "data main")

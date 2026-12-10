@@ -132,7 +132,10 @@ Dialog and floatingPane share controls, geometry and state. Their movement, resi
 | `beforeClose` | `{"dtype":"T","nullable":true}` | dialog, floatingPane |
 | `width, height, left, top` | `{"binding":"twoWay","dtype":"T","nullable":true}` | dialog, floatingPane |
 | `minWidth, minHeight` | `{"binding":"read","dtype":"T","nullable":true}` | dialog, floatingPane |
+| `autoSize` | `{"binding":"read","default":false,"dtype":["B","T"]}` | dialog, floatingPane |
+| `windowRatio, parentRatio` | `{"binding":"read","default":null,"dtype":["R","L"],"nullable":true}` | dialog, floatingPane |
 | `movable, resizable, collapsible, titlebar` | `{"binding":"read","default":true,"dtype":"B"}` | floatingPane |
+| `constrainTo` | `{"annotation":{"kind":"any"},"binding":"read","default":null,"nullable":true}` | floatingPane |
 | `docked` | `{"binding":"twoWay","default":false,"dtype":"B"}` | floatingPane |
 | `detachable` | `{"binding":"read","default":false,"dtype":"B"}` | floatingPane |
 
@@ -282,7 +285,7 @@ Collection: charts. Engine adapter rendering the original rows and observing con
 **Composition.** Rendering surface composed by chartPane.
 
 
-**Limits and lifecycle.** Numeric X is required by uPlot; mapBar3D is ECharts-only.
+**Limits and lifecycle.** uPlot draws line, area, grouped bar and scatter. Aligned X values are distinct and ascending, or ordinal in category order. Scatter accepts unordered numbers and dates. Bind engineOptions and seriesOptions to Data Bags. engineOptions carries xScale, leftScale, rightScale, timeZone, syncKey, focusProximity, bands (upper, lower, fill) and xFields (measure to X column). Series accept path, width, dash, fill, points, size and spanGaps. Null measures mark gaps in store rows. Independent X requires line, area or scatter without fixed domains. Sample bars use half a step of padding at each end. Native uPlot hooks and plugins stay inside the adapter. The option Bags do not register callbacks or plugins. Named page Logic methods are a possible future extension only. mapBar3D is ECharts-only.
 
 
 | Parameters | Contract |
@@ -301,7 +304,7 @@ Collection: charts. Engine adapter rendering the original rows and observing con
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField, chartType, captionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `valueFields` | `{"binding":"read","dtype":"T","nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -330,6 +333,7 @@ Collection: charts. Store field discovery for the shared chart configuration con
 
 | Parameters | Contract |
 | --- | --- |
+| `engine` | `{"binding":"read","dtype":"T"}` |
 | `timeFieldId, storepath, rowMode, configpath, categoryId, mapMeasureId, mapLabelId, secondCategoryId, geometryId, measureMenuId, measureRoleIds` | `{"dtype":"T"}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -613,7 +617,7 @@ Collection: inputs. Single-line text with label, validation and optional live up
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-textbox).
 
 
-**Data contract.** A nullable two-way string. Null displays as empty, while clearing an edited field writes an empty string.
+**Data contract.** A nullable two-way string. Null displays as empty, while clearing an edited field writes an empty string. Use `variant='search'` for a search field with a magnifier and a clear button.
 
 
 **Interaction and events.** Change commits the string. With `live=True`, input commits outside IME composition. There is no component-specific change callback.
@@ -631,6 +635,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["search"],"nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -837,6 +842,36 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 
 Child grammar: `''`; parent grammar: `None`.
 
+<a id="gc-345-660"></a>
+<a id="gc-345-multivalueeditor"></a>
+### `multiValueEditor`
+
+Collection: inputs. Edit the attributes of a Data node or the scalar entries of a flat Bag.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-multivalueeditor).
+
+
+**Data contract.** Set `storepath` to the Data address of a flat Bag (default `rowMode='values'`) or a node whose attributes you want to edit (`rowMode='attributes'`).
+
+
+**Interaction and events.** Each control writes to its property through a two-way binding. Adding or removing a property updates the same Data. External changes update the editor.
+
+
+**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.
+
+
+**Limits and lifecycle.** Use a letter or underscore followed by letters, digits, underscores or hyphens (ASCII). Prototype names, nested objects and lazy children are skipped. Specify `dtype` to preserve the type of an empty field. For a dialog with Cancel, edit a draft Bag and let the dialog apply it on acceptance.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `storepath` | `{"dtype":"T","required":true}` |
+| `rowMode` | `{"default":"values","dtype":"T","enum":["values","attributes"]}` |
+| `fields` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
+
+Child grammar: `*`; parent grammar: `None`.
+
 <a id="gc-345-045"></a>
 <a id="gc-345-colorpicker"></a>
 ### `colorpicker`
@@ -878,7 +913,7 @@ Collection: inputs. Search a closed set of local choices; Data stores the select
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-filteringselect).
 
 
-**Data contract.** A nullable string code resolves to a caption in local `values`. Search matches captions case-insensitively and identity lookup compares codes.
+**Data contract.** A nullable string code resolves to a caption in local `values`. Search matches captions case-insensitively and identity lookup compares codes. Use `variant='search'` for a search field with suggestions. Clearing it writes null.
 
 
 **Interaction and events.** Mouse or keyboard choice commits the code. Clearing commits null and Escape cancels the draft. There is no component-specific selection callback.
@@ -898,6 +933,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `values` | `{"binding":"read","default":"","dtype":"T"}` |
 | `separator` | `{"binding":"read","default":",","dtype":"T"}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["search"],"nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -1348,6 +1384,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state), [
 | Parameters | Contract |
 | --- | --- |
 | `action` | `{"dtype":"T","nullable":true}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["standard","primary","secondary","quiet"],"nullable":true}` |
 
 Child grammar: `*`; parent grammar: `None`.
 
@@ -1378,6 +1415,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Parameters | Contract |
 | --- | --- |
 | `action` | `{"dtype":"T","nullable":true}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["standard","primary","secondary","quiet"],"nullable":true}` |
 
 Child grammar: `*`; parent grammar: `None`.
 
@@ -1409,6 +1447,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state), [
 | --- | --- |
 | `action` | `{"dtype":"T","nullable":true}` |
 | `persist` | `{"default":false,"dtype":"B"}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["standard","primary","secondary","quiet"],"nullable":true}` |
 
 Child grammar: `*`; parent grammar: `None`.
 
@@ -1919,7 +1958,7 @@ Collection: layout. A modal window containing a framePane; remains modal when co
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-dialog).
 
 
-**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize.
+**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize. For a dialog, windowRatio or parentRatio requests a proportional size. With autoSize the ratio caps the fitted content. A manual resize suspends fitting and ratios until the next opening.
 
 
 **Interaction and events.** The window publishes opened and closed. A close request calls the optional beforeClose Logic with reason and waits for its boolean decision. A pending decision deduplicates close requests, and an obsolete decision cannot close a later window session. Escape requests closure through the same guard.
@@ -1947,7 +1986,7 @@ Collection: layout. A nonmodal window containing a framePane.
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-floatingpane).
 
 
-**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize.
+**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize. Use constrainTo with a nodeId or Source reference for local geometry. The parentRatio uses the container, windowRatio the viewport. With autoSize a ratio caps the fitted content. Resizing manually suspends automatic sizing until reopening.
 
 
 **Interaction and events.** The window publishes opened and closed. A close request calls the optional beforeClose Logic with reason and waits for its boolean decision. A pending decision deduplicates close requests, and an obsolete decision cannot close a later window session. Activating a floating window raises it above its peers.
@@ -2038,6 +2077,34 @@ Collection: tree. Shared contextual row actions for the tree presentation.
 | `state` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
 
 Child grammar: `button,dropDownButton`; parent grammar: `None`.
+
+<a id="gc-345-655"></a>
+<a id="gc-345-gramlotcatalog"></a>
+### `gramlotCatalog`
+
+Collection: catalog. Search the components and visual resources available on a page and preview a selection.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-gramlotcatalog).
+
+
+**Data contract.** Give each catalog its own datapath. selectedPage selects components or resources. Each tab owns a searchText, a store Bag and a two-way selectedPath relative to that Bag.
+
+
+**Interaction and events.** The toolbar selects one root (Gramlot, HTML or SVG). Search text persists across roots. The active root determines components.store and is reported in components.root. Expand a collection or search across unopened branches. Changing the selection through Data also displays the corresponding detail. A variant selector updates the existing live sample and the snippet. Default removes the variant override. Variants share one tree entry. Set draggable=True to offer component tags to a drop target.
+
+
+**Composition.** The two tabs compose standard trees, search fields and detail panels. Component names come from the active page and its HTML and SVG grammars. Resource names come from the theme and icon inventories.
+
+
+**Limits and lifecycle.** Only curated, self-contained fragments run live. Selecting another tag never executes its code. Appearance previews use a sandboxed frame and leave the host theme intact.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `draggable` | `{"default":false,"dtype":"B"}` |
+
+Child grammar: `*`; parent grammar: `None`.
 
 <a id="gc-345-335"></a>
 ## File uploads
@@ -2411,7 +2478,7 @@ Collection: charts. Compares values across categories with vertical bars. chartV
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2454,7 +2521,7 @@ Collection: charts. Shows how values change along an ordered category, such as t
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2497,7 +2564,7 @@ Collection: charts. Shows how values change along an ordered category, filling t
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2540,7 +2607,7 @@ Collection: charts. Shows the parts of a total for each category, with the measu
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2583,7 +2650,7 @@ Collection: charts. Shows the parts of a total along an ordered category, with t
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2626,7 +2693,7 @@ Collection: charts. Compares values across categories with horizontal bars; suit
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2669,7 +2736,7 @@ Collection: charts. Shows the share of each category in a total. chartView with 
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2712,7 +2779,7 @@ Collection: charts. Shows the share of each category in a total, as a ring. char
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2755,7 +2822,7 @@ Collection: charts. Shows each row as a point, to reveal relations and clusters.
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2799,7 +2866,7 @@ Collection: charts. Shows a value for each pair of two dimensions as 3D columns.
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -2842,7 +2909,7 @@ Collection: charts. Shows values along two dimensions as lines in 3D space. char
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -2885,7 +2952,7 @@ Collection: charts. Shows each row as a point in 3D space. chartView with chartT
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -2928,7 +2995,7 @@ Collection: charts. Shows a measured surface over a grid of two numeric dimensio
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -2971,7 +3038,7 @@ Collection: charts. Colours each territory of a GeoJSON map by one measure. char
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, captionField` | `{"binding":"read","dtype":"T","required":true}` |
 | `mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -3013,7 +3080,7 @@ Collection: charts. Raises 3D columns on the territories of a GeoJSON map. chart
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3056,7 +3123,7 @@ Collection: charts. Draws the territories of a GeoJSON map in 3D, one map per me
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3100,7 +3167,7 @@ Collection: charts. Draws paths of coordinates on a 3D map. chartView with chart
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `geometryField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -3143,7 +3210,7 @@ Collection: charts. Draws polygons of coordinates as 3D shapes. chartView with c
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
 | `geometryField, captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -3185,7 +3252,7 @@ Collection: charts. Shows how a quantity shrinks through ordered stages. chartVi
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3228,7 +3295,7 @@ Collection: charts. Compares items on several measures; each measure is an axis,
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3271,7 +3338,7 @@ Collection: charts. Compares rows on several measures; each measure is a vertica
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measures` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3315,7 +3382,7 @@ Collection: charts. Colours each cell of a grid of two categories by one measure
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -3358,7 +3425,7 @@ Collection: charts. Shows flows between nodes; the width of each link is its val
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField` | `{"binding":"read","dtype":"T"}` |
 | `secondCaptionField, captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -3400,7 +3467,7 @@ Collection: charts. Shows the open, high, low and close of each period, as used 
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, open, high, low, close` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3443,7 +3510,7 @@ Collection: charts. Shows the spread of each group with five statistics: minimum
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, min, q1, median, q3, max` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3486,7 +3553,7 @@ Collection: charts. Shows a hierarchy as nested rectangles whose area is the val
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3529,7 +3596,7 @@ Collection: charts. Shows a hierarchy as rings; the angle of each sector is the 
 | `engine` | `{"binding":"read","default":"echarts","dtype":"T"}` |
 | `legend, axes` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `mapValueField, mapLabelField, geometryField, secondCaptionField` | `{"binding":"read","dtype":"T"}` |
-| `seriesOptions` | `{"binding":"read","dtype":"X"}` |
+| `engineOptions, seriesOptions` | `{"binding":"read","dtype":"X"}` |
 | `captionField, measure` | `{"binding":"read","dtype":"T","required":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3576,7 +3643,7 @@ Children: `''`. Parents: `struct,colgroup`.
 **Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
 
 ```json
-{"parameters":[{"name":"field","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"dtype","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(T|B|L|R|N|D|H|DHZ)$","flags":0}]},"has_default":true,"default":null},{"name":"width","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$","flags":0}]},"has_default":true,"default":null},{"name":"max_height","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem)$","flags":0}]},"has_default":true,"default":null},{"name":"align","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(start|center|end)$","flags":0}]},"has_default":true,"default":null},{"name":"format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"white_space","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(normal|nowrap|pre-wrap)$","flags":0}]},"has_default":true,"default":null},{"name":"edit","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"type","module":"builtins","name":"dict"}]},"has_default":true,"default":false},{"name":"check","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checked","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkedField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"title","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"formula","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"calculated","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"hidden","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"totalize","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":null},{"name":"footer_value","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"footer_format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"attr","kind":"var_keyword","role":"attribute","annotation":{"kind":"any"},"has_default":false}],"accepts_var_keyword":true,"accepts_var_positional":false}
+{"parameters":[{"name":"field","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"dtype","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(T|B|L|R|N|D|H|DHZ)$","flags":0}]},"has_default":true,"default":null},{"name":"width","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$","flags":0}]},"has_default":true,"default":null},{"name":"max_height","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem)$","flags":0}]},"has_default":true,"default":null},{"name":"align","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(start|center|end)$","flags":0}]},"has_default":true,"default":null},{"name":"format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"white_space","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(normal|nowrap|pre-wrap)$","flags":0}]},"has_default":true,"default":null},{"name":"edit","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"type","module":"builtins","name":"dict"}]},"has_default":true,"default":false},{"name":"check","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checked","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"hierarchical","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkedField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"title","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"formula","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"calculated","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"hidden","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"totalize","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":null},{"name":"footer_value","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"footer_format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"attr","kind":"var_keyword","role":"attribute","annotation":{"kind":"any"},"has_default":false}],"accepts_var_keyword":true,"accepts_var_positional":false}
 ```
 
 ### `colgroup`

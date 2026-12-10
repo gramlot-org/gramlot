@@ -216,7 +216,7 @@ export function chatRenderAttachments(page,node,{attachments}) {
     for(const attachment of attachments.getNodes()) {
         const file=attachment.staticValue;
         const item=builder.root.div({node_label:attachment.label,display:'flex',align_items:'center',gap:'6px',
-            padding:'4px 8px',border:'1px solid var(--gramlot-border-control,#aaa)',border_radius:'10px',flex_shrink:0});
+            padding:'4px 8px',border:'var(--gramlot-border-width,1px) solid var(--gramlot-border-control,#aaa)',border_radius:'10px',flex_shrink:0});
         if(file.getItem('mediaType').startsWith('image/')) item.img({src:file.getItem('url'),
             alt:'Attachment preview',width:'36px',height:'36px',object_fit:'cover',border_radius:'6px'});
         item.span(`^.attachments.${attachment.label}.name`,{font_size:'12px',max_width:'180px',overflow:'hidden',text_overflow:'ellipsis',white_space:'nowrap'});

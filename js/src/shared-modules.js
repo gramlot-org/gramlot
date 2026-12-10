@@ -20,6 +20,7 @@ import * as genrojsTytx from '@genrojs/tytx';
 import * as decimal from 'decimal.js';
 import * as msgpack from '@msgpack/msgpack';
 import * as dompurify from 'dompurify';
+import * as markdownHtml from './markdown-html.js';
 import * as randomId from './random-id.js';
 import * as format from './format.js';
 import * as librariesModule from './libraries.js';
@@ -32,6 +33,8 @@ import * as collectionFilter from './stores/collection-filter.js';
 import * as idSet from './stores/id-set.js';
 import * as bagCollectionStore from './stores/bag-collection-store.js';
 import * as bagCollectionView from './stores/bag-collection-view.js';
+import * as theme from './theme.js';
+import * as buttonStyles from './components/button-styles.js';
 import * as bases from './components/bases.js';
 import * as choices from './components/choices.js';
 import * as container from './components/container.js';
@@ -45,6 +48,7 @@ import * as popup from './components/popup.js';
 import * as validation from './components/validation.js';
 import * as inputs from './components/inputs.js';
 import * as layout from './components/layout.js';
+import * as catalog from './components/catalog.js';
 import * as tree from './components/tree.js';
 import * as grid from './components/grid.js';
 import * as editors from './components/editors.js';
@@ -64,6 +68,7 @@ export const sharedModules = Object.freeze({
     'decimal.js': decimal,
     '@msgpack/msgpack': msgpack,
     'dompurify': dompurify,
+    './markdown-html.js': markdownHtml,
     './random-id.js': randomId,
     './format.js': format,
     './libraries.js': librariesModule,
@@ -76,6 +81,8 @@ export const sharedModules = Object.freeze({
     './stores/id-set.js': idSet,
     './stores/bag-collection-store.js': bagCollectionStore,
     './stores/bag-collection-view.js': bagCollectionView,
+    './theme.js': theme,
+    './components/button-styles.js': buttonStyles,
     './components/bases.js': bases,
     './components/choices.js': choices,
     './components/container.js': container,
@@ -91,6 +98,7 @@ export const sharedModules = Object.freeze({
     './components/inputs.js': inputs,
     './components/layout.js': layout,
     './components/tree.js': tree,
+    './components/catalog.js': catalog,
     './components/grid.js': grid,
     './components/editors.js': editors,
     './components/grouplets.js': grouplets,

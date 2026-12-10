@@ -28,12 +28,15 @@ export function ChoiceEditor(HTMLElement) {
             style.textContent = choiceFieldStyles + `.option{position:relative} #control{width:100%;padding-right:calc(var(--gramlot-choice-toggle-width,1.6em) + .2em)}
 
                 .choices{min-width:min(var(--gramlot-choice-popup-min-width,0px),var(--gramlot-popup-available-width,100vw));max-width:var(--gramlot-popup-available-width,100vw);position:fixed;inset:auto;margin:0;padding:var(--gramlot-popup-padding,4px);box-sizing:border-box;max-height:min(var(--gramlot-choice-max-height,20rem),var(--gramlot-popup-available-height,100vh));overflow:auto;
-                    border:1px solid var(--gramlot-border-control,#aab4c2);border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-surface,Canvas);color:var(--gramlot-ink,CanvasText);font:inherit;font-size:var(--gramlot-field-font-size,1em);line-height:1.4;box-shadow:var(--gramlot-shadow,0 3px 9px #0002)}
+                    border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,var(--md-sys-color-outline,ButtonBorder));border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-surface,Canvas);color:var(--gramlot-ink,CanvasText);font:inherit;font-size:var(--gramlot-field-font-size,1em);line-height:1.4;box-shadow:var(--gramlot-shadow,var(--gramlot-sys-elevation-shadow-2,none))}
                 .choices[hidden]{display:none} .choice{min-height:var(--gramlot-touch-target,0px);display:flex;align-items:center;padding:var(--gramlot-choice-item-padding,.25em .5em);border-radius:var(--gramlot-radius-sm,4px);cursor:pointer}
                 .choice:nth-child(even){background:var(--gramlot-choice-alternate-background,transparent)}
-                .choice:hover:not([aria-selected=true]){background:var(--gramlot-choice-hover-background,var(--gramlot-surface-subtle,transparent))}
+                .choice:hover:not([aria-selected=true]){background:var(--gramlot-choice-hover-background,color-mix(in srgb,currentColor calc(100% * var(--md-sys-state-hover-state-layer-opacity,.08)),transparent))}
                 .choice-detail{margin-inline-start:var(--gramlot-space-3,.75rem);color:var(--gramlot-text-secondary,GrayText)}
-                .choice[aria-selected=true]{background:var(--gramlot-selected,Highlight);color:var(--gramlot-ink,HighlightText);box-shadow:inset 0 0 0 1px var(--gramlot-focus-ring,Highlight)}`;
+                .choice[aria-selected=true]{background:var(--gramlot-selected,var(--md-sys-color-secondary-container,Highlight));color:var(--md-sys-color-on-secondary-container,HighlightText)}
+                .choice[aria-selected=true] .choice-detail{color:inherit}
+                :host(:focus-within) .choice[aria-selected=true]{box-shadow:inset 0 0 0 1px var(--md-sys-color-primary,Highlight)}
+                @media(forced-colors:active){.choice[aria-selected=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}}`;
             this.toggle = doc.createElement('button');
             this.toggle.className = 'toggle choice-toggle'; this.toggle.type = 'button'; this.toggle.tabIndex = -1;
             this.control.parentElement.classList.add('choice-field');

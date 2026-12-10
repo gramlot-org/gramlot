@@ -75,6 +75,7 @@ export function gaugeOption({value, min, max, mask, thresholds, presentation, ca
     const shown = value == null ? null : Math.min(max, Math.max(min, value));
     const text = value == null ? '' : gaugeText(value, mask);
     return {
+        textStyle: {fontFamily: palette.fontFamily},
         animationDuration: 300,
         series: [{
             id: 'gauge', type: 'gauge', min, max,

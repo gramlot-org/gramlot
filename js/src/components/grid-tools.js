@@ -17,8 +17,8 @@ let excelEngine = null;
 
 /** Grid toolbar commands of the `grid` namespace, delivered to the frame's target grid by publication. */
 export const GRID_COMMANDS = Object.freeze({
-    export: {label:'Export', publish:'export', icon:'download', tooltip:'Export the visible rows'},
-    printRows: {label:'Print', publish:'printRows', icon:'print', tooltip:'Print the visible rows'},
+    export: {label:'Export', publish:'export', icon:'download', tooltip:'Export the grid rows'},
+    printRows: {label:'Print', publish:'printRows', icon:'print', tooltip:'Print the grid rows'},
     lineNumbers: {label:'Line numbers', publish:'lineNumbers', tooltip:'Show or hide the row numbers'},
     addrow: {label:'New row', publish:'addrow', tooltip:'Add a row'},
     duprow: {label:'Duplicate', publish:'duprow', icon:'duplicate', tooltip:'Duplicate the selected rows'},
@@ -43,13 +43,34 @@ export function registerGridCommands(gramlot) {
     for (const [name, definition] of Object.entries(GRID_COMMANDS)) group.register(name, {...definition, ...labels[name]});
 }
 
-function csvField(text) {
-    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+/** Row scopes of export and print, in dialog order, with their captions. */
+export const ROW_SCOPES = Object.freeze({all:'All rows', visible:'Visible rows', selected:'Selected rows'});
+
+/** Print orientations, legacy print_gridres values: H horizontal (landscape), V vertical (portrait). */
+const PRINT_ORIENTATIONS = Object.freeze({V:'Vertical', H:'Horizontal'});
+
+function csvField(text, separator) {
+    return text.includes('"') || text.includes('\r') || text.includes('\n') || text.includes(separator)
+        ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+/** Legacy `values` text of an ask select field: `code:caption` items separated by commas. */
+function choiceValues(choices) {
+    return Object.entries(choices).map(([code, caption]) => `${code}:${caption}`).join(',');
+}
+
+/**
+ * The file name of an export, cleaned as legacy btcexport `prepareFilePath`: spaces, `.` and `/` become `_`, at most
+ * 64 characters, ASCII only. A trailing `.<extension>` is removed first, then the extension is added.
+ */
+export function exportFileName(name, extension) {
+    const base = name.endsWith(`.${extension}`) ? name.slice(0, -extension.length - 1) : name;
+    return `${base.replace(/[ ./]/g, '_').slice(0, 64).replace(/[^\x00-\x7f]/g, '')}.${extension}`;
 }
 
 /**
  * Toolbar tools of one grid element: subscriptions to the grid's own command topics while it is
- * connected, export and print of the visible rows, the row-number toggle and row insertion.
+ * connected, export and print of the rows of a scope, the row-number toggle and row insertion.
  */
 export class GridTools {
     #context;
@@ -57,9 +78,9 @@ export class GridTools {
     #handles = [];
 
     /**
-     * `host` gives `columns()`, `rows()` (visible, in view order), `reader()` (shown values),
-     * `store()` ({mode}), `selected()` (selected rows in view order), `selectionMode()`,
-     * `parameters()` and `document`.
+     * `host` gives `columns()`, `rows(scope, closedBranches)` (the rows of a ROW_SCOPES scope, in view order),
+     * `hierarchical()`, `reader()` (shown values), `store()` ({mode}), `selected()` (selected rows in view order),
+     * `selectionMode()`, `parameters()` and `document`.
      */
     constructor(context, host) {
         this.#context = context;
@@ -72,7 +93,7 @@ export class GridTools {
     connect() {
         if (this.#handles.length) return;
         const subscriptions = this.runtime.subscriptions;
-        const handlers = {export:message => this.exportRows(message.parameters.format), printRows:() => this.printRows(),
+        const handlers = {export:message => this.exportCommand(message), printRows:message => this.printCommand(message),
             lineNumbers:() => this.toggleLineNumbers(), addrow:message => this.addRow(message.parameters.defaults ?? {}),
             duprow:() => this.duplicateRows(), delrow:() => this.deleteRows(), chart:() => this.openChart()};
         for (const [topic, handler] of Object.entries(handlers)) {
@@ -90,28 +111,28 @@ export class GridTools {
     /** Open the chart window that frameGrid composes beside the grid, at `._chart.open`. */
     openChart() { this.source.setRelativeData('._chart.open', true); }
 
-    /** The visible rows as text cells of the displayed columns, as shown by the grid. */
-    #table() {
+    /** The row nodes as text cells of the displayed columns, as shown by the grid. */
+    #table(nodes) {
         const columns = this.#host.columns().filter(column => !column.check);
-        const rows = new GridRows(this.#host.reader(), this.#context.format).read(columns, this.#host.rows());
+        const rows = new GridRows(this.#host.reader(), this.#context.format).read(columns, nodes);
         return {captions:columns.map(column => column.name), cells:rows.map(row => row.cells)};
     }
 
-    /** CSV of the visible rows in view order, with the column captions. */
-    csv() {
-        const {captions, cells} = this.#table();
-        return [captions, ...cells].map(line => line.map(csvField).join(',')).join('\r\n') + '\r\n';
+    /** CSV of the row nodes, with the column captions; `separator` divides the fields. */
+    csv(nodes, separator = ',') {
+        const {captions, cells} = this.#table(nodes);
+        return [captions, ...cells].map(line => line.map(text => csvField(text, separator)).join(separator)).join('\r\n') + '\r\n';
     }
 
-    /** The visible columns and rows with their raw values (view values included). */
-    #records() {
+    /** The displayed columns and the row nodes with their raw values (view values included). */
+    #records(nodes) {
         const columns = this.#host.columns().filter(column => !column.check), reader = this.#host.reader();
-        return {columns, rows:this.#host.rows().map(node => [node, columns.map(column => reader.value(node, column.field) ?? null)])};
+        return {columns, rows:nodes.map(node => [node, columns.map(column => reader.value(node, column.field) ?? null)])};
     }
 
-    /** The visible rows as a Bag shaped like the store: one row per label, values or attributes. */
-    rowsBag() {
-        const {columns, rows} = this.#records(), bag = new Bag(), values = this.#host.store().mode === 'values';
+    /** The row nodes as a Bag shaped like the store: one row per label, values or attributes. */
+    rowsBag(nodes) {
+        const {columns, rows} = this.#records(nodes), bag = new Bag(), values = this.#host.store().mode === 'values';
         for (const [node, cells] of rows) {
             const fields = Object.fromEntries(columns.map((column, index) => [column.field, cells[index]]));
             if (values) bag.setItem(node.label, new Bag(fields));
@@ -120,23 +141,23 @@ export class GridTools {
         return bag;
     }
 
-    /** XML of the visible rows under the legacy `GenRoBag` root element (values as text, no type markers). */
-    xml() {
+    /** XML of the row nodes under the legacy `GenRoBag` root element (values as text, no type markers). */
+    xml(nodes) {
         const root = new Bag();
-        root.setItem('GenRoBag', this.rowsBag());
+        root.setItem('GenRoBag', this.rowsBag(nodes));
         return root.toXml({docHeader:true});
     }
 
-    /** JSON array of the visible rows, keyed by field, converted as the groupBox Copy JSON. */
-    json() {
-        const {columns, rows} = this.#records();
+    /** JSON array of the row nodes, keyed by field, converted as the groupBox Copy JSON. */
+    json(nodes) {
+        const {columns, rows} = this.#records(nodes);
         return JSON.stringify(rows.map(([, cells]) => new Bag(Object.fromEntries(columns.map((column, index) => [column.field, cells[index]])))
             .asDict(false, false, true)), null, 2);
     }
 
-    /** XLSX Blob of the visible rows: captions, then typed cells (numbers, dates, booleans, text). */
-    async xlsx() {
-        const {columns, rows} = this.#records();
+    /** XLSX Blob of the row nodes: captions, then typed cells (numbers, dates, booleans, text). */
+    async xlsx(nodes) {
+        const {columns, rows} = this.#records(nodes);
         const writeExcelFile = (await (excelEngine ??= loadLibrary('writeExcelFile', this.#host.document, () => import('write-excel-file/browser')))).default;
         const cell = (value, column) => {
             if (value === null) return null;
@@ -150,20 +171,81 @@ export class GridTools {
         return writeExcelFile(data, {sheet:this.source.label, stickyRowsCount:1}).toBlob();
     }
 
-    /** Save the visible rows in `format` (EXPORT_FORMATS) as `<grid label>.<extension>`. */
-    async exportRows(format) {
-        const definition = EXPORT_FORMATS[format];
-        if (!definition) throw new TypeError(`grid export format must be one of ${Object.keys(EXPORT_FORMATS).join(', ')}`);
-        const content = format === 'csv' ? this.csv() : format === 'json' ? this.json() : format === 'tytx' ? this.rowsBag().toTytx()
-            : format === 'xml' ? this.xml() : await this.xlsx();
-        // saveText takes any Blob part: text or the XLSX Blob.
-        this.runtime.gramlot.utl.inout.saveText(content, `${this.source.label}.${definition.extension}`, definition.type);
+    /** The default scope, as legacy `currentData`: the selected rows when a selection exists, else the visible rows. */
+    #defaultScope() { return this.#host.selected().length ? 'selected' : 'visible'; }
+
+    /** The scope choices of the dialog: `selected` only when rows are selected. */
+    #scopeChoices() {
+        return Object.fromEntries(Object.entries(ROW_SCOPES).filter(([scope]) => scope !== 'selected' || this.#host.selected().length));
     }
 
-    /** Print the visible rows as a plain table in a temporary frame. */
-    printRows() {
+    /** The scope fields of the export and print dialogs: the row scope, and closed branches with hierarchical. */
+    #scopeFields() {
+        return [{name:'scope', lbl:'Rows', tag:'select', values:choiceValues(this.#scopeChoices())},
+            ...(this.#host.hierarchical() ? [{name:'closedBranches', lbl:'Include closed branches', type:'checkbox'}] : [])];
+    }
+
+    /**
+     * The values of a command: `defaults`, then the command parameters. The dialog of `fields` opens unless the
+     * parameter `ask` is false or the command was sent with Shift (legacy `skipOn='Shift'`). Null when cancelled.
+     */
+    async #ask(message, title, fields, defaults) {
+        const {ask = true, ...parameters} = message.parameters;
+        const values = {...defaults, ...parameters};
+        if (ask === false || message.modifiers?.shift) return values;
+        const answer = await this.runtime.askDialog.show(this.runtime.bindingFor(this.source), {title, fields}, values);
+        return answer === null ? null : {...values, ...answer};
+    }
+
+    /** The rows of `scope` (ROW_SCOPES); with hierarchical, `closedBranches` includes the rows of closed branches. */
+    #scopeRows(scope, closedBranches) {
+        if (!Object.hasOwn(ROW_SCOPES, scope)) throw new TypeError(`grid rows scope must be one of ${Object.keys(ROW_SCOPES).join(', ')}`);
+        return this.#host.rows(scope, Boolean(closedBranches));
+    }
+
+    /**
+     * `grid:export`: the dialog asks file name, format, CSV separator, scope and, with hierarchical, closed branches.
+     * The parameter `formats` lists the formats of the dialog (default: every EXPORT_FORMATS format).
+     */
+    async exportCommand(message) {
+        const formats = message.parameters.formats ?? Object.keys(EXPORT_FORMATS);
+        if (!Array.isArray(formats) || !formats.length || formats.some(name => !Object.hasOwn(EXPORT_FORMATS, name))) {
+            throw new TypeError(`grid export formats must list formats of ${Object.keys(EXPORT_FORMATS).join(', ')}`);
+        }
+        const choices = Object.fromEntries(formats.map(name => [name, EXPORT_FORMATS[name].caption]));
+        const fields = [{name:'downloadAs', lbl:'Download as'}, {name:'format', lbl:'Format', tag:'select', values:choiceValues(choices)},
+            {name:'csv_colseparator', lbl:'CSV separator'}, ...this.#scopeFields()];
+        const values = await this.#ask(message, 'Export', fields,
+            {downloadAs:this.source.label, format:formats[0], csv_colseparator:',', scope:this.#defaultScope(), closedBranches:false});
+        if (values !== null) await this.exportRows(values);
+    }
+
+    /** Save the rows of `scope` in `format` (EXPORT_FORMATS) as `downloadAs`, cleaned by exportFileName. */
+    async exportRows({format, downloadAs = this.source.label, scope = 'visible', closedBranches = false, csv_colseparator = ','}) {
+        const definition = EXPORT_FORMATS[format];
+        if (!definition) throw new TypeError(`grid export format must be one of ${Object.keys(EXPORT_FORMATS).join(', ')}`);
+        if (typeof csv_colseparator !== 'string' || !csv_colseparator) throw new TypeError('grid export csv_colseparator requires a text');
+        const nodes = this.#scopeRows(scope, closedBranches);
+        const content = format === 'csv' ? this.csv(nodes, csv_colseparator) : format === 'json' ? this.json(nodes)
+            : format === 'tytx' ? this.rowsBag(nodes).toTytx() : format === 'xml' ? this.xml(nodes) : await this.xlsx(nodes);
+        // saveText takes any Blob part: text or the XLSX Blob.
+        this.runtime.gramlot.utl.inout.saveText(content, exportFileName(downloadAs || this.source.label, definition.extension), definition.type);
+    }
+
+    /** `grid:printRows`: the dialog asks title, orientation, scope and, with hierarchical, closed branches. */
+    async printCommand(message) {
+        const fields = [{name:'print_title', lbl:'Title'}, {name:'orientation', lbl:'Orientation', tag:'select', values:choiceValues(PRINT_ORIENTATIONS)},
+            ...this.#scopeFields()];
+        const values = await this.#ask(message, 'Print', fields,
+            {print_title:'', orientation:'V', scope:this.#defaultScope(), closedBranches:false});
+        if (values !== null) this.printRows(values);
+    }
+
+    /** Print the rows of `scope` as a plain table in a temporary frame, under `print_title`, in `orientation` (H or V). */
+    printRows({print_title = '', orientation = 'V', scope = 'visible', closedBranches = false} = {}) {
+        if (!Object.hasOwn(PRINT_ORIENTATIONS, orientation)) throw new TypeError('grid print orientation must be H or V');
         const document = this.#host.document;
-        const {captions, cells} = this.#table();
+        const {captions, cells} = this.#table(this.#scopeRows(scope, closedBranches));
         const frame = document.createElement('iframe');
         frame.className = 'gramlot-grid-print';
         frame.setAttribute('aria-hidden', 'true');
@@ -181,8 +263,14 @@ export class GridTools {
         for (const values of cells) line(body, values, 'td');
         table.append(head, body);
         const style = page.createElement('style');
-        style.textContent = 'table{border-collapse:collapse;font:12px sans-serif}th,td{border:1px solid #888;padding:2px 6px;text-align:start}';
+        style.textContent = `@page{size:${orientation === 'H' ? 'landscape' : 'portrait'}}h1{font:bold 16px sans-serif}`
+            + 'table{border-collapse:collapse;font:12px sans-serif}th,td{border:1px solid #888;padding:2px 6px;text-align:start}';
         page.head.append(style);
+        if (print_title) {
+            const title = page.createElement('h1');
+            title.textContent = print_title;
+            page.body.append(title);
+        }
         page.body.append(table);
         frame.contentWindow.addEventListener('afterprint', () => frame.remove());
         frame.contentWindow.print();

@@ -67,7 +67,7 @@ Block ID: **GC-101-010**.
   default) and a module script that imports `PageBootstrap` and runs it with
   `{config, resources}`. The import map and the module script carry the same nonce.
 - `config` is `{pageId, rpcUrl, closeUrl, rootId, capabilities, nameSyntax}`, plus
-  `devices`, `locale` and `timeZone` when the page declares them. `rpcUrl` receives
+  `locale` and `timeZone` when the page declares them. `rpcUrl` receives
   every request envelope and `closeUrl` the close message. `capabilities` lists the
   optional features the server offers (§040). `nameSyntax` is the syntax of a method
   name the server accepts (§015), written `{kind: "regex", pattern, flags}`.
@@ -131,6 +131,12 @@ Block ID: **GC-101-015**.
 - `main` is reserved to the whole page: it cannot be declared as a fragment or an
   endpoint. A declared method name matches `^[A-Za-z][A-Za-z0-9_]*$` in both
   languages. The same method cannot be both a fragment and an endpoint.
+- A declared method cannot use the name of an attribute of a base class, such as
+  `title`, `locale`, `storage` or `manifest` of `Page`: it would replace the attribute.
+  Python raises `TypeError` when the class is defined, JavaScript when
+  `registerSource`, `registerEndpoint` or `registerUpload` is called. A JavaScript
+  static attribute is not an attribute of the instance and does not collide. A declared
+  method can replace a declared method of a base class.
 - The `name` of a request follows the syntax the server declares,
   `GramlotServer.name_syntax` (JavaScript `nameSyntax`), a `NameSyntax`. It is a
   regex matched against the whole name, in the portable format of genro-builders
@@ -234,8 +240,8 @@ Block ID: **GC-101-030**.
 - The base evaluator knows no identity: every rule answers `not_authenticated`. A
   server with an identity system overrides it and announces the `auth` capability
   (§040).
-- `auth` protects what the server builds, not the page source. A JavaScript page
-  module served to the browser for its `Logic` (§145) is readable. A page that runs
+- `auth` protects what the server builds, not the page source. The URL of a
+  JavaScript page module answers (§145): its source is readable. A page that runs
   in a Worker (Part C) runs in the browser, where `auth` protects nothing.
 
 <a id="gc-101-035"></a>
@@ -485,10 +491,10 @@ Block ID: **GC-101-145**.
   `Page.css` files placed there. Any other file of the folder is not served. The file
   is `GramlotFileServer.companion_file(path)` (JavaScript `companionFile`); a path with
   a NUL character names no file.
-- A JavaScript page module whose `Logic` lives in the module itself is served to the
-  browser, so its source, `auth` rules included, is readable; its `main` still runs
-  on the server. A page whose logic is in `foo_aux.js` is not served. Python page
-  modules are never served.
+- A JavaScript page module is a `.js` file of the pages folder: its URL answers, so
+  its source, `auth` rules included, is readable; its `main` still runs on the
+  server. The bootstrap names it only when the page class names it in
+  `js_auto_requires`. Python page modules are never served.
 - Every root-relative URL of the bootstrap `resources` answers **200** with
   `text/css` (CSS) or `text/javascript` (JavaScript).
 
@@ -652,27 +658,12 @@ manifest link; other pages do not. An application mounted at `/demo` uses `/demo
 for the default scope, id and start URL. The page side is described in
 [Writing pages](095-writing-pages.md#gc-095-110).
 
-<a id="gc-101-315"></a>
-
-### 315 · Device suitability
-
-Block ID: **GC-101-315**.
-
-`Page.devices` is a Python tuple or a JavaScript array of `desktop`, `tablet` and
-`phone`. An empty value declares nothing. A non-empty value reaches the browser as a
-copy in `config.devices` (HTTP) or in the result of `registerPage` (Worker), and the
-runtime exposes it frozen as `gramlot.devices`. It is information only: not a
-permission, a redirect rule or a layout change. Adapters do not interpret it.
-
-
 <a id="gc-101-320"></a>
 
-## 320 · Optional initial Data companion
+## 320 · The `data` field of the `main` answer
 
 Block ID: **GC-101-320**.
 
-The successful `source/main` response retains `id`, `contentType` and `value` (the existing Source representation). If the page has a same-name `_data.tytx` companion, the envelope additionally carries `data`, a TYTX-encoded Bag. Missing companions omit that field. Errors carry neither value nor data. Remote Source responses and endpoint values are unchanged.
+The successful `source/main` response has `id`, `contentType` and `value` (the Source). The Python and JavaScript servers send no `data` field. They do not load a `_data.tytx` file, and `GramlotServer` has no `resolveData` / `resolve_data`. Remote Source responses and endpoint values are unchanged.
 
-`GramlotServer.resolveData(path)` / `resolve_data(path)` supplies this optional Bag; the neutral server returns null/None, the file server reads the companion, and the Worker reads its embedded serialized copy. The registered page path is used only after normal owner/expiry validation. `RpcHandler.call` keeps returning the value; `callEnvelope` exposes the checked envelope to startup. Startup validates Source and Data before installing the companion into the existing Builder-owned Data root, then installs main normally. A Data installation is not rolled back after a later Source installation error, consistent with existing startup rules.
-
-This adds an initial-Data mechanism without replacing dataSetter, defaults, endpoints or resolvers. The initial main result is not replaced by a {source, data} value.
+The browser accepts an optional `data` field from a host that sends it. The field is a TYTX-encoded Data Bag. `RpcHandler.call` keeps returning the value; `callEnvelope` exposes the checked envelope to startup. Startup validates Source and Data, installs the Bag into the existing Builder-owned Data root, then installs main normally. A Data installation is not rolled back after a later Source installation error. Errors carry neither value nor data.

@@ -3,6 +3,8 @@ import {generate} from '@gramlot/builder/generate';
 import {mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import './material-theme.mjs';
+import {materialPalettes} from './material-colors.mjs';
 import {typstInputs} from './build-typst.mjs';
 import {build} from 'esbuild';
 import {mkdir, copyFile, cp, readFile, readdir, writeFile, rm} from 'node:fs/promises';
@@ -13,16 +15,19 @@ import {runtimeOptions} from './runtime-options.mjs';
 import {libraries} from '../src/libraries.js';
 const root = new URL('../', import.meta.url);
 const path = value => fileURLToPath(new URL(value, root));
-const compactStyle = await readFile(path('../themes/gramlot-compact/theme.css'), 'utf8');
-const appearanceStyles = {base:'', compact:compactStyle};
-for (const name of ['mimi', 'joanna', 'mela']) {
-    appearanceStyles[name] = compactStyle + '\n' + await readFile(path(`../themes/${name}/theme.css`), 'utf8');
+const base = await readFile(path('../themes/gramlot-base/theme.css'), 'utf8');
+const themeTokens = base.slice(base.indexOf('@layer gramlot.tokens {'), base.indexOf('@layer gramlot.base {'));
+// Appearance overlays never load a standalone profile's sizing or palette.
+const appearanceStyles = {base:''};
+for (const name of ['tonal', 'outlined', 'elevated']) {
+    appearanceStyles[name] = await readFile(path(`../themes/appearances/${name}.css`), 'utf8');
 }
 const paletteStyles = {default:''};
-for (const name of ['compact','mimi','joanna']) {
+for (const name of Object.keys(materialPalettes)) {
+    if (name === 'default') continue;
     paletteStyles[name] = await readFile(path(`../themes/palettes/${name}.css`), 'utf8');
 }
-await writeFile(path('src/index-page-styles.js'), '// Generated from canonical themes; edit themes/, not this file.\nexport const appearanceStyles = ' + JSON.stringify(appearanceStyles) + ';\nexport const paletteStyles = ' + JSON.stringify(paletteStyles) + ';\n');
+await writeFile(path('src/index-page-styles.js'), '// Generated from canonical themes; edit themes/, not this file.\nexport const themeTokens = ' + JSON.stringify(themeTokens) + ';\nexport const appearanceStyles = ' + JSON.stringify(appearanceStyles) + ';\nexport const paletteStyles = ' + JSON.stringify(paletteStyles) + ';\n');
 await mkdir(path('dist/'), {recursive: true});
 // Build both authoring registries from the SVG files distributed with the themes.
 const iconDirectory = path('../assets/icons');
@@ -179,3 +184,5 @@ await writeFile(path('dist/libraries.json'), JSON.stringify(libraries, null, 2) 
 for (const name of ['gramlot.js', 'gramlot.min.js', 'gramlot-markdown.js', 'runtime-notices.json', 'libraries.json']) {
     await copyFile(path(`dist/${name}`), path(`../src/gramlot/resources/${name}`));
 }
+// The Python server serves the optional inspector for `gramlot.dev.openInspector` (amendment 11.124).
+await copyFile(path('tools/gramlot-tools-inspector.js'), path('../src/gramlot/resources/gramlot-tools-inspector.js'));

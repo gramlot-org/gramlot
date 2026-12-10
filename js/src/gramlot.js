@@ -18,6 +18,7 @@ import {DomHandler} from './handlers/dom-handler.js';
 import {SubscriptionsHandler} from './handlers/subscriptions-handler.js';
 import {DeviceHandler} from './handlers/device-handler.js';
 import {UtilitiesHandler} from './handlers/utilities-handler.js';
+import {DevHandler} from './handlers/dev-handler.js';
 import buttons from './components/buttons.js';
 import {ComponentCollection} from './components/registry.js';
 import {formatValue} from './format.js';
@@ -30,20 +31,23 @@ import {formatValue} from './format.js';
  */
 export class Gramlot {
     #mobileEnvironment;
+    #wrapper;
     #collections;
+    // The names of the proxies that addProxy created.
+    #proxies = new Set();
     constructor({pageId, uploadUrl = null, rpcUrl = '/gramlot/rpc', closeUrl = '/gramlot/close', rootId = 'gramlot-root', capabilities = [],
                  element = null, document = element?.ownerDocument ?? globalThis.document, transport = null, collections = [],
-                 locale = null, timeZone = null, devices = [], serverAdapter = new ServerAdapter(), nameSyntax = null,
+                 locale = null, timeZone = null, serverAdapter = new ServerAdapter(), nameSyntax = null,
                  websocketUrl = null} = {}) {
         this.#collections = [buttons, ...collections.filter(collection => collection instanceof ComponentCollection)];
         this.registerDocument(document);
+        this.#wrapper = new URLSearchParams(document.defaultView.location.search).get('wrapper');
         this.commands = new CommandRegistry();
         Object.defineProperty(this, '_icons', {value:new IconRegistry()});
         this.pageId = pageId;
         this.uploadUrl = uploadUrl;
         const browserContext = locale == null || timeZone == null
             ? document.defaultView.Intl.DateTimeFormat().resolvedOptions() : null;
-        this.devices = Object.freeze([...devices]);
         this.locale = locale ?? browserContext.locale;
         this.timeZone = timeZone ?? browserContext.timeZone;
         Object.defineProperty(this, '_subscriptions', {value: new SubscriptionsHandler(this)});
@@ -57,6 +61,7 @@ export class Gramlot {
         this.dvc = new DeviceHandler(this);
         this.dom = new DomHandler(this, new PageTheme(this));
         this.utl = new UtilitiesHandler(this, document);
+        this.dev = new DevHandler(this, document);
         this.state = 'ready';
         Object.defineProperty(this, '_frames', {value: new FrameMessages(this, document)});
         if (websocketUrl !== null) this._pageStore = new PageStoreConnection(this, websocketUrl, document);
@@ -70,10 +75,69 @@ export class Gramlot {
         }
     }
     publish(topic, payload = {}) { return this._subscriptions.publish(topic, payload); }
+    /**
+     * Add the members of `object` to the proxy `gramlot.<name>` and return the proxy. The first call creates the
+     * proxy. A later call with the same name replaces the members with the same name and keeps the others.
+     * The name `logic` is the page logic: its methods answer a short name (`action="salva"`). A method of
+     * another proxy answers its path (`action="gramlot.foo.calcola"`). A name that `gramlot` has and that this
+     * method did not create (`src`, `rpc`, `dom`, `utl` and every other member) is an error.
+     */
+    addProxy(name, object) {
+        if (object === null || typeof object !== 'object') throw new TypeError('gramlot.addProxy: the second argument is an object');
+        if (name === 'logic') {
+            this.src.logicRegistry.addMethods(object, 'gramlot.addProxy');
+            return this.logic;
+        }
+        this.#checkProxyName('addProxy', name);
+        if (!this.#proxies.has(name)) {
+            this.#proxies.add(name);
+            this[name] = {};
+        }
+        return Object.assign(this[name], object);
+    }
+    /**
+     * Remove the proxy `gramlot.<name>` that addProxy created. `clearProxy` and then `addProxy` replace a proxy
+     * completely. `logic` removes the methods of the page logic and keeps its groups. A name that `gramlot`
+     * has and that addProxy did not create is an error.
+     */
+    clearProxy(name) {
+        if (name === 'logic') return this.src.logicRegistry.clearMethods();
+        this.#checkProxyName('clearProxy', name);
+        if (this.#proxies.delete(name)) delete this[name];
+    }
+    #checkProxyName(method, name) {
+        if (typeof name !== 'string' || !/^[A-Za-z_$][\w$]*$/.test(name)) {
+            throw new TypeError(`gramlot.${method}: invalid proxy name ${JSON.stringify(name)}`);
+        }
+        if (name in this && !this.#proxies.has(name)) {
+            throw new Error(`gramlot.${method}: '${name}' is a member of gramlot, not a proxy that addProxy created`);
+        }
+    }
+    /**
+     * `'gramlot.foo.calcola'` → `{group, method}`: the method `calcola` of the proxy `foo` that addProxy created;
+     * the caller runs `method.call(group, …)`. More segments name objects inside the proxy
+     * (`gramlot.foo.totals.calcola`). A missing name is an error naming the node.
+     */
+    proxyMethod(name, node) {
+        const [, proxy, ...path] = name.split('.');
+        const fail = reason => new Error(`${node.nodeTag} '${node.label}': '${name}' not found: ${reason}`);
+        if (!this.#proxies.has(proxy)) throw fail(`gramlot has no proxy '${proxy}' that addProxy created`);
+        if (!path.length) throw fail('the path names no method');
+        let group = this[proxy];
+        for (const segment of path.slice(0, -1)) {
+            group = Object.hasOwn(group, segment) ? group[segment] : undefined;
+            if (group === null || typeof group !== 'object') throw fail(`'${segment}' is not an object of the proxy`);
+        }
+        const method = Object.hasOwn(group, path.at(-1)) ? group[path.at(-1)] : undefined;
+        if (typeof method !== 'function') throw fail(`the proxy has no method '${path.join('.')}'`);
+        return {group, method};
+    }
     /** Register this page's activated collections in an additional rendering realm. */
     registerDocument(document) {
         for (const collection of this.#collections) collection.register(document.defaultView);
     }
+    /** Enumerate the page's registered components without exposing the mutable collection list. */
+    *_activeCollections() { yield* this.#collections; }
     /** The prepared collection already activated by this page. */
     getCollection(name) { return this.#collections.find(collection => collection.name === name); }
     subscribe(topic, callback) { return this._subscriptions.subscribe(topic, callback); }
@@ -92,7 +156,8 @@ export class Gramlot {
     async loadMain() {
         let wire;
         try {
-            wire = await this.rpc.callEnvelope('source', 'main');
+            const params = this.#wrapper === null ? {} : {wrapper: this.#wrapper};
+            wire = await this.rpc.callEnvelope('source', 'main', params);
         } catch (error) {
             // The dispose aborts the call at once (RpcHandler.call): the start rejects naming the dispose.
             if (this.state === 'disposed') throw new Error('Gramlot was disposed during main', {cause: error});
@@ -123,6 +188,7 @@ export class Gramlot {
             this._pageStore?.close();
             for (const name of [...this.rpc.connections.keys()]) this.rpc.unregisterConnection(name);
             this._frames.dispose();
+            this.dev.dispose();
             if (this.rpc.transport) {
                 try { this.rpc.transport.close(this.pageId); }
                 finally { this.rpc.transport.dispose(); }

@@ -15,12 +15,12 @@ import math
 import secrets
 import time
 import traceback
+import weakref
 from dataclasses import dataclass
-from uuid import uuid4
-from genro_bag import Bag
+from genro_toolbox import get_uuid
 from genro_tytx import from_tytx, to_tytx
 
-from ..page.base import Page, resolve_declared
+from ..page.base import MARKERS, Page, resolve_declared
 from ..page.builder import GramlotBuilder
 from ..page.page_store import PageStore
 from ..page.name_syntax import NAME_SYNTAX
@@ -141,6 +141,11 @@ class GramlotServer:
     def markdown_url(self):
         return self.runtime_url[:self.runtime_url.rfind("/") + 1] + "gramlot-markdown.js"
 
+    @property
+    def inspector_url(self):
+        """The URL of the optional inspector, beside the runtime: ``gramlot.dev.openInspector`` loads it."""
+        return self.runtime_url[:self.runtime_url.rfind("/") + 1] + "gramlot-tools-inspector.js"
+
     def __init__(self, *, runtime_url="/assets/gramlot.js",
                  rpc_url="/gramlot/rpc", close_url="/gramlot/close",
                  root_id="gramlot-root",
@@ -165,7 +170,9 @@ class GramlotServer:
         self._shared_stores = {}
         from threading import RLock
         self._shared_stores_lock = RLock()
+        self._page_registry_lock = RLock()
         self._database_access = None
+        self.application = None
         self._page_channels = {}
         self._terminals = {}
         self.websocket_url = websocket_url
@@ -178,6 +185,18 @@ class GramlotServer:
         self.css_theme = css_theme
         self.library_source = library_source
         self.libraries = json.loads(LIBRARIES.read_text(encoding="utf-8"))
+
+    @property
+    def application(self):
+        """The object that gives the pages the API of the application (``storage``), or ``None``.
+
+        The adapter sets it. The server keeps a weak reference to it: the server does not keep its
+        application alive."""
+        return None if self._application is None else self._application()
+
+    @application.setter
+    def application(self, value):
+        self._application = None if value is None else weakref.ref(value)
 
     @property
     def library_origins(self):
@@ -299,6 +318,28 @@ class GramlotServer:
             store = self._shared_stores.pop(key, None)
             if store is not None:
                 store.close()
+
+    def store_for_call(self, source_page_id, page_id=None, *, owner):
+        """Resolve the target inside the authenticated request's ownership boundary.
+
+        HTTP-only pages with no recipe create an empty store on first access.
+        No owner means there is no authority to open *another* page's store.
+        """
+        target = source_page_id if page_id is None else page_id
+        if not isinstance(target, str) or owner is None and target != source_page_id:
+            raise PageExpired("Unknown, expired or unowned page")
+        with self._page_registry_lock:
+            record = self._pages.get(target)
+            if record is None or record[2] != owner or record[0] <= time.monotonic():
+                raise PageExpired("Unknown, expired or unowned page")
+            self._pages[target] = (self._expiry(), *record[1:])
+            store = self._page_stores.get(target)
+            if store is None:
+                store = self.create_page_store(PageStore, page_id=target, owner=owner)
+                store._invoke_store = self._invoke_store
+                store.start()
+                self._page_stores[target] = store
+            return store
 
     def page_store(self, page_id, *, owner):
         """Get and renew a live store only for the registered page's owner."""
@@ -426,7 +467,8 @@ class GramlotServer:
             self.page_store(message["pageId"], owner=owner)
             destination = self.page_store(target, owner=owner)
             metadata = {"pageId": message["pageId"]}
-            dispatch = lambda: destination.publish(message["topic"], payload, metadata=metadata)
+            dispatch = functools.partial(destination.publish, message["topic"], payload, metadata=metadata)
+            dispatch.store = destination
             response["value"] = "ok"
         except Exception as error:
             response["error"] = {
@@ -441,10 +483,6 @@ class GramlotServer:
         """Return ``{"css": [url], "js": [{"url": url, "group": str | None}]}``, in load
         order and without mount prefix, or raise ``PageNotFound``."""
         raise PageNotFound(f"Page resources not found: {path}")
-
-    def resolve_data(self, path):
-        """Optional initial Data Bag for this page path; absent in the neutral server."""
-        return None
 
     @property
     def capabilities(self):
@@ -533,7 +571,7 @@ class GramlotServer:
 
     def register_page(self, cls, *, owner, path):
         """Allocate the page ID shared by the bootstrap, RPC and store channel."""
-        page_id = uuid4().hex
+        page_id = get_uuid()
         self._pages[page_id] = (self._expiry(), cls, owner, path)
         return page_id
 
@@ -541,8 +579,10 @@ class GramlotServer:
         """Supply the Page after the server has checked the record and its owner."""
         page = cls()
         page._database_access = self._database_access
+        page.application = self.application
         page.page_id = page_id
         page._request_identity = identity
+        page._page_store_access = functools.partial(self.store_for_call, page_id, owner=owner)
         return page
 
     def create_page_store(self, store_class, *, page_id, owner):
@@ -614,7 +654,6 @@ class GramlotServer:
                            **({"websocketUrl": _prefixed(prefix, self.websocket_url)}
                               if self.websocket_url is not None else {}),
                            **({"uploadUrl": _prefixed(prefix, "/gramlot/upload")} if self._uploads is not None else {}),
-                           **({"devices": list(cls.devices)} if cls.devices else {}),
                            **({"locale": cls.locale} if cls.locale is not None else {}),
                            **({"timeZone": cls.time_zone} if cls.time_zone is not None else {})},
                 "resources": {"collections": collection_records,
@@ -638,6 +677,7 @@ class GramlotServer:
                                                 "@gramlot/gramlot": _prefixed(prefix, self.runtime_url),
                                                 "@gramlot/gramlot/components": _prefixed(prefix, self.runtime_url),
                                                 "@gramlot/gramlot/markdown": _prefixed(prefix, self.markdown_url),
+                                                "@gramlot/gramlot/tools/inspector": _prefixed(prefix, self.inspector_url),
                                                 **{"@gramlot/collections/" + quote(item["name"], safe="-_.!~*'()"):
                                                    item["url"] for item in collection_records},
                                                 # A page module imports a declared core collection for gramlots.
@@ -677,12 +717,6 @@ class GramlotServer:
         response = {"id": request["id"], "contentType": request["contentType"]}
         try:
             response["value"] = await self._run(request, owner, identity, response)
-            if request["contentType"] == "source" and request["name"] == "main":
-                data = self.resolve_data(self._pages[request["pageId"]][3])
-                if data is not None:
-                    if not isinstance(data, Bag):
-                        raise TypeError("Initial page data must be a Bag")
-                    response["data"] = data
             return to_tytx(response)
         except Exception as error:
             response.pop("value", None)
@@ -724,9 +758,37 @@ class GramlotServer:
                 if send is not None:
                     send(to_tytx(dict(op="closed", pageId=page_id)))
 
+    def _wrapped_main(self, page, selection, params):
+        """Compose from the inside out. Resolve every name before running page code."""
+        if not isinstance(selection, str) or not re.fullmatch(r"[a-z][a-z0-9]*(,[a-z][a-z0-9]*)*", selection):
+            raise SourceNotFound("Invalid wrapper selection")
+        build = functools.partial(page.main, **params)
+        for name in reversed(selection.split(",")):
+            method = inspect.getattr_static(type(page), f"wrapper_{name}", None)
+            if not inspect.isfunction(method) or any(hasattr(method, key) for key in MARKERS):
+                raise SourceNotFound(f"Unknown wrapper: {name}")
+            wrapper = method.__get__(page, type(page))
+            build = self._wrap_source(wrapper, build)
+        return build
+
+    @staticmethod
+    def _wrap_source(wrapper, build):
+        if inspect.iscoroutinefunction(wrapper):
+            # The adapter owns one invocation for the entire chain.
+            async def proceed(pane):
+                result = build(pane)
+                return await result if inspect.isawaitable(result) else result
+
+            async def wrapped(root):
+                return await wrapper(root, proceed)
+        else:
+            def wrapped(root):
+                return wrapper(root, build)
+        return wrapped
+
     async def _run(self, request, owner, identity, response):
         """Run the fragment or endpoint of a checked request: the value of the response. ``name`` is
-        ``main``, a method of the page or a path ``a.b.c.method`` read from the page
+        ``main`` with optional middleware, a method of the page or a path ``a.b.c.method`` read from the page
         (``resolve_declared``) that ``name_syntax`` matches; the ``auth`` of the method's marker is
         its only authorization. A call that names a page of its owner that has not expired renews the
         page, whatever the outcome of the method; any other call renews nothing (GC-230 §010)."""
@@ -758,7 +820,11 @@ class GramlotServer:
         if not source:
             return await self._invoke(function, **params)
         inherited = params.pop("_inheritedAttributes", None)
-        builder = page.source_builder(name, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
+        if name == "main" and "wrapper" in params:
+            selection = params.pop("wrapper")
+            function = self._wrapped_main(page, selection, params)
+            params = {}
+        builder = page.source_builder(name, page=page, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
                                       name_syntax=self.name_syntax)
         # remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
         # node of the fragment inherits them, as the root_wrapper of legacy makeRoot.
@@ -844,6 +910,7 @@ class GramlotServer:
         page = page_record[1]()
         page.page_id = page_id
         page._request_identity = identity
+        page._page_store_access = functools.partial(self.store_for_call, page_id, owner=owner)
         record = self._uploads.record(transfer_id, page_id, owner)
         self._upload_operation(page, record["operation"], owner, identity)
         transfer = self._uploads.admit(transfer_id, page_id, owner, token)
@@ -854,31 +921,39 @@ class GramlotServer:
         """Close the page named by the close message ``text``, ``{"pageId": str}`` as JSON, when
         ``owner`` owns it (GC-230 §125); an unknown or unowned page is left as it is. A text that is
         not JSON, or whose ``pageId`` is not a string, raises ``InvalidRequest``."""
+        self.close_page(self.close_page_id(text), owner=owner)
+
+    @staticmethod
+    def close_page_id(text):
+        """Read the page identifier once for the host's close operation."""
         try:
             message = json.loads(text)
         except ValueError as error:
             raise InvalidRequest("Close message is not JSON") from error
         if not isinstance(message, dict) or not isinstance(message.get("pageId"), str):
             raise InvalidRequest("Close message pageId must be a string")
-        self.close_page(message["pageId"], owner=owner)
+        return message["pageId"]
 
     def close_page(self, page_id, *, owner=None):
-        record = self._pages.get(page_id)
-        if record is not None and record[2] == owner:
+        with self._page_registry_lock:
+            record = self._pages.get(page_id)
+            if record is None or record[2] != owner:
+                return
             del self._pages[page_id]
-            self._close_terminals(page_id)
-            self._page_channels.pop(page_id, None)
             store = self._page_stores.pop(page_id, None)
-            if store is not None:
-                store.close()
+        self._close_terminals(page_id)
+        self._page_channels.pop(page_id, None)
+        if store is not None:
+            store.close()
 
     def close_all(self):
         """Forget every registered page; adapters call it on shutdown."""
-        self._pages = {}
+        with self._page_registry_lock:
+            self._pages = {}
+            stores, self._page_stores = self._page_stores, {}
         self._close_terminals()
         self._page_channels.clear()
-        for store in self._page_stores.values():
+        for store in stores.values():
             store.close()
-        self._page_stores.clear()
         for key in list(self._shared_stores):
             self.close_shared_store(key)

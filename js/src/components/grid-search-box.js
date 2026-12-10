@@ -2,7 +2,7 @@ import {defineComponent} from './registry.js';
 import {Labelbox} from './labelbox.js';
 import {Container} from './container.js';
 import {gridSearch, searchColumns} from './grid-search.js';
-import {SVG_NS} from '../renderer/attributes.js';
+import {searchControls, searchIcon} from './search-field.js';
 import {positionPopup} from './popup.js';
 import {gridSearchStyles, gridSearchLabelStyle} from './grid-search-styles.js';
 
@@ -19,22 +19,16 @@ export const SearchBox = defineComponent({
             const doc = this.ownerDocument;
             const style = doc.createElement('style');
             style.textContent = gridSearchStyles;
-            const icon = path => {
-                const svg = doc.createElementNS(SVG_NS,'svg'); svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('aria-hidden','true');
-                const shape = doc.createElementNS(SVG_NS,'path'); shape.setAttribute('d',path); svg.append(shape); return svg;
-            };
+            const {lens, clear} = searchControls(doc,'Clear filter');
             this.#input = doc.createElement('input'); this.#input.type = 'text'; this.#input.setAttribute('role','searchbox'); this.#input.setAttribute('aria-label','Filter rows');
             this.#input.setAttribute('aria-describedby','search-error');
             this.#input.placeholder = ' ';
-            const clear = doc.createElement('button'); clear.type = 'button'; clear.title = 'Clear filter'; clear.setAttribute('aria-label','Clear filter'); clear.append(icon('M6 6L18 18M18 6L6 18'));
             this.#error = doc.createElement('span'); this.#error.id = 'search-error'; this.#error.className = 'error'; this.#error.setAttribute('role','alert');
             const entry = doc.createElement('span'); entry.className = 'search-entry';
-            const lens = icon('M21 21L16 16M18 10A8 8 0 1 1 2 10A8 8 0 0 1 18 10'); lens.classList.add('search-lens');
-            clear.className = 'clear';
             const info = this.#info = doc.createElement('button'); info.type = 'button'; info.className = 'info'; info.hidden = true;
             info.setAttribute('aria-label','Search instructions'); info.title = 'Search instructions';
             info.setAttribute('aria-haspopup','dialog'); info.setAttribute('aria-expanded','false'); info.setAttribute('aria-controls','search-help');
-            info.append(icon('M21 12A9 9 0 1 1 3 12A9 9 0 0 1 21 12M12 11V17M12 7V7.1'));
+            info.append(searchIcon(doc,'M21 12A9 9 0 1 1 3 12A9 9 0 0 1 21 12M12 11V17M12 7V7.1'));
             const help = this.#help = doc.createElement('div'); help.id = 'search-help'; help.className = 'search-help';
             help.setAttribute('popover','auto'); help.setAttribute('role','dialog'); help.setAttribute('aria-label','Search instructions');
             const heading = doc.createElement('strong'); heading.textContent = 'Search instructions';

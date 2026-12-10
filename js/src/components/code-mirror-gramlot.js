@@ -72,8 +72,8 @@ function highlight(view, builder, mode) {
 
 export function gramlotHighlighting(builder, mode) {
     return [EditorView.baseTheme({
-        '.cm-gramlot-component': {fontWeight:'bold', color:'light-dark(#155c72, #8cd8e8)'},
-        '.cm-gramlot-attribute': {color:'light-dark(#80552d, #e3be93)'}
+        '.cm-gramlot-component': {fontWeight:'bold', color:'var(--gramlot-editor-function, CanvasText)'},
+        '.cm-gramlot-attribute': {color:'var(--gramlot-editor-number, CanvasText)'}
     }), Prec.highest(ViewPlugin.fromClass(class {
         constructor(view) { this.decorations = highlight(view, builder, mode); }
         update(update) {

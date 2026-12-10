@@ -1,8 +1,9 @@
+import {CHART_THEME} from '../chart-theme.js';
 import {chartMapLabel,chartMapColors} from '../chart-map-labels.js';
 import {chartMapAnchors} from '../chart-map-anchors.js';
 import {chartMapData} from '../chart-map-data.js';
 
-export function plotlyMap({view,category,structure,seriesOptions,domains},layout) {
+export function plotlyMap({view,category,structure,seriesOptions,domains,theme=CHART_THEME},layout) {
     const field=structure.getItem('mapValueField'),geoJSON=structure.getItem('geoJSON');
     const {data,labels,...extent}=chartMapData(view,category,field,structure.getItem('mapLabelField'),geoJSON);
     const {min,max,signed}=domains?domains.map:extent;
@@ -22,13 +23,13 @@ export function plotlyMap({view,category,structure,seriesOptions,domains},layout
     const colors=signed?['#b73548','#f7f7f7','#2166ac']:chartMapColors;
     const dataTrace={type:'choropleth',geojson:geometry,featureidkey:'properties.name',
         locations:data.map(row=>row.name),z:data.map(row=>row.value),zmin:min,zmax:max,
-        colorscale:colors.map((color,i)=>[i/2,color]),marker:{line:{color:'#fff',width:0.45}},
+        colorscale:colors.map((color,i)=>[i/2,color]),marker:{line:{color:theme.background,width:0.45}},
         colorbar:{title:{text:title},thickness:14},hovertemplate:'%{location}<br>%{z:.2f}<extra></extra>'};
     const anchors=chartMapAnchors(geoJSON);
     const centers=data.map(row=>({name:row.name,value:row.value,point:anchors.get(row.name)}));
     const missing=geoJSON.features.map(feature=>feature.properties.name).filter(name=>!data.some(row=>row.name===name));
     const background={type:'choropleth',geojson:geometry,featureidkey:'properties.name',locations:missing,z:missing.map(()=>0),
-        colorscale:[[0,'#e2e5e9'],[1,'#e2e5e9']],showscale:false,marker:{line:{color:'#fff',width:0.45}},hovertemplate:'%{location}<br>No data<extra></extra>'};
+        colorscale:[[0,theme.grid],[1,theme.grid]],showscale:false,marker:{line:{color:theme.background,width:0.45}},hovertemplate:'%{location}<br>No data<extra></extra>'};
     return {layout,data:[background,dataTrace,{type:'scattergeo',mode:'text',showlegend:false,hoverinfo:'skip',
-        lon:centers.map(p=>p.point[0]),lat:centers.map(p=>p.point[1]),text:centers.map(p=>chartMapLabel(labels.get(p.name) || p.name,p.value,structure.getItem('mapLabelMode') ?? 'value')),textfont:{color:'#182c46',size:11}}]};
+        lon:centers.map(p=>p.point[0]),lat:centers.map(p=>p.point[1]),text:centers.map(p=>chartMapLabel(labels.get(p.name) || p.name,p.value,structure.getItem('mapLabelMode') ?? 'value')),textfont:{color:theme.text,size:11,family:theme.fontFamily}}]};
 }

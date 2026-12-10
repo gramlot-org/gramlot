@@ -39,6 +39,7 @@ PUBLIC_PAGES = (
     "docs/public/480-charts.md",
     "docs/public/490-audio.md",
     "docs/public/495-drawing.md",
+    "docs/public/500-catalog.md",
     "docs/public/460-widget-coverage.md",
     "docs/public/465-widget-examples.md",
 )
@@ -57,6 +58,7 @@ PUBLIC_LLM_PAGES = (
     "docs_llm/public/480-charts.md",
     "docs_llm/public/490-audio.md",
     "docs_llm/public/495-drawing.md",
+    "docs_llm/public/500-catalog.md",
 )
 LLM_INDEX = "docs_llm/public/llm/index.md"
 
@@ -139,7 +141,7 @@ def main():
         ("Start here", ("017-inside-gramlot", "055-family", "018-quickstart", "020-evaluate")),
         ("Build applications", ("095-writing-pages", "105-components", "097-data-binding", "098-server-calls", "099-remote-content", "350-menus-toolbars-and-windows")),
         ("Library reference", ("llm/index", "345-widget-reference", "460-widget-coverage", "096-themes-and-css", "090-classes-and-hosts", "030-quality")),
-        ("Collection reference", ('410-inputs', '415-buttons', '420-layout', '425-tree', '430-editors', '435-typst', '440-uploads', '445-grid', '450-chat', '455-grouplets', '480-charts', '490-audio', '495-drawing')),
+        ("Collection reference", ('410-inputs', '415-buttons', '420-layout', '425-tree', '430-editors', '435-typst', '440-uploads', '445-grid', '450-chat', '455-grouplets', '480-charts', '490-audio', '495-drawing', '500-catalog')),
         ("Extend and integrate", ("340-components-and-collections-guide", "100-extensions", "101-server-protocol")),
         ("Appendix: examples", ("025-try", "355-examples-and-visual-tour", "465-widget-examples")),
     )
@@ -168,7 +170,7 @@ def main():
             archive.write(root / name, name)
     example = root / "docs/public/examples/toolbars"
     with ZipFile(destination / "downloads/toolbar-example.zip", "w", ZIP_DEFLATED) as archive:
-        for filename in ("index.py", "index_aux.js", "catalogue.py", "catalogue_data.tytx"):
+        for filename in ("index.py", "index.js", "catalogue.py", "catalogue_data.tytx"):
             archive.write(example / filename, filename)
     shutil.copy2(root / "docs/conf.py", destination / "conf.py")
     for relative in (*PUBLIC_PAGES, *PUBLIC_ASSETS):

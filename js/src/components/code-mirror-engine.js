@@ -23,30 +23,39 @@ import {yaml} from '@codemirror/lang-yaml';
 // Rust macro arguments are token trees. The parser classifies their bare names
 // as identifiers, including the component and attribute names inside gramlot!().
 const rustNames = syntaxHighlighting(HighlightStyle.define([
-    {tag:[tags.variableName, tags.propertyName], color:'var(--gramlot-editor-function, #5499cb)'},
-    {tag:[tags.typeName, tags.namespace], color:'light-dark(#65428c, #c9a6ee)'},
-    {tag:tags.macroName, color:'var(--gramlot-editor-keyword, #9677d9)', fontWeight:'bold'}
+    {tag:[tags.variableName, tags.propertyName], color:'var(--gramlot-editor-function, CanvasText)'},
+    {tag:[tags.typeName, tags.namespace], color:'var(--gramlot-editor-keyword, CanvasText)'},
+    {tag:tags.macroName, color:'var(--gramlot-editor-keyword, CanvasText)', fontWeight:'bold'}
 ]));
 const gramlotModes = {'gramlot-py':'python', 'gramlot-js':'javascript', 'gramlot-rs':'rust'};
 const languages = {text: () => [], python, rust: () => [rust(), rustNames], javascript, typescript: () => javascript({typescript:true}), json, html, css, xml, markdown, sql, typst:typst_lezer, yaml};
 const colors = syntaxHighlighting(HighlightStyle.define([
-    {tag:[tags.keyword, tags.modifier], color:'var(--gramlot-editor-keyword, #9677d9)'},
-    {tag:[tags.string, tags.regexp], color:'var(--gramlot-editor-string, #318f74)'},
-    {tag:[tags.number, tags.bool, tags.null], color:'var(--gramlot-editor-number, #c47733)'},
-    {tag:tags.comment, color:'var(--gramlot-text-secondary, #78889a)', fontStyle:'italic'},
-    {tag:[tags.function(tags.variableName), tags.tagName], color:'var(--gramlot-editor-function, #5499cb)'}
+    {tag:[tags.keyword, tags.modifier], color:'var(--gramlot-editor-keyword, CanvasText)'},
+    {tag:[tags.string, tags.regexp], color:'var(--gramlot-editor-string, CanvasText)'},
+    {tag:[tags.number, tags.bool, tags.null], color:'var(--gramlot-editor-number, CanvasText)'},
+    {tag:tags.comment, color:'var(--gramlot-text-secondary, CanvasText)', fontStyle:'italic'},
+    {tag:[tags.function(tags.variableName), tags.tagName], color:'var(--gramlot-editor-function, CanvasText)'}
 ]));
 const theme = EditorView.theme({
     '&': {height:'100%', color:'var(--gramlot-ink, CanvasText)', backgroundColor:'var(--gramlot-field-background, Canvas)'},
+    '&.cm-focused': {outline:'var(--gramlot-focus-outline, none)', outlineOffset:'var(--gramlot-focus-custom-offset, -2px)'},
     '.cm-scroller': {overflow:'auto', fontFamily:'inherit'},
     '.cm-content': {caretColor:'var(--gramlot-ink, CanvasText)'},
     '.cm-cursor, .cm-dropCursor': {borderLeftColor:'var(--gramlot-ink, CanvasText)'},
     '.cm-gutters': {color:'var(--gramlot-text-secondary, GrayText)', backgroundColor:'var(--gramlot-surface-subtle, Canvas)', borderColor:'var(--gramlot-border-control, GrayText)'},
-    '.cm-activeLine, .cm-activeLineGutter': {backgroundColor:'color-mix(in srgb, var(--gramlot-brand-blue, Highlight) 10%, transparent)'},
-    '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': {backgroundColor:'color-mix(in srgb, var(--gramlot-brand-blue, Highlight) 28%, transparent)'},
+    '.cm-activeLine, .cm-activeLineGutter': {backgroundColor:'color-mix(in srgb, var(--gramlot-ink, CanvasText) calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%), transparent)'},
+    '.cm-selectionBackground': {backgroundColor:'var(--md-sys-color-surface-container-highest, Highlight)'},
+    '&.cm-focused .cm-selectionBackground': {backgroundColor:'var(--md-sys-color-secondary-container, Highlight)'},
+    '.cm-selectionMatch, .cm-searchMatch': {backgroundColor:'var(--md-sys-color-tertiary-container, Highlight)'},
+    '.cm-searchMatch.cm-searchMatch-selected': {backgroundColor:'var(--md-sys-color-primary-container, Highlight)'},
     '.cm-panels, .cm-tooltip': {color:'var(--gramlot-ink, CanvasText)', backgroundColor:'var(--gramlot-field-background, Canvas)', borderColor:'var(--gramlot-border-control, GrayText)'},
-    '.cm-textfield, .cm-button': {color:'inherit', background:'var(--gramlot-field-background, Canvas)', borderColor:'var(--gramlot-border-control, GrayText)'},
-    '.cm-search': {fontFamily:'system-ui', fontSize:'13px'}
+    '.cm-textfield': {color:'var(--gramlot-ink, CanvasText)', background:'var(--gramlot-field-background, Canvas)', borderColor:'var(--gramlot-border-control, GrayText)',
+        borderRadius:'var(--gramlot-field-radius, 4px)', minHeight:'max(var(--gramlot-field-height,20px),var(--gramlot-touch-target,0px))'},
+    '.cm-button': {color:'var(--gramlot-button-color, ButtonText)', background:'var(--gramlot-button-background, ButtonFace)', border:'var(--gramlot-button-border, 0)',
+        borderRadius:'var(--md-comp-button-small-container-shape-square,4px)', minHeight:'max(var(--gramlot-button-height,20px),var(--gramlot-touch-target,0px))'},
+    '.cm-button:hover': {background:'var(--gramlot-button-hover, ButtonFace)'},
+    '.cm-button:focus-visible, .cm-textfield:focus-visible': {outline:'var(--gramlot-focus-outline, none)', outlineOffset:'var(--gramlot-focus-custom-offset, 1px)'},
+    '.cm-search': {fontFamily:'var(--gramlot-font-ui, system-ui)', fontSize:'var(--gramlot-field-font-size, 13px)'}
 });
 function configuration(host) {
     const p = host.parameters;

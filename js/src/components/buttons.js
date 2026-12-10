@@ -8,6 +8,8 @@ import {projectParameters} from './parameters.js';
 import {toolbarIconParameters} from './toolbar-icon-style.js';
 import {MenuContainer, menuLine} from './menus.js';
 
+const buttonVariants = [{name: 'standard'}, {name: 'primary'}, {name: 'secondary'}, {name: 'quiet'}];
+
 function Command(HTMLElement) {
     return class extends controlElement(HTMLElement) {
         #actionPresentation = null;
@@ -27,47 +29,80 @@ function Command(HTMLElement) {
             this.control.append(this.icon, this.caption);
             this.controlBox.append(this.control);
             const style = doc.createElement('style');
-            style.textContent = `:host{vertical-align:middle} :host([hidden]){display:none} .control-box{display:flex;align-items:stretch}
-                button{display:inline-flex;align-items:center;justify-content:center;gap:var(--gramlot-button-gap,.35em);font:inherit;font-size:var(--gramlot-field-font-size,inherit);line-height:1.25;box-sizing:border-box;
-                    color:var(--gramlot-button-color,var(--gramlot-ink,CanvasText));background:var(--gramlot-button-background,color-mix(in srgb,var(--gramlot-surface,Canvas) 84%,currentColor));
-                    border:0;border-radius:var(--gramlot-radius-sm,4px);
+            style.textContent = `:host{vertical-align:middle} :host([hidden]){display:none} .control-box{display:flex;align-items:stretch;
+                    --_container-color:var(--gramlot-button-background,var(--md-sys-color-surface-container-high,ButtonFace));
+                    color:var(--gramlot-button-color,var(--gramlot-ink,CanvasText))}
+                button{display:inline-flex;align-items:center;justify-content:center;gap:var(--gramlot-button-gap,.35em);font:inherit;box-sizing:border-box;
+                    font-size:var(--md-sys-typescale-label-large-size,inherit);font-weight:var(--md-sys-typescale-label-large-weight,inherit);
+                    line-height:min(var(--md-sys-typescale-label-large-line-height,1.25em),calc(var(--gramlot-button-height,24px) - 2px));
+                    color:inherit;background:var(--_container-color);
+                    border:var(--gramlot-button-border,0);border-radius:var(--md-comp-button-small-container-shape-square,var(--gramlot-radius-sm,4px));
                     min-block-size:max(var(--gramlot-button-height,24px),var(--gramlot-touch-target,0px));min-inline-size:var(--gramlot-touch-target,0px);
                     padding:var(--gramlot-button-padding,2px 8px);cursor:pointer}
-                button:hover:not(:disabled){background:var(--gramlot-button-hover,color-mix(in srgb,var(--gramlot-surface,Canvas) 74%,currentColor))}
-                :host(.button--secondary) button{background:var(--gramlot-selected,Highlight);color:var(--gramlot-action,CanvasText);border-color:transparent}
-                :host(.button--secondary) button:hover:not(:disabled){background:var(--gramlot-selected,Highlight);color:var(--gramlot-action-hover,CanvasText);border-color:var(--gramlot-action,CanvasText)}
-                button:active:not(:disabled){filter:brightness(.9)}
+                .control-box[data-variant=primary]{
+                    --_container-color:var(--md-comp-button-filled-container-color,var(--gramlot-action,var(--md-sys-color-primary,Highlight)));
+                    color:var(--md-comp-button-filled-label-text-color,var(--md-sys-color-on-primary,HighlightText))}
+                :host(.button--secondary) .control-box:not([data-variant]),.control-box[data-variant=secondary]{
+                    --_container-color:var(--md-comp-button-tonal-container-color,var(--md-sys-color-secondary-container,Highlight));
+                    color:var(--md-comp-button-tonal-label-text-color,var(--md-sys-color-on-secondary-container,HighlightText))}
+                :host(.button--quiet) .control-box:not([data-variant]),.control-box[data-variant=quiet]{
+                    --_container-color:transparent;color:var(--gramlot-action,var(--md-sys-color-primary,CanvasText))}
+                :host(.button--quiet) .control-box:not([data-variant]) #control,[data-variant=quiet] #control{border:0}
+                :host(.button--secondary) .control-box:not([data-variant]) #control,
+                :is([data-variant=secondary],[data-variant=primary]) #control{border-color:transparent}
+                #control:hover:not(:active,:disabled,[aria-disabled=true]){
+                    background:color-mix(in srgb,currentColor calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%),var(--_container-color))}
+                :is(:host(:not(.button--quiet,.button--secondary)) .control-box:not([data-variant]),.control-box[data-variant=standard])
+                    #control:where(:not(.icon-only,.menu-row,.toolbar-button)):hover:not(:active,:disabled,[aria-disabled=true]){
+                    background:var(--gramlot-button-hover,color-mix(in srgb,currentColor calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%),var(--_container-color)))}
+                #control:active:not(:disabled,[aria-disabled=true]){
+                    background:color-mix(in srgb,currentColor calc(var(--md-sys-state-pressed-state-layer-opacity,.10) * 100%),var(--_container-color));
+                    border-radius:var(--md-comp-button-small-pressed-container-shape,var(--gramlot-radius-sm,4px))}
+                :is(.control-box[data-variant=standard],:host(:not(.button--quiet,.button--secondary)) .control-box:not([data-variant]))
+                    #control:not(:active,:disabled,[aria-disabled=true],.icon-only,.menu-row,.toolbar-button){
+                    box-shadow:var(--gramlot-comp-button-shadow,none)}
                 @media(prefers-contrast:more){button{border:2px solid currentColor}}
-                :host(.button--quiet) button{background:transparent;color:var(--gramlot-action,CanvasText);border-color:transparent}
-                :host(.button--quiet) button:hover:not(:disabled){background:var(--gramlot-selected,Highlight);color:var(--gramlot-action-hover,CanvasText);border-color:transparent}
-                button:focus-visible{outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-1px}
-                button:disabled,button[aria-disabled=true]{opacity:.55;cursor:not-allowed} .icon:empty{display:none} .icon img{display:block;width:100%;height:100%;object-fit:contain} .icon:has(img){width:1em;height:1em}
-                .led{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--gramlot-button-led-off,#888)}
-                [aria-pressed=true] .led{background:var(--gramlot-button-led-on,#2b9a46)}
+                button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,1px)}
+                #control:is(:disabled,[aria-disabled=true]){cursor:not-allowed;
+                    color:color-mix(in srgb,var(--md-sys-color-on-surface,GrayText) calc(var(--md-sys-state-disabled-state-layer-opacity,.38) * 100%),transparent)}
+                #control:is(:disabled,[aria-disabled=true]):not(.icon-only,.menu-row,.toolbar-button){
+                    background:color-mix(in srgb,var(--md-sys-color-on-surface,GrayText) 12%,transparent)}
+                .icon.standard-icon{--gramlot-icon-original:hidden;color:var(--gramlot-icon-color,var(--gramlot-toolbar-icon-color,inherit))}
+                .icon.standard-icon>span{--gramlot-icon-color:currentColor}
+                :host(.button--quiet) .control-box:not([data-variant]) #control:is(:disabled,[aria-disabled=true]),
+                [data-variant=quiet] #control:is(:disabled,[aria-disabled=true]){background:transparent}
+                .icon:empty{display:none} .icon img{display:block;width:100%;height:100%;object-fit:contain} .icon:has(img){width:1em;height:1em}
+                .led{display:inline-block;flex:none;width:.6em;height:.6em;border-radius:50%;box-shadow:0 0 0 1px currentColor;background:var(--gramlot-button-led-off,transparent)}
+                [aria-pressed=true] .led{background:var(--gramlot-button-led-on,currentColor)}
                 .arrow{border-start-start-radius:0;border-end-start-radius:0;border-inline-start:0}
-                .split{border-start-end-radius:0;border-end-end-radius:0}
                 .popup{position:fixed;inset:auto;margin:0;padding:var(--gramlot-popup-padding,4px);overflow:auto;
                     max-width:var(--gramlot-popup-available-width);max-height:var(--gramlot-popup-available-height);
-                    border:1px solid var(--gramlot-border-control,#888);border-radius:var(--gramlot-radius-sm,4px);
-                    color:var(--gramlot-ink,CanvasText);background:var(--gramlot-field-background,Canvas);box-shadow:0 3px 12px #0003}
-                :host(:is([role=menuitem],[role=menuitemcheckbox])){display:block} :host(:is([role=menuitem],[role=menuitemcheckbox])) button:not(.standard-button){width:100%;justify-content:start;border:0;background:transparent}
-                :host([role=separator]){display:block;border-top:1px solid var(--gramlot-border-control,#888);margin:.25em}
+                    border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,ButtonBorder);border-radius:var(--md-sys-shape-corner-extra-small,4px);
+                    color:var(--md-sys-color-on-surface,CanvasText);background:var(--md-sys-color-surface-container,Canvas);box-shadow:var(--gramlot-sys-elevation-shadow-2)}
+                :host(:is([role=menuitem],[role=menuitemcheckbox])){display:block} :host(:is([role=menuitem],[role=menuitemcheckbox])) button:not(.standard-button){width:100%;justify-content:start;border:0;background:var(--_container-color)}
+                :host([role=separator]){display:block;border-top:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,ButtonBorder);margin:.25em}
                 :host([role=separator]) button{display:none}
-                @media(forced-colors:active){button,:host(.button--secondary) button,:host(.button--quiet) button{background:ButtonFace;color:ButtonText;border:1px solid ButtonText;filter:none}}
                 `;
             style.textContent += `
-                #control.icon-only{gap:0;padding:var(--gramlot-button-icon-padding,5px);
-                    min-width:max(calc(var(--gramlot-button-icon-size,24px) + 12px),var(--gramlot-touch-target,0px));
-                    min-height:max(calc(var(--gramlot-button-icon-size,24px) + 12px),var(--gramlot-touch-target,0px));
-                    background:transparent;border-color:transparent;line-height:1}
+                #control:where(.icon-only){gap:0;padding:var(--gramlot-button-icon-padding,5px);
+                    min-width:max(var(--gramlot-button-height,0px),calc(var(--gramlot-button-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,6px)),var(--gramlot-touch-target,0px));
+                    min-height:max(var(--gramlot-button-height,0px),calc(var(--gramlot-button-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,6px)),var(--gramlot-touch-target,0px));
+                    --_container-color:transparent;background:var(--_container-color);color:var(--gramlot-ink,CanvasText);border:0;line-height:1;
+                    border-radius:var(--md-comp-icon-button-small-container-shape-square,var(--gramlot-radius-sm,4px))}
                 #control.icon-only .icon{display:inline-flex;align-items:center;justify-content:center;flex:none;
                     width:var(--gramlot-button-icon-size,24px);height:var(--gramlot-button-icon-size,24px);
                     font-size:var(--gramlot-button-icon-size,24px);line-height:1}
-                #control.icon-only:hover:not(:disabled){background:var(--gramlot-selected,Highlight)}
-                #control.icon-only:is([aria-pressed=true],[aria-checked=true],[aria-expanded=true]){background:var(--gramlot-selected,Highlight);color:var(--gramlot-action,CanvasText)}
+                #control.icon-only:is([aria-pressed=true],[aria-checked=true],[aria-expanded=true]){
+                    --_container-color:var(--md-comp-button-tonal-container-color,var(--md-sys-color-secondary-container,Highlight));
+                    color:var(--md-comp-button-tonal-label-text-color,var(--md-sys-color-on-secondary-container,HighlightText))}
+                #control.icon-only:active:not(:disabled,[aria-disabled=true]){
+                    border-radius:var(--md-comp-icon-button-small-pressed-container-shape,var(--gramlot-radius-sm,4px))}
                 #control.icon-only .led{display:none}
-                @media(forced-colors:active){#control.icon-only{background:ButtonFace;color:ButtonText;border-color:ButtonText}
-                    #control.icon-only:is([aria-pressed=true],[aria-checked=true],[aria-expanded=true]){background:Highlight;color:HighlightText}}
+                @media(forced-colors:active){
+                    #control:not(.menu-row){background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important}
+                    .icon.standard-icon>span{forced-color-adjust:none}
+                    #control:is(:disabled,[aria-disabled=true]){color:GrayText!important;opacity:1}
+                    #control:is([aria-pressed=true],[aria-checked=true],[aria-expanded=true]):not(:disabled,[aria-disabled=true]){background:Highlight!important;color:HighlightText!important;forced-color-adjust:none}}
             `;
             this.shadowRoot.append(style);
             this.#captionObserver = new this.ownerDocument.defaultView.MutationObserver(() => this.refreshIconOnly());
@@ -126,6 +161,10 @@ function Command(HTMLElement) {
             if (this.#actionPresentation) this.setActionPresentation(this.#actionPresentation);
             return rest;
         }
+        setVariant(variant) {
+            if (variant === null) delete this.controlBox.dataset.variant;
+            else this.controlBox.dataset.variant = variant;
+        }
         renderIcon(icon) { renderIcon(this, this.icon, icon); this.refreshIconOnly(); }
         get entryIcon() { return this.parameters.icon; }
         get entryIconSrc() { return iconSource(this, this.entryIcon); }
@@ -148,9 +187,9 @@ Command.parameters = {
     disabled: {dtype: 'B', default: false, binding: 'read'},
     icon: {dtype: 'T', default: '', binding: 'read'}
 };
-export const Button = defineComponent({name: 'button', tag: 'gramlot-button', base: Command,
+export const Button = defineComponent({name: 'button', tag: 'gramlot-button', base: Command, variants: buttonVariants,
     command: true, subTags: '*', implementation: Base => class extends Base {}});
-export const ToggleButton = defineComponent({name: 'toggleButton', tag: 'gramlot-toggle-button', base: Command,
+export const ToggleButton = defineComponent({name: 'toggleButton', tag: 'gramlot-toggle-button', base: Command, variants: buttonVariants,
     command: true, subTags: '*', parameters: {value: {dtype: 'B', default: false, binding: 'twoWay'},
         readonly: {dtype: 'B', default: false, binding: 'read'}},
     implementation: Base => class extends Base {
@@ -206,7 +245,7 @@ export const Spacer = defineComponent({name:'spacer',tag:'gramlot-spacer',base:H
         this.setAttribute('aria-hidden','true');return rest;
     }
 },parameters:{size:{dtype:'R',nullable:true},flex:{dtype:'R',nullable:true}},implementation:Base=>class extends Base {}});
-export const DropDownButton = defineComponent({name:'dropDownButton',tag:'gramlot-drop-down-button',base:Command,
+export const DropDownButton = defineComponent({name:'dropDownButton',tag:'gramlot-drop-down-button',base:Command, variants: buttonVariants,
     command:true,subTags:'*',parameters:{persist:{dtype:'B',default:false}},
     implementation:Base=>class extends Base {
         #selected=null; #observer; #storageKey=null; #arrow; #chosenCaption;
@@ -215,7 +254,11 @@ export const DropDownButton = defineComponent({name:'dropDownButton',tag:'gramlo
             this.control.classList.add('split');
             this.controlBox.classList.add('choice-field');
             const affordance=doc.createElement('style');
-            affordance.textContent=choiceFieldStyles + '.split{border-radius:var(--gramlot-radius-sm,4px);padding-inline-end:calc(var(--gramlot-choice-toggle-width,1.6em) + .5em)}';
+            affordance.textContent=choiceFieldStyles + `
+                .choice-field{inline-size:fit-content}
+                .choice-field>.arrow{inset-block:0}
+                #control.split{padding-inline-end:calc(var(--gramlot-choice-toggle-width,1.6em) + .5em)}
+            `;
             this.shadowRoot.append(affordance);
             this.#chosenCaption=doc.createElement('span');this.#chosenCaption.hidden=true;this.control.append(this.#chosenCaption);
             this.#arrow=doc.createElement('button');this.#arrow.type='button';this.#arrow.className='arrow choice-toggle';

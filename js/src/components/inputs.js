@@ -1,4 +1,5 @@
 import tree from './tree.js';
+import {MultiValueEditor} from './multi-value-editor.js';
 import {checkBoxChoices} from './check-box-text.js';
 import {EditingStatus} from './editing-status.js';
 import {defineComponent, defineCollection} from './registry.js';
@@ -9,6 +10,7 @@ import {Labelbox} from './labelbox.js';
 import {TypedEditor, numberEditor, dateEditor, timeEditor} from './typed-editor.js';
 import {CalendarControl} from './date-calendar.js';
 import {FieldState} from './field-state.js';
+import {searchField, searchVariant} from './search-field.js';
 import {ChoiceEditor, localChoices, callbackChoices} from './choice-editor.js';
 import {databaseChoices, databaseParameters} from './database-choices.js';
 
@@ -18,7 +20,13 @@ export const Textbox = defineComponent({
         value: {dtype: 'T', nullable: true, binding: 'twoWay'},
         placeholder: {dtype: 'T', qualification: 'intl_str', default: '', target: 'control'}
     },
-    implementation: textEditor('input', 'text')
+    variants:[searchVariant],
+    implementation: Base => searchField(textEditor('input', 'text')(Base), field => {
+        const {Event} = field.ownerDocument.defaultView;
+        field.control.value = '';
+        field.control.dispatchEvent(new Event('input', {bubbles:true, composed:true}));
+        field.control.dispatchEvent(new Event('change', {bubbles:true}));
+    })
 });
 export const Checkbox = defineComponent({
     name: 'checkbox', tag: 'gramlot-checkbox', base: NativeControl, mixins: [Labelbox, FieldState],
@@ -35,13 +43,20 @@ export const Checkbox = defineComponent({
             const style = this.ownerDocument.createElement('style');
             style.textContent = `input[role=switch]{appearance:none;position:relative;flex:none;cursor:pointer;
                 width:var(--gramlot-switch-width,2.5em);height:var(--gramlot-switch-height,1.4em);min-width:0;min-height:0;
-                margin:0;border:1px solid var(--gramlot-border-control,#888);border-radius:2em;
-                background:var(--gramlot-switch-off,var(--gramlot-field-readonly-background,#bbb));transition:background 120ms}
+                margin:0;border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,ButtonBorder);border-radius:var(--md-sys-shape-corner-full,999px);
+                background:var(--gramlot-switch-off,var(--md-sys-color-surface-container-highest,Canvas));transition:background var(--md-sys-motion-duration-short2,100ms) var(--md-sys-motion-easing-standard,ease)}
                 input[role=switch]::before{content:'';position:absolute;top:var(--gramlot-switch-inset,2px);bottom:var(--gramlot-switch-inset,2px);left:var(--gramlot-switch-inset,2px);width:calc(var(--gramlot-switch-height,1.4em) - 2 * var(--gramlot-switch-inset,2px) - 2px);
-                    border-radius:50%;background:var(--gramlot-switch-thumb,#fff);box-shadow:0 1px 2px #0004;transition:left 120ms}
-                input[role=switch]:checked{background:var(--gramlot-switch-on,var(--gramlot-brand-blue,Highlight))}
-                input[role=switch]:checked::before{left:calc(100% - var(--gramlot-switch-height,1.4em) + var(--gramlot-switch-inset,2px) + 2px)}
+                    border-radius:50%;background:var(--gramlot-switch-thumb,var(--md-sys-color-outline,ButtonText));box-shadow:var(--gramlot-sys-elevation-shadow-1,none);transition:left var(--md-sys-motion-duration-short2,100ms) var(--md-sys-motion-easing-standard,ease)}
+                input[role=switch]:checked{background:var(--gramlot-switch-on,var(--md-sys-color-primary,Highlight));border-color:transparent}
+                input[role=switch]:checked::before{background:var(--gramlot-switch-thumb,var(--md-sys-color-on-primary,HighlightText));left:calc(100% - var(--gramlot-switch-height,1.4em) + var(--gramlot-switch-inset,2px) + 2px)}
                 input[role=switch]:disabled{cursor:not-allowed}
+                @media(forced-colors:active){
+                    input[role=switch]{forced-color-adjust:none;background:Canvas;border-color:ButtonText}
+                    input[role=switch]::before{background:ButtonText}
+                    input[role=switch]:checked{background:Highlight;border-color:Highlight}
+                    input[role=switch]:checked::before{background:HighlightText}
+                    input[role=switch]:disabled{border-color:GrayText}
+                }
                 @media(prefers-reduced-motion:reduce){input[role=switch],input[role=switch]::before{transition:none}}`;
             this.shadowRoot.append(style);
             this.control.addEventListener('click', event => { if (this.control.readOnly) event.preventDefault(); });
@@ -145,9 +160,9 @@ function rangeEditor(vertical) {
                 :host([data-thin]) input[type=range]{min-block-size:max(32px,var(--gramlot-touch-target,0px))}
                 .range-anchor{display:inline-flex;position:relative;vertical-align:middle;max-width:100%;${vertical ? '' : 'width:100%'}}
                 .range-anchor input{margin:0}
-                .range-value{position:absolute;pointer-events:none;padding:3px 7px;border-radius:4px;white-space:nowrap;
-                  z-index:1;font:600 13px/1.25 system-ui;font-variant-numeric:tabular-nums;
-                  background:var(--gramlot-ink,CanvasText);color:var(--gramlot-surface,Canvas);
+                .range-value{position:absolute;pointer-events:none;padding:3px 7px;border-radius:var(--gramlot-radius-sm,var(--md-sys-shape-corner-extra-small,4px));white-space:nowrap;
+                  z-index:1;font:inherit;font-weight:var(--md-sys-typescale-emphasized-label-large-weight,600);font-size:var(--md-sys-typescale-label-large-size,13px);line-height:var(--md-sys-typescale-label-large-line-height,1.25);font-variant-numeric:tabular-nums;
+                  background:var(--md-sys-color-inverse-surface,CanvasText);color:var(--md-sys-color-inverse-on-surface,Canvas);
                   ${vertical ? 'left:100%;bottom:var(--range-position);transform:translateY(50%)' :
                     'bottom:calc(50% + 10px);inset-inline-start:var(--range-position);transform:translateX(-50%)'}}
                 ${vertical ? '' : '.range-anchor:dir(rtl) .range-value{transform:translateX(50%)}'}
@@ -260,7 +275,16 @@ export const TimeTextBox = defineComponent({
 });
 export const FilteringSelect = defineComponent({
     name: 'filteringSelect', tag: 'gramlot-filtering-select', base: ChoiceEditor, mixins: [Labelbox, FieldState],
-    parameters: {values: {dtype: 'T', default: '', binding: 'read'}, separator: {dtype: 'T', default: ',', binding: 'read'}}, implementation: localChoices
+    parameters: {values: {dtype: 'T', default: '', binding: 'read'}, separator: {dtype: 'T', default: ',', binding: 'read'}},
+    variants:[{...searchVariant, css:searchVariant.css + '.search-entry>.choice-toggle{display:none}'}],
+    implementation: Base => class extends searchField(localChoices(Base), field => field.choose({id:null, caption:''})) {
+        constructor() {
+            super();
+            this.control.addEventListener('click', () => {
+                if (this.parameters.variant === 'search' && this.choices.hidden) this.search('');
+            });
+        }
+    }
 });
 export const CallbackSelect = defineComponent({
     name: 'callbackSelect', tag: 'gramlot-callback-select', base: ChoiceEditor, mixins: [Labelbox, FieldState],
@@ -324,4 +348,4 @@ export const CheckBoxText = defineComponent({
 });
 export default defineCollection({name: 'inputs', dependencies:[tree], components: [EditingStatus, Textbox, Checkbox, RadioButtonText,
     TextBoxArea, Passwordbox, RadioButton, Colorpicker, HorizontalSlider, VerticalSlider, Knob, StarRating,
-    NumberTextBox, DateTextBox, TimeTextBox, FilteringSelect, CallbackSelect, ComboBox, DbSelect, DbComboBox, CheckBoxText, DateCalendar]});
+    NumberTextBox, DateTextBox, TimeTextBox, FilteringSelect, CallbackSelect, ComboBox, DbSelect, DbComboBox, CheckBoxText, DateCalendar, MultiValueEditor]});

@@ -16,7 +16,11 @@ export function layoutWindow(window) {
     Object.defineProperty(window.document, 'fonts', {value:new window.EventTarget()});
     // No layout engine, so no running CSS transition or animation.
     window.Element.prototype.getAnimations = () => [];
-    return {observers, frames, flush() {
+    return {observers, frames, resize(target, width, height) {
+        for (const observer of observers) {
+            if (observer.targets.has(target)) observer.callback([{target, contentRect: {width, height}}]);
+        }
+    }, flush() {
         const callbacks = [...frames.values()]; frames.clear();
         for (const callback of callbacks) callback();
     }};

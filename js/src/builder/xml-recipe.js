@@ -16,10 +16,10 @@ function isCompound(value) {
     return prototype === Object.prototype || prototype === null;
 }
 
-function attributeValue(text) {
+function recipeValue(text) {
     if (!text.endsWith('::JS')) return scalar(text);
     const value = fromTytx(text);
-    if (!isCompound(value)) throw new TypeError('A ::JS recipe attribute requires a JSON object or array');
+    if (!isCompound(value)) throw new TypeError('A ::JS recipe value requires a JSON object or array');
     return value;
 }
 
@@ -61,7 +61,7 @@ function appendContainer(element, method, attrs, parent, builder) {
 function appendElement(element, parent, builder) {
     if (element.namespaceURI) throw new TypeError(`Unknown recipe element <${element.tagName}>`);
     const tag = builder.schemaTag(element.tagName);
-    const attrs = Object.fromEntries(Array.from(element.attributes, attr => [attr.name, attributeValue(attr.value)]));
+    const attrs = Object.fromEntries(Array.from(element.attributes, attr => [attr.name, recipeValue(attr.value)]));
     if (!tag) {
         const method = builder.containerMethod(element.tagName);
         if (!method) throw new TypeError(`Unknown recipe element <${element.tagName}>`);
@@ -78,7 +78,7 @@ function appendElement(element, parent, builder) {
         }
     }
     // Builder preserves a scalar prefix when the first child promotes its parent to a branch.
-    const value = text.length && (!children.length || text.trim()) ? scalar(text) : null;
+    const value = text.length && (!children.length || text.trim()) ? recipeValue(text) : null;
     const node = parent instanceof GramlotBuilderBag
         ? builder.bagCall(parent, tag, value, attrs)
         : builder.commandOnNode(parent, tag, value, attrs);
@@ -121,16 +121,15 @@ function readData(element) {
     // Use Bag's XML label, attribute and nested Bag conventions. Recipe leaf values
     // and scalar attributes use the same TYTX suffixes as Source attributes.
     const bag = Bag.fromXml(element.outerHTML);
-    function decode(branch) {
-        for (const node of branch.getNodes()) {
-            const attrs = Object.fromEntries(Object.entries(node.attr ?? {}).map(([key, value]) =>
-                [key, typeof value === 'string' ? scalar(value) : value]));
-            node.setAttr(attrs, false, false, false);
-            if (node.staticValue instanceof Bag) decode(node.staticValue);
-            else if (typeof node.staticValue === 'string') node.setValue(scalar(node.staticValue), false);
+    bag.forEach(node => {
+        const attrs = Object.fromEntries(Object.entries(node.attr).map(([key, value]) =>
+            [key, typeof value === 'string' ? recipeValue(value) : value]));
+        node.setAttr(attrs, false, false, false);
+        if (typeof node.staticValue === 'string') {
+            node.setValue(recipeValue(node.staticValue), false);
+            return false; // A decoded TYTX Bag already owns its nested types.
         }
-    }
-    decode(bag);
+    }, {deep:true});
     return bag;
 }
 

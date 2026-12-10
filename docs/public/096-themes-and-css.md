@@ -30,16 +30,29 @@ body:has(#themes-and-css) .wy-nav-content { max-width: 1440px; }
 </style>
 ```
 
-Use this guide to give a Gramlot application a consistent appearance, then adapt
-it without copying the framework's stylesheets. Start with the working Python
-page below; use the catalogues when you need a particular variable or class.
+**Material 3 in Gramlot.** Base supplies the shared visual roles, embedded
+Roboto fonts and control styles. Gramlot renders its own widgets. Material Web
+and Lit are not runtime dependencies.
 
-Each visual comparison shows the Python example running in a browser, with a
-caption explaining the change. On wide screens, results take three quarters of
-the comparison row. When space is limited, the result uses the full width below
-the code so its details stay readable. Images use the same desktop viewport and scale;
-click an image to inspect it at full size. They are static screenshots: run the
-Python page to try its controls yourself.
+In Settings, try changing **Palette** while a form is open. The field colors
+change while its measurements and draft stay in place. Change **Density** to
+adjust spacing without changing the palette, type size or corners.
+
+| Setting | Controls | Initial desktop choice |
+| --- | --- | --- |
+| Theme | Visual treatment of components | Filled |
+| Density | Desktop heights, padding and gaps | 0 |
+| Palette | The color scheme used in both modes | Blue |
+| Mode | System preference or explicit light or dark | System |
+
+See [desktop and touch measurements](#gc-096-060), [palette sources](#gc-096-065)
+and [keyboard focus](#gc-096-070). A [standalone profile](#gc-096-017) can
+combine visual treatment, measurements and colors in one stylesheet.
+
+> **Historical record.** The figures in this guide are pre-Material browser
+> captures from October 2026. They illustrate the sequence of edits and Data
+> changes. Use the current role and sizing tables for implementation. The
+> screenshots do not document the current palette, fonts or control dimensions.
 
 This is a topic guide alongside the [learning route](025-try.md).
 The first examples use HTML Source and CSS; the interactive example adds
@@ -47,37 +60,12 @@ The first examples use HTML Source and CSS; the interactive example adds
 have no project yet, follow [the quick route](018-quickstart.md).
 
 - <a href="#gc-096-010">Build your first styled page</a>.
-- <a href="#gc-096-015">Choose Base or Compact and share application CSS</a>, or try the <a href="#gc-096-017">GenroPy-inspired profiles</a>.
+- <a href="#gc-096-015">Share application CSS</a>, or try the <a href="#gc-096-017">standalone profiles</a>.
 - <a href="#gc-096-020">Understand overrides</a> and <a href="#gc-096-025">light/dark mode</a>.
 - <a href="#gc-096-030">Look up variables</a> and <a href="#gc-096-035">ready-made classes</a>.
 - <a href="#gc-096-040">Connect appearance to Data</a>.
 - <a href="#gc-096-050">Apply good practices</a> or <a href="#gc-096-055">diagnose a problem</a>.
 
-
-Choose **density**, **color palette** and **light/dark mode** independently.
-Start with the current profiles in [§060](#gc-096-060), application palette CSS in
-[§065](#gc-096-065), and the [visual tour](355-examples-and-visual-tour.md).
-The defaults below are component minimums: authored icons, content and touch policy
-can require more space.
-
-| Profile | Field minimum | Body text | Use |
-| --- | --- | --- | --- |
-| Mimi | 24px | 12.5px | Dense desktop data tools |
-| Compact | 28px | 13px | Everyday compact interfaces |
-| Joanna | 32px | 14px | More relaxed desktop forms |
-
-For example, load Compact and then the Sage palette in a Python page:
-
-```python
-class Page(GramlotPage):
-    css = ("/themes/gramlot-compact/theme.css",
-           "/themes/palettes/mimi.css")
-```
-
-Here `GramlotPage` is imported from `gramlot.Page`. The host supplies Base first.
-For Mimi or Joanna density, put the corresponding profile after Compact. Palette
-CSS belongs after the density profile. Component attributes can still override
-local geometry; prefer shared tokens for application-wide consistency.
 
 <a id="gc-096-005"></a>
 
@@ -103,8 +91,8 @@ option (`cssTheme` in JavaScript) or none with `False`. A page replaces it with
 `css_theme = "<name>"`, or loads none with `css_theme = False`. `Page.css` lists
 the stylesheets loaded after the theme: overlays such as Compact and application
 CSS. A page that still lists Base in `Page.css` loads it once. There is no
-`root.css()` API. `css_requires` names resources in a resource host; it is not a
-replacement for stylesheet URLs in the current file servers.
+`root.css()` API. `css_requires` names CSS files beside the class that declares them
+([Classes and server adapters](090-classes-and-hosts.md#gc-090-030)); `Page.css` holds stylesheet URLs.
 
 The core ships one complete theme, Base. Compact, mimi, joanna and Mela are overlays:
 load them with `Page.css`, after Base.
@@ -161,7 +149,7 @@ Leave out the companion stylesheet.
 :alt: Base alone: wide card with a full-width secondary button and no blue accent.
 :width: 100%
 
-**Before — Base alone.** Run the Python page without `appearance.css`: the
+**Historical capture · Before — Base alone.** Run the Python page without `appearance.css`: the
 content uses Base's 72rem maximum width and the button stretches across the card.
 ```
 
@@ -196,9 +184,9 @@ Complete companion stylesheet. Keep the Python page unchanged.
 :alt: Companion CSS: narrower card with a blue left border and a content-width button.
 :width: 100%
 
-**After — add the companion CSS alongside.** The maximum width becomes 64rem,
+**Historical capture · After — add the companion CSS alongside.** The maximum width becomes 64rem,
 the card gains a blue leading border, and `justify-self: start` makes the button
-fit its content. The 0.75rem radius keeps Base's existing corner shape.
+fit its content. The page explicitly sets a 0.75rem radius.
 ```
 
 ::::
@@ -223,12 +211,20 @@ resource, not a filesystem path in `Page.css`.
 
 Block ID: **GC-096-015**.
 
-Base is the complete stylesheet. Compact is an overlay: it keeps Base's colours
-and changes density. Compare the first example, which declares no `css`, with one
-`css` declaration that adds Compact:
+In Settings, **Filled** (`base`) uses solid navigation indicators and
+tinted standard commands. **Tonal** (`tonal`) uses secondary containers.
+**Outlined** (`outlined`) emphasizes edges and **Elevated** (`elevated`)
+uses shadows to separate controls from the page. Select a theme while
+keeping Palette, Density and Mode fixed to compare the same controls.
+Built-in icons use local Material Symbols Rounded SVGs. Keep using the
+Gramlot icon names. Application-provided images keep their own artwork.
 
-Load Base first, Compact second. Both can be light or dark: **density** and
-**colour mode** are separate choices.
+Base supplies the complete stylesheet. The standalone Compact overlay changes
+the palette, measurements and visual treatment. The **Base style** selector in
+Settings only applies the treatment. A separate [Density slider](#gc-096-060)
+controls the desktop spacing there.
+
+The following historical comparison uses the same content in both cases.
 
 ::::{container}
 
@@ -245,7 +241,7 @@ declaration: the server loads Base.
 :alt: Base with the companion stylesheet: larger text, spacing and controls.
 :width: 100%
 
-**Base — the first example.** Keep the same Python content and companion CSS
+**Historical capture · Base — the first example.** Keep the same Python content and companion CSS
 for this comparison.
 ```
 
@@ -269,21 +265,11 @@ css = ("/themes/gramlot-compact/theme.css",)
 :alt: The same page with Compact: smaller text, shorter button and tighter spacing.
 :width: 100%
 
-**Base + Compact — add one stylesheet URL.** Text, controls and gaps become
-smaller. The 64rem content area also narrows because one rem changes from 14px
-to 13px. The companion CSS still supplies the accent and corner radius.
+**Base + Compact — add one stylesheet URL.** This capture predates the
+current profiles. See [standalone measurements](#gc-096-017).
 ```
 
 ::::
-
-| Setting | Base | Base + Compact |
-| --- | --- | --- |
-| Root font size | 14px | 13px |
-| Body line height | 1.5 | 1.35 |
-| Stack/grid gap | 1rem | .6rem |
-| Button/single-line field minimum height | 2.75rem | 28px |
-| Card padding | .75–1rem, responsive | .6rem |
-| Table cell padding | .7rem .8rem | .4rem .5rem |
 
 For several pages, keep shared overrides in one application stylesheet and the
 URL list on a shared Python Page base. Here is a complete page module illustrating
@@ -326,68 +312,51 @@ declared styles for their JavaScript pages.
 
 <a id="gc-096-017"></a>
 
-## 017 · GenroPy-inspired themes
+## 017 · Standalone profiles and field styling
 
-> **Historical record:** the measurements and former profile values below describe
-> the initial legacy-inspired implementation. The current professional profiles
-> supersede these values; see [§060](#gc-096-060).
+Block ID: **GC-096-017**.
 
-The compact proportions were checked against the live `test_invoice_pg` invoice:
-Mimi fields measured 17.5px with 12px text and 10.8px labels. Gramlot uses an 18px
-minimum field height, 1px × 3px padding and a 2px label gap. joanna uses a 20px
-minimum with 13px text and .8em labels, following Joanna’s label ratio. Its live
-invoice appearance has not been measured independently. These are desktop density
-profiles, not a port of the legacy formbuilder layout. Widths remain page choices.
+The server supplies Base. For a standalone page, add Compact after Base, then
+optionally one of Mimi, Joanna or Mela. Each profile includes a generated
+palette and its own desktop sizing. These profiles remain available as standalone stylesheets. Settings uses the
+Material treatments below and controls density independently.
 
-Choose **mimi** or **joanna** in the gallery/index Theme selector.
-The selection reaches open example frames and uses the existing preference storage.
-Color mode is independent.
-
-| Profile | Legacy reference | Light appearance | Root font / field minimum |
+| Profile | Last stylesheet | Desktop field height | Root size |
 | --- | --- | --- | --- |
-| mimi | mimi.css | Titanium grays, dark navigation, blue actions, small corners | 12px / 18px |
-| joanna | joanna.css | Light gray/white surfaces, softer corners, blue actions | 13px / 20px |
-
-The profile `joanna` adapts the legacy file `joanna.css`. These profiles adapt the legacy light palettes and compact
-proportions. They do not port Dojo widgets or guarantee pixel-identical layouts.
-Dark palettes are Gramlot adaptations. Legacy user color variants are not
-provided; Base and Compact remain available.
-
-In an application, the server loads Base; load Compact and the profile after it:
+| Base | `/themes/gramlot-base/theme.css` | 23px | 13px |
+| Compact | `/themes/gramlot-compact/theme.css` | 28px | 13px |
+| Mimi | `/themes/mimi/theme.css` | 24px | 12.5px |
+| Joanna | `/themes/joanna/theme.css` | 32px | 14px |
+| Mela | `/themes/mela/theme.css` | 28px | 13px |
 
 ```python
 from gramlot import Page as BasePage
 
+
 class Page(BasePage):
-    css = (
-        "/themes/gramlot-compact/theme.css",
-        "/themes/mimi/theme.css",
-    )
+    css = ("/themes/gramlot-compact/theme.css", "/themes/mimi/theme.css")
+
+    def main(self, root):
+        root.textbox(lbl="Customer", value="^customer")
 ```
 
-Use `/themes/joanna/theme.css` as the last path for joanna. JavaScript
-`static css` uses the same list. Assets ship in core packages and serverless exports;
-no legacy runtime or remotely downloaded font is needed.
+The standalone field uses Mimi sizing. JavaScript pages use the same URLs in
+`static css`. To change only the colors, load a [palette stylesheet](#gc-096-065)
+after the chosen profile. The separate `/themes/densities/compact.css` and
+`/themes/densities/wide.css` overlays also carry font sizes. They are distinct
+from the nine live slider steps.
 
-Input components inherit theme variables into their shadow roots, including
-labelbox, choices, calendar and validation messages. Shared metrics are
-`--gramlot-field-height`, `--gramlot-field-padding`, `--gramlot-field-font-size`,
-`--gramlot-field-line-height`, `--gramlot-label-size`, `--gramlot-label-gap`
-and `--gramlot-label-color`. Field surfaces are `--gramlot-field-background` and
-`--gramlot-field-readonly-background`. Colors use the existing palette, including
-`--gramlot-ink`, `--gramlot-text-secondary`, `--gramlot-error` and
-`--gramlot-error-background`. Override these variables in your application CSS;
-explicit `lbl_*`/`box_*` Source styles retain their precedence.
+Inputs, choices, calendar controls and validation messages inherit custom
+properties into their shadow roots. Field sizing uses `--gramlot-field-height`,
+`--gramlot-field-padding`, `--gramlot-field-font-size` and
+`--gramlot-field-line-height`. Labels use `--gramlot-label-size`,
+`--gramlot-label-gap` and `--gramlot-label-color`. Explicit `lbl_*` and
+`box_*` styles still apply to their own targets.
 
-In Base, dropdown selectors use `--gramlot-choice-background` to distinguish
-the control from the panel in light and dark mode. The resting border width is
-zero. The arrow remains visible and keyboard focus draws a one-pixel ring just
-inside the control. Native select elements, editable choices and the multiple
-choice popup share this treatment, including in IndexPage settings.
-
-Changing themes does not reconstruct components or change Data. Error indication
-uses an outline and text color without changing field dimensions. Native checkboxes,
-radios and sliders retain browser rendering with the theme accent color.
+Base uses a one-pixel outline for selectors and a CSS arrow on native selects.
+Forced colors restore the native arrow. The standard keyboard preset draws a
+thin inset indicator on choices. Opening a choice with the pointer does not
+request a keyboard outline. The choice popup and field keep their local scope.
 
 <a id="gc-096-020"></a>
 
@@ -437,7 +406,7 @@ The first example already sets the radius. Add no .summary override yet.
 }
 
 /* Base supplies this spacing token: */
-/* --gramlot-space-4: 1rem */
+/* --gramlot-space-4: 12px at density 0 */
 ```
 
 :::
@@ -446,7 +415,7 @@ The first example already sets the radius. Add no .summary override yet.
 :alt: Two cards before the scoped override, both with rounded corners and the default row gap.
 :width: 100%
 
-**Before — add the Summary card without the `.summary` CSS rule.** Both cards
+**Historical capture · Before — add the Summary card without the `.summary` CSS rule.** Both cards
 inherit the page's radius and spacing values.
 ```
 
@@ -473,7 +442,7 @@ Append this rule to appearance.css. It affects only the Summary card.
 :alt: Only the Summary card has tighter corners and a larger gap between its heading and text.
 :width: 100%
 
-**After — add the two scoped variables.** Summary gets a 0.25rem corner radius
+**Historical capture · After — add the two scoped variables.** Summary gets a 0.25rem corner radius
 and a 1.5rem row gap. The Project notes card above keeps its previous appearance.
 ```
 
@@ -481,15 +450,16 @@ and a 1.5rem row gap. The Project notes card above keeps its previous appearance
 
 ### Understand the cascade
 
-Base declares five layers, in order:
+Base declares six ordered layers.
 
 ```css
 @layer gramlot.reset, gramlot.tokens, gramlot.base,
-       gramlot.components, gramlot.utilities;
+       gramlot.components, gramlot.utilities, gramlot.touch;
 ```
 
 Reset establishes basic sizing; tokens define variables; base styles text and
-elements; components style controls; utilities supply classes such as `.card`.
+elements. Components style controls, utilities supply classes such as `.card` and
+the touch layer sets minimum targets and adjusts type.
 For normal declarations, a later layer wins over an earlier layer. Normal
 application CSS **outside a layer** wins over these layered rules, even when the
 theme selector is more specific. Within the same layer, specificity and then
@@ -517,16 +487,16 @@ Keep the original companion stylesheet and Base's card padding.
 
 ```css
 /* From Base; no new override needed. */
-html { font-size: 14px; }
+html { font-size: 13px; }
 ```
 
 :::
 
 ```{figure} assets/themes/appearance-after.jpg
-:alt: The first example with Base's 14px root font size and default card padding.
+:alt: The first example with Base's 13px root font size and default card padding.
 :width: 100%
 
-**Before — the first example with its companion CSS.** Base uses a 14px root
+**Historical capture · Before — the first example with its companion CSS.** Base uses a 13px root
 font size and its default responsive card padding.
 ```
 
@@ -551,16 +521,16 @@ html { font-size: 16px; }
 :alt: Larger text and more padding inside the card after the two CSS declarations.
 :width: 100%
 
-**After — append the two declarations alongside.** Text grows and the card gains
+**Historical capture · After — append the two declarations alongside.** Rem-based text grows and the card gains
 more inner space. Sizes expressed in rem grow too: the 64rem content area is
-now 1024px instead of 896px at this viewport.
+now 1024px instead of 832px at this viewport.
 ```
 
 ::::
 
 `rem` follows the root font size; `em` follows the relevant element's font size.
-Compact also contains fixed pixel sizes, so changing the root font does not scale
-every control dimension. Changing a token affects only rules that actually use it.
+Base sets body and field type sizes in pixels. Changing the root size alone
+leaves these sizes unchanged. Changing a token affects only rules that actually use it.
 
 <a id="gc-096-025"></a>
 
@@ -584,7 +554,7 @@ and the application-shell section below. Do not add application DOM manipulation
 
 ### Surface and title colors
 
-Each theme and palette defines two independent background/text pairs:
+Base connects two independent background/text pairs to the active palette.
 
 | Role | Background | Text |
 | --- | --- | --- |
@@ -650,7 +620,7 @@ This part of the complete stylesheet above supplies the light value. The host do
 :alt: Light mode: white project card and pale blue-grey custom surface below it.
 :width: 100%
 
-**Light — custom subtle surface `#eef2f8`.** The lower card uses the new
+**Historical capture · Light — custom subtle surface `#eef2f8`.** The lower card uses the new
 surface token; the rest of the page retains Base's light palette.
 ```
 
@@ -682,7 +652,7 @@ These parts of the same stylesheet supply automatic and explicit dark values. Th
 :alt: Dark mode: dark project card, light text and a blue-grey custom surface below it.
 :width: 100%
 
-**Dark — custom subtle surface `#26364a`.** The same Python and CSS use the
+**Historical capture · Dark — custom subtle surface `#26364a`.** The same Python and CSS use the
 dark override. These captures use the host document's explicit Light and Dark
 modes; no page-side DOM code is needed.
 ```
@@ -694,94 +664,104 @@ provide dark overrides. Test text, controls and focus on every surface you chang
 
 <a id="gc-096-030"></a>
 
-## 030 · Complete application theme variable catalogue
+## 030 · Material roles and Gramlot styling hooks
 
 Block ID: **GC-096-030**.
 
-These are all the `--gramlot-*` variables declared by Base. Compact changes only
-the spacing and radius variables listed below. The catalogue describes the checked-in
-stylesheets, including their current limitations; it is not a new component API.
+A primary action uses `primary` for the fill and `on-primary` for its text
+and standard icon. A secondary action uses `secondary-container` and
+`on-secondary-container`. Keep each pair together when customizing a control.
+For example, this fragment inside `Page.main` gives a familiar action a local
+color treatment. Supply its CSS in the page companion.
 
-### Colours
-
-The dark column applies to both automatic and explicit dark mode. Brand colours
-do not change. Use semantic names such as `--gramlot-error` for meaning, instead
-of hard-coding a red in each component.
-
-| Variable | Light | Dark | Intended use |
-| --- | --- | --- | --- |
-| `--gramlot-brand-blue` | `#456bc4` | same | Brand accents, selected navigation, native control accent. |
-| `--gramlot-brand-yellow` | `#ffc400` | same | Highlights and brand accents. |
-| `--gramlot-ink` | `#243449` | `#edf2fa` | Main text. |
-| `--gramlot-background` | `#f7f8f5` | `#111b29` | Body background. |
-| `--gramlot-surface` | `#ffffff` | `#1b293b` | Cards/controls; also primary-button text. |
-| `--gramlot-surface-subtle` | `#edf1f7` | `#24354b` | Code, table headers and quieter surfaces. |
-| `--gramlot-text-secondary` | `#566579` | `#bdc9d9` | Supporting text and placeholders. |
-| `--gramlot-border` | `#d5dce5` | `#44566d` | Decorative borders and separators. |
-| `--gramlot-border-control` | `#7a8798` | `#9bacbf` | Control boundaries. |
-| `--gramlot-navigation` | `#182333` | `#0b1420` | Navigation background, used by IndexPage. |
-| `--gramlot-navigation-text` | `#edf2fa` | same | Text on navigation surfaces. |
-| `--gramlot-action` | `#456bc4` | `#91adf4` | Links, primary buttons and highlighted code. |
-| `--gramlot-action-hover` | `#3557ab` | `#b3c6fa` | Hovered actions. |
-| `--gramlot-selected` | `#eaf0fc` | `#283c61` | Selection and hovered table rows. |
-| `--gramlot-success` | `#23745b` | `#89d4b7` | Success text and status badges. |
-| `--gramlot-success-background` | `#eaf5ef` | `#163c34` | Success badge background. |
-| `--gramlot-warning` | `#785000` | `#ffdc86` | Warning text and badges. |
-| `--gramlot-warning-background` | `#fff4cf` | `#483718` | Warning badge background. |
-| `--gramlot-error` | `#b13d48` | `#ffb3bb` | Error text, alerts and invalid fields. |
-| `--gramlot-error-background` | `#fceef0` | `#4d2630` | Error badge background. |
-| `--gramlot-focus-ring` | `#456bc4` | `#91adf4` | Keyboard-focus outline. |
-
-The Base keyboard focus follows `--gramlot-action` in both automatic and explicit dark mode.
-
-### Spacing and corners
-
-Values are the same in light and dark. The number in a spacing token is a scale
-name, not a pixel count. Base uses a 14px root; Compact uses 13px.
-
-| Variable | Base | Compact | Use |
-| --- | --- | --- | --- |
-| `--gramlot-space-1` | `.25rem` | `.2rem` | Small separation, such as below labels. |
-| `--gramlot-space-2` | `.5rem` | `.4rem` | Button content gap and caption spacing. |
-| `--gramlot-space-3` | `.75rem` | `.5rem` | Available scale step for application CSS. |
-| `--gramlot-space-4` | `1rem` | `.6rem` | Stack/grid gap and form-child spacing. |
-| `--gramlot-space-6` | `1.5rem` | `.9rem` | Available scale step for application CSS. |
-| `--gramlot-space-8` | `2rem` | `1.2rem` | Available scale step for application CSS. |
-| `--gramlot-space-12` | `3rem` | `1.8rem` | Available scale step for application CSS. |
-| `--gramlot-radius-sm` | `.375rem` | `.25rem` | Controls and inline code. |
-| `--gramlot-radius` | `.5rem` | `.35rem` | Code blocks, details and fieldsets. |
-| `--gramlot-radius-lg` | `.75rem` | `.4rem` | Cards and dialogs. |
-
-Some scale steps are provided for reuse without being consumed by Base itself.
-Card padding and many heading/table dimensions use direct CSS values; changing
-the spacing scale alone does not change all whitespace.
-
-### Fonts, width and shadow
-
-| Variable | Base value | Compact | Use |
-| --- | --- | --- | --- |
-| `--gramlot-font-ui` | `system-ui, -apple-system, BlinkMacSystemFont, sans-serif` | same | Body and inherited control font. |
-| `--gramlot-font-code` | `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` | same | Code and preformatted text. |
-| `--gramlot-page-width` | `72rem` | same | Maximum width of `.example-page`; not every container. |
-| `--gramlot-shadow` | Light/dark values below | same token | Card and dialog shadow; Compact explicitly removes the card shadow. |
-
-```css
-/* Base light */
---gramlot-shadow: 0 1px 2px rgb(24 35 51 / 5%),
-                 0 8px 24px rgb(24 35 51 / 5%);
-/* Base dark, automatic or explicit */
---gramlot-shadow: 0 1px 2px rgb(0 0 0 / 15%),
-                 0 8px 24px rgb(0 0 0 / 12%);
+```python
+actions = root.div(class_="actions review-actions")
+actions.button("Review", variant="primary")
 ```
 
-These last declarations are reference values: put a chosen declaration inside
-a selector when using it in a stylesheet. The theme does not download fonts.
-If you introduce a web font, serve it through your application's assets and
-declare its `@font-face` before using its family name.
+```css
+.review-actions {
+  --gramlot-action: var(--md-sys-color-tertiary);
+  --md-sys-color-on-primary: var(--md-sys-color-on-tertiary);
+}
+```
 
-The separate `gramlot-index` stylesheet also reads `--sidebar-width` with a
-`240px` fallback. IndexPage's resize behaviour writes that value on its shell;
-it is shell layout state, not another general `--gramlot-*` design token.
+The primary button in this group now follows the palette's tertiary pair.
+The fragment illustrates presentation only. Other groups keep the original
+primary colors.
+
+### From the catalog to CSS
+
+Google Material 3 catalog 34.0.21 names references `md.ref`, shared roles
+`md.sys` and component roles `md.comp`. Gramlot resolves references during
+generation. The CSS spelling replaces dots with hyphens and adds `--`.
+For example, `md.sys.color.primary` becomes `--md-sys-color-primary`.
+Gramlot-specific extensions follow the same hierarchy under `gramlot`.
+The public variables of Google's Material Web components are a separate
+interface. A catalog entry alone does not establish a Gramlot styling hook.
+
+| Family | Example | Where to use it |
+| --- | --- | --- |
+| System color | `--md-sys-color-on-surface` | Text on a surface |
+| Type | `--md-sys-typescale-body-medium-size` | Body text and desktop fields |
+| Shape | `--md-sys-shape-corner-extra-small` | A 4px corner in Base |
+| Component | `--md-comp-search-bar-container-shape` | The search capsule |
+| State | `--md-sys-state-hover-state-layer-opacity` | Hover color compositing |
+| Gramlot extension | `--gramlot-sys-elevation-shadow-2` | A CSS shadow for elevation level 2 |
+| Scoped hook | `--gramlot-field-radius` | Field corners in a particular form |
+
+Base embeds Roboto and Roboto Mono as WOFF2 data with their OFL notices.
+`--gramlot-font-ui` and `--gramlot-font-code` select the UI and code families.
+The type scale covers display, headline, title, body and label. Base uses
+desktop-specific metrics. The corner hooks `--gramlot-radius-sm`,
+`--gramlot-radius` and `--gramlot-radius-lg` map to 4, 8 and 12px in Base.
+Headings h1 through h3 use the three title sizes. Headings h4 through h6 use
+the three label sizes. Each applies the emphasized weight and the tracking
+of its role. Set these properties on the heading to adjust it locally.
+
+Elevation levels 1 through 5 combine a 30% key shadow with a 15% ambient
+shadow. Change the elevation on the root to scale both shadows together.
+Stacking and popup positioning belong to the component. Motion timing and
+easing use `--md-sys-motion-*` roles. Reduced motion turns off transitions.
+
+Charts follow the theme for the plot surface, labels, axes and grid lines.
+[Charts](480-charts.md) share nine Material HCT colors for new series and
+categories. Existing measure colors stay in Data. Document editors can
+also preserve the paper and ink colors of the content being edited.
+
+### Color aliases in Base
+
+The table gives the target of each existing hook. In the right column, supply
+the prefix `--md-sys-color-`.
+
+| Gramlot hook | Material role |
+| --- | --- |
+| `--gramlot-background` | `surface` |
+| `--gramlot-surface`, `--gramlot-field-background` | `surface-container-lowest` |
+| `--gramlot-surface-subtle` | `surface-container-low` |
+| `--gramlot-ink`, `--gramlot-header-color`, `--gramlot-navigation-text` | `on-surface` |
+| `--gramlot-text-secondary`, `--gramlot-label-color` | `on-surface-variant` |
+| `--gramlot-navigation` | `surface-container` |
+| `--gramlot-grid-header-background`, `--gramlot-header-background`, `--gramlot-button-background` | Filled mixes 10%, 12% and 18% of `primary` into `surface`, respectively. |
+| `--gramlot-border`, `--gramlot-border-control` | `outline-variant`, `outline` respectively |
+| `--gramlot-action`, `--gramlot-action-hover` | `primary`, `on-primary-container` respectively |
+| `--gramlot-selected` | `secondary-container` |
+| `--gramlot-error`, `--gramlot-error-background` | `error`, `error-container` respectively |
+
+A CSS alias resolves where it is declared. Setting only `--md-sys-color-primary`
+on a child leaves a `--gramlot-action` value already resolved at the root
+unchanged. Set the hook consumed by the component in the intended scope, as in
+the example above. A component's internal `--_*` variables remain private.
+
+Use `--md-sys-color-on-error-container` for text on the error container.
+Success and warning add four roles each under `--gramlot-sys-color-`.
+For example, `success` pairs with `on-success` and `success-container` with
+`on-success-container`. The `--gramlot-success` and `--gramlot-warning` hooks
+read the respective solid colors. Their `-background` hooks read the containers.
+
+Hover and press on a primary button apply separate state layers of 8% and 10%
+over the fill. Check the resulting composite in both modes, including text
+and icons. The focus outline is a [separate preference](#gc-096-070).
 
 <a id="gc-096-035"></a>
 
@@ -797,7 +777,7 @@ An ordinary anchor with `.button` remains a link; keep its `href` meaningful.
 | Class | What it does | Python usage inside `main` |
 | --- | --- | --- |
 | `example-page` | Centred content with responsive gutters and maximum width. | `root.html_main(class_="example-page")` |
-| `stack` | Grid with vertically spaced children; clears their block margins. | `root.div(class_="stack")` |
+| `stack` | Vertical grid. An adjacent native label with a `for` attribute and its input, select or textarea use `--gramlot-label-gap`. Groups use `--gramlot-space-4`. | `root.div(class_="stack")` |
 | `grid` | Responsive columns, normally at least 18rem when space permits. | `root.div(class_="grid")` |
 | `card` | Bordered surface, padding, rounded corners and a query container. | `root.section(class_="card")` |
 | `muted` | Supporting text colour. | `root.p("Optional", class_="muted")` |
@@ -805,13 +785,22 @@ An ordinary anchor with `.button` remains a link; keep its `href` meaningful.
 | `eyebrow` | A small label above a heading: no margin, supporting colour, 0.75rem, bold, uppercase, letter-spaced. | `root.p("Field notes", class_="eyebrow")` |
 | `surface-subtle` | Quieter background. | `root.div(class_="surface-subtle")` |
 | `button` | Button appearance for a suitable element, such as a link. | `root.a("Notes", href="#notes", class_="button")` |
-| `button--secondary` | Outlined/surface action variant. | `root.button("Preview", class_="button--secondary")` |
-| `button--quiet` | Low-emphasis action variant. | `root.button("Cancel", class_="button--quiet")` |
+| `button--primary` | Main action. | `root.html_button("Save", class_="button--primary")` |
+| `button--secondary` | Supporting action. | `root.html_button("Preview", class_="button--secondary")` |
+| `button--quiet` | Low-emphasis action variant. | `root.html_button("Cancel", class_="button--quiet")` |
 | `status` + `status--success`, `status--warning` or `status--error` | Rounded badge with semantic colours. | `root.span("Pending", class_="status status--warning")` |
 | `sr-only` | Visually hidden text that remains available to assistive technology. | `root.span("Additional information", class_="sr-only")` |
 | `example-art` | Fluid SVG illustration width. | Apply to the SVG root. |
 | `gramlot-icon` | Small SVG icon filled with `currentColor`. | Apply to the SVG root. |
 | `gramlot-icon--stroke` | Stroke-based SVG icon; combine with `gramlot-icon` for its size. | Apply both to the SVG root. |
+
+Gramlot buttons declare emphasis with `variant`. For native HTML controls and
+button-like links, the CSS classes are `button--primary`, `button--secondary`
+and `button--quiet`. Ordinary buttons use `--gramlot-button-background` and the CSS border shorthand
+`--gramlot-button-border`. Compact, Joanna and Mimi use a one-pixel control
+border on the panel surface. Base and Mela use a distinct fill. Keep the
+default styling for ordinary actions. Toolbar commands remain plain unless
+a menu line explicitly requests `button--standard`.
 
 The stylesheet also recognizes `button.secondary` and `button.quiet`. The
 `button--…` spelling used above works for button-like links too, when combined
@@ -823,9 +812,9 @@ narrow card becomes one column through a container query. You can also write
 application media queries for layouts that depend on viewport width.
 
 `aria-invalid="true"` marks a field's error border; `aria-selected="true"`
-styles a selected table row. `role="status"` and `role="alert"` get semantic
-text colours. Set these attributes for their actual meaning, not only to obtain
-a colour. `.hljs-*` classes style already-highlighted code spans; CSS does not
+styles a selected table row. A live region with `role="status"` inherits its text color, so
+progress messages stay neutral. Use `status--success` for success and
+`status--warning` for a warning. A region with `role="alert"` uses the error color. `.hljs-*` classes style already-highlighted code spans; CSS does not
 perform syntax highlighting.
 
 <a id="gc-096-040"></a>
@@ -935,8 +924,9 @@ authoring choice you intended to change. To keep a change, edit the appropriate
 Python/JS declaration, stylesheet or application data through its normal persistence.
 Inspector Styles previews are temporary; **Download CSS** exports their theme overrides.
 
-Practice the same steps in the gallery lesson *Style and visibility*, listed in the
-[examples manual](https://gramlot-examples.readthedocs.io/en/latest/).
+Practice the same steps in the lesson *Styles and visibility* of the
+[gallery](https://gallery-py.gramlot.dev/): open **Base**, then **Data and bindings** and
+**Binding the presentation**.
 
 ### Let Data select a class and a width
 
@@ -1043,11 +1033,11 @@ should also describe the actual state in words.
 
 Block ID: **GC-096-045**.
 
-Every `IndexPage` supplies Navigation, a project header and Settings. The host loads the page's base theme followed by `/themes/gramlot-index/theme.css`. Settings binds **Theme**, **Colors** and **Color mode** to `.appearance`, `.palette` and `.theme` in the index Data. A new project starts with Base, the profile’s own colors and System mode. On a phone it starts with Compact: the short side of the screen (`screen.width` or `screen.height`, in CSS pixels) is below 600. The window size has no effect, so a narrow desktop window stays on Base. A project may initialize these three fields before mounting the index. The top-level index restores a valid saved selection for its URL path and origin. A change also updates other open browser tabs on that pathname. To share it across different index URLs on the same origin, give their page classes the same `theme_group` (JS `themeGroup`). System mode follows the device through CSS. [IndexPage setup](095-writing-pages.md#gc-095-110)
+Every `IndexPage` supplies Navigation, a project header and Settings. The host loads the page's base theme followed by `/themes/gramlot-index/theme.css`. Settings binds **Base style**, **Density**, **Palette** and **Mode** to `.appearance`, `.density`, `.palette` and `.theme`. A new project starts with Filled, density 0, Blue and System mode. On a phone the initial theme is Tonal and density stays at 0 when the short side of the screen (`screen.width` or `screen.height`, in CSS pixels) is below 600. The window size has no effect, so a narrow desktop window stays on Base. A project may initialize these four fields before mounting the index. The top-level index restores a valid saved selection for its URL path and origin. A change also updates other open browser tabs on that pathname. To share it across different index URLs on the same origin, give their page classes the same `theme_group` (JS `themeGroup`). System mode follows the device through CSS. [IndexPage setup](095-writing-pages.md#gc-095-110)
 
 Each iframe loads its own page CSS. The Gramlot runtime applies the index choice in Source-owned same-origin iframe pages, including ordinary pages with no companion Logic. Open tabs keep their document, Data, text selection and focus. Newly loaded tabs receive the current choice. An embedded IndexPage adopts its parent's choice on opening. Changing one of its settings updates the parent and its other tabs. The top-level index remembers that change. For a file export the receiver checks the actual parent or owned child window and the file origin. External websites and sandboxed opaque previews keep their own presentation.
 
-A tab that explicitly loads Compact, Mimi, Joanna, Mela or a Gramlot palette also takes the index choice, including a return to Base. The runtime temporarily disables the corresponding linked stylesheets under the host’s canonical theme directory (`/themes/`, after any mount prefix). Application stylesheets, inline CSS and links to other origins remain in place. When the Gramlot instance is disposed, the original linked profiles regain their previous state. Standalone pages keep their own declared theme.
+A tab that explicitly loads Compact, Mimi, Joanna, Mela, a density stylesheet or a Gramlot palette also takes the index choice, including a return to Base. The runtime temporarily disables the corresponding linked stylesheets under the host’s canonical theme directory (`/themes/`, after any mount prefix). Application stylesheets, inline CSS and links to other origins remain in place. When the Gramlot instance is disposed, the original linked profiles regain their previous state. Standalone pages keep their own declared theme.
 
 For a custom application theme, start with Base plus one shared stylesheet:
 
@@ -1065,8 +1055,11 @@ component styling registry.
 
 Custom-element shadow trees have their own styling boundary. Ordinary document
 selectors do not reach their internals; use only the styling hooks documented by
-that component. There is no general Gramlot widget token contract beyond the
-styles described here. Application themes also do not change the public manual's
+that component.
+
+The theme owns reusable visual choices. Components own the inherited technical
+CSS for positioning, layout and overflow. A derived component can specialize
+these rules. Variant-specific technical CSS applies only to its active variant. Application themes also do not change the public manual's
 Read the Docs theme.
 
 <a id="gc-096-050"></a>
@@ -1080,8 +1073,8 @@ Block ID: **GC-096-050**.
    button or input stylesheet.
 2. **Keep meaning in tokens.** Use `--gramlot-error` for errors and
    `--gramlot-text-secondary` for supporting text. Change foreground/background
-   pairs together. `--gramlot-surface` also supplies primary-button text, so a
-   surface change needs a button check.
+   pairs together. Primary buttons pair `--gramlot-action` with
+   `--md-sys-color-on-primary`.
 3. **Scope page rules.** Prefer `.workspace .button` to an application-wide
    `button` rule when only that page's buttons should change. Avoid generated DOM
    structure and IDs as a styling contract.
@@ -1092,7 +1085,7 @@ Block ID: **GC-096-050**.
    unreadable. Check automatic mode and explicit Light/Dark separately. Do not
    communicate a status through colour alone; include text and, where useful, icons.
 6. **Preserve usability.** Keep visible keyboard focus and associated field labels.
-   Try zoom, long labels, narrow screens and touch. Compact's smaller controls
+   Try zoom, long labels, narrow screens and touch. Negative density steps
    suit dense interfaces only when the resulting targets remain usable for your
    audience. Base respects reduced-motion preferences; custom animations should too.
 7. **Use flexible dimensions.** Prefer `max-inline-size`, wrapping and responsive
@@ -1136,130 +1129,187 @@ For resource URLs, packaging and host responsibilities, see
 
 
 <a id="gc-096-060"></a>
-## 060 · Touch density across themes
+
+## 060 · Desktop density and touch
 
 Block ID: **GC-096-060**.
 
-Touch density is a separate Base layer (`gramlot.touch`, after utilities), shared
-by Base, Compact, mimi and joanna. The layer adjusts field height, padding, text,
-label gap and control targets without replacing the selected palette. It is active
-for `(pointer: coarse)` unless disabled, or explicitly through
-`gramlot.dom.setTouchMode('on')`. Use `off` for ordinary theme sizes and `auto`
-to restore detection. The root marker `data-gramlot-touch` is runtime-owned.
-The touch target token is `--gramlot-touch-target`; calendar width and choice
-button width use `--gramlot-calendar-width` and `--gramlot-choice-toggle-width`.
-Existing field and label tokens also flow into component shadow roots.
-Application inline sizing can still override ordinary CSS; declared phone
-suitability is not an automatic layout conversion. See
-[Touch interaction](105-components.md) for Page.devices and previews.
+Open **Settings → Styling** and choose a preset to apply its base style
+and eight sliders together. Palette, Mode and Focus ring stay independent.
+Use General to change the base style on its own.
 
+| Preset | Starting point |
+| --- | --- |
+| Standard | Filled with centered sliders |
+| Soft | Tonal with centered sliders |
+| Flat | Flat surfaces without ordinary borders |
+| Blueprint | Compact square controls and crisp outlines |
+| Pillow | Spacious, fully rounded controls and little separation by lines |
+| Relief | Raised surfaces and soft outlines |
+| Elegant | Light type, fine icons and muted accents |
+| High Visibility | Heavy type, strong icons and thick borders |
+| Monochrome | Square controls with grayscale accents |
 
-<a id="gc-096-060"></a>
-## 060 · Professional density previews (2026-10-23)
+Choose **Save preset**. A factory preset suggests an unused name.
+For a personal preset, keeping its name updates it. Changing the name
+creates a separate copy. Names already used by another preset are reserved.
+The browser stores personal presets under the same origin and project path
+or theme group as the index preferences. Other devices have their own library.
 
-At the owner's request for two or three professional, space-efficient themes,
-the existing profiles have been revised. These are provisional visual choices,
-not new theme identifiers or a claim that every third-party component is covered.
+The mixer controls are Density, Weight, Corners, Depth,
+Transparency, Contrast, Saturation and Borders. The first seven use −4 to +4.
+Borders has five steps. Use 0 for no ordinary borders, 1 for a lighter
+half-pixel stroke (some browsers round up), 2 for the original 1px,
+3 for 2px or 4 for 3px. The focus ring remains independent.
+Use the arrow keys or drag. Double-click to reset one slider. **Reset all**
+centers all eight without changing Base style, Palette, Mode or Focus ring in General.
+The index saves adjustments and sends them to its owned frames.
 
-| Profile | Field height | Text | Character |
-| --- | --- | --- | --- |
-| Joanna | 32px | 14px | Balanced, warm neutrals and blue accent |
-| Compact | 28px | 13px | Compact, neutral blue-gray |
-| Mimi | 24px | 12.5px | Dense, restrained green accent |
+Weight uses the local type scale and five weights of the standard Material
+Symbols Rounded SVGs. Custom icons keep their own artwork. Corners preserves
+the search capsule. Depth adjusts shadows, Transparency affects dialog and
+menu surfaces and the modal backdrop, Contrast adjusts borders and secondary
+text, and Saturation adjusts the three accent families within the available
+color gamut. Density keeps its existing Data path. The other seven values use
+`styling.weight`, `styling.roundness`, `styling.elevation`,
+`styling.transparency`, `styling.contrast`, `styling.saturation` and `styling.borders` relative to the index.
 
-All three provide coordinated light/dark surfaces, selected/focus/error/read-only
-states, quiet borders and modest radii. Body and field text use the same scale;
-labels are not made tiny to save space. Text/secondary/action/error pairs exceed
-4.5:1 contrast and control borders exceed 3:1 against the field surface in both
-palettes. These measured pairs are not a blanket accessibility certification.
-Existing touch policy preserves larger targets.
+**Settings → Widgets** controls the page defaults for labeled widgets.
+Pick a label position, a card presentation, text and background roles,
+a border and an elevation shadow. **Rounded** sets the outer box corners
+from **Square** to **Extra large**. Choose **Card** or a visible border,
+background or shadow to see the shape in the preview. The input inside
+the box keeps its own shape. A formlet or individual field can set its own values.
+Unlabeled controls and separate native HTML labels keep their layout.
+The widget defaults are independent of Styling presets. **Reset widgets**
+returns to top-left labels and the theme defaults for the box.
 
-The review found hardcoded toolbar, popup and window dimensions that ignored
-density. Those now use existing field-height, button-padding, button-gap, radius
-and spacing tokens. Normal menu rows cap density height at 28px before touch
-policy. Authored large icons can still make a toolbar taller. Text controls fill
-their control container; read-only native fields use the same surface as components.
-Toolbar selection uses the theme's selected surface. No alternate Source API.
+The root index stores the choices in the browser in its own preference scope.
+`_gramlot.settings.lbl_position` and `_gramlot.settings.widgets` reach child
+pages through `copy_paths`. The latter contains `variant`, `color`,
+`background`, `border`, `shadow` and `radius`. The renderer supplies these
+defaults before applying the group and node attributes.
 
-Python gallery lessons 11_joanna, 12_compact and 13_mimi share one Source specimen
-in gramlot_examples.trials.menu.theme_preview. Compare native/component inputs,
-labels, validation, read-only and disabled state, hierarchical menu, tabs, table,
-dialog and floatingPane. The complete dialog editor also follows Compact, uses
-18px action icons and a 380px initial height rather than reserving unused space.
+Density runs from −4 through +4, centered on 23px fields and buttons. Each step adds one CSS pixel
+to the single-line field height. Padding and gaps change with it. Double-click
+the slider to restore 0. Missing or obsolete saved density resets to 0 while
+preserving the other choices.
 
-Limits: explicit pixel dimensions in older examples and independent third-party
-editor surfaces are not automatically restyled. Original Base remains available;
-documentation sites retain the mandated Read the Docs appearance. No user theme
-preference is made permanent by this work. The profiles await visual acceptance.
+| Base control | −4 | 0 | +4 | Touch |
+| --- | --- | --- | --- | --- |
+| Single-line field | 19px | 23px | 27px | 44px |
+| Search field | 21px | 25px | 29px | 44px |
+| Tree row minimum | 22px | 26px | 30px | 44px |
+| Grid row setting | 21px | 25px | 29px | 44px |
+| Single-line input text | 13px | 13px | 13px | 16px |
 
+Outlined fields keep 4px corners on desktop and touch. Search uses the full
+corner shape. The inline Grid editor uses square corners, inherits the field
+font size and fits the measured cell. Content can increase actual row heights.
+
+The `gramlot.touch` layer follows `(pointer: coarse)` in automatic mode.
+`gramlot.dom.setTouchMode('on')` explicitly enables touch, `'off'` disables
+that layer and `'auto'` restores detection. Gramlot owns `data-gramlot-touch`.
+Keep `--gramlot-touch-target` at least 44px for touch controls. Explicit
+application styles and standalone profile rules can affect the result.
+Check long labels, zoom and keyboard navigation. A touch setting alone
+cannot rearrange an application layout. See [Touch interaction](105-components.md).
 
 <a id="gc-096-065"></a>
-## 065. Choose colors independently of density
 
-In Gallery Settings, Theme selects the appearance and density, Colors selects the
-surface/text/accent combination, and Color mode selects Light or Dark. The gallery
-remembers these three choices independently and applies them to open and newly
-opened previews without reloading their content. Theme default removes the color
-override and restores the selected theme's own colors.
+## 065 · Choose a palette independently of Theme
 
-| Colors | Packaged stylesheet | Combination |
-| --- | --- | --- |
-| Blue & slate | `/themes/palettes/compact.css` | Cool gray surfaces, blue accent |
-| Sage & green | `/themes/palettes/mimi.css` | Green-tinted neutrals, green accent |
-| Warm gray & blue | `/themes/palettes/joanna.css` | Warm gray surfaces, blue accent |
+Block ID: **GC-096-065**.
 
-The three color-only stylesheets contain no typography, dimensions, spacing or
-radii. Each includes light/dark colors, focus, selected, readonly and semantic
-status colors. They may also be loaded by an application after its chosen theme:
+Material Color Utilities generates light and dark sRGB roles at build time.
+The seven chromatic palettes use Vibrant at standard contrast. Neutral uses
+Monochrome at contrast level 0.65. The seed guides the scheme and can differ
+from the final `primary` color. The browser loads packaged CSS.
+
+| Palette in Settings | Key | Seed | Standalone stylesheet |
+| --- | --- | --- | --- |
+| Blue | `default` | `#0090ff` | Base, no palette overlay |
+| Indigo | `indigo` | `#4635ff` | `/themes/palettes/indigo.css` |
+| Purple | `purple` | `#ab24da` | `/themes/palettes/purple.css` |
+| Green | `green` | `#098038` | `/themes/palettes/green.css` |
+| Teal | `teal` | `#007f86` | `/themes/palettes/teal.css` |
+| Orange | `orange` | `#ff8300` | `/themes/palettes/orange.css` |
+| Red | `red` | `#ef003f` | `/themes/palettes/red.css` |
+| Neutral | `neutral` | `#7a7a7a` | `/themes/palettes/neutral.css` |
+
+Standalone Mela uses `#0066cc`. It has no separate Settings palette entry.
+Success and warning use fixed seeds `#2e7d32` and `#ffb300` across all
+palettes. Their light and dark values still differ.
+
+In a standalone Python page with Base supplied by the host, add this class
+attribute to use Compact sizing with Teal colors.
 
 ```python
-class Page(GramlotPage):
-    css = ["/themes/gramlot-compact/theme.css", "/themes/palettes/mimi.css"]
+css = ("/themes/gramlot-compact/theme.css", "/themes/palettes/teal.css")
 ```
 
-This uses Compact sizing with Sage & green colors. The host still supplies Base.
-The host must serve the packaged theme files at the illustrated paths. Standalone
-pages use their declared CSS and system/explicit color mode; an index shares its choice with its owned Gramlot tabs. The
-existing `data-theme="light"` / `data-theme="dark"` convention remains unchanged.
-The color combinations are provisional visual choices to try with real content.
+The palette overlay supplies colors and color scheme only. Settings composes
+visual treatment, palette and density in that order. Mode sets or removes the
+document's `data-theme` attribute. See [frame and preference scope](#gc-096-045).
 
+<a id="gc-096-070"></a>
+## 070 · Keyboard focus outline
+
+Block ID: **GC-096-070**.
+
+Use **Settings → Focus ring** to make keyboard navigation easier to follow.
+Choose **Standard** and press Tab to see the outline move between controls.
+**Thin** and **Dashed** use a one-pixel line in the theme focus color.
+**None** is the default. It hides the Gramlot outline while keeping keyboard
+navigation active. Without a visible indicator it can be hard to tell which
+control will respond to the next key.
+
+Choose **Custom** to edit the line width, style, color and offset. The preview
+shows the result while you edit, even before you press Tab. A negative
+offset draws the line inside the control. The custom color stays fixed across
+palettes, so check it in both light and dark modes. Switching presets keeps
+your custom values. The choice is saved with the page appearance and reaches
+owned frames as you change it.
+
+The `outline` Data Bag holds `width` (1–6 px), `style` (solid, dashed,
+dotted or double), `color` (six-digit hex with a leading #) and `offset`
+(−6 to 6 px). The initial values are 1, solid, `#456bc4` and 1.
+The `gramlot-focus-ring` class enables the outline on a containing element.
+Settings manages it on the document root. Components inherit
+`--gramlot-focus-outline` or `--gramlot-focus-thin-outline` with a default of
+`none`, and use `--gramlot-focus-custom-offset` before their own offset.
+A selected menu command uses its surface foreground for the focus outline.
+Custom mode sets `--gramlot-focus-custom-color` to preserve the chosen color.
+Keep selection, validation and drag indicators independent of this preference.
+
+Tree and Grid use the same selected fill in Base, mixing 20% `primary`
+into `surface` with `on-surface` text. Their component roles are
+`--md-comp-list-list-item-selected-container-color` and
+`--md-comp-data-table-row-item-selected-container-color`.
+Override `--gramlot-tree-selected-background` and
+`--gramlot-tree-selected-color` together on the Tree or its container.
+`--gramlot-grid-selected-background` adjusts its fill. `--gramlot-grid-color`
+also affects ordinary row text. Both controls keep selected rows visible
+when focus leaves. The primary active marker follows focus within the control,
+independently of the configured keyboard outline.
 
 <a id="gc-096-080"></a>
 
-## Mela: desktop and touch
+## 080 · Mela on desktop and touch
 
-Mela is an Apple-inspired web appearance, with system typography, neutral surfaces,
-blue actions and rounded controls. It does not use Apple artwork or turn web
-controls into native macOS/iOS controls. The design reference is Apple's
-[button guidance](https://developer.apple.com/design/human-interface-guidelines/buttons).
+Block ID: **GC-096-080**.
 
-Load Base, Compact, then `/themes/mela/theme.css`. In the gallery select
-**Theme → Mela**, **Colors → Theme default**, and Light or Dark. A palette can
-still override colors while retaining Mela's dimensions.
-
-Desktop uses 13px type and a 28px field minimum; at viewport widths up to 640px
-or with a coarse pointer, type is 16px and fields/command targets use 44px.
-The existing touch-mode support remains available. Light/dark honor the standard
-`data-theme` choice and the system preference when no explicit choice exists.
-
-```python
-class Page(GramlotPage):
-    css = ("/themes/gramlot-compact/theme.css", "/themes/mela/theme.css")
-```
-
-The host serves packaged theme assets. Theme CSS changes appearance; application
-Source still owns toolbar placement and window composition. Dialogs remain modal;
-floating windows remain nonmodal. The gallery lesson **Containers → Mela: desktop
-and touch** compares a hierarchical menu, toolbar, fields and both window types
-using shared draft Data. Narrow windows scroll their content rather than clipping
-the form permanently. Try both modes at your intended viewport and input size.
-
+Mela remains a standalone profile. Load Base,
+Compact and then `/themes/mela/theme.css`. The profile supplies its own
+generated colors and responsive sizing. Toolbar placement, modal dialogs and
+nonmodal floating windows remain application and component responsibilities.
 
 <a id="gc-096-mela-mobile"></a>
-## Mela on touch devices
 
-Mela uses the system font stack, grouped light/dark surfaces and existing primary, `button--secondary` and `button--quiet` variants. Load Base, Compact and Mela in order. Its mobile sizing grows with text and maintains touch targets; WebKit can use its system body text style. Explicit `data-theme="light"`/`"dark"` continues to override the OS preference. Shared command components use `--gramlot-button-color` beside the existing background/hover tokens so the Shadow DOM remains themeable without per-application styles.
+### Mela on touch devices
 
-The shared MobileEnvironment owns outer safe-area clearance; do not repeat it in iframe content. The theme supplies `--gramlot-chrome-background` for the corresponding surface. Toolbar translucency is a CSS treatment, not native Liquid Glass, and becomes opaque for increased contrast/reduced transparency when available. The component retains focus, disabled, press and forced-color handling. Actual Dynamic Type coverage and native viewport behavior require device testing.
-
-Design references: [Apple buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), [typography](https://developer.apple.com/design/human-interface-guidelines/typography), [materials](https://developer.apple.com/design/human-interface-guidelines/materials) and [touch sizing](https://developer.apple.com/design/tips/). The mobile demonstration belongs to gramlot-capacitor, separately from the core and general gallery.
+The standalone profile has additional rules for a viewport up to 640px wide
+or a coarse pointer. These can increase type and control sizes. They are
+separate from the initial phone choice in Settings. The mobile environment
+owns outer safe-area clearance. Avoid duplicating it inside iframe content.
+Check native viewport behavior on the target device.

@@ -1,5 +1,457 @@
 # 070 · Release and current development status
 
+<a id="gc-070-grid-export-dialog"></a>
+## Grid export and print dialog, 2026-12-09
+
+Issue #225, approved by the owner ("Ok, procedi"). `grid:export` and `grid:printRows` open a dialog, modelled on the legacy export slot and `print_gridres`. Export asks file name, format, CSV separator and rows; print asks title, orientation and rows. The rows are all, visible or selected; the default is the selection when one exists, else the visible rows. With `hierarchical`, the dialogs also offer the rows of closed branches. Shift+click, or the parameter `ask` false, skips the dialog. The toolbar has one Export command; its dialog lists the formats. `AskDialog` accepts `select` fields with legacy `values`. Implemented with JavaScript and Python tests; not reviewed or accepted.
+
+<a id="gc-070-grid-hierarchical"></a>
+## Resident hierarchical Grid, 2026-12-09
+
+The owner approved `hierarchical` on the first Grid column. Its value is the path separator. The resident view sorts by the path on load and keeps that order across record changes. The path contains no presentation metadata. Header sorting and manual row reordering are disabled in this mode. Each Grid keeps its own expanded branches. Missing ancestors are presentation rows and the store retains its original records. Both row modes are covered. See [GC-445](../public/445-grid.md#gc-445-390).
+
+
+<a id="gc-070-material-develop"></a>
+
+**2026-12-09 · Integrate Material 3 in develop.**
+The owner requested integration (“ok integriamo allora”). This brings the
+Material 3 implementation of §11.155 into the Gallery core, retaining uPlot
+and both chart dependencies. The Radix trials remain outside develop.
+Flat label spacing selectors preserve the measured geometry across nine
+densities in light and dark on desktop and simulated touch. Styling uses
+the renderer's SVG namespace. The generated images were identical across
+the nine weight settings. The IndexPage test verifies all 24 registered
+paths and their release on disposal.
+
+The final build passed all 2,386 JavaScript tests. Python passed 617 tests
+and 445 subtests, with five expected failures for nested Regex validation.
+Chromium and WebKit passed the 64 appearance, palette and mode combinations,
+frame inheritance, native labels, buttons, selection, Tree, menu keyboard
+navigation, touch tabs, window controls, uPlot, page modules and Index/IDE.
+Inspector passed 40 unit tests and interaction in Chromium, Firefox and WebKit.
+The 522 contrast scans found no violations or errors. All 390 inconclusive
+check marks had separate measurements of at least 5.61:1. The strict public
+documentation build and checks passed for 37 pages. Physical phone testing
+and final visual acceptance remain separate. No package release.
+
+<a id="gc-070-gallery-develop-integration"></a>
+
+**2026-12-09 · Integrate the Gallery core with develop.**
+The owner requested integration in develop while excluding experimental
+colors. The combined chart collection uses the uPlot grammar from #210
+and the layout and grid dependencies of chartPane. Regeneration produced
+the same fingerprint in Python and JavaScript. The previous Base colors
+remain in place. A flat input selector lets jsdom parse the full stylesheet
+and apply the existing empty toolbar rule. Chromium and WebKit returned
+identical computed styles for 21 elements in each mode before and after the
+selector change. Both browsers passed the uPlot scenarios. The strict
+documentation build and checks passed for 37 pages. The 522 contrast scans
+reported no violations or errors. For all 390 menu check marks left unevaluated
+by axe, the separate computed contrast measurements were at least 6.76:1.
+The full suites passed 2,356 JavaScript tests and 617 Python tests with five
+expected failures for nested Regex validation in Genro Builders. After the
+CSS correction and rebuild, the affected Python subset passed 63 tests
+with one of the same expected failures.
+The broader #219 keyboard and focus work remains separate.
+
+<a id="gc-070-native-label-spacing"></a>
+
+**2026-12-08 · Native label spacing.** The owner flagged the gap in the
+native editing form. Base now separates adjacent native label and field
+pairs in a stack using the label gap within each pair and normal spacing
+between groups. At density zero Chromium and WebKit measured 4.5px and
+15px in the full Gallery. Tests cover all nine densities, touch and both
+color modes. No example overrides.
+
+<a id="gc-070-widget-settings"></a>
+
+**2026-12-08 · Widget defaults.** The owner requested “sliders invece di knobs”
+and a separate section for widget labels and boxes. Both FramePage ports
+use eight horizontal sliders with live values and the same presets.
+Widgets edits label position, card presentation, text, surface, border,
+shadow and corners. Following “su widgets manca rounded”, both ports
+show **Rounded** for the box radius and include Extra large. In the
+browser preview, Full let the card header overlap the outline, so the
+scale stops at Extra large. Widget defaults travel through the existing settings
+copy channel. The preview and reset are independent of the mixer.
+80 JavaScript and 23 Python tests passed. Chromium and WebKit verified
+the two tabs, storage and reset on desktop and simulated touch, plus
+live updates to labeled fields inside a nested Gallery lesson. The
+existing Gallery label-position field still edits the same Data path.
+See [GC-096 §060](../public/096-themes-and-css.md#gc-096-060).
+
+<a id="gc-070-material-presets"></a>
+
+**2026-12-08 · Styling presets.** The owner requested “facciamone un po’ ben diversi tra loro”
+and “la save mi da la possinilta di cambiare nome per fare un derivato”.
+Both FramePage ports expose nine presets, a picker and a named save dialog.
+The browser stores personal snapshots of base style and eight knobs.
+Palette, Mode and Focus ring stay independent. All nine were exercised in the full Gallery.
+49 JavaScript and 23 Python tests passed. Chromium and WebKit verified
+saving, deriving, updating, name protection, cancellation and reset over
+HTTP and from local files. The built-in visual choices await owner review. See [GC-096 §060](../public/096-themes-and-css.md#gc-096-060).
+
+<a id="gc-070-material-styling"></a>
+
+**2026-12-08 · Settings mixer.** The owner requested “fai un tab a parte. nei setting per styling”
+and “no ance la densita va nel mixer”. Both FramePage ports put Density and
+seven live adjustments in Styling. General remains the extension point for
+application fields. The owner added “metterei un knob anche  per i bordi da 0 a sottlissimi ecc”.
+Borders ranges from 0 to 4, with the original 1px at 2. Other knobs center at zero. The trial mappings
+await visual review. See [GC-096 §060](../public/096-themes-and-css.md#gc-096-060).
+Chromium and WebKit showed the mixer in the complete Gallery on desktop
+and simulated touch. Both restored default values after a collective reset.
+The five border steps passed at 1× and 2×. WebKit rendered 0.5px at 2×,
+while Chromium rounded up. Both showed the lighter stroke at step 1.
+
+<a id="gc-070-material-density-center"></a>
+
+**2026-12-08 · Desktop density center.**
+The owner asked “cinsidererei come o l'attuale + 3”. Base at zero now
+matches the previous +3 across all 25 density values. The previous zero
+is −3. The nine steps run from 19 to 27px for desktop fields and buttons.
+Preferences retain their numeric value. Double-click restores zero.
+The touch minimum remains 44px. See [GC-096 §060](../public/096-themes-and-css.md#gc-096-060).
+The 42 targeted JavaScript tests passed. Chromium and WebKit measured
+23 → 19 → 27 → 23px in the full Gallery at zero, minimum, maximum and reset.
+
+The release coordination chat reports the 0.6 dependency ranges aligned
+in the integration and examples repositories. The distribution of the
+Kajenn database fix and existing HTTP adapter and example failures remain
+with release coordination.
+
+<a id="gc-070-material-chart-colors"></a>
+
+**2026-12-08 · Chart series colors.**
+The owner requested “sistema i colori delle serie dei grafici sempre nel framework”.
+[GC-480](../public/480-charts.md) describes the shared cycle of nine Material
+HCT colors. New measures and categories use the same defaults across engines.
+The mode and UI palette leave stored series colors intact. Pie and donut
+guides follow the slice. Hierarchy labels use contrasting ink unless the
+author specifies the sunburst label color. Existing node colors, measure
+overrides, continuous scales and financial color semantics are preserved.
+
+The 196 targeted JavaScript checks passed, including runtime bundle parity,
+temporal domains, stored colors and the supported radial engines. Across the
+eight Settings palettes, the minimum series contrast was 3.98:1 against the
+plot and 4.79:1 with white text. SVG checks covered all nine pie and donut
+leaders. Chromium and WebKit rendered the Gallery Sunburst in light and dark
+with stable fills and adaptive labels. No changes to the Gallery.
+
+<a id="gc-070-material-qualification"></a>
+
+**2026-12-08 · Material 3 framework qualification for 0.6.**
+The owner requested “procedi con tutte e 4 le fasi” and “sempre sul framework”.
+The four steps covered the token contract, component migration, independent
+visual review and local release checks. [GC-096](../public/096-themes-and-css.md)
+describes the styling contract and [GC-225](225-naming-and-proxy-conventions.md#gc-225-material)
+records the names. The build shares button styles and theme observation with
+prepared collections. The package dry run includes 97 local symbols and the
+icon license. All 191 system variables are declared in Base. A regression
+test checks literal system references in framework styles against that set.
+
+Controls, formlets, Tree, Grid, menus, tabs, drawers, windows, editors,
+Inspector and chart surfaces use the shared roles. Menu bars now participate
+in sequential focus and selected commands retain a contrasting outline
+(#219, verified locally). WebKit returns focus to the checkbox summary on
+Escape after a click. Narrow side panels shrink to the available width
+without changing their preferred size. The visual review confirmed this at
+360, 390 and 500 CSS pixels. Chart data colors and document paper retain
+their own semantics. Some engine-supplied series are faint.
+
+Chromium and WebKit passed the 64 appearance, palette and mode combinations,
+the five Gallery sections, frame and keyboard checks, and offline editing
+with both fonts and no network traffic. The 522 menu scans reported zero
+violations and errors. All 390 inconclusive results were check marks,
+measured separately at 5.61:1 or better. Inspector passed 40 unit tests,
+browser interaction in Chromium, WebKit and Firefox, and structure and style
+editing in Chromium and WebKit. All 71 isolated serverless tests passed.
+The core browser checks include updated page logic and Index/IDE fixtures.
+
+The full JavaScript run passed 2,367 tests. Two files could not import the
+icon catalog during regeneration. All 14 tests in those files passed after
+the build, along with the new system-reference check. Python passed 615
+tests plus 445 subtests with five expected failures. Two expiry checks
+failed under load and both passed separately with the original timeouts.
+
+The Gallery was only a test surface. Two FrameGrid commands lack their
+example collection in the lesson frame. The tested new_gallery manifests
+for the Python server, JS server, serverless and examples still exclude
+0.6.0. Coordinate those packages before release. Physical phone testing
+and the owner's visual acceptance remain open. No publication.
+
+<a id="gc-070-material-visual-review"></a>
+
+**2026-12-08 · Second Material Gallery review.**
+The owner asked to leave the former themes aside and have agents judge the
+look (“i vecchi temi lasciamlo stare” and “metti anche agenti tuoi per provare
+e giudicare il look”). The old standalone stylesheets remain available.
+Settings now offers Filled, Tonal, Outlined and Elevated plus eight independent
+palettes. Desktop starts with Filled and Blue, phones with Tonal and Blue.
+The names and visual defaults are trial choices under §11.155. All 91 named
+icons now use local Google Material Symbols Rounded. The visual review led to
+quieter command fills, stronger selected tabs, flatter Grid headers, centered
+rail controls, visible touch tab captions and a shorter desktop Settings panel.
+
+Targeted runs passed 301 component tests, 58 post-build checks and 52 Python
+tests. The 37-page public documentation check passed. Chromium and WebKit
+covered owned HTTP and file frames, focus, buttons and 128 Tree combinations.
+The 522 menu scans had no errors or violations. The 390 unclassified check
+marks measured at least 5.61 to 1 separately. A follow-up check of Tonal
+with Neutral found the selected tab above 11 to 1 in both modes. The full
+suite result below predates this review. A historical Index IDE browser script
+still calls the retired index_panel method. The new targeted tab-bar test
+passes in both engines.
+
+Touch was simulated. At 360 CSS pixels the two-column Buttons example
+leaves little room for captions and its last subtab needs horizontal scrolling.
+The Gallery examples were left untouched. Physical phone and owner visual
+acceptance remain open.
+
+<a id="gc-070-material-review"></a>
+
+**2026-12-08 · Material 3 implementation for visual review.**
+[GC-000 §11.155](../00-constitution.md#gc-000-amendment-11-155) records
+the owner's scope and delegation. See [GC-096](../public/096-themes-and-css.md)
+and [GC-225](225-naming-and-proxy-conventions.md#gc-225-material). Base and the
+profile palettes now use Material Color Utilities at build time. Gramlot
+controls keep inherited technical CSS and use system roles, component
+properties and local state layers. The local fonts travel with Base. The
+serverless HTML export permits data fonts. No Gallery CSS patch or dependency
+on Material Web or Lit. Grid editors use square corners in cells, with an
+outline for active selection. Profile treatments are trial choices.
+
+The full JavaScript run passed 2,364 tests. Subsequent targeted runs passed
+377 tests and 47 post-build checks, with overlapping coverage. Python had
+615 passes, five expected failures and two expiry failures under load.
+Both expiry checks passed separately. The public docs build and 37-page check
+passed. The serverless adapter passed 71 tests. Chromium and WebKit loaded
+all five Gallery sections, restored settings after reload, and exercised
+buttons, menus, focus, touch, owned frames and offline fonts. Menu contrast
+checks reported no violations or errors across 522 scans. All 390 incomplete
+axe results concerned check marks. Separate color measurements for enabled
+text, icons and check marks had a minimum ratio of 5.61 to 1.
+
+The full Gallery is running on an isolated local instance. Visual acceptance
+and a physical phone check remain open. No release or publication.
+
+<a id="gc-070-material-handoff"></a>
+
+**2026-12-08 · Local 0.6 checks before Material 3.**
+The owner asked to commit compatible work separately from provisional visual
+choices. The integration keeps Gramlot widgets, inherited technical CSS,
+variants, independent settings, density and opt-in focus. The color experiments
+remain in the working directory for review. The integration build uses the
+previous Base colors. No theme migration, release approval or publication.
+Named Index logic handles the density ticks and reset. The strict CSP test
+covered 13 cases. Chromium and WebKit checked browser frames, selection,
+buttons, window geometry and tabs. The public documentation check covered
+37 pages. Keyboard access to menu bars and selected menu-item focus contrast
+remain open under #219. The additional default menu slots await a decision.
+
+<a id="gc-070-density-slider"></a>
+
+**2026-12-08 · Density slider ([GC-000 §11.154](../00-constitution.md#gc-000-amendment-11-154)).**
+Settings and Visual Editor share a live −4 to +4 slider. Double-click restores
+0. The catalog previews all nine steps. Missing or obsolete saved density
+values reset to 0 independently of the other preferences.
+Verified the full Gallery on Chromium and WebKit, including dragging, keyboard
+steps, reset, all five sections and reload. The catalog selector measured
+16–24px with 13px text. Touch checks retained 44px targets. The targeted
+core run passed 324 JS and 58 Python tests with one expected failure.
+Gallery checks passed 17 JS and three Python tests. Strict docs and public
+link checks passed. Visual review by the owner is pending.
+
+<a id="gc-070-toolbar-selection-contrast"></a>
+
+**2026-12-08 · Toolbar icon contrast.**
+The owner reported a white navigation icon on the pale selected background
+in Chart. Standard toolbar SVGs now use the command foreground through the
+existing mask. Both index rails use header text at rest and palette ink on
+selection or expansion. Custom artwork keeps its image. Verified the full
+Gallery in Chromium and WebKit in light and dark modes. Browser regression
+checks sample actual icon pixels on both backgrounds. The 77 targeted JS
+tests passed.
+
+<a id="gc-070-independent-density"></a>
+
+**2026-12-08 · Four independent settings ([GC-000 §11.152](../00-constitution.md#gc-000-amendment-11-152)).**
+Theme supplies the visual treatment, Density owns desktop measurements,
+Palette selects colors and Mode selects system, light or dark. Existing
+preferences without density use the screen default. The catalog example
+inherits these choices. Its Variant selector measured 17, 20 and 22px in
+Chromium and WebKit. Base search height is now 22px and tabs are 22px,
+superseding the earlier trial below. The full Gallery retained the choices
+across five sections and a reload. Browser tests also covered forced colors
+in Chromium, touch targets, frames and toolbar icons. The 322 targeted core
+JS tests passed. The separate Gallery look an feel chat confirmed its work
+on component inheritance and declarative menus remains separate. Visual
+acceptance remains with the owner.
+
+<a id="gc-070-compact-search-windows"></a>
+
+**2026-12-08 · Search fields and floating windows.**
+The owner requested one low, rounded search field with a clear control and a
+bounded preferred width. Base uses 240 × 26 CSS pixels on desktop and shrinks
+to fit. The Gallery lookup, IndexPage and catalog measured 240, 227 and 178 px
+respectively in Chromium and WebKit. Text and choice search variants and grid
+search also passed browser checks in light and dark modes. Floating title bars
+measured 25 px with and without maximize. The owner clarified “se c'è si mette”
+so the optional maximize command retains its default. Touch targets retain
+44 px. Base tab buttons measure 24 px. The owner flagged the similar blue
+backgrounds of the strip and selected tab. Visual review remains open.
+
+<a id="gc-070-menu-slots"></a>
+
+**2026-12-08 · Declarative menu composition ([GC-000 §11.148](../00-constitution.md#gc-000-amendment-11-148)).**
+The owner approved expanding the GenroPy-style sequence into ordinary menu
+children. Python and JavaScript already support explicit dividers and spacers.
+The owner confirmed the `slots` parameter ([GC-000 §11.149](../00-constitution.md#gc-000-amendment-11-149)).
+The owner confirmed the `slot_nome` method convention (GC-225). [GC-000 §11.151](../00-constitution.md#gc-000-amendment-11-151)
+confirms lookup on the current Page. Python and JavaScript now expand
+`menu(slots=...)` during authoring. Verified with 58 Python tests (54
+subtests), 94 JavaScript tests and TypeScript declaration checks. The
+GC-350 example produces byte-identical TYTX to direct composition.
+
+**2026-12-08 · Declarative MultiFramePage bar ([GC-000 §11.153](../00-constitution.md#gc-000-amendment-11-153)).**
+Python and JavaScript pass the declared menubar to the shared menu slots.
+The inherited settings slot uses the existing button. The method form and
+the Gallery are unchanged. Verified identical Source for both forms, a
+settings-only bar, errors for unknown slots, frame loading and settings in
+jsdom. All 14 Python and 49 JavaScript checks passed, as did TypeScript
+declaration checks and both GC-350 Python examples.
+
+<a id="gc-070-root-builder-page"></a>
+
+**2026-12-08 · Page access ([GC-000 §11.150](../00-constitution.md#gc-000-amendment-11-150)).**
+Implemented in Python and JavaScript. Main and remote Source builds expose
+the current Page through the root Builder, including nested SVG. Independent
+Builders have no Page. Verified across 72 Python and 85 JavaScript tests,
+including the updated Python class contract on rerun. Three documentation
+example exports remained byte-identical.
+
+<a id="gc-070-gallery-global-search"></a>
+
+**2026-12-08 · Global Gallery search (GE-030 §010).** The owner confirmed
+clearing the destination filter on selection (“si” to “Lo azzererei nella
+sezione di destinazione”). The hosted Gallery searches the five section
+indexes independently of local filters. The outer page activates the frame
+and waits for readiness before sending `galleryOpen`. The destination reveals
+the selected leaf. No core runtime change.
+
+Chrome verified both local HTTPS names, first and repeated selections, a
+collapsed branch, keyboard selection and filter isolation. A narrow touch
+viewport also passed. All 33 Python Gallery tests passed. The Node start
+page and search checks passed. Two of 17 JS Gallery tests could not import
+the missing `06-multi_value_editor.js` lesson. The strict manual build and
+paired guide checks passed. Local verification only.
+
+<a id="gc-070-visual-editor-gallery"></a>
+
+**2026-12-08 · Classic Visual editor in Examples.**
+The Gallery opens the original tool URL without lesson middleware. Its Python
+page selects the shared `_aux.js` Logic. Upload completion passes the decoded
+Source through `prepareSource` and the editor validation used for host loads.
+The public `loadSource` method still requires TYTX text. The 55 editor tests
+passed. Chrome verified widget insertion, opening and downloading a design,
+and preservation of that design after an invalid upload. No other applications
+were moved.
+
+**2026-12-08 · Visual editor catalog.** The owner requested separate HTML,
+SVG and Gramlot toolbar roots and confirmed “solo uno”. Both editor recipes
+now use the shared draggable `gramlotCatalog`. Only one root is active.
+Changing it keeps the query and clears the old selection. SVG property
+labels come from the destination grammar. Property editor replacement remains
+a proposal. All 75 catalog, editor and XML recipe JS tests and four Python
+tests passed. Chrome checked the three roots and dropped a container, a div,
+an SVG and a circle through both Gallery hostnames. The strict public docs
+build and link checks passed. The later density fix removed the inline declarations that blocked the
+strict CSP suite.
+
+<a id="gc-070-component-inheritance"></a>
+
+**2026-12-08 · Component extension ([GC-000 §11.147](../00-constitution.md#gc-000-amendment-11-147),
+[GC-340 §075](../public/340-components-and-collections-guide.md#gc-340-075)).**
+Implemented `extends` with a parent descriptor, effective parameters, inherited
+behavior and per-level technical CSS. Variants and `setVariant` remain local
+([§11.146](../00-constitution.md#gc-000-amendment-11-146)). Chromium verified
+the guide's searchbox, computed CSS order, instance isolation and variant removal.
+The isolated runtime build and strict public documentation checks passed.
+
+All 39 targeted JS checks passed, including six inheritance cases and a
+Python-to-browser round trip. Python coverage passed 46 tests and 45 subtests
+with one expected failure. The full JS run (before two additional inheritance
+tests) passed 2323 of 2333. All eight adapter checks passed on rerun with
+loopback access. The two previously recorded URL comma assertions in
+`style-shortcuts.test.js` still fail. No existing component migration or
+release acceptance.
+
+**2026-12-08 · Component inheritance and technical CSS ([GC-000 §11.144](../00-constitution.md#gc-000-amendment-11-144)).**
+The owner confirmed component-owned structural CSS, inherited and overridable
+from base to specialization, and shared theme styling. The current registry
+composes class factories and mixins. See §11.147 above for the subsequent
+inheritance decision and verification.
+
+**Variant CSS ([GC-000 §11.145](../00-constitution.md#gc-000-amendment-11-145)).**
+An optional JavaScript variant `css` string applies inside the active instance's
+open shadow root. It stays out of portable grammar metadata. Tests cover
+replacement and removal with both the update hook and the rebuild path.
+Chromium verified computed styles across five transitions with two instances
+and an outside control. Targeted checks passed (79 JS tests, 6 runtime checks,
+2 Python tests with 13 subtests). An isolated core build and strict public
+documentation checks passed (37 pages). No component migration or release acceptance.
+
+**2026-12-08 · Catalog example (GC-500).** The owner requested a Gallery page showing the catalog. In the complete Gallery, Base → Editors → Explore components with gramlotCatalog opens the button preview. The catalog now passes the visible button label as positional content in the live sample and the Python snippet. Checked all four button variants and Visual resources in Chromium and WebKit, plus 29 core JS tests and five Gallery tests. Local only.
+
+**2026-12-08 · Property editor ([GC-410](../public/410-inputs.md#gc-410-multivalueeditor)).** The owner approved the reusable editor and delegated the implementation choice (“si ti lascio liberta di scelta”). The local `multiValueEditor` Web Component in inputs composes typed controls for a flat Data Bag or one Data node’s attributes. Metadata can suggest new properties and supply types, captions, choices and color controls. The Base gallery has a Python counter lesson. Inspector and Visual Editor integration remain separate.
+
+The rebuilt runtime passed 92 targeted JS tests. Python passed 52 tests and 20 subtests with one expected failure. Strict public docs passed. Chromium opened the lesson from gallery search. Chromium in light mode and WebKit in dark mode at phone width checked the counter, caption, disabled state, insertion, removal and color on the local HTTPS site. No release acceptance.
+
+**2026-12-08 · Tree selection and optional focus outline (#214, GC-000 §11.143).** Selected rows inherit the active background and ink with separate Tree overrides. Settings stores the focus preset (off by default) and a custom outline Bag. An inline preview and owned frames show changes immediately. [#220](https://github.com/gramlot-org/gramlot/issues/220) records the GenroPy references and wider editor ideas for 0.7 or later.
+
+Chromium and WebKit checked the mounted Tree across five profiles and four palette choices in light and dark, explicit overrides, keyboard focus, menus, custom values, HTTP reload and owned frames over HTTP and file URLs. The contrast fixture checks the default before enabling the outline. Its 522 Chromium scans returned zero violations, zero errors and 390 incomplete results. Strict CSP, runtime freshness, 208 targeted JS tests, 18 targeted Python tests and strict public docs passed. Full suites reported 611 Python passes with 5 expected failures and 2320 of 2322 JS passes. Two unrelated gallery wrapper assertions in `style-shortcuts.test.js` expect `%2C` where both renderers preserve a literal comma. Separate review pending. No release acceptance.
+
+**2026-12-08 · Core theme contrast ([#219](https://github.com/gramlot-org/gramlot/issues/219)).** The owner requested local Playwright and axe checks with priority on real menus and a CI job. After the core build and Chromium installation, run `npm --prefix js run test:contrast`. The existing Core tests workflow runs the same command and uploads `js/build/contrast/report.json`. Its triggers are unchanged. The job fails on axe color-contrast violations and test errors. Incomplete findings and Playwright measurements of text, backgrounds, icons, checks, arrows and outlines are separate. No additional contrast thresholds were approved.
+
+Local Chromium ran 522 scans across five profiles in system and explicit light and dark plus light-only gramlot-index. Horizontal and vertical bars, dropdown, bar popup, context menu and submenus cover hover, keyboard focus, checked and disabled entries. Open submenus retained focus and changed paint on palette and mode changes. There were zero axe violations and 390 incomplete occurrences of three non-text checkmarks. An isolated explicit-dark defect (1.04:1) failed the command only for that mode. Axe classified identical white on white as incomplete. The isolated build and 59 related tests passed. Hosted CI has not run. In this fixture Tab skipped both bars, and focused checked popup rows changed foreground but had no outline or background distinction (1:1). Component changes and acceptance remain open.
+
+**2026-12-08 · Component variants and button presentation (#215, GC-000 §11.142).** The owner chose reactive variants without aliases for 0.6. Both Gramlot Builders accept the same declared names. Explicit attributes override variant defaults. The renderer uses `setVariant` or rebuilds on a resolved change. Buttons, toggles and dropdowns expose standard, primary, secondary and quiet. The catalog reads the declaration to offer a live selector and Python snippet. Existing tab and checkbox parameters are unchanged. Checked in Chromium and WebKit across five appearance profiles, light/dark, palettes, keyboard and touch mode. Forced colors checked in Chromium. Targeted integration tests passed with one existing Python expected failure. No release acceptance.
+
+**2026-12-08 · gramlotCatalog (GC-500).** The owner requested “metti un agente a creare il catalog” and a separate tab for themes, styles and icons. The local implementation uses a separate standard collection depending on layout and tree, keeping the dependency out of unrelated trees. This packaging choice remains for owner review. Browser checks cover lazy lookup, selection, sample controls and isolated visual previews. The Visual Editor is unchanged. The catalog displays code for elements without a self-contained live sample. No release acceptance.
+
+**2026-12-08 · Store access and gramlot-py-server #49.** Python and JS now bind a temporary Bag to a selected branch under the destination store lock (GC-000 §11.141). Kajenn SPA uses its registry for page, connection and user scopes. Other hosts supply page scope. Independent synchronous calls overlap, including calls to one page. Checked lock contention between HTTP and WebSocket, page closure and cancelled database workers locally. This is in-process access. Distributed transport and release acceptance remain open.
+
+**2026-12-08 · Gallery teaching goals (GC-095 §170).** In the 0.6 gallery review, after the w16 discussion, the owner distinguished widget and component lessons from examples that combine several features and normally belong in the advanced gallery. The authoring guide now records this distinction. The review identifies candidates for placement. No lesson or catalogue entry has moved.
+
+**2026-12-08 · Open follow-up — synchronous remote resolvers.** In the 0.6 serverless review the owner asked to keep synchronous resolvers for now and revisit the dependency as soon as possible. Keep current `dataRemote` behavior in 0.6. Investigate how to remove the need for synchronous HTTP on the browser main thread. Start by comparing the same resolver over HTTP and the asynchronous Worker transport. Identify callers that need the resolved value on first read or after cache expiry, and check how bindings update when the result arrives later. No change to the default or removal of `callSync` has been approved. See [GC-099](../public/099-remote-content.md).
+
+**2026-12-08 · Native APIs in the static gallery review.** The owner requested all six review items in the 0.6 chat. The PoC writes recipes through Bag XML and TYTX. Core decodes compound recipe values in Data and Source, shares collection dependency ordering with the profiler, exposes sanitized Markdown fragments and preserves the literal wrapper comma in iframe queries. Both gallery implementations use the framework URL builder. Universal and compact exports use one static adapter. The six-file synthesizer uses the compact builder. The compact runtime also exports the existing browser camera provider.
+
+Local verification covered 165 recipes (156 main documents and nine remote variants), 156 Source comparisons allowing regenerated reference IDs, and 131 Data comparisons. The Python recipe check excludes the custom Typst collection and a JS-only page. Chromium opened all 158 gallery examples offline with the Worker. Separate Worker-free checks included the b04 multiple-selection round trip, editable image startup, six Markdown-dependent examples across three formats and the six-file synthesizer. Static Source replay cannot serve w16's document_choices Data endpoint. Keep that lesson on the Worker. Existing exports need rebuilding. No publication or release acceptance.
+
+**2026-12-08 · Toolbox page IDs (11.140, GC-230 §010).** Python, JS, Worker, Rust and the static PoC now use Toolbox for every page opening. The owner confirmed the adoption in the 0.6 review after Toolbox 0.20.0 shipped. Both protocol checks verify the bootstrap format. Local checks passed for Python (70 tests and 144 subtests), JS (90), Worker (17) and Rust (6 plus three in-process router openings). Chromium verified fresh IDs on reload in five static variants and one Worker example, and message routing with frames and popups. Previously exported pages require a rebuild. No publication.
+
+**2026-12-08 · TYTX XML retest.** With 0.16.5 in both runtimes, all 132 Data and 156 Source Bags passed strict XML parsing and Python-to-JavaScript type and content checks. This verifies the transport only. The declarative `.grmlt` recipe remains a separate format.
+
+**2026-12-08 · ChartPane collection dependencies.** The owner requested “dichiarare layout e grid come dipendenze della collezione charts” in the serverless gallery review. The JS declaration now supplies both dependencies to the generated JS and Python descriptors. Grid brings inputs and tree. The collection-level choice also applies to pages using chartView or gauge alone. The rebuilt runtime passed 199 targeted JavaScript tests and 40 Python tests plus 8 subtests. The unmodified PoC selected layout, tree, inputs, grid and charts automatically. Chromium opened Temporal snapshots and Streaming sine waves from disk in both local and single-file formats with networking disabled and no Worker. The tests switched to Plotly and restarted the 600-sample stream. No publication or release acceptance implied.
+
+**2026-12-08 · Offline gallery and Worker uploads.** Owner request in the gallery review, “incorporando le risorse nelle singole lezioni” and “Correggi anche l’upload del Worker”. The examples and JS adapter share the lesson middleware between hosted pages and a read-only export. The export embeds resources per lesson and uses the existing GC-230 upload blocks. No virtual storage or download API was added. Chromium exercised 158 catalogue entries from disk, including the registration example, with networking disabled. WebKit checks covered the menu, Base, remote Source and a 600,000-byte upload. Advanced depends on hosted services. Local verification only, pending owner acceptance.
+
+**2026-12-07 · uPlot Cartesian charts, follow-up to #208.** The owner asked to implement
+the missing features (“procedi a realizzare il tutto”) using Bags for settings and data.
+The shared configurator and adapter now cover lines, areas, grouped bars and scatter.
+The engineOptions and seriesOptions Bags configure scales, cursor groups, focus, time
+zones, independent X columns, bands, gaps and styles. No change to Synthlot or other
+engines' rendering contracts. The sample bar range adds half an interval at each end.
+The build, 158 chart tests, 22 Python chart/reference tests, generated references and
+36-page Sphinx site passed. Chromium and WebKit verified grouped and fixed-bound bars,
+redraw to silence, cursor sync, independent series, bands and configuration error recovery.
+Owner decision on 2026-12-07 (“per ora stiamo coerenti ma documenta la posibilita”):
+keep hooks and plugins internal to adapters, consistent with the other chart engines.
+GC-480 describes named page Logic as a possible future extension. No callback or
+plugin registration through a Bag is approved or implemented. Owner acceptance
+of the charts and publication remain separate.
+
 **2026-12-02 · markdownEditor with a Gramlot toolbar (issue #184).** `markdownEditor` is now a frame container in Python and JavaScript, as `htmlEditor`. Its center holds the internal `markdownEditorCanvas`; `top.bar` holds the `markdownEditor` commands: history, block format (paragraph, headings 1–6, quote, code block), bold, italic, inline code, lists, indent, outdent, link, image and horizontal line. The hand-made ProseMirror buttons are removed. Markdown input rules make headings, quotes, lists and code blocks; Enter splits a list item, Tab and Shift+Tab indent and outdent it; pasted plain text is parsed as Markdown. The schema has no table, so there is no table command. Owner decision of 2026-12-02 for both editors: `toolbar` takes `True`, `False` or a list of group names, command names and `-` dividers, in one bar with a divider between groups. The jsdom suite and `scripts/verify_markdown_editor_browser.mjs` pass in Chromium and WebKit. The PR targets a release after 0.5.x.
 
 **2026-12-01 · ChatPane model selector, asynchronous status and optional top (#167).** Owner decision of 2026-12-01 for 0.5.0. `ChatPane(models=...)` adds a model selector beside the attachment button; the choice is written to `.model` and reaches the hook as `request_model` (Python) or the `model` context field (JavaScript). The status row shows `chats.<chat_id>.feedback` whenever it is not empty, so an application that answers later can use it. ChatPane no longer creates a 44px top region. The JavaScript ChatPane now wires `chatDraftKey`. Pages that put content in `frame.top` without a height get the height of the content. Record: GC-390 §055.
@@ -6855,6 +7307,8 @@ Verification: two Python SourceTests and two selected JS source-contract tests
 pass, covering Source transport, reference resolution, replacement and deletion.
 These verify the existing foundation, not the new convenience or messaging.
 No runtime/dependency changes, no completed port or release claim.
+Status 2026-12-09: release 0.2.18 implemented the automatic conversion; see
+[2670](#gc-070-2670).
 
 
 <a id="gc-070-900"></a>
@@ -22633,3 +23087,148 @@ Logic and CSS tabs of the gallery Code tab in gramlot-examples.
 2026-11-20 — Verified the tray subclass refactor on the development branches. Window cards use `trayPane`; the form editor uses `formTrayPane`. Both inherit the shared geometry and gesture implementation. All 145 lessons passed in Chrome on each local adapter, including both tray presentations. The three tray lessons passed Python/JavaScript Source parity.
 
 2026-11-20 — Form fields now use an ordinary top-left label and control. Only selected fields in edit mode display the outline and editing handles, including the optional close button. Verified the field editor on both adapters and all 41 tray tests.
+
+<a id="gc-070-2663"></a>
+### 2663 · Local index navigation (2026-12-07)
+
+Under 11.134 the browser creates a settings-aware iframe on the first selection
+of a URL. The Python and JavaScript index classes no longer expose a panel RPC.
+The gallery wrappers live in gramlot-examples. The 13 Python installable-index
+tests and 36 JavaScript index tests passed. Chromium on Kajenn and Node verified
+navigation from a lesson link, retained input, Code and a Markdown overview
+and the local Inspector without an index panel request. All 31 Python and
+15 JavaScript gallery tests passed, including Source generation for 165 lessons
+on Kajenn and Node. Node lacks the PageStore WebSocket needed by System Monitor.
+Both manuals built with strict Sphinx. Individual lesson layout review and
+static export qualification remain separate. No release or deployment.
+
+<a id="gc-070-2664"></a>
+### 2664 · Optional page middleware (2026-12-07)
+
+Implemented amendment 11.135 in Python and JavaScript. The browser forwards
+only the wrapper selection from the URL. The server resolves ordinary page
+methods before entering the chain. The gallery requests `data,gallery` on
+navigation, introductions and internal links. No lesson was edited.
+
+Core checks passed (62 Python tests with 87 subtests and 101 JavaScript tests).
+Gallery checks passed (32 Python and 16 JavaScript tests, including Source
+generation for 165 lessons). Both strict documentation builds passed.
+Chromium on Kajenn and Node verified all four modes, retained navigation,
+the local Inspector, Sieve's Explanation and the unwrapped Stack child.
+The frame messaging lesson copies the parent query into its child, so it
+still shows the frame twice. Embedded lessons that need initial files must
+select `data`. Lesson edits, static export qualification and release remain
+outside this change. The Node PageStore limitation in §2663 remains.
+
+<a id="gc-070-2665"></a>
+### 2665 · Floating windows and bounded gallery frames (2026-12-07)
+
+Owner request in the gallery review, “correggere il problema delle floatingPane
+nel framework e il dimensionamento del wrapper sia in python che in js”.
+WindowSurface retains requested geometry while its shell has no layout box,
+then measures when visible. The gallery sizes its own document and gives both
+the CodeMirror Labelbox and the editor the height of the file pane. No lesson
+was changed. This is implemented and verified locally, pending owner review.
+
+138 targeted core tests and 32 Python plus 16 JavaScript gallery tests passed.
+Both strict documentation builds passed. Chromium verified six window layouts
+per host, including hidden tabs, and all five catalogues with and without the
+frame. The editor matched the pane in 165 Kajenn and 161 Node launches. Four
+other Node lessons still require PageStore WebSockets in both modes. The 24
+extra pages were checked separately. AI services were not configured.
+Lesson-specific Source paths, iframe URLs, viewport assumptions and global
+CSS remain separate work. No release or deployment.
+
+<a id="gc-070-2666"></a>
+### 2666 · Iframe query parameters (2026-12-07)
+
+Amendment 11.136 and GC-095 §170. Python and JavaScript render iframe
+`src_*` attributes as query parameters. The live renderer recomputes the
+URL from Source and Data. Stack and Gallery tray use `src_wrapper` to
+request data for embedded lessons. The earlier absolute Source references
+in Live Source playground and Cards with icons have also been corrected.
+
+Local checks passed for 43 JS tests and 37 Python tests, including renderer
+parity, plus the strict documentation build. Chromium on Kajenn and Node
+verified lazy loading, retained edits, independent cards, Stack → Tray → c03,
+a child without a data file and reactive wrapper changes. This check covers
+the two lessons and their children. Other gallery findings remain open.
+Pending owner review. No release or deployment.
+
+<a id="gc-070-2667"></a>
+### 2667 · Iframe lifecycle and Stack (2026-12-07)
+
+Implemented amendment 11.137 in Python and JavaScript. GC-095 §170
+documents `html_iframe`, the first display of `iframe`, immediate loading
+and `onStarted`. Stack now declares each child URL directly. The selection
+controller keeps the 350 ms delay and updates only the active key and title.
+
+Local checks passed for 69 Python tests and 306 JS tests, including the
+PageStore connection suite after its mock declared the managed Source tag.
+The strict documentation build and public link checks passed. Chromium on
+Kajenn and Node verified that one of 132 Stack children navigates initially,
+edits survive reselection and nested Tray cards load their own Data. A separate
+probe verified immediate and native frames, latest URL at first display, one
+hook per child session, and immediate command delivery with a reply.
+
+Five catalogues, with and without the gallery frame, started 165/165 lessons
+on Kajenn and 161/165 on Node. The same four Node pages and two additional
+pages with affected children still need a PageStore WebSocket. Checked 33
+introductions and 24 extra pages separately. The previous extra JS editor
+startup error remains. Duplicate framing in the message lesson, monitor
+overlap and lesson CSS remain open. Asqueel is outside these launchers.
+Pending owner review. No release or deployment.
+
+<a id="gc-070-2668"></a>
+### 2668 · Modal dialog sizing (2026-12-07)
+
+Implemented 11.138 for both builders. A scalar windowRatio or parentRatio
+selects the reference size. With autoSize it caps fitting. The live frame
+is measured in place. A manual resize suspends both policies until reopen.
+Moving keeps automatic sizing. Per-axis ratio syntax remains undecided.
+The legacy implementation and its available history use one scalar.
+
+Chromium with temporary Kajenn and Node pages verified modal nesting, changes
+to the parent ratio, viewport resizing, short, long and wide text, fixed
+width with automatic height, an elastic center, pointer movement, manual
+resize and reopening. Local suites passed 147 JS tests and 63 Python tests
+plus 140 subtests. The expected Python Builder regex failure remains.
+The unrelated nested tray test logs missing pointer capture in JSDOM.
+Reference freshness, strict Sphinx and public documentation checks passed.
+The message lesson's duplicate frame was resolved in examples. System monitor
+and floatingPane containment remain separate. Pending owner review.
+
+<a id="gc-070-2669"></a>
+### 2669 · Constrained floating panes and System monitor (2026-12-07)
+
+Implemented amendment 11.139 in Python and JavaScript. A Source reference or
+nodeId selects the area independently of movement. The two window types share
+content and ratio sizing. Local geometry includes detachment, dragging,
+resizing, maximizing and restoration. System monitor anchors ten panels to
+the workspace below its controls. See GC-350 §043.
+
+Chromium verified both builders on Kajenn and Node test pages. On Kajenn,
+System monitor passed at three viewport sizes with and without gallery chrome,
+including tab changes, sampling controls and maximize/restore. Node generated
+all ten references correctly in each mode. A separate browser test rendered
+the Node-generated Source over Kajenn's PageStore and verified containment
+and Stop/Play. Native Node execution of this lesson remains unavailable
+because the gallery host lacks the PageStore WebSocket.
+
+149 core JS tests and 64 Python tests with 140 subtests passed. The expected
+Builder regex failure and unrelated JSDOM pointer capture diagnostics remain.
+Ten metrics tests, sixteen gallery JS tests, reference generation checks,
+strict Sphinx and public documentation checks passed. Pending owner review.
+
+<a id="gc-070-2670"></a>
+### 2670 · Automatic Source references documented (2026-12-09)
+
+Sections 890 and 895 say that the automatic conversion of a Source node argument
+is missing. Release 0.2.18 (commit `b8c95d28`, 2026-10-15) implemented it in both
+Builders: `GramlotBuilder._add_element` in Python and `setChild` in JavaScript.
+Issue gramlot-org/gramlot#229 was opened from the outdated text of 890 and 895.
+
+GC-095 §115 now has a "Source node references" section. It gives the rules,
+the places that resolve a descriptor, the limits and the GenroPy helper table.
+The `reference()` docstrings name the automatic conversion. GC-093 §030 has a
+note on its outdated "explicit references" line. Documentation only; no runtime change.

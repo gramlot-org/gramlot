@@ -6,7 +6,7 @@ Document ID: **GC-055**.
 
 ## 005 · What Gramlot is
 
-A web interface described as a tree of declarations in Python or JavaScript, bound to application state in the browser. Page: class with `main(root)` calling element methods. Source: the tree (HTML5/SVG elements and components in a Bag); the DOM follows it. Data: a Bag of values; `^` follows, `=` reads without subscribing, `==` computes; form controls write back. Logic: `dataFormula`, `dataController`, buttons, `connect_on<event>`; code as methods of the `Logic` export of the page module `foo.js` (beside `foo.py` for Python), else of `class Logic` in `foo_aux.js`, or inline where the CSP allows. Server (`GramlotServer`): opens a page for a browser (Page, bootstrap, Source, close); an adapter connects it to a web server or packages pages without one.
+A web interface described as a tree of declarations in Python or JavaScript, bound to application state in the browser. Page: class with `main(root)` calling element methods. Source: the tree (HTML5/SVG elements and components in a Bag); the DOM follows it. Data: a Bag of values; `^` follows, `=` reads without subscribing, `==` computes; form controls write back. Logic: `dataFormula`, `dataController`, buttons, `connect_on<event>`; code as methods of the `Logic` export of the JS file of the page (`foo.js` beside `foo.py` for Python, `foo_aux.js` beside `foo.js` for JS), or inline where the CSP allows. Server (`GramlotServer`): opens a page for a browser (Page, bootstrap, Source, close); an adapter connects it to a web server or packages pages without one.
 
 A complete Python page:
 
@@ -65,8 +65,9 @@ Shared [server protocol](101-server-protocol.md); classes, mount prefix, compani
 
 Python pages: core + the adapter of your framework in gramlot-py-server. JavaScript with a server: core + @gramlot/gramlot-js-server. JavaScript without a server: core + @gramlot/gramlot-serverless. Rust pages in the candidate: use the local gramlot-rust-server checkout. To try first: the gallery of gramlot-examples, served by each environment ([Try Gramlot](025-try.md)).
 
-The [examples manual](https://gramlot-examples.readthedocs.io/en/latest/)
-presents the shared lessons by topic, with Python and JavaScript source.
+The [gallery](https://gallery-py.gramlot.dev/) presents the shared lessons by topic, with
+Python, JavaScript and Rust source. The
+[examples manual](https://gramlot-examples.readthedocs.io/en/latest/) is the guide to the gallery.
 
 A Python host resolves the Page and returns bootstrap information; the browser
 runtime obtains and renders Source, manages Data and sends calls through the

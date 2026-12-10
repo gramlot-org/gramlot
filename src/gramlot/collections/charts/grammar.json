@@ -29,6 +29,10 @@
               "default": "echarts",
               "dtype": "T"
             },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
+            },
             "geoJSON": {
               "binding": "read",
               "dtype": "X",
@@ -553,6 +557,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -651,6 +685,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -1176,6 +1214,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -1274,6 +1342,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -1799,6 +1871,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -1897,6 +1999,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -2442,6 +2548,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -2585,6 +2721,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -3120,6 +3260,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -3248,6 +3418,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -3773,6 +3947,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -3860,6 +4064,10 @@
             "configpath": {
               "dtype": "T"
             },
+            "engine": {
+              "binding": "read",
+              "dtype": "T"
+            },
             "geometryId": {
               "dtype": "T"
             },
@@ -3897,6 +4105,17 @@
         "accepts_var_keyword": true,
         "accepts_var_positional": false,
         "parameters": [
+          {
+            "annotation": {
+              "dtype": "T",
+              "kind": "dtype"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "engine",
+            "role": "attribute"
+          },
           {
             "annotation": {
               "dtype": "T",
@@ -4060,6 +4279,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -4585,6 +4808,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -4758,6 +5011,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -5283,6 +5540,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -5381,6 +5668,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -5906,6 +6197,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -6004,6 +6325,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -6529,6 +6854,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -6627,6 +6982,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -7152,6 +7511,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -7250,6 +7639,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -7775,6 +8168,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -7873,6 +8296,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -8393,6 +8820,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -8481,6 +8938,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -9006,6 +9467,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -9104,6 +9595,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -9629,6 +10124,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -9853,6 +10378,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -10378,6 +10907,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -10476,6 +11035,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -11001,6 +11564,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -11099,6 +11692,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -11624,6 +12221,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -11722,6 +12349,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -12247,6 +12878,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -12345,6 +13006,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -12870,6 +13535,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -12968,6 +13663,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -13493,6 +14192,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -13591,6 +14320,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -14116,6 +14849,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -14214,6 +14977,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -14739,6 +15506,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -14837,6 +15634,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -15362,6 +16163,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -15460,6 +16291,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -15985,6 +16820,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -16083,6 +16948,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -16608,6 +17477,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -16847,6 +17746,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -17372,6 +18275,36 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "engineOptions",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "seriesOptions",
             "role": "attribute"
           },
@@ -17473,6 +18406,10 @@
               "binding": "read",
               "default": "echarts",
               "dtype": "T"
+            },
+            "engineOptions": {
+              "binding": "read",
+              "dtype": "X"
             },
             "geoJSON": {
               "binding": "read",
@@ -17969,6 +18906,36 @@
             "has_default": true,
             "kind": "keyword_only",
             "name": "secondCaptionField",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "X",
+                  "kind": "dtype"
+                },
+                {
+                  "base": {
+                    "dtype": "T",
+                    "kind": "dtype"
+                  },
+                  "kind": "annotated",
+                  "metadata": [
+                    {
+                      "flags": 0,
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+"
+                    }
+                  ]
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "engineOptions",
             "role": "attribute"
           },
           {

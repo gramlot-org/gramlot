@@ -122,11 +122,13 @@ export class PlotlyAdapter {
             throw new TypeError('Plotly pie/donut requires distinct category labels. Prepare the store upstream or choose another engine. Configuration retained.');
         if(source.some(row=>row[1]<0))throw new TypeError('Pie and donut require nonnegative values. Configuration retained.');
         return {layout:this.#layout({legend,theme}),data:fields.map(field=>({type:'pie',name:chartCaption(seriesOptions,field),sort:false,hole:donut?0.5:0,
-            labels,...(domains?{marker:{colors:labels.map(label=>chartPalette[domains.labels.indexOf(label)%chartPalette.length])}}:{}),
+            labels,marker:{colors:labels.map((label,i)=>chartPalette[(domains?domains.labels.indexOf(label):i)%chartPalette.length]),
+                line:{color:theme.background,width:1}},
+            insidetextfont:{color:'#ffffff'},
             values:source.map(row=>row[1]),textposition:'inside',textinfo:'label+percent',automargin:true}))};
     }
     #layout({legend,theme}) {
-        return {paper_bgcolor:theme.background,plot_bgcolor:theme.background,font:{color:theme.text},showlegend:legend,
+        return {paper_bgcolor:theme.background,plot_bgcolor:theme.background,font:{color:theme.text,family:theme.fontFamily},showlegend:legend,
             margin:{l:70,r:70,t:40,b:75},legend:{orientation:'h',y:-0.18,x:0},autosize:true};
     }
     #axisColors(theme) { return {linecolor:theme.axis,tickcolor:theme.axis,gridcolor:theme.grid,zerolinecolor:theme.grid}; }

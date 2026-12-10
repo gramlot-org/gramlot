@@ -58,7 +58,9 @@ status is read on refresh; there is no polling or new lifecycle event API.
 Block ID: **GC-195-015**.
 
 The tool has its own private npm package and build. `@gramlot/gramlot` stays external
-in the browser bundle; the core runtime has no tool import or dependency. The npm package ships the
+in the browser bundle. The core runtime bundle does not contain the tool: `gramlot.dev.openInspector()`
+imports it at the first call (constitution 11.124). The build copies the built file to the resources of
+the Python package, and the Python server serves it. The npm package ships the
 optional `@gramlot/gramlot/tools/inspector` entry, built from the same source. Local
 setup refreshes the core's first-party dependencies without a lockfile. The tool's
 local development dependency is `file:../../js`; its peer contract is unconstrained.

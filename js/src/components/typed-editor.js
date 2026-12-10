@@ -161,10 +161,10 @@ export const dateEditor = Base => class extends Base {
             .date-entry #control{display:block;min-width:0;width:100%}
             .date-entry:has(.calendar-toggle:not([hidden])) #control{padding-right:calc(var(--gramlot-touch-target,1.6em) + .4em)}
             .calendar-toggle{position:absolute;right:0;top:0;bottom:0;width:var(--gramlot-touch-target,1.6em);min-width:0;min-height:0;font:inherit;font-size:var(--gramlot-field-font-size,1em);line-height:inherit;padding:0;border:0;border-radius:var(--gramlot-radius-sm,4px);background:transparent;color:inherit;cursor:pointer}
-            .calendar-toggle:disabled{cursor:default;opacity:.6}
+            .calendar-toggle:disabled{cursor:default;opacity:var(--md-sys-state-disabled-state-layer-opacity,.38)}
             .calendar-toggle svg{display:block;width:1.1em;height:1.1em;margin:auto;pointer-events:none}
             .calendar-popup{position:fixed;inset:auto;margin:0;padding:.5em;max-width:var(--gramlot-popup-available-width,100vw);max-height:var(--gramlot-popup-available-height,100vh);overflow:auto;
-                border:1px solid var(--gramlot-border-control,#aab4c4);border-radius:var(--gramlot-radius,5px);background:var(--gramlot-surface,Canvas);color:var(--gramlot-ink,CanvasText);box-shadow:var(--gramlot-shadow,0 3px 12px #0003);font:inherit}`;
+                border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,var(--md-sys-color-outline,ButtonBorder));border-radius:var(--gramlot-radius,var(--md-sys-shape-corner-small,8px));background:var(--gramlot-surface,Canvas);color:var(--gramlot-ink,CanvasText);box-shadow:var(--gramlot-shadow,var(--gramlot-sys-elevation-shadow-2,none));font:inherit}`;
         this.shadowRoot.append(style);
         // A tool button is a sibling of the input, not nested inside its label.
         const entry = doc.createElement('div'); entry.className = 'date-entry';

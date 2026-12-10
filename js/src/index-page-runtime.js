@@ -1,5 +1,6 @@
 /* @ts-self-types="./index-page-runtime.d.ts" */
 import {Bag} from '@genrojs/bag';
+import {stylingDefaults} from './styling.js';
 
 // Built-in texts by language of the page locale; English when the language has none.
 const TEXTS = {
@@ -99,13 +100,10 @@ export function mountIndexPage(renderer, root, onSelection = () => {}, prepareEn
             activate(entry);
             if (context.disposed || entries.get(url) !== entry) return;
             if (createEntry) await createEntry(entry);
-            else {
-                const selection = new Bag();
-                const selected = entry.node;
-                selection.setItem(selected.label, null, {...selected.attr});
-                const mounted = await renderer.binding.gramlot.src.remoteSource(entry.pane, 'index_panel', {selection});
-                if (!mounted) throw new Error('Panel loading was cancelled');
-            }
+            else builder.wrapSource(entry.pane).iframe({
+                src: url, title: baseTitle, width: '100%', height: '100%', border: 0,
+                copy_paths: '_gramlot.settings',
+            });
             if (context.disposed || entries.get(url) !== entry) return;
             read('opened').setItem(paneLabel, null, {url, path: entry.path, title: entry.title});
             prepareEntry(entry);
@@ -201,6 +199,25 @@ export class IndexLogic {
     indexMount(node) {
         mountIndexPage(this.page.src.renderer, node.parentNode);
     }
+    /** Center a mixer control or the visual editor's density preview. */
+    indexResetSlider(node) {
+        node.SET(node.getAttr('value'), (node.getAttr('min') + node.getAttr('max')) / 2);
+    }
+    indexResetWidgets(node) {
+        node.SET('.lbl_position', 'TL');
+        for (const key of ['variant','color','background','border','shadow','radius']) node.SET('.widgets.' + key, 'theme');
+    }
+    indexResetStyling(node) {
+        node.SET('.density', 0);
+        for (const [path, value] of Object.entries(stylingDefaults)) node.SET('.' + path, value);
+    }
+    indexDensityScale(node, {density}) {
+        for (const tick of node.parentNode.value.getNodes()) {
+            if (tick.nodeTag !== 'span') continue;
+            const selected = tick.getAttr('data_step') === density;
+            if (selected !== (tick.getAttr('class') === 'selected')) tick.setAttr({class:selected ? 'selected' : ''});
+        }
+    }
     /** The Navigation tool: open or close the navigation region. */
     indexToggleNavigation(node) {
         node.setRelativeData('.navigationOpen', !node.getRelativeData('.navigationOpen'));
@@ -212,6 +229,14 @@ export class IndexLogic {
     /** The `drawer` value of the navigation region for `open`. */
     indexNavigationDrawer({open}) {
         return open ? true : 'close';
+    }
+    /** The `hidden` value of the page of `index_url`: hidden while a page is open. */
+    indexHidden({active}) {
+        return active != null;
+    }
+    /** The `hidden` value of the tabs of a page with `index_url`: hidden while no page is open. */
+    indexTabsHidden({active}) {
+        return active == null;
     }
     /** Keep `navigationOpen` equal to the region state when the user closes or opens its drawer. */
     indexNavigationChange(node, {open}) {

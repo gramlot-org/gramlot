@@ -4,6 +4,7 @@
  *
  * @module
  */
+import {getUuid} from '@genrojs/toolbox';
 import {AssertionError} from 'node:assert';
 import {isDeepStrictEqual} from 'node:util';
 import {fromTytx, toTytx} from '@genrojs/tytx';
@@ -59,6 +60,8 @@ export async function checkProtocol(baseUrl, pagePath, {pageTtl = null} = {}) {
     expect('GC-230-115', typeof config.rpcUrl === 'string' && typeof config.closeUrl === 'string'
         && Array.isArray(config.capabilities),
         `bootstrap config ${JSON.stringify(config)} lacks rpcUrl, closeUrl or a capabilities array`);
+    expect('GC-230-010', typeof config.pageId === 'string' && /^Z[0-9A-Za-z]{21}$/.test(config.pageId),
+        'bootstrap pageId must be a 22-character Toolbox identifier');
     const syntax = config.nameSyntax;
     expect('GC-230-010', syntax?.kind === 'regex' && typeof syntax.pattern === 'string' && Number.isInteger(syntax.flags),
         `bootstrap config nameSyntax ${JSON.stringify(syntax)} is not {kind: 'regex', pattern, flags}`);
@@ -153,7 +156,7 @@ export async function checkProtocol(baseUrl, pagePath, {pageTtl = null} = {}) {
         response = await call(envelope('data', 'check_endpoint', {value: 'media-type'}), {contentType});
         expect('GC-230-120', response.status === 200 && response.received?.value === 'media-type',
             `rpc as ${contentType} answers ${response.status} ${response.body.slice(0, 200)}, not the endpoint value`);
-        response = await request('POST', config.closeUrl, {body: JSON.stringify({pageId: '0'.repeat(32)}), contentType});
+        response = await request('POST', config.closeUrl, {body: JSON.stringify({pageId: getUuid()}), contentType});
         expect('GC-230-125', response.status === 200 && isDeepStrictEqual(parse(response.body, JSON.parse), {ok: true}),
             `close as ${contentType} answers ${response.status} ${response.body.slice(0, 200)}, not 200 {"ok": true}`);
     }
@@ -163,7 +166,7 @@ export async function checkProtocol(baseUrl, pagePath, {pageTtl = null} = {}) {
     expect('GC-230-120', response.status === 200 && parse(response.body, fromTytx)?.value === 'bom',
         `rpc with a leading byte order mark answers ${response.status} ${response.body.slice(0, 200)}, not the endpoint value`);
     response = await request('POST', config.closeUrl, {body: Buffer.concat([BOM,
-        Buffer.from(JSON.stringify({pageId: '0'.repeat(32)}))])});
+        Buffer.from(JSON.stringify({pageId: getUuid()}))])});
     expect('GC-230-125', response.status === 200 && isDeepStrictEqual(parse(response.body, JSON.parse), {ok: true}),
         `close with a leading byte order mark answers ${response.status} ${response.body.slice(0, 200)}, not 200 {"ok": true}`);
     response = await request('POST', rpc, {body: '{'});
@@ -198,7 +201,7 @@ export async function checkProtocol(baseUrl, pagePath, {pageTtl = null} = {}) {
         `after a close without the cookies of the page, check_endpoint answers ${response.status} `
         + `${response.body.slice(0, 200)}: the close of another owner closed the page`);
 
-    await outcome('GC-230-025', envelope('source', 'main', {}, {pageId: '0'.repeat(32)}), 'page_expired',
+    await outcome('GC-230-025', envelope('source', 'main', {}, {pageId: getUuid()}), 'page_expired',
         'main of an unknown page');
     await outcome('GC-230-025', envelope('source', 'gramlot_conformance_missing'), 'not_found', 'an unknown fragment');
     await outcome('GC-230-025', envelope('data', 'gramlot_conformance_missing'), 'not_found', 'an unknown endpoint');

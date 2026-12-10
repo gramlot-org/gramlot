@@ -96,6 +96,22 @@ class DataElementSignatureTests(unittest.TestCase):
         self.assertEqual(builder.root.div().node_tag, "div")
         self.assertEqual(builder._get_schema_info("dataSetter")["_meta"], {"data_element": True})
 
+    def test_datasubscriber_names_a_destination_path_a_ext_path_and_the_page(self):
+        builder = GramlotBuilder()
+        pane = builder.root.div()
+        pane.dataSubscriber(".labels", "shared.labels", parent=True)
+        pane.dataSubscriber(".any", "shared.any", iframe="*")
+        pane.dataSubscriber(".one", "shared.one", pageId="p1")
+        nodes = from_tytx(to_tytx(builder.source)).nodes[0].value.nodes
+        self.assertEqual([{k: v for k, v in node.attr.items() if k != "_meta"} for node in nodes], [
+            {"destination_path": ".labels", "ext_path": "shared.labels", "parent": True},
+            {"destination_path": ".any", "ext_path": "shared.any", "iframe": "*"},
+            {"destination_path": ".one", "ext_path": "shared.one", "pageId": "p1"},
+        ])
+        self.assertEqual(builder._get_schema_info("dataSubscriber")["_meta"], {"data_element": True})
+        with self.assertRaisesRegex(ValueError, "missing required attributes"):
+            pane.dataSubscriber(".labels")
+
     def test_valid_datasetter_signatures(self):
         root = GramlotBuilder().root
         cases = [

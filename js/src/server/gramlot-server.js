@@ -1,4 +1,5 @@
 /* @ts-self-types="./gramlot-server.d.ts" */
+import {collectionGraph} from './collection-graph.js';
 import {standardCollections} from '../../dist/standard-collections.js';
 import {declaredCollections} from '../../dist/declared-collections.js';
 /**
@@ -6,8 +7,8 @@ import {declaredCollections} from '../../dist/declared-collections.js';
  *
  * @module
  */
-import {Bag} from '@genrojs/bag';
 import {Collection} from '@genrojs/builders';
+import {getUuid} from '@genrojs/toolbox';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {GramlotBuilder} from '../builder/gramlot-builder.js';
 import {NAME_SYNTAX} from '../builder/name-syntax.js';
@@ -35,6 +36,26 @@ const OUTCOME_CODES = new Map([[PageExpired, 'page_expired'], [SourceNotFound, '
     [EndpointNotFound, 'not_found'], [NotAuthenticated, 'not_authenticated'], [NotAuthorized, 'not_authorized']]);
 
 const isMapping = value => value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+
+/** Resolve the entire selection before any middleware runs. Never invoke getters or remote methods. */
+function wrappedMain(page, {wrapper, ...params}) {
+    if (typeof wrapper !== 'string' || !/^[a-z][a-z0-9]*(,[a-z][a-z0-9]*)*$/.test(wrapper)) {
+        throw new SourceNotFound('Invalid wrapper selection');
+    }
+    let build = root => page.main(root, params);
+    for (const name of wrapper.split(',').reverse()) {
+        const key = 'wrapper' + name[0].toUpperCase() + name.slice(1);
+        let proto = Object.getPrototypeOf(page);
+        while (proto && !Object.hasOwn(proto, key)) proto = Object.getPrototypeOf(proto);
+        const method = proto && Object.getOwnPropertyDescriptor(proto, key).value;
+        if (typeof method !== 'function' || method[SOURCE_METHOD] || method[ENDPOINT_METHOD] || method[UPLOAD_METHOD]) {
+            throw new SourceNotFound(`Unknown wrapper: ${name}`);
+        }
+        const next = build;
+        build = root => method.call(page, root, next);
+    }
+    return build;
+}
 
 /** Copy resolved grammar metadata, retaining its compiled validation functions.
  * Cardinality Maps and parent Sets remain local to each builder. */
@@ -117,6 +138,8 @@ const prefixed = (prefix, url) => url.startsWith('/') && !url.startsWith('//') ?
  */
 export class GramlotServer {
     get markdownUrl() { return this.runtimeUrl.replace(/[^/]+$/, 'gramlot-markdown.js'); }
+    /** The URL of the optional inspector, beside the runtime: `gramlot.dev.openInspector` loads it. */
+    get inspectorUrl() { return this.runtimeUrl.replace(/[^/]+$/, 'gramlot-tools-inspector.js'); }
 
     constructor({runtimeUrl = '/assets/gramlot.js', rpcUrl = '/gramlot/rpc', closeUrl = '/gramlot/close', uploadUrl = null,
                  rootId = 'gramlot-root', pageTtl = 1800, maxPages = 1000, collections = [], uploadsEnabled = false,
@@ -140,7 +163,13 @@ export class GramlotServer {
         this.collections = this.collectionGraph([...standardCollections, ...collections]);
         this.preparedGrammars = new WeakMap();
         this.environmentPages = new WeakMap();
+        this.application = null;
     }
+
+    /** The object that gives the pages the API of the application (`storage`), or null. The adapter sets it.
+     * The server keeps a weak reference to it: the server does not keep its application alive. */
+    get application() { return this._application === null ? null : this._application.deref() ?? null; }
+    set application(value) { this._application = value === null ? null : new WeakRef(value); }
 
     /** The origins the pages load third-party libraries from: the CDN origin with `'cdn'`, else none. */
     get libraryOrigins() {
@@ -198,26 +227,8 @@ export class GramlotServer {
         return this.environmentPages.get(PageClass);
     }
 
-    /** Resolve named dependencies among prepared records; reject ambiguous identities. */
     collectionGraph(collections) {
-        const byName = new Map(), visiting = new Set(), done = new Set(), ordered = [];
-        for (const collection of collections) {
-            if (typeof collection?.name !== 'string' || !collection.name || !Array.isArray(collection.dependencies)) throw new TypeError('Expected prepared collection descriptors');
-            const previous = byName.get(collection.name);
-            if (previous && previous !== collection && JSON.stringify(previous) !== JSON.stringify(collection)) throw new Error(`Conflicting collection identity: ${collection.name}`);
-            byName.set(collection.name, collection);
-        }
-        const visit = name => {
-            if (done.has(name)) return;
-            if (visiting.has(name)) throw new Error(`Collection dependency cycle: ${name}`);
-            const collection = byName.get(name);
-            if (!collection) throw new Error(`Missing collection dependency: ${name}`);
-            visiting.add(name);
-            for (const dependency of collection.dependencies) visit(dependency);
-            visiting.delete(name); done.add(name); ordered.push(collection);
-        };
-        for (const name of byName.keys()) visit(name);
-        return ordered;
+        return collectionGraph(collections);
     }
 
     /** Retain compilation only; every builder keeps independent schema, Source and Data. */
@@ -243,12 +254,34 @@ export class GramlotServer {
     /** {css: [url], js: [{url, group}]} in load order and without mount prefix, or PageNotFound. */
     async resolveResources(path, PageClass) { throw new PageNotFound(`Page resources not found: ${path}`); }
 
-    /** Optional initial Data Bag for this page path; no companion in the neutral server. */
-    async resolveData(path) { return null; }
-
     resolvePageStore(PageClass, path) { return PageStore; }
 
     createPageStore(StoreClass, {pageId, owner}) { return new StoreClass(); }
+
+    #pageForCall(pageId, record, owner, identity) {
+        const page = new record.PageClass();
+        page.application = this.application;
+        page.pageId = pageId;
+        if (record.store instanceof ChatPageStore) page.chat_files = record.store.attachments;
+        Object.defineProperty(page, 'requestIdentity', {value:identity, writable:false});
+        // A fresh Page is the reentrancy key for this invocation, never an entire session.
+        page._pageStoreAccess = (target = pageId, path, callback) => {
+            this.prune();
+            const destination = this.pages.get(target);
+            if (!destination || destination.owner !== owner || (owner == null && target !== pageId)) {
+                throw new PageExpired('Unknown, expired or unowned page');
+            }
+            destination.expires = this.#expiry();
+            if (!destination.store) {
+                // A page without a recipe or a WebSocket acquires its first store on demand.
+                const store = this.createPageStore(PageStore, {pageId:target, owner});
+                store.start();
+                destination.store = store;
+            }
+            return destination.store.access(page, path, callback);
+        };
+        return page;
+    }
 
     /** Resolve and renew the store only within its page owner's session. */
     pageStore(pageId, {owner} = {}) {
@@ -440,7 +473,7 @@ export class GramlotServer {
         if (this.serverAdapter !== null) resources.serverAdapter = this.serverAdapter;
         this.prune();
         if (this.pages.size >= this.maxPages) throw new ServerCapacity('Page registry capacity reached');
-        const pageId = crypto.randomUUID().replaceAll('-', '');
+        const pageId = getUuid();
         const record = {PageClass, path, owner, expires:this.#expiry()};
         this.pages.set(pageId, record);
         try {
@@ -462,7 +495,6 @@ export class GramlotServer {
             }
         } catch (error) { this.closePage(pageId, {owner}); throw error; }
         return {pageId, title: PageClass.title, resources, nameSyntax: this.nameSyntax.toJSON(),
-            ...(PageClass.devices.length ? {devices: [...PageClass.devices]} : {}),
             ...(PageClass.locale == null ? {} : {locale: PageClass.locale}),
             ...(PageClass.timeZone == null ? {} : {timeZone: PageClass.timeZone})};
     }
@@ -471,7 +503,7 @@ export class GramlotServer {
      * by the adapter, added once to the root-relative bootstrap URLs. */
     async openPage(path, {owner = null, prefix = '', websocketUrl = this.websocketUrl} = {}) {
         if (typeof prefix !== 'string') throw new TypeError('Mount prefix must be a string');
-        const {pageId, title, resources, nameSyntax, locale, timeZone, devices} = await this.registerPage(path, {owner, prefix, websocketUrl});
+        const {pageId, title, resources, nameSyntax, locale, timeZone} = await this.registerPage(path, {owner, prefix, websocketUrl});
         try {
             const nonce = createNonce();
             // The CSS links and the JS modules reach the page through PageBootstrap (§4.12, D9).
@@ -480,7 +512,6 @@ export class GramlotServer {
                     rootId: this.rootId, capabilities: this.capabilities, nameSyntax,
                     ...(websocketUrl !== null ? {websocketUrl:prefixed(prefix, websocketUrl)} : {}),
                     ...(this.uploadUrl !== null ? {uploadUrl:prefixed(prefix,this.uploadUrl)} : {}),
-                    ...(devices === undefined ? {} : {devices}),
                     ...(locale === undefined ? {} : {locale}), ...(timeZone === undefined ? {} : {timeZone})},
                 resources: {...(resources.collections ? {collections: resources.collections.map(record => ({...record,url:prefixed(prefix,record.url)}))} : {}),
                     css: resources.css.map(url => prefixed(prefix, url)),
@@ -503,6 +534,7 @@ export class GramlotServer {
                 '@gramlot/gramlot': prefixed(prefix, this.runtimeUrl),
                 '@gramlot/gramlot/components':prefixed(prefix,this.runtimeUrl),
                 '@gramlot/gramlot/markdown':prefixed(prefix,this.markdownUrl),
+                '@gramlot/gramlot/tools/inspector':prefixed(prefix,this.inspectorUrl),
                 ...Object.fromEntries((resources.collections ?? []).map(({name,url})=>[`@gramlot/collections/${encodeURIComponent(name)}`,prefixed(prefix,url)])),
                 // A page module imports a declared core collection for gramlots.
                 ...Object.fromEntries((resources.collections ?? []).filter(({name})=>declared.has(name))
@@ -544,13 +576,6 @@ export class GramlotServer {
         const response = {id: request.id, contentType: request.contentType};
         try {
             response.value = (await this.#run(request, owner, identity, response)) ?? null;
-            if (request.contentType === 'source' && request.name === 'main') {
-                const data = await this.resolveData(this.pages.get(request.pageId).path);
-                if (data !== null) {
-                    if (!(data instanceof Bag)) throw new TypeError('Initial page data must be a Bag');
-                    response.data = data;
-                }
-            }
             return toTytx(response);
         } catch (error) {
             delete response.value;
@@ -564,8 +589,8 @@ export class GramlotServer {
     }
 
     /**
-     * Run the fragment or endpoint of a checked request: the value of the response. `name` is `main`, a
-     * method of the page or a path `a.b.c.method` read from the page (`resolveDeclared`) that `nameSyntax`
+     * Run the fragment or endpoint of a checked request: the value of the response. `name` is `main` with optional middleware,
+     * a method of the page or a path `a.b.c.method` read from the page (`resolveDeclared`) that `nameSyntax`
      * matches; the `auth` of the method's marker is its only authorization. A call that names a page of its
      * owner that has not expired renews the page, whatever the outcome of the method; any other call renews
      * nothing (GC-230 §010).
@@ -575,10 +600,7 @@ export class GramlotServer {
         const record = this.pages.get(pageId);
         if (!record || record.owner !== owner) throw new PageExpired('Unknown, expired or unowned page');
         record.expires = this.#expiry();
-        const page = new record.PageClass();
-        page.pageId = pageId;
-        if (record.store instanceof ChatPageStore) page.chat_files = record.store.attachments;
-        Object.defineProperty(page, 'requestIdentity', {value:identity, writable:false});
+        const page = this.#pageForCall(pageId, record, owner, identity);
         if (contentType === 'upload') return this.#uploadControl(page, pageId, owner, identity, name, params);
         const source = contentType === 'source';
         let instance = page;
@@ -602,13 +624,15 @@ export class GramlotServer {
         if (!source) return callable.call(instance, params);
         const {_inheritedAttributes: inherited, ...sourceParams} = params;
         const builder = new record.PageClass.sourceBuilder(name,
-            {auth: elementRule => this.#authOutcome(elementRule, owner, identity), nameSyntax: this.nameSyntax});
+            {page, auth: elementRule => this.#authOutcome(elementRule, owner, identity), nameSyntax: this.nameSyntax});
         // remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
         // node of the fragment inherits them, as the root_wrapper of legacy makeRoot.
         if (inherited !== undefined) builder.source.parentNode.setAttr(inherited, false);
         this.loadCollections(builder, this.pageCollections(record.PageClass));
-        const result = await callable.call(instance, builder.root, sourceParams);
-        if (result !== undefined && result !== null) throw new TypeError('Source methods populate root and return no value');
+        const value = name === 'main' && Object.hasOwn(sourceParams, 'wrapper')
+            ? await wrappedMain(page, sourceParams)(builder.root)
+            : await callable.call(instance, builder.root, sourceParams);
+        if (value !== undefined && value !== null) throw new TypeError('Source methods populate root and return no value');
         const icons = page._icons.definitions();
         if (Object.keys(icons).length) response.icons = icons;
         return builder.toTytx();
@@ -668,10 +692,7 @@ export class GramlotServer {
         if (!this.uploads) throw new EndpointNotFound('Upload is unavailable');
         const record = this.pages.get(pageId);
         if (!record || record.owner !== owner) throw new PageExpired('Unknown, expired or unowned page');
-        const page = new record.PageClass();
-        page.pageId = pageId;
-        if (record.store instanceof ChatPageStore) page.chat_files = record.store.attachments;
-        Object.defineProperty(page, 'requestIdentity', {value:identity, writable:false});
+        const page = this.#pageForCall(pageId, record, owner, identity);
         const upload = this.uploads.record(transferId, pageId, owner);
         this.#uploadOperation(page, upload.operation, owner, identity);
         const transfer = this.uploads.admit(transferId, pageId, owner, authorization);

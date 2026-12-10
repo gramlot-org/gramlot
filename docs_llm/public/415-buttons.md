@@ -90,6 +90,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-415-shared-state), [
 | Parameters | Contract |
 | --- | --- |
 | `action` | `{"dtype":"T","nullable":true}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["standard","primary","secondary","quiet"],"nullable":true}` |
 
 Child grammar: `*`; parent grammar: `None`.
 
@@ -120,6 +121,7 @@ Shared contracts: [Values and bindings](#gc-415-shared-value), [Disabled, readon
 | Parameters | Contract |
 | --- | --- |
 | `action` | `{"dtype":"T","nullable":true}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["standard","primary","secondary","quiet"],"nullable":true}` |
 
 Child grammar: `*`; parent grammar: `None`.
 
@@ -151,6 +153,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-415-shared-state), [
 | --- | --- |
 | `action` | `{"dtype":"T","nullable":true}` |
 | `persist` | `{"default":false,"dtype":"B"}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["standard","primary","secondary","quiet"],"nullable":true}` |
 
 Child grammar: `*`; parent grammar: `None`.
 

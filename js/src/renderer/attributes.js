@@ -96,6 +96,36 @@ function isJavascriptUrl(value) {
     return typeof value === 'string' && /^javascript:/i.test(value.replace(/[\t\n\r]/g, '').replace(/^[\u0000-\u0020]+/, ''));
 }
 
+/** Compose the iframe URL from resolved attributes on every projection. Keep the authored URL intact. */
+export function withFrameQuery(attrs) {
+    const result = {...attrs};
+    delete result.lazy;
+    delete result.onStarted;
+    const params = new Map();
+    for (const [key, value] of Object.entries(attrs)) {
+        if (!key.startsWith('src_') || key === 'src_') continue;
+        delete result[key];
+        if (value != null && value !== '') params.set(key.slice(4), value);
+    }
+    if (!result.src || !params.size) return result;
+
+    // Preserve relative paths, fragments and the original encoding of unrelated query fields.
+    const hash = result.src.indexOf('#');
+    const path = hash < 0 ? result.src : result.src.slice(0, hash);
+    const fragment = hash < 0 ? '' : result.src.slice(hash);
+    const mark = path.indexOf('?');
+    const base = mark < 0 ? path : path.slice(0, mark);
+    const fields = mark < 0 ? [] : path.slice(mark + 1).split('&').filter(field =>
+        field && !params.has(new URLSearchParams(field).keys().next().value));
+    for (const [name, value] of params) {
+        // The wrapper list is also a navigation key. Keep its separator literal.
+        const encoded = encodeURIComponent(value);
+        fields.push(encodeURIComponent(name) + '=' + (name === 'wrapper' ? encoded.replaceAll('%2C', ',') : encoded));
+    }
+    result.src = base + '?' + fields.join('&') + fragment;
+    return result;
+}
+
 /**
  * `attrs` of an `iframe` whose `srcdoc` comes from Data, with an empty `sandbox` first: the browser shows
  * the HTML of a datum and runs nothing of it. `srcdoc` comes from Data when it is a `^`/`=` pointer, a `==`
@@ -105,7 +135,7 @@ function isJavascriptUrl(value) {
  * without the dialect `prefixes` (`html_`); `sandbox` takes the prefix of `srcdoc`.
  */
 export function withDataSrcdocSandbox(node, attrs, prefixes = []) {
-    if (node.nodeTag !== 'iframe') return attrs;
+    if (!['iframe', 'html_iframe'].includes(node.nodeTag)) return attrs;
     const bare = name => {
         const prefix = prefixes.find(candidate => name.startsWith(candidate)) ?? '';
         return [prefix, name.slice(prefix.length).toLowerCase()];

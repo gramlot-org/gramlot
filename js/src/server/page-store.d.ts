@@ -10,12 +10,12 @@ export class PageStore {
     close(): void;
     sourceBuilder(): GramlotBuilder;
     sharedStore<T extends PageStore>(key: string[], factory: () => T): T;
-    bindPath(path: string, target: PageStore, targetPath: string, options: {authorize: () => boolean; writable?: boolean}): string;
+    bindPath(path: string, target: PageStore, targetPath: string, options: {authorize: () => boolean; writable?: boolean}): string | Promise<string>;
     isPathBound(path: string): boolean;
-    unbindPath(path: string): void;
+    unbindPath(path: string): void | Promise<void>;
     unbindPaths(): void;
-    subscribe(binderId: string, path: string, send: (wire: string) => void): void;
-    unsubscribe(binderId: string): void;
-    change(binderId: string, message: {path: string; evt: string; value?: unknown; attr?: Record<string, unknown>; index?: number | null; fired?: boolean}): void;
-    publish(topic: string, payload?: Record<string, unknown>, options?: {metadata?: Record<string, unknown>; pageId?: string}): void;
+    subscribe(binderId: string, path: string, send: (wire: string) => void): void | Promise<void>;
+    unsubscribe(binderId: string): void | Promise<void>;
+    change(binderId: string, message: {path: string; evt: string; value?: unknown; attr?: Record<string, unknown>; index?: number | null; fired?: boolean}): void | Promise<void>;
+    publish(topic: string, payload?: Record<string, unknown>, options?: {metadata?: Record<string, unknown>; pageId?: string}): void | Promise<void>;
 }

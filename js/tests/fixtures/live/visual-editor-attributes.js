@@ -5,8 +5,9 @@ import inputs from '../../../src/components/inputs.js';
 import layout from '../../../src/components/layout.js';
 import tree from '../../../src/components/tree.js';
 import uploads from '../../../src/components/uploads.js';
+import catalog from '../../../src/components/catalog.js';
 
-const collections = [inputs, layout, tree, uploads];
+const collections = [inputs, layout, tree, catalog, uploads];
 const app = new Gramlot({document, transport:false, collections});
 app.src.logicRegistry.register(VisualEditorLogic, {group:null, resource:'visual-editor-attributes'});
 const builder = new GramlotBuilder(null, {collections});

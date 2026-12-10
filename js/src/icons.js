@@ -42,6 +42,7 @@ export function renderIcon(element, target, value) {
     target.setAttribute('iconslot', '');
     target.setAttribute('aria-hidden', 'true');
     const asset = iconSource(element, value);
+    target.classList.toggle('standard-icon', Object.hasOwn(standardIcons, value));
     for (const name of ['size','color','opacity','original']) target.style.removeProperty(`--gramlot-icon-${name}`);
     Object.assign(target.style, {position:'relative', display:'inline-block', flex:'none', verticalAlign:'middle',
         width:'var(--gramlot-icon-size,var(--gramlot-toolbar-icon-size,1em))',
@@ -56,7 +57,10 @@ export function renderIcon(element, target, value) {
         target.replaceChildren(image, tint);
     }
     if (image.getAttribute('src') !== asset) image.setAttribute('src', asset);
-    target.style.setProperty('--gramlot-icon-image', 'url(' + JSON.stringify(asset) + ')');
+    const slot = Object.hasOwn(standardIcons, value) ? '--gramlot-comp-icon-image-' + value : null;
+    const url = 'url(' + JSON.stringify(asset) + ')';
+    image.style.content = slot ? 'var(' + slot + ', normal)' : '';
+    target.style.setProperty('--gramlot-icon-image', slot ? 'var(' + slot + ', ' + url + ')' : url);
 }
 
 /** Read resolved attributes, so normal Source bindings also drive icon presentation. */

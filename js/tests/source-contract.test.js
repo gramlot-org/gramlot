@@ -48,7 +48,7 @@ test('Python authoring -> TYTX -> first subscriber insert; roots precede main', 
     assert.equal(inserts, 1);
     assert.equal(document.getElementById('panel').textContent, 'homerbart');
     assert.equal(document.getElementById('name').value, 'marge');
-    assert.equal(app.dom.reference(fixture.reference), document.getElementById('panel'));
+    assert.equal(app.dom.getDomNode(app.dom.reference(fixture.reference)), document.getElementById('panel'));
     app.dispose();
     assert.throws(() => app.dom.reference(fixture.reference), /not mounted/);
 });
@@ -165,11 +165,12 @@ test('native property setters, escaped text, combined updates, isolation and inv
 test('reference identity survives replacement and is invalidated on deletion', () => {
     const {source, author, builder} = setup();
     const node = add(author, source, 'one', 'div', 'one', {__ref: 'id'});
-    const ref = {$gramlotRef: 'id', kind: 'dom'};
-    const element = builder.references.resolve(ref);
+    const ref = {$gramlotRef: 'id', kind: 'node'};
+    const element = builder.getDomNode(builder.references.resolve(ref));
     node.setValue(block(author));
-    assert.notEqual(builder.references.resolve(ref), element);
-    assert.equal(builder.references.resolve({...ref, kind: 'node'}), node);
+    assert.notEqual(builder.getDomNode(builder.references.resolve(ref)), element);
+    assert.equal(builder.references.resolve(ref), node);
+    assert.throws(() => builder.references.resolve({...ref, kind: 'dom'}), /Expected a node reference/);
     assert.throws(() => add(author, source, 'two', 'span', 'two', {__ref: 'id'}), /Duplicate/);
     source.popNode('two');
     source.popNode('one');

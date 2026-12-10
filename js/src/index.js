@@ -12,6 +12,7 @@ export {SourceHandler} from './handlers/source-handler.js';
 export {RpcHandler} from './handlers/rpc-handler.js';
 export {DomHandler} from './handlers/dom-handler.js';
 export {UtilitiesHandler} from './handlers/utilities-handler.js';
+export {DevHandler} from './handlers/dev-handler.js';
 export {PageBootstrap} from './bootstrap.js';
 // A page module served for its Logic imports @gramlot/gramlot/page; the bootstrap import map points it here.
 export {Exposed, Page, FramePage, codeMirrorWithOptions} from './server/page.js';
@@ -22,6 +23,8 @@ export {GramlotSvgRenderer} from './renderer/gramlot-svg-renderer.js';
 export {Bag, BagNode} from '@genrojs/bag';
 export {default as createDOMPurify} from 'dompurify';
 export {loadMarkdown} from './markdown-loader.js';
+export {renderMarkdownHtml} from './markdown-fragment.js';
+export {withFrameQuery} from './renderer/attributes.js';
 // createDecimal and Bag are the typed literals of a page module, as in server/page.js: the import map of the browser
 // resolves @gramlot/gramlot/page to this entry only.
 export {createDecimal, toTytx, fromTytx, fromTytxIter} from '@genrojs/tytx';
@@ -32,10 +35,11 @@ export {RpcError} from './handlers/rpc-handler.js';
 export {InOut} from './inout.js';
 
 export {IndexPage} from './server/index-page.js';
+export {MultiFramePage} from './server/multi-frame-page.js';
 export {IndexLogic, mountIndexPage} from './index-page-runtime.js';
 export {NavigationResolver} from './navigation-resolver.js';
 
-export {parseDateExpression} from '@genrojs/toolbox';
+export {getUuid, parseDateExpression} from '@genrojs/toolbox';
 export {objectExtract} from './object-extract.js';
 
 export {fileSystemTree, FileSystemLogic, FileSystemController, DirectoryResolver} from "./filesystem.js";

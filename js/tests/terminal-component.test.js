@@ -115,3 +115,22 @@ test('removing the terminal closes its socket and marks the Data disconnected', 
     assert.equal(app.data.getItem('state.connected'), false);
     app.dispose();
 });
+
+test('changing page colors refreshes the terminal in place without restarting its session', async () => {
+    const {app, host} = fixture();
+    try {
+        await host.ready;
+        const socket = sockets[0];
+        socket.open();
+        const viewport = host.shadowRoot.querySelector('.xterm-scrollable-element');
+        host.style.setProperty('--gramlot-surface', '#162350');
+        window.document.dispatchEvent(new window.Event('index:theme-applied'));
+        await settle();
+        assert.equal(viewport.style.backgroundColor, 'rgb(22, 35, 80)');
+        host.style.setProperty('--gramlot-surface', '#fdf9fc');
+        await settle();
+        assert.equal(viewport.style.backgroundColor, 'rgb(253, 249, 252)');
+        assert.equal(sockets.length, 1);
+        assert.equal(socket.readyState, 1);
+    } finally {app.dispose();}
+});

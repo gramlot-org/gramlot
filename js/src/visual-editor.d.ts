@@ -49,9 +49,7 @@ export class VisualEditorLogic {
     closeCode(node:SourceBagNode, ...args:unknown[]):unknown;
     closeClipboard(node:SourceBagNode, ...args:unknown[]):unknown;
     closeInsertion(node:SourceBagNode, ...args:unknown[]):unknown;
-    clearSearch(node:SourceBagNode, ...args:unknown[]):unknown;
     isFalse(args:{value:unknown}):boolean;
-    isEmptyText(args:{value:unknown}):boolean;
     codeSaveDisabled(args:{writable:unknown,busy:unknown,content:unknown,saved:unknown}):boolean;
     openCatalogue(node:SourceBagNode, ...args:unknown[]):unknown;
     openProperties(node:SourceBagNode, ...args:unknown[]):unknown;
@@ -59,7 +57,7 @@ export class VisualEditorLogic {
     dropNode(node:SourceBagNode, ...args:unknown[]):unknown;
     insertWidget(node:SourceBagNode, ...args:unknown[]):unknown;
     initializeEditor(node:SourceBagNode, ...args:unknown[]):unknown;
-    prepareWidget(node:SourceBagNode, ...args:unknown[]):unknown;
+    endSourceDrag(node:SourceBagNode, ...args:unknown[]):unknown;
     prepareSource(node:SourceBagNode, ...args:unknown[]):unknown;
     applyDrop(node:SourceBagNode, ...args:unknown[]):unknown;
     showProperties(node:SourceBagNode, ...args:unknown[]):unknown;

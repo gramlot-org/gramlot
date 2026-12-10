@@ -11,7 +11,7 @@ export class InspectorStyles {
         const names = new Set();
         for (let index = 0; index < computed.length; index++) {
             const name = computed.item(index);
-            if (name.startsWith('--gramlot-')) names.add(name);
+            if (/^(?:--gramlot-|--md-(?:sys|comp)-)/.test(name)) names.add(name);
         }
         // Keep edited variables resettable even when their value is invalid at computed time.
         for (let index = 0; index < (this.#rule?.style.length ?? 0); index++) names.add(this.#rule.style.item(index));
@@ -21,7 +21,7 @@ export class InspectorStyles {
 
     set(name, value) {
         if (typeof name !== 'string' || !this.snapshot().some(row => row.name === name)) {
-            throw new Error('Choose an existing --gramlot-* variable on the document root');
+            throw new Error('Choose an existing Gramlot or Material variable on the document root');
         }
         if (typeof value !== 'string' || !value.trim() || !this.#document.defaultView.CSS.supports(name, value)) {
             throw new Error('Enter a valid CSS variable value');
@@ -43,7 +43,7 @@ export class InspectorStyles {
     }
 
     reset(name) {
-        if (typeof name !== 'string' || !name.startsWith('--gramlot-')) throw new Error('Invalid CSS variable name');
+        if (typeof name !== 'string' || !/^(?:--gramlot-|--md-(?:sys|comp)-)/.test(name)) throw new Error('Invalid CSS variable name');
         this.#rule?.style.removeProperty(name);
         if (this.#rule?.style.length === 0) this.dispose();
     }

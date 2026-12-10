@@ -16,15 +16,10 @@ class Page(BasePage):
 
 
 class PoolServer(GramlotFileServer):
-    """Run store code as an adapter does: on a thread pool, one function at a time."""
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.store_lock = asyncio.Lock()
+    """Run store code on worker threads. Each store owns its lock."""
 
     async def _invoke_store(self, function, *args, **kwargs):
-        async with self.store_lock:
-            return await asyncio.to_thread(function, *args, **kwargs)
+        return await asyncio.to_thread(function, *args, **kwargs)
 
 
 class OnStartupTests(unittest.IsolatedAsyncioTestCase):

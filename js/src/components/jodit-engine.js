@@ -19,9 +19,9 @@ import css from 'jodit/es2021/jodit.min.css';
 import {randomId} from '../random-id.js';
 import {prepareHtmlDocument} from './html-document.js';
 
-const theme=`.jodit-container,.jodit-popup,.jodit-dialog{--jd-color-background-default:var(--gramlot-surface,white);--jd-color-panel:var(--gramlot-surface-subtle,#eee);--jd-color-text-icons:var(--gramlot-ink,#222);--jd-color-separator:var(--gramlot-border-control,#aaa);--jd-color-button-background-hover:var(--gramlot-selected,#ddd);--jd-color-background-active:var(--gramlot-selected,#ddd);--jd-color-background-gray:var(--gramlot-surface-subtle,#eee);--jd-color-background-light-gray:var(--gramlot-surface-subtle,#eee);--jd-color-background-button-hover:var(--gramlot-selected,#ddd);--jd-color-border:var(--gramlot-border-control,#aaa);--jd-color-text:var(--gramlot-ink,#222);--jd-color-icon:var(--gramlot-ink,#222);--jd-border-radius-default:var(--gramlot-radius-sm,4px)}
+const theme=`.jodit-container,.jodit-popup,.jodit-dialog{--jd-color-background-default:var(--gramlot-surface,white);--jd-color-panel:var(--gramlot-surface-subtle,#eee);--jd-color-text-icons:var(--gramlot-ink,#222);--jd-color-separator:var(--gramlot-border-control,#aaa);--jd-color-button-background-hover:color-mix(in srgb,var(--gramlot-ink,CanvasText) calc(100% * var(--md-sys-state-hover-state-layer-opacity,.08)),var(--gramlot-surface,Canvas));--jd-color-background-active:var(--md-sys-color-secondary-container,Highlight);--jd-color-background-gray:var(--gramlot-surface-subtle,#eee);--jd-color-background-light-gray:var(--gramlot-surface-subtle,#eee);--jd-color-background-button-hover:var(--jd-color-button-background-hover);--jd-color-border:var(--gramlot-border-control,#aaa);--jd-color-text:var(--gramlot-ink,#222);--jd-color-icon:var(--gramlot-ink,#222);--jd-border-radius-default:var(--gramlot-radius-sm,4px)}
 .jodit-popup .jodit-ui-input{--jd-color-white:var(--gramlot-field-background,Field);color:var(--gramlot-ink,FieldText)}
-.jodit-toolbar-button__button:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight)}`;
+.jodit-toolbar-button__button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,0px)}`;
 const styles=new WeakSet();
 // Prefix of the inert history marker that starts each projected document (prepare in createHtmlEditor).
 const MARKER_PREFIX='gramlot-document-';
@@ -42,10 +42,9 @@ Jodit.plugins.add('gramlotPlaceholder',GramlotPlaceholder);
 export function createHtmlEditor(host) {
     const document=host.ownerDocument, window=document.defaultView;
     if (!styles.has(host.shadowRoot)) {
-        const style=document.createElement('style');style.textContent=css+'\n'+theme;host.shadowRoot.append(style);styles.add(host.shadowRoot);
-    }
-    if (!styles.has(document)) {
-        const style=document.createElement('style');style.textContent=css+'\n'+theme;document.head.append(style);styles.add(document);
+        // Jodit declares its --jd-* variables on :root. In a shadow root, :root selects no element; :host selects the host.
+        // Remove this change when Jodit declares them on :host too (xdan/jodit#1883).
+        const style=document.createElement('style');style.textContent=css.replaceAll(':root{',':host{')+'\n'+theme;host.shadowRoot.append(style);styles.add(host.shadowRoot);
     }
     const status=document.createElement('div');status.className='html-editor-status';status.setAttribute('role','status');
     const textarea=document.createElement('textarea');textarea.setAttribute('aria-label','HTML content');
@@ -69,6 +68,10 @@ export function createHtmlEditor(host) {
     const locked=()=>Boolean(host.parameters.readonly||host.parameters.disabled);
     const editor=Jodit.make(textarea,{
         globalFullSize:false,height:'100%',minHeight:200,readonly:locked(),
+        // Jodit puts its popups, tooltips and dialogs in this shadow root (getContainer and getPopupViewRoot).
+        // The editor CSS of the shadow root styles them, and the component writes nothing in the document.
+        // The shadowRoot option is not used: select-cells then reads the canvas coordinates in the host document (xdan/jodit#1884).
+        popupRoot:host.shadowRoot,
         // The iframe isolates document styles. Jodit's sanitizer hook cleans assigned
         // HTML; the codec rejects active rich edits and the canvas CSP blocks scripts.
         iframe:true,iframeStyle:'body{font-family:system-ui;padding:16px;background:white;color:#222}',

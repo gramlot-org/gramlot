@@ -219,6 +219,17 @@
             "default": null
           },
           {
+            "name": "hierarchical",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "checkedField",
             "kind": "keyword_only",
             "role": "attribute",

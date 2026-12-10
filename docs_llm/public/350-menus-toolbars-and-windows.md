@@ -25,6 +25,10 @@ of a menu.
 | Vertical toolbar | `frame.left.menu(presentation="bar", orientation="vertical")` | First level is a vertical rail |
 | Classic named menu bar | Add captioned menulines, each with `.menu()` | File, Edit, View open their hierarchies |
 
+Press Tab or Shift+Tab to reach a bar. Use the arrow keys to move between
+commands and Enter to activate one. Escape closes an open menu and returns
+focus to its trigger. Selection remains visible when the focus moves away.
+
 The opening modifiers are separate from the activation modifiers carried in a
 command message. The same command definition can appear in several presentations;
 each occurrence has its own Source node and sender identity.
@@ -100,7 +104,7 @@ class Page(GramlotPage):
         view.menuline("documents:toggleDetails", checked="^.details")
 ```
 
-Place the handlers in the page's JavaScript Logic module, for example `editor_aux.js`:
+Place the handlers in the JavaScript Logic module of the page. For a Python page `editor.py`, this module is `editor.js` beside it:
 
 ```javascript
 export class Logic {
@@ -139,6 +143,40 @@ belong to the live frame.
 
 <a id="gc-350-025"></a>
 ## 025 · Groups, spacers and ordered overflow
+
+Use `slots` to compose a menu from methods of the current Page. Each method
+adds children directly to the menu. A subclass can override a method or use
+one inherited from its base page. This example uses the previously registered
+`documents` commands.
+
+```python
+from gramlot import Page as BasePage
+
+
+class Page(BasePage):
+    def main(self, root):
+        root.menu(presentation="bar", slots="save,10,|,*,details", save_mode="draft")
+
+    def slot_save(self, bar, mode):
+        bar.menuline("documents:save", parameters={"mode": mode})
+
+    def slot_details(self, bar):
+        bar.menuline("documents:toggleDetails")
+```
+
+The Builder calls `slot_save(bar, mode="draft")`, inserts a 10-pixel gap,
+a divider and a flexible spacer, then calls `slot_details(bar)`. An attribute
+`<slot>_<parameter>` of the menu gives the keyword `<parameter>` to the slot
+`<slot>`. The Builder removes these attributes from the menu before it adds
+the menu to the Source. An attribute without a slot of that name stays a menu
+attribute. JavaScript uses the same names and order with `root.menu({presentation:
+'bar', slots: 'save,10,|,*,details', save_mode: 'draft'})`. It calls
+`slot_save(bar, {mode: 'draft'})` and `slot_details(bar, {})`.
+A slot name has only letters and digits, and starts with a letter. It cannot contain `@` or `_`.
+A named slot requires a Page and its matching method. A missing method
+raises an error during authoring. Only the resulting children travel in Source.
+
+For direct composition, add the same kinds of children to the returned menu.
 
 ```python
 bar = frame.top.menu(presentation="bar", icon_size=24, labelPosition="tooltip")
@@ -229,6 +267,38 @@ region sizes, clipping, nested layouts, drawer labels and pointer/keyboard use.
 The [parameter reference](345-widget-reference.md#gc-345-framepane) lists the
 actual frame declaration and inherited parent contract.
 
+### Declare the MultiFramePage icon bar
+
+To place the built-in settings button at the bottom of the vertical bar,
+declare the [menu slots](#gc-350-025) on the page class.
+
+```python
+from gramlot import MultiFramePage
+
+
+class Page(MultiFramePage):
+    menubar = "*,settings"
+```
+
+Add a frame by defining a slot that calls `openframe`. The first frame
+opens at startup. The `settings` slot calls the inherited `opensettings`.
+
+```python
+from gramlot import MultiFramePage
+
+
+class Page(MultiFramePage):
+    menubar = "home,*,settings"
+
+    def slot_home(self, bar):
+        self.openframe(bar, caption="Home", icon="home", url="/home/")
+```
+
+JavaScript uses `static menubar = 'home,*,settings'` and an instance method
+`slot_home(bar)`. For a bar built entirely in code, define the instance
+method `menubar(self, bar)` in Python or `menubar(bar)` in JavaScript instead.
+The page supplies any other named slots, including `leftOpener` and `logout`.
+
 <a id="gc-350-040"></a>
 ## 040 · Dialog and floatingPane
 
@@ -261,10 +331,59 @@ editor includes Save and Cancel, validation, separate saved/draft Data and reset
 Replacing `root.dialog` with `root.floatingPane` gives the nonmodal version.
 
 `open`, `collapsed`, `maximized`, position and dimensions can bind to Data.
+A floating pane can start open inside a tab or stack. If the panel has no
+layout box yet, the window keeps its requested dimensions until it can
+measure its first visible rectangle. Closing or removing the pane cancels
+the pending measurement. No delayed application action is required.
+
 Maximize uses the viewport; Restore recovers normal geometry. Move and resize
 are suspended while maximized. Collapsing a maximized window retains that state.
 `beforeClose` can veto a user close; application code owns save/discard semantics.
 `html_dialog` remains available for the HTML tag, distinct from this window shell.
+
+<a id="gc-350-042"></a>
+### 042 · Size a dialog to its contents
+
+Choose one ratio in (0, 1]. `windowRatio` uses the page viewport.
+`parentRatio` uses the preceding open modal dialog in the same document,
+or the viewport for a top-level dialog. The opening order determines the
+parent, even for siblings in Source. Ratios follow changes in reference size.
+
+| autoSize | Width | Height |
+| --- | --- | --- |
+| False (default) | Ratio or declared width | Ratio or declared height |
+| True | Start at declared or theme width, grow for overflow up to the cap | Fit content up to the cap |
+| `"height"` | Keep the declared or theme width | Fit content up to the cap |
+
+For content fitting the default cap is 90% of the viewport. The window's
+minimum dimensions and viewport margins still apply. The height includes
+the title and frame bars. Overflow scrolls in the center. A nested
+`borderContainer`, `framePane`, `stackContainer` or `tabContainer` uses the
+available height up to the cap. The dialog measures live content without
+rebuilding children. Changes to text, visibility and child size trigger fitting.
+
+Moving retains automatic sizing. Resizing by pointer or keyboard suspends
+it until the dialog reopens. Maximizing and collapsing preserve the session.
+Only user geometry changes write back to bound dimensions. Both builders
+support these sizing options on `dialog` and `floatingPane`.
+
+<a id="gc-350-043"></a>
+### 043 · Keep floating windows inside a container
+
+`movable` controls whether the user can move a floating pane. Independently,
+`constrainTo` sets its coordinate system and limits. Omit it for the page
+viewport. Supply a rendered container with its own size, either by Source
+reference or by its `nodeId` (distinct from the HTML `id`).
+
+Positions and percentages use the container's inner box. Moving, resizing
+and maximizing stay inside it. Hiding the container hides its panes without
+changing their open state.
+
+For a floating pane, `parentRatio` uses this box, or the viewport if unconstrained.
+`windowRatio` always uses the viewport. The pane still fits inside its container.
+With `autoSize`, the ratio caps content fitting. The default cap is 90% of
+the local area, or of the viewport when unconstrained. Manual resize suspends
+automatic sizing until reopening. Moving alone preserves it.
 
 <a id="gc-350-045"></a>
 ## 045 · Try and compare

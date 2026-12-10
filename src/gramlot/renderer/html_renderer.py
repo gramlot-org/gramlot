@@ -6,7 +6,7 @@ from genro_builders.contrib.svg import SvgBuilder
 
 from .attributes import (
     SVG_NS, XHTML_NS, boundary_attributes, display_item, dom_names, is_expression,
-    require_no_script_attributes, require_style_class_attributes, split_native_attributes, text_value, with_data_srcdoc_sandbox, without_binding_attributes,
+    require_no_script_attributes, require_style_class_attributes, split_native_attributes, text_value, with_data_srcdoc_sandbox, with_frame_query, without_binding_attributes,
     without_null_values,
 )
 from .svg_renderer import GramlotSvgRenderer
@@ -35,7 +35,11 @@ class GramlotHtmlRenderer(HtmlRenderer):
         return super().get_render(builder)
 
     def render(self, node, **opts):
-        """A data-element renders nothing: recognized before runtime_values (R08, revision 10)."""
+        """A data-element renders nothing: recognized before runtime_values (R08, revision 10).
+
+        A Source node given as an attribute value becomes its reference first (#241).
+        """
+        node.reference_attributes()
         if node._get_meta("data_element"):
             return None
         return super().render(node, **opts)
@@ -50,6 +54,8 @@ class GramlotHtmlRenderer(HtmlRenderer):
         """
         prefixes = self.builder.dialect_prefixes
         evaluated = self.evaluate_expressions(node, runtime_attrs)
+        if node.node_tag == "iframe":
+            evaluated = with_frame_query(evaluated)
         require_no_script_attributes(node, evaluated, prefixes)
         tag, attrs = super()._handle_meta(node, with_data_srcdoc_sandbox(node, evaluated, prefixes))
         require_style_class_attributes(node, attrs, prefixes)

@@ -70,6 +70,22 @@ function declare(PageClass, methodName, marker, auth) {
     if (method[marker]) {
         throw new TypeError(`${marker === SOURCE_METHOD ? 'Source method' : marker === ENDPOINT_METHOD ? 'Endpoint' : 'Upload operation'} already registered: ${methodName}`);
     }
+    if (PageClass.prototype instanceof Page) {
+        // A marked method cannot use the name of a member of a base class: the method would replace
+        // it (as Python ``Page.__init_subclass__``). A marked method of a base class can be replaced.
+        // The instance fields of Page (``application``) are members too; static attributes are not.
+        for (let proto = Object.getPrototypeOf(PageClass.prototype); proto; proto = Object.getPrototypeOf(proto)) {
+            const inherited = Object.getOwnPropertyDescriptor(proto, methodName);
+            if (!inherited) continue;
+            if (![SOURCE_METHOD, ENDPOINT_METHOD, UPLOAD_METHOD].some(existing => inherited.value?.[existing])) {
+                throw new TypeError(`${register} ${methodName} uses the name of an attribute of ${proto.constructor.name}`);
+            }
+            break;
+        }
+        if (Object.hasOwn(new Page(), methodName)) {
+            throw new TypeError(`${register} ${methodName} uses the name of an attribute of Page`);
+        }
+    }
     if ([SOURCE_METHOD, ENDPOINT_METHOD, UPLOAD_METHOD].some(existing => method[existing])) {
         const message = marker !== UPLOAD_METHOD && !method[UPLOAD_METHOD]
             ? `${methodName} is declared both as Source method and endpoint`
@@ -110,16 +126,31 @@ export class Exposed {
 
 /** Server-side page base; unrelated to browser view components. */
 export class Page extends Exposed {
+    /** Open an exclusive two-way Bag binding for this invocation. */
+    async pageStore(callback, {pageId, path} = {}) {
+        if (!this._pageStoreAccess) throw new Error('Page store access requires a registered page');
+        return this._pageStoreAccess(pageId, path, callback);
+    }
+
     _icons = new IconRegistry();
     addIcon(name, asset) { this._icons.add(name, asset); }
 
     static gramlots = [];
     static title = 'Gramlot';
-    static devices = [];
     static locale = null;
     static timeZone = null;
     static installable = false;
     static appIcon = null;
+
+    /** The application that serves the page. The server sets it before it calls a method of the page. */
+    application = null;
+
+    /** The storage of the application that serves the page. `storage` and `db` are reserved names of the
+     * page: they give those of the application. */
+    get storage() {
+        if (this.application === null) throw new Error('This page host does not provide an application');
+        return this.application.storage;
+    }
 
     /** Default root manifest. appIcon is a 512px square PNG below the app root. */
     manifest({baseUrl = './'} = {}) {
@@ -136,6 +167,11 @@ export class Page extends Exposed {
     static css_theme = null;
     static css_requires = '';
     static js_requires = '';
+    // The JavaScript file that a page loads without a declaration, when the file exists beside the page
+    // file. `{page}` is the name of the page file without its extension; `''` loads no such file.
+    // The Python `Page` says `{page}`: `foo.js` beside `foo.py`. A JavaScript page is the file `foo.js`
+    // itself, so the JavaScript `Page` says `{page}_aux`: `foo_aux.js`.
+    static js_auto_requires = '{page}_aux';
     static sourceBuilder = GramlotBuilder;
 
     main(root) {

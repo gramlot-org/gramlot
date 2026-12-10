@@ -162,3 +162,26 @@ test('sunburst seriesOptions label that is not a Bag is an error',()=>{
     const options=new Bag({amount:new Bag({caption:'Amount',axis:'left',color:'#336699',label:'radial'})});
     assert.throws(()=>build('sunburst',{...context(sample()),seriesOptions:options}),/seriesOptions\.amount\.label requires a Bag/);
 });
+
+test('a sunburst follows the chart background and preserves data colors',()=>{
+    const ctx=context(sample());
+    const before=build('sunburst',ctx);
+    const dark=build('sunburst',{...ctx,theme:{background:'#142032'}});
+    assert.equal(dark.backgroundColor,'#142032');
+    assert.equal(dark.series[0].itemStyle.borderColor,'#142032');
+    assert.deepEqual(dark.series[0].data,before.series[0].data);
+});
+
+test('hierarchy ink follows each actual fill and preserves explicit label color',()=>{
+    const rows=tree(branch('Night',[leaf('First',1)],{color:'#101010'}),
+        branch('Day',[leaf('Second',1)],{color:'#fefefe'}));
+    for(const id of IDS) {
+        const data=build(id,context(rows)).series[0].data;
+        assert.deepEqual(data.map(node=>node.label.color),['#ffffff','#000000']);
+        assert.deepEqual(data.map(node=>node.children[0].label.color),['#ffffff','#000000']);
+    }
+    const options=new Bag({amount:new Bag({label:new Bag({color:'#123456'})})});
+    const series=build('sunburst',{...context(rows),seriesOptions:options}).series[0];
+    assert.equal(series.data[0].label.color,'#123456');
+    assert.equal(series.data[1].children[0].label.color,'#123456');
+});

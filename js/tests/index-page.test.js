@@ -37,16 +37,6 @@ test('root manifest has mount-scoped URLs, no session; child does not advertise 
     await assert.rejects(server.pageManifest(), PageNotFound); App.installable=old;
 });
 
-test('index panel hook receives a BagNode snapshot and authors an iframe', () => {
-    const b = new GramlotBuilder(); const selection = new Bag();
-    selection.setItem('one', null, {title:'One', url:'/one'});
-    new App().index_panel(b.root, {selection});
-    const iframe = b.source.getNodes()[0];
-    assert.equal(iframe.nodeTag, 'iframe');
-    assert.equal(iframe.getAttr('src'), '/one');
-    assert.equal(iframe.getAttr('title'), 'One');
-});
-
 test('container index creates Source on demand, deduplicates pending requests and retains loaded panels', async t => {
     const {default: layout} = await import('../src/components/layout.js');
     const {default: tree} = await import('../src/components/tree.js');
@@ -200,10 +190,21 @@ test('the index coordinator reads its state at the Data path and keeps no Bag or
     const router = renderer.binding.router, before = router.size;
     assert.throws(() => mountIndexPage(renderer, root, () => {}, () => {}, {state:app.data.getItem('index')}),
         /IndexPage state must be a Data path/);
+    const register = t.mock.method(router, 'register');
     const index = mountIndexPage(renderer, root, () => {}, () => {}, {async createEntry({pane}) {
         app.src.builder.wrapSource(pane).div('content');
     }});
-    assert.equal(router.size, before + 5);
+    const paths = [
+        'navigationSelection', 'active', 'theme', 'appearance', 'density', 'palette',
+        'focusRing', 'outline.width', 'outline.style', 'outline.color', 'outline.offset',
+        'styling.weight', 'styling.roundness', 'styling.elevation', 'styling.transparency',
+        'styling.contrast', 'styling.saturation', 'styling.borders',
+        'preset.selected', 'preset.edit', 'preset.cancel', 'preset.save'
+    ].map(key => `index.${key}`);
+    paths.push('_gramlot.settings.lbl_position', '_gramlot.settings.widgets');
+    assert.deepEqual(register.mock.calls.map(call => call.arguments[0].path).sort(), paths.sort());
+    register.mock.restore();
+    assert.equal(router.size, before + paths.length);
     const settle = () => new Promise(resolve => setTimeout(resolve, 0));
     // A navigation Bag replaced at its address is the one the next selection reads.
     const replaced = new Bag(); replaced.setItem('two', null, {title:'Two', url:'/two'});

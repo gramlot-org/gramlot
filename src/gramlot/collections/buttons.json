@@ -83,6 +83,26 @@
             "default": ""
           },
           {
+            "name": "variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -112,8 +132,34 @@
               "dtype": "T",
               "default": "",
               "binding": "read"
+            },
+            "variant": {
+              "dtype": "T",
+              "binding": "read",
+              "nullable": true,
+              "default": null,
+              "enum": [
+                "standard",
+                "primary",
+                "secondary",
+                "quiet"
+              ]
             }
           },
+          "variants": [
+            {
+              "name": "standard"
+            },
+            {
+              "name": "primary"
+            },
+            {
+              "name": "secondary"
+            },
+            {
+              "name": "quiet"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": true
@@ -252,6 +298,26 @@
             "default": false
           },
           {
+            "name": "variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -291,8 +357,34 @@
               "dtype": "B",
               "default": false,
               "binding": "read"
+            },
+            "variant": {
+              "dtype": "T",
+              "binding": "read",
+              "nullable": true,
+              "default": null,
+              "enum": [
+                "standard",
+                "primary",
+                "secondary",
+                "quiet"
+              ]
             }
           },
+          "variants": [
+            {
+              "name": "standard"
+            },
+            {
+              "name": "primary"
+            },
+            {
+              "name": "secondary"
+            },
+            {
+              "name": "quiet"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": true
@@ -382,6 +474,26 @@
             "default": false
           },
           {
+            "name": "variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -415,8 +527,34 @@
             "persist": {
               "dtype": "B",
               "default": false
+            },
+            "variant": {
+              "dtype": "T",
+              "binding": "read",
+              "nullable": true,
+              "default": null,
+              "enum": [
+                "standard",
+                "primary",
+                "secondary",
+                "quiet"
+              ]
             }
           },
+          "variants": [
+            {
+              "name": "standard"
+            },
+            {
+              "name": "primary"
+            },
+            {
+              "name": "secondary"
+            },
+            {
+              "name": "quiet"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": true
