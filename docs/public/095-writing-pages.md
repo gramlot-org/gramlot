@@ -1232,7 +1232,7 @@ This is not a claim that the two APIs have identical types or extension mechanis
 ## 125 · Formatting values: numbers and temporal styles
 
 The page instance exposes `gramlot.format(value, options)`. It supports finite
-JavaScript numbers, TYTX Decimal objects, Date objects and null. Numeric values need an
+JavaScript numbers, TYTX Decimal objects, Date objects, booleans and null. Numeric values need an
 explicit `pattern`. Locale and instant timezone come from the page unless the call
 overrides them.
 Use this method from page Logic or a controller expression:
@@ -1270,7 +1270,7 @@ meaning. In migrating legacy numeric formats, review two-section patterns: legac
 used positive/zero, whereas Gramlot uses Unicode positive/negative.
 
 **Limits:** no implicit numeric pattern,
-strings/booleans, BigInt, explicit temporal patterns, currency/percent/scientific patterns,
+strings, BigInt, explicit temporal patterns, currency/percent/scientific patterns,
 quoted pattern literals, arbitrary affixes, named/optional mask slots or brace
 escaping. Unsupported inputs/options/patterns raise errors. String pattern shorthand uses the page context. JavaScript Number precision
 still applies.
@@ -1306,6 +1306,43 @@ unchanged. Null still bypasses all formatting and masks. Invalid Dates, incompat
 dtypes and missing instant timezone raise errors. The old DH alias is not included
 in this formatter; use DHZ for instants. Timezone-free datetimes and explicit date
 patterns such as `dd/MM/yyyy` are not supported.
+
+### Booleans (dtype B)
+
+A boolean value is dtype B. Its format has its own grammar. Without a format, a
+boolean shows `true` or `false`.
+
+```python
+pane.div("^.active", format="Yes;No")
+pane.div("^.active", format="#tick")
+grid.struct().column(field="active", dtype="B", format="#semaphore")
+```
+
+- A format that starts with `#` is a metaformat name. An unknown name is an error.
+- Any other format has 1 to 3 segments separated by `;`: true, false and null.
+  More than 3 segments is an error. An empty or missing segment shows nothing.
+- Put a segment that contains `;` between `[ ]`. Write a literal `[x]` as `[[x]]`.
+- A segment mixes text and element dicts in any order:
+  `{icon:'circle', icon_color:'green'} Active`.
+- An element dict uses the form of a JavaScript object literal. The keys are
+  element attributes: style shortcuts (`background_color`), `icon`, `icon_size`,
+  `icon_color`, `icon_opacity`, `title` and `tag`. A value `--name` is
+  `var(--name)`.
+- `tag` is `span` (the default), `div` or `img`. Another tag is an error.
+  `tag:false` writes the attributes on the cell or element that shows the value.
+- A `{...}` that does not parse as a dict stays text.
+- Text that contains `<` or `>` and is well-formed markup is sanitized HTML.
+  Malformed markup stays text.
+- A segment without text is read by its localized name: true, false or not
+  assigned. The grid footer, the column filter and `_F` show the segment text or
+  the same localized name.
+- A boolean format has no mask.
+
+The standard metaformats are `#semaphore` (a green, red or grey circle) and
+`#tick` (a check mark for true). A page adds its own with
+`self.addMetaformat(name, format)` in Python or `this.addMetaformat(name, format)`
+in JavaScript. A page name cannot replace a standard or registered name, and it
+does not pass to other pages.
 
 ### Page context and declarative text
 

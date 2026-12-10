@@ -1,5 +1,6 @@
 import {SiteIconPresets} from './icon-presets.js';
 import {IconRegistry} from './icons.js';
+import {MetaformatRegistry} from './boolean-format.js';
 /* @ts-self-types="./gramlot.d.ts" */
 /**
  * One Gramlot page in the browser.
@@ -46,6 +47,7 @@ export class Gramlot {
         this.commands = new CommandRegistry();
         Object.defineProperty(this, '_icons', {value:new IconRegistry(siteIcons, document, siteIconPresets !== undefined)});
         Object.defineProperty(this, '_iconPresets', {value:new SiteIconPresets(document, siteIconPresets)});
+        Object.defineProperty(this, '_metaformats', {value:new MetaformatRegistry()});
         this.pageId = pageId;
         this.uploadUrl = uploadUrl;
         const browserContext = locale == null || timeZone == null
@@ -145,7 +147,7 @@ export class Gramlot {
     getCollection(name) { return this.#collections.find(collection => collection.name === name); }
     subscribe(topic, callback) { return this._subscriptions.subscribe(topic, callback); }
     unsubscribe(registration) { this._subscriptions.unsubscribe(registration); }
-    format(value, options) { return formatValue(value, options, {locale: this.locale, timeZone: this.timeZone}); }
+    format(value, options) { return formatValue(value, options, {locale: this.locale, timeZone: this.timeZone, metaformats: this._metaformats}); }
 
     start() {
         if (this.state === 'disposed') return Promise.reject(new Error('Gramlot is disposed'));

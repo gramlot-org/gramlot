@@ -1086,7 +1086,7 @@ This is not a claim that the two APIs have identical types or extension mechanis
 ## 125 · Formatting values: numbers and temporal styles
 
 The page instance exposes `gramlot.format(value, options)`. It supports finite
-JavaScript numbers, TYTX Decimal objects, Date objects and null. Numeric values need an
+JavaScript numbers, TYTX Decimal objects, Date objects, booleans and null. Numeric values need an
 explicit `pattern`. Locale and instant timezone come from the page unless the call
 overrides them.
 Use this method from page Logic or a controller expression:
@@ -1124,7 +1124,7 @@ meaning. In migrating legacy numeric formats, review two-section patterns: legac
 used positive/zero, whereas Gramlot uses Unicode positive/negative.
 
 **Limits:** no implicit numeric pattern,
-strings/booleans, BigInt, explicit temporal patterns, currency/percent/scientific patterns,
+strings, BigInt, explicit temporal patterns, currency/percent/scientific patterns,
 quoted pattern literals, arbitrary affixes, named/optional mask slots or brace
 escaping. Unsupported inputs/options/patterns raise errors. String pattern shorthand uses the page context. JavaScript Number precision
 still applies.
@@ -1160,6 +1160,19 @@ unchanged. Null still bypasses all formatting and masks. Invalid Dates, incompat
 dtypes and missing instant timezone raise errors. The old DH alias is not included
 in this formatter; use DHZ for instants. Timezone-free datetimes and explicit date
 patterns such as `dd/MM/yyyy` are not supported.
+
+### Booleans (dtype B)
+
+A boolean is dtype B; no format shows `true`/`false`. `#name` = metaformat (unknown = error).
+Otherwise 1-3 `;` segments (true;false;null; more = error; empty/missing shows nothing);
+`[ ]` around a segment with `;`, `[[x]]` literal. A segment mixes text and element dicts
+(`{icon:'circle', icon_color:'green'} Active`, JS object literal form): style shortcuts,
+`icon`/`icon_size`/`icon_color`/`icon_opacity`, `title`, `tag` = `span` (default) | `div` |
+`img` | `false` (attributes on the host); other tag = error; `--name` = `var(--name)`.
+Unparsable `{...}` stays text; well-formed markup with `<`/`>` is sanitized HTML, malformed
+stays text. A segment without text has a localized name (true / false / not assigned), also
+used by footer, column filter and `_F`. No mask. Standard metaformats `#semaphore`, `#tick`;
+pages add names with `addMetaformat(name, format)` (Python and JS; no replacement, page-local).
 
 ### Page context and declarative text
 

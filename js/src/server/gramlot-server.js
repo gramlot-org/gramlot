@@ -585,6 +585,7 @@ export class GramlotServer {
             delete response.value;
             delete response.data;
             delete response.icons;
+            delete response.metaformats;
             response.error = {code: OUTCOME_CODES.get(error?.constructor) ?? 'application_error',
                 name: error?.name ?? 'Error', message: error?.message ?? String(error)};
             if (gramlotDev() === 'DEBUG') response.error.details = error?.stack;
@@ -639,6 +640,8 @@ export class GramlotServer {
         if (value !== undefined && value !== null) throw new TypeError('Source methods populate root and return no value');
         const icons = page._icons.definitions();
         if (Object.keys(icons).length) response.icons = icons;
+        const metaformats = page._metaformats.definitions();
+        if (Object.keys(metaformats).length) response.metaformats = metaformats;
         return builder.toTytx();
     }
 
