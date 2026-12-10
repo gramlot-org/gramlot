@@ -6,6 +6,7 @@
 import createDOMPurify from 'dompurify';
 import {HtmlBuilder, HtmlRenderer} from '@genrojs/builders';
 import {FormattedContent} from './boolean-format.js';
+import {colorName} from './color-format.js';
 import {projectIconAttributes, renderIcon} from './icons.js';
 import {domNames, requireNoScriptAttributes, withCssVariables} from './renderer/attributes.js';
 
@@ -44,8 +45,9 @@ function partText(text, document) {
 }
 
 /** The text of a colour part: the value, then its standard name when the format asks for it (#245). */
-function colorText(part) {
-    return part.name ? `${part.value} ${part.name}` : part.value;
+function colorText(part, document) {
+    const name = part.named ? colorName(part.value, document) : null;
+    return name ? `${part.value} ${name}` : part.value;
 }
 
 /** Whether the document reads `value` as a CSS colour: the browser parses it as the `color` property. */
@@ -62,7 +64,7 @@ function isColor(value, document) {
 export function displayText(value, document) {
     if (!(value instanceof FormattedContent)) return value == null ? '' : String(value);
     const text = value.parts.map(part => part.kind === 'text' ? partText(part.text, document)
-        : part.kind === 'color' ? colorText(part) : '').join('');
+        : part.kind === 'color' ? colorText(part, document) : '').join('');
     return text.trim() ? text : value.name;
 }
 
@@ -71,7 +73,7 @@ export function displayText(value, document) {
  * accessible name. A value that is not a colour is text only.
  */
 function colorNodes(part, document) {
-    if (!isColor(part.value, document)) return [document.createTextNode(colorText(part))];
+    if (!isColor(part.value, document)) return [document.createTextNode(colorText(part, document))];
     const swatch = document.createElement('span');
     swatch.style.cssText = 'display:inline-block;width:.8em;height:.8em;vertical-align:middle;'
         + 'border:1px solid currentColor;box-sizing:border-box';
@@ -83,7 +85,7 @@ function colorNodes(part, document) {
     }
     swatch.setAttribute('aria-hidden', 'true');
     swatch.style.marginInlineEnd = '.3em';
-    return [swatch, document.createTextNode(colorText(part))];
+    return [swatch, document.createTextNode(colorText(part, document))];
 }
 
 /**

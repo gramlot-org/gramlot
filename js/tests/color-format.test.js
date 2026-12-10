@@ -13,19 +13,30 @@ import {displayText, renderFormatted} from '../src/formatted-content.js';
 
 const C = (value, pattern) => formatValue(value, {pattern}, {locale:'en'});
 
-test('standard names: 148 CSS names, hex forms, the most recent name first', () => {
+test('standard names: 148 CSS names, every notation, the most recent name first', () => {
+    const {window} = new JSDOM('<body></body>');
+    const name = value => colorName(value, window.document);
     assert.equal(Object.keys(namedColors).length, 148);
-    assert.equal(colorName('#FF0000'), 'red');
-    assert.equal(colorName('#f00'), 'red');
-    assert.equal(colorName('#ff0000ff'), 'red');
-    assert.equal(colorName('#ff000080'), null);
-    assert.equal(colorName('#00000000'), 'transparent');
-    assert.equal(colorName('#00ffff'), 'cyan');
-    assert.equal(colorName('#ff00ff'), 'magenta');
-    assert.equal(colorName('#808080'), 'grey');
-    assert.equal(colorName('#2f4f4f'), 'darkslategrey');
-    assert.equal(colorName('#456bc4'), null);
-    assert.equal(colorName('red'), null);
+    assert.equal(name('#FF0000'), 'red');
+    assert.equal(name('#f00'), 'red');
+    assert.equal(name('#ff0000ff'), 'red');
+    assert.equal(name('rgb(255, 0, 0)'), 'red');
+    assert.equal(name('rgb(255 0 0)'), 'red');
+    assert.equal(name('hsl(0 100% 50%)'), 'red');
+    assert.equal(name('red'), 'red');
+    assert.equal(name('CornflowerBlue'), 'cornflowerblue');
+    assert.equal(name('#ff000080'), null);
+    assert.equal(name('#00000000'), 'transparent');
+    assert.equal(name('transparent'), 'transparent');
+    assert.equal(name('#00ffff'), 'cyan');
+    assert.equal(name('aqua'), 'cyan');
+    assert.equal(name('#ff00ff'), 'magenta');
+    assert.equal(name('#808080'), 'grey');
+    assert.equal(name('#2f4f4f'), 'darkslategrey');
+    assert.equal(name('#456bc4'), null);
+    assert.equal(name('"Roboto", sans-serif'), null);
+    assert.equal(window.document.documentElement.children.length, 2);
+    window.close();
 });
 
 test('color, color-text and color-text-name: swatch, text, name; not a colour is text only', () => {
@@ -40,6 +51,16 @@ test('color, color-text and color-text-name: swatch, text, name; not a colour is
     assert.equal(host.querySelector('span').getAttribute('aria-hidden'), 'true');
     renderFormatted(C('#ff0000', 'color-text-name'), host);
     assert.equal(host.textContent, '#ff0000 red');
+    renderFormatted(C('rgb(0 128 0)', 'color-text-name'), host);
+    assert.equal(host.textContent, 'rgb(0 128 0) green');
+    renderFormatted(C('hsl(240 100% 50%)', 'color-text-name'), host);
+    assert.equal(host.textContent, 'hsl(240 100% 50%) blue');
+    renderFormatted(C('teal', 'color-text-name'), host);
+    assert.equal(host.textContent, 'teal teal');
+    renderFormatted(C('#456bc4', 'color-text-name'), host);
+    assert.equal(host.textContent, '#456bc4');
+    renderFormatted(C('"Roboto", sans-serif', 'color-text-name'), host);
+    assert.equal(host.textContent, '"Roboto", sans-serif');
     renderFormatted(C('"Roboto", sans-serif', 'color-text'), host);
     assert.equal(host.textContent, '"Roboto", sans-serif');
     assert.equal(host.querySelector('span'), null);
