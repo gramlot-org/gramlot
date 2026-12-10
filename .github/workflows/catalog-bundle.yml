@@ -1,0 +1,59 @@
+name: Publish catalog bundle
+on:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: catalog
+    steps:
+      - name: Check out the pushed Gramlot commit
+        uses: actions/checkout@v4
+        with:
+          path: gramlot
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v10
+      - name: Enable read-only OCI image mounts
+        uses: docker/setup-docker-action@v5
+        with:
+          daemon-config: '{"features":{"containerd-snapshotter":true}}'
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Load the versioned catalog recipe
+        env:
+          RECIPE: ghcr.io/gramlot-org/gramlot-catalog-recipe@sha256:7d17143f934651b30f05a9597dcf28c9f422e8682d4cd5a4ed407ef4de91f6c9
+        run: |
+          docker pull "$RECIPE"
+          container=$(docker create "$RECIPE" /unused)
+          mkdir recipes
+          docker cp "$container:/scripts" recipes/
+          docker cp "$container:/tools" recipes/
+          docker rm "$container"
+      - name: Build and verify the bundle on the fixed runtime
+        env:
+          CATALOG_INSTALL_CHROMIUM: '1'
+        run: |
+          runtime=$(cat recipes/tools/catalog/runtime-image)
+          docker pull "$runtime"
+          recipes/scripts/build-catalog gramlot "$GITHUB_SHA" "$runtime"
+      - name: Publish the qualified commit
+        run: |
+          tag="ghcr.io/gramlot-org/gramlot-catalog-bundle:develop-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:12}"
+          docker tag "gramlot-catalog-bundle:$GITHUB_SHA" "$tag"
+          docker push "$tag"
+          echo "Published \`$tag\`" >> "$GITHUB_STEP_SUMMARY"
