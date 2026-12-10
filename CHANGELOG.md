@@ -26,6 +26,7 @@ in `.github/release-notes/`.
 - `Page.devices`, `config.devices`, `gramlot.devices` and the field `devices` of `THEME_READY` are removed.
 - A marked method (`@source`, `@endpoint`, `@upload`, `@terminal`) cannot use the name of a non-marked attribute of a base class. Python raises `TypeError` in `Page.__init_subclass__`. JavaScript raises `TypeError` in `declare`.
 - Python `visual_editor.TOOL_ICONS` holds icon names, not data URIs.
+- `reference(node)` takes one argument. The reference kind `dom` is removed. `References.register(node)` takes no element and `resolve` accepts only `kind: 'node'`. The browser gets the DOM element with `gramlot.dom.getDomNode(node)`.
 
 ### Added
 

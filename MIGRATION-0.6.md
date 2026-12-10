@@ -220,6 +220,27 @@ Change:
 
 The constant holds icon names. It held data URIs. Change code that reads it.
 
+### 4.4 Source node references have one kind
+
+- Old (0.5.x): `reference(node, kind)` took the kind `"node"` or `"dom"`.
+  A `dom` reference gave the DOM element to the browser.
+- New (0.6.0): `reference(node)` takes one argument and gives
+  `{"$gramlotRef": id, "kind": "node"}`. The kind `dom` is removed.
+  `References.register(node)` takes no element. `resolve` accepts only
+  `kind: 'node'`.
+- A Source node given as an attribute value becomes a reference when the Source
+  is rendered or serialized. An attribute set later with `set_attr` or
+  `setAttr` is converted too.
+
+Change:
+
+1. Remove the second argument of `reference`.
+2. Where the browser code needs the DOM element, call
+   `gramlot.dom.getDomNode(node)` with the Source node.
+
+Symptom: Python raises `TypeError` for the second argument of `reference`.
+JavaScript ignores it and gives a `node` reference.
+
 ## 5. Server side
 
 ### 5.1 Page ID
@@ -250,6 +271,14 @@ use.
 
 - Python: `genro-toolbox>=0.20.0` is a new requirement.
 - JavaScript: `@genrojs/toolbox` 0.20.0 or later.
+- `@gramlot/gramlot-js-server`, `@gramlot/gramlot-serverless` and
+  `@gramlot/gramlot-examples` declare the peer dependency `@gramlot/gramlot`
+  as `*`. Install `@gramlot/gramlot` 0.6 in the same project. npm does not
+  select the version of the core for you.
+- `npm create @gramlot` writes `*` for `@gramlot/gramlot`,
+  `@gramlot/gramlot-js-server` and `@gramlot/gramlot-serverless` in the
+  `package.json` of a new project. Pin the versions in the project if you need
+  a repeatable install.
 
 ## 6. Adapters and examples
 
@@ -262,6 +291,12 @@ use.
 - Each Python adapter gives its pages `application` and `storage`.
   `create_site` and `serve_site` start a site of several applications on
   `uvicorn`, `django`, `flask` and `fastapi`.
+- The extra `postgresql` of `gramlot-py-server` requires
+  `asqueel[postgresql]>=0.10.2,<0.11`. In Asqueel 0.10, `AsqueelDb.session()`
+  is not public. Open a `ContextDb` with `AsqueelDb.open()`. End it with
+  `close()`, or with `abort()` when the work must not be committed. Change the
+  application code that calls `session()`. The extra `kajenn-asqueel` does not
+  change.
 - The lessons of `gramlot-examples` are `GalleryPage` classes. A copy of a
   0.5.x lesson must follow sections 1.1 to 1.3.
 
@@ -279,3 +314,48 @@ use.
 10. Remove `devices` from pages and configuration.
 11. Rename marked methods that use the name of a base class attribute.
 12. Open every page in the browser and read the console.
+13. Remove the kind argument of `reference` and use `gramlot.dom.getDomNode`.
+14. Install `@gramlot/gramlot` 0.6 beside the adapters: their peer
+    dependency is `*`.
+15. Replace `AsqueelDb.session()` with `open()` and `close()` or `abort()`.
+16. From a version before 0.5.x, do section 8 first.
+
+## 8. Upgrade from a version before 0.5.x
+
+This guide starts from 0.5.x. An application on an earlier version must first
+make the changes of each release between its version and 0.5.3. Then it does
+sections 1 to 7. The sections of `CHANGELOG.md` give the full text.
+
+### 8.1 From 0.3.x to 0.4.0
+
+- `iconSrc`, `iconSize`, `iconColor` and `iconOpacity` are removed. Use `icon`
+  with a standard name or an image asset, and `icon_size`, `icon_color` and
+  `icon_opacity`. Register a page-local name with `self.addIcon(name, asset)`
+  in Python or `this.addIcon(name, asset)` in JavaScript.
+
+### 8.2 From 0.4.0 to 0.5.0
+
+- `htmlEditor` is a frame: a `framePane` with the editing area
+  `htmlEditorCanvas` in its center and a toolbar in `top.bar`. Change selectors
+  that name `gramlot-html-editor` to `gramlot-html-editor-canvas`. Change
+  imports of `HtmlEditor` to `HtmlEditorCanvas`. Use `toolbar=False` to omit
+  the toolbar and `canvas_` to give an attribute to the editing area.
+- Enter in the chat composer sends the message. Shift+Enter inserts a new
+  line. A page with its own chat Logic must delegate `chatDraftKey`.
+- `ChatPane` does not reserve a 44px top region. Give a height to content that
+  the page puts in `frame.top`.
+
+### 8.3 From 0.5.0 to 0.5.1
+
+- `node.requests.pending` is `true` or `false`. It was `{method, params}` or
+  `null`. Change code that reads its content.
+- A page with its own `IndexLogic` must also delegate `indexToggleNavigation`,
+  `indexToggleSettings`, `indexNavigationDrawer` and `indexNavigationChange`.
+- A page with its own chat Logic must also delegate `chatComposerState`.
+
+### 8.4 From 0.5.1 or 0.5.2 to 0.5.3
+
+- `markdownEditor` is a frame, as `htmlEditor`. Change selectors that name
+  `gramlot-markdown-editor` to `gramlot-markdown-editor-canvas`. Change
+  imports of `MarkdownEditor` to `MarkdownEditorCanvas`. Use `toolbar=False`
+  to omit the toolbar.
