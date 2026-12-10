@@ -1177,7 +1177,7 @@ pages add names with `addMetaformat(name, format)` (Python and JS; no replacemen
 ### Colours (text values)
 
 Text formats `color` (swatch only, aria-label = value), `color-text` (swatch + value),
-`color-text-name` (swatch + value + standard CSS name of a hex, `#ff0000 red`; most recent
+`color-text-name` (swatch + value + standard CSS name of any notation (hex, rgb(), hsl(), CSS name; the browser computes the rgb() form for the lookup), `#ff0000 red`; most recent
 name of a pair: cyan, magenta, grey). The browser recognizes the colour; a non-colour value
 is text only, so a mixed column can use `color-text`. Footer, column filter and `_F` show the
 text without swatch. No mask.
