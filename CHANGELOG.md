@@ -7,6 +7,51 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+[Upgrade from 0.5.x to 0.6.0](MIGRATION-0.6.md) gives each change below with the steps to make.
+
+### Breaking changes
+
+- A Python page loads only the file that `Page.js_auto_requires` names, by default `foo.js`. It no longer loads `foo_aux.js` when `foo.js` is missing. Rename `foo_aux.js` to `foo.js`, or set `js_auto_requires = "{page}_aux"`. A leftover `foo_aux.js` gives "named logic ... not found ... (resources: none)".
+- A JavaScript page `foo.js` loads `foo_aux.js`. The browser no longer imports the page file. Move the `Logic` export to `foo_aux.js`.
+- The core does not load `foo_data.tytx`. `resolve_data`, `resolveData` and the field `data` of the answer of `main` are removed. A page gets its data with the logic of the application.
+- `IndexPage.panel(pane, node)` and the Source `index_panel` are removed. The index opens the URL of an entry in a local iframe and copies the page settings to it.
+- The Settings values change. Theme: `base`, `tonal`, `outlined`, `elevated` replace `compact`, `mimi`, `joanna`, `mela`. Palette: `default`, `indigo`, `purple`, `green`, `teal`, `orange`, `red`, `neutral` replace `compact`, `mimi`, `joanna`. Old saved values fall back to the default. `setFrameAppearance` raises `TypeError` for an old name. The phone default is `tonal`.
+- The keyboard focus outline is off by default. Add the class `gramlot-focus-ring` or choose a preset in Settings → Focus ring.
+- Profiles and palettes set the Material 3 roles `--md-sys-color-*`. A custom palette that sets only `--gramlot-*` colours changes only a part of the interface. `--gramlot-toolbar-icon-scheme` is removed. Base does not define `--gramlot-grid-row-hover-background`.
+- `iframe` is a managed frame that loads on its first display. Use `lazy=False` to load it at once, or `html_iframe` for the native element.
+- The tab of a detachable panel has no Shift+Enter key. Shift + drag of the tab title opens the page in a separate browser window.
+- The page ID is the 22-character identifier of `genro_toolbox.get_uuid()`. It was 32 hexadecimal characters.
+- The JavaScript `PageStore` methods `subscribe`, `unsubscribe`, `change` and `publish` can return a `Promise`. `bindPath` returns `string | Promise<string>` and `unbindPath` returns `void | Promise<void>`.
+- `Page.application`, `Page.storage`, `Page.db` and `gramlot.dev` are reserved names.
+- `Page.devices`, `config.devices`, `gramlot.devices` and the field `devices` of `THEME_READY` are removed.
+- A marked method (`@source`, `@endpoint`, `@upload`, `@terminal`) cannot use the name of a non-marked attribute of a base class. Python raises `TypeError` in `Page.__init_subclass__`. JavaScript raises `TypeError` in `declare`.
+- Python `visual_editor.TOOL_ICONS` holds icon names, not data URIs.
+
+### Added
+
+- `MultiFramePage`: a bar of icons that opens pages in frames, in Python and JavaScript. A page can declare its bar as a `menubar` string.
+- Data between pages: `dataSubscriber`, `publish_paths` and `copy_paths` on an iframe, a publication to all the child pages.
+- `css_requires` and `js_requires` load their files in the bootstrap. A JavaScript class outside the pages folder declares `static module_url = import.meta.url;`.
+- `gramlot.addProxy` lets a JavaScript file add its methods to the `gramlot` namespace.
+- `page.application` and `page.storage` on the page, on all Python adapters and on the Node.js and Bun adapter.
+- Page middleware: the URL parameter `wrapper` selects named middleware that act around `main`.
+- `IndexPage`: a search field above the navigation tree, `index_url` for the page shown while no entry is open, `openframe`, and the Compact appearance on a phone.
+- `gramlot.dev.openInspector()` opens the inspector of a page.
+- `iframe`: `src_<name>` query parameters, `lazy` and `onStarted`. `html_iframe` is the native element.
+- Modal dialogs: `autoSize`, `windowRatio` and `parentRatio`. `floatingPane`: `constrainTo` and `movable`.
+- Component variants: a reactive `variant` attribute, `extends` and a local `setVariant` hook.
+- `menu(slots=...)` builds a bar from a comma-separated sequence. A named slot calls the page method `slot_<name>`. The slot `foo` gets the parameter `xxx` from the menu attribute `foo_xxx=...`. A slot name has only letters and digits. Every Builder level reaches the page through the root Builder.
+- Material 3 themes, colour roles and Material Symbols Rounded icons. Settings has independent Theme, Density, Palette and Mode choices, and the tabs Focus ring, Styling and Widgets. Density is a slider from −4 to +4.
+- uPlot charts: grouped bars, areas, scatter and chart options from a Bag.
+- Grid: `hierarchical` on the first column shows a path as a tree.
+- Scoped access to a live store: Python `page_store(page_id, path=...)` and JavaScript `pageStore(callback, {pageId, path})` lock the whole store.
+
+### Changed
+
+- Python requires `genro-toolbox` 0.20.0 or later. The JavaScript package requires `@genrojs/toolbox` 0.20.0 or later.
+- The base theme CSS contains the Roboto fonts. It grows from about 33 KB to about 178 KB.
+- Buttons use the Material 3 look. The classes `button--secondary` and `button--quiet` still apply.
+
 ## [0.5.3] — 2026-12-03
 
 ### Breaking changes
