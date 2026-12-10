@@ -1,7 +1,9 @@
 # 225 · Naming and proxy conventions
 
 
-**Grid column option, 2026-12-09.** The owner confirmed `hierarchical` on the first Grid column. Its value is the path separator, following the GenroPy column declaration. See [GC-445](../public/445-grid.md#gc-445-hierarchical).
+**Grid export and print dialog, 2026-12-09.** The owner approved the export and print dialog of issue #225 ("Ok, procedi"). Names come from legacy GenroPy where it has one: `downloadAs` and `csv_colseparator` (export slot `opt_downloadAs`, `opt_csv_colseparator`), `print_title` and `orientation` with the values `H` and `V` (`print_gridres` printParams), `ask` (the legacy `ask` attribute), the ask field option `values` (legacy `code:caption` text). Legacy has no name for the three row scopes or for closed branches. The command parameter `scope` (`all`, `visible`, `selected`) takes the word of the issue. `closedBranches` follows the camelCase parameter convention. `formats` is the plural of the existing parameter `format`. `ROW_SCOPES` follows the upper-case constant convention of `EXPORT_FORMATS`. `exportFileName` follows the camelCase function convention.
+
+**Grid column option, 2026-12-09.** The owner confirmed `hierarchical` on the first Grid column. Its value is the path separator, following the GenroPy column declaration. See [GC-445](../public/445-grid.md#gc-445-390).
 
 Document ID: **GC-225**. Started: **2026-10-06**. Each rule names the owner
 decision it comes from. Sections marked **Open** record a question, not a rule.

@@ -35,7 +35,11 @@ class GramlotHtmlRenderer(HtmlRenderer):
         return super().get_render(builder)
 
     def render(self, node, **opts):
-        """A data-element renders nothing: recognized before runtime_values (R08, revision 10)."""
+        """A data-element renders nothing: recognized before runtime_values (R08, revision 10).
+
+        A Source node given as an attribute value becomes its reference first (#241).
+        """
+        node.reference_attributes()
         if node._get_meta("data_element"):
             return None
         return super().render(node, **opts)
