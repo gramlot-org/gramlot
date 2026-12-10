@@ -1,5 +1,5 @@
 /** Prepare portable collection artifacts from JS definitions in an isolated directory. */
-import {readFile, writeFile, mkdir, readdir, rm} from 'node:fs/promises';
+import {readFile, writeFile, mkdir, readdir, realpath, rm} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
@@ -117,7 +117,9 @@ export async function generate(request) {
     for (const key of ['configPath','projectRoot','stagingDirectory']) absolute(request[key]);
     keys(request.config,['output','collections'],['externals']);
     if (typeof request.config.output !== 'string' || !Array.isArray(request.config.collections) || !Array.isArray(request.externals)) throw new Error('Invalid configuration');
-    const resolver = createRequire(path.join(request.projectRoot,'package.json'));
+    // esbuild reports input paths relative to the physical working directory.
+    const projectRoot = await realpath(request.projectRoot);
+    const resolver = createRequire(path.join(projectRoot,'package.json'));
     const coreEntry = resolver.resolve('@gramlot/gramlot');
     const coreRegistry = path.join(path.dirname(coreEntry),'components/registry.js');
     const {CommandRegistry, collectionBuildId, sharedModules, libraries} = await import(pathToFileURL(coreEntry));
@@ -202,7 +204,7 @@ export async function generate(request) {
         };
         for (const [index,url] of c.css.entries()) {
             const relative = `assets/styles/${index}.css`;
-            await build({entryPoints:[localFile(url)], outfile:path.join(directory,relative), absWorkingDir:request.projectRoot,
+            await build({entryPoints:[localFile(url)], outfile:path.join(directory,relative), absWorkingDir:projectRoot,
                 bundle:true, logLevel:'silent', legalComments:'inline', assetNames:'../files/[name]-[hash]',
                 plugins:[{name:'collection-css-files',setup(b){
                     b.onLoad({filter:/.*/},async args => args.path.endsWith('.css') ? undefined :
@@ -273,14 +275,14 @@ export async function generate(request) {
             });
             b.onLoad({filter:/.*/,namespace:'collection-authoring'},()=>({contents:lowered,loader:'js'}));
         }};
-        const options = {outdir:assets,metafile:true,absWorkingDir:request.projectRoot,bundle:true,splitting:true,minify:true,
+        const options = {outdir:assets,metafile:true,absWorkingDir:projectRoot,bundle:true,splitting:true,minify:true,
             format:'esm',platform:'browser',target:'es2022',logLevel:'silent',legalComments:'inline',loader:{'.css':'text'},plugins:[linking]};
         // Keep component-declared import() boundaries in the artifact. Engines are
         // fetched on first use, not downloaded as part of collection activation.
         const built = await build({...options,entryPoints:{collection:row.entry},chunkNames:'modules/[name]-[hash]'});
         // A collection of the runtime bundle reads itself from the runtime: the artifact keeps its libraries only.
         const bundledKey = shared.key(row.entry, path.dirname(row.entry));
-        if (!bundledKey) shared.verify(c.name,built.metafile,request.projectRoot);
+        if (!bundledKey) shared.verify(c.name,built.metafile,projectRoot);
         verifyStartup(c.name,built.metafile);
         if (bundledKey) {
             await rm(path.join(assets,'modules'),{recursive:true,force:true});
@@ -292,7 +294,7 @@ export async function generate(request) {
             const files = Object.fromEntries(libraryNames.map(name => [name, [...map].find(([,value]) => value === name)[0]]));
             const libraryBuild = await build({...options,outdir:path.join(assets,'libraries'),entryPoints:files,
                 entryNames:'[name]',chunkNames:'chunks/[name]-[hash]'});
-            shared.verify(c.name,libraryBuild.metafile,request.projectRoot);
+            shared.verify(c.name,libraryBuild.metafile,projectRoot);
         }
         await writeFile(path.join(directory,'grammar.json'),json(c.toDocument()));
         await writeFile(path.join(directory,'commands.json'),json(row.catalogue));

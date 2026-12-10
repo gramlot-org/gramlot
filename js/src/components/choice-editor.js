@@ -86,7 +86,7 @@ export function ChoiceEditor(HTMLElement) {
             const input = this.ownerDocument.createElement('input'); input.type = 'text';
             input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list');
             input.setAttribute('aria-controls', 'choices'); input.setAttribute('aria-expanded', 'false');
-            input.autocomplete = 'off'; return input;
+            return input;
         }
         static get constrained() { return true; }
         get constrained() { return this.constructor.constrained; }

@@ -1,3 +1,4 @@
+import {applyTextInputDefaults} from '../text-input-defaults.js';
 /** Text projection for checkBoxText. Codes remain the field value; drafts belong to the Source node's `_internal`. */
 export class CheckBoxTextEditor {
     constructor(owner) {
@@ -5,7 +6,7 @@ export class CheckBoxTextEditor {
         const doc = owner.ownerDocument;
         this.input = doc.createElement('input');
         this.input.type = 'text'; this.input.className = 'summary';
-        this.input.placeholder = 'Select options'; this.input.autocomplete = 'off';
+        this.input.placeholder = 'Select options'; applyTextInputDefaults(this.input);
         this.input.setAttribute('aria-label', 'Selected descriptions');
         this.list = doc.createElement('datalist'); this.list.id = 'description-options';
         this.input.setAttribute('list', this.list.id);

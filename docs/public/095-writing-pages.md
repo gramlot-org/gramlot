@@ -47,11 +47,23 @@ they are separate from the portable collection mechanism.
 
 ## 170 · Choosing the right component
 
-Use [gramlotCatalog](500-catalog.md) to choose a widget or a visual resource.
-The Components toolbar searches one root at a time. Choose Gramlot, HTML
-or SVG. Setting `components.selectedPath` also selects the matching root.
+On a hosted page, use a standard Gramlot name such as `icon="save"` to show the packaged Phosphor icon. Use [gramlotCatalog](500-catalog.md) to choose a widget or compare Phosphor Regular and Fill in the searchable Icons grid.
+Choose the HTML, SVG or Gramlot tab to search its tree. Setting `components.selectedPath` also selects the matching root.
 Give each instance its own `datapath` and height. Read the selected path from
 Data. The containing page decides what to do with the selection.
+
+Technical fields use the default suppression of native contact autofill, spelling and writing suggestions. Label the field by its purpose (for example, *Property key*). Supply schema choices through the Gramlot control. A native HTML field can explicitly declare an autocomplete purpose such as `email` when the page calls for it.
+
+To browse a Data Bag and edit the selected node below the Tree, use `pane.bagEditor(storepath=".record")`.
+When your page already has a Tree, share its selection with a separate detail editor:
+
+```python
+pane.tree(storepath=".record", selectedPath="^.selection")
+pane.bagNodeEditor(storepath=".record", selectedPath="^.selection")
+```
+
+The value field edits the selected scalar. The embedded `multiValueEditor` edits its attributes.
+For a nested Bag, expand it in the Tree to edit a child.
 
 **Gallery lessons and advanced examples.** A widget or component lesson
 has one teaching goal. Show as many variants of that component as help the

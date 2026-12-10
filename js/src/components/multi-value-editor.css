@@ -1,0 +1,109 @@
+/* Local grid layout for the property names and their native Gramlot editors. */
+gramlot-multi-value-editor {
+    --_multi-label-bg: var(--gramlot-multi-value-label-background, var(--md-sys-color-surface-dim, Canvas));
+    --_multi-label-color: var(--gramlot-multi-value-label-color, var(--gramlot-ink, CanvasText));
+    --_multi-value-bg: var(--gramlot-multi-value-field-background, var(--md-sys-color-surface-bright, Field));
+    --_multi-value-color: var(--gramlot-multi-value-field-color, var(--gramlot-ink, FieldText));
+}
+.multi-value-sheet {
+    border: 1px solid var(--gramlot-border, ButtonBorder);
+    background: var(--gramlot-surface, Canvas);
+    color: var(--gramlot-ink, CanvasText);
+    font-size: var(--md-sys-typescale-label-small-size, 11px);
+    --gramlot-button-height: 20px;
+}
+.multi-value-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: max(29px, var(--gramlot-touch-target, 0px));
+    padding: 2px 8px;
+    background: var(--gramlot-surface-subtle, Canvas);
+    color: var(--gramlot-text-secondary, CanvasText);
+}
+.multi-value-row, .multi-value-add {
+    display: grid;
+    grid-template-columns: minmax(0, 30%) 3em minmax(0, 1fr);
+    min-height: 20px;
+    border-top: 1px solid var(--gramlot-border, ButtonBorder);
+}
+.multi-value-name {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 1px 6px;
+    overflow-wrap: anywhere;
+    text-align: right;
+    font-weight: 700;
+    background: var(--_multi-label-bg);
+    color: var(--_multi-label-color);
+    border-right: 1px solid var(--gramlot-border, ButtonBorder);
+}
+.multi-value-cell {
+    background: var(--_multi-value-bg);
+    --gramlot-ink: var(--_multi-value-color);
+    color: var(--gramlot-ink);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-width: 0;
+}
+.multi-value-cell:has(.multi-value-steps) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.multi-value-steps { display: grid; align-self: stretch; }
+.multi-value-steps button {
+    background: transparent;
+    color: inherit;
+    border: 0;
+    padding: 0 .4em;
+    min-height: 0;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+}
+.multi-value-steps button:hover { background: var(--gramlot-tab-hover-background); }
+.multi-value-control {
+    width: 100%;
+    min-width: 0;
+    --gramlot-border-control: transparent;
+    --gramlot-field-background: transparent;
+    --gramlot-field-radius: 0;
+    --gramlot-field-height: max(20px, var(--gramlot-touch-target, 0px));
+    --gramlot-field-padding: 1px 5px;
+    --gramlot-field-focus-outline: 1px solid var(--gramlot-action, Highlight);
+    --gramlot-field-focus-offset: -1px;
+}
+.multi-value-remove {
+    opacity: 0;
+    --gramlot-button-padding: 0 4px;
+}
+.multi-value-row:hover .multi-value-remove,
+.multi-value-row:focus-within .multi-value-remove { opacity: 1; }
+@media (hover: none) { .multi-value-remove { opacity: 1; } }
+.multi-value-type {
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: var(--_multi-label-bg);
+    border-right: 1px solid var(--gramlot-border, ButtonBorder);
+}
+.multi-value-badge {
+    border-radius: var(--md-comp-badge-large-shape, 999px);
+    min-width: var(--md-comp-badge-large-size, 16px);
+    text-align: center;
+    background: var(--gramlot-tree-badge-background, var(--md-comp-badge-large-color, Highlight));
+    color: var(--gramlot-tree-badge-color, var(--md-comp-badge-large-label-text-color, HighlightText));
+    font-weight: var(--md-sys-typescale-label-small-weight, 500);
+}
+.multi-value-type:focus-within { outline: 2px solid var(--gramlot-action, Highlight); outline-offset: -2px; }
+.multi-value-picker { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.multi-value-add > .gramlot-labelbox { min-width: 0; background: var(--_multi-label-bg); }
+.multi-value-add gramlot-combo-box { width: 100%; --gramlot-field-height: 22px; }
+.multi-value-error { color: var(--gramlot-error, CanvasText); }
+.multi-value-error:empty { display: none; }
+
+.bag-node-value {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+}
+.bag-node-value .multi-value-steps { align-self: end; }

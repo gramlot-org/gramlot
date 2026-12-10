@@ -17,7 +17,7 @@
 /* Standalone profile */
 /* Generated Material palette */
 @layer gramlot.tokens {
-  :root {
+  :root, [data-theme="light"] {
     color-scheme: light;
     --md-sys-color-primary: #006a60;
     --md-sys-color-on-primary: #ffffff;
@@ -133,7 +133,7 @@
       --gramlot-sys-color-on-warning-container: #ffdeac;
     }
   }
-  :root[data-theme="dark"], .gramlot-toolbar-graphite {
+  :root[data-theme="dark"], [data-theme="dark"], .gramlot-toolbar-graphite {
     color-scheme: dark;
     --md-sys-color-primary: #82d5c8;
     --md-sys-color-on-primary: #003731;

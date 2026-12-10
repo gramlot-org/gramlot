@@ -220,6 +220,18 @@ Shows inline and popup calendars sharing typed date Data.
 The local Base gallery lesson `01-inputs/07-forms_and_validation/06-multi_value_editor.py` edits button attributes and counter values in two separate property editors.
 
 
+<a id="gc-465-bagnodeeditor"></a>
+### `bagNodeEditor`
+
+The catalog example pairs a separate Tree with a detail editor for two fields.
+
+
+<a id="gc-465-bageditor"></a>
+### `bagEditor`
+
+The catalog example contains a text node and a nested numeric field.
+
+
 <a id="gc-465-setup-buttons"></a>
 ## Menus and buttons: setup
 
@@ -1127,7 +1139,7 @@ Drawing annotations retained in Data.
 - [06-drawing](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/06-editors/06-drawing.md)
 
 <a id="gc-465-setup-catalog"></a>
-## Component and resource catalog: setup
+## Component and icon catalog: setup
 
 [Collection manual](500-catalog.md). The environment must supply the collection and the services described in that manual. The following body belongs in `main(self, root)`; it is not a standalone application.
 

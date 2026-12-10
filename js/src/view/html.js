@@ -1,3 +1,4 @@
+import {isTextInput, textInputDefaults} from '../text-input-defaults.js';
 import {bindIcons, renderIcon, projectIconAttributes} from '../icons.js';
 import {createLabelbox, projectLabelbox, labelboxStyle} from './labelbox.js';
 import {commandFrame, frameRecipient} from './menu-command.js';
@@ -316,6 +317,9 @@ export class HtmlElement {
         }
         attrs = projectIconAttributes(iconAttributes, attrs, element.ownerDocument);
         attrs = Object.fromEntries(sourceAttributeItems({...attrs, ...renderAttributes}));
+        if (isHtml && isTextInput(element.localName, String(attrs.type ?? 'text'))) {
+            attrs = {...textInputDefaults, ...attrs};
+        }
         const controlled = ControlAdapter.classFor(element, attrs) !== null;
         if (textValue === DEFAULT_TEXT) textValue = this.text(node);
         const nextText = textValue == null ? '' : String(textValue);

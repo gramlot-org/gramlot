@@ -5,10 +5,10 @@ import {Container} from './container.js';
 import {parseChoices} from './choices.js';
 import {defineComponent} from './registry.js';
 import {randomId} from '../random-id.js';
-import {propertyStyles} from './multi-value-editor-styles.js';
 
 const widgets = {T:'textbox', B:'checkbox', L:'numberTextBox', R:'numberTextBox', N:'numberTextBox',
     D:'dateTextBox', H:'timeTextBox'};
+const typeNames = {T:'Text', L:'Integer', R:'Real', N:'Decimal', B:'Boolean', D:'Date', H:'Time'};
 const groups = new WeakMap();
 // The initial Source installation replaces the host. A later structural change replaces
 // only its row list. Keep the rendering signature on the Source lifetime in both cases.
@@ -29,6 +29,11 @@ function scalarType(value) {
     return null;
 }
 
+export function scalarEditor(value) {
+    const dtype = Number.isSafeInteger(value) ? 'L' : scalarType(value);
+    return Object.hasOwn(widgets,dtype) ? {dtype,tag:widgets[dtype]} : null;
+}
+
 function field(name, value, metadata) {
     const inferred = scalarType(value);
     if (!safeName(name) || !inferred) return null;
@@ -37,7 +42,15 @@ function field(name, value, metadata) {
     if (widget != null && widget !== 'colorpicker' && widget !== 'filteringSelect') return null;
     if (typeof label !== 'string' || /^[=^]/.test(label)) return null;
     if (widget === 'filteringSelect' && (typeof values !== 'string' || !values || /^[=^]/.test(values))) return null;
-    return {name, label, dtype, tag:widget ?? widgets[dtype], values:widget === 'filteringSelect' ? values : undefined};
+    const spinner = widget == null && (dtype === 'L' || (metadata.dtype == null && Number.isSafeInteger(value)));
+    return {name, label, dtype, spinner, tag:widget ?? widgets[dtype], values:widget === 'filteringSelect' ? values : undefined};
+}
+
+// A user-selected type disambiguates empty values and whole-valued real numbers.
+function matchesType(value,dtype) {
+    if (value == null) return true;
+    if (dtype === 'L') return Number.isSafeInteger(value);
+    return scalarType(value) === dtype;
 }
 
 function initialValue({tag,dtype,values}) {
@@ -49,15 +62,41 @@ function initialValue({tag,dtype,values}) {
     return dtype === 'T' ? '' : null;
 }
 
-function editorLogic(binding) {
+export function editorLogic(binding) {
     if (groups.has(binding)) return groups.get(binding);
     const group = 'multi_value_' + randomId();
     const host = node => binding.gramlot.dom.getDomNode(node.attributeOwnerNode('storepath'));
     class Logic {
         insert(node) {
-            if (host(node).insertProperty(node.GET('#WORKSPACE.name'), node.GET('#WORKSPACE.dtype'))) {
-                node.SET('#WORKSPACE.name',null);
+            const name = binding.gramlot.dom.getDomNode(node).readControlValue();
+            if (!name) return;
+            const editor = host(node);
+            if (!editor.insertProperty(name,'T')) {
+                node.SET('#WORKSPACE.error', 'Choose a valid, unused property name.');
+                return;
             }
+            node.SET('#WORKSPACE.name', null);
+            node.SET('#WORKSPACE.error', null);
+            editor.focusProperty(name, true);
+        }
+        chooseType(node,event) {
+            host(node).chooseType(node.getAttr('propertyName'),event.target.value);
+        }
+        step(cell, direction) {
+            const field = binding.gramlot.dom.getDomNode(cell.staticValue.getNode('field'));
+            let current;
+            try { current = field.readDraftValue(); }
+            catch { return; } // Preserve invalid text for correction.
+            const next = (current ?? 0) + direction;
+            if (Number.isSafeInteger(next)) field.selectControlValue(next);
+        }
+        stepClick(node) {
+            this.step(node.parentNode.parentNode, node.getAttr('direction'));
+        }
+        stepKey(node, event) {
+            if (event.isComposing || event.defaultPrevented || !['ArrowUp','ArrowDown'].includes(event.key)) return;
+            event.preventDefault();
+            this.step(node.parentNode, event.key === 'ArrowUp' ? 1 : -1);
         }
         remove(node) { host(node).removeProperty(node.getAttr('propertyName')); }
     }
@@ -66,14 +105,38 @@ function editorLogic(binding) {
     return group;
 }
 
-function row(pane, spec, attributes, group) {
-    const {name,label,dtype,tag,values} = spec;
-    const line = pane.div({class:'multi-value-row', ...propertyStyles.row});
-    line.span(label,{class:'multi-value-name', title:name, ...propertyStyles.name});
-    line[tag]({class:'multi-value-control', ...propertyStyles.control, lbl:label, box_l_display:'none', box_gap:0,
-        value:attributes ? '^.?' + name : '^.' + name,
+export function appendScalarControl(cell, {tag,label,dtype,values,spinner}, value, group, presentation = {}) {
+    cell[tag]({node_label:'field', ...presentation,
+        ...(spinner ? {connect_onkeydown:group+'.stepKey'} : {}), lbl:label,
+        value,
         ...(tag === 'numberTextBox' ? {dtype} : {}), ...(values === undefined ? {} : {values})});
-    line.button('×',{class:'multi-value-remove', ...propertyStyles.remove, variant:'quiet',
+    if (spinner) {
+        const steps = cell.div({class:'multi-value-steps'});
+        for (const [direction, caption, action] of [[1,'▴','Increase'], [-1,'▾','Decrease']]) {
+            steps.html_button(caption, {type:'button', direction, tabindex:-1,
+                aria_label:action+' '+label, title:action+' '+label, connect_onclick:group+'.stepClick'});
+        }
+    }
+}
+
+function row(pane, spec, attributes, group) {
+    const {name,label,dtype,spinner} = spec;
+    const line = pane.div({node_label:name,class:'multi-value-row'});
+    line.span(label,{class:'multi-value-name', title:name});
+    const type = line.div({class:'multi-value-type', node_label:'type'});
+    const code = spinner && dtype === 'R' ? 'L' : dtype;
+    type.span(code,{class:'multi-value-badge',title:typeNames[code]});
+    if (spec.chooseType) {
+        const select = type.select({node_label:'picker',class:'multi-value-picker',propertyName:name,
+            aria_label:'Type of '+label, title:'Type of '+label,connect_onchange:group+'.chooseType'});
+        for (const [key,caption] of Object.entries(typeNames)) {
+            select.option(key+' · '+caption,{value:key,selected:key === dtype});
+        }
+    }
+    const cell = line.div({node_label:'cell',class:'multi-value-cell'});
+    appendScalarControl(cell,spec,attributes ? '^.?' + name : '^.' + name,group,
+        {class:'multi-value-control',box_l_display:'none',box_gap:0});
+    cell.button({icon:'delete',class:'multi-value-remove', variant:'quiet',
         'aria-label':'Remove ' + label, title:'Remove ' + label, propertyName:name, action:group+'.remove'});
 }
 
@@ -85,8 +148,29 @@ export const MultiValueEditor = defineComponent({
         rowMode:{dtype:'T',default:'values',enum:['values','attributes']},
         fields:{dtype:'X',nullable:true,default:null,binding:'read'}
     },
+    examples: [
+        {
+            title: 'Edit button attributes',
+            build(pane) {
+                pane.button('Add a book', {
+                    title: '^.button?title', default_title: 'Add to the reading list',
+                    disabled: '^.button?disabled', default_disabled: false
+                });
+                pane.multiValueEditor({storepath: '.button', rowMode: 'attributes'});
+            }
+        },
+        {
+            title: 'Edit counter values',
+            build(pane) {
+                pane.numberTextBox({lbl: 'Count', value: '^.counter.count', default: 12});
+                pane.multiValueEditor({storepath: '.counter'});
+            }
+        }
+    ],
     implementation:Base => class extends Base {
         #context;
+        #types = new Map();
+        #typeStore;
         setSourceContext(context) { this.#context = context; }
         projectAttributes(attrs,adapt) {
             const rest = super.projectAttributes(attrs,adapt);
@@ -114,32 +198,52 @@ export const MultiValueEditor = defineComponent({
             const entries = this.#attributes ? Object.entries(target?.getAttr() ?? {})
                 : (bag?.getNodes() ?? []).map(item => [item.label,item.resolver ? undefined : item.staticValue,item.resolver]);
             const present = new Set(entries.map(([name])=>name));
-            const rows = entries.map(([name,value,resolver])=>resolver ? null : field(name,value,fields.get(name) ?? {})).filter(Boolean);
+            const store = this.#attributes ? target : bag;
+            if (store !== this.#typeStore) {
+                this.#typeStore = store;
+                this.#types.clear();
+            }
+            for (const name of this.#types.keys()) if (!present.has(name)) this.#types.delete(name);
+            const rows = [];
+            for (const [name,value,resolver] of entries) {
+                if (resolver) continue;
+                const hint = this.#types.get(name);
+                const metadata = fields.get(name) ?? {};
+                if (hint && (metadata.dtype || metadata.widget || !matchesType(value,hint.dtype))) this.#types.delete(name);
+                const local = this.#types.get(name);
+                const spec = field(name,value,local ? {...metadata,dtype:local.dtype} : metadata);
+                if (!spec) continue;
+                if (local && value !== '') local.choosing = false;
+                spec.chooseType = local?.choosing === true;
+                rows.push(spec);
+            }
             const suggestions = [...fields.keys()].filter(name=>safeName(name) && !present.has(name)).join(',');
             const {builder} = node, binding = node.rootBuilder.binding;
             const group = editorLogic(binding);
-            const current = node.staticValue?.getNode('rows');
+            const current = node.staticValue?.getNode('sheet.rows');
             const signature = JSON.stringify([this.parameters.rowMode,rows]);
             if (current) {
-                const names = node.staticValue.getNode('add.names');
+                const names = node.staticValue.getNode('sheet.add.names');
                 if (names.getAttr('values') !== suggestions) names.setAttr({values:suggestions});
                 if (current.getAttr('datapath') !== this.parameters.storepath) current.setAttr({datapath:this.parameters.storepath});
                 if (signatures.get(node) === signature) return;
             }
             const fragment = new builder.source.constructor(null,builder);
             const pane = builder.wrapSource(fragment);
-            const list = current ? pane : pane.div({node_label:'rows',datapath:this.parameters.storepath,
-                class:'multi-value-rows',...propertyStyles.rows});
-            for (const spec of rows) row(list,spec,this.#attributes,group);
+            let list = pane;
             if (!current) {
-                const add = pane.div({node_label:'add',_workspace:true,class:'multi-value-add',...propertyStyles.add});
-                add.comboBox({node_label:'names',value:'^#WORKSPACE.name',values:suggestions,placeholder:'Property name',
-                    lbl:'Property name',box_l_display:'none',box_gap:0,...propertyStyles.newName});
-                add.filteringSelect({value:'^#WORKSPACE.dtype',values:'T:Text,R:Number,B:Boolean', default:'T',
-                    lbl:'Property type',box_l_display:'none',box_gap:0,...propertyStyles.newType});
-                add.button('+',{class:'multi-value-insert',...propertyStyles.insert,action:group+'.insert',
-                    'aria-label':'Add property',title:'Add property'});
+                const sheet = pane.div({node_label:'sheet', _workspace:true, class:'multi-value-sheet'});
+                const header = sheet.div({node_label:'heading', class:'multi-value-heading'});
+                header.span('Properties');
+                list = sheet.div({node_label:'rows',datapath:this.parameters.storepath,class:'multi-value-rows'});
+                const add = sheet.div({node_label:'add',class:'multi-value-add'});
+                add.comboBox({node_label:'names',value:'^#WORKSPACE.name',values:suggestions,placeholder:'Property key',
+                    lbl:'Property key',box_l_display:'none',box_gap:0,connect_onchange:group+'.insert'});
+                add.span({class:'multi-value-type'});
+                add.span({class:'multi-value-cell'});
+                sheet.div('^#WORKSPACE.error',{class:'multi-value-error',role:'status'});
             }
+            for (const spec of rows) row(list,spec,this.#attributes,group);
             const source = binding.gramlot.src.prepareSource(fragment);
             binding.gramlot.src.renderer.validateCandidate(source,{replacingNode:current ?? node});
             signatures.set(node,signature);
@@ -166,7 +270,35 @@ export const MultiValueEditor = defineComponent({
                     else node.data.setItem(path,properties);
                 } else target.staticValue.setItem(name,value);
             }
+            this.#sync();
+            if (!metadata.widget && !this.#fields().get(name)?.dtype) {
+                this.#types.set(name,{dtype:spec.dtype,choosing:value === ''});
+                this.#sync();
+            }
             return true;
+        }
+        focusProperty(name, preferType = false) {
+            const source = this.#context.sourceNode;
+            const row = source.staticValue.getNode('sheet.rows').staticValue.getNode(name);
+            const control = (preferType && row.staticValue.getNode('type.picker')) || row.staticValue.getNode('cell.field');
+            const dom = source.rootBuilder.binding.gramlot.dom;
+            // Wait for the browser to finish the Tab or blur that committed the name.
+            setTimeout(() => {
+                const element = dom.getDomNode(control);
+                if (this.isConnected && element?.isConnected) element.focus();
+            }, 0);
+        }
+        chooseType(name,dtype) {
+            const hint = this.#types.get(name);
+            if (!hint?.choosing || !Object.hasOwn(widgets,dtype)) return;
+            hint.dtype = dtype;
+            hint.choosing = false;
+            const value = initialValue(field(name,null,{dtype}));
+            const target = this.#target;
+            if (this.#attributes) target.setAttr({[name]:value},true,true,false);
+            else target.staticValue.setItem(name,value);
+            this.#sync();
+            this.focusProperty(name);
         }
         removeProperty(name) {
             if (!safeName(name)) return;

@@ -305,6 +305,17 @@
             "default": null,
             "has_default": true,
             "kind": "keyword_only",
+            "name": "checkStateField",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "dtype": "T",
+              "kind": "dtype"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
             "name": "title",
             "role": "attribute"
           },
@@ -407,6 +418,12 @@
         "gramlot_component": {
           "command": false,
           "dataScope": false,
+          "examples": [
+            {
+              "source": "build(pane) {\n            for (const [key,title,count] of [['a','Postcards',12],['b','Letters',7]]) {\n                pane.dataSetter({destination_path:'.rows.'+key+'.title',value:title});\n                pane.dataSetter({destination_path:'.rows.'+key+'.count',value:count});\n            }\n            const columns = pane.grid({storepath:'.rows',rowMode:'values',height:'150px'}).struct();\n            columns.column({field:'title',name:'Item'});\n            columns.column({field:'count',name:'Count',dtype:'L'});\n        }",
+              "title": "Browse a small inventory"
+            }
+          ],
           "parameters": {
             "autoHeight": {
               "binding": "read",
@@ -537,6 +554,11 @@
               "binding": "read",
               "default": "",
               "dtype": "T"
+            },
+            "store_meta_path": {
+              "default": null,
+              "dtype": "T",
+              "nullable": true
             },
             "storepath": {
               "dtype": "T"
@@ -725,6 +747,26 @@
             "has_default": false,
             "kind": "keyword_only",
             "name": "storepath",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "T",
+                  "kind": "dtype"
+                },
+                {
+                  "dtype": "NN",
+                  "kind": "dtype"
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "store_meta_path",
             "role": "attribute"
           },
           {
@@ -1249,6 +1291,12 @@
         "gramlot_component": {
           "command": false,
           "dataScope": false,
+          "examples": [
+            {
+              "source": "build(pane) {\n            for (const [key,title,count] of [['a','Postcards',12],['b','Letters',7]]) {\n                pane.dataSetter({destination_path:'.rows.'+key+'.title',value:title});\n                pane.dataSetter({destination_path:'.rows.'+key+'.count',value:count});\n            }\n            const frame = pane.frameGrid({storepath:'.rows',rowMode:'values',height:'180px'});\n            frame.toolbar.menuline({group:true}).searchBox({searchOn:'Item:title'});\n            frame.grid.struct().column({field:'title',name:'Item'});\n        }",
+              "title": "Filter inventory rows"
+            }
+          ],
           "labelbox": true,
           "parameters": {
             "lbl": {

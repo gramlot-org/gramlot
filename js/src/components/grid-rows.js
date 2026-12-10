@@ -16,6 +16,7 @@ export function cellText(value, column, format) {
     if (value == null) return '';
     const {dtype, format: pattern} = column;
     if (dtype === 'T' && typeof value !== 'string' || dtype === 'B' && typeof value !== 'boolean') throw new TypeError(`grid ${column.field} does not match ${dtype}`);
+    if (typeof value === 'string' && pattern === 'icon' && (!dtype || dtype === 'T')) return value;
     if (typeof value === 'string' || typeof value === 'boolean') {
         if (dtype && !['T', 'B'].includes(dtype) || pattern != null) throw new TypeError(`grid ${column.field} requires a typed numeric or temporal value`);
         return String(value);

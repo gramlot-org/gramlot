@@ -84,6 +84,13 @@ function PreviewElement(HTMLElement){
         }
     };
 }
-export const TypstPreview=defineComponent({name:'typstPreview',tag:'gramlot-typst-preview',base:PreviewElement,
+export const TypstPreview=defineComponent({examples:[{
+        title: "Typeset a heading",
+        build(pane) {
+            pane.textBoxArea({value:'^.document',default:'= Reading list\nFirst edition',lbl:'Typst source',rows:3});
+            pane.typstPreview({value:'^.document',height:'260px'});
+        }
+    }],
+    name:'typstPreview',tag:'gramlot-typst-preview',base:PreviewElement,
     parameters:{value:{dtype:'T',default:'',binding:'read'},filename:{dtype:'T',default:'document.pdf',binding:'read'}},
     implementation:Base=>class extends Base {}});

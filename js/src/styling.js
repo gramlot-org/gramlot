@@ -1,6 +1,7 @@
-import {SVG_NS} from './renderer/attributes.js';
+import hostedIcons from '../themes/gramlot-index/phosphor/names.json' with {type:'json'};
+import {materialIconAsset} from './material-icon-asset.js';
 import iconWeights from './material-icon-weights.json' with {type:'json'};
-import {themeTokens, paletteStyles} from './index-page-styles.js';
+import {themeTokens, paletteStyles, themeProfiles} from './index-page-styles.js';
 
 export const stylingDefaults = Object.freeze({
     'styling.weight':0, 'styling.roundness':0, 'styling.elevation':0,
@@ -19,25 +20,29 @@ function saturate(hex, step) {
         .map(c => Math.round(255 * c).toString(16).padStart(2,'0')).join('');
 }
 
-function accents(palette, step) {
+function accents(palette, step, themeName = 'base') {
     // Preserve the generated light, system and explicit dark selectors, projecting only accent roles.
-    return (paletteStyles[palette] || themeTokens).replace(/--[\w-]+:[^;]+;/g, declaration =>
+    return (paletteStyles[palette] || themeProfiles[themeName].palette || themeTokens).replace(/--[\w-]+:[^;]+;/g, declaration =>
         declaration.match(/^--md-sys-color-(?:on-|inverse-)?(?:primary|secondary|tertiary)\b/)
             ? declaration.replace(/#([\da-f]{6})/i, (_, hex) => saturate(hex, step)) : '')
         .replace(/color-scheme: (?:light|dark);/g, '').replace(/\s+\n/g,'\n');
 }
 
-// Material Symbols Rounded, 24px, Apache 2.0 (assets/icons/LICENSE). Paths use the
-// same Google symbols as assets/icons at 10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7.
-function symbols(step) {
+function symbols(step, themeRoot) {
+    if (themeRoot != null) {
+        const style = step < -2 ? 'thin' : step < 0 ? 'light' : 'bold';
+        const folder = themeRoot + 'gramlot-index/phosphor/weights/';
+        const suffix = '-' + style + '.svg';
+        return Object.keys(hostedIcons).map(name =>
+            '--gramlot-comp-icon-image-' + name + ':url(' + JSON.stringify(folder + name + suffix) + ');').join('\n');
+    }
     const weight = step < -2 ? 200 : step < 0 ? 300 : step < 3 ? 500 : 600;
     return Object.entries(iconWeights).map(([name, paths]) => {
-        const svg = '<svg xmlns="' + SVG_NS + '" viewBox="' + (paths.viewBox ?? '0 -960 960 960') + '" style="color-scheme:light dark" fill="ButtonText"><path d="' + paths[weight] + '"/></svg>';
-        return '--gramlot-comp-icon-image-' + name + ':url("data:image/svg+xml,' + encodeURIComponent(svg) + '");';
+        return '--gramlot-comp-icon-image-' + name + ':url("' + materialIconAsset(paths, weight) + '");';
     }).join('\n');
 }
 
-export function stylingStyles(values) {
+export function stylingStyles(values, themeRoot) {
     const weight = values['styling.weight'], corners = values['styling.roundness'];
     const depth = values['styling.elevation'], transparency = values['styling.transparency'];
     const contrast = values['styling.contrast'], saturation = values['styling.saturation'];
@@ -46,7 +51,7 @@ export function stylingStyles(values) {
         for (const [,role,initial] of themeTokens.matchAll(/(--md-sys-typescale-[\w-]+-weight): (\d+);/g)) {
             rules.push(role + ':' + Math.min(900, Number(initial) + weight * 50) + ';');
         }
-        rules.push(symbols(weight));
+        rules.push(symbols(weight, themeRoot));
     }
     if (corners) {
         for (const [,role,initial] of themeTokens.matchAll(/(--md-sys-shape-corner-[\w-]+): (\d+)px;/g)) {
@@ -90,6 +95,6 @@ export function stylingStyles(values) {
                 '--gramlot-border-control:color-mix(in srgb,' + control + ' 55%,transparent);');
         }
     }
-    return (saturation ? accents(values.palette, saturation) : '') +
+    return (saturation ? accents(values.palette, saturation, values.themeName) : '') +
         (rules.length ? '\n@layer gramlot.tokens { :root {\n' + rules.join('\n') + '\n} }' : '');
 }

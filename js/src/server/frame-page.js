@@ -8,27 +8,27 @@ export const TEXTS = {
         general:'General', weight:'Weight', roundness:'Corners', elevation:'Depth',
         transparency:'Transparency', contrast:'Contrast', saturation:'Saturation', borders:'Borders',
         reset:'Reset all', hint:'Double-click a slider to reset it.',
-        appearance:'Base style', savePreset:'Save preset', custom:'Custom',
+        appearance:'Variant', savePreset:'Save preset', custom:'Custom',
         presetName:'Preset name', cancel:'Cancel', save:'Save',
-        derive:'Change the name to save a copy. Keep your preset’s name to update it.', density:'Density', palette:'Palette', theme:'Mode',
+        derive:'Change the name to save a copy. Keep your preset’s name to update it.', density:'Density', palette:'Palette', themeName:'Theme', theme:'Scheme',
         focusRing:'Focus ring', preview:'Preview',
         rings:'none:None,thin:Thin,dashed:Dashed,standard:Standard,custom:Custom',
         width:'Width (px)', style:'Style', color:'Color', offset:'Offset (px)',
         styles:'solid:Solid,dashed:Dashed,dotted:Dotted,double:Double',
-        palettes:'default:Blue,indigo:Indigo,purple:Purple,green:Green,teal:Teal,orange:Orange,red:Red,neutral:Neutral',
+        palettes:'default:Theme default,indigo:Indigo,purple:Purple,green:Green,teal:Teal,orange:Orange,red:Red,neutral:Neutral',
         themes:'auto:System,light:Light,dark:Dark', tabs:'Tabs', search:'Search', clearSearch:'Clear search'},
     it: {navigation:'Navigazione', settings:'Impostazioni', tools:"Strumenti dell'applicazione",
         general:'Generale', weight:'Peso', roundness:'Angoli', elevation:'Rilievo',
         transparency:'Trasparenza', contrast:'Contrasto', saturation:'Saturazione', borders:'Bordi',
         reset:'Ripristina', hint:'Doppio clic per ripristinare un cursore.',
-        appearance:'Stile di base', savePreset:'Salva preset', custom:'Personalizzato',
+        appearance:'Variante', savePreset:'Salva preset', custom:'Personalizzato',
         presetName:'Nome preset', cancel:'Annulla', save:'Salva',
-        derive:'Cambia nome per creare una copia. Mantieni il nome del tuo preset per aggiornarlo.', density:'Densità', palette:'Palette', theme:'Modalità',
+        derive:'Cambia nome per creare una copia. Mantieni il nome del tuo preset per aggiornarlo.', density:'Densità', palette:'Palette', themeName:'Tema', theme:'Schema',
         focusRing:'Contorno focus', preview:'Anteprima',
         rings:'none:Nessuno,thin:Sottile,dashed:Tratteggiato,standard:Standard,custom:Personalizzato',
         width:'Spessore (px)', style:'Stile', color:'Colore', offset:'Distanza (px)',
         styles:'solid:Continuo,dashed:Tratteggiato,dotted:Punteggiato,double:Doppio',
-        palettes:'default:Blu,indigo:Indaco,purple:Viola,green:Verde,teal:Petrolio,orange:Arancio,red:Rosso,neutral:Neutro',
+        palettes:'default:Del tema,indigo:Indaco,purple:Viola,green:Verde,teal:Petrolio,orange:Arancio,red:Rosso,neutral:Neutro',
         themes:'auto:Sistema,light:Chiaro,dark:Scuro', tabs:'Schede', search:'Cerca', clearSearch:'Cancella ricerca'},
 };
 
@@ -97,11 +97,11 @@ export class FramePage extends Page {
         const fields = general.formlet({columns:1, lbl_position:'L', lbl_text_align:'right',
             box_c_width:'100%', gap:'8px 12px'});
         const prefix = this.constructor.settingsId ?? this.constructor.shellId;
-        fields.filteringSelect({id:`${prefix}-appearance`, lbl:texts.appearance, value:'^.appearance',
-            values:'base:Filled,tonal:Tonal,outlined:Outlined,elevated:Elevated',validate_notnull:true});
         for (const [name,lbl,values] of [
-            ['palette',texts.palette,texts.palettes],
+            ['themeName',texts.themeName,'base:Base,mimi:Mimi,joanna:Joanna'],
             ['theme',texts.theme,texts.themes],
+            ['appearance',texts.appearance,'^.themeVariants'],
+            ['palette',texts.palette,texts.palettes],
             ['focusRing',texts.focusRing,texts.rings],
         ]) fields.filteringSelect({id:`${prefix}-${name}`, lbl, value:`^.${name}`, values, validate_notnull:true});
         const group = fields.div({class:'gramlot-focus-editor', data_preset:'^.focusRing'});

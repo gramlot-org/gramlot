@@ -216,7 +216,7 @@ tinted standard commands. **Tonal** (`tonal`) uses secondary containers.
 **Outlined** (`outlined`) emphasizes edges and **Elevated** (`elevated`)
 uses shadows to separate controls from the page. Select a theme while
 keeping Palette, Density and Mode fixed to compare the same controls.
-Built-in icons use local Material Symbols Rounded SVGs. Keep using the
+Hosted pages use the packaged Phosphor Regular SVGs by default. Keep using the
 Gramlot icon names. Application-provided images keep their own artwork.
 
 Base supplies the complete stylesheet. The standalone Compact overlay changes
@@ -1165,8 +1165,7 @@ Use the arrow keys or drag. Double-click to reset one slider. **Reset all**
 centers all eight without changing Base style, Palette, Mode or Focus ring in General.
 The index saves adjustments and sends them to its owned frames.
 
-Weight uses the local type scale and five weights of the standard Material
-Symbols Rounded SVGs. Custom icons keep their own artwork. Corners preserves
+Weight uses the local type scale. On hosted pages, weighted standard icon slots use Phosphor Thin at −4 and −3, Light at −2 and −1, Regular at zero and Bold above zero. Custom icons keep their own artwork. Corners preserves
 the search capsule. Depth adjusts shadows, Transparency affects dialog and
 menu surfaces and the modal backdrop, Contrast adjusts borders and secondary
 text, and Saturation adjusts the three accent families within the available

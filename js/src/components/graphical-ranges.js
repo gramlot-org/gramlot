@@ -117,6 +117,12 @@ function valueFontSize(characters) {
 }
 
 export const Knob = defineComponent({
+    examples:[{
+        title: "Adjust the gain",
+        build(pane) {
+            pane.knob({value:'^.setting', lbl:'Gain', min:0, max:100, default:35, showValue:true});
+        }
+    }],
     name:'knob', tag:'gramlot-knob', base:NativeControl, mixins:[Labelbox, FieldState], sourceContext:true,
     parameters:{...numericRangeParameters, showValue:{dtype:'B', default:false, binding:'read'}},
     implementation:Base => class extends graphicalRange(Base) {
@@ -153,6 +159,12 @@ export const Knob = defineComponent({
 });
 
 export const StarRating = defineComponent({
+    examples:[{
+        title: "Adjust the rating",
+        build(pane) {
+            pane.starRating({value:'^.setting', lbl:'Rating', max:5, default:3});
+        }
+    }],
     name:'starRating', tag:'gramlot-star-rating', base:NativeControl, mixins:[Labelbox,FieldState], sourceContext:true,
     parameters:{
         value:{dtype:'L', default:0, binding:'twoWay'},

@@ -1,3 +1,4 @@
+import {collectionStyles} from './helpers/collection-styles.js';
 import './fixtures/standard-collection-imports.mjs';
 // Phase S07: the browser bootstrap of a page (source plan §4.12; decisions D8, D9, C02, Q12.2)
 // with real imports of logic files in jsdom. The §4.9 rules themselves are in named-logic.test.js.
@@ -124,9 +125,9 @@ test('D9: PageBootstrap writes each CSS link once, in received order; the server
     const app = await withFetch(await sourceText(server, opened.pageId), () =>
         new PageBootstrap({...bootstrapArguments(opened.html), document: window.document}).run());
     // The base theme of the server comes first.
-    assert.deepEqual(links(window.document), [`${root}/themes/gramlot-base/theme.css`, `${root}/themes/b.css`,
+    assert.deepEqual(links(window.document), [`${root}/themes/gramlot-base/theme.css`, ...collectionStyles(root), `${root}/themes/b.css`,
         `${root}/themes/a.css`, 'theme.css', `${root}/index.css`]);
-    assert.equal(window.document.head.querySelectorAll('link[rel="stylesheet"]').length, 5);
+    assert.equal(window.document.head.querySelectorAll('link[rel="stylesheet"]').length, 5 + collectionStyles().length);
     // The JS files are fetched early and run later, in order.
     assert.deepEqual([...window.document.head.querySelectorAll('link[rel="modulepreload"]')].map(link => link.getAttribute('href')),
         [`${root}/index_aux.js`]);

@@ -67,7 +67,17 @@ function TerminalElement(HTMLElement) {
     };
 }
 
-export const Terminal = defineComponent({name: 'terminal', tag: 'gramlot-terminal', base: TerminalElement, sourceContext: true,
+export const Terminal = defineComponent({examples:[{
+        title: "Connect to an echo service",
+        build(pane) {
+            pane.p('Requires a PageStore with a terminal method named echo, as in the Terminal sessions lesson.');
+            pane.button('Connect to echo', {action:`const panel = this.parentNode;
+                if (!panel.staticValue.getNode('screen')) {
+                    this.builder.wrapSource(panel).terminal({node_label:'screen',session:'echo',height:'180px'});
+                }`});
+        }
+    }],
+    name: 'terminal', tag: 'gramlot-terminal', base: TerminalElement, sourceContext: true,
     doc: 'An interactive terminal connected to the @terminal method `session` of the page store.',
     parameters: {session: {dtype: 'T', default: '', binding: 'read'},
         fontSize: {dtype: 'L', default: 14, binding: 'read'}, fontFamily: {dtype: 'T', default: 'monospace', binding: 'read'},

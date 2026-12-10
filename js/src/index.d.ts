@@ -12,7 +12,7 @@ export {RpcHandler} from './handlers/rpc-handler.js';
 export {DomHandler} from './handlers/dom-handler.js';
 export {UtilitiesHandler} from './handlers/utilities-handler.js';
 export {DevHandler} from './handlers/dev-handler.js';
-export type {GramlotOptions, GramlotState, Publication, SubscriptionHandle, FormatOptions} from './gramlot.js';
+export type {SiteIcons, GramlotOptions, GramlotState, Publication, SubscriptionHandle, FormatOptions} from './gramlot.js';
 export {PageBootstrap} from './bootstrap.js';
 export type {PageBootstrapOptions, PageResources} from './bootstrap.js';
 export {Exposed, Page, codeMirrorWithOptions} from './server/page.js';
@@ -39,6 +39,7 @@ export type {BeaconNavigator, DomDocument, DomElement, DomEvent, DomFragment, Do
 
 export {IndexPage} from "./server/index-page.js";
 export {MultiFramePage} from "./server/multi-frame-page.js";
+export {watchTheme} from './theme.js';
 export {IndexLogic, mountIndexPage} from "./index-page-runtime.js";
 
 export {getUuid, parseDateExpression} from '@genrojs/toolbox';

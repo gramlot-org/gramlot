@@ -1,3 +1,4 @@
+import {SiteIconPresets} from './icon-presets.js';
 import {IconRegistry} from './icons.js';
 /* @ts-self-types="./gramlot.d.ts" */
 /**
@@ -38,12 +39,13 @@ export class Gramlot {
     constructor({pageId, uploadUrl = null, rpcUrl = '/gramlot/rpc', closeUrl = '/gramlot/close', rootId = 'gramlot-root', capabilities = [],
                  element = null, document = element?.ownerDocument ?? globalThis.document, transport = null, collections = [],
                  locale = null, timeZone = null, serverAdapter = new ServerAdapter(), nameSyntax = null,
-                 websocketUrl = null} = {}) {
+                 websocketUrl = null, siteIcons, siteIconPresets} = {}) {
         this.#collections = [buttons, ...collections.filter(collection => collection instanceof ComponentCollection)];
         this.registerDocument(document);
         this.#wrapper = new URLSearchParams(document.defaultView.location.search).get('wrapper');
         this.commands = new CommandRegistry();
-        Object.defineProperty(this, '_icons', {value:new IconRegistry()});
+        Object.defineProperty(this, '_icons', {value:new IconRegistry(siteIcons, document, siteIconPresets !== undefined)});
+        Object.defineProperty(this, '_iconPresets', {value:new SiteIconPresets(document, siteIconPresets)});
         this.pageId = pageId;
         this.uploadUrl = uploadUrl;
         const browserContext = locale == null || timeZone == null
@@ -58,10 +60,11 @@ export class Gramlot {
         this.#mobileEnvironment = MobileEnvironment.install({document,root:this.src.renderer.destination});
         this.data = this.src.builder.data;
         this.abort = new AbortController();
+        this.abort.signal.addEventListener('abort', () => this._iconPresets.style?.remove(), {once:true});
         this.dvc = new DeviceHandler(this);
         this.dom = new DomHandler(this, new PageTheme(this));
         this.utl = new UtilitiesHandler(this, document);
-        this.dev = new DevHandler(this, document);
+        this.dev = new DevHandler(this, document, element ?? document);
         this.state = 'ready';
         Object.defineProperty(this, '_frames', {value: new FrameMessages(this, document)});
         if (websocketUrl !== null) this._pageStore = new PageStoreConnection(this, websocketUrl, document);

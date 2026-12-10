@@ -1,18 +1,16 @@
 """Explanatory prose for the generated collection manuals."""
 
 COLLECTION_EXPLANATIONS = {
-    "catalog": """## Select a component or a visual resource
+    "catalog": """## Select a component or an icon
 
-On the Components tab, choose one toolbar icon to search **Gramlot**, **HTML**
-or **SVG**. Gramlot starts selected and lists the active collections. Switching
+Choose **HTML**, **SVG** or **Gramlot** in the tab strip. Gramlot starts selected and lists the active collections. Switching
 roots keeps the search text and clears the previous selection. Try searching
 for `circle` and selecting SVG to see the shape and its declaration.
 Search can open unresolved groups without constructing their widgets. Only a
 selection builds the detail view. A trusted sample can run live. Other items
 show the declaration and any required parameter placeholders.
 
-Set `catalog.selectedPage` to `components` or `resources`. Each tab retains
-its own `searchText` and `selectedPath`. For example, set
+Set `catalog.selectedPage` to `html`, `svg`, `gramlot` or `icons`. Set
 `catalog.components.selectedPath` to `inputs.horizontalSlider` to open the
 slider and its preview. A branch such as `inputs` is a valid selection too.
 
@@ -21,10 +19,27 @@ The choices come from the component grammar. Each choice updates the same
 live control and adds `variant` to the Python snippet. Choose **Default** to
 remove the override. Variants share the component's tree entry and drag tag.
 
-The Visual resources tab previews themes, appearances and palettes in a
-sandboxed frame. Styles display the CSS variable and its inherited value.
-Icons include the names registered on this page. The host chooses how to use
-a selection. The catalog never applies a theme or inserts a widget.
+Open **Reference** to expand Description, Preview, Properties and CSS variables
+independently. **Test** uses multiValueEditor to edit the selected widget's properties.
+Choose General, Behaviour, Validation, Styles or Label and box where available.
+A change updates the live example beside or below the editor. Each widget keeps its own
+draft while the catalog is open. Structured bindings are edited as Data pointers.
+Widgets that need a host or parent can show a declaration until a suitable example is provided.
+
+Each public Gramlot widget has an **Examples** tab between **Reference** and **Test**. Opening it mounts the selected recipe. Open **JavaScript** to see its source. For a service-backed widget such as Terminal, the page must provide the named service to complete the interaction.
+For `inputs.multiValueEditor`, change the button attributes or edit the shared counter.
+Each recipe edits its own local Data. Component descriptors supply the ordered
+`examples` list. Each entry has a `title` and a `build(pane)` method that declares
+the live Source using relative bindings and field defaults.
+
+Select a widget to see **CSS variables**. Search by variable name to see its computed
+value on the preview widget, or in the catalog when the widget has no live sample.
+Unset means the theme supplies no value there. The widget can still use a CSS fallback.
+
+Expand **edit → align** to compare **align-left** and **align-right**. Search matches the section path and the full Gramlot name.
+Choose **Light** or **Dark** in the toolbar to change the whole grid. Open **Options** on the right
+to adjust icon size (16–48 px), opacity, glyph color, background, border and hover colors.
+Expand **Icon** or **Icon hover** for color, size and opacity. Expand **Icon box** or **Icon box hover** for fill, border, stroke color and radius in pixels. Point to a sample or turn on **Hover** to hold the preview. Compare Phosphor Regular and Fill side by side for each standard Gramlot name. Page-registered images have an Original column.
 """,
     "inputs": """
 ## Edit several properties together

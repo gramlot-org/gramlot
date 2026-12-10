@@ -15,6 +15,7 @@ import unittest
 from unittest import mock
 
 from genro_tytx import to_tytx
+from collection_styles import collection_styles
 from gramlot import Page
 from gramlot.server import (GramlotFileServer, GramlotServer, ServerCapacity, InvalidResourceName, PageNotFound,
                             parse_requires)
@@ -378,7 +379,7 @@ class FileHostResourceTests(unittest.IsolatedAsyncioTestCase):
             write(root, "index.css")
             opened = await GramlotFileServer(root).open_page("/")
             # The base theme of the server comes first.
-            self.assertEqual(links(opened.html), ["/themes/gramlot-base/theme.css", "/themes/b.css", "/themes/a.css",
+            self.assertEqual(links(opened.html), ["/themes/gramlot-base/theme.css", *collection_styles(), "/themes/b.css", "/themes/a.css",
                                                   "/index.css"])
 
 
@@ -389,14 +390,14 @@ class BootstrapTests(unittest.IsolatedAsyncioTestCase):
             write(root, "index.css")
             server = GramlotFileServer(root)
             mounted = await server.open_page("/", prefix="/py")
-            self.assertEqual(links(mounted.html), ["/py/themes/gramlot-base/theme.css", "/py/themes/x.css", *URL_FORMS[1:],
+            self.assertEqual(links(mounted.html), ["/py/themes/gramlot-base/theme.css", *collection_styles("/py"), "/py/themes/x.css", *URL_FORMS[1:],
                                                    "/py/index.css"])
             self.assertIn('import {PageBootstrap} from "/py/assets/gramlot.js"', mounted.html)
             for key, url in (("rpcUrl", "/gramlot/rpc"), ("closeUrl", "/gramlot/close")):
                 self.assertIn(f'"{key}":"/py{url}"', mounted.html)
             self.assertNotIn("/py/py", mounted.html)
             plain = await server.open_page("/")
-            self.assertEqual(links(plain.html), ["/themes/gramlot-base/theme.css", *URL_FORMS, "/index.css"])
+            self.assertEqual(links(plain.html), ["/themes/gramlot-base/theme.css", *collection_styles(), *URL_FORMS, "/index.css"])
             self.assertIn('import {PageBootstrap} from "/assets/gramlot.js"', plain.html)
             with self.assertRaisesRegex(TypeError, "Mount prefix must be a string"):
                 await server.open_page("/", prefix=None)

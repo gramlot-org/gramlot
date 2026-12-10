@@ -1,33 +1,46 @@
 /** A presentation of resident row keys. Missing ancestors never enter the source Bag. */
 export class GridHierarchy {
     #open = new Set();
+    #search = null;
+    #collapsedSearchPaths = new Set();
     entries = new Map();
 
     toggle(path) {
-        if (this.#open.has(path)) this.#open.delete(path);
-        else this.#open.add(path);
+        const paths = this.#search ? this.#collapsedSearchPaths : this.#open;
+        if (paths.has(path)) paths.delete(path);
+        else paths.add(path);
     }
 
-    /** Project `rows` as the tree on screen: the rows of open branches, virtual branch rows included. */
-    project(rows, column, read) {
-        this.entries = this.#entries(rows, column, read, path => this.#open.has(path));
+    project(rows, column, read, metadata, search) {
+        if (search !== this.#search) {
+            this.#search = search;
+            this.#collapsedSearchPaths.clear();
+        }
+        this.entries = this.#entries(rows, column, read, metadata, path => this.#isOpen(path));
         return [...this.entries.keys()];
     }
 
-    /** The keys of the records of `rows` in tree order; with `closedBranches`, also the records inside closed branches. */
+    #isOpen(path) {
+        return this.#search ? !this.#collapsedSearchPaths.has(path) : this.#open.has(path);
+    }
+
     records(rows, column, read, closedBranches) {
-        const entries = this.#entries(rows, column, read, closedBranches ? () => true : path => this.#open.has(path));
+        const entries = this.#entries(rows, column, read, null, path => closedBranches || this.#isOpen(path));
         return [...entries].filter(([, entry]) => !entry.virtual).map(([label]) => label);
     }
 
-    #entries(rows, column, read, isOpen) {
+    #entries(rows, column, read, metadata, isOpen) {
+        // Metadata labels are literal identifiers, including dots in a path or a selector.
+        const presentation = new Map(metadata?.getNodes().map(node => [node.label, node.staticValue]));
         const roots = new Map();
         const occupied = new Set(rows.map(row => row.label));
         for (const row of rows) {
             const value = read(row, column.field);
             if (typeof value !== 'string') throw new TypeError('grid hierarchical paths must be text');
             let children = roots, parent = null;
-            for (const caption of value.split(column.hierarchical)) {
+            // Rows are already sorted by the supplied path. Only the identifier enters the tree.
+            for (const segment of value.split(column.hierarchical)) {
+                const caption = segment.replace(/^\[\[\d+\]\]/, '');
                 let item = children.get(caption);
                 if (!item) {
                     const path = parent ? parent.path + column.hierarchical + caption : caption;
@@ -50,8 +63,11 @@ export class GridHierarchy {
                 occupied.add(key);
                 item.labels.push(key);
             }
+            const meta = presentation.get(item.path);
             item.labels.forEach((label, index) => entries.set(label, {
-                path:item.path, caption:item.caption, depth:item.depth, virtual, branch:branch && index === 0, opened
+                path:item.path, caption:meta?.getItem('caption') ?? item.caption,
+                icon:meta?.getItem('icon'), color:meta?.getItem('color'), background:meta?.getItem('background'),
+                depth:item.depth, virtual, branch:branch && index === 0, opened
             }));
             if (opened) item.children.forEach(visit);
         };

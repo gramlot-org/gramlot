@@ -50,8 +50,11 @@ class GramlotFileServer(GramlotServer):
     adds the HTTP part (methods, media types, headers).
     """
 
-    def __init__(self, pages_dir, reload=None, **options):
+    def __init__(self, pages_dir, reload=None, site_icon_directory=None, **options):
         super().__init__(**options)
+        if site_icon_directory is not None:
+            from .site_icon_settings import SiteIconSettings
+            self._site_icon_settings = SiteIconSettings(site_icon_directory)
         self._pages_dir = Path(pages_dir)
         self.reload = gramlot_dev() is not None if reload is None else reload
         self._modules = {}

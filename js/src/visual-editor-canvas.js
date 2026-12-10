@@ -1,3 +1,5 @@
+import {connectInspectorShortcut} from './handlers/dev-handler.js';
+
 /** An editor-owned document destination for the same live Source and renderer. */
 export class VisualEditorCanvas {
     constructor({app, editor, design}) {
@@ -19,11 +21,13 @@ export class VisualEditorCanvas {
         document.head.append(base, this.styles, selection);
         this.body = document.body;
         this.renderer.mountDestination(design, this.body);
+        this.disconnectShortcut = connectInspectorShortcut(document, app.dev);
         this.release = this.renderer.onDispose(editor, () => this.dispose());
     }
     setCss(texts) { this.styles.textContent = texts.join('\n'); }
     dispose() {
         this.release?.(); this.release = null;
+        this.disconnectShortcut();
         this.frame.remove();
     }
 }

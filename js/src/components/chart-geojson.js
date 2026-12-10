@@ -22,6 +22,12 @@ export function validateChartGeoJSON(value) {
 }
 
 export const ChartGeoJSON=defineComponent({
+    examples:[{
+        title: "Open a local GeoJSON map",
+        build(pane) {
+            pane.chartGeoJSON({value:'^.territories'});
+        }
+    }],
     name:'chartGeoJSON',tag:'gramlot-chart-geo-json',base:controlElement,sourceContext:true,
     parameters:{value:{dtype:'X',nullable:true,default:null,binding:'twoWay'}},
     implementation:Base=>class extends Base {

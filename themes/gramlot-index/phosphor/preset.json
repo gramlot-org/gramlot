@@ -1,0 +1,112 @@
+{
+  "themes": [
+    "base",
+    "mimi",
+    "joanna"
+  ],
+  "colors": [
+    "error",
+    "error-container",
+    "inverse-on-surface",
+    "inverse-primary",
+    "inverse-surface",
+    "on-error",
+    "on-error-container",
+    "on-primary",
+    "on-primary-container",
+    "on-primary-fixed",
+    "on-primary-fixed-variant",
+    "on-secondary",
+    "on-secondary-container",
+    "on-secondary-fixed",
+    "on-secondary-fixed-variant",
+    "on-surface",
+    "on-surface-variant",
+    "on-tertiary",
+    "on-tertiary-container",
+    "on-tertiary-fixed",
+    "on-tertiary-fixed-variant",
+    "outline",
+    "outline-variant",
+    "primary",
+    "primary-container",
+    "primary-fixed",
+    "primary-fixed-dim",
+    "scrim",
+    "secondary",
+    "secondary-container",
+    "secondary-fixed",
+    "secondary-fixed-dim",
+    "shadow",
+    "surface",
+    "surface-bright",
+    "surface-container",
+    "surface-container-high",
+    "surface-container-highest",
+    "surface-container-low",
+    "surface-container-lowest",
+    "surface-dim",
+    "surface-variant",
+    "tertiary",
+    "tertiary-container",
+    "tertiary-fixed",
+    "tertiary-fixed-dim"
+  ],
+  "limits": {
+    "size": [
+      16,
+      48
+    ],
+    "opacity": [
+      0,
+      100
+    ],
+    "radius": [
+      0,
+      32
+    ]
+  },
+  "defaults": {
+    "icon": {
+      "color": "on-surface",
+      "size": 32,
+      "opacity": 100
+    },
+    "iconHover": {
+      "color": "on-primary-container",
+      "opacity": 100
+    },
+    "box": {
+      "background": "surface-container",
+      "border": false,
+      "outline": "outline",
+      "radius": 8
+    },
+    "boxHover": {
+      "background": "primary-container",
+      "border": false,
+      "outline": "outline",
+      "radius": 8
+    },
+    "iconSelected": {
+      "color": "on-secondary-container",
+      "opacity": 100
+    },
+    "boxSelected": {
+      "background": "secondary-container",
+      "border": false,
+      "outline": "outline",
+      "radius": 8
+    },
+    "iconChecked": {
+      "color": "on-tertiary-container",
+      "opacity": 100
+    },
+    "boxChecked": {
+      "background": "tertiary-container",
+      "border": false,
+      "outline": "outline",
+      "radius": 8
+    }
+  }
+}

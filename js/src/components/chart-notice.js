@@ -2,10 +2,10 @@ import {buttonStyle} from './button-styles.js';
 import {ChartSyntaxError} from './chart-syntax.js';
 import {chartTypes} from './chart-types/index.js';
 
-import icons from '../../themes/gramlot-index/icons.json' with {type:'json'};
+import {iconSource} from '../icons.js';
 
 // A CSS mask leaves the chart as the only SVG element in the view.
-const ICONS = {error:icons.warning, info:icons.info};
+const ICONS = {error:'warning', info:'info'};
 
 /** Shadow-root styles of the notice; colours follow the `--gramlot-*` theme variables. */
 export const CHART_NOTICE_STYLE = `
@@ -122,7 +122,7 @@ export class ChartNotice {
     #show(kind, role, message, title, sections) {
         this.#box.dataset.kind = kind;
         this.#text.setAttribute('role', role);
-        this.#icon.style.maskImage = 'url(' + JSON.stringify(ICONS[kind]) + ')';
+        this.#icon.style.maskImage = 'url(' + JSON.stringify(iconSource(this.#icon, ICONS[kind])) + ')';
         this.#text.textContent = message;
         this.#sections = {title, items:sections};
         this.#box.hidden = this.#text.hidden = false;

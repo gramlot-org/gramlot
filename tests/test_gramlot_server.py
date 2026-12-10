@@ -340,7 +340,7 @@ class DeclarationTests(unittest.TestCase):
             def caffè(self):
                 return "x"
 
-        self.assertEqual(endpoint_methods(Accented), {})
+        self.assertEqual(endpoint_methods(Accented), endpoint_methods(Page))
         server = memory_server(Accented)
         self.assertEqual(call(server, open_page(server), "data", "caffè")["error"]["code"], "not_found")
 

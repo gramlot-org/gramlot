@@ -165,14 +165,15 @@ test('binding attributes never reach the DOM', () => {
     // `visible` is projected as style.visibility (V1, Phase 6), never as an attribute of its own.
     // The `value` of a control is its ControlAdapter's (S10); a literal is also its default, the
     // `value` attribute a native form Reset restores (Phase 16 gate).
-    assert.deepEqual(field.getAttributeNames(), ['id', 'style', 'value']);
+    const expected = ['autocapitalize', 'autocomplete', 'autocorrect', 'id', 'spellcheck', 'style', 'value', 'writingsuggestions'];
+    assert.deepEqual(field.getAttributeNames().sort(), expected);
     assert.equal(field.getAttribute('value'), 'v');
     assert.equal(field.value, 'v');
     assert.equal(field.style.visibility, 'hidden');
     assert.deepEqual(document.getElementById('drawing').getAttributeNames(), ['id', 'width']);
     assert.deepEqual(document.querySelector('circle').getAttributeNames(), ['r']);
     sourceTarget(builder.source.getNodes()[0]).setAttr({live: false, title: 'shown'});
-    assert.deepEqual(field.getAttributeNames(), ['id', 'style', 'value', 'title']);
+    assert.deepEqual(field.getAttributeNames().sort(), [...expected, 'title'].sort());
     renderer.dispose();
 });
 

@@ -150,6 +150,59 @@ A windowed provider cannot supply a complete hierarchy.
 - [`searchBox`](#gc-445-searchbox): Search control connected to the enclosing grid Source context.
 
 
+<a id="gc-445-hierarchical"></a>
+## Show a path in the first column
+
+Set `hierarchical` to the path separator on the first column of a resident Grid.
+With `hierarchical="/"`, the path `Colors/Surface/Primary` has three levels.
+Additional columns show values from the same record.
+[See the grid setup example](465-widget-examples.md#gc-465-setup-grid).
+
+Searching with the Grid search box opens the ancestors of every matching row. You can collapse branches while searching. Changing the query reveals its matches, and clearing it restores the branches you had open before searching.
+
+The optional store field `path_order` supplies the numeric position of each level.
+For example, the record with path `months/February` can carry `path_order="1/2"`.
+It precedes `months/October` with `path_order="1/10"`. The order field can stay
+out of the Grid structure. The Grid uses it when all resident rows supply a
+position. Otherwise the view sorts by the complete identifier path, ascending.
+Expansion, captions and metadata always use the identifier path. This fixed order also applies to replacement records and overrides `sortedBy`. Header clicks, keyboard sort and manual row dragging cannot change it. Other Grids sharing the same Bag keep their own order. The optional metadata Bag supplies presentation independently of the records. For
+`storepath=".rows"` the Grid observes the sibling `.rows_meta`. Set
+`store_meta_path=".presentation"` on the Grid to use that path relative to the
+widget instead. An absent metadata entry uses the segment text and theme defaults.
+
+Prefix a segment with a fixed-width decimal order such as `[[01]]gennaio` or
+`[[02]]febbraio` to supply a nonalphabetical sequence. The view sorts the original
+text first. When projecting the hierarchy, it strips the leading marker from
+each segment. For example, `months/[[01]]gennaio` has the identifier
+`months/gennaio` and the default caption `gennaio`. Moving that node to
+`[[03]]gennaio` keeps its expansion and metadata. The source rows retain their
+original values.
+
+Each metadata node has the full identifier path as its literal label and a Bag
+value with optional `caption`, `icon` and `color` fields. With the slash separator
+in the example above, a JSON metadata document can contain:
+
+```json
+{"Colors/Surface": {"caption": "Surface colors", "icon": "palette"}}
+```
+
+The same entry applies to a real row or a generated ancestor at that path.
+Changes redraw the caption and icon while retaining expansion and path order.
+The caption color accepts a CSS color, including a theme variable.
+
+For a value column containing different kinds of data, declare
+`edit={"tag": "=#ROW.editor"}`. The named row field supplies an installed widget
+with a two-way `value`, such as `colorpicker` or `textbox`. The Grid reads the
+tag when it creates the editor for that record. Its value binding and validation
+still belong to the edited cell. Other editor options can use row pointers.
+Generated ancestor rows hold no editable value.
+
+A path segment with children has a disclosure button. Expand it with a click,
+Enter or Space. Ancestors missing from the records appear as unselectable group
+rows. Expansion belongs to each Grid and survives replacement of the rows Bag
+at the same address. It never writes group rows into Data. Both row modes work.
+A windowed provider cannot supply a complete hierarchy.
+
 <a id="gc-445-005"></a>
 <a id="gc-445-010"></a>
 Types: T text, B Boolean, L integer, R real, X structured value; other codes are TYTX. Binding: read = Data to widget; write = widget to Data; twoWay = both. A dash means no declared default/binding. None is a declared value. Constraints include enum, qualification, target and annotations. Tables describe component contracts; ordinary Source/CSS attributes are shared.
@@ -211,6 +264,7 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `viewport` | X or None | None | write | — |
 | `sortRequest` | T | '' | write | — |
 | `storepath` | T | — | — | — |
+| `store_meta_path` | T or None | None | — | — |
 | `structpath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
 | `delrow` | T or None | None | — | — |
@@ -331,6 +385,7 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `checked` | keyword_only | T | None | [] |
 | `hierarchical` | keyword_only | T | None | [] |
 | `checkedField` | keyword_only | T | None | [] |
+| `checkStateField` | keyword_only | T | None | [] |
 | `title` | keyword_only | T | None | [] |
 | `formula` | keyword_only | T | None | [] |
 | `calculated` | keyword_only | B | None | [] |

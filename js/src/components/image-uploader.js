@@ -7,6 +7,12 @@ import {ImageCropDialog} from './image-crop-dialog.js';
 import {captureScreen} from './screen-capture.js';
 
 export const ImageUploader = defineComponent({
+    examples:[{
+        title: "Pick and crop an image",
+        build(pane) {
+            pane.imageUploader({value:'^.image',storepath:'.queue',cropWidth:240,cropHeight:180,outputWidth:320,outputHeight:240});
+        }
+    }],
     name:'imageUploader', tag:'gramlot-image-uploader', base:controlElement, sourceContext:true,
     parameters:{value:{dtype:'T', nullable:true, default:null, binding:'twoWay'},
         storepath:{dtype:'T'}, contextPath:{dtype:'T',nullable:true,default:null}, operation:{dtype:'T', nullable:true, default:null},

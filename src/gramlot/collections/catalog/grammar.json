@@ -10,6 +10,12 @@
         "gramlot_component": {
           "command": false,
           "dataScope": false,
+          "examples": [
+            {
+              "source": "build(pane) {\n            pane.gramlotCatalog({datapath:'.browser',height:'320px'});\n        }",
+              "title": "Browse a second catalog"
+            }
+          ],
           "parameters": {
             "draggable": {
               "default": false,

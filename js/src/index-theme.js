@@ -1,8 +1,9 @@
+import {themeDirectory} from './theme.js';
 import {applyFocusRing, focusDefaults, validFocus} from './focus-ring.js';
 import {stylingDefaults, stylingStyles} from './styling.js';
 import {widgetSettings} from './view/labelbox.js';
 import {densityStyles} from './density.js';
-import {appearanceStyles, paletteStyles} from './index-page-styles.js';
+import {appearanceStyles, paletteStyles, themeProfiles} from './index-page-styles.js';
 
 export const THEME_READY = 'index:theme-ready';
 export const THEME_SET = 'index:theme-set';
@@ -11,12 +12,12 @@ const THEME_PRESET = 'index:theme-preset';
 export const THEMES = new Set(['auto', 'light', 'dark']);
 export const APPEARANCES = new Set(Object.keys(appearanceStyles));
 
-const defaults = {theme:'auto', appearance:'base', density:0, palette:'default', ...focusDefaults, ...stylingDefaults};
+const defaults = {themeName:'base', theme:'auto', appearance:'base', density:0, palette:'default', ...focusDefaults, ...stylingDefaults};
 const keys = Object.keys(defaults);
 // A phone screen has a short side below this size in CSS pixels. Tablets and computers have a larger one.
 export const PHONE_SCREEN_SIDE = 600;
 const phoneDefaults = {appearance:'tonal'};
-const choices = {theme:THEMES, appearance:APPEARANCES, density:new Set(Object.keys(densityStyles).map(Number)),
+const choices = {themeName:new Set(Object.keys(themeProfiles)), theme:THEMES, appearance:APPEARANCES, density:new Set(Object.keys(densityStyles).map(Number)),
     palette:new Set(Object.keys(paletteStyles))};
 const valid = (key, value) => typeof key === 'string' && (Object.hasOwn(choices, key)
     ? choices[key].has(value)
@@ -25,7 +26,8 @@ const valid = (key, value) => typeof key === 'string' && (Object.hasOwn(choices,
     : Object.hasOwn(focusDefaults, key) && validFocus(key, value));
 // The server serves each static theme by path; query parameters and fragments do not select another file.
 const stylesheetUrl = link => link.href.split(/[?#]/, 1)[0];
-const complete = values => values && keys.every(key => valid(key, values[key]));
+const complete = values => values && keys.every(key => valid(key, values[key])) &&
+    themeProfiles[values.themeName].variants.includes(values.appearance);
 
 // A preset is a snapshot of the base treatment and the eight mixer controls.
 // Palette, color mode and keyboard focus are independent preferences.
@@ -91,8 +93,7 @@ export class PageTheme {
         this.#window = this.#document.defaultView;
         this.#origin = this.#originOf(this.#window.location);
         this.#original = this.#document.documentElement.getAttribute('data-theme');
-        const directory = this.#document.documentElement.getAttribute('data-gramlot-theme-root')
-            ?? (this.#window.location.protocol === 'file:' ? 'themes/' : '/themes/');
+        const directory = themeDirectory(this.#document);
         if (URL.canParse(directory, this.#document.baseURI)) {
             const root = new URL(directory, this.#document.baseURI);
             this.#baseUrl = new URL('gramlot-base/theme.css', root).href;
@@ -151,6 +152,7 @@ export class PageTheme {
         }
     };
     #loadPreset(values) {
+        if (!themeProfiles[this.#current.themeName].variants.includes(values.appearance)) return;
         this.#ownProfiles();
         this.#apply({...this.#current, ...values});
         if (this.#framed) this.#post(this.#window.parent, {type:THEME_PRESET, values});
@@ -159,7 +161,10 @@ export class PageTheme {
     #change(key, value) {
         if (!this.#current || !valid(key, value) || this.#current[key] === value) return;
         if (Object.hasOwn(choices, key)) this.#ownProfiles();
-        this.#apply({...this.#current, [key]:value});
+        const next = {...this.#current, [key]:value};
+        const variants = themeProfiles[next.themeName].variants;
+        if (!variants.includes(next.appearance)) next.appearance = variants[0];
+        this.#apply(next);
         if (this.#framed) this.#post(this.#window.parent, {type:THEME_CHANGE, key, value});
         else this.#save();
     }
@@ -208,14 +213,16 @@ export class PageTheme {
         else link.setAttribute('media', media);
     }
     #apply(values) {
-        const {theme, appearance, palette, density} = values;
+        const {themeName, theme, appearance, palette, density} = values;
         // Project only declared settings. Frame messages also carry protocol fields.
         this.#current = Object.fromEntries(keys.map(key => [key, values[key]]));
         const html = this.#document.documentElement;
         applyFocusRing(html, this.#current);
         if (theme === 'auto') html.removeAttribute('data-theme');
         else html.setAttribute('data-theme', theme);
-        const css = [appearanceStyles[appearance], paletteStyles[palette], densityStyles[density]].join('\n') + stylingStyles(values);
+        this.#app._iconPresets.select(themeName);
+        const profile = themeProfiles[themeName];
+        const css = [...(profile.css ? [profile.css] : []), appearanceStyles[appearance], paletteStyles[palette], densityStyles[density]].join('\n') + stylingStyles(values, html.getAttribute('data-gramlot-theme-root'));
         if (css.trim() && !this.#style) {
             this.#style = this.#document.createElement('style');
             this.#document.head.append(this.#style);
@@ -229,12 +236,21 @@ export class PageTheme {
             for (const {path} of this.#indexes) for (const [key,value] of Object.entries(this.#current)) {
                 if (this.#app.data.getItem(`${path}.${key}`) !== value) this.#app.data.setItem(`${path}.${key}`, value);
             }
-            for (const entry of this.#indexes) this.#showPresets(entry);
+            for (const entry of this.#indexes) {
+                const variants = profile.variants.map(value => {
+                    const caption = value === 'base' ? (themeName === 'base' ? 'Filled' : 'Standard') : value[0].toUpperCase() + value.slice(1);
+                    return value + ':' + caption;
+                }).join(',');
+                const path = entry.path + '.themeVariants';
+                if (this.#app.data.getItem(path) !== variants) this.#app.data.setItem(path, variants);
+                this.#showPresets(entry);
+            }
         } finally { this.#projecting = false; }
         for (const frame of this.#frames()) this.#post(frame.contentWindow, {type:THEME_SET, ...this.#current});
     }
     #showPresets(entry) {
-        const items = [...entry.personal, ...factoryPresets];
+        const items = [...entry.personal, ...factoryPresets].filter(item =>
+            themeProfiles[this.#current.themeName].variants.includes(item.values.appearance));
         const selected = items.find(item => item.id === entry.source && matches(item, this.#current))
             ?? items.find(item => matches(item, this.#current));
         if (selected) entry.source = selected.id;
@@ -249,7 +265,8 @@ export class PageTheme {
         if (this.#projecting) return;
         const path = entry.path + '.preset.';
         const data = this.#app.data;
-        const items = [...entry.personal, ...factoryPresets];
+        const items = [...entry.personal, ...factoryPresets].filter(item =>
+            themeProfiles[this.#current.themeName].variants.includes(item.values.appearance));
         if (action === 'selected') {
             const selected = items.find(item => item.id === data.getItem(path + 'selected'));
             if (!selected) return;
@@ -338,7 +355,7 @@ export class PageTheme {
     };
     #read(key) {
         try {
-            const value = {...focusDefaults, ...stylingDefaults, ...JSON.parse(this.#window.localStorage.getItem(key))};
+            const value = {themeName:'base', ...focusDefaults, ...stylingDefaults, ...JSON.parse(this.#window.localStorage.getItem(key))};
             // Retiring one profile must not discard the user's other settings.
             for (const key of ['density', 'appearance', 'palette']) {
                 if ((key === 'density' || Object.hasOwn(value, key)) && !valid(key, value[key])) value[key] = this.#default(key);
@@ -388,6 +405,9 @@ export class PageTheme {
         }
         const saved = this.#framed ? null : this.#read(key);
         if (saved) this.#ownProfiles();
+        if (!themeProfiles[initial.themeName].variants.includes(initial.appearance)) {
+            initial.appearance = themeProfiles[initial.themeName].variants[0];
+        }
         this.#apply(saved ?? this.#current ?? initial);
         const registrations = keys.map(key => this.#app.src.binding.router.register({
             path:`${path}.${key}`, recipient:{receive:() => {

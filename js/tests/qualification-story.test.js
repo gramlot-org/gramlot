@@ -1,3 +1,4 @@
+import {collectionStyles} from './helpers/collection-styles.js';
 import './fixtures/standard-collection-imports.mjs';
 import {standardCollections} from '../dist/standard-collections.js';
 // Phase S16: the end-to-end story of source plan §8.1 (GC-210 §065) on `fixtures/qualification/09_end_to_end`,
@@ -175,7 +176,7 @@ async function runStory(t, server) {
         assert.equal(app.state, 'started');
         assert.equal(window.gramlot, app);
         // Page.css then the same-name stylesheet, both with the mount prefix; 09_end_to_end_aux.js gives the Logic.
-        assert.deepEqual(args.resources, {collections:standardCollections.map(({name,module,buildId})=>({name,url:PAGES+module,buildId})),css: [`${PAGES}/themes/gramlot-base/theme.css`, `${PAGES}/09_end_to_end.css`],
+        assert.deepEqual(args.resources, {collections:standardCollections.map(({name,module,buildId})=>({name,url:PAGES+module,buildId})),css: [...collectionStyles(PAGES), `${PAGES}/themes/gramlot-base/theme.css`, `${PAGES}/09_end_to_end.css`],
             js: [{url: `${PAGES}/09_end_to_end_aux.js`, group: null}]});
         assert.deepEqual([...document.head.querySelectorAll('link[rel="stylesheet"]')].map(link => link.getAttribute('href')),
             args.resources.css);

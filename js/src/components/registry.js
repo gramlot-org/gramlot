@@ -22,7 +22,7 @@ function annotation(parameter) {
 
 /** Compose effective metadata without invoking a DOM class factory. */
 export function defineComponent({
-    name, tag, base, extends: parent, css, doc = null, mixins = [], parameters = {}, variants = [],
+    name, tag, base, extends: parent, css, doc = null, mixins = [], parameters = {}, variants = [], examples = [],
     subTags = parent?.subTags ?? '', presentationDefaults = parent?.presentationDefaults ?? [],
     dataScope = parent?.dataScope ?? false, command = parent?.command ?? false, childParameters = {},
     sourceContext = parent?.sourceContext ?? false, dragSource = parent?.dragSource ?? false, implementation
@@ -38,6 +38,10 @@ export function defineComponent({
         throw new TypeError('Component implementation must be a class factory');
     }
     if (css !== undefined && typeof css !== 'string') throw new TypeError('Component CSS must be text');
+    if (!Array.isArray(examples) || examples.some(example => !example ||
+        typeof example.title !== 'string' || !example.title.trim() || typeof example.build !== 'function')) {
+        throw new TypeError('Component examples must be a list of {title, build} entries');
+    }
     const effective = {...(parent ?? base).parameters};
     if (parent?.variants) delete effective.variant;
     for (const mixin of mixins) {
@@ -73,6 +77,7 @@ export function defineComponent({
         dataScope, command, mixins: Object.freeze([...mixins]),
         ...(variants.length ? {variants: freeze(structuredClone(variants))} : {}),
         labelbox: parent?.labelbox || mixins.some(mixin => mixin.labelbox === true),
+        examples: Object.freeze(examples.map(({title, build}) => Object.freeze({title, build}))),
         parameters: freeze(structuredClone(effective)),
         childParameters: freeze(structuredClone({...parent?.childParameters, ...childParameters})),
         sourceContext, dragSource, implementation});
@@ -154,6 +159,9 @@ export class ComponentCollection {
                         annotation: {kind: 'any'}, has_default: false}],
                     accepts_var_keyword: true, accepts_var_positional: false},
                 _meta: {render_tag: component.tag, gramlot_component: {parameters: structuredClone(component.parameters),
+                    // Capture the authored method while preparing the grammar, before browser minification.
+                    ...(component.examples.length ? {examples:component.examples.map(({title, build}) =>
+                        ({title, source:build.toString()}))} : {}),
                     ...(component.variants ? {variants: structuredClone(component.variants.map(({css, ...metadata}) => metadata))} : {}),
                     presentationDefaults: [...component.presentationDefaults], dataScope: component.dataScope, command: component.command,
                     ...(Object.keys(component.childParameters).length ? {childParameters: structuredClone(component.childParameters)} : {}),

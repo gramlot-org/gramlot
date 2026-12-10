@@ -1,5 +1,6 @@
 """Stage only explicitly selected public pages, never internal documents."""
 
+import json
 from pathlib import Path
 import re
 import shutil
@@ -154,16 +155,22 @@ def main():
         target = destination / "downloads" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content)
+    phosphor = root / "themes/gramlot-index/phosphor"
+    groups = json.loads((phosphor / "base-groups.json").read_text())
+    icon_names = [name for group in groups.values() for name in group]
     with ZipFile(destination / "downloads/toolbar-icons.zip", "w", ZIP_DEFLATED) as archive:
-        for icon in sorted((root / "assets/icons").glob("*.svg")):
-            archive.write(icon, icon.name)
-        archive.write(root / "LICENSE", "LICENSE")
-        archive.write(root / "NOTICE", "NOTICE")
+        for name in icon_names:
+            archive.write(phosphor / (name + ".svg"), name + ".svg")
+        archive.write(phosphor / "LICENSE", "LICENSE")
     with ZipFile(destination / "downloads/gramlot-themes-and-icons.zip", "w", ZIP_DEFLATED) as archive:
         for path in sorted((root / "themes").rglob("*.css")):
             archive.write(path, path.relative_to(root))
-        for icon in sorted((root / "assets/icons").glob("*.svg")):
-            archive.write(icon, "themes/gramlot-index/icons/" + icon.name)
+        for path in sorted(phosphor.rglob("*")):
+            if path.is_file():
+                archive.write(path, path.relative_to(root))
+        for name in icon_names:
+            archive.write(phosphor / (name + ".svg"), "themes/gramlot-index/icons/" + name + ".svg")
+        archive.write(phosphor / "LICENSE", "themes/gramlot-index/icons/LICENSE")
         archive.write(root / "src/gramlot/page/index_icons.json", "themes/gramlot-index/icons.json")
         archive.write(root / "skills/gramlot-authoring/SKILL.md", "gramlot-authoring/SKILL.md")
         for name in ("LICENSE", "NOTICE"):

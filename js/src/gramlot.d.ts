@@ -19,7 +19,25 @@ import type {UtilitiesHandler} from './handlers/utilities-handler.js';
 import type {DevHandler} from './handlers/dev-handler.js';
 
 /** The options of a `Gramlot` instance. */
+export interface SiteIconPreset {
+    icon: {color:string; size:number; opacity:number};
+    iconHover: Omit<SiteIconPreset['icon'], 'size'>;
+    box: {background:string; border:boolean; outline:string; radius:number};
+    boxHover: SiteIconPreset['box'];
+    iconSelected: SiteIconPreset['iconHover'];
+    iconChecked: SiteIconPreset['iconHover'];
+    boxSelected: SiteIconPreset['box'];
+    boxChecked: SiteIconPreset['box'];
+}
+export interface SiteIcons {
+    sets?: string[];
+    names?: string[];
+    assets?: Record<string, string>;
+}
+
 export interface GramlotOptions {
+    siteIcons?: SiteIcons;
+    siteIconPresets?: Record<string, SiteIconPreset>;
     /** Experimental shared family WebSocket for PageStore synchronization and asynchronous RPC. */
     websocketUrl?: string | null;
     /** Formatting locale of this page; null/omitted uses the browser locale. */

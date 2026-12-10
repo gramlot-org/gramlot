@@ -13,7 +13,7 @@ function structureData(source) {
         node.builder.validateNode(node);
         if (node.nodeTag !== 'column' || node.staticValue != null) throw new TypeError('grid column must be a scalar declaration');
         const attrs = {tag:'cell'};
-        const keys = ['field', 'name', 'title', 'dtype', 'width', 'align', 'format', 'white_space', 'max_height', 'edit', 'check', 'checked', 'checkedField', 'hierarchical',
+        const keys = ['field', 'name', 'title', 'dtype', 'width', 'align', 'format', 'white_space', 'max_height', 'edit', 'check', 'checked', 'checkedField', 'checkStateField', 'hierarchical',
             'formula', 'calculated', 'hidden', 'totalize', 'footer_value', 'footer_format',
             ...Object.keys(node.getAttr()).filter(key => key.startsWith('formula_'))];
         for (const key of keys) {

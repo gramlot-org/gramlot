@@ -1,4 +1,6 @@
 import tree from './tree.js';
+import {BagEditor} from './bag-editor.js';
+import {BagNodeEditor} from './bag-node-editor.js';
 import {MultiValueEditor} from './multi-value-editor.js';
 import {checkBoxChoices} from './check-box-text.js';
 import {EditingStatus} from './editing-status.js';
@@ -15,6 +17,13 @@ import {ChoiceEditor, localChoices, callbackChoices} from './choice-editor.js';
 import {databaseChoices, databaseParameters} from './database-choices.js';
 
 export const Textbox = defineComponent({
+    examples:[{
+        title: "Edit a title",
+        build(pane) {
+            pane.textbox({value:'^.title', default:'Reading list', lbl:'Title', live:true});
+            pane.p('^.title');
+        }
+    }],
     name: 'textbox', tag: 'gramlot-textbox', base: NativeControl, mixins: [Labelbox, FieldState],
     parameters: {
         value: {dtype: 'T', nullable: true, binding: 'twoWay'},
@@ -29,6 +38,13 @@ export const Textbox = defineComponent({
     })
 });
 export const Checkbox = defineComponent({
+    examples: [{
+        title: 'Toggle a button',
+        build(pane) {
+            pane.checkbox({value: '^.disabled', default: true, label: 'Disable button'});
+            pane.button('Continue', {disabled: '^.disabled'});
+        }
+    }],
     name: 'checkbox', tag: 'gramlot-checkbox', base: NativeControl, mixins: [Labelbox, FieldState],
     parameters: {
         value: {dtype: 'B', binding: 'twoWay'},
@@ -77,6 +93,12 @@ export const Checkbox = defineComponent({
     }
 });
 export const RadioButtonText = defineComponent({
+    examples:[{
+        title: "Choose a delivery method",
+        build(pane) {
+            pane.radioButtonText({value:'^.delivery', default:'mail', values:'mail:Mail,pickup:Pickup', lbl:'Delivery'});
+        }
+    }],
     name: 'radioButtonText', tag: 'gramlot-radio-button-text', base: ChoiceGroup, mixins: [Labelbox, FieldState],
     parameters: {
         value: {dtype: 'T', nullable: true, binding: 'twoWay'},
@@ -101,6 +123,12 @@ function textEditor(tag, type) {
     };
 }
 export const TextBoxArea = defineComponent({
+    examples:[{
+        title: "Edit meeting notes",
+        build(pane) {
+            pane.textBoxArea({value:'^.notes', default:'Discuss the next edition.', lbl:'Notes', rows:3});
+        }
+    }],
     name: 'textBoxArea', tag: 'gramlot-text-box-area', base: NativeControl, mixins: [Labelbox, FieldState],
     parameters: {
         value: {dtype: 'T', nullable: true, binding: 'twoWay'},
@@ -111,6 +139,12 @@ export const TextBoxArea = defineComponent({
     implementation: textEditor('textarea')
 });
 export const Passwordbox = defineComponent({
+    examples:[{
+        title: "Enter a masked value",
+        build(pane) {
+            pane.passwordbox({value:'^.entry', lbl:'Sample password', placeholder:'Try a sample value'});
+        }
+    }],
     name: 'passwordbox', tag: 'gramlot-passwordbox', base: NativeControl, mixins: [Labelbox, FieldState],
     parameters: {
         value: {dtype: 'T', nullable: true, binding: 'twoWay'},
@@ -119,6 +153,13 @@ export const Passwordbox = defineComponent({
     implementation: textEditor('input', 'password')
 });
 export const RadioButton = defineComponent({
+    examples:[{
+        title: "Select a response",
+        build(pane) {
+            pane.radioButton({value:'^.accept', label:'Accept', group:'response'});
+            pane.radioButton({value:'^.decline', label:'Decline', group:'response'});
+        }
+    }],
     name: 'radioButton', tag: 'gramlot-radio-button', base: NativeControl, mixins: [Labelbox, FieldState],
     parameters: {
         value: {dtype: 'B', default: false, binding: 'twoWay'},
@@ -132,8 +173,30 @@ export const RadioButton = defineComponent({
     }
 });
 export const Colorpicker = defineComponent({
+    examples:[{
+        title: "Choose a swatch",
+        build(pane) {
+            pane.colorpicker({value:'^.ink', default:'#266853', lbl:'Ink'});
+            pane.div('Swatch', {background:'^.ink', height:'3rem', aria_label:'Selected color'});
+        }
+    }],
     name: 'colorpicker', tag: 'gramlot-colorpicker', base: NativeControl, mixins: [Labelbox, FieldState],
     parameters: {value: {dtype: 'T', default: '#000000', binding: 'twoWay'}},
+    css: `
+        input[type=color] {
+            appearance:none;
+            inline-size:max(24px, var(--gramlot-field-height,28px), var(--gramlot-touch-target,0px));
+            block-size:max(24px, var(--gramlot-field-height,28px), var(--gramlot-touch-target,0px));
+            padding:2px;
+            border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,ButtonBorder);
+            border-radius:min(var(--gramlot-radius-sm,4px),4px);
+            background:var(--gramlot-surface,Canvas);
+        }
+        input[type=color]:enabled { cursor:pointer; }
+        input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
+        input[type=color]::-webkit-color-swatch { border:0; border-radius:1px; }
+        input[type=color]::-moz-color-swatch { border:0; border-radius:1px; }
+    `,
     implementation: textEditor('input', 'color')
 });
 const rangeParameters = {
@@ -245,20 +308,45 @@ function rangeEditor(vertical) {
     };
 }
 export const HorizontalSlider = defineComponent({
+    examples: [{
+        title: 'Adjust a number',
+        build(pane) {
+            pane.horizontalSlider({lbl: 'Volume', value: '^.volume', default: 40, min: 0, max: 100});
+            pane.numberTextBox({lbl: 'Volume', value: '^.volume', min: 0, max: 100});
+        }
+    }],
     name: 'horizontalSlider', tag: 'gramlot-horizontal-slider', base: NativeControl,
     mixins: [Labelbox, FieldState], parameters: rangeParameters, sourceContext: true, implementation: rangeEditor(false)
 });
 export const VerticalSlider = defineComponent({
+    examples:[{
+        title: "Adjust the volume",
+        build(pane) {
+            pane.verticalSlider({value:'^.setting', lbl:'Volume', min:0, max:100, default:35, showValue:true, height:'130px'});
+        }
+    }],
     name: 'verticalSlider', tag: 'gramlot-vertical-slider', base: NativeControl,
     mixins: [Labelbox, FieldState], parameters: rangeParameters, sourceContext: true, implementation: rangeEditor(true)
 });
 export const NumberTextBox = defineComponent({
+    examples:[{
+        title: "Edit a bounded quantity",
+        build(pane) {
+            pane.numberTextBox({value:'^.quantity', default:4, dtype:'L', min:1, max:12, lbl:'Quantity'});
+        }
+    }],
     name: 'numberTextBox', tag: 'gramlot-number-text-box', base: TypedEditor, mixins: [Labelbox, FieldState],
     parameters: {value: {dtype: ['L', 'R', 'N'], nullable: true, binding: 'twoWay'},
         dtype: {dtype: 'T', default: 'R'}, min: {dtype: 'R', nullable: true, binding: 'read'},
         max: {dtype: 'R', nullable: true, binding: 'read'}}, implementation: numberEditor
 });
 export const DateTextBox = defineComponent({
+    examples:[{
+        title: "Choose a date",
+        build(pane) {
+            pane.dateTextBox({value:'^.day', lbl:'Appointment date'});
+        }
+    }],
     name: 'dateTextBox', tag: 'gramlot-date-text-box', base: TypedEditor, mixins: [Labelbox, FieldState],
     parameters: {value: {dtype: 'D', nullable: true, binding: 'twoWay'},
         workdate: {dtype: 'T', nullable: true, binding: 'read'},
@@ -266,14 +354,33 @@ export const DateTextBox = defineComponent({
         calendar: {dtype: 'B', default: true, binding: 'read'}}, implementation: dateEditor
 });
 export const DateCalendar = defineComponent({
+    examples:[{
+        title: "Pick a calendar day",
+        build(pane) {
+            pane.dateCalendar({value:'^.day', lbl:'Appointment'});
+            pane.dateTextBox({value:'^.day', lbl:'Selected date'});
+        }
+    }],
     name:'dateCalendar', tag:'gramlot-date-calendar', base:CalendarControl, mixins:[Labelbox, FieldState],
     parameters:{}, implementation:Base => class extends Base {}
 });
 export const TimeTextBox = defineComponent({
+    examples:[{
+        title: "Enter a start time",
+        build(pane) {
+            pane.timeTextBox({value:'^.opening', lbl:'Opening time'});
+        }
+    }],
     name: 'timeTextBox', tag: 'gramlot-time-text-box', base: TypedEditor, mixins: [Labelbox, FieldState],
     parameters: {value: {dtype: 'H', nullable: true, binding: 'twoWay'}}, implementation: timeEditor
 });
 export const FilteringSelect = defineComponent({
+    examples:[{
+        title: "Search the list of cities",
+        build(pane) {
+            pane.filteringSelect({value:'^.city', default:'to', values:'to:Turin,mi:Milan,ge:Genoa', lbl:'City'});
+        }
+    }],
     name: 'filteringSelect', tag: 'gramlot-filtering-select', base: ChoiceEditor, mixins: [Labelbox, FieldState],
     parameters: {values: {dtype: 'T', default: '', binding: 'read'}, separator: {dtype: 'T', default: ',', binding: 'read'}},
     variants:[{...searchVariant, css:searchVariant.css + '.search-entry>.choice-toggle{display:none}'}],
@@ -287,10 +394,34 @@ export const FilteringSelect = defineComponent({
     }
 });
 export const CallbackSelect = defineComponent({
+    examples:[{
+        title: "Filter local cities with a page callback",
+        build(pane) {
+            const {binding} = pane.rootBuilder;
+            if (!Object.hasOwn(binding.gramlot.logic, 'catalog_example_cities')) {
+                class Cities {
+                    search(node, query) {
+                        const cities = [{id:'to',name:'Turin'}, {id:'ge',name:'Genoa'}, {id:'mi',name:'Milan'}];
+                        const rows = cities.filter(city => '_id' in query ? city.id === query._id
+                            : city.name.toLowerCase().includes((query._querystring ?? '').toLowerCase()));
+                        return {rows, identifier:'id', caption:'name'};
+                    }
+                }
+                binding.logicRegistry.register(Cities,{group:'catalog_example_cities',resource:'gramlot:inputs'});
+            }
+            pane.callbackSelect({value:'^.city',callback:'catalog_example_cities.search',lbl:'City'});
+        }
+    }],
     name: 'callbackSelect', tag: 'gramlot-callback-select', base: ChoiceEditor, mixins: [Labelbox, FieldState],
     parameters: {callback: {dtype: 'T'}}, implementation: callbackChoices
 });
 export const ComboBox = defineComponent({
+    examples:[{
+        title: "Choose or enter a city",
+        build(pane) {
+            pane.comboBox({value:'^.city', values:'Turin,Milan,Genoa', lbl:'City'});
+        }
+    }],
     name: 'comboBox', tag: 'gramlot-combo-box', base: ChoiceEditor, mixins: [Labelbox, FieldState], sourceContext: true,
     parameters: {values: {dtype: 'T', default: '', binding: 'read'}, separator: {dtype: 'T', default: ',', binding: 'read'},
         store: {dtype: 'X', nullable: true, default: null, binding: 'read'}},
@@ -317,17 +448,39 @@ export const ComboBox = defineComponent({
     }
 });
 export const DbSelect = defineComponent({
+    examples:[{
+        title: "Search a table provided by the page",
+        build(pane) {
+            pane.textbox({lbl:'Table', value:'^.table', placeholder:'package.table'});
+            pane.dbSelect({value:'^.record', dbtable:'^.table', disabled:'^.table:=!{}', lbl:'Record'});
+            pane.p('Enter a table available to this page’s database selector.');
+        }
+    }],
     name:'dbSelect', tag:'gramlot-db-select', base:ChoiceEditor, mixins:[Labelbox, FieldState],
     parameters:{...databaseParameters, value:{dtype:['T','L'], nullable:true, binding:'twoWay'},
         autoSelect:{dtype:'B', default:false, binding:'read'}}, implementation:databaseChoices
 });
 export const DbComboBox = defineComponent({
+    examples:[{
+        title: "Search a table provided by the page",
+        build(pane) {
+            pane.textbox({lbl:'Table', value:'^.table', placeholder:'package.table'});
+            pane.dbComboBox({value:'^.record', dbtable:'^.table', disabled:'^.table:=!{}', lbl:'Record'});
+            pane.p('Enter a table available to this page’s database selector.');
+        }
+    }],
     name:'dbComboBox', tag:'gramlot-db-combo-box', base:ChoiceEditor, mixins:[Labelbox, FieldState],
     parameters:databaseParameters, implementation:Base => class extends databaseChoices(Base) {
         static get constrained() { return false; }
     }
 });
 export const CheckBoxText = defineComponent({
+    examples:[{
+        title: "Select channels",
+        build(pane) {
+            pane.checkBoxText({value:'^.channels', default:'email', values:'email:Email,sms:SMS,post:Post', lbl:'Channels'});
+        }
+    }],
     name: 'checkBoxText', tag: 'gramlot-check-box-text', sourceContext:true, base: ChoiceGroup, mixins: [Labelbox, FieldState],
     parameters: {
         value: {dtype: 'T', nullable: true, binding: 'twoWay'},
@@ -346,6 +499,6 @@ export const CheckBoxText = defineComponent({
         condition: {dtype: 'T', binding: 'read'}
     }, implementation: checkBoxChoices
 });
-export default defineCollection({name: 'inputs', dependencies:[tree], components: [EditingStatus, Textbox, Checkbox, RadioButtonText,
+export default defineCollection({name: 'inputs', dependencies:[tree], css:[new URL('./multi-value-editor.css',import.meta.url)], components: [EditingStatus, Textbox, Checkbox, RadioButtonText,
     TextBoxArea, Passwordbox, RadioButton, Colorpicker, HorizontalSlider, VerticalSlider, Knob, StarRating,
-    NumberTextBox, DateTextBox, TimeTextBox, FilteringSelect, CallbackSelect, ComboBox, DbSelect, DbComboBox, CheckBoxText, DateCalendar, MultiValueEditor]});
+    NumberTextBox, DateTextBox, TimeTextBox, FilteringSelect, CallbackSelect, ComboBox, DbSelect, DbComboBox, CheckBoxText, DateCalendar, MultiValueEditor, BagNodeEditor, BagEditor]});

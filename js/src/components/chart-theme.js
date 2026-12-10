@@ -4,7 +4,7 @@
  */
 export const CHART_THEME=Object.freeze({background:'#ffffff',text:'#333333',axis:'#333333',grid:'#e5e7eb',fontFamily:'Roboto, sans-serif'});
 
-const CHART_THEME_TOKENS=Object.freeze({background:'--gramlot-surface',text:'--gramlot-ink',axis:'--gramlot-text-secondary',grid:'--gramlot-border',fontFamily:'--gramlot-font-ui'});
+export const CHART_THEME_TOKENS=Object.freeze({background:'--gramlot-surface',text:'--gramlot-ink',axis:'--gramlot-text-secondary',grid:'--gramlot-border',fontFamily:'--gramlot-font-ui'});
 
 /** Read the chart colours from the computed style of `element`, at the draw. */
 export function chartTheme(element) {

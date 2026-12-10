@@ -130,6 +130,12 @@
               "nullable": true
             }
           },
+          "examples": [
+            {
+              "title": "Configure a weekly chart",
+              "source": "build(pane) {\n            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.settings.chartType',value:'bar'});\n            pane.dataSetter({destination_path:'.settings.captionField',value:'week'});\n            pane.dataSetter({destination_path:'.settings.seriesOptions.visits.selected',value:true});\n            pane.chartPane({storepath:'.rows',rowMode:'values',configpath:'.settings',height:'300px'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -812,6 +818,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Plot weekly visits",
+              "source": "build(pane) {\n            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.visits.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.visits.color',value:'#3c75a6'});\n            pane.chartView({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',chartType:'line',captionField:'week',valueFields:'visits'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -1016,6 +1028,12 @@
               "dtype": "T"
             }
           },
+          "examples": [
+            {
+              "title": "Choose fields in chart settings",
+              "source": "build(pane) {\n            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.settings.chartType',value:'bar'});\n            pane.dataSetter({destination_path:'.settings.captionField',value:'week'});\n            pane.dataSetter({destination_path:'.settings.drawer',value:true});\n            pane.dataSetter({destination_path:'.settings.seriesOptions.visits.selected',value:true});\n            pane.chartPane({storepath:'.rows',rowMode:'values',configpath:'.settings',height:'300px'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -1091,6 +1109,12 @@
               "binding": "twoWay"
             }
           },
+          "examples": [
+            {
+              "title": "Open a local GeoJSON map",
+              "source": "build(pane) {\n            pane.chartGeoJSON({value:'^.territories'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -1232,6 +1256,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Explore monthly snapshots",
+              "source": "build(pane) {\n            const records = [{day:new Date('2026-01-15T12:00:00Z'),region:'West',visits:12},{day:new Date('2026-02-15T12:00:00Z'),region:'West',visits:17}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.settings.chartType',value:'bar'});\n            pane.dataSetter({destination_path:'.settings.captionField',value:'region'});\n            pane.dataSetter({destination_path:'.settings.timeField',value:'day'});\n            pane.dataSetter({destination_path:'.settings.timeUnit',value:'month'});\n            pane.dataSetter({destination_path:'.settings.seriesOptions.visits.selected',value:true});\n            pane.chartPane({storepath:'.rows',rowMode:'values',configpath:'.settings',height:'300px'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -1421,6 +1451,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Adjust a dial",
+              "source": "build(pane) {\n            pane.horizontalSlider({value:'^.level', default:65, min:0,max:100,lbl:'Level'});\n            pane.gauge('^.level',{caption:'Capacity',min:0,max:100,mask:'{}%',height:'200px'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false
@@ -2077,6 +2113,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare weekly activity",
+              "source": "build(pane) {\n            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            for (const [field,color] of [['visits','#3c75a6'], ['orders','#a85a40']]) {\n                pane.dataSetter({destination_path:'.series.'+field+'.axis',value:'left'});\n                pane.dataSetter({destination_path:'.series.'+field+'.color',value:color});\n            }\n            pane.chartBar({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -2734,6 +2776,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare weekly activity",
+              "source": "build(pane) {\n            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            for (const [field,color] of [['visits','#3c75a6'], ['orders','#a85a40']]) {\n                pane.dataSetter({destination_path:'.series.'+field+'.axis',value:'left'});\n                pane.dataSetter({destination_path:'.series.'+field+'.color',value:color});\n            }\n            pane.chartLine({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -3391,6 +3439,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare weekly activity",
+              "source": "build(pane) {\n            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            for (const [field,color] of [['visits','#3c75a6'], ['orders','#a85a40']]) {\n                pane.dataSetter({destination_path:'.series.'+field+'.axis',value:'left'});\n                pane.dataSetter({destination_path:'.series.'+field+'.color',value:color});\n            }\n            pane.chartArea({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -4048,6 +4102,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare weekly activity",
+              "source": "build(pane) {\n            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            for (const [field,color] of [['visits','#3c75a6'], ['orders','#a85a40']]) {\n                pane.dataSetter({destination_path:'.series.'+field+'.axis',value:'left'});\n                pane.dataSetter({destination_path:'.series.'+field+'.color',value:color});\n            }\n            pane.chartStackedBar({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -4705,6 +4765,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare weekly activity",
+              "source": "build(pane) {\n            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            for (const [field,color] of [['visits','#3c75a6'], ['orders','#a85a40']]) {\n                pane.dataSetter({destination_path:'.series.'+field+'.axis',value:'left'});\n                pane.dataSetter({destination_path:'.series.'+field+'.color',value:color});\n            }\n            pane.chartStackedArea({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -5362,6 +5428,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare weekly activity",
+              "source": "build(pane) {\n            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            for (const [field,color] of [['visits','#3c75a6'], ['orders','#a85a40']]) {\n                pane.dataSetter({destination_path:'.series.'+field+'.axis',value:'left'});\n                pane.dataSetter({destination_path:'.series.'+field+'.color',value:color});\n            }\n            pane.chartHorizontalBar({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -6019,6 +6091,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare attendance by session",
+              "source": "build(pane) {\n            const records = [{session:'Morning',attendees:38},{session:'Afternoon',attendees:26},{session:'Evening',attendees:17}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.attendees.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.attendees.color',value:'#3c75a6'});\n            pane.chartPie({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'session',measure:'attendees'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -6676,6 +6754,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare attendance by session",
+              "source": "build(pane) {\n            const records = [{session:'Morning',attendees:38},{session:'Afternoon',attendees:26},{session:'Evening',attendees:17}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.attendees.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.attendees.color',value:'#3c75a6'});\n            pane.chartDonut({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'session',measure:'attendees'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -7333,6 +7417,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Plot measurements by distance",
+              "source": "build(pane) {\n            const records = [{distance:1,depth:4},{distance:3,depth:9},{distance:5,depth:6}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.depth.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.depth.color',value:'#3c75a6'});\n            pane.chartScatter({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'distance',measures:'depth'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -7990,6 +8080,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare readings at four coordinates",
+              "source": "build(pane) {\n            const records = [{x:0,y:0,depth:2},{x:1,y:0,depth:5},{x:0,y:1,depth:6},{x:1,y:1,depth:3}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.depth.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.depth.color',value:'#3c75a6'});\n            pane.chartBar3D({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'x',secondCaptionField:'y',measures:'depth'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -8647,6 +8743,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare readings at four coordinates",
+              "source": "build(pane) {\n            const records = [{x:0,y:0,depth:2},{x:1,y:0,depth:5},{x:0,y:1,depth:6},{x:1,y:1,depth:3}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.depth.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.depth.color',value:'#3c75a6'});\n            pane.chartLine3D({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'x',secondCaptionField:'y',measures:'depth'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -9304,6 +9406,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare readings at four coordinates",
+              "source": "build(pane) {\n            const records = [{x:0,y:0,depth:2},{x:1,y:0,depth:5},{x:0,y:1,depth:6},{x:1,y:1,depth:3}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.depth.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.depth.color',value:'#3c75a6'});\n            pane.chartScatter3D({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'x',secondCaptionField:'y',measures:'depth'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -9961,6 +10069,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare readings at four coordinates",
+              "source": "build(pane) {\n            const records = [{x:0,y:0,depth:2},{x:1,y:0,depth:5},{x:0,y:1,depth:6},{x:1,y:1,depth:3}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.depth.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.depth.color',value:'#3c75a6'});\n            pane.chartSurface({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'x',secondCaptionField:'y',measures:'depth'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -10603,6 +10717,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare two local territories",
+              "source": "build(pane) {\n            const territories = {type:'FeatureCollection',features:['West','East'].map((name,x)=>({\n                type:'Feature',properties:{name},geometry:{type:'Polygon',coordinates:[[[x,0],[x+1,0],[x+1,1],[x,1],[x,0]]]}\n            }))};\n            const geography = new Bag();\n            geography.setItem('territories',territories);\n            pane.dataSetter({destination_path:'.geography',value:geography});\n            const records = [{region:'West',visits:18},{region:'East',visits:29}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.visits.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.visits.color',value:'#3c75a6'});\n            pane.chartMap({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'region',geoJSON:'^.geography.territories',mapValueField:'visits',mapLabelField:'region'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -11260,6 +11380,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare two local territories",
+              "source": "build(pane) {\n            const territories = {type:'FeatureCollection',features:['West','East'].map((name,x)=>({\n                type:'Feature',properties:{name},geometry:{type:'Polygon',coordinates:[[[x,0],[x+1,0],[x+1,1],[x,1],[x,0]]]}\n            }))};\n            const geography = new Bag();\n            geography.setItem('territories',territories);\n            pane.dataSetter({destination_path:'.geography',value:geography});\n            const records = [{region:'West',visits:18},{region:'East',visits:29}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.visits.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.visits.color',value:'#3c75a6'});\n            pane.chartMapBar3D({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'region',geoJSON:'^.geography.territories',measures:'visits'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -11917,6 +12043,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare two local territories",
+              "source": "build(pane) {\n            const territories = {type:'FeatureCollection',features:['West','East'].map((name,x)=>({\n                type:'Feature',properties:{name},geometry:{type:'Polygon',coordinates:[[[x,0],[x+1,0],[x+1,1],[x,1],[x,0]]]}\n            }))};\n            const geography = new Bag();\n            geography.setItem('territories',territories);\n            pane.dataSetter({destination_path:'.geography',value:geography});\n            const records = [{region:'West',visits:18},{region:'East',visits:29}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.visits.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.visits.color',value:'#3c75a6'});\n            pane.chartMap3D({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'region',geoJSON:'^.geography.territories',measures:'visits'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -12574,6 +12706,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Draw survey geometry",
+              "source": "build(pane) {\n            const territories = {type:'FeatureCollection',features:['West','East'].map((name,x)=>({\n                type:'Feature',properties:{name},geometry:{type:'Polygon',coordinates:[[[x,0],[x+1,0],[x+1,1],[x,1],[x,0]]]}\n            }))};\n            const geography = new Bag();\n            geography.setItem('territories',territories);\n            pane.dataSetter({destination_path:'.geography',value:geography});\n            const records = [{name:'Survey A',coordinates:[[0,0,0],[1,1,1]],count:8}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.count.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.count.color',value:'#3c75a6'});\n            pane.chartLines3D({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'name',geometryField:'coordinates',geoJSON:'^.geography.territories',measures:'count'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -13231,6 +13369,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Draw survey geometry",
+              "source": "build(pane) {\n            const records = [{name:'Survey A',coordinates:[[[0,0],[1,0],[1,1],[0,1],[0,0]]],count:8}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.count.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.count.color',value:'#3c75a6'});\n            pane.chartPolygons3D({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'name',geometryField:'coordinates',measures:'count'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -13888,6 +14032,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare attendance by session",
+              "source": "build(pane) {\n            const records = [{session:'Morning',attendees:38},{session:'Afternoon',attendees:26},{session:'Evening',attendees:17}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.attendees.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.attendees.color',value:'#3c75a6'});\n            pane.chartFunnel({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'session',measure:'attendees'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -14545,6 +14695,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare weekly activity",
+              "source": "build(pane) {\n            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            for (const [field,color] of [['visits','#3c75a6'], ['orders','#a85a40']]) {\n                pane.dataSetter({destination_path:'.series.'+field+'.axis',value:'left'});\n                pane.dataSetter({destination_path:'.series.'+field+'.color',value:color});\n            }\n            pane.chartRadar({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -15202,6 +15358,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare weekly activity",
+              "source": "build(pane) {\n            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            for (const [field,color] of [['visits','#3c75a6'], ['orders','#a85a40']]) {\n                pane.dataSetter({destination_path:'.series.'+field+'.axis',value:'left'});\n                pane.dataSetter({destination_path:'.series.'+field+'.color',value:color});\n            }\n            pane.chartParallel({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -15859,6 +16021,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare readings at four coordinates",
+              "source": "build(pane) {\n            const records = [{x:0,y:0,depth:2},{x:1,y:0,depth:5},{x:0,y:1,depth:6},{x:1,y:1,depth:3}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.depth.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.depth.color',value:'#3c75a6'});\n            pane.chartHeatmap({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'x',secondCaptionField:'y',measure:'depth'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -16516,6 +16684,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Trace incoming material",
+              "source": "build(pane) {\n            const records = [{source:'Mill',target:'Depot',tons:20},{source:'Depot',target:'North',tons:8},{source:'Depot',target:'South',tons:12}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            pane.dataSetter({destination_path:'.series.tons.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.tons.color',value:'#3c75a6'});\n            pane.chartSankey({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'source',secondCaptionField:'target',measure:'tons'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -17218,6 +17392,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Inspect daily opening and closing values",
+              "source": "build(pane) {\n            const records = [{day:'Mon',open:8,high:12,low:7,close:10},{day:'Tue',open:10,high:13,low:9,close:11}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            for (const [field,color] of [['open','#3c75a6'], ['high','#a85a40'], ['low','#4f856e'], ['close','#8d65a2']]) {\n                pane.dataSetter({destination_path:'.series.'+field+'.axis',value:'left'});\n                pane.dataSetter({destination_path:'.series.'+field+'.color',value:color});\n            }\n            pane.chartCandlestick({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'day',open:'open',high:'high',low:'low',close:'close'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -17935,6 +18115,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Compare distributions by group",
+              "source": "build(pane) {\n            const records = [{group:'A',min:2,q1:4,median:6,q3:7,max:11},{group:'B',min:1,q1:3,median:5,q3:8,max:10}];\n            for (const [index,record] of records.entries()) {\n                for (const [field,value] of Object.entries(record)) {\n                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});\n                }\n            }\n            for (const [field,color] of [['min','#3c75a6'], ['q1','#a85a40'], ['median','#4f856e'], ['q3','#8d65a2'], ['max','#866628']]) {\n                pane.dataSetter({destination_path:'.series.'+field+'.axis',value:'left'});\n                pane.dataSetter({destination_path:'.series.'+field+'.color',value:color});\n            }\n            pane.chartBoxplot({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'group',min:'min',q1:'q1',median:'median',q3:'q3',max:'max'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -18592,6 +18778,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Explore a collection by shelf",
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.shelves.fiction',value:null,caption:'Fiction'});\n            for (const [key,label,books] of [['novels','Novels',28],['stories','Stories',15]]) {\n                pane.dataSetter({destination_path:'.shelves.fiction.'+key,value:null,caption:label,books});\n            }\n            pane.dataSetter({destination_path:'.series.books.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.books.color',value:'#3c75a6'});\n            pane.chartTreemap({seriesOptions:'^.series',storepath:'.shelves',rowMode:'attributes',captionField:'caption',measure:'books',height:'230px'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -19249,6 +19441,12 @@
               "required": true
             }
           },
+          "examples": [
+            {
+              "title": "Explore a collection by shelf",
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.shelves.fiction',value:null,caption:'Fiction'});\n            for (const [key,label,books] of [['novels','Novels',28],['stories','Stories',15]]) {\n                pane.dataSetter({destination_path:'.shelves.fiction.'+key,value:null,caption:label,books});\n            }\n            pane.dataSetter({destination_path:'.series.books.axis',value:'left'});\n            pane.dataSetter({destination_path:'.series.books.color',value:'#3c75a6'});\n            pane.chartSunburst({seriesOptions:'^.series',storepath:'.shelves',rowMode:'attributes',captionField:'caption',measure:'books',height:'230px'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,

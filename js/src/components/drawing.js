@@ -1,3 +1,4 @@
+import {applyTextInputDefaults} from '../text-input-defaults.js';
 import {sourceTarget} from '@genrojs/builders';
 import {Bag} from '@genrojs/bag';
 import inputs from './inputs.js';
@@ -50,6 +51,13 @@ function drawingLogic(binding) {
 }
 
 export const DrawingPane = defineComponent({
+    examples:[{
+        title: "Annotate a blank canvas",
+        build(pane) {
+            pane.dataSetter({destination_path:'.marks',value:new Bag()});
+            pane.drawingPane({annotations:'^.marks',height:'250px',aspectRatio:1.6});
+        }
+    }],
     name:'drawingPane', tag:'gramlot-drawing-pane', base:Container, sourceContext:true, subTags:'*',
     parameters:{image:{dtype:'T',nullable:true,default:null,binding:'read'},
         annotations:{dtype:'X',binding:'read'},
@@ -70,7 +78,7 @@ export const DrawingPane = defineComponent({
                 .text-editor{position:absolute;z-index:2;min-width:120px;padding:2px 4px;border:1px solid var(--gramlot-action,Highlight);border-radius:var(--gramlot-field-radius,4px);background:var(--gramlot-field-background,Field);color:var(--gramlot-ink,FieldText);box-shadow:var(--gramlot-sys-elevation-shadow-2);font:inherit}
                 .text-editor[hidden]{display:none}.shape{cursor:pointer}.shape.selected{outline:2px dashed var(--gramlot-action,Highlight);outline-offset:2px}`;
             this.shadowRoot.append(style);this.control.replaceChildren();
-            this.#editor=d.createElement('input');this.#editor.type='text';this.#editor.className='text-editor';this.#editor.hidden=true;this.#editor.setAttribute('aria-label','Annotation text');
+            this.#editor=d.createElement('input');this.#editor.type='text';applyTextInputDefaults(this.#editor);this.#editor.className='text-editor';this.#editor.hidden=true;this.#editor.setAttribute('aria-label','Annotation text');
             this.#svg=d.createElementNS(SVG_NS,'svg');this.#svg.setAttribute('role','img');this.#svg.setAttribute('aria-label','Annotated image');
             this.#svg.setAttribute('class','canvas');
             this.#svg.setAttribute('viewBox','0 0 1000 1000');this.#svg.setAttribute('preserveAspectRatio','xMidYMid meet');

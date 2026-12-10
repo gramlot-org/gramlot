@@ -26,6 +26,7 @@ import * as format from './format.js';
 import * as librariesModule from './libraries.js';
 import * as mediaFrame from './media-frame.js';
 import * as validationRun from './validation-run.js';
+import * as textInputDefaults from './text-input-defaults.js';
 import * as rendererAttributes from './renderer/attributes.js';
 import * as viewLabelbox from './view/labelbox.js';
 import * as columnFilter from './stores/column-filter.js';
@@ -74,6 +75,7 @@ export const sharedModules = Object.freeze({
     './libraries.js': librariesModule,
     './media-frame.js': mediaFrame,
     './validation-run.js': validationRun,
+    './text-input-defaults.js': textInputDefaults,
     './renderer/attributes.js': rendererAttributes,
     './view/labelbox.js': viewLabelbox,
     './stores/column-filter.js': columnFilter,

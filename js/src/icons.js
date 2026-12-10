@@ -1,6 +1,19 @@
 /** Page-owned icon names and image assets, shared by all presentations. */
 import standardIcons from '../themes/gramlot-index/icons.json' with {type:'json'};
 
+import hostedIcons from '../themes/gramlot-index/phosphor/names.json' with {type:'json'};
+
+import baseGroups from '../themes/gramlot-index/phosphor/base-groups.json' with {type:'json'};
+
+const baseNames = new Set(Object.values(baseGroups).flat());
+export const iconSectors = new Map();
+for (const [name, icon] of Object.entries(hostedIcons)) {
+    for (const sector of icon.sectors ?? []) {
+        if (!iconSectors.has(sector)) iconSectors.set(sector, []);
+        iconSectors.get(sector).push(name);
+    }
+}
+
 const namePattern = /^[A-Za-z][A-Za-z0-9_-]*$/;
 const contexts = new WeakMap();
 export function iconAsset(value) {
@@ -10,22 +23,76 @@ export function iconAsset(value) {
 }
 export class IconRegistry {
     #custom = new Map();
-    add(name, asset) {
+    #siteNames = new Set();
+    #siteAssets = new Map();
+    #siteConfiguration;
+    #reservedBase;
+    constructor(config = {}, document, sharedSelection = false) {
+        this.document = document;
+        this.sharedSelection = sharedSelection;
+        this.#reservedBase = document && !document.documentElement.hasAttribute('data-gramlot-theme-root')
+            ? new Set(Object.keys(standardIcons)) : baseNames;
+        if (!config || typeof config !== 'object' || Array.isArray(config) ||
+            Object.keys(config).some(key => !['sets','names','assets'].includes(key))) {
+            throw new TypeError('Invalid site icon configuration');
+        }
+        const {sets = [], names = [], assets = {}} = config;
+        if (!Array.isArray(sets) || !Array.isArray(names) || !assets || typeof assets !== 'object' || Array.isArray(assets)) {
+            throw new TypeError('Invalid site icon configuration');
+        }
+        this.#siteConfiguration = {sets:[...sets], names:[...names], assets:{...assets}};
+        for (const sector of sets) {
+            if (!iconSectors.has(sector)) throw new Error('Unknown icon set: ' + sector);
+            for (const name of iconSectors.get(sector)) this.#siteNames.add(name);
+        }
+        for (const name of names) {
+            if (typeof name !== 'string' || !Object.hasOwn(hostedIcons, name)) throw new Error('Unknown site icon: ' + name);
+            this.#siteNames.add(name);
+        }
+        for (const [name, asset] of Object.entries(assets)) {
+            this.#checkName(name);
+            const url = iconAsset(asset);
+            // Relative site artwork belongs to the application mount, also on nested pages.
+            if (!document) { this.#siteAssets.set(name, url); continue; }
+            const themeRoot = document.documentElement.getAttribute('data-gramlot-theme-root');
+            const mount = new URL('../', new URL(themeRoot, document.baseURI));
+            this.#siteAssets.set(name, new URL(url, mount).href);
+        }
+    }
+    applySiteConfiguration(config, document) {
+        const next = new IconRegistry(config, document);
+        this.#siteNames = next.#siteNames;
+        this.#siteAssets = next.#siteAssets;
+        this.#siteConfiguration = next.#siteConfiguration;
+    }
+    siteNames() { return [...this.#siteNames]; }
+    siteConfiguration() { return structuredClone(this.#siteConfiguration); }
+    isStandard(name, themeRoot) {
+        return themeRoot == null ? Object.hasOwn(standardIcons, name) : baseNames.has(name) || this.#siteNames.has(name);
+    }
+    #checkName(name) {
         if (typeof name !== 'string' || !namePattern.test(name)) throw new TypeError(`Invalid icon name: ${name}`);
-        if (Object.hasOwn(standardIcons, name) || this.#custom.has(name)) throw new Error(`Duplicate icon: ${name}`);
+        if (this.#reservedBase.has(name) || this.#siteNames.has(name) || this.#siteAssets.has(name) || this.#custom.has(name)) throw new Error(`Duplicate icon: ${name}`);
+    }
+    add(name, asset) {
+        // A catalog can promote this page's artwork to a shared site name.
+        if (this.sharedSelection && this.#siteAssets.has(name) &&
+            new URL(iconAsset(asset),this.document.baseURI).href === this.#siteAssets.get(name)) return;
+        this.#checkName(name);
         this.#custom.set(name, iconAsset(asset));
     }
-    resolve(value) {
+    resolve(value, themeRoot = null) {
         if (value == null || value === '') return '';
         if (typeof value !== 'string') throw new TypeError('icon must be a name or an asset URL');
         if (namePattern.test(value)) {
-            const asset = this.#custom.get(value) ?? (Object.hasOwn(standardIcons, value) ? standardIcons[value] : null);
+            if (themeRoot !== null && this.isStandard(value, themeRoot)) return themeRoot + 'gramlot-index/phosphor/' + value + '.svg';
+            const asset = this.#siteAssets.get(value) ?? this.#custom.get(value) ?? (Object.hasOwn(standardIcons, value) ? standardIcons[value] : null);
             if (asset == null) throw new Error(`Unknown icon: ${value}`);
             return asset;
         }
         return iconAsset(value);
     }
-    definitions() { return Object.fromEntries(this.#custom); }
+    definitions() { return Object.fromEntries([...this.#siteAssets, ...this.#custom]); }
     /** Repeated Source responses may carry the same declaration; conflicting definitions fail. */
     receive(definitions) {
         if (!definitions || typeof definitions !== 'object' || Array.isArray(definitions)) throw new TypeError('Invalid icon definitions');
@@ -37,27 +104,54 @@ export class IconRegistry {
 }
 const defaults = new IconRegistry();
 export function bindIcons(element, registry) { contexts.set(element, registry); }
-export function iconSource(element, value) { return (contexts.get(element) ?? defaults).resolve(value); }
+export function iconSource(element, value) {
+    const root = element.ownerDocument.documentElement.getAttribute('data-gramlot-theme-root');
+    return (contexts.get(element) ?? defaults).resolve(value, root);
+}
+const styledRoots = new WeakSet();
+const stateProperties = ['opacity','color','background','outline','radius'];
+function styleIconSlot(element) {
+    const tree = element.getRootNode();
+    const root = element.shadowRoot ?? (tree.host ? tree : element.ownerDocument);
+    if (styledRoots.has(root)) return;
+    styledRoots.add(root);
+    const style = element.ownerDocument.createElement('style');
+    const owners = {
+        hover:'[iconslot]:hover, :is(button,[role=button],[role=tab],.row):hover [iconslot]',
+        selected:':is([role=tab],[role=option])[aria-selected=true] [iconslot], [aria-current=page] [iconslot], [role=treeitem][aria-selected=true] > .row > [iconslot]',
+        checked:':is(button,[role=button],[role=checkbox],[role=switch],[role=radio],[role=menuitemcheckbox],[role=menuitemradio]):is([aria-pressed=true],[aria-checked=true]) [iconslot]'
+    };
+    // A latched control keeps its identity under the pointer. A grid row does not own its samples.
+    style.textContent = Object.entries(owners).map(([state,selectors]) =>
+        ':where('+selectors+'){'+stateProperties.map(key =>
+            '--_gramlot-active-icon-'+key+':var(--gramlot-site-icon-'+state+'-'+key+')').join(';')+'}'
+    ).join('\n');
+    (root.head ?? root).append(style);
+}
 export function renderIcon(element, target, value) {
+    styleIconSlot(element);
     target.setAttribute('iconslot', '');
     target.setAttribute('aria-hidden', 'true');
     const asset = iconSource(element, value);
-    target.classList.toggle('standard-icon', Object.hasOwn(standardIcons, value));
+    const standard = (contexts.get(element) ?? defaults).isStandard(value, element.ownerDocument.documentElement.getAttribute('data-gramlot-theme-root'));
+    target.classList.toggle('standard-icon', standard);
     for (const name of ['size','color','opacity','original']) target.style.removeProperty(`--gramlot-icon-${name}`);
     Object.assign(target.style, {position:'relative', display:'inline-block', flex:'none', verticalAlign:'middle',
-        width:'var(--gramlot-icon-size,var(--gramlot-toolbar-icon-size,1em))',
-        height:'var(--gramlot-icon-size,var(--gramlot-toolbar-icon-size,1em))'});
+        width:'var(--gramlot-icon-size,var(--gramlot-site-icon-size,var(--gramlot-toolbar-icon-size,1em)))',
+        height:'var(--gramlot-icon-size,var(--gramlot-site-icon-size,var(--gramlot-toolbar-icon-size,1em)))'});
+    for (const [property, key] of [['backgroundColor','background'], ['outline','outline'], ['borderRadius','radius']])
+        target.style[property] = 'var(--gramlot-icon-box-'+key+',var(--_gramlot-active-icon-'+key+',var(--gramlot-site-icon-'+key+')))';
     if (!asset) { target.replaceChildren(); target.style.display = 'none'; return; }
     let image = target.querySelector('img');
     if (!image) {
         image = target.ownerDocument.createElement('img'); image.alt = ''; image.draggable = false;
         const tint = target.ownerDocument.createElement('span');
-        tint.style.cssText = 'position:absolute;inset:0;background:var(--gramlot-icon-color,transparent);mask:var(--gramlot-icon-image) center / contain no-repeat;opacity:var(--gramlot-icon-opacity,1);pointer-events:none';
-        image.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;visibility:var(--gramlot-icon-original,visible);opacity:var(--gramlot-icon-opacity,1)';
+        tint.style.cssText = 'position:absolute;inset:0;background:var(--gramlot-icon-color,var(--_gramlot-active-icon-color,var(--gramlot-site-icon-color,var(--gramlot-icon-default-color,transparent))));mask:var(--gramlot-icon-image) center / contain no-repeat;opacity:var(--gramlot-icon-opacity,var(--_gramlot-active-icon-opacity,var(--gramlot-site-icon-opacity,1)));pointer-events:none';
+        image.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;visibility:var(--gramlot-icon-original,var(--_gramlot-active-icon-original,var(--gramlot-site-icon-original,visible)));opacity:var(--gramlot-icon-opacity,var(--_gramlot-active-icon-opacity,var(--gramlot-site-icon-opacity,1)))';
         target.replaceChildren(image, tint);
     }
     if (image.getAttribute('src') !== asset) image.setAttribute('src', asset);
-    const slot = Object.hasOwn(standardIcons, value) ? '--gramlot-comp-icon-image-' + value : null;
+    const slot = standard ? '--gramlot-comp-icon-image-' + value : null;
     const url = 'url(' + JSON.stringify(asset) + ')';
     image.style.content = slot ? 'var(' + slot + ', normal)' : '';
     target.style.setProperty('--gramlot-icon-image', slot ? 'var(' + slot + ', ' + url + ')' : url);

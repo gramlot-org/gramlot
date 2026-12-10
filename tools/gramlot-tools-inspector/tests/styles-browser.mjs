@@ -81,7 +81,22 @@ if (process.argv.includes('--serve')) {
                 const exportLink = tool.getByText('Download CSS', {exact: true});
                 await field('--gramlot-action').waitFor();
                 assert.equal(await exportLink.getAttribute('href'), null);
-                const expectedTokens = [...new Set([...files.get('/theme.css')[1].toString().matchAll(/:root\s*\{([^}]+)\}/g)].flatMap(match => match[1].match(/--(?:gramlot-|md-(?:sys|comp)-)[\w-]+(?=\s*:)/g)))].sort();
+                const expectedTokens = await page.evaluate(() => {
+                    const theme = document.querySelector('link[href="/theme.css"]').sheet;
+                    const names = new Set();
+                    function read(rules) {
+                        for (const rule of rules) {
+                            if (rule instanceof CSSMediaRule && !matchMedia(rule.conditionText).matches) continue;
+                            if (rule instanceof CSSStyleRule && document.documentElement.matches(rule.selectorText)) {
+                                for (const name of rule.style) {
+                                    if (/^--(?:gramlot-|md-(?:sys|comp)-)/.test(name)) names.add(name);
+                                }
+                            } else if (rule.cssRules) read(rule.cssRules);
+                        }
+                    }
+                    read(theme.cssRules);
+                    return [...names].sort();
+                });
                 assert.deepEqual((await tool.locator('.style-row > label').allTextContents()).sort(), expectedTokens);
                 for (const token of ['keyword', 'string', 'number', 'function']) {
                     assert.equal(await field(`--gramlot-editor-${token}`).count(), 1);

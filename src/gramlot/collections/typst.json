@@ -71,6 +71,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Typeset a heading",
+              "source": "build(pane) {\n            pane.textBoxArea({value:'^.document',default:'= Reading list\\nFirst edition',lbl:'Typst source',rows:3});\n            pane.typstPreview({value:'^.document',height:'260px'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false

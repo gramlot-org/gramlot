@@ -47,9 +47,8 @@ function edit(widget, value, commit = true) {
 }
 
 async function insert(editor, name) {
-    edit(editor.querySelector('.multi-value-add gramlot-combo-box'), name);
-    await settle();
-    editor.querySelector('.multi-value-insert').control.click();
+    const draft = editor.querySelector('.multi-value-add');
+    edit(draft.querySelector('gramlot-combo-box'), name);
     await settle();
 }
 
@@ -70,6 +69,8 @@ for (const mode of ['values', 'attributes']) {
         });
         const left = host('left'), right = host('right');
         const node = data.getNode('left.props');
+        assert.equal(left.querySelector('.multi-value-heading span').textContent,'Properties');
+        assert.equal(left.querySelector('.multi-value-add').hidden,false);
         const value = key => mode === 'values' ? node.value.getItem(key) : node.getAttr(key);
         assert.equal(field(left, 'title').control.value, 'left');
         edit(field(left, 'title'), 'Edited');
@@ -85,6 +86,7 @@ for (const mode of ['values', 'attributes']) {
             node.value.setItem('extra', 'Added');
             node.value.popNode('enabled');
         } else {
+            assert.equal(row(left, 'value'), undefined);
             assert.equal(node.value, 'keep');
             node.setAttr({title:'External', extra:'Added', enabled:null});
         }
@@ -95,9 +97,19 @@ for (const mode of ['values', 'attributes']) {
         assert.equal(row(left, 'enabled'), undefined);
         assert.equal(row(right, 'extra'), undefined);
         await insert(left, 'newName');
-        edit(field(left, 'newName'), 'Added here');
+        assert.equal(left.querySelector('.multi-value-add').hidden,false);
+        const select = row(left,'newName').querySelector('select');
+        assert.equal(select.ownerDocument.activeElement,select);
+        select.value = 'L';
+        select.dispatchEvent(new select.ownerDocument.defaultView.Event('change',{bubbles:true}));
         await settle();
-        assert.equal(value('newName'), 'Added here');
+        assert.equal(row(left,'newName').querySelector('.multi-value-badge').textContent,'L');
+        assert.ok(row(left,'newName').querySelector('.multi-value-steps'));
+        assert.equal(field(left,'newName').control.matches(':focus'),true);
+        assert.equal(left.querySelector('.multi-value-add gramlot-combo-box').control.value,'');
+        edit(field(left, 'newName'), '17');
+        await settle();
+        assert.equal(value('newName'),17);
         assert.equal(row(right, 'newName'), undefined);
         row(left, 'newName').querySelector('.multi-value-remove').control.click();
         await settle();
@@ -107,6 +119,24 @@ for (const mode of ['values', 'attributes']) {
         assert.equal(value('title'), 'External');
     });
 }
+
+test('first name in an absent store creates one property and keeps a blank name row', async t => {
+    const {host,data} = await fixture(t, root => {
+        root.multiValueEditor({id:'empty',storepath:'properties'});
+    });
+    const editor = host('empty');
+    assert.equal(data.getNode('properties'),null);
+    await insert(editor,'start');
+    assert.deepEqual(data.getItem('properties').getNodes().map(node=>node.label),['start']);
+    const picker = row(editor,'start').querySelector('select');
+    assert.deepEqual([...picker.options].map(option=>option.value),['T','L','R','N','B','D','H']);
+    picker.value = 'H';
+    picker.dispatchEvent(new picker.ownerDocument.defaultView.Event('change',{bubbles:true}));
+    await settle();
+    assert.equal(field(editor,'start').localName,'gramlot-time-text-box');
+    assert.equal(data.getItem('properties.start'),null);
+    assert.equal(editor.querySelectorAll('.multi-value-add').length,1);
+});
 
 test('fields select typed editors, preserve exact values and write choice codes', async t => {
     const {data, host} = await fixture(t, (root, data) => {
@@ -135,6 +165,13 @@ test('fields select typed editors, preserve exact values and write choice codes'
     assert.equal(widget('Ink color').localName, 'gramlot-colorpicker');
     assert.equal(widget('style').localName, 'gramlot-filtering-select');
     assert.equal(widget('style').control.value, 'Solid');
+    assert.ok(row(editor,'count').querySelector('.multi-value-steps'));
+    for (const name of ['ratio','amount']) assert.equal(row(editor,name).querySelector('.multi-value-steps'),null);
+    row(editor,'count').querySelector('[aria-label="Increase count"]').click();
+    assert.equal(props.getItem('count'),3);
+    const count = widget('count').control;
+    count.dispatchEvent(new count.ownerDocument.defaultView.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,composed:true}));
+    assert.equal(props.getItem('count'),2);
     edit(widget('count'), '7');
     edit(widget('ratio'), '2,75');
     edit(widget('amount'), '9007199254740993,75');
@@ -209,7 +246,7 @@ test('unrelated edits preserve the active draft and nested data remains outside 
 });
 
 test('attribute keys are data, never paths, and an insertion cannot overwrite an existing key', async t => {
-    const attrs = {title:'Keep', 'nested.key':'Literal', 'bad?key':'Other', record:{key:'Object'}};
+    const attrs = {quantity:0, title:'Keep', value:'Attribute', 'nested.key':'Literal', 'bad?key':'Other', record:{key:'Object'}};
     const {host, data} = await fixture(t, (root, data) => {
         data.setItem('item.props', 'Payload', attrs);
         root.div({datapath:'item'}).multiValueEditor({id:'editor', storepath:'.props', rowMode:'attributes'});
@@ -221,7 +258,14 @@ test('attribute keys are data, never paths, and an insertion cannot overwrite an
     await insert(editor, 'title');
     await insert(editor, 'new.key');
     const node = data.getNode('item.props');
+    row(editor,'quantity').querySelector('[aria-label="Decrease quantity"]').click();
+    assert.equal(node.getAttr('quantity'),-1);
+    row(editor,'quantity').querySelector('[aria-label="Increase quantity"]').click();
     assert.equal(node.value, 'Payload');
     assert.deepEqual(node.getAttr(), attrs);
+    edit(field(editor, 'value'), 'Updated attribute');
+    await settle();
+    assert.equal(node.getAttr('value'), 'Updated attribute');
+    assert.equal(node.value, 'Payload');
     assert.equal(field(editor, 'title').control.value, 'Keep');
 });

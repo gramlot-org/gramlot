@@ -1,6 +1,6 @@
-import icons from '../../themes/gramlot-index/icons.json' with {type:'json'};
 import {GridColumnFilters} from './grid-column-filters.js';
 import {Bag} from '@genrojs/bag';
+import {iconSource, renderIcon} from '../icons.js';
 import {SVG_NS} from '../renderer/attributes.js';
 import {defineComponent, ComponentCollection} from './registry.js';
 import {Container} from './container.js';
@@ -39,12 +39,24 @@ const TEXTS = {
 
 /** First grid: explicit Bag row representation and a separately observable Data struct. */
 export const Grid = defineComponent({
+    examples:[{
+        title: "Browse a small inventory",
+        build(pane) {
+            for (const [key,title,count] of [['a','Postcards',12],['b','Letters',7]]) {
+                pane.dataSetter({destination_path:'.rows.'+key+'.title',value:title});
+                pane.dataSetter({destination_path:'.rows.'+key+'.count',value:count});
+            }
+            const columns = pane.grid({storepath:'.rows',rowMode:'values',height:'150px'}).struct();
+            columns.column({field:'title',name:'Item'});
+            columns.column({field:'count',name:'Count',dtype:'L'});
+        }
+    }],
     name: 'grid', tag: 'gramlot-grid', base: Container, sourceContext: true, subTags: 'struct,div',
     parameters: {columnFilters: {dtype:'B', default:false, binding:'read'}, setFilter: {dtype:'T', default:'', binding:'read'}, windowInfo: {dtype:'X', nullable:true, default:null, binding:'read'},
         loading: {dtype:'B', default:false, binding:'read'},
         viewport: {dtype:'X', nullable:true, default:null, binding:'write'},
         sortRequest: {dtype:'T', default:'', binding:'write'},
-        storepath: {dtype: 'T'}, structpath: {dtype: 'T'}, rowMode: {dtype: 'T'},
+        storepath: {dtype: 'T'}, store_meta_path: {dtype:'T', nullable:true, default:null}, structpath: {dtype: 'T'}, rowMode: {dtype: 'T'},
         delrow: {dtype:'T', nullable:true, default:null},
         delrow_label: {dtype:'T', nullable:true, default:null, binding:'read'},
         emptyText: {dtype:'T', nullable:true, default:null, binding:'read'},
@@ -143,6 +155,7 @@ export const Grid = defineComponent({
         #visibleLabels = [];
         #hierarchy;
         #hierarchyColumn;
+        #metadataRegistration;
         #selectableRows() {
             if (!this.#hierarchy) return this.#collectionView.getRows();
             return this.#rowNodes(this.#visibleLabels.filter(label => !this.#hierarchy.entries.get(label).virtual));
@@ -198,6 +211,11 @@ export const Grid = defineComponent({
             this.#headerViewport.className = 'header-viewport';
             this.#headerViewport.setAttribute('part', 'header-viewport');
             this.#bodyViewport = doc.createElement('div');
+            // WebKit can extend a selection from empty cell padding into neighbouring values.
+            this.#bodyViewport.addEventListener('selectstart', event => {
+                const target = event.target.nodeType === 3 ? event.target.parentElement : event.target;
+                if (doc.defaultView.getComputedStyle(target).userSelect === 'none') event.preventDefault();
+            });
             this.#bodyViewport.className = 'body-viewport';
             this.#bodyViewport.setAttribute('part', 'body-viewport');
             this.#bodyViewport.tabIndex = 0;
@@ -264,6 +282,8 @@ export const Grid = defineComponent({
             this.#bodyViewport.removeEventListener('keydown', this.#selectionKey);
             this.#cellEditor?.disconnect();
             this.#checkSets?.disconnect();
+            this.#metadataRegistration?.close();
+            this.#metadataRegistration = null;
             this.#tools.disconnect();
             this.#releaseDerived?.(); this.#releaseDerived = null; this.#derivedSession = null;
             this.#columnFilters.disconnect();
@@ -551,6 +571,17 @@ export const Grid = defineComponent({
             for (const {node, cells} of rows) this.#renderCells(this.#rows.get(node.label), cells, node);
             this.#scheduleLayout();
         }
+        #hierarchyMetadata(enabled) {
+            const path = enabled ? this.#context.attrDatapath('store_meta_path')
+                ?? this.#context.attrDatapath('storepath') + '_meta' : null;
+            if (this.#metadataRegistration?.path !== path) {
+                this.#metadataRegistration?.close();
+                this.#metadataRegistration = path && this.#context.sourceNode.rootBuilder.binding.router.register({
+                    path, subtree:true, recipient:{receive:() => this.#invalidate({full:true, rows:[]})}
+                });
+            }
+            return this.#context.getStaticData(path);
+        }
         #project() {
             const structpath = this.#context.attrDatapath('structpath');
             const model = this.#structureDirty
@@ -559,8 +590,7 @@ export const Grid = defineComponent({
             const info = this.#windowInfo();
             if (column.hierarchical && info) throw new TypeError('grid hierarchical requires a complete resident store');
             if (column.hierarchical) {
-                const pathOrder = column.field + ':a';
-                if (this.#collectionView.sortedBy !== pathOrder) this.#collectionView.sort(pathOrder);
+                this.#collectionView.sortHierarchy(column.field);
                 this.#requestedSort = undefined;
             } else if (!info && this.#requestedSort !== this.parameters.sortedBy) {
                 this.#collectionView.sort(this.parameters.sortedBy);
@@ -584,8 +614,9 @@ export const Grid = defineComponent({
                 this.#hierarchyColumn = definition;
                 this.#hierarchy = column.hierarchical ? new GridHierarchy() : null;
             }
+            const metadata = this.#hierarchyMetadata(Boolean(this.#hierarchy));
             const labels = this.#hierarchy
-                ? this.#hierarchy.project(rows, column, (row, field) => this.#formulas.value(row, field))
+                ? this.#hierarchy.project(rows, column, (row, field) => this.#formulas.value(row, field), metadata, this.#collectionView.filter)
                 : rows.map(row => row.label);
             this.#rowInteraction.cancel(); this.#rowInteraction.cancelDrag();
             this.#rowLayout.retain(this.#hierarchy ? labels : store.getRows().map(row => row.label));
@@ -872,7 +903,7 @@ export const Grid = defineComponent({
                 const button = this.ownerDocument.createElement('button');
                 button.type = 'button';
                 const icon = this.ownerDocument.createElement('img');
-                icon.src = icons.delete; icon.alt = '';
+                icon.src = iconSource(this, 'delete'); icon.alt = '';
                 button.append(icon);
                 button.addEventListener('click', event => {
                     event.stopPropagation();
@@ -899,6 +930,9 @@ export const Grid = defineComponent({
                     tr.dataset.row = label;
                     this.#rows.set(label, tr);
                 }
+                const background = this.#hierarchy?.entries.get(label)?.background;
+                if (background) tr.style.setProperty('--grid-hierarchy-background',background);
+                else tr.style.removeProperty('--grid-hierarchy-background');
                 tr.classList.toggle('alternate', (start + keep.size) % 2 === 1);
                 tr.setAttribute('part', this.#selection.isSelected(label) ? 'row selected-row' : 'row');
                 if (this.#selection.mode === 'none') tr.removeAttribute('aria-selected');
@@ -982,7 +1016,7 @@ export const Grid = defineComponent({
             }
         }
         #renderTreeCell(content, label) {
-            const {caption, depth, path, branch, opened} = this.#hierarchy.entries.get(label);
+            const {caption, icon, color, depth, path, branch, opened} = this.#hierarchy.entries.get(label);
             const tag = branch ? 'button' : 'span';
             let item = content.firstElementChild;
             if (item?.localName !== tag || !item.classList.contains('tree-cell')) {
@@ -996,10 +1030,19 @@ export const Grid = defineComponent({
                         this.#project();
                     });
                 }
+                item.append(this.ownerDocument.createElement('span'));
                 content.replaceChildren(item);
             }
             item.style.marginInlineStart = depth + 'em';
-            item.textContent = caption;
+            const text = item.lastElementChild;
+            text.textContent = caption;
+            text.style.color = color ?? '';
+            if (icon) {
+                if (item.firstElementChild === text) item.prepend(this.ownerDocument.createElement('span'));
+                renderIcon(this, item.firstElementChild, icon);
+            } else if (item.firstElementChild !== text) {
+                item.firstElementChild.remove();
+            }
             if (branch) {
                 item.dataset.path = path;
                 item.setAttribute('aria-expanded', String(opened));
@@ -1020,6 +1063,16 @@ export const Grid = defineComponent({
                     this.#checkSets.project(content,node,column);
                     return;
                 }
+                content.setAttribute('part', column.format === 'icon' && text ? 'cell-content icon-sample' : 'cell-content');
+                if (column.format === 'icon' && text) {
+                    let image = content.querySelector('[iconslot]');
+                    if (!image) {
+                        image = this.ownerDocument.createElement('span');
+                        content.replaceChildren(image);
+                    }
+                    renderIcon(this, image, text);
+                    return;
+                }
                 const color = column.edit?.tag === 'colorpicker';
                 if (color) {
                     let swatch = content.querySelector('.cell-color-swatch');
@@ -1032,7 +1085,17 @@ export const Grid = defineComponent({
                     swatch.style.backgroundColor = text;
                     swatch.title = text;
                     swatch.setAttribute('aria-label',text);
-                } else if (content.firstElementChild || content.textContent !== text) content.textContent = text;
+                } else if (text === '') {
+                    if (content.firstChild) content.replaceChildren();
+                } else {
+                    let value = content.firstElementChild;
+                    if (!value?.classList.contains('cell-text')) {
+                        value = this.ownerDocument.createElement('span');
+                        value.className = 'cell-text';
+                        content.replaceChildren(value);
+                    }
+                    if (value.textContent !== text) value.textContent = text;
+                }
             });
         }
     }

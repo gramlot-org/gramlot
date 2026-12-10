@@ -133,6 +133,8 @@ the runtime maintains exclusivity and arrow navigation across their shadow roots
 <a id="gc-105-025"></a>
 ## 025 · Define and compose components
 
+Public component descriptors declare an ordered `examples` list. Give each example a title and a JavaScript `build(pane)` method that constructs Gramlot Source in the supplied pane. Use relative bindings so different instances can run independently. The catalog displays the method and mounts the selected example when the reader opens **Examples**. Examples that use a page service should identify that service before the action that needs it.
+
 ```javascript
 import {
     defineComponent, defineCollection, NativeControl, Labelbox, FieldState
@@ -646,7 +648,7 @@ Component shadow roots inherit semantic theme variables for fields, labelbox,
 choices, calendar and errors. Base, Compact, mimi and joanna are
 available in light/dark mode; see [theme profiles](096-themes-and-css.md).
 
-Text editors request `autocomplete="off"`, `autocorrect="off"`, `autocapitalize="off"` and `spellcheck="false"` on the actual internal input/textarea. These hints reduce unrelated browser/OS suggestions; they cannot force external password managers or OS services to comply. Filtering/callback selection keeps its own accessible list suggestions.
+Text editors request `autocomplete="off"`, `autocorrect="off"`, `autocapitalize="off"`, `spellcheck="false"` and `writingsuggestions="false"` on the actual internal input/textarea. These hints reduce unrelated browser/OS suggestions; they cannot force external password managers or OS services to comply. Filtering/callback selection keeps its own accessible list suggestions.
 
 
 <a id="gc-105-076"></a>

@@ -6,6 +6,13 @@ import {positionPopup} from './popup.js';
 import {loadLibrary} from '../libraries.js';
 
 export const GroupletCard = defineComponent({
+    examples:[{
+        title: "Collapse a detail card",
+        build(pane) {
+            const card = pane.groupletCard({title:'Reading list',collapsible:true});
+            card.textbox({lbl:'Title',value:'^.title',default:'First edition'});
+        }
+    }],
     name: 'groupletCard', tag: 'gramlot-grouplet-card', base: Container,
     subTags: '*', sourceContext: true,
     parameters: {

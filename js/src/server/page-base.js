@@ -135,6 +135,18 @@ export class Page extends Exposed {
     _icons = new IconRegistry();
     addIcon(name, asset) { this._icons.add(name, asset); }
 
+    canSaveSiteIcons() { return this._canSaveSiteIcons(); }
+    async saveSiteIcons({selection}) {
+        if (!this._siteIconSettings) throw new Error('Site icon settings are disabled');
+        await this._siteIconSettings.saveSelection(selection);
+        return null;
+    }
+    async saveThemeIconPreset({theme, preset}) {
+        if (!this._siteIconSettings) throw new Error('Site icon settings are disabled');
+        await this._siteIconSettings.savePreset(theme, preset);
+        return null;
+    }
+
     static gramlots = [];
     static title = 'Gramlot';
     static locale = null;
@@ -178,3 +190,7 @@ export class Page extends Exposed {
         throw new Error('Page.main(root) must be implemented');
     }
 }
+
+Page.registerEndpoint('canSaveSiteIcons');
+Page.registerEndpoint('saveSiteIcons', {auth:'admin'});
+Page.registerEndpoint('saveThemeIconPreset', {auth:'admin'});

@@ -3,6 +3,15 @@ import {Container} from './container.js';
 import {AudioAnalysisSession} from './audio-analysis-session.js';
 
 export const AudioAnalyser=defineComponent({
+    examples:[{
+        title: "Start microphone analysis",
+        build(pane) {
+            pane.checkbox({value:'^.running',default:false,label:'Analyze microphone'});
+            pane.audioAnalyser({running:'^.running',status:'^.status',error:'^.error',height:'100px'});
+            pane.p('^.status');
+            pane.p('^.error');
+        }
+    }],
     name:'audioAnalyser',tag:'gramlot-audio-analyser',base:Container,sourceContext:true,
     parameters:{running:{dtype:'B',default:false,binding:'twoWay'},fftSize:{dtype:'L',default:1024,binding:'read'},
         frameRate:{dtype:'N',default:20,binding:'read'},minimumDb:{dtype:'N',default:-100,binding:'read'},

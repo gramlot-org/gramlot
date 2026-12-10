@@ -94,7 +94,7 @@ def coverage_documents(root, collections, ids, guides):
                     if not (root / path).is_file():
                         raise ValueError(f'Missing {kind} evidence for {widget}: {path}')
             def evidence_path(path):
-                if widget in ('knob', 'starRating', 'multiValueEditor'):
+                if widget in ('knob', 'starRating', 'multiValueEditor', 'bagNodeEditor', 'bagEditor'):
                     return f'`{path}`'
                 return f'[{Path(path).name}]({REPOSITORY}{path})'
             manual += [f'\n<a id="gc-460-{widget.lower()}"></a>\n### `{widget}`\n',
@@ -103,7 +103,7 @@ def coverage_documents(root, collections, ids, guides):
                        f'[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-{widget.lower()}).\n']
             appendix += [f'\n<a id="gc-465-{widget.lower()}"></a>\n### `{widget}`\n', record['example_note'] + '\n']
             appendix.extend(f'- [{Path(p).stem}]({EXAMPLES}{p})' for p in record['examples'])
-            if not record['examples'] and widget not in ('knob', 'starRating', 'multiValueEditor'):
+            if not record['examples'] and widget not in ('knob', 'starRating', 'multiValueEditor', 'bagNodeEditor', 'bagEditor'):
                 appendix.append('No dedicated lesson identified in the reviewed catalogue.\n')
     manual += ['\n<a id="gc-460-020"></a>\n## Structural declarations\n',
                'The three Grid authoring declarations below are additional Source grammar, excluded from the 53-widget count. Parameters and behavior are in [the structural reference](345-widget-reference.md#gc-345-390).\n']

@@ -5,6 +5,15 @@
 
 **Grid column option, 2026-12-09.** The owner confirmed `hierarchical` on the first Grid column. Its value is the path separator, following the GenroPy column declaration. See [GC-445](../public/445-grid.md#gc-445-390).
 
+**Grid store metadata, 2026-12-09.** The owner confirmed `store_meta_path` on
+the widget (“concordo”) and a text key using the hierarchy separator (“in funzione
+del separatore”). The default metadata sibling appends `_meta` to the store label.
+The owner requested a separate “colonna path order” for numeric positioning with the
+hierarchy field as the default. The optional row field is `path_order`.
+Captions and icons are independent of node identifiers. The owner clarified “[[01]] non fa parte della chiavbe”: leading `[[01]]` is an ordering prefix in supplied Grid paths. The node identifier omits it.
+
+**Grid column option, 2026-12-09.** The owner confirmed `hierarchical` on the first Grid column. Its value is the path separator, following the GenroPy column declaration. See [GC-445](../public/445-grid.md#gc-445-hierarchical).
+
 Document ID: **GC-225**. Started: **2026-10-06**. Each rule names the owner
 decision it comes from. Sections marked **Open** record a question, not a rule.
 
@@ -3695,7 +3704,7 @@ appearance overlays in `themes/appearances/`. Palette uses `default` (Blue),
 The internal variants are `vibrant`, `monochrome` and `tonalSpot`.
 The toolbar, tab bar, header, Settings, Tree and button use scoped `--gramlot-comp-*` properties
 for selected colors, container shape and shadows where the Gramlot treatment
-has no direct catalog role. Material Symbols Rounded keep the logical icon names.
+has no direct catalog role. Hosted pages use Phosphor behind the same logical Gramlot icon names. Upstream drawing names belong to the asset mapping. Hosted site configuration uses Python `site_icons`, JavaScript `siteIcons` and the manifest keys `sets`, `names` and `assets`. The Grid multiple membership column uses `checkStateField`, following `checkedField`, to name the record field for fixed, mixed or hidden checkboxes. Each base name occurs once in `base-groups.json` under `group>subgroup`. Sector and site membership reuse that name. Owner decision and migration: [#252](https://github.com/gramlot-org/gramlot/issues/252).
 These names and treatments are trial choices delegated for visual review.
 
 For the 0.6 framework pass the owner requested “procedi con tutte e 4 le
@@ -3751,3 +3760,5 @@ branch with color, background, border, shadow, radius and variant. Use the
 existing copy_paths channel and Labelbox presentation defaults. The internal
 data_settings_controls marker isolates the preference editors. The :widgets preference key shares the index scope. The sample
 uses normal field defaults. indexResetWidgets restores only this section.
+
+The hosted icon settings follow the file-server option convention with `site_icon_directory` / `siteIconDirectory`. The catalog calls the Page endpoints `canSaveSiteIcons`, `saveSiteIcons` and `saveThemeIconPreset`. The bootstrap carries the per-theme dictionary as `siteIconPresets`.
