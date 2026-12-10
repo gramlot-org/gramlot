@@ -196,8 +196,8 @@ export function mountIndexPage(renderer, root, onSelection = () => {}, prepareEn
 
 /** Re-export as the page's Logic; application Logic may delegate to indexMount. */
 export class IndexLogic {
-    indexMount(node) {
-        mountIndexPage(this.page.src.renderer, node.parentNode);
+    indexMount(node, {onSelection, prepareEntry, ...options} = {}) {
+        mountIndexPage(this.page.src.renderer, node.parentNode, onSelection, prepareEntry, options);
     }
     /** Center a mixer control or the visual editor's density preview. */
     indexResetSlider(node) {

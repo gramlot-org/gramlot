@@ -116,6 +116,33 @@ test('index page tabs close, release their entry, and reopen from navigation', a
     assert.equal(index.entries.size,0);assert.equal(state.getItem('opened').length,0);
 });
 
+test('IndexLogic.indexMount forwards its options to mountIndexPage', async t => {
+    const {default:layout} = await import('../src/components/layout.js');
+    const {default:tree} = await import('../src/components/tree.js');
+    const {document}=new JSDOM('<main id="gramlot-root"></main>',{url:'https://index.test/'}).window;
+    layoutWindow(document.defaultView);
+    document.defaultView.ResizeObserver=class {observe(){}unobserve(){}disconnect(){}};
+    document.defaultView.HTMLElement.prototype.scrollIntoView=function(){};
+    const navigation=new Bag();navigation.setItem('one',null,{title:'one',url:'/one'});
+    class Listing extends IndexPage {static navigation=navigation;behavior(){}}
+    const builder=new GramlotBuilder(null,{collections:[layout, tree, inputs]});new Listing().main(builder.root);
+    const app = new Gramlot({document,transport:false,collections:[layout, tree, inputs]});
+    app.src.logicRegistry.register(IndexLogic, {group:null, resource:'/index_aux.js'});
+    app.src.startSource(builder.source);
+    t.after(()=>{app.dispose();document.defaultView.close();});
+    const renderer=app.src.renderer, root=renderer.elements.get(document.getElementById('index')).node;
+    const calls=[], selections=[], prepared=[], loads=[];
+    new IndexLogic().indexMount.call({page:app}, {parentNode:root}, {state:'index', onSelection:(entries, active)=>selections.push(active),
+        prepareEntry:entry=>prepared.push(entry.url), onLoad:(url,status)=>loads.push(status),
+        async createEntry({url,pane}){calls.push(url);app.src.builder.wrapSource(pane).div({id:'content-one'});}});
+    app.data.getItem('index').setItem('navigationSelection','one');
+    await new Promise(resolve=>setTimeout(resolve,0));
+    assert.deepEqual(calls,['/one']);
+    assert.deepEqual(prepared,['/one']);
+    assert.ok(selections.length>0);
+    assert.ok(loads.includes('ready'));
+});
+
 test('invalid navigation and failed loads notify, clean up and allow a retry',async t=>{
     const {default:layout}=await import('../src/components/layout.js');
     const {default:tree}=await import('../src/components/tree.js');

@@ -548,9 +548,10 @@ With no `index_url` the center has only the tabs.
 There is no tab-count or eviction policy.
 
 The owning Source node retains the coordinator through its internal `_internal.indexContext`
-attachment; Logic only supplies behavior. `IndexLogic.indexMount(node)` receives
+attachment; Logic only supplies behavior. `IndexLogic.indexMount(node, options)` receives
 the startup controller's Source node and mounts its parent shell, without a DOM
-ID lookup or a Logic field. Its Data registrations, its Source subscription and
+ID lookup or a Logic field. The optional `options` object holds `onSelection`,
+`prepareEntry`, `state`, `createEntry` and `onLoad`, and `indexMount` passes them to `mountIndexPage`. Its Data registrations, its Source subscription and
 pending entries are released through the renderer's existing Source disposal
 mechanism. Each iframe page has its own Gramlot, Source and Data. Detaching a
 containing panel moves DOM only: its Source, Data scope, coordinator and iframe
@@ -764,7 +765,7 @@ wraps nested directory nodes returned by the endpoint, caches loaded levels and
 aborts nested requests on cleanup. Expanding the arrow performs the request;
 selecting the label only opens its URL. Initialize the resolvers before starting
 the ordinary index coordinator. With custom Logic, delegate its `indexMount`
-method to `IndexLogic.prototype.indexMount.call(this, node, params)` rather than
+method to `IndexLogic.prototype.indexMount.call(this, node, options)` rather than
 subclassing a Logic class. The sidebar tools and the navigation drawer need no
 delegation: the core registers them in the logic group `gramlot_index`.
 

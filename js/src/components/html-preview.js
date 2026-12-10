@@ -14,7 +14,7 @@ function PreviewElement(HTMLElement) {
             this.frame.title='HTML preview';
             root.append(style,this.frame);
         }
-        renderDocument(value) {return value;}
+        renderDocument(value) {return value ?? '';}
         render() {
             const html=this.renderDocument(this.parameters.value);
             if (this.frame.srcdoc === html) return;

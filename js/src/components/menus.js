@@ -5,6 +5,12 @@ import {projectParameters} from './parameters.js';
 import {positionPopup} from './popup.js';
 import {ToolbarOverflow} from './toolbar-overflow.js';
 
+// Built-in status texts by language of the page locale; English when the language has none.
+const TEXTS = {
+    en: {loading:'Loading…', empty:'No items', error:'Could not load', retry:'Retry'},
+    it: {loading:'Caricamento…', empty:'Nessuna voce', error:'Impossibile caricare', retry:'Riprova'},
+};
+
 // Keyboard navigation and presentation follow the visible bar. Command binding
 // and Source ownership continue to follow the original menu hierarchy.
 function containingMenu(element) {
@@ -38,7 +44,7 @@ export function MenuContainer(HTMLElement) {
                 .status:empty{display:none} button{font:inherit}`;
             this.#slot = doc.createElement('slot');
             this.#message = doc.createElement('span'); this.#message.className = 'status'; this.#message.setAttribute('role', 'status');
-            this.#retry = doc.createElement('button'); this.#retry.textContent = 'Riprova'; this.#retry.hidden = true;
+            this.#retry = doc.createElement('button'); this.#retry.hidden = true;
             this.#retry.addEventListener('click', event => { event.stopPropagation(); this.menuBinding.load(true); });
             shadow.append(style, this.#slot, this.#message, this.#retry);
             this.#overflow=new ToolbarOverflow(this,this.#slot);
@@ -123,9 +129,15 @@ export function MenuContainer(HTMLElement) {
                 if (event.key==='ContextMenu' || event.key==='F10' && event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) open(event);
             },options);
         }
+        #texts() {
+            const language = this.menuBinding.node.rootBuilder.binding.gramlot.locale.split('-')[0].toLowerCase();
+            return TEXTS[language] ?? TEXTS.en;
+        }
         setStatus(status) {
             this.status = status;
-            this.#message.textContent = ({loading:'Caricamento…',empty:'Nessuna voce',error:'Impossibile caricare'})[status] ?? '';
+            const texts = this.#texts();
+            this.#message.textContent = texts[status] ?? '';
+            this.#retry.textContent = texts.retry;
             this.#retry.hidden = status !== 'error';
             this.setAttribute('aria-busy', String(status === 'loading'));
             for (const item of this.items) item.refreshAvailability();
