@@ -495,7 +495,6 @@ export class GramlotServer {
             }
         } catch (error) { this.closePage(pageId, {owner}); throw error; }
         return {pageId, title: PageClass.title, resources, nameSyntax: this.nameSyntax.toJSON(),
-            ...(PageClass.devices.length ? {devices: [...PageClass.devices]} : {}),
             ...(PageClass.locale == null ? {} : {locale: PageClass.locale}),
             ...(PageClass.timeZone == null ? {} : {timeZone: PageClass.timeZone})};
     }
@@ -504,7 +503,7 @@ export class GramlotServer {
      * by the adapter, added once to the root-relative bootstrap URLs. */
     async openPage(path, {owner = null, prefix = '', websocketUrl = this.websocketUrl} = {}) {
         if (typeof prefix !== 'string') throw new TypeError('Mount prefix must be a string');
-        const {pageId, title, resources, nameSyntax, locale, timeZone, devices} = await this.registerPage(path, {owner, prefix, websocketUrl});
+        const {pageId, title, resources, nameSyntax, locale, timeZone} = await this.registerPage(path, {owner, prefix, websocketUrl});
         try {
             const nonce = createNonce();
             // The CSS links and the JS modules reach the page through PageBootstrap (§4.12, D9).
@@ -513,7 +512,6 @@ export class GramlotServer {
                     rootId: this.rootId, capabilities: this.capabilities, nameSyntax,
                     ...(websocketUrl !== null ? {websocketUrl:prefixed(prefix, websocketUrl)} : {}),
                     ...(this.uploadUrl !== null ? {uploadUrl:prefixed(prefix,this.uploadUrl)} : {}),
-                    ...(devices === undefined ? {} : {devices}),
                     ...(locale === undefined ? {} : {locale}), ...(timeZone === undefined ? {} : {timeZone})},
                 resources: {...(resources.collections ? {collections: resources.collections.map(record => ({...record,url:prefixed(prefix,record.url)}))} : {}),
                     css: resources.css.map(url => prefixed(prefix, url)),

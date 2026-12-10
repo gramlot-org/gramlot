@@ -62,6 +62,25 @@ def terminal_methods(page_class):
 
 
 class Page(_PageDatabases):
+    def __init_subclass__(cls, **kwargs):
+        """Refuse a marked method that uses the name of an attribute of a base class: the method
+        would replace the attribute (as JS ``page-base.js`` ``declare``). A marked method of a base
+        class can be replaced by a marked method."""
+        super().__init_subclass__(**kwargs)
+        for name, value in vars(cls).items():
+            if not isfunction(value):
+                continue
+            marks = [MARKERS[key] for key in MARKERS if getattr(value, key, None) is not None]
+            if not marks:
+                continue
+            for owner in cls.__mro__[1:]:
+                if name not in vars(owner):
+                    continue
+                inherited = vars(owner)[name]
+                if not (isfunction(inherited) and any(getattr(inherited, key, None) is not None for key in MARKERS)):
+                    raise TypeError(f"{marks[0]} {name} uses the name of an attribute of {owner.__name__}")
+                break
+
     def addIcon(self, name, asset):
         """Register a page-local icon name for an image asset."""
         if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", name):
@@ -78,7 +97,6 @@ class Page(_PageDatabases):
 
     gramlots = ()
     title = "Gramlot"
-    devices = ()
     locale: str | None = None
     time_zone: str | None = None
     installable = False

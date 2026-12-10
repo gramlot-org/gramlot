@@ -37,7 +37,7 @@ export class Gramlot {
     #proxies = new Set();
     constructor({pageId, uploadUrl = null, rpcUrl = '/gramlot/rpc', closeUrl = '/gramlot/close', rootId = 'gramlot-root', capabilities = [],
                  element = null, document = element?.ownerDocument ?? globalThis.document, transport = null, collections = [],
-                 locale = null, timeZone = null, devices = [], serverAdapter = new ServerAdapter(), nameSyntax = null,
+                 locale = null, timeZone = null, serverAdapter = new ServerAdapter(), nameSyntax = null,
                  websocketUrl = null} = {}) {
         this.#collections = [buttons, ...collections.filter(collection => collection instanceof ComponentCollection)];
         this.registerDocument(document);
@@ -48,7 +48,6 @@ export class Gramlot {
         this.uploadUrl = uploadUrl;
         const browserContext = locale == null || timeZone == null
             ? document.defaultView.Intl.DateTimeFormat().resolvedOptions() : null;
-        this.devices = Object.freeze([...devices]);
         this.locale = locale ?? browserContext.locale;
         this.timeZone = timeZone ?? browserContext.timeZone;
         Object.defineProperty(this, '_subscriptions', {value: new SubscriptionsHandler(this)});

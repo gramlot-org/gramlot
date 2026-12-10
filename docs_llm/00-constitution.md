@@ -6556,3 +6556,19 @@ configurable focus (§11.143), the four independent choices (§11.152) and
 the density scale and minimum touch target (§11.154). The owner delegated
 remaining visual choices for implementation and Gallery review. These
 choices await visual acceptance. This does not authorize a release.
+
+<a id="gc-000-amendment-11-156"></a>
+
+### Amendment 11.156 — Page.devices removed — 2026-12-09
+
+Owner, issue #228 on 2026-12-09: “ok togli devices e procedi col piano”.
+
+This revokes the device suitability part of the Touch preview amendment of
+2026-10-17. No code read `Page.devices`. The only reader, a tooltip of the
+gallery, was removed in gramlot-examples 0.3.4. The attribute also took a
+common name from the methods of the page: an `@endpoint def devices` broke
+the page open. Remove `Page.devices`, `config.devices`, `gramlot.devices`
+and the `devices` field of `THEME_READY`. Touch sizing and
+`gramlot.dom.setTouchMode` stay. A declared method cannot use the name of
+an attribute of a base class (GC-101 §015). Add a page attribute again only
+together with the code that reads it.
