@@ -16,6 +16,10 @@ const CASES = {
         root.div({background_color: 'red', rounded_top: 10, style_aspect_ratio: '16/9'});
         root.div('t', {style: 'color: red', color: 'blue'});
     },
+    cssVariables(root) {
+        root.div({background_color: '--gramlot-error', shadow: '--md-shadow', id: '--x'});
+        root.div({position_anchor: '--a', grid_area: '--g', transition_property: '--p', style_color: '--c'});
+    },
     names(root) {
         root.div({data_role: 'x', aria_label: 'y', _class: 'c', html_width: 3});
         const svg = root.svg({xmlns_xlink: XLINK, data_kind: 'chart'});
@@ -103,6 +107,10 @@ def shortcuts(root, data):
     root.div(background_color="red", rounded_top=10, style_aspect_ratio="16/9")
     root.div("t", style="color: red", color="blue")
 
+def cssVariables(root, data):
+    root.div(background_color="--gramlot-error", shadow="--md-shadow", id="--x")
+    root.div(position_anchor="--a", grid_area="--g", transition_property="--p", style_color="--c")
+
 def names(root, data):
     root.div(data_role="x", aria_label="y", _class="c", html_width=3)
     svg = root.svg(xmlns_xlink=XLINK, data_kind="chart")
@@ -183,7 +191,7 @@ def rendered(case, **opts):
     case(builder.root, builder.data)
     return builder.render(**opts)
 
-cases = {case.__name__: rendered(case) for case in (shortcuts, names, native, nulls, text, mask, foreign, dataElements, frameQuery, srcdoc)}
+cases = {case.__name__: rendered(case) for case in (shortcuts, cssVariables, names, native, nulls, text, mask, foreign, dataElements, frameQuery, srcdoc)}
 documents = {case.__name__: rendered(case, doctype=True) for case in (htmlRoot, otherRoot)}
 print(json.dumps({"cases": cases, "documents": documents}))
 `;
@@ -208,6 +216,8 @@ function mounted(authoring) {
 const EXPECTED = {
     shortcuts: '<div style="background-color: red; aspect-ratio: 16/9; border-top-left-radius: 10px; border-top-right-radius: 10px"></div>'
         + '<div style="color: blue">t</div>',
+    cssVariables: '<div id="--x" style="background-color: var(--gramlot-error); box-shadow: var(--md-shadow)"></div>'
+        + '<div style="position-anchor: --a; grid-area: --g; color: --c; transition-property: --p"></div>',
     names: '<div data-role="x" aria-label="y" class="c" width="3"></div>'
         + `<svg xmlns:xlink="${XLINK}" data-kind="chart"><rect width="10" font-size="12" data-role="r" aria-label="q" /><g></g></svg>`,
     native: '<canvas id="c" width="300"></canvas><img alt="a" width="100" height="50"/>'

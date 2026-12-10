@@ -49,6 +49,10 @@ test('icon and icon_ properties follow Data values and node attributes', () => {
     assert.equal(button.style.getPropertyValue('--gramlot-icon-opacity'),'0.4');
     assert.equal(button.shadowRoot.querySelector('[iconslot] img').getAttribute('src'),'/other.svg');
     assert.ok(window.document.querySelector('#title [iconslot] img'));
+    app.data.setItem('color','--gramlot-error');
+    app.data.getNode('demo.foo').setAttr({icnsz:'--gramlot-toolbar-icon-size'});
+    assert.equal(button.style.getPropertyValue('--gramlot-icon-color'),'var(--gramlot-error)');
+    assert.equal(button.style.getPropertyValue('--gramlot-icon-size'),'var(--gramlot-toolbar-icon-size)');
     app.dispose(); window.close();
 });
 

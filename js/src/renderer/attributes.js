@@ -154,6 +154,26 @@ export function withoutNullValues(attrs) {
     return Object.fromEntries(Object.entries(attrs).filter(([, value]) => value != null));
 }
 
+// Style keywords whose value is a CSS name: there a leading `--` is a dashed ident, not a variable (#246).
+const CSS_NAME_ATTRIBUTES = new Set(['position_anchor', 'font_palette', 'transition', 'transition_property',
+    'grid_area', 'grid_row', 'grid_row_start', 'grid_row_end', 'grid_column', 'grid_column_start',
+    'grid_column_end', 'grid_template_areas']);
+
+/** A CSS value `--name` becomes `var(--name)`; any other value is unchanged (#246). */
+export function cssVariable(value) {
+    return typeof value === 'string' && value.startsWith('--') ? `var(${value})` : value;
+}
+
+/**
+ * The style keywords of `attrs` (`isStyle(name)`) with `cssVariable` applied to their values.
+ * `style`, `style_<name>` and the CSS-name keywords stay literal (#246).
+ */
+export function withCssVariables(attrs, isStyle) {
+    return Object.fromEntries(Object.entries(attrs).map(([name, value]) => [name,
+        name === 'style' || name.startsWith('style_') || CSS_NAME_ATTRIBUTES.has(name) || !isStyle(name)
+            ? value : cssVariable(value)]));
+}
+
 /** DOM attribute names: `data_*`/`aria_*` → `data-*`/`aria-*`, `xmlns_x` → `xmlns:x`. */
 export function domNames(attrs) {
     return Object.fromEntries(Object.entries(attrs).map(([name, value]) => {
