@@ -17,6 +17,7 @@ from genro_toolbox import get_uuid
 from genro_tytx import from_tytx, to_tytx
 
 OWNER_COOKIE = "gramlot_owner"
+RESOLVER_TOKEN = re.compile(r"::RSLV:([A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+)")
 BOM = b"\xef\xbb\xbf"
 BOOTSTRAP = re.compile(r'<script type="module" nonce="([^"]+)">import \{PageBootstrap\} from ("[^"]*");'
                        r'await new PageBootstrap\((\{.*?\})\)\.run\(\);</script>')
@@ -30,6 +31,22 @@ class _NoRedirect(HTTPRedirectHandler):
 def _expect(rule, condition, message):
     if not condition:
         raise AssertionError(f"{rule}: {message}")
+
+
+def _value_labels(text):
+    """The labels and values of the first-level rows of the Bag value of a response envelope, read as JSON:
+    a reader without the key of the page cannot decode its signed resolvers."""
+    try:
+        value = json.loads(text.removesuffix("::JS"))["value"]
+        rows = json.loads(value.removesuffix("::X").removesuffix("::JS"))["rows"]
+        return {row[1]: row[3] for row in rows if row[0] == []}
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError):
+        return {}
+
+
+def _changed(token):
+    """The token with its first character changed."""
+    return ("B" if token[0] == "A" else "A") + token[1:]
 
 
 def check_protocol(base_url, page_path, *, page_ttl=None):
@@ -272,6 +289,19 @@ def check_protocol(base_url, page_path, *, page_ttl=None):
     error = outcome("GC-230-025", envelope("data", "check_endpoint_raise"), "application_error", "check_endpoint_raise")
     _expect("GC-230-025", isinstance(error.get("name"), str) and error["name"] and error.get("message") == "check",
             f"check_endpoint_raise answers the error {error!r}, not the exception name and the message 'check'")
+
+    # A server resolver in an answer travels signed for the page and runs with the resolver request.
+    status, _, body, _ = call(envelope("data", "check_resolver"))
+    tokens = RESOLVER_TOKEN.findall(body.decode())
+    _expect("GC-230-015", status == 200 and len(tokens) == 1,
+            f"check_resolver answers {status} {body[:200]!r}, not a Bag with one signed resolver token")
+    status, _, body, _ = call(envelope("resolver", "load", {"payload": "::RSLV:" + tokens[0]}))
+    text = body.decode()
+    _expect("GC-230-015", status == 200 and _value_labels(text).get("depth") == 1
+            and len(RESOLVER_TOKEN.findall(text)) == 1,
+            f"resolver load answers {status} {body[:200]!r}, not the level of depth 1 with one signed resolver token")
+    outcome("GC-230-015", envelope("resolver", "load", {"payload": "::RSLV:" + _changed(tokens[0])}),
+            "not_authorized", "resolver load of a changed token")
 
     close = config["closeUrl"]
     status, headers, body = request("POST", close, json.dumps({"pageId": page_id}).encode())

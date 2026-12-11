@@ -36,7 +36,7 @@ def test_upload_control_requires_page_owner_and_rechecks_authorization():
     async def run():
         server = Server()
         server._uploads = _UploadRegistry()
-        server._pages["p"] = (server._expiry(), UploadPage, "alice")
+        server._pages["p"] = (server._expiry(), UploadPage, "alice", "/", "page-secret")
         envelope = {"id": "id", "pageId": "p", "contentType": "upload", "name": "prepare",
                     "params": {"operation": "import_source", "metadata": {"name": "a", "size": 2, "mediaType": "text/plain", "context": {}, "fields": {}}}}
         async def call(owner, identity):
@@ -68,7 +68,7 @@ def test_page_close_during_preparation_aborts_target():
                 return sink
         server = Server()
         server._uploads = _UploadRegistry()
-        server._pages['p'] = (server._expiry(), SlowPage, 'alice')
+        server._pages['p'] = (server._expiry(), SlowPage, 'alice', '/', 'page-secret')
         request = {'id':'id', 'pageId':'p', 'contentType':'upload', 'name':'prepare',
                    'params':{'operation':'prepare_slow','metadata':{'name':'a','size':1,'mediaType':'','context':{},'fields':{}}}}
         task = asyncio.create_task(server.call(to_tytx(request), owner='alice'))
@@ -92,7 +92,7 @@ def test_prepare_delivers_fields_and_rejects_old_or_invalid_metadata():
                 return Memory()
         server = Server()
         server._uploads = _UploadRegistry()
-        server._pages["p"] = (server._expiry(), MetadataPage, "alice")
+        server._pages["p"] = (server._expiry(), MetadataPage, "alice", "/", "page-secret")
         metadata = {"name":"a", "size":2, "mediaType":"text/plain",
                     "context":{"recordId":"record-1"}, "fields":{"description":"first", "nested":{"count":2}}}
         request = {"id":"id", "pageId":"p", "contentType":"upload", "name":"prepare",
