@@ -23,57 +23,64 @@ test('page selection accumulates base declarations and orders named dependencies
  assert.throws(()=>server.collectionGraph([{...a,dependencies:['b']},b]),/cycle/);
 });
 
-test('prepared grammar is reused without sharing schema, Source, Data or authorization',()=>{
+const schemaText=schema=>JSON.stringify(schema,(key,value)=>value instanceof Map?[...value]:value instanceof Set?[...value]:typeof value==='function'?String(value):value);
+
+test('server shares the prepared schema but isolates builder state',()=>{
  let loads=0;
  class Builder extends GramlotBuilder {
-  loadCollection(doc){loads++;return super.loadCollection(doc);}
+  static defineGrammar(doc){loads++;return super.defineGrammar(doc);}
  }
- const server=new GramlotServer(), selected=[record('controls')];
- const left=new Builder('left',{auth:()=>null});
- server.loadCollections(left,selected);
+ const server=new GramlotServer(),selected=[record('controls')];
+ const Prepared=server.preparedBuilder(Builder,selected);
+ assert.equal(server.preparedBuilder(Builder,selected),Prepared);
+ assert.equal(loads,1);
+ const left=new Prepared('left',{auth:()=>null}),auth=()=>'not_authorized',right=new Prepared('right',{auth});
+ assert.equal(left.schema,right.schema);assert.equal(left.schema,Prepared._classSchema);
  left.root.statusText('left',{required_label:'Status'});
  left.data.setItem('secret','left');
- left.schema.statusText.testMarker=true;
- const auth=()=> 'not_authorized',right=new Builder('right',{auth});
- server.loadCollections(right,selected);
- assert.equal(loads,1);assert.equal(right.schema.statusText.testMarker,undefined);
- assert.equal(right.source.nodes.length,0);assert.equal(right.data.getItem('secret'),null);
- assert.equal(right.auth,auth);assert.notEqual(left._collection,right._collection);
  right.root.statusText('right',{required_label:'Status'});
- assert.equal(left.source.nodes.length,1);
+ assert.equal(left.source.nodes.length,1);assert.equal(right.source.nodes.length,1);
+ assert.equal(right.data.getItem('secret'),null);assert.equal(right.auth,auth);
+ assert.notEqual(new GramlotBuilder().schema,Prepared._classSchema);
 });
 
-test('different builder classes, initial grammars and changed records do not share compiled entries',()=>{
+test('a request that changes its grammar does not change another request',()=>{
  const server=new GramlotServer(),selected=[record('controls')];
- const base=new GramlotBuilder();server.loadCollections(base,selected);
- class Other extends GramlotBuilder {}
- const other=new Other();server.loadCollections(other,selected);
- assert.notEqual(base.schema,other.schema);
+ const Prepared=server.preparedBuilder(GramlotBuilder,selected);
+ const before=schemaText(Prepared._classSchema);
+ const extra=structuredClone(grammar);extra.elements.localStatus=extra.elements.statusText;
+ const changed=new Prepared();
+ changed.loadCollection(extra);
+ changed.root.localStatus('own',{required_label:'Status'});
+ changed.root.statusText('kept',{required_label:'Status'});
+ assert.notEqual(changed.schema,Prepared._classSchema);
+ const other=new Prepared();
+ assert.equal(other.schema.localStatus,undefined);
+ assert.equal(schemaText(Prepared._classSchema),before);
+});
+
+test('prepared schema keeps only what the builder reads',()=>{
+ const server=new GramlotServer();
+ const Prepared=server.preparedBuilder(GramlotBuilder,server.collections);
+ const textbox=Prepared._classSchema.textbox;
+ assert.equal(Object.hasOwn(textbox,'doc'),false);
+ assert.equal(Object.hasOwn(textbox._meta.gramlot_component,'examples'),false);
+ assert.ok(textbox.attributes.parameters.length);
+ const builder=new (server.preparedBuilder(GramlotBuilder,[record('controls')]))();
+ assert.throws(()=>builder.root.statusText('without required_label'));
+});
+
+test('prepared builders are separate per builder class and collections',()=>{
+ const server=new GramlotServer(),selected=[record('controls')];
+ class SpecializedBuilder extends GramlotBuilder {}
+ const base=server.preparedBuilder(GramlotBuilder,selected),specialized=server.preparedBuilder(SpecializedBuilder,selected);
+ assert.ok(specialized.prototype instanceof SpecializedBuilder);assert.notEqual(specialized,base);
+ assert.notEqual(server.preparedBuilder(GramlotBuilder,[...selected,record('other')]),base);
+ assert.equal(server.preparedBuilder(GramlotBuilder,[]),GramlotBuilder);
  const changed=structuredClone(grammar);changed.elements.statusText.attributes.parameters=[];
- const fresh=new GramlotBuilder();server.loadCollections(fresh,[record('controls',changed)]);
+ const fresh=new (server.preparedBuilder(GramlotBuilder,[record('controls',changed)]))();
  fresh.root.statusText('without required argument');
- assert.throws(()=>base.root.statusText('missing'));
- const initial=structuredClone(grammar);
- initial.elements.localStatus=initial.elements.statusText;
- const local=new GramlotBuilder(null,{collections:[initial]});
- server.loadCollections(local,selected);
- assert.ok(local.schema.localStatus);
- const plain=new GramlotBuilder();server.loadCollections(plain,selected);
- assert.equal(plain.schema.localStatus,undefined);
-});
-
-
-test('cached validators, cardinality Maps and parent Sets remain effective and independent',()=>{
- const server=new GramlotServer(),selected=[record('controls')];
- const first=new GramlotBuilder();server.loadCollections(first,selected);
- first.schema.ratingPanel._subSpec.clear();first.schema.rating._parentSpec.clear();
- const second=new GramlotBuilder();server.loadCollections(second,selected);
- assert.ok(second.schema.ratingPanel._subSpec.size);
- assert.ok(second.schema.rating._parentSpec.has('ratingPanel'));
- const annotation=second.schema.rating.attributes.parameters[0].annotation;
- assert.equal(annotation.test(5),true);assert.equal(annotation.test(15),false);
- const third=new GramlotBuilder();server.loadCollections(third,selected);
- assert.notEqual(second.schema.rating.attributes.parameters,third.schema.rating.attributes.parameters);
+ assert.throws(()=>new base().root.statusText('missing'));
 });
 
 test('file discovery imports candidates once without constructing pages or calling main',async t=>{
