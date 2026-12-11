@@ -6863,9 +6863,9 @@ and the `devices` field of `THEME_READY`. Touch sizing and
 an attribute of a base class (GC-101 §015). Add a page attribute again only
 together with the code that reads it.
 
-<a id="gc-000-amendment-11-157"></a>
+<a id="gc-000-amendment-11-158"></a>
 
-### Amendment 11.157 — Prepared grammar shared by the requests — 2026-12-11
+### Amendment 11.158 — Prepared grammar shared by the requests — 2026-12-11
 
 Owner, issue #277 on 2026-12-11: “allora facciamo la parte che ci dà i 13,5 e
 mettiamo un agente a fare in modo che scendano molto”.
