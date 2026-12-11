@@ -354,14 +354,18 @@ class GramlotServer:
         self._pages[page_id] = (self._expiry(), *record[1:])
         return self._page_stores[page_id]
 
-    def connect_page_channel(self, page_id, send, *, owner):
-        """Register an adapter's outbound channel until the page closes."""
-        self.page_store(page_id, owner=owner)
+    def connect_page_channel(self, page_id, send, *, owner, identity=None):
+        """Register an adapter's outbound channel until the page closes.
+
+        ``identity`` is the trusted identity of the channel's socket. The store gives it as
+        ``request_identity`` until the channel disconnects."""
+        store = self.page_store(page_id, owner=owner)
         if not callable(send):
             raise TypeError("Page channel requires a send callback")
         if page_id in self._page_channels:
             raise ValueError("Page already has a channel")
         self._page_channels[page_id] = send
+        store._request_identity = identity
 
     async def open_terminal(self, page_id, session, *, send, owner, identity=None, host=None, client=None):
         """Open the terminal session ``session`` of the page's store and run its ``@terminal`` method.
@@ -605,6 +609,9 @@ class GramlotServer:
         record = self._pages.get(page_id)
         if record is not None and record[2] == owner:
             self._page_channels.pop(page_id, None)
+            store = self._page_stores.get(page_id)
+            if store is not None:
+                store._request_identity = None
 
     async def open_page(self, path, *, owner=None, prefix=""):
         """Register the page and return its bootstrap. ``prefix`` is the mount prefix
@@ -642,6 +649,7 @@ class GramlotServer:
                 store = self.create_page_store(store_class, page_id=page_id, owner=owner)
                 store._shared_store_registry = self.shared_store
                 store._database_access = self._database_access
+                store._application = lambda: self.application
                 from ..page.chat import ChatPageStore
                 if isinstance(store, ChatPageStore):
                     store.attachments.url = f"{prefix}/gramlot/attachment/{page_id}/"
