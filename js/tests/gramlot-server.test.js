@@ -761,14 +761,19 @@ test('Page extends Exposed; the markers belong to Exposed and refuse main', () =
 function pageExpiryServer(t) {
     const clock = {now: 5000};
     t.mock.method(performance, 'now', () => clock.now);
+    const gate = {};
+    gate.started = new Promise(resolve => { gate.start = resolve; });
+    gate.released = new Promise(resolve => { gate.release = resolve; });
     class UsedPage extends EmptyPage {
         fails() { throw new Error('fails'); }
         closed() { return 'closed'; }
+        async waits() { gate.start(); await gate.released; return 'done'; }
     }
     UsedPage.registerEndpoint('fails');
     UsedPage.registerEndpoint('closed', {auth: 'admin'});
+    UsedPage.registerEndpoint('waits');
     const TTL = 100;
-    return {clock, TTL, server: memoryServer(UsedPage, {pageTtl: TTL}),
+    return {clock, TTL, gate, server: memoryServer(UsedPage, {pageTtl: TTL}),
         open: async (server, owner = 'one') => (await server.openPage('/', {owner})).pageId};
 }
 const expired = response => response.error?.code === 'page_expired';
@@ -841,6 +846,25 @@ test('page expiry: a call renews only the page it names', async t => {
     clock.now += 2000;
     assert.equal((await main(server, first, {owner: 'one'})).error, undefined);
     assert.ok(expired(await main(server, second, {owner: 'one'})));
+});
+
+test('page expiry: a page with a call in progress does not expire', async t => {
+    const {clock, TTL, gate, server, open} = pageExpiryServer(t);
+    const pageId = await open(server);
+    const running = call(server, pageId, 'data', 'waits', {}, {owner: 'one'});
+    await gate.started;
+    clock.now += 3 * TTL * 1000;
+    // Opening another page removes the expired pages; the page of the running call stays.
+    await open(server);
+    assert.ok(server.pages.has(pageId));
+    gate.release();
+    assert.equal((await running).value, 'done');
+    // The expiry counts from the end of the call.
+    clock.now += (TTL - 1) * 1000;
+    await open(server);
+    assert.ok(server.pages.has(pageId));
+    clock.now += 2000;
+    assert.ok(expired(await main(server, pageId, {owner: 'one'})));
 });
 
 
