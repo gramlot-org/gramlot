@@ -12,6 +12,6 @@ mygramlot = GramlotCollection(
     module="assets/index.js",
     css=("assets/styles/0.css",),
     dependencies=(_dependency_0, _dependency_1, _dependency_2, _dependency_3,),
-    build_id="sha256:0fd418f945f5e3f4ae04294a4fd24ca1f9222dddc7fb771d76419c9c80e4f5bb",
-    files=("assets/collection.js", "assets/index.js", "assets/styles/0.css", "commands.json", "grammar.json",),
+    build_id="sha256:6e5351885495d800cab873f0ce2958833c6121c045b9179bcbefa6b1113935ea",
+    files=("assets/collection.js", "assets/index.js", "assets/styles/0.css", "commands.json", "grammar.json", "grammar.jsonl",),
 )

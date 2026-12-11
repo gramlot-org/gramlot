@@ -9,7 +9,7 @@ async function artifact() {
     const root = new URL('../dist/components/inputs/', import.meta.url);
     const files = new Map();
     const assetsRoot = new URL('assets/', root);
-    for (const path of ['grammar.json', 'commands.json']) files.set(path, await readFile(new URL(path, root)));
+    for (const path of ['grammar.json', 'grammar.jsonl', 'commands.json']) files.set(path, await readFile(new URL(path, root)));
     for (const entry of await readdir(assetsRoot, {recursive:true, withFileTypes:true})) {
         if (!entry.isFile()) continue;
         const path = join(entry.parentPath, entry.name);

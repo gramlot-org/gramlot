@@ -14,6 +14,14 @@ const canonical = value => {
     return value;
 };
 const json = value => JSON.stringify(canonical(value), null, 2) + '\n';
+/** The grammar as JSON lines: the header first, then one abstract or one element per line. */
+function jsonLines(document) {
+    const {abstracts, elements, ...header} = canonical(document);
+    const records = [header,
+        ...Object.entries(abstracts).map(([name, declaration]) => ({abstract:name, declaration})),
+        ...Object.entries(elements).map(([name, declaration]) => ({element:name, declaration}))];
+    return records.map(record => JSON.stringify(record) + '\n').join('');
+}
 function keys(value, required, optional = []) {
     if (!value || typeof value !== 'object' || Array.isArray(value) || required.some(k => !Object.hasOwn(value,k)) ||
             Object.keys(value).some(k => !required.includes(k) && !optional.includes(k))) throw new Error('Invalid protocol/config fields');
@@ -296,7 +304,9 @@ export async function generate(request) {
                 entryNames:'[name]',chunkNames:'chunks/[name]-[hash]'});
             shared.verify(c.name,libraryBuild.metafile,projectRoot);
         }
-        await writeFile(path.join(directory,'grammar.json'),json(c.toDocument()));
+        const grammar = c.toDocument();
+        await writeFile(path.join(directory,'grammar.json'),json(grammar));
+        await writeFile(path.join(directory,'grammar.jsonl'),jsonLines(grammar));
         await writeFile(path.join(directory,'commands.json'),json(row.catalogue));
         await writeFile(path.join(assets,'index.js'),wrapper('__GRAMLOT_BUILD_ID__'));
         const content = new Map();
@@ -308,7 +318,7 @@ export async function generate(request) {
             }
         }
         await inventory(assets,'assets/');
-        for (const file of ['grammar.json','commands.json']) content.set(file,await readFile(path.join(directory,file)));
+        for (const file of ['grammar.json','grammar.jsonl','commands.json']) content.set(file,await readFile(path.join(directory,file)));
         const record={name:c.name,pythonPackage:row.pythonPackage,grammar:'grammar.json',commands:'commands.json',
             module:'assets/index.js',css,dependencies:c.dependencies.map(d=>d.name),
             files:[...content.keys()].sort((a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b)))};
