@@ -44,7 +44,9 @@ try {
         assert.equal(await page.locator('svg').count(), 0);
         assert.equal(await page.evaluate(() => window.activeTimers.size), 0);
         await page.reload();
-        await page.waitForFunction(() => window.gramlot?.state === 'started');
+        // The page hold of PageBootstrap checks the startup calls with its own interval until the page shows.
+        await page.waitForFunction(() => window.gramlot?.state === 'started'
+            && !document.documentElement.hasAttribute('data-gramlot-loading'));
         assert.equal(await page.evaluate(() => window.activeTimers.size), 1);
         await page.evaluate(() => window.gramlot.dispose());
         assert.equal(await page.evaluate(() => window.activeTimers.size), 0);

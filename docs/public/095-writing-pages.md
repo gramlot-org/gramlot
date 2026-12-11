@@ -1103,6 +1103,12 @@ class PageStore(BasePageStore):
             await self.run_sync(self.data.set_item, "feed.samples", count)
 ```
 
+`ChatPageStore.process_message` is async too and writes Data the same way, for
+example a reply in parts (GC-450). The JavaScript PageStore has `runSync` with
+the same arguments. It runs the function at once: one JavaScript thread never
+runs store code beside a controller. Code that writes through `runSync` is the
+same in both languages.
+
 If the task raises, the server logs the error with its traceback and closes the
 page; the browser's PageStore channel fails with "PageStore page closed on the
 server". The task needs an event loop that outlives the request: Uvicorn and
@@ -1373,11 +1379,15 @@ grid.struct().column(field="value", format="color-text")
 - The browser decides what is a colour. A value that is not a colour shows as
   text only, without a swatch. A column with colours and other text can use
   `color-text` on every row.
+- The CSS-wide keywords `inherit`, `initial`, `unset`, `revert` and
+  `revert-layer` are not colours. They show as text only.
 - `color` gives the swatch an accessible name: the value.
 - `color-text-name` adds the standard CSS name of the colour, if one exists:
   `#ff0000 red`. The name is found for every notation: hex, `rgb()`, `hsl()` and
   a CSS name. The browser computes the `rgb()` form of the value for the lookup.
-  A colour with no CSS name shows the value only. When a colour has two names,
+  A colour with no CSS name shows the value only. A colour that changes with its
+  context has no name: `currentcolor`, a system colour such as `Canvas`, and
+  `light-dark()`. When a colour has two names,
   Gramlot shows the most recent one (`cyan`, `magenta`, `grey`).
 - The grid footer, the column filter and `_F` show the text without the swatch.
 - A colour format has no mask.

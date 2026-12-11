@@ -110,6 +110,8 @@ jobs:
         run: node scripts/verify_runtime_browser.mjs "$PLAYWRIGHT_ENTRY"
       - name: Browser check of both page logic forms on the JS and Python servers in Chromium
         run: node scripts/verify_page_module_browser.mjs python "$PLAYWRIGHT_ENTRY" chromium
+      - name: Browser check of the page hold until the startup calls settle on the JS and Python servers in Chromium and WebKit
+        run: node scripts/verify_page_hold_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
       - name: Browser check of gramlot.inout in Chromium
         run: node scripts/verify_inout_browser.mjs "$PLAYWRIGHT_ENTRY" chromium
       - name: Browser check of server resolvers on the Python server in Chromium

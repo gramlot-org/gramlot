@@ -71,12 +71,21 @@ export class ChatPane {
     }
 }
 
+const AsyncFunction = (async () => {}).constructor;
+
+/**
+ * One page's chats. Override the async processMessage; provider dependencies stay outside core.
+ * The requests of all the chats of a page run one at a time, in arrival order. processMessage writes
+ * Data through runSync, as in Python.
+ */
 export class ChatPageStore extends PageStore {
     static chatIds = ['main'];
-    #queues = new Map();
+    #queue = null;
+    #active = null;
     attachments = new ChatAttachments();
 
     main(root) {
+        if (!(this.processMessage instanceof AsyncFunction)) throw new TypeError('processMessage must be an async method');
         for (const chatId of this.constructor.chatIds) {
             if (typeof chatId !== 'string' || !identifier.test(chatId)) throw new TypeError('Invalid chatId');
             this.data.setItem('chats.' + chatId, conversation(true));
@@ -87,7 +96,7 @@ export class ChatPageStore extends PageStore {
     close() {
         super.close();
         this.attachments.close();
-        this.#queues.clear();
+        this.#queue = null;
     }
 
     attachmentContents(refs) { return this.attachments.contents(refs); }
@@ -95,14 +104,21 @@ export class ChatPageStore extends PageStore {
     conversationMessages(chatId) { return this.data.getItem('chats.' + chatId + '.messages'); }
     resetConversation(chatId) { this.data.setItem('chats.' + chatId + '.messages', new Bag()); }
     conversationAuthors() { return ['You', 'Assistant']; }
-    processMessage(text, context) { return text; }
+    /** Return text or Gramlot Source, or nothing after writing replyNode. The base implementation is echo. */
+    async processMessage(text, context) { return text; }
+
+    /** The node of the assistant message of the active request; write it through runSync. */
+    get replyNode() {
+        if (this.#active === null) throw new Error('replyNode requires an active processMessage call');
+        return this.#active;
+    }
 
     chatRequest(node, {chatId, request}) {
         if (!(request instanceof Bag)) return;
-        const previous = this.#queues.get(chatId) ?? Promise.resolve();
+        const previous = this.#queue ?? Promise.resolve();
         const next = previous.then(() => this.#handle(chatId, request));
-        this.#queues.set(chatId, next);
-        next.finally(() => { if (this.#queues.get(chatId) === next) this.#queues.delete(chatId); });
+        this.#queue = next;
+        next.finally(() => { if (this.#queue === next) this.#queue = null; });
     }
 
     async #handle(chatId, request) {
@@ -110,13 +126,14 @@ export class ChatPageStore extends PageStore {
         const base = 'chats.' + chatId;
         const id = request.getItem('id');
         const text = request.getItem('text');
-        if (typeof id !== 'string' || !id || this.data.getItem(base + '.response.id') === id) return;
+        if (typeof id !== 'string' || !id
+                || await this.runSync(() => this.data.getItem(base + '.response.id')) === id) return;
         let accepted = false;
         let error = '';
         try {
             const action = request.getItem('action');
             if (action === 'reset') {
-                await this.resetConversation(chatId);
+                await this.runSync(() => this.resetConversation(chatId));
                 accepted = true;
             } else if (action !== 'send') {
                 error = 'Unknown chat action.';
@@ -127,19 +144,24 @@ export class ChatPageStore extends PageStore {
                     error = 'Enter a message.';
                 } else {
                     const attachments = this.attachments.references(refs);
-                    const feedback = status => {
+                    const reply = await this.runSync(() => this.#openTurn(chatId, text, attachments));
+                    const feedback = async status => {
                         if (typeof status !== 'string') throw new TypeError('Feedback must be text');
-                        if (!this.closed) this.data.setItem(base + '.feedback', status);
+                        await this.runSync(() => this.data.setItem(base + '.feedback', status));
                     };
                     const model = request.getItem('model') ?? null;
-                    const result = await this.processMessage(text, {chatId, attachments, feedback, model});
+                    this.#active = reply;
+                    let result;
+                    try {
+                        result = await this.processMessage(text, {chatId, attachments, feedback, model});
+                    } finally {
+                        this.#active = null;
+                    }
                     if (this.closed) return;
-                    if (typeof result !== 'string' && !(result instanceof GramlotBuilderBag)) throw new TypeError('Invalid reply');
-                    const messages = this.conversationMessages(chatId);
-                    const [user, assistant] = this.conversationAuthors();
-                    const label = () => 'm_' + crypto.randomUUID().replaceAll('-', '');
-                    messages.setItem(label(), this.#attachmentMessage(text, attachments), {role:'user', author:user});
-                    messages.setItem(label(), result, {role:'assistant', author:assistant});
+                    if (result !== undefined && result !== null) {
+                        if (typeof result !== 'string' && !(result instanceof GramlotBuilderBag)) throw new TypeError('Invalid reply');
+                        await this.runSync(() => reply.setValue(result));
+                    }
                     accepted = true;
                 }
             }
@@ -147,6 +169,22 @@ export class ChatPageStore extends PageStore {
             error = 'The server could not process the message. Your draft has been kept.';
         }
         if (this.closed) return;
+        await this.runSync(() => this.#closeTurn(chatId, id, text, accepted, error));
+    }
+
+    /** Show the user message and an empty assistant message at once; return the assistant node. */
+    #openTurn(chatId, text, attachments) {
+        const messages = this.conversationMessages(chatId);
+        const [user, assistant] = this.conversationAuthors();
+        const label = () => 'm_' + crypto.randomUUID().replaceAll('-', '');
+        messages.setItem(label(), this.#attachmentMessage(text, attachments), {role:'user', author:user});
+        const reply = label();
+        messages.setItem(reply, '', {role:'assistant', author:assistant});
+        return messages.getNode(reply);
+    }
+
+    #closeTurn(chatId, id, text, accepted, error) {
+        const base = 'chats.' + chatId;
         this.data.setItem(base + '.feedback', '');
         this.data.setItem(base + '.response', new Bag({id, submitted:text, accepted, error}));
     }

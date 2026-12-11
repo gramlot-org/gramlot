@@ -174,6 +174,8 @@ async function runStory(t, server) {
     try {
         app = await new PageBootstrap({...args, document}).run();
         assert.equal(app.state, 'started');
+        // The page hold of PageBootstrap keeps its own timers until the page shows (issue #126): wait for its end.
+        while (document.documentElement.hasAttribute('data-gramlot-loading')) await new Promise(done => setTimeout(done, 25));
         assert.equal(window.gramlot, app);
         // Page.css then the same-name stylesheet, both with the mount prefix; 09_end_to_end_aux.js gives the Logic.
         assert.deepEqual(args.resources, {collections:standardCollections.map(({name,module,buildId})=>({name,url:PAGES+module,buildId})),css: [...collectionStyles(PAGES), `${PAGES}/themes/gramlot-base/theme.css`, `${PAGES}/09_end_to_end.css`],

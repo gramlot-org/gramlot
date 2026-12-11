@@ -6,7 +6,7 @@
 import createDOMPurify from 'dompurify';
 import {HtmlBuilder, HtmlRenderer} from '@genrojs/builders';
 import {FormattedContent} from './boolean-format.js';
-import {colorName} from './color-format.js';
+import {colorName, isColor} from './color-format.js';
 import {projectIconAttributes, renderIcon} from './icons.js';
 import {domNames, requireNoScriptAttributes, withCssVariables} from './renderer/attributes.js';
 
@@ -48,13 +48,6 @@ function partText(text, document) {
 function colorText(part, document) {
     const name = part.named ? colorName(part.value, document) : null;
     return name ? `${part.value} ${name}` : part.value;
-}
-
-/** Whether the document reads `value` as a CSS colour: the browser parses it as the `color` property. */
-function isColor(value, document) {
-    const style = document.createElement('span').style;
-    style.color = value;
-    return style.color !== '';
 }
 
 /**

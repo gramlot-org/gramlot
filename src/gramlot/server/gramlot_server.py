@@ -1,7 +1,6 @@
 """Neutral server foundation: no HTTP framework, event loop or ASGI dependency."""
 
 from urllib.parse import quote
-from copy import deepcopy
 from ..collection import collection_graph, declared_collections, page_collections, standard_collections
 
 import asyncio
@@ -27,11 +26,30 @@ from ..page.page_store import PageStore
 from ..page.name_syntax import NAME_SYNTAX
 from .assets import gramlot_dev
 from .files import LIBRARIES, THEMES, file_below
+from .page_loading import PAGE_LOADING_STYLE, THEME_BACKGROUND_STYLES
 from .resources import SEGMENT, InvalidResourceName, load_order
 from .upload import _UploadRegistry, _invoke
 from .terminal import TerminalSession
 
 logger = logging.getLogger(__name__)
+
+# Declaration keys that the Python builder does not read after compilation: the raw signature
+# (compiled into ``call_args_validations``), the documentation and the catalog examples.
+# The JS builder reads ``attributes`` at build time; ``stripPreparedSchema`` keeps it.
+UNREAD_DECLARATION_KEYS = ("attributes", "documentation")
+
+
+def _strip_prepared_schema(schema):
+    """Remove from a prepared schema the declaration data that the builder does not read."""
+    for bag in (schema, schema["_abstracts"]):
+        for node in bag:
+            for key in UNREAD_DECLARATION_KEYS:
+                node.attr.pop(key, None)
+            meta = node.attr.get("_meta")
+            component = (meta or {}).get("gramlot_component")
+            if component and "examples" in component:
+                node.attr["_meta"] = {**meta, "gramlot_component": {
+                    name: value for name, value in component.items() if name != "examples"}}
 
 
 class PageExpired(LookupError):
@@ -184,7 +202,7 @@ class GramlotServer:
         self.collections = collection_graph((*standard_collections(), *collections))
         self._environment_pages = {}
         self._collection_documents = {}
-        self._prepared_grammars = {}
+        self._prepared_builders = {}
         self.css_theme = css_theme
         self.site_icons = site_icons
         self._site_icon_settings = None
@@ -274,30 +292,32 @@ class GramlotServer:
             self._collection_documents[collection] = json.loads(content[collection.grammar])
         return self._collection_documents[collection]
 
-    def _load_collections(self, builder, collections):
-        """Reuse compilation, never the mutable schema or Source of another request."""
+    def _prepared_builder(self, builder_class, collections):
+        """The builder class of ``collections``: its class schema is their grammar, prepared once per process.
+
+        Every request builds with an instance of it and reads the prepared schema without a copy.
+        A builder that changes its own grammar copies the class schema first (``load_grammar``,
+        ``include_components``): no request changes the schema of another request.
+        """
         if not collections:
-            return
-        initial = builder._collection.to_document() if builder._collection is not None else None
-        key = (type(builder), collections, json.dumps(initial, allow_nan=False))
-        prepared = self._prepared_grammars.get(key)
+            return builder_class
+        key = (builder_class, collections)
+        prepared = self._prepared_builders.get(key)
         if prepared is None:
+            # ``_decorated_elements = False``: the subclass starts from the schema of ``builder_class``.
+            # Otherwise ``__init_subclass__`` adds again the decorated methods of the mixins, without the
+            # ``_meta`` that the ``_grammar_documents`` of ``builder_class`` give them (``button``, ``menu``).
+            prepared = type(builder_class.__name__, (builder_class,),
+                            {"__module__": builder_class.__module__, "_decorated_elements": False})
             for collection in collections:
-                builder.load_collection(self._collection_document(collection))
-            prepared = (builder._schema.deepcopy(), dict(builder._schema_tag_names),
-                        deepcopy(builder._collection))
-            self._prepared_grammars[key] = prepared
-        else:
-            schema, names, collection = prepared
-            builder._schema = schema.deepcopy()
-            builder._schema_tag_names = dict(names)
-            builder._collection = deepcopy(collection)
+                prepared.define_grammar(self._collection_document(collection))
+            _strip_prepared_schema(prepared._class_schema)
+            self._prepared_builders[key] = prepared
+        return prepared
 
     def _store_source_builder(self, cls):
         """A builder for Source built by a PageStore, with the collections of its page as for @source."""
-        builder = cls.source_builder(name_syntax=self.name_syntax)
-        self._load_collections(builder, self.page_collections(cls))
-        return builder
+        return self._prepared_builder(cls.source_builder, self.page_collections(cls))(name_syntax=self.name_syntax)
 
     def resolve_page_store(self, page_class):
         """The PageStore class of this page; a plain server provides an empty store."""
@@ -574,6 +594,14 @@ class GramlotServer:
             raise InvalidResourceName(f"Page.css_theme must be None, False or a theme name, not {theme!r}")
         return [f"/themes/{theme}/theme.css"]
 
+    def page_background_style(self, cls):
+        """The CSS of the theme mode and the theme background of the starting HTML of the page class ``cls``
+        (issue #126), or ``None`` when the page has no theme or its theme declares no background. The text is
+        static for each theme: a host with a strict ``style-src`` adds its hash, with the hash of
+        ``PAGE_LOADING_STYLE``."""
+        theme = self.css_theme if cls.css_theme is None else cls.css_theme
+        return None if theme is False else THEME_BACKGROUND_STYLES.get(theme)
+
     def theme_file(self, path):
         """The file of the URL path ``path`` (``/themes/<path>``, mount prefix removed,
         percent-decoded) when its real path is a file inside the themes folder of the core
@@ -654,6 +682,7 @@ class GramlotServer:
                 store._application = lambda: self.application
                 from ..page.chat import ChatPageStore
                 if isinstance(store, ChatPageStore):
+                    store._loop = asyncio.get_running_loop()
                     store.attachments.url = f"{prefix}/gramlot/attachment/{page_id}/"
                 store._source_builder = lambda: self._store_source_builder(cls)
                 self._page_stores[page_id] = store
@@ -687,11 +716,18 @@ class GramlotServer:
                                  if self.server_adapter is not None else {})}})
             runtime = _script_json(_prefixed(prefix, self.runtime_url))
             document = GramlotBuilder()
+            # The page is held from the first frame (issue #126): the marker, the style of the hold and the theme
+            # mode and background; PageBootstrap releases the hold.
             root = document.source.html(**{"data-gramlot-library-source": self.library_source,
-                                           "data-gramlot-theme-root": _prefixed(prefix, "/themes/")})
+                                           "data-gramlot-theme-root": _prefixed(prefix, "/themes/"),
+                                           "data-gramlot-loading": "hidden"})
             head = root.head()
             head.meta(charset="utf-8")
             head.meta(name="viewport", content="width=device-width,initial-scale=1")
+            head.style(PAGE_LOADING_STYLE)
+            background_style = self.page_background_style(cls)
+            if background_style is not None:
+                head.style(background_style)
             head.title(cls.title)
             if path.strip("/") in ("", "index") and cls.installable is True:
                 head.link(rel="manifest", href=prefix + "/app.webmanifest")
@@ -890,13 +926,13 @@ class GramlotServer:
             selection = params.pop("wrapper")
             function = self._wrapped_main(page, selection, params)
             params = {}
-        builder = page.source_builder(name, page=page, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
-                                      name_syntax=self.name_syntax)
+        builder_class = self._prepared_builder(page.source_builder, self.page_collections(type(page)))
+        builder = builder_class(name, page=page, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
+                                name_syntax=self.name_syntax)
         # remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
         # node of the fragment inherits them, as the root_wrapper of legacy makeRoot.
         if inherited is not None:
             builder.source.parent_node.set_attr(inherited, trigger=False)
-        self._load_collections(builder, self.page_collections(type(page)))
         result = await self._invoke(function, builder.root, **params)
         if result is not None:
             raise TypeError("Source methods must build into root and return None")
