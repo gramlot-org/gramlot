@@ -1179,7 +1179,9 @@ pages add names with `addMetaformat(name, format)` (Python and JS; no replacemen
 Text formats `color` (swatch only, aria-label = value), `color-text` (swatch + value),
 `color-text-name` (swatch + value + standard CSS name of any notation (hex, rgb(), hsl(), CSS name; the browser computes the rgb() form for the lookup), `#ff0000 red`; most recent
 name of a pair: cyan, magenta, grey). The browser recognizes the colour; a non-colour value
-is text only, so a mixed column can use `color-text`. Footer, column filter and `_F` show the
+is text only, so a mixed column can use `color-text`; CSS-wide keywords (`inherit`, `initial`,
+`unset`, `revert`, `revert-layer`) are not colours. A colour that changes with its context
+(`currentcolor`, system colours, `light-dark()`) gets the swatch but no name. Footer, column filter and `_F` show the
 text without swatch. No mask.
 
 ### Page context and declarative text
