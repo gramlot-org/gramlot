@@ -114,6 +114,8 @@ jobs:
         run: node scripts/verify_page_hold_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
       - name: Browser check of gramlot.inout in Chromium
         run: node scripts/verify_inout_browser.mjs "$PLAYWRIGHT_ENTRY" chromium
+      - name: Browser check of server resolvers on the Python server in Chromium
+        run: node scripts/verify_server_resolver_browser.mjs python "$PLAYWRIGHT_ENTRY" chromium
       - name: Browser checks of the live Source pages 10 and 13 on the Python and JavaScript GramlotFileServer in Chromium
         run: |
           node scripts/verify_live_cards.mjs "$PLAYWRIGHT_ENTRY" "$CHROMIUM"
