@@ -1103,6 +1103,12 @@ class PageStore(BasePageStore):
             await self.run_sync(self.data.set_item, "feed.samples", count)
 ```
 
+`ChatPageStore.process_message` is async too and writes Data the same way, for
+example a reply in parts (GC-450). The JavaScript PageStore has `runSync` with
+the same arguments. It runs the function at once: one JavaScript thread never
+runs store code beside a controller. Code that writes through `runSync` is the
+same in both languages.
+
 If the task raises, the server logs the error with its traceback and closes the
 page; the browser's PageStore channel fails with "PageStore page closed on the
 server". The task needs an event loop that outlives the request: Uvicorn and

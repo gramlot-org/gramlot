@@ -8,6 +8,7 @@ export class PageStore {
     main(root: GramlotBuilder['root']): void;
     start(): void;
     close(): void;
+    runSync<T>(fn: (...args: any[]) => T, ...args: unknown[]): Promise<Awaited<T>>;
     sourceBuilder(): GramlotBuilder;
     sharedStore<T extends PageStore>(key: string[], factory: () => T): T;
     bindPath(path: string, target: PageStore, targetPath: string, options: {authorize: () => boolean; writable?: boolean}): string | Promise<string>;

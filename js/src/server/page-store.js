@@ -144,6 +144,14 @@ export class PageStore {
         } catch (error) { this.close(); throw error; }
     }
 
+    /** Run a synchronous function on the path of controllers and binder changes. JavaScript runs one
+     * thread, so store code never runs beside a controller: the function runs at once (Python
+     * `PageStore.run_sync` waits for the store lock). */
+    async runSync(function_, ...args) {
+        this.#requireOpen();
+        return function_(...args);
+    }
+
     sourceBuilder() {
         if (!this._sourceBuilder) throw new Error('sourceBuilder requires a PageStore opened by GramlotServer');
         return this._sourceBuilder();
