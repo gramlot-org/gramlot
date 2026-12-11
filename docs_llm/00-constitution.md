@@ -6616,9 +6616,20 @@ and testing Gramlot against the published package: “Ti autorizzo a pubblicare 
 versione corretta di genro-builders-js. Poi aggiorna la dipendenza in Gramlot e
 riesegui il test con il pacchetto pubblicato.”
 
-<a id="gc-000-amendment-11-159"></a>
+### Amendment 11.159 — Page authorization default for Source and endpoint calls — 2026-12-05
 
-### Amendment 11.159 — No collection fingerprint check in the server — 2026-12-11
+Owner decision in the Kajenn authentication chat (01a244e3-9eda-7fb0-876a-91d1ebf8ff1d):
+“pageAuthTags come default e auth esplicita che prevale” (01a245e6-475b-7da1-86c5-f8a4d5d9641f).
+The owner specified direct calls to `@endpoint` and `@source` (01a245ea-05a0-7073-a964-1ec9c5eb8b92)
+and confirmed “ok, portiamo la demo Kajenn sul dispatcher di Gramlot” (01a245ff-b58c-7960-bd54-5c00d112e321).
+This revises 11.85 item 2 for server calls. The root Page supplies `pageAuthTags()` in both languages.
+Its base result is `None` / `null`. Each call of `main` uses that default. An endpoint or Source method,
+including one reached through a dotted name, uses its declared rule when present and the page default
+otherwise. The host evaluates one rule against the current call identity before invoking the method.
+
+<a id="gc-000-amendment-11-160"></a>
+
+### Amendment 11.160 — No collection fingerprint check in the server — 2026-12-11
 
 Owner, issue #277 on 2026-12-11: “cambiala. la regola è calcolare la probabilità
 del problema e la gravità confrontandola col costo che abbiamo sempre”.
@@ -6638,9 +6649,9 @@ Rule for checks of this kind: compare the probability and the severity of the
 problem with the cost that the check adds on every run. Keep the check only
 when the risk is larger than that cost.
 
-<a id="gc-000-amendment-11-160"></a>
+<a id="gc-000-amendment-11-161"></a>
 
-### Amendment 11.160 — Collection grammars as JSON lines, composed per page — 2026-12-11
+### Amendment 11.161 — Collection grammars as JSON lines, composed per page — 2026-12-11
 
 Owner, issue #277 on 2026-12-11: “ma non potremmo avere a livello di app una
 collections che è un dict delle collections e la grammatica usa la

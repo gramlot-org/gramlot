@@ -90,6 +90,7 @@
     "./index-page-runtime": "./src/index-page-runtime.js",
     "./tools/inspector-agent": "./tools/inspector-agent.js",
     "./components": "./src/components/index.js",
+    "./components/systools": "./src/components/systools.js",
     "./components/inputs": "./src/components/inputs.js",
     "./components/layout": "./src/components/layout.js",
     "./components/grid": "./src/components/grid.js",

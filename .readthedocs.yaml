@@ -7,8 +7,8 @@ build:
   jobs:
     pre_build:
       - python scripts/generate_widget_reference.py --check
-      - npm --prefix js install --ignore-scripts --package-lock=false
-      - npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
+      # Install the locked tree, as the GitHub docs workflow does. The lockfile also installs tools/gramlot-builder.
+      - npm --prefix js ci
       - npm --prefix js run build
       - python scripts/prepare_docs.py
       - python scripts/build_docs_examples.py

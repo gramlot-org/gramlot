@@ -215,6 +215,65 @@ class CallTests(unittest.TestCase):
                 call(custom, open_page(custom, owner="one"), "data", "check_endpoint_auth", owner="one")
                 self.assertEqual(rules[-1], ("admin", "one", None))
 
+    def test_page_auth_tags_default_and_explicit_rules_on_direct_calls(self):
+        executed = []
+
+        class Warehouse:
+            @endpoint
+            def stock(self):
+                executed.append("stock")
+                return 12
+
+            @source(auth="RETTIFICA")
+            def reasons(self, root):
+                executed.append("reasons")
+                root.p("Inventory count")
+
+        class MyPage(Page):
+            warehouse = Warehouse()
+
+            def pageAuthTags(self):
+                return "WAREHOUSE"
+
+            def main(self, root):
+                executed.append("main")
+                root.p("Warehouse")
+
+            @source
+            def inventory(self, root):
+                executed.append("inventory")
+                root.p("Stock")
+
+            @endpoint(auth="RETTIFICA")
+            def adjustments(self):
+                executed.append("adjustments")
+                return ["count"]
+
+        server = memory_server(MyPage)
+        def evaluate(rule, *, owner, identity):
+            if rule is None or rule == identity:
+                return None
+            return "not_authenticated" if identity is None else "not_authorized"
+
+        with mock.patch.object(server, "evaluate_auth", side_effect=evaluate):
+            page_id = open_page(server)
+            for kind, method, rule in [
+                ("data", "warehouse.stock", "WAREHOUSE"),
+                ("source", "warehouse.reasons", "RETTIFICA"),
+                ("data", "adjustments", "RETTIFICA"),
+                ("source", "inventory", "WAREHOUSE"),
+                ("source", "main", "WAREHOUSE"),
+            ]:
+                other = "WAREHOUSE" if rule == "RETTIFICA" else "RETTIFICA"
+                with self.subTest(method=method):
+                    executed.clear()
+                    for identity, expected in [(None, "not_authenticated"), (other, "not_authorized")]:
+                        result = call(server, page_id, kind, method, identity=identity)
+                        self.assertEqual(result["error"]["code"], expected)
+                    self.assertEqual(executed, [])
+                    self.assertIn("value", call(server, page_id, kind, method, identity=rule))
+                    self.assertEqual(executed, [method.split(".")[-1]])
+
     def test_evaluate_auth_outside_its_three_outcomes_is_application_error(self):
         class Unsure(GramlotFileServer):
             def evaluate_auth(self, rule, *, owner, identity):

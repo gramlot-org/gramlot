@@ -153,8 +153,7 @@ Block ID: **GC-101-015**.
   letters, digits and `_`, separated by `.`. Every segment before the last is a
   public attribute (its name does not start with `_`); a property getter runs when a
   request names it. The last segment is a method declared with the marker of the
-  content type on the class of the object before it; its `auth` rule (§030) is the
-  only authorization of the request. In JavaScript every object on the path is an
+  content type on the class of the object before it; its explicit `auth` rule (§030) takes precedence. Without it the root page supplies `pageAuthTags()`. In JavaScript every object on the path is an
   instance of `Exposed`, so an inherited member such as `constructor` never leads to
   a method. A subclass of `GramlotServer` may declare a narrower syntax; a server
   whose syntax is not dotted resolves its names itself.

@@ -47,6 +47,8 @@ they are separate from the portable collection mechanism.
 
 ## 170 · Choosing the right component
 
+The standard `systools` collection supplies the Bag editors and `cssVariableEditor`. Call them directly on a Source container. In the Catalog they appear under Gramlot → systools. [System tools](505-systools.md)
+
 On a hosted page, use a standard Gramlot name such as `icon="save"` to show the packaged Phosphor icon. Use [gramlotCatalog](500-catalog.md) to choose a widget or compare Phosphor Regular and Fill in the searchable Icons grid.
 Choose the HTML, SVG or Gramlot tab to search its tree. Setting `components.selectedPath` also selects the matching root.
 Give each instance its own `datapath` and height. Read the selected path from

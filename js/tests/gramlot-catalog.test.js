@@ -9,6 +9,7 @@ import iconGroups from '../themes/gramlot-index/phosphor/base-groups.json' with 
 import catalog from '../src/components/catalog.js';
 import tree from '../src/components/tree.js';
 import layout from '../src/components/layout.js';
+import systools from '../src/components/systools.js';
 import inputs from '../src/components/inputs.js';
 import {defineCollection, defineComponent} from '../src/components/registry.js';
 import {Container} from '../src/components/container.js';
@@ -25,7 +26,7 @@ function fixture(t) {
         css:':host{color:var(--demo-ink)}',variants:[{name:'customPreview',css:':host{background:var(--demo-background)}'}],
         implementation:Base => class extends Base { connectedCallback() { throw new Error('Untrusted preview'); } }
     })]});
-    const collections = [layout,tree,inputs,grid,catalog,extra];
+    const collections = [layout,tree,inputs,grid,systools,catalog,extra];
     const app = new Gramlot({document:window.document,transport:false,collections});
     app._icons.add('customMark','/mark.svg');
     const builder = new GramlotBuilder(null,{collections});
@@ -294,9 +295,9 @@ test('CSS rows follow selection, variant and theme without constructing an untru
 
 test('descriptor examples switch live fragments, share bound values and isolate catalogs', async t => {
     const {app,window,host} = fixture(t);
-    const selectComponent = (id, tag) => app.data.setItem(id + '.components.selectedPath', 'inputs.' + tag);
-    selectComponent('a', 'multiValueEditor');
-    selectComponent('b', 'multiValueEditor');
+    const selectComponent = (id, tag) => app.data.setItem(id + '.components.selectedPath', tag);
+    selectComponent('a', 'systools.multiValueEditor');
+    selectComponent('b', 'systools.multiValueEditor');
     await settle();
     const tabs = host.querySelector('gramlot-tab-container gramlot-tab-container');
     const pages = [...tabs.shadowRoot.querySelectorAll('[role=tab]')];
@@ -334,12 +335,12 @@ test('descriptor examples switch live fragments, share bound values and isolate 
     await settle();
     assert.equal(counters[0].control.value, '23');
     assert.match([...host.querySelectorAll('details')].find(item => item.firstElementChild?.textContent === 'JavaScript').querySelector('pre').textContent, /pane\.multiValueEditor/);
-    selectComponent('a', 'checkbox');
+    selectComponent('a', 'inputs.checkbox');
     await settle();
     await openExamples('a');
     assert.equal(host.querySelector('gramlot-multi-value-editor'), null);
     assert.match([...host.querySelectorAll('details')].find(item => item.firstElementChild?.textContent === 'JavaScript').querySelector('pre').textContent, /pane\.checkbox/);
-    selectComponent('a', 'horizontalSlider');
+    selectComponent('a', 'inputs.horizontalSlider');
     await settle();
     await openExamples('a');
     assert.match([...host.querySelectorAll('details')].find(item => item.firstElementChild?.textContent === 'JavaScript').querySelector('pre').textContent, /pane\.horizontalSlider/);
@@ -347,7 +348,7 @@ test('descriptor examples switch live fragments, share bound values and isolate 
 
 test('the widget test edits property groups and keeps the reference sample separate', async t => {
     const {app,window,host} = fixture(t);
-    app.data.setItem('a.components.selectedPath','inputs.multiValueEditor');
+    app.data.setItem('a.components.selectedPath','systools.multiValueEditor');
     await settle();
     const sections = [...host.querySelectorAll('summary')].map(node => node.textContent);
     for (const name of ['Description','Preview','Properties','CSS variables']) assert.ok(sections.includes(name));
@@ -383,7 +384,7 @@ test('the widget test edits property groups and keeps the reference sample separ
     row(active.querySelector('gramlot-multi-value-editor'),'disabled').querySelector('.multi-value-control').control.click();
     await settle();
     assert.equal([...active.querySelectorAll('gramlot-checkbox')].find(item => item.parameters.label === 'Disable button').parameters.disabled,true);
-    app.data.setItem('a.components.selectedPath','inputs.multiValueEditor');
+    app.data.setItem('a.components.selectedPath','systools.multiValueEditor');
     await settle();
     const restored = host.querySelector('select[aria-label="Property group"]').closest('gramlot-content-pane');
     assert.equal(restored.querySelectorAll('gramlot-multi-value-editor')[1].style.width,'135px');

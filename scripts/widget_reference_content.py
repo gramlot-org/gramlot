@@ -2,6 +2,11 @@
 
 # title, purpose, minimal main() body, behavior and boundaries
 COLLECTION_GUIDES = {
+    'systools': (
+        'System tools', 'Inspect Data and theme variables with the standard system tools.',
+        'root.cssVariableEditor(variables=["--gramlot-border-width"])',
+        'Omit variables for the full theme. An empty list produces an empty Grid.',
+    ),
     'catalog': (
         'Component and icon catalog',
         'Browse the widgets, native tags and icons available to a page.',

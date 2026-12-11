@@ -19,8 +19,9 @@ import chat from './components/chat.js';
 import charts from './components/charts.js';
 import audio from './components/audio.js';
 import drawing from './components/drawing.js';
+import systools from './components/systools.js';
 import catalog from './components/catalog.js';
 import uploads from './components/uploads.js';
 
 export const bundledCollections = Object.freeze([inputs, layout, tree, grid, editors, grouplets, chat, charts, audio, drawing,
-    uploads, catalog]);
+    uploads, systools, catalog]);

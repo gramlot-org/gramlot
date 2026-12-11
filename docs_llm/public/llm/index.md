@@ -58,6 +58,7 @@ are identical; a missing default is different from `None`.
 - [charts](../../../docs_llm/public/480-charts.md): Shared charts, lazy engines and temporal snapshots.
 - [audio](../../../docs_llm/public/490-audio.md): Microphone waveform and spectrum in Data.
 - [catalog](../../../docs_llm/public/500-catalog.md) — Component and visual resource selection.
+- [systools](../../../docs_llm/public/505-systools.md): Bag editors and the theme CSS variable editor.
 - [drawing](../../../docs_llm/public/495-drawing.md): Image annotations stored in a Bag.
 
 ## Authoring essentials

@@ -1,7 +1,4 @@
 import tree from './tree.js';
-import {BagEditor} from './bag-editor.js';
-import {BagNodeEditor} from './bag-node-editor.js';
-import {MultiValueEditor} from './multi-value-editor.js';
 import {checkBoxChoices} from './check-box-text.js';
 import {EditingStatus} from './editing-status.js';
 import {defineComponent, defineCollection} from './registry.js';
@@ -499,6 +496,6 @@ export const CheckBoxText = defineComponent({
         condition: {dtype: 'T', binding: 'read'}
     }, implementation: checkBoxChoices
 });
-export default defineCollection({name: 'inputs', dependencies:[tree], css:[new URL('./multi-value-editor.css',import.meta.url)], components: [EditingStatus, Textbox, Checkbox, RadioButtonText,
+export default defineCollection({name: 'inputs', dependencies:[tree], components: [EditingStatus, Textbox, Checkbox, RadioButtonText,
     TextBoxArea, Passwordbox, RadioButton, Colorpicker, HorizontalSlider, VerticalSlider, Knob, StarRating,
-    NumberTextBox, DateTextBox, TimeTextBox, FilteringSelect, CallbackSelect, ComboBox, DbSelect, DbComboBox, CheckBoxText, DateCalendar, MultiValueEditor, BagNodeEditor, BagEditor]});
+    NumberTextBox, DateTextBox, TimeTextBox, FilteringSelect, CallbackSelect, ComboBox, DbSelect, DbComboBox, CheckBoxText, DateCalendar]});

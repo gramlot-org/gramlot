@@ -76,7 +76,7 @@ string:
   property is read, so its getter runs when a request names it. The last segment is
   a method declared with `@source` or `@endpoint` (Python), or with
   `registerSource` or `registerEndpoint` (JavaScript), on the class of the object
-  before it. Its `auth` rule is the only authorization of the request.
+  before it. The server uses its explicit `auth` rule or the root page’s `pageAuthTags()` default.
 - The syntax of the name belongs to the server: `GramlotServer.name_syntax`
   (JavaScript `nameSyntax`) declares it as a portable regex, and the bootstrap
   carries it to the browser, where the `remote(…)` helper and a name read from Data

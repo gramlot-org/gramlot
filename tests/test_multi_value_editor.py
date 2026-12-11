@@ -1,7 +1,7 @@
-"""Property editors use the same prepared inputs grammar in Python and JavaScript."""
+"""Property editors use the same prepared systools grammar in Python and JavaScript."""
 
 from gramlot import GramlotBuilder
-from gramlot.collections.inputs import mygramlot
+from gramlot.collections.systools import mygramlot
 from gramlot.collection import grammar_document
 
 

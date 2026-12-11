@@ -218,7 +218,7 @@ def test_a_collection_replaces_a_class_element_only_when_its_html_element_stays_
 
 
 def test_server_loads_a_collection_grammar_once_without_a_fingerprint_check(tmp_path, monkeypatch):
-    """Amendment 11.159: the server does not recompute the fingerprint; the browser checks the buildId."""
+    """Amendment 11.160: the server does not recompute the fingerprint; the browser checks the buildId."""
     from gramlot.server import GramlotServer
     descriptor, package = artifact(tmp_path, monkeypatch)
     server = GramlotServer()
