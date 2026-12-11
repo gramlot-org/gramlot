@@ -23284,3 +23284,7 @@ GC-095 §115 now has a "Source node references" section. It gives the rules,
 the places that resolve a descriptor, the limits and the GenroPy helper table.
 The `reference()` docstrings name the automatic conversion. GC-093 §030 has a
 note on its outdated "explicit references" line. Documentation only; no runtime change.
+
+2026-12-05 — Page authorization: Python and JavaScript dispatchers implement the page default for `main`, direct and dotted Source/endpoint calls, with explicit method precedence (constitution 11.159).
+
+2026-12-08 — Verified page authorization in the server dispatcher suites. Python passed 19 tests and 34 subtests. JavaScript passed 45 tests, including the Python wire check. The checks cover anonymous, unauthorized and authorized direct calls before `main`.

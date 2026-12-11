@@ -39,7 +39,7 @@ rejection naming the element. Nested `remote` inside a fragment works.
 `"details"` (method of the page) or `"a.b.c.details"` (path from the page). Segments
 before the last are public attributes (no leading `_`; a getter runs); the last is a
 method declared with `@source`/`@endpoint` (JS `registerSource`/`registerEndpoint`) on
-the class of the object before it; its `auth` is the only authorization. The name
+the class of the object before it; its explicit `auth` overrides the root page’s `pageAuthTags()`. The name
 syntax belongs to the server (`GramlotServer.name_syntax`/`nameSyntax`, portable
 regex carried by the bootstrap; the browser checks `remote(…)` and names read from
 Data with it, [Server protocol](101-server-protocol.md#gc-101-015)); core segment syntax `[A-Za-z][A-Za-z0-9_]*`; any other name →

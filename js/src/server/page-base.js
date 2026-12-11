@@ -168,6 +168,9 @@ export class Page extends Exposed {
         return this.application.storage;
     }
 
+    /** Default server rule for main and Source/endpoint methods without an explicit rule. */
+    pageAuthTags() { return null; }
+
     /** Default root manifest. appIcon is a 512px square PNG below the app root. */
     manifest({baseUrl = './'} = {}) {
         const {title, appIcon} = this.constructor;

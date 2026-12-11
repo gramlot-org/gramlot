@@ -537,6 +537,45 @@ test('menu slot parameters come from prefixed menu attributes', () => {
         ['bar', undefined, undefined, undefined, 'kept']);
 });
 
+test('pageAuthTags is the default for main, endpoints and fragments on each direct call', async () => {
+    const executed = [];
+    class Warehouse extends Exposed {
+        stock() { executed.push('stock'); return 12; }
+        reasons(root) { executed.push('reasons'); root.p('Inventory count'); }
+    }
+    Warehouse.registerEndpoint('stock');
+    Warehouse.registerSource('reasons', {auth: 'RETTIFICA'});
+    class MyPage extends Page {
+        warehouse = new Warehouse();
+        pageAuthTags() { return 'WAREHOUSE'; }
+        main(root) { executed.push('main'); root.p('Warehouse'); }
+        inventory(root) { executed.push('inventory'); root.p('Stock'); }
+        adjustments() { executed.push('adjustments'); return ['count']; }
+    }
+    MyPage.registerSource('inventory');
+    MyPage.registerEndpoint('adjustments', {auth: 'RETTIFICA'});
+    const server = memoryServer(MyPage);
+    server.evaluateAuth = (rule, {identity}) => {
+        if (rule === null || rule === identity) return null;
+        return identity === null ? 'not_authenticated' : 'not_authorized';
+    };
+    const {pageId} = await server.openPage('/');
+    for (const [kind, name, rule] of [
+        ['data', 'warehouse.stock', 'WAREHOUSE'], ['source', 'warehouse.reasons', 'RETTIFICA'],
+        ['data', 'adjustments', 'RETTIFICA'], ['source', 'inventory', 'WAREHOUSE'],
+        ['source', 'main', 'WAREHOUSE'],
+    ]) {
+        const other = rule === 'RETTIFICA' ? 'WAREHOUSE' : 'RETTIFICA';
+        executed.length = 0;
+        for (const [identity, expected] of [[null, 'not_authenticated'], [other, 'not_authorized']]) {
+            assert.equal(await code(call(server, pageId, kind, name, {}, {identity})), expected, name);
+        }
+        assert.deepEqual(executed, []);
+        assert.ok('value' in await call(server, pageId, kind, name, {}, {identity: rule}));
+        assert.deepEqual(executed, [name.split('.').at(-1)]);
+    }
+});
+
 test('closeAll empties the registry', async () => {
     const server = memoryServer(EmptyPage);
     const {pageId} = await server.openPage('/', {owner: 'one'});
@@ -735,7 +774,7 @@ test('pagesDir is the absolute pages folder', () => {
 });
 
 // Constitution 11.85: a method name is a method of the page or a path of public attributes from the page.
-test('a dotted name reaches a method of an Exposed object read from the page; its marker gives the only auth', async () => {
+test('a dotted name reaches a method of an Exposed object read from the page; its explicit marker rule applies', async () => {
     const reads = [];
     class Orders extends Exposed {
         constructor(prefix) { super(); this.prefix = prefix; this.archive = new Archive(); }

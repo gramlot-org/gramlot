@@ -60,6 +60,8 @@ export class Page extends Exposed {
     application: {storage: unknown} | null;
     /** The storage of the application that serves the page; an error on a host without an application. */
     readonly storage: unknown;
+    /** Default server rule for main and Source/endpoint methods without an explicit rule. */
+    pageAuthTags(): string | null;
     /** The title of the page document. */
     canSaveSiteIcons(): boolean;
     saveSiteIcons(params: {selection:import('../gramlot.js').SiteIcons}): Promise<null>;
