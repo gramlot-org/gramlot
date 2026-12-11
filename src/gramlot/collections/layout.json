@@ -1997,6 +1997,13 @@
                 "show"
               ]
             }
+          },
+          "childParameterPattern": "^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$",
+          "descendantParameters": {
+            "frameTarget": {
+              "dtype": "B",
+              "default": false
+            }
           }
         }
       }
@@ -3161,7 +3168,8 @@
                 "show"
               ]
             }
-          }
+          },
+          "childParameterPattern": "^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$"
         }
       }
     },

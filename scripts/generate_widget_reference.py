@@ -399,12 +399,25 @@ connects these controls to runnable lessons and screenshots.
                              '| Child parameter | Contract |', '| --- | --- |']
                 for parameter, spec in meta['childParameters'].items():
                     contract.append(f'| `{parameter}` | `{cell(json.dumps(spec, sort_keys=True))}` |')
+            if meta.get('childParameterPattern'):
+                contract.append(f'\nThe parent also reads the child attributes whose names match '
+                                f'`{meta["childParameterPattern"]}`.')
+            if meta.get('descendantParameters'):
+                contract += ['\nParameters read by this element from any descendant:',
+                             '| Descendant parameter | Contract |', '| --- | --- |']
+                for parameter, spec in meta['descendantParameters'].items():
+                    contract.append(f'| `{parameter}` | `{cell(json.dumps(spec, sort_keys=True))}` |')
             out.extend(contract)
             brief.append(f'\nChild grammar: `{grammar_expression(element.get("sub_tags"))}`; '
                          f'parent grammar: `{grammar_expression(element.get("parent_tags"))}`.')
             if meta.get('childParameters'):
                 brief.append('\nChild parameters projected by the parent:')
                 brief += compact_table((parameter, spec, ()) for parameter, spec in meta['childParameters'].items())
+            if meta.get('childParameterPattern'):
+                brief.append(f'\nChild parameter pattern: `{meta["childParameterPattern"]}`.')
+            if meta.get('descendantParameters'):
+                brief.append('\nDescendant parameters read by the element:')
+                brief += compact_table((parameter, spec, ()) for parameter, spec in meta['descendantParameters'].items())
     if 'grid' in collections:
         out.extend(structural_reference(dict(docs)['grid']))
         brief.extend(structural_reference(dict(docs)['grid'], compact=True))

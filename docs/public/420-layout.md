@@ -341,6 +341,8 @@ Parameters projected by this parent from its children:
 | `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
 
+The parent also reads the child attributes whose names match `^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$`.
+
 <a id="gc-420-150"></a>
 <a id="gc-420-framepane"></a>
 ### `framePane`
@@ -392,6 +394,13 @@ Parameters projected by this parent from its children:
 | `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
 | `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
+
+The parent also reads the child attributes whose names match `^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$`.
+
+Parameters read by this element from any descendant:
+| Descendant parameter | Contract |
+| --- | --- |
+| `frameTarget` | `{"default": false, "dtype": "B"}` |
 
 <a id="gc-420-175"></a>
 <a id="gc-420-stackcontainer"></a>
