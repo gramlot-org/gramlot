@@ -128,8 +128,9 @@ const prefixed = (prefix, url) => url.startsWith('/') && !url.startsWith('//') ?
  * decodeBody (the request body), call (the request envelope), close (the close message),
  * openPage or registerPage, closeAll and themeFile (the file of a /themes/ URL).
  *
- * A page expires `pageTtl` seconds after its last use: opening it and every call that names it for its
- * owner move the expiry to now plus `pageTtl` (GC-230 §010).
+ * A page expires `pageTtl` seconds after its last use: opening it and the end of every call that names it
+ * for its owner move the expiry to now plus `pageTtl`. A page with a call in progress does not expire
+ * (GC-230 §010).
  *
  * `librarySource` says where the pages take the third-party libraries of the components: `'cdn'` (jsDelivr,
  * at the exact version of the manifest) or `'local'` (the copies served with the collections). With `'cdn'`
@@ -158,6 +159,7 @@ export class GramlotServer {
         Object.assign(this, {runtimeUrl, rpcUrl, closeUrl, rootId, pageTtl, maxPages, cssTheme, librarySource, websocketUrl, uploadUrl, siteIcons});
         this.libraries = libraries;
         this.pages = new Map();
+        this.pageCalls = new Map();
         this.sharedStores = new Map();
         this.uploads = uploadsEnabled ? new UploadRegistry() : null;
         this.collections = this.collectionGraph([...standardCollections, ...collections]);
@@ -420,9 +422,15 @@ export class GramlotServer {
         return performance.now() + this.pageTtl * 1000;
     }
 
+    /** True when the page of `record` has expired at `now`: its expiry is past and no call of the page is in
+     * progress (GC-230 §010). */
+    #pageExpired(pageId, record, now) {
+        return record.expires <= now && !this.pageCalls.has(pageId);
+    }
+
     prune() {
         const now = performance.now();
-        for (const [id, record] of this.pages) if (record.expires <= now) {
+        for (const [id, record] of this.pages) if (this.#pageExpired(id, record, now)) {
             this.closePage(id, {owner:record.owner});
         }
     }
@@ -601,17 +609,33 @@ export class GramlotServer {
     }
 
     /**
-     * Run the fragment or endpoint of a checked request: the value of the response. `name` is `main` with optional middleware,
-     * a method of the page or a path `a.b.c.method` read from the page (`resolveDeclared`) that `nameSyntax`
-     * matches; the `auth` of the method's marker is its only authorization. A call that names a page of its
-     * owner that has not expired renews the page, whatever the outcome of the method; any other call renews
-     * nothing (GC-230 §010).
+     * Run a checked request on a page of its owner that has not expired: the value of the response. While the
+     * call is in progress the page does not expire. The end of the call renews the page, whatever the outcome
+     * of the method; any other call renews nothing (GC-230 §010).
      */
-    async #run({pageId, contentType, name, params}, owner, identity, response) {
+    async #run(request, owner, identity, response) {
         this.prune();
+        const {pageId} = request;
         const record = this.pages.get(pageId);
         if (!record || record.owner !== owner) throw new PageExpired('Unknown, expired or unowned page');
-        record.expires = this.#expiry();
+        this.pageCalls.set(pageId, (this.pageCalls.get(pageId) ?? 0) + 1);
+        try {
+            return await this.#runCall(record, request, owner, identity, response);
+        } finally {
+            const calls = this.pageCalls.get(pageId) - 1;
+            if (calls) this.pageCalls.set(pageId, calls);
+            else this.pageCalls.delete(pageId);
+            const current = this.pages.get(pageId);
+            if (current) current.expires = this.#expiry();
+        }
+    }
+
+    /**
+     * Run the fragment or endpoint of the request on the page of `record`. `name` is `main` with optional
+     * middleware, a method of the page or a path `a.b.c.method` read from the page (`resolveDeclared`) that
+     * `nameSyntax` matches; the `auth` of the method's marker is its only authorization.
+     */
+    async #runCall(record, {pageId, contentType, name, params}, owner, identity, response) {
         const page = this.#pageForCall(pageId, record, owner, identity);
         if (contentType === 'upload') return this.#uploadControl(page, pageId, owner, identity, name, params);
         const source = contentType === 'source';

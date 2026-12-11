@@ -442,12 +442,19 @@ class PageExpiryTests(unittest.IsolatedAsyncioTestCase):
         def closed(self):
             return "closed"
 
+        @endpoint
+        async def waits(self):
+            type(self).started.set()
+            await type(self).release.wait()
+            return "done"
+
     def setUp(self):
         self.now = 5000.0
         clock = mock.patch.object(gramlot_server, "time", SimpleNamespace(monotonic=lambda: self.now))
         clock.start()
         self.addCleanup(clock.stop)
         self.server = MemoryServer(self.UsedPage, page_ttl=self.TTL)
+        self.UsedPage.started, self.UsedPage.release = asyncio.Event(), asyncio.Event()
 
     async def opened(self, owner="one"):
         return (await self.server.open_page("/", owner=owner)).page_id
@@ -509,6 +516,23 @@ class PageExpiryTests(unittest.IsolatedAsyncioTestCase):
         self.now += 2
         self.assertNotIn("error", await call(self.server, first, owner="one"))
         self.assertEqual((await call(self.server, second, owner="one"))["error"]["code"], "page_expired")
+
+    async def test_a_page_with_a_call_in_progress_does_not_expire(self):
+        page_id = await self.opened()
+        running = asyncio.create_task(call(self.server, page_id, "data", "waits", owner="one"))
+        await self.UsedPage.started.wait()
+        self.now += 3 * self.TTL
+        # Opening another page removes the expired pages; the page of the running call stays.
+        await self.opened()
+        self.assertIn(page_id, self.server._pages)
+        self.UsedPage.release.set()
+        self.assertEqual((await running)["value"], "done")
+        # The expiry counts from the end of the call.
+        self.now += self.TTL - 1
+        await self.opened()
+        self.assertIn(page_id, self.server._pages)
+        self.now += 2
+        self.assertEqual((await call(self.server, page_id, owner="one"))["error"]["code"], "page_expired")
 
 
 if __name__ == "__main__":
