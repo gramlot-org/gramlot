@@ -690,11 +690,19 @@ bootstrap module script carries a nonce generated separately from the page ID; t
 adapter puts it in the CSP header. The standalone export uses a hash (section 025).
 
 **Page hold.** The page stays hidden while it starts, so it does not show piece by
-piece. Before step 0, `PageBootstrap` adds a style element and sets the marker
-`data-gramlot-loading="hidden"` on the document element: the body is transparent and
-does not receive the pointer. The body keeps its layout, so a frame that waits for a
-visible box loads during the hold. If the hold lasts more than 300 ms, the marker
-becomes `waiting` and a turning ring shows in the middle of the window. After step 5
+piece. The starting HTML of the server already holds the page in its first frame. It
+sets the marker `data-gramlot-loading="hidden"` on the document element and has the
+style of the hold: the body is transparent and does not receive the pointer. The body
+keeps its layout, so a frame that waits for a visible box loads during the hold. The
+HTML also gives the theme mode (`color-scheme: light dark`) and the background of the
+page theme for the light and the dark mode of the system. So the first frame has the
+theme colour, also in an iframe, and never the white default of the browser. A mode
+that the user forces against the system can change the colour once, when the page shows.
+A page that starts without this HTML gets the marker and the style from `PageBootstrap`,
+before step 0. After 300 ms a turning ring shows in the middle of the window. The CSS
+gives this delay (`animation-delay`), so the ring can show before the JavaScript arrives
+and a fast page never shows it. After the same delay `PageBootstrap` sets the marker to
+`waiting`. After step 5
 the page shows when its calls in flight (`gramlot.rpc.remoteRequests`) stay empty for
 100 ms. The calls that the results of other calls start are part of the wait. A call
 that does not end (a slow call, long polling) holds the page for 2 s at most. Then the
@@ -704,9 +712,11 @@ the start show at once, with no fade. `run()` resolves with the started page bef
 page shows. The 400 ms fade-in and the 100 ms delay come from legacy GenroPy
 (`genro.dostart`).
 
-The module `bootstrap.js` exports the CSS of the hold as `pageLoadingStyle`. A server
-whose policy has a `style-src` without `'unsafe-inline'` adds its hash.
-If the policy blocks it, the page shows without the hold.
+The module `bootstrap.js` exports the CSS of the hold as `pageLoadingStyle`. The server
+gives the CSS of the theme mode and background of a page with `page_background_style(cls)`
+(JavaScript `pageBackgroundStyle(PageClass)`). Each text is constant for a theme. A
+server whose policy refuses inline style elements adds the hashes of the two texts.
+If the policy blocks them, the page shows without the hold.
 
 <a id="gc-090-035"></a>
 

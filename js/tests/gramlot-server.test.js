@@ -11,6 +11,7 @@ import {GramlotServer, Exposed, Page, GramlotBuilder, PageExpired, ServerCapacit
     InvalidRequest, NotAuthenticated, NotAuthorized, NAME_SYNTAX, NameSyntax} from '../src/server/index.js';
 import {GramlotFileServer} from '../src/server/gramlot-file-server.js';
 import {InvalidResourceName} from '../src/server/resources.js';
+import {pageLoadingStyle} from '../src/page-loading.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {SourceBag, sourceBagFromTytx} from '@genrojs/builders';
 
@@ -107,6 +108,29 @@ test('a Source node given as an attribute value becomes a reference at static re
     const html = builder.renderer_html.render(later);
     assert.deepEqual(later.getAttr('target'), {$gramlotRef: panel.getAttr('__ref'), kind: 'node'});
     assert.equal(html.includes('target'), false);
+});
+
+test('#126: the starting HTML holds the page with the theme mode and background', async () => {
+    // The same text as tests/test_gramlot_server.py, byte for byte.
+    class ThemePage extends Page { main() {} }
+    class MemoryServer extends GramlotServer {
+        async resolvePage() { return ThemePage; }
+        async resolveResources() { return {css: [], js: []}; }
+    }
+    const {html} = await new MemoryServer().openPage('/');
+    assert.ok(html.includes('<html data-gramlot-library-source="cdn" data-gramlot-theme-root="/themes/" ' +
+        'data-gramlot-loading="hidden"><head><meta charset="utf-8"/>' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1"/>' +
+        `<style>${pageLoadingStyle}</style>` +
+        '<style>:root[data-gramlot-loading]{color-scheme:light dark;background:#f8f9ff;}' +
+        '@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#0e141c;}}</style>' +
+        '<title>'), html.slice(0, 400));
+    for (const theme of [false, 'gramlot-index']) {
+        ThemePage.css_theme = theme;
+        const {html} = await new MemoryServer().openPage('/');
+        assert.ok(html.includes(`<style>${pageLoadingStyle}</style><title>`));
+        assert.ok(!html.includes('color-scheme'));
+    }
 });
 
 test('page isolation, expiration, capacity and bootstrap escaping', async () => {

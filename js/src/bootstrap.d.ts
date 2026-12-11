@@ -9,8 +9,8 @@ import type {ServerAdapter} from './server-adapter.js';
 
 /**
  * Static trusted CSS of a page held during its start, exported so hosts can authorize its exact CSP hash.
- * The marker `data-gramlot-loading` on the document element is `hidden`, `waiting` (loading indicator) or
- * `revealing` (fade-in); it is removed when the page shows.
+ * The marker `data-gramlot-loading` on the document element is `hidden`, `waiting` or `revealing` (fade-in); the
+ * loading indicator shows in `hidden` and `waiting` after a CSS delay of 300 ms. The marker is removed when the page shows.
  */
 export const pageLoadingStyle: string;
 

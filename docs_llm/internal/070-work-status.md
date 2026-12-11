@@ -6,10 +6,13 @@ Issue #126 (0.6.0) is proposed for review on develop. `PageBootstrap.run()` hide
 the page before the imports and shows it when `gramlot.rpc.remoteRequests` stays
 empty for 100 ms, or after 2 s. A loading indicator shows after 300 ms; the page
 fades in for 400 ms. A failed start shows the page at once. The hold uses opacity, not
-visibility, so frames that wait for a visible box still load. The jsdom tests and the
-browser check `scripts/verify_page_hold_browser.mjs` (Python and JavaScript servers,
-Chromium and WebKit) pass. The marker values and the export `pageLoadingStyle` wait
-for owner confirmation (GC-225).
+visibility, so frames that wait for a visible box still load. On 2026-12-11 the owner
+asked to remove the white first frame. The starting HTML of the server now holds the
+page: marker, style of the hold, `color-scheme: light dark` and the theme background of
+each system mode (GC-230 §010). The indicator delay is a CSS `animation-delay`. The jsdom
+tests and the browser check `scripts/verify_page_hold_browser.mjs` pass: Python and
+JavaScript servers, Chromium and WebKit, light and dark mode, also with a strict policy
+for style elements. The owner confirmed the marker values and the export `pageLoadingStyle`.
 
 ### Hosted Phosphor catalog · 2026-12-10
 

@@ -8,28 +8,18 @@ import {Gramlot} from './gramlot.js';
 import {LogicRegistry} from './binding/logic.js';
 import {ServerAdapter} from './server-adapter.js';
 import {bundledCollections} from './bundled-collections.js';
+import {pageLoadingStyle} from './page-loading.js';
+
+export {pageLoadingStyle};
 
 // The hold of a page during its start (issue #126). Legacy GenroPy fades the page in over 400 ms and fires
-// `gnr.onStart` 100 ms after the build (genro.dostart): the reveal and the quiet time take these values.
+// `gnr.onStart` 100 ms after the build (genro.dostart): the reveal and the quiet time take these values. The
+// indicator delay is also the `animation-delay` of the loading indicator in `pageLoadingStyle`.
 const LOADING_INDICATOR_DELAY = 300;
 const STARTUP_QUIET_TIME = 100;
 const QUIET_CHECK_INTERVAL = 25;
 const STARTUP_HOLD_CAP = 2000;
 const REVEAL_DURATION = 400;
-
-/**
- * Static trusted CSS of a held page, exported so hosts can authorize its exact CSP hash. The marker
- * `data-gramlot-loading` on the document element: `hidden` makes the body transparent and inert to the pointer,
- * `waiting` also shows the loading indicator (a turning ring, as in legacy GenroPy), `revealing` fades the body
- * in. The body keeps its layout and its visibility: a frame that waits for a visible box loads during the hold.
- */
-export const pageLoadingStyle = `
-:root[data-gramlot-loading="hidden"] body,:root[data-gramlot-loading="waiting"] body{opacity:0;pointer-events:none;}
-:root[data-gramlot-loading="revealing"] body{animation:gramlot-loading-reveal .4s ease-out;}
-@keyframes gramlot-loading-reveal{from{opacity:0;}}
-:root[data-gramlot-loading="waiting"]::after{content:'';position:fixed;top:50%;left:50%;box-sizing:border-box;width:2rem;height:2rem;margin:-1rem 0 0 -1rem;border:3px solid var(--gramlot-text-secondary,#888);border-top-color:transparent;border-radius:50%;animation:gramlot-loading-spin .8s linear infinite;}
-@keyframes gramlot-loading-spin{to{transform:rotate(360deg);}}
-`;
 
 /**
  * The browser start of one page (source plan §4.12). The server writes
@@ -39,8 +29,8 @@ export const pageLoadingStyle = `
  * A collection record of the runtime bundle (`bundledCollections`) is not imported; any other collection is
  * imported before the page starts.
  *
- * The page stays hidden while it starts (issue #126): `run` marks the document as loading before the imports,
- * and a loading indicator shows when the hold lasts beyond a short delay. After the start the page shows when
+ * The page stays hidden while it starts (issue #126): the starting HTML of the server marks the document as loading,
+ * else `run` does it before the imports, and a loading indicator shows when the hold lasts beyond a short delay. After the start the page shows when
  * its calls in flight (`gramlot.rpc.remoteRequests`) stay empty for a quiet time, or after a cap, so a slow
  * or long-polling call never keeps it hidden. A failed start, a dispose or a close shows the page at once.
  */
@@ -181,12 +171,19 @@ export class PageBootstrap {
         return new module.default();
     }
 
-    /** Hide the page: the style of the hold and the marker `data-gramlot-loading` `hidden`, `waiting` after a delay. */
+    /**
+     * Hide the page: the style of the hold and the marker `data-gramlot-loading` `hidden`, `waiting` after a delay.
+     * The starting HTML of a server already carries them; the hold then takes the style element of that HTML.
+     */
     #holdPage() {
         const {document} = this, window = document.defaultView, root = document.documentElement;
-        this.#loadingStyle = document.createElement('style');
-        this.#loadingStyle.textContent = pageLoadingStyle;
-        document.head.append(this.#loadingStyle);
+        this.#loadingStyle = [...document.head.children]
+            .find(element => element.localName === 'style' && element.textContent === pageLoadingStyle);
+        if (!this.#loadingStyle) {
+            this.#loadingStyle = document.createElement('style');
+            this.#loadingStyle.textContent = pageLoadingStyle;
+            document.head.append(this.#loadingStyle);
+        }
         root.setAttribute('data-gramlot-loading', 'hidden');
         const indicator = window.setTimeout(() => root.setAttribute('data-gramlot-loading', 'waiting'), LOADING_INDICATOR_DELAY);
         this.#waitReleases.push(() => window.clearTimeout(indicator));

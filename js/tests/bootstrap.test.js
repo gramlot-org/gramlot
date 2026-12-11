@@ -589,6 +589,24 @@ test('#126: the page stays hidden while it starts and shows after its calls stay
     window.close();
 });
 
+test('#126: the hold takes the style of the starting HTML of a server, and the theme background ends with it', async () => {
+    const {html} = await new GramlotFileServer(LOGIC).openPage('/calcolo');
+    const {window} = browser(html, 'https://example.org/');
+    const document = window.document;
+    assert.equal(document.documentElement.getAttribute('data-gramlot-loading'), 'hidden', 'held from the first frame');
+    const [background] = [...document.head.children].filter(element => element.localName === 'style' && element.textContent.includes('color-scheme'));
+    assert.equal(holdStyle(document).length, 1);
+    const app = await withFetch(emptyWire(), () => new PageBootstrap({config: CONFIG, resources: {css: [], js: []}, document}).run());
+    assert.equal(holdStyle(document).length, 1, 'no second style of the hold');
+    await pause(600);
+    assert.equal(document.documentElement.hasAttribute('data-gramlot-loading'), false);
+    assert.equal(holdStyle(document).length, 0);
+    // The style of the theme background applies only with the marker: it stays, without effect.
+    assert.match(background.textContent, /^:root\[data-gramlot-loading\]\{color-scheme:light dark;background:#f8f9ff;\}/);
+    app.dispose();
+    window.close();
+});
+
 test('#126: a fast page shows no loading indicator', async () => {
     const {window} = browser(EMPTY_PAGE, 'https://example.org/');
     const markers = loadingMarkers(window);

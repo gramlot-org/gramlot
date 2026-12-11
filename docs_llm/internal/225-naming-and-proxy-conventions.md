@@ -3779,7 +3779,15 @@ markers (`data-gramlot-touch`, `data-gramlot-library-source`). Its values name t
 states: `hidden`, `waiting` (the loading indicator, after the legacy class `waiting`)
 and `revealing` (the fade-in). The export `pageLoadingStyle` of `js/src/bootstrap.js`
 follows `mobileEnvironmentStyle`: static CSS, exported for its CSP hash. The keyframes
-are `gramlot-loading-spin` and `gramlot-loading-reveal`. The private methods
+are `gramlot-loading-spin`, `gramlot-loading-appear` and `gramlot-loading-reveal`. The private methods
 `#holdPage`, `#watchStartupCalls`, `#revealPage` and `#showPage` and the module constants are
-internal. No proxy and no public method are added. Chosen in implementation; the
-marker values and the export wait for owner confirmation.
+internal. No proxy is added. The owner confirmed the marker values and the export on 2026-12-11.
+
+The starting HTML of the server holds the page from its first frame (owner, 2026-12-11).
+The module `js/src/page-loading.js` holds `pageLoadingStyle` and the build function
+`themeBackgroundStyle(light, dark)`. Its Python counterpart is `gramlot.server.page_loading`
+(`PAGE_LOADING_STYLE`, `THEME_BACKGROUND_STYLES`), loaded from the generated
+`page_loading_styles.json`. The generated JavaScript module is `js/src/server/theme-backgrounds.js`
+(`themeBackgroundStyles`). The server method `page_background_style(cls)` /
+`pageBackgroundStyle(PageClass)` follows `theme_css`/`themeCss`. These names were chosen in
+implementation.
