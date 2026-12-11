@@ -10,8 +10,8 @@ def _parents(raw: str | None) -> list[str]:
     return [part.strip() for part in (raw or "").split(",") if part.strip()]
 
 
-def compose_grammar(builder_class: Any, current: Any, document: Any) -> Any:
-    """Compose one v1.1 grammar collection over ``current`` and compile it over the class grammar.
+def compose_grammar(builder_class: Any, current: Any, document: Any, base: Any = None) -> Any:
+    """Compose one v1.1 grammar collection over ``current`` and compile it over ``base``, by default the class grammar.
 
     Return the schema, its tag names and the composed collection; assign nothing.
     Each declaration of the collections replaces the class declaration of the same name whole.
@@ -20,7 +20,7 @@ def compose_grammar(builder_class: Any, current: Any, document: Any) -> Any:
     doc = collection.to_document()
     parsed_abs, parsed_elements = _declarations(doc)
 
-    schema = builder_class._class_schema.deepcopy()
+    schema = (builder_class._class_schema if base is None else base).deepcopy()
     # The copy carries the class ``_get_schema_info`` cache; a declaration below may replace an abstract.
     for node in schema:
         node.attr.pop("_cached_info", None)
@@ -70,8 +70,10 @@ def compose_grammar(builder_class: Any, current: Any, document: Any) -> Any:
 def load_grammar(builder: Any, document: Any) -> Any:
     """Validate and atomically merge one v1.1 grammar collection over the grammar of the builder instance.
 
-    The instance collections compose among themselves and over the collection of the class.
+    The instance collections compose among themselves and over the collection of the class. They compile over
+    the base schema of the instance: the page schema that the server assigned, or else the class grammar.
     """
     current = builder._collection or type(builder)._class_collection
-    builder._schema, builder._schema_tag_names, builder._collection = compose_grammar(type(builder), current, document)
+    builder._schema, builder._schema_tag_names, builder._collection = compose_grammar(
+        type(builder), current, document, builder._base_schema)
     return builder

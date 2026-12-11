@@ -262,6 +262,7 @@ class GramlotBuilder(HtmlBuilder):
         super().__init__(name)
         self._binding_runtime = None
         self._collection = None
+        self._base_schema = None
         self._auth = auth
         self._page = page
         self._name_syntax = name_syntax

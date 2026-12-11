@@ -363,6 +363,7 @@ class GramlotServer:
         builder = builder_class(*args, **kwargs)
         if collections:
             builder._schema, builder._schema_tag_names = self._page_schema(builder_class, collections)
+            builder._base_schema = builder._schema
         return builder
 
     def _store_source_builder(self, cls):
