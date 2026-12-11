@@ -302,7 +302,11 @@ class GramlotServer:
         key = (builder_class, collections)
         prepared = self._prepared_builders.get(key)
         if prepared is None:
-            prepared = type(builder_class.__name__, (builder_class,), {"__module__": builder_class.__module__})
+            # ``_decorated_elements = False``: the subclass starts from the schema of ``builder_class``.
+            # Otherwise ``__init_subclass__`` adds again the decorated methods of the mixins, without the
+            # ``_meta`` that the ``_grammar_documents`` of ``builder_class`` give them (``button``, ``menu``).
+            prepared = type(builder_class.__name__, (builder_class,),
+                            {"__module__": builder_class.__module__, "_decorated_elements": False})
             for collection in collections:
                 prepared.define_grammar(self._collection_document(collection))
             _strip_prepared_schema(prepared._class_schema)
