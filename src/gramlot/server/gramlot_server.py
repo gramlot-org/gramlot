@@ -128,8 +128,9 @@ class GramlotServer:
     ``decode_body`` (the request body), ``call`` (the request envelope), ``close`` (the close
     message), ``open_page``, ``close_all`` and ``theme_file`` (the file of a ``/themes/`` URL).
 
-    A page expires ``page_ttl`` seconds after its last use: opening it and every call that names
-    it for its owner move the expiry to now plus ``page_ttl`` (GC-230 §010).
+    A page expires ``page_ttl`` seconds after its last use: opening it and the end of every call that
+    names it for its owner move the expiry to now plus ``page_ttl``. A page with a call in progress
+    does not expire (GC-230 §010).
 
     ``library_source`` says where the pages take the third-party libraries of the components:
     ``"cdn"`` (jsDelivr, at the exact version of the manifest) or ``"local"`` (the copies served with the
@@ -166,6 +167,7 @@ class GramlotServer:
         self.close_url, self.root_id = close_url, root_id
         self.page_ttl, self.max_pages = ttl, max_pages
         self._pages = {}
+        self._page_calls = {}
         self._page_stores = {}
         self._shared_stores = {}
         from threading import RLock
@@ -332,7 +334,7 @@ class GramlotServer:
             raise PageExpired("Unknown, expired or unowned page")
         with self._page_registry_lock:
             record = self._pages.get(target)
-            if record is None or record[2] != owner or record[0] <= time.monotonic():
+            if record is None or record[2] != owner or self._page_expired(target, record, time.monotonic()):
                 raise PageExpired("Unknown, expired or unowned page")
             self._pages[target] = (self._expiry(), *record[1:])
             store = self._page_stores.get(target)
@@ -528,10 +530,15 @@ class GramlotServer:
         """The expiry of a page used now: ``page_ttl`` seconds from now."""
         return time.monotonic() + self.page_ttl
 
+    def _page_expired(self, page_id, record, now):
+        """True when the page of ``record`` has expired at ``now``: its expiry is past and no call
+        of the page is in progress (GC-230 §010)."""
+        return record[0] <= now and page_id not in self._page_calls
+
     def _prune(self):
         now = time.monotonic()
         for page_id, record in list(self._pages.items()):
-            if record[0] <= now:
+            if self._page_expired(page_id, record, now):
                 self.close_page(page_id, owner=record[2])
 
     async def page_manifest(self, *, prefix=""):
@@ -794,16 +801,32 @@ class GramlotServer:
         return wrapped
 
     async def _run(self, request, owner, identity, response):
-        """Run the fragment or endpoint of a checked request: the value of the response. ``name`` is
-        ``main`` with optional middleware, a method of the page or a path ``a.b.c.method`` read from the page
-        (``resolve_declared``) that ``name_syntax`` matches; the ``auth`` of the method's marker is
-        its only authorization. A call that names a page of its owner that has not expired renews the
-        page, whatever the outcome of the method; any other call renews nothing (GC-230 §010)."""
+        """Run a checked request on a page of its owner that has not expired: the value of the response.
+        While the call is in progress the page does not expire. The end of the call renews the page,
+        whatever the outcome of the method; any other call renews nothing (GC-230 §010)."""
         self._prune()
-        record = self._pages.get(request["pageId"])
+        page_id = request["pageId"]
+        record = self._pages.get(page_id)
         if record is None or record[2] != owner:
             raise PageExpired("Unknown, expired or unowned page")
-        self._pages[request["pageId"]] = (self._expiry(), *record[1:])
+        with self._page_registry_lock:
+            self._page_calls[page_id] = self._page_calls.get(page_id, 0) + 1
+        try:
+            return await self._run_call(record, request, owner, identity, response)
+        finally:
+            with self._page_registry_lock:
+                calls = self._page_calls.pop(page_id) - 1
+                if calls:
+                    self._page_calls[page_id] = calls
+                current = self._pages.get(page_id)
+                if current is not None:
+                    self._pages[page_id] = (self._expiry(), *current[1:])
+
+    async def _run_call(self, record, request, owner, identity, response):
+        """Run the fragment or endpoint of the request on the page of ``record``. ``name`` is
+        ``main`` with optional middleware, a method of the page or a path ``a.b.c.method`` read from the page
+        (``resolve_declared``) that ``name_syntax`` matches; the ``auth`` of the method's marker is
+        its only authorization."""
         page = self.page_for_call(record[1], page_id=request["pageId"], owner=owner, identity=identity)
         name, params = request["name"], request["params"]
         if request["contentType"] == "upload":

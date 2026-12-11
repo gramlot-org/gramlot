@@ -571,9 +571,13 @@ client/server contract in 0.2.14).
   registry. `registerPage` exists only in JS: only the
   serverless Worker uses it.
   The run of a request and its parsing are private in both languages: `_run`/`#run`,
-  `_parse_request`/`parseRequest` (a module function not exported). The expiry of a
-  page used now (opening and each accepted call, GC-230 §010) is `_expiry`/`#expiry`,
-  private as the run, so there is one place that adds `page_ttl`/`pageTtl` to the clock.
+  `_run_call`/`#runCall`, `_parse_request`/`parseRequest` (a module function not
+  exported). `_run`/`#run` counts the calls in progress of the page
+  (`_page_calls`/`pageCalls`) and `_run_call`/`#runCall` runs the method. The expiry of a
+  page used now (opening and the end of each accepted call, GC-230 §010) is
+  `_expiry`/`#expiry`, private as the run, so there is one place that adds
+  `page_ttl`/`pageTtl` to the clock. `_page_expired`/`#pageExpired` is the one test of
+  an expired page: past expiry and no call in progress.
 - `Page.registerSource` replaces the free function `source` in JS; Python keeps
   `@source`. Endpoints are declared with `@endpoint` (Python) and
   `Page.registerEndpoint` (JS), both with an optional `auth` rule.

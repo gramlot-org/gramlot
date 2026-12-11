@@ -48,10 +48,11 @@ position. `serverAdapter` = URL of a module whose default export is the page's `
 it the runtime's HTTP `ServerAdapter`. `<path>/index.html` → `<path>/`. Missing page `PageNotFound`, full
 registry `ServerCapacity`. Calls of another owner, unknown or expired pages → `page_expired`; page IDs are not
 login. Close by the close message or `close_all()`/`closeAll()` on shutdown. A page expires `page_ttl`
-(`pageTtl`, default 1800 s) after its last use: opening sets the expiry to now + `page_ttl`, and every call that
-names a non-expired page of its owner moves it to now + `page_ttl` again, whatever the outcome of the method.
+(`pageTtl`, default 1800 s) after its last use: opening sets the expiry to now + `page_ttl`; a page with a call in
+progress does not expire; the end of every call that names a non-expired page of its owner moves the expiry to
+now + `page_ttl` again, whatever the outcome of the method.
 Calls of another owner, of unknown or expired pages, undecodable requests and the close message renew nothing;
-a page no call names for `page_ttl` is removed (next call → `page_expired`). `GramlotServer.call` renews; the
+a page with no call in progress and no call end for `page_ttl` is removed (next call → `page_expired`). `GramlotServer.call` renews; the
 adapter does nothing. A new `Page` per call; no state between calls unless a capability (§040).
 
 Prepared collection resources are inventoried at host startup. Python pages select
