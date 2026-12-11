@@ -25,6 +25,7 @@ from ..page.page_store import PageStore
 from ..page.name_syntax import NAME_SYNTAX
 from .assets import gramlot_dev
 from .files import LIBRARIES, THEMES, file_below
+from .page_loading import PAGE_LOADING_STYLE, THEME_BACKGROUND_STYLES
 from .resources import SEGMENT, InvalidResourceName, load_order
 from .upload import _UploadRegistry, _invoke
 from .terminal import TerminalSession
@@ -592,6 +593,14 @@ class GramlotServer:
             raise InvalidResourceName(f"Page.css_theme must be None, False or a theme name, not {theme!r}")
         return [f"/themes/{theme}/theme.css"]
 
+    def page_background_style(self, cls):
+        """The CSS of the theme mode and the theme background of the starting HTML of the page class ``cls``
+        (issue #126), or ``None`` when the page has no theme or its theme declares no background. The text is
+        static for each theme: a host with a strict ``style-src`` adds its hash, with the hash of
+        ``PAGE_LOADING_STYLE``."""
+        theme = self.css_theme if cls.css_theme is None else cls.css_theme
+        return None if theme is False else THEME_BACKGROUND_STYLES.get(theme)
+
     def theme_file(self, path):
         """The file of the URL path ``path`` (``/themes/<path>``, mount prefix removed,
         percent-decoded) when its real path is a file inside the themes folder of the core
@@ -704,11 +713,18 @@ class GramlotServer:
                                  if self.server_adapter is not None else {})}})
             runtime = _script_json(_prefixed(prefix, self.runtime_url))
             document = GramlotBuilder()
+            # The page is held from the first frame (issue #126): the marker, the style of the hold and the theme
+            # mode and background; PageBootstrap releases the hold.
             root = document.source.html(**{"data-gramlot-library-source": self.library_source,
-                                           "data-gramlot-theme-root": _prefixed(prefix, "/themes/")})
+                                           "data-gramlot-theme-root": _prefixed(prefix, "/themes/"),
+                                           "data-gramlot-loading": "hidden"})
             head = root.head()
             head.meta(charset="utf-8")
             head.meta(name="viewport", content="width=device-width,initial-scale=1")
+            head.style(PAGE_LOADING_STYLE)
+            background_style = self.page_background_style(cls)
+            if background_style is not None:
+                head.style(background_style)
             head.title(cls.title)
             if path.strip("/") in ("", "index") and cls.installable is True:
                 head.link(rel="manifest", href=prefix + "/app.webmanifest")

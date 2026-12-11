@@ -18,6 +18,8 @@ import {ChatPageStore} from './chat.js';
 import {UploadRegistry, UploadTarget} from './upload.js';
 import {InvalidResourceName, SEGMENT, loadOrder} from './resources.js';
 import {libraries} from '../libraries.js';
+import {pageLoadingStyle} from '../page-loading.js';
+import {themeBackgroundStyles} from './theme-backgrounds.js';
 
 export class PageExpired extends Error { name = 'PageExpired'; }
 export class PageNotFound extends Error { name = 'PageNotFound'; }
@@ -460,6 +462,14 @@ export class GramlotServer {
         return [`/themes/${theme}/theme.css`];
     }
 
+    /** The CSS of the theme mode and the theme background of the starting HTML of the page class (issue #126), or
+     * null when the page has no theme or its theme declares no background. The text is static for each theme:
+     * a host with a strict `style-src` adds its hash, with the hash of `pageLoadingStyle`. */
+    pageBackgroundStyle(PageClass) {
+        const theme = PageClass.css_theme ?? this.cssTheme;
+        return theme === false ? null : themeBackgroundStyles[theme] ?? null;
+    }
+
     /** The file of the URL path `path` (`/themes/<path>`, mount prefix removed, percent-decoded) when
      * its real path is a file inside the themes folder of the installed core (the `themes` folder of
      * the npm package), else null (GC-230 §145). The adapter adds the HTTP part (methods, media types,
@@ -541,11 +551,16 @@ export class GramlotServer {
                     ...(resources.serverAdapter ? {serverAdapter: prefixed(prefix, resources.serverAdapter)} : {})},
             });
             const document = new GramlotBuilder();
+            // The page is held from the first frame (issue #126): the marker, the style of the hold and the theme
+            // mode and background; PageBootstrap releases the hold.
             const root = document.root.html({'data-gramlot-library-source': this.librarySource,
-                'data-gramlot-theme-root': prefixed(prefix, '/themes/')});
+                'data-gramlot-theme-root': prefixed(prefix, '/themes/'), 'data-gramlot-loading': 'hidden'});
             const head = root.head();
             head.meta({charset: 'utf-8'});
             head.meta({name: 'viewport', content: 'width=device-width,initial-scale=1'});
+            head.style(pageLoadingStyle);
+            const backgroundStyle = this.pageBackgroundStyle(this.pages.get(pageId).PageClass);
+            if (backgroundStyle !== null) head.style(backgroundStyle);
             head.title(title);
             if (['', 'index', 'index.html'].includes(path.replace(/^\/+|\/+$/g, '')) && this.pages.get(pageId).PageClass.installable === true) {
                 head.link({rel: 'manifest', href: prefix + '/app.webmanifest'});

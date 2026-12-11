@@ -3817,3 +3817,24 @@ data_settings_controls marker isolates the preference editors. The :widgets pref
 uses normal field defaults. indexResetWidgets restores only this section.
 
 The hosted icon settings follow the file-server option convention with `site_icon_directory` / `siteIconDirectory`. The catalog calls the Page endpoints `canSaveSiteIcons`, `saveSiteIcons` and `saveThemeIconPreset`. The bootstrap carries the per-theme dictionary as `siteIconPresets`.
+
+### Page hold of PageBootstrap — 2026-12-11
+
+Issue #126 keeps a page hidden until its startup calls settle. The DOM marker
+`data-gramlot-loading` on the document element follows the `data-gramlot-<name>`
+markers (`data-gramlot-touch`, `data-gramlot-library-source`). Its values name the
+states: `hidden`, `waiting` (the loading indicator, after the legacy class `waiting`)
+and `revealing` (the fade-in). The export `pageLoadingStyle` of `js/src/bootstrap.js`
+follows `mobileEnvironmentStyle`: static CSS, exported for its CSP hash. The keyframes
+are `gramlot-loading-spin`, `gramlot-loading-appear` and `gramlot-loading-reveal`. The private methods
+`#holdPage`, `#watchStartupCalls`, `#revealPage` and `#showPage` and the module constants are
+internal. No proxy is added. The owner confirmed the marker values and the export on 2026-12-11.
+
+The starting HTML of the server holds the page from its first frame (owner, 2026-12-11).
+The module `js/src/page-loading.js` holds `pageLoadingStyle` and the build function
+`themeBackgroundStyle(light, dark)`. Its Python counterpart is `gramlot.server.page_loading`
+(`PAGE_LOADING_STYLE`, `THEME_BACKGROUND_STYLES`), loaded from the generated
+`page_loading_styles.json`. The generated JavaScript module is `js/src/server/theme-backgrounds.js`
+(`themeBackgroundStyles`). The server method `page_background_style(cls)` /
+`pageBackgroundStyle(PageClass)` follows `theme_css`/`themeCss`. These names were chosen in
+implementation.

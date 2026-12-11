@@ -177,6 +177,8 @@ export class GramlotServer {
     contentSecurityPolicy(policy: string, nonce: string): string;
     /** The CSS URL of the theme of a page class, in an array, or an empty array. */
     themeCss(PageClass: typeof Page): string[];
+    /** The CSS of the theme mode and the theme background of the starting HTML of a page class, or null. Static for each theme. */
+    pageBackgroundStyle(PageClass: typeof Page): string | null;
     /** The file of a `/themes/<path>` URL path whose real path is a file of the core themes, or null. Node.js and Bun only. */
     themeFile(path: string): Promise<string | null>;
     /** Register a page independently of its HTTP or Worker transport; `<path>/index.html` registers `<path>/`. */
