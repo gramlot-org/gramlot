@@ -8,6 +8,18 @@ import {Gramlot} from './gramlot.js';
 import {LogicRegistry} from './binding/logic.js';
 import {ServerAdapter} from './server-adapter.js';
 import {bundledCollections} from './bundled-collections.js';
+import {pageLoadingStyle} from './page-loading.js';
+
+export {pageLoadingStyle};
+
+// The hold of a page during its start (issue #126). Legacy GenroPy fades the page in over 400 ms and fires
+// `gnr.onStart` 100 ms after the build (genro.dostart): the reveal and the quiet time take these values. The
+// indicator delay is also the `animation-delay` of the loading indicator in `pageLoadingStyle`.
+const LOADING_INDICATOR_DELAY = 300;
+const STARTUP_QUIET_TIME = 100;
+const QUIET_CHECK_INTERVAL = 25;
+const STARTUP_HOLD_CAP = 2000;
+const REVEAL_DURATION = 400;
 
 /**
  * The browser start of one page (source plan §4.12). The server writes
@@ -16,8 +28,19 @@ import {bundledCollections} from './bundled-collections.js';
  * with the mount prefix, with `collections` and `serverAdapter` when the server has them.
  * A collection record of the runtime bundle (`bundledCollections`) is not imported; any other collection is
  * imported before the page starts.
+ *
+ * The page stays hidden while it starts (issue #126): the starting HTML of the server marks the document as loading,
+ * else `run` does it before the imports, and a loading indicator shows when the hold lasts beyond a short delay. After the start the page shows when
+ * its calls in flight (`gramlot.rpc.remoteRequests`) stay empty for a quiet time, or after a cap, so a slow
+ * or long-polling call never keeps it hidden. A failed start, a dispose or a close shows the page at once.
  */
 export class PageBootstrap {
+    // The style element of the hold; the functions that release the timers of the wait (indicator, quiet check,
+    // cap), released at the reveal; the functions that release the dispose listener and the fade, released at the show.
+    #loadingStyle = null;
+    #waitReleases = [];
+    #holdReleases = [];
+
     constructor({config, resources, document = globalThis.document}) {
         this.config = config;
         this.resources = resources;
@@ -34,12 +57,19 @@ export class PageBootstrap {
      * Resolves with the app, or with null when the page closed before the start. A failed import or check
      * rejects naming the resource; the CSS links stay, `window.gramlot` is removed and the server page is
      * closed. A failed import of the server adapter rejects before any of this and leaves the server page to
-     * its TTL.
+     * its TTL. The page shows after the start when its calls settle, at once when the start fails or the page
+     * closes; `run` resolves before that, with the started app.
      */
     async run() {
         const {config, resources, document} = this;
         const window = document.defaultView;
-        if (resources.serverAdapter !== undefined) this.serverAdapter = await this.loadServerAdapter(resources.serverAdapter);
+        this.#holdPage();
+        try {
+            if (resources.serverAdapter !== undefined) this.serverAdapter = await this.loadServerAdapter(resources.serverAdapter);
+        } catch(error) {
+            this.#showPage();
+            throw error;
+        }
         let closed = false, resolveClosed, app;
         const styleCleanup = [];
         const closing = new Promise(resolve => { resolveClosed = resolve; });
@@ -88,7 +118,7 @@ export class PageBootstrap {
                 return module.default;
             });
             const result = await Promise.race([Promise.all([Promise.all(styles), Promise.all(collectionImports)]), closing]);
-            if (closed) return null;
+            if (closed) { this.#showPage(); return null; }
             const [,collections] = result;
             // Verify the complete graph before activating any component or command.
             for (const collection of collections) collection.register(window);
@@ -99,12 +129,14 @@ export class PageBootstrap {
             window.gramlot = app;
             const disposed = new Promise(resolve => { app.abort.signal.addEventListener('abort', () => resolve(null)); });
             const entries = await Promise.race([this.importFiles(resources.js), disposed]);
-            if (app.state === 'disposed') { delete window.gramlot; return null; }
+            if (app.state === 'disposed') { delete window.gramlot; this.#showPage(); return null; }
             LogicRegistry.check(entries);
             for (const {logicClass,group,resource} of entries) app.src.logicRegistry.register(logicClass,{group,resource});
             await app.start();
+            this.#watchStartupCalls(app);
             return app;
         } catch(error) {
+            this.#showPage();
             if (app) { app.dispose(); if (window.gramlot === app) delete window.gramlot; }
             else if (!closed) this.closePage();
             throw error;
@@ -137,6 +169,64 @@ export class PageBootstrap {
         try { module = await import(new URL(url, this.document.baseURI).href); }
         catch (error) { throw new Error(`${url}: server adapter import failed: ${error.message}`, {cause: error}); }
         return new module.default();
+    }
+
+    /**
+     * Hide the page: the style of the hold and the marker `data-gramlot-loading` `hidden`, `waiting` after a delay.
+     * The starting HTML of a server already carries them; the hold then takes the style element of that HTML.
+     */
+    #holdPage() {
+        const {document} = this, window = document.defaultView, root = document.documentElement;
+        this.#loadingStyle = [...document.head.children]
+            .find(element => element.localName === 'style' && element.textContent === pageLoadingStyle);
+        if (!this.#loadingStyle) {
+            this.#loadingStyle = document.createElement('style');
+            this.#loadingStyle.textContent = pageLoadingStyle;
+            document.head.append(this.#loadingStyle);
+        }
+        root.setAttribute('data-gramlot-loading', 'hidden');
+        const indicator = window.setTimeout(() => root.setAttribute('data-gramlot-loading', 'waiting'), LOADING_INDICATOR_DELAY);
+        this.#waitReleases.push(() => window.clearTimeout(indicator));
+    }
+
+    /**
+     * Show the page when the calls in flight of `app` stay empty for `STARTUP_QUIET_TIME`, after
+     * `STARTUP_HOLD_CAP`, or when `app` is disposed, whichever comes first.
+     */
+    #watchStartupCalls(app) {
+        const window = this.document.defaultView, signal = app.abort.signal;
+        let quietChecks = 0;
+        const check = window.setInterval(() => {
+            quietChecks = app.rpc.remoteRequests.size === 0 ? quietChecks + 1 : 0;
+            if (quietChecks * QUIET_CHECK_INTERVAL >= STARTUP_QUIET_TIME) this.#revealPage();
+        }, QUIET_CHECK_INTERVAL);
+        const cap = window.setTimeout(() => this.#revealPage(), STARTUP_HOLD_CAP);
+        const disposed = () => this.#showPage();
+        signal.addEventListener('abort', disposed, {once: true});
+        this.#waitReleases.push(() => window.clearInterval(check), () => window.clearTimeout(cap));
+        this.#holdReleases.push(() => signal.removeEventListener('abort', disposed));
+    }
+
+    /**
+     * Show the page after its start: release the timers of the wait and fade the body in with the marker
+     * `revealing`; at the end of the fade show the page.
+     */
+    #revealPage() {
+        const {document} = this, window = document.defaultView;
+        for (const release of this.#waitReleases.splice(0)) release();
+        document.documentElement.setAttribute('data-gramlot-loading', 'revealing');
+        const fade = window.setTimeout(() => this.#showPage(), REVEAL_DURATION);
+        this.#holdReleases.push(() => window.clearTimeout(fade));
+    }
+
+    /**
+     * Show the page at once: at the end of the fade, or with no fade for a failed start, a page disposed or
+     * closed. Release the timers and listeners of the hold, remove its marker and its style.
+     */
+    #showPage() {
+        for (const release of [...this.#waitReleases.splice(0), ...this.#holdReleases.splice(0)]) release();
+        this.document.documentElement.removeAttribute('data-gramlot-loading');
+        this.#loadingStyle.remove();
     }
 
     /** The close request of a page that never got its Gramlot instance: through a transport of the server adapter,

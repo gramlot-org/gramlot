@@ -65,6 +65,23 @@ class CallTests(unittest.TestCase):
         self.assertNotIn("mainUrl", opened.html)
         self.assertNotIn("sourceUrl", opened.html)
 
+    def test_starting_html_holds_the_page_with_the_theme_mode_and_background(self):
+        # Issue #126: the same text as js/tests/gramlot-server.test.js, byte for byte.
+        from gramlot.server.page_loading import PAGE_LOADING_STYLE
+        opened = asyncio.run(GramlotFileServer(PAGES).open_page("/"))
+        self.assertIn('<html data-gramlot-library-source="cdn" data-gramlot-theme-root="/themes/" '
+                      'data-gramlot-loading="hidden"><head><meta charset="utf-8"/>'
+                      '<meta name="viewport" content="width=device-width,initial-scale=1"/>'
+                      f'<style>{PAGE_LOADING_STYLE}</style>'
+                      '<style>:root[data-gramlot-loading]{color-scheme:light dark;background:#f8f9ff;}'
+                      '@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#0e141c;}}</style>'
+                      '<title>', opened.html)
+        for theme in (False, "gramlot-index"):
+            page_class = type("ThemePage", (Page,), {"css_theme": theme, "main": lambda self, root: None})
+            html = asyncio.run(memory_server(page_class).open_page("/")).html
+            self.assertIn(f'<style>{PAGE_LOADING_STYLE}</style><title>', html)
+            self.assertNotIn("color-scheme", html)
+
     def test_root_builder_holds_the_current_page_at_every_level(self):
         builds = []
 

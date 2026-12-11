@@ -1731,10 +1731,12 @@ startup registry can contain all installed page collections without activating
 all of them in every browser page. Server-wide collections are additive defaults;
 do not put the whole gallery catalogue there.
 
-The servers retain verified grammar documents and prepared schemas per
-builder class and ordered collection composition. Each request gets its own
-mutable schema and fresh Source; Data, authentication and authorization are never
-cached by this mechanism. The resource host retains the verified artifact bytes
+The servers retain verified grammar documents and one prepared builder class per
+builder class and ordered collection composition. Its class schema is the prepared
+grammar. Each request builds with an instance of it, reads that schema without a
+copy and gets a fresh Source. A builder that changes its own grammar copies the
+class schema first. Data, authentication and authorization are never cached by
+this mechanism. The resource host retains the verified artifact bytes
 for the lifetime of its process. Restart after changing a collection build.
 
 Successful GET/HEAD responses for fingerprinted collection assets use

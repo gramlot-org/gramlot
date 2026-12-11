@@ -1532,10 +1532,10 @@ Automatic Data companion — 2026-10-24. Owner confirms the additive foo_data.ty
 Mela appearance — owner-confirmed name, 2026-10-24: “tema Mela per desktop e mobile, chiaro e scuro”. Display name Mela maps to lowercase appearance key `mela` and `themes/mela/theme.css`, following mimi/joanna. Reuse existing semantic tokens; no new component parameter, theme protocol field or DOM marker.
 
 
-Page-loading performance — 2026-10-24. Reuse Page.gramlots and existing collection identities. Internal Python _collection_documents, _prepared_grammars and _load_collections follow underscore-prefixed server state/method conventions; cached schemas are copied into request-local builders. Resource _content names process-fixed verified bytes. No new author-facing API.
+Page-loading performance — 2026-10-24. Reuse Page.gramlots and existing collection identities. Internal Python _collection_documents, _prepared_builders and _prepared_builder follow underscore-prefixed server state/method conventions; since 2026-12-11 (#277) the prepared schema is the class schema of a prepared builder class, read by each request without a copy. Resource _content names process-fixed verified bytes. No new author-facing API.
 
 
-JavaScript loading performance — 2026-10-24. Page.gramlots retains the Python declaration name; pageCollections, iterPageClasses and loadCollections are the camelCase server counterparts of the Python hooks. preparedGrammars names the server-local compilation cache. Gallery-generated descriptor.js contains the existing prepared metadata shape without importing widget implementations. These files sit outside the verified artifact inventory; runtime artifact bytes remain unchanged.
+JavaScript loading performance — 2026-10-24. Page.gramlots retains the Python declaration name; pageCollections, iterPageClasses and preparedBuilder are the camelCase server counterparts of the Python hooks. preparedBuilders names the server-local cache of prepared builder classes. Gallery-generated descriptor.js contains the existing prepared metadata shape without importing widget implementations. These files sit outside the verified artifact inventory; runtime artifact bytes remain unchanged.
 
 `clonePreparedSchema` copies resolved grammar metadata for the server cache, retaining compiled validators and cloning cardinality Maps and parent Sets.
 
@@ -3770,3 +3770,24 @@ data_settings_controls marker isolates the preference editors. The :widgets pref
 uses normal field defaults. indexResetWidgets restores only this section.
 
 The hosted icon settings follow the file-server option convention with `site_icon_directory` / `siteIconDirectory`. The catalog calls the Page endpoints `canSaveSiteIcons`, `saveSiteIcons` and `saveThemeIconPreset`. The bootstrap carries the per-theme dictionary as `siteIconPresets`.
+
+### Page hold of PageBootstrap — 2026-12-11
+
+Issue #126 keeps a page hidden until its startup calls settle. The DOM marker
+`data-gramlot-loading` on the document element follows the `data-gramlot-<name>`
+markers (`data-gramlot-touch`, `data-gramlot-library-source`). Its values name the
+states: `hidden`, `waiting` (the loading indicator, after the legacy class `waiting`)
+and `revealing` (the fade-in). The export `pageLoadingStyle` of `js/src/bootstrap.js`
+follows `mobileEnvironmentStyle`: static CSS, exported for its CSP hash. The keyframes
+are `gramlot-loading-spin`, `gramlot-loading-appear` and `gramlot-loading-reveal`. The private methods
+`#holdPage`, `#watchStartupCalls`, `#revealPage` and `#showPage` and the module constants are
+internal. No proxy is added. The owner confirmed the marker values and the export on 2026-12-11.
+
+The starting HTML of the server holds the page from its first frame (owner, 2026-12-11).
+The module `js/src/page-loading.js` holds `pageLoadingStyle` and the build function
+`themeBackgroundStyle(light, dark)`. Its Python counterpart is `gramlot.server.page_loading`
+(`PAGE_LOADING_STYLE`, `THEME_BACKGROUND_STYLES`), loaded from the generated
+`page_loading_styles.json`. The generated JavaScript module is `js/src/server/theme-backgrounds.js`
+(`themeBackgroundStyles`). The server method `page_background_style(cls)` /
+`pageBackgroundStyle(PageClass)` follows `theme_css`/`themeCss`. These names were chosen in
+implementation.
