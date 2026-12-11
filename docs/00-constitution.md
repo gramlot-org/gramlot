@@ -6886,3 +6886,22 @@ The prepared schema keeps only the data that the builder reads. It has no
 catalog examples and no documentation. The Python schema also has no raw
 signature, because the Python builder reads its compiled form. Python and JS
 follow the same steps with the same names (`_prepared_builder`, `preparedBuilder`).
+
+<a id="gc-000-null-attribute-editing"></a>
+
+### Bounded Builder JS change for attribute editing — 2026-12-11
+
+The owner authorized an opt-in Builder JS write that keeps the key of a cleared
+attribute with value `null`: “Ti autorizzo a intervenire in genro-builders-js con
+un’opzione mirata per conservare la chiave dell’attributo quando il valore viene
+svuotato a null.” The follow-up restricts activation to the attribute editor:
+“Attivala solo nell’editor degli attributi”.
+
+This extends the dependency-edit boundary in §14 for this option in Builder JS.
+The option is enabled only on the generated attribute controls of
+`multiValueEditor`. Builder's default write behavior applies everywhere else.
+
+The owner also authorized publishing this Builder JS correction and then updating
+and testing Gramlot against the published package: “Ti autorizzo a pubblicare la
+versione corretta di genro-builders-js. Poi aggiorna la dipendenza in Gramlot e
+riesegui il test con il pacchetto pubblicato.”

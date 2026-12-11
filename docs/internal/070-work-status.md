@@ -43,6 +43,15 @@ project directory so a symlinked project receives the same duplicate-module
 check. Chromium and WebKit exercised both Bag editors on the catalog bundle
 mounted on the deployment runtime.
 
+**2026-12-11 · Attribute editor.** The owner authorized the
+[Builder JS change and release](../00-constitution.md#gc-000-null-attribute-editing).
+[Builder JS 0.7.1](https://github.com/genro-org/genro-builders-js/pull/25) is
+published on npm and JSR. Gramlot requires `@genrojs/builders >=0.7.1` and uses
+0.7.1 in its build lockfile. Only the generated attribute controls opt into
+`removeNullAttributes: false`. Clearing an inferred numeric field preserves
+its key with value `null` and retains its numeric control. Ordinary attribute
+bindings keep the default null-removal behavior.
+
 <a id="gc-070-grid-export-dialog"></a>
 ## Grid export and print dialog, 2026-12-09
 
