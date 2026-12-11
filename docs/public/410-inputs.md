@@ -17,27 +17,6 @@ For typed fields, incomplete text belongs to Source editing state; Data retains 
 
 [All collections](345-widget-reference.md) · [Shared labels and validation](105-components.md#gc-105-020) · [Bindings](097-data-binding.md)
 
-## Edit several properties together
-
-Use `multiValueEditor` when you know the Data address but the property list can
-change. For example, a palette can edit a button draft stored in the attributes
-of the Data node `.button`. Bind the preview to the same attributes, such as
-`^.button?disabled`. The editor writes each accepted change immediately.
-
-[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-inputs).
-
-The optional `.fields` Bag supplies suggestions for missing properties.
-Use `label` for a caption and `dtype` for a stable type. Text, Boolean,
-integer, real, decimal, date and time use `T`, `B`, `L`, `R`, `N`, `D` and `H`.
-Use `widget="colorpicker"` for a color string or `widget="filteringSelect"`
-with `values` for a choice. A new choice starts at its first code.
-For a free property, enter its name, choose Text, Number or Boolean and
-press **+**. A field definition takes precedence over that selection.
-Press **×** to remove a property.
-
-For a flat Bag, omit `rowMode` and use the Bag address as
-`storepath`. The editor then changes the values of its children.
-
 ## Choose the value contract before the appearance
 
 Use `textbox` for a single string, `textBoxArea` for multiline plain text and
@@ -127,9 +106,6 @@ a record store nor a save implementation. See [editing sessions](340-components-
 - [`dbComboBox`](#gc-410-dbcombobox): Remote suggestions with free text; the application owns authorization and persistence.
 - [`checkBoxText`](#gc-410-checkboxtext): Multiple choices from text, a Bag, a remote list or the shared checkbox tree.
 - [`dateCalendar`](#gc-410-datecalendar): An inline civil-date calendar.
-- [`multiValueEditor`](#gc-410-multivalueeditor): Edit the attributes of a Data node or the scalar entries of a flat Bag.
-- [`bagNodeEditor`](#gc-410-bagnodeeditor): Edit the selected Data node value and its typed attributes.
-- [`bagEditor`](#gc-410-bageditor): Browse a Data Bag and edit its selected node below the Tree.
 
 
 <a id="gc-410-005"></a>
@@ -554,105 +530,6 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `condition` | T | — | read | — |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
-
-<a id="gc-410-660"></a>
-<a id="gc-410-multivalueeditor"></a>
-### `multiValueEditor`
-
-Edit the attributes of a Data node or the scalar entries of a flat Bag.
-
-Collection: **inputs**. Browser element: `gramlot-multi-value-editor`.
-
-[Field behavior, typed values, choices and validation](105-components.md#gc-105-040).
-
-
-[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-multivalueeditor).
-
-
-**Data contract.** Set `storepath` to the Data address of a flat Bag (default `rowMode='values'`) or a node whose attributes you want to edit (`rowMode='attributes'`).
-
-
-**Interaction and events.** Edit a value in the Properties table. Confirm a name in the last row to add a property. A new empty row appears below. On the named row, choose a dtype from the badge and enter its value. Fields with a declared type or widget open their value editor directly. Use the remove command on the property row to delete it. Integer fields have step buttons and support the Up and Down arrow keys. Each typed control writes directly to its bound property. External changes update the editor.
-
-
-**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.
-
-
-**Limits and lifecycle.** Use a letter or underscore followed by letters, digits, underscores or hyphens (ASCII). Prototype names, nested objects and lazy children are skipped. Specify `dtype` to preserve the type of an empty field. For a dialog with Cancel, edit a draft Bag and let the dialog apply it on acceptance.
-
-| Specific parameter | Type | Default | Binding | Constraints |
-| --- | --- | --- | --- | --- |
-| `storepath` | T | — | — | required=true |
-| `rowMode` | T | 'values' | — | enum=['values', 'attributes'] |
-| `fields` | X or None | None | read | — |
-
-Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
-
-<a id="gc-410-665"></a>
-<a id="gc-410-bagnodeeditor"></a>
-### `bagNodeEditor`
-
-Edit the selected Data node value and its typed attributes.
-
-Collection: **inputs**. Browser element: `gramlot-bag-node-editor`.
-
-[Field behavior, typed values, choices and validation](105-components.md#gc-105-040).
-
-
-[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-bagnodeeditor).
-
-
-**Data contract.** Set `storepath` to a Data Bag address and bind `selectedPath` to the Tree selection relative to that Bag.
-
-
-**Interaction and events.** The value field writes to the selected node. The attributes editor writes to individual attributes. Changing or clearing selection replaces the detail.
-
-
-**Composition.** The component builds a scalar field and a multiValueEditor in attributes mode. Optional `fields` describes attribute editors.
-
-
-**Limits and lifecycle.** A missing node clears the detail. For a Bag or an unsupported scalar type, only the attributes are editable.
-
-| Specific parameter | Type | Default | Binding | Constraints |
-| --- | --- | --- | --- | --- |
-| `storepath` | T | — | — | required=true |
-| `selectedPath` | T or None | None | read | — |
-| `fields` | X or None | None | read | — |
-
-Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
-
-<a id="gc-410-670"></a>
-<a id="gc-410-bageditor"></a>
-### `bagEditor`
-
-Browse a Data Bag and edit its selected node below the Tree.
-
-Collection: **inputs**. Browser element: `gramlot-bag-editor`.
-
-[Field behavior, typed values, choices and validation](105-components.md#gc-105-040).
-
-
-[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-bageditor).
-
-
-**Data contract.** Set `storepath` to a Data Bag address. Optionally bind `selectedPath` two ways to share the selection with the page.
-
-
-**Interaction and events.** Select a Tree row to edit it in the detail below. Expand a nested Bag to select a child. Without a binding the selection belongs to this editor.
-
-
-**Composition.** The component builds one Tree above one bagNodeEditor. Optional `fields` describes attribute editors in the detail.
-
-
-**Limits and lifecycle.** The editor addresses page Data. Tree selection paths are relative to its store.
-
-| Specific parameter | Type | Default | Binding | Constraints |
-| --- | --- | --- | --- | --- |
-| `storepath` | T | — | — | required=true |
-| `selectedPath` | T or None | None | twoWay | — |
-| `fields` | X or None | None | read | — |
-
-Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-410-045"></a>
 <a id="gc-410-colorpicker"></a>
@@ -1239,3 +1116,11 @@ No additional component-specific parameters. Use the shared contracts above and 
 
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+These editors moved to the standard system tools collection:
+
+<a id="gc-410-660"></a><a id="gc-410-multivalueeditor"></a>
+- [`multiValueEditor`](505-systools.md#gc-505-multivalueeditor)
+<a id="gc-410-665"></a><a id="gc-410-bagnodeeditor"></a>
+- [`bagNodeEditor`](505-systools.md#gc-505-bagnodeeditor)
+<a id="gc-410-670"></a><a id="gc-410-bageditor"></a>
+- [`bagEditor`](505-systools.md#gc-505-bageditor)

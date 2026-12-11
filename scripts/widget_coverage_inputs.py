@@ -177,6 +177,14 @@ _ROWS = {
         ["bag-node-editor", "multi-value-editor"], ["bag-editors"], [],
         "The catalog example pairs a separate Tree with a detail editor for two fields.",
     ),
+    "cssVariableEditor": (
+        "Pass a list of CSS names in variables or bind a Data list. Omit it for the complete inventory.",
+        "Search by path or value and edit a Value cell. Accepted edits preview in the current document.",
+        "A frameGrid presents paths and values with manifest-driven cell editors.",
+        "Scoped declarations keep their rule paths. Preview changes last until the document reloads.",
+        ["css-variable-editor"], [], [],
+        "The catalog example limits the grid to the theme border width.",
+    ),
     "bagEditor": (
         "Set `storepath` to a Data Bag address. Optionally bind `selectedPath` two ways to share the selection with the page.",
         "Select a Tree row to edit it in the detail below. Expand a nested Bag to select a child. Without a binding the selection belongs to this editor.",

@@ -27,7 +27,7 @@ draft while the catalog is open. Structured bindings are edited as Data pointers
 Widgets that need a host or parent can show a declaration until a suitable example is provided.
 
 Each public Gramlot widget has an **Examples** tab between **Reference** and **Test**. Opening it mounts the selected recipe. Open **JavaScript** to see its source. For a service-backed widget such as Terminal, the page must provide the named service to complete the interaction.
-For `inputs.multiValueEditor`, change the button attributes or edit the shared counter.
+For `systools.multiValueEditor`, change the button attributes or edit the shared counter.
 Each recipe edits its own local Data. Component descriptors supply the ordered
 `examples` list. Each entry has a `title` and a `build(pane)` method that declares
 the live Source using relative bindings and field defaults.
@@ -41,7 +41,7 @@ Choose **Light** or **Dark** in the toolbar to change the whole grid. Open **Opt
 to adjust icon size (16–48 px), opacity, glyph color, background, border and hover colors.
 Expand **Icon** or **Icon hover** for color, size and opacity. Expand **Icon box** or **Icon box hover** for fill, border, stroke color and radius in pixels. Point to a sample or turn on **Hover** to hold the preview. Compare Phosphor Regular and Fill side by side for each standard Gramlot name. Page-registered images have an Original column.
 """,
-    "inputs": """
+    "systools": """
 ## Edit several properties together
 
 Use `multiValueEditor` when you know the Data address but the property list can
@@ -73,6 +73,15 @@ Press **×** to remove a property.
 For a flat Bag, omit `rowMode` and use the Bag address as
 `storepath`. The editor then changes the values of its children.
 
+## Edit CSS variables
+
+Use `root.cssVariableEditor()` for all variables in the current document. Supply
+a list of CSS names, or bind `variables="^.names"`, to show a subset. An empty
+list yields no rows. Search the hierarchy and double-click a value or press F2.
+The manifest supplies the editor for each type. Edits preview in this document
+until you reload it.
+""",
+    "inputs": """
 ## Choose the value contract before the appearance
 
 Use `textbox` for a single string, `textBoxArea` for multiline plain text and

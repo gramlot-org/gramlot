@@ -1455,21 +1455,6 @@
     "--md-sys-typescale-label-medium-size",
     "--md-sys-typescale-label-small-size"
   ],
-  "gramlot-multi-value-editor": [
-    "--gramlot-focus-custom-offset",
-    "--gramlot-focus-outline",
-    "--gramlot-ink"
-  ],
-  "gramlot-bag-node-editor": [
-    "--gramlot-focus-custom-offset",
-    "--gramlot-focus-outline",
-    "--gramlot-ink"
-  ],
-  "gramlot-bag-editor": [
-    "--gramlot-focus-custom-offset",
-    "--gramlot-focus-outline",
-    "--gramlot-ink"
-  ],
   "gramlot-transform-pane": [
     "--gramlot-focus-custom-offset",
     "--gramlot-focus-outline",
@@ -3563,6 +3548,26 @@
     "--md-sys-typescale-label-large-size",
     "--md-sys-typescale-label-large-tracking",
     "--md-sys-typescale-label-large-weight"
+  ],
+  "gramlot-multi-value-editor": [
+    "--gramlot-focus-custom-offset",
+    "--gramlot-focus-outline",
+    "--gramlot-ink"
+  ],
+  "gramlot-bag-node-editor": [
+    "--gramlot-focus-custom-offset",
+    "--gramlot-focus-outline",
+    "--gramlot-ink"
+  ],
+  "gramlot-bag-editor": [
+    "--gramlot-focus-custom-offset",
+    "--gramlot-focus-outline",
+    "--gramlot-ink"
+  ],
+  "gramlot-css-variable-editor": [
+    "--gramlot-focus-custom-offset",
+    "--gramlot-focus-outline",
+    "--gramlot-ink"
   ],
   "gramlot-catalog": [
     "--gramlot-focus-custom-offset",

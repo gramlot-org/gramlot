@@ -14,6 +14,10 @@ tests and the browser check `scripts/verify_page_hold_browser.mjs` pass: Python 
 JavaScript servers, Chromium and WebKit, light and dark mode, also with a strict policy
 for style elements. The owner confirmed the marker values and the export `pageLoadingStyle`.
 
+### Standard system tools · 2026-12-10
+
+Owner decision: “systools arriva sempre ma nel catalog si vede in un ramo a parte”. The standard systools collection owns multiValueEditor, bagNodeEditor, bagEditor and cssVariableEditor. The CSS editor accepts an optional list of names, including a bound list.
+
 ### Hosted Phosphor catalog · 2026-12-10
 
 The owner requested two or three displayed levels. The 125 base icons now occupy 11 task groups. Catalog previews use a resizable Options drawer, compact sliders and independent box padding per state. GC-350 §055 documents the hosted icon sets and theme presets tracked by [#252](https://github.com/gramlot-org/gramlot/issues/252).

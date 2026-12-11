@@ -19,6 +19,7 @@
     "checkbox": "Boolean value, displayed as a checkbox or a switch.",
     "radioButton": "One Boolean radio option; the Source-scoped group keeps its members mutually exclusive.",
     "radioButtonText": "A group of local radio choices storing one option code.",
+    "cssVariableEditor": "Inspect and edit all theme variables or a selected list.",
     "bagNodeEditor": "Edit the selected Data node value and its typed attributes.",
     "bagEditor": "Browse a Data Bag and edit its selected node below the Tree.",
     "multiValueEditor": "Edit the attributes of a Data node or the scalar entries of a flat Bag.",
@@ -71,6 +72,10 @@
     "typstPreview": "Typst document preview with client SVG and PDF compilation; compiler resources are separate from ordinary forms."
   },
   "collections": {
+    "systools": {
+      "description": "Inspect Data and theme variables with the standard system tools.",
+      "example": "root.cssVariableEditor(variables=[\"--gramlot-border-width\"])"
+    },
     "catalog": {
       "description": "Browse the widgets, native tags and icons available to a page.",
       "example": "root.gramlotCatalog(datapath=\"catalog\", height=\"420px\")"
