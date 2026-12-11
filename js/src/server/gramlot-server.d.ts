@@ -199,7 +199,7 @@ export class GramlotServer {
     resolvePageStore(PageClass: typeof Page, path: string): typeof PageStore | Promise<typeof PageStore>;
     createPageStore(StoreClass: typeof PageStore, context: {pageId: string; owner: unknown}): PageStore;
     pageStore(pageId: string, context: {owner: unknown}): PageStore;
-    connectPageChannel(pageId: string, send: (wire: string) => void, context: {owner: unknown}): void;
+    connectPageChannel(pageId: string, send: (wire: string) => void, context: {owner: unknown; identity?: unknown}): void;
     disconnectPageChannel(pageId: string, context: {owner: unknown}): void;
     sharedStore<T extends PageStore>(key: string[], factory: () => T): T;
     closeSharedStore(key: string[]): void;

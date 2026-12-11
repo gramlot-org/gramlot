@@ -305,17 +305,23 @@ export class GramlotServer {
         return store instanceof ChatPageStore ? store.attachments.openImage(ref) : null;
     }
 
-    connectPageChannel(pageId, send, {owner}) {
-        this.pageStore(pageId, {owner});
+    /** Register an adapter's outbound channel until the page closes. `identity` is the trusted identity
+     * of the channel's socket: the store gives it as `requestIdentity` until the channel disconnects. */
+    connectPageChannel(pageId, send, {owner, identity = null}) {
+        const store = this.pageStore(pageId, {owner});
         if (typeof send !== 'function') throw new TypeError('Page channel requires a send callback');
         const record = this.pages.get(pageId);
         if (record.send) throw new Error('Page already has a channel');
         record.send = send;
+        store._requestIdentity = identity;
     }
 
     disconnectPageChannel(pageId, {owner}) {
         const record = this.pages.get(pageId);
-        if (record && record.owner === owner) delete record.send;
+        if (record && record.owner === owner) {
+            delete record.send;
+            if (record.store) record.store._requestIdentity = null;
+        }
     }
 
     sharedStore(key, factory) {
@@ -503,6 +509,7 @@ export class GramlotServer {
                     return new Builder(null, {nameSyntax:this.nameSyntax});
                 };
                 store._sharedStore = (key, factory) => this.sharedStore(key, factory);
+                store._application = () => this.application;
                 store._publishToPage = (topic, payload, target) => this.publishToPage(topic, payload, {sourcePageId:pageId, pageId:target, owner});
                 store.start();
             }
