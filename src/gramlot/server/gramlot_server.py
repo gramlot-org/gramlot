@@ -16,6 +16,8 @@ import time
 import traceback
 import weakref
 from dataclasses import dataclass
+from genro_bag import Bag
+from genro_builders.builder._grammar_load import _read_grammar_document
 from genro_toolbox import get_uuid
 from genro_tytx import from_tytx, to_tytx
 
@@ -199,8 +201,9 @@ class GramlotServer:
         self.keep_pages_on_disconnect = False
         self.collections = collection_graph((*standard_collections(), *collections))
         self._environment_pages = {}
-        self._collection_documents = {}
-        self._prepared_builders = {}
+        self._verified_collections = set()
+        self._collection_schemas = {}
+        self._page_schemas = {}
         self.css_theme = css_theme
         self.site_icons = site_icons
         self._site_icon_settings = None
@@ -283,35 +286,76 @@ class GramlotServer:
             })
         return self._environment_pages[cls]
 
-    def _collection_document(self, collection):
-        """Verify an immutable descriptor once per server, retaining only its grammar."""
-        if collection not in self._collection_documents:
-            content = collection.verify()
-            self._collection_documents[collection] = json.loads(content[collection.grammar])
-        return self._collection_documents[collection]
+    def _verify_collection(self, collection):
+        """Verify the installed files of a collection once per server; keep nothing of their content."""
+        if collection not in self._verified_collections:
+            collection.verify()
+            self._verified_collections.add(collection)
 
-    def _prepared_builder(self, builder_class, collections):
-        """The builder class of ``collections``: its class schema is their grammar, prepared once per process.
+    def _collection_schema(self, collection):
+        """The grammar of one collection as a schema Bag, loaded once per server from its grammar file."""
+        schema = self._collection_schemas.get(collection)
+        if schema is None:
+            self._verify_collection(collection)
+            abstracts, elements = _read_grammar_document(collection.resource(collection.grammar))
+            schema = Bag()
+            schema.set_item("_abstracts", Bag())
+            for tag, attrs in abstracts.items():
+                schema["_abstracts"].set_item(tag, None, **attrs)
+            for tag, attrs in elements.items():
+                schema.set_item(tag, None, **attrs)
+            _strip_prepared_schema(schema)
+            self._collection_schemas[collection] = schema
+        return schema
 
-        Every request builds with an instance of it and reads the prepared schema without a copy.
-        A builder that changes its own grammar copies the class schema first (``load_grammar``,
-        ``include_components``): no request changes the schema of another request.
+    def _page_schema(self, builder_class, collections):
+        """The schema and tag names of a page: the class grammar and the grammar of each collection.
+
+        A collection replaces a declaration of the class with the same name whole; two collections
+        that declare the same name are an error. The nodes share the compiled attributes of their source schema.
         """
-        if not collections:
-            return builder_class
         key = (builder_class, collections)
-        prepared = self._prepared_builders.get(key)
-        if prepared is None:
-            prepared = type(builder_class.__name__, (builder_class,), {"__module__": builder_class.__module__})
-            for collection in collections:
-                prepared.define_grammar(self._collection_document(collection))
-            _strip_prepared_schema(prepared._class_schema)
-            self._prepared_builders[key] = prepared
-        return prepared
+        found = self._page_schemas.get(key)
+        if found is None:
+            schema = Bag()
+            schema.set_item("_abstracts", Bag())
+            owners = {}
+            sources = [(builder_class.__name__, builder_class._class_schema)]
+            sources += [(collection.name, self._collection_schema(collection)) for collection in collections]
+            for owner, source in sources:
+                for section, target in ((source["_abstracts"], schema["_abstracts"]), (source, schema)):
+                    for node in section:
+                        if node.label == "_abstracts":
+                            continue
+                        prefix = "_abstracts." if target is not schema else ""
+                        previous = owners.get(prefix + node.label)
+                        if previous is not None and previous != builder_class.__name__:
+                            raise ValueError(f"{owner}: '{node.label}' is already declared by {previous}")
+                        owners[prefix + node.label] = owner
+                        target.set_item(node.label, None,
+                                        **{name: value for name, value in node.attr.items() if name != "_cached_info"})
+            names = {}
+            for node in schema:
+                if node.label.startswith("_"):
+                    continue
+                folded = node.label.lower()
+                if folded in names:
+                    raise ValueError(f"Duplicate (case-insensitive) tag: {names[folded]!r} and {node.label!r}")
+                names[folded] = node.label
+            found = (schema, names)
+            self._page_schemas[key] = found
+        return found
+
+    def _page_builder(self, builder_class, collections, *args, **kwargs):
+        """A builder of ``builder_class`` that reads the page schema of ``collections`` without a copy."""
+        builder = builder_class(*args, **kwargs)
+        if collections:
+            builder._schema, builder._schema_tag_names = self._page_schema(builder_class, collections)
+        return builder
 
     def _store_source_builder(self, cls):
         """A builder for Source built by a PageStore, with the collections of its page as for @source."""
-        return self._prepared_builder(cls.source_builder, self.page_collections(cls))(name_syntax=self.name_syntax)
+        return self._page_builder(cls.source_builder, self.page_collections(cls), name_syntax=self.name_syntax)
 
     def resolve_page_store(self, page_class):
         """The PageStore class of this page; a plain server provides an empty store."""
@@ -644,7 +688,7 @@ class GramlotServer:
         cls = self._environment_page(cls)
         selected = self.page_collections(cls)
         for collection in selected:
-            self._collection_document(collection)
+            self._verify_collection(collection)
         resolved = self.resolve_resources(path, cls)
         collection_css = [self.collection_url(c, path) for c in selected for path in c.css]
         resources = load_order({**resolved, "css": [*self.theme_css(cls), *collection_css, *resolved["css"]]})
@@ -877,8 +921,7 @@ class GramlotServer:
             selection = params.pop("wrapper")
             function = self._wrapped_main(page, selection, params)
             params = {}
-        builder_class = self._prepared_builder(page.source_builder, self.page_collections(type(page)))
-        builder = builder_class(name, page=page, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
+        builder = self._page_builder(page.source_builder, self.page_collections(type(page)), name, page=page, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
                                 name_syntax=self.name_syntax)
         # remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
         # node of the fragment inherits them, as the root_wrapper of legacy makeRoot.
