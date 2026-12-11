@@ -135,10 +135,29 @@ Block ID: **GC-230-015**.
 |---|---|---|---|---|
 | `source` | a fragment: `main` or another | `main`; `@source` / `Page.registerSource` | the **fragment document**: TYTX JSON of the `GramlotBuilderBag` the method populated (`gramlot_server.py:235-241`, `gramlot-server.js:200-204`) | root for `main`; below a node of the client Source otherwise |
 | `data` | a value or a computation | `@endpoint` / `Page.registerEndpoint` (`base.py:34-37`, `page.js:73-75`) | TYTX JSON of one value: scalar, Bag or null; never code (`gramlot_server.py:232-234`, `gramlot-server.js:199`) | in Data, at the path the caller names |
+| `resolver` | the value of a server resolver that an answer of this page carried | nothing: the server signed the resolver in that answer | as `data` | in Data, at the node of the resolver |
 
 - A fragment method populates the given root and returns nothing
   (`gramlot_server.py:236-240`, `gramlot-server.js:202-203`); an endpoint returns
   its value.
+- Server resolvers, the counterpart of the legacy `resolverRecall`: a resolver in a
+  Bag of an answer travels as a `::RSLV:` token, signed with a secret of the page.
+  The server generates the secret when it registers the page and keeps it in the page
+  record; the secret dies with the page. The token is the zlib-compressed resolver
+  description, signed with HMAC-SHA256 (genro-bag `sign_resolvers`, `@genrojs/bag`
+  `signResolvers`). The browser keeps the token as a `ServerSideResolver` and never
+  verifies it. Reading the node sends `{contentType: "resolver", name: "load",
+  params: {payload, kwargs}}`: `payload` is the exact token, `kwargs` the read-time
+  kwargs. The server verifies the token with the secret of the page
+  (`decode_resolver`/`decodeResolver`), runs the resolver with `kwargs` and answers
+  its value. Resolvers in that value are signed again. A changed or unsigned token, a
+  token of another page or a class outside the resolver hierarchy answers
+  `not_authorized`; a `name` other than `load` answers `not_found`. A page closed
+  during a call has no secret: the resolvers of that answer stay unsigned, and the
+  `resolver` request refuses them. The client sets the transport of
+  `ServerSideResolver` in `RpcHandler`, one per JavaScript realm. The browser check
+  `scripts/verify_server_resolver_browser.mjs` reads a genro-bag `DirectoryResolver`
+  level by level and sends a changed token.
 - Inline code runs only when it arrives inside a fragment (constitution 11.53); a
   `GramlotBuilderBag` inside a `data` value is a value and activates nothing.
 - Names: `main` is reserved to the whole page; `main` is refused as a declared
@@ -193,7 +212,8 @@ close:    {pageId}
   one request in flight; the next waits for its answer (constitution 11.85,
   `node.requests`).
 - `pageId`: the page of §010.
-- `contentType`: `source` or `data` (§015). The response repeats it.
+- `contentType`: `source`, `data` or `resolver` (§015), or `upload` (resumable
+  upload channel). The response repeats it.
 - `name`: the fragment or endpoint name. `main` is the whole page.
 - `params`: a JSON object, name → value, encoded as TYTX JSON; `{}` when there are
   none. `null`, an array or a scalar is a transport error (§120), never reaches
@@ -220,10 +240,10 @@ Block ID: **GC-230-025**. The codes are spelled once, in `OUTCOME_CODES`
 
 | `code` | Cause | Core class |
 |---|---|---|
-| `not_found` | the page declares no fragment or endpoint of that `contentType` and `name` | `SourceNotFound`, `EndpointNotFound` (`gramlot_server.py:222-224`, `gramlot-server.js:188-191`) |
+| `not_found` | the page declares no fragment or endpoint of that `contentType` and `name`; a `resolver` request whose `name` is not `load` | `SourceNotFound`, `EndpointNotFound` (`gramlot_server.py:222-224`, `gramlot-server.js:188-191`) |
 | `page_expired` | unknown, expired (no call in progress and no call end for `page_ttl` seconds, §010), closed or unowned `pageId` | `PageExpired` (`gramlot_server.py:212-213`, `gramlot-server.js:180`) |
 | `not_authenticated` | the target carries an `auth` rule and the server knows no identity for the caller | `NotAuthenticated` (`gramlot_server.py:228-231`, `gramlot-server.js:194-198`) |
-| `not_authorized` | the target carries an `auth` rule the caller's identity does not satisfy | `NotAuthorized` (same lines) |
+| `not_authorized` | the target carries an `auth` rule the caller's identity does not satisfy; a `resolver` request whose token is not signed by this page (§015) | `NotAuthorized` (same lines) |
 | `application_error` | the method raised; `name` and `message` are the exception's | any other exception, a value TYTX cannot serialise and an `evaluate_auth`/`evaluateAuth` result outside the three outcomes included (`gramlot_server.py:198-204`, `:221-222`, `gramlot-server.js:164-170`, `:185-187`) |
 
 An outcome is a normal response of the transport (HTTP 200): status codes are for
@@ -316,6 +336,8 @@ A server MUST, whatever its kind (the Worker included):
 - read a request body as UTF-8 with a leading byte order mark removed (§120);
 - `source`: build `main` and the declared fragments (§015);
 - `data`: run the declared endpoints (§015);
+- `resolver`: sign the resolvers of its answers with the secret of the page and run
+  the resolvers of valid tokens (§015);
 - `auth` closed by default (§030);
 - close a page on the close message and all pages on shutdown (§010);
 - pass the conformance check of its transports (§150, §205).
@@ -576,13 +598,14 @@ this order, over HTTP against a running adapter. `base_url` includes the mount
 prefix; `page_path` names a page of the adapter that declares the fragment
 `check_fragment`, the fragment `check_fragment_auth` (an element with an `auth`
 rule) and the endpoints `check_endpoint`, `check_endpoint_auth`
-(with an `auth` rule) and `check_endpoint_raise` of the core fixtures
+(with an `auth` rule), `check_endpoint_raise` and `check_resolver` (a Bag whose node
+`level` holds a server resolver of depth 1) of the core fixtures
 (`tests/fixtures/pages/index.py`, `js/tests/fixtures/pages/index.js`). The first failure raises `AssertionError` (Python) or rejects with
 `AssertionError` from `node:assert` (JS), its message starting with the rule ID.
 Standard library (`urllib`, `fetch`) plus genro-tytx / `@genrojs/tytx` for the envelope.
 `page_ttl` (JS `pageTtl`) is the `page_ttl` in seconds of the server of the adapter, a
-short one so that the check is fast; with it the check also runs item 18, which takes
-about 2.5 times `page_ttl`; without it item 18 is left out.
+short one so that the check is fast; with it the check also runs item 19, which takes
+about 2.5 times `page_ttl`; without it item 19 is left out.
 
 1. GC-230-105: with a prefix, `GET <prefix>` answers 301 to `<prefix>/`.
 2. GC-230-115: `GET <page>` answers 200 `text/html` with the bootstrap module
@@ -628,16 +651,21 @@ about 2.5 times `page_ttl`; without it item 18 is left out.
     element with the `auth` rule (its text `check-refused`).
 16. GC-230-025: `data`/`check_endpoint_raise` answers `application_error` with the
     exception `name`.
-17. GC-230-125: `close` answers 200 `{"ok": true}`; `main` of the closed page
+17. GC-230-015: `data`/`check_resolver` answers one signed `::RSLV:` token;
+    `resolver`/`load` with it answers the level of depth 1 with one new signed token;
+    the token with its first character changed answers `not_authorized`. The check
+    reads the answer as JSON text: without the secret of the page, a Python reader
+    cannot decode a signed token.
+18. GC-230-125: `close` answers 200 `{"ok": true}`; `main` of the closed page
     answers `page_expired`.
-18. GC-230-010, only with `page_ttl` (review phase p4c): a page opened now answers a
+19. GC-230-010, only with `page_ttl` (review phase p4c): a page opened now answers a
     call at 0.5 `page_ttl`, answers another one at 1.2 `page_ttl` after its opening
     (0.7 `page_ttl` after the previous call, so the previous call renewed it), and
     answers `page_expired` to a call 1.3 `page_ttl` after the previous one.
 
 Not checked: the 503 of a full registry (filling it takes `max_pages` page
 requests), `HEAD` of the runtime and of the files, and the 413 of a server that
-chooses a size. Item 18 needs an adapter whose server has a short `page_ttl`, because
+chooses a size. Item 19 needs an adapter whose server has a short `page_ttl`, because
 the default is 1800 seconds: the reference adapters take one
 (`tests/http_server.py --page-ttl`, `pageTtl` of `startServers` in
 `scripts/fixture_servers.mjs`) and the core tests give it to both checks

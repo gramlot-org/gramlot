@@ -7,7 +7,8 @@ import {declaredCollections} from '../../dist/declared-collections.js';
  *
  * @module
  */
-import {getUuid} from '@genrojs/toolbox';
+import {BagSerializationError, decodeResolver, signResolvers} from '@genrojs/bag';
+import {SignatureError, getUuid} from '@genrojs/toolbox';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {GramlotBuilder} from '../builder/gramlot-builder.js';
 import {NAME_SYNTAX} from '../builder/name-syntax.js';
@@ -35,6 +36,12 @@ export class ServerCapacity extends Error { name = 'ServerCapacity'; }
 /** The single place the outcome codes are spelled; any other error is application_error. */
 const OUTCOME_CODES = new Map([[PageExpired, 'page_expired'], [SourceNotFound, 'not_found'],
     [EndpointNotFound, 'not_found'], [NotAuthenticated, 'not_authenticated'], [NotAuthorized, 'not_authorized']]);
+
+/** A random secret of 32 bytes as base64url, as the Python secrets.token_urlsafe(32). */
+function pageSecret() {
+    const bytes = globalThis.crypto.getRandomValues(new Uint8Array(32));
+    return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
 
 const isMapping = value => value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
 
@@ -102,8 +109,8 @@ function parseRequest(text) {
     for (const field of ['id', 'pageId', 'contentType', 'name']) {
         if (typeof request[field] !== 'string') throw new InvalidRequest(`Request ${field} must be a string`);
     }
-    if (!['source', 'data', 'upload'].includes(request.contentType)) {
-        throw new InvalidRequest('Request contentType must be source, data or upload');
+    if (!['source', 'data', 'upload', 'resolver'].includes(request.contentType)) {
+        throw new InvalidRequest('Request contentType must be source, data, upload or resolver');
     }
     if (!isMapping(request.params)) throw new InvalidRequest('Request params must be a mapping');
     return request;
@@ -504,7 +511,8 @@ export class GramlotServer {
         this.prune();
         if (this.pages.size >= this.maxPages) throw new ServerCapacity('Page registry capacity reached');
         const pageId = getUuid();
-        const record = {PageClass, path, owner, expires:this.#expiry()};
+        // The secret signs the resolvers of the answers of this page (GC-230 §015); it dies with the page.
+        const record = {PageClass, path, owner, expires:this.#expiry(), secret:pageSecret()};
         this.pages.set(pageId, record);
         try {
             if (websocketUrl !== null || StoreClass !== PageStore) {
@@ -613,7 +621,7 @@ export class GramlotServer {
         const response = {id: request.id, contentType: request.contentType};
         try {
             response.value = (await this.#run(request, owner, identity, response)) ?? null;
-            return toTytx(response);
+            return this.#encodeResponse(response, request.pageId);
         } catch (error) {
             delete response.value;
             delete response.data;
@@ -624,6 +632,33 @@ export class GramlotServer {
             if (gramlotDev() === 'DEBUG') response.error.details = error?.stack;
         }
         return toTytx(response);
+    }
+
+    /** The response envelope as TYTX, every resolver in its value signed with the secret of the page
+     * (GC-230 §015). A page closed during the call has no secret: its resolvers stay unsigned, and the
+     * `resolver` request refuses them. */
+    #encodeResponse(response, pageId) {
+        const record = this.pages.get(pageId);
+        if (!record) return toTytx(response);
+        return signResolvers(record.secret, () => toTytx(response));
+    }
+
+    /** Run the server resolver of a `resolver` request and return its value: `params` carries the `payload`
+     * the page received and the read-time `kwargs`. The payload must carry a valid signature of this page;
+     * any other payload answers `not_authorized` (GC-230 §015). */
+    async #runResolver(page, secret, name, params) {
+        if (name !== 'load') throw new EndpointNotFound(`Unknown resolver request: ${name}`);
+        let resolver;
+        try {
+            resolver = decodeResolver(params.payload, secret);
+        } catch (error) {
+            if (error instanceof SignatureError || error instanceof BagSerializationError) {
+                throw new NotAuthorized('Invalid resolver token', {cause: error});
+            }
+            throw error;
+        }
+        if (resolver === null) throw new NotAuthorized('Invalid resolver token');
+        return resolver.resolve(params.kwargs ?? {});
     }
 
     /**
@@ -657,6 +692,7 @@ export class GramlotServer {
     async #runCall(record, {pageId, contentType, name, params}, owner, identity, response) {
         const page = this.#pageForCall(pageId, record, owner, identity);
         if (contentType === 'upload') return this.#uploadControl(page, pageId, owner, identity, name, params);
+        if (contentType === 'resolver') return this.#runResolver(page, record.secret, name, params);
         const source = contentType === 'source';
         let instance = page;
         let callable = page.main;
