@@ -958,6 +958,8 @@ async def on_startup(self):
         await self.run_sync(self.data.set_item, "feed.samples", count)
 ```
 
+`ChatPageStore.process_message` is async and writes Data the same way (GC-450). JavaScript `PageStore.runSync` takes the same arguments and runs the function at once (one thread), so the code is the same in both languages.
+
 A failure is logged with its traceback and closes the page; the browser channel
 fails ("PageStore page closed on the server"). Uvicorn and Kajenn run the task;
 Flask and Django refuse a PageStore that defines `on_startup` and keep serving

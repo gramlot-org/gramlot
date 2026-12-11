@@ -680,6 +680,7 @@ class GramlotServer:
                 store._application = lambda: self.application
                 from ..page.chat import ChatPageStore
                 if isinstance(store, ChatPageStore):
+                    store._loop = asyncio.get_running_loop()
                     store.attachments.url = f"{prefix}/gramlot/attachment/{page_id}/"
                 store._source_builder = lambda: self._store_source_builder(cls)
                 self._page_stores[page_id] = store
