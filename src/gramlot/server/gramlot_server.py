@@ -17,8 +17,9 @@ import traceback
 import weakref
 from dataclasses import dataclass
 from genro_bag import Bag
-from genro_builders.builder._grammar_load import _read_grammar_document
+from genro_builders.builder._grammar_load import _declarations
 from genro_toolbox import get_uuid
+from genro_tytx import from_tytx_iter
 from genro_tytx import from_tytx, to_tytx
 
 from ..page.base import MARKERS, Page, resolve_declared
@@ -130,6 +131,25 @@ def _parse_request(text):
     if not isinstance(request.get("params"), dict):
         raise InvalidRequest("Request params must be a mapping")
     return request
+
+
+def _grammar_lines(path):
+    """Compile a JSONL grammar one declaration at a time; yield ``(abstracts, elements)`` per line.
+
+    The first line holds the document header; every other line holds one abstract or one element.
+    Only one line and its compiled declaration are in memory at a time.
+    """
+    with path.open(encoding="utf-8") as lines:
+        records = from_tytx_iter(json.loads(line) for line in lines)
+        header = next(records)
+        for record in records:
+            section = "abstracts" if "abstract" in record else "elements"
+            document = {**header, "abstracts": {}, "elements": {}}
+            document[section][record.get("abstract") or record["element"]] = record["declaration"]
+            try:
+                yield _declarations(document)
+            except ValueError as exc:
+                raise ValueError(f"{path}: {exc}") from None
 
 
 class GramlotServer:
@@ -297,13 +317,13 @@ class GramlotServer:
         schema = self._collection_schemas.get(collection)
         if schema is None:
             self._verify_collection(collection)
-            abstracts, elements = _read_grammar_document(collection.resource(collection.grammar))
             schema = Bag()
             schema.set_item("_abstracts", Bag())
-            for tag, attrs in abstracts.items():
-                schema["_abstracts"].set_item(tag, None, **attrs)
-            for tag, attrs in elements.items():
-                schema.set_item(tag, None, **attrs)
+            for abstracts, elements in _grammar_lines(collection.resource(collection.grammar).with_suffix(".jsonl")):
+                for tag, attrs in abstracts.items():
+                    schema["_abstracts"].set_item(tag, None, **attrs)
+                for tag, attrs in elements.items():
+                    schema.set_item(tag, None, **attrs)
             _strip_prepared_schema(schema)
             self._collection_schemas[collection] = schema
         return schema
