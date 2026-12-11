@@ -20,6 +20,7 @@ import * as genrojsTytx from '@genrojs/tytx';
 import * as decimal from 'decimal.js';
 import * as msgpack from '@msgpack/msgpack';
 import * as dompurify from 'dompurify';
+import * as fflate from 'fflate';
 import * as markdownHtml from './markdown-html.js';
 import * as randomId from './random-id.js';
 import * as format from './format.js';
@@ -70,6 +71,8 @@ export const sharedModules = Object.freeze({
     'decimal.js': decimal,
     '@msgpack/msgpack': msgpack,
     'dompurify': dompurify,
+    // @genrojs/bag compresses signed resolver tokens with it; the grid export (write-excel-file) uses it too.
+    'fflate': fflate,
     './markdown-html.js': markdownHtml,
     './random-id.js': randomId,
     './format.js': format,

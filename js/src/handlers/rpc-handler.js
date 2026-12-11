@@ -4,6 +4,7 @@
  *
  * @module
  */
+import {ServerSideResolver} from '@genrojs/bag';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {Handler} from './handler.js';
 import {assertTransportData} from '../references.js';
@@ -32,6 +33,9 @@ export class RpcHandler extends Handler {
         this.remoteRequests = new Map();
         // The dataBinder connections over a MessagePort, by name; written by `connection`.
         this.connections = new Map();
+        // A server resolver read in Data runs on the server of this page (GC-230 §015), as the legacy
+        // genro.rpc.remoteResolver('resolverRecall'). One transport per JavaScript realm: the last page wins.
+        ServerSideResolver.setTransport((payload, kwargs) => this.call('resolver', 'load', {payload, kwargs}));
     }
 
     /** The dataBinder connection of `name`; created waiting for a port when the name is new. */
