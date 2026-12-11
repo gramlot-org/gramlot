@@ -323,8 +323,8 @@ class GramlotServer:
     def _page_schema(self, builder_class, collections):
         """The schema and tag names of a page: the class grammar and the grammar of each collection.
 
-        A collection replaces a declaration of the class with the same name whole; two collections
-        that declare the same name are an error. The nodes share the compiled attributes of their source schema.
+        A name is declared once. One exception: a collection replaces an element of the class whose HTML
+        element stays reachable as ``html_<name>`` (``dialog`` and ``html_dialog``). The nodes share the compiled attributes of their source schema.
         """
         key = (builder_class, collections)
         found = self._page_schemas.get(key)
@@ -341,7 +341,8 @@ class GramlotServer:
                             continue
                         prefix = "_abstracts." if target is not schema else ""
                         previous = owners.get(prefix + node.label)
-                        if previous is not None and previous != builder_class.__name__:
+                        if previous is not None and (previous != builder_class.__name__ or prefix
+                                                     or f"html_{node.label}" not in builder_class._class_schema):
                             raise ValueError(f"{owner}: '{node.label}' is already declared by {previous}")
                         owners[prefix + node.label] = owner
                         target.set_item(node.label, None,

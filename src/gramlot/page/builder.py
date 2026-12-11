@@ -608,7 +608,7 @@ class GramlotBuilder(HtmlBuilder):
 
     def _validate_children_tags(self, node_tag, sub_tags_compiled, children_tags):
         """The plain HTML declarations occupy their native slots in content models."""
-        native = {"html_button": "button", "html_dialog": "dialog", "html_iframe": "iframe"}
+        native = {"html_button": "button", "html_colgroup": "colgroup", "html_dialog": "dialog", "html_iframe": "iframe"}
         try:
             return super()._validate_children_tags(node_tag, sub_tags_compiled,
                                                   [native.get(tag, tag) for tag in children_tags])

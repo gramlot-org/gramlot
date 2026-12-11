@@ -400,6 +400,16 @@ class PlainButtonTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             builder.root.table().html_button('Not a table row')
 
+    def test_html_colgroup_takes_the_colgroup_slot_of_a_table(self):
+        from gramlot.collection import grammar_document
+        from gramlot.collections.grid import mygramlot as grid
+        builder = GramlotBuilder(collections=[grammar_document(grid.resource(grid.grammar).read_bytes())])
+        table = builder.root.table()
+        group = table.html_colgroup()
+        group.col(span=2)
+        self.assertEqual(group.node_tag, 'html_colgroup')
+        self.assertIn('<colgroup', builder.renderer_html.render(table))
+
     def test_child_refused_under_dialog_or_iframe_names_the_html_element(self):
         for parent in ("dialog", "iframe"):
             with self.subTest(parent=parent):

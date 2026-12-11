@@ -45,3 +45,10 @@ test('a child refused under dialog or iframe names the html_* element', () => {
     const builder = new GramlotBuilder(null, {collections: standard()});
     assert.throws(() => builder.root.html_dialog().tr(), error => !error.message.includes('for the HTML element'));
 });
+
+test('html_colgroup takes the colgroup slot of a table', () => {
+    const builder = new GramlotBuilder(null, {collections: standard()});
+    const group = builder.root.table().html_colgroup();
+    group.col({span: 2});
+    assert.equal(group.nodeTag, 'html_colgroup');
+});

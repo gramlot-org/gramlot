@@ -112,7 +112,11 @@ def controls_server(monkeypatch):
     from gramlot.server import GramlotServer
     from genro_builders.builder._grammar_load import _declarations
     from gramlot.server import gramlot_server
+    from gramlot import GramlotBuilder
     controls = json.loads((Path(__file__).parent / 'fixtures/collections/controls.json').read_text())
+    # The fixture predates the data elements of GramlotBuilder; a collection declares only its own names.
+    controls['elements'] = {name: value for name, value in controls['elements'].items()
+                            if name not in GramlotBuilder._class_schema}
     server = GramlotServer()
     loads = []
     original = gramlot_server._grammar_lines
@@ -196,6 +200,21 @@ def test_page_schemas_are_separate_per_builder_class_and_collections(monkeypatch
     assert server._page_builder(GramlotBuilder, ())._schema is GramlotBuilder._class_schema
     assert len(server._page_schemas) == 3
     assert len(loads) == 2
+
+
+def test_a_collection_replaces_a_class_element_only_when_its_html_element_stays_reachable(monkeypatch):
+    from gramlot import GramlotBuilder
+    from gramlot.collections.grid import mygramlot as grid
+    from gramlot.collections.layout import mygramlot as layout
+    from gramlot.server import GramlotServer
+    server = GramlotServer()
+    schema, _ = server._page_schema(GramlotBuilder, (layout, grid))
+    assert schema.get_node('dialog').attr is not GramlotBuilder._class_schema.get_node('dialog').attr
+    assert schema.get_node('html_dialog') is not None and schema.get_node('html_colgroup') is not None
+    span = server._collection_schema(grid)
+    span.set_item('span', None, **{k: v for k, v in span.get_node('colgroup').attr.items() if k != '_cached_info'})
+    with pytest.raises(ValueError, match="'span' is already declared by GramlotBuilder"):
+        GramlotServer._page_schema(server, GramlotBuilder, (grid,))
 
 
 def test_server_loads_a_collection_grammar_once_without_a_fingerprint_check(tmp_path, monkeypatch):

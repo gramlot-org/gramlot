@@ -625,6 +625,31 @@
       "_meta": {
         "render_tag": "dialog"
       }
+    },
+    "html_colgroup": {
+      "doc": "Native HTML colgroup, distinct from the grid column group component.",
+      "sub_tags": "col,script,template",
+      "parent_tags": null,
+      "inherits_from": null,
+      "ns": null,
+      "attributes": {
+        "parameters": [
+          {
+            "name": "kwargs",
+            "kind": "var_keyword",
+            "role": "attribute",
+            "annotation": null,
+            "has_default": false
+          }
+        ],
+        "accepts_var_keyword": true,
+        "accepts_var_positional": false
+      },
+      "node_label": null,
+      "collection_key": null,
+      "_meta": {
+        "render_tag": "colgroup"
+      }
     }
   }
 }
