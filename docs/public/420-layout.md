@@ -331,7 +331,17 @@ Parameters projected by this parent from its children:
 | `region` | `{"enum": ["top", "bottom", "left", "right", "center"], "required": true, "unique": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
+| `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `splitter` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `drawer` | `{"binding": "read", "default": null, "dtype": ["B", "T"], "enum": [true, false, "close"], "nullable": true}` |
+| `minSize` | `{"binding": "read", "default": 0, "dtype": "N"}` |
+| `maxSize` | `{"binding": "read", "default": null, "dtype": "N", "nullable": true}` |
+| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
+
+The parent also reads the child attributes whose names match `^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$`.
 
 <a id="gc-420-150"></a>
 <a id="gc-420-framepane"></a>
@@ -375,7 +385,22 @@ Parameters projected by this parent from its children:
 | `region` | `{"binding": "read", "enum": ["top", "bottom", "left", "right", "center"], "required": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
+| `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `splitter` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `drawer` | `{"binding": "read", "default": null, "dtype": ["B", "T"], "enum": [true, false, "close"], "nullable": true}` |
+| `minSize` | `{"binding": "read", "default": 0, "dtype": "N"}` |
+| `maxSize` | `{"binding": "read", "default": null, "dtype": "N", "nullable": true}` |
+| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
+
+The parent also reads the child attributes whose names match `^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$`.
+
+Parameters read by this element from any descendant:
+| Descendant parameter | Contract |
+| --- | --- |
+| `frameTarget` | `{"default": false, "dtype": "B"}` |
 
 <a id="gc-420-175"></a>
 <a id="gc-420-stackcontainer"></a>
@@ -415,6 +440,8 @@ Parameters projected by this parent from its children:
 | `pageName` | `{"dtype": "T", "nullable": true, "unique": true}` |
 | `title` | `{"default": "", "dtype": "T"}` |
 | `onClose` | `{"inline": []}` |
+| `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
 
 <a id="gc-420-180"></a>
 <a id="gc-420-tabcontainer"></a>
@@ -457,7 +484,16 @@ Parameters projected by this parent from its children:
 | `pageName` | `{"dtype": "T", "nullable": true, "unique": true}` |
 | `title` | `{"default": "", "dtype": "T", "required": true}` |
 | `onClose` | `{"inline": []}` |
+| `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `detachable` | `{"dtype": "B"}` |
+| `closable` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `icon` | `{"binding": "read", "default": "", "dtype": "T"}` |
+| `icon_size` | `{"binding": "read", "dtype": "R", "nullable": true}` |
+| `icon_color` | `{"binding": "read", "dtype": "T", "nullable": true}` |
+| `icon_opacity` | `{"binding": "read", "dtype": "R", "nullable": true}` |
+| `badge` | `{"binding": "read", "dtype": ["T", "L", "R"], "nullable": true}` |
+| `badge_color` | `{"binding": "read", "default": "", "dtype": "T"}` |
 | `caption_color` | `{"binding": "read", "dtype": "T", "nullable": true}` |
 | `tab_align` | `{"binding": "read", "default": "start", "dtype": "T", "enum": ["start", "end"]}` |
 

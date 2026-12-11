@@ -1767,7 +1767,15 @@ Child parameters projected by the parent:
 | `title` | `{"default":"","dtype":"T"}` |
 | `region` | `{"enum":["top","bottom","left","right","center"],"required":true,"unique":true}` |
 | `width, height` | `{}` |
+| `hidden, splitter` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `drawer` | `{"binding":"read","default":null,"dtype":["B","T"],"enum":[true,false,"close"],"nullable":true}` |
+| `minSize` | `{"binding":"read","default":0,"dtype":"N"}` |
+| `maxSize` | `{"binding":"read","default":null,"dtype":"N","nullable":true}` |
+| `drawer_label, drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `drawer_minimize` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `drawer_onclick` | `{"inline":["evt","show"]}` |
+
+Child parameter pattern: `^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$`.
 
 <a id="gc-345-150"></a>
 <a id="gc-345-framepane"></a>
@@ -1808,7 +1816,21 @@ Child parameters projected by the parent:
 | `title` | `{"default":"","dtype":"T"}` |
 | `region` | `{"binding":"read","enum":["top","bottom","left","right","center"],"required":true}` |
 | `width, height` | `{}` |
+| `hidden, splitter` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `drawer` | `{"binding":"read","default":null,"dtype":["B","T"],"enum":[true,false,"close"],"nullable":true}` |
+| `minSize` | `{"binding":"read","default":0,"dtype":"N"}` |
+| `maxSize` | `{"binding":"read","default":null,"dtype":"N","nullable":true}` |
+| `drawer_label, drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `drawer_minimize` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `drawer_onclick` | `{"inline":["evt","show"]}` |
+
+Child parameter pattern: `^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$`.
+
+Descendant parameters read by the element:
+
+| Parameters | Contract |
+| --- | --- |
+| `frameTarget` | `{"default":false,"dtype":"B"}` |
 
 <a id="gc-345-175"></a>
 <a id="gc-345-stackcontainer"></a>
@@ -1845,6 +1867,7 @@ Child parameters projected by the parent:
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
 | `title` | `{"default":"","dtype":"T"}` |
 | `onClose` | `{"inline":[]}` |
+| `hidden, disabled` | `{"binding":"read","default":false,"dtype":"B"}` |
 
 <a id="gc-345-180"></a>
 <a id="gc-345-tabcontainer"></a>
@@ -1885,8 +1908,12 @@ Child parameters projected by the parent:
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
 | `title` | `{"default":"","dtype":"T","required":true}` |
 | `onClose` | `{"inline":[]}` |
+| `hidden, disabled, closable` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `detachable` | `{"dtype":"B"}` |
-| `caption_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `icon, badge_color` | `{"binding":"read","default":"","dtype":"T"}` |
+| `icon_size, icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
+| `icon_color, caption_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `badge` | `{"binding":"read","dtype":["T","L","R"],"nullable":true}` |
 | `tab_align` | `{"binding":"read","default":"start","dtype":"T","enum":["start","end"]}` |
 
 <a id="gc-345-405"></a>
