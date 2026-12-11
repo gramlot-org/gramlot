@@ -958,6 +958,8 @@ async def on_startup(self):
         await self.run_sync(self.data.set_item, "feed.samples", count)
 ```
 
+`ChatPageStore.process_message` is async and writes Data the same way (GC-450). JavaScript `PageStore.runSync` takes the same arguments and runs the function at once (one thread), so the code is the same in both languages.
+
 A failure is logged with its traceback and closes the page; the browser channel
 fails ("PageStore page closed on the server"). Uvicorn and Kajenn run the task;
 Flask and Django refuse a PageStore that defines `on_startup` and keep serving
@@ -1194,7 +1196,9 @@ pages add names with `addMetaformat(name, format)` (Python and JS; no replacemen
 Text formats `color` (swatch only, aria-label = value), `color-text` (swatch + value),
 `color-text-name` (swatch + value + standard CSS name of any notation (hex, rgb(), hsl(), CSS name; the browser computes the rgb() form for the lookup), `#ff0000 red`; most recent
 name of a pair: cyan, magenta, grey). The browser recognizes the colour; a non-colour value
-is text only, so a mixed column can use `color-text`. Footer, column filter and `_F` show the
+is text only, so a mixed column can use `color-text`; CSS-wide keywords (`inherit`, `initial`,
+`unset`, `revert`, `revert-layer`) are not colours. A colour that changes with its context
+(`currentcolor`, system colours, `light-dark()`) gets the swatch but no name. Footer, column filter and `_F` show the
 text without swatch. No mask.
 
 ### Page context and declarative text

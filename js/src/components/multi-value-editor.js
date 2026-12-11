@@ -1,5 +1,6 @@
 /** A flat property list. The generated inputs edit the original Data, including node attributes. */
 import {Bag} from '@genrojs/bag';
+import {sourceTarget} from '@genrojs/builders';
 import {createDecimal, getDateType, isDecimal} from '@genrojs/tytx';
 import {Container} from './container.js';
 import {parseChoices} from './choices.js';
@@ -106,7 +107,7 @@ export function editorLogic(binding) {
 }
 
 export function appendScalarControl(cell, {tag,label,dtype,values,spinner}, value, group, presentation = {}) {
-    cell[tag]({node_label:'field', ...presentation,
+    const control = cell[tag]({node_label:'field', ...presentation,
         ...(spinner ? {connect_onkeydown:group+'.stepKey'} : {}), lbl:label,
         value,
         ...(tag === 'numberTextBox' ? {dtype} : {}), ...(values === undefined ? {} : {values})});
@@ -117,6 +118,7 @@ export function appendScalarControl(cell, {tag,label,dtype,values,spinner}, valu
                 aria_label:action+' '+label, title:action+' '+label, connect_onclick:group+'.stepClick'});
         }
     }
+    return control;
 }
 
 function row(pane, spec, attributes, group) {
@@ -134,8 +136,9 @@ function row(pane, spec, attributes, group) {
         }
     }
     const cell = line.div({node_label:'cell',class:'multi-value-cell'});
-    appendScalarControl(cell,spec,attributes ? '^.?' + name : '^.' + name,group,
+    const control = appendScalarControl(cell,spec,attributes ? '^.?' + name : '^.' + name,group,
         {class:'multi-value-control',box_l_display:'none',box_gap:0});
+    if (attributes) sourceTarget(control)._internal.removeNullAttributes = false;
     cell.button({icon:'delete',class:'multi-value-remove', variant:'quiet',
         'aria-label':'Remove ' + label, title:'Remove ' + label, propertyName:name, action:group+'.remove'});
 }
@@ -211,8 +214,14 @@ export const MultiValueEditor = defineComponent({
                 const metadata = fields.get(name) ?? {};
                 if (hint && (metadata.dtype || metadata.widget || !matchesType(value,hint.dtype))) this.#types.delete(name);
                 const local = this.#types.get(name);
-                const spec = field(name,value,local ? {...metadata,dtype:local.dtype} : metadata);
+                const useHint = local && (!local.inferred || value === null);
+                const spec = field(name,value,useHint ? {...metadata,dtype:local.dtype} : metadata);
                 if (!spec) continue;
+                // Keep the inferred numeric control while its attribute is empty.
+                if (useHint && local.inferred) spec.spinner = local.spinner;
+                if (this.#attributes && !useHint && !metadata.dtype && spec.tag === 'numberTextBox') {
+                    this.#types.set(name,{dtype:spec.dtype,spinner:spec.spinner,inferred:true});
+                }
                 if (local && value !== '') local.choosing = false;
                 spec.chooseType = local?.choosing === true;
                 rows.push(spec);

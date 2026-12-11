@@ -289,3 +289,19 @@ def test_python_and_js_servers_prepare_the_same_elements():
                                        capture_output=True, text=True).stdout)
     assert result['names'] == tag_names
     assert result['examples'] == []
+
+
+def test_page_schema_equals_the_schema_of_a_builder_that_loads_the_collections():
+    """The page schema is the schema of a builder instance that loads the same collections, stripped."""
+    from gramlot import GramlotBuilder
+    from gramlot.server import GramlotServer
+    from gramlot.server.gramlot_server import _strip_prepared_schema
+    server = GramlotServer()
+    schema, tag_names = server._page_schema(GramlotBuilder, server.collections)
+    builder = GramlotBuilder()
+    for collection in server.collections:
+        builder.load_collection(grammar_document(collection.resource(collection.grammar).read_bytes()))
+    _strip_prepared_schema(builder._schema)
+    assert schema_text(schema) == schema_text(builder._schema)
+    assert tag_names == builder._schema_tag_names
+    assert schema.get_node('menu').attr['_meta']['render_tag'] == 'gramlot-menu'

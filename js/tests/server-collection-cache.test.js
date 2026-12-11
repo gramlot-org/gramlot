@@ -83,6 +83,26 @@ test('prepared builders are separate per builder class and collections',()=>{
  assert.throws(()=>new base().root.statusText('missing'));
 });
 
+test('prepared schema equals the schema of a builder that loads the collections',()=>{
+    const server=new GramlotServer();
+    const Prepared=server.preparedBuilder(GramlotBuilder,server.collections);
+    const builder=new GramlotBuilder();
+    for(const collection of server.collections)builder.loadCollection(collection.grammar);
+    // The same removal as stripPreparedSchema of the server: `doc` and the catalog examples.
+    const schema=builder.schema;
+    for(const declaration of Object.values(schema)){
+        delete declaration.doc;
+        const component=declaration._meta?.gramlot_component;
+        if(component&&Object.hasOwn(component,'examples')){
+            const {examples,...rest}=component;
+            declaration._meta={...declaration._meta,gramlot_component:rest};
+        }
+    }
+    assert.equal(schemaText(Prepared._classSchema),schemaText(schema));
+    assert.deepEqual(Prepared._tagNames,builder.schemaTagNames);
+    assert.equal(Prepared._classSchema.menu._meta.render_tag,'gramlot-menu');
+});
+
 test('file discovery imports candidates once without constructing pages or calling main',async t=>{
  const root=await mkdtemp(join(tmpdir(),'gramlot-discovery-'));
  t.after(()=>rm(root,{recursive:true,force:true}));

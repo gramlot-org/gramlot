@@ -6596,3 +6596,70 @@ The prepared schema keeps only the data that the builder reads. It has no
 catalog examples and no documentation. The Python schema also has no raw
 signature, because the Python builder reads its compiled form. Python and JS
 follow the same steps with the same names (`_prepared_builder`, `preparedBuilder`).
+
+<a id="gc-000-null-attribute-editing"></a>
+
+### Bounded Builder JS change for attribute editing — 2026-12-11
+
+The owner authorized an opt-in Builder JS write that keeps the key of a cleared
+attribute with value `null`: “Ti autorizzo a intervenire in genro-builders-js con
+un’opzione mirata per conservare la chiave dell’attributo quando il valore viene
+svuotato a null.” The follow-up restricts activation to the attribute editor:
+“Attivala solo nell’editor degli attributi”.
+
+This extends the dependency-edit boundary in §14 for this option in Builder JS.
+The option is enabled only on the generated attribute controls of
+`multiValueEditor`. Builder's default write behavior applies everywhere else.
+
+The owner also authorized publishing this Builder JS correction and then updating
+and testing Gramlot against the published package: “Ti autorizzo a pubblicare la
+versione corretta di genro-builders-js. Poi aggiorna la dipendenza in Gramlot e
+riesegui il test con il pacchetto pubblicato.”
+
+<a id="gc-000-amendment-11-159"></a>
+
+### Amendment 11.159 — No collection fingerprint check in the server — 2026-12-11
+
+Owner, issue #277 on 2026-12-11: “cambiala. la regola è calcolare la probabilità
+del problema e la gravità confrontandola col costo che abbiamo sempre”.
+
+This replaces one sentence of “Fingerprint calculation and verification” of
+2026-10-22: “host recomputes installed-file identity”. The server does not
+read the installed files of a collection to compute its fingerprint.
+The build still writes the fingerprint. The browser still checks the
+`buildId` of each collection module before activation.
+
+The check cost a peak of about 12 MiB and a second read of every grammar
+in each process. A grammar and a module from different builds can occur only
+in development, when the server runs during a new build. A restart corrects it.
+A package installed from PyPI or npm comes from one build.
+
+Rule for checks of this kind: compare the probability and the severity of the
+problem with the cost that the check adds on every run. Keep the check only
+when the risk is larger than that cost.
+
+<a id="gc-000-amendment-11-160"></a>
+
+### Amendment 11.160 — Collection grammars as JSON lines, composed per page — 2026-12-11
+
+Owner, issue #277 on 2026-12-11: “ma non potremmo avere a livello di app una
+collections che è un dict delle collections e la grammatica usa la
+composizione?”, then “togli grammar.json e usa solo il jsonl”. On name
+conflicts: “la regola è che in caso di conflitto con html si usa html come
+prefisso”.
+
+This replaces the prepared builder class of amendment 11.158 in the Python
+server. The build writes the grammar of a collection only as `grammar.jsonl`.
+The first line holds the document header. Each other line holds one abstract
+or one element. The server reads the file one line at a time and keeps one
+schema Bag per collection.
+
+The page schema is the class schema and the schemas of the page collections.
+The server composes it once per builder class and set of collections, without
+a copy of the compiled declarations. Each request builder reads it as its
+schema. A name is declared once. A collection may take the name of a class
+element only when the class keeps the HTML element as `html_<name>`, as
+`dialog` and `html_dialog`, `colgroup` and `html_colgroup`.
+
+Readers that need the whole document rebuild it from the lines:
+`grammar_document` in Python and `grammarDocument` in JS.

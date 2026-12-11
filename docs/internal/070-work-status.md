@@ -1,5 +1,19 @@
 # 070 · Release and current development status
 
+### Page hold until the startup calls settle · 2026-12-11
+
+Issue #126 (0.6.0) is proposed for review on develop. `PageBootstrap.run()` hides
+the page before the imports and shows it when `gramlot.rpc.remoteRequests` stays
+empty for 100 ms, or after 2 s. A loading indicator shows after 300 ms; the page
+fades in for 400 ms. A failed start shows the page at once. The hold uses opacity, not
+visibility, so frames that wait for a visible box still load. On 2026-12-11 the owner
+asked to remove the white first frame. The starting HTML of the server now holds the
+page: marker, style of the hold, `color-scheme: light dark` and the theme background of
+each system mode (GC-230 §010). The indicator delay is a CSS `animation-delay`. The jsdom
+tests and the browser check `scripts/verify_page_hold_browser.mjs` pass: Python and
+JavaScript servers, Chromium and WebKit, light and dark mode, also with a strict policy
+for style elements. The owner confirmed the marker values and the export `pageLoadingStyle`.
+
 ### Hosted Phosphor catalog · 2026-12-10
 
 The owner requested two or three displayed levels. The 125 base icons now occupy 11 task groups. Catalog previews use a resizable Options drawer, compact sliders and independent box padding per state. GC-350 §055 documents the hosted icon sets and theme presets tracked by [#252](https://github.com/gramlot-org/gramlot/issues/252).
@@ -28,6 +42,15 @@ The collection builder compares bundled inputs relative to the physical
 project directory so a symlinked project receives the same duplicate-module
 check. Chromium and WebKit exercised both Bag editors on the catalog bundle
 mounted on the deployment runtime.
+
+**2026-12-11 · Attribute editor.** The owner authorized the
+[Builder JS change and release](../00-constitution.md#gc-000-null-attribute-editing).
+[Builder JS 0.7.1](https://github.com/genro-org/genro-builders-js/pull/25) is
+published on npm and JSR. Gramlot requires `@genrojs/builders >=0.7.1` and uses
+0.7.1 in its build lockfile. Only the generated attribute controls opt into
+`removeNullAttributes: false`. Clearing an inferred numeric field preserves
+its key with value `null` and retains its numeric control. Ordinary attribute
+bindings keep the default null-removal behavior.
 
 <a id="gc-070-grid-export-dialog"></a>
 ## Grid export and print dialog, 2026-12-09
