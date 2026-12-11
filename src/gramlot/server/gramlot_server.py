@@ -221,7 +221,6 @@ class GramlotServer:
         self.keep_pages_on_disconnect = False
         self.collections = collection_graph((*standard_collections(), *collections))
         self._environment_pages = {}
-        self._verified_collections = set()
         self._collection_schemas = {}
         self._page_schemas = {}
         self.css_theme = css_theme
@@ -306,17 +305,10 @@ class GramlotServer:
             })
         return self._environment_pages[cls]
 
-    def _verify_collection(self, collection):
-        """Verify the installed files of a collection once per server; keep nothing of their content."""
-        if collection not in self._verified_collections:
-            collection.verify()
-            self._verified_collections.add(collection)
-
     def _collection_schema(self, collection):
         """The grammar of one collection as a schema Bag, loaded once per server from its grammar file."""
         schema = self._collection_schemas.get(collection)
         if schema is None:
-            self._verify_collection(collection)
             schema = Bag()
             schema.set_item("_abstracts", Bag())
             for abstracts, elements in _grammar_lines(collection.resource(collection.grammar).with_suffix(".jsonl")):
@@ -707,8 +699,6 @@ class GramlotServer:
             raise TypeError("Page modules must expose a subclass of gramlot.Page")
         cls = self._environment_page(cls)
         selected = self.page_collections(cls)
-        for collection in selected:
-            self._verify_collection(collection)
         resolved = self.resolve_resources(path, cls)
         collection_css = [self.collection_url(c, path) for c in selected for path in c.css]
         resources = load_order({**resolved, "css": [*self.theme_css(cls), *collection_css, *resolved["css"]]})

@@ -6886,3 +6886,25 @@ The prepared schema keeps only the data that the builder reads. It has no
 catalog examples and no documentation. The Python schema also has no raw
 signature, because the Python builder reads its compiled form. Python and JS
 follow the same steps with the same names (`_prepared_builder`, `preparedBuilder`).
+
+<a id="gc-000-amendment-11-159"></a>
+
+### Amendment 11.159 — No collection fingerprint check in the server — 2026-12-11
+
+Owner, issue #277 on 2026-12-11: “cambiala. la regola è calcolare la probabilità
+del problema e la gravità confrontandola col costo che abbiamo sempre”.
+
+This replaces one sentence of “Fingerprint calculation and verification” of
+2026-10-22: “host recomputes installed-file identity”. The server does not
+read the installed files of a collection to compute its fingerprint.
+The build still writes the fingerprint. The browser still checks the
+`buildId` of each collection module before activation.
+
+The check cost a peak of about 12 MiB and a second read of every grammar
+in each process. A grammar and a module from different builds can occur only
+in development, when the server runs during a new build. A restart corrects it.
+A package installed from PyPI or npm comes from one build.
+
+Rule for checks of this kind: compare the probability and the severity of the
+problem with the cost that the check adds on every run. Keep the check only
+when the risk is larger than that cost.
