@@ -220,9 +220,18 @@ const selectionChildParameters = {
     pageName: {dtype:'T', nullable:true, unique:true},
     title: {dtype:'T', default:''},
     onClose: {inline: []},
+    hidden: {dtype:'B', default:false, binding:'read'},
+    disabled: {dtype:'B', default:false, binding:'read'},
 };
 // Tab presentation of a child pane: only a tabContainer draws a strip.
 const tabChildParameters = {
+    closable: {dtype:'B', default:false, binding:'read'},
+    icon: {dtype:'T', default:'', binding:'read'},
+    icon_size: {dtype:'R', nullable:true, binding:'read'},
+    icon_color: {dtype:'T', nullable:true, binding:'read'},
+    icon_opacity: {dtype:'R', nullable:true, binding:'read'},
+    badge: {dtype:['T','L','R'], nullable:true, binding:'read'},
+    badge_color: {dtype:'T', default:'', binding:'read'},
     caption_color: {dtype:'T', nullable:true, binding:'read'},
     tab_align: {dtype:'T', default:'start', binding:'read', enum:['start','end']},
 };

@@ -1939,6 +1939,58 @@
             },
             "width": {},
             "height": {},
+            "hidden": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "splitter": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "drawer": {
+              "dtype": [
+                "B",
+                "T"
+              ],
+              "nullable": true,
+              "default": null,
+              "enum": [
+                true,
+                false,
+                "close"
+              ],
+              "binding": "read"
+            },
+            "minSize": {
+              "dtype": "N",
+              "default": 0,
+              "binding": "read"
+            },
+            "maxSize": {
+              "dtype": "N",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "drawer_label": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "drawer_icon": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "drawer_minimize": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
             "drawer_onclick": {
               "inline": [
                 "evt",
@@ -3051,6 +3103,58 @@
             },
             "width": {},
             "height": {},
+            "hidden": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "splitter": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "drawer": {
+              "dtype": [
+                "B",
+                "T"
+              ],
+              "nullable": true,
+              "default": null,
+              "enum": [
+                true,
+                false,
+                "close"
+              ],
+              "binding": "read"
+            },
+            "minSize": {
+              "dtype": "N",
+              "default": 0,
+              "binding": "read"
+            },
+            "maxSize": {
+              "dtype": "N",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "drawer_label": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "drawer_icon": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "drawer_minimize": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
             "drawer_onclick": {
               "inline": [
                 "evt",
@@ -3176,6 +3280,16 @@
             },
             "onClose": {
               "inline": []
+            },
+            "hidden": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "disabled": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
             }
           },
           "sourceContext": true
@@ -3363,8 +3477,57 @@
             "onClose": {
               "inline": []
             },
+            "hidden": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "disabled": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
             "detachable": {
               "dtype": "B"
+            },
+            "closable": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "icon": {
+              "dtype": "T",
+              "default": "",
+              "binding": "read"
+            },
+            "icon_size": {
+              "dtype": "R",
+              "nullable": true,
+              "binding": "read"
+            },
+            "icon_color": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read"
+            },
+            "icon_opacity": {
+              "dtype": "R",
+              "nullable": true,
+              "binding": "read"
+            },
+            "badge": {
+              "dtype": [
+                "T",
+                "L",
+                "R"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
+            "badge_color": {
+              "dtype": "T",
+              "default": "",
+              "binding": "read"
             },
             "caption_color": {
               "dtype": "T",

@@ -121,7 +121,12 @@ export const BorderContainer = defineComponent({
         }
     }],
     name: 'borderContainer', tag: 'gramlot-border-container', base: Container, subTags: '*',
-    childParameters: {detachable:{dtype:'B',default:false}, title:{dtype:'T',default:''}, region: {required: true, enum: REGIONS, unique: true}, width: {}, height: {}, drawer_onclick: {inline: ['evt', 'show']}},
+    childParameters: {detachable:{dtype:'B',default:false}, title:{dtype:'T',default:''}, region: {required: true, enum: REGIONS, unique: true}, width: {}, height: {},
+        hidden:{dtype:'B',default:false,binding:'read'}, splitter:{dtype:'B',default:false,binding:'read'},
+        drawer:{dtype:['B','T'],nullable:true,default:null,enum:[true,false,'close'],binding:'read'},
+        minSize:{dtype:'N',default:0,binding:'read'}, maxSize:{dtype:'N',nullable:true,default:null,binding:'read'},
+        drawer_label:{dtype:'T',nullable:true,default:null,binding:'read'}, drawer_icon:{dtype:'T',nullable:true,default:null,binding:'read'},
+        drawer_minimize:{dtype:'B',default:true,binding:'read'}, drawer_onclick: {inline: ['evt', 'show']}},
     parameters: {
         design: {dtype: 'T', default: 'headline', binding: 'read', enum: ['headline', 'sidebar']},
         persist: {dtype: 'B', default: false, binding: 'read'},
