@@ -1,11 +1,11 @@
 """Shared local form/grid editing; no host or database service."""
-import json
 from genro_bag import Bag
 from gramlot import GramlotBuilder
 from gramlot.collections.inputs import mygramlot as inputs
 from gramlot.collections.grid import mygramlot as grid
+from gramlot.collection import grammar_document
 
-builder = GramlotBuilder(collections=[json.loads(c.verify()[c.grammar]) for c in (inputs, grid)])
+builder = GramlotBuilder(collections=[grammar_document(c.verify()[c.grammar]) for c in (inputs, grid)])
 root = builder.root.main(node_label='page', padding='20px')
 for mode in ('values', 'attributes'):
     rows = Bag()

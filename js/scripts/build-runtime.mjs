@@ -13,6 +13,18 @@ import {fileURLToPath} from 'node:url';
 import {moduleDoc} from './bundle-banner.mjs';
 import {runtimeOptions} from './runtime-options.mjs';
 import {libraries} from '../src/libraries.js';
+
+/** The grammar document of a JSONL grammar: the header line, then one declaration per line. */
+function grammarDocument(data) {
+    const lines = data.split('\n').filter(line => line);
+    const document = {...JSON.parse(lines[0]), abstracts:{}, elements:{}};
+    for (const line of lines.slice(1)) {
+        const record = JSON.parse(line);
+        if ('abstract' in record) document.abstracts[record.abstract] = record.declaration;
+        else document.elements[record.element] = record.declaration;
+    }
+    return document;
+}
 const root = new URL('../', import.meta.url);
 const path = value => fileURLToPath(new URL(value, root));
 const base = await readFile(path('../themes/gramlot-base/theme.css'), 'utf8');
@@ -111,7 +123,7 @@ try {
         if (!standardNames.includes(record.name) && !declaredNames.includes(record.name)) continue;
         const url = `/gramlot/collections/${encodeURIComponent(record.name)}/${record.buildId.slice(7)}/`;
         const descriptor = {name:record.name,
-            grammar:JSON.parse(await readFile(join(prepared,record.grammar),'utf8')),
+            grammar:grammarDocument(await readFile(join(prepared,record.grammar),'utf8')),
             buildId:record.buildId, module:url+record.module, dependencies:record.dependencies,
             css:record.css.map(file=>url+file),
             // The local copy of each library the collection loads on first use (GC-325 §160).

@@ -1,12 +1,12 @@
-import json
 from pathlib import Path
 import pytest
 from gramlot import GramlotBuilder, VisualEditor
+from gramlot.collection import grammar_document
 
 
 def test_composition_uses_independent_roots_and_exposes_source_regions():
     root=Path(__file__).parents[1]/'src/gramlot/collections'
-    builder=GramlotBuilder(collections=[json.loads((root/name/'grammar.json').read_text()) for name in ('inputs','layout','tree','catalog','uploads','editors')])
+    builder=GramlotBuilder(collections=[grammar_document((root/name/'grammar.jsonl').read_bytes()) for name in ('inputs','layout','tree','catalog','uploads','editors')])
     first=VisualEditor(builder.root,editor_id='one',datapath='editors.one',data_root='pages.one',height='400px')
     second=VisualEditor(builder.root.section(node_label='nested'),editor_id='two',datapath='editors.two',data_root='pages.two',
                         code_document=dict(language='python',key='page',path='page.py',content='# Draft',revision='r1',writable=True))
@@ -33,7 +33,7 @@ def test_composition_uses_independent_roots_and_exposes_source_regions():
 
 def test_default_editor_uses_real_data_root_and_excludes_reserved_state():
     root=Path(__file__).parents[1]/'src/gramlot/collections'
-    builder=GramlotBuilder(collections=[json.loads((root/name/'grammar.json').read_text()) for name in ('inputs','layout','tree','catalog','uploads')])
+    builder=GramlotBuilder(collections=[grammar_document((root/name/'grammar.jsonl').read_bytes()) for name in ('inputs','layout','tree','catalog','uploads')])
     editor=VisualEditor(builder.root)
     assert editor.pane.attr['datapath']=='__editor'
     assert 'datapath' not in editor.design.static_value.get_node('pageRoot').attr
@@ -51,7 +51,7 @@ def test_default_editor_uses_real_data_root_and_excludes_reserved_state():
 def test_catalogue_scope_is_serialized_and_upload_rejects_nested_components():
     from gramlot import SourceImport
     root=Path(__file__).parents[1]/'src/gramlot/collections'
-    builder=GramlotBuilder(collections=[json.loads((root/name/'grammar.json').read_text()) for name in ('inputs','layout','tree','catalog','uploads')])
+    builder=GramlotBuilder(collections=[grammar_document((root/name/'grammar.jsonl').read_bytes()) for name in ('inputs','layout','tree','catalog','uploads')])
     editor=VisualEditor(builder.root,catalogue='html',file_commands=False,canvas_css=['body { color: red; }'])
     assert any(n.attr.get('hidden') is True for n in editor.toolbar.static_value.nodes)
     scope=next(n for n in editor.pane.static_value.nodes if n.attr.get('destination_path')=='.catalogue.components.scope')

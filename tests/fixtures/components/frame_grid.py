@@ -1,12 +1,12 @@
 """Python-authored frameGrid: the shared menu system around the resident grid."""
-import json
 from datetime import date
 from genro_bag import Bag
 from gramlot import GramlotBuilder
 from gramlot.collections.layout import mygramlot as layout
 from gramlot.collections.grid import mygramlot as grid
+from gramlot.collection import grammar_document
 
-builder = GramlotBuilder(collections=[json.loads(item.verify()[item.grammar]) for item in (layout, grid)])
+builder = GramlotBuilder(collections=[grammar_document(item.verify()[item.grammar]) for item in (layout, grid)])
 root = builder.root.main(max_width='1100px', margin='24px auto', padding='16px')
 root.h1('FrameGrid')
 root.p('One grid, shared command bars. Each frame owns its rows and receives its own commands.')

@@ -311,7 +311,7 @@ class GramlotServer:
         if schema is None:
             schema = Bag()
             schema.set_item("_abstracts", Bag())
-            for abstracts, elements in _grammar_lines(collection.resource(collection.grammar).with_suffix(".jsonl")):
+            for abstracts, elements in _grammar_lines(collection.resource(collection.grammar)):
                 for tag, attrs in abstracts.items():
                     schema["_abstracts"].set_item(tag, None, **attrs)
                 for tag, attrs in elements.items():

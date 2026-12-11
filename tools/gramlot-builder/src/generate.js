@@ -304,9 +304,7 @@ export async function generate(request) {
                 entryNames:'[name]',chunkNames:'chunks/[name]-[hash]'});
             shared.verify(c.name,libraryBuild.metafile,projectRoot);
         }
-        const grammar = c.toDocument();
-        await writeFile(path.join(directory,'grammar.json'),json(grammar));
-        await writeFile(path.join(directory,'grammar.jsonl'),jsonLines(grammar));
+        await writeFile(path.join(directory,'grammar.jsonl'),jsonLines(c.toDocument()));
         await writeFile(path.join(directory,'commands.json'),json(row.catalogue));
         await writeFile(path.join(assets,'index.js'),wrapper('__GRAMLOT_BUILD_ID__'));
         const content = new Map();
@@ -318,8 +316,8 @@ export async function generate(request) {
             }
         }
         await inventory(assets,'assets/');
-        for (const file of ['grammar.json','grammar.jsonl','commands.json']) content.set(file,await readFile(path.join(directory,file)));
-        const record={name:c.name,pythonPackage:row.pythonPackage,grammar:'grammar.json',commands:'commands.json',
+        for (const file of ['grammar.jsonl','commands.json']) content.set(file,await readFile(path.join(directory,file)));
+        const record={name:c.name,pythonPackage:row.pythonPackage,grammar:'grammar.jsonl',commands:'commands.json',
             module:'assets/index.js',css,dependencies:c.dependencies.map(d=>d.name),
             files:[...content.keys()].sort((a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b)))};
         record.buildId=await collectionBuildId(record,content);
