@@ -9,6 +9,6 @@ mygramlot = GramlotCollection(
     module="assets/index.js",
     css=(),
     dependencies=(_dependency_0,),
-    build_id="sha256:81aeb2013121b2e6291d2f327758ea5a9fc0ac25706eca05352fd02248692075",
+    build_id="sha256:50748458ef96721dde9d9f6ea17ff69dd8178bdff189ae3acd74adddd60f7e66",
     files=("assets/collection.js", "assets/files/0a1df3a083d0c010560aa342e87959c8c1070e6fd54545741f083f22d0c8b551-fflate.txt", "assets/files/8cf9b31947daf7adb4a7a00a037459e58241af050cd0a603bfcf1756e533f75e-write-excel-file.txt", "assets/index.js", "assets/libraries/writeExcelFile.js", "commands.json", "grammar.json",),
 )

@@ -16,7 +16,8 @@ import time
 import traceback
 import weakref
 from dataclasses import dataclass
-from genro_toolbox import get_uuid
+from genro_bag import decode_resolver, sign_resolvers
+from genro_toolbox import SignatureError, get_uuid
 from genro_tytx import from_tytx, to_tytx
 
 from ..page.base import MARKERS, Page, resolve_declared
@@ -124,8 +125,8 @@ def _parse_request(text):
     for field in ("id", "pageId", "contentType", "name"):
         if not isinstance(request.get(field), str):
             raise InvalidRequest(f"Request {field} must be a string")
-    if request["contentType"] not in ("source", "data", "upload"):
-        raise InvalidRequest("Request contentType must be source, data or upload")
+    if request["contentType"] not in ("source", "data", "upload", "resolver"):
+        raise InvalidRequest("Request contentType must be source, data, upload or resolver")
     if not isinstance(request.get("params"), dict):
         raise InvalidRequest("Request params must be a mapping")
     return request
@@ -613,7 +614,8 @@ class GramlotServer:
     def register_page(self, cls, *, owner, path):
         """Allocate the page ID shared by the bootstrap, RPC and store channel."""
         page_id = get_uuid()
-        self._pages[page_id] = (self._expiry(), cls, owner, path)
+        # The secret signs the resolvers of the answers of this page (GC-230 §015); it dies with the page.
+        self._pages[page_id] = (self._expiry(), cls, owner, path, secrets.token_urlsafe(32))
         return page_id
 
     def page_for_call(self, cls, *, page_id, owner, identity):
@@ -774,7 +776,7 @@ class GramlotServer:
         response = {"id": request["id"], "contentType": request["contentType"]}
         try:
             response["value"] = await self._run(request, owner, identity, response)
-            return to_tytx(response)
+            return self._encode_response(response, request["pageId"])
         except Exception as error:
             response.pop("value", None)
             response.pop("data", None)
@@ -785,6 +787,30 @@ class GramlotServer:
             if gramlot_dev() == "DEBUG":
                 response["error"]["details"] = traceback.format_exc()
         return to_tytx(response)
+
+    def _encode_response(self, response, page_id):
+        """The response envelope as TYTX, every resolver in its value signed with the secret of the page
+        (GC-230 §015). A page closed during the call has no secret: its resolvers stay unsigned, and the
+        ``resolver`` request refuses them."""
+        record = self._pages.get(page_id)
+        if record is None:
+            return to_tytx(response)
+        with sign_resolvers(record[4]):
+            return to_tytx(response)
+
+    async def _run_resolver(self, page, secret, name, params):
+        """Run the server resolver of a ``resolver`` request and return its value: ``params`` carries the
+        ``payload`` the page received and the read-time ``kwargs``. The payload must carry a valid signature
+        of this page; any other payload answers ``not_authorized`` (GC-230 §015)."""
+        if name != "load":
+            raise EndpointNotFound(f"Unknown resolver request: {name}")
+        try:
+            resolver = decode_resolver(params.get("payload"), secret)
+        except (SignatureError, ValueError) as error:
+            raise NotAuthorized("Invalid resolver token") from error
+        if resolver is None:
+            raise NotAuthorized("Invalid resolver token")
+        return await self._invoke(resolver, **(params.get("kwargs") or {}))
 
     async def _invoke(self, function, *args, **kwargs):
         """Execute page/store code; adapters may supply their native worker policy."""
@@ -875,6 +901,8 @@ class GramlotServer:
         name, params = request["name"], request["params"]
         if request["contentType"] == "upload":
             return await self._upload_control(page, request["pageId"], owner, identity, name, params)
+        if request["contentType"] == "resolver":
+            return await self._run_resolver(page, record[4], name, params)
         source = request["contentType"] == "source"
         if source and name == "main":
             function, rule = page.main, None

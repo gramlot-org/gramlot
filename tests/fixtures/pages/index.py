@@ -1,5 +1,20 @@
+from genro_bag import Bag
+from genro_bag.resolver import BagSyncResolver
 from gramlot import Page as BasePage
 from gramlot import endpoint, source
+
+
+class CheckResolver(BagSyncResolver):
+    """The server resolver of the conformance check: a level with its depth and the resolver of the next level."""
+
+    class_kwargs = {"cache_time": 0, "read_only": True, "depth": 0}
+    class_args = ["depth"]
+
+    def load(self):
+        level = Bag()
+        level["depth"] = self.depth
+        level["next"] = CheckResolver(self.depth + 1)
+        return level
 
 
 class Page(BasePage):
@@ -31,3 +46,9 @@ class Page(BasePage):
     @endpoint
     def check_endpoint_raise(self):
         raise ValueError("check")
+
+    @endpoint
+    def check_resolver(self):
+        root = Bag()
+        root["level"] = CheckResolver(1)
+        return root
