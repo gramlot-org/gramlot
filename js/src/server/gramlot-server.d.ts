@@ -141,6 +141,8 @@ export class GramlotServer {
     cssTheme: string | false;
     /** The registered pages by id. */
     pages: Map<string, {PageClass: typeof Page; path: string; owner: unknown; expires: number}>;
+    /** The number of calls in progress by page id; a page with a call in progress does not expire. */
+    pageCalls: Map<string, number>;
     /** Create a server. */
     /** Resolve class-local declarations and their named dependencies, base first. */
     pageCollections(PageClass: typeof Page): PreparedCollection[];

@@ -93,14 +93,17 @@ Block ID: **GC-101-010**.
 - A page is closed by the close message (§020) or by `close_all()`/`closeAll()` when
   the adapter shuts down.
 - A page expires `page_ttl` seconds (JavaScript `pageTtl`, default 1800) after its last
-  use. Opening the page sets its expiry to now plus `page_ttl`. Every call that names a
-  page of its owner that has not expired moves the expiry to now plus `page_ttl` again,
-  whatever the outcome of the method (`not_found`, `not_authenticated`, `not_authorized`
-  and `application_error` included), because the page is in use. Nothing else renews a
+  use. Opening the page sets its expiry to now plus `page_ttl`. A page with a call in
+  progress does not expire. The end of every call that names a page of its owner that
+  has not expired moves the expiry to now plus `page_ttl` again, whatever the outcome of
+  the method (`not_found`, `not_authenticated`, `not_authorized` and `application_error`
+  included), because the page was in use. Thus a call longer than `page_ttl` keeps the
+  page. Nothing else renews a
   page: a call of another owner, of an unknown or of an expired page answers
   `page_expired` and changes nothing, and a request the server cannot decode, the close
-  message and the requests that name no page renew nothing. A page that no call names
-  for `page_ttl` seconds is removed, and its next call answers `page_expired`. The
+  message and the requests that name no page renew nothing. A page with no call in
+  progress and no call end for `page_ttl` seconds is removed, and its next call answers
+  `page_expired`. The
   renewal is made by `GramlotServer.call`; an adapter does nothing for it.
 - `GramlotServer` creates a new `Page` instance for every call. The contract keeps
   no state between calls; a server may keep it as a capability (§040).
@@ -200,7 +203,7 @@ Block ID: **GC-101-025**.
 | `code` | Cause | Core class |
 |---|---|---|
 | `not_found` | the page declares no fragment or endpoint of that `contentType` and `name` | `SourceNotFound`, `EndpointNotFound` |
-| `page_expired` | unknown, expired (no call for `page_ttl` seconds, §010), closed or unowned `pageId` | `PageExpired` |
+| `page_expired` | unknown, expired (no call in progress and no call end for `page_ttl` seconds, §010), closed or unowned `pageId` | `PageExpired` |
 | `not_authenticated` | the target has an `auth` rule and the server knows no identity for the caller | `NotAuthenticated` |
 | `not_authorized` | the target has an `auth` rule the caller's identity does not satisfy | `NotAuthorized` |
 | `application_error` | the method raised; `name` and `message` are the exception's | any other exception, including a value TYTX cannot serialise |
