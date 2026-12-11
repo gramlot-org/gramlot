@@ -3813,3 +3813,16 @@ data_settings_controls marker isolates the preference editors. The :widgets pref
 uses normal field defaults. indexResetWidgets restores only this section.
 
 The hosted icon settings follow the file-server option convention with `site_icon_directory` / `siteIconDirectory`. The catalog calls the Page endpoints `canSaveSiteIcons`, `saveSiteIcons` and `saveThemeIconPreset`. The bootstrap carries the per-theme dictionary as `siteIconPresets`.
+
+### Page hold of PageBootstrap — 2026-12-11
+
+Issue #126 keeps a page hidden until its startup calls settle. The DOM marker
+`data-gramlot-loading` on the document element follows the `data-gramlot-<name>`
+markers (`data-gramlot-touch`, `data-gramlot-library-source`). Its values name the
+states: `hidden`, `waiting` (the loading indicator, after the legacy class `waiting`)
+and `revealing` (the fade-in). The export `pageLoadingStyle` of `js/src/bootstrap.js`
+follows `mobileEnvironmentStyle`: static CSS, exported for its CSP hash. The keyframes
+are `gramlot-loading-spin` and `gramlot-loading-reveal`. The private methods
+`#holdPage`, `#watchStartupCalls`, `#revealPage` and `#showPage` and the module constants are
+internal. No proxy and no public method are added. Chosen in implementation; the
+marker values and the export wait for owner confirmation.

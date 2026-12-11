@@ -390,6 +390,17 @@ nothing. Page close before start: no `Gramlot`, close beacon sent. The bootstrap
 carries a nonce separate from the page ID, placed by the adapter in the CSP header;
 standalone uses a hash (025).
 
+Page hold (#126): before step 0 a style element and `data-gramlot-loading="hidden"` on
+the document element make the body transparent and inert to the pointer (layout kept: a
+frame that waits for a visible box loads); after 300 ms the marker is `waiting` (turning
+ring in the middle). After step 5 the page shows when `gramlot.rpc.remoteRequests` stays
+empty for 100 ms (calls started by results included), at most 2 s for a call that does not
+end; then `revealing` (400 ms fade-in), then marker and style removed. Failed start, dispose
+during the hold, close before start: show at once, no fade. `run()` resolves before the page
+shows. 400 ms fade-in and 100 ms delay from legacy `genro.dostart`. `bootstrap.js` exports the CSS as
+`pageLoadingStyle`; a `style-src` without `'unsafe-inline'` adds its hash; a blocked style
+gives no hold.
+
 <a id="gc-090-035"></a>
 
 ## 035 · Content Security Policy profiles

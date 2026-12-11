@@ -689,6 +689,25 @@ the start, no `Gramlot` instance is created and the close beacon is sent. The
 bootstrap module script carries a nonce generated separately from the page ID; the
 adapter puts it in the CSP header. The standalone export uses a hash (section 025).
 
+**Page hold.** The page stays hidden while it starts, so it does not show piece by
+piece. Before step 0, `PageBootstrap` adds a style element and sets the marker
+`data-gramlot-loading="hidden"` on the document element: the body is transparent and
+does not receive the pointer. The body keeps its layout, so a frame that waits for a
+visible box loads during the hold. If the hold lasts more than 300 ms, the marker
+becomes `waiting` and a turning ring shows in the middle of the window. After step 5
+the page shows when its calls in flight (`gramlot.rpc.remoteRequests`) stay empty for
+100 ms. The calls that the results of other calls start are part of the wait. A call
+that does not end (a slow call, long polling) holds the page for 2 s at most. Then the
+marker becomes `revealing`, the body fades in for 400 ms, and the marker and the style
+are removed. A failed start, a page disposed during the hold and a page closed before
+the start show at once, with no fade. `run()` resolves with the started page before the
+page shows. The 400 ms fade-in and the 100 ms delay come from legacy GenroPy
+(`genro.dostart`).
+
+The module `bootstrap.js` exports the CSS of the hold as `pageLoadingStyle`. A server
+whose policy has a `style-src` without `'unsafe-inline'` adds its hash.
+If the policy blocks it, the page shows without the hold.
+
 <a id="gc-090-035"></a>
 
 ## 035 · Content Security Policy profiles
