@@ -121,6 +121,32 @@ for (const mode of ['values', 'attributes']) {
     });
 }
 
+test('attribute editor keeps an inferred numeric field when its value is cleared', async t => {
+    const {host,data} = await fixture(t,(root,data) => {
+        data.setItem('props','Payload',{count:5,quantity:3});
+        data.setItem('ordinary','Payload',{count:5});
+        root.multiValueEditor({id:'editor',storepath:'props',rowMode:'attributes'});
+        root.numberTextBox({id:'ordinary',value:'^ordinary?count',dtype:'L'});
+    });
+    const target = data.getNode('props');
+    const editor = host('editor');
+    edit(field(editor,'count'),'');
+    await settle();
+    assert.equal(target.hasAttr('count'),true);
+    assert.equal(target.getAttr('count'),null);
+    assert.equal(field(editor,'count').localName,'gramlot-number-text-box');
+    assert.equal(row(editor,'count').querySelector('.multi-value-badge').textContent,'L');
+
+    edit(field(editor,'quantity'),'7');
+    assert.deepEqual(target.getAttr(),{count:null,quantity:7});
+    assert.equal(target.staticValue,'Payload');
+    edit(field(editor,'count'),'9');
+    assert.equal(target.getAttr('count'),9);
+
+    edit(host('ordinary'),'');
+    assert.equal(data.getNode('ordinary').hasAttr('count'),false);
+});
+
 test('first name in an absent store creates one property and keeps a blank name row', async t => {
     const {host,data} = await fixture(t, root => {
         root.multiValueEditor({id:'empty',storepath:'properties'});

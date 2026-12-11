@@ -1,5 +1,7 @@
 import {isTextInput, textInputDefaults} from '../text-input-defaults.js';
 import {bindIcons, renderIcon, projectIconAttributes} from '../icons.js';
+import {FormattedContent} from '../boolean-format.js';
+import {renderFormatted} from '../formatted-content.js';
 import {createLabelbox, projectLabelbox, labelboxStyle} from './labelbox.js';
 import {commandFrame, frameRecipient} from './menu-command.js';
 import {randomId} from '../random-id.js';
@@ -197,7 +199,10 @@ export class HtmlElement {
         const pointer = node.getAttr(name);
         if (node.pointerType(pointer) === '^' && !pointerTransform(pointer)
             && !Object.is(node.getRelativeData(pointer.slice(1)), value)) {
-            node.setRelativeData(pointer.slice(1), value, {attributes});
+            node.setRelativeData(pointer.slice(1), value, {
+                attributes,
+                removeNullAttributes: name === 'value' ? node._internal.removeNullAttributes : undefined,
+            });
         }
     }
 
@@ -227,8 +232,29 @@ export class HtmlElement {
     }
 
     compose(record, text, children) {
-        record.text.data = text ?? '';
+        this.writeText(record, text);
         for (const child of children) record.element.append(child);
+    }
+
+    /**
+     * Write the node text of `record`. A formatted boolean with elements or markup is rendered in its own
+     * span after the text node (#221); any other value is the text node data.
+     */
+    writeText(record, textValue) {
+        const {element, text} = record;
+        const formatted = textValue instanceof FormattedContent;
+        const nextText = formatted || textValue == null ? '' : String(textValue);
+        if (text.data !== nextText) text.data = nextText;
+        if (formatted) {
+            if (!record.formatted) {
+                record.formatted = element.ownerDocument.createElement('span');
+                text.after(record.formatted);
+            }
+            renderFormatted(textValue, record.formatted, element);
+        } else if (record.formatted) {
+            record.formatted.remove();
+            record.formatted = null;
+        }
     }
 
     /**
@@ -322,8 +348,7 @@ export class HtmlElement {
         }
         const controlled = ControlAdapter.classFor(element, attrs) !== null;
         if (textValue === DEFAULT_TEXT) textValue = this.text(node);
-        const nextText = textValue == null ? '' : String(textValue);
-        if (text.data !== nextText) text.data = nextText;
+        this.writeText(record, textValue);
         const keys = [...new Set([...Object.keys(previous), ...Object.keys(attrs)])];
         // The browser reads `sandbox` when `src` or `srcdoc` starts a navigation: `sandbox` is written first.
         keys.sort((a, b) => (b === 'sandbox') - (a === 'sandbox')

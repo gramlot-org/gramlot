@@ -47,7 +47,7 @@ jobs:
           node-version: "22"
       - name: Install core and inspector dependencies
         run: |
-          npm --prefix js install --ignore-scripts --package-lock=false
+          npm --prefix js ci --ignore-scripts
           npm --prefix tools/gramlot-tools-inspector install --ignore-scripts --package-lock=false
           npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
       - name: Build collection assets used by inspector browser fixtures
@@ -78,7 +78,7 @@ jobs:
         with:
           node-version: "22"
       - name: Install JavaScript dependencies
-        run: npm --prefix js install --ignore-scripts --package-lock=false
+        run: npm --prefix js ci --ignore-scripts
       - name: Install collection generator dependencies
         run: npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
       - name: Build browser resources
@@ -98,9 +98,8 @@ jobs:
         run: js/node_modules/.bin/c8 --all --src js/src --include 'js/src/**' --reporter=lcov --reporter=text-summary --report-dir coverage-js npm --prefix js test
       - name: Install Playwright Chromium and WebKit for the browser checks
         run: |
-          npm install --prefix "$RUNNER_TEMP/playwright" --no-fund --no-audit playwright
-          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps chromium webkit
-          entry="$RUNNER_TEMP/playwright/node_modules/playwright/index.mjs"
+          js/node_modules/.bin/playwright install --with-deps chromium webkit
+          entry="$PWD/js/node_modules/playwright/index.mjs"
           echo "PLAYWRIGHT_ENTRY=$entry" >> "$GITHUB_ENV"
           echo "CHROMIUM=$(node --input-type=module -e "const {chromium} = await import('$entry'); console.log(chromium.executablePath())")" >> "$GITHUB_ENV"
       - name: Browser check of binding, strict CSP and iframe srcdoc in Chromium
@@ -111,6 +110,8 @@ jobs:
         run: node scripts/verify_runtime_browser.mjs "$PLAYWRIGHT_ENTRY"
       - name: Browser check of both page logic forms on the JS and Python servers in Chromium
         run: node scripts/verify_page_module_browser.mjs python "$PLAYWRIGHT_ENTRY" chromium
+      - name: Browser check of the page hold until the startup calls settle on the JS and Python servers in Chromium and WebKit
+        run: node scripts/verify_page_hold_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
       - name: Browser check of gramlot.inout in Chromium
         run: node scripts/verify_inout_browser.mjs "$PLAYWRIGHT_ENTRY" chromium
       - name: Browser checks of the live Source pages 10 and 13 on the Python and JavaScript GramlotFileServer in Chromium

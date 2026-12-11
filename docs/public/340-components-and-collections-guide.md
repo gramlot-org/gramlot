@@ -181,6 +181,14 @@ Source omits it. The child keeps the value for its own projection. A tile that
 declares `aspectRatio` (16/9 by default) this way gives a trayPane parent its
 shape. Without such a parent the flag has no effect.
 
+`childParameters` declares the attributes that a parent reads from its direct
+children. `childParameterPattern` is regular expression text for an open family
+of child attributes, for example `splitter_<name>` and `drawer_<name>` of a
+borderContainer region. `descendantParameters` declares the attributes that a
+component reads from any descendant, for example `frameTarget` of a framePane.
+These three fields are metadata for the widget reference and for tools. A
+derived component inherits them.
+
 `qualification: 'intl_str'` marks text for localization metadata. It does not
 translate the string. Nor should a component author assume that an arbitrary
 metadata key automatically becomes validation: for example, label positions have

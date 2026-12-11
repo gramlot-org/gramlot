@@ -58,7 +58,16 @@ export class PageStore {
         this.#currentChange = null;
         this.closed = false;
         this.#started = false;
+        this._application = null;
+        this._requestIdentity = null;
     }
+
+    /** Trusted host identity of the WebSocket that serves this store, or null. The adapter gives it
+     * when it connects the page channel. It is null before the connection and after the transport loss. */
+    get requestIdentity() { return this._requestIdentity; }
+
+    /** The object that gives the pages the API of the application, as `Page.application`, or null. */
+    get application() { return this._application === null ? null : this._application(); }
 
     // WebSocket traffic that arrives while a callback awaits belongs to another
     // execution. Synchronous publications inside a recipe stay in the current turn.
@@ -142,6 +151,14 @@ export class PageStore {
             this.data.parent.subscribe('page-store', {any:event => this.#receive(event)});
             this.#recipe.start();
         } catch (error) { this.close(); throw error; }
+    }
+
+    /** Run a synchronous function on the path of controllers and binder changes. JavaScript runs one
+     * thread, so store code never runs beside a controller: the function runs at once (Python
+     * `PageStore.run_sync` waits for the store lock). */
+    async runSync(function_, ...args) {
+        this.#requireOpen();
+        return function_(...args);
     }
 
     sourceBuilder() {

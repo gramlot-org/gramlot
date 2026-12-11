@@ -523,7 +523,7 @@ Collection: chat. Scrollable live Source message viewport; ChatPane composes the
 **Data contract.** Displays its Source children. The separate ChatPane recipe creates and binds conversation, message and draft Data. Page Logic renders strings literally and gives Source messages independent scopes.
 
 
-**Interaction and events.** The viewport is a focusable scroll region with polite log announcements. ChatPane Logic owns sending, request correlation, message rendering and conditional follow-on-scroll. In the ChatPane composer, Enter sends when the send button is enabled and Shift+Enter inserts a new line. ChatPageStore's processing hook may return text or Gramlot Source.
+**Interaction and events.** The viewport is a focusable scroll region with polite log announcements. ChatPane Logic owns sending, request correlation, message rendering and scroll. The view follows a new message when it is near the bottom. A new message with role `user` is always shown, at every scroll position, so the reply that follows it is also shown. In the ChatPane composer, Enter sends when the send button is enabled and Shift+Enter inserts a new line. ChatPageStore's processing hook may return text or Gramlot Source.
 
 
 **Composition.** Accepts ordinary Source children. Python ChatPane composes the viewport with frame regions, composer, toolbar, actions and controllers.
@@ -1077,7 +1077,7 @@ Collection: inputs. Locale-aware numeric editing; Data keeps the declared numeri
 **Composition.** The component renders its own control and optional field label. It takes no Source children.
 
 
-**Limits and lifecycle.** Entry accepts the locale decimal symbol but rejects grouping separators, incomplete numbers and input outside configured bounds. Exact editing requires a Decimal backend and also follows an existing Decimal value. A rejected parse leaves the last typed Data value in place.
+**Limits and lifecycle.** Entry accepts the locale decimal symbol. It accepts the locale grouping separator only between complete digit groups: in it-IT, 5.000 is 5000 and 1.5 is rejected. It rejects incomplete numbers and input outside configured bounds. Exact editing requires a Decimal backend and also follows an existing Decimal value. A rejected parse leaves the last typed Data value in place.
 
 Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readonly and live updates](#gc-345-shared-state), [Labels and field presentation](#gc-345-shared-labels), [Placeholders](#gc-345-shared-placeholder), [Validation](#gc-345-shared-validation), [Locale and formatting](#gc-345-shared-formatting).
 
@@ -1247,7 +1247,7 @@ Collection: inputs. Civil date editing with an optional calendar popup.
 **Composition.** A field leaf with an internal trigger and popup unless `calendar=False`.
 
 
-**Limits and lifecycle.** The parser requires a single date unless period_to declares a relative Data output path. An accepted period writes its start to value and its end to period_to; ordinary dates leave that output unchanged. Empty input commits null, while an invalid expression preserves both typed values. Disabling the calendar or releasing the editor closes its popup.
+**Limits and lifecycle.** The parser requires a single date unless period_to declares a relative Data output path. An accepted period writes its start to value and its end to period_to; ordinary dates leave that output unchanged. Empty input commits null, while an invalid expression preserves both typed values. Without `format`, the field shows the locale short date with a four-digit year (01/06/2025 in it-IT). Disabling the calendar or releasing the editor closes its popup.
 
 Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readonly and live updates](#gc-345-shared-state), [Labels and field presentation](#gc-345-shared-labels), [Placeholders](#gc-345-shared-placeholder), [Validation](#gc-345-shared-validation), [Locale and formatting](#gc-345-shared-formatting).
 
@@ -1677,7 +1677,15 @@ Child parameters projected by the parent:
 | `title` | `{"default":"","dtype":"T"}` |
 | `region` | `{"enum":["top","bottom","left","right","center"],"required":true,"unique":true}` |
 | `width, height` | `{}` |
+| `hidden, splitter` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `drawer` | `{"binding":"read","default":null,"dtype":["B","T"],"enum":[true,false,"close"],"nullable":true}` |
+| `minSize` | `{"binding":"read","default":0,"dtype":"N"}` |
+| `maxSize` | `{"binding":"read","default":null,"dtype":"N","nullable":true}` |
+| `drawer_label, drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `drawer_minimize` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `drawer_onclick` | `{"inline":["evt","show"]}` |
+
+Child parameter pattern: `^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$`.
 
 <a id="gc-345-150"></a>
 <a id="gc-345-framepane"></a>
@@ -1718,7 +1726,21 @@ Child parameters projected by the parent:
 | `title` | `{"default":"","dtype":"T"}` |
 | `region` | `{"binding":"read","enum":["top","bottom","left","right","center"],"required":true}` |
 | `width, height` | `{}` |
+| `hidden, splitter` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `drawer` | `{"binding":"read","default":null,"dtype":["B","T"],"enum":[true,false,"close"],"nullable":true}` |
+| `minSize` | `{"binding":"read","default":0,"dtype":"N"}` |
+| `maxSize` | `{"binding":"read","default":null,"dtype":"N","nullable":true}` |
+| `drawer_label, drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `drawer_minimize` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `drawer_onclick` | `{"inline":["evt","show"]}` |
+
+Child parameter pattern: `^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$`.
+
+Descendant parameters read by the element:
+
+| Parameters | Contract |
+| --- | --- |
+| `frameTarget` | `{"default":false,"dtype":"B"}` |
 
 <a id="gc-345-175"></a>
 <a id="gc-345-stackcontainer"></a>
@@ -1755,6 +1777,7 @@ Child parameters projected by the parent:
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
 | `title` | `{"default":"","dtype":"T"}` |
 | `onClose` | `{"inline":[]}` |
+| `hidden, disabled` | `{"binding":"read","default":false,"dtype":"B"}` |
 
 <a id="gc-345-180"></a>
 <a id="gc-345-tabcontainer"></a>
@@ -1795,8 +1818,12 @@ Child parameters projected by the parent:
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
 | `title` | `{"default":"","dtype":"T","required":true}` |
 | `onClose` | `{"inline":[]}` |
+| `hidden, disabled, closable` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `detachable` | `{"dtype":"B"}` |
-| `caption_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `icon, badge_color` | `{"binding":"read","default":"","dtype":"T"}` |
+| `icon_size, icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
+| `icon_color, caption_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `badge` | `{"binding":"read","dtype":["T","L","R"],"nullable":true}` |
 | `tab_align` | `{"binding":"read","default":"start","dtype":"T","enum":["start","end"]}` |
 
 <a id="gc-345-405"></a>

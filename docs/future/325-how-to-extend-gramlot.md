@@ -2727,8 +2727,8 @@ same work repeated at every page.
   (`loadGrammar(document, {replace: true})`) when the collections of the page start
   with the standard ones in that order, then composes the collections after them
   (declared and custom). Any other list composes each collection, as before.
-- The servers already reuse a prepared grammar per process (`preparedGrammars`,
-  2026-10-30); this is the same rule for the browser, prepared at build time.
+- The servers already reuse a prepared grammar per process (`preparedBuilders`,
+  2026-10-30; shared without a copy since 2026-12-11); this is the same rule for the browser, prepared at build time.
 - In Node, composing the 11 standard collections takes about 400 ms; loading the
   prepared document takes about 27 ms.
 

@@ -1,3 +1,5 @@
+import {FormattedContent} from '../boolean-format.js';
+import {renderFormatted} from '../formatted-content.js';
 import {GridColumnFilters} from './grid-column-filters.js';
 import {Bag} from '@genrojs/bag';
 import {iconSource, renderIcon} from '../icons.js';
@@ -1086,6 +1088,8 @@ export const Grid = defineComponent({
                     swatch.style.backgroundColor = text;
                     swatch.title = text;
                     swatch.setAttribute('aria-label',text);
+                } else if (text instanceof FormattedContent) {
+                    renderFormatted(text, content, this);
                 } else if (text === '') {
                     if (content.firstChild) content.replaceChildren();
                 } else {

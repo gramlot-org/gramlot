@@ -349,7 +349,7 @@ Block ID: **GC-225-010**.
 | Keyboard focus preference | Page Data uses `focusRing` and the relative `outline` Bag with `width`, `style`, `color` and `offset`. The document state class `gramlot-focus-ring` enables inherited outline declarations. The color token remains `--gramlot-focus-ring`. | GC-000 §11.143, 2026-12-08 |
 | Utility classes of the base theme | A utility class of `gramlot-base` is one lowercase word that names what the element is or does (`stack`, `grid`, `card`, `muted`, `actions`, `eyebrow`); a variant adds `--` (`button--quiet`, `status--success`); an icon class has the prefix `gramlot-icon`. `actions` is a row of actions or buttons; `eyebrow` is the small label above a heading. Both words were already the class names of the lesson stylesheets of `gramlot-examples`, which each copied the rules | the names of the lessons; written and added to the base theme in review p4e, confirmed by the owner on 2026-10-20 (they are public theme CSS) |
 | Typed literals of the page entry | `Bag`, `BagNode` and `createDecimal` are exported by `@gramlot/gramlot/page` and by the runtime under the names of their libraries (Bag, TYTX), without alias; a date or a time is a `Date`. Python has no counterpart: its pages import `Decimal`, `datetime` and `Bag` from their packages | review p4e (typed literals in JS page modules), confirmed by the owner on 2026-10-20 |
-| Lifecycle hooks of server objects | A server-side lifecycle hook or execution helper takes Kajenn's name (Kajenn terminology is the server reference, §015): `PageStore.on_startup` after `BaseApplication.on_startup`, `PageStore.run_sync` after `Server.run_sync`; a JS counterpart, if one is ever mirrored, is the camelCase translation (`onStartup`, `runSync`). JS has no server PageStore: its single-threaded runtime satisfies the rule without an API, since store code cannot run beside a controller there. The adapter seam that `run_sync` uses is the private `GramlotServer._invoke_store`, the name the Uvicorn adapter already used for that path; Python only | owner decision 2026-11-06, relayed by the coordinating session; `_invoke_store` and `_run_on_startup` chosen in the implementation, open for owner review |
+| Lifecycle hooks of server objects | A server-side lifecycle hook or execution helper takes Kajenn's name (Kajenn terminology is the server reference, §015): `PageStore.on_startup` after `BaseApplication.on_startup`, `PageStore.run_sync` after `Server.run_sync`; a JS counterpart is the camelCase translation (`onStartup`, `runSync`). JS `PageStore.runSync` exists since owner 2026-12-11 (gramlot#250, “ok” to the chat reply proposal): it runs the function at once, because store code cannot run beside a controller in one thread, and it keeps chat code the same in both languages. The adapter seam that `run_sync` uses is the private `GramlotServer._invoke_store`, the name the Uvicorn adapter already used for that path; Python only | owner decision 2026-11-06, relayed by the coordinating session; `_invoke_store` and `_run_on_startup` chosen in the implementation, open for owner review |
 
 Widget-name exception (owner, 2026-10-16; constitution 11.84): widget authoring
 names are identical in Python and JavaScript. Do not translate a compound widget
@@ -571,9 +571,13 @@ client/server contract in 0.2.14).
   registry. `registerPage` exists only in JS: only the
   serverless Worker uses it.
   The run of a request and its parsing are private in both languages: `_run`/`#run`,
-  `_parse_request`/`parseRequest` (a module function not exported). The expiry of a
-  page used now (opening and each accepted call, GC-230 §010) is `_expiry`/`#expiry`,
-  private as the run, so there is one place that adds `page_ttl`/`pageTtl` to the clock.
+  `_run_call`/`#runCall`, `_parse_request`/`parseRequest` (a module function not
+  exported). `_run`/`#run` counts the calls in progress of the page
+  (`_page_calls`/`pageCalls`) and `_run_call`/`#runCall` runs the method. The expiry of a
+  page used now (opening and the end of each accepted call, GC-230 §010) is
+  `_expiry`/`#expiry`, private as the run, so there is one place that adds
+  `page_ttl`/`pageTtl` to the clock. `_page_expired`/`#pageExpired` is the one test of
+  an expired page: past expiry and no call in progress.
 - `Page.registerSource` replaces the free function `source` in JS; Python keeps
   `@source`. Endpoints are declared with `@endpoint` (Python) and
   `Page.registerEndpoint` (JS), both with an optional `auth` rule.
@@ -889,6 +893,10 @@ legacy `_F` calling model with a modern implementation; the exact overloads,
 supported patterns and helper exposure are still to be documented and confirmed.
 Natural-language date parsing remains a separate responsibility. This is an
 accepted API name and implementation assignment, not a claim of shipped support.
+
+Format names (#245, 2026-12-09): a named format is lowercase, with words
+separated by `-`: `color`, `color-text`, `color-text-name`. A boolean metaformat
+is a name after `#`, with the same rule as icon names.
 
 <a id="gc-225-065"></a>
 ## 065 · Date-expression parser port
@@ -1530,10 +1538,10 @@ Automatic Data companion — 2026-10-24. Owner confirms the additive foo_data.ty
 Mela appearance — owner-confirmed name, 2026-10-24: “tema Mela per desktop e mobile, chiaro e scuro”. Display name Mela maps to lowercase appearance key `mela` and `themes/mela/theme.css`, following mimi/joanna. Reuse existing semantic tokens; no new component parameter, theme protocol field or DOM marker.
 
 
-Page-loading performance — 2026-10-24. Reuse Page.gramlots and existing collection identities. Internal Python _collection_documents, _prepared_grammars and _load_collections follow underscore-prefixed server state/method conventions; cached schemas are copied into request-local builders. Resource _content names process-fixed verified bytes. No new author-facing API.
+Page-loading performance — 2026-10-24. Reuse Page.gramlots and existing collection identities. Internal Python _collection_documents, _prepared_builders and _prepared_builder follow underscore-prefixed server state/method conventions; since 2026-12-11 (#277) the prepared schema is the class schema of a prepared builder class, read by each request without a copy. Resource _content names process-fixed verified bytes. No new author-facing API.
 
 
-JavaScript loading performance — 2026-10-24. Page.gramlots retains the Python declaration name; pageCollections, iterPageClasses and loadCollections are the camelCase server counterparts of the Python hooks. preparedGrammars names the server-local compilation cache. Gallery-generated descriptor.js contains the existing prepared metadata shape without importing widget implementations. These files sit outside the verified artifact inventory; runtime artifact bytes remain unchanged.
+JavaScript loading performance — 2026-10-24. Page.gramlots retains the Python declaration name; pageCollections, iterPageClasses and preparedBuilder are the camelCase server counterparts of the Python hooks. preparedBuilders names the server-local cache of prepared builder classes. Gallery-generated descriptor.js contains the existing prepared metadata shape without importing widget implementations. These files sit outside the verified artifact inventory; runtime artifact bytes remain unchanged.
 
 `clonePreparedSchema` copies resolved grammar metadata for the server cache, retaining compiled validators and cloning cardinality Maps and parent Sets.
 
@@ -2540,7 +2548,7 @@ The HTTP binary resource and headers are recorded in GC-230. `_Transfer` and
 Uploader selection — 2026-11-01: the per-file selection parameter is `selectedPath`, matching the existing Tree two-way selection convention; its value is the selected queue row label relative to `storepath`, or null. The application declares the form fields and binds them to the selected row metadata through the existing reactive datapath mechanism. Owner confirmed the form direction (“Sì, va bene. Procedi così e poi continua con le altre funzionalità mancanti.”).
 
 
-Per-request application identity — owner 2026-11-01: the host-supplied identity is exposed to a fresh Page as `request_identity` in Python and `requestIdentity` in JavaScript, following the established mechanical snake_case/camelCase rule and the GC-230 term identity. A Uvicorn `identity_provider` is the host-configured provider of that identity. No client metadata is trusted as identity.
+Per-request application identity — owner 2026-11-01: the host-supplied identity is exposed to a fresh Page as `request_identity` in Python and `requestIdentity` in JavaScript, following the established mechanical snake_case/camelCase rule and the GC-230 term identity. A Uvicorn `identity_provider` is the host-configured provider of that identity. No client metadata is trusted as identity. A PageStore gives the identity of its WebSocket with the same names, `request_identity`/`requestIdentity`, and the application with the same name as the Page, `application` (gramlot#249).
 
 
 Deferred attachment queue — 2026-11-01: `manualUpload` is the Boolean counterpart of the existing `autoUpload`, using the established camelCase parameter convention. `manualUpload=False` hides and disables manual start while retaining file selection, allowing the owner-confirmed queue-before-record-save behavior. Once the application sets `autoUpload=True`, queued items start.
@@ -3809,3 +3817,24 @@ data_settings_controls marker isolates the preference editors. The :widgets pref
 uses normal field defaults. indexResetWidgets restores only this section.
 
 The hosted icon settings follow the file-server option convention with `site_icon_directory` / `siteIconDirectory`. The catalog calls the Page endpoints `canSaveSiteIcons`, `saveSiteIcons` and `saveThemeIconPreset`. The bootstrap carries the per-theme dictionary as `siteIconPresets`.
+
+### Page hold of PageBootstrap — 2026-12-11
+
+Issue #126 keeps a page hidden until its startup calls settle. The DOM marker
+`data-gramlot-loading` on the document element follows the `data-gramlot-<name>`
+markers (`data-gramlot-touch`, `data-gramlot-library-source`). Its values name the
+states: `hidden`, `waiting` (the loading indicator, after the legacy class `waiting`)
+and `revealing` (the fade-in). The export `pageLoadingStyle` of `js/src/bootstrap.js`
+follows `mobileEnvironmentStyle`: static CSS, exported for its CSP hash. The keyframes
+are `gramlot-loading-spin`, `gramlot-loading-appear` and `gramlot-loading-reveal`. The private methods
+`#holdPage`, `#watchStartupCalls`, `#revealPage` and `#showPage` and the module constants are
+internal. No proxy is added. The owner confirmed the marker values and the export on 2026-12-11.
+
+The starting HTML of the server holds the page from its first frame (owner, 2026-12-11).
+The module `js/src/page-loading.js` holds `pageLoadingStyle` and the build function
+`themeBackgroundStyle(light, dark)`. Its Python counterpart is `gramlot.server.page_loading`
+(`PAGE_LOADING_STYLE`, `THEME_BACKGROUND_STYLES`), loaded from the generated
+`page_loading_styles.json`. The generated JavaScript module is `js/src/server/theme-backgrounds.js`
+(`themeBackgroundStyles`). The server method `page_background_style(cls)` /
+`pageBackgroundStyle(PageClass)` follows `theme_css`/`themeCss`. These names were chosen in
+implementation.

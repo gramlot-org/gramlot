@@ -1,4 +1,6 @@
 """Provider-independent chat composition and PageStore processing hook."""
+import asyncio
+import inspect
 import re
 import base64
 from contextvars import ContextVar
@@ -89,7 +91,11 @@ class ChatPane:
 
 
 class ChatPageStore(PageStore):
-    """One page's chats. Override process_message; provider dependencies stay outside core."""
+    """One page's chats. Override the async process_message; provider dependencies stay outside core.
+
+    The requests of all the chats of a page run one at a time, in arrival order. process_message
+    runs outside the store lock: it writes Data through ``run_sync``.
+    """
 
     chat_ids = ('main',)
 
@@ -97,10 +103,21 @@ class ChatPageStore(PageStore):
         super().__init__()
         from .chat_attachments import ChatAttachments
         self.attachments = ChatAttachments()
+        self._loop = None
+        self._queue = None
+        self._turns = set()
 
     def close(self):
         super().close()
         self.attachments.close()
+        if self._loop is not None:
+            # close may run in an adapter's worker thread: the tasks belong to the server loop.
+            self._loop.call_soon_threadsafe(self._cancel_turns)
+
+    def _cancel_turns(self):
+        # A Python task can be cancelled; JavaScript checks `closed` after each await instead.
+        for task in list(self._turns):
+            task.cancel()
 
     def image_url(self, png):
         raw = base64.b64decode(png, validate=True)
@@ -114,6 +131,8 @@ class ChatPageStore(PageStore):
 
     def main(self, root):
         super().main(root)
+        if not inspect.iscoroutinefunction(self.process_message):
+            raise TypeError('process_message must be an async method')
         for chat_id in self.chat_ids:
             if not isinstance(chat_id, str) or not _CHAT_ID.fullmatch(chat_id):
                 raise ValueError('chat_ids must contain literal identifiers')
@@ -144,6 +163,14 @@ class ChatPageStore(PageStore):
             raise RuntimeError('request_model requires an active process_message call')
         return active[3]
 
+    @property
+    def reply_node(self):
+        """The node of the assistant message of the active request; write it through ``run_sync``."""
+        active = _ACTIVE_CHAT.get()
+        if active is None or active[0] is not self:
+            raise RuntimeError('reply_node requires an active process_message call')
+        return active[4]
+
     def attachment_contents(self, refs):
         resolved = Bag()
         for item in refs:
@@ -155,66 +182,105 @@ class ChatPageStore(PageStore):
         """The authoritative message Bag; applications may return a shared store branch."""
         return self.data.get_item(f'chats.{chat_id}.messages')
 
+    def reset_conversation(self, chat_id):
+        self.data.set_item(f'chats.{chat_id}.messages', Bag())
+
     def conversation_authors(self):
         return 'You', 'Assistant'
 
-    def process_message(self, text):
-        """Return plain text or Gramlot Source. The base implementation is echo."""
+    async def process_message(self, text):
+        """Return plain text or Gramlot Source, or None after writing ``reply_node``. The base
+        implementation is echo."""
         return text
 
-    def feedback(self, text):
+    async def feedback(self, text):
         """Replace the current request's transient status through ordinary Data."""
         active = _ACTIVE_CHAT.get()
         if active is None or active[0] is not self:
             raise RuntimeError('feedback requires an active process_message call')
         if not isinstance(text, str):
             raise TypeError('feedback must be text')
-        self.data.set_item(f'chats.{active[1]}.feedback', text)
+        await self.run_sync(self.data.set_item, f'chats.{active[1]}.feedback', text)
 
     def chat_request(self, node, chat_id, request):
         if not isinstance(request, Bag):
             return
-        request_id = request.get_item('id')
-        action = request.get_item('action')
-        text = request.get_item('text')
-        if not isinstance(request_id, str) or not request_id:
-            raise ValueError('Chat requests require an ID')
+        if self._loop is None:
+            raise RuntimeError('ChatPageStore requires a PageStore opened by GramlotServer')
+        # The controller can run in an adapter's worker thread: the queue lives on the server loop.
+        self._loop.call_soon_threadsafe(self._queue_request, chat_id, request)
+
+    def _queue_request(self, chat_id, request):
+        previous = self._queue
+
+        async def turn():
+            if previous is not None:
+                await asyncio.wait({previous})
+            await self._handle(chat_id, request)
+        task = self._queue = self._loop.create_task(turn())
+        self._turns.add(task)
+        task.add_done_callback(self._turns.discard)
+
+    async def _handle(self, chat_id, request):
+        if self._closed:
+            return
         base = f'chats.{chat_id}'
-        previous = self.data.get_item(base+'.response')
-        if isinstance(previous, Bag) and previous.get_item('id') == request_id:
+        request_id = request.get_item('id')
+        text = request.get_item('text')
+        if not isinstance(request_id, str) or not request_id \
+                or await self.run_sync(self.data.get_item, base+'.response.id') == request_id:
             return
         accepted, error = False, ''
-        attachments = request.get_item('attachments')
-        files = Bag()
-        token = _ACTIVE_CHAT.set((self, chat_id, files, request.get_item('model')))
         try:
+            action = request.get_item('action')
             if action == 'reset':
-                self.data.set_item(base+'.messages', Bag())
+                await self.run_sync(self.reset_conversation, chat_id)
                 accepted = True
             elif action != 'send':
                 error = 'Unknown chat action.'
-            elif not isinstance(text, str) or (not text.strip() and not attachments):
-                error = 'Enter a message.'
             else:
-                if not isinstance(attachments, Bag) or len(attachments) > 5:
+                refs = request.get_item('attachments')
+                if not isinstance(refs, Bag) or len(refs) > 5:
                     raise ValueError('Invalid attachment list')
-                for item in attachments:
-                    record, _ = self.attachments.files[item.value.get_item('ref')]
-                    files.set_item(item.label, Bag(record))
-                result = self.process_message(text)
-                if not isinstance(result, (str, GramlotBuilderBag)):
-                    raise TypeError('process_message must return text or Gramlot Source')
-                messages = self.conversation_messages(chat_id)
-                user_author, assistant_author = self.conversation_authors()
-                messages.set_item('m_'+uuid4().hex, attachment_message(text, files),
-                                  _attributes=dict(role='user', author=user_author))
-                messages.set_item('m_'+uuid4().hex, result, _attributes=dict(role='assistant', author=assistant_author))
-                accepted = True
+                if not isinstance(text, str) or (not text.strip() and not len(refs)):
+                    error = 'Enter a message.'
+                else:
+                    attachments = Bag()
+                    for item in refs:
+                        record, _ = self.attachments.files[item.value.get_item('ref')]
+                        attachments.set_item(item.label, Bag(record))
+                    reply = await self.run_sync(self._open_turn, chat_id, text, attachments)
+                    token = _ACTIVE_CHAT.set((self, chat_id, attachments, request.get_item('model'), reply))
+                    try:
+                        result = await self.process_message(text)
+                    finally:
+                        _ACTIVE_CHAT.reset(token)
+                    if self._closed:
+                        return
+                    if result is not None:
+                        if not isinstance(result, (str, GramlotBuilderBag)):
+                            raise TypeError('process_message must return text, Gramlot Source or None')
+                        await self.run_sync(reply.set_value, result)
+                    accepted = True
         except Exception:
             error = 'The server could not process the message. Your draft has been kept.'
-        finally:
-            _ACTIVE_CHAT.reset(token)
-            self.data.set_item(base+'.feedback', '')
+        if self._closed:
+            return
+        await self.run_sync(self._close_turn, chat_id, request_id, text, accepted, error)
+
+    def _open_turn(self, chat_id, text, attachments):
+        """Show the user message and an empty assistant message at once; return the assistant node."""
+        messages = self.conversation_messages(chat_id)
+        user_author, assistant_author = self.conversation_authors()
+        messages.set_item('m_'+uuid4().hex, attachment_message(text, attachments),
+                          _attributes=dict(role='user', author=user_author))
+        label = 'm_'+uuid4().hex
+        messages.set_item(label, '', _attributes=dict(role='assistant', author=assistant_author))
+        return messages.get_node(label)
+
+    def _close_turn(self, chat_id, request_id, text, accepted, error):
+        base = f'chats.{chat_id}'
+        self.data.set_item(base+'.feedback', '')
         self.data.set_item(base+'.response', Bag(dict(id=request_id, submitted=text,
                            accepted=accepted, error=error)))
 

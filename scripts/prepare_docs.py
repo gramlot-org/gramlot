@@ -179,7 +179,7 @@ def main():
             archive.write(root / name, name)
     example = root / "docs/public/examples/toolbars"
     with ZipFile(destination / "downloads/toolbar-example.zip", "w", ZIP_DEFLATED) as archive:
-        for filename in ("index.py", "index_aux.js", "catalogue.py", "catalogue_data.tytx"):
+        for filename in ("index.py", "index.js", "catalogue.py", "catalogue_data.tytx"):
             archive.write(example / filename, filename)
     shutil.copy2(root / "docs/conf.py", destination / "conf.py")
     for relative in (*PUBLIC_PAGES, *PUBLIC_ASSETS):

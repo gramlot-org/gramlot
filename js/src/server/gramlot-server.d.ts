@@ -141,6 +141,8 @@ export class GramlotServer {
     cssTheme: string | false;
     /** The registered pages by id. */
     pages: Map<string, {PageClass: typeof Page; path: string; owner: unknown; expires: number}>;
+    /** The number of calls in progress by page id; a page with a call in progress does not expire. */
+    pageCalls: Map<string, number>;
     /** Create a server. */
     /** Resolve class-local declarations and their named dependencies, base first. */
     pageCollections(PageClass: typeof Page): PreparedCollection[];
@@ -149,7 +151,8 @@ export class GramlotServer {
     collectionGraph(collections: PreparedCollection[]): PreparedCollection[];
     /** The URL of the local copy of each library the collections ship: the first collection that ships it provides it. */
     libraryModules(collections: PreparedCollection[]): Record<string, string>;
-    loadCollections(builder: GramlotBuilder, collections: PreparedCollection[]): void;
+    /** The builder class of `collections`, its class schema prepared once per process and shared without a copy. */
+    preparedBuilder(Builder: typeof GramlotBuilder, collections: PreparedCollection[]): typeof GramlotBuilder;
     constructor(options?: GramlotServerOptions);
     /** The Page class of `path`, or `PageNotFound`. */
     pageManifest(options?: {prefix?: string}): Promise<Record<string, unknown>>;
@@ -174,6 +177,8 @@ export class GramlotServer {
     contentSecurityPolicy(policy: string, nonce: string): string;
     /** The CSS URL of the theme of a page class, in an array, or an empty array. */
     themeCss(PageClass: typeof Page): string[];
+    /** The CSS of the theme mode and the theme background of the starting HTML of a page class, or null. Static for each theme. */
+    pageBackgroundStyle(PageClass: typeof Page): string | null;
     /** The file of a `/themes/<path>` URL path whose real path is a file of the core themes, or null. Node.js and Bun only. */
     themeFile(path: string): Promise<string | null>;
     /** Register a page independently of its HTTP or Worker transport; `<path>/index.html` registers `<path>/`. */
@@ -196,7 +201,7 @@ export class GramlotServer {
     resolvePageStore(PageClass: typeof Page, path: string): typeof PageStore | Promise<typeof PageStore>;
     createPageStore(StoreClass: typeof PageStore, context: {pageId: string; owner: unknown}): PageStore;
     pageStore(pageId: string, context: {owner: unknown}): PageStore;
-    connectPageChannel(pageId: string, send: (wire: string) => void, context: {owner: unknown}): void;
+    connectPageChannel(pageId: string, send: (wire: string) => void, context: {owner: unknown; identity?: unknown}): void;
     disconnectPageChannel(pageId: string, context: {owner: unknown}): void;
     sharedStore<T extends PageStore>(key: string[], factory: () => T): T;
     closeSharedStore(key: string[]): void;

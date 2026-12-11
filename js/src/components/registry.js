@@ -25,6 +25,7 @@ export function defineComponent({
     name, tag, base, extends: parent, css, doc = null, mixins = [], parameters = {}, variants = [], examples = [],
     subTags = parent?.subTags ?? '', presentationDefaults = parent?.presentationDefaults ?? [],
     dataScope = parent?.dataScope ?? false, command = parent?.command ?? false, childParameters = {},
+    childParameterPattern = parent?.childParameterPattern ?? null, descendantParameters = {},
     sourceContext = parent?.sourceContext ?? false, dragSource = parent?.dragSource ?? false, implementation
 }) {
     webcomponentCode({code: tag});
@@ -38,6 +39,7 @@ export function defineComponent({
         throw new TypeError('Component implementation must be a class factory');
     }
     if (css !== undefined && typeof css !== 'string') throw new TypeError('Component CSS must be text');
+    if (childParameterPattern !== null && typeof childParameterPattern !== 'string') throw new TypeError('childParameterPattern must be regular expression text');
     if (!Array.isArray(examples) || examples.some(example => !example ||
         typeof example.title !== 'string' || !example.title.trim() || typeof example.build !== 'function')) {
         throw new TypeError('Component examples must be a list of {title, build} entries');
@@ -80,6 +82,8 @@ export function defineComponent({
         examples: Object.freeze(examples.map(({title, build}) => Object.freeze({title, build}))),
         parameters: freeze(structuredClone(effective)),
         childParameters: freeze(structuredClone({...parent?.childParameters, ...childParameters})),
+        childParameterPattern,
+        descendantParameters: freeze(structuredClone({...parent?.descendantParameters, ...descendantParameters})),
         sourceContext, dragSource, implementation});
     componentClasses.set(component, new WeakMap());
     return component;
@@ -165,6 +169,8 @@ export class ComponentCollection {
                     ...(component.variants ? {variants: structuredClone(component.variants.map(({css, ...metadata}) => metadata))} : {}),
                     presentationDefaults: [...component.presentationDefaults], dataScope: component.dataScope, command: component.command,
                     ...(Object.keys(component.childParameters).length ? {childParameters: structuredClone(component.childParameters)} : {}),
+                    ...(component.childParameterPattern !== null ? {childParameterPattern: component.childParameterPattern} : {}),
+                    ...(Object.keys(component.descendantParameters).length ? {descendantParameters: structuredClone(component.descendantParameters)} : {}),
                     ...(component.sourceContext ? {sourceContext: true} : {}),
                     ...(component.labelbox ? {labelbox: true} : {}),
                     ...(component.dragSource ? {dragSource: true} : {})}}

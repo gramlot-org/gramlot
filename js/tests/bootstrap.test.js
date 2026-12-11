@@ -17,6 +17,7 @@ import {JSDOM} from 'jsdom';
 import {build} from 'esbuild';
 import {SourceBag} from '@genrojs/builders';
 import {Gramlot, GramlotBuilder, PageBootstrap} from '../src/index.js';
+import {pageLoadingStyle} from '../src/bootstrap.js';
 import {GramlotFileServer, parseRequires} from '../src/server/index.js';
 import {mount} from './fixtures/mount.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
@@ -550,3 +551,106 @@ test('only the wrapper selection reaches the main Source from the page URL', asy
         window.close();
     }
 });
+
+/** The values the marker `data-gramlot-loading` of `window` takes, in order, with the time from the call in ms. */
+function loadingMarkers(window) {
+    const start = Date.now(), values = [];
+    const record = () => values.push([window.document.documentElement.getAttribute('data-gramlot-loading'), Date.now() - start]);
+    new window.MutationObserver(record).observe(window.document.documentElement,
+        {attributes: true, attributeFilter: ['data-gramlot-loading']});
+    return values;
+}
+const pause = ms => new Promise(done => setTimeout(done, ms));
+const holdStyle = document => [...document.head.querySelectorAll('style')].filter(style => style.textContent === pageLoadingStyle);
+
+test('#126: the page stays hidden while it starts and shows after its calls stay quiet', async () => {
+    const {window} = browser(EMPTY_PAGE, 'https://example.org/');
+    const markers = loadingMarkers(window);
+    const app = await withFetch(emptyWire(), () => new PageBootstrap({config: CONFIG, resources: {css: [], js: []},
+        document: window.document}).run());
+    assert.equal(app.state, 'started');
+    assert.equal(window.document.documentElement.getAttribute('data-gramlot-loading'), 'hidden', 'run resolves before the reveal');
+    assert.equal(holdStyle(window.document).length, 1);
+    // A startup call in flight keeps the page hidden.
+    app.rpc.remoteRequests.set('startup', new AbortController());
+    await pause(350);
+    assert.equal(window.document.documentElement.getAttribute('data-gramlot-loading'), 'waiting', 'the indicator after its delay');
+    app.rpc.remoteRequests.delete('startup');
+    await pause(200);
+    assert.equal(window.document.documentElement.getAttribute('data-gramlot-loading'), 'revealing');
+    await pause(450);
+    assert.equal(window.document.documentElement.hasAttribute('data-gramlot-loading'), false);
+    assert.equal(holdStyle(window.document).length, 0, 'the style of the hold is removed');
+    await pause(0);
+    assert.deepEqual(markers.map(([value]) => value), ['hidden', 'waiting', 'revealing', null]);
+    const revealed = markers[2][1];
+    assert.ok(revealed >= 420, `revealed after the call ended and the quiet time (${revealed} ms)`);
+    app.dispose();
+    window.close();
+});
+
+test('#126: the hold takes the style of the starting HTML of a server, and the theme background ends with it', async () => {
+    const {html} = await new GramlotFileServer(LOGIC).openPage('/calcolo');
+    const {window} = browser(html, 'https://example.org/');
+    const document = window.document;
+    assert.equal(document.documentElement.getAttribute('data-gramlot-loading'), 'hidden', 'held from the first frame');
+    const [background] = [...document.head.children].filter(element => element.localName === 'style' && element.textContent.includes('color-scheme'));
+    assert.equal(holdStyle(document).length, 1);
+    const app = await withFetch(emptyWire(), () => new PageBootstrap({config: CONFIG, resources: {css: [], js: []}, document}).run());
+    assert.equal(holdStyle(document).length, 1, 'no second style of the hold');
+    await pause(600);
+    assert.equal(document.documentElement.hasAttribute('data-gramlot-loading'), false);
+    assert.equal(holdStyle(document).length, 0);
+    // The style of the theme background applies only with the marker: it stays, without effect.
+    assert.match(background.textContent, /^:root\[data-gramlot-loading\]\{color-scheme:light dark;background:#f8f9ff;\}/);
+    app.dispose();
+    window.close();
+});
+
+test('#126: a fast page shows no loading indicator', async () => {
+    const {window} = browser(EMPTY_PAGE, 'https://example.org/');
+    const markers = loadingMarkers(window);
+    const app = await withFetch(emptyWire(), () => new PageBootstrap({config: CONFIG, resources: {css: [], js: []},
+        document: window.document}).run());
+    await pause(700);
+    assert.deepEqual(markers.map(([value]) => value), ['hidden', 'revealing', null]);
+    app.dispose();
+    window.close();
+});
+
+test('#126: a call that never ends keeps the page hidden only until the cap', async () => {
+    const {window} = browser(EMPTY_PAGE, 'https://example.org/');
+    const markers = loadingMarkers(window);
+    const app = await withFetch(emptyWire(), () => new PageBootstrap({config: CONFIG, resources: {css: [], js: []},
+        document: window.document}).run());
+    app.rpc.remoteRequests.set('long-polling', new AbortController());
+    await pause(2200);
+    const [value, time] = markers.at(-1);
+    assert.equal(value, 'revealing');
+    assert.ok(time >= 1950, `revealed at the cap (${time} ms)`);
+    app.dispose();
+    window.close();
+});
+
+test('#126: a page disposed while held shows at once, with no fade', async () => {
+    const {window} = browser(EMPTY_PAGE, 'https://example.org/');
+    const app = await withFetch(emptyWire(), () => new PageBootstrap({config: CONFIG, resources: {css: [], js: []},
+        document: window.document}).run());
+    app.rpc.remoteRequests.set('startup', new AbortController());
+    app.dispose();
+    assert.equal(window.document.documentElement.hasAttribute('data-gramlot-loading'), false);
+    assert.equal(holdStyle(window.document).length, 0);
+    window.close();
+});
+
+test('#126: a failed start shows the page at once, with no fade, so the error stays visible', () => folder(async root => {
+    await write(root, 'bad.js', `throw new Error('broken');\n`);
+    const {window} = browser(EMPTY_PAGE, pathToFileURL(`${root}/index`).href);
+    await withFetch(emptyWire(), async () => {
+        await assert.rejects(new PageBootstrap({config: CONFIG, resources: {css: [], js: [{url: 'bad.js', group: null}]},
+            document: window.document}).run(), /bad\.js: import failed: broken/);
+    });
+    assert.equal(window.document.documentElement.hasAttribute('data-gramlot-loading'), false, 'no fade');
+    assert.equal(holdStyle(window.document).length, 0);
+    window.close();
+}));

@@ -1,5 +1,6 @@
 import {sourceAttributeItems} from '@genrojs/builders';
 import {isExpression} from '../renderer/attributes.js';
+import {displayText} from '../formatted-content.js';
 
 /**
  * Inline code of one Gramlot page (source plan §4.10): the `formula`/`script` bodies, `_if`/`_else`,
@@ -128,14 +129,20 @@ export class InlineCompiler {
                     values[name] = node.pointerType(raw) ? node.getRelativeData(raw) : raw;
                 }
             }
-            return run({...values, _F: (value, options) => this.runtime.gramlot.format(value, options)});
+            return run({...values, _F: (value, options) => this.formattedText(value, options)});
         };
+    }
+
+    /** `_F` of an expression: the formatted text of `value`; a formatted boolean gives its text or name (#221). */
+    formattedText(value, options) {
+        const gramlot = this.runtime.gramlot;
+        return displayText(gramlot.format(value, options), gramlot.src.renderer.destination.ownerDocument);
     }
 
     /** Typed placeholder inputs, compiled under the exact declaration activated with Source. */
     compilePointerExpression(node, attr, code, expression) {
         const run = this.compile(node, attr, code, ['_pointerValues', '_F'], `return (${expression}\n)`);
-        return values => run({_pointerValues: values, _F: (value, options) => this.runtime.gramlot.format(value, options)});
+        return values => run({_pointerValues: values, _F: (value, options) => this.formattedText(value, options)});
     }
 
     /**

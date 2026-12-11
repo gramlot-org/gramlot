@@ -69,6 +69,15 @@ Block ID: **GC-230-010**.
   mapping `@gramlot/gramlot/page` to the runtime URL, the root `div` (`gramlot-root`),
   the resources (`css`, `js`) and a module script that imports `PageBootstrap` and
   runs it with `{config, resources}` (`GramlotServer.open_page`, JS `openPage`).
+- The bootstrap holds the page from its first frame (issue #126). The document element
+  carries `data-gramlot-loading="hidden"`. After the viewport `meta`, `<head>` has the
+  style element `pageLoadingStyle` (`js/src/page-loading.js`). Then, when the theme of the
+  page declares them, a second style element gives the theme mode and the theme background
+  (`page_background_style`/`pageBackgroundStyle`): `color-scheme: light dark`, the surface
+  colour of the light block of the theme, and under `prefers-color-scheme: dark` the
+  surface colour of its dark block. The style applies only while the marker is present.
+  The build reads the two colours from each core theme. Python and JavaScript write the
+  same text, byte for byte. `PageBootstrap` removes the marker when the page shows.
 - `config` is `{pageId, rpcUrl, closeUrl, rootId, capabilities, nameSyntax}`, with
   `locale` and `timeZone` when the page declares them (read by `Gramlot`):
   `rpcUrl` receives every envelope, `closeUrl` the close message, `capabilities` is
@@ -99,15 +108,18 @@ Block ID: **GC-230-010**.
   `close_all()`/`closeAll()` on shutdown.
 - A page expires `page_ttl` seconds after its last use (JS `pageTtl`, default 1800;
   owner decision 2026-10-19, review phase p4c). Opening the page sets its expiry to
-  now plus `page_ttl`. Every call that names a page of its owner that has not expired
-  moves the expiry to now plus `page_ttl` again, whatever the outcome of the method
-  (`not_found`, `not_authenticated`, `not_authorized` and `application_error`
-  included), because the page is in use (`GramlotServer._run`, JS `#run`). Nothing
+  now plus `page_ttl`. A page with a call in progress does not expire, and the server
+  does not remove it (owner decision 2026-12-11, issue #271). The end of every call
+  that names a page of its owner that has not expired moves the expiry to now plus
+  `page_ttl` again, whatever the outcome of the method (`not_found`,
+  `not_authenticated`, `not_authorized` and `application_error` included), because
+  the page was in use (`GramlotServer._run`, JS `#run`). Thus the expiry counts from
+  the end of the last call: a call longer than `page_ttl` keeps the page. Nothing
   else renews a page: a call of another owner, of an unknown or of an expired page
   answers `page_expired` and changes nothing; a request the server cannot decode
   (`InvalidRequest`), the close message and the requests that name no page renew
-  nothing. A page that no call names for `page_ttl` seconds is removed: its next call
-  answers `page_expired`. The clock is monotonic (Python `time.monotonic`, JS
+  nothing. A page with no call in progress and no call end for `page_ttl` seconds is
+  removed: its next call answers `page_expired`. The clock is monotonic (Python `time.monotonic`, JS
   `performance.now`). The renewal is in the core, in `call`: an adapter does nothing
   for it, and the cookie of §135 has no lifetime to renew.
 - `GramlotServer` creates a new `Page` instance for every call. The contract promises
@@ -210,7 +222,7 @@ Block ID: **GC-230-025**. The codes are spelled once, in `OUTCOME_CODES`
 | `code` | Cause | Core class |
 |---|---|---|
 | `not_found` | the page declares no fragment or endpoint of that `contentType` and `name` | `SourceNotFound`, `EndpointNotFound` (`gramlot_server.py:222-224`, `gramlot-server.js:188-191`) |
-| `page_expired` | unknown, expired (no call for `page_ttl` seconds, §010), closed or unowned `pageId` | `PageExpired` (`gramlot_server.py:212-213`, `gramlot-server.js:180`) |
+| `page_expired` | unknown, expired (no call in progress and no call end for `page_ttl` seconds, §010), closed or unowned `pageId` | `PageExpired` (`gramlot_server.py:212-213`, `gramlot-server.js:180`) |
 | `not_authenticated` | the target carries an `auth` rule and the server knows no identity for the caller | `NotAuthenticated` (`gramlot_server.py:228-231`, `gramlot-server.js:194-198`) |
 | `not_authorized` | the target carries an `auth` rule the caller's identity does not satisfy | `NotAuthorized` (same lines) |
 | `application_error` | the method raised; `name` and `message` are the exception's | any other exception, a value TYTX cannot serialise and an `evaluate_auth`/`evaluateAuth` result outside the three outcomes included (`gramlot_server.py:198-204`, `:221-222`, `gramlot-server.js:164-170`, `:185-187`) |
@@ -253,7 +265,14 @@ Block ID: **GC-230-030**.
   nothing of it between calls, so an adapter never stores a per-request identity on
   the shared server object. Owner confirmed 2026-11-01 that the fresh Page also
   receives this trusted per-call value as read-only `request_identity` (Python)
-  or `requestIdentity` (JavaScript); it is `None`/`null` when absent. An
+  or `requestIdentity` (JavaScript); it is `None`/`null` when absent. A PageStore
+  gives the identity of the WebSocket that serves it as read-only
+  `request_identity`/`requestIdentity`: the adapter passes it with
+  `connect_page_channel(page_id, send, owner=…, identity=…)` (JS
+  `connectPageChannel(pageId, send, {owner, identity})`), and
+  `disconnect_page_channel` sets it back to `None`/`null`. The PageStore
+  `application` is the same object as `Page.application`
+  ([gramlot-org/gramlot#249](https://github.com/gramlot-org/gramlot/issues/249)). An
   application can use it for record-specific authorization. Values from request
   parameters or upload metadata are not authentication. The base evaluator knows no identity: any `auth` rule
   answers `not_authenticated` (closed by default). Kajenn evaluates the avatar tags.
@@ -507,6 +526,10 @@ Block ID: **GC-230-140**.
   `contentSecurityPolicy`) composes that header: `{nonce}` replaced and, with
   `library_source="cdn"`, the CDN origin of the third-party libraries added to
   `script-src` and `connect-src` (else `default-src`) (GC-325 §160).
+- A policy that refuses inline style elements adds the hashes of the two static styles
+  of the bootstrap (§010): `pageLoadingStyle` and the theme style of the page
+  (`page_background_style`/`pageBackgroundStyle`). Each text is constant for a theme.
+  Without the hashes the page shows without the hold.
 
 <a id="gc-230-145"></a>
 

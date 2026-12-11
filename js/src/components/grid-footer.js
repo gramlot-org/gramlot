@@ -104,7 +104,7 @@ export class GridFooter {
                 this.#publish(column, total);
                 if (total === null) { text = '—'; problem = this.#errors.get(column.field).message; }
                 else text = cellText(total, {...column, dtype:column.dtype === 'B' ? 'L' : column.dtype,
-                    format:column.footer_format ?? column.format}, this.#format);
+                    format:column.footer_format ?? (column.dtype === 'B' ? undefined : column.format)}, this.#format);
             } else if (index === 0 && text === '') text = this.#caption === true ? 'Total' : this.#caption;
             if (cell.textContent !== text) cell.textContent = text;
             if (problem === null) { cell.removeAttribute('title'); cell.removeAttribute('aria-invalid'); }

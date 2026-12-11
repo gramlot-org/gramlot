@@ -79,6 +79,7 @@ export class RpcHandler extends Handler {
         if (response.id !== id) throw new Error('rpc response id mismatch');
         if (response.error) throw new RpcError(response.error);
             if (contentType === "source" && response.icons) this.gramlot._icons.receive(response.icons);
+            if (contentType === "source" && response.metaformats) this.gramlot._metaformats.receive(response.metaformats);
         return response.value;
     }
 
@@ -111,6 +112,7 @@ export class RpcHandler extends Handler {
             if (response.id !== id) throw new Error('rpc response id mismatch');
             if (response.error) throw new RpcError(response.error);
             if (contentType === "source" && response.icons) this.gramlot._icons.receive(response.icons);
+            if (contentType === "source" && response.metaformats) this.gramlot._metaformats.receive(response.metaformats);
             return response;
         } finally {
             this.remoteRequests.delete(id);

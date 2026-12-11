@@ -101,7 +101,7 @@ _ROWS = {
     "numberTextBox": (
         "A nullable typed number. Use the default finite real entry, `dtype='L'` for safe integers or `dtype='N'` for exact Decimal entry. Empty input commits null.",
         _TYPED, _LEAF,
-        "Entry accepts the locale decimal symbol but rejects grouping separators, incomplete numbers and input outside configured bounds. Exact editing requires a Decimal backend and also follows an existing Decimal value. A rejected parse leaves the last typed Data value in place.",
+        "Entry accepts the locale decimal symbol. It accepts the locale grouping separator only between complete digit groups: in it-IT, 5.000 is 5000 and 1.5 is rejected. It rejects incomplete numbers and input outside configured bounds. Exact editing requires a Decimal backend and also follows an existing Decimal value. A rejected parse leaves the last typed Data value in place.",
         ["typed-editor"], ["typed-components", "form-state"], ["05-numbers_and_sliders/03-number_textbox.md"],
         "Demonstrates numeric formats and bounds. Typed-editor tests cover exact Decimal entry.",
     ),
@@ -109,7 +109,7 @@ _ROWS = {
         "A nullable civil date (`D`). Formatting and text drafts are separate from Data. Relative entry uses `workdate` or local today as its reference.",
         "Enter, change and blur attempt a commit. Live mode commits parseable input, and selecting a calendar day commits the typed date directly. Escape cancels the draft. There is no component-specific date callback.",
         "A field leaf with an internal trigger and popup unless `calendar=False`.",
-        "The parser requires a single date unless period_to declares a relative Data output path. An accepted period writes its start to value and its end to period_to; ordinary dates leave that output unchanged. Empty input commits null, while an invalid expression preserves both typed values. Disabling the calendar or releasing the editor closes its popup.",
+        "The parser requires a single date unless period_to declares a relative Data output path. An accepted period writes its start to value and its end to period_to; ordinary dates leave that output unchanged. Empty input commits null, while an invalid expression preserves both typed values. Without `format`, the field shows the locale short date with a four-digit year (01/06/2025 in it-IT). Disabling the calendar or releasing the editor closes its popup.",
         ["typed-editor", "date-calendar"], ["typed-components", "calendar-components", "form-state"],
         ["06-dates_and_times/01-date_textbox.md", "06-dates_and_times/03-date_calendar.md"],
         "Shows formatted date entry and the shared calendar presentation.",

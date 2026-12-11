@@ -13,6 +13,7 @@ import {fileURLToPath} from 'node:url';
 import {moduleDoc} from './bundle-banner.mjs';
 import {runtimeOptions} from './runtime-options.mjs';
 import {libraries} from '../src/libraries.js';
+import {pageLoadingStyle, themeBackgroundStyle} from '../src/page-loading.js';
 const root = new URL('../', import.meta.url);
 const path = value => fileURLToPath(new URL(value, root));
 const base = await readFile(path('../themes/gramlot-base/theme.css'), 'utf8');
@@ -36,6 +37,24 @@ for (const name of ['mimi', 'joanna']) {
     themeProfiles[name] = {css:compact + '\n' + sheet, variants:['base'], palette};
 }
 await writeFile(path('src/index-page-styles.js'), '// Generated from canonical themes; edit themes/, not this file.\nexport const themeTokens = ' + JSON.stringify(themeTokens) + ';\nexport const appearanceStyles = ' + JSON.stringify(appearanceStyles) + ';\nexport const paletteStyles = ' + JSON.stringify(paletteStyles) + ';\nexport const themeProfiles = ' + JSON.stringify(themeProfiles) + ';\n');
+// The starting HTML of a page declares the theme mode and the theme background (issue #126): the surface colour
+// of the light block and of the forced dark block of each core theme. A theme without them gets no style.
+const surface = (sheet, block) => {
+    const start = sheet.indexOf(block);
+    return start < 0 ? null : /--md-sys-color-surface:\s*([^;]+);/.exec(sheet.slice(start))?.[1] ?? null;
+};
+const themeBackgroundStyles = {};
+for (const name of (await readdir(path('../themes/'))).sort()) {
+    let sheet;
+    try { sheet = await readFile(path(`../themes/${name}/theme.css`), 'utf8'); }
+    catch (error) { if (['ENOENT', 'ENOTDIR'].includes(error.code)) continue; throw error; }
+    const light = surface(sheet, ':root, [data-theme="light"] {'), dark = surface(sheet, ':root[data-theme="dark"]');
+    if (light && dark) themeBackgroundStyles[name] = themeBackgroundStyle(light, dark);
+}
+await writeFile(path('src/server/theme-backgrounds.js'), '// Generated from canonical themes; edit themes/, not this file.\n' +
+    'export const themeBackgroundStyles = ' + JSON.stringify(themeBackgroundStyles, null, 4) + ';\n');
+await writeFile(path('../src/gramlot/server/page_loading_styles.json'),
+    JSON.stringify({pageLoadingStyle, themeBackgroundStyles}, null, 2) + '\n');
 await mkdir(path('dist/'), {recursive: true});
 // Build both authoring registries from the SVG files distributed with the themes.
 const iconDirectory = path('../assets/icons');

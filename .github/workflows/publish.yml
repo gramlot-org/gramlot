@@ -74,7 +74,7 @@ jobs:
           node-version: "22"
       - name: Build the browser runtime from js/src
         run: |
-          npm --prefix js install --ignore-scripts --package-lock=false
+          npm --prefix js ci --ignore-scripts
           npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
           npm --prefix js run build
       - name: Build the Python distributions and the npm package
