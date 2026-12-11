@@ -237,6 +237,15 @@ Block ID: **GC-101-030**.
   `request_identity` (Python) or `requestIdentity` (JavaScript), or None/null
   when absent. Application code can use it to check access to a specific record;
   request parameters and metadata are not authentication.
+- A PageStore has no per-call Page. It gives the identity of the WebSocket that
+  serves it, read-only, as `request_identity` (Python) or `requestIdentity`
+  (JavaScript). The adapter passes it with
+  `connect_page_channel(page_id, send, owner=…, identity=…)` (JavaScript
+  `connectPageChannel(pageId, send, {owner, identity})`). It is None/null before the
+  connection and after `disconnect_page_channel`. The PageStore also gives
+  `application`, the same object as `Page.application`: the way to the host
+  server, for example the Kajenn application. A `ChatPageStore` uses both to
+  act as the user who wrote the message.
 - The base evaluator knows no identity: every rule answers `not_authenticated`. A
   server with an identity system overrides it and announces the `auth` capability
   (§040).

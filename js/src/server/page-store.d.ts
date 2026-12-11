@@ -5,6 +5,10 @@ export class PageStore {
     readonly builder: GramlotBuilder;
     readonly data: Bag;
     readonly closed: boolean;
+    /** Trusted host identity of the WebSocket that serves this store, or null. */
+    readonly requestIdentity: unknown;
+    /** The application that serves the page, as `Page.application`, or null. */
+    readonly application: {storage: unknown} | null;
     main(root: GramlotBuilder['root']): void;
     start(): void;
     close(): void;

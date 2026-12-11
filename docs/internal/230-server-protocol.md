@@ -253,7 +253,14 @@ Block ID: **GC-230-030**.
   nothing of it between calls, so an adapter never stores a per-request identity on
   the shared server object. Owner confirmed 2026-11-01 that the fresh Page also
   receives this trusted per-call value as read-only `request_identity` (Python)
-  or `requestIdentity` (JavaScript); it is `None`/`null` when absent. An
+  or `requestIdentity` (JavaScript); it is `None`/`null` when absent. A PageStore
+  gives the identity of the WebSocket that serves it as read-only
+  `request_identity`/`requestIdentity`: the adapter passes it with
+  `connect_page_channel(page_id, send, owner=…, identity=…)` (JS
+  `connectPageChannel(pageId, send, {owner, identity})`), and
+  `disconnect_page_channel` sets it back to `None`/`null`. The PageStore
+  `application` is the same object as `Page.application`
+  ([gramlot-org/gramlot#249](https://github.com/gramlot-org/gramlot/issues/249)). An
   application can use it for record-specific authorization. Values from request
   parameters or upload metadata are not authentication. The base evaluator knows no identity: any `auth` rule
   answers `not_authenticated` (closed by default). Kajenn evaluates the avatar tags.

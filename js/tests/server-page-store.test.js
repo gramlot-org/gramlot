@@ -106,6 +106,25 @@ class Server extends GramlotServer {
     async resolveResources() { return {css:[],js:[]}; }
     resolvePageStore(){return OrderStore;}
 }
+test('store gives channel identity and server application', async t=>{
+    const server=new Server({websocketUrl:'/gramlot/store'});
+    t.after(()=>server.closeAll());
+    class Application {get storage(){return 'storage';}}
+    const application=new Application();
+    server.application=application;
+    const {pageId}=await server.registerPage('/',{owner:'alice'});
+    const store=server.pageStore(pageId,{owner:'alice'});
+    assert.equal(store.application,application);
+    assert.equal(store.requestIdentity,null);
+    server.connectPageChannel(pageId,()=>{},{owner:'alice',identity:'avatar'});
+    assert.equal(store.requestIdentity,'avatar');
+    server.disconnectPageChannel(pageId,{owner:'bob'});
+    assert.equal(store.requestIdentity,'avatar');
+    server.disconnectPageChannel(pageId,{owner:'alice'});
+    assert.equal(store.requestIdentity,null);
+    server.application=null;
+    assert.equal(store.application,null);
+});
 test('server owns stores and channels, validates both publication endpoints, and cleans up expiry and shutdown', async t=>{
     const server=new Server({websocketUrl:'/gramlot/store'});
     t.after(()=>server.closeAll());
