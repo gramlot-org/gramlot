@@ -6862,3 +6862,110 @@ and the `devices` field of `THEME_READY`. Touch sizing and
 `gramlot.dom.setTouchMode` stay. A declared method cannot use the name of
 an attribute of a base class (GC-101 §015). Add a page attribute again only
 together with the code that reads it.
+
+<a id="gc-000-amendment-11-157"></a>
+
+### Amendment 11.157 — `db`, `storage` and the `requires` of a page — 2026-12-11
+
+Owner decisions of 2026-12-11 on issue #267 ("si, base"; "si, allineiamo a
+Kajenn develop"; "unificherei a table anche per dbselect"; "la AsqueelPage
+eredita da db page ed è dichiarata nel pyserver che usa kajenn asqueel";
+"lo chiamerei select_method"). It replaces item 3 of amendment 11.117 and
+the database authoring API of 2026-10-28.
+
+Contract and capabilities
+
+1. Every page on every server has `self.db` and `self.storage`.
+2. Each of the two objects has `capabilities`. It has two groups: `base`
+   and `extended`.
+3. Each group has one key for each method of the contract. The value is
+   `true` or `false`. Every key is always present.
+4. A server without a database or a storage gives all the keys `false`.
+   Each method then raises an error that says "unsupported". This applies
+   to gramlot-rust-server, the serverless Worker and the serverless PoC.
+5. Some methods have a sync form and an async form. The two forms are
+   descriptive only. A server can give one form, the other, or both.
+
+Base contract of `storage`
+
+6. `storage` has `add_mount`, `has_mount` and `node("<mount>:<path>")`.
+7. A node has `exists`, `read_text`, `read_bytes`, `write_text`,
+   `write_bytes`, `open(mode)` and `async_open(mode)`.
+8. The object of `open` has `read(size)`, `write(data)` and `close()`. The
+   object of `async_open` has the same methods in async form.
+
+Extended contract of `storage`
+
+9. The extended contract has the other methods of the node of
+   genro_storage, with their names. Examples: `delete`, `copy_to`,
+   `move_to`, `mkdir`, `children`, `size`, `mtime`, `url`, `versions`.
+10. Kajenn gives all of them. Another server gives the ones it can.
+
+Form of `db`
+
+11. The page has the properties `db` and `async_db`, and the methods
+    `get_db(name)` and `get_async_db(name)`. This is the form of Kajenn
+    `develop` (Kajenn #172).
+12. `db` is an object with `capabilities`. kajenn-db gives this object.
+13. The release of Gramlot that carries this form needs a release of Kajenn
+    and kajenn-db with Kajenn #172.
+
+Base contract of `db`
+
+14. `db.pkey(table)` gives the primary key of the table.
+15. `db.caption_field(table)` gives the column that captions a row.
+16. `db.query(table, columns, where, order_by, limit)` gives a list of
+    rows. Each row is a dict of column and value.
+17. `where` is a list of conditions `[column, operator, value]`. All the
+    conditions must be true. The operators are `exact`, `startswith`,
+    `istartswith`, `contains` and `icontains`, as the Django lookups.
+18. `order_by` is a list of columns. A `-` before a column gives the
+    descending order.
+19. The value of `table` depends on the server and on the database. An
+    example is `invc.customer` on Asqueel.
+
+Extended contract of `db`
+
+20. The extended contract has `table`, `migration_plan` and `migrate`.
+21. `table(name)` gives the Asqueel table. Its `query` takes the SQL
+    `where` of Asqueel and all the options of Asqueel.
+22. A server with SQLAlchemy or Django gives `table` the value `false`.
+
+`DbPage` and `AsqueelPage`
+
+23. A page that uses the database inherits from `DbPage`. `DbPage` is in
+    the core, in Python and in JavaScript.
+24. `DbPage` has the endpoint `dbSelect`. It uses only the base contract.
+25. `AsqueelPage` inherits from `DbPage`. It is in gramlot-py-server, with
+    Kajenn and Asqueel. It uses the extended contract.
+26. `DatabaseSelectors`, `self.database` and the three selector providers
+    of gramlot-py-server are removed. The registration of a selector table
+    is removed. The owner did not ask for it.
+
+Parameters of the database widgets
+
+27. `dbSelect`, `dbComboBox` and `checkBoxText` use `table` in place of
+    `dbtable`. The value is the table of the database.
+28. The widgets use `select_method` in place of `method`. The default is
+    `dbSelect`.
+29. The request uses `select_qs` in place of `_querystring` and
+    `select_id` in place of `_id`. `select_` is a reserved prefix.
+30. The widget can give `caption_field`. Without it, `dbSelect` uses
+    `db.caption_field(table)`. There is no `rowcaption` parameter.
+
+`requires` of a page
+
+31. A page declares what it needs in the class attribute `requires`.
+32. `requires` is a dict. Its keys are `server`, `storage` and `db`.
+33. The values of `server` are the capabilities of the bootstrap:
+    `upload`, `pageStoreReconnect` and `auth`.
+34. The values of `storage` and `db` are paths below `capabilities`.
+    Example: `{'db': ['extended.table'], 'storage': ['extended.url']}`.
+35. The lists add up along the class inheritance. `DbPage` declares
+    `base.pkey`, `base.caption_field` and `base.query` under `db`.
+    `AsqueelPage` adds `extended.table`.
+36. A page with one capability that the server does not give is not
+    served. The gallery menu removes it.
+37. The `requires` of the catalog entries of the gallery is removed.
+
+Python and JavaScript have the same names and the same form for each item.
