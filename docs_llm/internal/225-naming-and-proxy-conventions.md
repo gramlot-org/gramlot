@@ -1532,10 +1532,10 @@ Automatic Data companion — 2026-10-24. Owner confirms the additive foo_data.ty
 Mela appearance — owner-confirmed name, 2026-10-24: “tema Mela per desktop e mobile, chiaro e scuro”. Display name Mela maps to lowercase appearance key `mela` and `themes/mela/theme.css`, following mimi/joanna. Reuse existing semantic tokens; no new component parameter, theme protocol field or DOM marker.
 
 
-Page-loading performance — 2026-10-24. Reuse Page.gramlots and existing collection identities. Internal Python _collection_documents, _prepared_grammars and _load_collections follow underscore-prefixed server state/method conventions; cached schemas are copied into request-local builders. Resource _content names process-fixed verified bytes. No new author-facing API.
+Page-loading performance — 2026-10-24. Reuse Page.gramlots and existing collection identities. Internal Python _collection_documents, _prepared_builders and _prepared_builder follow underscore-prefixed server state/method conventions; since 2026-12-11 (#277) the prepared schema is the class schema of a prepared builder class, read by each request without a copy. Resource _content names process-fixed verified bytes. No new author-facing API.
 
 
-JavaScript loading performance — 2026-10-24. Page.gramlots retains the Python declaration name; pageCollections, iterPageClasses and loadCollections are the camelCase server counterparts of the Python hooks. preparedGrammars names the server-local compilation cache. Gallery-generated descriptor.js contains the existing prepared metadata shape without importing widget implementations. These files sit outside the verified artifact inventory; runtime artifact bytes remain unchanged.
+JavaScript loading performance — 2026-10-24. Page.gramlots retains the Python declaration name; pageCollections, iterPageClasses and preparedBuilder are the camelCase server counterparts of the Python hooks. preparedBuilders names the server-local cache of prepared builder classes. Gallery-generated descriptor.js contains the existing prepared metadata shape without importing widget implementations. These files sit outside the verified artifact inventory; runtime artifact bytes remain unchanged.
 
 `clonePreparedSchema` copies resolved grammar metadata for the server cache, retaining compiled validators and cloning cardinality Maps and parent Sets.
 

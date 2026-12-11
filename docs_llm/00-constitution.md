@@ -6572,3 +6572,27 @@ and the `devices` field of `THEME_READY`. Touch sizing and
 `gramlot.dom.setTouchMode` stay. A declared method cannot use the name of
 an attribute of a base class (GC-101 §015). Add a page attribute again only
 together with the code that reads it.
+
+<a id="gc-000-amendment-11-158"></a>
+
+### Amendment 11.158 — Prepared grammar shared by the requests — 2026-12-11
+
+Owner, issue #277 on 2026-12-11: “allora facciamo la parte che ci dà i 13,5 e
+mettiamo un agente a fare in modo che scendano molto”.
+
+This replaces one sentence of the page-loading performance amendment of
+2026-10-24: “mutable builder schema remain request-local”. That copy made each
+page opening copy the grammar of all the collections of the page. A page
+opening took about 28 ms of CPU and 137,000 `deepcopy` calls.
+
+The server prepares the grammar of a set of collections once per process.
+The prepared schema is the class schema of a subclass of the builder class.
+Each request builds with an instance of that subclass and reads the schema
+without a copy. A builder that changes its own grammar copies the class schema
+first. Thus no request changes the schema of another request. Source, Data,
+authentication and authorization stay request-local.
+
+The prepared schema keeps only the data that the builder reads. It has no
+catalog examples and no documentation. The Python schema also has no raw
+signature, because the Python builder reads its compiled form. Python and JS
+follow the same steps with the same names (`_prepared_builder`, `preparedBuilder`).

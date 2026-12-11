@@ -1,7 +1,6 @@
 """Neutral server foundation: no HTTP framework, event loop or ASGI dependency."""
 
 from urllib.parse import quote
-from copy import deepcopy
 from ..collection import collection_graph, declared_collections, page_collections, standard_collections
 
 import asyncio
@@ -31,6 +30,24 @@ from .upload import _UploadRegistry, _invoke
 from .terminal import TerminalSession
 
 logger = logging.getLogger(__name__)
+
+# Declaration keys that the Python builder does not read after compilation: the raw signature
+# (compiled into ``call_args_validations``), the documentation and the catalog examples.
+# The JS builder reads ``attributes`` at build time; ``stripPreparedSchema`` keeps it.
+UNREAD_DECLARATION_KEYS = ("attributes", "documentation")
+
+
+def _strip_prepared_schema(schema):
+    """Remove from a prepared schema the declaration data that the builder does not read."""
+    for bag in (schema, schema["_abstracts"]):
+        for node in bag:
+            for key in UNREAD_DECLARATION_KEYS:
+                node.attr.pop(key, None)
+            meta = node.attr.get("_meta")
+            component = (meta or {}).get("gramlot_component")
+            if component and "examples" in component:
+                node.attr["_meta"] = {**meta, "gramlot_component": {
+                    name: value for name, value in component.items() if name != "examples"}}
 
 
 class PageExpired(LookupError):
@@ -183,7 +200,7 @@ class GramlotServer:
         self.collections = collection_graph((*standard_collections(), *collections))
         self._environment_pages = {}
         self._collection_documents = {}
-        self._prepared_grammars = {}
+        self._prepared_builders = {}
         self.css_theme = css_theme
         self.site_icons = site_icons
         self._site_icon_settings = None
@@ -273,30 +290,28 @@ class GramlotServer:
             self._collection_documents[collection] = json.loads(content[collection.grammar])
         return self._collection_documents[collection]
 
-    def _load_collections(self, builder, collections):
-        """Reuse compilation, never the mutable schema or Source of another request."""
+    def _prepared_builder(self, builder_class, collections):
+        """The builder class of ``collections``: its class schema is their grammar, prepared once per process.
+
+        Every request builds with an instance of it and reads the prepared schema without a copy.
+        A builder that changes its own grammar copies the class schema first (``load_grammar``,
+        ``include_components``): no request changes the schema of another request.
+        """
         if not collections:
-            return
-        initial = builder._collection.to_document() if builder._collection is not None else None
-        key = (type(builder), collections, json.dumps(initial, allow_nan=False))
-        prepared = self._prepared_grammars.get(key)
+            return builder_class
+        key = (builder_class, collections)
+        prepared = self._prepared_builders.get(key)
         if prepared is None:
+            prepared = type(builder_class.__name__, (builder_class,), {"__module__": builder_class.__module__})
             for collection in collections:
-                builder.load_collection(self._collection_document(collection))
-            prepared = (builder._schema.deepcopy(), dict(builder._schema_tag_names),
-                        deepcopy(builder._collection))
-            self._prepared_grammars[key] = prepared
-        else:
-            schema, names, collection = prepared
-            builder._schema = schema.deepcopy()
-            builder._schema_tag_names = dict(names)
-            builder._collection = deepcopy(collection)
+                prepared.define_grammar(self._collection_document(collection))
+            _strip_prepared_schema(prepared._class_schema)
+            self._prepared_builders[key] = prepared
+        return prepared
 
     def _store_source_builder(self, cls):
         """A builder for Source built by a PageStore, with the collections of its page as for @source."""
-        builder = cls.source_builder(name_syntax=self.name_syntax)
-        self._load_collections(builder, self.page_collections(cls))
-        return builder
+        return self._prepared_builder(cls.source_builder, self.page_collections(cls))(name_syntax=self.name_syntax)
 
     def resolve_page_store(self, page_class):
         """The PageStore class of this page; a plain server provides an empty store."""
@@ -862,13 +877,13 @@ class GramlotServer:
             selection = params.pop("wrapper")
             function = self._wrapped_main(page, selection, params)
             params = {}
-        builder = page.source_builder(name, page=page, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
-                                      name_syntax=self.name_syntax)
+        builder_class = self._prepared_builder(page.source_builder, self.page_collections(type(page)))
+        builder = builder_class(name, page=page, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
+                                name_syntax=self.name_syntax)
         # remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
         # node of the fragment inherits them, as the root_wrapper of legacy makeRoot.
         if inherited is not None:
             builder.source.parent_node.set_attr(inherited, trigger=False)
-        self._load_collections(builder, self.page_collections(type(page)))
         result = await self._invoke(function, builder.root, **params)
         if result is not None:
             raise TypeError("Source methods must build into root and return None")

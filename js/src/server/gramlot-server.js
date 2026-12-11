@@ -7,7 +7,6 @@ import {declaredCollections} from '../../dist/declared-collections.js';
  *
  * @module
  */
-import {Collection} from '@genrojs/builders';
 import {getUuid} from '@genrojs/toolbox';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {GramlotBuilder} from '../builder/gramlot-builder.js';
@@ -57,15 +56,21 @@ function wrappedMain(page, {wrapper, ...params}) {
     return build;
 }
 
-/** Copy resolved grammar metadata, retaining its compiled validation functions.
- * Cardinality Maps and parent Sets remain local to each builder. */
-function clonePreparedSchema(value) {
-    if (value === null || typeof value !== 'object') return value;
-    if (Array.isArray(value)) return value.map(clonePreparedSchema);
-    if (value instanceof Map) return new Map([...value].map(([key, item]) => [key, clonePreparedSchema(item)]));
-    if (value instanceof Set) return new Set(value);
-    if (!isMapping(value)) throw new TypeError('Unexpected resolved grammar metadata');
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, clonePreparedSchema(item)]));
+// Declaration keys that the JS builder does not read: the documentation and the catalog examples.
+// The JS builder reads `attributes` at build time; the Python `_strip_prepared_schema` also removes it,
+// because the Python builder reads its compiled form (`call_args_validations`).
+const UNREAD_DECLARATION_KEYS = ['doc'];
+
+/** Remove from a prepared schema the declaration data that the builder does not read. */
+function stripPreparedSchema(schema) {
+    for (const declaration of Object.values(schema)) {
+        for (const key of UNREAD_DECLARATION_KEYS) delete declaration[key];
+        const component = declaration._meta?.gramlot_component;
+        if (component && Object.hasOwn(component, 'examples')) {
+            const {examples, ...rest} = component;
+            declaration._meta = {...declaration._meta, gramlot_component: rest};
+        }
+    }
 }
 
 /** Whether `value` is JSON written unchanged by `JSON.stringify`: null, a boolean, a string, a finite number,
@@ -163,7 +168,7 @@ export class GramlotServer {
         this.sharedStores = new Map();
         this.uploads = uploadsEnabled ? new UploadRegistry() : null;
         this.collections = this.collectionGraph([...standardCollections, ...collections]);
-        this.preparedGrammars = new WeakMap();
+        this.preparedBuilders = new WeakMap();
         this.environmentPages = new WeakMap();
         this.application = null;
     }
@@ -233,24 +238,23 @@ export class GramlotServer {
         return collectionGraph(collections);
     }
 
-    /** Retain compilation only; every builder keeps independent schema, Source and Data. */
-    loadCollections(builder, collections) {
-        if (!collections.length) return;
-        let cache = this.preparedGrammars.get(builder.constructor);
-        if (!cache) this.preparedGrammars.set(builder.constructor, cache = new Map());
-        const initial = builder._collection?.toDocument() ?? null;
-        const key = JSON.stringify([initial, collections]);
-        let prepared = cache.get(key);
-        if (!prepared) {
-            for (const collection of collections) builder.loadCollection(collection.grammar);
-            prepared = {schema: clonePreparedSchema(builder.schema), names: {...builder.schemaTagNames},
-                document: builder._collection.toDocument()};
-            cache.set(key, prepared);
-        } else {
-            builder._schemaOverride = clonePreparedSchema(prepared.schema);
-            builder._tagNamesOverride = {...prepared.names};
-            builder._collection = new Collection(prepared.document);
+    /** The builder class of `collections`: its class schema is their grammar, prepared once per process.
+     * Every request builds with an instance of it and reads the prepared schema without a copy. A builder
+     * that changes its own grammar writes its own schema first (`loadGrammar`, `includeComponents`):
+     * no request changes the schema of another request. */
+    preparedBuilder(Builder, collections) {
+        if (!collections.length) return Builder;
+        let cache = this.preparedBuilders.get(Builder);
+        if (!cache) this.preparedBuilders.set(Builder, cache = new Map());
+        const key = JSON.stringify(collections);
+        let Prepared = cache.get(key);
+        if (!Prepared) {
+            Prepared = class extends Builder {};
+            for (const collection of collections) Prepared.defineGrammar(collection.grammar);
+            stripPreparedSchema(Prepared._classSchema);
+            cache.set(key, Prepared);
         }
+        return Prepared;
     }
 
     /** {css: [url], js: [{url, group}]} in load order and without mount prefix, or PageNotFound. */
@@ -501,9 +505,8 @@ export class GramlotServer {
                 record.store = store;
                 if (store instanceof ChatPageStore) store.attachments.url = prefix + '/gramlot/attachment/' + pageId + '/';
                 store._sourceBuilder = () => {
-                    const builder = new PageClass.sourceBuilder(null, {nameSyntax:this.nameSyntax});
-                    this.loadCollections(builder, selected);
-                    return builder;
+                    const Builder = this.preparedBuilder(PageClass.sourceBuilder, selected);
+                    return new Builder(null, {nameSyntax:this.nameSyntax});
                 };
                 store._sharedStore = (key, factory) => this.sharedStore(key, factory);
                 store._application = () => this.application;
@@ -659,12 +662,12 @@ export class GramlotServer {
         }
         if (!source) return callable.call(instance, params);
         const {_inheritedAttributes: inherited, ...sourceParams} = params;
-        const builder = new record.PageClass.sourceBuilder(name,
+        const Builder = this.preparedBuilder(record.PageClass.sourceBuilder, this.pageCollections(record.PageClass));
+        const builder = new Builder(name,
             {page, auth: elementRule => this.#authOutcome(elementRule, owner, identity), nameSyntax: this.nameSyntax});
         // remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
         // node of the fragment inherits them, as the root_wrapper of legacy makeRoot.
         if (inherited !== undefined) builder.source.parentNode.setAttr(inherited, false);
-        this.loadCollections(builder, this.pageCollections(record.PageClass));
         const value = name === 'main' && Object.hasOwn(sourceParams, 'wrapper')
             ? await wrappedMain(page, sourceParams)(builder.root)
             : await callable.call(instance, builder.root, sourceParams);

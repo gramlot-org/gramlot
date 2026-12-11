@@ -151,7 +151,8 @@ export class GramlotServer {
     collectionGraph(collections: PreparedCollection[]): PreparedCollection[];
     /** The URL of the local copy of each library the collections ship: the first collection that ships it provides it. */
     libraryModules(collections: PreparedCollection[]): Record<string, string>;
-    loadCollections(builder: GramlotBuilder, collections: PreparedCollection[]): void;
+    /** The builder class of `collections`, its class schema prepared once per process and shared without a copy. */
+    preparedBuilder(Builder: typeof GramlotBuilder, collections: PreparedCollection[]): typeof GramlotBuilder;
     constructor(options?: GramlotServerOptions);
     /** The Page class of `path`, or `PageNotFound`. */
     pageManifest(options?: {prefix?: string}): Promise<Record<string, unknown>>;
