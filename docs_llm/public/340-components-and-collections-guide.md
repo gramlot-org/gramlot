@@ -63,6 +63,10 @@ contract. `NativeControl` projects `target: 'control'` to control properties.
 `childParameter: true` offers the value, or the default when the Source omits it,
 to a parent child parameter of the same name; the child keeps it (a tile
 `aspectRatio` for trayPane).
+`childParameters` declares attributes a parent reads from direct children;
+`childParameterPattern` is regex text for an open family (borderContainer
+`splitter_<name>`, `drawer_<name>`); `descendantParameters` declares attributes
+read from any descendant (framePane `frameTarget`). All three are inherited metadata.
 `intl_str` is metadata, not translation. Arbitrary metadata does not implement
 validation. Open extra attributes do not guarantee typo detection. The recorded
 Python nested-regex union limitation remains; no permissive input contract follows.

@@ -18,17 +18,38 @@ for (const [name, hex] of Object.entries(namedColors)) {
     if (!RGB_NAMES.has(rgb)) RGB_NAMES.set(rgb, name);
 }
 
+/** The CSS-wide keywords: every property accepts them, and they are not colours. */
+export const CSS_WIDE_KEYWORDS = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer']);
+
+/** Whether `document` reads `value` as a CSS colour: the browser parses it as the `color` property. */
+export function isColor(value, document) {
+    if (CSS_WIDE_KEYWORDS.has(value.trim().toLowerCase())) return false;
+    const style = document.createElement('span').style;
+    style.color = value;
+    return style.color !== '';
+}
+
+/** The computed `color` of `value` on a span inside a parent with the `context` style. */
+function computedColor(value, context, document) {
+    const parent = document.createElement('div');
+    parent.style.cssText = context;
+    const element = parent.appendChild(document.createElement('span'));
+    element.style.color = value;
+    document.documentElement.append(parent);
+    const computed = document.defaultView.getComputedStyle(element).color;
+    parent.remove();
+    return computed;
+}
+
 /**
  * The standard CSS name of a colour, or null. The browser computes the `rgb()` form of `value` (hex, `rgb()`,
- * `hsl()`, a CSS name, ...) on an element of `document`; that form is the key of the name list.
+ * `hsl()`, a CSS name, ...) on an element of `document`; that form is the key of the name list. A colour that
+ * changes with its context (`currentcolor`, a system colour, `light-dark()`) has no name.
  */
 export function colorName(value, document) {
-    const element = document.createElement('span');
-    element.style.color = value;
-    if (element.style.color === '') return null;
-    document.documentElement.append(element);
-    const computed = document.defaultView.getComputedStyle(element).color;
-    element.remove();
+    if (!isColor(value, document)) return null;
+    const computed = computedColor(value, 'color:rgb(1, 2, 3);color-scheme:light', document);
+    if (computed !== computedColor(value, 'color:rgb(4, 5, 6);color-scheme:dark', document)) return null;
     return RGB_NAMES.get(computed) ?? null;
 }
 

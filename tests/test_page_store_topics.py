@@ -217,6 +217,23 @@ class PageStorePublicationRoutingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.server.connect_page_channel(self.source, received.append, owner="alice")
 
+    def test_store_gives_channel_identity_and_server_application(self):
+        class Application:
+            storage = "storage"
+        application = Application()
+        self.server.application = application
+        store = self.server.page_store(self.source, owner="alice")
+        self.assertIs(store.application, application)
+        self.assertIsNone(store.request_identity)
+        self.server.connect_page_channel(self.source, [].append, owner="alice", identity="avatar")
+        self.assertEqual(store.request_identity, "avatar")
+        self.server.disconnect_page_channel(self.source, owner="bob")
+        self.assertEqual(store.request_identity, "avatar")
+        self.server.disconnect_page_channel(self.source, owner="alice")
+        self.assertIsNone(store.request_identity)
+        self.server.application = None
+        self.assertIsNone(store.application)
+
     def test_browser_publication_checks_owner_connection_lifetime_and_payload(self):
         from gramlot.server import PageExpired
         store = self.server.page_store(self.source, owner="alice")

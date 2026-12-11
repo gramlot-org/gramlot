@@ -35,6 +35,9 @@ test('standard names: 148 CSS names, every notation, the most recent name first'
     assert.equal(name('#2f4f4f'), 'darkslategrey');
     assert.equal(name('#456bc4'), null);
     assert.equal(name('"Roboto", sans-serif'), null);
+    assert.equal(name('currentcolor'), null);
+    assert.equal(name('inherit'), null);
+    assert.equal(name('Initial'), null);
     assert.equal(window.document.documentElement.children.length, 2);
     window.close();
 });
@@ -64,6 +67,12 @@ test('color, color-text and color-text-name: swatch, text, name; not a colour is
     renderFormatted(C('"Roboto", sans-serif', 'color-text'), host);
     assert.equal(host.textContent, '"Roboto", sans-serif');
     assert.equal(host.querySelector('span'), null);
+    renderFormatted(C('inherit', 'color-text-name'), host);
+    assert.equal(host.textContent, 'inherit');
+    assert.equal(host.querySelector('span'), null);
+    renderFormatted(C('currentcolor', 'color-text-name'), host);
+    assert.equal(host.textContent, 'currentcolor');
+    assert.equal(host.querySelector('span').getAttribute('aria-hidden'), 'true');
     assert.equal(displayText(C('#ff0000', 'color-text-name'), window.document), '#ff0000 red');
     assert.equal(displayText(C('red', 'color'), window.document), 'red');
     assert.equal(C('', 'color'), '');

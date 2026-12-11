@@ -69,6 +69,15 @@ Block ID: **GC-230-010**.
   mapping `@gramlot/gramlot/page` to the runtime URL, the root `div` (`gramlot-root`),
   the resources (`css`, `js`) and a module script that imports `PageBootstrap` and
   runs it with `{config, resources}` (`GramlotServer.open_page`, JS `openPage`).
+- The bootstrap holds the page from its first frame (issue #126). The document element
+  carries `data-gramlot-loading="hidden"`. After the viewport `meta`, `<head>` has the
+  style element `pageLoadingStyle` (`js/src/page-loading.js`). Then, when the theme of the
+  page declares them, a second style element gives the theme mode and the theme background
+  (`page_background_style`/`pageBackgroundStyle`): `color-scheme: light dark`, the surface
+  colour of the light block of the theme, and under `prefers-color-scheme: dark` the
+  surface colour of its dark block. The style applies only while the marker is present.
+  The build reads the two colours from each core theme. Python and JavaScript write the
+  same text, byte for byte. `PageBootstrap` removes the marker when the page shows.
 - `config` is `{pageId, rpcUrl, closeUrl, rootId, capabilities, nameSyntax}`, with
   `locale` and `timeZone` when the page declares them (read by `Gramlot`):
   `rpcUrl` receives every envelope, `closeUrl` the close message, `capabilities` is
@@ -256,7 +265,14 @@ Block ID: **GC-230-030**.
   nothing of it between calls, so an adapter never stores a per-request identity on
   the shared server object. Owner confirmed 2026-11-01 that the fresh Page also
   receives this trusted per-call value as read-only `request_identity` (Python)
-  or `requestIdentity` (JavaScript); it is `None`/`null` when absent. An
+  or `requestIdentity` (JavaScript); it is `None`/`null` when absent. A PageStore
+  gives the identity of the WebSocket that serves it as read-only
+  `request_identity`/`requestIdentity`: the adapter passes it with
+  `connect_page_channel(page_id, send, owner=…, identity=…)` (JS
+  `connectPageChannel(pageId, send, {owner, identity})`), and
+  `disconnect_page_channel` sets it back to `None`/`null`. The PageStore
+  `application` is the same object as `Page.application`
+  ([gramlot-org/gramlot#249](https://github.com/gramlot-org/gramlot/issues/249)). An
   application can use it for record-specific authorization. Values from request
   parameters or upload metadata are not authentication. The base evaluator knows no identity: any `auth` rule
   answers `not_authenticated` (closed by default). Kajenn evaluates the avatar tags.
@@ -510,6 +526,10 @@ Block ID: **GC-230-140**.
   `contentSecurityPolicy`) composes that header: `{nonce}` replaced and, with
   `library_source="cdn"`, the CDN origin of the third-party libraries added to
   `script-src` and `connect-src` (else `default-src`) (GC-325 §160).
+- A policy that refuses inline style elements adds the hashes of the two static styles
+  of the bootstrap (§010): `pageLoadingStyle` and the theme style of the page
+  (`page_background_style`/`pageBackgroundStyle`). Each text is constant for a theme.
+  Without the hashes the page shows without the hold.
 
 <a id="gc-230-145"></a>
 

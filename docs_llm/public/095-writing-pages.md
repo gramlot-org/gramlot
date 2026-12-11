@@ -1126,7 +1126,7 @@ meaning. In migrating legacy numeric formats, review two-section patterns: legac
 used positive/zero, whereas Gramlot uses Unicode positive/negative.
 
 **Limits:** no implicit numeric pattern,
-strings, BigInt, explicit temporal patterns, currency/percent/scientific patterns,
+strings, BigInt, currency/percent/scientific patterns,
 quoted pattern literals, arbitrary affixes, named/optional mask slots or brace
 escaping. Unsupported inputs/options/patterns raise errors. String pattern shorthand uses the page context. JavaScript Number precision
 still applies.
@@ -1144,6 +1144,22 @@ from the call or page context. If neither supplies it, formatting raises an erro
 D/H are unaffected by `timeZone`. Styles `short` (the default), `medium`, `long`,
 and `full` use Intl.DateTimeFormat: D includes the date, H the time, DHZ both.
 
+An explicit date pattern follows the [Unicode date
+fields](https://unicode.org/reports/tr35/tr35-dates.html#Date_Field_Symbol_Table).
+The supported fields are `y`, `yy`, `yyyy`; `M`, `MM`, `MMM`, `MMMM`;
+`d`, `dd`; `E`, `EE`, `EEE`, `EEEE`; `H`, `HH`; `m`, `mm`; `s`, `ss`. D accepts
+the date fields, H the time fields and DHZ both. Text in single quotes is
+literal, and `''` writes one quote. Other letters raise an error. The locale
+writes the digits and the month and weekday names. Use
+`dd/MM/yyyy` for a four-digit year in a grid column or a text node.
+
+```javascript
+gramlot.format(new Date('2025-06-01T00:00:00Z'), {dtype: 'D', pattern: 'dd/MM/yyyy', locale: 'it-IT'})
+// "01/06/2025"
+gramlot.format(new Date('2025-06-01T00:00:00Z'), {dtype: 'D', pattern: "EEEE d MMMM yyyy", locale: 'it-IT'})
+// "domenica 1 giugno 2025"
+```
+
 ```javascript
 const value = new Date('2026-10-16T00:00:00Z');
 gramlot.format(value, {dtype: 'D', locale: 'it-IT'})
@@ -1160,8 +1176,7 @@ gramlot.format(value, {dtype: 'D', pattern: 'long', locale: 'it-IT'})
 Locale data may affect punctuation and wording. Formatting leaves the Date
 unchanged. Null still bypasses all formatting and masks. Invalid Dates, incompatible
 dtypes and missing instant timezone raise errors. The old DH alias is not included
-in this formatter; use DHZ for instants. Timezone-free datetimes and explicit date
-patterns such as `dd/MM/yyyy` are not supported.
+in this formatter; use DHZ for instants. Timezone-free datetimes are not supported.
 
 ### Booleans (dtype B)
 
@@ -1181,7 +1196,9 @@ pages add names with `addMetaformat(name, format)` (Python and JS; no replacemen
 Text formats `color` (swatch only, aria-label = value), `color-text` (swatch + value),
 `color-text-name` (swatch + value + standard CSS name of any notation (hex, rgb(), hsl(), CSS name; the browser computes the rgb() form for the lookup), `#ff0000 red`; most recent
 name of a pair: cyan, magenta, grey). The browser recognizes the colour; a non-colour value
-is text only, so a mixed column can use `color-text`. Footer, column filter and `_F` show the
+is text only, so a mixed column can use `color-text`; CSS-wide keywords (`inherit`, `initial`,
+`unset`, `revert`, `revert-layer`) are not colours. A colour that changes with its context
+(`currentcolor`, system colours, `light-dark()`) gets the swatch but no name. Footer, column filter and `_F` show the
 text without swatch. No mask.
 
 ### Page context and declarative text
