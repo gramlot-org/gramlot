@@ -431,7 +431,7 @@ For zoom, bind the magnifier's caption to the percentage (for example, `caption=
 
 ## 055 · Toolbar icon contract
 
-Hosted pages use Phosphor for the 125 base Gramlot icon names. Write `bar.menuline(caption="Save", icon="save")` to use the Phosphor floppy disk. Use `align-left` for text alignment. Gramlot maps it to Phosphor’s `text-align-left`. Keep using the Gramlot name in bindings and commands.
+Gramlot icons are Phosphor icons. Every page uses Phosphor for the 125 base Gramlot icon names. A page without a theme root, for example a standalone bundle or a page of another server, uses the drawings embedded in the runtime. Write `bar.menuline(caption="Save", icon="save")` to use the Phosphor floppy disk. Use `align-left` for text alignment. Gramlot maps it to Phosphor’s `text-align-left`. Keep using the Gramlot name in bindings and commands.
 
 The host serves the drawings with the installed themes, including on mounted pages and in frames. Under that theme root, `gramlot-index/phosphor/save.svg` is Regular and `gramlot-index/phosphor/save-fill.svg` is Fill. A page may pass an explicit image URL when it needs a fixed drawing or register its own name with `addIcon`. Use the page's actual theme root for those URLs. The mapping to upstream names is distributed in `gramlot-index/phosphor/names.json`, with the Phosphor MIT license beside it. To refresh the shipped drawings from the repository, run `python scripts/prepare_phosphor_icons.py phosphor-icons-core-2.1.1.tgz` with the official npm archive. The script verifies its checksum before generating the SVG files.
 

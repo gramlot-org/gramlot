@@ -1,5 +1,7 @@
 # 225 · Naming and proxy conventions
 
+**Phosphor only — 2026-12-12, gramlot-org/gramlot#298.** Owner rule: icons are always and only Phosphor; Material icons are never added or downloaded. The build writes `index_icons.json` from the Phosphor drawings of the 125 base names and `js/src/phosphor-icon-weights.json` from their thin, light and bold drawings. `phosphor-icon-weights.json` replaces `material-icon-weights.json` and keeps its role. `assets/icons/` and `material-icon-asset.js` are removed. This supersedes `assets/icons/chart.svg` of the 2026-11-04 FrameGrid toolbar note: the base name `chart` replaces it.
+
 **Hosted icon assets — 2026-12-12.** The owner approved option A for the offline gallery (“si”): a core hook that maps a hosted icon name and its weight to an asset of the host, and an export that writes every icon. `setHostedIconAssets` takes `hosted` from the existing `hostedIcons` (the import of `gramlot-index/phosphor/names.json`) and the docs word “hosted pages”. The weight keys `regular`, `thin`, `light` and `bold` are the weight words of GC-096 and of the drawing files. `HOSTED_ICON_WEIGHTS` follows the upper-case constant convention. `hostedIconUrl` is internal.
 
 

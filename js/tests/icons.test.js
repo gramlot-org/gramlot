@@ -3,7 +3,7 @@ import {Container} from '../src/components/container.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {readFileSync, readdirSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
 import {IconRegistry} from '../src/icons.js';
 import {setHostedIconAssets} from '../src/index.js';
@@ -112,7 +112,6 @@ test('hosted icons use the mount root and every upstream drawing is packaged', (
     assert.equal(img.getAttribute('src'),'/brand.svg');
     const root = new URL('../../themes/gramlot-index/phosphor/', import.meta.url);
     const names = JSON.parse(readFileSync(new URL('names.json',root),'utf8'));
-    const keys = readdirSync(new URL('../../assets/icons/',import.meta.url)).filter(n=>n.endsWith('.svg')).map(n=>n.slice(0,-4));
     const groups = JSON.parse(readFileSync(new URL('base-groups.json', root),'utf8'));
     const base = Object.values(groups).flat();
     assert.equal(new Set(base).size, base.length);
@@ -123,7 +122,6 @@ test('hosted icons use the mount root and every upstream drawing is packaged', (
     }
     for (const [name, entry] of Object.entries(names)) assert.ok(base.includes(name) || entry.sectors?.length, name);
     assert.equal(base.length, 125);
-    for (const key of keys) assert.ok(base.includes(key), key);
     for (const [name,{source}] of Object.entries(names)) {
         for (const weight of ['regular','fill','thin','light','bold']) {
             const suffix = weight === 'regular' ? '.svg' : '-' + weight + '.svg';
@@ -176,19 +174,43 @@ test('hosted icon assets of the host replace the files under the theme root, by 
     app.dispose(); window.close();
 });
 
-test('the offline registry embeds local Rounded symbols with adaptive ink', () => {
-    const directory = new URL('../../assets/icons/', import.meta.url);
+test('without a theme root the registry embeds the Phosphor drawing of each base name, with adaptive ink', () => {
+    const root = new URL('../../themes/gramlot-index/phosphor/', import.meta.url);
+    const base = Object.values(JSON.parse(readFileSync(new URL('base-groups.json', root), 'utf8'))).flat().sort();
     const registry = new IconRegistry();
-    const files = readdirSync(directory).filter(name => name.endsWith('.svg'));
-    assert.ok(files.includes('save.svg') && files.includes('folder.svg'));
-    for (const file of files) {
-        const name = file.slice(0, -4);
-        const svg = readFileSync(new URL(file, directory), 'utf8');
-        assert.match(svg, /Google Material Symbols Rounded:/, name);
-        assert.match(svg, /fill="ButtonText"/, name);
+    assert.equal(base.length, 125);
+    for (const name of base) {
+        const svg = readFileSync(new URL(name + '.svg', root), 'utf8');
+        assert.match(svg, /Phosphor Icons 2\.1\.1: assets\/regular\//, name);
+        assert.match(svg, /color:ButtonText/, name);
         assert.doesNotMatch(svg, /<(?:script|use|image)\b/, name);
+        assert.ok(registry.isStandard(name, null), name);
         assert.equal(registry.resolve(name), 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'), name);
     }
+    // A name of a base group is reserved also without a theme root (gramlot-org/gramlot#298).
+    assert.throws(() => registry.add('truck', '/truck.svg'), /Duplicate icon: truck/);
+    // A sector name is a hosted name: without a theme root it is not embedded.
+    assert.ok(!registry.isStandard('bus', null));
+    assert.throws(() => registry.resolve('bus'), /Unknown icon: bus/);
+});
+
+test('a page without a theme root shows eye-off and its weights from the embedded Phosphor drawings', () => {
+    const {window} = new JSDOM('<main id="gramlot-root"></main>');
+    const app = new Gramlot({document:window.document, transport:false});
+    const b = new GramlotBuilder();
+    b.root.button('Reveal', {id:'reveal', icon:'eye-off'});
+    app.src.startSource(b.toTytx());
+    const root = new URL('../../themes/gramlot-index/phosphor/', import.meta.url);
+    const asset = file => 'data:image/svg+xml;base64,' + readFileSync(new URL(file, root)).toString('base64');
+    const img = window.document.querySelector('#reveal').shadowRoot.querySelector('[iconslot] img');
+    assert.equal(img.getAttribute('src'), asset('eye-off.svg'));
+    for (const [step, style] of [[-4,'thin'],[-1,'light'],[2,'bold']]) {
+        const css = stylingStyles({...stylingDefaults, 'styling.weight':step}, null);
+        assert.ok(css.includes('--gramlot-comp-icon-image-eye-off:url(' + JSON.stringify(asset('weights/eye-off-' + style + '.svg')) + ');'), style);
+        assert.doesNotMatch(css, /viewBox=\\"0 -960 960 960|%3Csvg/, style);
+    }
+    assert.ok(!stylingStyles(stylingDefaults, null).includes('--gramlot-comp-icon-image-'));
+    app.dispose(); window.close();
 });
 
 test('site icons travel through mounted pages and resolve for each site independently', async () => {

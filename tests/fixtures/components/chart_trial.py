@@ -37,7 +37,7 @@ struct.column('units', name='Units', dtype='L', width='90px')
 struct.column('revenue', name='Revenue', dtype='L', width='110px')
 struct.column('margin', name='Margin', dtype='L', width='110px')
 bar = frame.toolbar
-bar.menuline(caption='Chart', icon='/assets/icons/chart.svg', labelPosition='tooltip', action='SET demo.chartOpen = true;')
+bar.menuline(caption='Chart', icon='chart', labelPosition='tooltip', action='SET demo.chartOpen = true;')
 chart = root.floatingPane(id='chart-window', title='Sales chart', open='^demo.chartOpen', width='860px', height='430px')
 configuration = Bag(dict(chartType='bar3D', captionField='order', secondCaptionField='region'))
 configuration.set_item('seriesOptions.units', Bag(dict(axis='right', color='#ee6666')))
