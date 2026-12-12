@@ -17,6 +17,36 @@ for (const [name, icon] of Object.entries(hostedIcons)) {
 
 const namePattern = /^[A-Za-z][A-Za-z0-9_-]*$/;
 const contexts = new WeakMap();
+// The weights of a hosted icon: the drawing under the theme root and the three weight variants of styling.weight.
+export const HOSTED_ICON_WEIGHTS = ['regular', 'thin', 'light', 'bold'];
+const hostedAssets = new WeakMap();
+
+/** Give the hosted icons of `document` assets supplied by the host. `assets` maps a hosted icon name to
+ * {regular, thin, light, bold}; each value is an icon asset (a data: URL, for example). A name or weight
+ * without an asset keeps its file under the theme root. A page opened from file: uses it, because the browser
+ * refuses a CSS mask image from a file: URL. Without this call nothing changes. */
+export function setHostedIconAssets(document, assets) {
+    if (!document?.documentElement) throw new TypeError('Hosted icon assets require a document');
+    if (!assets || typeof assets !== 'object' || Array.isArray(assets)) throw new TypeError('Invalid hosted icon assets');
+    const map = new Map();
+    for (const [name, weights] of Object.entries(assets)) {
+        if (!Object.hasOwn(hostedIcons, name)) throw new Error('Unknown hosted icon: ' + name);
+        if (!weights || typeof weights !== 'object' || Array.isArray(weights) ||
+            Object.keys(weights).some(weight => !HOSTED_ICON_WEIGHTS.includes(weight))) {
+            throw new TypeError('Invalid hosted icon weights: ' + name);
+        }
+        map.set(name, Object.fromEntries(Object.entries(weights).map(([weight, asset]) => [weight, iconAsset(asset)])));
+    }
+    hostedAssets.set(document, map);
+}
+
+/** The URL of the hosted icon `name` in `weight` for `document`: the asset of setHostedIconAssets, else its
+ * file under `themeRoot`. */
+export function hostedIconUrl(document, themeRoot, name, weight = 'regular') {
+    const asset = document ? hostedAssets.get(document)?.get(name)?.[weight] : undefined;
+    if (asset !== undefined) return asset;
+    return themeRoot + 'gramlot-index/phosphor/' + (weight === 'regular' ? name + '.svg' : 'weights/' + name + '-' + weight + '.svg');
+}
 export function iconAsset(value) {
     if (typeof value !== 'string' || !value || value !== value.trim()) throw new TypeError('An icon asset must be a nonempty URL or path');
     if (/^(?:https?:|data:image\/|blob:)/i.test(value) || (!/^[a-z][a-z0-9+.-]*:/i.test(value) && /[/.]/.test(value))) return value;
@@ -82,11 +112,11 @@ export class IconRegistry {
         this.#checkName(name);
         this.#custom.set(name, iconAsset(asset));
     }
-    resolve(value, themeRoot = null) {
+    resolve(value, themeRoot = null, document = this.document) {
         if (value == null || value === '') return '';
         if (typeof value !== 'string') throw new TypeError('icon must be a name or an asset URL');
         if (namePattern.test(value)) {
-            if (themeRoot !== null && this.isStandard(value, themeRoot)) return themeRoot + 'gramlot-index/phosphor/' + value + '.svg';
+            if (themeRoot !== null && this.isStandard(value, themeRoot)) return hostedIconUrl(document, themeRoot, value);
             const asset = this.#siteAssets.get(value) ?? this.#custom.get(value) ?? (Object.hasOwn(standardIcons, value) ? standardIcons[value] : null);
             if (asset == null) throw new Error(`Unknown icon: ${value}`);
             return asset;
@@ -107,7 +137,7 @@ const defaults = new IconRegistry();
 export function bindIcons(element, registry) { contexts.set(element, registry); }
 export function iconSource(element, value) {
     const root = element.ownerDocument.documentElement.getAttribute('data-gramlot-theme-root');
-    return (contexts.get(element) ?? defaults).resolve(value, root);
+    return (contexts.get(element) ?? defaults).resolve(value, root, element.ownerDocument);
 }
 const styledRoots = new WeakSet();
 const stateProperties = ['opacity','color','background','outline','radius','padding'];

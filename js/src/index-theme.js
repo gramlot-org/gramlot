@@ -222,7 +222,7 @@ export class PageTheme {
         else html.setAttribute('data-theme', theme);
         this.#app._iconPresets.select(themeName);
         const profile = themeProfiles[themeName];
-        const css = [...(profile.css ? [profile.css] : []), appearanceStyles[appearance], paletteStyles[palette], densityStyles[density]].join('\n') + stylingStyles(values, html.getAttribute('data-gramlot-theme-root'));
+        const css = [...(profile.css ? [profile.css] : []), appearanceStyles[appearance], paletteStyles[palette], densityStyles[density]].join('\n') + stylingStyles(values, html.getAttribute('data-gramlot-theme-root'), this.#document);
         if (css.trim() && !this.#style) {
             this.#style = this.#document.createElement('style');
             this.#document.head.append(this.#style);

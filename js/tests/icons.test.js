@@ -6,6 +6,7 @@ import {JSDOM} from 'jsdom';
 import {readFileSync, readdirSync} from 'node:fs';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
 import {IconRegistry} from '../src/icons.js';
+import {setHostedIconAssets} from '../src/index.js';
 import {stylingDefaults, stylingStyles} from '../src/styling.js';
 import {Page, GramlotServer} from '../src/server/index.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
@@ -140,6 +141,39 @@ test('hosted weight settings use native Phosphor weights under the page mount', 
         assert.ok(css.includes('--gramlot-comp-icon-image-save:url("/nested/themes/gramlot-index/phosphor/weights/save-' + style + '.svg")'));
     }
     assert.ok(!stylingStyles(stylingDefaults, root).includes('--gramlot-comp-icon-image-save'));
+});
+
+test('hosted icon assets of the host replace the files under the theme root, by name and weight', () => {
+    const {window} = new JSDOM('<html data-gramlot-theme-root="/nested/themes/"><main id="gramlot-root"></main></html>');
+    const document = window.document;
+    const regular = 'data:image/svg+xml;base64,PHN2Zy8+', bold = 'data:image/svg+xml;base64,PHN2ZyBib2xkLz4=';
+    setHostedIconAssets(document, {save:{regular, bold}});
+    const app = new Gramlot({document, transport:false});
+    const b = new GramlotBuilder();
+    b.root.button('Save',{id:'save',icon:'save'});
+    b.root.button('Home',{id:'home',icon:'home'});
+    app.src.startSource(b.toTytx());
+    const slot = id => document.querySelector('#' + id).shadowRoot.querySelector('[iconslot]');
+    assert.equal(slot('save').querySelector('img').getAttribute('src'), regular);
+    assert.match(slot('save').style.getPropertyValue('--gramlot-icon-image'), new RegExp(regular.replace(/[+/]/g, '\\$&')));
+    // A name without an asset keeps its file under the theme root.
+    assert.equal(slot('home').querySelector('img').getAttribute('src'), '/nested/themes/gramlot-index/phosphor/home.svg');
+    const css = stylingStyles({...stylingDefaults, 'styling.weight':1}, '/nested/themes/', document);
+    assert.ok(css.includes('--gramlot-comp-icon-image-save:url(' + JSON.stringify(bold) + ')'));
+    assert.ok(css.includes('--gramlot-comp-icon-image-home:url("/nested/themes/gramlot-index/phosphor/weights/home-bold.svg")'));
+    // A weight without an asset keeps its file.
+    assert.ok(stylingStyles({...stylingDefaults, 'styling.weight':-4}, '/nested/themes/', document)
+        .includes('--gramlot-comp-icon-image-save:url("/nested/themes/gramlot-index/phosphor/weights/save-thin.svg")'));
+    // Another document is not changed.
+    const other = new JSDOM('<html></html>').window.document;
+    assert.ok(stylingStyles({...stylingDefaults, 'styling.weight':1}, '/nested/themes/', other)
+        .includes('--gramlot-comp-icon-image-save:url("/nested/themes/gramlot-index/phosphor/weights/save-bold.svg")'));
+    assert.throws(() => setHostedIconAssets(document, {nothere:{regular}}), /Unknown hosted icon: nothere/);
+    assert.throws(() => setHostedIconAssets(document, {save:{fill:regular}}), /Invalid hosted icon weights: save/);
+    assert.throws(() => setHostedIconAssets(document, {save:{regular:'javascript:alert(1)'}}), /Invalid icon asset/);
+    assert.throws(() => setHostedIconAssets(document, []), /Invalid hosted icon assets/);
+    assert.throws(() => setHostedIconAssets(null, {}), /require a document/);
+    app.dispose(); window.close();
 });
 
 test('the offline registry embeds local Rounded symbols with adaptive ink', () => {

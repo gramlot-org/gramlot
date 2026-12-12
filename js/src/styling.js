@@ -1,5 +1,6 @@
 import hostedIcons from '../themes/gramlot-index/phosphor/names.json' with {type:'json'};
 import {materialIconAsset} from './material-icon-asset.js';
+import {hostedIconUrl} from './icons.js';
 import iconWeights from './material-icon-weights.json' with {type:'json'};
 import {themeTokens, paletteStyles, themeProfiles} from './index-page-styles.js';
 
@@ -28,13 +29,11 @@ function accents(palette, step, themeName = 'base') {
         .replace(/color-scheme: (?:light|dark);/g, '').replace(/\s+\n/g,'\n');
 }
 
-function symbols(step, themeRoot) {
+function symbols(step, themeRoot, document) {
     if (themeRoot != null) {
         const style = step < -2 ? 'thin' : step < 0 ? 'light' : 'bold';
-        const folder = themeRoot + 'gramlot-index/phosphor/weights/';
-        const suffix = '-' + style + '.svg';
         return Object.keys(hostedIcons).map(name =>
-            '--gramlot-comp-icon-image-' + name + ':url(' + JSON.stringify(folder + name + suffix) + ');').join('\n');
+            '--gramlot-comp-icon-image-' + name + ':url(' + JSON.stringify(hostedIconUrl(document, themeRoot, name, style)) + ');').join('\n');
     }
     const weight = step < -2 ? 200 : step < 0 ? 300 : step < 3 ? 500 : 600;
     return Object.entries(iconWeights).map(([name, paths]) => {
@@ -42,7 +41,8 @@ function symbols(step, themeRoot) {
     }).join('\n');
 }
 
-export function stylingStyles(values, themeRoot) {
+/** The CSS of the styling settings. `document` gives the assets of setHostedIconAssets to the weighted icons. */
+export function stylingStyles(values, themeRoot, document = null) {
     const weight = values['styling.weight'], corners = values['styling.roundness'];
     const depth = values['styling.elevation'], transparency = values['styling.transparency'];
     const contrast = values['styling.contrast'], saturation = values['styling.saturation'];
@@ -51,7 +51,7 @@ export function stylingStyles(values, themeRoot) {
         for (const [,role,initial] of themeTokens.matchAll(/(--md-sys-typescale-[\w-]+-weight): (\d+);/g)) {
             rules.push(role + ':' + Math.min(900, Number(initial) + weight * 50) + ';');
         }
-        rules.push(symbols(weight, themeRoot));
+        rules.push(symbols(weight, themeRoot, document));
     }
     if (corners) {
         for (const [,role,initial] of themeTokens.matchAll(/(--md-sys-shape-corner-[\w-]+): (\d+)px;/g)) {
