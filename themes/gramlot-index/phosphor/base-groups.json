@@ -7,7 +7,7 @@
   "files": ["archive", "attachment", "document", "download", "export", "folder", "folder-new", "group", "import", "new", "open", "print", "save", "upload"],
   "formatting": ["align-center", "align-justify", "align-left", "align-right", "bold", "horizontal-rule", "indent", "italic", "list-bulleted", "list-numbered", "outdent", "paragraph", "strikethrough", "text", "underline"],
   "media": ["circle", "crop", "cursor", "eraser", "image", "palette", "pause", "play", "rotate-right", "stop"],
-  "navigation": ["applications", "arrow-up-right", "bookmark", "caret-down", "caret-up", "favorite", "first", "home", "last", "navigation", "next", "pin", "previous"],
+  "navigation": ["applications", "arrow-up-right", "bookmark", "caret-double-right", "caret-down", "caret-up", "favorite", "first", "home", "last", "navigation", "next", "pin", "previous"],
   "system": ["book", "cancel", "code", "confirm", "delete", "edit", "error", "eye", "eye-off", "help", "info", "inspector", "loading", "more", "settings", "success", "warning"],
   "workspace": ["collapse", "columns", "detach", "expand", "layers", "panel-bottom", "panel-left", "panel-right", "panel-top", "zoom-in", "zoom-out"]
 }

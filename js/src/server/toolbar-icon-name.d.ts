@@ -14,6 +14,7 @@ export type ToolbarIconName =
     | 'bookmark'
     | 'calendar'
     | 'cancel'
+    | 'caret-double-right'
     | 'caret-down'
     | 'caret-up'
     | 'chart'

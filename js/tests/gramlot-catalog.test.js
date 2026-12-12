@@ -137,7 +137,7 @@ test('icon grid uses registered names and both Phosphor styles with independent 
     await settle();
     const rows = app.data.getItem('a.icons.rows');
     const baseRows = rows.getNodes().filter(row => row.attr.path.startsWith('base>'));
-    assert.equal(baseRows.length,125);
+    assert.equal(baseRows.length,126);
     for (const [section,names] of Object.entries(iconGroups)) {
         for (const name of names) {
             assert.ok(Object.hasOwn(hostedIcons,name));
