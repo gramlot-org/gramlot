@@ -74,3 +74,16 @@ recipes) are historical checkpoints, not evidence of the current installed app.
 The current JS dependency removal, static HTML implementation and CSS precedence
 have separate checks there. Running Python Hello World still uses the older wheel.
 No acceptance, publication, release or deployment is claimed.
+
+
+<a id="gc-080-030"></a>
+
+## 030 · XML composer accessor attributes
+
+The XML recipe reader accepts attributes on a composer accessor, for example
+`<frameGrid><grid nodeId="reportGrid" columnFilters="true::B"/></frameGrid>`.
+It resolves the existing accessor node, decodes attributes with the ordinary
+TYTX recipe rules, applies them, then appends the accessor's children. Existing
+children and unrelated attributes are preserved. Unknown accessors and namespaced
+accessor elements remain errors. This is equivalent to JavaScript
+`frame.grid.setAttr({nodeId: 'reportGrid', columnFilters: true})`.

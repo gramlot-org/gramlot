@@ -44,14 +44,17 @@ function appendContainer(element, method, attrs, parent, builder) {
     const name = element.tagName;
     const result = builder[method](builder.wrapSource(parent), attrs);
     for (const accessor of elementChildren(element, `<${name}>`)) {
-        if (accessor.namespaceURI || accessor.attributes.length) {
-            throw new TypeError(`<${accessor.tagName}> inside <${name}> names an accessor and takes no attributes`);
+        if (accessor.namespaceURI) {
+            throw new TypeError(`<${accessor.tagName}> inside <${name}> must name an unnamespaced accessor`);
         }
         if (result === undefined) throw new TypeError(`<${name}> does not accept accessors`);
         const target = sourceTarget(result[accessor.tagName]);
         if (!(target instanceof SourceBagNode)) {
             throw new TypeError(`<${name}> has no accessor <${accessor.tagName}>`);
         }
+        const accessorAttrs = Object.fromEntries(Array.from(accessor.attributes,
+            attr => [attr.name, attributeValue(attr.value)]));
+        if (Object.keys(accessorAttrs).length) target.setAttr(accessorAttrs);
         for (const child of elementChildren(accessor, `<${name}><${accessor.tagName}>`)) {
             appendElement(child, target, target.builder);
         }

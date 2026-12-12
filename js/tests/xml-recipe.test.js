@@ -152,7 +152,10 @@ test('the children of a container name accessors only', () => {
     const frame = body => recipe(`<frameGrid storepath="rows" rowMode="values">${body}</frameGrid>`);
     assert.throws(() => readXmlRecipe(frame('<missing/>'), builder, window.DOMParser), /no accessor <missing>/);
     assert.throws(() => readXmlRecipe(frame('<div/>'), builder, window.DOMParser), /no accessor <div>/);
-    assert.throws(() => readXmlRecipe(frame('<grid id="x"/>'), builder, window.DOMParser), /takes no attributes/);
+    const source = readXmlRecipe(frame('<grid id="x" nodeId="reportGrid" readonly="true::B"/>'), builder, window.DOMParser);
+    const node = source.getNodeByAttr('id', 'x');
+    assert.equal(node.attr.nodeId, 'reportGrid');
+    assert.equal(node.attr.readonly, true);
     assert.throws(() => readXmlRecipe(frame('text'), builder, window.DOMParser), /Unexpected text/);
     assert.throws(() => readXmlRecipe(recipe('<notAContainer/>'), builder, window.DOMParser), /Unknown recipe element/);
     window.close();
