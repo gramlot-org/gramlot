@@ -17,6 +17,7 @@ import {pageLoadingStyle} from '../src/page-loading.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {SourceBag, sourceBagFromTytx} from '@genrojs/builders';
 import {decodeAnswer} from './helpers/rpc-answer.js';
+import {readAnswer} from '../src/documents.js';
 
 const pages = fileURLToPath(new URL('./fixtures/pages/', import.meta.url));
 
@@ -76,7 +77,7 @@ from gramlot.server import GramlotFileServer
 async def answers():
     server = GramlotFileServer("tests/fixtures/pages")
     page_id = (await server.open_page("/")).page_id
-    calls = [("source", "main", {}), ("source", "check_fragment", {"text": "lisa"})]
+    calls = [("source", "main", {}), ("source", "check_fragment", {"text": "lisa"}), ("data", "check_resolver", {})]
     return [await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": kind, "name": name, "params": params}))
             for kind, name, params in calls]
 print(json.dumps(asyncio.run(answers())))
@@ -89,7 +90,7 @@ async function serverAnswers() {
         {cwd: root, env: {...process.env, PYTHONPATH: `${root}/src`}, encoding: 'utf8'}));
     const server = new GramlotFileServer(pages);
     const {pageId} = await server.openPage('/');
-    const calls = [['source', 'main', {}], ['source', 'check_fragment', {text: 'lisa'}]];
+    const calls = [['source', 'main', {}], ['source', 'check_fragment', {text: 'lisa'}], ['data', 'check_resolver', {}]];
     const javascript = [];
     for (const [contentType, name, params] of calls) {
         javascript.push(await server.call(toTytx({id: 'r1', pageId, contentType, name, params})));
@@ -104,10 +105,29 @@ test('the Python and JavaScript servers answer the same Source fragment with the
 });
 
 test('the Python and JavaScript servers answer the same main with the same Bag block', {
-    todo: '@genrojs/builders builder-base.js copies the schema _meta into the attributes of a void element; genro-builders does not',
+    todo: 'Builder JS writes _meta void on a void element (@genrojs/builders builder-base.js:379-380), Python does not',
 }, async () => {
     const {python, javascript} = await serverAnswers();
     assert.equal(javascript[0], python[0]);
+});
+
+test('a main answer carries the Data root of the page as a second block, the same from both servers', {
+    todo: 'no server writes a Data block in a main answer (gramlot_server.py and gramlot-server.js send one Source block)',
+}, async () => {
+    const {python, javascript} = await serverAnswers();
+    for (const answer of [python[0], javascript[0]]) assert.equal(readAnswer(answer)[1].length, 2);
+    assert.equal(javascript[0], python[0]);
+});
+
+test('the Python and JavaScript servers answer the same server resolver with the same token, signature excepted', {
+    todo: 'the resolver wire differs: genro-bag writes the page module name (gramlot_page_<id>), the args and every '
+        + 'class kwarg; genro-bag-js writes the registered module and only the encoded kwargs',
+}, async () => {
+    const {python, javascript} = await serverAnswers();
+    // A token is payload.expiry.signature (genro-toolbox signing); the signature depends on the secret of the page.
+    const unsigned = text => text.replace(/(::RSLV:[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*)\.[A-Za-z0-9_-]+/g, '$1');
+    assert.match(javascript[2], /::RSLV:/);
+    assert.equal(unsigned(javascript[2]), unsigned(python[2]));
 });
 
 test('a Bag result is the block of the fixture bag.jsonl, as in tests/test_documents.py', async () => {
