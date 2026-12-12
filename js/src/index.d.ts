@@ -40,6 +40,11 @@ export type {BeaconNavigator, DomDocument, DomElement, DomEvent, DomFragment, Do
 export {IndexPage} from "./server/index-page.js";
 export {MultiFramePage} from "./server/multi-frame-page.js";
 export {watchTheme} from './theme.js';
+/** The weights of a hosted icon: the drawing under the theme root and the three weight variants of styling.weight. */
+export declare const HOSTED_ICON_WEIGHTS: readonly ['regular', 'thin', 'light', 'bold'];
+/** Give the hosted icons of a document assets supplied by the host, by name and weight. */
+export declare function setHostedIconAssets(document: Document,
+    assets: Record<string, Partial<Record<'regular' | 'thin' | 'light' | 'bold', string>>>): void;
 export {IndexLogic, mountIndexPage} from "./index-page-runtime.js";
 
 export {getUuid, parseDateExpression} from '@genrojs/toolbox';

@@ -98,9 +98,10 @@ def test_openframe_adds_the_frame_of_a_page_with_the_settings():
 def test_index_import_and_icons_without_generated_browser_resources(tmp_path):
     source = Path(__file__).resolve().parents[1] / "src" / "gramlot"
     shutil.copytree(source, tmp_path / "gramlot", ignore=shutil.ignore_patterns("resources", "assets", "__pycache__"))
-    artwork = source.parents[1] / "assets/icons"
-    expected = {path.stem: "data:image/svg+xml;base64," + base64.b64encode(path.read_bytes()).decode()
-                for path in artwork.glob("*.svg")}
+    artwork = source.parents[1] / "themes/gramlot-index/phosphor"
+    base = sorted(name for names in json.loads((artwork / "base-groups.json").read_text()).values() for name in names)
+    expected = {name: "data:image/svg+xml;base64," + base64.b64encode((artwork / f"{name}.svg").read_bytes()).decode()
+                for name in base}
     assert {"applications", "chart", "inspector", "layers", "logout", "navigation", "settings"} <= expected.keys()
     program = (
         "import sys, json; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
