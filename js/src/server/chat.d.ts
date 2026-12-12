@@ -1,4 +1,4 @@
-import type {Bag} from '@genrojs/bag';
+import type {Bag, BagNode} from '@genrojs/bag';
 import {PageStore} from './page-store.js';
 import type {GramlotBuilder} from '../builder/gramlot-builder.js';
 
@@ -18,13 +18,16 @@ export class ChatPane {
 export interface ChatRequestContext {
     chatId: string;
     attachments: Bag;
-    feedback: (text: string) => void;
+    feedback: (text: string) => Promise<void>;
     model: string | null;
 }
 
 export class ChatPageStore extends PageStore {
     static chatIds: string[];
-    processMessage(text: string, context: ChatRequestContext): string | GramlotBuilder['source'] | Promise<string | GramlotBuilder['source']>;
+    /** Async: return text or Gramlot Source, or nothing after writing replyNode through runSync. */
+    processMessage(text: string, context: ChatRequestContext): Promise<string | GramlotBuilder['source'] | void>;
+    /** The node of the assistant message of the active request. */
+    readonly replyNode: BagNode;
     resetConversation(chatId: string): void;
     conversationMessages(chatId: string): Bag;
     conversationAuthors(): [string, string];

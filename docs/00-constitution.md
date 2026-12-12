@@ -6969,3 +6969,105 @@ Parameters of the database widgets
 37. The `requires` of the catalog entries of the gallery is removed.
 
 Python and JavaScript have the same names and the same form for each item.
+
+<a id="gc-000-amendment-11-158"></a>
+
+### Amendment 11.158 — Prepared grammar shared by the requests — 2026-12-11
+
+Owner, issue #277 on 2026-12-11: “allora facciamo la parte che ci dà i 13,5 e
+mettiamo un agente a fare in modo che scendano molto”.
+
+This replaces one sentence of the page-loading performance amendment of
+2026-10-24: “mutable builder schema remain request-local”. That copy made each
+page opening copy the grammar of all the collections of the page. A page
+opening took about 28 ms of CPU and 137,000 `deepcopy` calls.
+
+The server prepares the grammar of a set of collections once per process.
+The prepared schema is the class schema of a subclass of the builder class.
+Each request builds with an instance of that subclass and reads the schema
+without a copy. A builder that changes its own grammar copies the class schema
+first. Thus no request changes the schema of another request. Source, Data,
+authentication and authorization stay request-local.
+
+The prepared schema keeps only the data that the builder reads. It has no
+catalog examples and no documentation. The Python schema also has no raw
+signature, because the Python builder reads its compiled form. Python and JS
+follow the same steps with the same names (`_prepared_builder`, `preparedBuilder`).
+
+<a id="gc-000-null-attribute-editing"></a>
+
+### Bounded Builder JS change for attribute editing — 2026-12-11
+
+The owner authorized an opt-in Builder JS write that keeps the key of a cleared
+attribute with value `null`: “Ti autorizzo a intervenire in genro-builders-js con
+un’opzione mirata per conservare la chiave dell’attributo quando il valore viene
+svuotato a null.” The follow-up restricts activation to the attribute editor:
+“Attivala solo nell’editor degli attributi”.
+
+This extends the dependency-edit boundary in §14 for this option in Builder JS.
+The option is enabled only on the generated attribute controls of
+`multiValueEditor`. Builder's default write behavior applies everywhere else.
+
+The owner also authorized publishing this Builder JS correction and then updating
+and testing Gramlot against the published package: “Ti autorizzo a pubblicare la
+versione corretta di genro-builders-js. Poi aggiorna la dipendenza in Gramlot e
+riesegui il test con il pacchetto pubblicato.”
+
+### Amendment 11.159 — Page authorization default for Source and endpoint calls — 2026-12-05
+
+Owner decision in the Kajenn authentication chat (01a244e3-9eda-7fb0-876a-91d1ebf8ff1d):
+“pageAuthTags come default e auth esplicita che prevale” (01a245e6-475b-7da1-86c5-f8a4d5d9641f).
+The owner specified direct calls to `@endpoint` and `@source` (01a245ea-05a0-7073-a964-1ec9c5eb8b92)
+and confirmed “ok, portiamo la demo Kajenn sul dispatcher di Gramlot” (01a245ff-b58c-7960-bd54-5c00d112e321).
+This revises 11.85 item 2 for server calls. The root Page supplies `pageAuthTags()` in both languages.
+Its base result is `None` / `null`. Each call of `main` uses that default. An endpoint or Source method,
+including one reached through a dotted name, uses its declared rule when present and the page default
+otherwise. The host evaluates one rule against the current call identity before invoking the method.
+
+<a id="gc-000-amendment-11-160"></a>
+
+### Amendment 11.160 — No collection fingerprint check in the server — 2026-12-11
+
+Owner, issue #277 on 2026-12-11: “cambiala. la regola è calcolare la probabilità
+del problema e la gravità confrontandola col costo che abbiamo sempre”.
+
+This replaces one sentence of “Fingerprint calculation and verification” of
+2026-10-22: “host recomputes installed-file identity”. The server does not
+read the installed files of a collection to compute its fingerprint.
+The build still writes the fingerprint. The browser still checks the
+`buildId` of each collection module before activation.
+
+The check cost a peak of about 12 MiB and a second read of every grammar
+in each process. A grammar and a module from different builds can occur only
+in development, when the server runs during a new build. A restart corrects it.
+A package installed from PyPI or npm comes from one build.
+
+Rule for checks of this kind: compare the probability and the severity of the
+problem with the cost that the check adds on every run. Keep the check only
+when the risk is larger than that cost.
+
+<a id="gc-000-amendment-11-161"></a>
+
+### Amendment 11.161 — Collection grammars as JSON lines, composed per page — 2026-12-11
+
+Owner, issue #277 on 2026-12-11: “ma non potremmo avere a livello di app una
+collections che è un dict delle collections e la grammatica usa la
+composizione?”, then “togli grammar.json e usa solo il jsonl”. On name
+conflicts: “la regola è che in caso di conflitto con html si usa html come
+prefisso”.
+
+This replaces the prepared builder class of amendment 11.158 in the Python
+server. The build writes the grammar of a collection only as `grammar.jsonl`.
+The first line holds the document header. Each other line holds one abstract
+or one element. The server reads the file one line at a time and keeps one
+schema Bag per collection.
+
+The page schema is the class schema and the schemas of the page collections.
+The server composes it once per builder class and set of collections, without
+a copy of the compiled declarations. Each request builder reads it as its
+schema. A name is declared once. A collection may take the name of a class
+element only when the class keeps the HTML element as `html_<name>`, as
+`dialog` and `html_dialog`, `colgroup` and `html_colgroup`.
+
+Readers that need the whole document rebuild it from the lines:
+`grammar_document` in Python and `grammarDocument` in JS.

@@ -42,23 +42,6 @@ For typed fields, incomplete text belongs to Source editing state; Data retains 
 
 `dbSelect` and `dbComboBox` describe remote choices, not a built-in database. The generic `method` contract uses an application endpoint; Asqueel query capabilities require its server integration. A file-only export cannot execute Python endpoints or provide a database integration; a JavaScript Worker endpoint may supply its own values.
 
-Use `multiValueEditor` when you know the Data address but the property list can
-change. For example, a palette can edit a button draft stored in the attributes
-of the Data node `.button`. Bind the preview to the same attributes, such as
-`^.button?disabled`. The editor writes each accepted change immediately.
-```python
-from genro_bag import Bag
-
-pane = root.div(datapath="draft")
-pane.dataSetter(".button", None, variant="primary", disabled=False)
-fields = Bag()
-fields.set_item("variant", None, dtype="T", widget="filteringSelect",
-                values="standard,primary,secondary,quiet")
-pane.dataSetter(".fields", fields)
-pane.multiValueEditor(storepath=".button", rowMode="attributes", fields="^.fields")
-```
-
-
 
 <a id="gc-465-editingstatus"></a>
 ### `editingStatus`
@@ -213,24 +196,6 @@ Shows inline and popup choices sharing their bound code list.
 Shows inline and popup calendars sharing typed date Data.
 
 - [03-date_calendar](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/01-inputs/06-dates_and_times/03-date_calendar.md)
-
-<a id="gc-465-multivalueeditor"></a>
-### `multiValueEditor`
-
-The local Base gallery lesson `01-inputs/07-forms_and_validation/06-multi_value_editor.py` edits button attributes and counter values in two separate property editors.
-
-
-<a id="gc-465-bagnodeeditor"></a>
-### `bagNodeEditor`
-
-The catalog example pairs a separate Tree with a detail editor for two fields.
-
-
-<a id="gc-465-bageditor"></a>
-### `bagEditor`
-
-The catalog example contains a text node and a nested numeric field.
-
 
 <a id="gc-465-setup-buttons"></a>
 ## Menus and buttons: setup
@@ -717,9 +682,9 @@ class PageStore(ChatPageStore):
     pass
 ```
 
-Override `process_message(self, text)` to return a string or Gramlot SourceBag; plain Data Bags and HTML response formats are not accepted. Build a SourceBag with `self.source_builder()`: in a PageStore opened by GramlotServer it returns a new builder with the collections of the page already loaded, as for `@source` methods, so the store imports no collection. Distinct panes need distinct `datapath` and `chat_id`; declare allowed IDs in `ChatPageStore.chat_ids` (default `("main",)`). Application integrations replace the processing hook and own credentials, permissions and persistence. Logic only delegates behavior; conversation state remains in Data/Source. During `process_message`, `request_model` gives the selected model, or None without a selector. The component has no provider/temperature parameters. A file-only export cannot execute this Python PageStore.
+Override `async def process_message(self, text)` to return a string or Gramlot SourceBag, or None after writing `self.reply_node` through `await self.run_sync(...)` to show the reply in parts; plain Data Bags and HTML response formats are not accepted. Build a SourceBag with `self.source_builder()`: in a PageStore opened by GramlotServer it returns a new builder with the collections of the page already loaded, as for `@source` methods, so the store imports no collection. Distinct panes need distinct `datapath` and `chat_id`; declare allowed IDs in `ChatPageStore.chat_ids` (default `("main",)`). Application integrations replace the processing hook and own credentials, permissions and persistence. Logic only delegates behavior; conversation state remains in Data/Source. During `process_message`, `request_model` gives the selected model, or None without a selector. `self.request_identity` gives the identity of the user who wrote the message, as the adapter gives it for the WebSocket, and `self.application` gives the application of the page, for example to call its own routes as that user. In JavaScript they are `this.requestIdentity` and `this.application`. The component has no provider/temperature parameters. A file-only export cannot execute this Python PageStore.
 
-On the JavaScript server, import `ChatPane` and `ChatPageStore` from `@gramlot/gramlot/page`. Compose the page with `new ChatPane(root, {datapath: "assistant"})` and export a `PageStore` subclass. Override `processMessage(text, {chatId, attachments, feedback, model})` to return text or interactive Source. For a Source reply, create a builder with `this.sourceBuilder()`, populate `builder.root` and return `builder.source`. The hook may be asynchronous. The attachments Bag contains page-owned references. Call `await this.attachmentContents(attachments)` when a provider needs the file contents as base64. Declare extra conversation IDs in static `chatIds`. The Advanced lesson **Echo and interactive replies** includes the complete native page and browser Logic.
+On the JavaScript server, import `ChatPane` and `ChatPageStore` from `@gramlot/gramlot/page`. Compose the page with `new ChatPane(root, {datapath: "assistant"})` and export a `PageStore` subclass. Override `async processMessage(text, {chatId, attachments, feedback, model})` to return text or interactive Source, or nothing after writing `this.replyNode` through `await this.runSync(...)`. For a Source reply, create a builder with `this.sourceBuilder()`, populate `builder.root` and return `builder.source`. The hook must be async; `feedback` returns a promise. The attachments Bag contains page-owned references. Call `await this.attachmentContents(attachments)` when a provider needs the file contents as base64. Declare extra conversation IDs in static `chatIds`. The Advanced lesson **Echo and interactive replies** includes the complete native page and browser Logic.
 
 `chatMessages` is the collection's browser widget: a scrolling container for live Source message children. It allows ordinary Source content and declares no component-specific value, provider or send parameters. Its log role and polite live announcement support conversation reading. Choose it alone when the surrounding application already owns the composition; choose the `ChatPane` helper in Python or JavaScript when you need the provided message area, composer, status and toolbar.
 ```python
@@ -1154,5 +1119,60 @@ Give the catalog a height and an independent Data address. Read or set `catalog.
 ### `gramlotCatalog`
 
 Use root.gramlotCatalog(datapath="catalog", height="420px"). Read catalog.components.selectedPath.
+
+No dedicated lesson identified in the reviewed catalogue.
+
+
+<a id="gc-465-setup-systools"></a>
+## System tools: setup
+
+[Collection manual](505-systools.md). The environment must supply the collection and the services described in that manual. The following body belongs in `main(self, root)`; it is not a standalone application.
+
+```python
+root.cssVariableEditor(variables=["--gramlot-border-width"])
+```
+
+Omit variables for the full theme. An empty list produces an empty Grid.
+
+Use `multiValueEditor` when you know the Data address but the property list can
+change. For example, a palette can edit a button draft stored in the attributes
+of the Data node `.button`. Bind the preview to the same attributes, such as
+`^.button?disabled`. The editor writes each accepted change immediately.
+```python
+from genro_bag import Bag
+
+pane = root.div(datapath="draft")
+pane.dataSetter(".button", None, variant="primary", disabled=False)
+fields = Bag()
+fields.set_item("variant", None, dtype="T", widget="filteringSelect",
+                values="standard,primary,secondary,quiet")
+pane.dataSetter(".fields", fields)
+pane.multiValueEditor(storepath=".button", rowMode="attributes", fields="^.fields")
+```
+
+
+
+<a id="gc-465-multivalueeditor"></a>
+### `multiValueEditor`
+
+The local Base gallery lesson `01-inputs/07-forms_and_validation/06-multi_value_editor.py` edits button attributes and counter values in two separate property editors.
+
+
+<a id="gc-465-bagnodeeditor"></a>
+### `bagNodeEditor`
+
+The catalog example pairs a separate Tree with a detail editor for two fields.
+
+
+<a id="gc-465-bageditor"></a>
+### `bagEditor`
+
+The catalog example contains a text node and a nested numeric field.
+
+
+<a id="gc-465-cssvariableeditor"></a>
+### `cssVariableEditor`
+
+The catalog example limits the grid to the theme border width.
 
 No dedicated lesson identified in the reviewed catalogue.

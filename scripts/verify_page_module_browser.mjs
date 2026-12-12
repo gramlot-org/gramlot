@@ -8,6 +8,7 @@ import {fixtureCollectionResource} from './fixture_collection_resources.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mobileEnvironmentStyle} from '../js/src/mobile-environment.js';
+import {pageLoadingStyle} from '../js/src/bootstrap.js';
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:http';
 import {mkdtemp, mkdir, readFile, rm, symlink, writeFile} from 'node:fs/promises';
@@ -23,7 +24,8 @@ const playwright = await import(pathToFileURL(playwrightEntry));
 const root = fileURLToPath(new URL('../', import.meta.url));
 const RUNTIME = join(root, 'js/dist/gramlot.js');
 const viewportStyleHash = createHash('sha256').update(mobileEnvironmentStyle).digest('base64');
-const CSP = `default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'sha256-${viewportStyleHash}'`;
+const loadingStyleHash = createHash('sha256').update(pageLoadingStyle).digest('base64');
+const CSP = `default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'sha256-${viewportStyleHash}' 'sha256-${loadingStyleHash}'`;
 
 // The page also authors a Decimal literal: module.js is imported by the browser for its Logic, where the import
 // map resolves only @gramlot/gramlot/page, so the runtime must export createDecimal for the module to load.

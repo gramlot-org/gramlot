@@ -11,6 +11,7 @@ import {GramlotServer, Exposed, Page, GramlotBuilder, PageExpired, ServerCapacit
     InvalidRequest, NotAuthenticated, NotAuthorized, NAME_SYNTAX, NameSyntax} from '../src/server/index.js';
 import {GramlotFileServer} from '../src/server/gramlot-file-server.js';
 import {InvalidResourceName} from '../src/server/resources.js';
+import {pageLoadingStyle} from '../src/page-loading.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {SourceBag, sourceBagFromTytx} from '@genrojs/builders';
 
@@ -109,6 +110,29 @@ test('a Source node given as an attribute value becomes a reference at static re
     assert.equal(html.includes('target'), false);
 });
 
+test('#126: the starting HTML holds the page with the theme mode and background', async () => {
+    // The same text as tests/test_gramlot_server.py, byte for byte.
+    class ThemePage extends Page { main() {} }
+    class MemoryServer extends GramlotServer {
+        async resolvePage() { return ThemePage; }
+        async resolveResources() { return {css: [], js: []}; }
+    }
+    const {html} = await new MemoryServer().openPage('/');
+    assert.ok(html.includes('<html data-gramlot-library-source="cdn" data-gramlot-theme-root="/themes/" ' +
+        'data-gramlot-loading="hidden"><head><meta charset="utf-8"/>' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1"/>' +
+        `<style>${pageLoadingStyle}</style>` +
+        '<style>:root[data-gramlot-loading]{color-scheme:light dark;background:#f8f9ff;}' +
+        '@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#0e141c;}}</style>' +
+        '<title>'), html.slice(0, 400));
+    for (const theme of [false, 'gramlot-index']) {
+        ThemePage.css_theme = theme;
+        const {html} = await new MemoryServer().openPage('/');
+        assert.ok(html.includes(`<style>${pageLoadingStyle}</style><title>`));
+        assert.ok(!html.includes('color-scheme'));
+    }
+});
+
 test('page isolation, expiration, capacity and bootstrap escaping', async () => {
     class CustomPage extends Page {
         static title = '</title><script>bad</script>';
@@ -193,6 +217,31 @@ test('call: endpoints return typed values through the envelope', async () => {
     assert.equal(await code(call(server, pageId, 'data', 'check_endpoint', {value: 3}, {owner: 'two'})), 'page_expired');
     server.closePage(pageId, {owner: 'one'});
     assert.equal(await code(call(server, pageId, 'data', 'check_endpoint', {value: 3}, {owner: 'one'})), 'page_expired');
+});
+
+test('call: a server resolver in an answer is signed for its page and runs with the resolver request', async () => {
+    const server = new GramlotFileServer(pages);
+    const {pageId} = await server.openPage('/');
+    const {pageId: otherId} = await server.openPage('/');
+    // The browser keeps a signed token as a ServerSideResolver and sends back its exact payload.
+    let payload = (await call(server, pageId, 'data', 'check_resolver')).value.getNode('level').resolver.payload;
+    assert.match(payload, /^::RSLV:[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+$/);
+    for (const depth of [1, 2]) {
+        const level = (await call(server, pageId, 'resolver', 'load', {payload})).value;
+        assert.equal(level.getItem('depth', true), depth);
+        payload = level.getNode('next').resolver.payload;
+        assert.match(payload, /^::RSLV:[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+$/);
+    }
+    const loaded = await call(server, pageId, 'resolver', 'load', {payload, kwargs: {depth: 5}});
+    assert.equal(loaded.value.getItem('depth', true), 5);
+    const body = payload.slice('::RSLV:'.length);
+    const unsigned = '::RSLV:{"resolver_module": "gramlot.conformance", "resolver_class": "CheckResolver", "args": [], "kwargs": {"depth": 9}}';
+    const changed = '::RSLV:' + (body[0] === 'A' ? 'B' : 'A') + body.slice(1);
+    for (const refused of [changed, unsigned, 'x', undefined]) {
+        assert.equal(await code(call(server, pageId, 'resolver', 'load', {payload: refused})), 'not_authorized');
+    }
+    assert.equal(await code(call(server, otherId, 'resolver', 'load', {payload})), 'not_authorized');
+    assert.equal(await code(call(server, pageId, 'resolver', 'other', {payload})), 'not_found');
 });
 
 test('call: auth is closed by default and evaluateAuth decides', async () => {
@@ -488,6 +537,45 @@ test('menu slot parameters come from prefixed menu attributes', () => {
         ['bar', undefined, undefined, undefined, 'kept']);
 });
 
+test('pageAuthTags is the default for main, endpoints and fragments on each direct call', async () => {
+    const executed = [];
+    class Warehouse extends Exposed {
+        stock() { executed.push('stock'); return 12; }
+        reasons(root) { executed.push('reasons'); root.p('Inventory count'); }
+    }
+    Warehouse.registerEndpoint('stock');
+    Warehouse.registerSource('reasons', {auth: 'RETTIFICA'});
+    class MyPage extends Page {
+        warehouse = new Warehouse();
+        pageAuthTags() { return 'WAREHOUSE'; }
+        main(root) { executed.push('main'); root.p('Warehouse'); }
+        inventory(root) { executed.push('inventory'); root.p('Stock'); }
+        adjustments() { executed.push('adjustments'); return ['count']; }
+    }
+    MyPage.registerSource('inventory');
+    MyPage.registerEndpoint('adjustments', {auth: 'RETTIFICA'});
+    const server = memoryServer(MyPage);
+    server.evaluateAuth = (rule, {identity}) => {
+        if (rule === null || rule === identity) return null;
+        return identity === null ? 'not_authenticated' : 'not_authorized';
+    };
+    const {pageId} = await server.openPage('/');
+    for (const [kind, name, rule] of [
+        ['data', 'warehouse.stock', 'WAREHOUSE'], ['source', 'warehouse.reasons', 'RETTIFICA'],
+        ['data', 'adjustments', 'RETTIFICA'], ['source', 'inventory', 'WAREHOUSE'],
+        ['source', 'main', 'WAREHOUSE'],
+    ]) {
+        const other = rule === 'RETTIFICA' ? 'WAREHOUSE' : 'RETTIFICA';
+        executed.length = 0;
+        for (const [identity, expected] of [[null, 'not_authenticated'], [other, 'not_authorized']]) {
+            assert.equal(await code(call(server, pageId, kind, name, {}, {identity})), expected, name);
+        }
+        assert.deepEqual(executed, []);
+        assert.ok('value' in await call(server, pageId, kind, name, {}, {identity: rule}));
+        assert.deepEqual(executed, [name.split('.').at(-1)]);
+    }
+});
+
 test('closeAll empties the registry', async () => {
     const server = memoryServer(EmptyPage);
     const {pageId} = await server.openPage('/', {owner: 'one'});
@@ -686,7 +774,7 @@ test('pagesDir is the absolute pages folder', () => {
 });
 
 // Constitution 11.85: a method name is a method of the page or a path of public attributes from the page.
-test('a dotted name reaches a method of an Exposed object read from the page; its marker gives the only auth', async () => {
+test('a dotted name reaches a method of an Exposed object read from the page; its explicit marker rule applies', async () => {
     const reads = [];
     class Orders extends Exposed {
         constructor(prefix) { super(); this.prefix = prefix; this.archive = new Archive(); }

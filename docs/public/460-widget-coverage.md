@@ -5,7 +5,7 @@ Document ID: **GC-460**.
 <a id="gc-460-005"></a>
 ## Scope and evidence
 
-This audit covers all **96 component declarations in 14 packaged collections**. The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob, star rating and multiValueEditor entries document the local development preview. The inventory comes from packaged grammars; the behavior paragraphs were reviewed against implementation and test assertions on 2026-11-04. The reference documents purpose, parameters/defaults, Data, interaction/events, composition and limits for each declaration. An explicitly absent callback or unsupported behavior is part of the contract, not a missing implementation to invent.
+This audit covers all **97 component declarations in 15 packaged collections**. The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob, star rating and multiValueEditor entries document the local development preview. The inventory comes from packaged grammars; the behavior paragraphs were reviewed against implementation and test assertions on 2026-11-04. The reference documents purpose, parameters/defaults, Data, interaction/events, composition and limits for each declaration. An explicitly absent callback or unsupported behavior is part of the contract, not a missing implementation to invent.
 
 Parameter coverage is checked mechanically against metadata. Behavioral coverage is a source review, not proof that every possible interaction, failure, accessibility requirement or host/browser combination has been tested. Test files below are inspected evidence: their presence is not a new test-run result or a maturity rating. A statement that no callback is declared concerns component-specific callback parameters; ordinary Source event handling remains available. Example links are confined to the appendix and are teaching evidence, not a substitute for behavioral qualification.
 
@@ -42,9 +42,6 @@ Dedicated catalogue lessons now cover `transformPane` and `rowActions`; their ex
 | `dbComboBox` | [Reference](410-inputs.md#gc-410-dbcombobox) | [Reviewed](410-inputs.md#gc-410-dbcombobox) | [Reviewed](410-inputs.md#gc-410-dbcombobox) |
 | `checkBoxText` | [Reference](410-inputs.md#gc-410-checkboxtext) | [Reviewed](410-inputs.md#gc-410-checkboxtext) | [Reviewed](410-inputs.md#gc-410-checkboxtext) |
 | `dateCalendar` | [Reference](410-inputs.md#gc-410-datecalendar) | [Reviewed](410-inputs.md#gc-410-datecalendar) | [Reviewed](410-inputs.md#gc-410-datecalendar) |
-| `multiValueEditor` | [Reference](410-inputs.md#gc-410-multivalueeditor) | [Reviewed](410-inputs.md#gc-410-multivalueeditor) | [Reviewed](410-inputs.md#gc-410-multivalueeditor) |
-| `bagNodeEditor` | [Reference](410-inputs.md#gc-410-bagnodeeditor) | [Reviewed](410-inputs.md#gc-410-bagnodeeditor) | [Reviewed](410-inputs.md#gc-410-bagnodeeditor) |
-| `bagEditor` | [Reference](410-inputs.md#gc-410-bageditor) | [Reviewed](410-inputs.md#gc-410-bageditor) | [Reviewed](410-inputs.md#gc-410-bageditor) |
 | `button` | [Reference](415-buttons.md#gc-415-button) | [Reviewed](415-buttons.md#gc-415-button) | [Reviewed](415-buttons.md#gc-415-button) |
 | `toggleButton` | [Reference](415-buttons.md#gc-415-togglebutton) | [Reviewed](415-buttons.md#gc-415-togglebutton) | [Reviewed](415-buttons.md#gc-415-togglebutton) |
 | `dropDownButton` | [Reference](415-buttons.md#gc-415-dropdownbutton) | [Reviewed](415-buttons.md#gc-415-dropdownbutton) | [Reviewed](415-buttons.md#gc-415-dropdownbutton) |
@@ -116,6 +113,10 @@ Dedicated catalogue lessons now cover `transformPane` and `rowActions`; their ex
 | `audioAnalyser` | [Reference](490-audio.md#gc-490-audioanalyser) | [Reviewed](490-audio.md#gc-490-audioanalyser) | [Reviewed](490-audio.md#gc-490-audioanalyser) |
 | `drawingPane` | [Reference](495-drawing.md#gc-495-drawingpane) | [Reviewed](495-drawing.md#gc-495-drawingpane) | [Reviewed](495-drawing.md#gc-495-drawingpane) |
 | `gramlotCatalog` | [Reference](500-catalog.md#gc-500-gramlotcatalog) | [Reviewed](500-catalog.md#gc-500-gramlotcatalog) | [Reviewed](500-catalog.md#gc-500-gramlotcatalog) |
+| `multiValueEditor` | [Reference](505-systools.md#gc-505-multivalueeditor) | [Reviewed](505-systools.md#gc-505-multivalueeditor) | [Reviewed](505-systools.md#gc-505-multivalueeditor) |
+| `bagNodeEditor` | [Reference](505-systools.md#gc-505-bagnodeeditor) | [Reviewed](505-systools.md#gc-505-bagnodeeditor) | [Reviewed](505-systools.md#gc-505-bagnodeeditor) |
+| `bagEditor` | [Reference](505-systools.md#gc-505-bageditor) | [Reviewed](505-systools.md#gc-505-bageditor) | [Reviewed](505-systools.md#gc-505-bageditor) |
+| `cssVariableEditor` | [Reference](505-systools.md#gc-505-cssvariableeditor) | [Reviewed](505-systools.md#gc-505-cssvariableeditor) | [Reviewed](505-systools.md#gc-505-cssvariableeditor) |
 
 <a id="gc-460-015"></a>
 ## Implementation and test evidence
@@ -341,36 +342,6 @@ These links identify the owning code and test suites examined. Shared suites can
 **Tests inspected:** [calendar-components.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/calendar-components.test.js), [input-validation.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/input-validation.test.js).
 
 [Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-datecalendar).
-
-
-<a id="gc-460-multivalueeditor"></a>
-### `multiValueEditor`
-
-**Implementation:** `js/src/components/inputs.js`, `js/src/components/multi-value-editor.js`.
-
-**Tests inspected:** `js/tests/multi-value-editor.test.js`.
-
-[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-multivalueeditor).
-
-
-<a id="gc-460-bagnodeeditor"></a>
-### `bagNodeEditor`
-
-**Implementation:** `js/src/components/inputs.js`, `js/src/components/bag-node-editor.js`, `js/src/components/multi-value-editor.js`.
-
-**Tests inspected:** `js/tests/bag-editors.test.js`.
-
-[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-bagnodeeditor).
-
-
-<a id="gc-460-bageditor"></a>
-### `bagEditor`
-
-**Implementation:** `js/src/components/inputs.js`, `js/src/components/bag-editor.js`, `js/src/components/bag-node-editor.js`.
-
-**Tests inspected:** `js/tests/bag-editors.test.js`.
-
-[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-bageditor).
 
 
 <a id="gc-460-button"></a>
@@ -1081,6 +1052,46 @@ These links identify the owning code and test suites examined. Shared suites can
 **Tests inspected:** [gramlot-catalog.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/gramlot-catalog.test.js).
 
 [Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-gramlotcatalog).
+
+
+<a id="gc-460-multivalueeditor"></a>
+### `multiValueEditor`
+
+**Implementation:** `js/src/components/inputs.js`, `js/src/components/multi-value-editor.js`.
+
+**Tests inspected:** `js/tests/multi-value-editor.test.js`.
+
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-multivalueeditor).
+
+
+<a id="gc-460-bagnodeeditor"></a>
+### `bagNodeEditor`
+
+**Implementation:** `js/src/components/inputs.js`, `js/src/components/bag-node-editor.js`, `js/src/components/multi-value-editor.js`.
+
+**Tests inspected:** `js/tests/bag-editors.test.js`.
+
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-bagnodeeditor).
+
+
+<a id="gc-460-bageditor"></a>
+### `bagEditor`
+
+**Implementation:** `js/src/components/inputs.js`, `js/src/components/bag-editor.js`, `js/src/components/bag-node-editor.js`.
+
+**Tests inspected:** `js/tests/bag-editors.test.js`.
+
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-bageditor).
+
+
+<a id="gc-460-cssvariableeditor"></a>
+### `cssVariableEditor`
+
+**Implementation:** [inputs.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/inputs.js), [css-variable-editor.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/css-variable-editor.js).
+
+**Tests inspected:** No dedicated test evidence identified.
+
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-cssvariableeditor).
 
 
 <a id="gc-460-020"></a>

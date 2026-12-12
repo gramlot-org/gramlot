@@ -50,7 +50,8 @@ export function chatRender(page, node, {messages}) {
             throw new TypeError('Chat messages require a stable label, role, author and string or Gramlot Source');
         }
     }
-    const follow = viewport.scrollHeight-viewport.clientHeight-viewport.scrollTop < 48;
+    // Follow when the view is near the bottom; a message read back stays in place.
+    let follow = viewport.scrollHeight-viewport.clientHeight-viewport.scrollTop < 48;
     const plans = [];
     for (const message of incoming) {
         const old = state.rows[message.label];
@@ -73,6 +74,8 @@ export function chatRender(page, node, {messages}) {
         const prepared = page.src.prepareSource(fragment.source);
         page.src.renderer.validateCandidate(prepared);
         plans.push({message,old,content,child:prepared.getNode(message.label)});
+        // A new message of the user is always shown, with the reply that follows it.
+        if (!old && message.attr.role === 'user') follow = true;
     }
     const labels = new Set(incoming.map(message=>message.label));
     for (const label of Object.keys(state.rows)) if (!labels.has(label)) {

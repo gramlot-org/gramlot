@@ -1,7 +1,6 @@
 """Neutral server foundation: no HTTP framework, event loop or ASGI dependency."""
 
 from urllib.parse import quote
-from copy import deepcopy
 from ..collection import collection_graph, declared_collections, page_collections, standard_collections
 
 import asyncio
@@ -17,7 +16,10 @@ import time
 import traceback
 import weakref
 from dataclasses import dataclass
-from genro_toolbox import get_uuid
+from genro_bag import Bag, decode_resolver, sign_resolvers
+from genro_builders.builder._grammar_load import _declarations
+from genro_toolbox import SignatureError, get_uuid
+from genro_tytx import from_tytx_iter
 from genro_tytx import from_tytx, to_tytx
 
 from ..page.base import MARKERS, Page, resolve_declared
@@ -26,11 +28,30 @@ from ..page.page_store import PageStore
 from ..page.name_syntax import NAME_SYNTAX
 from .assets import gramlot_dev
 from .files import LIBRARIES, THEMES, file_below
+from .page_loading import PAGE_LOADING_STYLE, THEME_BACKGROUND_STYLES
 from .resources import SEGMENT, InvalidResourceName, load_order
 from .upload import _UploadRegistry, _invoke
 from .terminal import TerminalSession
 
 logger = logging.getLogger(__name__)
+
+# Declaration keys that the Python builder does not read after compilation: the raw signature
+# (compiled into ``call_args_validations``), the documentation and the catalog examples.
+# The JS builder reads ``attributes`` at build time; ``stripPreparedSchema`` keeps it.
+UNREAD_DECLARATION_KEYS = ("attributes", "documentation")
+
+
+def _strip_prepared_schema(schema):
+    """Remove from a prepared schema the declaration data that the builder does not read."""
+    for bag in (schema, schema["_abstracts"]):
+        for node in bag:
+            for key in UNREAD_DECLARATION_KEYS:
+                node.attr.pop(key, None)
+            meta = node.attr.get("_meta")
+            component = (meta or {}).get("gramlot_component")
+            if component and "examples" in component:
+                node.attr["_meta"] = {**meta, "gramlot_component": {
+                    name: value for name, value in component.items() if name != "examples"}}
 
 
 class PageExpired(LookupError):
@@ -106,11 +127,30 @@ def _parse_request(text):
     for field in ("id", "pageId", "contentType", "name"):
         if not isinstance(request.get(field), str):
             raise InvalidRequest(f"Request {field} must be a string")
-    if request["contentType"] not in ("source", "data", "upload"):
-        raise InvalidRequest("Request contentType must be source, data or upload")
+    if request["contentType"] not in ("source", "data", "upload", "resolver"):
+        raise InvalidRequest("Request contentType must be source, data, upload or resolver")
     if not isinstance(request.get("params"), dict):
         raise InvalidRequest("Request params must be a mapping")
     return request
+
+
+def _grammar_lines(path):
+    """Compile a JSONL grammar one declaration at a time; yield ``(abstracts, elements)`` per line.
+
+    The first line holds the document header; every other line holds one abstract or one element.
+    Only one line and its compiled declaration are in memory at a time.
+    """
+    with path.open(encoding="utf-8") as lines:
+        records = from_tytx_iter(json.loads(line) for line in lines)
+        header = next(records)
+        for record in records:
+            section = "abstracts" if "abstract" in record else "elements"
+            document = {**header, "abstracts": {}, "elements": {}}
+            document[section][record.get("abstract") or record["element"]] = record["declaration"]
+            try:
+                yield _declarations(document)
+            except ValueError as exc:
+                raise ValueError(f"{path}: {exc}") from None
 
 
 class GramlotServer:
@@ -182,8 +222,8 @@ class GramlotServer:
         self.keep_pages_on_disconnect = False
         self.collections = collection_graph((*standard_collections(), *collections))
         self._environment_pages = {}
-        self._collection_documents = {}
-        self._prepared_grammars = {}
+        self._collection_schemas = {}
+        self._page_schemas = {}
         self.css_theme = css_theme
         self.site_icons = site_icons
         self._site_icon_settings = None
@@ -266,37 +306,72 @@ class GramlotServer:
             })
         return self._environment_pages[cls]
 
-    def _collection_document(self, collection):
-        """Verify an immutable descriptor once per server, retaining only its grammar."""
-        if collection not in self._collection_documents:
-            content = collection.verify()
-            self._collection_documents[collection] = json.loads(content[collection.grammar])
-        return self._collection_documents[collection]
+    def _collection_schema(self, collection):
+        """The grammar of one collection as a schema Bag, loaded once per server from its grammar file."""
+        schema = self._collection_schemas.get(collection)
+        if schema is None:
+            schema = Bag()
+            schema.set_item("_abstracts", Bag())
+            for abstracts, elements in _grammar_lines(collection.resource(collection.grammar)):
+                for tag, attrs in abstracts.items():
+                    schema["_abstracts"].set_item(tag, None, **attrs)
+                for tag, attrs in elements.items():
+                    schema.set_item(tag, None, **attrs)
+            _strip_prepared_schema(schema)
+            self._collection_schemas[collection] = schema
+        return schema
 
-    def _load_collections(self, builder, collections):
-        """Reuse compilation, never the mutable schema or Source of another request."""
-        if not collections:
-            return
-        initial = builder._collection.to_document() if builder._collection is not None else None
-        key = (type(builder), collections, json.dumps(initial, allow_nan=False))
-        prepared = self._prepared_grammars.get(key)
-        if prepared is None:
-            for collection in collections:
-                builder.load_collection(self._collection_document(collection))
-            prepared = (builder._schema.deepcopy(), dict(builder._schema_tag_names),
-                        deepcopy(builder._collection))
-            self._prepared_grammars[key] = prepared
-        else:
-            schema, names, collection = prepared
-            builder._schema = schema.deepcopy()
-            builder._schema_tag_names = dict(names)
-            builder._collection = deepcopy(collection)
+    def _page_schema(self, builder_class, collections):
+        """The schema and tag names of a page: the class grammar and the grammar of each collection.
+
+        A name is declared once. One exception: a collection replaces an element of the class whose HTML
+        element stays reachable as ``html_<name>`` (``dialog`` and ``html_dialog``). The nodes share the compiled attributes of their source schema.
+        """
+        key = (builder_class, collections)
+        found = self._page_schemas.get(key)
+        if found is None:
+            schema = Bag()
+            schema.set_item("_abstracts", Bag())
+            owners = {}
+            sources = [(builder_class.__name__, builder_class._class_schema)]
+            sources += [(collection.name, self._collection_schema(collection)) for collection in collections]
+            for owner, source in sources:
+                for section, target in ((source["_abstracts"], schema["_abstracts"]), (source, schema)):
+                    for node in section:
+                        if node.label == "_abstracts":
+                            continue
+                        prefix = "_abstracts." if target is not schema else ""
+                        previous = owners.get(prefix + node.label)
+                        if previous is not None and (previous != builder_class.__name__ or prefix
+                                                     or f"html_{node.label}" not in builder_class._class_schema):
+                            raise ValueError(f"{owner}: '{node.label}' is already declared by {previous}")
+                        owners[prefix + node.label] = owner
+                        target.set_item(node.label, None,
+                                        **{name: value for name, value in node.attr.items() if name != "_cached_info"})
+            _strip_prepared_schema(schema)
+            names = {}
+            for node in schema:
+                if node.label.startswith("_"):
+                    continue
+                folded = node.label.lower()
+                if folded in names:
+                    raise ValueError(f"Duplicate (case-insensitive) tag: {names[folded]!r} and {node.label!r}")
+                names[folded] = node.label
+            found = (schema, names)
+            self._page_schemas[key] = found
+        return found
+
+    def _page_builder(self, builder_class, collections, *args, **kwargs):
+        """A builder of ``builder_class`` that reads the page schema of ``collections`` without a copy."""
+        builder = builder_class(*args, **kwargs)
+        if collections:
+            builder._schema, builder._schema_tag_names = self._page_schema(builder_class, collections)
+            builder._base_schema = builder._schema
+        return builder
 
     def _store_source_builder(self, cls):
         """A builder for Source built by a PageStore, with the collections of its page as for @source."""
-        builder = cls.source_builder(name_syntax=self.name_syntax)
-        self._load_collections(builder, self.page_collections(cls))
-        return builder
+        return self._page_builder(cls.source_builder, self.page_collections(cls), name_syntax=self.name_syntax)
 
     def resolve_page_store(self, page_class):
         """The PageStore class of this page; a plain server provides an empty store."""
@@ -354,14 +429,18 @@ class GramlotServer:
         self._pages[page_id] = (self._expiry(), *record[1:])
         return self._page_stores[page_id]
 
-    def connect_page_channel(self, page_id, send, *, owner):
-        """Register an adapter's outbound channel until the page closes."""
-        self.page_store(page_id, owner=owner)
+    def connect_page_channel(self, page_id, send, *, owner, identity=None):
+        """Register an adapter's outbound channel until the page closes.
+
+        ``identity`` is the trusted identity of the channel's socket. The store gives it as
+        ``request_identity`` until the channel disconnects."""
+        store = self.page_store(page_id, owner=owner)
         if not callable(send):
             raise TypeError("Page channel requires a send callback")
         if page_id in self._page_channels:
             raise ValueError("Page already has a channel")
         self._page_channels[page_id] = send
+        store._request_identity = identity
 
     async def open_terminal(self, page_id, session, *, send, owner, identity=None, host=None, client=None):
         """Open the terminal session ``session`` of the page's store and run its ``@terminal`` method.
@@ -569,6 +648,14 @@ class GramlotServer:
             raise InvalidResourceName(f"Page.css_theme must be None, False or a theme name, not {theme!r}")
         return [f"/themes/{theme}/theme.css"]
 
+    def page_background_style(self, cls):
+        """The CSS of the theme mode and the theme background of the starting HTML of the page class ``cls``
+        (issue #126), or ``None`` when the page has no theme or its theme declares no background. The text is
+        static for each theme: a host with a strict ``style-src`` adds its hash, with the hash of
+        ``PAGE_LOADING_STYLE``."""
+        theme = self.css_theme if cls.css_theme is None else cls.css_theme
+        return None if theme is False else THEME_BACKGROUND_STYLES.get(theme)
+
     def theme_file(self, path):
         """The file of the URL path ``path`` (``/themes/<path>``, mount prefix removed,
         percent-decoded) when its real path is a file inside the themes folder of the core
@@ -581,7 +668,8 @@ class GramlotServer:
     def register_page(self, cls, *, owner, path):
         """Allocate the page ID shared by the bootstrap, RPC and store channel."""
         page_id = get_uuid()
-        self._pages[page_id] = (self._expiry(), cls, owner, path)
+        # The secret signs the resolvers of the answers of this page (GC-230 §015); it dies with the page.
+        self._pages[page_id] = (self._expiry(), cls, owner, path, secrets.token_urlsafe(32))
         return page_id
 
     def page_for_call(self, cls, *, page_id, owner, identity):
@@ -605,6 +693,9 @@ class GramlotServer:
         record = self._pages.get(page_id)
         if record is not None and record[2] == owner:
             self._page_channels.pop(page_id, None)
+            store = self._page_stores.get(page_id)
+            if store is not None:
+                store._request_identity = None
 
     async def open_page(self, path, *, owner=None, prefix=""):
         """Register the page and return its bootstrap. ``prefix`` is the mount prefix
@@ -621,8 +712,6 @@ class GramlotServer:
             raise TypeError("Page modules must expose a subclass of gramlot.Page")
         cls = self._environment_page(cls)
         selected = self.page_collections(cls)
-        for collection in selected:
-            self._collection_document(collection)
         resolved = self.resolve_resources(path, cls)
         collection_css = [self.collection_url(c, path) for c in selected for path in c.css]
         resources = load_order({**resolved, "css": [*self.theme_css(cls), *collection_css, *resolved["css"]]})
@@ -642,8 +731,10 @@ class GramlotServer:
                 store = self.create_page_store(store_class, page_id=page_id, owner=owner)
                 store._shared_store_registry = self.shared_store
                 store._database_access = self._database_access
+                store._application = lambda: self.application
                 from ..page.chat import ChatPageStore
                 if isinstance(store, ChatPageStore):
+                    store._loop = asyncio.get_running_loop()
                     store.attachments.url = f"{prefix}/gramlot/attachment/{page_id}/"
                 store._source_builder = lambda: self._store_source_builder(cls)
                 self._page_stores[page_id] = store
@@ -677,11 +768,18 @@ class GramlotServer:
                                  if self.server_adapter is not None else {})}})
             runtime = _script_json(_prefixed(prefix, self.runtime_url))
             document = GramlotBuilder()
+            # The page is held from the first frame (issue #126): the marker, the style of the hold and the theme
+            # mode and background; PageBootstrap releases the hold.
             root = document.source.html(**{"data-gramlot-library-source": self.library_source,
-                                           "data-gramlot-theme-root": _prefixed(prefix, "/themes/")})
+                                           "data-gramlot-theme-root": _prefixed(prefix, "/themes/"),
+                                           "data-gramlot-loading": "hidden"})
             head = root.head()
             head.meta(charset="utf-8")
             head.meta(name="viewport", content="width=device-width,initial-scale=1")
+            head.style(PAGE_LOADING_STYLE)
+            background_style = self.page_background_style(cls)
+            if background_style is not None:
+                head.style(background_style)
             head.title(cls.title)
             if path.strip("/") in ("", "index") and cls.installable is True:
                 head.link(rel="manifest", href=prefix + "/app.webmanifest")
@@ -730,7 +828,7 @@ class GramlotServer:
         response = {"id": request["id"], "contentType": request["contentType"]}
         try:
             response["value"] = await self._run(request, owner, identity, response)
-            return to_tytx(response)
+            return self._encode_response(response, request["pageId"])
         except Exception as error:
             response.pop("value", None)
             response.pop("data", None)
@@ -741,6 +839,30 @@ class GramlotServer:
             if gramlot_dev() == "DEBUG":
                 response["error"]["details"] = traceback.format_exc()
         return to_tytx(response)
+
+    def _encode_response(self, response, page_id):
+        """The response envelope as TYTX, every resolver in its value signed with the secret of the page
+        (GC-230 §015). A page closed during the call has no secret: its resolvers stay unsigned, and the
+        ``resolver`` request refuses them."""
+        record = self._pages.get(page_id)
+        if record is None:
+            return to_tytx(response)
+        with sign_resolvers(record[4]):
+            return to_tytx(response)
+
+    async def _run_resolver(self, page, secret, name, params):
+        """Run the server resolver of a ``resolver`` request and return its value: ``params`` carries the
+        ``payload`` the page received and the read-time ``kwargs``. The payload must carry a valid signature
+        of this page; any other payload answers ``not_authorized`` (GC-230 §015)."""
+        if name != "load":
+            raise EndpointNotFound(f"Unknown resolver request: {name}")
+        try:
+            resolver = decode_resolver(params.get("payload"), secret)
+        except (SignatureError, ValueError) as error:
+            raise NotAuthorized("Invalid resolver token") from error
+        if resolver is None:
+            raise NotAuthorized("Invalid resolver token")
+        return await self._invoke(resolver, **(params.get("kwargs") or {}))
 
     async def _invoke(self, function, *args, **kwargs):
         """Execute page/store code; adapters may supply their native worker policy."""
@@ -825,12 +947,14 @@ class GramlotServer:
     async def _run_call(self, record, request, owner, identity, response):
         """Run the fragment or endpoint of the request on the page of ``record``. ``name`` is
         ``main`` with optional middleware, a method of the page or a path ``a.b.c.method`` read from the page
-        (``resolve_declared``) that ``name_syntax`` matches; the ``auth`` of the method's marker is
-        its only authorization."""
+        (``resolve_declared``) that ``name_syntax`` matches; an explicit method rule takes precedence
+        over the root page's ``pageAuthTags()`` default."""
         page = self.page_for_call(record[1], page_id=request["pageId"], owner=owner, identity=identity)
         name, params = request["name"], request["params"]
         if request["contentType"] == "upload":
             return await self._upload_control(page, request["pageId"], owner, identity, name, params)
+        if request["contentType"] == "resolver":
+            return await self._run_resolver(page, record[4], name, params)
         source = request["contentType"] == "source"
         if source and name == "main":
             function, rule = page.main, None
@@ -843,6 +967,8 @@ class GramlotServer:
             instance, method = declared
             function = method.__get__(instance, type(instance))
             rule = getattr(method, marker)["auth"]
+        if rule is None:
+            rule = page.pageAuthTags()
         refused = self._auth_outcome(rule, owner, identity)
         if refused is not None:
             raise {OUTCOME_CODES[cls]: cls for cls in (NotAuthenticated, NotAuthorized)}[refused](
@@ -854,13 +980,12 @@ class GramlotServer:
             selection = params.pop("wrapper")
             function = self._wrapped_main(page, selection, params)
             params = {}
-        builder = page.source_builder(name, page=page, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
-                                      name_syntax=self.name_syntax)
+        builder = self._page_builder(page.source_builder, self.page_collections(type(page)), name, page=page, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
+                                name_syntax=self.name_syntax)
         # remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
         # node of the fragment inherits them, as the root_wrapper of legacy makeRoot.
         if inherited is not None:
             builder.source.parent_node.set_attr(inherited, trigger=False)
-        self._load_collections(builder, self.page_collections(type(page)))
         result = await self._invoke(function, builder.root, **params)
         if result is not None:
             raise TypeError("Source methods must build into root and return None")

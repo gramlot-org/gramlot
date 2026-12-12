@@ -269,8 +269,8 @@ use.
 
 ### 5.4 Dependencies
 
-- Python: `genro-toolbox>=0.20.0` is a new requirement.
-- JavaScript: `@genrojs/toolbox` 0.20.0 or later.
+- Python: `genro-toolbox>=0.21.0` and `genro-bag>=0.31.0`.
+- JavaScript: `@genrojs/toolbox` 0.21.0 and `@genrojs/bag` 0.13.0 or later.
 - `@gramlot/gramlot-js-server`, `@gramlot/gramlot-serverless` and
   `@gramlot/gramlot-examples` declare the peer dependency `@gramlot/gramlot`
   as `*`. Install `@gramlot/gramlot` 0.6 in the same project. npm does not
@@ -279,6 +279,20 @@ use.
   `@gramlot/gramlot-js-server` and `@gramlot/gramlot-serverless` in the
   `package.json` of a new project. Pin the versions in the project if you need
   a repeatable install.
+
+### 5.5 Server resolvers run on the server
+
+A resolver in a Bag of an endpoint answer travels as a signed `::RSLV:`
+token. Each page has its own secret. In the browser the node holds a
+`ServerSideResolver`. A read of the node sends the token back with the request
+`{contentType: "resolver", name: "load"}`, and the server runs the resolver.
+
+- `@genrojs/bag`: `OpaqueResolver` is renamed `ServerSideResolver`. There is
+  no alias. Change the imports and the `instanceof` checks.
+- An adapter that builds its own page records must add the page secret
+  (GC-230 §015).
+- A resolver class that the browser must run must be registered on both sides.
+  Other classes stay on the server.
 
 ## 6. Adapters and examples
 

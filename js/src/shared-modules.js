@@ -20,6 +20,7 @@ import * as genrojsTytx from '@genrojs/tytx';
 import * as decimal from 'decimal.js';
 import * as msgpack from '@msgpack/msgpack';
 import * as dompurify from 'dompurify';
+import * as fflate from 'fflate';
 import * as markdownHtml from './markdown-html.js';
 import * as randomId from './random-id.js';
 import * as format from './format.js';
@@ -49,6 +50,7 @@ import * as popup from './components/popup.js';
 import * as validation from './components/validation.js';
 import * as inputs from './components/inputs.js';
 import * as layout from './components/layout.js';
+import * as systools from './components/systools.js';
 import * as catalog from './components/catalog.js';
 import * as tree from './components/tree.js';
 import * as grid from './components/grid.js';
@@ -69,6 +71,8 @@ export const sharedModules = Object.freeze({
     'decimal.js': decimal,
     '@msgpack/msgpack': msgpack,
     'dompurify': dompurify,
+    // @genrojs/bag compresses signed resolver tokens with it; the grid export (write-excel-file) uses it too.
+    'fflate': fflate,
     './markdown-html.js': markdownHtml,
     './random-id.js': randomId,
     './format.js': format,
@@ -100,6 +104,7 @@ export const sharedModules = Object.freeze({
     './components/inputs.js': inputs,
     './components/layout.js': layout,
     './components/tree.js': tree,
+    './components/systools.js': systools,
     './components/catalog.js': catalog,
     './components/grid.js': grid,
     './components/editors.js': editors,

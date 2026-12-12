@@ -336,14 +336,16 @@ pane.dataSetter(".departure", time(9, 30))
 
 | Editor | Data | Editing grammar |
 | --- | --- | --- |
-| `numberTextBox` | finite Number; Decimal for `dtype="N"` | Locale decimal separator, sign and optional exponent; no grouping separators. `dtype="L"` requires a safe integer. Optional `min`/`max` bound accepted edits. |
+| `numberTextBox` | finite Number; Decimal for `dtype="N"` | Locale decimal separator, sign and optional exponent. The locale grouping separator only between complete digit groups (it-IT `5.000`, en-IN `12,34,567`); a space separator also accepts a typed space. `dtype="L"` requires a safe integer. Optional `min`/`max` bound accepted edits. |
 | `dateTextBox` | civil `D` | Existing date parser: locale date or supported words such as `oggi`/`domani`; one complete date, not a period. Without `workdate`, relative words use the browser's current local day at each edit, not the current field value. `workdate` explicitly overrides that reference day. |
 | `timeTextBox` | civil `H` | 24-hour `H:mm`/`HH:mm`, optional `:ss` and `.fff`; no timezone shift. |
 
 Focus shows editable text; leaving shows Gramlot formatting. The component's
 `format` is the formatter's `pattern`; `locale` overrides the page locale.
-Numbers default to `0.####################`, dates/times to `short`. Temporal
-`short`/`medium`/`long`/`full` are display styles, not parser patterns. A short time
+Numbers default to `0.####################`, times to `short`. Dates default to
+the locale `short` date with a four-digit year, as legacy date boxes: it-IT
+`01/06/2025`, en-US `6/1/2025`. Focus shows the same text. Temporal
+`short`/`medium`/`long`/`full` and explicit date patterns are display formats, not parser patterns. A short time
 can hide seconds without removing them from Data; focus restores full precision.
 JS carries D as UTC midnight and H on 1970-01-01 UTC. Their declared dtype prevents
 midnight being displayed as a timestamp. Time editing preserves milliseconds.
@@ -1723,10 +1725,12 @@ startup registry can contain all installed page collections without activating
 all of them in every browser page. Server-wide collections are additive defaults;
 do not put the whole gallery catalogue there.
 
-The servers retain verified grammar documents and prepared schemas per
-builder class and ordered collection composition. Each request gets its own
-mutable schema and fresh Source; Data, authentication and authorization are never
-cached by this mechanism. The resource host retains the verified artifact bytes
+The servers retain verified grammar documents and one prepared builder class per
+builder class and ordered collection composition. Its class schema is the prepared
+grammar. Each request builds with an instance of it, reads that schema without a
+copy and gets a fresh Source. A builder that changes its own grammar copies the
+class schema first. Data, authentication and authorization are never cached by
+this mechanism. The resource host retains the verified artifact bytes
 for the lifetime of its process. Restart after changing a collection build.
 
 Successful GET/HEAD responses for fingerprinted collection assets use

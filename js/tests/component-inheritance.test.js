@@ -11,6 +11,7 @@ const Egg = defineComponent({
     css: '.control-box { display: flex }',
     parameters: {count: {dtype: 'L', default: 1}, titleText: {dtype: 'T', default: 'Egg'}},
     childParameters: {side: {dtype: 'T'}},
+    childParameterPattern: '^side_[a-z]+$', descendantParameters: {marker: {dtype: 'B', default: false}},
     variants: [{name: 'row', attributes: {titleText: 'Row'}, css: '.control-box { gap: 1px }'}],
     implementation: Base => class extends Base {
         calls = [];
@@ -40,6 +41,8 @@ test('derived grammar inherits effective parameters and exposes only local varia
     const meta = name => elements[name]._meta.gramlot_component;
     assert.equal(elements.foo.sub_tags, '*');
     assert.deepEqual(meta('bar').childParameters, Egg.childParameters);
+    assert.equal(meta('bar').childParameterPattern, '^side_[a-z]+$');
+    assert.deepEqual(meta('bar').descendantParameters, {marker: {dtype: 'B', default: false}});
     assert.equal(meta('bar').parameters.count.default, 2);
     assert.equal(meta('egg').parameters.count.default, 1);
     assert.deepEqual(meta('foo').parameters.variant.enum, ['stack', 'plain']);

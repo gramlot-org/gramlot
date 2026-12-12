@@ -37,7 +37,7 @@ function request(store, id, text, action = 'send', attachments = new Bag(), mode
 test('chat reports feedback and retains a draft on failure, with replay-safe transcript and reset', async () => {
     class Store extends ChatPageStore {
         async processMessage(text, {feedback}) {
-            feedback('Processing');
+            await feedback('Processing');
             await Promise.resolve();
             if (text === 'fail') throw new Error('provider failed');
             return text;
@@ -55,9 +55,11 @@ test('chat reports feedback and retains a draft on failure, with replay-safe tra
         await request(store, '1', 'hello');
         assert.equal((await request(store, '2', 'fail')).getItem('submitted'), 'fail');
         assert.equal(store.data.getItem('chats.main.response.accepted'), false);
+        // The failed request keeps the user message and its empty assistant message.
+        assert.equal(messages.length, 4);
         const forged = new Bag({a1:new Bag({ref:'from-another-page'})});
         assert.equal((await request(store, '3', 'file', 'send', forged)).getItem('accepted'), false);
-        assert.equal(messages.length, 2);
+        assert.equal(messages.length, 4);
         assert.equal((await request(store, '4', '', 'reset')).getItem('accepted'), true);
         assert.equal(store.conversationMessages('main').length, 0);
     } finally { store.close(); }
@@ -95,16 +97,102 @@ test('ChatPane model selector sits beside the attachment button and writes .mode
     }
 });
 
-test('processMessage receives the model of the request', async () => {
+test('processMessage receives the model of the request and the reply node of the active request', async () => {
     const seen = [];
     class Store extends ChatPageStore {
-        processMessage(text, {model}) { seen.push(model); return text; }
+        async processMessage(text, {model}) { seen.push([model, this.replyNode.attr.role]); return text; }
     }
     const store = new Store();
     try {
         store.start();
         await request(store, '1', 'hi', 'send', new Bag(), 'sonnet');
         await request(store, '2', 'no model');
-        assert.deepEqual(seen, ['sonnet', null]);
+        assert.deepEqual(seen, [['sonnet', 'assistant'], [null, 'assistant']]);
+        assert.throws(() => store.replyNode, /active/);
     } finally { store.close(); }
+});
+
+test('processMessage must be async', () => {
+    class Store extends ChatPageStore { processMessage(text) { return text; } }
+    const store = new Store();
+    assert.throws(() => store.start(), /async/);
+});
+
+test('the reply appears in parts after the user message', async () => {
+    let release;
+    class Store extends ChatPageStore {
+        async processMessage(text) {
+            let reply = '';
+            for (const part of ['One', ' two', ' three']) {
+                reply += part;
+                await this.runSync(() => this.replyNode.setValue(reply));
+                await new Promise(resolve => { release = resolve; });
+            }
+        }
+    }
+    const store = new Store();
+    try {
+        store.start();
+        const updates = [];
+        store.subscribe('parts', 'chats.main.messages', wire => {
+            const message = fromTytx(wire);
+            if (typeof message.value === 'string' && message.value.startsWith('One')) updates.push(message.value);
+        });
+        const done = request(store, 'parts', 'count');
+        const messages = store.conversationMessages('main');
+        const seen = [];
+        for (let step = 0; step < 3; step++) {
+            while (!release) await new Promise(resolve => setTimeout(resolve, 0));
+            assert.deepEqual(messages.getNodes().map(n => n.attr.role), ['user', 'assistant']);
+            assert.equal(messages.getNodes()[0].value, 'count');
+            assert.equal(store.data.getItem('chats.main.response'), null);
+            seen.push(messages.getNodes()[1].value);
+            const next = release; release = null; next();
+        }
+        assert.equal((await done).getItem('accepted'), true);
+        assert.deepEqual(seen, ['One', 'One two', 'One two three']);
+        assert.deepEqual(updates, seen);
+    } finally { store.close(); }
+});
+
+test('the requests of a page run one at a time', async () => {
+    const started = [];
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    class Store extends ChatPageStore {
+        static chatIds = ['main', 'other'];
+        async processMessage(text) { started.push(text); await gate; return text.toUpperCase(); }
+    }
+    const store = new Store();
+    try {
+        store.start();
+        const other = new Promise(resolve => store.subscribe('other', 'chats.other.response', wire => {
+            if (fromTytx(wire).value?.getItem('id') === 'other') resolve();
+        }));
+        const main = request(store, 'main', 'main');
+        store.data.setItem('chats.other.request', new Bag({id:'other', action:'send', text:'other', attachments:new Bag(), model:null}));
+        while (!started.length) await new Promise(resolve => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
+        assert.deepEqual(started, ['main']);
+        release();
+        await main; await other;
+        assert.deepEqual(started, ['main', 'other']);
+        assert.equal(store.conversationMessages('other').getNodes().at(-1).value, 'OTHER');
+    } finally { store.close(); }
+});
+
+test('a closed page writes nothing after the running request', async () => {
+    let release;
+    class Store extends ChatPageStore {
+        async processMessage(text) { await new Promise(resolve => { release = resolve; }); return 'late'; }
+    }
+    const store = new Store();
+    store.start();
+    store.data.setItem('chats.main.request', new Bag({id:'wait', action:'send', text:'wait', attachments:new Bag(), model:null}));
+    while (!release) await new Promise(resolve => setTimeout(resolve, 0));
+    const messages = store.conversationMessages('main');
+    store.close();
+    release();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal(messages.getNodes()[1].value, '');
 });

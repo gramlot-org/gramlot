@@ -4,7 +4,7 @@ import ast
 import json
 from pathlib import Path
 
-from ..collection import _commands, _fingerprint, _path, _wrapper
+from ..collection import _commands, _fingerprint, _path, _wrapper, grammar_document
 from ..page._collection import Collection
 
 
@@ -109,7 +109,7 @@ def verify(directory, record, imports):
         raise ValueError(f"{record['name']}: invalid generated wrapper")
     if _fingerprint(record, content) != record["buildId"]:
         raise ValueError(f"{record['name']}: fingerprint mismatch")
-    Collection(json.loads(content[record["grammar"]]))
+    Collection(grammar_document(content[record["grammar"]]))
     _commands(json.loads(content[record["commands"]]))
     init = (root / "__init__.py").read_bytes()
     if init != initializer(record, imports).encode():

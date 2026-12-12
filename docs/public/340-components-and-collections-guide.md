@@ -181,6 +181,14 @@ Source omits it. The child keeps the value for its own projection. A tile that
 declares `aspectRatio` (16/9 by default) this way gives a trayPane parent its
 shape. Without such a parent the flag has no effect.
 
+`childParameters` declares the attributes that a parent reads from its direct
+children. `childParameterPattern` is regular expression text for an open family
+of child attributes, for example `splitter_<name>` and `drawer_<name>` of a
+borderContainer region. `descendantParameters` declares the attributes that a
+component reads from any descendant, for example `frameTarget` of a framePane.
+These three fields are metadata for the widget reference and for tools. A
+derived component inherits them.
+
 `qualification: 'intl_str'` marks text for localization metadata. It does not
 translate the string. Nor should a component author assume that an arbitrary
 metadata key automatically becomes validation: for example, label positions have
@@ -431,7 +439,7 @@ The generated directory contains:
 ```text
 src/acme_ui/widgets/
     __init__.py          exports mygramlot
-    grammar.json         effective Builder declarations
+    grammar.jsonl        effective Builder declarations, one per line
     commands.json        command metadata
     assets/
         index.js         entry wrapper exporting the buildId
@@ -443,11 +451,11 @@ src/acme_ui/widgets/
 Ensure the package is importable: use `PYTHONPATH=src` for a local trial, or include
 it in your ordinary Python package configuration. The generator does not write a
 complete application `pyproject.toml` or promise that an arbitrary packaging backend
-will include every asset. When distributing a wheel, include the generated JSON,
+will include every asset. When distributing a wheel, include the generated JSON, JSONL,
 JS, CSS and resource files and verify the installed package.
 
 Treat generated files as outputs. Edit the JS/CSS/assets and rebuild; do not patch
-`grammar.json` or its wrapper by hand. `check` reports stale output without
+`grammar.jsonl` or its wrapper by hand. `check` reports stale output without
 updating it. Exit codes are 0 for success/current, 1 for stale check output and 2
 for an error or recovery condition. An interrupted replacement may require a
 recovery invocation and then a separate build. Preserve the journal/backups when

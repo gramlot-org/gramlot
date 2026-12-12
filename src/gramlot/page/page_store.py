@@ -171,6 +171,21 @@ class PageStore(_PageDatabases):
         self._source_builder = None
         self._invoke_store = None
         self._startup_task = None
+        self._application = None
+        self._request_identity = None
+
+    @property
+    def request_identity(self):
+        """Trusted host identity of the WebSocket that serves this store, or None.
+
+        The adapter gives it when it connects the page channel. It is None before the
+        connection and after the transport loss."""
+        return self._request_identity
+
+    @property
+    def application(self):
+        """The object that gives the pages the API of the application, as ``Page.application``, or None."""
+        return None if self._application is None else self._application()
 
     def access(self, path=None):
         """Hold this store while a local Bag mirrors the selected branch."""

@@ -41,18 +41,76 @@ function inferredType(value) {
     throw new TypeError('Formatting requires finite JavaScript numbers, TYTX Decimal values or valid Date objects');
 }
 
-function temporalText(value, dtype, {pattern = 'short', locale, timeZone}) {
-    if (!['short', 'medium', 'long', 'full'].includes(pattern)) {
-        throw new RangeError('Temporal formatting currently supports short, medium, long and full only');
+const TEMPORAL_STYLES = ['short', 'medium', 'long', 'full'];
+// The bounded LDML date pattern subset (#107): the field letter and its supported lengths.
+const DATE_FIELDS = {y: [1, 2, 4], M: [1, 2, 3, 4], d: [1, 2], E: [1, 2, 3, 4]};
+const TIME_FIELDS = {H: [1, 2], m: [1, 2], s: [1, 2]};
+
+/** The fields and literals of an explicit date pattern, such as `dd/MM/yyyy`. */
+function datePattern(pattern, dtype) {
+    const fields = {...(dtype === 'H' ? {} : DATE_FIELDS), ...(dtype === 'D' ? {} : TIME_FIELDS)};
+    const items = [];
+    const tokens = [...pattern.matchAll(/'(?:[^']|'')+'|''|([A-Za-z])\1*|[^A-Za-z']+/g)].map(([token]) => token);
+    if (tokens.join('') !== pattern) throw new RangeError(`Unclosed quote in date pattern: ${pattern}`);
+    for (const token of tokens) {
+        if (token === "''") items.push("'");
+        else if (token.startsWith("'")) items.push(token.slice(1, -1).replaceAll("''", "'"));
+        else if (/^[A-Za-z]/.test(token)) {
+            if (!fields[token[0]]?.includes(token.length)) throw new RangeError(`Unsupported ${dtype} pattern field: ${token}`);
+            items.push({field: token[0], length: token.length});
+        } else items.push(token);
     }
+    return items;
+}
+
+function patternText(value, dtype, pattern, locale, timeZone) {
+    const items = datePattern(pattern, dtype);
+    // Field values in the display zone, with Latin digits; the locale writes the digits.
+    const parts = intlFormatter(true, 'en-US', {timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric',
+        day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric'}).formatToParts(value);
+    const number = type => Number(parts.find(part => part.type === type).value);
+    const digits = (field, length) => {
+        let n = {y: number('year'), M: number('month'), d: number('day'), H: number('hour'), m: number('minute'), s: number('second')}[field];
+        if (field === 'y' && length === 2) n %= 100;
+        const size = field === 'y' && length === 4 ? 4 : length;
+        return intlFormatter(false, locale, {useGrouping: false, minimumIntegerDigits: size}).format(n);
+    };
+    return items.map(item => {
+        if (typeof item === 'string') return item;
+        const {field, length} = item;
+        if (field === 'M' && length > 2) return intlFormatter(true, locale, {timeZone, month: length === 3 ? 'short' : 'long'}).format(value);
+        if (field === 'E') return intlFormatter(true, locale, {timeZone, weekday: length === 4 ? 'long' : 'short'}).format(value);
+        return digits(field, length);
+    }).join('');
+}
+
+function temporalText(value, dtype, {pattern = 'short', locale, timeZone}) {
+    if (typeof pattern !== 'string' || !pattern) throw new RangeError('A temporal pattern must be a style or a date pattern');
     if (dtype === 'DHZ' && (typeof timeZone !== 'string' || !timeZone)) {
         throw new TypeError('DHZ formatting currently requires an explicit timeZone');
     }
     // Civil fields are stored in UTC by TYTX; they must not shift with display timezone.
-    const options = {timeZone: dtype === 'DHZ' ? timeZone : 'UTC'};
+    const zone = dtype === 'DHZ' ? timeZone : 'UTC';
+    if (!TEMPORAL_STYLES.includes(pattern)) return patternText(value, dtype, pattern, locale, zone);
+    const options = {timeZone: zone};
     if (dtype !== 'H') options.dateStyle = pattern;
     if (dtype !== 'D') options.timeStyle = pattern;
     return intlFormatter(true, locale, options).format(value);
+}
+
+/**
+ * The `short` date pattern of a locale with a four-digit year, as legacy dijit date boxes
+ * (fullYear): it-IT `dd/MM/yyyy`, en-US `M/d/yyyy`. The dateTextBox shows its value with it.
+ */
+export function fullYearDatePattern(locale) {
+    const parts = intlFormatter(true, locale, {dateStyle: 'short', timeZone: 'UTC'}).formatToParts(new Date(Date.UTC(2001, 0, 2)));
+    const letters = {year: 'yyyy', month: 'M', day: 'd'};
+    return parts.map(({type, value}) => {
+        if (type === 'literal') return /[A-Za-z']/.test(value) ? `'${value.replaceAll("'", "''")}'` : value;
+        if (type === 'year') return 'yyyy';
+        if ((type === 'month' || type === 'day') && /^\p{Nd}+$/u.test(value)) return letters[type].repeat(value.length);
+        throw new RangeError(`Unsupported short date part for ${locale}: ${type}`);
+    }).join('');
 }
 
 function numericSection(section) {

@@ -39,7 +39,7 @@ draft while the catalog is open. Structured bindings are edited as Data pointers
 Widgets that need a host or parent can show a declaration until a suitable example is provided.
 
 Each public Gramlot widget has an **Examples** tab between **Reference** and **Test**. Opening it mounts the selected recipe. Open **JavaScript** to see its source. For a service-backed widget such as Terminal, the page must provide the named service to complete the interaction.
-For `inputs.multiValueEditor`, change the button attributes or edit the shared counter.
+For `systools.multiValueEditor`, change the button attributes or edit the shared counter.
 Each recipe edits its own local Data. Component descriptors supply the ordered
 `examples` list. Each entry has a `title` and a `build(pane)` method that declares
 the live Source using relative bindings and field defaults.

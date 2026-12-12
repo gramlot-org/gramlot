@@ -56,6 +56,11 @@ def test_every_packaged_component_has_both_references():
                 assert (parameter, json.dumps(spec, sort_keys=True)) in contracts, (collection, name, parameter)
             for parameter, spec in meta.get('childParameters', {}).items():
                 assert (parameter, json.dumps(spec, sort_keys=True)) in contracts
+            for parameter, spec in meta.get('descendantParameters', {}).items():
+                assert (parameter, json.dumps(spec, sort_keys=True)) in contracts
+            if meta.get('childParameterPattern'):
+                for document in (full, brief, human, compact):
+                    assert f'`{meta["childParameterPattern"]}`' in document
             for document in (human, compact):
                 children = "''" if element.get('sub_tags') == '' else element.get('sub_tags')
                 assert f'Child grammar: `{children}`' in document

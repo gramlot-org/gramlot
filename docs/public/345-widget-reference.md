@@ -2,7 +2,7 @@
 
 Document ID: **GC-345**.
 
-This reference covers all **96 component declarations** in the 14 packaged
+This reference covers all **97 component declarations** in the 15 packaged
 component collections covered here. It is regenerated from their effective
 metadata. Widgets are grouped by purpose; inherited and shared parameters are
 documented once and linked from each applicable widget. Use the manual matching your installed packages when comparing available features.
@@ -51,7 +51,7 @@ connects these controls to runnable lessons and screenshots.
 
 | Collection | Components |
 | --- | --- |
-| [inputs](410-inputs.md) | [editingStatus](#gc-345-editingstatus), [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [multiValueEditor](#gc-345-multivalueeditor), [bagNodeEditor](#gc-345-bagnodeeditor), [bagEditor](#gc-345-bageditor) |
+| [inputs](410-inputs.md) | [editingStatus](#gc-345-editingstatus), [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar) |
 | [buttons](415-buttons.md) | [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menu](#gc-345-menu), [menuline](#gc-345-menuline), [spacer](#gc-345-spacer) |
 | [layout](420-layout.md) | [transformPane](#gc-345-transformpane), [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane), [framePane](#gc-345-framepane), [trayPane](#gc-345-traypane), [formTrayPane](#gc-345-formtraypane), [formlet](#gc-345-formlet), [groupBox](#gc-345-groupbox), [contentPane](#gc-345-contentpane), [borderContainer](#gc-345-bordercontainer), [stackContainer](#gc-345-stackcontainer), [tabContainer](#gc-345-tabcontainer) |
 | [tree](425-tree.md) | [tree](#gc-345-tree), [rowActions](#gc-345-rowactions) |
@@ -65,6 +65,7 @@ connects these controls to runnable lessons and screenshots.
 | [audio](490-audio.md) | [audioAnalyser](#gc-345-audioanalyser) |
 | [drawing](495-drawing.md) | [drawingPane](#gc-345-drawingpane) |
 | [catalog](500-catalog.md) | [gramlotCatalog](#gc-345-gramlotcatalog) |
+| [systools](505-systools.md) | [multiValueEditor](#gc-345-multivalueeditor), [bagNodeEditor](#gc-345-bagnodeeditor), [bagEditor](#gc-345-bageditor), [cssVariableEditor](#gc-345-cssvariableeditor) |
 
 ## Shared parameter contracts
 
@@ -741,7 +742,7 @@ Collection: **chat**. Browser element: `gramlot-chat-messages`.
 **Data contract.** Displays its Source children. The separate ChatPane recipe creates and binds conversation, message and draft Data. Page Logic renders strings literally and gives Source messages independent scopes.
 
 
-**Interaction and events.** The viewport is a focusable scroll region with polite log announcements. ChatPane Logic owns sending, request correlation, message rendering and conditional follow-on-scroll. In the ChatPane composer, Enter sends when the send button is enabled and Shift+Enter inserts a new line. ChatPageStore's processing hook may return text or Gramlot Source.
+**Interaction and events.** The viewport is a focusable scroll region with polite log announcements. ChatPane Logic owns sending, request correlation, message rendering and scroll. The view follows a new message when it is near the bottom. A new message with role `user` is always shown, at every scroll position, so the reply that follows it is also shown. In the ChatPane composer, Enter sends when the send button is enabled and Shift+Enter inserts a new line. ChatPageStore's processing hook may return text or Gramlot Source.
 
 
 **Composition.** Accepts ordinary Source children. Python ChatPane composes the viewport with frame regions, composer, toolbar, actions and controllers.
@@ -1097,105 +1098,6 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
-<a id="gc-345-660"></a>
-<a id="gc-345-multivalueeditor"></a>
-### `multiValueEditor`
-
-Edit the attributes of a Data node or the scalar entries of a flat Bag.
-
-Collection: **inputs**. Browser element: `gramlot-multi-value-editor`.
-
-[Field behavior, typed values, choices and validation](105-components.md#gc-105-040).
-
-
-[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-multivalueeditor).
-
-
-**Data contract.** Set `storepath` to the Data address of a flat Bag (default `rowMode='values'`) or a node whose attributes you want to edit (`rowMode='attributes'`).
-
-
-**Interaction and events.** Edit a value in the Properties table. Confirm a name in the last row to add a property. A new empty row appears below. On the named row, choose a dtype from the badge and enter its value. Fields with a declared type or widget open their value editor directly. Use the remove command on the property row to delete it. Integer fields have step buttons and support the Up and Down arrow keys. Each typed control writes directly to its bound property. External changes update the editor.
-
-
-**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.
-
-
-**Limits and lifecycle.** Use a letter or underscore followed by letters, digits, underscores or hyphens (ASCII). Prototype names, nested objects and lazy children are skipped. Specify `dtype` to preserve the type of an empty field. For a dialog with Cancel, edit a draft Bag and let the dialog apply it on acceptance.
-
-| Specific parameter | Type | Default | Binding | Constraints |
-| --- | --- | --- | --- | --- |
-| `storepath` | T | — | — | required=true |
-| `rowMode` | T | 'values' | — | enum=['values', 'attributes'] |
-| `fields` | X or None | None | read | — |
-
-Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
-
-<a id="gc-345-665"></a>
-<a id="gc-345-bagnodeeditor"></a>
-### `bagNodeEditor`
-
-Edit the selected Data node value and its typed attributes.
-
-Collection: **inputs**. Browser element: `gramlot-bag-node-editor`.
-
-[Field behavior, typed values, choices and validation](105-components.md#gc-105-040).
-
-
-[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-bagnodeeditor).
-
-
-**Data contract.** Set `storepath` to a Data Bag address and bind `selectedPath` to the Tree selection relative to that Bag.
-
-
-**Interaction and events.** The value field writes to the selected node. The attributes editor writes to individual attributes. Changing or clearing selection replaces the detail.
-
-
-**Composition.** The component builds a scalar field and a multiValueEditor in attributes mode. Optional `fields` describes attribute editors.
-
-
-**Limits and lifecycle.** A missing node clears the detail. For a Bag or an unsupported scalar type, only the attributes are editable.
-
-| Specific parameter | Type | Default | Binding | Constraints |
-| --- | --- | --- | --- | --- |
-| `storepath` | T | — | — | required=true |
-| `selectedPath` | T or None | None | read | — |
-| `fields` | X or None | None | read | — |
-
-Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
-
-<a id="gc-345-670"></a>
-<a id="gc-345-bageditor"></a>
-### `bagEditor`
-
-Browse a Data Bag and edit its selected node below the Tree.
-
-Collection: **inputs**. Browser element: `gramlot-bag-editor`.
-
-[Field behavior, typed values, choices and validation](105-components.md#gc-105-040).
-
-
-[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-bageditor).
-
-
-**Data contract.** Set `storepath` to a Data Bag address. Optionally bind `selectedPath` two ways to share the selection with the page.
-
-
-**Interaction and events.** Select a Tree row to edit it in the detail below. Expand a nested Bag to select a child. Without a binding the selection belongs to this editor.
-
-
-**Composition.** The component builds one Tree above one bagNodeEditor. Optional `fields` describes attribute editors in the detail.
-
-
-**Limits and lifecycle.** The editor addresses page Data. Tree selection paths are relative to its store.
-
-| Specific parameter | Type | Default | Binding | Constraints |
-| --- | --- | --- | --- | --- |
-| `storepath` | T | — | — | required=true |
-| `selectedPath` | T or None | None | twoWay | — |
-| `fields` | X or None | None | read | — |
-
-Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
-
 <a id="gc-345-045"></a>
 <a id="gc-345-colorpicker"></a>
 ### `colorpicker`
@@ -1473,7 +1375,7 @@ Collection: **inputs**. Browser element: `gramlot-number-text-box`.
 **Composition.** The component renders its own control and optional field label. It takes no Source children.
 
 
-**Limits and lifecycle.** Entry accepts the locale decimal symbol but rejects grouping separators, incomplete numbers and input outside configured bounds. Exact editing requires a Decimal backend and also follows an existing Decimal value. A rejected parse leaves the last typed Data value in place.
+**Limits and lifecycle.** Entry accepts the locale decimal symbol. It accepts the locale grouping separator only between complete digit groups: in it-IT, 5.000 is 5000 and 1.5 is rejected. It rejects incomplete numbers and input outside configured bounds. Exact editing requires a Decimal backend and also follows an existing Decimal value. A rejected parse leaves the last typed Data value in place.
 
 Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readonly and live updates](#gc-345-shared-state), [Labels and field presentation](#gc-345-shared-labels), [Placeholders](#gc-345-shared-placeholder), [Validation](#gc-345-shared-validation), [Locale and formatting](#gc-345-shared-formatting).
 
@@ -1661,7 +1563,7 @@ Collection: **inputs**. Browser element: `gramlot-date-text-box`.
 **Composition.** A field leaf with an internal trigger and popup unless `calendar=False`.
 
 
-**Limits and lifecycle.** The parser requires a single date unless period_to declares a relative Data output path. An accepted period writes its start to value and its end to period_to; ordinary dates leave that output unchanged. Empty input commits null, while an invalid expression preserves both typed values. Disabling the calendar or releasing the editor closes its popup.
+**Limits and lifecycle.** The parser requires a single date unless period_to declares a relative Data output path. An accepted period writes its start to value and its end to period_to; ordinary dates leave that output unchanged. Empty input commits null, while an invalid expression preserves both typed values. Without `format`, the field shows the locale short date with a four-digit year (01/06/2025 in it-IT). Disabling the calendar or releasing the editor closes its popup.
 
 Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readonly and live updates](#gc-345-shared-state), [Labels and field presentation](#gc-345-shared-labels), [Placeholders](#gc-345-shared-placeholder), [Validation](#gc-345-shared-validation), [Locale and formatting](#gc-345-shared-formatting).
 
@@ -2140,7 +2042,17 @@ Parameters projected by this parent from its children:
 | `region` | `{"enum": ["top", "bottom", "left", "right", "center"], "required": true, "unique": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
+| `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `splitter` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `drawer` | `{"binding": "read", "default": null, "dtype": ["B", "T"], "enum": [true, false, "close"], "nullable": true}` |
+| `minSize` | `{"binding": "read", "default": 0, "dtype": "N"}` |
+| `maxSize` | `{"binding": "read", "default": null, "dtype": "N", "nullable": true}` |
+| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
+
+The parent also reads the child attributes whose names match `^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$`.
 
 <a id="gc-345-150"></a>
 <a id="gc-345-framepane"></a>
@@ -2184,7 +2096,22 @@ Parameters projected by this parent from its children:
 | `region` | `{"binding": "read", "enum": ["top", "bottom", "left", "right", "center"], "required": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
+| `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `splitter` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `drawer` | `{"binding": "read", "default": null, "dtype": ["B", "T"], "enum": [true, false, "close"], "nullable": true}` |
+| `minSize` | `{"binding": "read", "default": 0, "dtype": "N"}` |
+| `maxSize` | `{"binding": "read", "default": null, "dtype": "N", "nullable": true}` |
+| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
+
+The parent also reads the child attributes whose names match `^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$`.
+
+Parameters read by this element from any descendant:
+| Descendant parameter | Contract |
+| --- | --- |
+| `frameTarget` | `{"default": false, "dtype": "B"}` |
 
 <a id="gc-345-175"></a>
 <a id="gc-345-stackcontainer"></a>
@@ -2224,6 +2151,8 @@ Parameters projected by this parent from its children:
 | `pageName` | `{"dtype": "T", "nullable": true, "unique": true}` |
 | `title` | `{"default": "", "dtype": "T"}` |
 | `onClose` | `{"inline": []}` |
+| `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
 
 <a id="gc-345-180"></a>
 <a id="gc-345-tabcontainer"></a>
@@ -2266,7 +2195,16 @@ Parameters projected by this parent from its children:
 | `pageName` | `{"dtype": "T", "nullable": true, "unique": true}` |
 | `title` | `{"default": "", "dtype": "T", "required": true}` |
 | `onClose` | `{"inline": []}` |
+| `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `detachable` | `{"dtype": "B"}` |
+| `closable` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `icon` | `{"binding": "read", "default": "", "dtype": "T"}` |
+| `icon_size` | `{"binding": "read", "dtype": "R", "nullable": true}` |
+| `icon_color` | `{"binding": "read", "dtype": "T", "nullable": true}` |
+| `icon_opacity` | `{"binding": "read", "dtype": "R", "nullable": true}` |
+| `badge` | `{"binding": "read", "dtype": ["T", "L", "R"], "nullable": true}` |
+| `badge_color` | `{"binding": "read", "default": "", "dtype": "T"}` |
 | `caption_color` | `{"binding": "read", "dtype": "T", "nullable": true}` |
 | `tab_align` | `{"binding": "read", "default": "start", "dtype": "T", "enum": ["start", "end"]}` |
 
@@ -2467,6 +2405,140 @@ No additional component-specific parameters. Use the shared contracts above and 
 
 
 Child grammar: `framePane`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-345-680"></a>
+## System tools
+
+
+<a id="gc-345-660"></a>
+<a id="gc-345-multivalueeditor"></a>
+### `multiValueEditor`
+
+Edit the attributes of a Data node or the scalar entries of a flat Bag.
+
+Collection: **systools**. Browser element: `gramlot-multi-value-editor`.
+
+[Theme variables and previews](096-themes-and-css.md).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-multivalueeditor).
+
+
+**Data contract.** Set `storepath` to the Data address of a flat Bag (default `rowMode='values'`) or a node whose attributes you want to edit (`rowMode='attributes'`).
+
+
+**Interaction and events.** Edit a value in the Properties table. Confirm a name in the last row to add a property. A new empty row appears below. On the named row, choose a dtype from the badge and enter its value. Fields with a declared type or widget open their value editor directly. Use the remove command on the property row to delete it. Integer fields have step buttons and support the Up and Down arrow keys. Each typed control writes directly to its bound property. External changes update the editor.
+
+
+**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.
+
+
+**Limits and lifecycle.** Use a letter or underscore followed by letters, digits, underscores or hyphens (ASCII). Prototype names, nested objects and lazy children are skipped. Specify `dtype` to preserve the type of an empty field. For a dialog with Cancel, edit a draft Bag and let the dialog apply it on acceptance.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `storepath` | T | — | — | required=true |
+| `rowMode` | T | 'values' | — | enum=['values', 'attributes'] |
+| `fields` | X or None | None | read | — |
+
+Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-345-665"></a>
+<a id="gc-345-bagnodeeditor"></a>
+### `bagNodeEditor`
+
+Edit the selected Data node value and its typed attributes.
+
+Collection: **systools**. Browser element: `gramlot-bag-node-editor`.
+
+[Theme variables and previews](096-themes-and-css.md).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-bagnodeeditor).
+
+
+**Data contract.** Set `storepath` to a Data Bag address and bind `selectedPath` to the Tree selection relative to that Bag.
+
+
+**Interaction and events.** The value field writes to the selected node. The attributes editor writes to individual attributes. Changing or clearing selection replaces the detail.
+
+
+**Composition.** The component builds a scalar field and a multiValueEditor in attributes mode. Optional `fields` describes attribute editors.
+
+
+**Limits and lifecycle.** A missing node clears the detail. For a Bag or an unsupported scalar type, only the attributes are editable.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `storepath` | T | — | — | required=true |
+| `selectedPath` | T or None | None | read | — |
+| `fields` | X or None | None | read | — |
+
+Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-345-670"></a>
+<a id="gc-345-bageditor"></a>
+### `bagEditor`
+
+Browse a Data Bag and edit its selected node below the Tree.
+
+Collection: **systools**. Browser element: `gramlot-bag-editor`.
+
+[Theme variables and previews](096-themes-and-css.md).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-bageditor).
+
+
+**Data contract.** Set `storepath` to a Data Bag address. Optionally bind `selectedPath` two ways to share the selection with the page.
+
+
+**Interaction and events.** Select a Tree row to edit it in the detail below. Expand a nested Bag to select a child. Without a binding the selection belongs to this editor.
+
+
+**Composition.** The component builds one Tree above one bagNodeEditor. Optional `fields` describes attribute editors in the detail.
+
+
+**Limits and lifecycle.** The editor addresses page Data. Tree selection paths are relative to its store.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `storepath` | T | — | — | required=true |
+| `selectedPath` | T or None | None | twoWay | — |
+| `fields` | X or None | None | read | — |
+
+Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-345-675"></a>
+<a id="gc-345-cssvariableeditor"></a>
+### `cssVariableEditor`
+
+Inspect and edit all theme variables or a selected list.
+
+Collection: **systools**. Browser element: `gramlot-css-variable-editor`.
+
+[Theme variables and previews](096-themes-and-css.md).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-cssvariableeditor).
+
+
+**Data contract.** Pass a list of CSS names in variables or bind a Data list. Omit it for the complete inventory.
+
+
+**Interaction and events.** Search by path or value and edit a Value cell. Accepted edits preview in the current document.
+
+
+**Composition.** A frameGrid presents paths and values with manifest-driven cell editors.
+
+
+**Limits and lifecycle.** Scoped declarations keep their rule paths. Preview changes last until the document reloads.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `variables` | {"arguments": [{"dtype": "T", "kind": "dtype"}], "kind": "generic", "origin": {"kind": "type", "module": "builtins", "name": "list"}} or None | None | read | annotation={"arguments": [{"dtype": "T", "kind": "dtype"}], "kind": "generic", "origin": {"kind": "type", "module": "builtins", "name": "list"}} |
+
+Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-345-330"></a>
 ## Trees

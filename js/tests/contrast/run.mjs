@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {hasViolations, scanContrast, verifyDetection} from './axe.mjs';
 import {mountMenus, exerciseMenus} from './menus.mjs';
+import {mountAffordance, exerciseAffordance} from './affordance.mjs';
 import {inspectMenuStyles} from './styles.mjs';
 
 const resources = new URL('../../../src/gramlot/resources/', import.meta.url);
@@ -44,18 +45,19 @@ async function setMode(page, source, mode) {
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), mode);
 }
 
-async function exercise(browser, theme, source, initialMode) {
+async function exercise(browser, theme, source, initialMode, fixture) {
     const context = await browser.newContext();
     const page = await context.newPage();
     page.setDefaultTimeout(5000);
     let mode = initialMode;
     let palette = 'default';
-    const details = () => ({theme, source, mode, palette});
+    const details = () => ({theme, source, mode, palette, fixture});
     page.on('pageerror', error => report.errors.push({...details(), error: error.message}));
     try {
         await openPage(page, theme);
         await setMode(page, source, mode);
-        await mountMenus(page, theme);
+        if (fixture === 'menus') await mountMenus(page, theme);
+        else await mountAffordance(page);
         const parts = new Set();
         const scan = async state => {
             const info = {...details(), state};
@@ -88,6 +90,11 @@ async function exercise(browser, theme, source, initialMode) {
                 await setMode(page, source, mode);
             }
         };
+        if (fixture === 'affordance') {
+            await scan('affordance-rest');
+            await exerciseAffordance(page, change, theme);
+            return;
+        }
         await exerciseMenus(page, scan, change, theme);
         for (const part of ['text', 'icon', 'check', 'arrow', 'highlight', 'outline']) {
             assert.ok(parts.has(part), 'Missing style measurements for ' + part);
@@ -107,7 +114,8 @@ try {
         const lightOnly = theme === 'gramlot-index';
         console.log(theme, lightOnly ? 'light only' : 'light + dark');
         for (const mode of lightOnly ? ['light'] : ['light', 'dark']) {
-            await Promise.all(['system', 'explicit'].map(source => exercise(browser, theme, source, mode)));
+            await Promise.all(['system', 'explicit'].flatMap(source =>
+                ['menus', 'affordance'].map(fixture => exercise(browser, theme, source, mode, fixture))));
         }
     }
 } finally {

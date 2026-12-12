@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {createDecimal, isDecimal} from '@genrojs/tytx';
 import {Bag, Gramlot, GramlotBuilder} from '../src/index.js';
+import systools from '../src/components/systools.js';
 import inputs from '../src/components/inputs.js';
 import {layoutWindow} from './helpers/layout-window.js';
 
@@ -15,9 +16,9 @@ async function fixture(t, author) {
     window.HTMLElement.prototype.showPopover = function () {};
     window.HTMLElement.prototype.hidePopover = function () {};
     window.HTMLElement.prototype.scrollIntoView = function () {};
-    const app = new Gramlot({document:window.document, transport:false, collections:[inputs], locale:'it-IT'});
+    const app = new Gramlot({document:window.document, transport:false, collections:[inputs,systools], locale:'it-IT'});
     t.after(() => {app.dispose(); window.close();});
-    const builder = new GramlotBuilder(null, {collections:[inputs]});
+    const builder = new GramlotBuilder(null, {collections:[inputs,systools]});
     author(builder.root, app.data);
     app.src.startSource(builder.toTytx());
     await settle();
@@ -119,6 +120,32 @@ for (const mode of ['values', 'attributes']) {
         assert.equal(value('title'), 'External');
     });
 }
+
+test('attribute editor keeps an inferred numeric field when its value is cleared', async t => {
+    const {host,data} = await fixture(t,(root,data) => {
+        data.setItem('props','Payload',{count:5,quantity:3});
+        data.setItem('ordinary','Payload',{count:5});
+        root.multiValueEditor({id:'editor',storepath:'props',rowMode:'attributes'});
+        root.numberTextBox({id:'ordinary',value:'^ordinary?count',dtype:'L'});
+    });
+    const target = data.getNode('props');
+    const editor = host('editor');
+    edit(field(editor,'count'),'');
+    await settle();
+    assert.equal(target.hasAttr('count'),true);
+    assert.equal(target.getAttr('count'),null);
+    assert.equal(field(editor,'count').localName,'gramlot-number-text-box');
+    assert.equal(row(editor,'count').querySelector('.multi-value-badge').textContent,'L');
+
+    edit(field(editor,'quantity'),'7');
+    assert.deepEqual(target.getAttr(),{count:null,quantity:7});
+    assert.equal(target.staticValue,'Payload');
+    edit(field(editor,'count'),'9');
+    assert.equal(target.getAttr('count'),9);
+
+    edit(host('ordinary'),'');
+    assert.equal(data.getNode('ordinary').hasAttr('count'),false);
+});
 
 test('first name in an absent store creates one property and keeps a blank name row', async t => {
     const {host,data} = await fixture(t, root => {

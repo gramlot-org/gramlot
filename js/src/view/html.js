@@ -199,7 +199,10 @@ export class HtmlElement {
         const pointer = node.getAttr(name);
         if (node.pointerType(pointer) === '^' && !pointerTransform(pointer)
             && !Object.is(node.getRelativeData(pointer.slice(1)), value)) {
-            node.setRelativeData(pointer.slice(1), value, {attributes});
+            node.setRelativeData(pointer.slice(1), value, {
+                attributes,
+                removeNullAttributes: name === 'value' ? node._internal.removeNullAttributes : undefined,
+            });
         }
     }
 

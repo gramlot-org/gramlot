@@ -27,7 +27,7 @@ draft while the catalog is open. Structured bindings are edited as Data pointers
 Widgets that need a host or parent can show a declaration until a suitable example is provided.
 
 Each public Gramlot widget has an **Examples** tab between **Reference** and **Test**. Opening it mounts the selected recipe. Open **JavaScript** to see its source. For a service-backed widget such as Terminal, the page must provide the named service to complete the interaction.
-For `inputs.multiValueEditor`, change the button attributes or edit the shared counter.
+For `systools.multiValueEditor`, change the button attributes or edit the shared counter.
 Each recipe edits its own local Data. Component descriptors supply the ordered
 `examples` list. Each entry has a `title` and a `build(pane)` method that declares
 the live Source using relative bindings and field defaults.
@@ -41,7 +41,7 @@ Choose **Light** or **Dark** in the toolbar to change the whole grid. Open **Opt
 to adjust icon size (16–48 px), opacity, glyph color, background, border and hover colors.
 Expand **Icon** or **Icon hover** for color, size and opacity. Expand **Icon box** or **Icon box hover** for fill, border, stroke color and radius in pixels. Point to a sample or turn on **Hover** to hold the preview. Compare Phosphor Regular and Fill side by side for each standard Gramlot name. Page-registered images have an Original column.
 """,
-    "inputs": """
+    "systools": """
 ## Edit several properties together
 
 Use `multiValueEditor` when you know the Data address but the property list can
@@ -73,6 +73,15 @@ Press **×** to remove a property.
 For a flat Bag, omit `rowMode` and use the Bag address as
 `storepath`. The editor then changes the values of its children.
 
+## Edit CSS variables
+
+Use `root.cssVariableEditor()` for all variables in the current document. Supply
+a list of CSS names, or bind `variables="^.names"`, to show a subset. An empty
+list yields no rows. Search the hierarchy and double-click a value or press F2.
+The manifest supplies the editor for each type. Edits preview in this document
+until you reload it.
+""",
+    "inputs": """
 ## Choose the value contract before the appearance
 
 Use `textbox` for a single string, `textBoxArea` for multiline plain text and
@@ -639,7 +648,9 @@ In the composer, Enter sends the message and Shift+Enter inserts a new line. `ch
 
 ChatPane uses `dataBinder`, which requires a PageStore WebSocket. Enable the host capability explicitly: for example, Uvicorn `create_application(pages, websocket=True)`. The default HTTP-only application cannot run this composition.
 
-A Python PageStore subclassing `ChatPageStore` supplies processing. Its default `process_message(self, text)` echoes text; override it for application behavior. Return a string or Gramlot SourceBag, not HTML or a plain Data Bag. Build a SourceBag with `self.source_builder()`: in a PageStore opened by GramlotServer it returns a new builder with the collections of the page already loaded, as for `@source` methods, so the store imports no collection. During processing, `request_attachments` exposes the active request's attachments, `request_model` the selected model, and `feedback(text)` updates transient status. The status row shows `chats.<chat_id>.feedback` whenever it is not empty, also after the request completes. An application that answers later, for example from a thread, writes `chats.<chat_id>.feedback` in the PageStore Data and clears it when the answer is complete. Applications own provider integration, credentials, authorization and persistence. There are no provider or temperature widget parameters, and selecting the collection does not supply an AI service.
+A Python PageStore subclassing `ChatPageStore` supplies processing. Its default `async def process_message(self, text)` echoes text; override it for application behavior. The method must be async. Return a string or Gramlot SourceBag, not HTML or a plain Data Bag, or return None after writing the reply.
+
+When the request arrives, the store shows the user message and an empty assistant message at once. `self.reply_node` (JavaScript `this.replyNode`) is the node of that assistant message. To show a reply in parts while the model writes it, write the node through `run_sync`, the store's way to change Data from async code: `await self.run_sync(self.reply_node.set_value, reply)`. JavaScript writes the same line with `await this.runSync(() => this.replyNode.setValue(reply))`. `process_message` runs outside the store lock, so other operations of the page continue while the model writes. The requests of all the chats of a page run one at a time, in arrival order. When a request fails, the assistant message keeps the parts already written and the composer keeps the draft. Closing the page cancels the running request. Build a SourceBag with `self.source_builder()`: in a PageStore opened by GramlotServer it returns a new builder with the collections of the page already loaded, as for `@source` methods, so the store imports no collection. During processing, `request_attachments` exposes the active request's attachments, `request_model` the selected model, and `await self.feedback(text)` updates transient status. The status row shows `chats.<chat_id>.feedback` whenever it is not empty, also after the request completes. An application that answers later, for example from a thread, writes `chats.<chat_id>.feedback` in the PageStore Data and clears it when the answer is complete. Applications own provider integration, credentials, authorization and persistence. There are no provider or temperature widget parameters, and selecting the collection does not supply an AI service.
 
 Use the complete [ChatPane, Logic and PageStore example](465-widget-examples.md#gc-465-setup-chat) when assembling the page. It needs the chat and layout collections and the normal supporting controls. A file-only export cannot execute this Python PageStore; a viewport appearing successfully does not establish that sending has a working backend.
 """,

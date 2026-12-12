@@ -41,6 +41,30 @@ test('localized number drafts, invalid input, null, limits and exact Decimal', t
     f.host('exact').control.blur();assert.equal(f.host('exact').control.value,'9007199254740993,75');
 });
 
+test('number entry accepts the locale grouping separator only between complete digit groups', t=>{
+    const f=fixture(t,(r,a)=>{
+        a.data.setItem('it',1);a.data.setItem('us',1);a.data.setItem('fr',1);a.data.setItem('in',1);
+        r.numberTextBox({id:'it',value:'^it'});
+        r.numberTextBox({id:'us',value:'^us',locale:'en-US'});
+        r.numberTextBox({id:'fr',value:'^fr',locale:'fr-FR'});
+        r.numberTextBox({id:'in',value:'^in',locale:'en-IN'});
+    });
+    for(const [text,expected] of [['5.000',5000],['-1.234.567,5',-1234567.5],['1234567,5',1234567.5],['5.000e2',500000]]) {
+        f.type('it',text);assert.equal(f.app.data.getItem('it'),expected,text);
+    }
+    for(const text of ['1.5','12.34','5.0000','.500','1,234.5','5.000,1.2']) {
+        f.type('it',text);assert.equal(f.app.data.getItem('it'),500000,text);
+        assert.equal(f.host('it').control.getAttribute('aria-invalid'),'true',text);
+    }
+    f.type('us','5,000.25');assert.equal(f.app.data.getItem('us'),5000.25);
+    f.type('us','5.000');assert.equal(f.app.data.getItem('us'),5);
+    f.type('fr','5 000,5');assert.equal(f.app.data.getItem('fr'),5000.5);
+    f.type('fr','5 000');assert.equal(f.app.data.getItem('fr'),5000);
+    f.type('in','12,34,567');assert.equal(f.app.data.getItem('in'),1234567);
+    f.type('in','1,234,567');assert.equal(f.app.data.getItem('in'),1234567);
+    assert.equal(f.host('in').control.getAttribute('aria-invalid'),'true');
+});
+
 test('typed drafts preserve focus across label changes and respect live/IME/disposal', t=>{
     const f=fixture(t,(r,a)=>{
         a.data.setItem('n',12);a.data.setItem('position','TL');a.data.setItem('live',false);
@@ -66,6 +90,18 @@ test('date editor accepts locale and natural language, keeps civil dates and rej
     f.type('d','18/10/2026');assert.equal(f.app.data.getItem('d').toISOString(),'2026-10-18T00:00:00.000Z');
     f.host('d').control.blur();assert.match(f.host('d').control.value,/18 ottobre/);
     f.type('d','');assert.equal(f.app.data.getItem('d'),null);
+});
+
+test('date editor shows the locale short date with a four-digit year, as legacy (#107)', t=>{
+    const f=fixture(t,(r,a)=>{a.data.setItem('d',new Date('2025-06-01T00:00:00Z'));a.data.setItem('us',new Date('2025-06-01T00:00:00Z'));
+        r.dateTextBox({id:'d',value:'^d',lbl:'Date'});r.dateTextBox({id:'us',value:'^us',locale:'en-US'});
+        r.dateTextBox({id:'pattern',value:'^d',format:'EEE dd/MM/yyyy'});});
+    assert.equal(f.host('d').control.value,'01/06/2025');
+    assert.equal(f.host('us').control.value,'6/1/2025');
+    assert.equal(f.host('pattern').control.value,'dom 01/06/2025');
+    f.host('d').control.focus();assert.equal(f.host('d').control.value,'01/06/2025');
+    f.type('d','15/07/2025');assert.equal(f.app.data.getItem('d').toISOString(),'2025-07-15T00:00:00.000Z');
+    f.host('d').control.blur();assert.equal(f.host('d').control.value,'15/07/2025');
 });
 
 test('date editor defaults to local today at each edit, independently of its value', t=>{

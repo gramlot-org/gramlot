@@ -103,6 +103,27 @@ export class Page extends BasePage {
 Page.registerEndpoint('with_vat');
 ```
 
+A page can define the rule for its server-built content and calls in one place:
+
+```python
+class WarehousePage(Page):
+    def pageAuthTags(self):
+        return "WAREHOUSE"
+
+    @endpoint
+    def stock(self):
+        return 12
+
+    @endpoint(auth="RETTIFICA")
+    def adjustment_reasons(self):
+        return ["Inventory count"]
+```
+
+Here `main`, `stock` and a bare `@source` require `WAREHOUSE`. An identity with only
+`RETTIFICA` can call `adjustment_reasons` directly even if opening `main` was refused.
+The server checks each call separately. JavaScript pages use the same instance method
+`pageAuthTags()`. Its base result is `None` in Python and `null` in JavaScript.
+
 - `@endpoint(auth="rule")` and `Page.registerEndpoint(name, {auth: 'rule'})`
   protect the endpoint with a rule over tags (`|`, `&`, `!`). A server without the
   `auth` capability knows no identity: every call of a protected endpoint answers

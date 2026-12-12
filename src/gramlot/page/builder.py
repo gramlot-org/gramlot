@@ -11,7 +11,7 @@ from genro_tytx import to_tytx
 from ..renderer import GramlotHtmlRenderer
 from ..object_extract import object_extract
 from ..webcomponent import webcomponent_code
-from ._grammar_load import load_grammar
+from ._grammar_load import compose_grammar, load_grammar
 from genro_builders.builder.pointers import pointer_transform
 
 # Loading the Gramlot Source classes adds GramlotBuilderBag to the TYTX subtype
@@ -253,6 +253,8 @@ class GramlotBuilder(HtmlBuilder):
     _meta_attrs = HtmlBuilder._meta_attrs | SYMBOLIC_ATTRIBUTES | FRAME_DATA_ATTRIBUTES
     # Builder applies it on the inherited HtmlBuilder grammar; its data-elements replace Builder's.
     _grammar_documents = ("../collections/binding.json", "../collections/webcomponent.json", "../collections/buttons.json")
+    # The composed collection of the class grammar; a prepared builder class of GramlotServer sets it (JS ``_classCollection``).
+    _class_collection = None
 
     def __init__(self, name=None, *, collections=(), auth=None, name_syntax=NAME_SYNTAX, page=None):
         if not isinstance(name_syntax, NameSyntax):
@@ -260,11 +262,18 @@ class GramlotBuilder(HtmlBuilder):
         super().__init__(name)
         self._binding_runtime = None
         self._collection = None
+        self._base_schema = None
         self._auth = auth
         self._page = page
         self._name_syntax = name_syntax
         for collection in collections:
             self.load_collection(collection)
+
+    @classmethod
+    def define_grammar(cls, document):
+        """Compose a portable grammar collection over the grammar of this class (JS ``defineGrammar``)."""
+        cls._class_schema, cls._schema_tag_names, cls._class_collection = compose_grammar(
+            cls, cls._class_collection, document)
 
     def load_grammar(self, document):
         """Load a portable grammar collection on this instance, over the class grammar."""
@@ -599,7 +608,7 @@ class GramlotBuilder(HtmlBuilder):
 
     def _validate_children_tags(self, node_tag, sub_tags_compiled, children_tags):
         """The plain HTML declarations occupy their native slots in content models."""
-        native = {"html_button": "button", "html_dialog": "dialog", "html_iframe": "iframe"}
+        native = {"html_button": "button", "html_colgroup": "colgroup", "html_dialog": "dialog", "html_iframe": "iframe"}
         try:
             return super()._validate_children_tags(node_tag, sub_tags_compiled,
                                                   [native.get(tag, tag) for tag in children_tags])

@@ -21,6 +21,26 @@ const mediaType = headers => (headers.get('content-type') ?? '').split(';')[0].t
 
 const sleep = seconds => new Promise(done => setTimeout(done, seconds * 1000));
 
+const RESOLVER_TOKEN = /::RSLV:([A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+)/g;
+
+/** The labels and values of the first-level rows of the Bag value of a response envelope, read as JSON:
+ * a reader without the key of the page cannot decode its signed resolvers. */
+function valueLabels(text) {
+    try {
+        const value = JSON.parse(text.replace(/::JS$/, '')).value;
+        const rows = JSON.parse(value.replace(/::X$/, '').replace(/::JS$/, '')).rows;
+        return Object.fromEntries(rows.filter(row => Array.isArray(row[0]) && row[0].length === 0)
+            .map(row => [row[1], row[3]]));
+    } catch {
+        return {};
+    }
+}
+
+/** The token with its first character changed. */
+function changed(token) {
+    return (token[0] === 'A' ? 'B' : 'A') + token.slice(1);
+}
+
 /** Run the checks of GC-230 §150 against the adapter at baseUrl (mount prefix included) with
  * the page pagePath; throw an AssertionError naming the rule of the first failure. pageTtl is the
  * `pageTtl` in seconds of the server of the adapter, short for the check to be fast; with it the check
@@ -249,6 +269,18 @@ export async function checkProtocol(baseUrl, pagePath, {pageTtl = null} = {}) {
         'check_endpoint_raise');
     expect('GC-230-025', typeof error.name === 'string' && error.name !== '' && error.message === 'check',
         `check_endpoint_raise answers the error ${JSON.stringify(error)}, not the exception name and the message 'check'`);
+
+    // A server resolver in an answer travels signed for the page and runs with the resolver request.
+    response = await call(envelope('data', 'check_resolver'));
+    const tokens = [...response.body.matchAll(RESOLVER_TOKEN)].map(match => match[1]);
+    expect('GC-230-015', response.status === 200 && tokens.length === 1,
+        `check_resolver answers ${response.status} ${response.body.slice(0, 200)}, not a Bag with one signed resolver token`);
+    response = await call(envelope('resolver', 'load', {payload: '::RSLV:' + tokens[0]}));
+    expect('GC-230-015', response.status === 200 && valueLabels(response.body).depth === 1
+        && [...response.body.matchAll(RESOLVER_TOKEN)].length === 1,
+        `resolver load answers ${response.status} ${response.body.slice(0, 200)}, not the level of depth 1 with one signed resolver token`);
+    await outcome('GC-230-015', envelope('resolver', 'load', {payload: '::RSLV:' + changed(tokens[0])}),
+        'not_authorized', 'resolver load of a changed token');
 
     const close = config.closeUrl;
     response = await request('POST', close, {body: JSON.stringify({pageId})});

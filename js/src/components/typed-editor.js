@@ -2,6 +2,7 @@
 import {parseDateExpression} from '@genrojs/toolbox';
 import {CalendarView, checkCivilDate} from './date-calendar.js';
 import {SVG_NS} from '../renderer/attributes.js';
+import {fullYearDatePattern} from '../format.js';
 import {NativeControl} from './bases.js';
 import {positionPopup} from './popup.js';
 
@@ -9,11 +10,29 @@ const same = (a, b, isDecimal) => a instanceof Date && b instanceof Date ? a.get
     : isDecimal(a) && isDecimal(b) ? a.eq(b) : Object.is(a, b);
 const finiteDecimal = v => !['NaN', 'Infinity', '-Infinity'].includes(v.toString());
 const pad = v => String(v).padStart(2, '0');
+const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function numberSymbols(locale) {
     const parts = new Intl.NumberFormat(locale).formatToParts(-12345.6);
+    // The group sizes of the locale: the last integer group and the group before it (2 in en-IN).
+    const groups = new Intl.NumberFormat(locale).formatToParts(123456789).filter(p => p.type === 'integer');
     return {decimal: parts.find(p => p.type === 'decimal').value,
         group: parts.find(p => p.type === 'group')?.value,
-        minus: parts.find(p => p.type === 'minusSign').value};
+        minus: parts.find(p => p.type === 'minusSign').value,
+        primary: groups.at(-1).value.length, secondary: groups.at(-2)?.value.length};
+}
+
+/**
+ * The integer part of a draft without its grouping separators, as legacy (Dojo) parse:
+ * an integer part is plain digits, or digit groups of the locale sizes between separators.
+ * A space separator of the locale (fr-FR) also accepts a typed space.
+ */
+function ungroupedInteger(integer, {group, primary, secondary}) {
+    if (!group) return integer;
+    const separator = /^\s$/.test(group) ? '\\s' : escapeRegExp(group);
+    if (!new RegExp(separator).test(integer)) return integer;
+    const grouped = new RegExp(`^[+-]?[1-9]\\d{0,${secondary - 1}}(?:${separator}\\d{${secondary}})*${separator}\\d{${primary}}$`);
+    if (!grouped.test(integer)) throw new Error('Enter the grouping separators between complete digit groups.');
+    return integer.replace(new RegExp(separator, 'g'), '');
 }
 
 export function TypedEditor(HTMLElement) {
@@ -132,9 +151,12 @@ export const numberEditor = Base => class extends Base {
     context() { return {...super.context(), pattern: this.parameters.format ?? '0.####################'}; }
     editText(value, context) { return String(value).replace('.', numberSymbols(context.locale).decimal); }
     parse(text, context) {
-        const {decimal, group, minus} = numberSymbols(context.locale);
+        const symbols = numberSymbols(context.locale);
+        const {decimal, minus} = symbols;
         let draft = text.trim().replaceAll(minus, '-');
-        if (group && draft.includes(group)) throw new Error('Enter the number without grouping separators.');
+        const point = draft.indexOf(decimal);
+        const integerEnd = point === -1 ? draft.search(/[eE]|$/) : point;
+        draft = ungroupedInteger(draft.slice(0, integerEnd), symbols) + draft.slice(integerEnd);
         draft = draft.replace(decimal, '.');
         if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(draft)) throw new Error('Enter a complete number.');
         const exact = context.dtype === 'N' || this.pageContext.isDecimal(this.readControlValue());
@@ -235,10 +257,14 @@ export const dateEditor = Base => class extends Base {
         if (this.#opened) this.calendarView.configure({value,locale:this.context().locale,workdate:this.parameters.workdate});
     }
     releaseControl() { this.closeCalendar(); super.releaseControl(); }
-    context() { return {...super.context(), dtype: 'D', pattern: this.parameters.format ?? 'short'}; }
+    // Without format, the locale short date with a four-digit year, as legacy dijit (fullYear).
+    context() {
+        const context = super.context();
+        return {...context, dtype: 'D', pattern: this.parameters.format ?? fullYearDatePattern(context.locale)};
+    }
     static validationValueCheck() { return checkCivilDate; }
     checkValue(value) { checkCivilDate(value); }
-    editText(value, context) { return this.pageContext.format(value, {...context, pattern: 'short'}); }
+    editText(value, context) { return this.pageContext.format(value, {...context, pattern: fullYearDatePattern(context.locale)}); }
     dateExpression(text, context) {
         const now = new Date();
         const workdate = this.parameters.workdate ?? `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;

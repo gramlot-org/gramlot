@@ -5,9 +5,14 @@ export class PageStore {
     readonly builder: GramlotBuilder;
     readonly data: Bag;
     readonly closed: boolean;
+    /** Trusted host identity of the WebSocket that serves this store, or null. */
+    readonly requestIdentity: unknown;
+    /** The application that serves the page, as `Page.application`, or null. */
+    readonly application: {storage: unknown} | null;
     main(root: GramlotBuilder['root']): void;
     start(): void;
     close(): void;
+    runSync<T>(fn: (...args: any[]) => T, ...args: unknown[]): Promise<Awaited<T>>;
     sourceBuilder(): GramlotBuilder;
     sharedStore<T extends PageStore>(key: string[], factory: () => T): T;
     bindPath(path: string, target: PageStore, targetPath: string, options: {authorize: () => boolean; writable?: boolean}): string | Promise<string>;

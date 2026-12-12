@@ -8,6 +8,7 @@ from genro_tytx import from_tytx, to_tytx
 from gramlot import GramlotBuilder
 from gramlot.collections.grouplets import mygramlot
 from gramlot.server import GramlotFileServer
+from gramlot.collection import grammar_document
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,7 +22,7 @@ class GroupletTests(unittest.IsolatedAsyncioTestCase):
     def test_prepared_metadata_is_identical_and_optional(self):
         content = mygramlot.verify()
         expected = json.loads((ROOT / 'src/gramlot/collections/grouplets.json').read_text())
-        self.assertEqual(json.loads(content[mygramlot.grammar]), expected)
+        self.assertEqual(grammar_document(content[mygramlot.grammar]), expected)
         self.assertEqual(mygramlot.dependencies, ())
         self.assertEqual(set(expected['elements']), {'grouplet', 'groupletCard'})
         with self.assertRaises(AttributeError):
@@ -33,7 +34,7 @@ class GroupletTests(unittest.IsolatedAsyncioTestCase):
             builder.root.grouplet(remote=42)
 
     def test_card_authoring_uses_the_shared_boolean_and_pointer_contract(self):
-        builder = GramlotBuilder(collections=[json.loads(mygramlot.verify()[mygramlot.grammar])])
+        builder = GramlotBuilder(collections=[grammar_document(mygramlot.verify()[mygramlot.grammar])])
         card = builder.root.groupletCard(title='^.name', datapath='customer',
             collapsible=True, collapsed='^.ui.closed', checkbox='^.ui.checked',
             checkboxLabel='Reviewed', doc='^.guide', chromeSide='left', delitem='^.canClear', remote='details', remote_revision='^revision')
@@ -95,6 +96,6 @@ class GroupletTests(unittest.IsolatedAsyncioTestCase):
 @pytest.mark.xfail(strict=True, reason='genro-builders Python drops Regex validation inside a union; see PORT-0025 card receipt')
 def test_python_builder_rejects_legacy_card_state_strings(name):
     """Keep the upstream authoring-validation gap visible; browser rejection is tested in JS."""
-    builder = GramlotBuilder(collections=[json.loads(mygramlot.verify()[mygramlot.grammar])])
+    builder = GramlotBuilder(collections=[grammar_document(mygramlot.verify()[mygramlot.grammar])])
     with pytest.raises((TypeError, ValueError)):
         builder.root.groupletCard(**{name: 'closed'})

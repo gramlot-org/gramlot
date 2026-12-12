@@ -1,5 +1,4 @@
 """Python-authored fixture for the shared ChartPane composition."""
-import json
 from datetime import date, datetime, timezone
 from genro_bag import Bag
 from gramlot import GramlotBuilder, ChartPane
@@ -8,7 +7,8 @@ from gramlot.collections.grid import mygramlot as grid
 from gramlot.collections.inputs import mygramlot as inputs
 
 from gramlot.collections.charts import mygramlot as charts
-collections = [json.loads(item.verify()[item.grammar]) for item in (layout, grid, inputs, charts)]
+from gramlot.collection import grammar_document
+collections = [grammar_document(item.verify()[item.grammar]) for item in (layout, grid, inputs, charts)]
 builder = GramlotBuilder(collections=collections)
 root = builder.root.main(max_width='1100px', margin='24px auto', padding='16px')
 root.h1('Sales: grid and chart')

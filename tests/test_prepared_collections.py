@@ -12,6 +12,7 @@ from gramlot.collection import (
     _fingerprint,
     _wrapper,
     collection_graph,
+    grammar_document,
     page_collections,
 )
 
@@ -21,14 +22,9 @@ def artifact(tmp_path, monkeypatch):
     (package / "assets").mkdir(parents=True)
     (package / "__init__.py").write_text("")
     content = {
-        "grammar.json": json.dumps(
-            {
-                "document_format": {"name": "builder_grammar", "version": "1.1"},
-                "grammar": {},
-                "abstracts": {},
-                "elements": {},
-            }
-        ).encode(),
+        "grammar.jsonl": json.dumps(
+            {"document_format": {"name": "builder_grammar", "version": "1.1"}, "grammar": {}}
+        ).encode() + b"\n",
         "commands.json": b'{"document_format":{"name":"gramlot_commands","version":"1.0"},"groups":{}}',
         "assets/collection.js": b"export default {};\n",
         "assets/style.css": b".sample {color:red}",
@@ -36,7 +32,7 @@ def artifact(tmp_path, monkeypatch):
     }
     metadata = {
         "name": "example",
-        "grammar": "grammar.json",
+        "grammar": "grammar.jsonl",
         "commands": "commands.json",
         "module": "assets/index.js",
         "css": ["assets/style.css"],
@@ -109,66 +105,127 @@ def test_dependency_first_identity_and_cumulative_inheritance(tmp_path, monkeypa
         collection_graph([derived])
 
 
-def test_server_reuses_compilation_but_isolates_builder_state(monkeypatch):
-    from gramlot import GramlotBuilder
-    from gramlot.collections.inputs import mygramlot
-    from gramlot.server import GramlotServer
-    from unittest.mock import patch
-
-    server = GramlotServer()
-    original = GramlotBuilder.load_collection
-    loads = []
-    def load(builder, document):
-        loads.append(document)
-        return original(builder, document)
-    monkeypatch.setattr(GramlotBuilder, 'load_collection', load)
-    left, right = GramlotBuilder(), GramlotBuilder()
-    server._load_collections(left, (mygramlot,))
-    left.root.textbox(value='^left')
-    left._schema.get_node('textbox').set_attr({'test_marker': True})
-    with patch.object(GramlotCollection, 'verify', side_effect=AssertionError('already verified')):
-        server._load_collections(right, (mygramlot,))
-    assert len(loads) == 1
-    assert right._schema.get_node('textbox').attr.get('test_marker') is None
-    right.root.textbox(value='^right')
-    assert 'left' not in right.to_tytx()
-    assert 'right' not in left.to_tytx()
-    assert left._collection is not right._collection
-    assert left._schema is not right._schema
-    assert GramlotBuilder()._schema is not right._schema
-
-
-def test_prepared_grammar_keeps_initial_overrides_and_builder_classes_separate():
-    from gramlot import GramlotBuilder
-    from gramlot.collections.inputs import mygramlot
-    from gramlot.server import GramlotServer
+def controls_server(monkeypatch):
+    """A GramlotServer whose collection ``inputs`` serves the grammar of the controls fixture; it counts the loads."""
     from pathlib import Path
+    from gramlot.collections.inputs import mygramlot
+    from gramlot.server import GramlotServer
+    from genro_builders.builder._grammar_load import _declarations
+    from gramlot.server import gramlot_server
+    from gramlot import GramlotBuilder
     controls = json.loads((Path(__file__).parent / 'fixtures/collections/controls.json').read_text())
+    # The fixture predates the data elements of GramlotBuilder; a collection declares only its own names.
+    controls['elements'] = {name: value for name, value in controls['elements'].items()
+                            if name not in GramlotBuilder._class_schema}
     server = GramlotServer()
-    first = GramlotBuilder(collections=[controls])
-    server._load_collections(first, (mygramlot,))
-    first.root.statusText('OK', required_label='Status')
-    second = GramlotBuilder()
-    server._load_collections(second, (mygramlot,))
+    loads = []
+    original = gramlot_server._grammar_lines
+    def grammar_lines(path):
+        loads.append(path)
+        if path != mygramlot.resource(mygramlot.grammar):
+            yield from original(path)
+            return
+        yield _declarations(controls)
+    monkeypatch.setattr(gramlot_server, '_grammar_lines', grammar_lines)
+    return server, (mygramlot,), loads
+
+
+def schema_text(schema):
+    """The declarations of a schema as text, without the cache that ``_get_schema_info`` fills."""
+    return repr([(node.label, sorted((k, repr(v)) for k, v in node.attr.items() if k != '_cached_info'))
+                 for bag in (schema, schema['_abstracts']) for node in bag])
+
+
+def test_server_shares_the_prepared_schema_but_isolates_builder_state(monkeypatch):
+    from gramlot import GramlotBuilder
+    server, collections, loads = controls_server(monkeypatch)
+    schema, _ = server._page_schema(GramlotBuilder, collections)
+    left = server._page_builder(GramlotBuilder, collections, auth=lambda rule: None)
+    right = server._page_builder(GramlotBuilder, collections, auth=lambda rule: 'not_authorized')
+    assert len(loads) == 1
+    assert left._schema is right._schema is schema
+    left.root.statusText('left', required_label='Status')
+    left.data['secret'] = 'left'
+    right.root.statusText('right', required_label='Status')
+    assert 'right' not in left.to_tytx() and 'left' not in right.to_tytx()
+    assert right.data['secret'] is None
+    assert left._auth is not right._auth
+    assert GramlotBuilder()._schema is not schema
+
+
+def test_a_request_that_changes_its_grammar_does_not_change_another_request(monkeypatch):
+    from pathlib import Path
+    from gramlot import GramlotBuilder
+    server, collections, _ = controls_server(monkeypatch)
+    schema, _ = server._page_schema(GramlotBuilder, collections)
+    before = schema_text(schema)
+    extra = json.loads((Path(__file__).parent / 'fixtures/collections/controls.json').read_text())
+    extra['elements'] = {'localStatus': extra['elements']['statusText']}
+    changed = server._page_builder(GramlotBuilder, collections)
+    changed.load_collection(extra)
+    changed.root.localStatus('own', required_label='Status')
+    changed.root.statusText('kept', required_label='Status')
+    assert changed._schema is not schema
+    other = server._page_builder(GramlotBuilder, collections)
     with pytest.raises(AttributeError):
-        second.root.statusText('unavailable')
+        other.root.localStatus('unavailable')
+    assert schema_text(schema) == before
+
+
+def test_prepared_schema_keeps_only_what_the_builder_reads(monkeypatch):
+    from gramlot import GramlotBuilder
+    from gramlot.collections.inputs import mygramlot
+    from gramlot.server import GramlotServer
+    schema, _ = GramlotServer()._page_schema(GramlotBuilder, (mygramlot,))
+    node = schema.get_node('textbox')
+    assert not {'attributes', 'documentation'} & set(node.attr)
+    assert 'examples' not in node.attr['_meta']['gramlot_component']
+    assert node.attr['call_args_validations']
+    server, collections, _ = controls_server(monkeypatch)
+    builder = server._page_builder(GramlotBuilder, collections)
+    with pytest.raises(ValueError, match="missing required attributes"):
+        builder.root.statusText('without required_label')
+
+
+def test_page_schemas_are_separate_per_builder_class_and_collections(monkeypatch):
+    from gramlot import GramlotBuilder
+    from gramlot.collections.layout import mygramlot as layout
+    server, collections, loads = controls_server(monkeypatch)
     class SpecializedBuilder(GramlotBuilder):
         pass
-    third = SpecializedBuilder()
-    server._load_collections(third, (mygramlot,))
-    assert len(server._prepared_grammars) == 3
+    base = server._page_schema(GramlotBuilder, collections)
+    assert server._page_schema(GramlotBuilder, collections) is base
+    assert server._page_schema(SpecializedBuilder, collections) is not base
+    assert server._page_schema(GramlotBuilder, (*collections, layout)) is not base
+    assert server._page_builder(GramlotBuilder, ())._schema is GramlotBuilder._class_schema
+    assert len(server._page_schemas) == 3
+    assert len(loads) == 2
 
 
-def test_new_server_reverifies_changed_artifact(tmp_path, monkeypatch):
+def test_a_collection_replaces_a_class_element_only_when_its_html_element_stays_reachable(monkeypatch):
+    from gramlot import GramlotBuilder
+    from gramlot.collections.grid import mygramlot as grid
+    from gramlot.collections.layout import mygramlot as layout
+    from gramlot.server import GramlotServer
+    server = GramlotServer()
+    schema, _ = server._page_schema(GramlotBuilder, (layout, grid))
+    assert schema.get_node('dialog').attr is not GramlotBuilder._class_schema.get_node('dialog').attr
+    assert schema.get_node('html_dialog') is not None and schema.get_node('html_colgroup') is not None
+    span = server._collection_schema(grid)
+    span.set_item('span', None, **{k: v for k, v in span.get_node('colgroup').attr.items() if k != '_cached_info'})
+    with pytest.raises(ValueError, match="'span' is already declared by GramlotBuilder"):
+        GramlotServer._page_schema(server, GramlotBuilder, (grid,))
+
+
+def test_server_loads_a_collection_grammar_once_without_a_fingerprint_check(tmp_path, monkeypatch):
+    """Amendment 11.160: the server does not recompute the fingerprint; the browser checks the buildId."""
     from gramlot.server import GramlotServer
     descriptor, package = artifact(tmp_path, monkeypatch)
     server = GramlotServer()
-    document = server._collection_document(descriptor)
-    path = tmp_path / 'prepared_example/assets/collection.js'
-    path.write_text('tampered')
-    assert server._collection_document(descriptor) == document
-    with pytest.raises(ValueError, match='fingerprint mismatch'):
-        GramlotServer()._collection_document(descriptor)
+    schema = server._collection_schema(descriptor)
+    (package / 'assets/collection.js').write_text('tampered')
+    assert server._collection_schema(descriptor) is schema
+    assert GramlotServer()._collection_schema(descriptor) is not schema
 
 
 def test_environment_page_has_all_included_collections_without_changing_module_class():
@@ -190,8 +247,7 @@ def test_environment_page_has_all_included_collections_without_changing_module_c
     assert page_collections(prepared) == left.collections
     assert page_collections(right._environment_page(Example)) == right.collections
     assert not page_collections(Example)
-    builder = prepared.source_builder('main')
-    left._load_collections(builder, left.page_collections(prepared))
+    builder = left._page_builder(prepared.source_builder, left.page_collections(prepared), 'main')
     prepared().main(builder.root)
     assert 'gramlot-textbox' in builder.to_tytx()
 
@@ -202,10 +258,50 @@ def test_selection_trial_is_a_verified_installable_core_collection():
     from gramlot.server import GramlotServer
 
     files = mygramlot.verify()
-    grammar = json.loads(files['grammar.json'])
+    grammar = grammar_document(files['grammar.jsonl'])
     assert {'selectionTrial', 'windowSelection'} <= grammar['elements'].keys()
-    builder = GramlotBuilder()
-    GramlotServer()._load_collections(builder, (mygramlot,))
+    builder = GramlotServer()._page_builder(GramlotBuilder, (mygramlot,))
     builder.root.selectionTrial(url='/gramlot/selection-trial', method='records',
                                 limit='100', result='^.selection')
     assert 'gramlot-selection-trial' in builder.to_tytx()
+
+
+def test_python_and_js_servers_prepare_the_same_elements():
+    """Both servers prepare the standard collections into the same element names, without the examples."""
+    import subprocess
+    from pathlib import Path
+    from gramlot import GramlotBuilder
+    from gramlot.server import GramlotServer
+    server = GramlotServer()
+    _, tag_names = server._page_schema(GramlotBuilder, server.collections)
+    module = (Path(__file__).parents[1] / 'js/src/server/gramlot-server.js').as_uri()
+    builder_module = (Path(__file__).parents[1] / 'js/src/builder/gramlot-builder.js').as_uri()
+    script = f'''
+        const {{GramlotServer}} = await import({json.dumps(module)});
+        const {{GramlotBuilder}} = await import({json.dumps(builder_module)});
+        const server = new GramlotServer();
+        const Prepared = server.preparedBuilder(GramlotBuilder, server.collections);
+        const schema = Prepared._classSchema;
+        console.log(JSON.stringify({{names: Prepared._tagNames, examples: Object.keys(schema)
+            .filter(name => Object.hasOwn(schema[name]._meta?.gramlot_component ?? {{}}, 'examples'))}}));
+    '''
+    result = json.loads(subprocess.run(['node', '--input-type=module', '-e', script], check=True,
+                                       capture_output=True, text=True).stdout)
+    assert result['names'] == tag_names
+    assert result['examples'] == []
+
+
+def test_page_schema_equals_the_schema_of_a_builder_that_loads_the_collections():
+    """The page schema is the schema of a builder instance that loads the same collections, stripped."""
+    from gramlot import GramlotBuilder
+    from gramlot.server import GramlotServer
+    from gramlot.server.gramlot_server import _strip_prepared_schema
+    server = GramlotServer()
+    schema, tag_names = server._page_schema(GramlotBuilder, server.collections)
+    builder = GramlotBuilder()
+    for collection in server.collections:
+        builder.load_collection(grammar_document(collection.resource(collection.grammar).read_bytes()))
+    _strip_prepared_schema(builder._schema)
+    assert schema_text(schema) == schema_text(builder._schema)
+    assert tag_names == builder._schema_tag_names
+    assert schema.get_node('menu').attr['_meta']['render_tag'] == 'gramlot-menu'
