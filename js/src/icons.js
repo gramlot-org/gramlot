@@ -61,8 +61,7 @@ export class IconRegistry {
     constructor(config = {}, document, sharedSelection = false) {
         this.document = document;
         this.sharedSelection = sharedSelection;
-        this.#reservedBase = document && !document.documentElement.hasAttribute('data-gramlot-theme-root')
-            ? new Set(Object.keys(standardIcons)) : baseNames;
+        this.#reservedBase = baseNames;
         if (!config || typeof config !== 'object' || Array.isArray(config) ||
             Object.keys(config).some(key => !['sets','names','assets'].includes(key))) {
             throw new TypeError('Invalid site icon configuration');
@@ -99,7 +98,7 @@ export class IconRegistry {
     siteNames() { return [...this.#siteNames]; }
     siteConfiguration() { return structuredClone(this.#siteConfiguration); }
     isStandard(name, themeRoot) {
-        return themeRoot == null ? Object.hasOwn(standardIcons, name) : baseNames.has(name) || this.#siteNames.has(name);
+        return baseNames.has(name) || (themeRoot != null && this.#siteNames.has(name));
     }
     #checkName(name) {
         if (typeof name !== 'string' || !namePattern.test(name)) throw new TypeError(`Invalid icon name: ${name}`);

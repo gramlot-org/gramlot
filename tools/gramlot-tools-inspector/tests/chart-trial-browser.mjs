@@ -20,11 +20,9 @@ for(const name of ['grid','layout','inputs','tree','charts']) {
  for(const file of await readdir(folder,{recursive:true}))if(file.endsWith('.js'))assets.set(`/collections/${name}/${file}`,await readFile(`${folder}/${file}`,'utf8'));
 }
 assets.set('/collections/grid/collection.js',await readFile(`${base}/grid.js`,'utf8'));
-const chartIcon=await readFile(`${repo}/assets/icons/chart.svg`,'utf8');
 const css=await readFile(`${repo}/themes/gramlot-base/theme.css`,'utf8');
 const server=createServer((req,res)=>{const path=new URL(req.url,'http://localhost').pathname;
  if(assets.has(path)){res.writeHead(200,{'Content-Type':'text/javascript'});res.end(assets.get(path));}
- else if(path==='/assets/icons/chart.svg'){res.writeHead(200,{'Content-Type':'image/svg+xml'});res.end(chartIcon);}
  else if(path==='/base.css'){res.writeHead(200,{'Content-Type':'text/css'});res.end(css);}
  else {res.writeHead(200,{'Content-Type':'text/html'});res.end(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><script type="importmap">{"imports":{"@gramlot/gramlot":"/core.js","@gramlot/gramlot/components":"/core.js","@gramlot/collections/inputs":"/collections/inputs/index.js","@gramlot/collections/tree":"/collections/tree/index.js"}}</script><link rel="stylesheet" href="/base.css"></head><body><div id="app"></div><script type="module" src="/runtime.js"></script></body></html>`);}});
 const portIndex=process.argv.indexOf('--port');
