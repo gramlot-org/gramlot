@@ -22,6 +22,7 @@ export const GRID_COMMANDS = Object.freeze({
     addrow: {label:'Add row', publish:'addrow', icon:'+', tooltip:'Add a row'},
     duprow: {label:'Duplicate', publish:'duprow', icon:'⧉', tooltip:'Duplicate the selected rows'},
     delrow: {label:'Delete', publish:'delrow', icon:'−', tooltip:'Delete the selected rows'},
+    configurator: {label:'Configure view', publish:'configurator', icon:'⚙', tooltip:'Configure the columns of this view'},
 });
 
 // Commands that change rows: they require at least one editable column.
@@ -51,7 +52,7 @@ export class GridTools {
     /**
      * `host` gives `columns()`, `rows()` (visible, in view order), `reader()` (shown values),
      * `store()` ({bag, mode}), `selected()` (selected rows in view order), `selectionMode()`,
-     * `parameters()` and `document`.
+     * `parameters()`, `configurator()` (the grid's GridConfigurator) and `document`.
      */
     constructor(context, host) {
         this.#context = context;
@@ -66,7 +67,7 @@ export class GridTools {
         const subscriptions = this.runtime.subscriptions;
         const handlers = {export:message => this.exportRows(message.parameters.format), printRows:() => this.printRows(),
             lineNumbers:() => this.toggleLineNumbers(), addrow:message => this.addRow(message.parameters.defaults ?? {}),
-            duprow:() => this.duplicateRows(), delrow:() => this.deleteRows()};
+            duprow:() => this.duplicateRows(), delrow:() => this.deleteRows(), configurator:() => this.#host.configurator().open()};
         for (const [topic, handler] of Object.entries(handlers)) {
             this.#handles.push(subscriptions.subscribe(subscriptions.topicFor(this.source, topic), async message => {
                 try { await handler(message); } catch (error) { this.#context.reportError(error, 'Grid tool'); }

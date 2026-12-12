@@ -657,6 +657,7 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `selectedRowData` | X or None | None | write | — |
 | `rowResize` | B | False | read | — |
 | `selfDragRows` | B | False | read | — |
+| `saveViewMethod` | T or None | None | — | — |
 | `sortedBy` | T | '' | read | — |
 | `filter` | dict or None | None | read | annotation={"kind": "type", "module": "builtins", "name": "dict"} |
 
@@ -2703,6 +2704,13 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `totalize` | keyword_only | B / T | None | [] |
 | `footer_value` | keyword_only | T | None | [] |
 | `footer_format` | keyword_only | T | None | [] |
+| `background` | keyword_only | T | None | [] |
+| `color` | keyword_only | T | None | [] |
+| `font_size` | keyword_only | T | None | [] |
+| `font_style` | keyword_only | T | None | [] |
+| `font_weight` | keyword_only | T | None | [] |
+| `font_variant` | keyword_only | T | None | [] |
+| `font_family` | keyword_only | T | None | [] |
 | `attr` | var_keyword | {"kind":"any"} | **required** | [] |
 
 ### `colgroup`
@@ -2729,3 +2737,16 @@ Additional positional arguments: `False`; additional keyword arguments: `False`.
 | `name` | keyword_only | T | None | [] |
 | `background` | keyword_only | T | None | [] |
 | `color` | keyword_only | T | None | [] |
+| `border` | keyword_only | T | None | [] |
+| `font_size` | keyword_only | T | None | [] |
+| `font_style` | keyword_only | T | None | [] |
+| `font_weight` | keyword_only | T | None | [] |
+| `font_variant` | keyword_only | T | None | [] |
+| `font_family` | keyword_only | T | None | [] |
+| `cells_background` | keyword_only | T | None | [] |
+| `cells_color` | keyword_only | T | None | [] |
+| `cells_font_size` | keyword_only | T | None | [] |
+| `cells_font_style` | keyword_only | T | None | [] |
+| `cells_font_weight` | keyword_only | T | None | [] |
+| `cells_font_variant` | keyword_only | T | None | [] |
+| `cells_font_family` | keyword_only | T | None | [] |

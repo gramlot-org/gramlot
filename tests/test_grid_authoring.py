@@ -81,6 +81,17 @@ def test_legacy_style_names_remain_explicit_in_source():
         group.column("bad", white_space="unknown")
 
 
+def test_cell_and_columnset_styles_keep_the_legacy_names():
+    group = builder().root.grid(storepath="rows", rowMode="attributes").struct().colgroup(
+        "money", border="1px solid", font_weight="bold", cells_background="#eef", cells_font_style="italic")
+    column = group.column("price", background="#fee", color="#600", font_size="12px", font_family="serif",
+                          font_variant="small-caps")
+    assert group.attr["cells_background"] == "#eef" and group.attr["border"] == "1px solid"
+    assert column.attr["font_variant"] == "small-caps"
+    with pytest.raises((TypeError, ValueError)):
+        group.column("bad", cells_background="#eef")
+
+
 def test_local_editors_use_boolean_or_dictionary_options():
     s = builder().root.grid(storepath='rows', rowMode='values').struct()
     assert s.column('name', edit=True).attr['edit'] is True

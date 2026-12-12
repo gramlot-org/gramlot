@@ -21,7 +21,7 @@ Columns are described below, including nested column groups and validation const
 
 `grid` renders a Bag through a virtualized viewport. Choose it for tabular rows requiring declarative columns, ordering, filtering or local cell editing. It does not load database records by itself. Initialize `storepath` with the appropriate Bag and explicitly select `rowMode="values"` for nested row Bags or `rowMode="attributes"` for fields stored on row-node attributes. The representation is required and is not inferred.
 
-Columns come from one inline `struct` or a structure Bag addressed by `structpath`; do not declare both. `struct`, `column` and `colgroup` are Source declarations, not additional browser widgets. A `column` requires its `field`; `name` is its caption and `dtype` describes field type. Widths, alignment and formatting configure presentation. A `colgroup` groups columns beneath a named header and may set group colors. The [structure reference](445-grid.md#gc-445-390) lists the exact permitted names and value formats.
+Columns come from one inline `struct` or a structure Bag addressed by `structpath`; do not declare both. `struct`, `column` and `colgroup` are Source declarations, not additional browser widgets. A `column` requires its `field`; `name` is its caption and `dtype` describes field type. Widths, alignment and formatting configure presentation. A `colgroup` groups columns beneath a named header and may set group colors. Cell style attributes keep the legacy names: a column accepts `background`, `color`, `font_size`, `font_style`, `font_weight`, `font_variant` and `font_family` for its cells; a colgroup accepts the same plus `border` for its header and, with the `cells_` prefix (`cells_background`, `cells_color`, …), for the cells of its member columns. A column's own cell style wins over its columnset's `cells_` style. The [structure reference](445-grid.md#gc-445-390) lists the exact permitted names and value formats.
 
 [Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
 
@@ -98,7 +98,23 @@ Use `searchBox` for the grid's filtering UI. It requires a FrameGrid target reso
 
 - `duprow=True` (`grid:duprow`) appends a copy of each selected row with a new identity; `delrow=True` (`grid:delrow`) removes the selected rows. Both go through the store Bag, so formulas, totals and the editing session react.
 
+- `configurator=True` (`grid:configurator`): opens the view configurator, also listed in the Advanced tools menu when both are enabled. See *View configurator* below.
+
 `addrow`, `duprow`, `delrow` and `gridsemaphore` require at least one editable column; `duprow` and `delrow` also require a selection mode. Otherwise the grid reports an error when it configures. Batch assignment is not available.
+
+### View configurator
+
+`grid:configurator` opens a floating window titled "Configure view · <label>", where the label is the frameGrid's label. It edits the grid structure Bag (`structpath`, or the Bag installed from an inline `struct`) directly: every change applies live to the grid, without an Apply button, and closing and reopening the window keeps its state.
+
+- **Columns** (default view): the column list beside a form of the selected column. Each list row is one struct column with a visibility check, caption, field, type and formula. Dragging a row reorders the columns; sorting the list by a header does not. The form edits caption, type, formula, format, width, columnset, Totalize (only for the numeric and Boolean types L, R, N and B), Edit and Hidden; the field is read-only. The formula is editable on calculated columns only, and the Insert field menu appends a field name to it. Edit style… opens the cell style form.
+- **Columnsets**: the columnset list beside a form with its name, the header style and the member cell style (`cells_*`), each edited in its own form; the code is read-only.
+- **Add** (`+`) adds, on the current view, a calculated column (field, caption, type among Decimal N, Integer L, Text T, Boolean B and Date D, and its formula; it gets `calculated=True`) or a columnset (code and name).
+- **Copy structure** copies the structure Bag as TYTX text to the clipboard.
+- **Save view** appears only when the grid has `saveViewMethod`. It names a page Logic method that receives the grid Source node and `{struct}`, the live structure Bag; the method persists it as it chooses (for example with `struct.toTytx()`). The grid itself stores nothing.
+
+Formulas use the grid formula rules above: no other expression engine is involved. A formula or structure error is shown in the window's status line (the grid's `formulaErrors`, or the structure validation message). Clearing a text field removes its attribute; attributes the window does not show (for example `title`, `align`, `white_space` or `formula_<name>`) are kept. The window requires the `layout` collection.
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
 
 ### Row selection
 
@@ -195,6 +211,7 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `selectedRowData` | X or None | None | write | — |
 | `rowResize` | B | False | read | — |
 | `selfDragRows` | B | False | read | — |
+| `saveViewMethod` | T or None | None | — | — |
 | `sortedBy` | T | '' | read | — |
 | `filter` | dict or None | None | read | annotation={"kind": "type", "module": "builtins", "name": "dict"} |
 
@@ -303,6 +320,13 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `totalize` | keyword_only | B / T | None | [] |
 | `footer_value` | keyword_only | T | None | [] |
 | `footer_format` | keyword_only | T | None | [] |
+| `background` | keyword_only | T | None | [] |
+| `color` | keyword_only | T | None | [] |
+| `font_size` | keyword_only | T | None | [] |
+| `font_style` | keyword_only | T | None | [] |
+| `font_weight` | keyword_only | T | None | [] |
+| `font_variant` | keyword_only | T | None | [] |
+| `font_family` | keyword_only | T | None | [] |
 | `attr` | var_keyword | {"kind":"any"} | **required** | [] |
 
 ### `colgroup`
@@ -329,3 +353,16 @@ Additional positional arguments: `False`; additional keyword arguments: `False`.
 | `name` | keyword_only | T | None | [] |
 | `background` | keyword_only | T | None | [] |
 | `color` | keyword_only | T | None | [] |
+| `border` | keyword_only | T | None | [] |
+| `font_size` | keyword_only | T | None | [] |
+| `font_style` | keyword_only | T | None | [] |
+| `font_weight` | keyword_only | T | None | [] |
+| `font_variant` | keyword_only | T | None | [] |
+| `font_family` | keyword_only | T | None | [] |
+| `cells_background` | keyword_only | T | None | [] |
+| `cells_color` | keyword_only | T | None | [] |
+| `cells_font_size` | keyword_only | T | None | [] |
+| `cells_font_style` | keyword_only | T | None | [] |
+| `cells_font_weight` | keyword_only | T | None | [] |
+| `cells_font_variant` | keyword_only | T | None | [] |
+| `cells_font_family` | keyword_only | T | None | [] |

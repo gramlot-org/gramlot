@@ -178,7 +178,7 @@ test('frameGrid tool switches are checked during authoring', () => {
 });
 
 const TOOLS = {node_label:'orders', datapath:'model', storepath:'.rows', rowMode:'values', searchOn:true, export:true, printRows:true,
-    advancedTools:true, addrow:true, addrow_defaults:{quantity:1}, gridsemaphore:true};
+    advancedTools:true, addrow:true, addrow_defaults:{quantity:1}, gridsemaphore:true, configurator:true};
 
 test('Python and JS frameGrid compose the same toolbar tools', () => {
     const root = new URL('../../', import.meta.url).pathname;

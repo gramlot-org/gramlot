@@ -155,7 +155,7 @@ class GramlotBuilder(HtmlBuilder):
     @container
     def frameGrid(self, parent, *, storepath, rowMode, structpath=None, searchOn=False, searchHelp=False, chart=False,
                   export=False, printRows=False, advancedTools=False, addrow=False, addrow_defaults=None,
-                  duprow=False, delrow=False, gridsemaphore=False, **attrs):
+                  duprow=False, delrow=False, gridsemaphore=False, configurator=False, **attrs):
         """Compose a real framePane with one central, command-target grid."""
         for tag in ("framePane", "grid"):
             if self.schema_tag(tag) is None:
@@ -179,7 +179,8 @@ class GramlotBuilder(HtmlBuilder):
             raise ValueError("chart_* options require chart")
         export_formats = self._frame_grid_export_formats(export)
         for name, value in (("printRows", printRows), ("advancedTools", advancedTools),
-                            ("addrow", addrow), ("duprow", duprow), ("delrow", delrow), ("gridsemaphore", gridsemaphore)):
+                            ("addrow", addrow), ("duprow", duprow), ("delrow", delrow), ("gridsemaphore", gridsemaphore),
+                            ("configurator", configurator)):
             if type(value) is not bool:
                 raise ValueError(f"frameGrid {name} requires a boolean")
         if addrow_defaults is not None and (not addrow or type(addrow_defaults) is not dict):
@@ -222,6 +223,8 @@ class GramlotBuilder(HtmlBuilder):
             export_menu(bar)
         if printRows:
             bar.menuline(command="grid:printRows", node_label="printRows")
+        if configurator:
+            bar.menuline(command="grid:configurator", node_label="configurator")
         if advancedTools:
             tools = bar.menuline(caption="Advanced tools", icon="…", labelPosition="tooltip", node_label="advancedTools").menu()
             tools.menuline(command="grid:lineNumbers", node_label="lineNumbers")
@@ -229,6 +232,8 @@ class GramlotBuilder(HtmlBuilder):
                 export_menu(tools)
             if printRows:
                 tools.menuline(command="grid:printRows", node_label="printRows")
+            if configurator:
+                tools.menuline(command="grid:configurator", node_label="configurator")
         if gridsemaphore:
             bar.menuline(group=True, node_label="semaphore").editingStatus()
         if chart is not False:

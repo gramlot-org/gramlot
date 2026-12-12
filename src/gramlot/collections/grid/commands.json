@@ -12,6 +12,12 @@
           "publish": "addrow",
           "tooltip": "Add a row"
         },
+        "configurator": {
+          "icon": "⚙",
+          "label": "Configure view",
+          "publish": "configurator",
+          "tooltip": "Configure the columns of this view"
+        },
         "delrow": {
           "icon": "−",
           "label": "Delete",

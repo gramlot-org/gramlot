@@ -2,10 +2,23 @@ import {Bag} from '@gramlot/gramlot';
 import {formulaDefinitions} from './grid-formulas.js';
 
 const TYPES = new Set(['T', 'B', 'L', 'R', 'N', 'D', 'H', 'DHZ']);
+/** Cell style attributes of a column (legacy editable styles without height, width and border). */
+export const CELL_STYLES = Object.freeze(['background', 'color', 'font_size', 'font_style', 'font_weight', 'font_variant', 'font_family']);
+/** Header style attributes of a columnset (legacy editable styles without height and width). */
+export const HEADER_STYLES = Object.freeze(['border', ...CELL_STYLES]);
+/** Member cell styles of a columnset: the cell styles with the legacy `cells_` prefix. */
+export const MEMBER_STYLES = Object.freeze(CELL_STYLES.map(name => `cells_${name}`));
 const COLUMN_KEYS = new Set(['tag', 'field', 'name', 'title', 'dtype', 'width', 'align', 'format', 'columnset', 'white_space', 'max_height', 'edit', 'check', 'checked', 'checkedField',
-    'formula', 'calculated', 'hidden', 'totalize', 'footer_value', 'footer_format']);
+    'formula', 'calculated', 'hidden', 'totalize', 'footer_value', 'footer_format', ...CELL_STYLES]);
 const FORMULA_PARAMETER = /^formula_[A-Za-z_$][\w$]*$/;
-const GROUP_KEYS = new Set(['tag', 'code', 'name', 'background', 'color']);
+const GROUP_KEYS = new Set(['tag', 'code', 'name', ...HEADER_STYLES, ...MEMBER_STYLES]);
+
+/** CSS declarations of the style attributes `names` present in `attrs`; `prefix` is removed from the name. */
+function styleOf(attrs, names, prefix = '') {
+    const style = {};
+    for (const name of names) if (attrs[name] != null) style[name.slice(prefix.length).replaceAll('_', '-')] = attrs[name];
+    return Object.freeze(style);
+}
 
 /** Legacy Data contract: ordered cells and independent columnset definitions. */
 export class GridStructure {
@@ -24,8 +37,8 @@ export class GridStructure {
             }
             if (groups.has(attrs.code)) throw new TypeError(`Duplicate grid colgroup: ${attrs.code}`);
             if (attrs.name != null && typeof attrs.name !== 'string') throw new TypeError('grid group name must be text');
-            for (const key of ['background','color']) if (attrs[key] != null && typeof attrs[key] !== 'string') throw new TypeError(`grid ${key} must be text`);
-            groups.set(attrs.code, {...attrs, name:attrs.name ?? attrs.code});
+            for (const key of [...HEADER_STYLES, ...MEMBER_STYLES]) if (attrs[key] != null && typeof attrs[key] !== 'string') throw new TypeError(`grid ${key} must be text`);
+            groups.set(attrs.code, {...attrs, name:attrs.name ?? attrs.code, headerStyle:styleOf(attrs, HEADER_STYLES)});
         }
         this.columns = [];
         this.groups = [];
@@ -47,7 +60,7 @@ export class GridStructure {
                 throw new TypeError('grid max_height requires a nonnegative CSS length (px, em or rem)');
             }
             if (attrs.white_space != null && !['normal','nowrap','pre-wrap'].includes(attrs.white_space)) throw new TypeError('grid white_space requires normal, nowrap or pre-wrap');
-            for (const key of ['name', 'title', 'format']) if (attrs[key] != null && typeof attrs[key] !== 'string') throw new TypeError(`grid ${key} must be text`);
+            for (const key of ['name', 'title', 'format', ...CELL_STYLES]) if (attrs[key] != null && typeof attrs[key] !== 'string') throw new TypeError(`grid ${key} must be text`);
             if (attrs.edit != null && typeof attrs.edit !== 'boolean' && (typeof attrs.edit !== 'object' || Array.isArray(attrs.edit))) throw new TypeError('grid edit requires a boolean or editor options');
             if (attrs.check != null || attrs.checked != null || attrs.checkedField != null) {
                 if (!['multiple','single'].includes(attrs.check) || typeof attrs.checked !== 'string' ||
@@ -58,8 +71,11 @@ export class GridStructure {
                 if (attrs.edit) throw new TypeError('external check sets cannot edit row fields');
             }
             requireFormulaAttributes(attrs);
+            // The member cell styles of the columnset apply first; the column's own cell styles win.
+            const member = attrs.columnset == null ? {} : styleOf(groups.get(attrs.columnset), MEMBER_STYLES, 'cells_');
             const column = Object.freeze({...attrs, name: attrs.name ?? attrs.field,
-                align: attrs.align ?? (['L', 'R', 'N'].includes(attrs.dtype) ? 'end' : 'start')});
+                align: attrs.align ?? (['L', 'R', 'N'].includes(attrs.dtype) ? 'end' : 'start'),
+                cellStyle: Object.freeze({...member, ...styleOf(attrs, CELL_STYLES)})});
             declared.push(column);
             // A hidden column is not displayed; its formula still calculates.
             if (attrs.hidden) continue;

@@ -8,10 +8,11 @@ import inputs from './inputs.js';
 import {GridCellEditor} from './grid-cell-editor.js';
 import {GridCheckSets} from './grid-check-sets.js';
 import {GridRows} from './grid-rows.js';
-import {GridStructure} from './grid-structure.js';
+import {GridStructure, CELL_STYLES} from './grid-structure.js';
 import {GridFormulas} from './grid-formulas.js';
 import {GridFooter} from './grid-footer.js';
 import {GridTools, registerGridCommands} from './grid-tools.js';
+import {GridConfigurator} from './grid-configurator.js';
 import {GridSelection, SELECTION_MODES} from './grid-selection.js';
 import {GridHeaderInteraction} from './grid-header-interaction.js';
 import {GridRowLayout} from './grid-row-layout.js';
@@ -41,6 +42,7 @@ export const Grid = defineComponent({
         selectedRowData: {dtype:'X', nullable:true, default:null, binding:'write'},
         rowResize: {dtype:'B', default:false, binding:'read'},
         selfDragRows: {dtype:'B', default:false, binding:'read'},
+        saveViewMethod: {dtype:'T', nullable:true, default:null},
         sortedBy: {dtype:'T', default:'', binding:'read'},
         filter: {annotation:{kind:'type',module:'builtins',name:'dict'}, nullable:true, default:null, binding:'read'}},
     implementation: Base => class extends Base {
@@ -51,6 +53,7 @@ export const Grid = defineComponent({
         #formulas;
         #footer;
         #tools;
+        #configurator;
         #derivedSession = null;
         #releaseDerived = null;
         #selection;
@@ -196,6 +199,8 @@ export const Grid = defineComponent({
             spinner.append(track, arc); this.#loadingStatus.append(spinner);
             bodyFrame.append(this.#bodyViewport, this.#loadingStatus);
             this.control.replaceChildren(headerFrame, bodyFrame); this.shadowRoot.append(style);
+            // The view configurator window is composed as Source in this grid, on first opening.
+            const configurator = doc.createElement('slot'); configurator.name = 'configurator'; this.shadowRoot.append(configurator);
             this.#columnFilters = new GridColumnFilters(this, this.#head);
             this.#interaction = new GridHeaderInteraction(this.#head, this.control, () => this.#structure, (field, multiple) => this.#sort(field, multiple),
                 () => this.#rowLayout, () => this.#scheduleLayout());
@@ -213,6 +218,7 @@ export const Grid = defineComponent({
             this.#cellEditor?.connect();
             this.#checkSets?.connect();
             this.#tools?.connect();
+            this.#configurator?.connect();
             this.#columnFilters.connect();
             this.#observeStore();
             if (this.#collectionView) this.#invalidate({full:true, rows:[]});
@@ -232,6 +238,7 @@ export const Grid = defineComponent({
             this.#cellEditor?.disconnect();
             this.#checkSets?.disconnect();
             this.#tools.disconnect();
+            this.#configurator?.disconnect();
             this.#releaseDerived?.(); this.#releaseDerived = null; this.#derivedSession = null;
             this.#columnFilters.disconnect();
             this.#formulas.disconnect();
@@ -398,6 +405,14 @@ export const Grid = defineComponent({
             this.#openEditorAt(index,column);
             return true;
         }
+        /** The view configurator of this grid (`grid:configurator`). */
+        get configurator() { return this.#configurator; }
+        /** The name of the view: the label of the enclosing framePane (frameGrid), else of the grid. */
+        #viewLabel() {
+            let node = this.#context.sourceNode.parentNode;
+            while (node && node.nodeTag !== 'framePane') node = node.parentNode;
+            return (node ?? this.#context.sourceNode).label;
+        }
         /** The last error of each formula field, by field name. */
         get formulaErrors() { return this.#formulas.errors; }
         /** The last error of each totalized column, by field name. */
@@ -411,8 +426,10 @@ export const Grid = defineComponent({
             this.#tools = new GridTools(context, {columns:() => this.#structure.columns, rows:() => this.#collectionView.getRows(),
                 selected:() => this.#selection.nodes, selectionMode:() => this.#selectionMode(),
                 reader:() => this.#formulas, store:() => ({bag:this.#store, mode:this.parameters.rowMode}),
-                parameters:() => this.parameters, document:this.ownerDocument});
-            if (this.isConnected) this.#tools.connect();
+                parameters:() => this.parameters, document:this.ownerDocument, configurator:() => this.#configurator});
+            this.#configurator = new GridConfigurator(context, {structpath:() => context.sourceNode.absDatapath(this.parameters.structpath),
+                formulaErrors:() => this.formulaErrors, label:() => this.#viewLabel(), saveViewMethod:() => this.parameters.saveViewMethod});
+            if (this.isConnected) { this.#tools.connect(); this.#configurator.connect(); }
             this.#columnFilters.setSourceContext(context);
             this.#checkSets = new GridCheckSets(context.sourceNode, this.#body,
                 () => this.#structure?.columns ?? [],
@@ -498,6 +515,7 @@ export const Grid = defineComponent({
             const rows = new GridRows(this.#formulas, this.#context.format).read(this.#structure.columns, nodes.filter(node => this.#rows.has(node)));
             this.#rowInteraction.cancel();
             for (const {node, cells} of rows) this.#renderCells(this.#rows.get(node), cells, node);
+            this.#configurator.update();
             this.#scheduleLayout();
         }
         #project() {
@@ -540,6 +558,7 @@ export const Grid = defineComponent({
             this.#footer.update(this.#formulas, store.getRows());
             this.#declareDerived(structureChanged);
             this.#columnFilters.update(this.#collectionView, model.columns, this.parameters.columnFilters, this.#context.format);
+            this.#configurator.update();
             this.#renderSort();
             this.#renderWindow(true);
             this.#renderSelection();
@@ -713,8 +732,7 @@ export const Grid = defineComponent({
             for (const group of model.groups) {
                 if (grouped && group.name !== null) {
                     const band = header(group.name, group.columns.length, 1, 'colgroup', index, 'center');
-                    band.style.background = group.background ?? '';
-                    band.style.color = group.color ?? '';
+                    for (const [property, value] of Object.entries(group.headerStyle)) band.style.setProperty(property, value);
                     top.append(band);
                     for (const col of group.columns) bottom.append(header(col.name, 1, 1, 'col', index++, col.align));
                 } else for (const col of group.columns) {
@@ -816,6 +834,11 @@ export const Grid = defineComponent({
                     content.classList.toggle('cell-scroll',capped);
                     if (capped) content.tabIndex = 0; else content.removeAttribute('tabindex');
                     td.style.textAlign = column.align;
+                    for (const name of CELL_STYLES) {
+                        const property = name.replaceAll('_', '-');
+                        if (Object.hasOwn(column.cellStyle, property)) td.style.setProperty(property, column.cellStyle[property]);
+                        else td.style.removeProperty(property);
+                    }
                     td.style.whiteSpace = column.white_space ?? '';
                     td.style.overflowWrap = column.white_space === 'pre-wrap' || column.white_space === 'normal' ? 'anywhere' : '';
                     td.setAttribute('aria-colindex', String(index + 1 + offset));

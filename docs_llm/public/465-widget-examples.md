@@ -517,7 +517,7 @@ Load `customers` with a Bag whose row nodes contain Bags with `name` and `seats`
 
 Columns are described below, including nested column groups and validation constraints. Column editing uses the shared field/form contract; see [local editing](340-components-and-collections-guide.md#gc-340-110). A resident Bag, server-backed cached selection and database query are different store capabilities. Generic endpoints remain application-owned; Asqueel-only query options require the Asqueel host and its authorization policy. No DB access is implied by `grid`. Viewport output is for the configured store/provider, not an instruction to fetch every row.
 
-Columns come from one inline `struct` or a structure Bag addressed by `structpath`; do not declare both. `struct`, `column` and `colgroup` are Source declarations, not additional browser widgets. A `column` requires its `field`; `name` is its caption and `dtype` describes field type. Widths, alignment and formatting configure presentation. A `colgroup` groups columns beneath a named header and may set group colors. The [structure reference](445-grid.md#gc-445-390) lists the exact permitted names and value formats.
+Columns come from one inline `struct` or a structure Bag addressed by `structpath`; do not declare both. `struct`, `column` and `colgroup` are Source declarations, not additional browser widgets. A `column` requires its `field`; `name` is its caption and `dtype` describes field type. Widths, alignment and formatting configure presentation. A `colgroup` groups columns beneath a named header and may set group colors. Cell style attributes keep the legacy names: a column accepts `background`, `color`, `font_size`, `font_style`, `font_weight`, `font_variant` and `font_family` for its cells; a colgroup accepts the same plus `border` for its header and, with the `cells_` prefix (`cells_background`, `cells_color`, …), for the cells of its member columns. A column's own cell style wins over its columnset's `cells_` style. The [structure reference](445-grid.md#gc-445-390) lists the exact permitted names and value formats.
 ```python
 grid = pane.grid(storepath=".customers", rowMode="values", height="280px")
 struct = grid.struct()
@@ -549,6 +549,13 @@ struct.column("share", dtype="N", formula="%=total", footer_format="0.00")
 ```python
 frame = pane.frameGrid(storepath=".rows", rowMode="values", datapath="orders",
                        footer=True, rowHeaders=True, grid_class="compact", frame_height="300px")
+```
+
+
+Formulas use the grid formula rules above: no other expression engine is involved. A formula or structure error is shown in the window's status line (the grid's `formulaErrors`, or the structure validation message). Clearing a text field removes its attribute; attributes the window does not show (for example `title`, `align`, `white_space` or `formula_<name>`) are kept. The window requires the `layout` collection.
+```python
+frame = pane.frameGrid(storepath=".rows", rowMode="values", datapath="orders",
+                       configurator=True, advancedTools=True, saveViewMethod="saveOrdersView")
 ```
 
 

@@ -195,3 +195,20 @@ def test_selection_parameters_are_grid_parameters_routed_by_frame_grid():
     assert 'selectedId' not in plain.grid.attr, 'the .selectedId default needs the frame datapath'
     with pytest.raises(ValueError, match='duprow requires a boolean'):
         b.root.frameGrid(storepath='rows', rowMode='values', duprow='yes')
+
+
+def test_configurator_switch_composes_the_command_in_the_bar_and_the_advanced_menu():
+    b = GramlotBuilder(collections=TOOL_COLLECTIONS)
+    frame = b.root.frameGrid(storepath='.rows', rowMode='values', datapath='orders', printRows=True,
+                             advancedTools=True, configurator=True, saveViewMethod='saveView')
+    bar = frame.top.value.get_node('bar').value
+    assert [(node.label, node.attr.get('command')) for node in bar.nodes] == [
+        ('printRows', 'grid:printRows'), ('configurator', 'grid:configurator'), ('advancedTools', None)]
+    menu = bar.get_node('advancedTools').value.nodes[0].value
+    assert [node.attr.get('command') for node in menu.nodes] == ['grid:lineNumbers', 'grid:printRows', 'grid:configurator']
+    assert frame.grid.attr['saveViewMethod'] == 'saveView', 'saveViewMethod is a grid parameter routed by frameGrid'
+    assert 'saveViewMethod' not in frame.attr
+    plain = b.root.frameGrid(storepath='rows', rowMode='values')
+    assert plain.top.value.get_node('bar').value.get_node('configurator') is None
+    with pytest.raises(ValueError, match='frameGrid configurator requires a boolean'):
+        b.root.frameGrid(storepath='rows', rowMode='values', configurator='yes')

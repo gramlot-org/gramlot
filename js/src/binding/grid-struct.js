@@ -1,6 +1,6 @@
 import {Bag} from '@genrojs/bag';
 import {SourceBag} from '@genrojs/builders';
-import {GridStructure} from '../components/grid-structure.js';
+import {GridStructure, CELL_STYLES, HEADER_STYLES, MEMBER_STYLES} from '../components/grid-structure.js';
 
 /** Convert declarative Source into the one ordinary-Data structure schema. */
 function structureData(source) {
@@ -14,7 +14,7 @@ function structureData(source) {
         if (node.nodeTag !== 'column' || node.staticValue != null) throw new TypeError('grid column must be a scalar declaration');
         const attrs = {tag:'cell'};
         const keys = ['field', 'name', 'title', 'dtype', 'width', 'align', 'format', 'white_space', 'max_height', 'edit', 'check', 'checked', 'checkedField',
-            'formula', 'calculated', 'hidden', 'totalize', 'footer_value', 'footer_format',
+            'formula', 'calculated', 'hidden', 'totalize', 'footer_value', 'footer_format', ...CELL_STYLES,
             ...Object.keys(node.getAttr()).filter(key => key.startsWith('formula_'))];
         for (const key of keys) {
             if (node.getAttr(key) != null) attrs[key] = node.getAttr(key);
@@ -32,7 +32,7 @@ function structureData(source) {
             const code = node.getAttr('code');
             if (groups.getNode(code)) throw new TypeError(`Duplicate grid colgroup: ${code}`);
             const attrs = {tag:'columnset', code, name:node.getAttr('name') ?? code};
-            for (const key of ['background','color']) if (node.getAttr(key) != null) attrs[key] = node.getAttr(key);
+            for (const key of [...HEADER_STYLES, ...MEMBER_STYLES]) if (node.getAttr(key) != null) attrs[key] = node.getAttr(key);
             groups.setItem(code, null, attrs);
             for (const column of node.staticValue.getNodes()) addColumn(column, code);
         } else throw new TypeError('grid struct accepts column and colgroup only');

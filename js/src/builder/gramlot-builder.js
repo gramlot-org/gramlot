@@ -112,7 +112,7 @@ export class GramlotBuilder extends HtmlBuilder {
     /** Compose real Source nodes; frame/grid/menu retain their existing runtime owners. */
     frameGrid(parent, {storepath, rowMode, structpath, searchOn = false, searchHelp = false, chart = false,
         export: exportRows = false, printRows = false, advancedTools = false, addrow = false, addrow_defaults = null,
-        duprow = false, delrow = false, gridsemaphore = false, ...attrs} = {}) {
+        duprow = false, delrow = false, gridsemaphore = false, configurator = false, ...attrs} = {}) {
         for (const tag of ['framePane', 'grid']) {
             if (!this.schemaTag(tag)) throw new TypeError(`frameGrid requires the ${tag} collection`);
         }
@@ -130,7 +130,7 @@ export class GramlotBuilder extends HtmlBuilder {
             if (typeof chart === 'string') chartOptions.chartType = chart;
         } else if (Object.keys(chartOptions).length) throw new TypeError('chart_* options require chart');
         const exportFormats = frameGridExportFormats(exportRows);
-        for (const [name, value] of Object.entries({printRows, advancedTools, addrow, duprow, delrow, gridsemaphore})) {
+        for (const [name, value] of Object.entries({printRows, advancedTools, addrow, duprow, delrow, gridsemaphore, configurator})) {
             if (typeof value !== 'boolean') throw new TypeError(`frameGrid ${name} requires a boolean`);
         }
         if (addrow_defaults !== null && (!addrow || typeof addrow_defaults !== 'object' || Array.isArray(addrow_defaults))) {
@@ -161,11 +161,13 @@ export class GramlotBuilder extends HtmlBuilder {
         };
         if (exportFormats.length) exportMenu(bar);
         if (printRows) bar.menuline({command:'grid:printRows', node_label:'printRows'});
+        if (configurator) bar.menuline({command:'grid:configurator', node_label:'configurator'});
         if (advancedTools) {
             const tools = bar.menuline({caption:'Advanced tools', icon:'…', labelPosition:'tooltip', node_label:'advancedTools'}).menu();
             tools.menuline({command:'grid:lineNumbers', node_label:'lineNumbers'});
             if (exportFormats.length) exportMenu(tools);
             if (printRows) tools.menuline({command:'grid:printRows', node_label:'printRows'});
+            if (configurator) tools.menuline({command:'grid:configurator', node_label:'configurator'});
         }
         if (gridsemaphore) bar.menuline({group:true, node_label:'semaphore'}).editingStatus();
         if (chart !== false) {

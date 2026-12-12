@@ -3039,3 +3039,27 @@ convention. `EXPORT_FORMATS` follows the existing upper-case constant
 convention. The XML root `GenRoBag` is the legacy GenroPy root element. The
 license assets `writeExcelFileLicense` and `fflateLicense` follow the charts
 collection `<engine>License` asset names.
+
+Grid view configurator — 2026-11-06, implementation names (open for owner
+review). The command `grid:configurator` and the frameGrid switch
+`configurator` follow the legacy plugin name (`genro.grid_configurator`,
+`configuratorPalette`) and the grid command namespace. `GridConfigurator` /
+`grid-configurator.js` follow the collaborator class/file convention; it
+composes Source in the grid on first opening, as `GridColumnFilters`, into the
+grid shadow slot `configurator` (the `column-filter`/`cell-editor` slot
+convention). `GridStructEditor` / `grid-struct-editor.js` follow
+`GridCellEditor`: the editing adapter over one struct Bag (`columnsPath`,
+`columnsetsPath`, `columnPath`, `columnsetPath`, `update`, `clearEmpty`,
+`visibleFields`, `setVisible`, `order`, `addColumn`, `addColumnset`, `toTytx`,
+`styleSummary`). The grid parameter `saveViewMethod` follows the
+`<verb>Method` hook names of attachmentManager (`readMethod`, `removeMethod`)
+with the legacy action name `saveGridView`; it names page Logic called with
+the grid node and `{struct}`. Style attributes keep the legacy names: column
+`background`, `color`, `font_size`, `font_style`, `font_weight`,
+`font_variant`, `font_family` (legacy `genro.dom.editableStyles` without
+height, width and border), colgroup header styles with `border`, member cell
+styles with the legacy `cells_` prefix. The constants `CELL_STYLES`,
+`HEADER_STYLES` and `MEMBER_STYLES` follow the upper-case constant convention;
+the derived column/group properties `cellStyle` and `headerStyle` follow the
+camelCase property convention. The reserved Data path
+`_gramlot.grid.<id>.configurator` follows `_gramlot.grid.<id>.columnFilter`.
