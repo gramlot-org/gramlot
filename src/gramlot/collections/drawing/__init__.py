@@ -5,11 +5,11 @@ from gramlot.collections.layout import mygramlot as _dependency_1
 mygramlot = GramlotCollection(
     name="drawing",
     package=__package__,
-    grammar="grammar.json",
+    grammar="grammar.jsonl",
     commands="commands.json",
     module="assets/index.js",
     css=(),
     dependencies=(_dependency_0, _dependency_1,),
-    build_id="sha256:b6824f221d431179f180c5cd238c815c015061ca014a302371cf776a377c833e",
-    files=("assets/collection.js", "assets/index.js", "commands.json", "grammar.json",),
+    build_id="sha256:28384604faf300e14af8bf5d71e976c7f4683597e7fc0b453571024755f754ce",
+    files=("assets/collection.js", "assets/index.js", "commands.json", "grammar.jsonl",),
 )

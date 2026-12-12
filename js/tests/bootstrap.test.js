@@ -525,7 +525,7 @@ export class Page extends Base {
     const opened = await server.openPage('/', {prefix: root});
     const args = bootstrapArguments(opened.html);
     assert.deepEqual(args.resources.collections.map(record => record.name).sort(),
-        ['audio', 'catalog', 'charts', 'chat', 'drawing', 'editors', 'grid', 'grouplets', 'inputs', 'layout', 'tree', 'uploads']);
+        ['audio', 'catalog', 'charts', 'chat', 'drawing', 'editors', 'grid', 'grouplets', 'inputs', 'layout', 'systools', 'tree', 'uploads']);
     // An import of any record fails: the URLs name missing files.
     args.resources.collections = args.resources.collections.map(record =>
         ({...record, url: pathToFileURL(`${root}/missing/${record.name}.js`).href}));

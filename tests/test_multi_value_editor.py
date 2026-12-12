@@ -1,13 +1,13 @@
 """Property editors use the same prepared systools grammar in Python and JavaScript."""
-import json
 
 from gramlot import GramlotBuilder
 from gramlot.collections.systools import mygramlot
+from gramlot.collection import grammar_document
 
 
 def test_property_editors_share_an_address_scope_without_sharing_their_mode():
     builder = GramlotBuilder(collections=[
-        json.loads(item.resource(item.grammar).read_text())
+        grammar_document(item.resource(item.grammar).read_bytes())
         for item in (*mygramlot.dependencies, mygramlot)
     ])
     pane = builder.root.div(datapath="draft")
@@ -24,7 +24,7 @@ def test_property_editors_share_an_address_scope_without_sharing_their_mode():
 
 def test_tree_and_bag_editors_accept_the_same_selected_path():
     builder = GramlotBuilder(collections=[
-        json.loads(item.resource(item.grammar).read_text())
+        grammar_document(item.resource(item.grammar).read_bytes())
         for item in (*mygramlot.dependencies, mygramlot)
     ])
     pane = builder.root.div(datapath="inspector")

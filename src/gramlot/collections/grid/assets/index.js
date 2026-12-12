@@ -1,3 +1,3 @@
 export {default} from "./collection.js";
 export * from "./collection.js";
-export const buildId = "sha256:50748458ef96721dde9d9f6ea17ff69dd8178bdff189ae3acd74adddd60f7e66";
+export const buildId = "sha256:eeb82626bd97606dcedee595965a6cfd2180861858df03c9ff3267f761a0fea4";

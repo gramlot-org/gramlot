@@ -8,11 +8,11 @@ from gramlot.collections.systools import mygramlot as _dependency_4
 mygramlot = GramlotCollection(
     name="catalog",
     package=__package__,
-    grammar="grammar.json",
+    grammar="grammar.jsonl",
     commands="commands.json",
     module="assets/index.js",
     css=("assets/styles/0.css",),
     dependencies=(_dependency_0, _dependency_1, _dependency_2, _dependency_3, _dependency_4,),
-    build_id="sha256:f3cc734f1abb163c8905535550dc49b344ac4d0c2e19e1887d099b954773767c",
-    files=("assets/collection.js", "assets/index.js", "assets/styles/0.css", "commands.json", "grammar.json",),
+    build_id="sha256:2c5391c82866f7df92aca73e4d389fc602aea01be8626b15807c0e6eb20389be",
+    files=("assets/collection.js", "assets/index.js", "assets/styles/0.css", "commands.json", "grammar.jsonl",),
 )

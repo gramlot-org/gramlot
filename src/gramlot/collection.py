@@ -8,6 +8,19 @@ from importlib.resources import files as package_files
 from pathlib import PurePosixPath
 
 
+def grammar_document(data):
+    """The grammar document of a JSONL grammar: the header line, then one declaration per line."""
+    lines = (data.decode("utf-8") if isinstance(data, bytes) else data).splitlines()
+    document = {**json.loads(lines[0]), "abstracts": {}, "elements": {}}
+    for line in lines[1:]:
+        record = json.loads(line)
+        if "abstract" in record:
+            document["abstracts"][record["abstract"]] = record["declaration"]
+        else:
+            document["elements"][record["element"]] = record["declaration"]
+    return document
+
+
 def _path(value):
     if (
         type(value) is not str
@@ -182,7 +195,7 @@ class GramlotCollection:
             )
         from .page._collection import Collection
 
-        Collection(json.loads(content[self.grammar]))
+        Collection(grammar_document(content[self.grammar]))
         _commands(json.loads(content[self.commands]))
         return content
 

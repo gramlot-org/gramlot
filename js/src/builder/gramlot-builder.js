@@ -455,9 +455,9 @@ export class GramlotBuilder extends HtmlBuilder {
     _validateChildren(parentTag, info, tags, includeMinimum) {
         try {
             return super._validateChildren(parentTag, info,
-                tags.map(tag => ['html_button', 'html_dialog', 'html_iframe'].includes(tag) ? tag.slice(5) : tag), includeMinimum);
+                tags.map(tag => ['html_button', 'html_colgroup', 'html_dialog', 'html_iframe'].includes(tag) ? tag.slice(5) : tag), includeMinimum);
         } catch (error) {
-            if (!['button', 'dialog', 'iframe'].includes(parentTag)) throw error;
+            if (!['button', 'colgroup', 'dialog', 'iframe'].includes(parentTag)) throw error;
             throw new Error(`${error.message}; for the HTML element use \`html_${parentTag}\``, {cause: error});
         }
     }

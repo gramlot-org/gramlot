@@ -10,6 +10,8 @@ from genro_tytx import from_tytx, get_subtype_dict, to_tytx
 
 from gramlot import GramlotBuilder
 from gramlot.page.source import GramlotBuilderBag, GramlotBuilderBagNode
+from gramlot.collection import grammar_document
+from gramlot.collections.grid import mygramlot as grid
 from gramlot.server import GramlotFileServer, InvalidRequest
 
 CONTROLS = json.loads(
@@ -399,6 +401,14 @@ class PlainButtonTest(unittest.TestCase):
                 builder.root.html_button('Invalid', **{attr: 'x'})
         with self.assertRaises(ValueError):
             builder.root.table().html_button('Not a table row')
+
+    def test_html_colgroup_takes_the_colgroup_slot_of_a_table(self):
+        builder = GramlotBuilder(collections=[grammar_document(grid.resource(grid.grammar).read_bytes())])
+        table = builder.root.table()
+        group = table.html_colgroup()
+        group.col(span=2)
+        self.assertEqual(group.node_tag, 'html_colgroup')
+        self.assertIn('<colgroup', builder.renderer_html.render(table))
 
     def test_child_refused_under_dialog_or_iframe_names_the_html_element(self):
         for parent in ("dialog", "iframe"):
