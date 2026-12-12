@@ -16,12 +16,13 @@ import {
 } from '../src/server/index.js';
 import {loadOrder} from '../src/server/resources.js';
 import {toTytx} from '@genrojs/tytx';
+import {decodeAnswer} from './helpers/rpc-answer.js';
 
-/** The fragment text of a source call, the wire the client transport reads until it speaks the envelope. */
+/** The Source of a source call as TYTX text. */
 async function sourceText(server, pageId, name = 'main', params = {}) {
-    const response = JSON.parse(await server.call(toTytx({id: 'r1', pageId, contentType: 'source', name, params})));
+    const response = decodeAnswer(await server.call(toTytx({id: 'r1', pageId, contentType: 'source', name, params})));
     if (response.error) throw new Error(response.error.message);
-    return response.value;
+    return toTytx(response.value);
 }
 
 const PAGE_MODULE = new URL('../src/server/page.js', import.meta.url).href;
@@ -437,7 +438,7 @@ test('neutral server: the contract, C03 before registration, capacity, expiry an
     const server = new MemoryServer({css: [], js: []}, {maxPages: 1});
     const {pageId} = await server.openPage('/', {owner: 'one'});
     await assert.rejects(server.openPage('/', {owner: 'one'}), ServerCapacity);
-    const mainCode = async owner => JSON.parse(await server.call(toTytx({id: 'r1', pageId, contentType: 'source', name: 'main',
+    const mainCode = async owner => decodeAnswer(await server.call(toTytx({id: 'r1', pageId, contentType: 'source', name: 'main',
         params: {}}), {owner})).error?.code;
     assert.equal(await mainCode('two'), 'page_expired');
     server.pages.get(pageId).expires = 0;

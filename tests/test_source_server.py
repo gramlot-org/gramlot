@@ -12,12 +12,13 @@ from genro_bag import Bag
 from genro_tytx import from_tytx, to_tytx
 from gramlot import GramlotBuilder, Page, endpoint, source
 from gramlot.server import NAME_SYNTAX, GramlotFileServer, GramlotServer, InvalidRequest, gramlot_server
+from rpc_answer import decode_answer
 
 PAGES = Path(__file__).parent / "fixtures/pages"
 
 async def call(server, page_id, content_type="source", name="main", params=None, owner=None):
     """The decoded response envelope of one ``call``."""
-    return from_tytx(await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": content_type,
+    return decode_answer(await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": content_type,
                                                 "name": name, "params": params or {}}), owner=owner))
 
 

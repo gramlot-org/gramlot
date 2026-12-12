@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {JSDOM} from 'jsdom';
 import {sourceTarget} from '@genrojs/builders';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
+import {answerText} from './helpers/rpc-answer.js';
 
 function page() {
     const document = new JSDOM('<main></main>').window.document;
@@ -230,7 +231,7 @@ test('topic-triggered RPC runs one call at a time, excludes trigger context and 
     const pending = [];
     app.rpc.transport = {close() {}, dispose() {}, call(wire, signal) {
         const request = fromTytx(wire);
-        return new Promise(resolve => pending.push({request, signal, resolve: value => resolve(toTytx({id: request.id, value}))}));
+        return new Promise(resolve => pending.push({request, signal, resolve: value => resolve(answerText({id: request.id, value}))}));
     }};
     authored(app, root => root.dataRpc({method: 'echo', result_path: 'result', subscribe_run: true, fixed: 'declared'}));
     app.publish('run', {value: 1, fixed: 'payload'});

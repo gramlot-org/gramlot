@@ -6,6 +6,7 @@ import {GramlotServer, Page} from '../src/server/index.js';
 import {PageStoreConnection} from '../src/page-store-connection.js';
 import {ACK, INPUT, OUTPUT, RESIZE, ackFrame, binaryInputFrame, inputFrame, outputPayload, resizeFrame}
     from '../src/components/terminal.js';
+import {decodeAnswer} from './helpers/rpc-answer.js';
 
 test('input frames carry the UTF-8 bytes of the keys on channel 0', () => {
     assert.deepEqual([...inputFrame('ls\r')], [INPUT, 108, 115, 13]);
@@ -46,7 +47,7 @@ test('a page declares a terminal of the standard editors collection', async () =
         async resolveResources() { return {css: [], js: []}; }
     })();
     const {pageId} = await server.openPage('/');
-    const result = fromTytx(await server.call(toTytx({id: 'r1', pageId, contentType: 'source', name: 'main', params: {}})));
+    const result = decodeAnswer(await server.call(toTytx({id: 'r1', pageId, contentType: 'source', name: 'main', params: {}})));
     assert.equal(result.error, undefined);
     const node = result.value.getNode('#0');
     assert.equal(node.nodeTag, 'terminal');

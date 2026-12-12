@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Bag} from '@genrojs/bag';
-import {sourceBagFromTytx} from '@genrojs/builders';
 import {toTytx} from '@genrojs/tytx';
 import {GramlotServer, Page, GramlotBuilder} from '../src/server/index.js';
+import {decodeAnswer} from './helpers/rpc-answer.js';
 
 class Base extends Page {
     wrapperFrame(root, next) {
@@ -33,7 +33,7 @@ const serverOf = PageClass => new (class extends GramlotServer {
     async resolveResources() { return {css: [], js: []}; }
 })();
 
-const call = async (server, pageId, name, params = {}) => JSON.parse(await server.call(toTytx(
+const call = async (server, pageId, name, params = {}) => decodeAnswer(await server.call(toTytx(
     {id: 'r1', pageId, contentType: 'source', name, params})));
 
 /** The Source that the server gives for `main` of `PageClass`: depth, tag and value of each node. */
@@ -41,12 +41,12 @@ async function mainSource(params = {}, PageClass = Lesson) {
     const server = serverOf(PageClass);
     const opened = await server.openPage('/');
     const answer = await call(server, opened.pageId, 'main', params);
-    assert.ok(!('error' in answer), JSON.stringify(answer));
+    assert.ok(!('error' in answer), answer.error?.message);
     const rows = (bag, depth = 0) => bag.getNodes().flatMap(node => {
         const inner = node.value instanceof Bag;
         return [[depth, node.label.replace(/_[^_]*$/, ''), inner ? null : node.value], ...(inner ? rows(node.value, depth + 1) : [])];
     });
-    return rows(sourceBagFromTytx(answer.value, new GramlotBuilder()));
+    return rows(answer.value);
 }
 
 test('wrappers are optional and forward main parameters', async () => {

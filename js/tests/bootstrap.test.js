@@ -22,15 +22,16 @@ import {GramlotFileServer, parseRequires} from '../src/server/index.js';
 import {mount} from './fixtures/mount.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {runtimeOptions} from '../scripts/runtime-options.mjs';
+import {answerText, decodeAnswer} from './helpers/rpc-answer.js';
 
 const LOGIC = fileURLToPath(new URL('./fixtures/logic/', import.meta.url)).replace(/\/$/, '');
 const PAGE_MODULE = new URL('../src/server/page.js', import.meta.url).href;
 
-/** The fragment text of a source call: the value the fake fetch of `withFetch` answers in the envelope. */
+/** The Source of a source call as TYTX text: the value the fake fetch of `withFetch` answers. */
 async function sourceText(server, pageId, name = 'main', params = {}) {
-    const response = JSON.parse(await server.call(toTytx({id: 'r1', pageId, contentType: 'source', name, params})));
+    const response = decodeAnswer(await server.call(toTytx({id: 'r1', pageId, contentType: 'source', name, params})));
     if (response.error) throw new Error(response.error.message);
-    return response.value;
+    return toTytx(response.value);
 }
 
 const CONFIG = {pageId: 'page', rpcUrl: '/gramlot/rpc', closeUrl: '/gramlot/close', rootId: 'gramlot-root',
@@ -95,7 +96,7 @@ async function withFetch(wire, run, onMain = () => {}) {
         const request = fromTytx(options.body);
         onMain(url, request);
         const {id, contentType} = request;
-        return {ok: true, status: 200, text: async () => toTytx({id, contentType, value: wire})};
+        return {ok: true, status: 200, text: async () => answerText({id, contentType, value: wire})};
     };
     try { return await run(requests); } finally { globalThis.fetch = original; }
 }
@@ -339,17 +340,18 @@ test('a page closed during the imports mounts nothing and sends the close beacon
 const PYTHON_HOST = `
 import asyncio, json, sys
 from genro_tytx import to_tytx
+from gramlot.documents import read_answer
 from gramlot.server import GramlotFileServer, parse_requires
 class LogicServer(GramlotFileServer):
     def resolve_resources(self, path, cls):
         return {"css": [], "js": [*({"url": f"/{name}.js", "group": name} for name in parse_requires(cls.js_requires)),
                                   {"url": "/calcolo_aux.js", "group": None}]}
 async def source_text(server, page_id, name="main", params=None):
-    response = json.loads(await server.call(to_tytx(
+    response, blocks = read_answer(await server.call(to_tytx(
         {"id": "r1", "pageId": page_id, "contentType": "source", "name": name, "params": params or {}})))
     if "error" in response:
         raise LookupError(response["error"]["message"])
-    return response["value"]
+    return to_tytx(blocks[0])
 async def run():
     server = LogicServer(sys.argv[1])
     opened = await server.open_page("/calcolo", prefix=sys.argv[1])

@@ -6,6 +6,7 @@ import {JSDOM} from 'jsdom';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
 import grouplets from '../src/components/grouplets.js';
+import {answerText, decodeAnswer} from './helpers/rpc-answer.js';
 
 function wire(author) {
     const builder = new GramlotBuilder(null, {collections: [grouplets]});
@@ -21,7 +22,7 @@ async function fixture(t, author, source) {
         transport: {close() {}, dispose() {}, async call(text, signal) {
             const {id, name, contentType, params} = fromTytx(text);
             const value = name === 'main' ? wire(author) : await source(name, params, signal);
-            return toTytx({id, contentType, value});
+            return answerText({id, contentType, value});
         }}});
     t.after(() => { app.dispose(); window.close(); });
     await app.start(); await settle();
@@ -173,9 +174,7 @@ asyncio.run(run())
         transport: {close() {}, dispose() {}, async call(text) {
             const request = fromTytx(text);
             calls.push(request.name);
-            const reply = JSON.parse(replies[request.name]);
-            reply.id = request.id;
-            return JSON.stringify(reply);
+            return answerText({...decodeAnswer(replies[request.name]), id: request.id});
         }}});
     t.after(() => { app.dispose(); window.close(); });
     await app.start(); await settle();

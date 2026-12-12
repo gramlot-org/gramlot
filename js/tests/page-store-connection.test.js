@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fromTytx, toTytx} from '@genrojs/tytx';
+import {Bag} from '@genrojs/bag';
 import {FrameMessages} from '../src/frame-messages.js';
 import {PageStoreConnection} from '../src/page-store-connection.js';
 import {RpcHandler} from '../src/handlers/rpc-handler.js';
 import {WebSocketTransport} from '../src/websocket-transport.js';
+import {answerText, decodeAnswer} from './helpers/rpc-answer.js';
 
 function fixture(t, parent = null, canReconnect = false) {
     const windows = [];
@@ -69,7 +71,7 @@ test('children wait for primary readiness and forward page identities and typed 
     assert.deepEqual(f.windows[0].messages.map(m => [m.op, m.pageId]), [['attach', 'nested'], ['subscribe', 'nested']]);
     const wire = toTytx({op: 'snapshot', pageId: 'nested', binderId: 'b', value: 42});
     f.connection.deliver(wire);
-    assert.equal(child.messages.at(-1).message.wire, wire);
+    assert.equal(fromTytx(child.messages.at(-1).message.wire), wire);
     assert.equal(child.messages.at(-1).origin, 'http://test');
 });
 
@@ -84,7 +86,7 @@ test('server publications route only to the destination and subscriber errors pr
     const sent = f.windows[0].messages.length;
     const wire = toTytx({op: 'publish', pageId: 'child', topic: 'loaded', payload: {pkey: 42}, metadata: {pageId: 'store'}});
     f.connection.deliver(wire);
-    assert.equal(child.messages.at(-1).message.wire, wire);
+    assert.equal(fromTytx(child.messages.at(-1).message.wire), wire);
     assert.deepEqual(received, []);
     f.connection.deliver(toTytx({op: 'publish', pageId: 'primary', topic: 'loaded', payload: {pkey: 43}, metadata: {pageId: 'store'}}));
     assert.deepEqual(received, [{topic: 'loaded', payload: {pkey: 43}, metadata: {pageId: 'store'}}]);
@@ -268,10 +270,10 @@ test('queued RPC calls preserve TYTX and pair responses in reverse order beside 
     f.windows[0].dispatchEvent(new Event('open'));
     assert.deepEqual(f.windows[0].messages.map(m => m.id), ['a', 'b']);
     f.connection.deliver(toTytx({op: 'change', pageId: 'primary', binderId: 'unrelated'}));
-    f.connection.deliver(toTytx({id: 'b', pageId: 'primary', contentType: 'data', value: new Date('2026-10-27')}));
-    f.connection.deliver(toTytx({id: 'a', pageId: 'primary', contentType: 'data', value: 'first'}));
-    assert.equal(fromTytx(await a).value, 'first');
-    assert.equal(fromTytx(await b).value.toISOString(), '2026-10-27T00:00:00.000Z');
+    f.connection.deliver(answerText({id: 'b', pageId: 'primary', contentType: 'data', value: new Date('2026-10-27')}));
+    f.connection.deliver(answerText({id: 'a', pageId: 'primary', contentType: 'data', value: 'first'}));
+    assert.equal(decodeAnswer(await a).value, 'first');
+    assert.equal(decodeAnswer(await b).value.toISOString(), '2026-10-27T00:00:00.000Z');
     assert.equal(f.connection.calls.size, 0);
 });
 
@@ -288,7 +290,7 @@ test('aborting before ready sends nothing; aborting in flight cancels once and i
     after.abort(new Error('active cancellation'));
     await assert.rejects(active, /active cancellation/);
     assert.deepEqual(f.windows[0].messages.at(-1), {op: 'cancel', pageId: 'primary', id: 'active'});
-    f.connection.deliver(toTytx({pageId: 'primary', id: 'active', value: 'late'}));
+    f.connection.deliver(answerText({pageId: 'primary', id: 'active', value: 'late'}));
     assert.equal(f.connection.calls.size, 0);
     await assert.rejects(f.connection.call(request('already-aborted'), after.signal), /active cancellation/);
     assert.equal(f.windows[0].messages.length, 2);
@@ -315,11 +317,36 @@ test('child queues RPC until attach and its response is local to its logical pag
     const result = f.connection.call(request('child-rpc'));
     f.receive(parent, {kind: 'ready'});
     assert.deepEqual(parent.messages.filter(m => m.kind === 'message').map(m => fromTytx(m.wire).op ?? 'rpc'), ['attach', 'rpc']);
-    f.receive(parent, {kind: 'message', channel: 'server', wire: toTytx({id: 'child-rpc', pageId: 'other', value: 99})});
+    f.receive(parent, {kind: 'message', channel: 'server', wire: toTytx(answerText({id: 'child-rpc', pageId: 'other', value: 99}))});
     assert.equal(f.connection.calls.size, 1);
-    f.receive(parent, {kind: 'message', channel: 'server', wire: toTytx({id: 'child-rpc', pageId: 'primary', value: 42})});
-    assert.equal(fromTytx(await result).value, 42);
+    f.receive(parent, {kind: 'message', channel: 'server', wire: toTytx(answerText({id: 'child-rpc', pageId: 'primary', value: 42}))});
+    assert.equal(decodeAnswer(await result).value, 42);
     assert.equal(f.windows.length, 0);
+});
+
+test('a whole answer with a Bag block routes by line 1: the root forwards its text unchanged to the child', async t => {
+    // The root page: the answer of the logical page `nested` goes to the child window, byte for byte.
+    const f = fixture(t);
+    f.windows[0].dispatchEvent(new Event('open'));
+    const peer = f.child();
+    f.hello(peer);
+    f.up(peer, {op: 'attach', pageId: 'nested'});
+    const bag = new Bag();
+    bag.setItem('name', 'marge');
+    const wire = answerText({id: 'nested-rpc', pageId: 'nested', contentType: 'data', value: bag});
+    assert.equal(wire.split('\n').length, 5, 'the envelope line, the block of three lines and the final newline');
+    f.connection.deliver(wire);
+    assert.equal(fromTytx(peer.messages.at(-1).message.wire), wire);
+    assert.equal(f.connection.calls.size, 0);
+    // The child page: the forwarded text resolves its call with the Bag of the block.
+    const parent = {messages: [], postMessage(message) { this.messages.push(message); }};
+    const g = fixture(t, parent);
+    g.connection.gramlot.pageId = 'nested';
+    const result = g.connection.call(request('nested-rpc', 'nested'));
+    g.receive(parent, {kind: 'ready'});
+    g.receive(parent, {kind: 'message', channel: 'server', wire: peer.messages.at(-1).message.wire});
+    assert.equal(await result, wire);
+    assert.equal(decodeAnswer(await result).value.getItem('name'), 'marge');
 });
 
 test('RPC uses the existing error contract and cannot impersonate another page or duplicate an id', async t => {
@@ -328,7 +355,7 @@ test('RPC uses the existing error contract and cannot impersonate another page o
     await assert.rejects(f.connection.call(request('x', 'other')), /identity/);
     const active = f.connection.call(request('same'));
     await assert.rejects(f.connection.call(request('same')), /duplicate/);
-    f.connection.deliver(toTytx({id: 'same', pageId: 'primary', value: 1}));
+    f.connection.deliver(answerText({id: 'same', pageId: 'primary', value: 1}));
     await active;
     const rpc = new RpcHandler({abort: new AbortController(), pageId: 'primary'}, {
         transport: new WebSocketTransport(f.connection, {close() {}, dispose() {}})});
@@ -336,7 +363,7 @@ test('RPC uses the existing error contract and cannot impersonate another page o
     assert.throws(() => rpc.callSync('data', 'echo'), /no synchronous call/);
     const failed = rpc.call('data', 'echo');
     const id = f.windows[0].messages.at(-1).id;
-    f.connection.deliver(toTytx({id, pageId: 'primary', contentType: 'data',
+    f.connection.deliver(answerText({id, pageId: 'primary', contentType: 'data',
         error: {code: 'application_error', name: 'ValueError', message: 'bad record', details: {pkey: 42}}}));
     await assert.rejects(failed, error => error.code === 'application_error' && error.remoteName === 'ValueError'
         && error.message === 'bad record' && error.details.pkey === 42);

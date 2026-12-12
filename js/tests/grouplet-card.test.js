@@ -6,6 +6,7 @@ import {Gramlot, GramlotBuilder} from '../src/index.js';
 import grouplets from '../src/components/grouplets.js';
 import inputs from '../src/components/inputs.js';
 import {layoutWindow} from './helpers/layout-window.js';
+import {answerText} from './helpers/rpc-answer.js';
 
 function wire(author) {
     const builder = new GramlotBuilder(null, {collections: [grouplets, inputs]});
@@ -26,7 +27,7 @@ async function fixture(t, author, source) {
         transport: {close() {}, dispose() {}, async call(text) {
             const {id, name, contentType, params} = fromTytx(text);
             if (name !== 'main') calls.push([name, params]);
-            return toTytx({id, contentType, value: name === 'main' ? wire(author) : await source(name, params)});
+            return answerText({id, contentType, value: name === 'main' ? wire(author) : await source(name, params)});
         }}});
     t.after(() => { app.dispose(); window.close(); });
     await app.start(); await settle();

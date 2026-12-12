@@ -6,6 +6,7 @@ import {JSDOM} from 'jsdom';
 import {SvgBuilder, sourceTarget, sourceBagToTytx} from '@genrojs/builders';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
+import {answerText} from './helpers/rpc-answer.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const HTML = 'http://www.w3.org/1999/xhtml';
@@ -15,7 +16,7 @@ function envelope({main, source, ...rest}) {
     return {close() {}, dispose() {}, ...rest, async call(text, signal) {
         const {id, contentType, name, params} = fromTytx(text);
         const value = name === 'main' ? await main() : await source(name, params, signal);
-        return toTytx({id, contentType, value});
+        return answerText({id, contentType, value});
     }};
 }
 

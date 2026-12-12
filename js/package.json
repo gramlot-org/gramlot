@@ -84,6 +84,7 @@
     "./page": "./src/server/page.js",
     "./db": "./src/server/database-selectors.js",
     "./gramlot-server": "./src/server/gramlot-server.js",
+    "./documents": "./src/documents.js",
     "./themes/*": "./themes/*",
     "./assets/branding/*": "./assets/branding/*",
     "./tools/inspector": "./tools/gramlot-tools-inspector.js",

@@ -7,6 +7,7 @@ import {sourceTarget} from '@genrojs/builders';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {Gramlot, GramlotBuilder, RpcError} from '../src/index.js';
 import {mount} from './fixtures/mount.js';
+import {answerText} from './helpers/rpc-answer.js';
 
 /**
  * A page whose transport records every request envelope and answers it with `answer(request)`:
@@ -24,7 +25,7 @@ function page(answer = request => request.params.value ?? null) {
             requests.push({...request, signal});
             const outcome = await answer(request);
             const body = outcome?.error ? {error: outcome.error} : {value: outcome};
-            return toTytx({id: request.id, contentType: request.contentType, ...body});
+            return answerText({id: request.id, contentType: request.contentType, ...body});
         },
     };
     const app = new Gramlot({document, pageId: 'p1', element: document.querySelector('main'), transport});

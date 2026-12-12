@@ -105,7 +105,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == server.close_url:
             server.close_page(json.loads(body)["pageId"])
             return self.reply(200, "{}", "application/json")
-        self.reply(200, asyncio.run(server.call(body)), "application/json")
+        self.reply(200, asyncio.run(server.call(body)), "application/jsonl")
 http_server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
 print(f"http://127.0.0.1:{http_server.server_port}", flush=True)
 http_server.serve_forever()
@@ -142,7 +142,7 @@ async function nodeHost(pages, runtime) {
                 server.closePage(JSON.parse(body).pageId);
                 return reply(200, '{}', 'application/json');
             }
-            return reply(200, await server.call(body), 'application/json');
+            return reply(200, await server.call(body), 'application/jsonl');
         } catch (error) {
             reply(500, String(error.stack), 'text/plain');
         }

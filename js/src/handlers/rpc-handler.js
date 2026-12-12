@@ -5,8 +5,9 @@
  * @module
  */
 import {ServerSideResolver} from '@genrojs/bag';
-import {fromTytx, toTytx} from '@genrojs/tytx';
+import {toTytx} from '@genrojs/tytx';
 import {Handler} from './handler.js';
+import {readAnswer} from '../documents.js';
 import {assertTransportData} from '../references.js';
 import {randomId} from '../random-id.js';
 import {MessagePortConnection} from '../message-port-connection.js';
@@ -56,12 +57,6 @@ export class RpcHandler extends Handler {
         connection.setPort(null);
         if (!connection.binders.size) this.connections.delete(name);
     }
-    /**
-     * Send one envelope of `contentType` to `name` with `params`; resolves with the value or rejects with an
-     * RpcError. The one cancellation of every call of the page: `signal` and the dispose of the page
-     * (`gramlot.abort`) abort the call, which then rejects at once with the abort reason, also when the
-     * transport does not stop on the signal it receives; a call aborted before it starts is not sent.
-     */
     /** Whether the transport sends a synchronous call: its `supportsCallSync` is true. A transport that does not
      * declare it, or a page without transport, has none. */
     get supportsCallSync() {
@@ -79,19 +74,39 @@ export class RpcHandler extends Handler {
         assertTransportData(params);
         if (this.gramlot.abort.signal.aborted) throw this.gramlot.abort.signal.reason;
         const id = randomId();
-        const response = fromTytx(this.transport.callSync(toTytx({id, pageId: this.gramlot.pageId, contentType, name, params})));
-        if (response.id !== id) throw new Error('rpc response id mismatch');
-        if (response.error) throw new RpcError(response.error);
-            if (contentType === "source" && response.icons) this.gramlot._icons.receive(response.icons);
-            if (contentType === "source" && response.metaformats) this.gramlot._metaformats.receive(response.metaformats);
-        return response.value;
+        const text = this.transport.callSync(toTytx({id, pageId: this.gramlot.pageId, contentType, name, params}));
+        return this.readResponse(contentType, id, text).value;
     }
 
+    /**
+     * The checked response of the RPC answer `text` (GC-230 §020) to the call `id` of `contentType`: the fields
+     * of its envelope, `blocks` (the Bags of its blocks, all read before anything else) and `value`. The value of
+     * an answer with blocks is its first block: the Bag of a `data` answer, the Source of a `source` answer. An
+     * error answer throws an RpcError. A `source` answer delivers its icons and metaformats to the page.
+     */
+    readResponse(contentType, id, text) {
+        const [response, blocks] = readAnswer(text);
+        if (response.id !== id) throw new Error('rpc response id mismatch');
+        if (response.error) throw new RpcError(response.error);
+        response.blocks = blocks;
+        if (blocks.length) response.value = blocks[0];
+        if (contentType === 'source' && response.icons) this.gramlot._icons.receive(response.icons);
+        if (contentType === 'source' && response.metaformats) this.gramlot._metaformats.receive(response.metaformats);
+        return response;
+    }
+
+    /**
+     * Send one envelope of `contentType` to `name` with `params`; resolves with the value or rejects with an
+     * RpcError. The one cancellation of every call of the page: `signal` and the dispose of the page
+     * (`gramlot.abort`) abort the call, which then rejects at once with the abort reason, also when the
+     * transport does not stop on the signal it receives; a call aborted before it starts is not sent.
+     */
     async call(contentType, name, params = {}, options = {}) {
         return (await this.callEnvelope(contentType, name, params, options)).value;
     }
 
-    /** Return the checked response envelope, including optional initial-main Data. */
+    /** Return the checked response (`readResponse`): the envelope fields, `blocks` and `value`. The transport
+     * receives `contentType`: a WebSocket transport sends a `source` call on HTTP (GC-230 §020). */
     async callEnvelope(contentType, name, params = {}, {signal = null} = {}) {
         if (!this.transport?.call) throw new Error(`rpc '${name}' is unavailable without a server transport`);
         assertTransportData(params);
@@ -112,12 +127,8 @@ export class RpcHandler extends Handler {
         });
         this.remoteRequests.set(id, controller);
         try {
-            const response = fromTytx(await Promise.race([this.transport.call(text, controller.signal), aborted]));
-            if (response.id !== id) throw new Error('rpc response id mismatch');
-            if (response.error) throw new RpcError(response.error);
-            if (contentType === "source" && response.icons) this.gramlot._icons.receive(response.icons);
-            if (contentType === "source" && response.metaformats) this.gramlot._metaformats.receive(response.metaformats);
-            return response;
+            const answer = await Promise.race([this.transport.call(text, controller.signal, contentType), aborted]);
+            return this.readResponse(contentType, id, answer);
         } finally {
             this.remoteRequests.delete(id);
             for (const source of sources) source.removeEventListener('abort', forward);

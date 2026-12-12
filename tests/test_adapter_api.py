@@ -13,6 +13,7 @@ from pathlib import Path
 from genro_toolbox import get_uuid
 from genro_tytx import from_tytx, to_tytx
 from collection_styles import collection_styles
+from rpc_answer import decode_answer
 from gramlot import Page, endpoint, source
 from gramlot.server import (NAME_SYNTAX, GramlotFileServer, GramlotServer, InvalidRequest, InvalidResourceName,
                             NameSyntax)
@@ -40,7 +41,7 @@ def bootstrap(html):
 
 def call(server, page_id, content_type, name, params=None, owner=None):
     text = to_tytx({"id": "r1", "pageId": page_id, "contentType": content_type, "name": name, "params": params or {}})
-    return from_tytx(asyncio.run(server.call(text, owner=owner)))
+    return decode_answer(asyncio.run(server.call(text, owner=owner)))
 
 
 class Folder(unittest.TestCase):

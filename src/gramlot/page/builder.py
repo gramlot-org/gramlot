@@ -528,13 +528,17 @@ class GramlotBuilder(HtmlBuilder):
         builder (``GramlotServer.name_syntax``), the core default ``NAME_SYNTAX`` otherwise."""
         return self._name_syntax
 
-    def to_tytx(self):
-        """The Source encoded as TYTX text, as the JS ``toTytx``. With an ``auth``
+    def wire_source(self):
+        """The Source as it is sent, as the JS ``wireSource``. With an ``auth``
         evaluator, the elements whose ``auth`` rule it refuses are left out
         (``GramlotBuilderBag.authorized_copy``). A Source node given as an attribute
         value is serialized as its reference (``GramlotBuilderBag.reference_attributes``)."""
         self.source.reference_attributes()
-        return to_tytx(self.source if self.auth is None else self.source.authorized_copy(self.auth))
+        return self.source if self.auth is None else self.source.authorized_copy(self.auth)
+
+    def to_tytx(self):
+        """The Source as it is sent (``wire_source``) encoded as TYTX text, as the JS ``toTytx``."""
+        return to_tytx(self.wire_source())
 
     @property
     def root(self):

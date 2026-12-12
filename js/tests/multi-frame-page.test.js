@@ -33,15 +33,17 @@ class Page(MultiFramePage):
 const PYTHON_HOST = `
 import asyncio, json, sys
 from genro_tytx import to_tytx
+from gramlot.documents import read_answer
 from gramlot.server import GramlotFileServer
 async def run():
     server = GramlotFileServer(sys.argv[1])
     opened = await server.open_page("/", prefix=sys.argv[1])
-    response = json.loads(await server.call(to_tytx(
+    response, blocks = read_answer(await server.call(to_tytx(
         {"id": "r1", "pageId": opened.page_id, "contentType": "source", "name": "main", "params": {}})))
-    return {"html": opened.html, "wire": response["value"]}
+    return {"html": opened.html, "wire": to_tytx(blocks[0])}
 print(json.dumps(asyncio.run(run())))
 `;
+import {answerText} from './helpers/rpc-answer.js';
 
 function bootstrapArguments(html) {
     const match = html.match(/import \{PageBootstrap\} from "[^"]*";await new PageBootstrap\((.*)\)\.run\(\);<\/script>/s);
@@ -75,7 +77,7 @@ async function mounted(run) {
         window.navigator.sendBeacon = () => true;
         globalThis.fetch = async (url, options) => {
             const {id, contentType} = fromTytx(options.body);
-            return {ok: true, status: 200, text: async () => toTytx({id, contentType, value: wire})};
+            return {ok: true, status: 200, text: async () => answerText({id, contentType, value: wire})};
         };
         Object.defineProperty(globalThis, 'gramlot', {get: () => window.gramlot, configurable: true});
         app = await new PageBootstrap({...bootstrapArguments(html), document: window.document}).run();

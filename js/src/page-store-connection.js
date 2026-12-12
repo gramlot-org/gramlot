@@ -2,6 +2,7 @@ import {fromTytx, toTytx} from '@genrojs/tytx';
 import {assertTransportData} from './references.js';
 import {randomId} from './random-id.js';
 import {RpcError} from './handlers/rpc-handler.js';
+import {answerEnvelope, isAnswer, readAnswer} from './documents.js';
 
 /** A logical server channel using the common Gramlot family connection. */
 export class PageStoreConnection {
@@ -121,7 +122,8 @@ export class PageStoreConnection {
     receive(peer, payload) {
         if (this.closed || peer.origin !== this.origin || peer.channels.server?.endpoint !== this.endpoint) return;
         if (peer.parent) {
-            this.deliver(toTytx(payload));
+            // The parent forwards the text it received from the server, unchanged.
+            this.deliver(payload);
             return;
         }
         if (!this.ready) return;
@@ -149,16 +151,21 @@ export class PageStoreConnection {
         else this.socket.send(toTytx(message));
     }
 
+    /**
+     * Route the server text `wire`. An RPC answer (GC-230 §020) is routed by its envelope line alone; any other
+     * message is one TYTX value. A message of a child page goes to its window as the same text.
+     */
     deliver(wire) {
         if (this.closed || this.reconnecting) return;
-        const message = fromTytx(wire);
+        const answer = isAnswer(wire);
+        const message = answer ? answerEnvelope(wire) : fromTytx(wire);
         if (message.pageId === this.gramlot.pageId) {
-            if (message.op === 'closed') {
-                this.fail(new Error('PageStore page closed on the server'));
+            if (answer) {
+                this.calls.get(message.id)?.finish(null, wire);
                 return;
             }
-            if (!Object.hasOwn(message, 'op') && Object.hasOwn(message, 'id')) {
-                this.calls.get(message.id)?.finish(null, wire);
+            if (message.op === 'closed') {
+                this.fail(new Error('PageStore page closed on the server'));
                 return;
             }
             if (message.op === 'publish') {
@@ -170,7 +177,7 @@ export class PageStoreConnection {
             if (binder) binder.apply(message);
         } else {
             const window = this.routes.get(message.pageId);
-            if (window) this.frames.send(window, 'server', message);
+            if (window) this.frames.send(window, 'server', wire);
         }
     }
 
@@ -201,7 +208,7 @@ export class PageStoreConnection {
         if (descriptor.pageId !== undefined) message.targetPageId = descriptor.pageId;
         const wire = toTytx(message);
         return async () => {
-            const response = fromTytx(await this.call(wire));
+            const [response] = readAnswer(await this.call(wire));
             if (response.error) throw new RpcError(response.error);
             return response.value;
         };

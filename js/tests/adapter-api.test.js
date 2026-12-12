@@ -20,6 +20,7 @@ import {Gramlot, GramlotBuilder, HttpTransport, PageBootstrap, ServerAdapter} fr
 import {WebSocketTransport} from '../src/websocket-transport.js';
 import {NAME_SYNTAX, NameSyntax, GramlotFileServer, GramlotServer, InvalidRequest, InvalidResourceName, Page,
     Exposed} from '../src/server/index.js';
+import {answerText, decodeAnswer} from './helpers/rpc-answer.js';
 
 const PAGE_MODULE = new URL('../src/server/page.js', import.meta.url).href;
 const ADAPTER_MODULE = new URL('../src/server-adapter.js', import.meta.url).href;
@@ -53,7 +54,7 @@ async function write(root, relative, text = '') {
 const bootstrap = html => JSON.parse(html.match(/await new PageBootstrap\((.*)\)\.run\(\);<\/script>/s)[1]);
 
 const call = async (server, pageId, contentType, name, params = {}, options = {}) =>
-    fromTytx(await server.call(toTytx({id: 'r1', pageId, contentType, name, params}), options));
+    decodeAnswer(await server.call(toTytx({id: 'r1', pageId, contentType, name, params}), options));
 
 /** A GramlotServer of `PageClass` with no resources and the core name syntax. */
 function memoryServer(PageClass) {
@@ -268,7 +269,7 @@ function recordingTransport(record) {
         async call(text) {
             const {id, contentType} = fromTytx(text);
             record.push('call');
-            return toTytx({id, contentType, value: new GramlotBuilder().toTytx()});
+            return answerText({id, contentType, value: new GramlotBuilder().toTytx()});
         },
         close(pageId) { record.push(`close:${pageId}`); },
         dispose() { record.push('dispose'); },
@@ -311,7 +312,7 @@ test('websocketUrl selects the shared asynchronous transport; explicit transport
                 sockets[0].dispatchEvent(new window.Event('open'));
                 const sent = sockets[0].messages[0];
                 sockets[0].dispatchEvent(new window.MessageEvent('message', {
-                    data: toTytx({id: sent.id, pageId: 'p', contentType: 'data', value: 42})}));
+                    data: answerText({id: sent.id, pageId: 'p', contentType: 'data', value: 42})}));
                 assert.equal(await result, 42);
             } else assert.equal(app.rpc.transport, transport === false ? null : transport);
         } finally {
@@ -380,7 +381,7 @@ export default class Named extends ServerAdapter {
     const original = globalThis.fetch;
     globalThis.fetch = async (url, options) => {
         const {id, contentType} = fromTytx(options.body);
-        return {ok: true, status: 200, text: async () => toTytx({id, contentType, value: new GramlotBuilder().toTytx()})};
+        return {ok: true, status: 200, text: async () => answerText({id, contentType, value: new GramlotBuilder().toTytx()})};
     };
     try {
         const config = {pageId: 'p', rpcUrl: '/gramlot/rpc', closeUrl: '/gramlot/close', rootId: 'gramlot-root',
@@ -419,7 +420,7 @@ function fakeXMLHttpRequest(record, answer, status = 200) {
 /** The response envelope of `body` with `value`. */
 const answerWith = value => body => {
     const {id, contentType} = fromTytx(body);
-    return toTytx({id, contentType, value});
+    return answerText({id, contentType, value});
 };
 
 test('HttpTransport.callSync posts the envelope with a synchronous XMLHttpRequest; a non-200 status throws', () => {
@@ -442,7 +443,7 @@ test('gramlot.rpc.callSync answers the value through the XMLHttpRequest of the w
     assert.equal(app.rpc.callSync('data', 'total', {price: 1}), 3);
     const sent = fromTytx(record[0].body);
     assert.deepEqual([sent.pageId, sent.contentType, sent.name, sent.params], ['p', 'data', 'total', {price: 1}]);
-    window.XMLHttpRequest = fakeXMLHttpRequest(record, body => toTytx({id: fromTytx(body).id, contentType: 'data',
+    window.XMLHttpRequest = fakeXMLHttpRequest(record, body => answerText({id: fromTytx(body).id, contentType: 'data',
         error: {code: 'not_found', name: 'EndpointNotFound', message: 'Unknown endpoint: x'}}));
     const other = new Gramlot({pageId: 'p', document: window.document, rpcUrl: '/r'});
     assert.throws(() => other.rpc.callSync('data', 'x'), error => error.name === 'RpcError' && error.code === 'not_found');

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {toTytx} from '@genrojs/tytx';
 import {GramlotServer, Page} from '../src/server/index.js';
+import {decodeAnswer} from './helpers/rpc-answer.js';
 
 class Storage {
     node(path) { return `node of ${path}`; }
@@ -27,7 +28,7 @@ class MemoryServer extends GramlotServer {
     async resolveResources() { return {css: [], js: []}; }
 }
 
-const call = async (server, pageId, name, params = {}) => JSON.parse(await server.call(toTytx(
+const call = async (server, pageId, name, params = {}) => decodeAnswer(await server.call(toTytx(
     {id: 'r1', pageId, contentType: 'data', name, params})));
 
 test('the server gives its application to the page', async () => {

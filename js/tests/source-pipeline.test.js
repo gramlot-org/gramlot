@@ -8,6 +8,7 @@ import {
     sourceBagToTytx,
 } from '@genrojs/builders';
 import {Bag, Gramlot, GramlotBuilder} from '../src/index.js';
+import {answerText} from './helpers/rpc-answer.js';
 
 function wire(author) { const builder = new GramlotBuilder(); author(builder.root); return builder.toTytx(); }
 /** A fake server: `call` answers `main` and the remote Sources from the given functions, in the response envelope. */
@@ -15,7 +16,7 @@ function envelope({main, source, ...rest}) {
     return {close() {}, dispose() {}, ...rest, async call(text, signal) {
         const {id, contentType, name, params} = fromTytx(text);
         const value = name === 'main' ? await main() : await source(name, params, signal);
-        return toTytx({id, contentType, value});
+        return answerText({id, contentType, value});
     }};
 }
 

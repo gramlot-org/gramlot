@@ -4,6 +4,7 @@ from genro_tytx import from_tytx, to_tytx
 from gramlot import Page, upload
 from gramlot.server import GramlotServer, UploadTarget
 from gramlot.server.upload import _UploadRegistry
+from rpc_answer import decode_answer
 
 
 class Memory(UploadTarget):
@@ -40,7 +41,7 @@ def test_upload_control_requires_page_owner_and_rechecks_authorization():
         envelope = {"id": "id", "pageId": "p", "contentType": "upload", "name": "prepare",
                     "params": {"operation": "import_source", "metadata": {"name": "a", "size": 2, "mediaType": "text/plain", "context": {}, "fields": {}}}}
         async def call(owner, identity):
-            return from_tytx(await server.call(to_tytx(envelope), owner=owner, identity=identity))
+            return decode_answer(await server.call(to_tytx(envelope), owner=owner, identity=identity))
         assert (await call("bob", "editor"))["error"]["code"] == "page_expired"
         assert (await call("alice", None))["error"]["code"] == "not_authorized"
         grant = (await call("alice", "editor"))["value"]
@@ -75,7 +76,7 @@ def test_page_close_during_preparation_aborts_target():
         await started.wait()
         server.close_page('p', owner='alice')
         proceed.set()
-        response = from_tytx(await task)
+        response = decode_answer(await task)
         assert response['error']['code'] == 'page_expired'
         assert sink.outcome == {'state':'unsaved'}
         assert not server._uploads._records
@@ -98,7 +99,7 @@ def test_prepare_delivers_fields_and_rejects_old_or_invalid_metadata():
         request = {"id":"id", "pageId":"p", "contentType":"upload", "name":"prepare",
                    "params":{"operation":"import_source", "metadata":metadata}}
         async def call():
-            return from_tytx(await server.call(to_tytx(request), owner="alice"))
+            return decode_answer(await server.call(to_tytx(request), owner="alice"))
         assert "value" in await call()
         assert received == [metadata]
         del metadata["fields"]

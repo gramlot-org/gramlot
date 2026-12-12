@@ -63,6 +63,7 @@ async def run():
         print(json.dumps(reply), flush=True)
 asyncio.run(run())
 `;
+import {decodeAnswer} from './helpers/rpc-answer.js';
 
 function pythonHost() {
     const child = spawn(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c', PYTHON_HOST, PAGES],
@@ -273,7 +274,7 @@ async function runStory(t, server) {
         window.dispatchEvent(new window.Event('pagehide'));
         await Promise.all(beacons);
         assert.equal(app.state, 'disposed');
-        const after = fromTytx(await server.call(toTytx(
+        const after = decodeAnswer(await server.call(toTytx(
             {id: 'after', pageId: opened.pageId, contentType: 'source', name: 'main', params: {}})));
         assert.equal(after.error.code, 'page_expired');
         const closed = root.innerHTML;

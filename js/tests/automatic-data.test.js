@@ -7,11 +7,12 @@ import {tmpdir} from 'node:os';
 import {Bag} from '@genrojs/bag';
 import {toTytx, fromTytx} from '@genrojs/tytx';
 import {GramlotFileServer} from '../src/server/gramlot-file-server.js';
+import {decodeAnswer} from './helpers/rpc-answer.js';
 
 const pageModule = new URL('../src/server/page.js', import.meta.url).href;
 
 async function response(server, pageId, name = 'main', kind = 'source') {
-    return fromTytx(await server.call(toTytx({id: 'r', pageId, contentType: kind, name, params: {}})));
+    return decodeAnswer(await server.call(toTytx({id: 'r', pageId, contentType: kind, name, params: {}})));
 }
 
 test('a data file beside the page is not loaded and is not public', async t => {

@@ -4,6 +4,7 @@ from genro_tytx import from_tytx, to_tytx
 from gramlot import Page, endpoint, upload
 from gramlot.server import GramlotServer, UploadTarget
 from gramlot.server.upload import _UploadRegistry
+from rpc_answer import decode_answer
 
 
 class Sink(UploadTarget):
@@ -34,7 +35,7 @@ def test_page_identity_is_host_supplied_read_only_and_isolated_between_concurren
         server._pages["p"] = (server._expiry(), IdentityPage, "owner", "/", "page-secret")
         async def invoke(host_identity):
             envelope = {"id":host_identity, "pageId":"p", "contentType":"data", "name":"inspect", "params":{"identity":"forged"}}
-            return from_tytx(await server.call(to_tytx(envelope), owner="owner", identity=host_identity))["value"]
+            return decode_answer(await server.call(to_tytx(envelope), owner="owner", identity=host_identity))["value"]
         a, b = await asyncio.gather(invoke("alice"), invoke("bob"))
         assert a == {"before":"alice", "after":"alice", "client":"forged"}
         assert b == {"before":"bob", "after":"bob", "client":"forged"}
@@ -59,10 +60,10 @@ def test_upload_preparation_receives_trusted_identity_and_none_is_not_a_user():
         server._pages["p"] = (server._expiry(), IdentityPage, "owner", "/", "page-secret")
         envelope = {"id":"i", "pageId":"p", "contentType":"upload", "name":"prepare",
                     "params":{"operation":"receive", "metadata":{"name":"x", "size":0, "mediaType":"", "context":{}, "fields":{"identity":"forged"}}}}
-        grant = from_tytx(await server.call(to_tytx(envelope), owner="owner", identity="alice"))["value"]
+        grant = decode_answer(await server.call(to_tytx(envelope), owner="owner", identity="alice"))["value"]
         transfer = server._upload_admit(page_id="p", owner="owner", identity="alice", transfer_id=grant["transferId"], token=grant["authorization"])
         assert (await transfer.finish())["result"] == "alice"
-        grant = from_tytx(await server.call(to_tytx(envelope), owner="owner"))["value"]
+        grant = decode_answer(await server.call(to_tytx(envelope), owner="owner"))["value"]
         transfer = server._upload_admit(page_id="p", owner="owner", identity=None, transfer_id=grant["transferId"], token=grant["authorization"])
         assert (await transfer.finish())["result"] is None
     asyncio.run(run())

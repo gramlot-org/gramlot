@@ -3,6 +3,7 @@ import json
 from importlib.resources import files
 import unittest
 from gramlot import GramlotBuilder
+from rpc_answer import decode_answer
 
 
 class ComponentTests(unittest.TestCase):
@@ -112,10 +113,10 @@ class ApplicationCollectionTests(unittest.TestCase):
         opened = asyncio.run(server.open_page('/', prefix='/demo'))
         self.assertIn('"name":"inputs","url":"/demo/components/assets/index.js","buildId":"'+mygramlot.build_id+'"', opened.html)
         for name, tag in [('main', 'gramlot-textbox'), ('more', 'gramlot-checkbox')]:
-            reply = json.loads(asyncio.run(server.call(to_tytx({
-                'id':'1', 'pageId':opened.page_id, 'contentType':'source', 'name':name, 'params':{}}))))
-            self.assertNotIn('error', reply)
-            self.assertIn(tag, reply['value'])
+            text = asyncio.run(server.call(to_tytx({
+                'id':'1', 'pageId':opened.page_id, 'contentType':'source', 'name':name, 'params':{}})))
+            self.assertNotIn('error', decode_answer(text))
+            self.assertIn(tag, text)
 
 
 class ButtonComponentTests(unittest.TestCase):

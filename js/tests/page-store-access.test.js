@@ -4,6 +4,7 @@ import {Bag} from '@genrojs/bag';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {Page, PageStore} from '../src/server/page.js';
 import {GramlotServer} from '../src/server/gramlot-server.js';
+import {decodeAnswer} from './helpers/rpc-answer.js';
 
 class AreaStore extends PageStore {
     main(root) {
@@ -200,7 +201,7 @@ test('a plain HTTP page can access its own store or another owned page', async t
     })();
     t.after(() => server.closeAll());
     const open = async owner => (await server.openPage('/', {owner, websocketUrl:null})).pageId;
-    const call = async (owner, pageId, params = {}) => fromTytx(await server.call(toTytx(
+    const call = async (owner, pageId, params = {}) => decodeAnswer(await server.call(toTytx(
         {id:'r', pageId, contentType:'data', name:'increment', params}), {owner}));
     const alice = await open('a'), other = await open('a'), bob = await open('b');
     assert.equal((await call('a', alice, {target:other})).value, 1);

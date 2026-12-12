@@ -9,6 +9,7 @@ from gramlot import GramlotBuilder
 from gramlot.collections.grouplets import mygramlot
 from gramlot.server import GramlotFileServer
 from gramlot.collection import grammar_document
+from rpc_answer import decode_answer
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -52,7 +53,7 @@ class GroupletTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(server.close_all)
         page = await server.open_page('/card')
         for name in ('main', 'address_fields'):
-            result = from_tytx(await server.call(to_tytx(dict(id='r', pageId=page.page_id,
+            result = decode_answer(await server.call(to_tytx(dict(id='r', pageId=page.page_id,
                 contentType='source', name=name, params={}))))
             self.assertNotIn('error', result)
             if name == 'main':
@@ -73,7 +74,7 @@ class GroupletTests(unittest.IsolatedAsyncioTestCase):
         async def call(name, params=None):
             text = await server.call(to_tytx(dict(id='r', pageId=page.page_id,
                 contentType='source', name=name, params=params or {})))
-            return from_tytx(text)
+            return decode_answer(text)
 
         main = await call('main')
         self.assertNotIn('error', main)

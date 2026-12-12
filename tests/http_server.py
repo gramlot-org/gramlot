@@ -23,6 +23,7 @@ from fixture_collection_resources import fixture_collection_resource
 
 OWNER_COOKIE = "gramlot_owner"
 JSON_MEDIA_TYPE = "application/json"
+ANSWER_MEDIA_TYPE = "application/jsonl"
 MEDIA_TYPES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 
 
@@ -94,7 +95,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             text = gramlot.decode_body(self.rfile.read(int(self.headers.get("Content-Length") or 0)))
             if path == gramlot.rpc_url:
-                return self.reply(200, asyncio.run(gramlot.call(text, owner=owner)), JSON_MEDIA_TYPE)
+                return self.reply(200, asyncio.run(gramlot.call(text, owner=owner)), ANSWER_MEDIA_TYPE,
+                                  [("X-TYTX-Transport", "jsonl")])
             gramlot.close(text, owner=owner)
         except InvalidRequest as error:
             return self.reply(400, str(error))

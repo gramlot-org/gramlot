@@ -9,13 +9,14 @@ import {GramlotBuilderBag} from '../src/builder/source.js';
 import {BindingRuntime, NodeBinding} from '../src/binding/runtime.js';
 import {LogicGroup, LogicRegistry} from '../src/binding/logic.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
+import {answerText} from './helpers/rpc-answer.js';
 
 /** A fake server: `call` answers `main` and the remote Sources from the given functions, in the response envelope. */
 function envelope({main, source, ...rest}) {
     return {close() {}, dispose() {}, ...rest, async call(text, signal) {
         const {id, contentType, name, params} = fromTytx(text);
         const value = name === 'main' ? await main() : await source(name, params, signal);
-        return toTytx({id, contentType, value});
+        return answerText({id, contentType, value});
     }};
 }
 

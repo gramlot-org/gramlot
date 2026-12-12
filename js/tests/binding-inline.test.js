@@ -13,6 +13,7 @@ import {sourceTarget} from '@genrojs/builders';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
 import {GramlotBuilderBag} from '../src/builder/source.js';
 import {mount} from './fixtures/mount.js';
+import {answerText} from './helpers/rpc-answer.js';
 
 function page() {
     const document = new JSDOM('<main></main>').window.document;
@@ -515,7 +516,7 @@ function envelope({main, source, ...rest}) {
     return {close() {}, dispose() {}, ...rest, async call(text, signal) {
         const {id, contentType, name, params} = fromTytx(text);
         const value = name === 'main' ? await main() : await source(name, params, signal);
-        return toTytx({id, contentType, value});
+        return answerText({id, contentType, value});
     }};
 }
 

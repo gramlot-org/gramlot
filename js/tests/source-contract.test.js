@@ -6,6 +6,7 @@ import {JSDOM} from 'jsdom';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {Gramlot, GramlotBuilder, HttpTransport, RpcError} from '../src/index.js';
 import {GramlotBuilderBag} from '../src/builder/source.js';
+import {answerText} from './helpers/rpc-answer.js';
 
 /** A Gramlot page: its Source reaches the renderer as events while it is filled. */
 function setup() {
@@ -38,7 +39,7 @@ test('Python authoring -> TYTX -> first subscriber insert; roots precede main', 
             assert.equal(app.src.binding.root.getItem('_root_'), app.data);
             assert.equal(app.data.getItem('main'), null);
             assert.equal(app.src.renderer.records.size, 0);
-            return toTytx({id: request.id, contentType: 'source', value: fixture.wire});
+            return answerText({id: request.id, contentType: 'source', value: fixture.wire});
         },
     }});
     let inserts = 0;
@@ -181,7 +182,7 @@ test('reference identity survives replacement and is invalidated on deletion', (
 /** The response envelope of `text` answering `value`. */
 function answer(text, value) {
     const {id, contentType} = fromTytx(text);
-    return toTytx({id, contentType, value});
+    return answerText({id, contentType, value});
 }
 
 test('the page builder has no auth evaluator: an element with auth is kept and rendered', () => {
@@ -267,7 +268,7 @@ test('gramlot.rpc.call sends one envelope and answers its value or an RpcError',
     const app = new Gramlot({document, pageId: 'page', transport: {close() {}, dispose() {}, async call(text) {
         const request = fromTytx(text);
         sent.push(request);
-        return toTytx(reply(request));
+        return answerText(reply(request));
     }}});
     assert.equal(await app.rpc.call('data', 'check_endpoint', {value: 3}), 3);
     assert.equal(await app.rpc.call('data', 'check_endpoint', {value: 'x'}), 'x');

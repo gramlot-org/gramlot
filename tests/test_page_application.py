@@ -6,6 +6,7 @@ import unittest
 from genro_tytx import to_tytx
 from gramlot import Page, endpoint
 from gramlot.server import GramlotServer
+from rpc_answer import decode_answer
 
 
 class Storage:
@@ -42,7 +43,7 @@ class MemoryServer(GramlotServer):
 
 
 async def call(server, page_id, name, **params):
-    return json.loads(await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": "data",
+    return decode_answer(await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": "data",
                                                  "name": name, "params": params})))
 
 

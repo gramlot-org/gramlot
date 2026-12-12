@@ -1,0 +1,178 @@
+/**
+ * Gramlot documents: the JSONL RPC answer and the `.grmlt` file (GC-230 §020, §150).
+ *
+ * A Gramlot document is JSON Lines. Line 1 is the document header; the `.tytxl` Bag blocks of
+ * genro-bag-js follow (`Bag.toTytxl`, `Bag.readTytxlBlocks`). The Bag reader never reads a Gramlot
+ * line: this module reads the header and the end of the document.
+ *
+ * RPC answer: line 1 is `{"__envelope":{...}}`, the fields of the response envelope, TYTX-typed, and
+ * `__blocks`, the number of Bag blocks that follow. An error answer has `__blocks` 0.
+ *
+ * `.grmlt` file: line 1 is `{"__format":"grmlt","__version":1,"__blocks":N}`. Block 1 is the Source,
+ * block 2 the optional Data.
+ *
+ * Framing: the rules of `.tytxl`. A line that holds only JSON whitespace (space, tab, CR, LF) is
+ * ignored. Line numbers count from line 1 of the document. Translation of the Python
+ * `gramlot.documents`.
+ *
+ * @module
+ */
+import {Bag, BagSerializationError, signResolvers} from '@genrojs/bag';
+import {fromTytxIter, toTytxIter} from '@genrojs/tytx';
+
+export const ENVELOPE_KEY = '__envelope';
+export const BLOCKS_KEY = '__blocks';
+export const FORMAT_KEY = '__format';
+export const VERSION_KEY = '__version';
+export const GRMLT_FORMAT = 'grmlt';
+export const GRMLT_VERSION = 1;
+export const JSON_WHITESPACE = ' \t\r\n';
+export const END_OF_TEXT = Symbol('END_OF_TEXT');
+
+// Python `isinstance(value, dict)`.
+const isMapping = value => value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+
+/** Return one record as a canonical line, TYTX-typed, LF included. */
+export function encodeLine(record) {
+    const [typed] = toTytxIter([record]);
+    return JSON.stringify(typed) + '\n';
+}
+
+/** The lines of a document text, read one at a time and counted. */
+export class DocumentLines {
+    constructor(text) {
+        this.lines = text.split('\n')[Symbol.iterator]();
+        this.lineNumber = 0;
+    }
+
+    [Symbol.iterator]() {
+        return this;
+    }
+
+    next() {
+        const item = this.lines.next();
+        if (!item.done) this.lineNumber += 1;
+        return item;
+    }
+
+    /** Return [line number, TYTX value] of the next line that is not ignored, or [line number,
+     * END_OF_TEXT] at the end of the text. */
+    readRecord() {
+        for (let item = this.next(); !item.done; item = this.next()) {
+            const line = item.value;
+            // Python `line.strip(JSON_WHITESPACE)`.
+            if (Array.prototype.every.call(line, character => JSON_WHITESPACE.includes(character))) continue;
+            let record;
+            try {
+                record = JSON.parse(line);
+            } catch (error) {
+                throw new BagSerializationError(`line ${this.lineNumber}: invalid JSON`, {cause: error});
+            }
+            const [value] = fromTytxIter([record]);
+            return [this.lineNumber, value];
+        }
+        return [this.lineNumber + 1, END_OF_TEXT];
+    }
+
+    /** Return the Bags of exactly `count` blocks. */
+    readBlocks(count, signKey = null) {
+        const blocks = Bag.readTytxlBlocks(this, {count, signKey, startLine: this.lineNumber + 1});
+        return Array.from(blocks, ([, bag]) => bag);
+    }
+
+    /** Require the end of the text: any line that is not ignored is an error. */
+    readEnd() {
+        const [lineNumber, record] = this.readRecord();
+        if (record !== END_OF_TEXT) throw new BagSerializationError(`line ${lineNumber}: excess content`);
+    }
+}
+
+/** Return the `__blocks` of a header: a non-negative integer. */
+export function readBlockCount(lineNumber, header) {
+    const count = header[BLOCKS_KEY];
+    if (!Number.isInteger(count) || count < 0) {
+        throw new BagSerializationError(`line ${lineNumber}: ${BLOCKS_KEY} must be a non-negative integer`);
+    }
+    return count;
+}
+
+/** Whether the answer value `value` is sent as a Bag block: a Bag of TYTX suffix `X`. Any other value, a
+ * mapping or a list that holds Bags included, is the `value` of the envelope. */
+export function isBlockValue(value) {
+    return value instanceof Bag && value.constructor.tytxSuffix === 'X';
+}
+
+/** Return the RPC answer text: the envelope line with `__blocks`, then one block for each Bag of `blocks`.
+ * With `signKey` the resolvers of the envelope values and of the blocks are signed. The whole text is
+ * built before it is returned (GC-230 §020). */
+export function writeAnswer(envelope, blocks, signKey = null) {
+    const header = {[ENVELOPE_KEY]: {...envelope, [BLOCKS_KEY]: blocks.length}};
+    const lines = signKey === null ? [encodeLine(header)] : signResolvers(signKey, () => [encodeLine(header)]);
+    for (const block of blocks) lines.push(...block.toTytxl({signKey}));
+    return lines.join('');
+}
+
+/** Return the envelope of the RPC answer whose lines are `lines`, read from its first line. */
+export function readAnswerEnvelope(lines) {
+    const [lineNumber, header] = lines.readRecord();
+    if (!isMapping(header) || Object.keys(header).join() !== ENVELOPE_KEY || !isMapping(header[ENVELOPE_KEY])) {
+        throw new BagSerializationError(`line ${lineNumber}: missing envelope line`);
+    }
+    const envelope = header[ENVELOPE_KEY];
+    readBlockCount(lineNumber, envelope);
+    return envelope;
+}
+
+/** Whether `text` is an RPC answer: its first line that is not ignored is an envelope line. A WebSocket channel
+ * also carries TYTX messages (pushes); this tells the two apart by the first line only. */
+export function isAnswer(text) {
+    const lines = new DocumentLines(text);
+    for (let item = lines.next(); !item.done; item = lines.next()) {
+        const line = item.value;
+        if (Array.prototype.every.call(line, character => JSON_WHITESPACE.includes(character))) continue;
+        let record;
+        try {
+            record = JSON.parse(line);
+        } catch {
+            return false;
+        }
+        return isMapping(record) && Object.keys(record).join() === ENVELOPE_KEY;
+    }
+    return false;
+}
+
+/** Return the envelope of the RPC answer `text`, read from its first line only. A WebSocket channel
+ * routes the answer with it and forwards the whole text unchanged. */
+export function answerEnvelope(text) {
+    return readAnswerEnvelope(new DocumentLines(text));
+}
+
+/** Return [envelope, Bags] of the RPC answer `text`: exactly `__blocks` blocks, then the end of the text. */
+export function readAnswer(text, signKey = null) {
+    const lines = new DocumentLines(text);
+    const envelope = readAnswerEnvelope(lines);
+    const count = envelope[BLOCKS_KEY];
+    delete envelope[BLOCKS_KEY];
+    const blocks = lines.readBlocks(count, signKey);
+    lines.readEnd();
+    return [envelope, blocks];
+}
+
+/** Return `{source, data}` of the `.grmlt` text (GC-230 §150): the Source Bag and the Data Bag or null. */
+export function readGrmlt(text) {
+    const lines = new DocumentLines(text);
+    const [lineNumber, header] = lines.readRecord();
+    if (!isMapping(header) || header[FORMAT_KEY] !== GRMLT_FORMAT) {
+        throw new BagSerializationError(`line ${lineNumber}: missing grmlt header`);
+    }
+    if (header[VERSION_KEY] !== GRMLT_VERSION) {
+        throw new BagSerializationError(`line ${lineNumber}: unknown grmlt version`);
+    }
+    const count = readBlockCount(lineNumber, header);
+    if (![1, 2].includes(count)) {
+        throw new BagSerializationError(`line ${lineNumber}: a grmlt document has 1 or 2 blocks`);
+    }
+    const blocks = lines.readBlocks(count);
+    lines.readEnd();
+    return {source: blocks[0], data: count === 2 ? blocks[1] : null};
+}
