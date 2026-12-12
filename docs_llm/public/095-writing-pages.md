@@ -47,6 +47,16 @@ or SVG. Setting `components.selectedPath` also selects the matching root.
 Give each instance its own `datapath` and height. Read the selected path from
 Data. The containing page decides what to do with the selection.
 
+**Hierarchical Grid and Tree metadata (approved design, implementation pending).**
+With `storepath=".catalog.rows"`, the conventional presentation metadata location is
+the sibling `.catalog.rows_meta`. When the sibling is absent, the widget uses its
+theme defaults. An explicit `store_meta_path=".presentation"` takes precedence
+and resolves from the widget's datapath, just like an explicit storepath.
+Key each entry by the full identifier path using the hierarchy's separator.
+A Tree with Bag labels `aa` and `nn` looks up `aa.nn` even when its visible
+captions are “Alonard forte” and “Normal size”. A Grid with `hierarchical=">"`
+looks up `aa>nn` for the same pair of identifiers.
+
 **Gallery lessons and advanced examples.** A widget or component lesson
 has one teaching goal. Show as many variants of that component as help the
 reader compare its behavior. Include other mechanisms only when the reader

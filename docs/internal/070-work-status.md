@@ -3,8 +3,15 @@
 <a id="gc-070-grid-hierarchical"></a>
 ## Resident hierarchical Grid, 2026-12-09
 
+The owner confirmed the presentation metadata location for hierarchical Grid and Tree
+on 2026-12-09 (“concordo”). See [GC-095 §170](../public/095-writing-pages.md#gc-095-170).
+The owner confirmed that per-node metadata keys use the full identifier path with
+the hierarchy's separator, independently of display captions. The presentation
+fields and runtime implementation are pending.
+
 The owner approved `hierarchical` on the first Grid column. Its value is the path separator. The resident view sorts by the path on load and keeps that order across record changes. The path contains no presentation metadata. Header sorting and manual row reordering are disabled in this mode. Each Grid keeps its own expanded branches. Missing ancestors are presentation rows and the store retains its original records. Both row modes are covered. See [GC-445](../public/445-grid.md#gc-445-hierarchical).
 
+The owner requested [editing node properties from the page context menu](../future/README.md#edit-node-properties-from-the-page-context-menu) and [contextual help for the selected widget](../future/README.md#contextual-help-for-a-widget) for a future release on 2026-11-30. Implementation is pending.
 
 <a id="gc-070-material-develop"></a>
 

@@ -1,5 +1,18 @@
 # Future work
 
+## Edit node properties from the page context menu
+
+From the context menu on a rendered page element, open the Visual Editor’s
+existing properties palette for the corresponding Source node. The form shows
+the node’s current attributes and lets the user edit them on the running page.
+
+Requested for a future release on 2026-11-30 (“lo annotiamo per un aprssima release”).
+
+## Contextual help for a widget
+
+Requested for a future release on 2026-11-30. Opening help from a widget’s
+context menu should show guidance for that widget on the running page.
+
 [Grouplets and cards — GC-360](360-grouplets-implementation-plan.md): optional collection and six gallery lessons. Saved resources and shared-form composition remain future increments.
 
 ## Common menu system — 2026-10-22

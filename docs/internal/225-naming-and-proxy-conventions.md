@@ -1,6 +1,13 @@
 # 225 · Naming and proxy conventions
 
 
+**Hierarchical Grid and Tree, 2026-12-09 (approved design).** The owner proposed
+`store_meta_path` on the widget and confirmed “concordo”. The conventional sibling
+takes the store node's label plus `_meta`. An explicit widget path overrides it.
+The lookup has no store-node attribute override. The owner clarified “in funzione del separatore”:
+the metadata key is the full identifier path with the hierarchy's separator.
+Display captions can change independently of this key.
+
 **Grid column option, 2026-12-09.** The owner confirmed `hierarchical` on the first Grid column. Its value is the path separator, following the GenroPy column declaration. See [GC-445](../public/445-grid.md#gc-445-hierarchical).
 
 Document ID: **GC-225**. Started: **2026-10-06**. Each rule names the owner
