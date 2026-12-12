@@ -12,7 +12,7 @@ class RuntimeAssetsBuildHook(BuildHookInterface):
         missing = [name for name in self.REQUIRED if not (resources / name).is_file()]
         for name in ('inputs','layout','tree','grid','editors','typst','grouplets','chat','selection_trial','uploads'):
             package=Path(self.root)/'src'/'gramlot'/'collections'/name
-            for file in ('__init__.py','grammar.json','commands.json','assets/index.js','assets/collection.js'):
+            for file in ('__init__.py','grammar.jsonl','commands.json','assets/index.js','assets/collection.js'):
                 if not (package/file).is_file():missing.append(f'collections/{name}/{file}')
         if missing:
             raise RuntimeError(
