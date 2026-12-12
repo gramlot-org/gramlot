@@ -9,6 +9,7 @@ export class IndexPage extends FramePage {
     static logoUrl: string | null;
     static sidebarTools: ReadonlyArray<'navigation' | 'toolbar' | 'settings' | Record<string, unknown>>;
     static themeGroup: string | null;
+    static navigationDrawer: boolean;
     commandBar(frame: any): void;
     toolbar(rail: any): void;
     top(pane: any): void;

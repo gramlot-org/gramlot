@@ -14,6 +14,8 @@ class IndexPage(FramePage):
     index_url = None
     logo_url = None
     sidebar_tools = ("navigation", "toolbar", "settings")
+    # False: the navigation region has no drawer handle, only the Navigation rail tool opens it, and tab content is flush.
+    navigation_drawer = True
     theme_group = None
     css = ("/themes/gramlot-index/theme.css",)
 
@@ -23,7 +25,13 @@ class IndexPage(FramePage):
             raise TypeError("IndexPage.navigation must be a Bag")
         if self.theme_group is not None and (not isinstance(self.theme_group, str) or not self.theme_group.strip()):
             raise ValueError("IndexPage.theme_group must be nonempty text")
-        frame = root.framePane(id=f"{self.shell_id}-frame", class_="gramlot-index-frame", height="100%", min_height=0)
+        if not isinstance(self.navigation_drawer, bool):
+            raise TypeError("IndexPage.navigation_drawer must be a boolean")
+        if not self.navigation_drawer and "navigation" not in self.sidebar_tools:
+            raise ValueError("IndexPage.navigation_drawer=False needs the navigation sidebar tool")
+        frame_attrs = {} if self.navigation_drawer else {"style": "--gramlot-tab-inset: 0px"}
+        frame = root.framePane(id=f"{self.shell_id}-frame", class_="gramlot-index-frame", height="100%", min_height=0,
+                               **frame_attrs)
         for path, value in {
             ".navigation": navigation, ".navigationSelection": self.navigation_selection,
             ".active": None, ".opened": Bag(), ".navigationOpen": True,
@@ -79,11 +87,14 @@ class IndexPage(FramePage):
         return header
 
     def left(self, pane):
-        pane.set_attr({"width": "240px", "splitter": True, "nodeId": f"{self.shell_id}Navigation",
-                       "drawer": "^.navigationDrawer",
-                       "drawer_label": self._texts()["navigation"]})
-        pane.dataFormula(".navigationDrawer", func="gramlot_index.indexNavigationDrawer", open="^.navigationOpen", _init=True)
-        pane.dataController(func="gramlot_index.indexNavigationChange", **{f"subscribe_{self.shell_id}Navigation_closable_change": True})
+        pane.set_attr({"width": "240px", "splitter": True, "nodeId": f"{self.shell_id}Navigation"})
+        if self.navigation_drawer:
+            pane.set_attr({"drawer": "^.navigationDrawer", "drawer_label": self._texts()["navigation"]})
+            pane.dataFormula(".navigationDrawer", func="gramlot_index.indexNavigationDrawer", open="^.navigationOpen", _init=True)
+            pane.dataController(func="gramlot_index.indexNavigationChange", **{f"subscribe_{self.shell_id}Navigation_closable_change": True})
+        else:
+            pane.set_attr({"hidden": "^.navigationHidden"})
+            pane.dataFormula(".navigationHidden", func="gramlot_index.indexNavigationHidden", open="^.navigationOpen", _init=True)
         # The search field above the tree, as the ``searchOn`` bar of the GenroPy legacy menu.
         texts = self._texts()
         _search_field(pane, "^.navigationSearch", texts["search"], clear_label=texts["clearSearch"],
