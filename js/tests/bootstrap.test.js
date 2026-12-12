@@ -155,6 +155,21 @@ test('D8: JS URLs are resolved against the document, not against the runtime mod
     app.dispose();
 }));
 
+test('a modulepreload link takes the nonce of the bootstrap scripts, and has none without it', () => folder(async root => {
+    await write(root, 'aux.js', logic('aux() { return "aux"; }'));
+    const resources = {css: [], js: [{url: `${root}/aux.js`, group: null}]};
+    const withNonce = '<!doctype html><html><head><script type="importmap" nonce="page-nonce">{"imports":{}}</script>' +
+        '</head><body><div id="gramlot-root"></div></body></html>';
+    for (const [html, nonce] of [[withNonce, 'page-nonce'], [EMPTY_PAGE, null]]) {
+        const {window} = browser(html, pathToFileURL(`${root}/`).href);
+        const app = await withFetch(emptyWire(), () =>
+            new PageBootstrap({config: CONFIG, resources, document: window.document}).run());
+        const links = [...window.document.head.querySelectorAll('link[rel="modulepreload"]')];
+        assert.deepEqual(links.map(link => link.getAttribute('nonce')), [nonce]);
+        app.dispose();
+    }
+}));
+
 test('Q12.2: a Logic that breaks §4.9 fails check 2bis: no Gramlot, no mount, CSS kept, page closed', () => folder(async root => {
     await write(root, 'ok.js', logic('ok() {}'));
     await write(root, 'constructor.js', logic('constructor() { this.x = 1; }'));
