@@ -14,6 +14,7 @@ export class IndexLogic {
     indexToggleNavigation(node: any): void;
     indexToggleSettings(node: any): void;
     indexNavigationDrawer(params: {open: boolean}): true | 'close';
+    indexNavigationHidden(params: {open: boolean}): boolean;
     indexHidden(params: {active: string | null}): boolean;
     indexTabsHidden(params: {active: string | null}): boolean;
     indexNavigationChange(node: any, params: {open: boolean}): void;

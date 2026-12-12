@@ -604,6 +604,10 @@ class ProjectIndex(IndexPage):
 
 The page handles the `openDocs` topic. Omit an entry to hide that command.
 
+Set `navigation_drawer = False` on a Python subclass or `static navigationDrawer = false` on a JavaScript subclass for a continuous workspace. The navigation region then has no drawer handle on its edge. Only the Navigation tool of the rail opens and closes it. The splitter still resizes it. The tab strip and the open page touch the navigation boundary, because the page sets `--gramlot-tab-inset` to `0px`. This option needs the `"navigation"` entry in `sidebar_tools`.
+
+`--gramlot-tab-inset` is the inline inset of a tab strip and, in an `IndexPage`, of its tab content. The default is `8px`. Set it in a theme or on a container to change the inset of the tabs inside it.
+
 ### Icons: one name or asset, one presentation namespace
 
 Use `icon="save"` for a standard name or `icon="/assets/logo.svg"` for an image

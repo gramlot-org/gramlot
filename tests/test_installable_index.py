@@ -238,3 +238,35 @@ def test_index_texts_follow_the_language_of_the_page_locale():
     class French(Root):
         locale = "fr-FR"
     assert attributes(French)("index-settings-button")["caption"] == "Settings"
+
+
+def test_navigation_without_drawer_uses_the_rail_and_a_flush_tab_inset():
+    class Custom(Root):
+        navigation_drawer = False
+
+    collections = [json.loads(files('gramlot').joinpath(f'collections/{name}.json').read_text())
+                   for name in ('layout', 'tree', 'inputs', 'buttons')]
+    builder = GramlotBuilder(collections=collections)
+    Custom().main(builder.root)
+    left = builder.source.get_node_by_attr("nodeId", "indexNavigation")
+    assert "drawer" not in left.attr and left.attr["hidden"] == "^.navigationHidden"
+    assert left.attr["splitter"] is True
+    formula = builder.source.get_node_by_attr("func", "gramlot_index.indexNavigationHidden")
+    assert formula.attr["open"] == "^.navigationOpen"
+    assert builder.source.get_node_by_attr("func", "gramlot_index.indexNavigationDrawer") is None
+    frame = builder.source.get_node_by_attr("id", "index-frame")
+    assert frame.attr["style"] == "--gramlot-tab-inset: 0px"
+    assert builder.source.get_node_by_attr("id", "index-navigation-button") is not None
+
+
+def test_navigation_without_drawer_needs_the_navigation_tool():
+    class Custom(Root):
+        navigation_drawer = False
+        sidebar_tools = ("settings",)
+
+    builder = GramlotBuilder(collections=[])
+    with pytest.raises(ValueError, match="needs the navigation sidebar tool"):
+        Custom().main(builder.root)
+    Custom.navigation_drawer = "no"
+    with pytest.raises(TypeError, match="must be a boolean"):
+        Custom().main(GramlotBuilder(collections=[]).root)

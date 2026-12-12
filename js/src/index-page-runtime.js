@@ -230,6 +230,10 @@ export class IndexLogic {
     indexNavigationDrawer({open}) {
         return open ? true : 'close';
     }
+    /** The `hidden` value of the navigation region without a drawer handle: hidden while navigation is closed. */
+    indexNavigationHidden({open}) {
+        return !open;
+    }
     /** The `hidden` value of the page of `index_url`: hidden while a page is open. */
     indexHidden({active}) {
         return active != null;
