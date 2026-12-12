@@ -2732,6 +2732,10 @@ the existing `gramlot-chat-send`/`gramlot-chat-editor` private CSS scope. A mask
 inherits theme foreground color; existing button sizing tokens reserve a circular
 36 px target. No new public chat parameter, action or transport is introduced.
 
+Superseded on 2026-12-12 by gramlot-org/gramlot#218: the Send button takes
+`icon='send'` from the shared icon registry, as the other buttons do. The private
+class `gramlot-chat-send-icon` and its CSS mask are removed.
+
 
 <a id="gc-225-device-database"></a>
 ## Device database connection — 2026-10-25
