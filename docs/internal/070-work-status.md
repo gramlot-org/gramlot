@@ -1,5 +1,17 @@
 # 070 · Release and current development status
 
+### The Visual Editor writes and reads `.grmlt` files · 2026-12-12
+
+Issue #290, phase 8, branch `feat/290-tytxl`. The Visual Editor Download writes a
+`.grmlt` file (GC-230 §020): the header line, the pageRoot Source block, then the page
+Data block when the Data is not empty. The Data block never holds `__editor`.
+`currentSource` and Copy Source give the same text. Open (`SourceImport`, Python and
+JavaScript) and the host call `loadSource` read the file with `read_grmlt`/`readGrmlt`.
+They replace the Source and the page Data; a file without a Data block empties the page
+Data. A one-line TYTX Source is no longer read. The new writers are `write_grmlt` and
+`writeGrmlt`. The tests save, open the file again, and compare the Source and the Data,
+for a Data root and for the root Data.
+
 ### JSONL RPC answers and the `.grmlt` reader · 2026-12-12
 
 Issue #290, phases 4 and 5, branch `feat/290-tytxl`. Every RPC answer is one JSONL
@@ -13,8 +25,7 @@ passes the same text to a descendant frame. `WebSocketTransport` sends `source`
 calls on HTTP. The XML Recipe (`xml-recipe.js`, `sourceFormat`) is removed. The
 conformance check expects `application/jsonl`. The shared fixtures are in
 `js/tests/fixtures/jsonl/`. The adapters gramlot-py-server and gramlot-js-server
-change in phase 4b. The Visual Editor still reads and writes `.grmlt` files as TYTX
-text; spec §3.2 gives no writer for the new form.
+change in phase 4b. Phase 8 moved the Visual Editor to the `.grmlt` form.
 
 ### Page hold until the startup calls settle · 2026-12-11
 

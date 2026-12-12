@@ -1,4 +1,4 @@
-"""Gramlot documents: the JSONL RPC answer and the ``.grmlt`` file (GC-230 §020, §150).
+"""Gramlot documents: the JSONL RPC answer and the ``.grmlt`` file (GC-230 §020).
 
 A Gramlot document is JSON Lines. Line 1 is the document header; the ``.tytxl`` Bag
 blocks of genro-bag follow (``Bag.to_tytxl``, ``Bag.read_tytxl_blocks``). The Bag reader
@@ -151,8 +151,18 @@ def read_answer(text, sign_key=None):
     return envelope, blocks
 
 
+def write_grmlt(source, data=None):
+    """Return the ``.grmlt`` text (GC-230 §020): the header line, the Source block, then the Data block
+    when ``data`` is not None."""
+    blocks = [source] if data is None else [source, data]
+    lines = [encode_line({FORMAT_KEY: GRMLT_FORMAT, VERSION_KEY: GRMLT_VERSION, BLOCKS_KEY: len(blocks)})]
+    for block in blocks:
+        lines.extend(block.to_tytxl())
+    return "".join(lines)
+
+
 def read_grmlt(text):
-    """Return ``{"source": SourceBag, "data": Bag or None}`` of the ``.grmlt`` text (GC-230 §150)."""
+    """Return ``{"source": SourceBag, "data": Bag or None}`` of the ``.grmlt`` text (GC-230 §020)."""
     lines = DocumentLines(text)
     line_number, header = lines.read_record()
     if not isinstance(header, dict) or header.get(FORMAT_KEY) != GRMLT_FORMAT:

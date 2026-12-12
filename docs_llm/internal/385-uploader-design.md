@@ -158,13 +158,17 @@ A lost response after finalize must be recoverable by status reconciliation.
 
 ## 025 · The visual editor consumer
 
-The editor downloads `.grmlt` as TYTX of a GramlotBuilderBag containing exactly
-one pageRoot, without its own controls or Data. For upload, the application
-operation validates the file and returns the Source wire as its typed result;
-loading the Source is the editor's responsibility, not the uploader's.
+The editor downloads a `.grmlt` file (GC-230 §020): a header line, a
+GramlotBuilderBag block with exactly one pageRoot, then the page Data block when
+the Data is not empty. The file holds no editor controls and never `__editor`. For
+upload, the application operation (`SourceImport`) reads the file with
+`read_grmlt`/`readGrmlt`, validates the Source, and returns the file text as its
+typed result. Loading the Source and the Data is the editor's responsibility, not
+the uploader's.
 
-The editor consumer must prepare the wire with `prepareSource(wire, builder)` and
-validateCandidate before replacing the design subtree. A malformed/unsupported
+The editor consumer reads the text with `readGrmlt`, prepares the Source with
+`prepareSource(source, builder)` and validateCandidate before replacing the design
+subtree. A malformed/unsupported
 file must leave the current Source intact. Returning a Source value inside Data
 does not activate it. The server must not execute an uploaded Python/JavaScript
 module to import a `.grmlt` file. Source callbacks still refer to the destination
@@ -314,7 +318,7 @@ The client declaration and the server boundary are confirmed. This approval cove
   completed result. A finish/abort race is serialized. An uncertain sink outcome
   blocks retry until status reports completed or confirmed unsaved.
 - No File, credentials, sink object or temporary path enters the queue Data Bag.
-  The .grmlt application result can round-trip Source wire; uploader completion
+  The .grmlt application result can round-trip the file text; uploader completion
   does not execute or mount the returned Source.
 
 These are proposed acceptance tests, not implemented or executed tests.

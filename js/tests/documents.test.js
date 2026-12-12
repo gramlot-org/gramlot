@@ -1,4 +1,4 @@
-// Gramlot documents (GC-230 §020, §150): the JSONL RPC answer and the `.grmlt` file. The fixtures in
+// Gramlot documents (GC-230 §020): the JSONL RPC answer and the `.grmlt` file. The fixtures in
 // `tests/fixtures/jsonl/` are shared with `tests/test_documents.py`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import {JSDOM} from 'jsdom';
 import {BagSerializationError} from '@genrojs/bag';
 import {fromTytx} from '@genrojs/tytx';
 import {Bag, Gramlot, GramlotBuilder} from '../src/index.js';
-import {answerEnvelope, encodeLine, isAnswer, readAnswer, readGrmlt, writeAnswer} from '../src/documents.js';
+import {answerEnvelope, encodeLine, isAnswer, readAnswer, readGrmlt, writeAnswer, writeGrmlt} from '../src/documents.js';
 import {GramlotBuilderBag} from '../src/builder/source.js';
 
 const fixture = name => readFileSync(new URL(`./fixtures/jsonl/${name}`, import.meta.url), 'utf8');
@@ -52,8 +52,9 @@ test('the writer gives the bytes of the wire examples', () => {
 });
 
 test('the grmlt fixture', () => {
-    const header = encodeLine({__format: 'grmlt', __version: 1, __blocks: 2});
-    assert.equal(header + [...pageSource().toTytxl()].join('') + [...startData().toTytxl()].join(''), fixture('page.grmlt'));
+    assert.equal(writeGrmlt(pageSource(), startData()), fixture('page.grmlt'));
+    const header = encodeLine({__format: 'grmlt', __version: 1, __blocks: 1});
+    assert.equal(writeGrmlt(pageSource()), header + [...pageSource().toTytxl()].join(''));
 });
 
 test('the reader gives values and blocks', () => {

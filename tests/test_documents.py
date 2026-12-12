@@ -1,4 +1,4 @@
-"""Gramlot documents (GC-230 §020, §150): the JSONL RPC answer and the ``.grmlt`` file. The fixtures in
+"""Gramlot documents (GC-230 §020): the JSONL RPC answer and the ``.grmlt`` file. The fixtures in
 ``js/tests/fixtures/jsonl/`` are shared with ``js/tests/documents.test.js``."""
 import asyncio
 import datetime
@@ -9,7 +9,7 @@ from pathlib import Path
 from genro_bag import Bag, BagSerializationError
 from genro_tytx import to_tytx
 from gramlot import GramlotBuilder
-from gramlot.documents import answer_envelope, encode_line, is_answer, read_answer, read_grmlt, write_answer
+from gramlot.documents import answer_envelope, encode_line, is_answer, read_answer, read_grmlt, write_answer, write_grmlt
 from gramlot.page.source import GramlotBuilderBag
 from gramlot.server import GramlotFileServer
 
@@ -66,9 +66,9 @@ class WriteAnswerTests(unittest.TestCase):
                 self.assertEqual(write_answer(envelope, blocks), fixture(name))
 
     def test_the_grmlt_fixture(self):
-        header = encode_line({"__format": "grmlt", "__version": 1, "__blocks": 2})
-        self.assertEqual(header + "".join(page_source().to_tytxl()) + "".join(start_data().to_tytxl()),
-                         fixture("page.grmlt"))
+        self.assertEqual(write_grmlt(page_source(), start_data()), fixture("page.grmlt"))
+        header = encode_line({"__format": "grmlt", "__version": 1, "__blocks": 1})
+        self.assertEqual(write_grmlt(page_source()), header + "".join(page_source().to_tytxl()))
 
 
 class ServerAnswerTests(unittest.TestCase):

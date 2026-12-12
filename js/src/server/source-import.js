@@ -1,5 +1,5 @@
 import {validateCatalogue, validateCatalogueSource} from '../visual-editor-catalogue.js';
-import {fromTytx} from '@genrojs/tytx';
+import {readGrmlt} from '../documents.js';
 import {SourceBag} from '@genrojs/builders';
 import {UploadTarget} from './upload.js';
 export class SourceImport extends UploadTarget {
@@ -16,7 +16,7 @@ export class SourceImport extends UploadTarget {
         this.parts.push(this.decoder.decode());
         const wire = this.parts.join('');
         this.parts = [];
-        const source = fromTytx(wire);
+        const {source} = readGrmlt(wire);
         if (!(source instanceof SourceBag) || source.length !== 1 || source.getNodes()[0].label !== 'pageRoot') {
             throw new TypeError('Expected one pageRoot Source');
         }

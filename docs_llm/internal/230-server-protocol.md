@@ -234,6 +234,15 @@ two languages (`write_answer`/`writeAnswer`, `read_answer`/`readAnswer`).
 - Resolvers inside a block or inside the envelope line are signed with the secret
   of the page (§015).
 
+The `.grmlt` file of the Visual Editor is a document of the same form. Line 1 is
+`{"__format":"grmlt","__version":1,"__blocks":N}`, with N 1 or 2. Block 1 is the
+Source, with one `pageRoot` root row. Block 2, when present, is the page Data; it
+never holds `__editor`. `write_grmlt`/`writeGrmlt` write the file and
+`read_grmlt`/`readGrmlt` read it: the reader checks the header, reads exactly N
+blocks, requires the end of the text, and returns the Source and the Data or null.
+The editor Download writes the file. The editor Open (`SourceImport`) and the host
+call `loadSource` read it; a one-line TYTX Source is not a `.grmlt` file.
+
 Wire examples. The files are in `js/tests/fixtures/jsonl/`; the Python and
 JavaScript tests read the same files.
 

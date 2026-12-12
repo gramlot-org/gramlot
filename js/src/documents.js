@@ -1,5 +1,5 @@
 /**
- * Gramlot documents: the JSONL RPC answer and the `.grmlt` file (GC-230 §020, §150).
+ * Gramlot documents: the JSONL RPC answer and the `.grmlt` file (GC-230 §020).
  *
  * A Gramlot document is JSON Lines. Line 1 is the document header; the `.tytxl` Bag blocks of
  * genro-bag-js follow (`Bag.toTytxl`, `Bag.readTytxlBlocks`). The Bag reader never reads a Gramlot
@@ -158,7 +158,16 @@ export function readAnswer(text, signKey = null) {
     return [envelope, blocks];
 }
 
-/** Return `{source, data}` of the `.grmlt` text (GC-230 §150): the Source Bag and the Data Bag or null. */
+/** Return the `.grmlt` text (GC-230 §020): the header line, the Source block, then the Data block when
+ * `data` is not null. */
+export function writeGrmlt(source, data = null) {
+    const blocks = data === null ? [source] : [source, data];
+    const lines = [encodeLine({[FORMAT_KEY]: GRMLT_FORMAT, [VERSION_KEY]: GRMLT_VERSION, [BLOCKS_KEY]: blocks.length})];
+    for (const block of blocks) lines.push(...block.toTytxl());
+    return lines.join('');
+}
+
+/** Return `{source, data}` of the `.grmlt` text (GC-230 §020): the Source Bag and the Data Bag or null. */
 export function readGrmlt(text) {
     const lines = new DocumentLines(text);
     const [lineNumber, header] = lines.readRecord();

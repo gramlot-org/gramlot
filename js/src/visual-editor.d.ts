@@ -2,7 +2,9 @@ import type {SourceBagNode} from '@genrojs/builders';
 export function visualEditorScope(node:SourceBagNode):SourceBagNode;
 export class VisualEditorLogic {
     setCanvasCss(node:SourceBagNode, texts:string[]):void;
+    /** Open the `.grmlt` text `source`: its Source and, when present, its Data. */
     loadSource(node:SourceBagNode, document:{source:string; filename:string}):void;
+    /** The `.grmlt` text of the edited page. */
     currentSource(node:SourceBagNode):string;
     markSaved(node:SourceBagNode):void;
     initializeDocument(node:SourceBagNode):void;

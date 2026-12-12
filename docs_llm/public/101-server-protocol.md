@@ -99,7 +99,7 @@ __blocks}}`, `__blocks` last and always present, then exactly `__blocks` Bag blo
 lines accepted; fewer blocks or extra lines = error. A Bag `data` value = one block, no `value`; other values
 in the envelope, `__blocks:0`. `main` = Source block + optional Data block (§320); remote Source = one block;
 error = `__blocks:0`. Whole answer built before line 1. Readers and writer: `gramlot.documents` /
-`documents.js` (`write_answer`/`writeAnswer`, `read_answer`/`readAnswer`, `read_grmlt`/`readGrmlt`); a `.grmlt`
+`documents.js` (`write_answer`/`writeAnswer`, `read_answer`/`readAnswer`, `write_grmlt`/`writeGrmlt`, `read_grmlt`/`readGrmlt`); a `.grmlt`
 file = `{"__format":"grmlt","__version":1,"__blocks":N}` + Source block (one `pageRoot` row) + optional Data
 block. `id`: browser string echoed back
 (pairs messages without ordering); one request in flight per Source node. `params`: object, TYTX JSON, `{}`

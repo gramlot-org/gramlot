@@ -1,6 +1,6 @@
 # JSONL documents
 
-These files are the wire examples of GC-230 §020 and one `.grmlt` file (GC-230 §150).
+These files are the wire examples of GC-230 §020 and one `.grmlt` file (GC-230 §020).
 The Python tests (`tests/test_documents.py`) and the JavaScript tests (`js/tests/documents.test.js`,
 `js/tests/gramlot-server.test.js`) read the same files.
 
