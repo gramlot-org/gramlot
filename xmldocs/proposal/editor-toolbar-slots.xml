@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<proposal id="editor-toolbar-slots" title="Editor toolbars: named slots, slot sets and the insert command" date="2026-12-09" lang="en" author="Giovanni Porcari" status="draft">
+
+  <problem>
+    <p>An application cannot add its own command to the toolbar of <c>htmlEditor</c> or <c>markdownEditor</c>.
+      The toolbar accepts only the commands that the editor defines. No command writes given text into the editor.
+      Issue <link href="https://github.com/gramlot-org/gramlot/issues/226">gramlot-org/gramlot#226</link> asks for this,
+      for example to insert a table.</p>
+    <p>The toolbar of an editor also uses a syntax of its own. The menu slots of a Page use a different syntax
+      for the same kind of bar.</p>
+  </problem>
+
+  <current>
+    <section title="Editor toolbars">
+      <fact source="js/src/builder/gramlot-builder.js:164" method="read" verified="2026-12-09">
+        <c>editorFrame</c> puts a <c>menu(presentation="bar")</c> in <c>frame.top</c> and fills it with the toolbar of the editor.</fact>
+      <fact source="js/src/components/editor-toolbar.js:10" method="read" verified="2026-12-09">
+        <c>editorToolbar(bar, editor, entries)</c> reads a list of entries. An entry is a group name, a command name or <c>-</c>.
+        An unknown entry raises a <c>TypeError</c>.</fact>
+      <fact source="js/src/builder/gramlot-builder.js:139" method="read" verified="2026-12-09">
+        The <c>toolbar</c> option is <c>true</c> (the standard toolbar), <c>false</c> (no toolbar) or a list of entries.</fact>
+      <fact source="src/gramlot/page/builder.py:92" method="read" verified="2026-12-09">
+        Python has the same function, <c>editor_toolbar(bar, editor, entries)</c>.</fact>
+      <table title="Groups and standard toolbar today">
+        <row head="true"><cell>Editor</cell><cell>Groups</cell><cell>Standard toolbar</cell></row>
+        <row><cell><c>htmlEditor</c></cell>
+          <cell><c>history</c> (undo, redo), <c>format</c> (paragraph, bold, italic, underline, strikethrough, color, eraser),
+            <c>lists</c> (ul, ol, outdent, indent, align), <c>insert</c> (link, image, table, hr), <c>tools</c> (find, selectall)</cell>
+          <cell>all five groups</cell></row>
+        <row><cell><c>markdownEditor</c></cell>
+          <cell><c>history</c> (undo, redo), <c>block</c> (paragraph), <c>marks</c> (bold, italic, code),
+            <c>lists</c> (ul, ol, outdent, indent), <c>insert</c> (link, image, hr)</cell>
+          <cell>all five groups</cell></row>
+      </table>
+      <fact source="js/src/components/html-editor-commands.js:36" method="read" verified="2026-12-09">
+        The groups of <c>htmlEditor</c> are in <c>HTML_EDITOR_GROUPS</c>. The standard toolbar is <c>HTML_EDITOR_TOOLBAR</c>.</fact>
+      <fact source="js/src/components/markdown-editor-commands.js:25" method="read" verified="2026-12-09">
+        The groups of <c>markdownEditor</c> are in <c>MARKDOWN_EDITOR_GROUPS</c>. The standard toolbar is <c>MARKDOWN_EDITOR_TOOLBAR</c>.</fact>
+      <fact source="js/src/components/html-editor-commands.js:45" method="read" verified="2026-12-09">
+        Two commands open a menu of fixed choices: <c>paragraph</c> (block formats) and <c>align</c> (alignments).
+        <c>link</c>, <c>image</c>, <c>table</c> and <c>color</c> open a form that asks for their parameters.</fact>
+    </section>
+    <section title="Menu slots">
+      <fact source="develop:js/src/builder/gramlot-builder.js:397" method="read" verified="2026-12-09">
+        <c>menu(presentation="bar", slots="save,10,|,*,details")</c> calls the Page methods <c>slot_save(bar)</c> and
+        <c>slot_details(bar)</c>. A number adds a gap, <c>|</c> adds a divider, <c>*</c> adds a flexible spacer.
+        A named slot without its Page method raises an error.</fact>
+      <fact source="develop:src/gramlot/page/builder.py:92" method="read" verified="2026-12-09">
+        Python applies the same steps in <c>_menu_slots(bar, slots)</c>.</fact>
+      <p>The branch <c>fix/slot-prefix-parameters</c> adds slot parameters by prefix: the menu attribute
+        <c>save_mode="draft"</c> calls <c>slot_save(bar, mode="draft")</c>. The branch is not merged.</p>
+    </section>
+    <section title="Insert and replace in the two engines">
+      <fact source="js/src/components/prose-mirror-engine.js:115" method="read" verified="2026-12-09">
+        The ProseMirror engine already calls <c>tr.replaceSelectionWith(node)</c> to insert an image or a horizontal line.
+        ProseMirror also has <c>tr.replaceSelection(slice)</c> and <c>tr.insertText(text)</c>.</fact>
+      <fact source="js/src/components/prose-mirror-engine.js:70" method="read" verified="2026-12-09">
+        Pasted plain text goes through <c>codec.parse(text)</c>, which makes ProseMirror nodes from Markdown.</fact>
+      <fact source="js/node_modules/jodit/esm/core/selection/selection.js:655" method="read" verified="2026-12-09">
+        Jodit 4.18.10 has <c>editor.s.insertHTML(html)</c> and <c>editor.s.insertNode(node)</c>.
+        In one history transaction, they delete a selection that is not empty and then insert.</fact>
+    </section>
+  </current>
+
+  <solution>
+    <section title="1 · Named slots">
+      <p>Each editor supplies named slots. A named slot is a function that receives the bar and its parameters
+        and adds menulines to the bar. The editor documents each named slot: its name, what it adds and its parameters.</p>
+      <list>
+        <item>Each group of today becomes a named slot with the same name and the same commands.</item>
+        <item>Each command becomes a named slot with the name of the command. For example <c>bold</c> adds one menuline.</item>
+        <item>The new slot <c>insert</c> adds one menuline that calls the command <c>insert</c> (section 3).</item>
+      </list>
+      <p>The editor toolbar uses the menu slot syntax: names, numbers, <c>|</c> and <c>*</c>.
+        <c>|</c> replaces <c>-</c> as the divider.</p>
+      <rule level="must">Resolve a slot name in this order: the Page method <c>slot_&lt;name&gt;</c>, then the named slot of the editor.
+        A name with neither raises an error.</rule>
+      <p>With this order a Page can replace a named slot of the editor, as a subclass replaces a method of its base page.</p>
+    </section>
+
+    <section title="2 · Slot sets">
+      <p>A slot set is a named slot list. Each editor supplies three slot sets.</p>
+      <table title="Proposed slot sets">
+        <row head="true"><cell>Slot set</cell><cell><c>htmlEditor</c></cell><cell><c>markdownEditor</c></cell></row>
+        <row><cell><c>minimal</c></cell><cell><c>history,|,bold,italic,|,link</c></cell><cell><c>history,|,bold,italic,|,link</c></cell></row>
+        <row><cell><c>standard</c></cell><cell><c>history,|,format,|,lists,|,insert,|,tools</c> (today)</cell>
+          <cell><c>history,|,block,|,marks,|,lists,|,insert</c> (today)</cell></row>
+        <row><cell><c>full</c></cell><cell><c>standard</c> plus the new slots of section 5</cell><cell><c>standard</c> plus the new slots of section 5</cell></row>
+      </table>
+      <p>The <c>toolbar</c> option takes <c>true</c> (<c>standard</c>), <c>false</c> (no toolbar) or a string of slots.
+        A slot set name in the string expands in place, so a toolbar can extend a slot set.</p>
+      <example title="A standard toolbar with one more button">
+        <code lang="python"><![CDATA[class Page(BasePage):
+    def main(self, root):
+        root.markdownEditor(value="^.text", toolbar="standard,*,table")
+
+    def slot_table(self, bar):
+        bar.menuline("markdownEditor:insert", caption="Table", icon="table",
+                     parameters={"text": "| A | B |\n|---|---|\n| 1 | 2 |"})]]></code>
+      </example>
+    </section>
+
+    <section title="3 · The insert command">
+      <p>Both editors get the command <c>insert</c>. Without a selection, it inserts at the cursor.
+        With a selection, it replaces the selection.</p>
+      <table title="Parameters of insert">
+        <row head="true"><cell>Parameter</cell><cell>Meaning</cell></row>
+        <row><cell><c>text</c></cell><cell>The text to write. Markdown in <c>markdownEditor</c>, HTML in <c>htmlEditor</c>.</cell></row>
+        <row><cell><c>pattern</c></cell><cell>Optional. A regular expression applied to the selected text.
+          The result of <c>selected.replace(pattern, text)</c> replaces the selection, so <c>text</c> can use <c>$&amp;</c>, <c>$1</c> and the other JavaScript replacement patterns.</cell></row>
+      </table>
+      <list>
+        <item><c>markdownEditor</c>: the selected text is the Markdown of the selection, from the codec. The result goes through <c>codec.parse()</c> and <c>tr.replaceSelection(slice)</c>.</item>
+        <item><c>htmlEditor</c>: the selected text is the HTML of the selection range. The result goes through the DOMPurify sanitizer of the engine and <c>editor.s.insertHTML()</c>.</item>
+        <item>The insert is one step of the history: one Undo removes it.</item>
+      </list>
+      <example title="Wrap the selection in a Markdown link">
+        <code lang="python"><![CDATA[bar.menuline("markdownEditor:insert", caption="Issue link",
+             parameters={"pattern": "#(\\d+)", "text": "[#$1](https://github.com/gramlot-org/gramlot/issues/$1)"})]]></code>
+      </example>
+      <p>The named slot <c>insert</c> takes its parameters by prefix:
+        <c>markdownEditor(toolbar="standard,insert", insert_text="---", insert_caption="Rule")</c>.
+        For more than one insert button, the Page writes one slot method for each button.</p>
+    </section>
+
+    <section title="4 · Slots that open a menu">
+      <p>The slot syntax has no way to put slots inside a dropdown menu. This proposal uses the prefix parameters, without a new grammar.</p>
+      <rule level="must">A slot token <c>X</c> with the parameter <c>X_slots</c> and no slot named <c>X</c> becomes a menuline with a dropdown menu.
+        The Builder fills the dropdown with the slots of <c>X_slots</c>. <c>X_caption</c> and <c>X_icon</c> set the menuline.</rule>
+      <rule level="must">A slot that opens a menu of choices, as <c>paragraph</c> and <c>align</c>, takes <c>X_items</c>: the list of the choices to show, in order.</rule>
+      <example title="A dropdown and a reduced block menu">
+        <code lang="python"><![CDATA[root.htmlEditor(value="^.html",
+    toolbar="history,|,paragraph,bold,italic,*,tools",
+    paragraph_items="p,h1,h2,blockquote",
+    tools_slots="find,selectall,|,print", tools_icon="more")]]></code>
+      </example>
+      <p>The rule is valid for all menu slots, not only for the editors. <c>tools</c> is a named slot of <c>htmlEditor</c> today,
+        so the example shows a second point: the parameter <c>X_slots</c> applies only when no slot named <c>X</c> exists.</p>
+      <p>The character <c>@</c> stays reserved for future sections and is not used here.</p>
+    </section>
+
+    <section title="5 · New named slots">
+      <section title="htmlEditor">
+        <p>Jodit 4.18.10 has these controls with no Gramlot command today. Each one needs its Jodit plugin in the bundle of the engine.</p>
+        <table title="Proposed for htmlEditor">
+          <row head="true"><cell>Slot</cell><cell>Jodit control</cell><cell>Note</cell></row>
+          <row><cell><c>unlink</c></cell><cell><c>unlink</c></cell><cell>Removes the link at the cursor.</cell></row>
+          <row><cell><c>script</c></cell><cell><c>subscript</c>, <c>superscript</c></cell><cell>Two toggles.</cell></row>
+          <row><cell><c>symbols</c></cell><cell><c>symbols</c></cell><cell>Opens a form of special characters.</cell></row>
+          <row><cell><c>clipboard</c></cell><cell><c>cut</c>, <c>copy</c>, <c>paste</c></cell><cell>Three commands.</cell></row>
+          <row><cell><c>copyformat</c></cell><cell><c>copyformat</c></cell><cell>Copies the format of the selection.</cell></row>
+          <row><cell><c>font</c></cell><cell><c>font</c>, <c>fontsize</c>, <c>lineHeight</c></cell><cell>Menus of choices. They write inline styles, which a theme does not control.</cell></row>
+          <row><cell><c>fullsize</c></cell><cell><c>fullsize</c></cell><cell>The plugin is already in the bundle.</cell></row>
+          <row><cell><c>print</c></cell><cell><c>print</c></cell><cell>Prints the document.</cell></row>
+          <row><cell><c>video</c></cell><cell><c>video</c></cell><cell>The iframe CSP of the engine blocks embedded players today.</cell></row>
+        </table>
+      </section>
+      <section title="markdownEditor">
+        <p>The Markdown schema has the nodes <c>doc</c>, <c>paragraph</c>, <c>blockquote</c>, <c>horizontal_rule</c>, <c>heading</c>,
+          <c>code_block</c>, <c>ordered_list</c>, <c>bullet_list</c>, <c>list_item</c>, <c>text</c>, <c>image</c>, <c>hard_break</c>
+          and the marks <c>em</c>, <c>strong</c>, <c>link</c>, <c>code</c>. Gramlot adds <c>source_block</c>.</p>
+        <table title="Proposed for markdownEditor">
+          <row head="true"><cell>Slot</cell><cell>Implementation</cell><cell>Note</cell></row>
+          <row><cell><c>eraser</c></cell><cell>Remove all marks in the selection</cell><cell>Same command as in <c>htmlEditor</c>.</cell></row>
+          <row><cell><c>selectall</c></cell><cell><c>selectAll</c> of prosemirror-commands</cell><cell>Same command as in <c>htmlEditor</c>.</cell></row>
+          <row><cell><c>unlink</c></cell><cell>Remove the <c>link</c> mark around the cursor</cell><cell>The link form already has Remove.</cell></row>
+          <row><cell><c>hardbreak</c></cell><cell>Insert a <c>hard_break</c> node</cell><cell>The schema has the node and no command uses it.</cell></row>
+          <row><cell><c>table</c></cell><cell><c>insert</c> with a Markdown table of the chosen size</cell><cell>The table becomes a <c>source_block</c>. The schema has no table node.</cell></row>
+        </table>
+        <limit>The slots <c>find</c> and a table that the user edits cell by cell need prosemirror-search and prosemirror-tables.
+          Neither is a dependency in <c>js/package.json</c>. Strikethrough and task lists need new schema elements:
+          today they stay in a <c>source_block</c>.</limit>
+      </section>
+    </section>
+  </solution>
+
+  <decisions>
+    <decision id="d-divider" status="proposed">
+      <question>Which character divides two segments in an editor toolbar?</question>
+      <option id="d-divider-bar" title="| as in menu slots"><p>One syntax for all bars. Each current toolbar list changes <c>-</c> to <c>|</c>.</p></option>
+      <option id="d-divider-dash" title="keep -"><p>The editors keep a syntax different from the menu slots.</p></option>
+    </decision>
+    <decision id="d-dropdown" status="proposed">
+      <question>How does a slot open a dropdown with other slots?</question>
+      <option id="d-dropdown-prefix" title="X_slots parameter"><p>Uses the prefix rule that exists. No new grammar.</p></option>
+      <option id="d-dropdown-inline" title="inline X(a,b)"><p>Needs a nested parser of the slot string in Python and JavaScript.</p></option>
+    </decision>
+    <decision id="d-pattern" status="proposed">
+      <question>What does insert with <c>pattern</c> do when the selection is empty?</question>
+      <option id="d-pattern-empty" title="replace on empty text"><p><c>$&amp;</c> and the groups become empty, and the result goes in at the cursor.</p></option>
+      <option id="d-pattern-disabled" title="disabled"><p>The menuline is disabled while the selection is empty.</p></option>
+    </decision>
+  </decisions>
+
+  <consequences>
+    <list>
+      <item>The change is in Python and JavaScript together: <c>editor_toolbar</c>, <c>editorToolbar</c>, <c>_menu_slots</c>, <c>#menuSlots</c>.</item>
+      <item>A toolbar list of today, for example <c>["history", "-", "bold"]</c>, becomes the string <c>"history,|,bold"</c>.</item>
+      <item>The documentation of each editor gets a table of its named slots and slot sets, with their parameters.</item>
+      <item>The proposal needs the merge of <c>fix/slot-prefix-parameters</c> first.</item>
+    </list>
+  </consequences>
+
+  <related>
+    <doc id="issue-226" href="https://github.com/gramlot-org/gramlot/issues/226">markdownEditor: a table in a list item or a quote is serialized as broken Markdown</doc>
+  </related>
+</proposal>

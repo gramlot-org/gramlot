@@ -1,0 +1,85 @@
+diff --git a/docs/005-authoring.md b/docs/005-authoring.md
+index 15db0d3..f030c20 100644
+--- a/docs/005-authoring.md
++++ b/docs/005-authoring.md
+@@ -82,6 +82,10 @@ carries Data out of the builder subscribes once on `_dataroot` and receives nest
+ Both `^path` and `=path` read Data during static rendering; neither subscribes.
+ Relative paths use Source datapath scopes. Symbolic anchors include #FORM, #ANCHOR
+ and node IDs. `GET`, `SET`, `PUT`, `FIRE` delegate to Bag access/event semantics.
++
++When a write should keep an attribute with an explicit null value, call
++`node.setRelativeData('.?quantity', null, { removeNullAttributes: false })`.
++The default follows Bag semantics and removes null-valued attributes.
+ Explicit `^path:{}px` suffixes format typed values; named slots retain their
+ attributes. Ordinary `${name}` text is literal. See [migration](035-pointer-suffixes.md). Direct synchronous BagResolvers use Bag resolution
+ and caching. `_wdg` on a Data value read overrides authored attributes, excluding
+diff --git a/src/index.d.ts b/src/index.d.ts
+index 491e8ec..13cc725 100644
+--- a/src/index.d.ts
++++ b/src/index.d.ts
+@@ -140,6 +140,8 @@ export interface SetRelativeDataOptions {
+     fired?: boolean;
+     /** Origin of the write; omitted means the write is its own origin. */
+     reason?: unknown;
++    /** Pass false to keep null-valued attributes on the destination node. Defaults to true. */
++    removeNullAttributes?: boolean;
+ }
+ 
+ /**
+@@ -192,7 +194,7 @@ export class SourceBagNode extends BagNode {
+      *
+      * @param path The destination path.
+      * @param value The value to store.
+-     * @param options Attributes, fired flag and write origin.
++     * @param options Attributes, fired flag, write origin and null-attribute handling.
+      */
+     setRelativeData(path: string, value: unknown, options?: SetRelativeDataOptions): void;
+     /**
+diff --git a/src/source-bag.js b/src/source-bag.js
+index b0c0742..d6cac5a 100644
+--- a/src/source-bag.js
++++ b/src/source-bag.js
+@@ -218,13 +218,15 @@ export class SourceBagNode extends BagNode {
+     }
+ 
+     /** Write `value` into the datastore at `path`. */
+-    setRelativeData(path, value, { attributes = null, fired = false, reason = null } = {}) {
++    setRelativeData(path, value, {
++        attributes = null, fired = false, reason = null, removeNullAttributes = true,
++    } = {}) {
+         const data = this.data;
+         const absPath = this.absDatapath(path);
+         // bag-js setItem(path, value, attr, nodePosition, updattr,
+         // removeNullAttributes, reason, fired). Omitted reason → true
+         // (the write is its own origin), parity with set_relative_data.
+-        data.setItem(absPath, value, attributes, '>', false, true,
++        data.setItem(absPath, value, attributes, '>', false, removeNullAttributes,
+             reason === null ? true : reason, fired);
+     }
+ 
+diff --git a/tests/data-root.test.js b/tests/data-root.test.js
+index 96eda77..e8e6ddc 100644
+--- a/tests/data-root.test.js
++++ b/tests/data-root.test.js
+@@ -99,3 +99,21 @@ test('sub-builders share the parent content Bag and its wrapper', () => {
+     child.data.setItem('shared', 1);
+     assert.deepEqual(events, [{ evt: 'ins', pathlist: ['_root_'] }]);
+ });
++
++test('relative attribute writes remove null by default and can keep it explicitly', () => {
++    const builder = new RootPage();
++    const source = builder.source.setItem('writer', null, { datapath: 'record' });
++    builder.data.setItem('record', 'payload', { count: 5, quantity: 3 });
++    const target = builder.data.getNode('record');
++
++    source.setRelativeData('.?count', null, { removeNullAttributes: false });
++    assert.equal(target.hasAttr('count'), true);
++    assert.equal(target.getAttr('count'), null);
++
++    source.setRelativeData('.?quantity', 7, { removeNullAttributes: false });
++    assert.deepEqual(target.getAttr(), { count: null, quantity: 7 });
++    assert.equal(target.staticValue, 'payload');
++
++    source.setRelativeData('.?quantity', null);
++    assert.equal(target.hasAttr('quantity'), false);
++});

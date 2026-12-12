@@ -1,0 +1,1781 @@
+diff --git a/docs/internal/070-work-status.md b/docs/internal/070-work-status.md
+index 71747e03..eb0401bc 100644
+--- a/docs/internal/070-work-status.md
++++ b/docs/internal/070-work-status.md
+@@ -22,6 +22,37 @@ Owner decision: “systools arriva sempre ma nel catalog si vede in un ramo a pa
+ 
+ The owner requested two or three displayed levels. The 125 base icons now occupy 11 task groups. Catalog previews use a resizable Options drawer, compact sliders and independent box padding per state. GC-350 §055 documents the hosted icon sets and theme presets tracked by [#252](https://github.com/gramlot-org/gramlot/issues/252).
+ 
++The owner requested more room for CSS color names and a swatch next to the
++current color. The Icons Options drawer opens wider and retains its divider.
++Color, Fill and Stroke fields show the selected role in the preview scheme.
++Thirteen catalog tests passed. Chromium and WebKit verified long names,
++splitter resizing, Light and Dark colors and a phone-width viewport.
++
++On 2026-12-12 the Catalog was updated after owner feedback. Every color choice
++now shows its swatch in the menu. The highlighted row uses foreground and
++background tokens from the same preview scheme. Fifty-two catalog and input
++tests passed. Chromium and WebKit verified the swatches and keyboard selection
++with a dark page and both preview schemes.
++
++On 2026-12-12 the owner requested a flat Reference layout. The description
++and live preview precede Properties and CSS variables tabs. Properties uses
++the read-only multiValueEditor with a category column, the shared name and
++dtype badges, and no edit commands. CSS values still follow the live widget,
++variant and active theme. Fifty-four catalog, editor and choice tests passed.
++
++The owner requested a full-height CSS variables grid and the existing CSS
++Variable Editor. Reference now gives the grid its remaining height and binds
++the readonly editor to computed preview values. The shared inventory supplies
++the type column. Fifty-six focused tests, the public documentation build and
++resizing in Chromium and WebKit passed.
++
++On 2026-12-12 the owner requested the hierarchical and flat switch in the
++shared component (“mettila nel componnet”). Both editable and readonly
++instances now default to Hierarchical. Flat shows one row per variable, and
++the toolbar keeps the current search when switching views. The 135 focused
++JavaScript tests and the public documentation build passed. Chromium and
++WebKit also verified the switch, search, type column and full-height layout.
++
+ <a id="gc-070-hosted-catalog"></a>
+ ## Independent catalog deployment, 2026-12-10
+ 
+diff --git a/docs/public/345-widget-reference.md b/docs/public/345-widget-reference.md
+index 76a90f84..7d59352a 100644
+--- a/docs/public/345-widget-reference.md
++++ b/docs/public/345-widget-reference.md
+@@ -103,14 +103,15 @@ Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButt
+ 
+ Disabled prevents interaction; readonly preserves reading without accepting edits. live controls when edits reach Data. See [Field behavior](105-components.md#gc-105-040).
+ 
+-Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menuline](#gc-345-menuline), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [markdownEditorCanvas](#gc-345-markdowneditorcanvas), [uploader](#gc-345-uploader), [imageUploader](#gc-345-imageuploader), [attachmentManager](#gc-345-attachmentmanager).
++Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menuline](#gc-345-menuline), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [markdownEditorCanvas](#gc-345-markdowneditorcanvas), [uploader](#gc-345-uploader), [imageUploader](#gc-345-imageuploader), [attachmentManager](#gc-345-attachmentmanager), [multiValueEditor](#gc-345-multivalueeditor), [cssVariableEditor](#gc-345-cssvariableeditor).
+ 
+ | Parameter | Type | Default | Binding | Constraints | Applies to |
+ | --- | --- | --- | --- | --- | --- |
+-| `disabled` | B | False | read | — | All listed above |
+-| `readonly` | B | False | read | — | [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [toggleButton](#gc-345-togglebutton), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [markdownEditorCanvas](#gc-345-markdowneditorcanvas) |
++| `disabled` | B | False | read | — | [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menuline](#gc-345-menuline), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [markdownEditorCanvas](#gc-345-markdowneditorcanvas), [uploader](#gc-345-uploader), [imageUploader](#gc-345-imageuploader), [attachmentManager](#gc-345-attachmentmanager) |
++| `readonly` | B | False | read | — | [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [toggleButton](#gc-345-togglebutton), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [markdownEditorCanvas](#gc-345-markdowneditorcanvas), [multiValueEditor](#gc-345-multivalueeditor) |
+ | `live` | B | False | read | — | [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox) |
+ | `live` | B | True | read | — | [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [markdownEditorCanvas](#gc-345-markdowneditorcanvas) |
++| `readonly` | B | False | — | — | [cssVariableEditor](#gc-345-cssvariableeditor) |
+ 
+ <a id="gc-345-230"></a>
+ <a id="gc-345-shared-labels"></a>
+@@ -2430,11 +2431,13 @@ Collection: **systools**. Browser element: `gramlot-multi-value-editor`.
+ **Interaction and events.** Edit a value in the Properties table. Confirm a name in the last row to add a property. A new empty row appears below. On the named row, choose a dtype from the badge and enter its value. Fields with a declared type or widget open their value editor directly. Use the remove command on the property row to delete it. Integer fields have step buttons and support the Up and Down arrow keys. Each typed control writes directly to its bound property. External changes update the editor.
+ 
+ 
+-**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.
++**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`. With `readonly=True`, the same rows display names, type badges and values without controls. An optional `category` adds a first column. In this mode a list of dtype codes displays one badge for each allowed type.
+ 
+ 
+ **Limits and lifecycle.** Use a letter or underscore followed by letters, digits, underscores or hyphens (ASCII). Prototype names, nested objects and lazy children are skipped. Specify `dtype` to preserve the type of an empty field. For a dialog with Cancel, edit a draft Bag and let the dialog apply it on acceptance.
+ 
++Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state).
++
+ | Specific parameter | Type | Default | Binding | Constraints |
+ | --- | --- | --- | --- | --- |
+ | `storepath` | T | — | — | required=true |
+@@ -2523,20 +2526,23 @@ Collection: **systools**. Browser element: `gramlot-css-variable-editor`.
+ [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-cssvariableeditor).
+ 
+ 
+-**Data contract.** Pass a list of CSS names in variables or bind a Data list. Omit it for the complete inventory.
++**Data contract.** Pass a list of CSS names in variables or bind a Data list. Omit it for the complete inventory. In readonly mode, bind values to a flat Bag keyed by CSS variable name to display text values computed elsewhere.
+ 
+ 
+-**Interaction and events.** Search by path or value and edit a Value cell. Accepted edits preview in the current document.
++**Interaction and events.** The toolbar switches between Hierarchical (the default) and Flat. Flat shows one row per variable. Search stays active when switching views. Edit a Value cell to preview changes in the current document. With readonly=True, search the variables, types and values without editing.
+ 
+ 
+-**Composition.** A frameGrid presents paths and values with manifest-driven cell editors.
++**Composition.** One frameGrid presents both views and uses manifest-driven cell editors. Readonly shows the type from the same manifest and swatches for CSS color values.
+ 
+ 
+-**Limits and lifecycle.** Scoped declarations keep their rule paths. Preview changes last until the document reloads.
++**Limits and lifecycle.** Scoped declarations keep their rule paths. Preview changes last until the document reloads. Supply the available height when placing the editor in a sized pane.
++
++Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state).
+ 
+ | Specific parameter | Type | Default | Binding | Constraints |
+ | --- | --- | --- | --- | --- |
+ | `variables` | {"arguments": [{"dtype": "T", "kind": "dtype"}], "kind": "generic", "origin": {"kind": "type", "module": "builtins", "name": "list"}} or None | None | read | annotation={"arguments": [{"dtype": "T", "kind": "dtype"}], "kind": "generic", "origin": {"kind": "type", "module": "builtins", "name": "list"}} |
++| `values` | X or None | None | read | — |
+ 
+ Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+ 
+@@ -2655,7 +2661,7 @@ Collection: **catalog**. Browser element: `gramlot-catalog`.
+ **Interaction and events.** Select HTML, SVG or Gramlot directly in the tab strip. Search text persists across roots. The active root determines components.store and is reported in components.root. Expand a collection or search across unopened branches. Changing the selection through Data also displays the corresponding detail. A variant selector updates the existing live sample and the snippet. Default removes the variant override. Variants share one tree entry. Set draggable=True to offer component tags to a drop target.
+ 
+ 
+-**Composition.** Reference groups description, preview, properties and CSS variables into independent disclosures. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 125 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.
++**Composition.** Reference shows the description and preview above two tabs. Properties uses the read-only multiValueEditor with a category column and type badges. CSS variables shows the searchable theme values. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 125 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.
+ 
+ 
+ **Limits and lifecycle.** The Examples tab before Test runs the selected descriptor recipe in its own Data scope and shows its JavaScript source. Each standard Gramlot name has a Phosphor Regular and a Phosphor Fill preview. Page-registered images appear in the Original column. Preview controls apply inside this icon grid.
+diff --git a/docs/public/350-menus-toolbars-and-windows.md b/docs/public/350-menus-toolbars-and-windows.md
+index 300262da..3fe5da45 100644
+--- a/docs/public/350-menus-toolbars-and-windows.md
++++ b/docs/public/350-menus-toolbars-and-windows.md
+@@ -528,7 +528,7 @@ In Catalog → Icons, **Nel sito** edits a draft initialized from the current si
+ 
+ To enable shared editing, configure the same private `site_icon_directory` on all file-server mounts of the site (`siteIconDirectory` in JavaScript). **Salva set del sito** saves the checked optional names, sectors and asset URLs there. New pages read that selection before rendering. Configure different directories for independent sites. The Gallery accepts an explicit `GRAMLOT_SITE_ICON_DIRECTORY` and defaults to `$XDG_STATE_HOME/gramlot/newgallery/icons` (or `~/.local/state/gramlot/newgallery/icons`).
+ 
+-Use the **Icon size (px)** slider in the Icons toolbar to set one size for every preview state (16–48 px). Drag the Options divider to resize the drawer. Each box state has a Padding control (0–16 px per side) independent of glyph size. In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` `--gramlot-icon-box-radius` and `--gramlot-icon-box-padding`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
++Use the **Icon size (px)** slider in the Icons toolbar to set one size for every preview state (16–48 px). Drag the Options divider to resize the drawer. Each box state has a Padding control (0–16 px per side) independent of glyph size. In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. The list shows a swatch beside each color name. The field also shows the selected swatch when the list is closed. Both use the preview’s Light or Dark scheme. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` `--gramlot-icon-box-radius` and `--gramlot-icon-box-padding`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
+ 
+ #### Complete base inventory
+ 
+diff --git a/docs/public/500-catalog.md b/docs/public/500-catalog.md
+index 0b20189b..c3da849e 100644
+--- a/docs/public/500-catalog.md
++++ b/docs/public/500-catalog.md
+@@ -31,8 +31,10 @@ The choices come from the component grammar. Each choice updates the same
+ live control and adds `variant` to the Python snippet. Choose **Default** to
+ remove the override. Variants share the component's tree entry and drag tag.
+ 
+-Open **Reference** to expand Description, Preview, Properties and CSS variables
+-independently. **Test** uses multiValueEditor to edit the selected widget's properties.
++**Reference** shows the description and preview directly. Its **Properties**
++tab lists categories, names, type badges and details in a read-only
++multiValueEditor. The second tab lists **CSS variables**. **Test** uses
++multiValueEditor to edit the selected widget's properties.
+ Choose General, Behaviour, Validation, Styles or Label and box where available.
+ A change updates the live example beside or below the editor. Each widget keeps its own
+ draft while the catalog is open. Structured bindings are edited as Data pointers.
+@@ -44,8 +46,9 @@ Each recipe edits its own local Data. Component descriptors supply the ordered
+ `examples` list. Each entry has a `title` and a `build(pane)` method that declares
+ the live Source using relative bindings and field defaults.
+ 
+-Select a widget to see **CSS variables**. Search by variable name to see its computed
+-value on the preview widget, or in the catalog when the widget has no live sample.
++Choose **CSS variables** in Reference. The read-only CSS Variable Editor fills the
++tab and shows each variable’s name, type and computed value. Search the grid to see
++values on the preview widget, or in the catalog when the widget has no live sample.
+ Unset means the theme supplies no value there. The widget can still use a CSS fallback.
+ 
+ Expand **edit → align** to compare **align-left** and **align-right**. Search matches the section path and the full Gramlot name.
+@@ -92,7 +95,7 @@ Collection: **catalog**. Browser element: `gramlot-catalog`.
+ **Interaction and events.** Select HTML, SVG or Gramlot directly in the tab strip. Search text persists across roots. The active root determines components.store and is reported in components.root. Expand a collection or search across unopened branches. Changing the selection through Data also displays the corresponding detail. A variant selector updates the existing live sample and the snippet. Default removes the variant override. Variants share one tree entry. Set draggable=True to offer component tags to a drop target.
+ 
+ 
+-**Composition.** Reference groups description, preview, properties and CSS variables into independent disclosures. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 125 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.
++**Composition.** Reference shows the description and preview above two tabs. Properties uses the read-only multiValueEditor with a category column and type badges. CSS variables shows the searchable theme values. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 125 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.
+ 
+ 
+ **Limits and lifecycle.** The Examples tab before Test runs the selected descriptor recipe in its own Data scope and shows its JavaScript source. Each standard Gramlot name has a Phosphor Regular and a Phosphor Fill preview. Page-registered images appear in the Original column. Preview controls apply inside this icon grid.
+diff --git a/docs/public/505-systools.md b/docs/public/505-systools.md
+index 29aba22e..8d3c008c 100644
+--- a/docs/public/505-systools.md
++++ b/docs/public/505-systools.md
+@@ -38,9 +38,11 @@ For a flat Bag, omit `rowMode` and use the Bag address as
+ 
+ Use `root.cssVariableEditor()` for all variables in the current document. Supply
+ a list of CSS names, or bind `variables="^.names"`, to show a subset. An empty
+-list yields no rows. Search the hierarchy and double-click a value or press F2.
+-The manifest supplies the editor for each type. Edits preview in this document
+-until you reload it.
++list yields no rows. The toolbar starts in **Hierarchical**. Choose **Flat**
++to see one row per variable. The search stays active when you switch.
++Double-click a value or press F2 to edit it. The manifest supplies the editor
++for each type. Edits preview in this document until you reload it. Both views
++are available in readonly mode, including the Catalog's CSS variables tab.
+ 
+ ## Choose a component
+ 
+@@ -60,6 +62,19 @@ Types: T text, B Boolean, L integer, R real, X structured value; other codes are
+ Each widget below links only the shared contracts it supports. A shared name can have different types, defaults or bindings; separate rows preserve those differences.
+ 
+ 
++<a id="gc-505-225"></a>
++<a id="gc-505-shared-state"></a>
++## Disabled, readonly and live updates
++
++Disabled prevents interaction; readonly preserves reading without accepting edits. live controls when edits reach Data. See [Field behavior](105-components.md#gc-105-040).
++
++Applies to: [multiValueEditor](#gc-505-multivalueeditor), [cssVariableEditor](#gc-505-cssvariableeditor).
++
++| Parameter | Type | Default | Binding | Constraints | Applies to |
++| --- | --- | --- | --- | --- | --- |
++| `readonly` | B | False | read | — | [multiValueEditor](#gc-505-multivalueeditor) |
++| `readonly` | B | False | — | — | [cssVariableEditor](#gc-505-cssvariableeditor) |
++
+ <a id="gc-505-680"></a>
+ ## System tools
+ 
+@@ -84,11 +99,13 @@ Collection: **systools**. Browser element: `gramlot-multi-value-editor`.
+ **Interaction and events.** Edit a value in the Properties table. Confirm a name in the last row to add a property. A new empty row appears below. On the named row, choose a dtype from the badge and enter its value. Fields with a declared type or widget open their value editor directly. Use the remove command on the property row to delete it. Integer fields have step buttons and support the Up and Down arrow keys. Each typed control writes directly to its bound property. External changes update the editor.
+ 
+ 
+-**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.
++**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`. With `readonly=True`, the same rows display names, type badges and values without controls. An optional `category` adds a first column. In this mode a list of dtype codes displays one badge for each allowed type.
+ 
+ 
+ **Limits and lifecycle.** Use a letter or underscore followed by letters, digits, underscores or hyphens (ASCII). Prototype names, nested objects and lazy children are skipped. Specify `dtype` to preserve the type of an empty field. For a dialog with Cancel, edit a draft Bag and let the dialog apply it on acceptance.
+ 
++Shared contracts: [Disabled, readonly and live updates](#gc-505-shared-state).
++
+ | Specific parameter | Type | Default | Binding | Constraints |
+ | --- | --- | --- | --- | --- |
+ | `storepath` | T | — | — | required=true |
+@@ -177,19 +194,22 @@ Collection: **systools**. Browser element: `gramlot-css-variable-editor`.
+ [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-cssvariableeditor).
+ 
+ 
+-**Data contract.** Pass a list of CSS names in variables or bind a Data list. Omit it for the complete inventory.
++**Data contract.** Pass a list of CSS names in variables or bind a Data list. Omit it for the complete inventory. In readonly mode, bind values to a flat Bag keyed by CSS variable name to display text values computed elsewhere.
++
+ 
++**Interaction and events.** The toolbar switches between Hierarchical (the default) and Flat. Flat shows one row per variable. Search stays active when switching views. Edit a Value cell to preview changes in the current document. With readonly=True, search the variables, types and values without editing.
+ 
+-**Interaction and events.** Search by path or value and edit a Value cell. Accepted edits preview in the current document.
+ 
++**Composition.** One frameGrid presents both views and uses manifest-driven cell editors. Readonly shows the type from the same manifest and swatches for CSS color values.
+ 
+-**Composition.** A frameGrid presents paths and values with manifest-driven cell editors.
+ 
++**Limits and lifecycle.** Scoped declarations keep their rule paths. Preview changes last until the document reloads. Supply the available height when placing the editor in a sized pane.
+ 
+-**Limits and lifecycle.** Scoped declarations keep their rule paths. Preview changes last until the document reloads.
++Shared contracts: [Disabled, readonly and live updates](#gc-505-shared-state).
+ 
+ | Specific parameter | Type | Default | Binding | Constraints |
+ | --- | --- | --- | --- | --- |
+ | `variables` | {"arguments": [{"dtype": "T", "kind": "dtype"}], "kind": "generic", "origin": {"kind": "type", "module": "builtins", "name": "list"}} or None | None | read | annotation={"arguments": [{"dtype": "T", "kind": "dtype"}], "kind": "generic", "origin": {"kind": "type", "module": "builtins", "name": "list"}} |
++| `values` | X or None | None | read | — |
+ 
+ Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+diff --git a/docs_llm/internal/070-work-status.md b/docs_llm/internal/070-work-status.md
+index af19c3eb..b9c6f5ad 100644
+--- a/docs_llm/internal/070-work-status.md
++++ b/docs_llm/internal/070-work-status.md
+@@ -22,6 +22,37 @@ Owner decision: “systools arriva sempre ma nel catalog si vede in un ramo a pa
+ 
+ The owner requested two or three displayed levels. The 125 base icons now occupy 11 task groups. Catalog previews use a resizable Options drawer, compact sliders and independent box padding per state. GC-350 §055 documents the hosted icon sets and theme presets tracked by [#252](https://github.com/gramlot-org/gramlot/issues/252).
+ 
++The owner requested more room for CSS color names and a swatch next to the
++current color. The Icons Options drawer opens wider and retains its divider.
++Color, Fill and Stroke fields show the selected role in the preview scheme.
++Thirteen catalog tests passed. Chromium and WebKit verified long names,
++splitter resizing, Light and Dark colors and a phone-width viewport.
++
++On 2026-12-12 the Catalog was updated after owner feedback. Every color choice
++now shows its swatch in the menu. The highlighted row uses foreground and
++background tokens from the same preview scheme. Fifty-two catalog and input
++tests passed. Chromium and WebKit verified the swatches and keyboard selection
++with a dark page and both preview schemes.
++
++On 2026-12-12 the owner requested a flat Reference layout. The description
++and live preview precede Properties and CSS variables tabs. Properties uses
++the read-only multiValueEditor with a category column, the shared name and
++dtype badges, and no edit commands. CSS values still follow the live widget,
++variant and active theme. Fifty-four catalog, editor and choice tests passed.
++
++The owner requested a full-height CSS variables grid and the existing CSS
++Variable Editor. Reference now gives the grid its remaining height and binds
++the readonly editor to computed preview values. The shared inventory supplies
++the type column. Fifty-six focused tests, the public documentation build and
++resizing in Chromium and WebKit passed.
++
++On 2026-12-12 the owner requested the hierarchical and flat switch in the
++shared component (“mettila nel componnet”). Both editable and readonly
++instances now default to Hierarchical. Flat shows one row per variable, and
++the toolbar keeps the current search when switching views. The 135 focused
++JavaScript tests and the public documentation build passed. Chromium and
++WebKit also verified the switch, search, type column and full-height layout.
++
+ <a id="gc-070-hosted-catalog"></a>
+ ## Independent catalog deployment, 2026-12-10
+ 
+diff --git a/docs_llm/public/345-widget-reference.md b/docs_llm/public/345-widget-reference.md
+index f8e929be..ed6ab409 100644
+--- a/docs_llm/public/345-widget-reference.md
++++ b/docs_llm/public/345-widget-reference.md
+@@ -46,9 +46,10 @@ Disabled prevents interaction; readonly preserves reading without accepting edit
+ | Parameters | Contract | Applies to |
+ | --- | --- | --- |
+ | `disabled` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, button, toggleButton, dropDownButton, menuline, codeMirror, htmlEditorCanvas, markdownEditorCanvas, uploader, imageUploader, attachmentManager |
+-| `readonly` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, toggleButton, codeMirror, htmlEditorCanvas, markdownEditorCanvas |
++| `readonly` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar, toggleButton, codeMirror, htmlEditorCanvas, markdownEditorCanvas, multiValueEditor |
+ | `live` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox |
+ | `live` | `{"binding":"read","default":true,"dtype":"B"}` | codeMirror, htmlEditorCanvas, markdownEditorCanvas |
++| `readonly` | `{"default":false,"dtype":"B"}` | cssVariableEditor |
+ 
+ <a id="gc-345-230"></a>
+ <a id="gc-345-shared-labels"></a>
+@@ -2021,11 +2022,13 @@ Collection: systools. Edit the attributes of a Data node or the scalar entries o
+ **Interaction and events.** Edit a value in the Properties table. Confirm a name in the last row to add a property. A new empty row appears below. On the named row, choose a dtype from the badge and enter its value. Fields with a declared type or widget open their value editor directly. Use the remove command on the property row to delete it. Integer fields have step buttons and support the Up and Down arrow keys. Each typed control writes directly to its bound property. External changes update the editor.
+ 
+ 
+-**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.
++**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`. With `readonly=True`, the same rows display names, type badges and values without controls. An optional `category` adds a first column. In this mode a list of dtype codes displays one badge for each allowed type.
+ 
+ 
+ **Limits and lifecycle.** Use a letter or underscore followed by letters, digits, underscores or hyphens (ASCII). Prototype names, nested objects and lazy children are skipped. Specify `dtype` to preserve the type of an empty field. For a dialog with Cancel, edit a draft Bag and let the dialog apply it on acceptance.
+ 
++Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state).
++
+ 
+ | Parameters | Contract |
+ | --- | --- |
+@@ -2105,21 +2108,24 @@ Collection: systools. Inspect and edit all theme variables or a selected list.
+ [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-cssvariableeditor).
+ 
+ 
+-**Data contract.** Pass a list of CSS names in variables or bind a Data list. Omit it for the complete inventory.
++**Data contract.** Pass a list of CSS names in variables or bind a Data list. Omit it for the complete inventory. In readonly mode, bind values to a flat Bag keyed by CSS variable name to display text values computed elsewhere.
+ 
+ 
+-**Interaction and events.** Search by path or value and edit a Value cell. Accepted edits preview in the current document.
++**Interaction and events.** The toolbar switches between Hierarchical (the default) and Flat. Flat shows one row per variable. Search stays active when switching views. Edit a Value cell to preview changes in the current document. With readonly=True, search the variables, types and values without editing.
+ 
+ 
+-**Composition.** A frameGrid presents paths and values with manifest-driven cell editors.
++**Composition.** One frameGrid presents both views and uses manifest-driven cell editors. Readonly shows the type from the same manifest and swatches for CSS color values.
+ 
+ 
+-**Limits and lifecycle.** Scoped declarations keep their rule paths. Preview changes last until the document reloads.
++**Limits and lifecycle.** Scoped declarations keep their rule paths. Preview changes last until the document reloads. Supply the available height when placing the editor in a sized pane.
++
++Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state).
+ 
+ 
+ | Parameters | Contract |
+ | --- | --- |
+ | `variables` | `{"annotation":{"arguments":[{"dtype":"T","kind":"dtype"}],"kind":"generic","origin":{"kind":"type","module":"builtins","name":"list"}},"binding":"read","default":null,"nullable":true}` |
++| `values` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
+ 
+ Child grammar: `*`; parent grammar: `None`.
+ 
+@@ -2213,7 +2219,7 @@ Collection: catalog. Explore components and compare the icons available on a pag
+ **Interaction and events.** Select HTML, SVG or Gramlot directly in the tab strip. Search text persists across roots. The active root determines components.store and is reported in components.root. Expand a collection or search across unopened branches. Changing the selection through Data also displays the corresponding detail. A variant selector updates the existing live sample and the snippet. Default removes the variant override. Variants share one tree entry. Set draggable=True to offer component tags to a drop target.
+ 
+ 
+-**Composition.** Reference groups description, preview, properties and CSS variables into independent disclosures. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 125 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.
++**Composition.** Reference shows the description and preview above two tabs. Properties uses the read-only multiValueEditor with a category column and type badges. CSS variables shows the searchable theme values. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 125 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.
+ 
+ 
+ **Limits and lifecycle.** The Examples tab before Test runs the selected descriptor recipe in its own Data scope and shows its JavaScript source. Each standard Gramlot name has a Phosphor Regular and a Phosphor Fill preview. Page-registered images appear in the Original column. Preview controls apply inside this icon grid.
+diff --git a/docs_llm/public/350-menus-toolbars-and-windows.md b/docs_llm/public/350-menus-toolbars-and-windows.md
+index bc8335ec..67872664 100644
+--- a/docs_llm/public/350-menus-toolbars-and-windows.md
++++ b/docs_llm/public/350-menus-toolbars-and-windows.md
+@@ -458,7 +458,7 @@ In Catalog → Icons, **Nel sito** edits a draft initialized from the current si
+ 
+ To enable shared editing, configure the same private `site_icon_directory` on all file-server mounts of the site (`siteIconDirectory` in JavaScript). **Salva set del sito** saves the checked optional names, sectors and asset URLs there. New pages read that selection before rendering. Configure different directories for independent sites. The Gallery accepts an explicit `GRAMLOT_SITE_ICON_DIRECTORY` and defaults to `$XDG_STATE_HOME/gramlot/newgallery/icons` (or `~/.local/state/gramlot/newgallery/icons`).
+ 
+-Use the **Icon size (px)** slider in the Icons toolbar to set one size for every preview state (16–48 px). Drag the Options divider to resize the drawer. Each box state has a Padding control (0–16 px per side) independent of glyph size. In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` `--gramlot-icon-box-radius` and `--gramlot-icon-box-padding`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
++Use the **Icon size (px)** slider in the Icons toolbar to set one size for every preview state (16–48 px). Drag the Options divider to resize the drawer. Each box state has a Padding control (0–16 px per side) independent of glyph size. In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. The list shows a swatch beside each color name. The field also shows the selected swatch when the list is closed. Both use the preview’s Light or Dark scheme. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` `--gramlot-icon-box-radius` and `--gramlot-icon-box-padding`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
+ 
+ The machine-readable inventory is `themes/gramlot-index/phosphor/base-groups.json`. Its keys are task group names, and its values are lists of unique public Gramlot names. `names.json` records upstream sources and sector memberships.
+ 
+diff --git a/docs_llm/public/500-catalog.md b/docs_llm/public/500-catalog.md
+index 52256c6e..0fd41338 100644
+--- a/docs_llm/public/500-catalog.md
++++ b/docs_llm/public/500-catalog.md
+@@ -42,7 +42,7 @@ Collection: catalog. Explore components and compare the icons available on a pag
+ **Interaction and events.** Select HTML, SVG or Gramlot directly in the tab strip. Search text persists across roots. The active root determines components.store and is reported in components.root. Expand a collection or search across unopened branches. Changing the selection through Data also displays the corresponding detail. A variant selector updates the existing live sample and the snippet. Default removes the variant override. Variants share one tree entry. Set draggable=True to offer component tags to a drop target.
+ 
+ 
+-**Composition.** Reference groups description, preview, properties and CSS variables into independent disclosures. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 125 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.
++**Composition.** Reference shows the description and preview above two tabs. Properties uses the read-only multiValueEditor with a category column and type badges. CSS variables shows the searchable theme values. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 125 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.
+ 
+ 
+ **Limits and lifecycle.** The Examples tab before Test runs the selected descriptor recipe in its own Data scope and shows its JavaScript source. Each standard Gramlot name has a Phosphor Regular and a Phosphor Fill preview. Page-registered images appear in the Original column. Preview controls apply inside this icon grid.
+diff --git a/docs_llm/public/505-systools.md b/docs_llm/public/505-systools.md
+index 3e2ba363..6cd8e34c 100644
+--- a/docs_llm/public/505-systools.md
++++ b/docs_llm/public/505-systools.md
+@@ -22,6 +22,17 @@ Pages inherit environment collections; Page.gramlots adds missing ones. Buttons
+ Contract JSON omits only undeclared keys: no default is not the same as null. dtype: T text, B Boolean, L integer, R real, X structured value; remaining codes are TYTX. binding: read = Data to widget, write = widget to Data, twoWay = both. nullable permits None; enum restricts values; annotation preserves type/regex constraints. Parameters sharing a table row have exactly the same contract. Child grammar: * allows arbitrary Source children; empty permits none. Parent None means no declared restriction.
+ 
+ 
++<a id="gc-505-225"></a>
++<a id="gc-505-shared-state"></a>
++## Disabled, readonly and live updates
++
++Disabled prevents interaction; readonly preserves reading without accepting edits. live controls when edits reach Data. See [Field behavior](105-components.md#gc-105-040).
++
++| Parameters | Contract | Applies to |
++| --- | --- | --- |
++| `readonly` | `{"binding":"read","default":false,"dtype":"B"}` | multiValueEditor |
++| `readonly` | `{"default":false,"dtype":"B"}` | cssVariableEditor |
++
+ <a id="gc-505-680"></a>
+ ## System tools
+ 
+@@ -42,11 +53,13 @@ Collection: systools. Edit the attributes of a Data node or the scalar entries o
+ **Interaction and events.** Edit a value in the Properties table. Confirm a name in the last row to add a property. A new empty row appears below. On the named row, choose a dtype from the badge and enter its value. Fields with a declared type or widget open their value editor directly. Use the remove command on the property row to delete it. Integer fields have step buttons and support the Up and Down arrow keys. Each typed control writes directly to its bound property. External changes update the editor.
+ 
+ 
+-**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.
++**Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`. With `readonly=True`, the same rows display names, type badges and values without controls. An optional `category` adds a first column. In this mode a list of dtype codes displays one badge for each allowed type.
+ 
+ 
+ **Limits and lifecycle.** Use a letter or underscore followed by letters, digits, underscores or hyphens (ASCII). Prototype names, nested objects and lazy children are skipped. Specify `dtype` to preserve the type of an empty field. For a dialog with Cancel, edit a draft Bag and let the dialog apply it on acceptance.
+ 
++Shared contracts: [Disabled, readonly and live updates](#gc-505-shared-state).
++
+ 
+ | Parameters | Contract |
+ | --- | --- |
+@@ -126,20 +139,23 @@ Collection: systools. Inspect and edit all theme variables or a selected list.
+ [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-cssvariableeditor).
+ 
+ 
+-**Data contract.** Pass a list of CSS names in variables or bind a Data list. Omit it for the complete inventory.
++**Data contract.** Pass a list of CSS names in variables or bind a Data list. Omit it for the complete inventory. In readonly mode, bind values to a flat Bag keyed by CSS variable name to display text values computed elsewhere.
++
+ 
++**Interaction and events.** The toolbar switches between Hierarchical (the default) and Flat. Flat shows one row per variable. Search stays active when switching views. Edit a Value cell to preview changes in the current document. With readonly=True, search the variables, types and values without editing.
+ 
+-**Interaction and events.** Search by path or value and edit a Value cell. Accepted edits preview in the current document.
+ 
++**Composition.** One frameGrid presents both views and uses manifest-driven cell editors. Readonly shows the type from the same manifest and swatches for CSS color values.
+ 
+-**Composition.** A frameGrid presents paths and values with manifest-driven cell editors.
+ 
++**Limits and lifecycle.** Scoped declarations keep their rule paths. Preview changes last until the document reloads. Supply the available height when placing the editor in a sized pane.
+ 
+-**Limits and lifecycle.** Scoped declarations keep their rule paths. Preview changes last until the document reloads.
++Shared contracts: [Disabled, readonly and live updates](#gc-505-shared-state).
+ 
+ 
+ | Parameters | Contract |
+ | --- | --- |
+ | `variables` | `{"annotation":{"arguments":[{"dtype":"T","kind":"dtype"}],"kind":"generic","origin":{"kind":"type","module":"builtins","name":"list"}},"binding":"read","default":null,"nullable":true}` |
++| `values` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
+ 
+ Child grammar: `*`; parent grammar: `None`.
+diff --git a/js/src/components/catalog-properties.js b/js/src/components/catalog-properties.js
+index 8c7f83c9..ff002328 100644
+--- a/js/src/components/catalog-properties.js
++++ b/js/src/components/catalog-properties.js
+@@ -1,12 +1,6 @@
+ import {Bag} from '@genrojs/bag';
+ import {styleParameters, labelboxParameters, parameterThemes, parameterTheme} from '../widget-properties.js';
+ 
+-export function disclosure(pane, title, attrs = {}) {
+-    const section = pane.details({margin_bottom:'.4rem', ...attrs});
+-    section.summary(title);
+-    return section;
+-}
+-
+ export function propertyGroups(meta) {
+     const groups = new Map(parameterThemes.map(([key,title]) => [key, {key,title,entries:[]}]));
+     const specs = {...styleParameters, ...(meta.labelbox ? labelboxParameters : {}), ...meta.parameters};
+@@ -19,18 +13,17 @@ export function propertyGroups(meta) {
+     return [...groups.values()].filter(group => group.entries.length);
+ }
+ 
+-export function describeProperties(pane, groups) {
+-    for (const {title,entries} of groups) {
+-        const list = disclosure(pane,title).dl({display:'grid',grid_template_columns:'minmax(0, 1fr) minmax(0, 2fr)',
+-            gap:'.25rem .75rem', margin:'0', overflow_wrap:'anywhere'});
++export function propertyReference(meta) {
++    const properties = new Bag();
++    for (const {title,entries} of propertyGroups(meta)) {
+         for (const [name,spec] of entries) {
+-            list.dt(name);
+-            const types = [spec.dtype].flat().filter(Boolean).join(' | ');
+-            const info = [types, spec.required && 'required', spec.enum?.join(' / '),
++            const info = [spec.required && 'required', spec.enum?.join(' / '),
+                 Object.hasOwn(spec,'default') && 'default ' + JSON.stringify(spec.default)];
+-            list.dd(info.filter(Boolean).join(' · '), {margin:0});
++            const dtype = spec.dtype ?? spec.annotation?.name ?? spec.annotation?.kind;
++            properties.setItem(name,info.filter(Boolean).join(' · '),{dtype,category:title});
+         }
+     }
++    return properties;
+ }
+ 
+ // Read the original Source from the declared recipe, including its context widgets and bindings.
+diff --git a/js/src/components/catalog.css b/js/src/components/catalog.css
+index 978dd6a2..b5b6fccc 100644
+--- a/js/src/components/catalog.css
++++ b/js/src/components/catalog.css
+@@ -29,6 +29,20 @@
+     color-scheme: dark;
+ }
+ 
++/* Resolve both selection colors in the same local preview scheme. */
++.gramlot-catalog-color-select {
++    --gramlot-selected: var(--md-sys-color-secondary-container);
++}
++
++.gramlot-catalog-color-swatch {
++    display: block;
++    box-sizing: border-box;
++    width: 1rem;
++    height: 1rem;
++    border: 1px solid var(--gramlot-border-control, ButtonBorder);
++    border-radius: var(--gramlot-radius-sm, 4px);
++}
++
+ .gramlot-catalog-icons {
+     --catalog-section: #383838;
+     --catalog-group: #4b4b4b;
+diff --git a/js/src/components/choice-editor.js b/js/src/components/choice-editor.js
+index dcc631dc..42e84c55 100644
+--- a/js/src/components/choice-editor.js
++++ b/js/src/components/choice-editor.js
+@@ -33,6 +33,9 @@ export function ChoiceEditor(HTMLElement) {
+                 .choice:nth-child(even){background:var(--gramlot-choice-alternate-background,transparent)}
+                 .choice:hover:not([aria-selected=true]){background:var(--gramlot-choice-hover-background,color-mix(in srgb,currentColor calc(100% * var(--md-sys-state-hover-state-layer-opacity,.08)),transparent))}
+                 .choice-detail{margin-inline-start:var(--gramlot-space-3,.75rem);color:var(--gramlot-text-secondary,GrayText)}
++                .choice:has(>.choice-swatch){gap:.5rem}
++                .choice-swatch{margin-inline-start:auto;flex:0 0 1rem;height:1rem;box-sizing:border-box;
++                    border:1px solid currentColor;border-radius:var(--gramlot-radius-sm,4px)}
+                 .choice[aria-selected=true]{background:var(--gramlot-selected,var(--md-sys-color-secondary-container,Highlight));color:var(--md-sys-color-on-secondary-container,HighlightText)}
+                 .choice[aria-selected=true] .choice-detail{color:inherit}
+                 :host(:focus-within) .choice[aria-selected=true]{box-shadow:inset 0 0 0 1px var(--md-sys-color-primary,Highlight)}
+@@ -99,7 +102,16 @@ export function ChoiceEditor(HTMLElement) {
+         textValue(text) { return text; }
+         selectionAccepted(row) {}
+         selectionResolved(row) {}
+-        renderChoice(row, item) { item.textContent = row.caption; }
++        renderChoice(row, item) {
++            item.textContent = row.caption;
++            const color = this.pageContext.choiceColors?.[row.id];
++            if (color === undefined) return;
++            const swatch = item.ownerDocument.createElement('span');
++            swatch.className = 'choice-swatch';
++            swatch.setAttribute('aria-hidden', 'true');
++            swatch.style.backgroundColor = color;
++            item.append(swatch);
++        }
+         scheduleSearch(query) {
+             this.closeChoices();
+             if (!this.searchDelay) return this.search(query);
+diff --git a/js/src/components/css-variable-editor.js b/js/src/components/css-variable-editor.js
+index e595a0b3..a58182ea 100644
+--- a/js/src/components/css-variable-editor.js
++++ b/js/src/components/css-variable-editor.js
+@@ -83,20 +83,22 @@ const groups = new WeakMap();
+ function variableLogic(binding) {
+     if (groups.has(binding)) return groups.get(binding);
+     const group = 'css_variables_' + randomId();
+-    function field(node) {
+-        const {row} = node.rowField(node.absDatapath(node.getAttr('value')));
+-        let owner = node;
+-        while (owner.nodeTag !== 'cssVariableEditor') owner = owner.parentNode;
+-        return {row, host:binding.gramlot.dom.getDomNode(owner)};
++    function editor(node) {
++        while (node.nodeTag !== 'cssVariableEditor') node = node.parentNode;
++        return binding.gramlot.dom.getDomNode(node);
++    }
++    function rowLabel(node) {
++        return node.rowField(node.absDatapath(node.getAttr('value'))).row;
+     }
+     class Logic {
+         validate(node, {value}) {
+-            const {row,host} = field(node);
+-            return host.validateVariable(row, value);
++            return editor(node).validateVariable(rowLabel(node), value);
+         }
+         apply(node, {value}) {
+-            const {row,host} = field(node);
+-            host.applyVariable(row, value);
++            editor(node).applyVariable(rowLabel(node), value);
++        }
++        setView(node, {view}) {
++            editor(node).setVariableView(node.parentNode.grid, view);
+         }
+     }
+     binding.logicRegistry.register(Logic, {group, resource:'gramlot:systools'});
+@@ -106,11 +108,15 @@ function variableLogic(binding) {
+ 
+ export const CssVariableEditor = defineComponent({
+     name:'cssVariableEditor', tag:'gramlot-css-variable-editor', base:Container, sourceContext:true, subTags:'*',
+-    doc:'Browse and edit theme CSS variables in a searchable hierarchical Grid. Omit variables to show all or supply a list of CSS property names.',
+-    parameters:{variables:{
+-        annotation:{kind:'generic', origin:{kind:'type',module:'builtins',name:'list'}, arguments:[{kind:'dtype',dtype:'T'}]},
+-        nullable:true, default:null, binding:'read'
+-    }},
++    doc:'Browse and edit theme CSS variables in a searchable Grid with hierarchical and flat views. Omit variables to show all or supply a list of CSS property names.',
++    parameters:{
++        variables:{
++            annotation:{kind:'generic', origin:{kind:'type',module:'builtins',name:'list'}, arguments:[{kind:'dtype',dtype:'T'}]},
++            nullable:true, default:null, binding:'read'
++        },
++        readonly:{dtype:'B',default:false},
++        values:{dtype:'X',nullable:true,default:null,binding:'read'}
++    },
+     examples:[{
+         title:'Edit the border width',
+         build(pane) { pane.cssVariableEditor({variables:['--gramlot-border-width'], height:'14rem'}); }
+@@ -119,9 +125,24 @@ export const CssVariableEditor = defineComponent({
+         #context;
+         #release;
+         #filter;
++        #valuesSource;
+         #entries = new Map();
+         #targets = new Map();
+-        #read = () => readVariables(this.ownerDocument, this.#targets);
++        #read = () => {
++            const {sourceNode,attrDatapath,getStaticData} = this.#context;
++            const source = this.#valuesSource = sourceNode.getAttr('values');
++            if (source == null) return readVariables(this.ownerDocument, this.#targets);
++            if (!this.parameters.readonly) throw new TypeError('cssVariableEditor values requires readonly mode');
++            const values = sourceNode.pointerType(source) ? getStaticData(attrDatapath('values')) : source;
++            if (values == null) return {};
++            if (!(values instanceof Bag)) throw new TypeError('cssVariableEditor values requires a Bag');
++            return Object.fromEntries(values.getNodes().map(row => {
++                if (!row.label.startsWith('--') || typeof row.staticValue !== 'string') {
++                    throw new TypeError('cssVariableEditor values requires CSS variable names and text values');
++                }
++                return [row.label,row.staticValue];
++            }));
++        };
+         #refresh = () => this.#publish(this.#read());
+         constructor() {
+             super();
+@@ -132,7 +153,11 @@ export const CssVariableEditor = defineComponent({
+         setSourceContext(context) { this.#context = context; }
+         projectAttributes(attrs,adapt) {
+             const rest = super.projectAttributes(attrs,adapt);
+-            if (this.#release && this.#filter !== JSON.stringify(this.parameters.variables)) this.#refresh();
++            const source = this.#context?.sourceNode.getAttr('values');
++            if (this.#release && (source != null || this.#valuesSource !== source ||
++                this.#filter !== JSON.stringify(this.parameters.variables))) {
++                this.#refresh();
++            }
+             return rest;
+         }
+         connectedCallback() {
+@@ -142,16 +167,27 @@ export const CssVariableEditor = defineComponent({
+             node.data.setItem(data+'.rows_meta', new Bag(metadata));
+             this.#refresh();
+             if (!node.staticValue?.getNode('body')) {
+-                const group = variableLogic(node.rootBuilder.binding);
+                 const fragment = new builder.source.constructor(null,builder);
+                 const body = builder.wrapSource(fragment).div({node_label:'body', datapath:data, height:'100%'});
+-                const frame = body.frameGrid({storepath:'.rows', rowMode:'attributes', searchOn:true, height:'100%'});
++                const frame = body.frameGrid({storepath:'.rows', rowMode:'attributes', searchOn:true, height:'100%',
++                    emptyText:'No CSS variable references found.'});
++                const group = variableLogic(node.rootBuilder.binding);
++                frame.toolbar.setAttr({flex_wrap:'wrap'});
++                frame.toolbar.menuline({group:true}).radioButtonText({value:'^.view',default:'hierarchical',
++                    values:'hierarchical:Hierarchical,flat:Flat',cols:2,aria_label:'Variable view'});
++                frame.dataController({func:group+'.setView',view:'^.view'});
+                 const columns = frame.grid.struct();
+-                columns.column({field:'path', name:'Variable', hierarchical:'›', width:'60%'});
+-                columns.column({field:'value', name:'Value', white_space:'normal', edit:{
+-                    tag:'=#ROW.editor', values:'=#ROW.choices', min:'=#ROW.minimum', max:'=#ROW.maximum',
+-                    step:'=#ROW.step', validate_call:group+'.validate', validate_onAccept:group+'.apply'
+-                }});
++                columns.column({field:'name',name:'Variable',hierarchical:'›',
++                    width:this.parameters.readonly ? '52%' : '60%',white_space:'normal'});
++                if (this.parameters.readonly) {
++                    columns.column({field:'type',name:'Type',width:'16%',white_space:'normal'});
++                    columns.column({field:'value',name:'Value',width:'32%',white_space:'normal',format:'color-text'});
++                } else {
++                    columns.column({field:'value', name:'Value', white_space:'normal', edit:{
++                        tag:'=#ROW.editor', values:'=#ROW.choices', min:'=#ROW.minimum', max:'=#ROW.maximum',
++                        step:'=#ROW.step', validate_call:group+'.validate', validate_onAccept:group+'.apply'
++                    }});
++                }
+                 const {src} = node.rootBuilder.binding.gramlot;
+                 const source = src.prepareSource(fragment);
+                 src.renderer.validateCandidate(source);
+@@ -165,8 +201,17 @@ export const CssVariableEditor = defineComponent({
+             this.#release = null;
+             this.ownerDocument.removeEventListener('gramlot:css-variable-preview', this.#refresh);
+         }
++        setVariableView(grid, view) {
++            const column = grid.getRelativeData(grid.getAttr('structpath')).getNode('view_0.rows_0.cell_name');
++            const separator = view === 'flat' ? null : '›';
++            if ((column.getAttr('hierarchical') ?? null) === separator) return;
++            column.setAttr({hierarchical:separator});
++            this.#refresh();
++        }
+         #publish(values) {
+-            const list = this.parameters.variables;
++            const node = this.#context.sourceNode;
++            const flat = node.data.getItem(node.workspaceDatapath+'.view') === 'flat';
++            const {variables:list,readonly} = this.parameters;
+             if (list != null && !Array.isArray(list)) throw new TypeError('cssVariableEditor variables requires a list of CSS variable names');
+             this.#filter = JSON.stringify(list);
+             const filter = list == null ? null : new Set(list);
+@@ -180,11 +225,15 @@ export const CssVariableEditor = defineComponent({
+                 const spec = paths.get(name);
+                 const label = scoped ? 'scope_' + encodeURIComponent(key).replaceAll('.', '%2E') : key;
+                 const path = scoped ? ['Scoped declarations', ...scope].join('›') : spec?.path ?? 'Other›' + key;
++                const caption = flat ? (scoped ? scope.join(' › ') : name) : path;
++                if (readonly) {
++                    rows.setItem(label,null,{name:caption,type:spec?.type ?? '—',value:value || 'Unset'});
++                    continue;
++                }
+                 this.#entries.set(label, {key,name,spec,value});
+                 const options = cellOptions(spec, value);
+-                rows.setItem(label, null, {path,value:options.editor === 'horizontalSlider' ? Number(value) : value,...options});
++                rows.setItem(label, null, {name:caption,value:options.editor === 'horizontalSlider' ? Number(value) : value,...options});
+             }
+-            const node = this.#context.sourceNode;
+             node.data.setItem(node.workspaceDatapath+'.rows', rows);
+         }
+         validateVariable(row, value) {
+@@ -198,6 +247,7 @@ export const CssVariableEditor = defineComponent({
+             return true;
+         }
+         applyVariable(row, value) {
++            if (this.parameters.readonly) throw new Error('CSS variables are read-only');
+             const entry = this.#entries.get(row);
+             const text = String(value).trim();
+             if (entry.value === text) return;
+diff --git a/js/src/components/gramlot-catalog.js b/js/src/components/gramlot-catalog.js
+index 56891bc1..e9671bc3 100644
+--- a/js/src/components/gramlot-catalog.js
++++ b/js/src/components/gramlot-catalog.js
+@@ -1,18 +1,20 @@
+ /** A page-local picker. Selection is Data. Only trusted, self-contained recipes create live examples. */
+ import {Bag, BagResolver} from '@genrojs/bag';
+-import {SvgBuilder} from '@genrojs/builders';
++import {sourceTarget, SvgBuilder} from '@genrojs/builders';
+ import {defineComponent} from './registry.js';
+ import {Container} from './container.js';
+ import {randomId} from '../random-id.js';
+ import {themeDirectory} from '../theme.js';
+ import {catalogueAllows} from '../visual-editor-catalogue.js';
+ import {searchField} from '../search-field.js';
+-import {disclosure, describeProperties, propertyGroups, mountPropertyTest, renderPropertyTest} from './catalog-properties.js';
++import {propertyReference, mountPropertyTest, renderPropertyTest} from './catalog-properties.js';
+ import {inspectWidgetStyles} from './catalog-widget-styles.js';
+ import {iconPresetContract, iconStateGroups, themeInk, validateIconPreset} from '../icon-presets.js';
+ import {initialIconDraft, changeIconDraft, iconDraftRows, iconDraftSelection, iconDraftText} from './catalog-icon-selection.js';
+ import notes from './catalog-notes.json' with {type:'json'};
+ 
++const iconChoiceColors = Object.freeze(Object.fromEntries(iconPresetContract.colors.map(role => [role,themeInk(role)])));
++
+ class CatalogBranch extends BagResolver {
+     constructor(items, compare = ([a],[b]) => a.localeCompare(b)) {
+         super({cacheTime:-1});
+@@ -88,8 +90,9 @@ function iconsPage(tabs, node, app, group) {
+     node.setRelativeData('.icons.rows',rows);
+     node.setRelativeData('.icons.checked',checked);
+     const page = tabs.borderContainer({pageName:'icons', title:'Icons', datapath:'.icons', height:'100%'});
+-    const options = page.contentPane({region:'right', width:'210px', splitter:true, drawer:'close', drawer_label:'Options',
+-        drawer_icon:'settings', drawer_minimize:false, padding:'12px', overflow:'auto'});
++    const options = page.contentPane({region:'right', width:'min(384px, 95%)', splitter:true, splitter_size:'5px',
++        drawer:'close', drawer_label:'Options', drawer_icon:'settings', drawer_minimize:false,
++        padding:'12px', overflow:'auto', 'data-theme':'^.scheme'});
+     const center = page.contentPane({region:'center', min_width:0, min_height:0, class:'gramlot-catalog-preview',
+         'data-preview-scheme':'^.scheme', 'data-theme':'^.scheme'});
+     const frame = center.frameGrid({height:'100%', storepath:'.rows', rowMode:'attributes', searchOn:'Name:path'});
+@@ -140,9 +143,16 @@ function iconsPage(tabs, node, app, group) {
+             const value = '^.'+key;
+             const lbl = {color:'Color',opacity:'Opacity %',background:'Fill',border:'Border',
+                 outline:'Stroke',radius:'Radius px',padding:'Padding px'}[key];
+-            if (typeof initial === 'string')
+-                form.filteringSelect({value,lbl,values:iconPresetContract.colors.join(','),validate_select:true,width:'100%'});
+-            else if (typeof initial === 'boolean') form.checkbox({value,lbl,mode:'switch'});
++            if (typeof initial === 'string') {
++                const field = form.div({display:'grid',grid_template_columns:'minmax(0, 1fr) max-content',
++                    align_items:'center',gap:'.5rem'});
++                const select = field.filteringSelect({value,lbl,lbl_position:labelLayout.lbl_position,lbl_width:labelLayout.lbl_width,
++                    values:iconPresetContract.colors.join(','),validate_select:true,width:'100%',min_width:0,
++                    class:'gramlot-catalog-color-select',style:'--gramlot-choice-popup-min-width:18rem'});
++                sourceTarget(select)._internal.choiceColors = iconChoiceColors;
++                field.span({class:'gramlot-catalog-color-swatch', aria_hidden:true,
++                    background_color:value+':'+themeInk('{}')});
++            } else if (typeof initial === 'boolean') form.checkbox({value,lbl,mode:'switch'});
+             else {
+                 const [min,max] = iconPresetContract.limits[key];
+                 form.horizontalSlider({value,lbl,min,max,step:1,thin:true,live:true,showValue:true,width:'100%',min_width:0});
+@@ -370,14 +380,10 @@ function catalogLogic(binding) {
+         }
+         widgetStyles(node,{tagName}) {
+             const panel = binding.gramlot.dom.getDomNode(node.parentNode);
+-            const sample = panel.parentElement.querySelector('[data-catalog-sample]');
++            const sample = panel.querySelector('[data-catalog-sample]');
+             const component = panel.ownerDocument.defaultView.customElements.get(tagName).gramlotComponent;
+             const release = inspectWidgetStyles(panel, sample, component, values => {
+-                const rows = new Bag();
+-                for (const [name,value] of Object.entries(values)) {
+-                    rows.setItem(name,null,{name,value:value || 'Unset'});
+-                }
+-                node.setRelativeData('.cssRows',rows);
++                node.setRelativeData('.cssValues',new Bag(values));
+             });
+             binding.gramlot.src.renderer.onDispose(node.parentNode,release);
+         }
+@@ -401,7 +407,8 @@ function catalogLogic(binding) {
+                 if (meta) {
+                     const tabs = pane.tabContainer({selectedPage:'^.detailPage',default_selectedPage:'reference',
+                         tabMode:'underline', flex:1, min_height:0});
+-                    reference = tabs.contentPane({title:'Reference',pageName:'reference',padding:'.5rem',overflow:'auto'});
++                    reference = tabs.contentPane({title:'Reference',pageName:'reference',padding:'.5rem',overflow:'auto',
++                        display:'flex',flex_direction:'column','data-variant':'^.variant'});
+                     const {examples} = meta;
+                     if (examples) {
+                         const panel = tabs.contentPane({title:'Examples',pageName:'examples',
+@@ -419,23 +426,19 @@ function catalogLogic(binding) {
+                     test.div({node_label:'test',datapath:'.test.' + tag});
+                     test.dataController({func:group+'.testPage',page:'^.detailPage',collection:section,tagName:tag,_onBuilt:true});
+                 }
+-                disclosure(reference,'Description',{open:true}).p(description,{margin:0,white_space:'pre-wrap'});
++                reference.p(description,{margin:'0 0 .75rem',white_space:'pre-wrap',flex_shrink:0});
+                 if (tag || snippets[section] || notes.collections[section]?.example) {
+-                    componentPreview(disclosure(reference,'Preview',{open:true}),section,tag,node,group);
++                    componentPreview(reference.div({margin_bottom:'.75rem',flex_shrink:0}),section,tag,node,group);
+                 }
+                 if (meta) {
+-                    describeProperties(disclosure(reference,'Properties'), propertyGroups(meta));
+-                    node.setRelativeData('.preview.cssRows',new Bag());
+-                    const panel = disclosure(reference,'CSS variables',{'data-variant':'^.variant'});
+-                    const live = Boolean(samples[section]?.[tag]);
+-                    panel.p(live ? 'Theme values on the preview widget.' : 'Theme values in this catalog.');
+-                    const frame = panel.frameGrid({storepath:'.cssRows',rowMode:'attributes',searchOn:'Variable:name',
+-                        height:'16rem',emptyText:'No CSS variable references found.'});
+-                    frame.grid.setAttr({_workspace_path:'.gridWorkspace'});
+-                    const columns = frame.grid.struct();
+-                    columns.column({field:'name',name:'Variable',width:'64%',white_space:'normal'});
+-                    columns.column({field:'value',name:'Value',white_space:'normal'});
+-                    panel.dataController({func:group+'.widgetStyles',tagName:builder.schema[tag]._meta.render_tag,_onBuilt:true});
++                    node.setRelativeData('.preview.properties',propertyReference(meta));
++                    node.setRelativeData('.preview.cssValues',new Bag());
++                    const referenceTabs = reference.tabContainer({tabMode:'underline',flex:1,min_height:0});
++                    referenceTabs.contentPane({title:'Properties',pageName:'properties'})
++                        .multiValueEditor({storepath:'.properties',fields:'^.properties',readonly:true});
++                    referenceTabs.contentPane({title:'CSS variables',pageName:'cssVariables'})
++                        .cssVariableEditor({values:'^.cssValues',readonly:true,height:'100%'});
++                    reference.dataController({func:group+'.widgetStyles',tagName:builder.schema[tag]._meta.render_tag,_onBuilt:true});
+                 }
+             } else pane.p('Select a group or an item to see its details.');
+             const preview = target.value.getNode('preview');
+diff --git a/js/src/components/multi-value-editor.css b/js/src/components/multi-value-editor.css
+index f7be3423..1bec65ec 100644
+--- a/js/src/components/multi-value-editor.css
++++ b/js/src/components/multi-value-editor.css
+@@ -107,3 +107,34 @@ gramlot-multi-value-editor {
+     align-items: end;
+ }
+ .bag-node-value .multi-value-steps { align-self: end; }
++
++.multi-value-readonly {
++    --_multi-columns: minmax(0, 32%) minmax(3em, 12%) minmax(0, 1fr);
++}
++.multi-value-with-category {
++    --_multi-columns: minmax(0, 22%) minmax(0, 30%) minmax(3em, 12%) minmax(0, 1fr);
++}
++.multi-value-readonly :is(.multi-value-heading, .multi-value-row) {
++    display: grid;
++    grid-template-columns: var(--_multi-columns);
++}
++.multi-value-readonly .multi-value-heading { padding-inline: 0; }
++.multi-value-readonly .multi-value-heading > span { padding-inline: 6px; }
++.multi-value-readonly .multi-value-name { justify-content: flex-start; text-align: start; }
++.multi-value-readonly .multi-value-type {
++    display: flex;
++    flex-wrap: wrap;
++    justify-content: center;
++    align-content: center;
++    gap: 2px;
++    padding: 2px;
++}
++.multi-value-readonly .multi-value-badge { padding-inline: .2em; }
++.multi-value-category, .multi-value-text {
++    padding: 3px 6px;
++    overflow-wrap: anywhere;
++}
++.multi-value-category {
++    color: var(--gramlot-text-secondary, CanvasText);
++    border-right: 1px solid var(--gramlot-border, ButtonBorder);
++}
+diff --git a/js/src/components/multi-value-editor.js b/js/src/components/multi-value-editor.js
+index 5f66e2ec..b2fb9236 100644
+--- a/js/src/components/multi-value-editor.js
++++ b/js/src/components/multi-value-editor.js
+@@ -47,6 +47,17 @@ function field(name, value, metadata) {
+     return {name, label, dtype, spinner, tag:widget ?? widgets[dtype], values:widget === 'filteringSelect' ? values : undefined};
+ }
+ 
++function readonlyField(name, value, metadata) {
++    const inferred = scalarEditor(value)?.dtype;
++    if (!safeName(name) || !inferred) return null;
++    const {dtype = inferred, label = name, category = null} = metadata;
++    const codes = [dtype].flat();
++    if (!codes.length || codes.some(code => typeof code !== 'string' || !code || /^[=^]/.test(code))) return null;
++    if (typeof label !== 'string' || /^[=^]/.test(label)) return null;
++    if (category !== null && (typeof category !== 'string' || /^[=^]/.test(category))) return null;
++    return {name,label,codes,category};
++}
++
+ // A user-selected type disambiguates empty values and whole-valued real numbers.
+ function matchesType(value,dtype) {
+     if (value == null) return true;
+@@ -121,13 +132,16 @@ export function appendScalarControl(cell, {tag,label,dtype,values,spinner}, valu
+     return control;
+ }
+ 
+-function row(pane, spec, attributes, group) {
+-    const {name,label,dtype,spinner} = spec;
++function row(pane, spec, {attributes, group, readonly, categories}) {
++    const {name,label,dtype,spinner,category} = spec;
+     const line = pane.div({node_label:name,class:'multi-value-row'});
++    if (categories) line.span(category ?? '',{class:'multi-value-category'});
+     line.span(label,{class:'multi-value-name', title:name});
+     const type = line.div({class:'multi-value-type', node_label:'type'});
+-    const code = spinner && dtype === 'R' ? 'L' : dtype;
+-    type.span(code,{class:'multi-value-badge',title:typeNames[code]});
++    const codes = spec.codes ?? [spinner && dtype === 'R' ? 'L' : dtype];
++    for (const code of codes) {
++        type.span(code,{class:'multi-value-badge',title:Object.hasOwn(typeNames,code) ? typeNames[code] : code});
++    }
+     if (spec.chooseType) {
+         const select = type.select({node_label:'picker',class:'multi-value-picker',propertyName:name,
+             aria_label:'Type of '+label, title:'Type of '+label,connect_onchange:group+'.chooseType'});
+@@ -136,7 +150,12 @@ function row(pane, spec, attributes, group) {
+         }
+     }
+     const cell = line.div({node_label:'cell',class:'multi-value-cell'});
+-    const control = appendScalarControl(cell,spec,attributes ? '^.?' + name : '^.' + name,group,
++    const value = attributes ? '^.?' + name : '^.' + name;
++    if (readonly) {
++        cell.span(value,{class:'multi-value-text'});
++        return;
++    }
++    const control = appendScalarControl(cell,spec,value,group,
+         {class:'multi-value-control',box_l_display:'none',box_gap:0});
+     if (attributes) sourceTarget(control)._internal.removeNullAttributes = false;
+     cell.button({icon:'delete',class:'multi-value-remove', variant:'quiet',
+@@ -149,7 +168,8 @@ export const MultiValueEditor = defineComponent({
+     parameters:{
+         storepath:{dtype:'T',required:true},
+         rowMode:{dtype:'T',default:'values',enum:['values','attributes']},
+-        fields:{dtype:'X',nullable:true,default:null,binding:'read'}
++        fields:{dtype:'X',nullable:true,default:null,binding:'read'},
++        readonly:{dtype:'B',default:false,binding:'read'}
+     },
+     examples: [
+         {
+@@ -198,6 +218,7 @@ export const MultiValueEditor = defineComponent({
+             const bag = target?.staticValue;
+             if (!this.#attributes && bag != null && !(bag instanceof Bag)) throw new TypeError('multiValueEditor values require a Bag');
+             const fields = this.#fields();
++            const {readonly} = this.parameters;
+             const entries = this.#attributes ? Object.entries(target?.getAttr() ?? {})
+                 : (bag?.getNodes() ?? []).map(item => [item.label,item.resolver ? undefined : item.staticValue,item.resolver]);
+             const present = new Set(entries.map(([name])=>name));
+@@ -210,8 +231,13 @@ export const MultiValueEditor = defineComponent({
+             const rows = [];
+             for (const [name,value,resolver] of entries) {
+                 if (resolver) continue;
+-                const hint = this.#types.get(name);
+                 const metadata = fields.get(name) ?? {};
++                if (readonly) {
++                    const spec = readonlyField(name,value,metadata);
++                    if (spec) rows.push(spec);
++                    continue;
++                }
++                const hint = this.#types.get(name);
+                 if (hint && (metadata.dtype || metadata.widget || !matchesType(value,hint.dtype))) this.#types.delete(name);
+                 const local = this.#types.get(name);
+                 const useHint = local && (!local.inferred || value === null);
+@@ -226,14 +252,20 @@ export const MultiValueEditor = defineComponent({
+                 spec.chooseType = local?.choosing === true;
+                 rows.push(spec);
+             }
+-            const suggestions = [...fields.keys()].filter(name=>safeName(name) && !present.has(name)).join(',');
++            const suggestions = readonly ? '' : [...fields.keys()].filter(name=>safeName(name) && !present.has(name)).join(',');
++            const categories = readonly && rows.some(spec => spec.category);
++            const sheetClass = 'multi-value-sheet' + (readonly ? ' multi-value-readonly' : '') +
++                (categories ? ' multi-value-with-category' : '');
+             const {builder} = node, binding = node.rootBuilder.binding;
+-            const group = editorLogic(binding);
+-            const current = node.staticValue?.getNode('sheet.rows');
+-            const signature = JSON.stringify([this.parameters.rowMode,rows]);
++            const group = readonly ? null : editorLogic(binding);
++            const sheet = node.staticValue?.getNode('sheet');
++            const current = sheet?.getAttr('class') === sheetClass ? sheet.staticValue.getNode('rows') : null;
++            const signature = JSON.stringify([this.parameters.rowMode,readonly,rows]);
+             if (current) {
+-                const names = node.staticValue.getNode('sheet.add.names');
+-                if (names.getAttr('values') !== suggestions) names.setAttr({values:suggestions});
++                if (!readonly) {
++                    const names = sheet.staticValue.getNode('add.names');
++                    if (names.getAttr('values') !== suggestions) names.setAttr({values:suggestions});
++                }
+                 if (current.getAttr('datapath') !== this.parameters.storepath) current.setAttr({datapath:this.parameters.storepath});
+                 if (signatures.get(node) === signature) return;
+             }
+@@ -241,25 +273,32 @@ export const MultiValueEditor = defineComponent({
+             const pane = builder.wrapSource(fragment);
+             let list = pane;
+             if (!current) {
+-                const sheet = pane.div({node_label:'sheet', _workspace:true, class:'multi-value-sheet'});
++                const sheet = pane.div({node_label:'sheet', ...(!readonly && {_workspace:true}), class:sheetClass});
+                 const header = sheet.div({node_label:'heading', class:'multi-value-heading'});
+-                header.span('Properties');
++                if (readonly) {
++                    if (categories) header.span('Category');
++                    header.span('Property');
++                    header.span('Type');
++                    header.span('Value');
++                } else header.span('Properties');
+                 list = sheet.div({node_label:'rows',datapath:this.parameters.storepath,class:'multi-value-rows'});
+-                const add = sheet.div({node_label:'add',class:'multi-value-add'});
+-                add.comboBox({node_label:'names',value:'^#WORKSPACE.name',values:suggestions,placeholder:'Property key',
+-                    lbl:'Property key',box_l_display:'none',box_gap:0,connect_onchange:group+'.insert'});
+-                add.span({class:'multi-value-type'});
+-                add.span({class:'multi-value-cell'});
+-                sheet.div('^#WORKSPACE.error',{class:'multi-value-error',role:'status'});
++                if (!readonly) {
++                    const add = sheet.div({node_label:'add',class:'multi-value-add'});
++                    add.comboBox({node_label:'names',value:'^#WORKSPACE.name',values:suggestions,placeholder:'Property key',
++                        lbl:'Property key',box_l_display:'none',box_gap:0,connect_onchange:group+'.insert'});
++                    add.span({class:'multi-value-type'});
++                    add.span({class:'multi-value-cell'});
++                    sheet.div('^#WORKSPACE.error',{class:'multi-value-error',role:'status'});
++                }
+             }
+-            for (const spec of rows) row(list,spec,this.#attributes,group);
++            for (const spec of rows) row(list,spec,{attributes:this.#attributes,group,readonly,categories});
+             const source = binding.gramlot.src.prepareSource(fragment);
+             binding.gramlot.src.renderer.validateCandidate(source,{replacingNode:current ?? node});
+             signatures.set(node,signature);
+             (current ?? node).setValue(source);
+         }
+         insertProperty(name,dtype) {
+-            if (!safeName(name)) return false;
++            if (this.parameters.readonly || !safeName(name)) return false;
+             const target = this.#target;
+             if (this.#attributes ? target?.hasAttr(name) : target?.staticValue?.getNode(name)) return false;
+             const metadata = this.#fields().get(name) ?? {dtype};
+@@ -298,6 +337,7 @@ export const MultiValueEditor = defineComponent({
+             }, 0);
+         }
+         chooseType(name,dtype) {
++            if (this.parameters.readonly) return;
+             const hint = this.#types.get(name);
+             if (!hint?.choosing || !Object.hasOwn(widgets,dtype)) return;
+             hint.dtype = dtype;
+@@ -310,7 +350,7 @@ export const MultiValueEditor = defineComponent({
+             this.focusProperty(name);
+         }
+         removeProperty(name) {
+-            if (!safeName(name)) return;
++            if (this.parameters.readonly || !safeName(name)) return;
+             const target = this.#target;
+             if (this.#attributes) {
+                 const remaining = {...target.getAttr()};
+diff --git a/js/src/view/controls.js b/js/src/view/controls.js
+index 25a77f48..89270011 100644
+--- a/js/src/view/controls.js
++++ b/js/src/view/controls.js
+@@ -622,6 +622,7 @@ function componentContext(adapter) {
+         reportError:(error, title) => { if (!binding.closed) binding.runtime.reportError(error, title); },
+         callLogic:(name, keywords) => callLogic(binding.runtime, node, name, keywords),
+         format:(value, options) => app.format(value, options),
++        choiceColors:node._internal.choiceColors,
+         ...validationContext(binding),
+         selectionDisplay:(caption, value) => {
+             if (binding.closed) return;
+diff --git a/js/tests/css-variable-editor.test.js b/js/tests/css-variable-editor.test.js
+index 1d1a2e9b..094e7cda 100644
+--- a/js/tests/css-variable-editor.test.js
++++ b/js/tests/css-variable-editor.test.js
+@@ -1,7 +1,7 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import {JSDOM} from 'jsdom';
+-import {Gramlot, GramlotBuilder} from '../src/index.js';
++import {Bag, Gramlot, GramlotBuilder} from '../src/index.js';
+ import {bundledCollections} from '../src/bundled-collections.js';
+ import {layoutWindow} from './helpers/layout-window.js';
+ 
+@@ -40,4 +40,66 @@ test('system editors have one catalog owner and accept independent literal and b
+     app.data.setItem('demo.names',[]);
+     await new Promise(resolve=>setTimeout(resolve,0));
+     assert.deepEqual(rows('bound'),[]);
++
++    const editor = window.document.getElementById('one');
++    const editableGrid = editor.querySelector('gramlot-grid');
++    const editableSource = app.dom.getBaseSourceNode(editableGrid);
++    const editableVariable = app.data.getNode(editableSource.getAttr('structpath')+'.view_0.rows_0.cell_name');
++    const editableValue = app.data.getNode(editableSource.getAttr('structpath')+'.view_0.rows_0.cell_value');
++    editor.querySelector('gramlot-radio-button-text').control.querySelector('input[value=flat]').click();
++    await new Promise(resolve=>setTimeout(resolve,0));
++    assert.equal(editableVariable.getAttr('hierarchical'),null);
++    assert.equal(editableValue.getAttr('edit').tag,'=#ROW.editor');
++});
++
++
++test('readonly CSS variables show inventory types and the supplied values without applying edits', async t => {
++    const {window} = new JSDOM('<main id="gramlot-root"></main>', {url:'https://example.test/'});
++    layoutWindow(window);
++    window.matchMedia = () => ({matches:false,addEventListener(){},removeEventListener(){}});
++    const options = {collections:bundledCollections};
++    const app = new Gramlot({...options, document:window.document, transport:false});
++    t.after(() => {app.dispose();window.close();});
++    const rootStyle = window.document.documentElement.style;
++    rootStyle.setProperty('--gramlot-border-width','1px');
++    app.data.setItem('computed',new Bag({'--gramlot-border-width':'3px','--gramlot-action':'#123456','--extra-token':''}));
++    const builder = new GramlotBuilder(null,options);
++    builder.root.cssVariableEditor({id:'readonly',readonly:true,values:'^computed',height:'100%'});
++    app.src.startSource(builder.toTytx());
++    const editor = window.document.getElementById('readonly');
++    const node = app.dom.getBaseSourceNode(editor);
++    const getRows = () => node.data.getItem(node.workspaceDatapath+'.rows');
++    const grid = editor.querySelector('gramlot-grid');
++    const gridSource = app.dom.getBaseSourceNode(grid);
++    const column = app.data.getNode(gridSource.getAttr('structpath')+'.view_0.rows_0.cell_name');
++    const radio = editor.querySelector('gramlot-radio-button-text').control;
++    assert.equal(column.getAttr('hierarchical'),'›');
++    assert.equal(radio.querySelector('input[value=hierarchical]').checked,true);
++    assert.deepEqual(getRows().getNode('--gramlot-border-width').attr,{
++        name:'Gramlot›Borders›--gramlot-border-width',type:'length',value:'3px'
++    });
++    assert.equal(getRows().getNode('--gramlot-action').attr.type,'color');
++    assert.equal(getRows().getNode('--extra-token').attr.value,'Unset');
++    assert.throws(() => editor.applyVariable('--gramlot-border-width','5px'),/read-only/);
++    assert.equal(rootStyle.getPropertyValue('--gramlot-border-width'),'1px');
++
++    await new Promise(resolve=>setTimeout(resolve,0));
++    const search = editor.querySelector('gramlot-search-box').shadowRoot.querySelector('input');
++    search.value = 'border-width';
++    search.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
++    radio.querySelector('input[value=flat]').click();
++    await new Promise(resolve=>setTimeout(resolve,0));
++    assert.equal(column.getAttr('hierarchical'),null);
++    assert.equal(search.value,'border-width');
++    assert.equal(getRows().getNode('--gramlot-border-width').attr.name,'--gramlot-border-width');
++
++    radio.querySelector('input[value=hierarchical]').click();
++    await new Promise(resolve=>setTimeout(resolve,0));
++    assert.equal(column.getAttr('hierarchical'),'›');
++    assert.equal(search.value,'border-width');
++
++    app.data.setItem('computed',new Bag({'--gramlot-border-width':'4px'}));
++    await new Promise(resolve=>setTimeout(resolve,0));
++    assert.deepEqual(getRows().keys(),['--gramlot-border-width']);
++    assert.equal(getRows().getNode('--gramlot-border-width').attr.value,'4px');
+ });
+diff --git a/js/tests/gramlot-catalog.test.js b/js/tests/gramlot-catalog.test.js
+index 96aa9e20..96a23262 100644
+--- a/js/tests/gramlot-catalog.test.js
++++ b/js/tests/gramlot-catalog.test.js
+@@ -21,6 +21,8 @@ function fixture(t) {
+     window.matchMedia = () => new window.EventTarget();
+     window.ResizeObserver = class {observe() {} disconnect() {}};
+     window.HTMLElement.prototype.showPopover = function() {};
++    window.HTMLElement.prototype.hidePopover = function() {};
++    window.HTMLElement.prototype.scrollIntoView = function() {};
+     const extra = defineCollection({name:'demo',components:[defineComponent({
+         name:'sampleControl',tag:'gramlot-sample-control',doc:'Registered on the page.',base:Container,
+         css:':host{color:var(--demo-ink)}',variants:[{name:'customPreview',css:':host{background:var(--demo-background)}'}],
+@@ -184,7 +186,26 @@ test('icon grid uses registered names and both Phosphor styles with independent
+     assert.deepEqual(sections.map(panel => panel.querySelector('summary').textContent),
+         ['Icon','Icon box','Icon hover','Icon box hover','Icon selected','Icon box selected','Icon checked','Icon box checked']);
+     assert.deepEqual(sections.map(panel => panel.open),[true,false,false,false,false,false,false,false]);
++    const ink = sections[0].querySelector('gramlot-filtering-select');
++    const inkSwatch = sections[0].querySelector('.gramlot-catalog-color-swatch');
++    const boxSwatches = [...sections[1].querySelectorAll('.gramlot-catalog-color-swatch')];
++    assert.equal(ink.parameters.lbl,'Color');
++    assert.equal(inkSwatch.style.backgroundColor,'var(--md-sys-color-on-surface)');
++    assert.deepEqual(boxSwatches.map(swatch => swatch.style.backgroundColor),
++        ['var(--md-sys-color-surface-container)','var(--md-sys-color-outline)']);
++    ink.toggle.click();
++    await settle();
++    const options = [...ink.choices.querySelectorAll('[role=option]')];
++    assert.ok(options.length > 1);
++    for (const option of options) {
++        const swatch = option.querySelector('.choice-swatch');
++        assert.equal(swatch.style.backgroundColor,'var(--md-sys-color-'+option.textContent+')');
++        assert.equal(swatch.getAttribute('aria-hidden'),'true');
++    }
++    assert.equal(ink.choices.querySelector('[aria-selected=true]').textContent,'on-surface');
++    ink.closeChoices();
+     app.data.setItem('a.icons.scheme','dark');
++    app.data.setItem('a.icons.icon.color','on-primary-fixed-variant');
+     app.data.setItem('a.icons.icon.size',47);
+     app.data.setItem('a.icons.icon.opacity',0);
+     app.data.setItem('a.icons.box.radius',0);
+@@ -197,12 +218,14 @@ test('icon grid uses registered names and both Phosphor styles with independent
+     await settle();
+     const preview = name => grid.style.getPropertyValue('--catalog-preview-'+name);
+     assert.equal(grid.closest('.gramlot-catalog-preview').getAttribute('data-preview-scheme'),'dark');
++    assert.equal(ink.closest('gramlot-content-pane').getAttribute('data-theme'),'dark');
++    assert.equal(inkSwatch.style.backgroundColor,'var(--md-sys-color-on-primary-fixed-variant)');
+     assert.deepEqual(['ink','size','opacity','surface','outline','radius'].map(preview),
+         ['var(--md-sys-color-primary)','47px','0.4','var(--md-sys-color-primary-container)','var(--md-sys-color-outline-variant)','17px']);
+     app.data.setItem('a.icons.previewState','normal');
+     await settle();
+     assert.deepEqual(['ink','size','opacity','surface','outline','radius'].map(preview),
+-        ['var(--md-sys-color-on-surface)','47px','0','var(--md-sys-color-surface-container)','transparent','0px']);
++        ['var(--md-sys-color-on-primary-fixed-variant)','47px','0','var(--md-sys-color-surface-container)','transparent','0px']);
+     assert.equal(app.data.getItem('b.icons.icon.opacity'),100);
+     assert.equal(window.document.documentElement.getAttribute('style'),before);
+     assert.equal(app.data.getItem('b.icons.scheme'),'light');
+@@ -271,7 +294,7 @@ test('a variant changes the same live widget and declaration and can return to D
+ 
+ test('CSS rows follow selection, variant and theme without constructing an untrusted widget', async t => {
+     const {app,window,host} = fixture(t);
+-    const rows = () => app.data.getItem('a.components.preview.cssRows');
++    const rows = () => app.data.getItem('a.components.preview.cssValues');
+     app.data.setItem('a.components.selectedPath','grid.grid');
+     await settle();
+     assert.ok(rows().getNode('--gramlot-grid-row-height'));
+@@ -290,7 +313,7 @@ test('CSS rows follow selection, variant and theme without constructing an untru
+     sample.style.setProperty('--gramlot-button-height','36px');
+     window.document.dispatchEvent(new window.Event('index:theme-applied'));
+     await settle();
+-    assert.equal(rows().getNode('--gramlot-button-height').attr.value,'36px');
++    assert.equal(rows().getItem('--gramlot-button-height'),'36px');
+ });
+ 
+ test('descriptor examples switch live fragments, share bound values and isolate catalogs', async t => {
+@@ -302,7 +325,7 @@ test('descriptor examples switch live fragments, share bound values and isolate
+     const tabs = host.querySelector('gramlot-tab-container gramlot-tab-container');
+     const pages = [...tabs.shadowRoot.querySelectorAll('[role=tab]')];
+     assert.deepEqual(pages.map(page => page.textContent.trim()), ['Reference','Examples','Test']);
+-    assert.equal(host.querySelector('gramlot-multi-value-editor'),null);
++    assert.ok([...host.querySelectorAll('gramlot-multi-value-editor')].every(editor => editor.parameters.readonly));
+     const openExamples = async id => {
+         app.data.setItem(id+'.components.preview.detailPage','examples');
+         await settle();
+@@ -338,7 +361,7 @@ test('descriptor examples switch live fragments, share bound values and isolate
+     selectComponent('a', 'inputs.checkbox');
+     await settle();
+     await openExamples('a');
+-    assert.equal(host.querySelector('gramlot-multi-value-editor'), null);
++    assert.ok([...host.querySelectorAll('gramlot-multi-value-editor')].every(editor => editor.parameters.readonly));
+     assert.match([...host.querySelectorAll('details')].find(item => item.firstElementChild?.textContent === 'JavaScript').querySelector('pre').textContent, /pane\.checkbox/);
+     selectComponent('a', 'inputs.horizontalSlider');
+     await settle();
+@@ -350,13 +373,28 @@ test('the widget test edits property groups and keeps the reference sample separ
+     const {app,window,host} = fixture(t);
+     app.data.setItem('a.components.selectedPath','systools.multiValueEditor');
+     await settle();
+-    const sections = [...host.querySelectorAll('summary')].map(node => node.textContent);
+-    for (const name of ['Description','Preview','Properties','CSS variables']) assert.ok(sections.includes(name));
+-    assert.ok(!sections.includes('Examples'));
++    const reference = host.querySelector('gramlot-multi-value-editor');
++    assert.equal(reference.parameters.readonly,true);
++    const tabs = reference.closest('gramlot-tab-container');
++    assert.equal(tabs.closest('gramlot-content-pane').querySelector('details'),null);
++    const pages = [...tabs.shadowRoot.querySelectorAll('[role=tab]')];
++    assert.deepEqual(pages.map(page => page.textContent.trim()),['Properties','CSS variables']);
++    assert.equal(pages[0].getAttribute('aria-selected'),'true');
++    const storepath = [...reference.querySelectorAll('.multi-value-row')].find(item =>
++        item.querySelector('.multi-value-name').textContent === 'storepath');
++    assert.equal(storepath.querySelector('.multi-value-category').textContent,'General');
++    assert.equal(storepath.querySelector('.multi-value-badge').textContent,'T');
++    assert.equal(storepath.querySelector('.multi-value-text').textContent,'required');
++    pages[1].click();
++    await settle();
++    assert.equal(pages[1].getAttribute('aria-selected'),'true');
++    const variables = tabs.querySelector('gramlot-css-variable-editor');
++    assert.equal(variables.parameters.readonly,true);
++    assert.ok(variables.querySelector('gramlot-grid'));
+     app.data.setItem('a.components.preview.detailPage','test');
+     await settle();
+     const group = host.querySelector('select[aria-label="Property group"]');
+-    assert.deepEqual([...group.options].map(option => option.textContent),['General','Styles']);
++    assert.deepEqual([...group.options].map(option => option.textContent),['General','Behaviour','Styles']);
+     const panel = group.closest('gramlot-content-pane');
+     const editors = panel.querySelectorAll('gramlot-multi-value-editor');
+     assert.equal(editors.length,2);
+diff --git a/js/tests/multi-value-editor.test.js b/js/tests/multi-value-editor.test.js
+index 3f8645d4..dc1c96af 100644
+--- a/js/tests/multi-value-editor.test.js
++++ b/js/tests/multi-value-editor.test.js
+@@ -53,6 +53,37 @@ async function insert(editor, name) {
+     await settle();
+ }
+ 
++test('readonly uses the same name and type badges and follows Data without accepting edits', async t => {
++    const {data,host} = await fixture(t,(root,data) => {
++        const properties = new Bag();
++        properties.setItem('action','required',{category:'Behaviour',dtype:['T','X']});
++        data.setItem('properties',properties);
++        data.setItem('locked',true);
++        root.multiValueEditor({id:'editor',storepath:'properties',fields:'^properties',readonly:'^locked'});
++    });
++    const display = host('editor');
++    const initial = row(display,'action');
++    assert.equal(initial.querySelector('.multi-value-category').textContent,'Behaviour');
++    assert.deepEqual([...initial.querySelectorAll('.multi-value-badge')].map(node => node.textContent),['T','X']);
++    assert.equal(initial.querySelector('.multi-value-text').textContent,'required');
++    assert.equal(display.querySelector('.multi-value-control, .multi-value-add, .multi-value-remove, .multi-value-picker'),null);
++    assert.equal(display.insertProperty('extra','T'),false);
++    display.removeProperty('action');
++    assert.equal(data.getItem('properties.action'),'required');
++    data.setItem('properties.action','changed');
++    await settle();
++    assert.equal(row(host('editor'),'action').querySelector('.multi-value-text').textContent,'changed');
++
++    data.setItem('properties',new Bag({quantity:5}));
++    await settle();
++    assert.equal(row(host('editor'),'quantity').querySelector('.multi-value-text').textContent,'5');
++    assert.equal(host('editor').querySelector('.multi-value-category'),null);
++    data.setItem('locked',false);
++    await settle();
++    assert.ok(field(host('editor'),'quantity'));
++    assert.ok(host('editor').querySelector('.multi-value-add'));
++});
++
+ for (const mode of ['values', 'attributes']) {
+     test(mode + ' mode edits only its own relative store and follows external changes', async t => {
+         const {data, host} = await fixture(t, (root, data) => {
+diff --git a/scripts/widget_coverage_inputs.py b/scripts/widget_coverage_inputs.py
+index e6c66ae7..9b21a45d 100644
+--- a/scripts/widget_coverage_inputs.py
++++ b/scripts/widget_coverage_inputs.py
+@@ -178,10 +178,10 @@ _ROWS = {
+         "The catalog example pairs a separate Tree with a detail editor for two fields.",
+     ),
+     "cssVariableEditor": (
+-        "Pass a list of CSS names in variables or bind a Data list. Omit it for the complete inventory.",
+-        "Search by path or value and edit a Value cell. Accepted edits preview in the current document.",
+-        "A frameGrid presents paths and values with manifest-driven cell editors.",
+-        "Scoped declarations keep their rule paths. Preview changes last until the document reloads.",
++        "Pass a list of CSS names in variables or bind a Data list. Omit it for the complete inventory. In readonly mode, bind values to a flat Bag keyed by CSS variable name to display text values computed elsewhere.",
++        "The toolbar switches between Hierarchical (the default) and Flat. Flat shows one row per variable. Search stays active when switching views. Edit a Value cell to preview changes in the current document. With readonly=True, search the variables, types and values without editing.",
++        "One frameGrid presents both views and uses manifest-driven cell editors. Readonly shows the type from the same manifest and swatches for CSS color values.",
++        "Scoped declarations keep their rule paths. Preview changes last until the document reloads. Supply the available height when placing the editor in a sized pane.",
+         ["css-variable-editor"], [], [],
+         "The catalog example limits the grid to the theme border width.",
+     ),
+@@ -196,7 +196,7 @@ _ROWS = {
+     "multiValueEditor": (
+         "Set `storepath` to the Data address of a flat Bag (default `rowMode='values'`) or a node whose attributes you want to edit (`rowMode='attributes'`).",
+         "Edit a value in the Properties table. Confirm a name in the last row to add a property. A new empty row appears below. On the named row, choose a dtype from the badge and enter its value. Fields with a declared type or widget open their value editor directly. Use the remove command on the property row to delete it. Integer fields have step buttons and support the Up and Down arrow keys. Each typed control writes directly to its bound property. External changes update the editor.",
+-        "The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.",
++        "The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`. With `readonly=True`, the same rows display names, type badges and values without controls. An optional `category` adds a first column. In this mode a list of dtype codes displays one badge for each allowed type.",
+         "Use a letter or underscore followed by letters, digits, underscores or hyphens (ASCII). Prototype names, nested objects and lazy children are skipped. Specify `dtype` to preserve the type of an empty field. For a dialog with Cancel, edit a draft Bag and let the dialog apply it on acceptance.",
+         ["multi-value-editor"], ["multi-value-editor"], [],
+         "The local Base gallery lesson `01-inputs/07-forms_and_validation/06-multi_value_editor.py` edits button attributes and counter values in two separate property editors.",
+diff --git a/scripts/widget_coverage_layout.py b/scripts/widget_coverage_layout.py
+index 1c0037da..d1180605 100644
+--- a/scripts/widget_coverage_layout.py
++++ b/scripts/widget_coverage_layout.py
+@@ -299,7 +299,7 @@ COVERAGE = {
+         'also displays the corresponding detail. A variant selector updates the existing live sample and '
+         'the snippet. Default removes the variant override. Variants share one tree entry. '
+         'Set draggable=True to offer component tags to a drop target.',
+-        'Reference groups description, preview, properties and CSS variables into independent disclosures. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 125 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.',
++        'Reference shows the description and preview above two tabs. Properties uses the read-only multiValueEditor with a category column and type badges. CSS variables shows the searchable theme values. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 125 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.',
+         'The Examples tab before Test runs the selected descriptor recipe in its own Data scope and shows its JavaScript source. Each standard Gramlot name has a Phosphor Regular and a Phosphor Fill preview. Page-registered images appear in the Original column. Preview controls apply inside this icon grid.',
+         (_JS + 'gramlot-catalog.js',), ('gramlot-catalog',), (),
+         'Use root.gramlotCatalog(datapath="catalog", height="420px"). Read catalog.components.selectedPath.',
+diff --git a/scripts/widget_manual_content.py b/scripts/widget_manual_content.py
+index 655103ec..675b0b39 100644
+--- a/scripts/widget_manual_content.py
++++ b/scripts/widget_manual_content.py
+@@ -19,8 +19,10 @@ The choices come from the component grammar. Each choice updates the same
+ live control and adds `variant` to the Python snippet. Choose **Default** to
+ remove the override. Variants share the component's tree entry and drag tag.
+ 
+-Open **Reference** to expand Description, Preview, Properties and CSS variables
+-independently. **Test** uses multiValueEditor to edit the selected widget's properties.
++**Reference** shows the description and preview directly. Its **Properties**
++tab lists categories, names, type badges and details in a read-only
++multiValueEditor. The second tab lists **CSS variables**. **Test** uses
++multiValueEditor to edit the selected widget's properties.
+ Choose General, Behaviour, Validation, Styles or Label and box where available.
+ A change updates the live example beside or below the editor. Each widget keeps its own
+ draft while the catalog is open. Structured bindings are edited as Data pointers.
+@@ -32,8 +34,9 @@ Each recipe edits its own local Data. Component descriptors supply the ordered
+ `examples` list. Each entry has a `title` and a `build(pane)` method that declares
+ the live Source using relative bindings and field defaults.
+ 
+-Select a widget to see **CSS variables**. Search by variable name to see its computed
+-value on the preview widget, or in the catalog when the widget has no live sample.
++Choose **CSS variables** in Reference. The read-only CSS Variable Editor fills the
++tab and shows each variable’s name, type and computed value. Search the grid to see
++values on the preview widget, or in the catalog when the widget has no live sample.
+ Unset means the theme supplies no value there. The widget can still use a CSS fallback.
+ 
+ Expand **edit → align** to compare **align-left** and **align-right**. Search matches the section path and the full Gramlot name.
+@@ -77,9 +80,11 @@ For a flat Bag, omit `rowMode` and use the Bag address as
+ 
+ Use `root.cssVariableEditor()` for all variables in the current document. Supply
+ a list of CSS names, or bind `variables="^.names"`, to show a subset. An empty
+-list yields no rows. Search the hierarchy and double-click a value or press F2.
+-The manifest supplies the editor for each type. Edits preview in this document
+-until you reload it.
++list yields no rows. The toolbar starts in **Hierarchical**. Choose **Flat**
++to see one row per variable. The search stays active when you switch.
++Double-click a value or press F2 to edit it. The manifest supplies the editor
++for each type. Edits preview in this document until you reload it. Both views
++are available in readonly mode, including the Catalog's CSS variables tab.
+ """,
+     "inputs": """
+ ## Choose the value contract before the appearance
+diff --git a/src/gramlot/collections/catalog/__init__.py b/src/gramlot/collections/catalog/__init__.py
+index 0db42ddc..86ba8a75 100644
+--- a/src/gramlot/collections/catalog/__init__.py
++++ b/src/gramlot/collections/catalog/__init__.py
+@@ -13,6 +13,6 @@ mygramlot = GramlotCollection(
+     module="assets/index.js",
+     css=("assets/styles/0.css",),
+     dependencies=(_dependency_0, _dependency_1, _dependency_2, _dependency_3, _dependency_4,),
+-    build_id="sha256:f3cc734f1abb163c8905535550dc49b344ac4d0c2e19e1887d099b954773767c",
++    build_id="sha256:3771ef68eedd87e6ec7eb375bea1feb354b657a6d8907d4d6d5c66cb32ba8ff6",
+     files=("assets/collection.js", "assets/index.js", "assets/styles/0.css", "commands.json", "grammar.json",),
+ )
+diff --git a/src/gramlot/collections/catalog/assets/index.js b/src/gramlot/collections/catalog/assets/index.js
+index fa33cf32..0c0bb773 100644
+--- a/src/gramlot/collections/catalog/assets/index.js
++++ b/src/gramlot/collections/catalog/assets/index.js
+@@ -1,3 +1,3 @@
+ export {default} from "./collection.js";
+ export * from "./collection.js";
+-export const buildId = "sha256:f3cc734f1abb163c8905535550dc49b344ac4d0c2e19e1887d099b954773767c";
++export const buildId = "sha256:3771ef68eedd87e6ec7eb375bea1feb354b657a6d8907d4d6d5c66cb32ba8ff6";
+diff --git a/src/gramlot/collections/catalog/assets/styles/0.css b/src/gramlot/collections/catalog/assets/styles/0.css
+index 12ed342a..100a3d8c 100644
+--- a/src/gramlot/collections/catalog/assets/styles/0.css
++++ b/src/gramlot/collections/catalog/assets/styles/0.css
+@@ -27,6 +27,17 @@
+ .gramlot-catalog-preview[data-preview-scheme=dark] {
+   color-scheme: dark;
+ }
++.gramlot-catalog-color-select {
++  --gramlot-selected: var(--md-sys-color-secondary-container);
++}
++.gramlot-catalog-color-swatch {
++  display: block;
++  box-sizing: border-box;
++  width: 1rem;
++  height: 1rem;
++  border: 1px solid var(--gramlot-border-control, ButtonBorder);
++  border-radius: var(--gramlot-radius-sm, 4px);
++}
+ .gramlot-catalog-icons {
+   --catalog-section: #383838;
+   --catalog-group: #4b4b4b;
+diff --git a/src/gramlot/collections/systools.json b/src/gramlot/collections/systools.json
+index 644b3465..b23bcff0 100644
+--- a/src/gramlot/collections/systools.json
++++ b/src/gramlot/collections/systools.json
+@@ -76,6 +76,36 @@
+             "has_default": true,
+             "default": null
+           },
++          {
++            "name": "readonly",
++            "kind": "keyword_only",
++            "role": "attribute",
++            "annotation": {
++              "kind": "union",
++              "items": [
++                {
++                  "kind": "dtype",
++                  "dtype": "B"
++                },
++                {
++                  "kind": "annotated",
++                  "base": {
++                    "kind": "dtype",
++                    "dtype": "T"
++                  },
++                  "metadata": [
++                    {
++                      "kind": "regex",
++                      "pattern": "^[\\^=].+",
++                      "flags": 0
++                    }
++                  ]
++                }
++              ]
++            },
++            "has_default": true,
++            "default": false
++          },
+           {
+             "name": "attr",
+             "kind": "var_keyword",
+@@ -110,6 +140,11 @@
+               "nullable": true,
+               "default": null,
+               "binding": "read"
++            },
++            "readonly": {
++              "dtype": "B",
++              "default": false,
++              "binding": "read"
+             }
+           },
+           "examples": [
+@@ -372,7 +407,7 @@
+       }
+     },
+     "cssVariableEditor": {
+-      "doc": "Browse and edit theme CSS variables in a searchable hierarchical Grid. Omit variables to show all or supply a list of CSS property names.",
++      "doc": "Browse and edit theme CSS variables in a searchable Grid with hierarchical and flat views. Omit variables to show all or supply a list of CSS property names.",
+       "sub_tags": "*",
+       "parent_tags": null,
+       "inherits_from": null,
+@@ -425,6 +460,51 @@
+             "has_default": true,
+             "default": null
+           },
++          {
++            "name": "readonly",
++            "kind": "keyword_only",
++            "role": "attribute",
++            "annotation": {
++              "kind": "dtype",
++              "dtype": "B"
++            },
++            "has_default": true,
++            "default": false
++          },
++          {
++            "name": "values",
++            "kind": "keyword_only",
++            "role": "attribute",
++            "annotation": {
++              "kind": "union",
++              "items": [
++                {
++                  "kind": "dtype",
++                  "dtype": "X"
++                },
++                {
++                  "kind": "dtype",
++                  "dtype": "NN"
++                },
++                {
++                  "kind": "annotated",
++                  "base": {
++                    "kind": "dtype",
++                    "dtype": "T"
++                  },
++                  "metadata": [
++                    {
++                      "kind": "regex",
++                      "pattern": "^[\\^=].+",
++                      "flags": 0
++                    }
++                  ]
++                }
++              ]
++            },
++            "has_default": true,
++            "default": null
++          },
+           {
+             "name": "attr",
+             "kind": "var_keyword",
+@@ -460,6 +540,16 @@
+               "nullable": true,
+               "default": null,
+               "binding": "read"
++            },
++            "readonly": {
++              "dtype": "B",
++              "default": false
++            },
++            "values": {
++              "dtype": "X",
++              "nullable": true,
++              "default": null,
++              "binding": "read"
+             }
+           },
+           "examples": [
+diff --git a/src/gramlot/collections/systools/__init__.py b/src/gramlot/collections/systools/__init__.py
+index 2fb995f4..0f471b46 100644
+--- a/src/gramlot/collections/systools/__init__.py
++++ b/src/gramlot/collections/systools/__init__.py
+@@ -12,6 +12,6 @@ mygramlot = GramlotCollection(
+     module="assets/index.js",
+     css=("assets/styles/0.css",),
+     dependencies=(_dependency_0, _dependency_1, _dependency_2, _dependency_3,),
+-    build_id="sha256:c0628020c2309bc4515c3993a3ad92592383f4add29ce11e954e63cc6d0b0465",
++    build_id="sha256:922cd9241d43ce8ff3cf573eaa23afed362dce45e61b5ff6d0f1332ed432bdcf",
+     files=("assets/collection.js", "assets/index.js", "assets/styles/0.css", "commands.json", "grammar.json",),
+ )
+diff --git a/src/gramlot/collections/systools/assets/index.js b/src/gramlot/collections/systools/assets/index.js
+index a539da05..fb50584e 100644
+--- a/src/gramlot/collections/systools/assets/index.js
++++ b/src/gramlot/collections/systools/assets/index.js
+@@ -1,3 +1,3 @@
+ export {default} from "./collection.js";
+ export * from "./collection.js";
+-export const buildId = "sha256:c0628020c2309bc4515c3993a3ad92592383f4add29ce11e954e63cc6d0b0465";
++export const buildId = "sha256:922cd9241d43ce8ff3cf573eaa23afed362dce45e61b5ff6d0f1332ed432bdcf";
+diff --git a/src/gramlot/collections/systools/assets/styles/0.css b/src/gramlot/collections/systools/assets/styles/0.css
+index 5fda205a..d50a1009 100644
+--- a/src/gramlot/collections/systools/assets/styles/0.css
++++ b/src/gramlot/collections/systools/assets/styles/0.css
+@@ -142,3 +142,43 @@ gramlot-multi-value-editor {
+ .bag-node-value .multi-value-steps {
+   align-self: end;
+ }
++.multi-value-readonly {
++  --_multi-columns: minmax(0, 32%) minmax(3em, 12%) minmax(0, 1fr);
++}
++.multi-value-with-category {
++  --_multi-columns: minmax(0, 22%) minmax(0, 30%) minmax(3em, 12%) minmax(0, 1fr);
++}
++.multi-value-readonly :is(.multi-value-heading, .multi-value-row) {
++  display: grid;
++  grid-template-columns: var(--_multi-columns);
++}
++.multi-value-readonly .multi-value-heading {
++  padding-inline: 0;
++}
++.multi-value-readonly .multi-value-heading > span {
++  padding-inline: 6px;
++}
++.multi-value-readonly .multi-value-name {
++  justify-content: flex-start;
++  text-align: start;
++}
++.multi-value-readonly .multi-value-type {
++  display: flex;
++  flex-wrap: wrap;
++  justify-content: center;
++  align-content: center;
++  gap: 2px;
++  padding: 2px;
++}
++.multi-value-readonly .multi-value-badge {
++  padding-inline: .2em;
++}
++.multi-value-category,
++.multi-value-text {
++  padding: 3px 6px;
++  overflow-wrap: anywhere;
++}
++.multi-value-category {
++  color: var(--gramlot-text-secondary, CanvasText);
++  border-right: 1px solid var(--gramlot-border, ButtonBorder);
++}
+diff --git a/src/gramlot/collections/systools/grammar.json b/src/gramlot/collections/systools/grammar.json
+index 915d798e..cd1f4da7 100644
+--- a/src/gramlot/collections/systools/grammar.json
++++ b/src/gramlot/collections/systools/grammar.json
+@@ -259,6 +259,16 @@
+             }
+           ],
+           "parameters": {
++            "readonly": {
++              "default": false,
++              "dtype": "B"
++            },
++            "values": {
++              "binding": "read",
++              "default": null,
++              "dtype": "X",
++              "nullable": true
++            },
+             "variables": {
+               "annotation": {
+                 "arguments": [
+@@ -332,6 +342,51 @@
+             "name": "variables",
+             "role": "attribute"
+           },
++          {
++            "annotation": {
++              "dtype": "B",
++              "kind": "dtype"
++            },
++            "default": false,
++            "has_default": true,
++            "kind": "keyword_only",
++            "name": "readonly",
++            "role": "attribute"
++          },
++          {
++            "annotation": {
++              "items": [
++                {
++                  "dtype": "X",
++                  "kind": "dtype"
++                },
++                {
++                  "dtype": "NN",
++                  "kind": "dtype"
++                },
++                {
++                  "base": {
++                    "dtype": "T",
++                    "kind": "dtype"
++                  },
++                  "kind": "annotated",
++                  "metadata": [
++                    {
++                      "flags": 0,
++                      "kind": "regex",
++                      "pattern": "^[\\^=].+"
++                    }
++                  ]
++                }
++              ],
++              "kind": "union"
++            },
++            "default": null,
++            "has_default": true,
++            "kind": "keyword_only",
++            "name": "values",
++            "role": "attribute"
++          },
+           {
+             "annotation": {
+               "kind": "any"
+@@ -344,7 +399,7 @@
+         ]
+       },
+       "collection_key": null,
+-      "doc": "Browse and edit theme CSS variables in a searchable hierarchical Grid. Omit variables to show all or supply a list of CSS property names.",
++      "doc": "Browse and edit theme CSS variables in a searchable Grid with hierarchical and flat views. Omit variables to show all or supply a list of CSS property names.",
+       "inherits_from": null,
+       "node_label": null,
+       "ns": null,
+@@ -373,6 +428,11 @@
+               "dtype": "X",
+               "nullable": true
+             },
++            "readonly": {
++              "binding": "read",
++              "default": false,
++              "dtype": "B"
++            },
+             "rowMode": {
+               "default": "values",
+               "dtype": "T",
+@@ -450,6 +510,36 @@
+             "name": "fields",
+             "role": "attribute"
+           },
++          {
++            "annotation": {
++              "items": [
++                {
++                  "dtype": "B",
++                  "kind": "dtype"
++                },
++                {
++                  "base": {
++                    "dtype": "T",
++                    "kind": "dtype"
++                  },
++                  "kind": "annotated",
++                  "metadata": [
++                    {
++                      "flags": 0,
++                      "kind": "regex",
++                      "pattern": "^[\\^=].+"
++                    }
++                  ]
++                }
++              ],
++              "kind": "union"
++            },
++            "default": false,
++            "has_default": true,
++            "kind": "keyword_only",
++            "name": "readonly",
++            "role": "attribute"
++          },
+           {
+             "annotation": {
+               "kind": "any"

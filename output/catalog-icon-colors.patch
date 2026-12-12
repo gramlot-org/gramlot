@@ -1,0 +1,293 @@
+diff --git a/docs/internal/070-work-status.md b/docs/internal/070-work-status.md
+index f29c8e65..ef56c7a0 100644
+--- a/docs/internal/070-work-status.md
++++ b/docs/internal/070-work-status.md
+@@ -18,6 +18,18 @@ for style elements. The owner confirmed the marker values and the export `pageLo
+ 
+ The owner requested two or three displayed levels. The 125 base icons now occupy 11 task groups. Catalog previews use a resizable Options drawer, compact sliders and independent box padding per state. GC-350 §055 documents the hosted icon sets and theme presets tracked by [#252](https://github.com/gramlot-org/gramlot/issues/252).
+ 
++The owner requested more room for CSS color names and a swatch next to the
++current color. The Icons Options drawer opens wider and retains its divider.
++Color, Fill and Stroke fields show the selected role in the preview scheme.
++Thirteen catalog tests passed. Chromium and WebKit verified long names,
++splitter resizing, Light and Dark colors and a phone-width viewport.
++
++On 2026-12-12 the Catalog was updated after owner feedback. Every color choice
++now shows its swatch in the menu. The highlighted row uses foreground and
++background tokens from the same preview scheme. Fifty-two catalog and input
++tests passed. Chromium and WebKit verified the swatches and keyboard selection
++with a dark page and both preview schemes.
++
+ <a id="gc-070-hosted-catalog"></a>
+ ## Independent catalog deployment, 2026-12-10
+ 
+diff --git a/docs/public/350-menus-toolbars-and-windows.md b/docs/public/350-menus-toolbars-and-windows.md
+index 300262da..3fe5da45 100644
+--- a/docs/public/350-menus-toolbars-and-windows.md
++++ b/docs/public/350-menus-toolbars-and-windows.md
+@@ -528,7 +528,7 @@ In Catalog → Icons, **Nel sito** edits a draft initialized from the current si
+ 
+ To enable shared editing, configure the same private `site_icon_directory` on all file-server mounts of the site (`siteIconDirectory` in JavaScript). **Salva set del sito** saves the checked optional names, sectors and asset URLs there. New pages read that selection before rendering. Configure different directories for independent sites. The Gallery accepts an explicit `GRAMLOT_SITE_ICON_DIRECTORY` and defaults to `$XDG_STATE_HOME/gramlot/newgallery/icons` (or `~/.local/state/gramlot/newgallery/icons`).
+ 
+-Use the **Icon size (px)** slider in the Icons toolbar to set one size for every preview state (16–48 px). Drag the Options divider to resize the drawer. Each box state has a Padding control (0–16 px per side) independent of glyph size. In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` `--gramlot-icon-box-radius` and `--gramlot-icon-box-padding`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
++Use the **Icon size (px)** slider in the Icons toolbar to set one size for every preview state (16–48 px). Drag the Options divider to resize the drawer. Each box state has a Padding control (0–16 px per side) independent of glyph size. In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. The list shows a swatch beside each color name. The field also shows the selected swatch when the list is closed. Both use the preview’s Light or Dark scheme. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` `--gramlot-icon-box-radius` and `--gramlot-icon-box-padding`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
+ 
+ #### Complete base inventory
+ 
+diff --git a/docs_llm/internal/070-work-status.md b/docs_llm/internal/070-work-status.md
+index 62bc1172..36b24aaa 100644
+--- a/docs_llm/internal/070-work-status.md
++++ b/docs_llm/internal/070-work-status.md
+@@ -18,6 +18,18 @@ for style elements. The owner confirmed the marker values and the export `pageLo
+ 
+ The owner requested two or three displayed levels. The 125 base icons now occupy 11 task groups. Catalog previews use a resizable Options drawer, compact sliders and independent box padding per state. GC-350 §055 documents the hosted icon sets and theme presets tracked by [#252](https://github.com/gramlot-org/gramlot/issues/252).
+ 
++The owner requested more room for CSS color names and a swatch next to the
++current color. The Icons Options drawer opens wider and retains its divider.
++Color, Fill and Stroke fields show the selected role in the preview scheme.
++Thirteen catalog tests passed. Chromium and WebKit verified long names,
++splitter resizing, Light and Dark colors and a phone-width viewport.
++
++On 2026-12-12 the Catalog was updated after owner feedback. Every color choice
++now shows its swatch in the menu. The highlighted row uses foreground and
++background tokens from the same preview scheme. Fifty-two catalog and input
++tests passed. Chromium and WebKit verified the swatches and keyboard selection
++with a dark page and both preview schemes.
++
+ <a id="gc-070-hosted-catalog"></a>
+ ## Independent catalog deployment, 2026-12-10
+ 
+diff --git a/docs_llm/public/350-menus-toolbars-and-windows.md b/docs_llm/public/350-menus-toolbars-and-windows.md
+index bc8335ec..67872664 100644
+--- a/docs_llm/public/350-menus-toolbars-and-windows.md
++++ b/docs_llm/public/350-menus-toolbars-and-windows.md
+@@ -458,7 +458,7 @@ In Catalog → Icons, **Nel sito** edits a draft initialized from the current si
+ 
+ To enable shared editing, configure the same private `site_icon_directory` on all file-server mounts of the site (`siteIconDirectory` in JavaScript). **Salva set del sito** saves the checked optional names, sectors and asset URLs there. New pages read that selection before rendering. Configure different directories for independent sites. The Gallery accepts an explicit `GRAMLOT_SITE_ICON_DIRECTORY` and defaults to `$XDG_STATE_HOME/gramlot/newgallery/icons` (or `~/.local/state/gramlot/newgallery/icons`).
+ 
+-Use the **Icon size (px)** slider in the Icons toolbar to set one size for every preview state (16–48 px). Drag the Options divider to resize the drawer. Each box state has a Padding control (0–16 px per side) independent of glyph size. In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` `--gramlot-icon-box-radius` and `--gramlot-icon-box-padding`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
++Use the **Icon size (px)** slider in the Icons toolbar to set one size for every preview state (16–48 px). Drag the Options divider to resize the drawer. Each box state has a Padding control (0–16 px per side) independent of glyph size. In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. The list shows a swatch beside each color name. The field also shows the selected swatch when the list is closed. Both use the preview’s Light or Dark scheme. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` `--gramlot-icon-box-radius` and `--gramlot-icon-box-padding`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
+ 
+ The machine-readable inventory is `themes/gramlot-index/phosphor/base-groups.json`. Its keys are task group names, and its values are lists of unique public Gramlot names. `names.json` records upstream sources and sector memberships.
+ 
+diff --git a/js/src/components/catalog.css b/js/src/components/catalog.css
+index 978dd6a2..b5b6fccc 100644
+--- a/js/src/components/catalog.css
++++ b/js/src/components/catalog.css
+@@ -29,6 +29,20 @@
+     color-scheme: dark;
+ }
+ 
++/* Resolve both selection colors in the same local preview scheme. */
++.gramlot-catalog-color-select {
++    --gramlot-selected: var(--md-sys-color-secondary-container);
++}
++
++.gramlot-catalog-color-swatch {
++    display: block;
++    box-sizing: border-box;
++    width: 1rem;
++    height: 1rem;
++    border: 1px solid var(--gramlot-border-control, ButtonBorder);
++    border-radius: var(--gramlot-radius-sm, 4px);
++}
++
+ .gramlot-catalog-icons {
+     --catalog-section: #383838;
+     --catalog-group: #4b4b4b;
+diff --git a/js/src/components/choice-editor.js b/js/src/components/choice-editor.js
+index dcc631dc..42e84c55 100644
+--- a/js/src/components/choice-editor.js
++++ b/js/src/components/choice-editor.js
+@@ -33,6 +33,9 @@ export function ChoiceEditor(HTMLElement) {
+                 .choice:nth-child(even){background:var(--gramlot-choice-alternate-background,transparent)}
+                 .choice:hover:not([aria-selected=true]){background:var(--gramlot-choice-hover-background,color-mix(in srgb,currentColor calc(100% * var(--md-sys-state-hover-state-layer-opacity,.08)),transparent))}
+                 .choice-detail{margin-inline-start:var(--gramlot-space-3,.75rem);color:var(--gramlot-text-secondary,GrayText)}
++                .choice:has(>.choice-swatch){gap:.5rem}
++                .choice-swatch{margin-inline-start:auto;flex:0 0 1rem;height:1rem;box-sizing:border-box;
++                    border:1px solid currentColor;border-radius:var(--gramlot-radius-sm,4px)}
+                 .choice[aria-selected=true]{background:var(--gramlot-selected,var(--md-sys-color-secondary-container,Highlight));color:var(--md-sys-color-on-secondary-container,HighlightText)}
+                 .choice[aria-selected=true] .choice-detail{color:inherit}
+                 :host(:focus-within) .choice[aria-selected=true]{box-shadow:inset 0 0 0 1px var(--md-sys-color-primary,Highlight)}
+@@ -99,7 +102,16 @@ export function ChoiceEditor(HTMLElement) {
+         textValue(text) { return text; }
+         selectionAccepted(row) {}
+         selectionResolved(row) {}
+-        renderChoice(row, item) { item.textContent = row.caption; }
++        renderChoice(row, item) {
++            item.textContent = row.caption;
++            const color = this.pageContext.choiceColors?.[row.id];
++            if (color === undefined) return;
++            const swatch = item.ownerDocument.createElement('span');
++            swatch.className = 'choice-swatch';
++            swatch.setAttribute('aria-hidden', 'true');
++            swatch.style.backgroundColor = color;
++            item.append(swatch);
++        }
+         scheduleSearch(query) {
+             this.closeChoices();
+             if (!this.searchDelay) return this.search(query);
+diff --git a/js/src/components/gramlot-catalog.js b/js/src/components/gramlot-catalog.js
+index 56891bc1..05b0555f 100644
+--- a/js/src/components/gramlot-catalog.js
++++ b/js/src/components/gramlot-catalog.js
+@@ -1,6 +1,6 @@
+ /** A page-local picker. Selection is Data. Only trusted, self-contained recipes create live examples. */
+ import {Bag, BagResolver} from '@genrojs/bag';
+-import {SvgBuilder} from '@genrojs/builders';
++import {sourceTarget, SvgBuilder} from '@genrojs/builders';
+ import {defineComponent} from './registry.js';
+ import {Container} from './container.js';
+ import {randomId} from '../random-id.js';
+@@ -13,6 +13,8 @@ import {iconPresetContract, iconStateGroups, themeInk, validateIconPreset} from
+ import {initialIconDraft, changeIconDraft, iconDraftRows, iconDraftSelection, iconDraftText} from './catalog-icon-selection.js';
+ import notes from './catalog-notes.json' with {type:'json'};
+ 
++const iconChoiceColors = Object.freeze(Object.fromEntries(iconPresetContract.colors.map(role => [role,themeInk(role)])));
++
+ class CatalogBranch extends BagResolver {
+     constructor(items, compare = ([a],[b]) => a.localeCompare(b)) {
+         super({cacheTime:-1});
+@@ -88,8 +90,9 @@ function iconsPage(tabs, node, app, group) {
+     node.setRelativeData('.icons.rows',rows);
+     node.setRelativeData('.icons.checked',checked);
+     const page = tabs.borderContainer({pageName:'icons', title:'Icons', datapath:'.icons', height:'100%'});
+-    const options = page.contentPane({region:'right', width:'210px', splitter:true, drawer:'close', drawer_label:'Options',
+-        drawer_icon:'settings', drawer_minimize:false, padding:'12px', overflow:'auto'});
++    const options = page.contentPane({region:'right', width:'min(384px, 95%)', splitter:true, splitter_size:'5px',
++        drawer:'close', drawer_label:'Options', drawer_icon:'settings', drawer_minimize:false,
++        padding:'12px', overflow:'auto', 'data-theme':'^.scheme'});
+     const center = page.contentPane({region:'center', min_width:0, min_height:0, class:'gramlot-catalog-preview',
+         'data-preview-scheme':'^.scheme', 'data-theme':'^.scheme'});
+     const frame = center.frameGrid({height:'100%', storepath:'.rows', rowMode:'attributes', searchOn:'Name:path'});
+@@ -140,9 +143,16 @@ function iconsPage(tabs, node, app, group) {
+             const value = '^.'+key;
+             const lbl = {color:'Color',opacity:'Opacity %',background:'Fill',border:'Border',
+                 outline:'Stroke',radius:'Radius px',padding:'Padding px'}[key];
+-            if (typeof initial === 'string')
+-                form.filteringSelect({value,lbl,values:iconPresetContract.colors.join(','),validate_select:true,width:'100%'});
+-            else if (typeof initial === 'boolean') form.checkbox({value,lbl,mode:'switch'});
++            if (typeof initial === 'string') {
++                const field = form.div({display:'grid',grid_template_columns:'minmax(0, 1fr) max-content',
++                    align_items:'center',gap:'.5rem'});
++                const select = field.filteringSelect({value,lbl,lbl_position:labelLayout.lbl_position,lbl_width:labelLayout.lbl_width,
++                    values:iconPresetContract.colors.join(','),validate_select:true,width:'100%',min_width:0,
++                    class:'gramlot-catalog-color-select',style:'--gramlot-choice-popup-min-width:18rem'});
++                sourceTarget(select)._internal.choiceColors = iconChoiceColors;
++                field.span({class:'gramlot-catalog-color-swatch', aria_hidden:true,
++                    background_color:value+':'+themeInk('{}')});
++            } else if (typeof initial === 'boolean') form.checkbox({value,lbl,mode:'switch'});
+             else {
+                 const [min,max] = iconPresetContract.limits[key];
+                 form.horizontalSlider({value,lbl,min,max,step:1,thin:true,live:true,showValue:true,width:'100%',min_width:0});
+diff --git a/js/src/view/controls.js b/js/src/view/controls.js
+index 25a77f48..89270011 100644
+--- a/js/src/view/controls.js
++++ b/js/src/view/controls.js
+@@ -622,6 +622,7 @@ function componentContext(adapter) {
+         reportError:(error, title) => { if (!binding.closed) binding.runtime.reportError(error, title); },
+         callLogic:(name, keywords) => callLogic(binding.runtime, node, name, keywords),
+         format:(value, options) => app.format(value, options),
++        choiceColors:node._internal.choiceColors,
+         ...validationContext(binding),
+         selectionDisplay:(caption, value) => {
+             if (binding.closed) return;
+diff --git a/js/tests/gramlot-catalog.test.js b/js/tests/gramlot-catalog.test.js
+index c971328f..eb25fd71 100644
+--- a/js/tests/gramlot-catalog.test.js
++++ b/js/tests/gramlot-catalog.test.js
+@@ -20,6 +20,8 @@ function fixture(t) {
+     window.matchMedia = () => new window.EventTarget();
+     window.ResizeObserver = class {observe() {} disconnect() {}};
+     window.HTMLElement.prototype.showPopover = function() {};
++    window.HTMLElement.prototype.hidePopover = function() {};
++    window.HTMLElement.prototype.scrollIntoView = function() {};
+     const extra = defineCollection({name:'demo',components:[defineComponent({
+         name:'sampleControl',tag:'gramlot-sample-control',doc:'Registered on the page.',base:Container,
+         css:':host{color:var(--demo-ink)}',variants:[{name:'customPreview',css:':host{background:var(--demo-background)}'}],
+@@ -183,7 +185,26 @@ test('icon grid uses registered names and both Phosphor styles with independent
+     assert.deepEqual(sections.map(panel => panel.querySelector('summary').textContent),
+         ['Icon','Icon box','Icon hover','Icon box hover','Icon selected','Icon box selected','Icon checked','Icon box checked']);
+     assert.deepEqual(sections.map(panel => panel.open),[true,false,false,false,false,false,false,false]);
++    const ink = sections[0].querySelector('gramlot-filtering-select');
++    const inkSwatch = sections[0].querySelector('.gramlot-catalog-color-swatch');
++    const boxSwatches = [...sections[1].querySelectorAll('.gramlot-catalog-color-swatch')];
++    assert.equal(ink.parameters.lbl,'Color');
++    assert.equal(inkSwatch.style.backgroundColor,'var(--md-sys-color-on-surface)');
++    assert.deepEqual(boxSwatches.map(swatch => swatch.style.backgroundColor),
++        ['var(--md-sys-color-surface-container)','var(--md-sys-color-outline)']);
++    ink.toggle.click();
++    await settle();
++    const options = [...ink.choices.querySelectorAll('[role=option]')];
++    assert.ok(options.length > 1);
++    for (const option of options) {
++        const swatch = option.querySelector('.choice-swatch');
++        assert.equal(swatch.style.backgroundColor,'var(--md-sys-color-'+option.textContent+')');
++        assert.equal(swatch.getAttribute('aria-hidden'),'true');
++    }
++    assert.equal(ink.choices.querySelector('[aria-selected=true]').textContent,'on-surface');
++    ink.closeChoices();
+     app.data.setItem('a.icons.scheme','dark');
++    app.data.setItem('a.icons.icon.color','on-primary-fixed-variant');
+     app.data.setItem('a.icons.icon.size',47);
+     app.data.setItem('a.icons.icon.opacity',0);
+     app.data.setItem('a.icons.box.radius',0);
+@@ -196,12 +217,14 @@ test('icon grid uses registered names and both Phosphor styles with independent
+     await settle();
+     const preview = name => grid.style.getPropertyValue('--catalog-preview-'+name);
+     assert.equal(grid.closest('.gramlot-catalog-preview').getAttribute('data-preview-scheme'),'dark');
++    assert.equal(ink.closest('gramlot-content-pane').getAttribute('data-theme'),'dark');
++    assert.equal(inkSwatch.style.backgroundColor,'var(--md-sys-color-on-primary-fixed-variant)');
+     assert.deepEqual(['ink','size','opacity','surface','outline','radius'].map(preview),
+         ['var(--md-sys-color-primary)','47px','0.4','var(--md-sys-color-primary-container)','var(--md-sys-color-outline-variant)','17px']);
+     app.data.setItem('a.icons.previewState','normal');
+     await settle();
+     assert.deepEqual(['ink','size','opacity','surface','outline','radius'].map(preview),
+-        ['var(--md-sys-color-on-surface)','47px','0','var(--md-sys-color-surface-container)','transparent','0px']);
++        ['var(--md-sys-color-on-primary-fixed-variant)','47px','0','var(--md-sys-color-surface-container)','transparent','0px']);
+     assert.equal(app.data.getItem('b.icons.icon.opacity'),100);
+     assert.equal(window.document.documentElement.getAttribute('style'),before);
+     assert.equal(app.data.getItem('b.icons.scheme'),'light');
+diff --git a/src/gramlot/collections/catalog/__init__.py b/src/gramlot/collections/catalog/__init__.py
+index 7f52ca89..8689e909 100644
+--- a/src/gramlot/collections/catalog/__init__.py
++++ b/src/gramlot/collections/catalog/__init__.py
+@@ -12,6 +12,6 @@ mygramlot = GramlotCollection(
+     module="assets/index.js",
+     css=("assets/styles/0.css",),
+     dependencies=(_dependency_0, _dependency_1, _dependency_2, _dependency_3,),
+-    build_id="sha256:0fd418f945f5e3f4ae04294a4fd24ca1f9222dddc7fb771d76419c9c80e4f5bb",
++    build_id="sha256:b8de0ef49f0d50097168cd8ee538399a5ff9979426cec58dee28a50381c19a1e",
+     files=("assets/collection.js", "assets/index.js", "assets/styles/0.css", "commands.json", "grammar.json",),
+ )
+diff --git a/src/gramlot/collections/catalog/assets/index.js b/src/gramlot/collections/catalog/assets/index.js
+index bd94a941..d776a91d 100644
+--- a/src/gramlot/collections/catalog/assets/index.js
++++ b/src/gramlot/collections/catalog/assets/index.js
+@@ -1,3 +1,3 @@
+ export {default} from "./collection.js";
+ export * from "./collection.js";
+-export const buildId = "sha256:0fd418f945f5e3f4ae04294a4fd24ca1f9222dddc7fb771d76419c9c80e4f5bb";
++export const buildId = "sha256:b8de0ef49f0d50097168cd8ee538399a5ff9979426cec58dee28a50381c19a1e";
+diff --git a/src/gramlot/collections/catalog/assets/styles/0.css b/src/gramlot/collections/catalog/assets/styles/0.css
+index 12ed342a..100a3d8c 100644
+--- a/src/gramlot/collections/catalog/assets/styles/0.css
++++ b/src/gramlot/collections/catalog/assets/styles/0.css
+@@ -27,6 +27,17 @@
+ .gramlot-catalog-preview[data-preview-scheme=dark] {
+   color-scheme: dark;
+ }
++.gramlot-catalog-color-select {
++  --gramlot-selected: var(--md-sys-color-secondary-container);
++}
++.gramlot-catalog-color-swatch {
++  display: block;
++  box-sizing: border-box;
++  width: 1rem;
++  height: 1rem;
++  border: 1px solid var(--gramlot-border-control, ButtonBorder);
++  border-radius: var(--gramlot-radius-sm, 4px);
++}
+ .gramlot-catalog-icons {
+   --catalog-section: #383838;
+   --catalog-group: #4b4b4b;

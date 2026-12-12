@@ -1,0 +1,238 @@
+diff --git a/docs/00-constitution.md b/docs/00-constitution.md
+index 1ea7ddaa..8263f07f 100644
+--- a/docs/00-constitution.md
++++ b/docs/00-constitution.md
+@@ -6862,3 +6862,22 @@ and the `devices` field of `THEME_READY`. Touch sizing and
+ `gramlot.dom.setTouchMode` stay. A declared method cannot use the name of
+ an attribute of a base class (GC-101 §015). Add a page attribute again only
+ together with the code that reads it.
++
++<a id="gc-000-null-attribute-editing"></a>
++
++### Bounded Builder JS change for attribute editing — 2026-12-11
++
++The owner authorized an opt-in Builder JS write that keeps the key of a cleared
++attribute with value `null`: “Ti autorizzo a intervenire in genro-builders-js con
++un’opzione mirata per conservare la chiave dell’attributo quando il valore viene
++svuotato a null.” The follow-up restricts activation to the attribute editor:
++“Attivala solo nell’editor degli attributi”.
++
++This extends the dependency-edit boundary in §14 for this option in Builder JS.
++The option is enabled only on the generated attribute controls of
++`multiValueEditor`. Builder's default write behavior applies everywhere else.
++
++The owner also authorized publishing this Builder JS correction and then updating
++and testing Gramlot against the published package: “Ti autorizzo a pubblicare la
++versione corretta di genro-builders-js. Poi aggiorna la dipendenza in Gramlot e
++riesegui il test con il pacchetto pubblicato.”
+diff --git a/docs/internal/070-work-status.md b/docs/internal/070-work-status.md
+index b16ac75b..193356b9 100644
+--- a/docs/internal/070-work-status.md
++++ b/docs/internal/070-work-status.md
+@@ -31,9 +31,20 @@ edits on initial fields. User-added free fields keep their type picker and
+ remove command for the lifetime of the live store, including after a Tree
+ selection change. Fields with a declared type or widget use their field
+ definition, as confirmed by the owner (“Mantieni il tipo prescritto dal
+-manifest”). Clearing a numeric node attribute currently removes its key through
+-the Builder two-way binding. A regression test reproduces this open dependency
+-issue. Flat Bag fields retain their numeric control when cleared.
++manifest”).
++
++On 2026-12-11 the owner authorized the
++[bounded Builder JS change and release](../00-constitution.md#gc-000-null-attribute-editing).
++[Builder JS 0.7.1](https://github.com/genro-org/genro-builders-js/pull/25) is
++published on npm and JSR. The Gramlot working checkout now requires
++`@genrojs/builders >=0.7.1`, with 0.7.1 resolved in the build lockfile.
++
++Builder JS accepts `removeNullAttributes: false` on `SourceBagNode.setRelativeData`.
++The two-way value binding opts in only for the generated attribute controls.
++The regression passes against the published npm package: clearing a number
++keeps its key with value `null` and retains the numeric control. Editing another
++attribute on the same node preserves the cleared key. A regular numeric
++control bound to an attribute still removes the key when cleared.
+ 
+ <a id="gc-070-grid-export-dialog"></a>
+ ## Grid export and print dialog, 2026-12-09
+diff --git a/docs_llm/00-constitution.md b/docs_llm/00-constitution.md
+index 0faaed44..e8ccddcf 100644
+--- a/docs_llm/00-constitution.md
++++ b/docs_llm/00-constitution.md
+@@ -6572,3 +6572,22 @@ and the `devices` field of `THEME_READY`. Touch sizing and
+ `gramlot.dom.setTouchMode` stay. A declared method cannot use the name of
+ an attribute of a base class (GC-101 §015). Add a page attribute again only
+ together with the code that reads it.
++
++<a id="gc-000-null-attribute-editing"></a>
++
++### Bounded Builder JS change for attribute editing — 2026-12-11
++
++The owner authorized an opt-in Builder JS write that keeps the key of a cleared
++attribute with value `null`: “Ti autorizzo a intervenire in genro-builders-js con
++un’opzione mirata per conservare la chiave dell’attributo quando il valore viene
++svuotato a null.” The follow-up restricts activation to the attribute editor:
++“Attivala solo nell’editor degli attributi”.
++
++This extends the dependency-edit boundary in §14 for this option in Builder JS.
++The option is enabled only on the generated attribute controls of
++`multiValueEditor`. Builder's default write behavior applies everywhere else.
++
++The owner also authorized publishing this Builder JS correction and then updating
++and testing Gramlot against the published package: “Ti autorizzo a pubblicare la
++versione corretta di genro-builders-js. Poi aggiorna la dipendenza in Gramlot e
++riesegui il test con il pacchetto pubblicato.”
+diff --git a/docs_llm/internal/070-work-status.md b/docs_llm/internal/070-work-status.md
+index 4d94c6fc..63bf96cc 100644
+--- a/docs_llm/internal/070-work-status.md
++++ b/docs_llm/internal/070-work-status.md
+@@ -31,9 +31,20 @@ edits on initial fields. User-added free fields keep their type picker and
+ remove command for the lifetime of the live store, including after a Tree
+ selection change. Fields with a declared type or widget use their field
+ definition, as confirmed by the owner (“Mantieni il tipo prescritto dal
+-manifest”). Clearing a numeric node attribute currently removes its key through
+-the Builder two-way binding. A regression test reproduces this open dependency
+-issue. Flat Bag fields retain their numeric control when cleared.
++manifest”).
++
++On 2026-12-11 the owner authorized the
++[bounded Builder JS change and release](../00-constitution.md#gc-000-null-attribute-editing).
++[Builder JS 0.7.1](https://github.com/genro-org/genro-builders-js/pull/25) is
++published on npm and JSR. The Gramlot working checkout now requires
++`@genrojs/builders >=0.7.1`, with 0.7.1 resolved in the build lockfile.
++
++Builder JS accepts `removeNullAttributes: false` on `SourceBagNode.setRelativeData`.
++The two-way value binding opts in only for the generated attribute controls.
++The regression passes against the published npm package: clearing a number
++keeps its key with value `null` and retains the numeric control. Editing another
++attribute on the same node preserves the cleared key. A regular numeric
++control bound to an attribute still removes the key when cleared.
+ 
+ <a id="gc-070-grid-export-dialog"></a>
+ ## Grid export and print dialog, 2026-12-09
+diff --git a/js/package-lock.json b/js/package-lock.json
+index ba04caa3..c14fc739 100644
+--- a/js/package-lock.json
++++ b/js/package-lock.json
+@@ -27,7 +27,7 @@
+         "@codemirror/state": "^6.7.6",
+         "@codemirror/view": "^6.43.15",
+         "@genrojs/bag": ">=0.12.0",
+-        "@genrojs/builders": ">=0.7.0",
++        "@genrojs/builders": ">=0.7.1",
+         "@genrojs/toolbox": ">=0.20.0",
+         "@genrojs/tytx": ">=0.16.4",
+         "@lezer/highlight": "^1.2.5",
+@@ -953,9 +953,9 @@
+       }
+     },
+     "node_modules/@genrojs/builders": {
+-      "version": "0.7.0",
+-      "resolved": "https://registry.npmjs.org/@genrojs/builders/-/builders-0.7.0.tgz",
+-      "integrity": "sha512-i6Vpd+XsobKS2Xkf0SqLLHOfCAPFsUMnxPvwAZi6R3oABMSpPe3+LCva4x+4D4l77eoMvizs/2hjsGZ2QK3ERg==",
++      "version": "0.7.1",
++      "resolved": "https://registry.npmjs.org/@genrojs/builders/-/builders-0.7.1.tgz",
++      "integrity": "sha512-FbpmFA5kjpD8ihwCvPefNA/lwH7s75uVZENXyZE5TMhUPbhigIt3mbuKEj+4CCJKIcL6lsu3L2Jh5utOyeLlwg==",
+       "license": "Apache-2.0",
+       "dependencies": {
+         "@genrojs/bag": ">=0.11.0",
+diff --git a/js/package.json b/js/package.json
+index 83b3d63b..f9403418 100644
+--- a/js/package.json
++++ b/js/package.json
+@@ -35,7 +35,7 @@
+     "@codemirror/state": "^6.7.6",
+     "@codemirror/view": "^6.43.15",
+     "@genrojs/bag": ">=0.12.0",
+-    "@genrojs/builders": ">=0.7.0",
++    "@genrojs/builders": ">=0.7.1",
+     "@genrojs/toolbox": ">=0.20.0",
+     "@genrojs/tytx": ">=0.16.4",
+     "@lezer/highlight": "^1.2.5",
+diff --git a/js/src/components/multi-value-editor.js b/js/src/components/multi-value-editor.js
+index e4325668..ac0e6e56 100644
+--- a/js/src/components/multi-value-editor.js
++++ b/js/src/components/multi-value-editor.js
+@@ -1,5 +1,6 @@
+ /** A flat property list. The generated inputs edit the original Data, including node attributes. */
+ import {Bag} from '@genrojs/bag';
++import {sourceTarget} from '@genrojs/builders';
+ import {createDecimal, getDateType, isDecimal} from '@genrojs/tytx';
+ import {Container} from './container.js';
+ import {parseChoices} from './choices.js';
+@@ -114,7 +115,7 @@ export function editorLogic(binding) {
+ }
+ 
+ export function appendScalarControl(cell, {tag,label,dtype,values,spinner}, value, group, presentation = {}) {
+-    cell[tag]({node_label:'field', ...presentation,
++    const control = cell[tag]({node_label:'field', ...presentation,
+         ...(spinner ? {connect_onkeydown:group+'.stepKey'} : {}), lbl:label,
+         value,
+         ...(tag === 'numberTextBox' ? {dtype} : {}), ...(values === undefined ? {} : {values})});
+@@ -125,6 +126,7 @@ export function appendScalarControl(cell, {tag,label,dtype,values,spinner}, valu
+                 aria_label:action+' '+label, title:action+' '+label, connect_onclick:group+'.stepClick'});
+         }
+     }
++    return control;
+ }
+ 
+ function row(pane, spec, attributes, group) {
+@@ -142,8 +144,9 @@ function row(pane, spec, attributes, group) {
+         }
+     }
+     const cell = line.div({node_label:'cell',class:'multi-value-cell'});
+-    appendScalarControl(cell,spec,attributes ? '^.?' + name : '^.' + name,group,
++    const control = appendScalarControl(cell,spec,attributes ? '^.?' + name : '^.' + name,group,
+         {class:'multi-value-control',box_l_display:'none',box_gap:0});
++    if (attributes) sourceTarget(control)._internal.removeNullAttributes = false;
+     if (spec.removable) {
+         cell.button({icon:'delete',class:'multi-value-remove', variant:'quiet',
+             'aria-label':'Remove ' + label, title:'Remove ' + label, propertyName:name, action:group+'.remove'});
+diff --git a/js/src/view/html.js b/js/src/view/html.js
+index 5a883089..6e351021 100644
+--- a/js/src/view/html.js
++++ b/js/src/view/html.js
+@@ -197,7 +197,10 @@ export class HtmlElement {
+         const pointer = node.getAttr(name);
+         if (node.pointerType(pointer) === '^' && !pointerTransform(pointer)
+             && !Object.is(node.getRelativeData(pointer.slice(1)), value)) {
+-            node.setRelativeData(pointer.slice(1), value, {attributes});
++            node.setRelativeData(pointer.slice(1), value, {
++                attributes,
++                removeNullAttributes: name === 'value' ? node._internal.removeNullAttributes : undefined,
++            });
+         }
+     }
+ 
+diff --git a/js/tests/multi-value-editor.test.js b/js/tests/multi-value-editor.test.js
+index 846a4db1..6d468c39 100644
+--- a/js/tests/multi-value-editor.test.js
++++ b/js/tests/multi-value-editor.test.js
+@@ -138,12 +138,28 @@ for (const mode of ['attributes','values']) {
+     test(mode + ' mode keeps the initial numeric editor when its value is cleared', async t => {
+         const {host,data} = await fixture(t,(root,data) => {
+             if (mode === 'values') data.setItem('props',new Bag({count:5}));
+-            else data.setItem('props','Payload',{count:5});
++            else {
++                data.setItem('props','Payload',{count:5,quantity:3});
++                data.setItem('ordinary','Payload',{count:5});
++                root.numberTextBox({id:'ordinary',value:'^ordinary?count',dtype:'L'});
++            }
+             root.multiValueEditor({id:'editor',storepath:'props',rowMode:mode});
+         });
+         const editor = host('editor');
+         edit(field(editor,'count'),'');
+         await settle();
++        if (mode === 'attributes') {
++            const target = data.getNode('props');
++            assert.equal(target.hasAttr('count'),true);
++            assert.equal(target.getAttr('count'),null);
++            edit(field(editor,'quantity'),'7');
++            assert.deepEqual(target.getAttr(),{count:null,quantity:7});
++            assert.equal(target.staticValue,'Payload');
++            edit(host('ordinary'),'');
++            assert.equal(data.getNode('ordinary').hasAttr('count'),false);
++        } else {
++            assert.equal(data.getItem('props.count'),null);
++        }
+         assert.equal(field(editor,'count').localName,'gramlot-number-text-box');
+         assert.equal(row(editor,'count').querySelector('.multi-value-badge').textContent,'L');
+         edit(field(editor,'count'),'9');
