@@ -1,4 +1,5 @@
 import tree from './tree.js';
+import {renderIcon} from '../icons.js';
 import {checkBoxChoices} from './check-box-text.js';
 import {EditingStatus} from './editing-status.js';
 import {defineComponent, defineCollection} from './registry.js';
@@ -139,16 +140,73 @@ export const Passwordbox = defineComponent({
     examples:[{
         title: "Enter a masked value",
         build(pane) {
-            pane.passwordbox({value:'^.entry', lbl:'Sample password', placeholder:'Try a sample value'});
+            pane.passwordbox({value:'^.entry', lbl:'Sample password', placeholder:'Try a sample value', reveal:true});
         }
     }],
     name: 'passwordbox', tag: 'gramlot-passwordbox', base: NativeControl, mixins: [Labelbox, FieldState],
     parameters: {
         value: {dtype: 'T', nullable: true, binding: 'twoWay'},
-        placeholder: {dtype: 'T', qualification: 'intl_str', default: '', target: 'control'}
+        placeholder: {dtype: 'T', qualification: 'intl_str', default: '', target: 'control'},
+        reveal: {dtype: 'B', default: false, binding: 'read'}
     },
-    implementation: textEditor('input', 'password')
+    css: `
+        .reveal-entry { position:relative; }
+        .reveal-entry > input#control { padding-inline-end:calc(max(24px, var(--gramlot-touch-target,0px)) + 4px); }
+        .reveal { position:absolute; inset-inline-end:1px; inset-block:1px; display:grid; place-items:center; padding:0;
+            inline-size:max(24px, var(--gramlot-touch-target,0px)); min-block-size:0; border:0;
+            border-radius:var(--gramlot-field-radius,4px); background:transparent; color:var(--gramlot-text-secondary,GrayText); cursor:pointer; }
+        .reveal:enabled:hover { color:var(--gramlot-ink,CanvasText); background:var(--gramlot-surface-subtle,ButtonFace); }
+        .reveal:disabled { cursor:not-allowed; opacity:var(--md-sys-state-disabled-state-layer-opacity,.38); }
+    `,
+    implementation: Base => passwordReveal(textEditor('input', 'password')(Base))
 });
+// The reveal button changes only the input type: the value and its binding stay as they are.
+function passwordReveal(Base) {
+    return class extends Base {
+        #reveal = null;
+        projectAttributes(attrs, adapt) {
+            const rest = super.projectAttributes(attrs, adapt);
+            const entry = this.control.parentElement;
+            if (this.parameters.reveal && !this.#reveal) {
+                const button = this.ownerDocument.createElement('button');
+                button.type = 'button';
+                button.className = 'reveal';
+                const icon = this.ownerDocument.createElement('span');
+                button.append(icon);
+                // A pointer click keeps the caret in the field; Tab still reaches the button.
+                button.addEventListener('mousedown', event => event.preventDefault());
+                button.addEventListener('click', () => this.#show(this.control.type === 'password'));
+                entry.append(button);
+                entry.classList.add('reveal-entry');
+                this.#reveal = {button, icon};
+                this.#show(false);
+            } else if (!this.parameters.reveal && this.#reveal) {
+                this.#show(false);
+                this.#reveal.button.remove();
+                entry.classList.remove('reveal-entry');
+                this.#reveal = null;
+            }
+            if (this.#reveal) this.#reveal.button.disabled = this.control.disabled;
+            return rest;
+        }
+        #show(visible) {
+            this.control.type = visible ? 'text' : 'password';
+            if (!this.#reveal) return;
+            const {button, icon} = this.#reveal;
+            const label = visible ? 'Hide password' : 'Show password';
+            button.setAttribute('aria-pressed', String(visible));
+            button.setAttribute('aria-label', label);
+            button.title = label;
+            renderIcon(this, icon, visible ? 'eye-off' : 'eye');
+        }
+        writeControlValue(value) {
+            // A new value from Data hides the text again.
+            const changed = this.control.value !== (value ?? '');
+            super.writeControlValue(value);
+            if (changed && this.#reveal) this.#show(false);
+        }
+    };
+}
 export const RadioButton = defineComponent({
     examples:[{
         title: "Select a response",

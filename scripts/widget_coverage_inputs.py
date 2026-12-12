@@ -24,8 +24,12 @@ _ROWS = {
     ),
     "passwordbox": (
         "A nullable two-way string. The native password control masks its display while the binding carries the entered string.",
-        _TEXT, _LEAF,
-        "The component supplies visual masking. Credential handling and storage remain application responsibilities.",
+        _TEXT + " With `reveal=True`, an icon button at the end of the field shows the text in clear and hides it again. "
+        "The button changes only the input type: the value and the binding do not change. "
+        "It has the accessible name \"Show password\" or \"Hide password\", carries `aria-pressed` and is reachable with Tab.",
+        _LEAF,
+        "The component supplies visual masking. Credential handling and storage remain application responsibilities. "
+        "The revealed text starts hidden, and a new value from Data or a rebuild hides it again.",
         ["bases"], ["components", "input-validation"], ["01-text/03-passwordbox.md"],
         "Shows masked entry and the bound string.",
     ),

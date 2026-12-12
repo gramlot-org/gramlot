@@ -250,7 +250,7 @@ The HTML elements `textarea`, `input` and `html_button` keep their meaning.
 | Component | Native control | Data value | Specific parameters |
 | --- | --- | --- | --- |
 | `textBoxArea` | `textarea` | string or null | `placeholder`, `rows=4`, `cols=24` |
-| `passwordbox` | password input | string or null | `placeholder` |
+| `passwordbox` | password input | string or null | `placeholder`, `reveal=False` |
 | `radioButton` | radio input | boolean | `group`, `label` |
 | `colorpicker` | color input | color string | initial value `#000000` |
 | `horizontalSlider` | horizontal range input | number | `min=0`, `max=100`, `step=1` |
@@ -258,7 +258,7 @@ The HTML elements `textarea`, `input` and `html_button` keep their meaning.
 
 ```python
 pane.textBoxArea(value="^.notes", lbl="Notes", rows=4, cols=24, live=True)
-pane.passwordbox(value="^.secret", lbl="Password", placeholder="Enter a password")
+pane.passwordbox(value="^.secret", lbl="Password", placeholder="Enter a password", reveal=True)
 pane.radioButton(value="^.standard", group="delivery", label="Standard", lbl="Delivery")
 pane.radioButton(value="^.express", group="delivery", label="Express")
 pane.colorpicker(value="^.color", lbl="Color", live=True)
@@ -290,6 +290,10 @@ and step grids. Other component normalization contracts are unchanged.
 `disabled` works across the family; native `readonly` applies to text/password/
 multiline editing, not to radios, color pickers or sliders. Use `disabled` there.
 Password masking hides the display only: its Data value remains inspectable.
+`reveal=True` adds an icon button at the end of a `passwordbox`. The button
+shows the text in clear and hides it again. It changes only the input type, not
+the value or the binding. The field starts hidden. A new value from Data or a
+rebuild hides it again.
 
 Vertical sliders use CSS writing mode and direction: minimum at the bottom,
 maximum at the top. ArrowUp increases and ArrowDown decreases. Home/End retain
