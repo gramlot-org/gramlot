@@ -1,5 +1,6 @@
 // Generated from the Gramlot base icon vocabulary.
 export type ToolbarIconName =
+    | 'agent'
     | 'align-center'
     | 'align-justify'
     | 'align-left'
@@ -19,6 +20,7 @@ export type ToolbarIconName =
     | 'caret-up'
     | 'chart'
     | 'chat'
+    | 'chat-new'
     | 'circle'
     | 'clock'
     | 'code'
@@ -73,6 +75,7 @@ export type ToolbarIconName =
     | 'lock'
     | 'login'
     | 'logout'
+    | 'model'
     | 'more'
     | 'navigation'
     | 'new'
@@ -95,6 +98,7 @@ export type ToolbarIconName =
     | 'play'
     | 'previous'
     | 'print'
+    | 'prompt'
     | 'receipt'
     | 'redo'
     | 'refresh'
