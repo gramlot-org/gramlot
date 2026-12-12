@@ -2,13 +2,15 @@ import {isDecimal} from '@genrojs/tytx';
 
 /** Formatting projection only; collection membership and ordering belong to the store. */
 export class GridRows {
-    constructor(store, format) {
+    /** `editorText` gives the text of each value (GridEditorText). */
+    constructor(store, format, editorText) {
         this.store = store;
         this.format = format;
+        this.editorText = editorText;
     }
     read(columns, nodes = this.store.getRows()) {
         return nodes.map(node => ({node, cells:columns.map(column =>
-            column.check ? '' : cellText(this.store.value(node, column.field), column, this.format))}));
+            column.check ? '' : this.editorText.text(this.store.value(node, column.field), column, this.format))}));
     }
 }
 

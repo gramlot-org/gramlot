@@ -1,12 +1,11 @@
 import {Bag, sourceTarget} from '@gramlot/gramlot';
 import {positionPopup} from './popup.js';
-import {cellText} from './grid-rows.js';
 import {SVG_NS} from '../renderer/attributes.js';
 import {randomId} from '../random-id.js';
 
 /** Source composition over a derived Data Bag; accepted filters remain in the outer view. */
 export class GridColumnFilters {
-    #host; #head; #view; #columns = []; #format; #context;
+    #host; #head; #view; #columns = []; #format; #editorText; #context;
     #panel; #anchor = null; #field = null; #pane; #frame; #search; #path; #data;
     #rangeQueued = false; #rangeFields = [];
     #release; #registrations = []; #connected = false; #syncing = false;
@@ -120,9 +119,9 @@ export class GridColumnFilters {
         const path=doc.createElementNS(SVG_NS,'path');path.setAttribute('d','M3 5h18l-7 8v6l-4 2v-8z');svg.append(path);button.append(svg);
         return button;
     }
-    update(view,columns,enabled,format) {
+    update(view,columns,enabled,format,editorText) {
         if(view!==this.#view){this.close();this.#release?.();this.#release=null;this.#view=view;}
-        this.#columns=columns;this.#format=format;
+        this.#columns=columns;this.#format=format;this.#editorText=editorText;
         if(!enabled || this.#anchor && !this.#anchor.isConnected)this.close();
         if(this.#connected && !this.#release)this.#release=view.subscribe(this.refresh);
         this.refresh();
@@ -164,7 +163,7 @@ export class GridColumnFilters {
         try {
             this.#data.setItem('title',title);
             for(const entry of entries) {
-                const caption=entry.value===null?'Empty':cellText(entry.value,column,this.#format);
+                const caption=entry.value===null?'Empty':this.#editorText.text(entry.value,column,this.#format);
                 const attrs={key:entry.key,value:entry.value,caption,count:entry.count};
                 let node=existing.get(entry.key);
                 if(node){existing.delete(entry.key);node.setAttr(attrs);}

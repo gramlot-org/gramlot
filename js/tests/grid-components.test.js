@@ -7,7 +7,7 @@ import grid from '../src/components/grid.js';
 import inputs from '../src/components/inputs.js';
 import layoutComponents from '../src/components/layout.js';
 import {BagCollectionStore} from '../src/stores/bag-collection-store.js';
-import {GridRows} from '../src/components/grid-rows.js';
+import {GridRows, cellText} from '../src/components/grid-rows.js';
 import {GridStructure} from '../src/components/grid-structure.js';
 import {layoutWindow} from './helpers/layout-window.js';
 
@@ -383,18 +383,19 @@ test('empty rows, false, zero and HTML-like text remain distinct and inert', t =
 });
 
 test('wrong representations and resolvers fail without reads or writes', () => {
+    const plainText = {text:(value, column, format) => cellText(value, column, format)};
     let loads = 0;
     class Lazy extends BagResolver { load() { loads++; return 'loaded'; } }
     const rows = new Bag(); const data = new Bag(); data.setItem('rows', rows); data.setBackref(); rows.setItem('r1', new Lazy());
-    assert.throws(() => new GridRows(new BagCollectionStore(rows, 'attributes')).read([{field: 'code'}]), /loaded rows/);
+    assert.throws(() => new GridRows(new BagCollectionStore(rows, 'attributes'), null, plainText).read([{field: 'code'}]), /loaded rows/);
     rows.popNode('r1');
     rows.setItem('r1', new Bag()); rows.getItem('r1').setItem('code', new Lazy());
-    assert.throws(() => new GridRows(new BagCollectionStore(rows, 'values')).read([{field: 'code'}]), /loaded cells/);
+    assert.throws(() => new GridRows(new BagCollectionStore(rows, 'values'), null, plainText).read([{field: 'code'}]), /loaded cells/);
     assert.equal(loads, 0);
     assert.throws(() => new BagCollectionStore({}, 'values'), /Bag/);
     assert.throws(() => new BagCollectionStore(rows, undefined), /rowMode/);
     rows.setItem('r1', 'bad');
-    assert.throws(() => new GridRows(new BagCollectionStore(rows, 'values')).read([]), /contain a Bag/);
+    assert.throws(() => new GridRows(new BagCollectionStore(rows, 'values'), null, plainText).read([]), /contain a Bag/);
 });
 
 test('struct rejects unknown attributes, duplicate fields and nested groups', () => {

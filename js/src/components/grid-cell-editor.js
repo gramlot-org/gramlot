@@ -29,7 +29,7 @@ export class GridCellEditor {
                 if (event.key === 'Enter' && this.active.element.control.localName === 'textarea' && !event.ctrlKey && !event.metaKey) return;
                 event.preventDefault();
                 const active = this.active;
-                this.session.commitField(active.path);
+                this.commit(active);
                 const cell = this.cellFor(active.row,active.column.field);
                 this.close(); cell?.focus({preventScroll:true});
                 if (event.key === 'Tab') this.navigate(active.row,active.column.field,event.shiftKey ? -1 : 1);
@@ -38,6 +38,8 @@ export class GridCellEditor {
         this.arrowKeydown = event => {
             if (!this.active || event.isComposing || !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
             const control = this.active.element.control;
+            // Keys of a composite's own parts (options, popup, caption field) belong to the composite.
+            if (event.composedPath()[0] !== control) return;
             if (control.localName === 'textarea' || ['range','date','time','datetime-local'].includes(control.type)) return;
             // Composite controls own their popup arrows; date/time fields own their editing keys.
             if (['gramlot-date-text-box','gramlot-time-text-box','gramlot-date-calendar'].includes(this.active.element.localName)) return;
@@ -50,7 +52,7 @@ export class GridCellEditor {
             }
             event.preventDefault(); event.stopPropagation();
             const active = this.active;
-            this.session.commitField(active.path);
+            this.commit(active);
             this.navigate(active.row,active.column.field,horizontal ? (backwards ? -1 : 1) : {row:backwards ? -1 : 1});
             if (horizontal && this.active && this.active !== active) {
                 const target = this.active.element.control;
@@ -140,14 +142,14 @@ export class GridCellEditor {
     }
     open(row, column, cell) {
         if (this.store().window !== null) throw new Error('Editing requires a fully resident Bag; remote windows are read-only.');
-        if (this.active?.row === row && this.active.column.field === column.field) { this.active.element.control.focus(); return; }
+        if (this.active?.row === row && this.active.column.field === column.field) { this.active.element.focus(); return; }
         this.close();
         const path = this.path(row,column.field), declaration = this.declare(row,column,true);
         const element = this.grid.ownerDocument.getElementById(declaration.id);
         this.active = {row,column,path,...declaration,element};
         this.layer.hidden = false;
         this.position(cell);
-        element.control.focus();
+        element.focus();
     }
     declare(row,column,mount) {
         const owner = this.context.sourceNode, path = this.path(row,column.field);
@@ -173,6 +175,11 @@ export class GridCellEditor {
             }
         } else if (mount) owner.rootBuilder.binding.renderer.mountView(declaration.container);
         return declaration;
+    }
+    /** Leaving the cell commits: the focused part loses focus first, so a part that commits on change commits (checkBoxText caption text). */
+    commit(active) {
+        active.element.shadowRoot.activeElement?.blur();
+        this.session.commitField(active.path);
     }
     close() {
         const active = this.active;

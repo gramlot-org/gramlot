@@ -49,7 +49,7 @@ export class GridTools {
     #handles = [];
 
     /**
-     * `host` gives `columns()`, `rows()` (visible, in view order), `reader()` (shown values),
+     * `host` gives `columns()`, `rows()` (visible, in view order), `reader()` (shown values), `editorText()` (cell text),
      * `store()` ({bag, mode}), `selected()` (selected rows in view order), `selectionMode()`,
      * `parameters()` and `document`.
      */
@@ -82,7 +82,7 @@ export class GridTools {
     /** The visible rows as text cells of the displayed columns, as shown by the grid. */
     #table() {
         const columns = this.#host.columns().filter(column => !column.check);
-        const rows = new GridRows(this.#host.reader(), this.#context.format).read(columns, this.#host.rows());
+        const rows = new GridRows(this.#host.reader(), this.#context.format, this.#host.editorText()).read(columns, this.#host.rows());
         return {captions:columns.map(column => column.name), cells:rows.map(row => row.cells)};
     }
 

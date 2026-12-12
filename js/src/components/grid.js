@@ -8,6 +8,7 @@ import inputs from './inputs.js';
 import {GridCellEditor} from './grid-cell-editor.js';
 import {GridCheckSets} from './grid-check-sets.js';
 import {GridRows} from './grid-rows.js';
+import {GridEditorText} from './grid-editor-text.js';
 import {GridStructure} from './grid-structure.js';
 import {GridFormulas} from './grid-formulas.js';
 import {GridFooter} from './grid-footer.js';
@@ -49,6 +50,7 @@ export const Grid = defineComponent({
         #columnFilters;
         #cellEditor;
         #formulas;
+        #editorText;
         #footer;
         #tools;
         #derivedSession = null;
@@ -235,6 +237,7 @@ export const Grid = defineComponent({
             this.#releaseDerived?.(); this.#releaseDerived = null; this.#derivedSession = null;
             this.#columnFilters.disconnect();
             this.#formulas.disconnect();
+            this.#editorText.disconnect();
             this.#cancelRefresh();
             gridSearch(this.#context.sourceNode).detach(this.#collectionView);
             this.#collectionView?.disconnect();
@@ -345,7 +348,7 @@ export const Grid = defineComponent({
             if (loading) this.control.setAttribute('aria-busy', 'true');
             else this.control.removeAttribute('aria-busy');
             if (force || start !== this.#windowStart || end !== this.#windowEnd) {
-                const rows = new GridRows(this.#formulas, this.#context.format)
+                const rows = new GridRows(this.#formulas, this.#context.format, this.#editorText)
                     .read(this.#structure.columns, this.#visibleNodes.slice(start-(info?.start ?? 0), end-(info?.start ?? 0)));
                 this.#renderRows(rows, this.#structure.columns, start);
                 this.#windowStart = start; this.#windowEnd = end;
@@ -405,12 +408,14 @@ export const Grid = defineComponent({
         setSourceContext(context) {
             this.#context = context;
             this.#formulas = new GridFormulas(context.sourceNode);
+            this.#editorText = new GridEditorText(context.sourceNode, this.ownerDocument.defaultView.customElements,
+                () => this.#invalidate({full:true, rows:[]}));
             this.#footer = new GridFooter(context.sourceNode, context.format, this.#bodyViewport.parentElement);
             this.#selection = new GridSelection(context, {view:() => this.#collectionView, store:() => this.#collectionStore(),
                 mode:() => this.#selectionMode(), rowData:node => this.#rowData(node)});
             this.#tools = new GridTools(context, {columns:() => this.#structure.columns, rows:() => this.#collectionView.getRows(),
                 selected:() => this.#selection.nodes, selectionMode:() => this.#selectionMode(),
-                reader:() => this.#formulas, store:() => ({bag:this.#store, mode:this.parameters.rowMode}),
+                reader:() => this.#formulas, editorText:() => this.#editorText, store:() => ({bag:this.#store, mode:this.parameters.rowMode}),
                 parameters:() => this.parameters, document:this.ownerDocument});
             if (this.isConnected) this.#tools.connect();
             this.#columnFilters.setSourceContext(context);
@@ -495,7 +500,7 @@ export const Grid = defineComponent({
         #projectRows(nodes) {
             for (const node of nodes) this.#rowLayout.forget(node);
             this.#footer.update(this.#formulas, this.#collectionStore().getRows());
-            const rows = new GridRows(this.#formulas, this.#context.format).read(this.#structure.columns, nodes.filter(node => this.#rows.has(node)));
+            const rows = new GridRows(this.#formulas, this.#context.format, this.#editorText).read(this.#structure.columns, nodes.filter(node => this.#rows.has(node)));
             this.#rowInteraction.cancel();
             for (const {node, cells} of rows) this.#renderCells(this.#rows.get(node), cells, node);
             this.#scheduleLayout();
@@ -504,6 +509,7 @@ export const Grid = defineComponent({
             const model = this.#structureDirty ? new GridStructure(this.#structBag) : this.#structure;
             const store = this.#collectionStore();
             this.#formulas.configure(model, this.#collectionView, store);
+            this.#editorText.configure(model.columns);
             this.#requireStoredCriteria();
             this.#tools.requireEditableTools(model.columns);
             this.#selection.prune();
@@ -539,7 +545,7 @@ export const Grid = defineComponent({
             }
             this.#footer.update(this.#formulas, store.getRows());
             this.#declareDerived(structureChanged);
-            this.#columnFilters.update(this.#collectionView, model.columns, this.parameters.columnFilters, this.#context.format);
+            this.#columnFilters.update(this.#collectionView, model.columns, this.parameters.columnFilters, this.#context.format, this.#editorText);
             this.#renderSort();
             this.#renderWindow(true);
             this.#renderSelection();

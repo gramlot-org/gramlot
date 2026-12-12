@@ -54,9 +54,14 @@ export function checkBoxChoices(Base) {
         get choiceType() { return 'checkbox'; }
         get multiple() { return true; }
         choiceOptions() {
-            const {values, identifier, labelAttribute, dbtable, method, hierarchical} = this.parameters;
+            const {dbtable, method, hierarchical} = this.parameters;
             if (hierarchical) return [];
             if (dbtable || method) return this.#rows;
+            return this.constructor.valueOptions(this.parameters);
+        }
+        /** The options of text or Bag `values`; remote and hierarchical options are not part of the parameters. */
+        static valueOptions({values, identifier, labelAttribute, dbtable, method, hierarchical}) {
+            if (hierarchical || dbtable || method) return [];
             if (typeof values === 'string') return parseChoices(values);
             if (!(values instanceof Bag)) throw new TypeError('values must be text or a Bag');
             const ids = new Set();
@@ -67,6 +72,13 @@ export function checkBoxChoices(Base) {
                 if (typeof id !== 'string' || !id || id.includes(',') || ids.has(id) || typeof caption !== 'string') throw new TypeError('Options require unique comma-free text codes and text captions');
                 ids.add(id); return {id, caption};
             });
+        }
+        /** Grid cell text of a stored value: the captions of its codes; a code without an option shows as itself. */
+        static cellText(value, parameters) {
+            if (value == null) return '';
+            if (typeof value !== 'string') throw new TypeError('checkBoxText requires a text value of comma-separated codes');
+            const labels = new Map(this.valueOptions(parameters).map(row => [row.id, row.caption]));
+            return value.split(',').map(code => labels.get(code) ?? code).join(',');
         }
         projectAttributes(attrs, adapt) {
             const current = this.readControlValue();

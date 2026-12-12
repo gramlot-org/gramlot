@@ -89,6 +89,13 @@ def test_local_editors_use_boolean_or_dictionary_options():
         s.column('bad', edit='yes')
 
 
+def test_check_box_text_editor_options_reach_the_column():
+    s = builder().root.grid(storepath='rows', rowMode='values').struct()
+    column = s.column('channels', name='Channels',
+                      edit=dict(tag='checkBoxText', values='email:Email,sms:SMS,post:Post', popup=True))
+    assert column.attr['edit'] == {'tag': 'checkBoxText', 'values': 'email:Email,sms:SMS,post:Post', 'popup': True}
+
+
 @pytest.mark.parametrize("height", ["96px", "6rem", "4.5em"])
 def test_column_max_height_is_a_shared_struct_option(height):
     column = builder().root.grid(storepath="rows", rowMode="values").struct().column(
