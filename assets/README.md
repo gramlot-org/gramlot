@@ -12,11 +12,12 @@ This directory contains graphic resources, not a Gramlot application or runtime 
 
 ## Application icons
 
-The SVG files in [icons](icons/) use Google Material Symbols Rounded at 24 px
-([source revision](https://github.com/google/material-design-icons/tree/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/symbols/web),
-[Apache 2.0](icons/LICENSE)). Each filename is a Gramlot icon name. Its SVG
-comment identifies the upstream symbol. To refresh a symbol, take
-`symbols/web/<symbol>/materialsymbolsrounded/<symbol>_24px.svg` and retain
-the adaptive `ButtonText` fill, color scheme and attribution. Toolbar
-overflow uses the same collection's `keyboard_double_arrow_right` path.
+Gramlot icons are Phosphor Icons 2.1.1 only
+([@phosphor-icons/core](https://github.com/phosphor-icons/core),
+[MIT](../themes/gramlot-index/phosphor/LICENSE)). They are not in this directory.
+The artwork is in [`themes/gramlot-index/phosphor/`](../themes/gramlot-index/phosphor/),
+with one file for each Gramlot icon name and its weights in `weights/`.
+To refresh or add an icon, run `scripts/prepare_phosphor_icons.py`.
+It takes the artwork from the official tarball. The toolbar overflow button
+uses `caret-double-right`.
 Run `npm run build` in `js/` to regenerate the Python and browser registries.
