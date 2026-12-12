@@ -1,5 +1,21 @@
 # 070 · Release and current development status
 
+### JSONL RPC answers and the `.grmlt` reader · 2026-12-12
+
+Issue #290, phases 4 and 5, branch `feat/290-tytxl`. Every RPC answer is one JSONL
+document (GC-230 §020): line 1 is `{"__envelope":{…,"__blocks":N}}`, then N Bag
+blocks in `.tytxl` form. A Bag `data` value and a Source travel as a block. HTTP
+answers use `application/jsonl` and `X-TYTX-Transport: jsonl`. The new modules
+`gramlot.documents` and `documents.js` write and read the answer and the `.grmlt`
+file with the same functions. The browser reads the whole answer before it installs
+Data or mounts a Source. `PageStoreConnection` routes an answer by its line 1 and
+passes the same text to a descendant frame. `WebSocketTransport` sends `source`
+calls on HTTP. The XML Recipe (`xml-recipe.js`, `sourceFormat`) is removed. The
+conformance check expects `application/jsonl`. The shared fixtures are in
+`js/tests/fixtures/jsonl/`. The adapters gramlot-py-server and gramlot-js-server
+change in phase 4b. The Visual Editor still reads and writes `.grmlt` files as TYTX
+text; spec §3.2 gives no writer for the new form.
+
 ### Page hold until the startup calls settle · 2026-12-11
 
 Issue #126 (0.6.0) is proposed for review on develop. `PageBootstrap.run()` hides

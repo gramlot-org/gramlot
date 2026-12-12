@@ -133,8 +133,8 @@ Block ID: **GC-230-015**.
 
 | `contentType` | The client asks | The page declares | The value | Mounted |
 |---|---|---|---|---|
-| `source` | a fragment: `main` or another | `main`; `@source` / `Page.registerSource` | the **fragment document**: TYTX JSON of the `GramlotBuilderBag` the method populated (`gramlot_server.py:235-241`, `gramlot-server.js:200-204`) | root for `main`; below a node of the client Source otherwise |
-| `data` | a value or a computation | `@endpoint` / `Page.registerEndpoint` (`base.py:34-37`, `page.js:73-75`) | TYTX JSON of one value: scalar, Bag or null; never code (`gramlot_server.py:232-234`, `gramlot-server.js:199`) | in Data, at the path the caller names |
+| `source` | a fragment: `main` or another | `main`; `@source` / `Page.registerSource` | the **fragment document**: the Source block of the `GramlotBuilderBag` the method populated (§020; `wire_source`/`wireSource`) | root for `main`; below a node of the client Source otherwise |
+| `data` | a value or a computation | `@endpoint` / `Page.registerEndpoint` (`base.py:34-37`, `page.js:73-75`) | one value: a Bag is one block, any other value is TYTX JSON in the envelope line (§020); never code | in Data, at the path the caller names |
 | `resolver` | the value of a server resolver that an answer of this page carried | nothing: the server signed the resolver in that answer | as `data` | in Data, at the node of the resolver |
 
 - A fragment method populates the given root and returns nothing
@@ -202,9 +202,50 @@ Block ID: **GC-230-020**. Request checked by `gramlot_server.py:76-91` and
 
 ```
 request:  {id, pageId, contentType, name, params}
-response: {id, contentType, value}
-          {id, contentType, error: {code, name, message}}
+response: {"__envelope":{id, contentType, value, __blocks}}         + __blocks Bag blocks
+          {"__envelope":{id, contentType, error: {code, name, message}, __blocks: 0}}
 close:    {pageId}
+```
+
+The request and the close message are TYTX JSON text. Every RPC answer is one
+JSONL document (the HTTP body, or one whole WebSocket message). The core writes
+and reads it in `documents.py` and `documents.js`, with the same functions in the
+two languages (`write_answer`/`writeAnswer`, `read_answer`/`readAnswer`).
+
+- Line 1 is `{"__envelope":{…}}`. The envelope holds the response fields, TYTX
+  typed, and `__blocks` as its last key. `__blocks` is the number of Bag blocks that
+  follow. It is always present, also when it is 0.
+- Each line is canonical JSON: no spaces between the tokens, UTF-8, one `\n` at
+  the end. A reader accepts `\r\n` and ignores the lines of white space only.
+- A block is the `.tytxl` form of one Bag (genro-bag `to_tytxl`, `@genrojs/bag`
+  `toTytxl`): the header `{"__cls":…}`, one row per node, `{"__totalrows":N}`.
+- The reader reads line 1, then exactly `__blocks` blocks (genro-bag
+  `read_tytxl_blocks`). Fewer blocks or any other line after them is an error
+  (`line N: excess content`). An answer that the client cannot read fails the call.
+- A `data` value that is a Bag (TYTX suffix `X`) is the one block of the answer;
+  the envelope has no `value`. Any other value (scalar, list, dictionary, also when
+  it contains Bags) is the `value` of the envelope line, and `__blocks` is 0.
+- A `source` answer of `main` is a Source block, then at most one Data block (the
+  Data root of the page). A remote Source answer is one Source block. The role of a
+  block comes from its position. The core servers send only the Source block.
+- An error answer has `__blocks` 0.
+- The server builds the whole document before it writes line 1. A value that
+  cannot be serialized is the `application_error` outcome (§025).
+- Resolvers inside a block or inside the envelope line are signed with the secret
+  of the page (§015).
+
+Wire examples. The files are in `js/tests/fixtures/jsonl/`; the Python and
+JavaScript tests read the same files.
+
+```
+{"__envelope":{"id":"1","contentType":"data","value":"12.50::N","__blocks":0}}
+
+{"__envelope":{"id":"3","contentType":"data","__blocks":1}}
+{"__cls":"Bag"}
+[[],"a",null,1,{}]
+{"__totalrows":1}
+
+{"__envelope":{"id":"4","contentType":"data","error":{"code":"application_error","name":"ValueError","message":"x"},"__blocks":0}}
 ```
 
 - `id`: a string the client generates; the response carries it back. Over a
@@ -220,7 +261,8 @@ close:    {pageId}
   `GramlotServer`. A string value carrying a TYTX suffix (`"x::D"`) is decoded by
   TYTX, not passed through as text (genro-tytx decodes only text it encoded):
   endpoint authors do not rely on such strings.
-- `value`: the fragment document or the endpoint value (§015).
+- `value`: the endpoint value when it is not a Bag (§015). A Bag value and a
+  fragment document are the block that follows line 1.
 - `error`: the outcome (§025). `name` and `message` are those of the exception;
   with `GRAMLOT_DEV=DEBUG` the server MAY add further fields (the core adds
   `details`, `gramlot_server.py:205-206`, `gramlot-server.js:171`).
@@ -473,8 +515,9 @@ Block ID: **GC-230-120**. Adapters: `tests/http_server.py:73-108`,
   raises it.
 - The adapter passes `owner` (§135) with every call and, when it has an identity
   system, the `identity` of the request (§030).
-- The response is **200** `application/json` with the response envelope of §020,
-  for values and for outcomes alike.
+- The response is **200** with `Content-Type: application/jsonl` and
+  `X-TYTX-Transport: jsonl`. The body is the JSONL answer of §020, for values and
+  for outcomes alike. The client reads the whole text, then decodes it line by line.
 
 <a id="gc-230-125"></a>
 
@@ -602,7 +645,8 @@ rule) and the endpoints `check_endpoint`, `check_endpoint_auth`
 `level` holds a server resolver of depth 1) of the core fixtures
 (`tests/fixtures/pages/index.py`, `js/tests/fixtures/pages/index.js`). The first failure raises `AssertionError` (Python) or rejects with
 `AssertionError` from `node:assert` (JS), its message starting with the rule ID.
-Standard library (`urllib`, `fetch`) plus genro-tytx / `@genrojs/tytx` for the envelope.
+Standard library (`urllib`, `fetch`) plus genro-tytx / `@genrojs/tytx` for the request
+envelope and the answer reader of the core (`read_answer`/`readAnswer`, §020).
 `page_ttl` (JS `pageTtl`) is the `page_ttl` in seconds of the server of the adapter, a
 short one so that the check is fast; with it the check also runs item 19, which takes
 about 2.5 times `page_ttl`; without it item 19 is left out.
@@ -629,8 +673,9 @@ about 2.5 times `page_ttl`; without it item 19 is left out.
    A body with a leading byte order mark is accepted: `rpc` answers the endpoint
    value, `close` `{"ok": true}`. `rpc` also answers 400 to invalid JSON, a body
    without `pageId`, `params: null`, array `params` and an unknown `contentType`.
-10. GC-230-020: `source`/`main` answers 200 `application/json` with an envelope
-    whose `id` and `contentType` echo the request and whose `value` is a string.
+10. GC-230-020: `source`/`main` answers 200 `application/jsonl` with the header
+    `X-TYTX-Transport: jsonl` and a JSONL answer: the envelope line echoes `id` and
+    `contentType`, and the Source is one Bag block.
 11. GC-230-135: the same call without the cookies of the page answers
     `page_expired`; with an owner cookie, the call with another owner value answers
     `page_expired`; a close without the cookies of the page leaves the page usable.
@@ -640,13 +685,14 @@ about 2.5 times `page_ttl`; without it item 19 is left out.
     `constructor.prototype.check_endpoint` and (`source`)
     `constructor.prototype.check_fragment` answer `not_found`.
 13. GC-230-015: `source`/`check_fragment` with `params` answers a fragment
-    document; `data`/`check_endpoint` with `params` answers the value the fixture
+    document, one Bag block; `data`/`check_endpoint` with `params` answers the value the fixture
     computes from them: `3`, `"x"` and a date, which comes back as the same typed
     value.
 14. GC-230-030: `data`/`check_endpoint_auth` (an endpoint with an `auth` rule)
     answers `not_authenticated` on an adapter without the `auth` capability; on an
     adapter with it, `not_authenticated`, `not_authorized` or a value.
-15. GC-230-030: `source`/`check_fragment_auth` answers a fragment document; on an
+15. GC-230-030: `source`/`check_fragment_auth` answers a fragment document, one
+    Bag block; on an
     adapter without the `auth` capability the document does not contain the
     element with the `auth` rule (its text `check-refused`).
 16. GC-230-025: `data`/`check_endpoint_raise` answers `application_error` with the
@@ -654,8 +700,8 @@ about 2.5 times `page_ttl`; without it item 19 is left out.
 17. GC-230-015: `data`/`check_resolver` answers one signed `::RSLV:` token;
     `resolver`/`load` with it answers the level of depth 1 with one new signed token;
     the token with its first character changed answers `not_authorized`. The check
-    reads the answer as JSON text: without the secret of the page, a Python reader
-    cannot decode a signed token.
+    reads the rows of the block as JSON text: without the secret of the page, a
+    Python reader cannot decode a signed token.
 18. GC-230-125: `close` answers 200 `{"ok": true}`; `main` of the closed page
     answers `page_expired`.
 19. GC-230-010, only with `page_ttl` (review phase p4c): a page opened now answers a
@@ -700,7 +746,7 @@ its 0.2.12 code.
   tab inside a dedicated Worker (`gramlot-worker-server.js:9-18`); the window side
   is `WorkerTransport`. Every message goes through `postMessage`.
 - Open: the window sends `{id, open: true}` (0.2.12: `operation: 'open'`) and receives the bootstrap data of §010 with `capabilities: []` and `nameSyntax` (`registerPage`).
-- Calls: the request and response envelopes of §020, unchanged. The Worker
+- Calls: the request envelope and the JSONL answer of §020, unchanged. The Worker
   dispatches on `contentType` and `name` (0.2.12 dispatched on `operation`,
   `gramlot-worker-server.js:35-43`).
 - Close: the close message `{pageId}` without `id`.
@@ -721,8 +767,17 @@ its 0.2.12 code.
 Block ID: **GC-230-305**.
 
 - A server with the `websocket` capability accepts the request envelope as one
-  text message each and answers each with its response envelope; responses may
-  arrive in any order and `id` pairs them.
+  text message each and answers each with the JSONL answer of §020, as one whole
+  text message; responses may arrive in any order and `id` pairs them.
+- A message from the server is a JSONL answer when line 1 is an object with the
+  only key `__envelope` (`is_answer`/`isAnswer`); any other message is one TYTX
+  JSON line (push, binder messages).
+- `PageStoreConnection` (`page-store-connection.js`) reads only line 1 of an
+  answer to route it (`answer_envelope`/`answerEnvelope`). An answer for a
+  descendant page goes to that frame as the same text, byte for byte. The frame
+  decodes the whole answer.
+- `WebSocketTransport` sends `source` calls on HTTP (§120); the other calls go on
+  the socket.
 - A message without `id` from the server is a push (`push` capability).
 - The close message is `{pageId}` without `id`; closing the socket closes the
   page as well.
