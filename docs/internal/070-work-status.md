@@ -17080,3 +17080,209 @@ demo was provisioned by this release.
 Kajenn [#89](https://github.com/kajenn-org/kajenn/issues/89) remains the documented
 upstream limitation for cancellation during asynchronous database I/O. The gallery
 uses synchronous controllers; publication does not claim that issue is resolved.
+
+
+<a id="gc-070-2440"></a>
+## 2440 · Base and Invoice Application galleries — 2026-10-29
+
+Owner's pasted assignment is recorded in constitution 11.101. Separate example/adapter worktrees under worktrees/invoice-galleries preserve all previous worktrees. The current runtime worktree starts from develop and recovers the previously approved selector package (HTML template, selected/template projection, free-text combo and null choice); the older core baseline cannot serve current examples correctly. No dependency downgrade or source patch is used.
+
+Implemented: one Base page in examples, 21-column physical specification over five entities, explicit native models and providers in the Python integration, local copy/verification commands and a separate Invoice gallery using the recovered complete model. PostgreSQL copies retain 8/3200/256/1695/806 rows respectively and verify every copied value plus four relations. Runtime and original Application connections are database-enforced read-only. Kajenn-db lifecycle handlers were located and distinguished from the Gramlot selector providers; no dependency sources changed. Django's existing core invocation seam now runs sync page methods on the ORM's thread.
+
+Verified: 55 focused Python tests; 43 JavaScript tests; five native model projections/counts and 14 selector cases for each provider; 76 Application physical models and 39 customer fields individually and together. Browser search, templates and selected outputs work through real Kajenn, Uvicorn and Django RPC. Desktop gallery and narrow Base-page visual checks pass. Both adapter worktrees pass the official documentation identity checker and both Sphinx views. New examples guides and new core blocks have paired anchors. A pre-existing duplicate gc-070-1440 anchor remains unchanged in both current core views; it predates this work and is not a new gallery defect. Implementation and requested verification are complete; owner visual acceptance remains pending. No owner acceptance, publication, deployment or merge is claimed. Commands and scope: integration GP-035 and examples GE-015.
+
+
+<a id="gc-070-2445"></a>
+## 2445 · Base customer selector with full state name — 2026-10-29
+
+Owner follow-up and scope are recorded in constitution 11.102. Implemented in the existing isolated Base worktrees: the common customer page shows `state_name` in choices and the selected output; its dbComboBox shares the updated template. Native projections use Asqueel aliasColumn, a SQLAlchemy outer-join subquery and a registered Django F annotation. The physical 21-column specification and database copies are unchanged; all live connections remain database-enforced read-only.
+
+Verified: all 3,200 customer projections per provider match an independent PostgreSQL LEFT JOIN; name lookup and unregistered relation rejection pass, bringing each provider to 17 selector cases. The real copies have no null customer states; isolated SQLAlchemy and Django fixtures retain a customer without a state, and Django performs one query. All 57 focused Python tests pass. Real browser RPC checks on ports 61401/61402/61403 show the full state name in suggestions and selected-field output. Both integration Sphinx views and documentation identity checks pass. JavaScript was unchanged; prior JavaScript results in §2440 were not rerun or reattributed to this increment. Requested implementation and verification are complete; owner acceptance remains pending, with no publication or merge claimed.
+
+
+<a id="gc-070-2450"></a>
+## 2450 · Direct auxColumns relation path — 2026-10-29
+
+> **Historical record:** the per-field Asqueel registration restriction and its completion claim were corrected by constitution 11.104 and GC-315 §180. Earlier tests do not constitute owner acceptance of that restriction.
+
+Owner's exact instruction is recorded in constitution 11.103. Implemented: dbSelect/dbComboBox accept auxColumns, Asqueel resolves exposed relation paths and compiled result keys without a model aliasColumn, and the shared popup requires ordered columns/headers metadata and displays labelled cells. Existing HTML templates take precedence. Base customer no longer has state_name as a model alias. Application explicitly declares auxColumns='@state.name' and uses the native _state_name output. SQLAlchemy/Django retain their native state_name projections and expose those as simple auxiliary fields; no common cross-ORM relation language is claimed.
+
+Verified: 64 focused Python tests and 46 JavaScript tests, including nested relations, nullable state, native alias collisions, unexposed/malformed requests, missing display metadata, template precedence, HTML escaping and selected-field lookup/clear. Each Base provider matches an independent LEFT JOIN for all 3,200 customers and passes 17 selector checks. Application again qualifies 76 physical models and 39 customer fields. Runtime and generated Python collections rebuilt successfully. Real browser RPC checks pass for direct relation search/selection in Base and Application, clearing Base projected fields and the existing SQLAlchemy/Django page paths. Both adapter worktrees pass documentation identity and both Sphinx builds. New paired guide/status anchors were checked; the pre-existing gc-070-1440 duplication remains outside scope.
+
+Requested implementation and verification are complete. Model exposure is still trusted server registration; client auxColumns cannot authorize arbitrary fields. Database connections remain read-only, no dependency sources changed, and no publication/merge or owner acceptance is claimed. Contract: GC-315 §175; integration GP-035 §035; examples GE-015 §025.
+
+
+<a id="gc-070-2455"></a>
+## 2455 · Selector ownership and model-resolved auxiliary fields — 2026-10-29
+
+Asqueel now resolves auxColumns directly from its model at request time. The
+caller does not register each auxiliary field or relation path first. Native
+compiled result names remain authoritative, including nested relation aliases;
+those names can be used by template and selected-field hidden projections in the
+same request. Auxiliary metadata and projections are request-local: no request
+mutates the registered selector or leaves fields available to later requests.
+Duplicate output names representing different expressions are refused.
+
+Only model field/path syntax is accepted, not client SQL expressions. Asqueel
+compilation errors propagate unchanged to the RPC error envelope and the browser
+shows the failure. An invalid field is not an empty successful query. Ordinary
+registered projections, ordering/filter configuration and eligibility predicates
+retain their existing behavior. SQLAlchemy/Django still use explicitly prepared
+projections and reject unsupported paths; no cross-provider relation translation
+was introduced. This supersedes the per-auxiliary-field registration restriction
+in GC-315 §175 and GC-070 §2450, per constitution 11.104.
+
+The Base and Application service registrations no longer list @state.name. The
+same Python pages request it through auxColumns. Implementation is in the two
+invoice-galleries adapter worktrees; the current component baseline is in
+invoice-galleries/runtime/gramlot. No frontend runtime change was needed for this
+correction; an explicit native-error regression was added for both controls.
+The older database-selector-package worktrees were left intact.
+
+Verification: 56 focused Base Python tests pass, including 35 Asqueel/RPC and
+auxiliary cases; the same 35 Asqueel cases pass from the Application worktree.
+47 JavaScript selector/choice tests pass. Real PostgreSQL reads compare all 3,200
+customer relation values against an independent LEFT JOIN in both Base and
+Application, without relation registration. Base's native-model verification and
+17 selector cases pass. Application lookup and missing-field propagation pass.
+No data/schema or dependency source was changed. Broader legacy behavior and
+visual acceptance remain separate from this bounded correction.
+
+Final runtime verification: Base/Kajenn on port 61401 and Application/Kajenn on
+61404 were restarted with the corrected provider and without @state.name in
+registration. The browser verifies Base search, state output and dbComboBox
+Enter/Tab free text, plus Application search/template/state output. SQLAlchemy
+and Django servers were left running unchanged. No runtime rebuild was needed:
+this increment changes Python provider behavior and adds a frontend error test,
+not JavaScript runtime code. Both adapter documentation identity checks and both
+Sphinx views pass. Component/provider responsibility is retained here; gallery
+pages/models/dataset work remains in the dedicated gallery chat. No merge,
+publication, dependency edit or owner visual acceptance is claimed.
+
+
+<a id="gc-070-2460"></a>
+## 2460 · Advanced selector dependency boundary — 2026-10-31
+
+Owner asks to start advanced Asqueel dbSelect work with model rowcaption,
+queryfields and the legacy search algorithm (2026-10-31). This authorizes the
+provider increment but does not revoke the explicit dependency-edit boundary.
+Implementation has not yet changed for this increment.
+
+Readiness inspection of installed Asqueel and upstream checkout 785ceb9:
+- table(rowcaption=...) is declared, but DbTableObj.rowcaption still raises the
+  missing-feature error; public rowcaptionDecode/recordCaption/getQueryFields
+  equivalents are absent.
+- table(queryfields=...) raises ValueError at declaration time. Reproduced using
+  an isolated in-memory configuration, before any database writes.
+- The existing issue asqueel-org/asqueel#63 is still open. Its earlier portable
+  prefix/containment search request is historical; the new owner request is the
+  legacy multi-stage algorithm. Do not present issue #63 as already implemented.
+
+The executable Genropy dbSelect_default body, not its inconsistent class summary,
+uses contains on the first field, startswith when the result reaches the limit,
+then all-token word-boundary matching on concatenated fields, then all-token
+ILIKE containment. Outer dbSelect strips boundary stars and handles numeric text.
+Search fields remain separate from auxiliary display fields. Eligibility and
+bound parameters must apply throughout. Exact wildcard, case and localization
+semantics must be documented rather than claiming parity from similar output.
+
+A read-only SQLite SELECT through installed Asqueel reproduces two native regex
+limitations: 'Alpha Beta' ~* '(^|\W)Beta' and 'alpha' ~* '(^|\W)ALPHA' both return
+false. Its regexp callback uses re.match without ignore-case flags. Do not repair
+this by adding consumer engine dispatch, Python filtering or dependency monkey
+patches. Native adapter semantics remain Asqueel's responsibility.
+
+An explicit question is pending: permit a separate Asqueel worktree limited to
+queryfields declaration and rowcaptionDecode/recordCaption/getQueryFields, or
+retain the existing upstream-issue boundary and limit this task to the provider.
+No answer, dependency edit, new parser, feature completion or new test-suite pass
+is claimed. Existing auxColumns implementation remains verified to §180.
+A gallery report also identifies an untranslated !!Name auxiliary header; tracked
+for the later header/localization contract, not silently stripped in examples.
+
+
+<a id="gc-070-2465"></a>
+## 2465 · queryfields removed; caption_field verified — 2026-10-31
+
+Owner drops queryfields from this work (constitution 11.105). The earlier
+question about a dependency worktree including queryfields is superseded in that
+scope; no permission to modify Asqueel was given.
+
+Verified in both source and installed Asqueel: table(caption_field='name') is a
+supported declaration. The runtime exposes it as table.model.attributes['caption_field'];
+table.column(...) resolves it and query compilation returns its projected field.
+An isolated in-memory model probe passed these three checks without writing any
+application database. This is operational metadata for a single caption field,
+not the legacy composite-caption formatter: model.rowcaption still raises
+UnsupportedFeatureError. Current AsqueelSelect.register still requires explicit
+caption; it does not yet read caption_field automatically. No provider/runtime
+change or fresh full-suite pass is claimed by this inspection.
+
+
+<a id="gc-070-2470"></a>
+## 2470 · Model caption_field default implemented — 2026-10-31
+
+AsqueelSelect.register now accepts an omitted caption. An explicit caption wins;
+otherwise the provider resolves table.model.attributes['caption_field'] during
+registration. The resulting field supplies caption output, default search and
+default ordering exactly as an explicitly configured field would. Explicit
+search/order configuration stays independent. Named model formulas are supported
+under the existing simple-field contract. Empty, invalid or missing captions
+raise a configuration error; no primary-key or composite-rowcaption substitute
+is inferred. No browser parameter, dependency edit or queryfields was added.
+
+Examples (a table declares caption_field='account_name'):
+
+```python
+# Use the table's caption_field.
+AsqueelSelect(shared).register('customers', 'invc.customer', identifier='id')
+# Override it for this selection.
+AsqueelSelect(shared).register('customers', 'invc.customer',
+                              identifier='id', caption='display_name')
+```
+
+Verified: 45 Asqueel provider/RPC tests pass, including 10 new caption-default
+cases for search, ordering, zero-key lookup, auxiliary metadata, explicit override,
+formula caption, independent search and invalid/missing configuration. A real
+PostgreSQL read-only check on test_invoice_pg verifies model account_name caption,
+search, identity lookup, @state.name and explicit display_name override. No record
+values were exported. Both adapter worktrees contain the same implementation.
+Pages and service registrations were not changed; running services must load the
+new provider before using the new default. Composite rowcaption formatting and
+the legacy multi-stage search algorithm remain separate unfinished work.
+
+
+<a id="gc-070-2475"></a>
+
+## 2475 · captionField confirmed; dependency alignment pending — 2026-11-01
+
+Block ID: **GC-070-2475**.
+
+> Historical record: superseded by section 2480; no upstream rename is needed.
+
+The owner confirms captionField and will arrange matching camelCase metadata in
+Asqueel (constitution 11.107). The agreed widget override precedes the table
+default. Read-only inspection of Asqueel src/asqueel/elements.py still finds
+caption_field. No Asqueel source or selector runtime was changed in this checkpoint.
+The previous registration-only implementation and its recorded verification stand;
+they do not establish captionField widget support. Next: consume the upstream
+metadata change, connect and test the widget/server parameter, including omitted
+values and explicit overrides. No spelling compatibility layer is authorized.
+Legacy search and composite rowcaption remain unfinished separate work.
+
+
+<a id="gc-070-2480"></a>
+
+## 2480 · caption_field retained throughout — 2026-11-01
+
+Block ID: **GC-070-2480**.
+
+The owner withdraws camelCase and confirms caption_field everywhere for the field
+parameter (constitution 11.108). Asqueel already exposes this metadata, so the
+upstream rename is no longer a prerequisite. Explicit widget value precedes the
+table default. This checkpoint corrects paired decision, naming and contract
+records only; runtime behavior is unchanged. Remaining implementation: connect
+caption_field from widget through the server and verify search and identity lookup
+with explicit and omitted values. The prior provider registration/default checks
+do not establish this widget support. Legacy search and composite rowcaption
+remain separate unfinished work.
