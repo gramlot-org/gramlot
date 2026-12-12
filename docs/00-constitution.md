@@ -7071,3 +7071,21 @@ element only when the class keeps the HTML element as `html_<name>`, as
 
 Readers that need the whole document rebuild it from the lines:
 `grammar_document` in Python and `grammarDocument` in JS.
+
+<a id="gc-000-amendment-11-162"></a>
+
+### Amendment 11.162 — Drop queryfields from the advanced selector scope — 2026-10-31
+
+After a review of the legacy use, the owner says “allora la casserei. invece
+controlla se asqueel implementa caption_field”. The advanced selector work does
+not include model `queryfields`. This replaces the `queryfields` part of
+GC-315 §195 and its question about a separate Asqueel worktree. It does not
+authorize changes in dependencies. It does not remove composite rowcaption or
+the legacy search from the wider selector work.
+
+The selector uses the existing model metadata `caption_field`. The record
+“Explicit selector caption field” of 2026-11-01 gives the result. No code reads
+`queryfields`.
+
+Recorded on 2026-12-12 from work that was not published (#296). The draft used
+the number 11.105, which another amendment now has.
