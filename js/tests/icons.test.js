@@ -121,7 +121,7 @@ test('hosted icons use the mount root and every upstream drawing is packaged', (
         for (const name of members) assert.ok(Object.hasOwn(names, name), name);
     }
     for (const [name, entry] of Object.entries(names)) assert.ok(base.includes(name) || entry.sectors?.length, name);
-    assert.equal(base.length, 125);
+    assert.equal(base.length, 126);
     for (const [name,{source}] of Object.entries(names)) {
         for (const weight of ['regular','fill','thin','light','bold']) {
             const suffix = weight === 'regular' ? '.svg' : '-' + weight + '.svg';
@@ -178,7 +178,7 @@ test('without a theme root the registry embeds the Phosphor drawing of each base
     const root = new URL('../../themes/gramlot-index/phosphor/', import.meta.url);
     const base = Object.values(JSON.parse(readFileSync(new URL('base-groups.json', root), 'utf8'))).flat().sort();
     const registry = new IconRegistry();
-    assert.equal(base.length, 125);
+    assert.equal(base.length, 126);
     for (const name of base) {
         const svg = readFileSync(new URL(name + '.svg', root), 'utf8');
         assert.match(svg, /Phosphor Icons 2\.1\.1: assets\/regular\//, name);

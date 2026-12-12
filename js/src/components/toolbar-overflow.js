@@ -15,10 +15,10 @@ export class ToolbarOverflow {
         this.#button.className='toolbar-more'; this.#button.hidden=true;
         this.#button.title='More commands';
         const icon=doc.createElementNS(SVG_NS,'svg');
-        // Google Material Symbols Rounded, keyboard_double_arrow_right (Apache 2.0). Use the control's ink.
-        icon.setAttribute('viewBox','0 -960 960 960'); icon.setAttribute('aria-hidden','true'); icon.setAttribute('focusable','false');
+        // Phosphor Icons 2.1.1, caret-double-right (MIT): themes/gramlot-index/phosphor/caret-double-right.svg. Use the control's ink.
+        icon.setAttribute('viewBox','0 0 256 256'); icon.setAttribute('aria-hidden','true'); icon.setAttribute('focusable','false');
         const path=doc.createElementNS(SVG_NS,'path');
-        path.setAttribute('d','M383-480 228-636q-11-11-11.5-27.5T228-692q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L284-268q-11 11-27.5 11.5T228-268q-11-11-11-28t11-28l155-156Zm264 0L492-636q-11-11-11.5-27.5T492-692q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L548-268q-11 11-27.5 11.5T492-268q-11-11-11-28t11-28l155-156Z');
+        path.setAttribute('d','M141.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L124.69,128,50.34,53.66A8,8,0,0,1,61.66,42.34l80,80A8,8,0,0,1,141.66,133.66Zm80-11.32-80-80a8,8,0,0,0-11.32,11.32L204.69,128l-74.35,74.34a8,8,0,0,0,11.32,11.32l80-80A8,8,0,0,0,221.66,122.34Z');
         path.setAttribute('fill','currentColor');
         icon.append(path); this.#button.append(icon);
         this.#button.setAttribute('aria-label','More commands'); this.#button.setAttribute('aria-haspopup','menu');
