@@ -26,7 +26,7 @@ for (const name of ['compact', 'mimi', 'joanna', 'mela']) {
     appearanceStyles[name] = css.slice(0, end);
 }
 const paletteStyles = {default:''};
-for (const name of ['compact','mimi','joanna']) {
+for (const name of ['compact','mimi','joanna','sandOrange']) {
     paletteStyles[name] = await readFile(path(`../themes/palettes/${name}.css`), 'utf8');
 }
 await writeFile(path('src/index-page-styles.js'), '// Generated from canonical themes; edit themes/, not this file.\nexport const themeTokens = ' + JSON.stringify(themeTokens) + ';\nexport const appearanceStyles = ' + JSON.stringify(appearanceStyles) + ';\nexport const paletteStyles = ' + JSON.stringify(paletteStyles) + ';\n');

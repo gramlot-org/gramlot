@@ -199,6 +199,12 @@ are used for capture; no application DOM manipulation is introduced.
 
 Block ID: **GC-096-030**.
 
+Base uses the sRGB scales from [Radix Colors](https://www.radix-ui.com/colors)
+3.0.0. Gray supplies backgrounds (1), panels (2), tab strips (4), secondary
+text (11) and main text (12). Blue supplies selection (5), actions (11) and
+hovered actions (12). Green, Amber and Red supply status colors. The CSS
+includes the MIT notice. Components keep reading Gramlot's semantic variables.
+
 The full guide enumerates every Base `--gramlot-*` declaration, meaning and
 light/dark value. Other appearance profiles supply their own colors. Groups:
 
@@ -291,7 +297,7 @@ layout space. Neither is authorization. Real statuses also need meaningful text.
 
 Block ID: **GC-096-045**.
 
-`IndexPage.css` includes the packaged index chrome after the host base theme. Its settings bind to `.theme` (auto/light/dark), `.appearance` (base/compact/mimi/joanna/mela), `.density` (integer −4 to +4) and `.palette` (default/compact/mimi/joanna). Defaults are auto/base/0/default. The initial phone appearance is compact when the short side of the screen, in CSS pixels, is below 600. The window size has no effect. Before mount a project may seed its Data. Top-level preferences persist and synchronize across browser tabs per origin and pathname. An explicit `theme_group` / `themeGroup` shares a preference between different index URLs on that origin. A parent choice supersedes child defaults and saved preferences. A change in a nested index updates the parent and other retained tabs. New ordinary Gramlot pages require only their normal startup: the receiver is part of the runtime. Page CSS remains in the child document. Peer checks require same origin and an iframe rendered by that Gramlot instance, including the file origin/window rules. Sandbox previews without allow-same-origin and unrelated frames stay isolated. A received choice temporarily suspends only canonical linked profile/palette URLs under the declared theme root. Base and application CSS keep their place in the cascade. Disposal restores previously active links; an initially disabled link stays disabled. Standalone pages retain authored profiles. Prefer application overlay, common tokens with mode
+`IndexPage.css` includes the packaged index chrome after the host base theme. Its settings bind to `.theme` (auto/light/dark), `.appearance` (base/compact/mimi/joanna/mela), `.density` (integer −4 to +4) and `.palette` (default/compact/mimi/joanna/sandOrange). Defaults are auto/base/0/default. The initial phone appearance is compact when the short side of the screen, in CSS pixels, is below 600. The window size has no effect. Before mount a project may seed its Data. Top-level preferences persist and synchronize across browser tabs per origin and pathname. An explicit `theme_group` / `themeGroup` shares a preference between different index URLs on that origin. A parent choice supersedes child defaults and saved preferences. A change in a nested index updates the parent and other retained tabs. New ordinary Gramlot pages require only their normal startup: the receiver is part of the runtime. Page CSS remains in the child document. Peer checks require same origin and an iframe rendered by that Gramlot instance, including the file origin/window rules. Sandbox previews without allow-same-origin and unrelated frames stay isolated. A received choice temporarily suspends only canonical linked profile/palette URLs under the declared theme root. Base and application CSS keep their place in the cascade. Disposal restores previously active links; an initially disabled link stays disabled. Standalone pages retain authored profiles. Prefer application overlay, common tokens with mode
 variants, shared classes and local companions. Keep installed framework files
 intact. No discovery/registry or general widget token API. Shadow roots require
 component-documented hooks. Application themes do not change Read the Docs styling.
@@ -393,10 +399,15 @@ A missing or obsolete saved density resets to 0 and leaves the other choices int
 
 | Palette | Packaged stylesheet | Combination |
 | --- | --- | --- |
-| Theme default | Base | Neutral surfaces, blue accent |
+| Radix Gray & Blue | Base | Neutral surfaces, blue accent |
 | Blue & slate | `/themes/palettes/compact.css` | Cool gray surfaces, blue accent |
 | Sage & green | `/themes/palettes/mimi.css` | Green-tinted neutrals, green accent |
 | Warm gray & blue | `/themes/palettes/joanna.css` | Warm gray surfaces, blue accent |
+| Radix Sand & Orange | `/themes/palettes/sandOrange.css` | Trial with Sand surfaces and Orange selection |
+
+In the trial, `--gramlot-selected` uses accent step 5 and `--gramlot-ink`
+uses neutral step 12. Switch Mode to compare the same roles in light and dark.
+Grass, Amber and Tomato supply success, warning and error colors.
 
 The color-only stylesheets contain no typography, dimensions, spacing or
 radii. Each includes light/dark colors, focus, selected, readonly and semantic

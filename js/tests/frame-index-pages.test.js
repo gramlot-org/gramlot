@@ -44,7 +44,8 @@ test('FramePage writes the fields of the settings that every page has', () => {
     assert.deepEqual(['min','max','step','live'].map(key => density.getAttr(key)), [-4,4,1,true]);
     assert.equal(density.getAttr('connect_ondblclick'), 'gramlot_index.indexResetDensity');
     assert.equal(density.parentNode.getAttr('class'), 'gramlot-density');
-    assert.equal(fields[2].getAttr('values').split(',')[0], 'default:Predefiniti del tema');
+    assert.equal(fields[2].getAttr('values').split(',')[0], 'default:Radix Gray & Blue');
+    assert.equal(fields[2].getAttr('values').split(',').filter(item => item === 'sandOrange:Radix Sand & Orange').length, 1);
     for (const [name,tag] of Object.entries({width:'numberTextBox',style:'filteringSelect',color:'colorpicker',offset:'numberTextBox'})) {
         const node = b.source.getNodeByAttr('id', 'app-outline-' + name);
         assert.equal(node.nodeTag, tag);

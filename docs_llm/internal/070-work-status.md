@@ -14,6 +14,19 @@ buttons, window geometry and tabs. The public documentation check covered
 37 pages. Keyboard access to menu bars and selected menu-item focus contrast
 remain open under #219. The additional default menu slots await a decision.
 
+<a id="gc-070-sand-orange-trial"></a>
+
+**2026-12-08 · Radix Sand & Orange trial.**
+The owner requested a trial (“facciamo una èrova”). A temporary Python Bag
+mapped Sand, Orange, Grass, Amber and Tomato to the existing semantic roles.
+Only the resulting palette is offered in Settings, the catalog and Visual
+Editor. Gray & Blue remains the default. No palette generation API is defined.
+The full Gallery passed Chromium and WebKit checks for switching, system
+mode and reload. The selected row had 11.52:1 contrast in light mode and
+10.64:1 in dark mode. Mixing Orange 11 with 20% Orange 12 raised action
+contrast on Sand 2 from 4.28:1 to 5.15:1 in light mode. The choice of colors
+and the mapping remain provisional pending owner review.
+
 <a id="gc-070-density-slider"></a>
 
 **2026-12-08 · Density slider ([GC-000 §11.154](../00-constitution.md#gc-000-amendment-11-154)).**
@@ -52,6 +65,19 @@ in Chromium, touch targets, frames and toolbar icons. The 322 targeted core
 JS tests passed. The separate Gallery look an feel chat confirmed its work
 on component inheritance and declarative menus remains separate. Visual
 acceptance remains with the owner.
+
+<a id="gc-070-base-radix"></a>
+
+**2026-12-08 · Base palette trial.**
+The owner chose existing Radix scales first (“intanto usuamo le loro e poi vediamo”).
+Base now maps its semantic colors to sRGB values from Radix Colors 3.0.0
+(Gray, Blue, Green, Amber and Red), with the package MIT notice in the CSS.
+The other profiles and palette choices retain their own colors. No runtime
+dependency or tab mode change. The 23 theme tests and strict docs build passed.
+Chromium and WebKit verified tab text contrast of at least 4.5:1 at rest,
+on hover and when selected in both modes, plus Tree, fields and focus across
+frames. The full local Gallery opened the catalog in Chromium light and WebKit
+dark. Visual acceptance remains open.
 
 <a id="gc-070-compact-search-windows"></a>
 

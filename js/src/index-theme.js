@@ -42,7 +42,7 @@ export class PageTheme {
             this.#baseUrl = new URL('gramlot-base/theme.css', root).href;
             this.#overlays = new Set([
                 'gramlot-compact/theme.css', 'mimi/theme.css', 'joanna/theme.css', 'mela/theme.css',
-                'palettes/compact.css', 'palettes/mimi.css', 'palettes/joanna.css',
+                'palettes/compact.css', 'palettes/mimi.css', 'palettes/joanna.css', 'palettes/sandOrange.css',
                 'densities/compact.css', 'densities/wide.css',
             ].map(path => new URL(path, root).href));
         }

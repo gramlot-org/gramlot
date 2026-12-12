@@ -182,7 +182,7 @@ class VisualEditor:
         form.filteringSelect(validate_notnull=True, lbl='Theme', value='^.appearanceProfile', values='base:Base,compact:Compact,mimi:Mimi,joanna:Joanna,mela:Mela')
         density_slider(form, label='Density', value='^.appearanceDensity')
         form.filteringSelect(validate_notnull=True, lbl='Palette', value='^.appearancePalette',
-                             values='default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue')
+                             values='default:Radix Gray & Blue,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue,sandOrange:Radix Sand & Orange')
         form.filteringSelect(validate_notnull=True, lbl='Mode', value='^.appearanceMode', values='light:Light,dark:Dark')
         pane.dataFormula('.errorHidden', func='isFalse', value='^.error', _init=True)
         pane.p("^.error", role="alert", class_='visual-editor-error', hidden='^.errorHidden')

@@ -224,7 +224,8 @@ def test_index_texts_follow_the_language_of_the_page_locale():
     assert [attr("index-density")[key] for key in ("min", "max", "step", "live")] == [-4, 4, 1, True]
     assert attr("index-density")["connect_ondblclick"] == 'gramlot_index.indexResetDensity'
     assert attr("index-palette")["lbl"] == "Palette"
-    assert attr("index-palette")["values"].split(",")[0] == "default:Predefiniti del tema"
+    assert attr("index-palette")["values"].split(",")[0] == "default:Radix Gray & Blue"
+    assert attr("index-palette")["values"].split(",").count("sandOrange:Radix Sand & Orange") == 1
     assert attr("index-theme")["lbl"] == "Modalità"
     assert attr("index-focusRing")["lbl"] == "Contorno focus"
     assert attr("index-focusRing")["value"] == "^.focusRing"

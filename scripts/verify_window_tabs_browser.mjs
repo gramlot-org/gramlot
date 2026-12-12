@@ -31,6 +31,12 @@ const bundle = await build({
     `}
 });
 
+// Base uses Radix Gray 4 for the strip, 2 for the panel, 11 and 12 for inactive and selected text.
+const base = {
+    light:{strip:'#e8e8e8', panel:'#f9f9f9', inactive:'#646464', selected:'#202020'},
+    dark:{strip:'#2a2a2a', panel:'#191919', inactive:'#b4b4b4', selected:'#eeeeee'}
+};
+
 function luminance(hex) {
     return hex.slice(1).match(/../g).map(pair => parseInt(pair,16) / 255)
         .map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)
@@ -105,9 +111,9 @@ for (const name of engines.length ? engines : ['chromium','webkit']) {
             await overlay.evaluate(el=>el.remove());
             const normal = await colors(style);
             const selected = await colors(properties);
-            assert.notEqual(normal.strip,normal.panel,mode + ' strip and panel');
-            assert.equal(normal.background,normal.strip,mode + ' inactive tab');
-            assert.equal(selected.background,normal.panel,mode + ' selected tab');
+            const {strip,panel,inactive,selected:active} = base[mode];
+            assert.deepEqual(normal,{strip,panel,background:strip,ink:inactive},mode + ' inactive tab');
+            assert.deepEqual(selected,{strip,panel,background:panel,ink:active},mode + ' selected tab');
             checkContrast(normal.ink,normal.background,mode + ' inactive');
             checkContrast(selected.ink,selected.background,mode + ' selected');
             await style.hover();

@@ -1,4 +1,4 @@
-/* Gramlot Base: application UI theme. Brand sources: assets/branding/theme-tokens.json. */
+/* Gramlot Base: application UI theme. Brand marks: assets/branding/theme-tokens.json. */
 @layer gramlot.reset, gramlot.tokens, gramlot.base, gramlot.components, gramlot.utilities, gramlot.touch;
 
 @layer gramlot.reset {
@@ -11,30 +11,53 @@
 }
 
 @layer gramlot.tokens {
+  /*! sRGB values from @radix-ui/colors 3.0.0 (Gray, Blue, Green, Amber, Red).
+MIT License
+
+Copyright (c) 2021 Radix
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+  */
   :root {
     color-scheme: light;
     --gramlot-brand-blue: #456bc4;
     --gramlot-brand-yellow: #ffc400;
-    --gramlot-ink: #243449;
-    --gramlot-background: #f7f8f5;
-    --gramlot-surface: #ffffff;
-    --gramlot-header-background: #303946;
-    --gramlot-header-color: #ffffff;
-    --gramlot-surface-subtle: #edf1f7;
-    --gramlot-text-secondary: #566579;
-    --gramlot-border: #d5dce5;
-    --gramlot-border-control: #7a8798;
-    --gramlot-navigation: #182333;
-    --gramlot-navigation-text: #edf2fa;
-    --gramlot-action: #456bc4;
-    --gramlot-action-hover: #3557ab;
-    --gramlot-selected: #eaf0fc;
-    --gramlot-success: #23745b;
-    --gramlot-success-background: #eaf5ef;
-    --gramlot-warning: #785000;
-    --gramlot-warning-background: #fff4cf;
-    --gramlot-error: #b13d48;
-    --gramlot-error-background: #fceef0;
+    --gramlot-ink: #202020;
+    --gramlot-background: #fcfcfc;
+    --gramlot-surface: #f9f9f9;
+    --gramlot-header-background: #202020;
+    --gramlot-header-color: #fcfcfc;
+    --gramlot-surface-subtle: #e8e8e8;
+    --gramlot-text-secondary: #646464;
+    --gramlot-border: #d9d9d9;
+    --gramlot-border-control: #838383;
+    --gramlot-navigation: #202020;
+    --gramlot-navigation-text: #fcfcfc;
+    --gramlot-action: #0d74ce;
+    --gramlot-action-hover: #113264;
+    --gramlot-selected: #c2e5ff;
+    --gramlot-success: #193b2d;
+    --gramlot-success-background: #e6f6eb;
+    --gramlot-warning: #4f3422;
+    --gramlot-warning-background: #fff7c2;
+    --gramlot-error: #ce2c31;
+    --gramlot-error-background: #feebec;
 
     --gramlot-button-height: 20px;
     --gramlot-button-padding: 1px 7px;
@@ -94,52 +117,52 @@
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
-      --gramlot-ink: #edf2fa;
-      --gramlot-background: #111b29;
-      --gramlot-surface: #1b293b;
-      --gramlot-header-background: #2c3d52;
-      --gramlot-header-color: #edf2fa;
-      --gramlot-surface-subtle: #24354b;
-      --gramlot-text-secondary: #bdc9d9;
-      --gramlot-border: #44566d;
-      --gramlot-border-control: #9bacbf;
-      --gramlot-navigation: #0b1420;
-      --gramlot-navigation-text: #edf2fa;
-      --gramlot-action: #91adf4;
-      --gramlot-action-hover: #b3c6fa;
-      --gramlot-selected: #283c61;
-      --gramlot-success: #89d4b7;
-      --gramlot-success-background: #163c34;
-      --gramlot-warning: #ffdc86;
-      --gramlot-warning-background: #483718;
-      --gramlot-error: #ffb3bb;
-      --gramlot-error-background: #4d2630;
+      --gramlot-ink: #eeeeee;
+      --gramlot-background: #111111;
+      --gramlot-surface: #191919;
+      --gramlot-header-background: #3a3a3a;
+      --gramlot-header-color: #eeeeee;
+      --gramlot-surface-subtle: #2a2a2a;
+      --gramlot-text-secondary: #b4b4b4;
+      --gramlot-border: #3a3a3a;
+      --gramlot-border-control: #7b7b7b;
+      --gramlot-navigation: #111111;
+      --gramlot-navigation-text: #eeeeee;
+      --gramlot-action: #70b8ff;
+      --gramlot-action-hover: #c2e6ff;
+      --gramlot-selected: #004074;
+      --gramlot-success: #3dd68c;
+      --gramlot-success-background: #132d21;
+      --gramlot-warning: #ffca16;
+      --gramlot-warning-background: #302008;
+      --gramlot-error: #ff9592;
+      --gramlot-error-background: #3b1219;
       --gramlot-shadow: 0 1px 2px rgb(0 0 0 / 15%), 0 8px 24px rgb(0 0 0 / 12%);
     }
   }
 
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --gramlot-ink: #edf2fa;
-    --gramlot-background: #111b29;
-    --gramlot-surface: #1b293b;
-    --gramlot-header-background: #2c3d52;
-    --gramlot-header-color: #edf2fa;
-    --gramlot-surface-subtle: #24354b;
-    --gramlot-text-secondary: #bdc9d9;
-    --gramlot-border: #44566d;
-    --gramlot-border-control: #9bacbf;
-    --gramlot-navigation: #0b1420;
-    --gramlot-navigation-text: #edf2fa;
-    --gramlot-action: #91adf4;
-    --gramlot-action-hover: #b3c6fa;
-    --gramlot-selected: #283c61;
-    --gramlot-success: #89d4b7;
-    --gramlot-success-background: #163c34;
-    --gramlot-warning: #ffdc86;
-    --gramlot-warning-background: #483718;
-    --gramlot-error: #ffb3bb;
-    --gramlot-error-background: #4d2630;
+    --gramlot-ink: #eeeeee;
+    --gramlot-background: #111111;
+    --gramlot-surface: #191919;
+    --gramlot-header-background: #3a3a3a;
+    --gramlot-header-color: #eeeeee;
+    --gramlot-surface-subtle: #2a2a2a;
+    --gramlot-text-secondary: #b4b4b4;
+    --gramlot-border: #3a3a3a;
+    --gramlot-border-control: #7b7b7b;
+    --gramlot-navigation: #111111;
+    --gramlot-navigation-text: #eeeeee;
+    --gramlot-action: #70b8ff;
+    --gramlot-action-hover: #c2e6ff;
+    --gramlot-selected: #004074;
+    --gramlot-success: #3dd68c;
+    --gramlot-success-background: #132d21;
+    --gramlot-warning: #ffca16;
+    --gramlot-warning-background: #302008;
+    --gramlot-error: #ff9592;
+    --gramlot-error-background: #3b1219;
     --gramlot-shadow: 0 1px 2px rgb(0 0 0 / 15%), 0 8px 24px rgb(0 0 0 / 12%);
   }
 }

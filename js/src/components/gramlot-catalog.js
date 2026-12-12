@@ -84,7 +84,8 @@ function resources(app) {
         return [key, {caption, description:density.description, resource:level}];
     }), ([,a],[,b]) => a.resource - b.resource), density);
     branch('palettes','Palette','Colors shared by all themes.', () => Object.keys(paletteStyles), {
-        default:'Theme default', compact:'Blue & slate', mimi:'Sage & green', joanna:'Warm gray & blue'
+        default:'Radix Gray & Blue', compact:'Blue & slate', mimi:'Sage & green', joanna:'Warm gray & blue',
+        sandOrange:'Radix Sand & Orange'
     });
     branch('themes','Mode','Color mode for the page.', () => [...THEMES]);
     branch('styles','Styles','Semantic CSS properties inherited by the catalog.',

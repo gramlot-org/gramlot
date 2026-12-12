@@ -119,7 +119,7 @@ export class VisualEditor {
         form.filteringSelect({validate_notnull:true, lbl:'Theme', value:'^.appearanceProfile', values:'base:Base,compact:Compact,mimi:Mimi,joanna:Joanna,mela:Mela'});
         densitySlider(form, {label:'Density', value:'^.appearanceDensity'});
         form.filteringSelect({validate_notnull:true, lbl:'Palette', value:'^.appearancePalette',
-            values:'default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue'});
+            values:'default:Radix Gray & Blue,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue,sandOrange:Radix Sand & Orange'});
         form.filteringSelect({validate_notnull:true, lbl:'Mode', value:'^.appearanceMode', values:'light:Light,dark:Dark'});
         pane.dataFormula({result_path:'.errorHidden', func:'isFalse', value:'^.error', _init:true});
         pane.p('^.error', {role:'alert', class:'visual-editor-error', hidden:'^.errorHidden'});

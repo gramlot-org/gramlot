@@ -955,7 +955,8 @@ test('appearance rail applies canonical themes without changing page Source, sel
     assert.deepEqual(fields.map(field => field.getAttr('lbl')), ['Theme','Density','Palette','Mode']);
     assert.equal(fields[1].nodeTag, 'horizontalSlider');
     assert.deepEqual(['min','max','step','live'].map(key => fields[1].getAttr(key)), [-4,4,1,true]);
-    assert.match(fields[2].getAttr('values'), /^default:Theme default,/);
+    assert.match(fields[2].getAttr('values'), /^default:Radix Gray & Blue,/);
+    assert.ok(fields[2].getAttr('values').split(',').includes('sandOrange:Radix Sand & Orange'));
     for (const density of ['0','base',-5,5,1.5,true]) {
         assert.throws(() => f.call('applyEditorAppearance', {profile:'base', density, palette:'default', mode:'light'}),
             /declared theme, density/);
@@ -963,7 +964,7 @@ test('appearance rail applies canonical themes without changing page Source, sel
     for (const [profile,density,palette,mode] of [
         ['compact',0,'joanna','dark'], ['compact',4,'joanna','dark'], ['compact',-4,'joanna','dark'],
         ['mimi',2,'mimi','light'], ['mela',-1,'default','dark'], ['joanna',1,'compact','light'],
-        ['base',0,'default','light']
+        ['base',0,'sandOrange','dark'], ['base',0,'default','light']
     ]) {
         f.node.SET('.appearanceProfile',profile); f.node.SET('.appearanceDensity',density);
         f.node.SET('.appearancePalette',palette); f.node.SET('.appearanceMode',mode);

@@ -20,7 +20,8 @@ def test_composition_uses_independent_roots_and_exposes_source_regions():
     assert [field.attr['lbl'] for field in fields] == ['Theme', 'Density', 'Palette', 'Mode']
     assert fields[1].node_tag == 'horizontalSlider'
     assert [fields[1].attr[key] for key in ('min', 'max', 'step', 'live')] == [-4, 4, 1, True]
-    assert fields[2].attr['values'].startswith('default:Theme default,')
+    assert fields[2].attr['values'].startswith('default:Radix Gray & Blue,')
+    assert fields[2].attr['values'].split(',').count('sandOrange:Radix Sand & Orange') == 1
     assert second.pane.attr['codeDocumentKey']=='page'
     def trees(node):
         for child in node.static_value.nodes:

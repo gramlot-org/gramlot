@@ -253,10 +253,12 @@ test('an inherited theme supersedes only canonical linked profiles, densities an
     const appCss=add('/customer/themes/joanna/theme.css');
     const other=add('https://other.test/themes/mela/theme.css');
     const disabled=add('/themes/palettes/compact.css',true);
+    const sandOrange=add('/themes/palettes/sandOrange.css');
     const localStyle=window.document.createElement('style');
     localStyle.textContent='.brand { color: red; }'; window.document.head.append(localStyle);
     incoming(owner,{type:THEME_SET,theme:'auto',appearance:'base',palette:'default',density:0,...focusDefaults});
     assert.equal(joanna.media,'not all');
+    assert.equal(sandOrange.media,'not all');
     for (const link of densities) assert.equal(link.media,'not all');
     assert.equal(appCss.disabled,false);
     assert.equal(other.disabled,false);
@@ -272,6 +274,7 @@ test('an inherited theme supersedes only canonical linked profiles, densities an
     assert.equal(late.getAttribute('media'),null);
     app.dispose();
     assert.equal(joanna.media,'screen');
+    assert.equal(sandOrange.getAttribute('media'),null);
     for (const link of densities) assert.equal(link.getAttribute('media'),null);
     assert.equal(installedBase.isConnected,false);
     assert.equal(disabled.disabled,true);

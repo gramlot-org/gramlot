@@ -66,7 +66,7 @@ async function checkRail(page, engine) {
             document.querySelector('#theme').textContent=css;
             gramlot.data.setItem('railChecked',false);
         },{mode,css:themes['gramlot-base']+indexCss+(mode==='dark-light-selection'?
-            '.gramlot-index-rail{--gramlot-selected:#eaf0fc;--gramlot-ink:#243449}':'')});
+            '.gramlot-index-rail{--gramlot-selected:#c2e5ff;--gramlot-ink:#202020}':'')});
         await page.mouse.move(0,0);
         const idle=await check(toggle,mode+' idle');
         await toggle.hover();

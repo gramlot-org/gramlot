@@ -708,6 +708,12 @@ stylesheets, including their current limitations; it is not a new component API.
 
 ### Colours
 
+Base uses the sRGB scales from [Radix Colors](https://www.radix-ui.com/colors)
+3.0.0. Gray supplies backgrounds (1), panels (2), tab strips (4), secondary
+text (11) and main text (12). Blue supplies selection (5), actions (11) and
+hovered actions (12). Green, Amber and Red supply status colors. The CSS
+includes the MIT notice. Components keep reading Gramlot's semantic variables.
+
 The dark column applies to both automatic and explicit dark mode. Brand colours
 do not change. Use semantic names such as `--gramlot-error` for meaning, instead
 of hard-coding a red in each component.
@@ -716,27 +722,27 @@ of hard-coding a red in each component.
 | --- | --- | --- | --- |
 | `--gramlot-brand-blue` | `#456bc4` | same | Brand accents, selected navigation, native control accent. |
 | `--gramlot-brand-yellow` | `#ffc400` | same | Highlights and brand accents. |
-| `--gramlot-ink` | `#243449` | `#edf2fa` | Main text. |
-| `--gramlot-background` | `#f7f8f5` | `#111b29` | Body background. |
-| `--gramlot-surface` | `#ffffff` | `#1b293b` | Cards/controls; also primary-button text. |
-| `--gramlot-surface-subtle` | `#edf1f7` | `#24354b` | Code, table headers and quieter surfaces. |
-| `--gramlot-text-secondary` | `#566579` | `#bdc9d9` | Supporting text and placeholders. |
-| `--gramlot-border` | `#d5dce5` | `#44566d` | Decorative borders and separators. |
-| `--gramlot-border-control` | `#7a8798` | `#9bacbf` | Control boundaries. |
-| `--gramlot-navigation` | `#182333` | `#0b1420` | Navigation background, used by IndexPage. |
-| `--gramlot-navigation-text` | `#edf2fa` | `#edf2fa` | Text on navigation surfaces. |
-| `--gramlot-action` | `#456bc4` | `#91adf4` | Links, primary buttons and highlighted code. |
-| `--gramlot-action-hover` | `#3557ab` | `#b3c6fa` | Hovered actions. |
-| `--gramlot-selected` | `#eaf0fc` | `#283c61` | Selection and hovered table rows. |
-| `--gramlot-success` | `#23745b` | `#89d4b7` | Success text and status badges. |
-| `--gramlot-success-background` | `#eaf5ef` | `#163c34` | Success badge background. |
-| `--gramlot-warning` | `#785000` | `#ffdc86` | Warning text and badges. |
-| `--gramlot-warning-background` | `#fff4cf` | `#483718` | Warning badge background. |
-| `--gramlot-error` | `#b13d48` | `#ffb3bb` | Error text, alerts and invalid fields. |
-| `--gramlot-error-background` | `#fceef0` | `#4d2630` | Error badge background. |
-| `--gramlot-focus-ring` | `#456bc4` | `#91adf4` | Keyboard-focus outline. |
-| `--gramlot-header-background` | `#303946` | `#2c3d52` | Title background. |
-| `--gramlot-header-color` | `#ffffff` | `#edf2fa` | Title text. |
+| `--gramlot-ink` | `#202020` | `#eeeeee` | Main text. |
+| `--gramlot-background` | `#fcfcfc` | `#111111` | Body background. |
+| `--gramlot-surface` | `#f9f9f9` | `#191919` | Cards/controls; also primary-button text. |
+| `--gramlot-surface-subtle` | `#e8e8e8` | `#2a2a2a` | Code, table headers and quieter surfaces. |
+| `--gramlot-text-secondary` | `#646464` | `#b4b4b4` | Supporting text and placeholders. |
+| `--gramlot-border` | `#d9d9d9` | `#3a3a3a` | Decorative borders and separators. |
+| `--gramlot-border-control` | `#838383` | `#7b7b7b` | Control boundaries. |
+| `--gramlot-navigation` | `#202020` | `#111111` | Navigation background, used by IndexPage. |
+| `--gramlot-navigation-text` | `#fcfcfc` | `#eeeeee` | Text on navigation surfaces. |
+| `--gramlot-action` | `#0d74ce` | `#70b8ff` | Links, primary buttons and highlighted code. |
+| `--gramlot-action-hover` | `#113264` | `#c2e6ff` | Hovered actions. |
+| `--gramlot-selected` | `#c2e5ff` | `#004074` | Selection and hovered table rows. |
+| `--gramlot-success` | `#193b2d` | `#3dd68c` | Success text and status badges. |
+| `--gramlot-success-background` | `#e6f6eb` | `#132d21` | Success badge background. |
+| `--gramlot-warning` | `#4f3422` | `#ffca16` | Warning text and badges. |
+| `--gramlot-warning-background` | `#fff7c2` | `#302008` | Warning badge background. |
+| `--gramlot-error` | `#ce2c31` | `#ff9592` | Error text, alerts and invalid fields. |
+| `--gramlot-error-background` | `#feebec` | `#3b1219` | Error badge background. |
+| `--gramlot-focus-ring` | `#0d74ce` | `#70b8ff` | Keyboard-focus outline. |
+| `--gramlot-header-background` | `#202020` | `#3a3a3a` | Title background. |
+| `--gramlot-header-color` | `#fcfcfc` | `#eeeeee` | Title text. |
 
 The standard Base keyboard focus color follows `--gramlot-action` in both automatic and explicit dark mode.
 
@@ -1059,7 +1065,7 @@ should also describe the actual state in words.
 
 Block ID: **GC-096-045**.
 
-Every `IndexPage` supplies Navigation, a project header and Settings. The host loads the page's base theme followed by `/themes/gramlot-index/theme.css`. Settings binds **Theme**, **Density**, **Palette** and **Mode** to `.appearance`, `.density`, `.palette` and `.theme`. A new project starts with Base appearance, density 0, the default palette and System mode. On a phone the initial theme is Compact and density stays at 0 when the short side of the screen (`screen.width` or `screen.height`, in CSS pixels) is below 600. The window size has no effect, so a narrow desktop window stays on Base. A project may initialize these four fields before mounting the index. The top-level index restores a valid saved selection for its URL path and origin. A change also updates other open browser tabs on that pathname. To share it across different index URLs on the same origin, give their page classes the same `theme_group` (JS `themeGroup`). System mode follows the device through CSS. [IndexPage setup](095-writing-pages.md#gc-095-110)
+Every `IndexPage` supplies Navigation, a project header and Settings. The host loads the page's base theme followed by `/themes/gramlot-index/theme.css`. Settings binds **Theme**, **Density**, **Palette** and **Mode** to `.appearance`, `.density`, `.palette` and `.theme`. A new project starts with Base appearance, density 0, Radix Gray & Blue and System mode. On a phone the initial theme is Compact and density stays at 0 when the short side of the screen (`screen.width` or `screen.height`, in CSS pixels) is below 600. The window size has no effect, so a narrow desktop window stays on Base. A project may initialize these four fields before mounting the index. The top-level index restores a valid saved selection for its URL path and origin. A change also updates other open browser tabs on that pathname. To share it across different index URLs on the same origin, give their page classes the same `theme_group` (JS `themeGroup`). System mode follows the device through CSS. [IndexPage setup](095-writing-pages.md#gc-095-110)
 
 Each iframe loads its own page CSS. The Gramlot runtime applies the index choice in Source-owned same-origin iframe pages, including ordinary pages with no companion Logic. Open tabs keep their document, Data, text selection and focus. Newly loaded tabs receive the current choice. An embedded IndexPage adopts its parent's choice on opening. Changing one of its settings updates the parent and its other tabs. The top-level index remembers that change. For a file export the receiver checks the actual parent or owned child window and the file origin. External websites and sandboxed opaque previews keep their own presentation.
 
@@ -1221,10 +1227,15 @@ A missing or obsolete saved density resets to 0 and leaves the other choices int
 
 | Palette | Packaged stylesheet | Combination |
 | --- | --- | --- |
-| Theme default | Base | Neutral surfaces, blue accent |
+| Radix Gray & Blue | Base | Neutral surfaces, blue accent |
 | Blue & slate | `/themes/palettes/compact.css` | Cool gray surfaces, blue accent |
 | Sage & green | `/themes/palettes/mimi.css` | Green-tinted neutrals, green accent |
 | Warm gray & blue | `/themes/palettes/joanna.css` | Warm gray surfaces, blue accent |
+| Radix Sand & Orange | `/themes/palettes/sandOrange.css` | Trial with Sand surfaces and Orange selection |
+
+In the trial, `--gramlot-selected` uses accent step 5 and `--gramlot-ink`
+uses neutral step 12. Switch Mode to compare the same roles in light and dark.
+Grass, Amber and Tomato supply success, warning and error colors.
 
 The color-only stylesheets contain no typography, dimensions, spacing or
 radii. Each includes light/dark colors, focus, selected, readonly and semantic

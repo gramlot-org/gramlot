@@ -133,7 +133,8 @@ test('resource samples show the selected density without restyling the host', as
     const store = app.data.getItem('a.resources.store');
     assert.deepEqual(store.getNodes().slice(0,4).map(node => node.getAttr('caption')),
         ['Theme', 'Density', 'Palette', 'Mode']);
-    assert.equal(store.getNode('palettes.default',false).getAttr('caption'), 'Theme default');
+    assert.equal(store.getNode('palettes.default',false).getAttr('caption'), 'Radix Gray & Blue');
+    assert.equal(store.getNode('palettes.sandOrange',false).getAttr('caption'), 'Radix Sand & Orange');
     const root = window.document.documentElement;
     const before = root.getAttribute('style');
     const levels = store.getItem('densities').getNodes();

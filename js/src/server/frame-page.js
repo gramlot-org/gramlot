@@ -11,7 +11,7 @@ export const TEXTS = {
         rings:'none:None,thin:Thin,dashed:Dashed,standard:Standard,custom:Custom',
         width:'Width (px)', style:'Style', color:'Color', offset:'Offset (px)',
         styles:'solid:Solid,dashed:Dashed,dotted:Dotted,double:Double',
-        palettes:'default:Theme default,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue',
+        palettes:'default:Radix Gray & Blue,compact:Blue & slate,mimi:Sage & green,joanna:Warm gray & blue,sandOrange:Radix Sand & Orange',
         themes:'auto:System,light:Light,dark:Dark', tabs:'Tabs', search:'Search', clearSearch:'Clear search'},
     it: {navigation:'Navigazione', settings:'Impostazioni', tools:"Strumenti dell'applicazione",
         appearance:'Tema', density:'Densità', palette:'Palette', theme:'Modalità',
@@ -19,7 +19,7 @@ export const TEXTS = {
         rings:'none:Nessuno,thin:Sottile,dashed:Tratteggiato,standard:Standard,custom:Personalizzato',
         width:'Spessore (px)', style:'Stile', color:'Colore', offset:'Distanza (px)',
         styles:'solid:Continuo,dashed:Tratteggiato,dotted:Punteggiato,double:Doppio',
-        palettes:'default:Predefiniti del tema,compact:Blu e ardesia,mimi:Salvia e verde,joanna:Grigio caldo e blu',
+        palettes:'default:Radix Gray & Blue,compact:Blu e ardesia,mimi:Salvia e verde,joanna:Grigio caldo e blu,sandOrange:Radix Sand & Orange',
         themes:'auto:Sistema,light:Chiaro,dark:Scuro', tabs:'Schede', search:'Cerca', clearSearch:'Cancella ricerca'},
 };
 

@@ -1,0 +1,157 @@
+/*! @radix-ui/colors 3.0.0 · Sand, Orange, Grass, Amber, Tomato.
+MIT License
+
+Copyright (c) 2021 Radix
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+@layer gramlot.tokens {
+  :root {
+    color-scheme: light;
+    --gramlot-neutral-1: #fdfdfc;
+    --gramlot-neutral-2: #f9f9f8;
+    --gramlot-neutral-4: #e9e8e6;
+    --gramlot-neutral-6: #dad9d6;
+    --gramlot-neutral-9: #8d8d86;
+    --gramlot-neutral-11: #63635e;
+    --gramlot-neutral-12: #21201c;
+    --gramlot-accent-5: #ffd19a;
+    --gramlot-accent-11: #cc4e00;
+    --gramlot-accent-12: #582d1d;
+    --gramlot-success-3: #e9f6e9;
+    --gramlot-success-12: #203c25;
+    --gramlot-warning-3: #fff7c2;
+    --gramlot-warning-12: #4f3422;
+    --gramlot-danger-3: #feebe7;
+    --gramlot-danger-12: #5c271f;
+    --gramlot-background: var(--gramlot-neutral-1);
+    --gramlot-surface: var(--gramlot-neutral-2);
+    --gramlot-ink: var(--gramlot-neutral-12);
+    --gramlot-selected: var(--gramlot-accent-5);
+    --gramlot-border: var(--gramlot-neutral-6);
+    --gramlot-navigation: var(--gramlot-neutral-12);
+    --gramlot-success: var(--gramlot-success-12);
+    --gramlot-warning: var(--gramlot-warning-12);
+    --gramlot-error: var(--gramlot-danger-12);
+    --gramlot-surface-subtle: var(--gramlot-neutral-4);
+    --gramlot-header-background: var(--gramlot-neutral-12);
+    --gramlot-header-color: var(--gramlot-neutral-1);
+    --gramlot-navigation-text: var(--gramlot-neutral-1);
+    --gramlot-text-secondary: var(--gramlot-neutral-11);
+    --gramlot-border-control: var(--gramlot-neutral-9);
+    --gramlot-action-hover: var(--gramlot-accent-12);
+    --gramlot-success-background: var(--gramlot-success-3);
+    --gramlot-warning-background: var(--gramlot-warning-3);
+    --gramlot-error-background: var(--gramlot-danger-3);
+    --gramlot-field-background: var(--gramlot-neutral-2);
+    --gramlot-field-readonly-background: var(--gramlot-neutral-4);
+    --gramlot-label-color: var(--gramlot-neutral-11);
+    /* Orange 11 alone falls below 4.5:1 on Sand 2. */
+    --gramlot-action: color-mix(in srgb, var(--gramlot-accent-11) 80%, var(--gramlot-accent-12));
+    --gramlot-focus-ring: var(--gramlot-action);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --gramlot-neutral-1: #111110;
+      --gramlot-neutral-2: #191918;
+      --gramlot-neutral-4: #2a2a28;
+      --gramlot-neutral-6: #3b3a37;
+      --gramlot-neutral-9: #6f6d66;
+      --gramlot-neutral-11: #b5b3ad;
+      --gramlot-neutral-12: #eeeeec;
+      --gramlot-accent-5: #562800;
+      --gramlot-accent-11: #ffa057;
+      --gramlot-accent-12: #ffe0c2;
+      --gramlot-success-3: #1b2a1e;
+      --gramlot-success-12: #c2f0c2;
+      --gramlot-warning-3: #302008;
+      --gramlot-warning-12: #ffe7b3;
+      --gramlot-danger-3: #391714;
+      --gramlot-danger-12: #fbd3cb;
+      --gramlot-background: var(--gramlot-neutral-1);
+      --gramlot-surface: var(--gramlot-neutral-2);
+      --gramlot-ink: var(--gramlot-neutral-12);
+      --gramlot-selected: var(--gramlot-accent-5);
+      --gramlot-border: var(--gramlot-neutral-6);
+      --gramlot-navigation: var(--gramlot-neutral-1);
+      --gramlot-success: var(--gramlot-success-12);
+      --gramlot-warning: var(--gramlot-warning-12);
+      --gramlot-error: var(--gramlot-danger-12);
+      --gramlot-surface-subtle: var(--gramlot-neutral-4);
+      --gramlot-header-background: var(--gramlot-neutral-6);
+      --gramlot-header-color: var(--gramlot-neutral-12);
+      --gramlot-navigation-text: var(--gramlot-neutral-12);
+      --gramlot-text-secondary: var(--gramlot-neutral-11);
+      --gramlot-border-control: var(--gramlot-neutral-9);
+      --gramlot-action-hover: var(--gramlot-accent-12);
+      --gramlot-success-background: var(--gramlot-success-3);
+      --gramlot-warning-background: var(--gramlot-warning-3);
+      --gramlot-error-background: var(--gramlot-danger-3);
+      --gramlot-field-background: var(--gramlot-neutral-2);
+      --gramlot-field-readonly-background: var(--gramlot-neutral-4);
+      --gramlot-label-color: var(--gramlot-neutral-11);
+      --gramlot-action: var(--gramlot-accent-11);
+      --gramlot-focus-ring: var(--gramlot-action);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --gramlot-neutral-1: #111110;
+    --gramlot-neutral-2: #191918;
+    --gramlot-neutral-4: #2a2a28;
+    --gramlot-neutral-6: #3b3a37;
+    --gramlot-neutral-9: #6f6d66;
+    --gramlot-neutral-11: #b5b3ad;
+    --gramlot-neutral-12: #eeeeec;
+    --gramlot-accent-5: #562800;
+    --gramlot-accent-11: #ffa057;
+    --gramlot-accent-12: #ffe0c2;
+    --gramlot-success-3: #1b2a1e;
+    --gramlot-success-12: #c2f0c2;
+    --gramlot-warning-3: #302008;
+    --gramlot-warning-12: #ffe7b3;
+    --gramlot-danger-3: #391714;
+    --gramlot-danger-12: #fbd3cb;
+    --gramlot-background: var(--gramlot-neutral-1);
+    --gramlot-surface: var(--gramlot-neutral-2);
+    --gramlot-ink: var(--gramlot-neutral-12);
+    --gramlot-selected: var(--gramlot-accent-5);
+    --gramlot-border: var(--gramlot-neutral-6);
+    --gramlot-navigation: var(--gramlot-neutral-1);
+    --gramlot-success: var(--gramlot-success-12);
+    --gramlot-warning: var(--gramlot-warning-12);
+    --gramlot-error: var(--gramlot-danger-12);
+    --gramlot-surface-subtle: var(--gramlot-neutral-4);
+    --gramlot-header-background: var(--gramlot-neutral-6);
+    --gramlot-header-color: var(--gramlot-neutral-12);
+    --gramlot-navigation-text: var(--gramlot-neutral-12);
+    --gramlot-text-secondary: var(--gramlot-neutral-11);
+    --gramlot-border-control: var(--gramlot-neutral-9);
+    --gramlot-action-hover: var(--gramlot-accent-12);
+    --gramlot-success-background: var(--gramlot-success-3);
+    --gramlot-warning-background: var(--gramlot-warning-3);
+    --gramlot-error-background: var(--gramlot-danger-3);
+    --gramlot-field-background: var(--gramlot-neutral-2);
+    --gramlot-field-readonly-background: var(--gramlot-neutral-4);
+    --gramlot-label-color: var(--gramlot-neutral-11);
+    --gramlot-action: var(--gramlot-accent-11);
+    --gramlot-focus-ring: var(--gramlot-action);
+  }
+}

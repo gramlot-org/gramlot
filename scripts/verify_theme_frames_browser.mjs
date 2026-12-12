@@ -111,6 +111,18 @@ try {
                 await checkDensity(page,owned,2,'22px');
                 assert.deepEqual(await page.evaluate(() => ['appearance','palette','theme'].map(key =>
                     app.data.getItem('project.' + key))),['base','default','auto']);
+                await choose(page, 'palette', 'Radix Sand & Orange');
+                for (const [mode, ink, selection] of [['light','#21201c','#ffd19a'],['dark','#eeeeec','#562800']]) {
+                    await page.evaluate(mode => app.data.setItem('project.theme', mode), mode);
+                    await owned.waitForFunction(([ink, selection]) => {
+                        const style = getComputedStyle(document.documentElement);
+                        return style.getPropertyValue('--gramlot-ink').trim() === ink &&
+                            style.getPropertyValue('--gramlot-selected').trim() === selection;
+                    }, [ink, selection], {timeout:5000});
+                    await checkDensity(page, owned, 2, '22px');
+                }
+                await choose(page, 'palette', 'Radix Gray & Blue');
+                await page.evaluate(() => app.data.setItem('project.theme', 'auto'));
                 const width = page.locator('#frame-outline-width input');
                 assert.ok(await width.isHidden());
                 await choose(page, 'focusRing', 'Standard');
@@ -118,7 +130,7 @@ try {
                     await page.evaluate(value => app.data.setItem('project.theme', value), value);
                     await owned.waitForFunction(value => document.documentElement.getAttribute('data-theme') === value, value);
                     await checkRing(page, owned, engine, 'standard', ['2px', 'solid', '1px',
-                        value === 'dark' ? 'rgb(145, 173, 244)' : 'rgb(69, 107, 196)']);
+                        value === 'dark' ? 'rgb(112, 184, 255)' : 'rgb(13, 116, 206)']);
                 }
                 if (kind === 'http') {
                     const foreign = await childFrame(page, 'foreign');
@@ -129,9 +141,9 @@ try {
                         getComputedStyle(document.documentElement).getPropertyValue('--gramlot-field-height').trim()),'20px');
                     assert.equal(await foreign.evaluate(() => document.documentElement.classList.contains('gramlot-focus-ring')), false);
                     await choose(page, 'focusRing', 'Thin');
-                    await checkRing(page, owned, engine, 'thin', ['1px', 'solid', '1px', 'rgb(145, 173, 244)']);
+                    await checkRing(page, owned, engine, 'thin', ['1px', 'solid', '1px', 'rgb(112, 184, 255)']);
                     await choose(page, 'focusRing', 'Dashed');
-                    await checkRing(page, owned, engine, 'dashed', ['1px', 'dashed', '1px', 'rgb(145, 173, 244)']);
+                    await checkRing(page, owned, engine, 'dashed', ['1px', 'dashed', '1px', 'rgb(112, 184, 255)']);
                     await choose(page, 'focusRing', 'Custom');
                     await width.waitFor();
                     await width.fill('3');
