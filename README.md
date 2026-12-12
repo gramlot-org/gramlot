@@ -16,14 +16,14 @@
 [![Status: 0.3.41](https://img.shields.io/badge/status-0.3.41-blue)](https://github.com/gramlot-org/gramlot/releases/tag/v0.3.41)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue)](https://github.com/gramlot-org/gramlot/blob/main/LICENSE)
 
-**Describe application interfaces in Python; let a JavaScript runtime handle
-interaction in the browser.** Gramlot's model connects a declared interface
-(Source) to structured application state (Data Bags), using bindings, controllers
-and reusable components.
+**Describe an interface as Source and bind it to Data Bags.** Gramlot's JavaScript
+runtime renders the components and keeps them in step with application data.
 
-Gramlot is intended for Python developers building interactive forms, data tools
-and application interfaces. Server adapters connect it to a web server; the core is
-independent of server and database technology.
+You can host Python pages, serve JavaScript pages with Node.js or Bun, or export a
+JavaScript page for serverless use. In the development checkout you can also use a
+**host in any language**. It serves the bootstrap HTML and returns Gramlot XML
+Recipes for the initial page and remote fragments. See [hosting options](docs/public/090-classes-and-hosts.md#gc-090-005)
+and the [Rust example's HTTP exchange](js/tests/fixtures/logic/avvio-host/exchange.http).
 
 > **Release status.** The current release is **0.3.41**, distributed through
 > [PyPI](https://pypi.org/project/gramlot/) (`gramlot`), on

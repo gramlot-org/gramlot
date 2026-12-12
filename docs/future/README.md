@@ -1,5 +1,9 @@
 # Future work
 
+[GC-520 · Gramlot XML Recipe](520-gramlot-xml-recipe.md) plans a shared JS Source mount for XML from main or Rust and an XSD for selected collections.
+
+[GC-525 · Gramlot in Tauri](525-tauri-gramlot.md) gives the desktop handoff and WebView acceptance checks.
+
 [Grouplets and cards — GC-360](360-grouplets-implementation-plan.md): optional collection and six gallery lessons. Saved resources and shared-form composition remain future increments.
 
 ## Common menu system — 2026-10-22

@@ -5,6 +5,7 @@ import {SourcePicker} from './source-picker.js';
 import {appearanceStyles, paletteStyles} from './index-page-styles.js';
 import {toolIcons} from './visual-editor-icons.js';
 import {Bag} from '@genrojs/bag';
+import {readXmlRecipeDocument, writeXmlRecipe} from './builder/xml-recipe.js';
 import {chatRender, chatSend, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
 
 export function visualEditorScope(node) {
@@ -508,6 +509,10 @@ export class VisualEditorLogic {
             if (entry.label !== '__editor') node.rootBuilder.data.popNode(entry.label);
         }
         node.builder.wrapSource(design).div({node_label:'pageRoot', ...(dataRoot ? {datapath:dataRoot} : {})});
+        node.SET('.xmlRecipe', null);
+        node.SET('.xmlDataKeys', null);
+        node.SET('.xmlDataOpen', false);
+        node.SET('.xmlDataText', '');
         node.SET('.filename', 'page.grmlt');
         node.SET('.fileStatus', '');
         node.SET('.sourceSearch', '');
@@ -521,7 +526,41 @@ export class VisualEditorLogic {
             node.SET('.fileStatus', 'Source copied');
         } catch (error) { node.SET('.fileStatus', `Copy failed: ${error.message}`); }
     }
+    async openXmlRecipe(node, event) {
+        const input = event.target;
+        const [file] = input.files;
+        if (!file) return;
+        input.value = '';
+        const editor = visualEditorScope(node);
+        try {
+            if (!file.name.toLowerCase().endsWith('.grmt.xml')) throw new Error('Choose a .grmt.xml recipe');
+            if (file.size > 5 * 1024 * 1024) throw new Error('Source file exceeds 5 MiB');
+            const source = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(await file.arrayBuffer());
+            this.loadSource(editor, {source, filename:file.name});
+            editor.SET('.fileStatus', 'Source opened');
+            editor.SET('.uploadOpen', false);
+        } catch (error) {
+            editor.SET('.fileStatus', `Open failed: ${error.message}`);
+        }
+    }
+    downloadXmlRecipe(node) {
+        const editor = visualEditorScope(node);
+        const app = editor.rootBuilder.binding.gramlot;
+        const original = editor.GET('.xmlRecipe');
+        const design = editor.builder.source.getNode(sourceRoot(editor)).getValue(true);
+        const source = original ? design.getNode('pageRoot').staticValue : design;
+        const filename = editor.GET('.filename').replace(/(?:\.grmt\.xml|\.grmlt)$/i, '') + '.grmt.xml';
+        try {
+            const xml = writeXmlRecipe(source, original, app.src.renderer.destination.ownerDocument.defaultView,
+                original ? editor.GET('.xmlDataText') ?? '' : undefined);
+            app.utl.inout.saveText(xml, filename, 'application/xml');
+            editor.SET('.fileStatus', '');
+        } catch (error) {
+            editor.SET('.fileStatus', `Download failed: ${error.message}`);
+        }
+    }
     downloadPage(node) {
+        if (node.GET('.xmlRecipe')) return this.downloadXmlRecipe(node);
         node.rootBuilder.binding.gramlot.utl.inout.saveText(this.currentSource(node), node.GET('.filename'), 'application/json');
     }
 
@@ -553,18 +592,56 @@ export class VisualEditorLogic {
     markSaved(node) { visualEditorScope(node).SET('.modified', false); }
     loadSource(node, {source, filename}) {
         const editor = visualEditorScope(node);
-        if (typeof source !== 'string') throw new TypeError('source must be Source TYTX');
+        if (typeof source !== 'string') throw new TypeError('source must be document text');
         if (typeof filename !== 'string' || !filename.trim()) throw new TypeError('filename must be a non-empty string');
         const app = editor.rootBuilder.binding.gramlot;
         const target = editor.builder.source.getNode(sourceRoot(editor));
-        const candidate = app.src.prepareSource(source, target.builder);
+        const xml = filename.toLowerCase().endsWith('.grmt.xml');
+        let candidate, initialData, dataText = '';
+        const dataRoot = editor.GET('.dataRoot');
+        if (xml) {
+            // Author off-page so reopening the same nodeIds validates against the
+            // replaced subtree only, just as for the TYTX document.
+            const builder = app.src.createPageBuilder();
+            const {DOMParser} = app.src.renderer.destination.ownerDocument.defaultView;
+            const recipe = readXmlRecipeDocument(source, builder, DOMParser);
+            const contents = app.src.prepareSource(recipe.source, builder);
+            initialData = recipe.data;
+            dataText = recipe.dataText;
+            if (initialData && !dataRoot && initialData.getNode('__editor')) {
+                throw new Error('Initial Data overlaps the VisualEditor state at __editor');
+            }
+            // A live canvas consumes initializers. Never accept a file whose declarations
+            // would disappear from the next download.
+            const [consumed] = app.src.binding.installer.setterNodes(contents);
+            if (consumed) throw new Error(`The live canvas consumes <${consumed.nodeTag}>. Opening this recipe would lose that declaration.`);
+            builder.bagCall(builder.source, 'div', contents, {node_label:'pageRoot', ...(dataRoot ? {datapath:dataRoot} : {})});
+            candidate = builder.source.bindBuilder(target.builder);
+        } else {
+            candidate = app.src.prepareSource(source, target.builder);
+        }
         const roots = candidate.getNodes();
         if (roots.length !== 1 || roots[0].label !== 'pageRoot') throw new Error('Expected one pageRoot Source');
         validateCatalogueSource(editor.GET('.catalogueScope'), candidate);
         app.src.renderer.validateCandidate(candidate, {replacingNode:target});
         if (editor.GET('.assistantRun')) editor.SET('.assistantRun.blocked', true);
         editor.SET('.selection', null);
+        const previousKeys = editor.GET('.xmlDataKeys') ?? [];
+        const declared = initialData?.getNodes() ?? [];
+        const keys = new Set(declared.map(node => node.label));
+        if (keys.size || previousKeys.length) {
+            const destination = dataRoot ? editor.GET(dataRoot) : app.data;
+            if (!(destination instanceof Bag)) throw new Error('The editor Data root must be a Bag');
+            for (const key of previousKeys) {
+                if (!keys.has(key)) destination.popNode([key]);
+            }
+            if (initialData) app.src.installInitialData(initialData, destination);
+        }
         target.setValue(candidate, true, {_text:null}, true);
+        editor.SET('.xmlDataKeys', [...keys]);
+        editor.SET('.xmlDataOpen', false);
+        editor.SET('.xmlDataText', dataText);
+        editor.SET('.xmlRecipe', xml ? source : null);
         editor.SET('.filename', filename);
         editor.SET('.insertionOpen', false);
         editor.SET('.sourceSearch', '');
@@ -601,6 +678,10 @@ export class VisualEditorLogic {
         node.rootBuilder.binding.renderer.destination.ownerDocument.documentElement.setAttribute('data-theme', mode);
     }
     initializeEditor(node, {dataRoot}) {
+        const editor = visualEditorScope(node);
+        const main = node.builder.source.getItem('main');
+        const tree = editor.value.getNodeByAttr('id', editor.getAttr('visualEditorId') + '-source-tree');
+        tree.setAttr({storepath:'*S.' + main.relativePath(editor) + '.layout.center.design'});
         const scope = node.GET('.catalogueScope');
         validateCatalogue(scope);
         if (Array.isArray(scope)) for (const tag of scope) {
@@ -720,7 +801,7 @@ export class VisualEditorLogic {
         fields.getValue(true).clear();
         node.SET('.propertyError', '');
         node.SET('.properties', new Bag());
-        if (!path) { node.SET('.propertiesOpen', false); return; }
+        if (!path || (path === 'pageRoot' && node.GET('.xmlRecipe'))) { node.SET('.propertiesOpen', false); return; }
         const current = node.builder.source.getNode(`${sourceRoot(node)}.${path}`);
         if (!current) { node.SET('.propertiesOpen', false); return; }
         const parent = current.parentNode;

@@ -98,7 +98,7 @@ export class Gramlot {
         }
         if (this.state === 'disposed') throw new Error('Gramlot was disposed during main');
         try {
-            return this.src.mountMainSource(wire.value, wire.data);
+            return this.src.mountMainSource(wire.value, wire.data, wire.sourceFormat);
         } catch (error) {
             if (this.state !== 'disposed') this.state = 'failed';
             throw error;

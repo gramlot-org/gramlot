@@ -36,6 +36,8 @@ export class VisualEditorLogic {
     codePreview(node:SourceBagNode, ...args:unknown[]):unknown;
     newPage(node:SourceBagNode, ...args:unknown[]):unknown;
     copySource(node:SourceBagNode, ...args:unknown[]):unknown;
+    openXmlRecipe(node:SourceBagNode, event:Event):Promise<void>;
+    downloadXmlRecipe(node:SourceBagNode):void;
     downloadPage(node:SourceBagNode, ...args:unknown[]):unknown;
     openUpload(node:SourceBagNode, ...args:unknown[]):unknown;
     sourceUploaded(node:SourceBagNode, ...args:unknown[]):unknown;

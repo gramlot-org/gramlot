@@ -132,6 +132,11 @@ class VisualEditor:
         data = navigation.contentPane(node_label="data", region="bottom", title="Data", detachable=True, height="108px", splitter=True, minSize=80, display="flex", flex_direction="column",
                                       min_height=0, overflow="hidden")
         self.search(data, "dataSearch", "Search Data")
+        data.button("Initial Data (XML)", hidden="^.xmlRecipe:=!{}", action="this.SET('.xmlDataOpen', true)")
+        initial_data = pane.dialog(title="Initial Data (XML)", open="^.xmlDataOpen", width="420px", height="270px", resizable=True)
+        initial_data.frame.center.textBoxArea(lbl="Initial Data XML", value="^.xmlDataText", live=True, width="100%", height="100%")
+        initial_data.frame.bottom.button("Done", action="this.SET('.xmlDataOpen', false)")
+        pane.dataController(script="this.SET('.modified', true)", draft="^.xmlDataText", _userChanges=True)
         data.tree(storepath=f"*D.{self.data_root}" if self.data_root else "*D", excludeRoot="__editor" if not self.data_root else None, searchText="^.dataSearch", id=f"{editor_id}-data-tree", flex=1, min_height=0)
         center = layout_root.center
         center.setAttr(dict(overflow="auto", class_="visual-editor-workspace"))
@@ -151,6 +156,7 @@ class VisualEditor:
         properties.p('^.propertyError', role='alert', class_='visual-editor-hint', margin='3px')
         uploader = pane.dialog(class_="visual-editor-popup", title="Open Source", open="^.uploadOpen", width="480px", height="300px",
                                movable=True, resizable=True)
+        uploader.frame.center.html_label('Open XML recipe').input(type='file', accept='.grmt.xml', connect_onchange='openXmlRecipe')
         uploader.frame.center.uploader(operation=upload_operation, storepath=".uploadQueue",
                                        accept=".grmlt", multiple=False, autoUpload=True,
                                        onComplete="sourceUploaded", id=f"{editor_id}-uploader")

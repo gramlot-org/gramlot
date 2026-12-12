@@ -1,0 +1,65 @@
+GET / HTTP/1.1
+
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Avvio</title>
+</head>
+<body>
+  <div id="gramlot-root"></div>
+  <script type="module">
+    import {PageBootstrap} from "/gramlot.js";
+    const config = {
+      pageId: "avvio", rootId: "gramlot-root",
+      rpcUrl: "/gramlot/rpc", closeUrl: "/gramlot/close"
+    };
+    await new PageBootstrap({config, resources: {"css":[],"js":[{"group":null,"url":"/avvio-logic.js"}]}}).run();
+  </script>
+</body>
+</html>
+
+POST /gramlot/rpc HTTP/1.1
+Content-Type: application/json
+
+{
+  "id": "927d8b8eab9f1296008cd684b161537b",
+  "pageId": "avvio",
+  "contentType": "source",
+  "name": "main",
+  "params": {}
+}
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "contentType": "source",
+  "id": "927d8b8eab9f1296008cd684b161537b",
+  "sourceFormat": "xml",
+  "value": "<gramlot>\n  <resources>\n    <js url=\"/avvio-logic.js\"/>\n  </resources>\n  <data>\n    <base>ok</base>\n  </data>\n  <main>\n    <div id=\"pronto\">^pronto</div>\n    <dataFormula result_path=\"pronto\" func=\"prepara\" base=\"=base\" _init=\"true::B\"/>\n  </main>\n</gramlot>"
+}
+
+POST /gramlot/rpc HTTP/1.1
+Content-Type: application/json
+
+{
+  "id": "d886af1c3e49a8dcff9d9c7158aad9bf",
+  "pageId": "avvio",
+  "contentType": "source",
+  "name": "details",
+  "params": {}
+}
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "contentType": "source",
+  "id": "d886af1c3e49a8dcff9d9c7158aad9bf",
+  "sourceFormat": "xml",
+  "value": "<gramlot>\n  <main>\n    <span id=\"details\">^pronto</span>\n  </main>\n</gramlot>"
+}

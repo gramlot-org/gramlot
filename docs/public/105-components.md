@@ -1916,11 +1916,26 @@ and stale edits are rejected. `_meta` is hidden; non-scalar values remain read-o
 Attributes use normal Source serialization, including its null semantics, and
 unedited attributes and child nodes are preserved.
 
-New resets the edited Source/Data. Download and Copy Source export only pageRoot
+New resets the edited Source/Data. For native documents, Download and Copy Source export only pageRoot
 as TYTX (`.grmlt`), not collections, Logic or editor state. Open uses SourceImport
 and the shared uploader (5 MiB maximum); malformed Source leaves the design intact.
 Only open trusted Source: its page behavior may execute. Clipboard errors are
 reported; there is no alternate clipboard path.
+
+In the development checkout, **Open → Open XML recipe** opens a local UTF-8
+`.grmt.xml`. **Download** writes the opened format. **Export XML recipe** also
+exports native Source to a new recipe. For an opened recipe, the ordered children
+of `main` form the editable canvas. The XML download omits the editor wrapper
+and preserves the surrounding document, including its resource declarations.
+Under **Data → Initial Data (XML)**, edit the optional `<data>` section and choose
+**Done**. Download includes that draft and the edited Source. Reopening applies the
+declared values before `main` runs. The live Data tree can also contain calculated
+values and changes made by preview controls. They stay in the preview. For
+`avvio.grmt.xml`, change `<base>ok</base>` to `<base>ciao</base>`; reopening the
+download displays `ciao: init`. An invalid Data draft reports a download error.
+The host bootstrap supplies any referenced Logic. Copy Source retains its TYTX
+contract. XML files containing a `dataSetter` or grid `struct` are currently
+rejected before replacement because the live canvas consumes those declarations.
 
 The named branch Clipboard is distinct from Copy Source. Open it from the left
 rail, or drop a Source branch directly onto its Clipboard icon even while the

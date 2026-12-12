@@ -116,7 +116,7 @@ const prefixed = (prefix, url) => url.startsWith('/') && !url.startsWith('//') ?
 export class GramlotServer {
     get markdownUrl() { return this.runtimeUrl.replace(/[^/]+$/, 'gramlot-markdown.js'); }
 
-    constructor({runtimeUrl = '/assets/gramlot.js', rpcUrl = '/gramlot/rpc', closeUrl = '/gramlot/close',
+    constructor({runtimeUrl = '/assets/gramlot.js', rpcUrl = '/gramlot/rpc', closeUrl = '/gramlot/close', uploadUrl = null,
                  rootId = 'gramlot-root', pageTtl = 1800, maxPages = 1000, collections = [], uploadsEnabled = false,
                  cssTheme = 'gramlot-base', librarySource = 'cdn'} = {}) {
         if (!['cdn', 'local'].includes(librarySource)) {
@@ -130,7 +130,7 @@ export class GramlotServer {
             !Number.isSafeInteger(maxPages) || maxPages < 1) {
             throw new TypeError('Page TTL must be finite and positive; capacity must be a positive safe integer');
         }
-        Object.assign(this, {runtimeUrl, rpcUrl, closeUrl, rootId, pageTtl, maxPages, cssTheme, librarySource});
+        Object.assign(this, {runtimeUrl, rpcUrl, closeUrl, uploadUrl, rootId, pageTtl, maxPages, cssTheme, librarySource});
         this.libraries = libraries;
         this.pages = new Map();
         this.uploads = uploadsEnabled ? new UploadRegistry() : null;
@@ -356,7 +356,7 @@ export class GramlotServer {
 
     /** Register the page (registerPage) and return its bootstrap. prefix is the mount prefix chosen
      * by the adapter, added once to the root-relative bootstrap URLs. */
-    async openPage(path, {owner = null, prefix = ''} = {}) {
+    async openPage(path, {owner = null, prefix = '', websocketUrl = null} = {}) {
         if (typeof prefix !== 'string') throw new TypeError('Mount prefix must be a string');
         const {pageId, title, resources, nameSyntax, locale, timeZone, devices} = await this.registerPage(path, {owner});
         try {
@@ -364,7 +364,9 @@ export class GramlotServer {
             // The CSS links and the JS modules reach the page through PageBootstrap (§4.12, D9).
             const bootstrap = scriptJson({
                 config: {pageId, rpcUrl: prefixed(prefix, this.rpcUrl), closeUrl: prefixed(prefix, this.closeUrl),
+                    ...(websocketUrl === null ? {} : {websocketUrl: prefixed(prefix, websocketUrl)}),
                     rootId: this.rootId, capabilities: this.capabilities, nameSyntax,
+                    ...(this.uploadUrl === null ? {} : {uploadUrl: prefixed(prefix, this.uploadUrl)}),
                     ...(devices === undefined ? {} : {devices}),
                     ...(locale === undefined ? {} : {locale}), ...(timeZone === undefined ? {} : {timeZone})},
                 resources: {...(resources.collections ? {collections: resources.collections.map(record => ({...record,url:prefixed(prefix,record.url)}))} : {}),

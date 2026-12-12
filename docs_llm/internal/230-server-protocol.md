@@ -119,6 +119,8 @@ Block ID: **GC-230-015**.
 | `source` | a fragment: `main` or another | `main`; `@source` / `Page.registerSource` | the **fragment document**: TYTX JSON of the `GramlotBuilderBag` the method populated (`gramlot_server.py:235-241`, `gramlot-server.js:200-204`) | root for `main`; below a node of the client Source otherwise |
 | `data` | a value or a computation | `@endpoint` / `Page.registerEndpoint` (`base.py:34-37`, `page.js:73-75`) | TYTX JSON of one value: scalar, Bag or null; never code (`gramlot_server.py:232-234`, `gramlot-server.js:199`) | in Data, at the path the caller names |
 
+An XML-producing host may return `sourceFormat: "xml"` on a successful Source response, with a string in `value`. The outer RPC envelope, request ID, optional initial-main Data Bag and error outcomes follow the existing protocol. Main and named remote methods use the same document shape: `<gramlot><main>…</main></gramlot>`. The direct main section contains the ordered declarations for the requested mount. Omitting the discriminator selects the existing typed Source path. See [remote content](../public/099-remote-content.md#gc-099-110).
+
 - A fragment method populates the given root and returns nothing
   (`gramlot_server.py:236-240`, `gramlot-server.js:202-203`); an endpoint returns
   its value.

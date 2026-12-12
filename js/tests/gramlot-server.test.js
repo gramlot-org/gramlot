@@ -479,6 +479,12 @@ test('configured URLs, root id and capabilities reach the bootstrap', async () =
     assert.ok(html.includes(`"config":{"pageId":"${pageId}","rpcUrl":"/app/r","closeUrl":"/app/c","rootId":"here","capabilities":[],`
         + `"nameSyntax":${JSON.stringify(NAME_SYNTAX)}}`));
     assert.ok(html.includes('<div id="here">'));
+    const uploads = memoryServer(EmptyPage, {uploadUrl: '/gramlot/upload'});
+    const opened = await uploads.openPage('/', {prefix: '/app', websocketUrl: '/gramlot/store'});
+    assert.ok(opened.html.includes('"websocketUrl":"/app/gramlot/store"'));
+    assert.ok(!html.includes('"websocketUrl":'));
+    assert.ok(opened.html.includes('"uploadUrl":"/app/gramlot/upload"'));
+    assert.ok(!html.includes('"uploadUrl":'));
     assert.deepEqual(new GramlotServer().capabilities, []);
     assert.equal(new GramlotServer().rpcUrl, '/gramlot/rpc');
 });

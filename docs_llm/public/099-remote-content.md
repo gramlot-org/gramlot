@@ -102,3 +102,25 @@ parameters or the next configured trigger can retry the load. Intentional
 cancellation and results arriving after the owner closes do not show alerts.
 Explicit programmatic requests retain their Promise rejection contract; their
 caller remains responsible for handling errors.
+
+<a id="gc-099-110"></a>
+
+## 110 · XML responses from a host
+
+A host can generate XML for the initial page or for a named remote method. Return the ordinary successful Source envelope with the matching request ID, `contentType: "source"`, `sourceFormat: "xml"` and the XML string in `value`. A remote method returning a customer's name could supply this document:
+
+```xml
+<gramlot>
+  <main>
+    <span>^.name</span>
+  </main>
+</gramlot>
+```
+
+On startup the children of the document's direct `main` form the page Source. For a remote call they replace the requesting node's children and inherit its Data context. Use the selected collections' Builder names and parameters. Ordered and repeated elements, labels, pointers and registered TYTX scalar suffixes pass through the Builder. Plain `34` is text and `34::L` is an integer. An empty `main` supplies an empty branch. Text before the first child becomes the parent’s scalar prefix; a text value after a child is invalid. A malformed recipe rejects the remote request before the target is changed. The bootstrap owns document-level resources. The runtime reads the one unqualified `main` section in the unqualified `gramlot` document element.
+
+On startup, an optional direct `<data>` section provides the initial Data Bag.
+For example, `<data><base>ok</base></data>` makes `base` available to a formula
+during `_init`. Nested elements use Bag XML conventions. Leaf text and attributes
+accept TYTX scalar suffixes. If the envelope also supplies initial Data, its
+top-level entries take precedence. A named remote fragment installs only Source.

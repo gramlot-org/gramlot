@@ -1,9 +1,10 @@
 # Gramlot developer manual
 
-Gramlot is a framework for building web interfaces from declarations. You write a
-page in Python or JavaScript; Gramlot builds its interface and connects it to the
-page's data. The browser runtime keeps the visible interface in step with that data
-and sends user edits back through the declared bindings.
+Gramlot is a framework for building web interfaces from declarations. You can write a
+page in Python or JavaScript. In the development checkout, a host written in
+another language can also describe the interface with a Gramlot XML Recipe.
+The browser runtime keeps the interface in step with page data and sends user
+edits back through the declared bindings.
 
 Gramlot is a library and runtime, independent of web servers and databases. A
 server adapter connects it to a hosting environment. Your application supplies its
@@ -61,6 +62,11 @@ For Python pages, [gramlot-py-server](https://gramlot-py-server.readthedocs.io/e
 provides Uvicorn, Django, Flask, FastAPI and Kajenn adapters. For JavaScript pages,
 [gramlot-js-server](https://gramlot-js-server.readthedocs.io/en/latest/) provides
 Node.js/Bun hosting and a serverless exporter. A static export does not run Python endpoints.
+
+For an existing Rust service or a host in another language, serve the bootstrap
+HTML and return XML for Source requests. The [hosting options](090-classes-and-hosts.md#gc-090-005)
+describe the Rust example and the [server protocol](101-server-protocol.md#gc-101-015)
+defines the response.
 
 ## Widget and collection reference
 

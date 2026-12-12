@@ -8,7 +8,7 @@
 
 ## 1. Purpose
 
-- **1.1** Declarative application interfaces: Python authoring, JavaScript browser runtime.
+- **1.1** The JavaScript browser runtime renders Source from Python or JavaScript Pages. The development checkout also accepts XML Recipes from a [host in any language](public/090-classes-and-hosts.md#gc-090-005).
 - **1.2** Core independent of server and database; adapters connect external services.
 
 ## 2. Source and Data
@@ -74,7 +74,8 @@ configure and try Gramlot:
   `fastapi` and `kajenn` (Kajenn, formerly Genro ASGI, on PyPI as `kajenn`);
 - `gramlot-js-server` serves JavaScript pages: `@gramlot/gramlot-js-server`
   (Node.js and Bun), `@gramlot/gramlot-serverless` (browser/Worker standalone,
-  without a server) and `@gramlot/create` (new projects).
+  without a server) and `@gramlot/create` (new projects);
+- `gramlot-rust-server` is the development Rust HTTP adapter. Its first gallery lesson uses XML Recipes for both the initial page and the remote record details.
 
 The general example pages and their gallery are in `gramlot-examples`; bounded
 interactive documentation examples stay with their guides. Each environment

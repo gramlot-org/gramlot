@@ -130,6 +130,9 @@ adapter repository documents its installation, configuration and deployment.
 - **Python pages:** the core plus the adapter of your framework in `gramlot-py-server`.
 - **JavaScript pages with a server:** the core plus `@gramlot/gramlot-js-server`.
 - **JavaScript pages without a server:** the core plus `@gramlot/gramlot-serverless`.
+- **Host in any language (development checkout).** Serve the bootstrap and generate
+  [XML Recipes](099-remote-content.md#gc-099-110) for the initial page and remote
+  fragments. Rust is the tested example.
 - **Trying it first:** the gallery of `gramlot-examples`, served by the gallery
   command of each environment, shows every example in Python and JavaScript, with
   its source; see [Try Gramlot](025-try.md).

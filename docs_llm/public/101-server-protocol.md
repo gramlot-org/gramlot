@@ -69,7 +69,10 @@ and an identity/load failure prevents normal page startup. See the
 Block ID: **GC-101-015**.
 
 `source`: a fragment (`main`; `@source`/`registerSource`), value = TYTX JSON of the populated
-`GramlotBuilderBag`, mounted in the root (`main`) or below a Source node. `data`: a value
+`GramlotBuilderBag` by default. In the development checkout a host in any language can
+return the matching `id`, `contentType: "source"`, `sourceFormat: "xml"` and the full
+[XML Recipe](099-remote-content.md#gc-099-110) string in `value`. Both forms mount
+in the root (`main`) or below the requesting Source node. `data`: a value
 (`@endpoint`/`registerEndpoint`), one TYTX value (scalar, Bag, null; never code), written in Data. Fragment
 methods populate the root and return nothing; endpoints return the value. Inline code runs only inside a
 fragment; a `GramlotBuilderBag` inside `data` activates nothing. `main` reserved; declared names

@@ -1,7 +1,8 @@
 # Gramlot developer manual
 
-Gramlot is a declarative web-interface library: Python or JavaScript authors a
-Page, and the browser runtime renders it and maintains Data bindings. Core is
+Gramlot renders declarative interfaces and maintains Data bindings in the browser.
+Source can come from a Python or JavaScript Page or, in the development checkout,
+from a host in any language that returns a Gramlot XML Recipe. Core is
 server- and database-independent; an adapter supplies hosting. Applications own
 domain rules, authorization and durable storage.
 
@@ -22,6 +23,11 @@ server contracts. [Classes and hosts](090-classes-and-hosts.md) and the
 pages through Uvicorn, Django, Flask, FastAPI and Kajenn.
 [JavaScript server](https://gramlot-js-server.readthedocs.io/en/latest/) provides
 Node/Bun hosting and a serverless exporter. Static exports do not execute Python.
+
+For an existing Rust service or a host in another language, serve the bootstrap
+HTML and return XML for Source requests. The [hosting options](090-classes-and-hosts.md#gc-090-005)
+describe the Rust example and the [server protocol](101-server-protocol.md#gc-101-015)
+defines the response.
 
 ## Widget and collection reference
 

@@ -115,6 +115,7 @@ and database technology; an integration may depend on core, never the reverse.
 | --- | --- |
 | `gramlot-py-server` | Python pages: one PyPI package, `gramlot-py-server`, with five adapters as extras: `uvicorn` (Uvicorn or any ASGI server), `django`, `flask`, `fastapi` and `kajenn` (Kajenn, the new product name for Genro ASGI) |
 | `gramlot-js-server` | JavaScript pages: `@gramlot/gramlot-js-server` (Node.js and Bun), `@gramlot/gramlot-serverless` (JavaScript in a browser Worker without a server, standalone; amendments 11.50 and 11.52) and `@gramlot/create` (new projects) |
+| `gramlot-rust-server` | Rust HTTP adapter in development. The first gallery lesson serves `source/main` and the remote `source/details` as XML Recipes. |
 
 `gramlot-examples` holds the general example pages, their READMEs and the gallery;
 bounded interactive documentation examples stay with their guides (owner, 2026-11-10). Each
@@ -5704,3 +5705,25 @@ each page subscribes again and replaces its local projection with the server’s
 currently authorized snapshot. Offline edits and in-flight calls are not
 replayed. A shared family continues to use the primary page’s physical socket.
 This extends the earlier bounded PageStore PoC for hosts that opt in.
+
+### Gramlot XML Recipe ingestion — 2026-11-26
+
+Owner: “ok procediamo col lettore XML in Gramlot JS, così avvio funziona direttamente con la risposta di Rust. Usiamo lo stesso lettore per main e per le source remote.” This extends the TYTX Source input of section 13 for these two RPC paths. An envelope with `sourceFormat="xml"` supplies a Gramlot XML Recipe as its value. Both consumers read the ordered children of the document's direct main section through the active Builder and mount a typed GramlotBuilderBag through the existing lifecycle. Document resources belong to bootstrap. [GC-520](future/520-gramlot-xml-recipe.md).
+
+### VisualEditor XML Recipe files — 2026-11-26
+
+Owner: “teniamo anche il formato .grmlt. Per il .grmt.xml modifichiamo solo main e conserviamo il resto del documento.” This extends the VisualEditor file contract of 2026-11-01. XML recipes use the shared reader, with an editor-only pageRoot for the ordered children of main. The acceptance case edits avvio and reopens its exported recipe to display `ciao: init`.
+
+**2026-11-26 amendment.** Owner: “il VisualEditor deve salvare main e le modifiche esplicite a data, lasciando intatto il resto”. This supersedes main-only editing above. A direct optional data section initializes the page before main. The editor saves its explicit initial Data draft, independently of live preview state. Avvio declares base in data. Ordinary initializer consumption still applies.
+
+### Dedicated Rust integration — 2026-11-26
+
+Owner: “sì, facciamo gramlot-rust-server come repo dedicato. partiamo dal laboratorio Tauri e proviamo 01-remote.rs nella gallery con main e la source remota details”. This extends the integration list of §7 and amendment 11.57. The Rust repository owns the HTTP adapter, using the Tauri lab as its starting point. The Rust gallery lesson lives beside its Python and JavaScript sources in gramlot-examples. The browser uses the shared XML Recipe reader for both Source responses.
+
+### XML Recipe compound attributes and Rust Data production — 2026-11-27
+
+Owner: “Sì, usa ::JS per oggetti e liste”. A Source attribute may carry a TYTX JSON object or array with an explicit `::JS` suffix. The JS reader and VisualEditor exporter share this representation. This extends the XML Recipe scalar attribute contract of 2026-11-26. Owner: “Realizziamo il supporto Rust riutilizzabile”. The Rust integration owns reusable Data Bag production and TYTX encoding for its examples and endpoints.
+
+### Rust gallery uploads — 2026-11-27
+
+The owner confirmed “Implementiamo gli upload Rust” for the three common gallery lessons that receive files. The Rust adapter implements the existing Gramlot HTTP upload protocol, including cancellation and per-page ownership. The two lessons that would require XML entry points for the CodeMirror and VisualEditor composers are deferred at the owner's request, “Lasciamo queste due lezioni in sospeso”.

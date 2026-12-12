@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Avvio</title>
+</head>
+<body>
+  <div id="gramlot-root"></div>
+  <script type="module">
+    import {PageBootstrap} from "/gramlot.js";
+    const config = {
+      pageId: "avvio", rootId: "gramlot-root",
+      rpcUrl: "/gramlot/rpc", closeUrl: "/gramlot/close"
+    };
+    await new PageBootstrap({config, resources: __GRAMLOT_RESOURCES__}).run();
+  </script>
+</body>
+</html>

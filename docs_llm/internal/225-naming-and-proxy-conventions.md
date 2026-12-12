@@ -3422,3 +3422,11 @@ are public API and wait for owner confirmation.
 that bundle the core sources (gramlot-serverless). Type `BuildPlugin`. Public API awaiting
 owner confirmation.
 
+
+Gramlot XML Recipe document vocabulary (owner, 2026-11-26). The document element is `gramlot`. Its direct `main` section names the existing page authoring entry point. The children of that section form the Source roots in order. Future document sections have separate names to be decided when their contracts are designed. [GC-520](../future/520-gramlot-xml-recipe.md#gc-520-025).
+
+The explicit RPC field `sourceFormat` uses camelCase like `contentType`. The GC-520 wire value is `xml`. The internal Builder module `xml-recipe.js` exports the operation `readXmlRecipe` following the existing verb/object convention. The same document vocabulary applies to main and remote Source responses. Owner confirmation is recorded in the constitution on 2026-11-26.
+
+VisualEditor recipe files (2026-11-26). The owner confirmed `.grmt.xml` alongside `.grmlt`. The Builder operation `writeXmlRecipe` pairs with `readXmlRecipe`. VisualEditorLogic file actions `openXmlRecipe` and `downloadXmlRecipe` follow `openUpload` and `downloadPage`. The editor Data field `.xmlRecipe` holds the original document while editing its main section.
+
+XML initial Data (2026-11-26). The optional `data` section is a sibling of `main`. `readXmlRecipeDocument` returns Source and initial Data. The VisualEditor fields `.xmlDataText`, `.xmlDataOpen` and `.xmlDataKeys` hold the explicit draft, dialog state and installed labels.

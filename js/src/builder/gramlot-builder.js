@@ -4,6 +4,8 @@
  *
  * @module
  */
+import {codeMirrorWithOptions} from '../components/editor-options.js';
+import {VisualEditor} from '../server/visual-editor.js';
 import buttons from '../components/buttons.js';
 import {ComponentCollection} from '../components/registry.js';
 import {Bag} from '@genrojs/bag';
@@ -102,12 +104,20 @@ function excludedAttribute(attrs) {
 /** Gramlot vocabulary and inert authoring on the shared builder grammar. */
 export class GramlotBuilder extends HtmlBuilder {
     static _name = 'gramlot';
-    static containers = ['frameGrid'];
+    static containers = ['frameGrid', 'codeMirrorWithOptions', 'VisualEditor'];
     static _sourceClass = GramlotBuilderBag;
     // Composed on the inherited HtmlBuilder grammar; its data-elements replace Builder's.
     static { this.defineGrammar(BINDING); }
     static { this.defineGrammar(WEBCOMPONENT); }
     static { this.defineGrammar(buttons.toDocument()); }
+
+    codeMirrorWithOptions(parent, options) {
+        codeMirrorWithOptions(parent, options);
+    }
+
+    VisualEditor(parent, options) {
+        new VisualEditor(parent, options);
+    }
 
     /** Compose real Source nodes; frame/grid/menu retain their existing runtime owners. */
     frameGrid(parent, {storepath, rowMode, structpath, searchOn = false, searchHelp = false, chart = false,

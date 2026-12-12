@@ -68,6 +68,7 @@ export interface GramlotServerOptions {
     rpcUrl?: string;
     /** URL of the page close endpoint. */
     closeUrl?: string;
+    uploadUrl?: string | null;
     /** Id of the root element of the page. */
     rootId?: string;
     /** Seconds a page lives after its last use: opening it and each call that names it for its owner renew it. */
@@ -122,6 +123,7 @@ export class GramlotServer {
     rpcUrl: string;
     /** URL of the page close endpoint. */
     closeUrl: string;
+    uploadUrl: string | null;
     /** Id of the root element of the page. */
     rootId: string;
     /** Seconds a page lives after its last use: opening it and each call that names it for its owner renew it. */
@@ -172,7 +174,7 @@ export class GramlotServer {
     /** Register a page independently of its HTTP or Worker transport; `<path>/index.html` registers `<path>/`. */
     registerPage(path: string, options?: {owner?: unknown}): Promise<RegisteredPage>;
     /** Register the page and return its bootstrap; `prefix` is the mount prefix added to root-relative URLs. */
-    openPage(path: string, options?: {owner?: unknown; prefix?: string}): Promise<OpenedPage>;
+    openPage(path: string, options?: {owner?: unknown; prefix?: string; websocketUrl?: string}): Promise<OpenedPage>;
     /** The text of a request body: UTF-8, a leading byte order mark removed; other bytes throw `InvalidRequest`. */
     decodeBody(data: ArrayBuffer | ArrayBufferView): string;
     /** Answer the request envelope `text` (TYTX) with the response envelope (TYTX); throws only `InvalidRequest`. `identity` is the trusted identity of this call, supplied to the fresh Page and `evaluateAuth`. */

@@ -35,16 +35,18 @@ export class SourceHandler extends Handler {
         nameSyntax: NameSyntax});
     /** The builder of a page: the prepared grammar of the standard collections in one step when `collections`
      * start with them in its order, then the other collections one by one (GC-325 §165). */
+    createPageBuilder(): GramlotBuilder;
     static pageBuilder(collections: unknown[], nameSyntax: NameSyntax | undefined): GramlotBuilder;
     /** Start from an embedded typed Source, with the same observed insertion as `main`. */
     startSource(wire: SourceBag | string): Gramlot;
     /** Validate and insert `main` in the Source. */
-    mountMainSource(wire: SourceBag | string, initialData?: Bag | null): Gramlot;
+    mountMainSource(wire: SourceBag | string, initialData?: Bag | null, sourceFormat?: 'xml'): Gramlot;
+    installInitialData(data: Bag, destination?: Bag): void;
     /**
-     * A Source from a SourceBag or a TYTX wire; only Gramlot Source Bags are accepted, before any
+     * A typed Source from a SourceBag, a TYTX wire or an explicitly tagged XML recipe, before any
      * effect. The received Source activates its inline code.
      */
-    prepareSource(wire: SourceBag | string, builder?: GramlotBuilder): SourceBag;
+    prepareSource(wire: SourceBag | string, builder?: GramlotBuilder, sourceFormat?: 'xml'): SourceBag;
     /**
      * Replace the children of one Source node with a remote Source, only after the incoming Source
      * validates. Resolves with true when mounted, false otherwise: the target left the Source, the page

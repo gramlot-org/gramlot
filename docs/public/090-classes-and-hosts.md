@@ -16,16 +16,28 @@ experimental runtime and do not establish features in this core.
 Before choosing a server, separate the application from its execution environment.
 A page declares Source in `main(root)`; the browser runtime renders that Source and
 runs bindings and controllers against Data. Installing the core gives you these
-libraries and the neutral server contracts. To open pages over HTTP, install the
-integration for your host as well.
+libraries and the neutral server contracts. For Python or JavaScript hosting, use the
+integration listed below. A custom host implements the browser protocol directly.
 
 | Your application | Core library | Execution package | Where page methods run |
 | --- | --- | --- | --- |
 | Python pages in a Python web application | `gramlot` | `gramlot-py-server`, with the extra for Uvicorn/ASGI, Django, Flask, FastAPI or Kajenn | Python server |
 | JavaScript pages served by Node.js or Bun | `@gramlot/gramlot` | `@gramlot/gramlot-js-server` | Node.js or Bun server |
 | JavaScript pages distributed as static files | `@gramlot/gramlot` | `@gramlot/gramlot-serverless` | Browser Web Worker |
+| Host in any language (development checkout) | Gramlot JavaScript browser runtime | Your implementation of the server protocol | Your host, for example Rust |
 
-The browser interface uses the JavaScript runtime in all three cases. A Python
+In the **custom host** option, the host serves the bootstrap HTML, the runtime and
+any resources the page uses. When the browser requests `main` or a named Source
+fragment, the host generates the XML from application code. Gramlot JS reads
+both responses into the same kind of SourceBag used by Python and JavaScript
+pages. Data endpoints used by the page return their usual TYTX values.
+See the [Source response contract](101-server-protocol.md#gc-101-015).
+
+The Rust example in `js/tests/fixtures/logic/avvio-host` demonstrates this path
+in Chromium. Its bootstrap loads `avvio-logic.js`, the initial page displays
+`ok: init`, and the remote `details` fragment follows subsequent Data changes.
+
+All four options use the JavaScript browser runtime. A Python
 server does not run JavaScript page modules, and serverless export takes JavaScript
 pages. The serverless package belongs to the `gramlot-js-server` repository; it
 bundles a local Worker host rather than requiring a running Node.js HTTP server

@@ -19,6 +19,12 @@ Core installation provides libraries and neutral contracts; HTTP needs an integr
 | Python pages | `gramlot` | `gramlot-py-server` with Uvicorn/ASGI, Django, Flask, FastAPI or Kajenn extra | Python server |
 | Hosted JS pages | `@gramlot/gramlot` | `@gramlot/gramlot-js-server` | Node.js/Bun |
 | Static JS pages | `@gramlot/gramlot` | `@gramlot/gramlot-serverless` (in gramlot-js-server) | Browser Worker |
+| Host in any language (development checkout) | Gramlot JavaScript browser runtime | Your implementation of the server protocol | Your host, for example Rust |
+
+The custom host serves bootstrap HTML and assets. For `main` and named Source
+fragments, it generates XML in the [Source response envelope](101-server-protocol.md#gc-101-015).
+Gramlot JS builds the SourceBag. Data endpoints return TYTX values. The Rust
+`avvio-host` example covers startup and a reactive remote fragment in Chromium.
 
 Python hosting does not run JS pages; serverless takes JS pages. Database/host services
 remain application/host responsibilities. Python start (Python 3.11+ in a virtual environment): install

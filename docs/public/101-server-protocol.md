@@ -121,8 +121,14 @@ Block ID: **GC-101-015**.
 
 | `contentType` | The browser asks for | The page declares | The value | Mounted |
 |---|---|---|---|---|
-| `source` | a fragment: `main` or another | `main`; `@source` / `Page.registerSource` | the fragment document: the TYTX JSON text of the `GramlotBuilderBag` the method populated | in the root for `main`; below a Source node otherwise |
+| `source` | a fragment: `main` or another | `main`; `@source` / `Page.registerSource` | the fragment as TYTX JSON, or as a Gramlot XML Recipe when the response declares `sourceFormat: "xml"` | in the root for `main`; below a Source node otherwise |
 | `data` | a value | `@endpoint` / `Page.registerEndpoint` | one value as TYTX JSON: a scalar, a Bag or null; never code | in Data, at the path the caller names |
+
+A custom host can generate XML using its own language and libraries. In the
+development checkout, return the matching request ID, `contentType: "source"`,
+`sourceFormat: "xml"` and the complete XML string in `value`. Use this envelope
+for both `main` and named Source fragments. The browser reads the ordered children
+of `<gramlot><main>…</main></gramlot>`. See [XML responses from a host](099-remote-content.md#gc-099-110).
 
 - A fragment method populates the root it receives and returns nothing. An endpoint
   returns its value.

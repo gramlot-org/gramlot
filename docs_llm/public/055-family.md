@@ -62,7 +62,7 @@ Shared [server protocol](101-server-protocol.md); classes, mount prefix, compani
 
 ## 015 · Choosing a path
 
-Python pages: core + the adapter of your framework in gramlot-py-server. JavaScript with a server: core + @gramlot/gramlot-js-server. JavaScript without a server: core + @gramlot/gramlot-serverless. To try first: the gallery of gramlot-examples, served by each environment ([Try Gramlot](025-try.md)).
+Python pages: core + the adapter of your framework in gramlot-py-server. JavaScript with a server: core + @gramlot/gramlot-js-server. JavaScript without a server: core + @gramlot/gramlot-serverless. In the development checkout, a host in any language can serve bootstrap HTML and return [XML Recipes](099-remote-content.md#gc-099-110) for Source. Rust is the tested example. To try first: the gallery of gramlot-examples, served by each environment ([Try Gramlot](025-try.md)).
 
 The [examples manual](https://gramlot-examples.readthedocs.io/en/latest/)
 presents the shared lessons by topic, with Python and JavaScript source.

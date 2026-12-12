@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {Logic as AvvioLogic} from './fixtures/logic/avvio-logic.js';
 import {JSDOM} from 'jsdom';
 import {Gramlot, GramlotBuilder, Bag} from '../src/index.js';
 import inputs from '../src/components/inputs.js';
@@ -253,7 +255,8 @@ test('activity rail controls the drawer and reopen catalogue and selected-node p
     const top = f.source.getNode('main.visual.layout.top');
     assert.equal(top.getAttr('region'), 'top');
     const buttons = frame.querySelector('[slot="top"]').querySelectorAll('gramlot-button');
-    assert.equal(buttons.length, 7);
+    assert.equal(buttons.length, 8);
+    assert.ok(frame.querySelector('[aria-label="Export XML recipe"]'));
     const rail = f.window.document.querySelector('.visual-editor-rail');
     const command = name => rail.querySelector(`gramlot-button[aria-label="${name}"]`).shadowRoot.querySelector('button');
     command('Source / Data').click();
@@ -285,7 +288,7 @@ test('tool starts with one empty selected root and its properties open', async t
     assert.equal(f.app.data.getItem('visualEditor.propertiesOpen'), true);
     assert.equal(f.app.data.getItem('visualEditor.catalogueOpen'), false);
     assert.equal(f.window.document.querySelectorAll('#visual-editor-frame gramlot-button img').length, 0);
-    for (const button of f.window.document.querySelectorAll('#visual-editor-frame [slot="top"] gramlot-button')) {
+    for (const button of f.window.document.querySelectorAll('#visual-editor-frame [slot="top"] .visual-editor-tool')) {
         assert.match(button.querySelector('.visual-tool-icon').style.maskImage, /data:image\/svg\+xml,/);
     }
 });
@@ -1284,4 +1287,131 @@ test('Styles and More attributes share edits and add free names with the compact
     await tick();
     assert.equal(Object.hasOwn(root.getAttr(), 'border_radius'), false);
     assert.equal(styleGrid().querySelector('[aria-label="border_radius attribute value"]'), null);
+});
+
+async function openRecipe(f, text, name = 'avvio.grmt.xml') {
+    const picker = f.window.document.querySelector('input[accept=".grmt.xml"]');
+    Object.defineProperty(picker, 'files', {configurable:true, value:[new File([text], name)]});
+    picker.dispatchEvent(new f.window.Event('change', {bubbles:true}));
+    await tick();
+    assert.equal(f.node.GET('.fileStatus'), 'Source opened');
+}
+
+test('XML picker and XML toolbar export preserve the document and reopen an edited binding', async t => {
+    const f = fixture(t,'pageData',false);
+    const prefix = '\uFEFF<?xml version="1.0"?>\r\n<gramlot><main>';
+    const suffix = '</main><!--keep--></gramlot>\r\n';
+    await openRecipe(f, prefix + '<span node_label="title">^.name</span>' + suffix, 'form.grmt.xml');
+    const title = f.source.getNode(rootPath + '.title');
+    title.setAttr({color:'^.aa.bb?xyz'});
+    let file;
+    f.app.utl.inout.saveText = (text, name, mime) => {file = {text, name, mime};};
+    f.window.document.querySelector('[aria-label="Export XML recipe"]').shadowRoot.querySelector('button').click();
+    assert.equal(file.name, 'form.grmt.xml');
+    assert.equal(file.mime, 'application/xml');
+    assert.ok(file.text.startsWith(prefix) && file.text.endsWith(suffix));
+    await openRecipe(f, file.text, file.name);
+    assert.equal(f.source.getNode(rootPath + '.title').getAttr('color'), '^.aa.bb?xyz');
+});
+
+test('Open, edit, download and reopen avvio.grmt.xml with its original document and Logic',
+    async t => {
+    const f = fixture(t, '', false);
+    f.app.src.logicRegistry.register(AvvioLogic, {group:null, resource:'avvio-logic.js'});
+    const xml = readFileSync(new URL('./fixtures/logic/avvio.grmt.xml', import.meta.url), 'utf8');
+    await openRecipe(f, xml);
+    assert.equal(f.window.document.querySelector('#pronto').textContent, 'ok: init');
+    const dialogButton = Array.from(f.window.document.querySelectorAll('gramlot-button'))
+        .find(button => button.textContent.trim() === 'Initial Data (XML)' || button.getAttribute('caption') === 'Initial Data (XML)');
+    dialogButton.shadowRoot.querySelector('button').click();
+    const field = Array.from(f.window.document.querySelectorAll('gramlot-text-box-area'))
+        .find(widget => widget.control.value.includes('<base>ok</base>')).control;
+    assert.equal(f.node.GET('.xmlDataOpen'), true);
+    f.app.data.setItem('runtimeOnly', 'not part of the file');
+    field.value = field.value.replace('<base>ok</base>', '<base>ciao</base>');
+    field.dispatchEvent(new f.window.Event('input', {bubbles:true}));
+    await tick();
+    assert.equal(f.node.GET('.modified'), true);
+    let file;
+    f.app.utl.inout.saveText = (text, name, mime) => { file = {text, name, mime}; };
+    f.call('downloadPage');
+    assert.equal(file.name, 'avvio.grmt.xml');
+    assert.equal(file.mime, 'application/xml');
+    assert.equal(file.text, xml.replace('<base>ok</base>', '<base>ciao</base>'));
+    await openRecipe(f, file.text);
+    assert.equal(f.window.document.querySelector('#pronto').textContent, 'ciao: init');
+    const recipe = new f.window.DOMParser().parseFromString(file.text, 'application/xml');
+    assert.deepEqual(Array.from(recipe.querySelector('main').children, n => n.tagName), ['div','dataFormula']);
+    // Reopen the exported file in a regular page, without the editor canvas.
+    const {window} = new JSDOM('<main id="gramlot-root"></main>');
+    const page = new Gramlot({document:window.document, transport:false});
+    t.after(() => {page.dispose(); window.close();});
+    page.src.logicRegistry.register(AvvioLogic, {group:null, resource:'avvio-logic.js'});
+    page.src.mountMainSource(file.text, null, 'xml');
+    assert.equal(window.document.querySelector('#pronto').textContent, 'ciao: init');
+});
+
+test('XML replacement is atomic, keeps nodeIds and typed bindings, and respects the editor catalogue', t => {
+    const f = fixture(t,'pageData',false,false,['div','span']);
+    const xml = "<?xml version='1.0'?>\n<!--<main/>--><gramlot><resources><main/></resources><main xmlns='urn:foreign'>keep me</main><main note='>'><div nodeId='same' node_label='outer' color='^.aa.bb?xyz'><span x='34::L'>More &amp; less</span></div></main><?keep a?></gramlot>";
+    const load = source => f.call('loadSource', {source, filename:'nested.grmt.xml'});
+    load(xml);
+    let text;
+    f.app.utl.inout.saveText = value => {text = value;};
+    f.call('downloadXmlRecipe');
+    assert.ok(text.startsWith(xml.slice(0, xml.indexOf("<div nodeId"))));
+    assert.ok(text.endsWith('</main><?keep a?></gramlot>'));
+    load(text);
+    const branch = f.source.getNode(rootPath + '.outer');
+    assert.equal(branch.getAttr('color'), '^.aa.bb?xyz');
+    assert.equal(branch.staticValue.getNodes()[0].getAttr('x'), 34);
+    const initializer = '<dataSetter destination_path="base" value="changed"/>';
+    for (const invalid of ['<bad/>', xml.replace('<span ', '<button ').replace('</span>', '</button>'),
+        xml.replace('<span ', initializer + '<span ')]) {
+        assert.throws(() => load(invalid));
+        assert.equal(f.source.getNode(rootPath + '.outer'), branch);
+        assert.equal(f.node.GET('.xmlRecipe'), text);
+    }
+    f.call('newPage');
+    assert.equal(f.node.GET('.xmlRecipe'), null);
+    f.call('downloadXmlRecipe');
+    assert.match(text, /node_label="pageRoot"/);
+});
+
+test('the editor exports and reopens typed object and list attributes from XML', t => {
+    const f = fixture(t, 'pageData', false, false, ['div', 'dataController']);
+    const open = source => f.call('loadSource', {source, filename:'row.grmt.xml'});
+    open(`<gramlot><main><div node_label="container"><dataController node_label="row" script="return" defaults='{"quantity":1}::JS' fields='["price","quantity"]::JS'/></div></main></gramlot>`);
+    const row = () => f.source.getNode(rootPath + '.container.row');
+    row().setAttr({defaults:{quantity:2, active:false}, fields:['price', 'name::L']});
+    let exported;
+    f.app.utl.inout.saveText = text => { exported = text; };
+    f.call('downloadXmlRecipe');
+    open(exported);
+    assert.deepEqual(row().getAttr('defaults'), {quantity:2, active:false});
+    assert.deepEqual(row().getAttr('fields'), ['price', 'name::L']);
+});
+
+test('reopening scoped XML applies explicit additions and deletions while preserving other page Data', t => {
+    const f = fixture(t, 'pageData', false);
+    const load = source => f.call('loadSource', {source, filename:'form.grmt.xml'});
+    load('<gramlot><data><name>Ada</name><old>1::L</old></data><main><div node_label="name">^.name</div></main></gramlot>');
+    f.app.data.setItem('pageData.extra', 'runtime');
+    f.app.data.setItem('pageData.name', 'runtime edit');
+    f.node.SET('.xmlDataText', '<data><name>Grace</name></data>');
+    f.source.getNode(rootPath + '.name').setAttr({title:'Customer'});
+    let saved;
+    f.app.utl.inout.saveText = text => {saved = text;};
+    f.call('downloadXmlRecipe');
+    assert.match(saved, /title="Customer"/);
+    assert.doesNotMatch(saved, /runtime|<old>/);
+    load(saved);
+    assert.equal(f.app.data.getItem('pageData.name'), 'Grace');
+    assert.equal(f.app.data.getNode('pageData.old'), null);
+    assert.equal(f.app.data.getItem('pageData.extra'), 'runtime');
+    const before = saved;
+    f.node.SET('.xmlDataText', '<data><unclosed></data>');
+    f.call('downloadXmlRecipe');
+    assert.equal(saved, before);
+    assert.match(f.node.GET('.fileStatus'), /Download failed/);
 });

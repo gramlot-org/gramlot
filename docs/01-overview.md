@@ -8,8 +8,10 @@
 
 ## 1. Purpose
 
-Gramlot is a framework for declarative application interfaces. Python describes
-applications; a JavaScript runtime gives their declarations behavior in the browser.
+Gramlot is a framework for declarative application interfaces. Python and JavaScript Pages describe
+interfaces that run in the browser. In the development checkout, a host in another
+language can supply the same Source by generating a Gramlot XML Recipe.
+See [hosting options](public/090-classes-and-hosts.md#gc-090-005).
 Applications use a shared model for interface structure, data and interactions.
 The core is independent of server and database technology; adapters connect it
 to hosting environments and data services.
@@ -136,7 +138,8 @@ configure and try Gramlot:
   `fastapi` and `kajenn` (Kajenn, formerly Genro ASGI, on PyPI as `kajenn`);
 - `gramlot-js-server` serves JavaScript pages: `@gramlot/gramlot-js-server`
   (Node.js and Bun), `@gramlot/gramlot-serverless` (browser/Worker standalone,
-  without a server) and `@gramlot/create` (new projects).
+  without a server) and `@gramlot/create` (new projects);
+- `gramlot-rust-server` is the development Rust HTTP adapter. Its first gallery lesson uses XML Recipes for both the initial page and the remote record details.
 
 The general example pages and their gallery are in `gramlot-examples`; bounded
 interactive documentation examples stay with their guides. Each environment

@@ -1,6 +1,5 @@
 import {validateCatalogue} from '../visual-editor-catalogue.js';
 import {Bag} from '@genrojs/bag';
-import {sourceTarget} from '@genrojs/builders';
 import {toolIcons} from '../visual-editor-icons.js';
 
 export class VisualEditor {
@@ -39,6 +38,7 @@ export class VisualEditor {
         const files = toolbar.menuline({group:true, gap:'4px', hidden:!fileCommands});
         for (const [caption,action,icon] of [['New','newPage','new'],['Open','openUpload','open'],['Download','downloadPage','download'],['Copy Source','copySource','copy']])
             this.toolButton(files,caption,action,toolIcons[icon],{id:`${editorId}-${icon}`});
+        files.button('XML', {action:'downloadXmlRecipe', aria_label:'Export XML recipe', title:'Export XML recipe', class:'button--quiet'});
         toolbar.menuline({group:true}).span({class:'visual-toolbar-divider', aria_hidden:'true'});
         const edit = toolbar.menuline({group:true, gap:'2px'});
         this.toolButton(edit,'Cut branch','cutBranch',toolIcons.cut,{title:'Cut branch (F8)'});
@@ -59,7 +59,7 @@ export class VisualEditor {
         const source = sourceStack.contentPane({node_label:'source', region:'center', title:'Source', detachable:true,
             display:'flex', flex_direction:'column', min_height:0, overflow:'hidden'});
         this.search(source, 'sourceSearch', 'Search Source');
-        source.tree({storepath:`*S.${sourceTarget(pane).fullpath.split('.').slice(1).join('.')}.layout.center.design`, hideValues:true, getLabel:'sourceLabel', searchText:'^.sourceSearch', selectedPath:'^.selection',
+        source.tree({storepath:'*S', hideValues:true, getLabel:'sourceLabel', searchText:'^.sourceSearch', selectedPath:'^.selection',
             draggable:true, dragTags:`${editorId}Source`, effectAllowed:'all', onDrag:'prepareSource', dropTarget:true,
             dropTypes:'app/widget,app/source,app/clipboard', dropTags:`widget,${editorId}Source,${editorId}Clipboard`, dropEffect:'^.sourceDropEffect', onDrop:'dropNode',
             id:`${editorId}-source-tree`, class:'visual-source-tree', flex:1, min_height:0});
@@ -74,6 +74,11 @@ export class VisualEditor {
         shelf.p('^.error', {role:'alert', class:'visual-editor-hint'});
         const data = navigation.contentPane({node_label:'data', region:'bottom', title:'Data', detachable:true, height:'108px', splitter:true, minSize:80, display:'flex', flex_direction:'column', min_height:0, overflow:'hidden'});
         this.search(data, 'dataSearch', 'Search Data');
+        data.button('Initial Data (XML)', {hidden:'^.xmlRecipe:=!{}', action:"this.SET('.xmlDataOpen', true)"});
+        const initialData = pane.dialog({title:'Initial Data (XML)', open:'^.xmlDataOpen', width:'420px', height:'270px', resizable:true});
+        initialData.frame.center.textBoxArea({lbl:'Initial Data XML', value:'^.xmlDataText', live:true, width:'100%', height:'100%'});
+        initialData.frame.bottom.button('Done', {action:"this.SET('.xmlDataOpen', false)"});
+        pane.dataController({script:"this.SET('.modified', true)", draft:'^.xmlDataText', _userChanges:true});
         data.tree({storepath:this.dataRoot ? `*D.${this.dataRoot}` : '*D', excludeRoot:this.dataRoot ? null : '__editor', searchText:'^.dataSearch', id:`${editorId}-data-tree`, flex:1, min_height:0});
         const center = layoutRoot.center;
         center.setAttr({overflow:'auto', class:'visual-editor-workspace'});
@@ -89,6 +94,7 @@ export class VisualEditor {
         properties.div({nodeId:`${editorId}EditorFields`, class:'visual-editor-fields', display:'flex', flex_direction:'column', flex:1, min_height:0}).span('');
         properties.p('^.propertyError', {role:'alert', class:'visual-editor-hint', margin:'3px'});
         const uploader = pane.dialog({class:'visual-editor-popup', title:'Open Source', open:'^.uploadOpen', width:'480px', height:'300px', movable:true, resizable:true});
+        uploader.frame.center.html_label('Open XML recipe').input({type:'file', accept:'.grmt.xml', connect_onchange:'openXmlRecipe'});
         uploader.frame.center.uploader({operation:uploadOperation, storepath:'.uploadQueue', accept:'.grmlt',
             multiple:false, autoUpload:true, onComplete:'sourceUploaded', id:`${editorId}-uploader`});
         const naming = pane.dialog({class:'visual-editor-popup', title:'Save branch to clipboard', open:'^.clipboardOpen', width:'380px', height:'210px'});
