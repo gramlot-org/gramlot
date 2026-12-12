@@ -439,7 +439,7 @@ The generated directory contains:
 ```text
 src/acme_ui/widgets/
     __init__.py          exports mygramlot
-    grammar.json         effective Builder declarations
+    grammar.jsonl        effective Builder declarations, one per line
     commands.json        command metadata
     assets/
         index.js         entry wrapper exporting the buildId
@@ -451,11 +451,11 @@ src/acme_ui/widgets/
 Ensure the package is importable: use `PYTHONPATH=src` for a local trial, or include
 it in your ordinary Python package configuration. The generator does not write a
 complete application `pyproject.toml` or promise that an arbitrary packaging backend
-will include every asset. When distributing a wheel, include the generated JSON,
+will include every asset. When distributing a wheel, include the generated JSON, JSONL,
 JS, CSS and resource files and verify the installed package.
 
 Treat generated files as outputs. Edit the JS/CSS/assets and rebuild; do not patch
-`grammar.json` or its wrapper by hand. `check` reports stale output without
+`grammar.jsonl` or its wrapper by hand. `check` reports stale output without
 updating it. Exit codes are 0 for success/current, 1 for stale check output and 2
 for an error or recovery condition. An interrupted replacement may require a
 recovery invocation and then a separate build. Preserve the journal/backups when
