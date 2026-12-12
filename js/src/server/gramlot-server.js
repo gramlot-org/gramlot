@@ -7,10 +7,11 @@ import {declaredCollections} from '../../dist/declared-collections.js';
  *
  * @module
  */
-import {BagSerializationError, decodeResolver, signResolvers} from '@genrojs/bag';
+import {BagSerializationError, decodeResolver} from '@genrojs/bag';
 import {SignatureError, getUuid} from '@genrojs/toolbox';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {GramlotBuilder} from '../builder/gramlot-builder.js';
+import {isBlockValue, writeAnswer} from '../documents.js';
 import {NAME_SYNTAX} from '../builder/name-syntax.js';
 import {gramlotDev} from './assets.js';
 import {ENDPOINT_METHOD, Page, SOURCE_METHOD, UPLOAD_METHOD, resolveDeclared} from './page.js';
@@ -389,7 +390,7 @@ export class GramlotServer {
                 OUTCOME_CODES.get(error.constructor) ?? 'application_error', name:error.name, message:error.message};
             if (gramlotDev() === 'DEBUG') response.error.details = error.stack;
         }
-        return [toTytx(response), dispatch];
+        return [writeAnswer(response, []), dispatch];
     }
 
     /** The capabilities announced in the bootstrap; none in the base server. */
@@ -612,35 +613,36 @@ export class GramlotServer {
         }
     }
 
-    /** Answer the request envelope `text` (TYTX) with the response envelope (TYTX).
-     * Throws only InvalidRequest; every other failure is an outcome in the response,
-     * a value that TYTX cannot serialise included. `identity` is the identity of this call (for
-     * example the avatar of a login), supplied by the host to the fresh Page and evaluateAuth; the server keeps nothing of it between calls. */
+    /** Answer the request envelope `text` (TYTX) with the RPC answer, a JSONL document (GC-230 §020): the
+     * envelope line, then the Bag blocks of the value. Throws only InvalidRequest; every other failure is an
+     * outcome in the answer, a value that TYTX cannot serialise included. `identity` is the identity of this
+     * call (for example the avatar of a login), supplied by the host to the fresh Page and evaluateAuth; the
+     * server keeps nothing of it between calls. */
     async call(text, {owner = null, identity = null} = {}) {
         const request = parseRequest(text);
         const response = {id: request.id, contentType: request.contentType};
         try {
-            response.value = (await this.#run(request, owner, identity, response)) ?? null;
-            return this.#encodeResponse(response, request.pageId);
+            const value = (await this.#run(request, owner, identity, response)) ?? null;
+            const blocks = isBlockValue(value) ? [value] : [];
+            if (!blocks.length) response.value = value;
+            return this.#encodeResponse(response, blocks, request.pageId);
         } catch (error) {
             delete response.value;
-            delete response.data;
             delete response.icons;
             delete response.metaformats;
             response.error = {code: OUTCOME_CODES.get(error?.constructor) ?? 'application_error',
                 name: error?.name ?? 'Error', message: error?.message ?? String(error)};
             if (gramlotDev() === 'DEBUG') response.error.details = error?.stack;
         }
-        return toTytx(response);
+        return writeAnswer(response, []);
     }
 
-    /** The response envelope as TYTX, every resolver in its value signed with the secret of the page
+    /** The RPC answer of `response` and `blocks`, every resolver in it signed with the secret of the page
      * (GC-230 §015). A page closed during the call has no secret: its resolvers stay unsigned, and the
      * `resolver` request refuses them. */
-    #encodeResponse(response, pageId) {
+    #encodeResponse(response, blocks, pageId) {
         const record = this.pages.get(pageId);
-        if (!record) return toTytx(response);
-        return signResolvers(record.secret, () => toTytx(response));
+        return writeAnswer(response, blocks, record ? record.secret : null);
     }
 
     /** Run the server resolver of a `resolver` request and return its value: `params` carries the `payload`
@@ -728,7 +730,7 @@ export class GramlotServer {
         if (Object.keys(icons).length) response.icons = icons;
         const metaformats = page._metaformats.definitions();
         if (Object.keys(metaformats).length) response.metaformats = metaformats;
-        return builder.toTytx();
+        return builder.wireSource();
     }
 
     #uploadOperation(page, operation, owner, identity) {

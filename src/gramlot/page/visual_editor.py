@@ -3,7 +3,7 @@ import re
 from gramlot.server import UploadTarget
 from genro_bag import Bag
 from genro_builders.builder import SourceBag
-from genro_tytx import from_tytx
+from gramlot.documents import read_grmlt
 from .frame_page import density_slider
 from .search_field import _search_field
 from .visual_editor_catalogue import validate_catalogue, validate_catalogue_source
@@ -16,7 +16,7 @@ TOOL_ICONS = {
 
 
 class SourceImport(UploadTarget):
-    """Bounded document import; the editor validates Source before mounting it."""
+    """Bounded ``.grmlt`` import; the editor validates Source before mounting it."""
     def __init__(self, *, catalogue=None):
         validate_catalogue(catalogue)
         self.catalogue = catalogue
@@ -29,7 +29,7 @@ class SourceImport(UploadTarget):
 
     def finish(self):
         wire = self._data.decode("utf-8")
-        source = from_tytx(wire)
+        source = read_grmlt(wire)["source"]
         if not isinstance(source, SourceBag) or len(source.nodes) != 1 or source.nodes[0].label != "pageRoot":
             raise ValueError("Expected one pageRoot Source")
         validate_catalogue_source(self.catalogue, source)

@@ -3,6 +3,7 @@ import unittest
 from genro_tytx import from_tytx, to_tytx
 from gramlot import Page, PageStore, endpoint
 from gramlot.server import GramlotServer
+from rpc_answer import decode_answer
 
 
 class DatabaseAccessTests(unittest.IsolatedAsyncioTestCase):
@@ -40,7 +41,7 @@ class DatabaseAccessTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(store.async_db('store'), ['async', 'store'])
         for method, params, expected in [('read', {}, 'default'), ('read', {'name':'named'}, 'named'),
                                          ('read_async', {}, ['async','named'])]:
-            result = from_tytx(await server.call(to_tytx(dict(id='r', pageId=page_id,
+            result = decode_answer(await server.call(to_tytx(dict(id='r', pageId=page_id,
                 contentType='data', name=method, params=params)), owner='owner'))
             self.assertEqual(result['value'], expected)
         with self.assertRaises(LookupError):

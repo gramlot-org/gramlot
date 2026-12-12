@@ -16,15 +16,17 @@ from genro_tytx import from_tytx, to_tytx
 from gramlot import Page, endpoint, source
 from gramlot.page.base import endpoint_methods, source_methods
 from gramlot.server import NAME_SYNTAX, GramlotFileServer, GramlotServer, InvalidRequest
+from gramlot.documents import read_answer
+from rpc_answer import decode_answer
 
 PAGES = Path(__file__).parent / "fixtures/pages"
 
 
 def call(server, page_id, content_type, name, params=None, owner=None, identity=None):
-    """The decoded response envelope of one ``call``."""
+    """The decoded RPC answer of one ``call`` (``decode_answer``)."""
     text = to_tytx({"id": "r1", "pageId": page_id, "contentType": content_type, "name": name,
                     "params": params or {}})
-    return from_tytx(asyncio.run(server.call(text, owner=owner, identity=identity)))
+    return decode_answer(asyncio.run(server.call(text, owner=owner, identity=identity)))
 
 
 def open_page(server, owner=None):
@@ -150,14 +152,15 @@ class CallTests(unittest.TestCase):
         page_id = open_page(server)
         text = asyncio.run(server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": "source",
                                                 "name": "main", "params": {}})))
-        envelope = json.loads(text)
-        self.assertEqual(list(envelope), ["id", "contentType", "value"])
-        self.assertEqual((envelope["id"], envelope["contentType"]), ("r1", "source"))
-        # The value is the fragment text of 0.2.12, carried as a string in the envelope.
-        main = from_tytx(envelope["value"])
+        lines = text.splitlines()
+        # The envelope line declares one block: the Source, a GramlotBuilderBag block (GC-230 §020).
+        self.assertEqual(json.loads(lines[0]), {"__envelope": {"id": "r1", "contentType": "source", "__blocks": 1}})
+        self.assertEqual(json.loads(lines[1]), {"__cls": "GramlotBuilderBag"})
+        self.assertEqual(json.loads(lines[-1]), {"__totalrows": len(lines) - 3})
+        envelope, (main,) = read_answer(text)
+        self.assertEqual(envelope, {"id": "r1", "contentType": "source"})
         self.assertIsInstance(main, SourceBag)
         self.assertEqual(main.nodes[0].attr["_text"], "homer")
-        self.assertEqual(from_tytx(text)["value"].nodes[0].attr["_text"], "homer")
         for params, expected in (({}, "check"), ({"text": "other"}, "other")):
             self.assertEqual(call(server, page_id, "source", "check_fragment", params)["value"].nodes[0].value, expected)
 
@@ -359,16 +362,17 @@ TOKEN = re.compile(r"::RSLV:([A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+)")
 
 
 def raw_call(server, page_id, content_type, name, params=None, owner=None):
-    """The response envelope of one ``call`` as text: signed resolvers are opaque to a Python reader."""
+    """The RPC answer of one ``call`` as text: signed resolvers are opaque to a Python reader."""
     text = to_tytx({"id": "r1", "pageId": page_id, "contentType": content_type, "name": name,
                     "params": params or {}})
     return asyncio.run(server.call(text, owner=owner))
 
 
 def value_rows(text):
-    """The rows of the Bag value of a response envelope, read as JSON."""
-    envelope = json.loads(text.removesuffix("::JS"))
-    return json.loads(envelope["value"].removesuffix("::X").removesuffix("::JS"))["rows"]
+    """The rows of the one Bag block of an RPC answer, read as JSON."""
+    lines = text.splitlines()
+    assert json.loads(lines[0])["__envelope"]["__blocks"] == 1
+    return [json.loads(line) for line in lines[2:-1]]
 
 
 class ResolverTests(unittest.TestCase):

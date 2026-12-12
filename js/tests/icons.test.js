@@ -9,6 +9,7 @@ import {IconRegistry} from '../src/icons.js';
 import {stylingDefaults, stylingStyles} from '../src/styling.js';
 import {Page, GramlotServer} from '../src/server/index.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
+import {decodeAnswer} from './helpers/rpc-answer.js';
 
 test('names, assets, duplicate errors and page isolation', () => {
     const first = new IconRegistry(), second = new IconRegistry();
@@ -69,7 +70,7 @@ test('Page addIcon accompanies main and remote Source responses', async () => {
     const server = new Server();
     const {pageId} = await server.openPage('/');
     for (const [name,expected] of [['main',{brand:'/brand.svg'}],['detail',{detail:'/detail.svg'}]]) {
-        const response = fromTytx(await server.call(toTytx({id:name,pageId,contentType:'source',name,params:{}})));
+        const response = decodeAnswer(await server.call(toTytx({id:name,pageId,contentType:'source',name,params:{}})));
         assert.equal(response.error,undefined);
         assert.deepEqual(response.icons,expected);
     }
@@ -211,7 +212,7 @@ test('site saves are permission checked, independent and visible to a newly open
     }
     const server = new Server(pages, {siteIconDirectory:directory});
     const {pageId} = await server.openPage('/',{owner:'first'});
-    const rpc = async (name,params,identity) => fromTytx(await server.call(
+    const rpc = async (name,params,identity) => decodeAnswer(await server.call(
         toTytx({id:'test',pageId,name,params,contentType:'data'}),{owner:'first',identity}));
     const selection = {sets:[],names:['bus'],assets:{}};
     const preset = structuredClone(iconPresetContract.defaults);

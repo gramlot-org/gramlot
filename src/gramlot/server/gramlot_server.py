@@ -16,12 +16,13 @@ import time
 import traceback
 import weakref
 from dataclasses import dataclass
-from genro_bag import Bag, decode_resolver, sign_resolvers
+from genro_bag import Bag, decode_resolver
 from genro_builders.builder._grammar_load import _declarations
 from genro_toolbox import SignatureError, get_uuid
 from genro_tytx import from_tytx_iter
 from genro_tytx import from_tytx, to_tytx
 
+from ..documents import is_block_value, write_answer
 from ..page.base import MARKERS, Page, resolve_declared
 from ..page.builder import GramlotBuilder
 from ..page.page_store import PageStore
@@ -523,7 +524,8 @@ class GramlotServer:
                          metadata={"pageId": source_page_id})))
 
     def prepare_publish(self, text, *, owner):
-        """Validate publication; return an acceptance wire and deferred subscriber dispatch."""
+        """Validate publication; return the acceptance, an RPC answer (GC-230 §020), and the deferred
+        subscriber dispatch."""
         try:
             message = from_tytx(text)
         except Exception as error:
@@ -560,7 +562,7 @@ class GramlotServer:
                 "name": type(error).__name__, "message": str(error)}
             if gramlot_dev() == "DEBUG":
                 response["error"]["details"] = traceback.format_exc()
-        return to_tytx(response), dispatch
+        return write_answer(response, []), dispatch
 
     def resolve_resources(self, path, cls):
         """Return ``{"css": [url], "js": [{"url": url, "group": str | None}]}``, in load
@@ -819,36 +821,36 @@ class GramlotServer:
             raise InvalidRequest("Request body is not UTF-8") from error
 
     async def call(self, text, *, owner=None, identity=None):
-        """Answer the request envelope ``text`` (TYTX) with the response envelope (TYTX).
-        Raises only ``InvalidRequest``; every other failure is an outcome in the response,
-        a value that TYTX cannot serialise included. ``identity`` is the identity of this
-        call (for example the avatar of a login), supplied by the host to the fresh Page and
-        ``evaluate_auth``; the server keeps nothing of it between calls."""
+        """Answer the request envelope ``text`` (TYTX) with the RPC answer, a JSONL document
+        (GC-230 §020): the envelope line, then the Bag blocks of the value. Raises only
+        ``InvalidRequest``; every other failure is an outcome in the answer, a value that TYTX
+        cannot serialise included. ``identity`` is the identity of this call (for example the
+        avatar of a login), supplied by the host to the fresh Page and ``evaluate_auth``; the
+        server keeps nothing of it between calls."""
         request = _parse_request(text)
         response = {"id": request["id"], "contentType": request["contentType"]}
         try:
-            response["value"] = await self._run(request, owner, identity, response)
-            return self._encode_response(response, request["pageId"])
+            value = await self._run(request, owner, identity, response)
+            blocks = [value] if is_block_value(value) else []
+            if not blocks:
+                response["value"] = value
+            return self._encode_response(response, blocks, request["pageId"])
         except Exception as error:
             response.pop("value", None)
-            response.pop("data", None)
             response.pop("icons", None)
             response.pop("metaformats", None)
             response["error"] = {"code": OUTCOME_CODES.get(type(error), "application_error"),
                                  "name": type(error).__name__, "message": str(error)}
             if gramlot_dev() == "DEBUG":
                 response["error"]["details"] = traceback.format_exc()
-        return to_tytx(response)
+        return write_answer(response, [])
 
-    def _encode_response(self, response, page_id):
-        """The response envelope as TYTX, every resolver in its value signed with the secret of the page
-        (GC-230 §015). A page closed during the call has no secret: its resolvers stay unsigned, and the
+    def _encode_response(self, response, blocks, page_id):
+        """The RPC answer of ``response`` and ``blocks``, every resolver in it signed with the secret of the
+        page (GC-230 §015). A page closed during the call has no secret: its resolvers stay unsigned, and the
         ``resolver`` request refuses them."""
         record = self._pages.get(page_id)
-        if record is None:
-            return to_tytx(response)
-        with sign_resolvers(record[4]):
-            return to_tytx(response)
+        return write_answer(response, blocks, None if record is None else record[4])
 
     async def _run_resolver(self, page, secret, name, params):
         """Run the server resolver of a ``resolver`` request and return its value: ``params`` carries the
@@ -993,7 +995,7 @@ class GramlotServer:
             response["icons"] = dict(page._icons)
         if page.__dict__.get("_metaformats"):
             response["metaformats"] = dict(page._metaformats)
-        return builder.to_tytx()
+        return builder.wire_source()
 
     def _upload_operation(self, page, name, owner, identity):
         from ..page.chat import ChatPageStore

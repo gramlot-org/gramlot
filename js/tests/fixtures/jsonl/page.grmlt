@@ -1,0 +1,9 @@
+{"__format":"grmlt","__version":1,"__blocks":2}
+{"__cls":"GramlotBuilderBag"}
+[[],"pageRoot","div","::X",{}]
+[["pageRoot"],"span_0","span","homer",{"id":"name"}]
+{"__totalrows":2}
+{"__cls":"Bag"}
+[[],"name",null,"marge",{}]
+[[],"born",null,"1956-03-19::D",{}]
+{"__totalrows":2}

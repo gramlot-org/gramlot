@@ -171,7 +171,10 @@ export class Gramlot {
         }
         if (this.state === 'disposed') throw new Error('Gramlot was disposed during main');
         try {
-            return this.src.mountMainSource(wire.value, wire.data, wire.sourceFormat);
+            // The main answer: the Source block, then at most one Data block (GC-230 §020).
+            const [source, data = null, ...excess] = wire.blocks;
+            if (source === undefined || excess.length) throw new Error('main answers a Source block and at most one Data block');
+            return this.src.mountMainSource(source, data);
         } catch (error) {
             if (this.state !== 'disposed') this.state = 'failed';
             throw error;

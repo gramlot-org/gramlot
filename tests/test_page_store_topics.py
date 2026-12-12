@@ -8,6 +8,7 @@ from genro_bag import Bag
 from genro_tytx import from_tytx, to_tytx
 from gramlot import Page, PageStore
 from gramlot.server import GramlotServer, InvalidRequest
+from rpc_answer import decode_answer
 
 
 class TopicStore(PageStore):
@@ -174,7 +175,7 @@ class PageStorePublicationRoutingTests(unittest.TestCase):
     def reject(self, text, owner="alice"):
         wire, dispatch = self.server.prepare_publish(text, owner=owner)
         self.assertIsNone(dispatch)
-        return from_tytx(wire)
+        return decode_answer(wire)
 
     def test_acceptance_precedes_implicit_self_explicit_self_and_other_store_execution(self):
         for target in [None, self.source, self.target]:
@@ -182,7 +183,7 @@ class PageStorePublicationRoutingTests(unittest.TestCase):
             store = self.server.page_store(target or self.source, owner="alice")
             before = len(store.calls)
             wire, dispatch = self.server.prepare_publish(text, owner="alice")
-            self.assertEqual(from_tytx(wire), {"id": "pub-one", "contentType": "data", "value": "ok"})
+            self.assertEqual(decode_answer(wire), {"id": "pub-one", "contentType": "data", "value": "ok"})
             self.assertEqual(len(store.calls), before)
             dispatch()
             self.assertEqual(len(store.calls), before + 1)
@@ -194,7 +195,7 @@ class PageStorePublicationRoutingTests(unittest.TestCase):
         wire, dispatch = self.server.prepare_publish(to_tytx(dict(
             op="publish", id="metadata", pageId=self.source, targetPageId=self.target,
             topic="load", payload=payload)), owner="alice")
-        self.assertEqual(from_tytx(wire)["value"], "ok")
+        self.assertEqual(decode_answer(wire)["value"], "ok")
         dispatch()
         call = self.server.page_store(self.target, owner="alice").calls[-1]
         self.assertEqual(call[6], payload)
@@ -289,4 +290,4 @@ class PageStorePublicationRoutingTests(unittest.TestCase):
             op="publish", id="accepted", pageId=self.source, topic="load", payload={})), owner="alice")
         with self.assertRaises(TypeError):
             dispatch()
-        self.assertEqual(from_tytx(wire), {"id": "accepted", "contentType": "data", "value": "ok"})
+        self.assertEqual(decode_answer(wire), {"id": "accepted", "contentType": "data", "value": "ok"})

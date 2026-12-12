@@ -9,7 +9,6 @@ import {SourceBag, sourceBagFromTytx} from '@genrojs/builders';
 import {Handler} from './handler.js';
 import {GramlotBuilder} from '../builder/gramlot-builder.js';
 import {GramlotBuilderBag} from '../builder/source.js';
-import {readXmlRecipe, readXmlRecipeDocument} from '../builder/xml-recipe.js';
 import {GramlotRenderer} from '../renderer/gramlot-renderer.js';
 import {BindingRuntime} from '../binding/runtime.js';
 import {LogicRegistry} from '../binding/logic.js';
@@ -65,20 +64,12 @@ export class SourceHandler extends Handler {
      * new one; the Data is not rolled back. A later error (`_init`, DOM) keeps `main` and its
      * NodeBindings (P12, no rollback).
      */
-    mountMainSource(wire, initialData = null, sourceFormat) {
-        let recipeData = null;
-        if (sourceFormat === 'xml') {
-            const recipe = readXmlRecipeDocument(wire, this.builder, this.renderer.destination.ownerDocument.defaultView.DOMParser);
-            wire = recipe.source;
-            recipeData = recipe.data;
-            sourceFormat = undefined;
-        }
-        const source = this.prepareSource(wire, this.builder, sourceFormat);
+    mountMainSource(wire, initialData = null) {
+        const source = this.prepareSource(wire, this.builder);
         this.renderer.validateCandidate(source);
         if (initialData !== null && (!(initialData instanceof Bag) || initialData instanceof SourceBag)) {
             throw new TypeError('Initial page data must be a Data Bag');
         }
-        if (recipeData) this.installInitialData(recipeData);
         if (initialData) this.installInitialData(initialData);
         try {
             this.source.setItem('main', source);
@@ -99,16 +90,11 @@ export class SourceHandler extends Handler {
     }
 
     /**
-     * Read an explicitly tagged XML recipe, a typed SourceBag or a TYTX wire into the target Builder.
-     * The received Source activates its inline code: the only inline code the page runs. Activation is
-     * here and not in the TYTX decoding, because a GramlotBuilderBag can also arrive inside Data.
+     * Read a typed SourceBag (the Source block of an RPC answer, GC-230 §020) or a TYTX wire into the target
+     * Builder. The received Source activates its inline code: the only inline code the page runs. Activation is
+     * here and not in the decoding, because a GramlotBuilderBag can also arrive inside Data.
      */
-    prepareSource(wire, builder = this.builder, sourceFormat) {
-        if (sourceFormat !== undefined) {
-            if (sourceFormat !== 'xml') throw new TypeError(`Unknown Source format: ${sourceFormat}`);
-            const {DOMParser} = this.renderer.destination.ownerDocument.defaultView;
-            wire = readXmlRecipe(wire, builder, DOMParser);
-        }
+    prepareSource(wire, builder = this.builder) {
         if (wire instanceof SourceBag) {
             if (!(wire instanceof GramlotBuilderBag)) throw new TypeError('Source values must be GramlotBuilderBags');
             return wire.bindBuilder(builder).activateCode();
@@ -155,7 +141,9 @@ export class SourceHandler extends Handler {
         try {
             const wire = await binding.call('source', request);
             if (!current()) return false;
-            const prepared = this.prepareSource(wire.value, target.builder, wire.sourceFormat);
+            // A remote Source answer has one block, the Source (GC-230 §020).
+            if (wire.blocks.length !== 1) throw new Error('A remote Source answers one Source block');
+            const prepared = this.prepareSource(wire.value, target.builder);
             if (!current()) return false;
             this.renderer.validateCandidate(prepared, {replacingNode: target});
             applying = true;

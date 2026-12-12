@@ -14,6 +14,7 @@ import {GramlotBuilderBag} from '../src/builder/source.js';
 import {GramlotFileServer} from '../src/server/index.js';
 import {mount} from './fixtures/mount.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
+import {answerText, decodeAnswer} from './helpers/rpc-answer.js';
 
 const python = process.env.GRAMLOT_TEST_PYTHON ?? 'python3';
 const LOGIC = fileURLToPath(new URL('./fixtures/logic/', import.meta.url)).replace(/\/$/, '');
@@ -462,7 +463,7 @@ test('removing a provider closes its registrations', () => {
 
 /** The fragment text of a source call: the value the fake fetch of `boot` answers in the envelope. */
 async function sourceText(server, pageId, name = 'main', params = {}) {
-    const response = JSON.parse(await server.call(toTytx({id: 'r1', pageId, contentType: 'source', name, params})));
+    const response = decodeAnswer(await server.call(toTytx({id: 'r1', pageId, contentType: 'source', name, params})));
     if (response.error) throw new Error(response.error.message);
     return response.value;
 }
@@ -472,6 +473,7 @@ function openPython(path) {
     return JSON.parse(execFileSync(python, ['-c', `
 import asyncio, json, sys
 from genro_tytx import to_tytx
+from gramlot.documents import read_answer
 from gramlot.server import GramlotFileServer, parse_requires
 class LogicServer(GramlotFileServer):
     def resolve_resources(self, path, cls):
@@ -480,11 +482,11 @@ class LogicServer(GramlotFileServer):
         return {"css": [], "js": [*({"url": f"/{name}.js", "group": name} for name in parse_requires(cls.js_requires)),
                                   {"url": "/calcolo_aux.js", "group": None}]}
 async def source_text(server, page_id, name="main", params=None):
-    response = json.loads(await server.call(to_tytx(
+    response, blocks = read_answer(await server.call(to_tytx(
         {"id": "r1", "pageId": page_id, "contentType": "source", "name": name, "params": params or {}})))
     if "error" in response:
         raise LookupError(response["error"]["message"])
-    return response["value"]
+    return to_tytx(blocks[0])
 async def run():
     server = LogicServer(sys.argv[1])
     opened = await server.open_page(sys.argv[2], prefix=sys.argv[1])
@@ -512,7 +514,7 @@ async function boot({html, wire}, name) {
     const original = globalThis.fetch;
     globalThis.fetch = async (url, {body}) => {
         const {id, contentType} = fromTytx(body);
-        return {ok: true, status: 200, text: async () => toTytx({id, contentType, value: wire})};
+        return {ok: true, status: 200, text: async () => answerText({id, contentType, value: wire})};
     };
     try {
         const app = await new PageBootstrap({...bootstrapArguments(html), document: window.document}).run();

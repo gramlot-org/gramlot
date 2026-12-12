@@ -7,6 +7,7 @@ import {appearanceStyles, paletteStyles} from './index-page-styles.js';
 import {densityStyles} from './density.js';
 import {toolIcons} from './visual-editor-icons.js';
 import {Bag} from '@genrojs/bag';
+import {readGrmlt, writeGrmlt} from './documents.js';
 import {chatRender, chatComposerState, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from './chat.js';
 
 export function visualEditorScope(node) {
@@ -20,11 +21,35 @@ function editorData(node) { return visualEditorScope(node).absDatapath('.'); }
 function editorField(node, name) {
     return node.rootBuilder.binding.nodeIds.get(visualEditorScope(node).getAttr('visualEditorId') + name);
 }
-function openEditorDocument(node, source, filename) {
+/** Return a copy of the page Data of the editor, or null when it is empty: the Bag at `dataRoot`, or the root
+ * Data without `__editor` (GC-230 §020: the Data block never holds `__editor`). */
+function documentData(editor) {
+    const dataRoot = editor.GET('.dataRoot');
+    const data = dataRoot ? editor.GET(dataRoot) : editor.rootBuilder.data;
+    if (!(data instanceof Bag)) return null;
+    const copy = data.deepcopy();
+    if (!dataRoot) copy.popNode('__editor');
+    return copy.getNodes().length ? copy : null;
+}
+/** Replace the page Data of the editor with `data`, or empty it when `data` is null. */
+function replaceDocumentData(editor, data) {
+    const dataRoot = editor.GET('.dataRoot');
+    if (dataRoot) {
+        editor.SET(dataRoot, data ?? new Bag());
+        return;
+    }
+    const root = editor.rootBuilder.data;
+    for (const entry of root.getNodes()) {
+        if (entry.label !== '__editor') root.popNode(entry.label);
+    }
+    if (data) for (const entry of data.getNodes()) root.setItem(entry.label, entry.getValue(true), {...entry.attr});
+}
+function openEditorDocument(node, text, filename) {
     const editor = visualEditorScope(node);
     if (typeof filename !== 'string' || !filename.trim()) throw new TypeError('filename must be a non-empty string');
     const app = editor.rootBuilder.binding.gramlot;
     const target = editor.builder.source.getNode(sourceRoot(editor));
+    const {source, data} = readGrmlt(text);
     const candidate = app.src.prepareSource(source, target.builder);
     const roots = candidate.getNodes();
     if (roots.length !== 1 || roots[0].label !== 'pageRoot') throw new Error('Expected one pageRoot Source');
@@ -33,6 +58,7 @@ function openEditorDocument(node, source, filename) {
     if (editor.GET('.assistantRun')) editor.SET('.assistantRun.blocked', true);
     editor.SET('.selection', null);
     target.setValue(candidate, true, {_text:null}, true);
+    replaceDocumentData(editor, data);
     editor.SET('.filename', filename);
     editor.SET('.insertionOpen', false);
     editor.SET('.sourceSearch', '');
@@ -483,11 +509,8 @@ export class VisualEditorLogic {
         node.SET('.error', '');
         const design = node.builder.source.getNode(sourceRoot(node));
         design.getValue(true).clear();
+        replaceDocumentData(visualEditorScope(node), null);
         const dataRoot = node.GET('.dataRoot');
-        if (dataRoot) node.SET(dataRoot, new Bag());
-        else for (const entry of node.rootBuilder.data.getNodes()) {
-            if (entry.label !== '__editor') node.rootBuilder.data.popNode(entry.label);
-        }
         node.builder.wrapSource(design).div({node_label:'pageRoot', ...(dataRoot ? {datapath:dataRoot} : {})});
         node.SET('.filename', 'page.grmlt');
         node.SET('.fileStatus', '');
@@ -503,7 +526,7 @@ export class VisualEditorLogic {
         } catch (error) { node.SET('.fileStatus', `Copy failed: ${error.message}`); }
     }
     downloadPage(node) {
-        node.rootBuilder.binding.gramlot.utl.inout.saveText(this.currentSource(node), node.GET('.filename'), 'application/json');
+        node.rootBuilder.binding.gramlot.utl.inout.saveText(this.currentSource(node), node.GET('.filename'), 'application/jsonl');
     }
 
     openUpload(node) { node.SET('.uploadOpen', true); }
@@ -527,13 +550,14 @@ export class VisualEditorLogic {
         }});
         editor.rootBuilder.binding.renderer.onDispose(editor, () => source.unsubscribe(subscription, {any:true}));
     }
+    /** Return the `.grmlt` text of the edited page: the page Source, then its Data when it is not empty. */
     currentSource(node) {
         const editor = visualEditorScope(node);
-        return editor.builder.source.getNode(sourceRoot(editor)).getValue(true).toTytx();
+        return writeGrmlt(editor.builder.source.getNode(sourceRoot(editor)).getValue(true), documentData(editor));
     }
     markSaved(node) { visualEditorScope(node).SET('.modified', false); }
     loadSource(node, {source, filename}) {
-        if (typeof source !== 'string') throw new TypeError('source must be Source TYTX');
+        if (typeof source !== 'string') throw new TypeError('source must be .grmlt text');
         openEditorDocument(node, source, filename);
     }
     toggleNavigation(node) { node.SET('.navigationOpen', node.GET('.navigationOpen') === 'close' ? true : 'close'); }

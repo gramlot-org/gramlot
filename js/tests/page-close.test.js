@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
+import {answerText} from './helpers/rpc-answer.js';
 
 function page() {
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
@@ -13,7 +14,7 @@ function page() {
         requests.push({url, options});
         const {id, contentType} = fromTytx(options.body);
         return Promise.resolve({ok: true, status: 200,
-            text: async () => toTytx({id, contentType, value: new GramlotBuilder().toTytx()})});
+            text: async () => answerText({id, contentType, value: new GramlotBuilder().toTytx()})});
     };
     const app = new Gramlot({pageId: 'page', document: window.document,
         rpcUrl: '/prefix/rpc', closeUrl: '/prefix/close'});
