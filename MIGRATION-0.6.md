@@ -190,7 +190,7 @@ Change: set the `--md-sys-color-*` roles in a custom palette or theme (GC-096).
 - Buttons use the Material 3 look. `variant` takes `standard`, `primary`,
   `secondary` and `quiet`. The classes `button--secondary` and `button--quiet`
   still apply.
-- Icons are Material Symbols Rounded. No icon name is removed.
+- Icons are Phosphor Icons only. No icon name is removed.
 - The base theme CSS is about 178 KB. It was about 33 KB. The Roboto fonts are
   in the file.
 

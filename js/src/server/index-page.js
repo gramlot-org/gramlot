@@ -14,16 +14,24 @@ export class IndexPage extends FramePage {
     static indexUrl = null;
     static logoUrl = null;
     static sidebarTools = ['navigation', 'toolbar', 'settings'];
+    // False: the navigation region has no drawer handle, only the Navigation rail tool opens it, and tab content is flush.
+    static navigationDrawer = true;
     static themeGroup = null;
     static css = ['/themes/gramlot-index/theme.css'];
 
     main(root) {
-        const {navigation, datapath, shellId, navigationSelection, themeGroup} = this.constructor;
+        const {navigation, datapath, shellId, navigationSelection, themeGroup, navigationDrawer, sidebarTools} = this.constructor;
         if (!(navigation instanceof Bag)) throw new TypeError('IndexPage.navigation must be a Bag');
         if (themeGroup !== null && (typeof themeGroup !== 'string' || !themeGroup.trim())) {
             throw new TypeError('IndexPage.themeGroup must be nonempty text');
         }
-        const frame = root.framePane({id:`${shellId}-frame`, class:'gramlot-index-frame', height:'100%', min_height:0});
+        if (typeof navigationDrawer !== 'boolean') throw new TypeError('IndexPage.navigationDrawer must be a boolean');
+        if (!navigationDrawer && !sidebarTools.includes('navigation')) {
+            throw new TypeError('IndexPage.navigationDrawer=false needs the navigation sidebar tool');
+        }
+        const frameAttrs = navigationDrawer ? {} : {style:'--gramlot-tab-inset: 0px'};
+        const frame = root.framePane({id:`${shellId}-frame`, class:'gramlot-index-frame', height:'100%', min_height:0,
+            ...frameAttrs});
         for (const [destination_path,value] of Object.entries({
             '.navigation':navigation, '.navigationSelection':navigationSelection,
             '.active':null, '.opened':new Bag(), '.navigationOpen':true,
@@ -72,11 +80,16 @@ export class IndexPage extends FramePage {
         return header;
     }
     left(pane) {
-        pane.setAttr({width: '240px', splitter: true, nodeId:`${this.constructor.shellId}Navigation`,
-            drawer: '^.navigationDrawer', drawer_label: this._texts().navigation});
-        pane.dataFormula({result_path: '.navigationDrawer', func: 'gramlot_index.indexNavigationDrawer', open: '^.navigationOpen', _init: true});
-        pane.dataController({func: 'gramlot_index.indexNavigationChange',
-            [`subscribe_${this.constructor.shellId}Navigation_closable_change`]: true});
+        pane.setAttr({width: '240px', splitter: true, nodeId:`${this.constructor.shellId}Navigation`});
+        if (this.constructor.navigationDrawer) {
+            pane.setAttr({drawer: '^.navigationDrawer', drawer_label: this._texts().navigation});
+            pane.dataFormula({result_path: '.navigationDrawer', func: 'gramlot_index.indexNavigationDrawer', open: '^.navigationOpen', _init: true});
+            pane.dataController({func: 'gramlot_index.indexNavigationChange',
+                [`subscribe_${this.constructor.shellId}Navigation_closable_change`]: true});
+        } else {
+            pane.setAttr({hidden: '^.navigationHidden'});
+            pane.dataFormula({result_path: '.navigationHidden', func: 'gramlot_index.indexNavigationHidden', open: '^.navigationOpen', _init: true});
+        }
         // The search field above the tree, as the `searchOn` bar of the GenroPy legacy menu.
         const texts = this._texts();
         searchField(pane, '^.navigationSearch', texts.search, {clearLabel:texts.clearSearch,

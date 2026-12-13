@@ -1,5 +1,9 @@
 # 225 · Naming and proxy conventions
 
+**Phosphor only — 2026-12-12, gramlot-org/gramlot#298.** Owner rule: icons are always and only Phosphor; Material icons are never added or downloaded. The build writes `index_icons.json` from the Phosphor drawings of the 125 base names and `js/src/phosphor-icon-weights.json` from their thin, light and bold drawings. `phosphor-icon-weights.json` replaces `material-icon-weights.json` and keeps its role. `assets/icons/` and `material-icon-asset.js` are removed. This supersedes `assets/icons/chart.svg` of the 2026-11-04 FrameGrid toolbar note: the base name `chart` replaces it.
+
+**Hosted icon assets — 2026-12-12.** The owner approved option A for the offline gallery (“si”): a core hook that maps a hosted icon name and its weight to an asset of the host, and an export that writes every icon. `setHostedIconAssets` takes `hosted` from the existing `hostedIcons` (the import of `gramlot-index/phosphor/names.json`) and the docs word “hosted pages”. The weight keys `regular`, `thin`, `light` and `bold` are the weight words of GC-096 and of the drawing files. `HOSTED_ICON_WEIGHTS` follows the upper-case constant convention. `hostedIconUrl` is internal.
+
 
 **Grid export and print dialog, 2026-12-09.** The owner approved the export and print dialog of issue #225 ("Ok, procedi"). Names come from legacy GenroPy where it has one: `downloadAs` and `csv_colseparator` (export slot `opt_downloadAs`, `opt_csv_colseparator`), `print_title` and `orientation` with the values `H` and `V` (`print_gridres` printParams), `ask` (the legacy `ask` attribute), the ask field option `values` (legacy `code:caption` text). Legacy has no name for the three row scopes or for closed branches. The command parameter `scope` (`all`, `visible`, `selected`) takes the word of the issue. `closedBranches` follows the camelCase parameter convention. `formats` is the plural of the existing parameter `format`. `ROW_SCOPES` follows the upper-case constant convention of `EXPORT_FORMATS`. `exportFileName` follows the camelCase function convention.
 
@@ -2216,7 +2220,7 @@ compact toolbar and + for files/images, and confirms “Anche PDF” to draft Da
 attachments, preview/removal and server reading. ChatPane keeps its Source frames;
 chatResize sizes the editor/composer in shared core behavior. chatPickAttachments,
 chatRenderAttachments and chatRemoveAttachment follow existing Logic delegation.
-Draft attachments is a Bag keyed a_<randomId>. Each value holds ref, name, mediaType and size, plus url for images. The request snapshots those references. The registered operation is chat_files.receive. The page and owner authorize reads at /gramlot/attachment/{pageId}/{ref}. The underlying binary channel and X-Gramlot-Upload-Offset are defined in GC-230. The 2026-11-29 confirmed protocol supersedes inline base64 and the original byte ceilings. The chat accepts up to five files.
+Draft attachments is a Bag keyed a_<randomId>. Each value holds ref, name, mediaType and size, plus url for images. The request snapshots those references. The registered operation is chat_files.receive. The page and owner authorize reads at /gramlot/attachment/{pageId}/{ref}. Adapters open the file with GramlotServer.openChatAttachment (Python open_chat_attachment). The underlying binary channel and X-Gramlot-Upload-Offset are defined in GC-230. The 2026-11-29 confirmed protocol supersedes inline base64 and the original byte ceilings. The chat accepts up to five files.
 composerHeight and picking are ordinary presentation Data. data-chat-composer,
 data-chat-top and data-chat-toolbar are internal geometry markers for the shared
 ResizeObserver, not application DOM behavior or business state.
@@ -2722,6 +2726,29 @@ Visual Editor. The bounded presentation fix uses `gramlot-chat-send-icon`, follo
 the existing `gramlot-chat-send`/`gramlot-chat-editor` private CSS scope. A masked SVG
 inherits theme foreground color; existing button sizing tokens reserve a circular
 36 px target. No new public chat parameter, action or transport is introduced.
+
+Superseded on 2026-12-12 by gramlot-org/gramlot#218: the Send button takes
+`icon='send'` from the shared icon registry, as the other buttons do. The private
+class `gramlot-chat-send-icon` and its CSS mask are removed.
+
+<a id="gc-225-chat-icons"></a>
+### Chat icons — 2026-12-12
+
+gramlot-org/gramlot#218. The owner chose to add the chat icons in 0.6.0 (option B,
+through the release coordinator) and approved the proposal in this task (“Approve
+the picks”). The base group `communication` gets four names. Each name maps to a
+drawing of the official Phosphor 2.1.1 set:
+
+- `model` → `brain`: choose or configure a model.
+- `agent` → `robot`: identify an agent.
+- `prompt` → `scroll`: edit the system instructions.
+- `chat-new` → `note-pencil`: start a new conversation.
+
+The issue proposed `new-chat`. The name `chat-new` follows the order of the
+existing names: object first, then the modifier (`folder-new`, `user-add`,
+`filter-clear`, `notification-off`). The names are base names, not sector names,
+because ChatPane is a core component and a page without a theme root also needs
+them. The base inventory has 130 names.
 
 
 <a id="gc-225-device-database"></a>

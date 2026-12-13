@@ -81,12 +81,11 @@ class ChatPane:
                 self.modelSelector.option(caption, value=model)
         self.toolbar = actions.div(display='flex', align_items='center', gap='10px',
                                    flex=1, min_width=0, overflow_x='auto')
-        self.sendButton = actions.button(aria_label='Send', title='Send message (Enter)',
+        self.sendButton = actions.button(icon='send', aria_label='Send', title='Send message (Enter)',
                        class_='gramlot-chat-send', font_size='16px', flex_shrink=0,
                        style='--gramlot-radius-sm:50%;--gramlot-button-padding:9px;--gramlot-button-gap:0px;--gramlot-field-height:36px;--gramlot-touch-target:36px;',
                        width='36px', height='36px', chat_id=chat_id,
                        disabled='^.sendDisabled')
-        self.sendButton.span(class_='gramlot-chat-send-icon', aria_hidden='true')
         self.sendButton.dataController(func='chatSend', chat_id=chat_id)
 
 

@@ -4,6 +4,7 @@ import {Bag} from '@genrojs/bag';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {Page, PageStore} from '../src/server/page.js';
 import {GramlotServer, PageExpired, InvalidRequest} from '../src/server/gramlot-server.js';
+import {ChatPageStore} from '../src/server/chat.js';
 import {GramlotFileServer} from '../src/server/gramlot-file-server.js';
 import {mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -226,4 +227,30 @@ test('one bootstrap server selects websocket per page and emits the configured u
     assert.throws(()=>server.pageStore(plain.pageId,{owner:'alice'}),PageExpired);
     const normal=await server.openPage('/', {owner:'alice'});
     assert.match(normal.html,/"websocketUrl":"\/normal"/);
+});
+
+test('openChatAttachment opens a committed chat image only for the page owner', async t => {
+    class ChatServer extends Server { resolvePageStore() { return ChatPageStore; } }
+    const server = new ChatServer();
+    t.after(() => server.closeAll());
+    const {pageId} = await server.registerPage('/', {owner:'alice'});
+    const attachments = server.pageStore(pageId, {owner:'alice'}).attachments;
+    const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+    const commit = async (name, mediaType, bytes) => {
+        const file = await attachments.receive({name, mediaType, size:bytes.length});
+        file.write(bytes);
+        return file.finish().result.ref;
+    };
+    const image = await commit('a.png', 'image/png', png);
+    const text = await commit('a.txt', 'text/plain', new TextEncoder().encode('plain'));
+    const opened = await server.openChatAttachment(pageId, image, {owner:'alice'});
+    assert.equal(opened.type, 'image/png');
+    assert.deepEqual([...opened.bytes], [...png]);
+    assert.equal(await server.openChatAttachment(pageId, text, {owner:'alice'}), null);
+    assert.equal(await server.openChatAttachment(pageId, 'unknown', {owner:'alice'}), null);
+    await assert.rejects(server.openChatAttachment(pageId, image, {owner:'bob'}), PageExpired);
+    const plain = new Server({websocketUrl:'/gramlot/store'});
+    t.after(() => plain.closeAll());
+    const other = await plain.registerPage('/', {owner:'alice'});
+    assert.equal(await plain.openChatAttachment(other.pageId, image, {owner:'alice'}), null);
 });

@@ -431,13 +431,20 @@ For zoom, bind the magnifier's caption to the percentage (for example, `caption=
 
 ## 055 · Toolbar icon contract
 
-Hosted pages use Phosphor for the 125 base Gramlot icon names. Write `bar.menuline(caption="Save", icon="save")` to use the Phosphor floppy disk. Use `align-left` for text alignment. Gramlot maps it to Phosphor’s `text-align-left`. Keep using the Gramlot name in bindings and commands.
+Gramlot icons are Phosphor icons. Every page uses Phosphor for the 130 base Gramlot icon names. A page without a theme root, for example a standalone bundle or a page of another server, uses the drawings embedded in the runtime. Write `bar.menuline(caption="Save", icon="save")` to use the Phosphor floppy disk. Use `align-left` for text alignment. Gramlot maps it to Phosphor’s `text-align-left`. Keep using the Gramlot name in bindings and commands.
 
 The host serves the drawings with the installed themes, including on mounted pages and in frames. Under that theme root, `gramlot-index/phosphor/save.svg` is Regular and `gramlot-index/phosphor/save-fill.svg` is Fill. A page may pass an explicit image URL when it needs a fixed drawing or register its own name with `addIcon`. Use the page's actual theme root for those URLs. The mapping to upstream names is distributed in `gramlot-index/phosphor/names.json`, with the Phosphor MIT license beside it. To refresh the shipped drawings from the repository, run `python scripts/prepare_phosphor_icons.py phosphor-icons-core-2.1.1.tgz` with the official npm archive. The script verifies its checksum before generating the SVG files.
 
+A host that cannot serve the drawings as files gives them to the page with `setHostedIconAssets(document, assets)` of `@gramlot/gramlot`. A page opened from `file:` is an example: the browser refuses a CSS mask image from a `file:` URL. `assets` maps a hosted icon name to its weights `regular`, `thin`, `light` and `bold` (`HOSTED_ICON_WEIGHTS`). Each value is an icon asset, usually a `data:image/svg+xml` URL. `regular` is the drawing of the icon. `thin`, `light` and `bold` are the drawings of the Weight setting. A name or a weight without an asset keeps its file under the theme root. Call it before the page mounts. Without the call, nothing changes. The Gramlot serverless directory export writes every hosted icon this way.
+
+```javascript
+import {setHostedIconAssets} from '@gramlot/gramlot';
+setHostedIconAssets(document, {save: {regular: 'data:image/svg+xml;base64,…', bold: 'data:image/svg+xml;base64,…'}});
+```
+
 ### Base, sector and custom icons
 
-Every hosted page can use any of the 125 base names. The Icons tab organizes them into 11 task groups directly under **base**. Open a group to see its drawings, for example `base>formatting>align-left`. Sector branches can display the same drawing again. For example, `truck` belongs to `base>business>truck` and also appears under transport and logistics. Choose `confirm` for the action and `success` for its outcome, `users` for people and `group` for a shared folder.
+Every hosted page can use any of the 130 base names. The Icons tab organizes them into 11 task groups directly under **base**. Open a group to see its drawings, for example `base>formatting>align-left`. Sector branches can display the same drawing again. For example, `truck` belongs to `base>business>truck` and also appears under transport and logistics. Choose `confirm` for the action and `success` for its outcome, `users` for people and `group` for a shared folder. A chat page uses `model` to choose a model, `agent` for an agent, `prompt` to edit the instructions and `chat-new` to start a new conversation.
 
 A site can enable whole sets (`transport`, `sport`, `logistics`, `commerce`, `health`), pick individual names, and supply local artwork. Configure the server serving its pages once. A mounted application with its own server takes its own selection. Here a club uses all sport icons, the bus drawing and its crest. The bus keeps its public name and a page can use `root.button("Team bus", icon="bus")`.
 
@@ -499,6 +506,10 @@ class ProjectIndex(IndexPage):
 ```
 
 The page handles the `openDocs` topic. Omit an entry to hide that command.
+
+Set `navigation_drawer = False` on a Python subclass or `static navigationDrawer = false` on a JavaScript subclass for a continuous workspace. The navigation region then has no drawer handle on its edge. Only the Navigation tool of the rail opens and closes it. The splitter still resizes it. The tab strip and the open page touch the navigation boundary, because the page sets `--gramlot-tab-inset` to `0px`. This option needs the `"navigation"` entry in `sidebar_tools`.
+
+`--gramlot-tab-inset` is the inline inset of a tab strip and, in an `IndexPage`, of its tab content. The default is `8px`. Set it in a theme or on a container to change the inset of the tabs inside it.
 
 ### Icons: one name or asset, one presentation namespace
 

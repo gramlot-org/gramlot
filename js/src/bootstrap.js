@@ -92,9 +92,12 @@ export class PageBootstrap {
                 document.head.append(link);
             }));
             // The browser fetches the JS files now; they run later, in order, when `gramlot` exists.
+            // A preload link takes the nonce of the bootstrap scripts: a nonce CSP blocks a link without it.
+            const nonce = document.querySelector('script[nonce]')?.nonce;
             for (const {url} of resources.js) {
                 const link = document.createElement('link');
                 link.rel = 'modulepreload'; link.href = url;
+                if (nonce) link.nonce = nonce;
                 document.head.append(link);
             }
             const names = new Set();

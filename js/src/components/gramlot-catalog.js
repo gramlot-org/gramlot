@@ -163,7 +163,7 @@ const samples = {
         textbox:{value:'^.text', placeholder:'Type here'}, checkbox:{value:'^.checked', label:'Enabled'},
         numberTextBox:{value:'^.number', default:12}, horizontalSlider:{value:'^.level', min:0, max:100, default:65, showValue:true},
         starRating:{value:'^.rating', default:3}, colorpicker:{value:'^.color', default:'#456bc4'},
-        passwordbox:{value:'^.password', placeholder:'Password'}, textBoxArea:{value:'^.text', placeholder:'Type here'},
+        passwordbox:{value:'^.password', placeholder:'Password', reveal:true}, textBoxArea:{value:'^.text', placeholder:'Type here'},
         radioButtonText:{value:'^.choice', values:'A:Alpha,B:Beta'}, filteringSelect:{value:'^.choice',values:'A:Alpha,B:Beta'}
     },
     buttons:{button:{}, toggleButton:{value:'^.toggle'}, dropDownButton:{}},

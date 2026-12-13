@@ -1120,3 +1120,118 @@ Model defaults are Asqueel-specific. Custom method endpoints receive the field
 parameter and own its implementation; the SQLAlchemy/Django providers are not
 extended by this bounded Asqueel increment. Composite rowcaption and the complete
 legacy search service remain separate work. No ORM dependency is modified.
+
+
+<a id="gc-315-195"></a>
+## 195 · Advanced model caption/search readiness — 2026-10-31
+
+> Historical record, added on 2026-12-12 from work that was not published (#296). Constitution 11.162 closes the pending question below: `queryfields` is out of scope.
+
+Owner asks to start advanced Asqueel dbSelect work with model rowcaption,
+queryfields and the legacy search algorithm (2026-10-31). This authorizes the
+provider increment but does not revoke the explicit dependency-edit boundary.
+Implementation has not yet changed for this increment.
+
+Readiness inspection of installed Asqueel and upstream checkout 785ceb9:
+- table(rowcaption=...) is declared, but DbTableObj.rowcaption still raises the
+  missing-feature error; public rowcaptionDecode/recordCaption/getQueryFields
+  equivalents are absent.
+- table(queryfields=...) raises ValueError at declaration time. Reproduced using
+  an isolated in-memory configuration, before any database writes.
+- The existing issue asqueel-org/asqueel#63 is still open. Its earlier portable
+  prefix/containment search request is historical; the new owner request is the
+  legacy multi-stage algorithm. Do not present issue #63 as already implemented.
+
+The executable Genropy dbSelect_default body, not its inconsistent class summary,
+uses contains on the first field, startswith when the result reaches the limit,
+then all-token word-boundary matching on concatenated fields, then all-token
+ILIKE containment. Outer dbSelect strips boundary stars and handles numeric text.
+Search fields remain separate from auxiliary display fields. Eligibility and
+bound parameters must apply throughout. Exact wildcard, case and localization
+semantics must be documented rather than claiming parity from similar output.
+
+A read-only SQLite SELECT through installed Asqueel reproduces two native regex
+limitations: 'Alpha Beta' ~* '(^|\W)Beta' and 'alpha' ~* '(^|\W)ALPHA' both return
+false. Its regexp callback uses re.match without ignore-case flags. Do not repair
+this by adding consumer engine dispatch, Python filtering or dependency monkey
+patches. Native adapter semantics remain Asqueel's responsibility.
+
+An explicit question is pending: permit a separate Asqueel worktree limited to
+queryfields declaration and rowcaptionDecode/recordCaption/getQueryFields, or
+retain the existing upstream-issue boundary and limit this task to the provider.
+No answer, dependency edit, new parser, feature completion or new test-suite pass
+is claimed. Existing auxColumns implementation remains verified to §180.
+A gallery report also identifies an untranslated !!Name auxiliary header; tracked
+for the later header/localization contract, not silently stripped in examples.
+
+
+<a id="gc-315-200"></a>
+## 200 · Existing caption_field and reduced scope — 2026-10-31
+
+> Historical record, added on 2026-12-12 (#296). §205 replaces the explicit-caption requirement stated below.
+
+Owner drops queryfields from this work (constitution 11.162). The earlier
+question about a dependency worktree including queryfields is superseded in that
+scope; no permission to modify Asqueel was given.
+
+Verified in both source and installed Asqueel: table(caption_field='name') is a
+supported declaration. The runtime exposes it as table.model.attributes['caption_field'];
+table.column(...) resolves it and query compilation returns its projected field.
+An isolated in-memory model probe passed these three checks without writing any
+application database. This is operational metadata for a single caption field,
+not the legacy composite-caption formatter: model.rowcaption still raises
+UnsupportedFeatureError. Current AsqueelSelect.register still requires explicit
+caption; it does not yet read caption_field automatically. No provider/runtime
+change or fresh full-suite pass is claimed by this inspection.
+
+
+<a id="gc-315-205"></a>
+## 205 · Server caption override and model default — 2026-10-31
+
+> Historical record, added on 2026-12-12 (#296). The section “Widget-to-server caption_field” above adds the browser parameter that this section excludes.
+
+AsqueelSelect.register now accepts an omitted caption. An explicit caption wins;
+otherwise the provider resolves table.model.attributes['caption_field'] during
+registration. The resulting field supplies caption output, default search and
+default ordering exactly as an explicitly configured field would. Explicit
+search/order configuration stays independent. Named model formulas are supported
+under the existing simple-field contract. Empty, invalid or missing captions
+raise a configuration error; no primary-key or composite-rowcaption substitute
+is inferred. No browser parameter, dependency edit or queryfields was added.
+
+Examples (a table declares caption_field='account_name'):
+
+```python
+# Use the table's caption_field.
+AsqueelSelect(shared).register('customers', 'invc.customer', identifier='id')
+# Override it for this selection.
+AsqueelSelect(shared).register('customers', 'invc.customer',
+                              identifier='id', caption='display_name')
+```
+
+Verified: 45 Asqueel provider/RPC tests pass, including 10 new caption-default
+cases for search, ordering, zero-key lookup, auxiliary metadata, explicit override,
+formula caption, independent search and invalid/missing configuration. A real
+PostgreSQL read-only check on test_invoice_pg verifies model account_name caption,
+search, identity lookup, @state.name and explicit display_name override. No record
+values were exported. Both adapter worktrees contain the same implementation.
+Pages and service registrations were not changed; running services must load the
+new provider before using the new default. Composite rowcaption formatting and
+the legacy multi-stage search algorithm remain separate unfinished work.
+
+
+<a id="gc-315-210"></a>
+
+## 210 · caption_field contract confirmation — 2026-11-01
+
+> Historical record, added on 2026-12-12 (#296). The section “Widget-to-server caption_field” above implements the pending forwarding and server integration.
+
+Block ID: **GC-315-210**.
+
+The constitution record “Explicit selector caption field” (2026-11-01) supersedes the initial camelCase proposal: caption_field is
+the confirmed field parameter in dbSelect/dbComboBox and server APIs, matching
+existing Asqueel metadata. An explicit widget value overrides the table default.
+No Asqueel rename or spelling alias is required. Keep the response caption key and
+selectedCaption output. Widget forwarding and server integration remain pending,
+not covered by the registration-only tests in section 205. No runtime change in
+this naming checkpoint.

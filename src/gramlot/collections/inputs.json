@@ -10937,6 +10937,36 @@
             "default": ""
           },
           {
+            "name": "reveal",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": false
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -11385,12 +11415,17 @@
               "qualification": "intl_str",
               "default": "",
               "target": "control"
+            },
+            "reveal": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
             }
           },
           "examples": [
             {
               "title": "Enter a masked value",
-              "source": "build(pane) {\n            pane.passwordbox({value:'^.entry', lbl:'Sample password', placeholder:'Try a sample value'});\n        }"
+              "source": "build(pane) {\n            pane.passwordbox({value:'^.entry', lbl:'Sample password', placeholder:'Try a sample value', reveal:true});\n        }"
             }
           ],
           "presentationDefaults": [],
