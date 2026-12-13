@@ -359,3 +359,38 @@ def test_invalid_attachments_never_enter_processing(name,media,payload):
         assert len(instance.data.get_item('chats.main.messages')) == 0
         assert calls == []
     chat(Reader)(check)
+
+
+def test_open_chat_attachment_opens_a_committed_image_only_for_the_page_owner():
+    from gramlot import PageStore
+    from gramlot.server import PageExpired
+    png = b'\x89PNG\r\n\x1a\n\x01\x02\x03'
+
+    def commit(instance, name, media, payload):
+        target = instance.attachments.receive(dict(name=name, mediaType=media, size=len(payload)))
+        target.write(payload)
+        return target.finish()['result']['ref']
+
+    async def main():
+        server = ChatServer(ChatPageStore)
+        plain = ChatServer(PageStore)
+        try:
+            page_id = (await server.open_page('/', owner='owner')).page_id
+            instance = server.page_store(page_id, owner='owner')
+            image = commit(instance, 'a.png', 'image/png', png)
+            text = commit(instance, 'a.txt', 'text/plain', b'plain')
+            stream, media = server.open_chat_attachment(page_id, image, owner='owner')
+            with stream:
+                assert (stream.read(), media) == (png, 'image/png')
+            with pytest.raises(ValueError):
+                server.open_chat_attachment(page_id, text, owner='owner')
+            with pytest.raises(KeyError):
+                server.open_chat_attachment(page_id, 'unknown', owner='owner')
+            with pytest.raises(PageExpired):
+                server.open_chat_attachment(page_id, image, owner='other')
+            other = (await plain.open_page('/', owner='owner')).page_id
+            assert plain.open_chat_attachment(other, image, owner='owner') is None
+        finally:
+            server.close_all()
+            plain.close_all()
+    asyncio.run(main())

@@ -309,7 +309,9 @@ export class GramlotServer {
         return record.store;
     }
 
-    async openChatImage(pageId, ref, {owner}) {
+    /** The committed chat attachment `ref` of the page `pageId`, only for the page owner: `{bytes, type}`, or null
+     * when the page has no ChatPageStore. The attachments of the store decide which files they open. */
+    async openChatAttachment(pageId, ref, {owner}) {
         const store = this.pageStore(pageId, {owner});
         return store instanceof ChatPageStore ? store.attachments.openImage(ref) : null;
     }
