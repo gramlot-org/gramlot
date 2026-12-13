@@ -2732,6 +2732,29 @@ the existing `gramlot-chat-send`/`gramlot-chat-editor` private CSS scope. A mask
 inherits theme foreground color; existing button sizing tokens reserve a circular
 36 px target. No new public chat parameter, action or transport is introduced.
 
+Superseded on 2026-12-12 by gramlot-org/gramlot#218: the Send button takes
+`icon='send'` from the shared icon registry, as the other buttons do. The private
+class `gramlot-chat-send-icon` and its CSS mask are removed.
+
+<a id="gc-225-chat-icons"></a>
+### Chat icons — 2026-12-12
+
+gramlot-org/gramlot#218. The owner chose to add the chat icons in 0.6.0 (option B,
+through the release coordinator) and approved the proposal in this task (“Approve
+the picks”). The base group `communication` gets four names. Each name maps to a
+drawing of the official Phosphor 2.1.1 set:
+
+- `model` → `brain`: choose or configure a model.
+- `agent` → `robot`: identify an agent.
+- `prompt` → `scroll`: edit the system instructions.
+- `chat-new` → `note-pencil`: start a new conversation.
+
+The issue proposed `new-chat`. The name `chat-new` follows the order of the
+existing names: object first, then the modifier (`folder-new`, `user-add`,
+`filter-clear`, `notification-off`). The names are base names, not sector names,
+because ChatPane is a core component and a page without a theme root also needs
+them. The base inventory has 130 names.
+
 
 <a id="gc-225-device-database"></a>
 ## Device database connection — 2026-10-25

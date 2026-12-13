@@ -62,11 +62,10 @@ export class ChatPane {
             for (const [model, caption] of Object.entries(models)) this.modelSelector.option(caption, {value:model});
         }
         this.toolbar = actions.div({display:'flex', align_items:'center', gap:'10px', flex:1, min_width:0, overflow_x:'auto'});
-        this.sendButton = actions.button({aria_label:'Send', title:'Send message (Enter)', class:'gramlot-chat-send',
+        this.sendButton = actions.button({icon:'send', aria_label:'Send', title:'Send message (Enter)', class:'gramlot-chat-send',
             font_size:'16px', flex_shrink:0, width:'36px', height:'36px', chat_id,
             style:'--gramlot-radius-sm:50%;--gramlot-button-padding:9px;--gramlot-button-gap:0px;--gramlot-field-height:36px;--gramlot-touch-target:36px;',
             disabled:'^.sendDisabled'});
-        this.sendButton.span({class:'gramlot-chat-send-icon', aria_hidden:'true'});
         this.sendButton.dataController({func:'chatSend', chat_id});
     }
 }

@@ -211,6 +211,8 @@ def test_composition_exposes_real_frames_and_customizable_regions():
     assert ui.messages.node_tag=='chatMessages'
     assert ui.editor.attr['connect_onkeydown']=='chatDraftKey'
     assert ui.modelSelector is None
+    assert ui.sendButton.attr['icon']=='send' 
+    assert [node.node_tag for node in ui.sendButton.value.nodes]==['dataController']
     assert b.to_tytx()
 
 

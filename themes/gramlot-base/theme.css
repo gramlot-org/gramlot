@@ -982,8 +982,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 
 /* Chat controls reserve focus paint inside their measured composer regions. */
 .gramlot-chat-editor:focus-visible { outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px); }
-.gramlot-chat-send-icon { pointer-events:none;display:block;flex:none;width:16px;height:16px;background:currentColor;
-  mask:center/contain no-repeat url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSJjdXJyZW50Q29sb3IiIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgZGFyaztjb2xvcjpCdXR0b25UZXh0Ij48IS0tIFBob3NwaG9yIEljb25zIDIuMS4xOiBhc3NldHMvcmVndWxhci9wYXBlci1wbGFuZS10aWx0LnN2Zy4gTUlUOyBzZWUgTElDRU5TRS4gLS0+PHBhdGggZD0iTTIyNy4zMiwyOC42OGExNiwxNiwwLDAsMC0xNS42Ni00LjA4bC0uMTUsMEwxOS41Nyw4Mi44NGExNiwxNiwwLDAsMC0yLjQ5LDI5LjhMMTAyLDE1NGw0MS4zLDg0Ljg3QTE1Ljg2LDE1Ljg2LDAsMCwwLDE1Ny43NCwyNDhxLjY5LDAsMS4zOC0uMDZhMTUuODgsMTUuODgsMCwwLDAsMTQtMTEuNTFsNTguMi0xOTEuOTRjMC0uMDUsMC0uMSwwLS4xNUExNiwxNiwwLDAsMCwyMjcuMzIsMjguNjhaTTE1Ny44MywyMzEuODVsLS4wNS4xNCwwLS4wNy00MC4wNi04Mi4zLDQ4LTQ4YTgsOCwwLDAsMC0xMS4zMS0xMS4zMWwtNDgsNDhMMjQuMDgsOTguMjVsLS4wNywwLC4xNCwwTDIxNiw0MFoiLz48L3N2Zz4K"); }
 
 /* Text search in navigation, catalogs and editor tools. */
 .gramlot-search-field {
