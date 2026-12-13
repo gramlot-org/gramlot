@@ -7,6 +7,8 @@
 import {HtmlBuilder, HtmlRenderer, SourceBag, SvgBuilder, sourceAttributeItems} from '@genrojs/builders';
 import {GramlotSvgRenderer} from './gramlot-svg-renderer.js';
 import {webcomponentCode} from '../webcomponent.js';
+import {FormattedContent} from '../boolean-format.js';
+import {formatValue} from '../format.js';
 import {
     SVG_NS, XHTML_NS, boundaryAttributes, displayItem, domNames, isExpression,
     requireNoScriptAttributes, requireStyleClassAttributes, splitNativeAttributes, textValue, withCssVariables, withDataSrcdocSandbox, withFrameQuery, withoutBindingAttributes,
@@ -16,7 +18,7 @@ import {
 /**
  * The string renderer of a Gramlot Source, the same class as the Python GramlotHtmlRenderer.
  * It carries the Gramlot attribute rules on Builder's HtmlRenderer: style shortcuts, the parent-dialect
- * prefix, noConvertStyle, DOM names, `mask`, `_text` as node text and the document wrapper.
+ * prefix, noConvertStyle, DOM names, `format` and `mask`, `_text` as node text and the document wrapper.
  * The live GramlotRenderer extends it and replaces only the output.
  */
 export class GramlotHtmlRenderer extends HtmlRenderer {
@@ -24,6 +26,18 @@ export class GramlotHtmlRenderer extends HtmlRenderer {
     #nativeAttributes = new WeakMap();
     // The `==` node value computed by evaluateExpressions, read when the node text is written.
     #expressionValues = new WeakMap();
+
+    /**
+     * The node text of `value` through `formatValue`, as Gramlot.format without a page context.
+     * The node gives the locale and, for DHZ, the time zone. A string renderer writes text only.
+     */
+    format(value, options) {
+        const result = formatValue(value, options);
+        if (result instanceof FormattedContent) {
+            throw new RangeError('A string renderer writes text: elements, markup and colour swatches of a format need the browser');
+        }
+        return result;
+    }
 
     /** The compiler of the `==` expressions: a string renderer has none and writes no `==` (S09). */
     get inlineCompiler() { return null; }
@@ -139,7 +153,8 @@ export class GramlotHtmlRenderer extends HtmlRenderer {
     /** The HTML string of one node: noConvertStyle put back, display directives consumed, `_text` as node text. */
     renderedItem(node, item, runtimeAttrs, opts = {}) {
         let attrs;
-        [item, attrs] = displayItem(this.expressionValue(node, item), this.restoreNativeAttributes(node, runtimeAttrs));
+        [item, attrs] = displayItem(this.expressionValue(node, item), this.restoreNativeAttributes(node, runtimeAttrs),
+            (value, options) => this.format(value, options));
         const {_text, ...rest} = attrs;
         if (Array.isArray(item) && _text != null) item = [this._escapeText(textValue(_text)), ...item];
         const shown = node.parentNode?._getMeta('subbuilder') === 'html' ? {xmlns: XHTML_NS, ...rest} : rest;

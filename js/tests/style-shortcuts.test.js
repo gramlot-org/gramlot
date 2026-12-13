@@ -49,7 +49,7 @@ const CASES = {
         data.setItem('m.pct', 'a%sb');
         data.setItem('m.num', 1234.5);
         for (const name of ['none', 'empty', 'zero', 'no', 'pct']) root.div(`^m.${name}`, {mask: 'Ciao {}'});
-        root.div('^m.num', {format: '#,###.00', places: 2, locale: 'it', dtype: 'N'});
+        root.div('^m.num', {format: '#,##0.00', locale: 'it-IT', dtype: 'N'});
     },
     foreign(root) {
         root.svg().html({width: 5}).div({color: 'green', data_x: '1'});
@@ -141,7 +141,7 @@ def mask(root, data):
     data.set_item("m.num", 1234.5)
     for name in ("none", "empty", "zero", "no", "pct"):
         root.div(f"^m.{name}", mask="Ciao {}")
-    root.div("^m.num", format="#,###.00", places=2, locale="it", dtype="N")
+    root.div("^m.num", format="#,##0.00", locale="it-IT", dtype="N")
 
 def foreign(root, data):
     root.svg().html(width=5).div(color="green", data_x="1")
@@ -224,7 +224,7 @@ const EXPECTED = {
         + '<table width="100%" border="1"></table><embed width="1" height="2"/><div style="width: 4"></div>',
     nulls: '<div style="color: blue"></div><canvas></canvas>',
     text: '<p>hello<span>x</span></p><div>true</div><div>false</div>',
-    mask: '<div></div><div></div><div>Ciao 0</div><div>Ciao false</div><div>Ciao a%sb</div><div>1234.5</div>',
+    mask: '<div></div><div></div><div>Ciao 0</div><div>Ciao false</div><div>Ciao a%sb</div><div>1.234,50</div>',
     foreign: `<svg><foreignObject width="5" xmlns="${SVG}"><div xmlns="${HTML}" data-x="1" style="color: green"></div></foreignObject></svg>`,
     dataElements: '<div>ok</div>',
     frameQuery: '<iframe src="../demo?x=a%20b&amp;wrapper=data,gallery&amp;q=caff%C3%A8%20%26%20%231&amp;order_id=0&amp;flag=false#child"></iframe>'
