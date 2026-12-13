@@ -86,6 +86,8 @@ export interface FormatOptions {
     timeZone?: string;
     /** Wrap formatted text using {}. Null and an empty zero section bypass the mask. */
     mask?: string;
+    /** ISO 4217 code of the currency whose symbol replaces ¤ in a numeric pattern. */
+    currency?: string;
 }
 
 /**
