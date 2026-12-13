@@ -7090,9 +7090,9 @@ The selector uses the existing model metadata `caption_field`. The record
 Recorded on 2026-12-12 from work that was not published (#296). The draft used
 the number 11.105, which another amendment now has.
 
-<a id="gc-000-amendment-11-163"></a>
+<a id="gc-000-amendment-11-164"></a>
 
-### Amendment 11.163 — Value formatting in the core, also in static output — 2026-12-13
+### Amendment 11.164 — Value formatting in the core, also in static output — 2026-12-13
 
 The owner decided that value formatting belongs to Gramlot, not to
 genro-builders: “builders è minimalista, lo uso per qualsiasi gerarchia”. The
@@ -7109,3 +7109,9 @@ longer applies. A static renderer has no page context; the node gives the
 locale. A format that shows elements, markup or a colour swatch raises an error
 in a static renderer. A parity test runs the same cases in both languages and
 lists the Babel/Intl differences.
+
+The owner also accepted the currency sign: “si ma il simbolo di valuta del
+format si puo usare”. A numeric section can carry one `¤` before or after the
+digits. The `currency` option gives the ISO 4217 code, and `¤` becomes the
+symbol of that currency in the locale. A pattern with `¤` and no `currency` is
+an error. This replaces the currency part of the limits of GC-095 §125.

@@ -114,21 +114,38 @@ export function fullYearDatePattern(locale) {
 }
 
 function numericSection(section) {
-    // Only decimal skeletons and sign/parenthesis affixes are implemented here.
-    const match = /^(-|\()?(#,##0|0+)(?:\.(0*#*))?(\))?$/.exec(section);
-    if (!match || (match[1] === '(') !== (match[4] === ')') || section.endsWith('.')) {
+    // Only decimal skeletons, sign/parenthesis affixes and one currency sign ¤ are implemented here.
+    const match = /^(-|\()?(¤[ \u00a0]?)?(#,##0|0+)(?:\.(0*#*))?([ \u00a0]?¤)?(\))?$/.exec(section);
+    if (!match || (match[1] === '(') !== (match[6] === ')') || (match[2] && match[5]) || section.endsWith('.')
+        || (match[5] && match[4] === '')) {
         throw new RangeError(`Unsupported numeric pattern section: ${section}`);
     }
-    const fraction = match[3] ?? '';
+    const fraction = match[4] ?? '';
     return {
-        prefix: match[1] ?? '', suffix: match[4] ?? '',
+        prefix: match[1] ?? '', suffix: match[6] ?? '',
+        // The text before and after the digits that holds ¤, the currency symbol (CLDR).
+        currencyPrefix: match[2] ?? '', currencySuffix: match[5] ?? '',
         intl: {
-            useGrouping: match[2].startsWith('#,##') ? 'always' : false,
-            minimumIntegerDigits: match[2].replace('#,##', '').length,
+            useGrouping: match[3].startsWith('#,##') ? 'always' : false,
+            minimumIntegerDigits: match[3].replace('#,##', '').length,
             minimumFractionDigits: fraction.replaceAll('#', '').length,
             maximumFractionDigits: fraction.length,
         },
     };
+}
+
+/** The symbol of the ISO 4217 `currency` in `locale`, as Intl writes it: `€` for EUR in it-IT. */
+function currencySymbol(locale, currency) {
+    if (currency == null) throw new TypeError('A currency pattern requires an explicit currency');
+    if (typeof currency !== 'string' || !/^[A-Za-z]{3}$/.test(currency)) throw new RangeError(`Unsupported currency code: ${currency}`);
+    return intlFormatter(false, locale, {style: 'currency', currency: currency.toUpperCase()}).formatToParts(0)
+        .find(part => part.type === 'currency').value;
+}
+
+/** The text of a section around the formatted digits `number`: sign affixes and the currency symbol. */
+function sectionText(section, number, symbol) {
+    return section.prefix + section.currencyPrefix.replace('¤', symbol) + number
+        + section.currencySuffix.replace('¤', symbol) + section.suffix;
 }
 
 function numericPattern(pattern) {
@@ -139,7 +156,9 @@ function numericPattern(pattern) {
     const zero = sections.length === 3 ? sections[1] : null;
     // The first slice supports the already agreed literal '-' and empty zero branch.
     if (zero !== null && zero !== '' && zero !== '-') numericSection(zero);
-    const negative = sections.length > 1 ? numericSection(sections.at(-1)) : null;
+    // CLDR: the implicit negative section is '-' before the positive section, so the sign comes before ¤.
+    const negative = sections.length > 1 ? numericSection(sections.at(-1))
+        : positive.currencyPrefix ? {...positive, prefix: '-'} : null;
     // Unicode negative sections supply affixes; digit settings come from the positive section.
     return {positive, zero, negative};
 }
@@ -157,7 +176,7 @@ export function formatValue(value, options = {}, context = {}) {
         throw new TypeError('Format options must be a pattern string or an options object');
     }
     for (const key of Object.keys(options)) {
-        if (!['pattern', 'locale', 'mask', 'dtype', 'timeZone'].includes(key)) throw new RangeError(`Unsupported format option: ${key}`);
+        if (!['pattern', 'locale', 'mask', 'dtype', 'timeZone', 'currency'].includes(key)) throw new RangeError(`Unsupported format option: ${key}`);
     }
     options = {...options, locale: options.locale ?? context.locale, timeZone: options.timeZone ?? context.timeZone};
     const dtype = options.dtype === undefined ? inferredType(value) : options.dtype;
@@ -170,7 +189,7 @@ export function formatValue(value, options = {}, context = {}) {
         throw new TypeError(`${dtype} formatting requires finite JavaScript numbers or TYTX Decimal values`);
     }
     if (dtype === 'L' && !Number.isInteger(value)) throw new TypeError('L formatting requires an integer');
-    const {pattern, locale, mask} = options;
+    const {pattern, locale, mask, currency} = options;
     if (!temporal && typeof pattern !== 'string') throw new TypeError('Numeric formatting currently requires an explicit pattern');
     if (typeof locale !== 'string' || !locale) throw new TypeError('Formatting currently requires an explicit locale');
     validateMask(mask);
@@ -180,6 +199,8 @@ export function formatValue(value, options = {}, context = {}) {
     }
     const {positive, zero, negative} = numericPattern(pattern);
     const formatter = intlFormatter(false, locale, positive.intl);
+    // A pattern with ¤ writes the currency symbol of the currency option.
+    const symbol = pattern.includes('¤') ? currencySymbol(locale, currency) : '';
     const decimal = isDecimal(value);
     const zeroValue = decimal ? value.eq(0) : value === 0;
     const negativeValue = decimal ? value.lt(0) : value < 0;
@@ -190,13 +211,13 @@ export function formatValue(value, options = {}, context = {}) {
         if (zero === '-') text = '-';
         else {
             const section = numericSection(zero);
-            text = section.prefix + intlFormatter(false, locale, section.intl).format(0) + section.suffix;
+            text = sectionText(section, intlFormatter(false, locale, section.intl).format(0), symbol);
         }
     } else {
         const affix = negativeValue && negative ? negative : positive;
         const number = decimal ? (negativeValue && negative ? value.abs() : value).toString()
             : negativeValue && negative ? -value : (value === 0 ? 0 : value);
-        text = affix.prefix + formatter.format(number) + affix.suffix;
+        text = sectionText(affix, formatter.format(number), symbol);
     }
     return applyMask(text, mask);
 }
@@ -209,7 +230,7 @@ function formatBoolean(value, options, context) {
     if (value !== null && typeof value !== 'boolean') throw new TypeError('B formatting requires a boolean or null');
     if (options.mask != null) throw new RangeError('A boolean format has no mask');
     for (const key of Object.keys(options)) {
-        if (!['pattern', 'locale', 'mask', 'dtype', 'timeZone'].includes(key)) throw new RangeError(`Unsupported format option: ${key}`);
+        if (!['pattern', 'locale', 'mask', 'dtype', 'timeZone', 'currency'].includes(key)) throw new RangeError(`Unsupported format option: ${key}`);
     }
     if (options.pattern == null) return value === null ? '' : String(value);
     return booleanDisplay(value, options.pattern, {locale: options.locale ?? context.locale, metaformats: context.metaformats});
@@ -218,7 +239,7 @@ function formatBoolean(value, options, context) {
 /** A text value through a named text format: the colour formats (#245). Null shows nothing. */
 function formatText(value, options) {
     for (const key of Object.keys(options)) {
-        if (!['pattern', 'locale', 'mask', 'dtype', 'timeZone'].includes(key)) throw new RangeError(`Unsupported text format option: ${key}`);
+        if (!['pattern', 'locale', 'mask', 'dtype', 'timeZone', 'currency'].includes(key)) throw new RangeError(`Unsupported text format option: ${key}`);
     }
     if (options.mask != null) throw new RangeError('A colour format has no mask');
     if (value === null) return '';

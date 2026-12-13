@@ -1122,13 +1122,25 @@ positive section, as in Unicode. The zero section can be a numeric section, the
 literal `-`, or empty. Empty suppresses zero and skips the mask. Negative zero
 uses the zero case. Null always returns empty text without pattern or mask.
 
+A section can carry one currency sign `¤`, as in CLDR, before or after the
+digits, with at most one space (U+0020 or U+00A0) between: `¤ #,##0.00`,
+`#,##0.00 ¤`, `¤#,##0.00;(¤#,##0.00)`. The `currency` option gives the ISO 4217
+code; `¤` becomes the symbol of that currency in the locale, as Intl writes it:
+EUR in it-IT gives `1.234,50 €`, USD in en-US gives `$1,234.50`, USD in it-IT
+gives `USD 1.234,50`. The digits come from the pattern, not from the currency.
+Without a negative section, the minus sign comes before a leading `¤`
+(`-$1,234.50`), as the implicit CLDR negative section. A pattern with `¤` and no
+`currency` raises a TypeError; a code that is not three letters raises a
+RangeError. `¤¤` and `¤¤¤` are not implemented. In Source, `currency` is a
+display directive as `locale`: `div('^total', format='#,##0.00 ¤', currency='EUR')`.
+
 Mask composition follows formatting and substitutes each `{}` with the formatted
 text. Other brace forms are not implemented. Legacy `%s` has no placeholder
 meaning. In migrating legacy numeric formats, review two-section patterns: legacy
 used positive/zero, whereas Gramlot uses Unicode positive/negative.
 
 **Limits:** no implicit numeric pattern,
-strings, BigInt, currency/percent/scientific patterns,
+strings, BigInt, percent/scientific patterns, currency codes or names (`¤¤`, `¤¤¤`),
 quoted pattern literals, arbitrary affixes, named/optional mask slots or brace
 escaping. Unsupported inputs/options/patterns raise errors. String pattern shorthand uses the page context. JavaScript Number precision
 still applies.

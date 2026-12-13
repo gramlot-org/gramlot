@@ -179,20 +179,39 @@ def full_year_date_pattern(locale, intl_formatters):
 
 
 def numeric_section(section):
-    # Only decimal skeletons and sign/parenthesis affixes are implemented here.
-    match = re.fullmatch(r"(-|\()?(#,##0|0+)(?:\.(0*#*))?(\))?", section)
-    if not match or (match[1] == "(") != (match[4] == ")") or section.endswith("."):
+    # Only decimal skeletons, sign/parenthesis affixes and one currency sign ¤ are implemented here.
+    match = re.fullmatch(r"(-|\()?(¤[ \u00a0]?)?(#,##0|0+)(?:\.(0*#*))?([ \u00a0]?¤)?(\))?", section)
+    if not match or (match[1] == "(") != (match[6] == ")") or (match[2] and match[5]) or section.endswith(".") \
+            or (match[5] and match[4] == ""):
         raise ValueError(f"Unsupported numeric pattern section: {section}")
-    fraction = match[3] or ""
+    fraction = match[4] or ""
     return {
-        "prefix": match[1] or "", "suffix": match[4] or "",
+        "prefix": match[1] or "", "suffix": match[6] or "",
+        # The text before and after the digits that holds ¤, the currency symbol (CLDR).
+        "currencyPrefix": match[2] or "", "currencySuffix": match[5] or "",
         "intl": {
-            "useGrouping": "always" if match[2].startswith("#,##") else False,
-            "minimumIntegerDigits": len(match[2].replace("#,##", "")),
+            "useGrouping": "always" if match[3].startswith("#,##") else False,
+            "minimumIntegerDigits": len(match[3].replace("#,##", "")),
             "minimumFractionDigits": len(fraction.replace("#", "")),
             "maximumFractionDigits": len(fraction),
         },
     }
+
+
+def currency_symbol(locale, currency, intl_formatters):
+    """The symbol of the ISO 4217 ``currency`` in ``locale``, as Intl writes it: ``€`` for EUR in it-IT."""
+    if currency is None:
+        raise TypeError("A currency pattern requires an explicit currency")
+    if not isinstance(currency, str) or not re.fullmatch(r"[A-Za-z]{3}", currency):
+        raise ValueError(f"Unsupported currency code: {currency}")
+    parts = intl_formatters.intl_formatter(False, locale, {"style": "currency", "currency": currency.upper()}).format_to_parts(0)
+    return next(part for part in parts if part["type"] == "currency")["value"]
+
+
+def section_text(section, number, symbol):
+    """The text of a section around the formatted digits ``number``: sign affixes and the currency symbol."""
+    return (section["prefix"] + section["currencyPrefix"].replace("¤", symbol) + number
+            + section["currencySuffix"].replace("¤", symbol) + section["suffix"])
 
 
 def numeric_pattern(pattern):
@@ -206,7 +225,9 @@ def numeric_pattern(pattern):
     # The first slice supports the already agreed literal '-' and empty zero branch.
     if zero is not None and zero != "" and zero != "-":
         numeric_section(zero)
-    negative = numeric_section(sections[-1]) if len(sections) > 1 else None
+    # CLDR: the implicit negative section is '-' before the positive section, so the sign comes before ¤.
+    negative = numeric_section(sections[-1]) if len(sections) > 1 \
+        else {**positive, "prefix": "-"} if positive["currencyPrefix"] else None
     # Unicode negative sections supply affixes; digit settings come from the positive section.
     return positive, zero, negative
 
@@ -232,7 +253,7 @@ def format_value(value, options={}, context={}, *, intl_formatters):  # noqa: B0
     if not isinstance(options, dict):
         raise TypeError("Format options must be a pattern string or an options object")
     for key in options:
-        if key not in ("pattern", "locale", "mask", "dtype", "timeZone"):
+        if key not in ("pattern", "locale", "mask", "dtype", "timeZone", "currency"):
             raise ValueError(f"Unsupported format option: {key}")
     options = {**options, "locale": options.get("locale") if options.get("locale") is not None else context.get("locale"),
                "timeZone": options.get("timeZone") if options.get("timeZone") is not None else context.get("timeZone")}
@@ -252,7 +273,7 @@ def format_value(value, options={}, context={}, *, intl_formatters):  # noqa: B0
         raise TypeError(f"{dtype} formatting requires finite JavaScript numbers or TYTX Decimal values")
     if dtype == "L" and not (isinstance(value, int) or isinstance(value, float) and value.is_integer()):
         raise TypeError("L formatting requires an integer")
-    pattern, locale, mask = options.get("pattern"), options.get("locale"), options.get("mask")
+    pattern, locale, mask, currency = options.get("pattern"), options.get("locale"), options.get("mask"), options.get("currency")
     if not temporal and not isinstance(pattern, str):
         raise TypeError("Numeric formatting currently requires an explicit pattern")
     if not isinstance(locale, str) or not locale:
@@ -263,6 +284,8 @@ def format_value(value, options={}, context={}, *, intl_formatters):  # noqa: B0
         return apply_mask(text, mask)
     positive, zero, negative = numeric_pattern(pattern)
     formatter = intl_formatters.intl_formatter(False, locale, positive["intl"])
+    # A pattern with ¤ writes the currency symbol of the currency option.
+    symbol = currency_symbol(locale, currency, intl_formatters) if "¤" in pattern else ""
     decimal = isinstance(value, Decimal)
     zero_value = value == 0
     negative_value = value < 0
@@ -275,14 +298,14 @@ def format_value(value, options={}, context={}, *, intl_formatters):  # noqa: B0
             text = "-"
         else:
             section = numeric_section(zero)
-            text = section["prefix"] + intl_formatters.intl_formatter(False, locale, section["intl"]).format(0) + section["suffix"]
+            text = section_text(section, intl_formatters.intl_formatter(False, locale, section["intl"]).format(0), symbol)
     else:
         affix = negative if negative_value and negative else positive
         if decimal:
             number = abs(value) if negative_value and negative else value
         else:
             number = -value if negative_value and negative else (0 if value == 0 else value)
-        text = affix["prefix"] + formatter.format(number) + affix["suffix"]
+        text = section_text(affix, formatter.format(number), symbol)
     return apply_mask(text, mask)
 
 
@@ -295,7 +318,7 @@ def format_boolean(value, options, context):
     if options.get("mask") is not None:
         raise ValueError("A boolean format has no mask")
     for key in options:
-        if key not in ("pattern", "locale", "mask", "dtype", "timeZone"):
+        if key not in ("pattern", "locale", "mask", "dtype", "timeZone", "currency"):
             raise ValueError(f"Unsupported format option: {key}")
     if options.get("pattern") is None:
         return "" if value is None else ("true" if value else "false")
@@ -307,7 +330,7 @@ def format_boolean(value, options, context):
 def format_text(value, options):
     """A text value through a named text format: the colour formats (#245). Null shows nothing."""
     for key in options:
-        if key not in ("pattern", "locale", "mask", "dtype", "timeZone"):
+        if key not in ("pattern", "locale", "mask", "dtype", "timeZone", "currency"):
             raise ValueError(f"Unsupported text format option: {key}")
     if options.get("mask") is not None:
         raise ValueError("A colour format has no mask")

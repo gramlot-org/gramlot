@@ -100,7 +100,27 @@
     {"value": {"S": "red"}, "options": {"pattern": "other", "dtype": "T"}},
     {"value": {"L": 3}, "options": {"pattern": "color", "dtype": "T"}},
     {"value": {"L": 3}, "options": {"pattern": "0", "locale": "en-US", "size": 2}},
-    {"value": {"L": 3}, "options": ["0"]}
+    {"value": {"L": 3}, "options": ["0"]},
+    {"value": {"R": 1234.5}, "options": {"pattern": "¤ #,##0.00", "locale": "it-IT", "currency": "EUR"}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "#,##0.00 ¤", "locale": "it-IT", "currency": "EUR"}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "#,##0.00 ¤", "locale": "it-IT", "currency": "eur"}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "¤#,##0.00", "locale": "en-US", "currency": "USD"}},
+    {"value": {"R": -1234.5}, "options": {"pattern": "¤#,##0.00;(¤#,##0.00)", "locale": "en-US", "currency": "USD"}},
+    {"value": {"R": -1234.5}, "options": {"pattern": "¤#,##0.00", "locale": "en-US", "currency": "USD"}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "¤ #,##0.00", "locale": "it-IT", "currency": "USD"}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "¤#,##0.00", "locale": "en-US", "currency": "EUR"}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "¤ #,##0", "locale": "ja-JP", "currency": "JPY"}},
+    {"value": {"L": 0}, "options": {"pattern": "¤ #,##0.00;¤ 0;-¤ #,##0.00", "locale": "it-IT", "currency": "EUR"}},
+    {"value": {"N": "-12.345"}, "options": {"pattern": "#,##0.00 ¤;-#,##0.00 ¤", "locale": "it-IT", "currency": "EUR"}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "#,##0.00", "locale": "it-IT", "currency": "EUR"}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "¤ #,##0.00", "locale": "it-IT"}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "¤ #,##0.00", "locale": "it-IT", "currency": "EURO"}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "¤ #,##0.00", "locale": "it-IT", "currency": 12}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "¤ #,##0.00 ¤", "locale": "it-IT", "currency": "EUR"}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "#,##0. ¤", "locale": "it-IT", "currency": "EUR"}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "¤¤ #,##0.00", "locale": "it-IT", "currency": "EUR"}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "¤  #,##0.00", "locale": "it-IT", "currency": "EUR"}},
+    {"value": {"R": 1234.5}, "options": {"pattern": "#,##0.00 ¤", "locale": "it-IT", "currency": "EUR", "mask": "Totale: {}"}}
   ],
   "fullYearDatePattern": ["it-IT", "en-US", "de-DE", "fr-FR", "ja-JP", "ko-KR", "zh-CN", "hu-HU", "en-GB", "nl-NL", "pl-PL", "bg-BG"]
 }

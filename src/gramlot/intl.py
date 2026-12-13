@@ -14,10 +14,10 @@ from zoneinfo import ZoneInfo
 from babel import Locale, UnknownLocaleError
 from babel.dates import DateTimeFormat as BabelDateTimeFormat
 from babel.dates import tokenize_pattern
-from babel.numbers import get_minus_sign_symbol
+from babel.numbers import format_currency, get_currency_symbol, get_minus_sign_symbol
 
 # Intl.NumberFormat options that format.js passes.
-NUMBER_OPTIONS = ("useGrouping", "minimumIntegerDigits", "minimumFractionDigits", "maximumFractionDigits")
+NUMBER_OPTIONS = ("useGrouping", "minimumIntegerDigits", "minimumFractionDigits", "maximumFractionDigits", "style", "currency")
 # Intl.DateTimeFormat options that format.js passes.
 DATE_TIME_OPTIONS = ("timeZone", "hourCycle", "year", "month", "day", "hour", "minute", "second", "weekday",
                      "dateStyle", "timeStyle")
@@ -52,7 +52,8 @@ def supported_locale(locale):
 
 
 class IntlNumberFormat:
-    """``Intl.NumberFormat`` for the options of format.js: grouping, integer digits and fraction digits.
+    """``Intl.NumberFormat`` for the options of format.js: grouping, integer digits and fraction digits,
+    or ``style: 'currency'`` with a ``currency`` code, read through ``format_to_parts``.
 
     Rounding is half away from zero, as ECMA-402 ``halfExpand``, on the shortest decimal text of a
     float, as the browser does: 1.005 rounds to 1.01. The minus sign is the one of the locale.
@@ -63,6 +64,11 @@ class IntlNumberFormat:
         unknown = set(options) - set(NUMBER_OPTIONS)
         if unknown:
             raise ValueError(f"Unsupported Intl.NumberFormat options: {sorted(unknown)}")
+        self.currency = None
+        if options.get("style") == "currency":
+            self.locale = supported_locale(locale)
+            self.currency = options["currency"]
+            return
         grouping = options.get("useGrouping")
         if grouping not in ("always", False):
             raise ValueError(f"Unsupported Intl.NumberFormat useGrouping: {grouping}")
@@ -79,6 +85,15 @@ class IntlNumberFormat:
         pattern.int_prec = (minimum_integer, minimum_integer)
         pattern.frac_prec = (minimum_fraction, self.maximum_fraction)
         self.pattern = pattern
+
+    def format_to_parts(self, number):
+        """The parts of ``number`` in the currency style. Only the ``currency`` part has its Intl type;
+        the text around it is one ``literal`` part on each side.
+        """
+        text = format_currency(number, self.currency, locale=self.locale)
+        symbol = get_currency_symbol(self.currency, locale=self.locale)
+        before, _, after = text.partition(symbol)
+        return [{"type": "literal", "value": before}, {"type": "currency", "value": symbol}, {"type": "literal", "value": after}]
 
     def format(self, number):
         """The text of ``number`` (int, float or Decimal) in the locale."""

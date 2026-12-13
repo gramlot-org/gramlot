@@ -36,14 +36,26 @@ class NumberTests(unittest.TestCase):
         self.assertEqual(formatted(Decimal("9007199254740993.25"), {"pattern": "#,##0.00", "locale": "en-US"}),
                          "9,007,199,254,740,993.25")
 
+    def test_currency_sign_writes_the_symbol_of_the_currency_option(self):
+        self.assertEqual(formatted(1234.5, {"pattern": "#,##0.00 ¤", "locale": "it-IT", "currency": "EUR"}), "1.234,50 €")
+        self.assertEqual(formatted(1234.5, {"pattern": "¤#,##0.00", "locale": "en-US", "currency": "USD"}), "$1,234.50")
+        self.assertEqual(formatted(-1234.5, {"pattern": "¤#,##0.00", "locale": "en-US", "currency": "USD"}), "-$1,234.50")
+        self.assertEqual(formatted(-1234.5, {"pattern": "¤#,##0.00;(¤#,##0.00)", "locale": "en-US", "currency": "USD"}),
+                         "($1,234.50)")
+        self.assertEqual(formatted(1234.5, {"pattern": "¤ #,##0.00", "locale": "it-IT", "currency": "USD"}), "USD 1.234,50")
+        with self.assertRaisesRegex(TypeError, "^A currency pattern requires an explicit currency$"):
+            formatted(1, {"pattern": "¤ #,##0.00", "locale": "it-IT"})
+        with self.assertRaisesRegex(ValueError, "^Unsupported currency code: EURO$"):
+            formatted(1, {"pattern": "¤ #,##0.00", "locale": "it-IT", "currency": "EURO"})
+
     def test_rounding_follows_the_browser(self):
         self.assertEqual(formatted(1.005, {"pattern": "0.00", "locale": "en-US"}), "1.01")
         self.assertEqual(formatted(2.5, {"pattern": "0", "locale": "en-US"}), "3")
         self.assertEqual(formatted(-2.5, {"pattern": "0", "locale": "en-US"}), "-3")
 
     def test_errors_keep_the_reference_texts(self):
-        with self.assertRaisesRegex(ValueError, r"^Unsupported numeric pattern section: ¤ #,##0\.00$"):
-            formatted(1, {"pattern": "¤ #,##0.00", "locale": "it-IT"})
+        with self.assertRaisesRegex(ValueError, r"^Unsupported numeric pattern section: ¤¤ #,##0\.00$"):
+            formatted(1, {"pattern": "¤¤ #,##0.00", "locale": "it-IT", "currency": "EUR"})
         with self.assertRaisesRegex(TypeError, "^Formatting currently requires an explicit locale$"):
             formatted(1, "0")
         with self.assertRaisesRegex(ValueError, "^Unsupported format locale: xx$"):

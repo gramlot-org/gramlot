@@ -101,6 +101,7 @@ builder.root.div("^m.day", format="dd/MM/yyyy", locale="it-IT")
 builder.root.div("^m.no", format="Sì;No", dtype="B")
 builder.root.p(_text="^m.num", format="0.0", locale="en-US").span("x")
 builder.root.div("^m.num", mask="Ciao {}")
+builder.root.div("^m.num", format="#,##0.00 ¤", locale="it-IT", currency="EUR")
 print(builder.render(), end="")
 `], {encoding: 'utf8'});
     const js = new GramlotBuilder();
@@ -112,9 +113,10 @@ print(builder.render(), end="")
     js.root.div('^m.no', {format: 'Sì;No', dtype: 'B'});
     js.root.p({_text: '^m.num', format: '0.0', locale: 'en-US'}).span('x');
     js.root.div('^m.num', {mask: 'Ciao {}'});
+    js.root.div('^m.num', {format: '#,##0.00 ¤', locale: 'it-IT', currency: 'EUR'});
     assert.equal(js.render(), py);
     assert.equal(py, '<div>Totale: 1.234,50 €</div><div>02/01/2001</div><div>No</div><p>1234.5<span>x</span></p>'
-        + '<div>Ciao 1234.5</div>');
+        + '<div>Ciao 1234.5</div><div>1.234,50 €</div>');
     const swatch = new GramlotBuilder();
     swatch.data.setItem('c', 'red');
     swatch.root.div('^c', {format: 'color'});

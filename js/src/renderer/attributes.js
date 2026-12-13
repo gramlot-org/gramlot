@@ -26,7 +26,7 @@ const NATIVE_ATTRIBUTES = {
 };
 
 // Display directives of the node text: consumed by the renderer, never written as attributes.
-const DISPLAY_ATTRIBUTES = ['format', 'mask', 'locale', 'timeZone', 'places', 'dtype'];
+const DISPLAY_ATTRIBUTES = ['format', 'mask', 'locale', 'timeZone', 'places', 'dtype', 'currency'];
 
 // Output URL attributes, including the native form action authored as html_action.
 const URL_ATTRIBUTES = new Set(['href', 'src', 'data', 'action', 'formaction', 'xlink:href', 'xlink_href']);
@@ -213,13 +213,14 @@ export function textValue(value) {
  */
 export function displayItem(item, attrs, format = null) {
     const rest = {...attrs};
-    const {mask, format: pattern, locale, timeZone, dtype, places} = rest;
+    const {mask, format: pattern, locale, timeZone, dtype, places, currency} = rest;
     for (const name of DISPLAY_ATTRIBUTES) delete rest[name];
     const display = value => {
         if (format && pattern != null) {
             if (places != null) throw new RangeError('places is not implemented; specify precision in format');
             return format(value, {pattern, mask, ...(locale == null ? {} : {locale}),
-                ...(timeZone == null ? {} : {timeZone}), ...(dtype == null ? {} : {dtype})});
+                ...(timeZone == null ? {} : {timeZone}), ...(dtype == null ? {} : {dtype}),
+                ...(currency == null ? {} : {currency})});
         }
         if (typeof value === 'boolean') value = textValue(value);
         if (mask == null) return value;

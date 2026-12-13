@@ -33,7 +33,7 @@ NATIVE_ATTRIBUTES = {
 
 
 # Display directives of the node text: consumed by the renderer, never written as attributes.
-DISPLAY_ATTRIBUTES = ("format", "mask", "locale", "timeZone", "places", "dtype")
+DISPLAY_ATTRIBUTES = ("format", "mask", "locale", "timeZone", "places", "dtype", "currency")
 
 # Output URL attributes, including the native form action authored as html_action.
 URL_ATTRIBUTES = frozenset({"href", "src", "data", "action", "formaction", "xlink:href", "xlink_href"})
@@ -228,8 +228,8 @@ def display_item(item, attrs, format=None):
     skipping empty text.
     """
     rest = dict(attrs)
-    mask, pattern, locale, time_zone, dtype, places = (
-        rest.get(name) for name in ("mask", "format", "locale", "timeZone", "dtype", "places"))
+    mask, pattern, locale, time_zone, dtype, places, currency = (
+        rest.get(name) for name in ("mask", "format", "locale", "timeZone", "dtype", "places", "currency"))
     for name in DISPLAY_ATTRIBUTES:
         rest.pop(name, None)
 
@@ -239,7 +239,8 @@ def display_item(item, attrs, format=None):
                 raise ValueError("places is not implemented; specify precision in format")
             return format(value, {"pattern": pattern, "mask": mask, **({} if locale is None else {"locale": locale}),
                                   **({} if time_zone is None else {"timeZone": time_zone}),
-                                  **({} if dtype is None else {"dtype": dtype})})
+                                  **({} if dtype is None else {"dtype": dtype}),
+                                  **({} if currency is None else {"currency": currency})})
         if isinstance(value, bool):
             value = text_value(value)
         if mask is None:
