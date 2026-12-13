@@ -4,6 +4,7 @@ The expected strings are the ones of ``js/tests/style-shortcuts.test.js``, whose
 renders the same Sources in Python and JavaScript.
 """
 import unittest
+from datetime import date
 
 from genro_builders.contrib.html import HtmlBuilder
 from genro_builders.contrib.svg import SvgBuilder
@@ -102,19 +103,38 @@ class TextTests(unittest.TestCase):
             root.div(False)
         self.assertEqual(rendered(authoring), "<p>hello<span>x</span></p><div>true</div><div>false</div>")
 
-    def test_mask_uses_braces_and_static_output_does_not_apply_format(self):
+    def test_mask_uses_braces_and_static_output_applies_format(self):
         def authoring(root, data):
             data.set_item("m.empty", "")
             data.set_item("m.zero", 0)
             data.set_item("m.no", False)
             data.set_item("m.pct", "a%sb")
             data.set_item("m.num", 1234.5)
+            data.set_item("m.day", date(2001, 1, 2))
             for name in ("none", "empty", "zero", "no", "pct"):
                 root.div(f"^m.{name}", mask="Ciao {}")
-            root.div("^m.num", format="#,###.00", places=2, locale="it", dtype="N")
+            root.div("^m.num", format="#,##0.00", locale="it-IT", mask="Totale: {} €")
+            root.div("^m.day", format="dd/MM/yyyy", locale="it-IT")
+            root.p(_text="^m.num", format="0.0", locale="en-US").span("x")
         self.assertEqual(rendered(authoring),
                          "<div></div><div></div><div>Ciao 0</div><div>Ciao false</div><div>Ciao a%sb</div>"
-                         "<div>1234.5</div>")
+                         "<div>Totale: 1.234,50 €</div><div>02/01/2001</div><p>1234.5<span>x</span></p>")
+
+    def test_static_format_errors_are_the_formatter_errors(self):
+        cases = (
+            ({"format": "#,##0.00", "places": 2, "locale": "it-IT"}, "places is not implemented; specify precision in format"),
+            ({"format": "#,##0.00"}, "Formatting currently requires an explicit locale"),
+            ({"format": "{icon:'circle'};No", "dtype": "B"}, "A string renderer writes text: elements, markup and "
+                                                             "colour swatches of a format need the browser"),
+        )
+        for attrs, message in cases:
+            with self.subTest(attrs=attrs):
+                def authoring(root, data):
+                    data.set_item("v", True if attrs.get("dtype") == "B" else 12.5)
+                    root.div("^v", **attrs)
+                with self.assertRaises((ValueError, TypeError)) as raised:
+                    rendered(authoring)
+                self.assertEqual(str(raised.exception), message)
 
     def test_static_number_text_follows_python_str(self):
         """Decision d-float: Python ``str(1.0)`` is ``1.0``, JavaScript gives ``1`` (GC-095 §090)."""
@@ -260,6 +280,26 @@ class SrcdocSandboxTests(unittest.TestCase):
             data["doc"] = "d"
             root.iframe(html_srcdoc="^doc")
         self.assertEqual(rendered(authoring), '<iframe sandbox="" srcdoc="d"></iframe>')
+
+class FrameTests(unittest.TestCase):
+    def test_frame_declarations_remain_distinct_in_source(self):
+        builder = GramlotBuilder()
+        pane = builder.root.div()
+        self.assertEqual(pane.html_iframe(src="/native").node_tag, "html_iframe")
+        self.assertEqual(pane.iframe(src="/page", lazy=False, src_wrapper="data",
+                                     onStarted="childReady").node_tag, "iframe")
+        self.assertEqual(builder.render(), '<div><iframe src="/native"></iframe>'
+                         '<iframe src="/page?wrapper=data"></iframe></div>')
+
+    def test_native_frame_sandbox_and_managed_attributes(self):
+        builder = GramlotBuilder()
+        builder.data.set_item("doc", "text")
+        builder.root.html_iframe(srcdoc="^doc")
+        self.assertEqual(builder.render(), '<iframe sandbox="" srcdoc="text"></iframe>')
+        for name in ("onStarted", "lazy", "publish_paths", "copy_paths", "src_wrapper"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "plain HTML iframe"):
+                GramlotBuilder().root.html_iframe(**{name: "x"})
+
 
 if __name__ == "__main__":
     unittest.main()

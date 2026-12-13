@@ -23,7 +23,7 @@ _COMMAND = (_JS + 'buttons.js', 'js/src/view/button.js')
 _MENU = (*_COMMAND, _JS + 'menus.js')
 _BORDER = (_JS + 'border-container.js',)
 _SELECTION = (_JS + 'selected-container.js',)
-_WINDOW = (_JS + 'windows.js', _JS + 'window-surface.js')
+_WINDOW = (_JS + 'windows.js', _JS + 'window-surface.js', _JS + 'window-sizing.js')
 _WINDOW_DATA = (
     'Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top '
     'accept CSS lengths and support writeback for user geometry changes. The expanded geometry is '
@@ -253,7 +253,9 @@ COVERAGE = {
         'The dedicated lesson shares pose Data between gestures and numeric controls, applies a separate child CSS transform, records onEnd and preserves editable content on reset.',
     ),
     'dialog': _record(
-        _WINDOW_DATA, _WINDOW_EVENTS + ' Escape requests closure through the same guard.',
+        _WINDOW_DATA + ' For a dialog, windowRatio or parentRatio requests a proportional size. '
+        'With autoSize the ratio caps the fitted content. A manual resize suspends fitting and ratios '
+        'until the next opening.', _WINDOW_EVENTS + ' Escape requests closure through the same guard.',
         _WINDOW_CHILDREN,
         'The window remains modal while collapsed or maximized. Movement, resizing, collapse and '
         'maximize are opt-in. A non-boolean guard result leaves the dialog open and reports a diagnostic.',
@@ -261,11 +263,14 @@ COVERAGE = {
         'Shows modal composition and a dialog hosting a mounted editor.',
     ),
     'floatingPane': _record(
-        _WINDOW_DATA, _WINDOW_EVENTS + ' Activating a floating window raises it above its peers.',
+        _WINDOW_DATA + ' Use constrainTo with a nodeId or Source reference for local geometry. '
+        'The parentRatio uses the container, windowRatio the viewport. With autoSize a ratio caps '
+        'the fitted content. Resizing manually suspends automatic sizing until reopening.',
+        _WINDOW_EVENTS + ' Activating a floating window raises it above its peers.',
         _WINDOW_CHILDREN,
         'This window is nonmodal. Movement, resize and collapse default on, while maximize is opt-in. '
         'Disposal invalidates pending close decisions and releases interaction resources.',
-        _WINDOW, ('window-components',), (_CONTAINERS + '05-floating', _MENUS + '14_floating_editor'),
+        (*_WINDOW, _JS + 'floating-area.js'), ('window-components',), (_CONTAINERS + '05-floating', _MENUS + '14_floating_editor'),
         'Shows a floating window alongside its working page and an editor hosted inside it.',
     ),
     'tree': _record(
@@ -285,6 +290,19 @@ COVERAGE = {
             '01-basics', '02-labels_and_classes', '03-callbacks_and_icons', '04-internal_drag', '05-checkboxes',
         )),
         'Covers hierarchy, labels, callbacks, internal drag and checking. The tests also inspect resolver errors, live Source stores and favorites.',
+    ),
+    'gramlotCatalog': _record(
+        'Give each catalog its own datapath. selectedPage selects html, svg, gramlot or icons. The component tree owns components.searchText and components.selectedPath.',
+        'Select HTML, SVG or Gramlot directly in the tab strip. Search text persists across roots. '
+        'The active root determines components.store and is reported in components.root. '
+        'Expand a collection or search across unopened branches. Changing the selection through Data '
+        'also displays the corresponding detail. A variant selector updates the existing live sample and '
+        'the snippet. Default removes the variant override. Variants share one tree entry. '
+        'Set draggable=True to offer component tags to a drop target.',
+        'Reference groups description, preview, properties and CSS variables into independent disclosures. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 130 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.',
+        'The Examples tab before Test runs the selected descriptor recipe in its own Data scope and shows its JavaScript source. Each standard Gramlot name has a Phosphor Regular and a Phosphor Fill preview. Page-registered images appear in the Original column. Preview controls apply inside this icon grid.',
+        (_JS + 'gramlot-catalog.js',), ('gramlot-catalog',), (),
+        'Use root.gramlotCatalog(datapath="catalog", height="420px"). Read catalog.components.selectedPath.',
     ),
     'rowActions': _record(
         'state is an optional read binding passed to actionState. Command context carries the focused '

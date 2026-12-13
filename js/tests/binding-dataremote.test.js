@@ -11,6 +11,7 @@ import {fromTytx, toTytx} from '@genrojs/tytx';
 import {Gramlot, RpcError} from '../src/index.js';
 import {RpcResolver} from '../src/binding/rpc-resolver.js';
 import {mount} from './fixtures/mount.js';
+import {answerText} from './helpers/rpc-answer.js';
 
 /**
  * A page whose transport records every request envelope and answers it with `answer(request)`:
@@ -28,7 +29,7 @@ function page(answer = request => request.params.table ?? null) {
             requests.push({...request, signal});
             const outcome = await answer(request);
             const body = outcome?.error ? {error: outcome.error} : {value: outcome};
-            return toTytx({id: request.id, contentType: request.contentType, ...body});
+            return answerText({id: request.id, contentType: request.contentType, ...body});
         },
     };
     const app = new Gramlot({document, pageId: 'p1', element: document.querySelector('main'), transport});
@@ -376,7 +377,7 @@ function syncPage(answer = request => request.params.table ?? null) {
     const window = new JSDOM('<main></main>', {virtualConsole: new VirtualConsole()}).window;
     const document = window.document;
     const requests = {sync: [], async: []};
-    const reply = (request, outcome) => toTytx({id: request.id, contentType: request.contentType,
+    const reply = (request, outcome) => answerText({id: request.id, contentType: request.contentType,
         ...(outcome?.error ? {error: outcome.error} : {value: outcome})});
     const transport = {
         supportsCallSync: true,

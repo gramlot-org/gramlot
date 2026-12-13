@@ -105,7 +105,7 @@ export class GridCellEditor {
                 if (this.active?.path === path) this.close();
                 this.releaseField(path);
             } else {
-                const {tag,options} = this.definition(column);
+                const {tag,options} = this.definition(column,this.retained.get(path));
                 if (tag !== declaration.tag) {
                     if (this.active?.path === path) this.close();
                     this.releaseField(path);
@@ -124,10 +124,18 @@ export class GridCellEditor {
         if (!this.releaseValidation) this.releaseValidation = this.session.registerValidationSource(() => this.validationFields());
         else this.session.invalidateValidation();
     }
-    definition(column) {
+    definition(column,row) {
         const options = column.edit === true ? {} : {...column.edit};
-        const tag = options.tag ?? ({L:'numberTextBox',R:'numberTextBox',N:'numberTextBox',D:'dateTextBox',H:'timeTextBox',B:'checkBox'}[column.dtype] ?? 'textbox');
+        let tag = options.tag ?? ({L:'numberTextBox',R:'numberTextBox',N:'numberTextBox',D:'dateTextBox',H:'timeTextBox',B:'checkBox'}[column.dtype] ?? 'textbox');
         if (column.dtype === 'DHZ' && !options.tag) throw new Error('A datetime column requires an explicitly declared supported editor.');
+        if (typeof tag === 'string' && tag.startsWith('=#ROW.')) {
+            const owner = this.context.sourceNode;
+            const requested = this.context.getStaticData(owner.absDatapath(tag,{row}));
+            tag = typeof requested === 'string' && owner.rootBuilder.schemaTag(requested);
+            if (!tag || owner.rootBuilder.schema[tag]._meta?.gramlot_component?.parameters?.value?.binding !== 'twoWay') {
+                throw new TypeError('Grid row editor must name an installed two-way value widget');
+            }
+        }
         delete options.tag;
         return {tag,options:{...options,dtype:column.dtype ?? 'T'}};
     }
@@ -180,7 +188,7 @@ export class GridCellEditor {
         if (!this.retained.has(path)) { this.session.retainField(path); this.retained.set(path,row); }
         let declaration = this.declarations.get(path);
         if (!declaration) {
-            const {tag,options} = this.definition(column);
+            const {tag,options} = this.definition(column,row);
             if (!owner.rootBuilder.schemaTag(tag)) throw new Error(`Grid editor requires the ${tag} input collection.`);
             const builder = owner.rootBuilder, id = `grid-cell-${crypto.randomUUID()}`;
             const container = builder.wrapSource(owner).div({node_label:id, slot:'cell-editor'});

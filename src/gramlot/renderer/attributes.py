@@ -4,6 +4,9 @@ Same table and same functions as ``js/src/renderer/attributes.js`` (source plan 
 """
 
 import re
+from urllib.parse import quote, unquote_plus, urlencode
+
+from ..format import apply_mask
 
 XHTML_NS = "http://www.w3.org/1999/xhtml"
 SVG_NS = "http://www.w3.org/2000/svg"
@@ -30,7 +33,7 @@ NATIVE_ATTRIBUTES = {
 
 
 # Display directives of the node text: consumed by the renderer, never written as attributes.
-DISPLAY_ATTRIBUTES = ("format", "mask", "locale", "timeZone", "places", "dtype")
+DISPLAY_ATTRIBUTES = ("format", "mask", "locale", "timeZone", "places", "dtype", "currency")
 
 # Output URL attributes, including the native form action authored as html_action.
 URL_ATTRIBUTES = frozenset({"href", "src", "data", "action", "formaction", "xlink:href", "xlink_href"})
@@ -103,6 +106,32 @@ def is_javascript_url(value):
     return bool(JAVASCRIPT_SCHEME.match(URL_LEADING_CONTROLS.sub("", URL_TABS_AND_NEWLINES.sub("", value))))
 
 
+def with_frame_query(attrs):
+    """Project resolved src_* parameters into an iframe URL without changing the Source."""
+    result = dict(attrs)
+    result.pop("lazy", None)
+    result.pop("onStarted", None)
+    params = {}
+    for key, value in attrs.items():
+        if key.startswith("src_") and key != "src_":
+            del result[key]
+            if value is not None and value != "":
+                params[key[4:]] = text_value(value)
+    if not result.get("src") or not params:
+        return result
+
+    path, marker, fragment = result["src"].partition("#")
+    base, _, query = path.partition("?")
+    fields = [field for field in query.split("&")
+              if field and unquote_plus(field.partition("=")[0]) not in params]
+    # The wrapper list is also a navigation key. Keep its separator literal.
+    for name, value in params.items():
+        safe = "!'()*," if name == "wrapper" else "!'()*"
+        fields.append(urlencode({name: value}, quote_via=quote, safe=safe))
+    result["src"] = base + "?" + "&".join(fields) + marker + fragment
+    return result
+
+
 def with_data_srcdoc_sandbox(node, attrs, prefixes=()):
     """``attrs`` of an ``iframe`` whose ``srcdoc`` comes from Data, with an empty ``sandbox`` first.
 
@@ -113,7 +142,7 @@ def with_data_srcdoc_sandbox(node, attrs, prefixes=()):
     a literal ``srcdoc`` gets none. The names are read without the dialect ``prefixes`` (``html_``);
     ``sandbox`` takes the prefix of ``srcdoc``.
     """
-    if node.node_tag != "iframe":
+    if node.node_tag not in ("iframe", "html_iframe"):
         return attrs
 
     def bare(name):
@@ -135,6 +164,26 @@ def with_data_srcdoc_sandbox(node, attrs, prefixes=()):
 def without_null_values(attrs):
     """The attributes of ``attrs`` whose value is not None."""
     return {name: value for name, value in attrs.items() if value is not None}
+
+
+# Style keywords whose value is a CSS name: there a leading ``--`` is a dashed ident, not a variable (#246).
+CSS_NAME_ATTRIBUTES = frozenset({"position_anchor", "font_palette", "transition", "transition_property",
+                                 "grid_area", "grid_row", "grid_row_start", "grid_row_end", "grid_column",
+                                 "grid_column_start", "grid_column_end", "grid_template_areas"})
+
+
+def css_variable(value):
+    """A CSS value ``--name`` becomes ``var(--name)``; any other value is unchanged (#246)."""
+    return f"var({value})" if isinstance(value, str) and value.startswith("--") else value
+
+
+def with_css_variables(attrs, is_style):
+    """The style keywords of ``attrs`` (``is_style(name)``) with ``css_variable`` applied to their values.
+
+    ``style``, ``style_<name>`` and the CSS-name keywords stay literal (#246).
+    """
+    return {name: value if name == "style" or name.startswith("style_") or name in CSS_NAME_ATTRIBUTES
+            or not is_style(name) else css_variable(value) for name, value in attrs.items()}
 
 
 def dom_names(attrs):
@@ -172,24 +221,32 @@ def text_value(value):
     return str(value)
 
 
-def display_item(item, attrs):
-    """Consume display directives; static output supports {} masks, not Intl formatting."""
+def display_item(item, attrs, format=None):
+    """``(item, attrs)`` with the display directives consumed (HTML only).
+
+    The renderer supplies its formatter. Plain masks use the same {} composition as the formatter,
+    skipping empty text.
+    """
     rest = dict(attrs)
-    mask = rest.get("mask")
+    mask, pattern, locale, time_zone, dtype, places, currency = (
+        rest.get(name) for name in ("mask", "format", "locale", "timeZone", "dtype", "places", "currency"))
     for name in DISPLAY_ATTRIBUTES:
         rest.pop(name, None)
 
     def display(value):
+        if format and pattern is not None:
+            if places is not None:
+                raise ValueError("places is not implemented; specify precision in format")
+            return format(value, {"pattern": pattern, "mask": mask, **({} if locale is None else {"locale": locale}),
+                                  **({} if time_zone is None else {"timeZone": time_zone}),
+                                  **({} if dtype is None else {"dtype": dtype}),
+                                  **({} if currency is None else {"currency": currency})})
         if isinstance(value, bool):
             value = text_value(value)
         if mask is None:
             return value
         text = "" if value is None else text_value(value)
-        if not text:
-            return text
-        if not isinstance(mask, str) or re.search(r"[{}]", mask.replace("{}", "")):
-            raise ValueError("This formatter mask supports only {} placeholders")
-        return mask.replace("{}", text)
+        return text if text == "" else apply_mask(text, mask)
 
     if isinstance(item, list):
         if "_text" in rest:

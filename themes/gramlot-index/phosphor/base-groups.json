@@ -1,0 +1,13 @@
+{
+  "access": ["key", "lock", "login", "logout", "unlock", "user", "user-add", "users"],
+  "business": ["bank", "calendar", "clock", "credit-card", "package", "receipt", "truck"],
+  "communication": ["agent", "chat", "chat-new", "email", "location", "model", "notification", "notification-off", "phone", "prompt", "send", "share"],
+  "data": ["chart", "database", "filter", "filter-clear", "list", "refresh", "search", "sort-ascending", "sort-descending", "table", "tag", "tree"],
+  "edit": ["copy", "cut", "duplicate", "history", "link", "paste", "redo", "select-all", "undo", "unlink"],
+  "files": ["archive", "attachment", "document", "download", "export", "folder", "folder-new", "group", "import", "new", "open", "print", "save", "upload"],
+  "formatting": ["align-center", "align-justify", "align-left", "align-right", "bold", "horizontal-rule", "indent", "italic", "list-bulleted", "list-numbered", "outdent", "paragraph", "strikethrough", "text", "underline"],
+  "media": ["circle", "crop", "cursor", "eraser", "image", "palette", "pause", "play", "rotate-right", "stop"],
+  "navigation": ["applications", "arrow-up-right", "bookmark", "caret-double-right", "caret-down", "caret-up", "favorite", "first", "home", "last", "navigation", "next", "pin", "previous"],
+  "system": ["book", "cancel", "code", "confirm", "delete", "edit", "error", "eye", "eye-off", "help", "info", "inspector", "loading", "more", "settings", "success", "warning"],
+  "workspace": ["collapse", "columns", "detach", "expand", "layers", "panel-bottom", "panel-left", "panel-right", "panel-top", "zoom-in", "zoom-out"]
+}

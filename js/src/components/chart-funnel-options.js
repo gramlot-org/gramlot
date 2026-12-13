@@ -15,5 +15,5 @@ export function chartFunnelOptions({view,category,fields,seriesOptions}) {
     return {tooltip:{trigger:'item',formatter:'{b}: {c}'},
         legend:{show:true,type:'scroll',orient:'horizontal',left:12,right:12,bottom:10,height:24,data:data.map(item=>item.name)},
         series:[{id:field,name:chartCaption(seriesOptions,field),type:'funnel',top:20,bottom:64,left:'10%',width:'80%',
-            sort:'none',gap:2,label:{show:true,position:'inside'},data}]};
+            sort:'none',gap:2,label:{show:true,position:'inside',color:'#ffffff'},data}]};
 }

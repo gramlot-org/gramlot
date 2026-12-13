@@ -64,6 +64,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Compose a local detail block",
+              "source": "build(pane) {\n            const detail = pane.grouplet({datapath:'.detail'});\n            detail.textbox({lbl:'Title',value:'^.title',default:'First edition'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false
@@ -344,6 +350,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Collapse a detail card",
+              "source": "build(pane) {\n            const card = pane.groupletCard({title:'Reading list',collapsible:true});\n            card.textbox({lbl:'Title',value:'^.title',default:'First edition'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,

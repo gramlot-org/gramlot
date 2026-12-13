@@ -38,6 +38,28 @@ async function fixture(t, {mode='values', form=false, nameColumn={}, nameValue=i
     const scroll=async(index)=>{body.scrollTop=source._internal.gridRowLayout.offset(index);body.dispatchEvent(new window.Event('scroll'));layout.flush();await tick();layout.flush();};
     return {window,app,host,source,rows,cell,open,edit,scroll,layout,mode};
 }
+for (const mode of ['values','attributes']) test(`${mode}: the cell editor tag follows the current row`, async t => {
+    const f = await fixture(t, {mode, count:2, nameColumn:{edit:{tag:'=#ROW.editor'}},
+        nameValue:index => index === 0 ? '#214365' : 'custom'});
+    const setEditor = (label,tag) => {
+        if (mode === 'values') f.rows.setItem(label + '.editor', tag);
+        else f.rows.getNode(label).setAttr({editor:tag});
+    };
+    setEditor('r0','colorpicker');
+    setEditor('r1','textbox');
+    await f.open('r0','name');
+    const picker = f.host.querySelector('[slot=cell-editor] gramlot-colorpicker');
+    assert.equal(picker.control.value, '#214365');
+    f.edit(picker,'#2468ac',true);
+    await tick();
+    assert.equal(mode === 'values' ? f.rows.getItem('r0.name') : f.rows.getNode('r0').getAttr('name'), '#2468ac');
+    await f.open('r1','name');
+    assert.equal(f.host.querySelector('[slot=cell-editor] gramlot-textbox').control.value, 'custom');
+    setEditor('r0','textbox');
+    await f.open('r0','name');
+    assert.equal(f.host.querySelector('[slot=cell-editor] gramlot-textbox').control.value, '#2468ac');
+});
+
 for (const mode of ['values','attributes']) {
     test(`${mode}: grid reuses the form session and typed validation`,async t=>{
         const f=await fixture(t,{mode,form:true});

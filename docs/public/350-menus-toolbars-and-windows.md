@@ -25,6 +25,10 @@ of a menu.
 | Vertical toolbar | `frame.left.menu(presentation="bar", orientation="vertical")` | First level is a vertical rail |
 | Classic named menu bar | Add captioned menulines, each with `.menu()` | File, Edit, View open their hierarchies |
 
+Press Tab or Shift+Tab to reach a bar. Use the arrow keys to move between
+commands and Enter to activate one. Escape closes an open menu and returns
+focus to its trigger. Selection remains visible when the focus moves away.
+
 The opening modifiers are separate from the activation modifiers carried in a
 command message. The same command definition can appear in several presentations;
 each occurrence has its own Source node and sender identity.
@@ -100,7 +104,7 @@ class Page(GramlotPage):
         view.menuline("documents:toggleDetails", checked="^.details")
 ```
 
-Place the handlers in the page's JavaScript Logic module, for example `editor_aux.js`:
+Place the handlers in the JavaScript Logic module of the page. For a Python page `editor.py`, this module is `editor.js` beside it:
 
 ```javascript
 export class Logic {
@@ -139,6 +143,40 @@ belong to the live frame.
 
 <a id="gc-350-025"></a>
 ## 025 · Groups, spacers and ordered overflow
+
+Use `slots` to compose a menu from methods of the current Page. Each method
+adds children directly to the menu. A subclass can override a method or use
+one inherited from its base page. This example uses the previously registered
+`documents` commands.
+
+```python
+from gramlot import Page as BasePage
+
+
+class Page(BasePage):
+    def main(self, root):
+        root.menu(presentation="bar", slots="save,10,|,*,details", save_mode="draft")
+
+    def slot_save(self, bar, mode):
+        bar.menuline("documents:save", parameters={"mode": mode})
+
+    def slot_details(self, bar):
+        bar.menuline("documents:toggleDetails")
+```
+
+The Builder calls `slot_save(bar, mode="draft")`, inserts a 10-pixel gap,
+a divider and a flexible spacer, then calls `slot_details(bar)`. An attribute
+`<slot>_<parameter>` of the menu gives the keyword `<parameter>` to the slot
+`<slot>`. The Builder removes these attributes from the menu before it adds
+the menu to the Source. An attribute without a slot of that name stays a menu
+attribute. JavaScript uses the same names and order with `root.menu({presentation:
+'bar', slots: 'save,10,|,*,details', save_mode: 'draft'})`. It calls
+`slot_save(bar, {mode: 'draft'})` and `slot_details(bar, {})`.
+A slot name has only letters and digits, and starts with a letter. It cannot contain `@` or `_`.
+A named slot requires a Page and its matching method. A missing method
+raises an error during authoring. Only the resulting children travel in Source.
+
+For direct composition, add the same kinds of children to the returned menu.
 
 ```python
 bar = frame.top.menu(presentation="bar", icon_size=24, labelPosition="tooltip")
@@ -242,6 +280,38 @@ region sizes, clipping, nested layouts, drawer labels and pointer/keyboard use.
 The [parameter reference](345-widget-reference.md#gc-345-framepane) lists the
 actual frame declaration and inherited parent contract.
 
+### Declare the MultiFramePage icon bar
+
+To place the built-in settings button at the bottom of the vertical bar,
+declare the [menu slots](#gc-350-025) on the page class.
+
+```python
+from gramlot import MultiFramePage
+
+
+class Page(MultiFramePage):
+    menubar = "*,settings"
+```
+
+Add a frame by defining a slot that calls `openframe`. The first frame
+opens at startup. The `settings` slot calls the inherited `opensettings`.
+
+```python
+from gramlot import MultiFramePage
+
+
+class Page(MultiFramePage):
+    menubar = "home,*,settings"
+
+    def slot_home(self, bar):
+        self.openframe(bar, caption="Home", icon="home", url="/home/")
+```
+
+JavaScript uses `static menubar = 'home,*,settings'` and an instance method
+`slot_home(bar)`. For a bar built entirely in code, define the instance
+method `menubar(self, bar)` in Python or `menubar(bar)` in JavaScript instead.
+The page supplies any other named slots, including `leftOpener` and `logout`.
+
 <a id="gc-350-040"></a>
 ## 040 · Dialog and floatingPane
 
@@ -274,10 +344,93 @@ editor includes Save and Cancel, validation, separate saved/draft Data and reset
 Replacing `root.dialog` with `root.floatingPane` gives the nonmodal version.
 
 `open`, `collapsed`, `maximized`, position and dimensions can bind to Data.
+A floating pane can start open inside a tab or stack. If the panel has no
+layout box yet, the window keeps its requested dimensions until it can
+measure its first visible rectangle. Closing or removing the pane cancels
+the pending measurement. No delayed application action is required.
+
 Maximize uses the viewport; Restore recovers normal geometry. Move and resize
 are suspended while maximized. Collapsing a maximized window retains that state.
 `beforeClose` can veto a user close; application code owns save/discard semantics.
 `html_dialog` remains available for the HTML tag, distinct from this window shell.
+
+<a id="gc-350-042"></a>
+### 042 · Size a dialog to its contents
+
+A short message can use a small dialog. A long message can grow the same
+dialog until the center needs to scroll. Give it a starting width and leave
+the height to the content.
+
+```python
+dialog = pane.dialog(open="^.open", width="420px", autoSize=True,
+                     windowRatio=0.8, resizable=True)
+dialog.frame.center.div("^.message")
+```
+
+```javascript
+const dialog = pane.dialog({open: '^.open', width: '420px', autoSize: true,
+                            windowRatio: 0.8, resizable: true});
+dialog.frame.center.div('^.message');
+```
+
+With these settings, the dialog can grow up to 80% of the viewport on
+each axis. A shorter message can shrink it again. For a fixed-width form,
+use `autoSize="height"` to fit only the height.
+
+Choose one ratio in (0, 1]. `windowRatio` uses the page viewport.
+`parentRatio` uses the preceding open modal dialog in the same document,
+or the viewport for a top-level dialog. The opening order determines the
+parent, even for siblings in Source. Ratios follow changes in reference size.
+
+| autoSize | Width | Height |
+| --- | --- | --- |
+| False (default) | Ratio or declared width | Ratio or declared height |
+| True | Start at declared or theme width, grow for overflow up to the cap | Fit content up to the cap |
+| `"height"` | Keep the declared or theme width | Fit content up to the cap |
+
+For content fitting the default cap is 90% of the viewport. The window's
+minimum dimensions and viewport margins still apply. The height includes
+the title and frame bars. Overflow scrolls in the center. A nested
+`borderContainer`, `framePane`, `stackContainer` or `tabContainer` uses the
+available height up to the cap. The dialog measures live content without
+rebuilding children. Changes to text, visibility and child size trigger fitting.
+
+Moving retains automatic sizing. Resizing by pointer or keyboard suspends
+it until the dialog reopens. Maximizing and collapsing preserve the session.
+Only user geometry changes write back to bound dimensions. Both builders
+support these sizing options on `dialog` and `floatingPane`.
+
+<a id="gc-350-043"></a>
+### 043 · Keep floating windows inside a container
+
+`movable` controls whether the user can move a floating pane. Independently,
+`constrainTo` sets its coordinate system and limits. Omit it for the page
+viewport. Supply a rendered container with its own size, either by Source
+reference or by its `nodeId` (distinct from the HTML `id`).
+
+```python
+workspace = pane.div(nodeId='tools', height='400px')
+win = workspace.floatingPane(constrainTo=workspace, movable=False,
+                             parentRatio=0.8, open=True)
+win.frame.center.div('Tools')
+```
+
+```javascript
+const workspace = pane.div({nodeId: 'tools', height: '400px'});
+const win = workspace.floatingPane({constrainTo: 'tools', movable: false,
+                                    parentRatio: 0.8, open: true});
+win.frame.center.div('Tools');
+```
+
+Positions and percentages use the container's inner box. Moving, resizing
+and maximizing stay inside it. Hiding the container hides its panes without
+changing their open state.
+
+For a floating pane, `parentRatio` uses this box, or the viewport if unconstrained.
+`windowRatio` always uses the viewport. The pane still fits inside its container.
+With `autoSize`, the ratio caps content fitting. The default cap is 90% of
+the local area, or of the viewport when unconstrained. Manual resize suspends
+automatic sizing until reopening. Moving alone preserves it.
 
 <a id="gc-350-045"></a>
 ## 045 · Try and compare
@@ -348,6 +501,58 @@ For zoom, bind the magnifier's caption to the percentage (for example, `caption=
 
 ## 055 · Choose a shared SVG by the action
 
+Gramlot icons are Phosphor icons. Every page uses Phosphor for the 130 base Gramlot icon names. A page without a theme root, for example a standalone bundle or a page of another server, uses the drawings embedded in the runtime. Write `bar.menuline(caption="Save", icon="save")` to use the Phosphor floppy disk. Use `align-left` for text alignment. Gramlot maps it to Phosphor’s `text-align-left`. Keep using the Gramlot name in bindings and commands.
+
+The host serves the drawings with the installed themes, including on mounted pages and in frames. Under that theme root, `gramlot-index/phosphor/save.svg` is Regular and `gramlot-index/phosphor/save-fill.svg` is Fill. A page may pass an explicit image URL when it needs a fixed drawing or register its own name with `addIcon`. Use the page's actual theme root for those URLs. The mapping to upstream names is distributed in `gramlot-index/phosphor/names.json`, with the Phosphor MIT license beside it. To refresh the shipped drawings from the repository, run `python scripts/prepare_phosphor_icons.py phosphor-icons-core-2.1.1.tgz` with the official npm archive. The script verifies its checksum before generating the SVG files.
+
+A host that cannot serve the drawings as files gives them to the page with `setHostedIconAssets(document, assets)` of `@gramlot/gramlot`. A page opened from `file:` is an example: the browser refuses a CSS mask image from a `file:` URL. `assets` maps a hosted icon name to its weights `regular`, `thin`, `light` and `bold` (`HOSTED_ICON_WEIGHTS`). Each value is an icon asset, usually a `data:image/svg+xml` URL. `regular` is the drawing of the icon. `thin`, `light` and `bold` are the drawings of the Weight setting. A name or a weight without an asset keeps its file under the theme root. Call it before the page mounts. Without the call, nothing changes. The Gramlot serverless directory export writes every hosted icon this way.
+
+```javascript
+import {setHostedIconAssets} from '@gramlot/gramlot';
+setHostedIconAssets(document, {save: {regular: 'data:image/svg+xml;base64,…', bold: 'data:image/svg+xml;base64,…'}});
+```
+
+### Base, sector and custom icons
+
+Every hosted page can use any of the 130 base names. The Icons tab organizes them into 11 task groups directly under **base**. Open a group to see its drawings, for example `base>formatting>align-left`. Sector branches can display the same drawing again. For example, `truck` belongs to `base>business>truck` and also appears under transport and logistics. Choose `confirm` for the action and `success` for its outcome, `users` for people and `group` for a shared folder. A chat page uses `model` to choose a model, `agent` for an agent, `prompt` to edit the instructions and `chat-new` to start a new conversation.
+
+A site can enable whole sets (`transport`, `sport`, `logistics`, `commerce`, `health`), pick individual names, and supply local artwork. Configure the server serving its pages once. A mounted application with its own server takes its own selection. Here a club uses all sport icons, the bus drawing and its crest. The bus keeps its public name and a page can use `root.button("Team bus", icon="bus")`.
+
+```python
+from gramlot.server import GramlotFileServer
+
+site_icons = {
+    "sets": ["sport"],
+    "names": ["bus"],
+    "assets": {"club-crest": "assets/club-crest.svg"},
+}
+server = GramlotFileServer(pages_dir, site_icons=site_icons)
+```
+
+JavaScript uses the same object with the option `siteIcons`. Serve the crest at the indicated asset URL. A relative site asset is resolved from the application mount on every page. Sector previews in the Catalog remain browsable before a site enables them. A name already supplied by the base or selected for the site cannot be redefined. Page-specific artwork still uses `Page.addIcon`.
+
+In Catalog → Icons, **Nel sito** edits a draft initialized from the current site. Base drawings have a locked check everywhere they appear. Select an optional drawing or check a sector to include all its optional drawings. A partial selection shows a mixed checkbox. Removing one member of a whole sector keeps its other members as individual names. The custom branch and its count follow the draft. The assets branch lets you include registered artwork. **Copia site_icons** copies a Python assignment containing the sets, individual names and original asset URLs. Each Catalog instance owns its draft.
+
+To enable shared editing, configure the same private `site_icon_directory` on all file-server mounts of the site (`siteIconDirectory` in JavaScript). **Salva set del sito** saves the checked optional names, sectors and asset URLs there. New pages read that selection before rendering. Configure different directories for independent sites. The Gallery accepts an explicit `GRAMLOT_SITE_ICON_DIRECTORY` and defaults to `$XDG_STATE_HOME/gramlot/newgallery/icons` (or `~/.local/state/gramlot/newgallery/icons`).
+
+Use the **Icon size (px)** slider in the Icons toolbar to set one size for every preview state (16–48 px). Drag the Options divider to resize the drawer. Each box state has a Padding control (0–16 px per side) independent of glyph size. In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` `--gramlot-icon-box-radius` and `--gramlot-icon-box-padding`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
+
+#### Complete base inventory
+
+| Group | Icons | Gramlot names |
+| --- | ---: | --- |
+| access | 8 | `key`, `lock`, `login`, `logout`, `unlock`, `user`, `user-add`, `users` |
+| business | 7 | `bank`, `calendar`, `clock`, `credit-card`, `package`, `receipt`, `truck` |
+| communication | 12 | `agent`, `chat`, `chat-new`, `email`, `location`, `model`, `notification`, `notification-off`, `phone`, `prompt`, `send`, `share` |
+| data | 12 | `chart`, `database`, `filter`, `filter-clear`, `list`, `refresh`, `search`, `sort-ascending`, `sort-descending`, `table`, `tag`, `tree` |
+| edit | 10 | `copy`, `cut`, `duplicate`, `history`, `link`, `paste`, `redo`, `select-all`, `undo`, `unlink` |
+| files | 14 | `archive`, `attachment`, `document`, `download`, `export`, `folder`, `folder-new`, `group`, `import`, `new`, `open`, `print`, `save`, `upload` |
+| formatting | 15 | `align-center`, `align-justify`, `align-left`, `align-right`, `bold`, `horizontal-rule`, `indent`, `italic`, `list-bulleted`, `list-numbered`, `outdent`, `paragraph`, `strikethrough`, `text`, `underline` |
+| media | 10 | `circle`, `crop`, `cursor`, `eraser`, `image`, `palette`, `pause`, `play`, `rotate-right`, `stop` |
+| navigation | 14 | `applications`, `arrow-up-right`, `bookmark`, `caret-double-right`, `caret-down`, `caret-up`, `favorite`, `first`, `home`, `last`, `navigation`, `next`, `pin`, `previous` |
+| system | 17 | `book`, `cancel`, `code`, `confirm`, `delete`, `edit`, `error`, `eye`, `eye-off`, `help`, `info`, `inspector`, `loading`, `more`, `settings`, `success`, `warning` |
+| workspace | 11 | `collapse`, `columns`, `detach`, `expand`, `layers`, `panel-bottom`, `panel-left`, `panel-right`, `panel-top`, `zoom-in`, `zoom-out` |
+
 Use the open-book icon `book` for Documentation. The four pane-position icons are `panel-top`, `panel-bottom`, `panel-left` and `panel-right`. Reuse the same SVG keys on field or page actions. Hosts serving the shared themes expose each SVG at `/themes/gramlot-index/icons/<key>.svg`. <a href="../../gramlot-themes-and-icons.zip">Download the themes, icons and authoring skill</a>.
 
 
@@ -405,6 +610,10 @@ class ProjectIndex(IndexPage):
 ```
 
 The page handles the `openDocs` topic. Omit an entry to hide that command.
+
+Set `navigation_drawer = False` on a Python subclass or `static navigationDrawer = false` on a JavaScript subclass for a continuous workspace. The navigation region then has no drawer handle on its edge. Only the Navigation tool of the rail opens and closes it. The splitter still resizes it. The tab strip and the open page touch the navigation boundary, because the page sets `--gramlot-tab-inset` to `0px`. This option needs the `"navigation"` entry in `sidebar_tools`.
+
+`--gramlot-tab-inset` is the inline inset of a tab strip and, in an `IndexPage`, of its tab content. The default is `8px`. Set it in a theme or on a container to change the inset of the tabs inside it.
 
 ### Icons: one name or asset, one presentation namespace
 

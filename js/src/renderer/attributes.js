@@ -5,6 +5,15 @@ import {applyMask} from '../format.js';
 
 export const XHTML_NS = 'http://www.w3.org/1999/xhtml';
 export const SVG_NS = 'http://www.w3.org/2000/svg';
+// HTML void elements by rendered tag: a copy of VOID_TAGS in genro-builders-js src/renderer/html.js, which uses it
+// only when it writes the HTML text. The live DOM needs it too (genro-org/genro-builders-js#26).
+export const VOID_TAGS = new Set([
+    'area', 'base', 'br', 'col', 'embed', 'hr', 'img',
+    'input', 'link', 'meta', 'source', 'track', 'wbr',
+]);
+// Source meta attributes of every node: translation of META_ATTRIBUTES in src/gramlot/page/builder.py.
+export const META_ATTRIBUTES = new Set(['_meta', 'datapath', 'nodeId', 'ns', 'form', 'formId', '_anchor', 'updateOn',
+    '_workspace', '_workspace_path', 'childname']);
 
 // Binding attributes are read by the Gramlot runtime and never reach the output (source plan, S02).
 // The names are the resolved ones: runtimeValues turns the keyword names `_if`/`_else` into `if`/`else`.
@@ -26,7 +35,7 @@ const NATIVE_ATTRIBUTES = {
 };
 
 // Display directives of the node text: consumed by the renderer, never written as attributes.
-const DISPLAY_ATTRIBUTES = ['format', 'mask', 'locale', 'timeZone', 'places', 'dtype'];
+const DISPLAY_ATTRIBUTES = ['format', 'mask', 'locale', 'timeZone', 'places', 'dtype', 'currency'];
 
 // Output URL attributes, including the native form action authored as html_action.
 const URL_ATTRIBUTES = new Set(['href', 'src', 'data', 'action', 'formaction', 'xlink:href', 'xlink_href']);
@@ -96,6 +105,36 @@ function isJavascriptUrl(value) {
     return typeof value === 'string' && /^javascript:/i.test(value.replace(/[\t\n\r]/g, '').replace(/^[\u0000-\u0020]+/, ''));
 }
 
+/** Compose the iframe URL from resolved attributes on every projection. Keep the authored URL intact. */
+export function withFrameQuery(attrs) {
+    const result = {...attrs};
+    delete result.lazy;
+    delete result.onStarted;
+    const params = new Map();
+    for (const [key, value] of Object.entries(attrs)) {
+        if (!key.startsWith('src_') || key === 'src_') continue;
+        delete result[key];
+        if (value != null && value !== '') params.set(key.slice(4), value);
+    }
+    if (!result.src || !params.size) return result;
+
+    // Preserve relative paths, fragments and the original encoding of unrelated query fields.
+    const hash = result.src.indexOf('#');
+    const path = hash < 0 ? result.src : result.src.slice(0, hash);
+    const fragment = hash < 0 ? '' : result.src.slice(hash);
+    const mark = path.indexOf('?');
+    const base = mark < 0 ? path : path.slice(0, mark);
+    const fields = mark < 0 ? [] : path.slice(mark + 1).split('&').filter(field =>
+        field && !params.has(new URLSearchParams(field).keys().next().value));
+    for (const [name, value] of params) {
+        // The wrapper list is also a navigation key. Keep its separator literal.
+        const encoded = encodeURIComponent(value);
+        fields.push(encodeURIComponent(name) + '=' + (name === 'wrapper' ? encoded.replaceAll('%2C', ',') : encoded));
+    }
+    result.src = base + '?' + fields.join('&') + fragment;
+    return result;
+}
+
 /**
  * `attrs` of an `iframe` whose `srcdoc` comes from Data, with an empty `sandbox` first: the browser shows
  * the HTML of a datum and runs nothing of it. `srcdoc` comes from Data when it is a `^`/`=` pointer, a `==`
@@ -105,7 +144,7 @@ function isJavascriptUrl(value) {
  * without the dialect `prefixes` (`html_`); `sandbox` takes the prefix of `srcdoc`.
  */
 export function withDataSrcdocSandbox(node, attrs, prefixes = []) {
-    if (node.nodeTag !== 'iframe') return attrs;
+    if (!['iframe', 'html_iframe'].includes(node.nodeTag)) return attrs;
     const bare = name => {
         const prefix = prefixes.find(candidate => name.startsWith(candidate)) ?? '';
         return [prefix, name.slice(prefix.length).toLowerCase()];
@@ -122,6 +161,26 @@ export function withDataSrcdocSandbox(node, attrs, prefixes = []) {
 /** The attributes of `attrs` whose value is neither null nor undefined. */
 export function withoutNullValues(attrs) {
     return Object.fromEntries(Object.entries(attrs).filter(([, value]) => value != null));
+}
+
+// Style keywords whose value is a CSS name: there a leading `--` is a dashed ident, not a variable (#246).
+const CSS_NAME_ATTRIBUTES = new Set(['position_anchor', 'font_palette', 'transition', 'transition_property',
+    'grid_area', 'grid_row', 'grid_row_start', 'grid_row_end', 'grid_column', 'grid_column_start',
+    'grid_column_end', 'grid_template_areas']);
+
+/** A CSS value `--name` becomes `var(--name)`; any other value is unchanged (#246). */
+export function cssVariable(value) {
+    return typeof value === 'string' && value.startsWith('--') ? `var(${value})` : value;
+}
+
+/**
+ * The style keywords of `attrs` (`isStyle(name)`) with `cssVariable` applied to their values.
+ * `style`, `style_<name>` and the CSS-name keywords stay literal (#246).
+ */
+export function withCssVariables(attrs, isStyle) {
+    return Object.fromEntries(Object.entries(attrs).map(([name, value]) => [name,
+        name === 'style' || name.startsWith('style_') || CSS_NAME_ATTRIBUTES.has(name) || !isStyle(name)
+            ? value : cssVariable(value)]));
 }
 
 /** DOM attribute names: `data_*`/`aria_*` → `data-*`/`aria-*`, `xmlns_x` → `xmlns:x`. */
@@ -158,18 +217,19 @@ export function textValue(value) {
 
 /**
  * `[item, attrs]` with the display directives consumed (HTML only).
- * The live page supplies its formatter; string renderers retain unformatted values.
+ * The renderer supplies its formatter: the live page its Gramlot.format, a string renderer formatValue.
  * Plain masks use the same {} composition as the formatter, skipping empty text.
  */
 export function displayItem(item, attrs, format = null) {
     const rest = {...attrs};
-    const {mask, format: pattern, locale, timeZone, dtype, places} = rest;
+    const {mask, format: pattern, locale, timeZone, dtype, places, currency} = rest;
     for (const name of DISPLAY_ATTRIBUTES) delete rest[name];
     const display = value => {
         if (format && pattern != null) {
             if (places != null) throw new RangeError('places is not implemented; specify precision in format');
             return format(value, {pattern, mask, ...(locale == null ? {} : {locale}),
-                ...(timeZone == null ? {} : {timeZone}), ...(dtype == null ? {} : {dtype})});
+                ...(timeZone == null ? {} : {timeZone}), ...(dtype == null ? {} : {dtype}),
+                ...(currency == null ? {} : {currency})});
         }
         if (typeof value === 'boolean') value = textValue(value);
         if (mask == null) return value;

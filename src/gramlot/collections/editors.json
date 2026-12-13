@@ -2645,6 +2645,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Edit a JSON document",
+              "source": "build(pane) {\n            pane.codeMirror({value:'^.text',default:'{\"title\":\"Reading list\"}',language:'json',height:'140px',lbl:'Document'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -4852,6 +4858,12 @@
               "binding": "twoWay"
             }
           },
+          "examples": [
+            {
+              "title": "Edit a document",
+              "source": "build(pane) {\n            pane.htmlEditorCanvas({value:'^.text',default:'<h2>Reading list</h2><p>First edition</p>',height:'200px',lbl:'Document'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -4904,6 +4916,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Preview edited text",
+              "source": "build(pane) {\n            pane.textBoxArea({value:'^.text',default:'<h2>Reading list</h2><p>First edition</p>',lbl:'Source',rows:3,live:true});\n            pane.htmlPreview({value:'^.text',height:'140px'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false
@@ -7109,6 +7127,12 @@
               "binding": "twoWay"
             }
           },
+          "examples": [
+            {
+              "title": "Edit a document",
+              "source": "build(pane) {\n            pane.markdownEditorCanvas({value:'^.text',default:'## Reading list\\n\\nFirst edition',height:'200px',lbl:'Document'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -7196,6 +7220,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Preview edited text",
+              "source": "build(pane) {\n            pane.textBoxArea({value:'^.text',default:'## Reading list\\n\\nFirst edition',lbl:'Source',rows:3,live:true});\n            pane.markdownPreview({value:'^.text',height:'140px'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false
@@ -7402,6 +7432,12 @@
               "binding": "write"
             }
           },
+          "examples": [
+            {
+              "title": "Connect to an echo service",
+              "source": "build(pane) {\n            pane.p('Requires a PageStore with a terminal method named echo, as in the Terminal sessions lesson.');\n            pane.button('Connect to echo', {action:`const panel = this.parentNode;\n                if (!panel.staticValue.getNode('screen')) {\n                    this.builder.wrapSource(panel).terminal({node_label:'screen',session:'echo',height:'180px'});\n                }`});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,

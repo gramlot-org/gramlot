@@ -152,9 +152,13 @@ Applies to: [dialog](#gc-420-dialog), [floatingPane](#gc-420-floatingpane).
 | `top` | T or None | — | twoWay | — | All listed above |
 | `minWidth` | T or None | — | read | — | All listed above |
 | `minHeight` | T or None | — | read | — | All listed above |
+| `autoSize` | B / T | False | read | — | All listed above |
+| `windowRatio` | R / L or None | None | read | — | All listed above |
+| `parentRatio` | R / L or None | None | read | — | All listed above |
 | `movable` | B | True | read | — | [floatingPane](#gc-420-floatingpane) |
 | `resizable` | B | True | read | — | [floatingPane](#gc-420-floatingpane) |
 | `collapsible` | B | True | read | — | [floatingPane](#gc-420-floatingpane) |
+| `constrainTo` | Any or None | None | read | annotation={"kind": "any"} | [floatingPane](#gc-420-floatingpane) |
 | `docked` | B | False | twoWay | — | [floatingPane](#gc-420-floatingpane) |
 | `titlebar` | B | True | read | — | [floatingPane](#gc-420-floatingpane) |
 | `detachable` | B | False | read | — | [floatingPane](#gc-420-floatingpane) |
@@ -327,7 +331,17 @@ Parameters projected by this parent from its children:
 | `region` | `{"enum": ["top", "bottom", "left", "right", "center"], "required": true, "unique": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
+| `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `splitter` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `drawer` | `{"binding": "read", "default": null, "dtype": ["B", "T"], "enum": [true, false, "close"], "nullable": true}` |
+| `minSize` | `{"binding": "read", "default": 0, "dtype": "N"}` |
+| `maxSize` | `{"binding": "read", "default": null, "dtype": "N", "nullable": true}` |
+| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
+
+The parent also reads the child attributes whose names match `^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$`.
 
 <a id="gc-420-150"></a>
 <a id="gc-420-framepane"></a>
@@ -371,7 +385,22 @@ Parameters projected by this parent from its children:
 | `region` | `{"binding": "read", "enum": ["top", "bottom", "left", "right", "center"], "required": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
+| `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `splitter` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `drawer` | `{"binding": "read", "default": null, "dtype": ["B", "T"], "enum": [true, false, "close"], "nullable": true}` |
+| `minSize` | `{"binding": "read", "default": 0, "dtype": "N"}` |
+| `maxSize` | `{"binding": "read", "default": null, "dtype": "N", "nullable": true}` |
+| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
+
+The parent also reads the child attributes whose names match `^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$`.
+
+Parameters read by this element from any descendant:
+| Descendant parameter | Contract |
+| --- | --- |
+| `frameTarget` | `{"default": false, "dtype": "B"}` |
 
 <a id="gc-420-175"></a>
 <a id="gc-420-stackcontainer"></a>
@@ -411,6 +440,8 @@ Parameters projected by this parent from its children:
 | `pageName` | `{"dtype": "T", "nullable": true, "unique": true}` |
 | `title` | `{"default": "", "dtype": "T"}` |
 | `onClose` | `{"inline": []}` |
+| `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
 
 <a id="gc-420-180"></a>
 <a id="gc-420-tabcontainer"></a>
@@ -453,7 +484,16 @@ Parameters projected by this parent from its children:
 | `pageName` | `{"dtype": "T", "nullable": true, "unique": true}` |
 | `title` | `{"default": "", "dtype": "T", "required": true}` |
 | `onClose` | `{"inline": []}` |
+| `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `detachable` | `{"dtype": "B"}` |
+| `closable` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `icon` | `{"binding": "read", "default": "", "dtype": "T"}` |
+| `icon_size` | `{"binding": "read", "dtype": "R", "nullable": true}` |
+| `icon_color` | `{"binding": "read", "dtype": "T", "nullable": true}` |
+| `icon_opacity` | `{"binding": "read", "dtype": "R", "nullable": true}` |
+| `badge` | `{"binding": "read", "dtype": ["T", "L", "R"], "nullable": true}` |
+| `badge_color` | `{"binding": "read", "default": "", "dtype": "T"}` |
 | `caption_color` | `{"binding": "read", "dtype": "T", "nullable": true}` |
 | `tab_align` | `{"binding": "read", "default": "start", "dtype": "T", "enum": ["start", "end"]}` |
 
@@ -605,7 +645,7 @@ Collection: **layout**. Browser element: `gramlot-dialog`.
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-dialog).
 
 
-**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize.
+**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize. For a dialog, windowRatio or parentRatio requests a proportional size. With autoSize the ratio caps the fitted content. A manual resize suspends fitting and ratios until the next opening.
 
 
 **Interaction and events.** The window publishes opened and closed. A close request calls the optional beforeClose Logic with reason and waits for its boolean decision. A pending decision deduplicates close requests, and an obsolete decision cannot close a later window session. Escape requests closure through the same guard.
@@ -637,7 +677,7 @@ Collection: **layout**. Browser element: `gramlot-floating-pane`.
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-floatingpane).
 
 
-**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize.
+**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize. Use constrainTo with a nodeId or Source reference for local geometry. The parentRatio uses the container, windowRatio the viewport. With autoSize a ratio caps the fitted content. Resizing manually suspends automatic sizing until reopening.
 
 
 **Interaction and events.** The window publishes opened and closed. A close request calls the optional beforeClose Logic with reason and waits for its boolean decision. A pending decision deduplicates close requests, and an obsolete decision cannot close a later window session. Activating a floating window raises it above its peers.

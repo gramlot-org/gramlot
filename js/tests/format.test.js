@@ -49,9 +49,11 @@ test('mask follows formatting; null and the empty zero section bypass it', t => 
 test('unsupported inputs and incomplete context fail explicitly instead of coercing', t => {
     const app = page(t);
     const options = {pattern: '0.00', locale: 'it-IT'};
-    for (const value of [undefined, '', '123', true, {}, [], NaN, Infinity, 123n]) {
+    for (const value of [undefined, '', '123', {}, [], NaN, Infinity, 123n]) {
         assert.throws(() => app.format(value, options), /finite JavaScript numbers/);
     }
+    // A boolean is dtype B: its format is the boolean grammar (#221), not a numeric pattern.
+    assert.equal(app.format(true, 'Sì;No'), 'Sì');
     assert.throws(() => app.format(1), /explicit pattern/);
     assert.equal(app.format(1, '0.00'), new Intl.NumberFormat(app.locale, {minimumFractionDigits: 2}).format(1));
     assert.throws(() => app.format(1, {...options, locale: 'zz-ZZ'}), /Unsupported format locale/);
@@ -102,13 +104,39 @@ test('dtype selects interpretation, not coercion; unsupported types/context rema
         {dateStyle: 'short', timeStyle: 'short', timeZone: app.timeZone}).format(value));
     assert.throws(() => app.format(value, {...options, dtype: 'DHZ', timeZone: 'Invalid/Zone'}), RangeError);
     assert.throws(() => app.format(new Date(NaN), options), /valid Date/);
-    assert.throws(() => app.format(value, {...options, dtype: 'D', pattern: 'dd\/MM\/yyyy'}), /short, medium, long and full/);
     assert.throws(() => app.format('2026-10-16', {...options, dtype: 'D'}), /valid Date/);
     assert.throws(() => app.format(123, {...options, dtype: 'D'}), /valid Date/);
     assert.throws(() => app.format(value, {...options, dtype: 'N'}), /finite JavaScript numbers/);
     for (const dtype of ['DH', 'unknown', null, '']) assert.throws(() => app.format(value, {...options, dtype}), /Unsupported format dtype/);
     assert.throws(() => app.format(1.5, {dtype: 'L', locale: 'it-IT', pattern: '0'}), /requires an integer/);
     for (const dtype of ['L', 'R', 'N']) assert.equal(app.format(12, {dtype, locale: 'it-IT', pattern: '0.0'}), '12,0');
+});
+
+test('explicit date patterns write the LDML fields in the locale digits and names (#107)', t => {
+    const app = page(t);
+    const day = new Date('2025-06-01T00:00:00Z');
+    assert.equal(app.format(day, {dtype: 'D', pattern: 'dd/MM/yyyy', locale: 'it-IT'}), '01/06/2025');
+    assert.equal(app.format(day, 'dd/MM/yyyy'), '01/06/2025');
+    assert.equal(app.format(day, {dtype: 'D', pattern: 'd/M/yy', locale: 'it-IT'}), '1/6/25');
+    assert.equal(app.format(day, {dtype: 'D', pattern: "EEEE d MMMM yyyy 'alle' ''", locale: 'it-IT'}), "domenica 1 giugno 2025 alle '");
+    assert.equal(app.format(day, {dtype: 'D', pattern: 'EEE d MMM', locale: 'en-US'}), 'Sun 1 Jun');
+    assert.equal(app.format(day, {dtype: 'D', pattern: 'dd/MM/yyyy', locale: 'ar-EG'}), '٠١/٠٦/٢٠٢٥');
+    assert.equal(app.format(day, {dtype: 'D', pattern: 'dd/MM/yyyy', locale: 'it-IT', mask: 'Data: {}'}), 'Data: 01/06/2025');
+    const instant = new Date('2026-10-16T12:30:05Z');
+    assert.equal(app.format(instant, {dtype: 'DHZ', pattern: 'dd/MM/yyyy HH:mm:ss', locale: 'it-IT', timeZone: 'America/Los_Angeles'}), '16/10/2026 05:30:05');
+    assert.equal(app.format(new Date('1970-01-01T09:05:00Z'), {dtype: 'H', pattern: 'H.mm', locale: 'it-IT'}), '9.05');
+    for (const [pattern, dtype, message] of [['HH:mm', 'D', /Unsupported D pattern field: HH/], ['dd', 'H', /Unsupported H pattern field: dd/],
+        ['yyy', 'D', /field: yyy/], ['QQ', 'D', /field: QQ/], ["dd 'de", 'D', /Unclosed quote/]]) {
+        assert.throws(() => app.format(day, {dtype, pattern, locale: 'it-IT'}), message);
+    }
+});
+
+test('the locale short date pattern with a four-digit year follows the locale order and padding', async () => {
+    const {fullYearDatePattern} = await import('../src/format.js');
+    assert.equal(fullYearDatePattern('it-IT'), 'dd/MM/yyyy');
+    assert.equal(fullYearDatePattern('en-US'), 'M/d/yyyy');
+    assert.equal(fullYearDatePattern('de-DE'), 'dd.MM.yyyy');
+    assert.equal(fullYearDatePattern('ja-JP'), 'yyyy/MM/dd');
 });
 
 test('civil fields and explicit instant zones do not depend on the process timezone', () => {

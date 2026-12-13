@@ -133,6 +133,8 @@ the runtime maintains exclusivity and arrow navigation across their shadow roots
 <a id="gc-105-025"></a>
 ## 025 · Define and compose components
 
+Public component descriptors declare an ordered `examples` list. Give each example a title and a JavaScript `build(pane)` method that constructs Gramlot Source in the supplied pane. Use relative bindings so different instances can run independently. The catalog displays the method and mounts the selected example when the reader opens **Examples**. Examples that use a page service should identify that service before the action that needs it.
+
 ```javascript
 import {
     defineComponent, defineCollection, NativeControl, Labelbox, FieldState
@@ -248,7 +250,7 @@ The HTML elements `textarea`, `input` and `html_button` keep their meaning.
 | Component | Native control | Data value | Specific parameters |
 | --- | --- | --- | --- |
 | `textBoxArea` | `textarea` | string or null | `placeholder`, `rows=4`, `cols=24` |
-| `passwordbox` | password input | string or null | `placeholder` |
+| `passwordbox` | password input | string or null | `placeholder`, `reveal=False` |
 | `radioButton` | radio input | boolean | `group`, `label` |
 | `colorpicker` | color input | color string | initial value `#000000` |
 | `horizontalSlider` | horizontal range input | number | `min=0`, `max=100`, `step=1` |
@@ -256,7 +258,7 @@ The HTML elements `textarea`, `input` and `html_button` keep their meaning.
 
 ```python
 pane.textBoxArea(value="^.notes", lbl="Notes", rows=4, cols=24, live=True)
-pane.passwordbox(value="^.secret", lbl="Password", placeholder="Enter a password")
+pane.passwordbox(value="^.secret", lbl="Password", placeholder="Enter a password", reveal=True)
 pane.radioButton(value="^.standard", group="delivery", label="Standard", lbl="Delivery")
 pane.radioButton(value="^.express", group="delivery", label="Express")
 pane.colorpicker(value="^.color", lbl="Color", live=True)
@@ -288,6 +290,10 @@ and step grids. Other component normalization contracts are unchanged.
 `disabled` works across the family; native `readonly` applies to text/password/
 multiline editing, not to radios, color pickers or sliders. Use `disabled` there.
 Password masking hides the display only: its Data value remains inspectable.
+`reveal=True` adds an icon button at the end of a `passwordbox`. The button
+shows the text in clear and hides it again. It changes only the input type, not
+the value or the binding. The field starts hidden. A new value from Data or a
+rebuild hides it again.
 
 Vertical sliders use CSS writing mode and direction: minimum at the bottom,
 maximum at the top. ArrowUp increases and ArrowDown decreases. Home/End retain
@@ -334,14 +340,16 @@ pane.dataSetter(".departure", time(9, 30))
 
 | Editor | Data | Editing grammar |
 | --- | --- | --- |
-| `numberTextBox` | finite Number; Decimal for `dtype="N"` | Locale decimal separator, sign and optional exponent; no grouping separators. `dtype="L"` requires a safe integer. Optional `min`/`max` bound accepted edits. |
+| `numberTextBox` | finite Number; Decimal for `dtype="N"` | Locale decimal separator, sign and optional exponent. The locale grouping separator only between complete digit groups (it-IT `5.000`, en-IN `12,34,567`); a space separator also accepts a typed space. `dtype="L"` requires a safe integer. Optional `min`/`max` bound accepted edits. |
 | `dateTextBox` | civil `D` | Existing date parser: locale date or supported words such as `oggi`/`domani`; one complete date, not a period. Without `workdate`, relative words use the browser's current local day at each edit, not the current field value. `workdate` explicitly overrides that reference day. |
 | `timeTextBox` | civil `H` | 24-hour `H:mm`/`HH:mm`, optional `:ss` and `.fff`; no timezone shift. |
 
 Focus shows editable text; leaving shows Gramlot formatting. The component's
 `format` is the formatter's `pattern`; `locale` overrides the page locale.
-Numbers default to `0.####################`, dates/times to `short`. Temporal
-`short`/`medium`/`long`/`full` are display styles, not parser patterns. A short time
+Numbers default to `0.####################`, times to `short`. Dates default to
+the locale `short` date with a four-digit year, as legacy date boxes: it-IT
+`01/06/2025`, en-US `6/1/2025`. Focus shows the same text. Temporal
+`short`/`medium`/`long`/`full` and explicit date patterns are display formats, not parser patterns. A short time
 can hide seconds without removing them from Data; focus restores full precision.
 JS carries D as UTC midnight and H on 1970-01-01 UTC. Their declared dtype prevents
 midnight being displayed as a timestamp. Time editing preserves milliseconds.
@@ -646,7 +654,7 @@ Component shadow roots inherit semantic theme variables for fields, labelbox,
 choices, calendar and errors. Base, Compact, mimi and joanna are
 available in light/dark mode; see [theme profiles](096-themes-and-css.md).
 
-Text editors request `autocomplete="off"`, `autocorrect="off"`, `autocapitalize="off"` and `spellcheck="false"` on the actual internal input/textarea. These hints reduce unrelated browser/OS suggestions; they cannot force external password managers or OS services to comply. Filtering/callback selection keeps its own accessible list suggestions.
+Text editors request `autocomplete="off"`, `autocorrect="off"`, `autocapitalize="off"`, `spellcheck="false"` and `writingsuggestions="false"` on the actual internal input/textarea. These hints reduce unrelated browser/OS suggestions; they cannot force external password managers or OS services to comply. Filtering/callback selection keeps its own accessible list suggestions.
 
 
 <a id="gc-105-076"></a>
@@ -767,24 +775,9 @@ database and grid integrations, which are not provided. Try the gallery lessons
 A literal regular expression starting with `^` must be enclosed, for example `(?:^[A-Z]+$)`, because a leading `^` is a Data pointer in Source. This is ordinary regex grouping, not another validation syntax; `validate_regex="^.pattern"` deliberately reads a pattern from Data.
 
 <a id="gc-105-080"></a>
-## 080 · Touch interaction and device suitability
+## 080 · Touch interaction
 
 Block ID: **GC-105-080**.
-
-Declare the devices for which a page is designed, independently of its theme:
-
-```python
-class Page(BasePage):
-    devices = ("desktop", "tablet", "phone")
-```
-
-JavaScript uses `static devices = ['desktop', 'tablet', 'phone']`.
-The default empty declaration means **unspecified**, not unsupported. The server
-passes it to the browser as `gramlot.devices`, a frozen array. This metadata is
-informational: it does not redirect users, restrict access or make an arbitrary
-layout responsive. The author still checks content, navigation and overflow.
-The gallery lessons *Textbox and labelbox*, *Date calendar* and *Required values
-and length* declare it.
 
 With Base loaded, a primary coarse pointer automatically activates touch sizing.
 Applications can explicitly choose through the existing DOM proxy:
@@ -802,12 +795,9 @@ choice rows gain touch targets. Palette, light/dark mode, validation, keyboard
 editing and Data binding retain their meaning. Validation messages remain
 available on focus, so reading them does not require hover.
 
-The gallery offers **Normal / Mobile** immediately above the example. Normal
-uses available width and ordinary theme density; Mobile uses up to 390 CSS pixels
-and forces touch sizing. Both views share the same iframe and preserve Data and
-unaccepted editor text. A Mobile button tooltip reports the page's declaration
-(or that it is unspecified). This is a layout preview, not emulation of a real
-phone keyboard, gestures or operating system. Check final applications on devices.
+The gallery settings offer **Touch mode** (Automatic, On, Off) for the examples.
+This is a layout preview, not emulation of a real phone keyboard, gestures or
+operating system. Check final applications on devices.
 
 
 Popup triggers appear inside the field on the right: dateTextBox reserves text
@@ -958,8 +948,15 @@ default. Rows have no stripe by default; set
 
 These components are built in: no additional collection declaration is needed. Python and JavaScript use the same case-insensitive names.
 
+Use `variant` on `button`, `toggleButton` and `dropDownButton` for emphasis.
+Omit it or use `standard` for an ordinary action, `primary` for the main action,
+`secondary` for a supporting action and `quiet` for a discreet action.
+The presentation can follow Data, for example `pane.button("Apply", variant="^.emphasis")`
+or `pane.button("Apply", {variant: "^.emphasis"})` in JavaScript. The same
+control keeps its focus and command binding when emphasis changes.
+
 ```python
-pane.button("Save", icon="confirm", action="this.SET('saved', true)", ask="Save now?")
+pane.button("Save", variant="primary", icon="confirm", action="this.SET('saved', true)", ask="Save now?")
 pane.toggleButton("Enabled", value="^enabled", disabled="^locked")
 
 dropdown = pane.dropDownButton("Export", id="export", persist=True,
@@ -1246,7 +1243,7 @@ Substitute stackContainer to retain the same selection and notification contract
 
 `tabMode="tabBar"` is the IndexPage presentation. An empty strip or a single non-detachable tab collapses and becomes inert. Horizontal tabs share the available width up to 200 px each. When their 80 px minimum no longer fits, the » menu lists the overflow tabs with their badges. Choosing one activates its existing panel and reveals its title when space permits. Drag changes the visual order of the buttons. Arrow keys move focus in visual order and Enter selects. Middle click, Delete and the close button use the existing closable/onClose contract. The panel Source order and selected index retain their meaning.
 
-During a drag, the title and badge follow the pointer and neighboring tabs slide aside to show the proposed drop position. Escape cancels the gesture. A small arrow on the lifted tab indicates that releasing it will detach the panel. On a detachable panel, release its tab more than 24 px across either edge perpendicular to the strip to open the panel in a floating window. The floating panel leaves the tab bar and its overflow menu. Closing the window restores the same panel and selects its tab in its previous position. Press Shift+Enter on the tab for the same action. IndexPage opens navigation entries as detachable panels. Set `detachable=False` on a navigation entry to keep it docked. Entries can supply `badge` and `badge_color` to the opened contentPane. Changing the navigation entry’s badge updates the tab and its overflow menu item. A directly authored contentPane can also bind `badge="^.notices"`. Zero is visible and an empty or null badge is hidden.
+During a drag, the title and badge follow the pointer and neighboring tabs slide aside to show the proposed drop position. Escape cancels the gesture. A small arrow on the lifted tab indicates that releasing it will detach the panel. On a detachable panel, release its tab more than 24 px across either edge perpendicular to the strip to open the panel in a floating window. The floating panel leaves the tab bar and its overflow menu. Closing the window restores the same panel and selects its tab in its previous position. Hold Shift at the release to open the page of the panel in a browser window: see [§960](#gc-105-960). IndexPage opens navigation entries as detachable panels. Set `detachable=False` on a navigation entry to keep it docked. Entries can supply `badge` and `badge_color` to the opened contentPane. Changing the navigation entry’s badge updates the tab and its overflow menu item. A directly authored contentPane can also bind `badge="^.notices"`. Zero is visible and an empty or null badge is hidden.
 
 Direct panels accept `icon` (registered name or image asset, matching button icons), `badge` (number or short text) and `badge_color` (CSS background color). These are parent-owned presentation metadata, including when the child is another container. Null/empty badges disappear; zero remains visible. A badge stays reactive while its panel is unselected; `hidden=True` hides the entire tab. Captions and badges are text; icons are image assets, never injected HTML. Icons are decorative; the tab accessible name includes its caption and badge. Badge foreground defaults to the theme's contrasting text token; authors choosing a custom fill must keep that contrast suitable.
 
@@ -1304,6 +1301,8 @@ export class Logic {
 Class callbacks return a CSS class string. `getLabelClass` replaces the node's label classes; otherwise `labelClassOpened` or `labelClassClosed` overrides `labelClass`. `selectedLabelClass` is additive. `node_class` styles the node container. `getIconClass` replaces the default folder/file icon classes; an empty result hides the icon. Custom classes are also CSS parts, allowing external styles such as `gramlot-tree::part(chosen-caption) {font-weight: bold}` to reach the shadow tree.
 
 A branch with the Bag node attribute `section=True` shows its caption and disclosure arrow without a folder icon. Its arrow and keyboard controls follow normal expansion, including `autoCollapse`. Selecting the caption selects the branch.
+
+`navigation=True` makes a navigation tree. A branch row opens and closes its branch and never selects it. A branch has no disclosure arrow and a semibold caption. Opening a branch closes its siblings, as `autoCollapse` does. A leaf row selects its leaf.
 
 Structural parts include tree, group, node, branch, leaf, row, caption, icon, expander, spacer, value-node, value-row and value. Default icon parts distinguish branch-icon, leaf-icon, opened-icon and closed-icon. Named callbacks and live Bag attribute changes refresh the presentation. Callback results must satisfy their contract; asynchronous results and legacy string label callbacks are unsupported.
 
@@ -1730,10 +1729,12 @@ startup registry can contain all installed page collections without activating
 all of them in every browser page. Server-wide collections are additive defaults;
 do not put the whole gallery catalogue there.
 
-The servers retain verified grammar documents and prepared schemas per
-builder class and ordered collection composition. Each request gets its own
-mutable schema and fresh Source; Data, authentication and authorization are never
-cached by this mechanism. The resource host retains the verified artifact bytes
+The servers retain verified grammar documents and one prepared builder class per
+builder class and ordered collection composition. Its class schema is the prepared
+grammar. Each request builds with an instance of it, reads that schema without a
+copy and gets a fresh Source. A builder that changes its own grammar copies the
+class schema first. Data, authentication and authorization are never cached by
+this mechanism. The resource host retains the verified artifact bytes
 for the lifetime of its process. Restart after changing a collection build.
 
 Successful GET/HEAD responses for fingerprinted collection assets use
@@ -1759,8 +1760,8 @@ workspace; see GP-020 for its `--remote-edit` startup flag.
 ## 960 · Detachable tab panels
 
 Set `detachable=True` on a child `contentPane` of a `tabContainer`. Drag its tab label
-out of the strip to place the panel in a nonmodal floating window. From the keyboard,
-focus the tab and press **Shift+Enter**. A single detachable tab keeps its label.
+out of the strip to place the panel in a nonmodal floating window. No key does this
+action. A single detachable tab keeps its label.
 The floating has the usual move, resize and close controls. Closing it returns
 the panel to its original tab and selects that tab; it does not delete Source.
 
@@ -1785,6 +1786,13 @@ removing the container releases the floating presentation. Ordinary tab closing
 with `closable=True` still deletes Source and follows its separate `onClose`
 contract. `detachable` defaults to false. This first version covers tab panels;
 groupBox detachment and drag-to-dock targets are not implemented.
+
+Hold Shift when you release the tab to open the page of the panel in a separate
+browser window. This applies to a panel that has an iframe with a page (`src`). The
+panel stays in its tab. The window is a child page of the page: it receives the paths
+of `publish_paths` and `copy_paths` of the iframe
+([Data binding §175](097-data-binding.md#gc-095-175)). A panel without such an iframe
+opens the floating window.
 
 
 <a id="gc-105-965"></a>
@@ -1988,9 +1996,14 @@ class Page(BasePage):
 ```
 
 The page's Logic module delegates to `VisualEditorLogic` from `@gramlot/gramlot`.
-The gallery's **Tools → Advanced tools → Visual editor** supplies a complete
+The gallery's **Examples → Tools → Visual editor** supplies a complete
 Python/JavaScript pair. Ordinary environment collections remain available; the
 heavy external editors are still loaded only when needed.
+
+Open **Catalogue** and choose one root in [gramlotCatalog](500-catalog.md).
+Use **Gramlot** for widgets, **HTML** for native elements and **SVG** for
+vector graphics. To add a circle, first drag `svg` onto `pageRoot`, then
+drag `circle` onto that SVG node. Switching roots keeps the current query.
 
 The catalogue uses installed widget metadata and the destination's child metadata.
 Drop a widget onto Source; only required values are asked before creation. Select
@@ -2040,9 +2053,13 @@ and stale edits are rejected. `_meta` is hidden; non-scalar values remain read-o
 Attributes use normal Source serialization, including its null semantics, and
 unedited attributes and child nodes are preserved.
 
-New resets the edited Source/Data. Download and Copy Source export only pageRoot
-as TYTX (`.grmlt`), not collections, Logic or editor state. Open uses SourceImport
-and the shared uploader (5 MiB maximum); malformed Source leaves the design intact.
+New resets the edited Source/Data. Download and Copy Source export one `.grmlt`
+file (GC-101 §205): the pageRoot Source block, then the page Data block when the
+Data is not empty. The file holds no collections, Logic or editor state, and never
+`__editor`. Open uses SourceImport and the shared uploader (5 MiB maximum); it reads
+the file with `read_grmlt`/`readGrmlt`, then replaces the Source and the page Data.
+A file without a Data block empties the page Data. A malformed file leaves the
+design and the Data intact.
 Only open trusted Source: its page behavior may execute. Clipboard errors are
 reported; there is no alternate clipboard path.
 
@@ -2070,8 +2087,8 @@ implicitly. See the adapter guides for the host boundary.
 ### Host-owned documents
 
 Delegate the page Logic to `VisualEditorLogic`. The host calls
-`loadSource(node, {source, filename})` with TYTX to open a stored document, reads
-`currentSource(node)` to save the current pageRoot TYTX, then calls
+`loadSource(node, {source, filename})` with `.grmlt` text to open a stored document, reads
+`currentSource(node)` to save the `.grmlt` text of the edited page, then calls
 `markSaved(node)` only after its storage operation succeeds. Loading uses the same
 shape, catalogue and renderer validation as upload; a rejected load preserves the
 Source, filename, selection and modified state. A successful load resets selection
@@ -2133,8 +2150,8 @@ The leading dot makes these paths relative to the page's `preview` datapath.
 Absolute bindings such as `^page.title` still address the actual Data root:
 for an existing template using those paths, keep the default `data_root=""`
 and populate `page.title` / `texts.nav_home` there. The editor never rewrites
-bindings when choosing a Data root. Sample Data is not part of the `.grmlt`
-Source export; the publishing host supplies its own values.
+bindings when choosing a Data root. The sample Data goes in the Data block of the
+`.grmlt` file; the publishing host supplies its own values.
 
 Known limits: scalar metadata editors do not cover every object/callback type;
 undo/redo and sibling reordering are not implemented. WebKit automatic bottom

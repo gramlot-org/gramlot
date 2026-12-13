@@ -7,6 +7,13 @@ import type {DomDocument} from './dom.d.ts';
 import type {Gramlot, GramlotOptions} from './gramlot.js';
 import type {ServerAdapter} from './server-adapter.js';
 
+/**
+ * Static trusted CSS of a page held during its start, exported so hosts can authorize its exact CSP hash.
+ * The marker `data-gramlot-loading` on the document element is `hidden`, `waiting` or `revealing` (fade-in); the
+ * loading indicator shows in `hidden` and `waiting` after a CSS delay of 300 ms. The marker is removed when the page shows.
+ */
+export const pageLoadingStyle: string;
+
 /** The JavaScript modules and CSS links of a page, in load order and with the mount prefix. */
 export interface PageResources {
     /** CSS stylesheet URLs. */
@@ -47,7 +54,8 @@ export class PageBootstrap {
     /**
      * Add the CSS links, import all JS modules, check the Logic classes, create the `Gramlot`
      * instance, register the logic and start it. Resolves with the instance, or with null when the
-     * page closed during the imports.
+     * page closed during the imports. The page stays hidden from the start of `run` until its startup calls
+     * settle (a quiet time, or a cap); a failed start shows it at once.
      */
     run(): Promise<Gramlot | null>;
     /** An instance of the default export of the module `url`, the ServerAdapter the server names in `resources.serverAdapter`. */

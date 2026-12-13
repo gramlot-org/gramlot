@@ -1,5 +1,5 @@
 /** Project chart rows without calculating or grouping their measures. */
-export function chartData(view, category, fields, dimension) {
+export function chartData(view, category, fields, dimension, allowGaps=false) {
     let kind = null;
     const source = [];
     for (const node of view.getRows()) {
@@ -11,7 +11,7 @@ export function chartData(view, category, fields, dimension) {
         kind = current;
         const key = current === 'time' ? caption.getTime() : typeof caption === 'boolean' ? String(caption) : caption;
         const numbers = fields.map(field => view.value(node,field));
-        if (numbers.some(value => typeof value !== 'number' || !Number.isFinite(value))) {
+        if (numbers.some(value => !(allowGaps && value === null) && !Number.isFinite(value))) {
             throw new TypeError('Selected measures require finite numeric values');
         }
         source.push([key,...numbers]);

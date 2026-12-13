@@ -54,7 +54,7 @@ export class ChartTimeView {
     invalidateDomains(){this.domainKey=null;}
     domains(context){
         if(!this.field||context.type.domains===false)return null;
-        const key=JSON.stringify([this.field,this.step,context.category,context.fields,context.settings,context.type.id,context.structure.getItem('secondCaptionField'),context.structure.getItem('mapValueField'),context.structure.getItem('mapBarScale')]);
+        const key=JSON.stringify([this.field,this.step,context.structure.getItem('engine'),context.category,context.fields,context.settings,context.type.id,context.structure.getItem('secondCaptionField'),context.structure.getItem('mapValueField'),context.structure.getItem('mapBarScale')]);
         const geoJSON=context.structure.getItem('geoJSON');
         if(key!==this.domainKey || geoJSON!==this.domainGeoJSON){
             const rows=this.view.getRows().filter(row=>this.value(row,this.field)!=null);

@@ -5,7 +5,7 @@ Document ID: **GC-460**.
 <a id="gc-460-005"></a>
 ## Scope and evidence
 
-This audit covers all **92 component declarations in 13 packaged collections**. The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob and star rating entries document the local development preview. The inventory comes from packaged grammars; the behavior paragraphs were reviewed against implementation and test assertions on 2026-11-04. The reference documents purpose, parameters/defaults, Data, interaction/events, composition and limits for each declaration. An explicitly absent callback or unsupported behavior is part of the contract, not a missing implementation to invent.
+This audit covers all **97 component declarations in 15 packaged collections**. The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob, star rating and multiValueEditor entries document the local development preview. The inventory comes from packaged grammars; the behavior paragraphs were reviewed against implementation and test assertions on 2026-11-04. The reference documents purpose, parameters/defaults, Data, interaction/events, composition and limits for each declaration. An explicitly absent callback or unsupported behavior is part of the contract, not a missing implementation to invent.
 
 Parameter coverage is checked mechanically against metadata. Behavioral coverage is a source review, not proof that every possible interaction, failure, accessibility requirement or host/browser combination has been tested. Test files below are inspected evidence: their presence is not a new test-run result or a maturity rating. A statement that no callback is declared concerns component-specific callback parameters; ordinary Source event handling remains available. Example links are confined to the appendix and are teaching evidence, not a substitute for behavioral qualification.
 
@@ -112,6 +112,11 @@ Dedicated catalogue lessons now cover `transformPane` and `rowActions`; their ex
 | `chartSunburst` | [Reference](480-charts.md#gc-480-chartsunburst) | [Reviewed](480-charts.md#gc-480-chartsunburst) | [Reviewed](480-charts.md#gc-480-chartsunburst) |
 | `audioAnalyser` | [Reference](490-audio.md#gc-490-audioanalyser) | [Reviewed](490-audio.md#gc-490-audioanalyser) | [Reviewed](490-audio.md#gc-490-audioanalyser) |
 | `drawingPane` | [Reference](495-drawing.md#gc-495-drawingpane) | [Reviewed](495-drawing.md#gc-495-drawingpane) | [Reviewed](495-drawing.md#gc-495-drawingpane) |
+| `gramlotCatalog` | [Reference](500-catalog.md#gc-500-gramlotcatalog) | [Reviewed](500-catalog.md#gc-500-gramlotcatalog) | [Reviewed](500-catalog.md#gc-500-gramlotcatalog) |
+| `multiValueEditor` | [Reference](505-systools.md#gc-505-multivalueeditor) | [Reviewed](505-systools.md#gc-505-multivalueeditor) | [Reviewed](505-systools.md#gc-505-multivalueeditor) |
+| `bagNodeEditor` | [Reference](505-systools.md#gc-505-bagnodeeditor) | [Reviewed](505-systools.md#gc-505-bagnodeeditor) | [Reviewed](505-systools.md#gc-505-bagnodeeditor) |
+| `bagEditor` | [Reference](505-systools.md#gc-505-bageditor) | [Reviewed](505-systools.md#gc-505-bageditor) | [Reviewed](505-systools.md#gc-505-bageditor) |
+| `cssVariableEditor` | [Reference](505-systools.md#gc-505-cssvariableeditor) | [Reviewed](505-systools.md#gc-505-cssvariableeditor) | [Reviewed](505-systools.md#gc-505-cssvariableeditor) |
 
 <a id="gc-460-015"></a>
 ## Implementation and test evidence
@@ -132,7 +137,7 @@ These links identify the owning code and test suites examined. Shared suites can
 <a id="gc-460-textbox"></a>
 ### `textbox`
 
-**Implementation:** [inputs.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/inputs.js), [bases.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/bases.js).
+**Implementation:** [inputs.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/inputs.js), [bases.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/bases.js), [search-field.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/search-field.js).
 
 **Tests inspected:** [components.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/components.test.js), [input-validation.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/input-validation.test.js).
 
@@ -272,7 +277,7 @@ These links identify the owning code and test suites examined. Shared suites can
 <a id="gc-460-filteringselect"></a>
 ### `filteringSelect`
 
-**Implementation:** [inputs.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/inputs.js), [choice-editor.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/choice-editor.js), [choices.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/choices.js).
+**Implementation:** [inputs.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/inputs.js), [choice-editor.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/choice-editor.js), [choices.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/choices.js), [search-field.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/search-field.js).
 
 **Tests inspected:** [choice-components.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/choice-components.test.js), [component-review.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/component-review.test.js).
 
@@ -412,7 +417,7 @@ These links identify the owning code and test suites examined. Shared suites can
 <a id="gc-460-dialog"></a>
 ### `dialog`
 
-**Implementation:** [windows.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/windows.js), [window-surface.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/window-surface.js).
+**Implementation:** [windows.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/windows.js), [window-surface.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/window-surface.js), [window-sizing.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/window-sizing.js).
 
 **Tests inspected:** [window-components.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/window-components.test.js).
 
@@ -422,7 +427,7 @@ These links identify the owning code and test suites examined. Shared suites can
 <a id="gc-460-floatingpane"></a>
 ### `floatingPane`
 
-**Implementation:** [windows.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/windows.js), [window-surface.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/window-surface.js).
+**Implementation:** [windows.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/windows.js), [window-surface.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/window-surface.js), [window-sizing.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/window-sizing.js), [floating-area.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/floating-area.js).
 
 **Tests inspected:** [window-components.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/window-components.test.js).
 
@@ -1037,6 +1042,56 @@ These links identify the owning code and test suites examined. Shared suites can
 **Tests inspected:** [drawing.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/drawing.test.js), [test_drawing_pane.py](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/tests/test_drawing_pane.py).
 
 [Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-drawingpane).
+
+
+<a id="gc-460-gramlotcatalog"></a>
+### `gramlotCatalog`
+
+**Implementation:** [gramlot-catalog.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/gramlot-catalog.js).
+
+**Tests inspected:** [gramlot-catalog.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/gramlot-catalog.test.js).
+
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-gramlotcatalog).
+
+
+<a id="gc-460-multivalueeditor"></a>
+### `multiValueEditor`
+
+**Implementation:** `js/src/components/inputs.js`, `js/src/components/multi-value-editor.js`.
+
+**Tests inspected:** `js/tests/multi-value-editor.test.js`.
+
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-multivalueeditor).
+
+
+<a id="gc-460-bagnodeeditor"></a>
+### `bagNodeEditor`
+
+**Implementation:** `js/src/components/inputs.js`, `js/src/components/bag-node-editor.js`, `js/src/components/multi-value-editor.js`.
+
+**Tests inspected:** `js/tests/bag-editors.test.js`.
+
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-bagnodeeditor).
+
+
+<a id="gc-460-bageditor"></a>
+### `bagEditor`
+
+**Implementation:** `js/src/components/inputs.js`, `js/src/components/bag-editor.js`, `js/src/components/bag-node-editor.js`.
+
+**Tests inspected:** `js/tests/bag-editors.test.js`.
+
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-bageditor).
+
+
+<a id="gc-460-cssvariableeditor"></a>
+### `cssVariableEditor`
+
+**Implementation:** [inputs.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/inputs.js), [css-variable-editor.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/css-variable-editor.js).
+
+**Tests inspected:** No dedicated test evidence identified.
+
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-cssvariableeditor).
 
 
 <a id="gc-460-020"></a>

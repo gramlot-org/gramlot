@@ -1,25 +1,55 @@
-# What's new in Gramlot 0.4.0
+# What's new in Gramlot 0.6.0
 
-## Try a lesson in your own language
+Before you upgrade an application, read [Upgrade from 0.5.x to 0.6.0](MIGRATION-0.6.md).
+The [changelog](CHANGELOG.md) lists every change.
 
-Open **Base → Menus and toolbars** to explore the icon catalogue. Resize a toolbar to see commands regroup into menus. In **Code**, the first selected tab matches your server. Switch tabs to compare the available Python, JavaScript and Rust implementations. All three servers use the same browser runtime and CSS.
+## A new gallery
 
-The workspace also includes **Chart** for plotting, **Advanced** for RPC, PageStore and database controls, and **Asqueel** for read-only invoice relations. In Asqueel, expand a customer to see invoices, then open an invoice to follow its lines to the products.
+Install `gramlot-examples` and run `gramlot-gallery`. One process serves a start
+page and several galleries. Each lesson is a `GalleryPage`. Each folder has an
+**Overview** entry that opens its introduction. Use the search field above the
+tree to find a lesson.
 
-## Use one icon vocabulary
+The gallery runs on Kajenn, `uvicorn`, `django`, `flask` and `fastapi`, and on
+Node.js and Bun. The lessons with a PageStore need a WebSocket channel. They run
+on Kajenn and `uvicorn`.
 
-Use a standard name such as `icon="save"` in buttons, menus, toolbar commands and tree rows. Use `icon_size`, `icon_color` and `icon_opacity` for presentation. Each accepts a Data binding. For example, `icon_size="^.foo?icnsz"` follows the size stored on a Data node. Migrate older camel-case icon attributes to these names.
+## Pages that work together
 
-Python and JavaScript pages can give a custom asset a page-local name with `addIcon`. Rust recipes can use standard names and asset URLs directly. For new widgets, expose an `iconslot` so the framework handles rendering.
+- `MultiFramePage` shows a bar of icons. Each icon opens a page in a frame.
+  Write the bar as a `menubar` string of menu slots. The slot `settings`
+  opens the settings panel.
+- Send Data from a page to the page of an iframe with `publish_paths` and
+  `copy_paths`. Receive Data of another page with `dataSubscriber`.
+- Shift + drag a tab title to open its page in a separate browser window.
 
-## Build responsive controls with less code
+## A page has its application
 
-- Put related commands in a submenu with `expandInBar`. Give frequent commands higher priority so they stay visible longer as the toolbar narrows.
-- Choose a thin slider track and show the value on the thumb independently. Both options work horizontally and vertically. A rotary knob and a star rating with a configurable maximum give you two other ways to choose a value.
-- Use `{name}` in the title and message of an `_ask` confirmation. In **Advanced → DB Record → Customer record**, the dialog uses the selected customer's name before the RPC reads the record.
+`self.application` and `self.storage` are available on every adapter. Declare
+the files that a page needs with `css_requires` and `js_requires`. Wrap a page
+with middleware selected by the URL parameter `wrapper`.
 
-## Editing locally
+## Material 3 appearance
 
-Python offers opt-in editing in the Code tab. The final Docker check for saving and refreshing the preview in single-page mode is still open. Node provides a separate Visual Editor. For Rust, edit the source file and rebuild the server.
+Gramlot follows Material 3 with its own components. Settings has four
+independent choices: Theme, Density, Palette and Mode. Move the Density slider
+to add or remove space. Choose a keyboard focus outline in Settings → Focus ring.
+Mix weight, roundness and contrast in Settings → Styling.
 
-For the native containers, relative bindings, toolbar conventions and patterns to avoid, start with the [Gramlot authoring guide for LLMs](skills/gramlot-authoring/SKILL.md). The [changelog](CHANGELOG.md) lists additional control and upload changes.
+## More from the widgets
+
+- Give a component a `variant`. Derive a component from another with `extends`.
+- Build a bar with `menu(slots=...)`: `*` is a flexible spacer, a number is a
+  gap in pixels, `|` is a divider, and a name calls the page method
+  `slot_<name>`. Give the slot `foo` the parameter `xxx` with the menu
+  attribute `foo_xxx=...`.
+- Size a dialog with `autoSize`, `windowRatio` and `parentRatio`. Keep a
+  `floatingPane` inside a container with `constrainTo`.
+- Show grouped bars, areas and scatter plots with uPlot.
+- Show a path column of a grid as a tree with `hierarchical`.
+
+## Where the page logic goes
+
+A Python page `foo.py` loads `foo.js`. A JavaScript page `foo.js` loads
+`foo_aux.js`. The core does not load `foo_data.tytx`: a page gets its data with
+the logic of its application.

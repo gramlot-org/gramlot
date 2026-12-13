@@ -6,6 +6,7 @@ import {Gramlot, GramlotBuilder} from '../src/index.js';
 import layout from '../src/components/layout.js';
 import inputs from '../src/components/inputs.js';
 import {layoutWindow} from './helpers/layout-window.js';
+import {dragTabOut} from './helpers/drag-tab-out.js';
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 async function fixture(tag='tabContainer', attrs={}) {
     const {window}=new JSDOM('<main id="gramlot-root"></main>'); layoutWindow(window);
@@ -206,7 +207,11 @@ test('child caption_color and tab_align end group tabs at the strip end and keep
         f.tab('Beta').dispatchEvent(new window.KeyboardEvent('keydown', {key:'Home', bubbles:true}));
         await settle();
         assert.equal(app.data.getItem('page'), 'a');
+        // Shift+Enter on a tab does nothing: a drag of the title detaches the panel.
         f.tab('Alpha').dispatchEvent(new window.KeyboardEvent('keydown', {key:'Enter', shiftKey:true}));
+        await settle();
+        assert.equal(element.shadowRoot.querySelectorAll('dialog[open]').length, 0);
+        dragTabOut(window, f.tab('Alpha'));
         await settle();
         assert.equal(element.shadowRoot.querySelectorAll('dialog[open]').length, 1);
         assert.equal(app.data.getItem('page'), 'b');
@@ -238,8 +243,8 @@ test('tab label handles drag, cancellation, dynamic eligibility and Source remov
     const child=source.value.getNode('a'); child.setAttr({detachable:true}); await settle();
     const button=f.tab('Alpha');
     assert.equal(element.shadowRoot.querySelector('.panel-tools'), null);
-    assert.equal(button.getAttribute('aria-keyshortcuts'), 'Shift+Enter');
-    const detachKey = () => button.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',shiftKey:true}));
+    assert.equal(button.hasAttribute('aria-keyshortcuts'), false);
+    assert.equal(button.title, 'Alpha · Drag out to detach');
     let capture=null;
     button.setPointerCapture=id=>{capture=id;};button.hasPointerCapture=id=>capture===id;
     button.releasePointerCapture=()=>{capture=null;};
@@ -247,26 +252,27 @@ test('tab label handles drag, cancellation, dynamic eligibility and Source remov
         const event=new window.MouseEvent(type,{button:0,clientX:x,clientY:y,bubbles:true});
         Object.defineProperties(event,{pointerId:{value:1}, isPrimary:{value:true}});button.dispatchEvent(event);
     };
+    const detach=()=>{pointer('pointerdown',30,20);pointer('pointerup',300,180);button.dispatchEvent(new window.MouseEvent('click',{detail:1}));};
     pointer('pointerdown',30,20);pointer('pointercancel',100,100);pointer('pointerup',100,100);await settle();
     assert.equal(element.shadowRoot.querySelector('dialog'),null);
-    pointer('pointerdown',30,20);pointer('pointerup',300,180);button.dispatchEvent(new window.MouseEvent('click',{detail:1}));await settle();
+    detach();await settle();
     assert.equal(element.shadowRoot.querySelectorAll('dialog[open]').length,1);
     assert.equal(app.data.getItem('page'),'b');
-    assert.equal(button.hasAttribute('aria-keyshortcuts'),false);
+    assert.equal(button.title,'Alpha');
     element.shadowRoot.querySelector('[aria-label="Close window"]').click();await settle();
-    assert.equal(button.getAttribute('aria-keyshortcuts'),'Shift+Enter');
-    detachKey();await settle();
+    assert.equal(button.title,'Alpha · Drag out to detach');
+    detach();await settle();
     assert.equal(app.src.renderer.elements.get(window.document.getElementById('a')).node,child);
     child.setAttr({title:'Updated'});await settle();
     assert.equal(element.shadowRoot.querySelector('dialog').getAttribute('aria-label'),'Updated');
     child.setAttr({hidden:true});await settle();
     assert.equal(element.shadowRoot.querySelector('dialog'),null);
     child.setAttr({hidden:false});await settle();
-    detachKey();await settle();
+    detach();await settle();
     child.setAttr({detachable:false});await settle();
     assert.equal(element.shadowRoot.querySelector('dialog'),null);
     child.setAttr({detachable:true});await settle();
-    detachKey();await settle();
+    detach();await settle();
     source.value.popNode('a');await settle();
     assert.equal(element.shadowRoot.querySelector('dialog'),null);
     assert.equal(window.document.getElementById('field'),null);
@@ -293,4 +299,56 @@ test('switching to tabBar retains panel identity, close veto and selection bindi
         assert.equal(f.window.document.getElementById('field'),draft);
         assert.equal(f.tab('Beta').getAttribute('aria-selected'),'true');
     } finally { f.app.dispose(); }
+});
+
+test('Shift + drag of a tab title opens the page of the panel in a separate browser window', async () => {
+    for (const tabMode of ['tabs', 'tabBar']) {
+        const {window} = new JSDOM('<main id="gramlot-root"></main>', {url: 'https://pages.test/start/'}); layoutWindow(window);
+        window.HTMLElement.prototype.showPopover = function() {};
+        window.HTMLElement.prototype.hidePopover = function() {};
+        window.HTMLDialogElement.prototype.show = function() { this.open = true; };
+        window.HTMLDialogElement.prototype.close = function() { this.open = false; };
+        const app = new Gramlot({document: window.document, transport: false, collections: [layout, inputs]});
+        const b = new GramlotBuilder(null, {collections: [layout, inputs]});
+        app.data.setItem('page', 'a');
+        const container = b.root.tabContainer({id: 'pages', selectedPage: '^page', tabMode});
+        container.contentPane({id: 'a', pageName: 'a', title: 'Alpha', detachable: true}).iframe({id: 'frame-a', src: '/one/', lazy: false});
+        container.contentPane({id: 'b', pageName: 'b', title: 'Beta', detachable: true}).p('No page');
+        container.contentPane({id: 'c', pageName: 'c', title: 'Gamma', detachable: true}).iframe({id: 'frame-c'});
+        app.src.startSource(b.toTytx());
+        await settle();
+        const element = window.document.getElementById('pages');
+        const opened = [];
+        window.open = (...args) => { opened.push(args); return null; };
+        const drag = (name, shiftKey) => {
+            const button = [...element.shadowRoot.querySelectorAll('[role=tab]')].find(el => el.textContent === name);
+            let capture = null;
+            button.setPointerCapture = id => { capture = id; }; button.hasPointerCapture = id => capture === id;
+            button.releasePointerCapture = () => { capture = null; };
+            for (const [type, x, y] of [['pointerdown', 30, 20], ['pointermove', 200, 120], ['pointerup', 300, 180]]) {
+                const event = new window.MouseEvent(type, {button: 0, clientX: x, clientY: y, bubbles: true, composed: true, shiftKey});
+                Object.defineProperties(event, {pointerId: {value: 1}, isPrimary: {value: true}});
+                button.dispatchEvent(event);
+            }
+        };
+        const windows = () => element.shadowRoot.querySelectorAll('dialog[open]').length;
+        // Shift: the page of the iframe opens in a browser window; the panel stays in its tab.
+        drag('Alpha', true); await settle();
+        assert.deepEqual(opened.map(([url, target]) => [url, target]), [['https://pages.test/one/', '_blank']], tabMode);
+        assert.match(opened[0][2], /^popup,width=\d+,height=\d+$/);
+        assert.equal(windows(), 0, tabMode);
+        assert.equal(app.data.getItem('page'), 'a');
+        // A panel with no iframe, or with an iframe that has no page: the window inside the page.
+        drag('Beta', true); await settle();
+        assert.equal(opened.length, 1);
+        assert.equal(windows(), 1, tabMode);
+        drag('Gamma', true); await settle();
+        assert.equal(opened.length, 1);
+        assert.equal(windows(), 2, tabMode);
+        // With no Shift the drag gives the window inside the page.
+        drag('Alpha', false); await settle();
+        assert.equal(opened.length, 1);
+        assert.equal(windows(), 3, tabMode);
+        app.dispose(); window.close();
+    }
 });

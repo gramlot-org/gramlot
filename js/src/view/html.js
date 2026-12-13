@@ -1,10 +1,13 @@
+import {isTextInput, textInputDefaults} from '../text-input-defaults.js';
 import {bindIcons, renderIcon, projectIconAttributes} from '../icons.js';
+import {FormattedContent} from '../boolean-format.js';
+import {renderFormatted} from '../formatted-content.js';
 import {createLabelbox, projectLabelbox, labelboxStyle} from './labelbox.js';
 import {commandFrame, frameRecipient} from './menu-command.js';
 import {randomId} from '../random-id.js';
-import {SourceBag, META_ATTRS, resolveRenderTag, sourceAttributeItems, SvgBuilder, pointerTransform} from '@genrojs/builders';
+import {SourceBag, resolveRenderTag, sourceAttributeItems, SvgBuilder, pointerTransform} from '@genrojs/builders';
 import {ControlAdapter} from './controls.js';
-import {SVG_NS, XHTML_NS} from '../renderer/attributes.js';
+import {META_ATTRIBUTES, SVG_NS, VOID_TAGS, XHTML_NS} from '../renderer/attributes.js';
 import {requireNoScriptAttributes, requireStyleClassAttributes} from '../renderer/attributes.js';
 import {webcomponentCode} from '../webcomponent.js';
 
@@ -47,7 +50,7 @@ export class HtmlElement {
         this.invokeScript = invokeScript;
         this.callLogic = callLogic;
         this.reportError = reportError;
-        this.metadataAttributes = new Set([...META_ATTRS, '_text', ...metadataAttributes]);
+        this.metadataAttributes = new Set([...META_ATTRIBUTES, '_text', ...metadataAttributes]);
     }
 
     definition(node) {
@@ -131,6 +134,8 @@ export class HtmlElement {
             element.setSourceContext({
                 sourceNode: node,
                 frameRecipient: () => frameRecipient(commandFrame(node)),
+                // Open the page of an iframe in a browser window; the window receives the Data paths of the iframe.
+                openFrameWindow: (frame, features) => node.rootBuilder.binding.gramlot._frames.openWindow(frame, features),
                 locale: node.rootBuilder.binding.gramlot.locale,
                 timeZone: node.rootBuilder.binding.gramlot.timeZone,
                 collectionView: (path, rowMode) => node.rootBuilder.binding.collectionView(node, path, rowMode),
@@ -155,7 +160,7 @@ export class HtmlElement {
             });
         }
         const text = document.createTextNode(this.text(node));
-        if (namespace !== XHTML_NS || !meta.void) element.append(text);
+        if (namespace !== XHTML_NS || !VOID_TAGS.has(tag)) element.append(text);
         const record = {element, text, tag, presentation: element};
         if (this.hasLabelbox(node)) {
             this.validateLabelbox(node);
@@ -194,7 +199,10 @@ export class HtmlElement {
         const pointer = node.getAttr(name);
         if (node.pointerType(pointer) === '^' && !pointerTransform(pointer)
             && !Object.is(node.getRelativeData(pointer.slice(1)), value)) {
-            node.setRelativeData(pointer.slice(1), value, {attributes});
+            node.setRelativeData(pointer.slice(1), value, {
+                attributes,
+                removeNullAttributes: name === 'value' ? node._internal.removeNullAttributes : undefined,
+            });
         }
     }
 
@@ -224,8 +232,29 @@ export class HtmlElement {
     }
 
     compose(record, text, children) {
-        record.text.data = text ?? '';
+        this.writeText(record, text);
         for (const child of children) record.element.append(child);
+    }
+
+    /**
+     * Write the node text of `record`. A formatted boolean with elements or markup is rendered in its own
+     * span after the text node (#221); any other value is the text node data.
+     */
+    writeText(record, textValue) {
+        const {element, text} = record;
+        const formatted = textValue instanceof FormattedContent;
+        const nextText = formatted || textValue == null ? '' : String(textValue);
+        if (text.data !== nextText) text.data = nextText;
+        if (formatted) {
+            if (!record.formatted) {
+                record.formatted = element.ownerDocument.createElement('span');
+                text.after(record.formatted);
+            }
+            renderFormatted(textValue, record.formatted, element);
+        } else if (record.formatted) {
+            record.formatted.remove();
+            record.formatted = null;
+        }
     }
 
     /**
@@ -293,7 +322,7 @@ export class HtmlElement {
                 renderIcon(element, slot, element.entryIcon ?? iconAttributes.icon);
                 attrs = {...attrs}; delete attrs.icon;
             }
-        } else if (isHtml && !this.definition(node).meta.void && (attrs.icon != null || record.icon)) {
+        } else if (isHtml && !VOID_TAGS.has(record.tag) && (attrs.icon != null || record.icon)) {
             if (!record.icon) {
                 record.icon = element.ownerDocument.createElement("span");
                 record.icon.setAttribute("aria-hidden", "true");
@@ -314,10 +343,12 @@ export class HtmlElement {
         }
         attrs = projectIconAttributes(iconAttributes, attrs, element.ownerDocument);
         attrs = Object.fromEntries(sourceAttributeItems({...attrs, ...renderAttributes}));
+        if (isHtml && isTextInput(element.localName, String(attrs.type ?? 'text'))) {
+            attrs = {...textInputDefaults, ...attrs};
+        }
         const controlled = ControlAdapter.classFor(element, attrs) !== null;
         if (textValue === DEFAULT_TEXT) textValue = this.text(node);
-        const nextText = textValue == null ? '' : String(textValue);
-        if (text.data !== nextText) text.data = nextText;
+        this.writeText(record, textValue);
         const keys = [...new Set([...Object.keys(previous), ...Object.keys(attrs)])];
         // The browser reads `sandbox` when `src` or `srcdoc` starts a navigation: `sandbox` is written first.
         keys.sort((a, b) => (b === 'sandbox') - (a === 'sandbox')

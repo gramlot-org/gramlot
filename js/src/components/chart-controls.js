@@ -28,6 +28,7 @@ const TYPE_ENGINES=Object.fromEntries(chartTypes.map(type=>[type.id,Object.entri
  */
 export function chartControlState(config) {
     const engine=config.getItem('engine'),chartType=config.getItem('chartType');
+    config.setItem('controlState.uplotDisplay',engine==='uplot'?'grid':'none');
     config.setItem('controlState.clockDisabled',!config.getItem('timeHasClock'));
     config.setItem('controlState.timingDisplay',config.getItem('timeField')?'grid':'none');
     for(const [type,engines] of Object.entries(TYPE_ENGINES))config.setItem(`controlState.type_${type}Disabled`,!engines.includes(engine));
@@ -62,6 +63,22 @@ export function chartControls(config, {configpath,storepath,rowMode,prefix}) {
     const columns=[['','No columns']];
     select(config,'Engine','engine',Object.entries(chartEngines).map(([id,Adapter])=>[id,Adapter.label]));
     select(config,'Chart type','chartType',chartTypes.map(type=>[type.id,type.label]));
+    const advanced=config.details({display:`^${configpath}.controlState.uplotDisplay`,datapath:`${configpath}.engineOptions`});
+    advanced.summary('uPlot options');
+    const scales=advanced.formlet({columns:1});
+    scales.filteringSelect({lbl:'X scale',value:'^.xScale',values:'linear:Linear,ordinal:Ordinal,log:Logarithmic',validate_select:true});
+    scales.filteringSelect({lbl:'Left scale',value:'^.leftScale',values:'linear:Linear,log:Logarithmic,asinh:Asinh',validate_select:true});
+    scales.filteringSelect({lbl:'Right scale',value:'^.rightScale',values:'linear:Linear,log:Logarithmic,asinh:Asinh',validate_select:true});
+    scales.textbox({lbl:'Time zone',value:'^.timeZone'});
+    scales.textbox({lbl:'Cursor group',value:'^.syncKey'});
+    scales.numberTextBox({lbl:'Focus distance (px)',value:'^.focusProximity',min:0});
+    const styleGrid=advanced.grid({storepath:`${configpath}.seriesOptions`,rowMode:'values',height:'120px',
+        filter:{value:'^true',columns:['selected'],dtype:'T'}});
+    const styleColumns=styleGrid.struct();
+    styleColumns.column({field:'caption',name:'Measure',width:'36%'});
+    styleColumns.column({field:'path',name:'Line',width:'40%',edit:{tag:'filteringSelect',
+        values:'linear:Linear,stepped:Stepped,spline:Spline',validate_select:true}});
+    styleColumns.column({field:'width',name:'Width',width:'24%',edit:{tag:'numberTextBox',min:0}});
     const animation=config.details({id:`${prefix}-animation`});
     animation.summary('Temporal animation');
     const animationControls=animation.div({display:'grid',gap:'4px'});
@@ -78,17 +95,17 @@ export function chartControls(config, {configpath,storepath,rowMode,prefix}) {
         category(parent) { select(parent,'Category / territory field','captionField',columns,'categoryId'); },
         geoJSON(parent) {
             parent.chartGeoJSON({value:`^${configpath}.geoJSON`});
-            parent.div('Link the category / territory field to GeoJSON properties.name.',{style:'font-size:11px'});
+            parent.div('Link the category / territory field to GeoJSON properties.name.',{style:'font-size:var(--md-sys-typescale-body-small-size,12px)'});
         },
         mapMeasure(parent) {
             select(parent,'Map measure','mapValueField',[['','No measures']],'mapMeasureId');
             select(parent,'Map label field','mapLabelField',columns,'mapLabelId');
             select(parent,'Map labels','mapLabelMode',[['none','None'],['name','Names'],['value','Values'],['nameValue','Names and values']]);
-            parent.div('Calculated measures must be supplied as store columns.',{style:'font-size:11px'});
+            parent.div('Calculated measures must be supplied as store columns.',{style:'font-size:var(--md-sys-typescale-body-small-size,12px)'});
         },
         mapBarScale(parent) {
             select(parent,'Height scale','mapBarScale',[['zero','From zero'],['extent','Data range']]);
-            parent.div('Selected measures share one height scale. Data range truncates the baseline; tooltip values are unchanged.',{style:'font-size:11px'});
+            parent.div('Selected measures share one height scale. Data range truncates the baseline; tooltip values are unchanged.',{style:'font-size:var(--md-sys-typescale-body-small-size,12px)'});
         },
         secondDimension(parent) { select(parent,'Second dimension','secondCaptionField',columns,'secondCategoryId'); },
         geometry(parent) { select(parent,'Coordinate field','geometryField',columns,'geometryId'); },
@@ -98,7 +115,6 @@ export function chartControls(config, {configpath,storepath,rowMode,prefix}) {
             refs.measureMenuId=`${prefix}_measureMenuId`;
             menu.menuline({caption:'No measures',disabled:true});
             const grid=parent.grid({id:`${prefix}-measures`,storepath:`${configpath}.seriesOptions`,rowMode:'values',height:'120px',
-                style:'--gramlot-grid-row-height:24px;--gramlot-grid-font-size:12px;--gramlot-grid-cell-padding:2px 5px',
                 filter:{value:'^true',columns:['selected'],dtype:'T'}});
             const columns=grid.struct();
             columns.column({field:'caption',name:'Measure',width:'40%'});
@@ -117,5 +133,5 @@ export function chartControls(config, {configpath,storepath,rowMode,prefix}) {
         measureRoleIds.push(refs[`measureRole_${name}`]);
         delete refs[`measureRole_${name}`];
     }
-    config.chartFields({storepath,rowMode,configpath,measureRoleIds:measureRoleIds.join(','),...refs});
+    config.chartFields({engine:`^${configpath}.engine`,storepath,rowMode,configpath,measureRoleIds:measureRoleIds.join(','),...refs});
 }

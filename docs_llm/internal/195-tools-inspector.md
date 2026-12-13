@@ -48,7 +48,9 @@ polling or a new lifecycle-event API.
 
 Block ID: **GC-195-015**.
 
-Private development package and separate build; the core runtime has no tool dependency/import.
+Private development package and separate build; the runtime bundle does not contain the tool.
+`gramlot.dev.openInspector()` imports it at the first call (constitution 11.124); the build copies the
+built file to the Python package resources and the Python server serves it.
 The npm package ships `@gramlot/gramlot/tools/inspector`, built from the same source.
 The bundle leaves `@gramlot/gramlot` external. Local setup uses `file:../../js`, an
 unconstrained peer and no first-party lockfile. See the

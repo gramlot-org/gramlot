@@ -7,8 +7,8 @@ Document ID: **GC-098**.
 An **endpoint** is a page method the browser calls for a value. This guide shows how
 a page declares endpoints and how the Source calls them. Fragments of Source built
 on the server and values loaded when they are read are in
-[Remote content and lazy Data](099-remote-content.md). The Controllers family of
-the gallery of [gramlot-examples](https://gramlot-examples.readthedocs.io/en/latest/)
+[Remote content and lazy Data](099-remote-content.md). The folder **RPC and data exchange** of
+the [gallery](https://gallery-py.gramlot.dev/)
 has lessons on endpoints, calls on change and calls on click.
 
 <a id="gc-095-100"></a>
@@ -102,6 +102,27 @@ export class Page extends BasePage {
 }
 Page.registerEndpoint('with_vat');
 ```
+
+A page can define the rule for its server-built content and calls in one place:
+
+```python
+class WarehousePage(Page):
+    def pageAuthTags(self):
+        return "WAREHOUSE"
+
+    @endpoint
+    def stock(self):
+        return 12
+
+    @endpoint(auth="RETTIFICA")
+    def adjustment_reasons(self):
+        return ["Inventory count"]
+```
+
+Here `main`, `stock` and a bare `@source` require `WAREHOUSE`. An identity with only
+`RETTIFICA` can call `adjustment_reasons` directly even if opening `main` was refused.
+The server checks each call separately. JavaScript pages use the same instance method
+`pageAuthTags()`. Its base result is `None` in Python and `null` in JavaScript.
 
 - `@endpoint(auth="rule")` and `Page.registerEndpoint(name, {auth: 'rule'})`
   protect the endpoint with a rule over tags (`|`, `&`, `!`). A server without the

@@ -166,18 +166,14 @@ def test_toolbar_tools_are_command_menulines_of_the_grid_namespace():
                              advancedTools=True, addrow=True, addrow_defaults={'quantity': 1}, gridsemaphore=True)
     bar = frame.top.value.get_node('bar').value
     assert [(node.label, node.attr.get('command')) for node in bar.nodes] == [
-        ('addrow', 'grid:addrow'), ('export', None), ('printRows', 'grid:printRows'),
+        ('addrow', 'grid:addrow'), ('export', 'grid:export'), ('printRows', 'grid:printRows'),
         ('advancedTools', None), ('semaphore', None)]
     assert bar.get_node('addrow').attr['parameters'] == {'defaults': {'quantity': 1}}
-    formats = bar.get_node('export').value.nodes[0].value
-    assert [(node.attr['command'], node.attr['caption'], node.attr['parameters']) for node in formats.nodes] == [
-        ('grid:export', caption, {'format': name}) for name, caption in
-        (('csv', 'CSV'), ('json', 'JSON'), ('tytx', 'TYTX'), ('xml', 'XML'), ('xlsx', 'Excel'))]
+    assert bar.get_node('export').attr['parameters'] == {'formats': ['csv', 'json', 'tytx', 'xml', 'xlsx']}
     menu = bar.get_node('advancedTools').value.nodes[0].value
-    assert [node.attr.get('command') for node in menu.nodes] == ['grid:lineNumbers', None, 'grid:printRows']
+    assert [node.attr.get('command') for node in menu.nodes] == ['grid:lineNumbers', 'grid:export', 'grid:printRows']
     restricted = b.root.frameGrid(storepath='rows', rowMode='values', export='csv,json')
-    restricted_formats = restricted.top.value.get_node('bar').value.get_node('export').value.nodes[0].value
-    assert [node.attr['parameters']['format'] for node in restricted_formats.nodes] == ['csv', 'json']
+    assert restricted.top.value.get_node('bar').value.get_node('export').attr['parameters'] == {'formats': ['csv', 'json']}
     assert bar.get_node('semaphore').value.nodes[0].node_tag == 'editingStatus'
     assert frame.attr['form'] is True
 

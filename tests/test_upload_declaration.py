@@ -19,7 +19,7 @@ def test_upload_declaration_has_separate_auth_and_respects_shadowing():
 
     method = upload_methods(Child)["import_source"]
     assert method.__gramlot_upload__ == {"auth": "editor"}
-    assert not endpoint_methods(Child)
+    assert endpoint_methods(Child) == endpoint_methods(Page)
     assert resolve_declared(Child(), "import_source", "__gramlot_upload__")
     assert resolve_declared(Shadow(), "import_source", "__gramlot_upload__") is None
 

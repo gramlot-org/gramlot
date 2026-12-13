@@ -34,7 +34,12 @@ export class GridCheckSets {
         });
         this.view().applySetFilter(sets);
     }
+    state(row, column) {
+        return column.checkStateField ? this.read(row,column.checkStateField) : null;
+    }
     project(content, row, column) {
+        const state = this.state(row,column);
+        if (state === 'hidden') { content.replaceChildren(); return; }
         const id = this.id(row,column), value = this.value(column);
         let input = content.querySelector('input.grid-set-check');
         if (!input) {
@@ -45,7 +50,9 @@ export class GridCheckSets {
         if (column.check === 'single') input.name = column.field;
         else input.removeAttribute('name');
         input.setAttribute('aria-label', `${column.title ?? column.name}: ${id}`);
-        input.checked = this.contains(column,value,id);
+        input.disabled = state === 'fixed';
+        input.indeterminate = state === 'mixed';
+        input.checked = input.disabled || this.contains(column,value,id);
     }
     /** Header checkbox of a multiple column: it checks or unchecks every row of the current view. */
     headerInput(column, label) {
@@ -55,7 +62,10 @@ export class GridCheckSets {
         return input;
     }
     /** IDs of the rows in the current view: base filter, search and set filter applied. */
-    viewIds(column) { return this.view().getRows().map(row => this.id(row,column)); }
+    viewIds(column) {
+        const rows = this.view().getRows().filter(row => !['fixed','hidden'].includes(this.state(row,column)));
+        return [...new Set(rows.map(row => this.id(row,column)))];
+    }
     /** Checked when every view row is a member, indeterminate when only some are. A windowed grid has no header checkbox. */
     projectHeaders() {
         for (const input of this.head.querySelectorAll('input.grid-set-check-all')) {
@@ -96,6 +106,7 @@ export class GridCheckSets {
         const cell = input.closest('td[data-field]');
         const column = this.columns().find(c => c.field === cell.dataset.field);
         const row = this.rowFor(cell.parentElement);
+        if (!row || input.disabled) return;
         const id = this.id(row,column), value = this.value(column);
         const present = this.contains(column,value,id);
         if (input.checked === present) return;

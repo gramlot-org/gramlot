@@ -1,6 +1,8 @@
-import icons from '../../themes/gramlot-index/icons.json' with {type:'json'};
+import {FormattedContent} from '../boolean-format.js';
+import {renderFormatted} from '../formatted-content.js';
 import {GridColumnFilters} from './grid-column-filters.js';
 import {Bag} from '@genrojs/bag';
+import {iconSource, renderIcon} from '../icons.js';
 import {SVG_NS} from '../renderer/attributes.js';
 import {defineComponent, ComponentCollection} from './registry.js';
 import {Container} from './container.js';
@@ -8,6 +10,7 @@ import {parseSort} from '../stores/bag-collection-view.js';
 import inputs from './inputs.js';
 import {GridCellEditor} from './grid-cell-editor.js';
 import {GridCheckSets} from './grid-check-sets.js';
+import {GridHierarchy} from './grid-hierarchy.js';
 import {GridRows} from './grid-rows.js';
 import {GridStructure} from './grid-structure.js';
 import {GridFormulas} from './grid-formulas.js';
@@ -38,12 +41,24 @@ const TEXTS = {
 
 /** First grid: explicit Bag row representation and a separately observable Data struct. */
 export const Grid = defineComponent({
+    examples:[{
+        title: "Browse a small inventory",
+        build(pane) {
+            for (const [key,title,count] of [['a','Postcards',12],['b','Letters',7]]) {
+                pane.dataSetter({destination_path:'.rows.'+key+'.title',value:title});
+                pane.dataSetter({destination_path:'.rows.'+key+'.count',value:count});
+            }
+            const columns = pane.grid({storepath:'.rows',rowMode:'values',height:'150px'}).struct();
+            columns.column({field:'title',name:'Item'});
+            columns.column({field:'count',name:'Count',dtype:'L'});
+        }
+    }],
     name: 'grid', tag: 'gramlot-grid', base: Container, sourceContext: true, subTags: 'struct,div',
     parameters: {columnFilters: {dtype:'B', default:false, binding:'read'}, setFilter: {dtype:'T', default:'', binding:'read'}, windowInfo: {dtype:'X', nullable:true, default:null, binding:'read'},
         loading: {dtype:'B', default:false, binding:'read'},
         viewport: {dtype:'X', nullable:true, default:null, binding:'write'},
         sortRequest: {dtype:'T', default:'', binding:'write'},
-        storepath: {dtype: 'T'}, structpath: {dtype: 'T'}, rowMode: {dtype: 'T'},
+        storepath: {dtype: 'T'}, store_meta_path: {dtype:'T', nullable:true, default:null}, structpath: {dtype: 'T'}, rowMode: {dtype: 'T'},
         delrow: {dtype:'T', nullable:true, default:null},
         delrow_label: {dtype:'T', nullable:true, default:null, binding:'read'},
         emptyText: {dtype:'T', nullable:true, default:null, binding:'read'},
@@ -101,7 +116,7 @@ export const Grid = defineComponent({
         #editCell = event => {
             if (event.type === 'keydown' && !['Enter','F2'].includes(event.key)) return;
             const cell = event.target.closest('td[data-field]');
-            if (!cell || !this.#structure) return;
+            if (!cell || !this.#structure || event.target.closest('button.tree-cell')) return;
             const row = this.#labelOf(cell.parentElement);
             const column = this.#structure.columns.find(column => column.field === cell.dataset.field);
             if (row !== null && column.edit) {
@@ -140,6 +155,24 @@ export const Grid = defineComponent({
         #pendingFull = false;
         #pendingRows = new Set();
         #visibleLabels = [];
+        #hierarchy;
+        #hierarchyColumn;
+        #metadataRegistration;
+        #selectableRows() {
+            if (!this.#hierarchy) return this.#collectionView.getRows();
+            return this.#rowNodes(this.#visibleLabels.filter(label => !this.#hierarchy.entries.get(label).virtual));
+        }
+        /**
+         * The rows of an export or print `scope`, in view order: `selected`, `visible` (the current filter) or `all`
+         * (no filter). With hierarchical, the rows of open branches, or of every branch with `closedBranches`.
+         */
+        #scopeRows(scope, closedBranches) {
+            if (scope === 'selected') return this.#selection.nodes;
+            const rows = this.#collectionView.getRows(scope === 'visible');
+            if (!this.#hierarchy) return rows;
+            const column = this.#structure.columns[0];
+            return this.#rowNodes(this.#hierarchy.records(rows, column, (row, field) => this.#formulas.value(row, field), closedBranches));
+        }
         #windowStart = -1;
         #windowEnd = -1;
         #topSpace;
@@ -180,6 +213,11 @@ export const Grid = defineComponent({
             this.#headerViewport.className = 'header-viewport';
             this.#headerViewport.setAttribute('part', 'header-viewport');
             this.#bodyViewport = doc.createElement('div');
+            // WebKit can extend a selection from empty cell padding into neighbouring values.
+            this.#bodyViewport.addEventListener('selectstart', event => {
+                const target = event.target.nodeType === 3 ? event.target.parentElement : event.target;
+                if (doc.defaultView.getComputedStyle(target).userSelect === 'none') event.preventDefault();
+            });
             this.#bodyViewport.className = 'body-viewport';
             this.#bodyViewport.setAttribute('part', 'body-viewport');
             this.#bodyViewport.tabIndex = 0;
@@ -217,7 +255,7 @@ export const Grid = defineComponent({
             this.#interaction = new GridHeaderInteraction(this.#head, this.control, () => this.#structure, (field, multiple) => this.#sort(field, multiple),
                 () => this.#rowLayout, () => this.#scheduleLayout());
             this.#rowInteraction = new GridRowInteraction(this.#body, this.control, () => this.#rowLayout, row => this.#labelOf(row),
-                () => this.#collectionView, () => this.parameters.selfDragRows, () => this.#scheduleLayout());
+                () => this.#collectionView, () => this.parameters.selfDragRows && !this.#hierarchy, () => this.#scheduleLayout());
             this.#resizeObserver = new doc.defaultView.ResizeObserver(() => this.#scheduleLayout());
         }
         connectedCallback() {
@@ -246,6 +284,8 @@ export const Grid = defineComponent({
             this.#bodyViewport.removeEventListener('keydown', this.#selectionKey);
             this.#cellEditor?.disconnect();
             this.#checkSets?.disconnect();
+            this.#metadataRegistration?.close();
+            this.#metadataRegistration = null;
             this.#tools.disconnect();
             this.#releaseDerived?.(); this.#releaseDerived = null; this.#derivedSession = null;
             this.#columnFilters.disconnect();
@@ -365,9 +405,17 @@ export const Grid = defineComponent({
             if (loading) this.control.setAttribute('aria-busy', 'true');
             else this.control.removeAttribute('aria-busy');
             if (force || start !== this.#windowStart || end !== this.#windowEnd) {
-                const rows = new GridRows(this.#formulas, this.#context.format)
-                    .read(this.#structure.columns, this.#rowNodes(this.#visibleLabels.slice(start-(info?.start ?? 0), end-(info?.start ?? 0))));
-                this.#renderRows(rows, this.#structure.columns, start);
+                const labels = this.#visibleLabels.slice(start-(info?.start ?? 0), end-(info?.start ?? 0));
+                const reader = new GridRows(this.#formulas, this.#context.format);
+                const columns = this.#structure.columns;
+                const records = this.#hierarchy ? labels.filter(label => !this.#hierarchy.entries.get(label).virtual) : labels;
+                const rows = reader.read(columns, this.#rowNodes(records));
+                if (this.#hierarchy) {
+                    const real = new Map(rows.map(row => [row.node.label, row]));
+                    this.#renderRows(labels.map(label => real.get(label) ?? {label, cells:columns.map(() => '')}), columns, start);
+                } else {
+                    this.#renderRows(rows, columns, start);
+                }
                 this.#windowStart = start; this.#windowEnd = end;
                 this.#scheduleLayout();
             }
@@ -382,13 +430,13 @@ export const Grid = defineComponent({
             return Object.fromEntries(['start', 'total', 'revision', 'sortedBy'].map(key => [key, value.getItem(key)]));
         }
         #nextEditor(row,field,step) {
-            const rows = this.#collectionView.getRows().map(node => node.label), columns = this.#structure.columns.filter(column => column.edit);
+            const rows = this.#selectableRows().map(node => node.label), columns = this.#structure.columns.filter(column => column.edit);
             const index = rows.indexOf(row) * columns.length + columns.findIndex(column => column.field === field) + (typeof step === 'object' ? step.row * columns.length : step);
             if (index < 0 || index >= rows.length * columns.length) return;
-            this.#openEditorAt(Math.floor(index / columns.length),columns[index % columns.length]);
+            this.#openEditorAt(this.#visibleLabels.indexOf(rows[Math.floor(index / columns.length)]),columns[index % columns.length]);
         }
         #openEditorAt(rowIndex,column) {
-            const next = this.#collectionView.getRows()[rowIndex].label;
+            const next = this.#visibleLabels[rowIndex];
             this.#endPinned = false;
             const top = this.#rowLayout.offset(rowIndex), bottom = this.#rowLayout.offset(rowIndex + 1);
             if (top < this.#bodyViewport.scrollTop) this.#scrollTo(top);
@@ -410,7 +458,7 @@ export const Grid = defineComponent({
             const address = this.#context.sourceNode.rowField(path);
             if (address === null) return false;
             const column = this.#structure.columns.find(column => column.field === address.field && column.edit);
-            const index = this.#collectionView.getRows().findIndex(row => row.label === address.row);
+            const index = this.#visibleLabels.indexOf(address.row);
             if (!column || index < 0) return false;
             this.#openEditorAt(index,column);
             return true;
@@ -423,9 +471,10 @@ export const Grid = defineComponent({
             this.#context = context;
             this.#formulas = new GridFormulas(context.sourceNode);
             this.#footer = new GridFooter(context.sourceNode, context.format, this.#bodyViewport.parentElement);
-            this.#selection = new GridSelection(context, {view:() => this.#collectionView, store:() => this.#collectionStore(),
+            this.#selection = new GridSelection(context, {view:() => ({getRows:() => this.#selectableRows()}), store:() => this.#collectionStore(),
                 mode:() => this.#selectionMode(), rowData:node => this.#rowData(node)});
-            this.#tools = new GridTools(context, {columns:() => this.#structure.columns, rows:() => this.#collectionView.getRows(),
+            this.#tools = new GridTools(context, {columns:() => this.#structure.columns, rows:(scope, closedBranches) => this.#scopeRows(scope, closedBranches),
+                hierarchical:() => this.#hierarchy !== null,
                 selected:() => this.#selection.nodes, selectionMode:() => this.#selectionMode(),
                 reader:() => this.#formulas, store:() => ({mode:this.parameters.rowMode}),
                 parameters:() => this.parameters, document:this.ownerDocument});
@@ -456,7 +505,7 @@ export const Grid = defineComponent({
         }
         /** The key of a rendered row element of this grid, or null. */
         #labelOf(tr) {
-            return tr && this.#rows.get(tr.dataset.row) === tr ? tr.dataset.row : null;
+            return tr && this.#rows.get(tr.dataset.row) === tr && !this.#hierarchy?.entries.get(tr.dataset.row)?.virtual ? tr.dataset.row : null;
         }
         projectAttributes(attrs, adapt, changedPath = null) {
             const rest = super.projectAttributes(attrs, adapt);
@@ -472,10 +521,6 @@ export const Grid = defineComponent({
                 this.#unsubscribeStore?.(); this.#unsubscribeStore = null;
                 this.#collectionView = store;
                 this.#observeStore();
-            }
-            if (!this.#windowInfo() && this.#requestedSort !== this.parameters.sortedBy) {
-                this.#collectionView.sort(this.parameters.sortedBy);
-                this.#requestedSort = this.parameters.sortedBy;
             }
             const filter = this.parameters.filter;
             const signature = JSON.stringify(filter);
@@ -509,7 +554,7 @@ export const Grid = defineComponent({
                 this.#pendingFull = false;
                 this.#pendingRows.clear();
                 try {
-                    if (full) this.#project();
+                    if (full || this.#hierarchy) this.#project();
                     // View values (#, += and their dependents) of other rows can change too.
                     else this.#projectRows(this.#formulas.viewFields.size ? [...this.#rows.keys()] : labels);
                 } catch (error) {
@@ -528,10 +573,31 @@ export const Grid = defineComponent({
             for (const {node, cells} of rows) this.#renderCells(this.#rows.get(node.label), cells, node);
             this.#scheduleLayout();
         }
+        #hierarchyMetadata(enabled) {
+            const path = enabled ? this.#context.attrDatapath('store_meta_path')
+                ?? this.#context.attrDatapath('storepath') + '_meta' : null;
+            if (this.#metadataRegistration?.path !== path) {
+                this.#metadataRegistration?.close();
+                this.#metadataRegistration = path && this.#context.sourceNode.rootBuilder.binding.router.register({
+                    path, subtree:true, recipient:{receive:() => this.#invalidate({full:true, rows:[]})}
+                });
+            }
+            return this.#context.getStaticData(path);
+        }
         #project() {
             const structpath = this.#context.attrDatapath('structpath');
             const model = this.#structureDirty
                 ? new GridStructure(this.#context.getStaticData(structpath), {data:this.#context.sourceNode.data, path:structpath}) : this.#structure;
+            const column = model.columns[0];
+            const info = this.#windowInfo();
+            if (column.hierarchical && info) throw new TypeError('grid hierarchical requires a complete resident store');
+            if (column.hierarchical) {
+                this.#collectionView.sortHierarchy(column.field);
+                this.#requestedSort = undefined;
+            } else if (!info && this.#requestedSort !== this.parameters.sortedBy) {
+                this.#collectionView.sort(this.parameters.sortedBy);
+                this.#requestedSort = this.parameters.sortedBy;
+            }
             const store = this.#collectionStore();
             this.#formulas.configure(model, this.#collectionView, store);
             this.#requireStoredCriteria();
@@ -540,19 +606,27 @@ export const Grid = defineComponent({
                 throw new TypeError("grid tool 'grid:delrow' requires an editable column");
             }
             this.#tools.requireEditableTools(model.columns);
-            this.#selection.prune();
             const structureChanged = this.#structureDirty;
             this.#cellEditor.configure(model.columns);
             this.#structure = model;
             this.#checkSets.configure();
-            const labels = this.#collectionView.getRows().map(row => row.label);
+            const rows = this.#collectionView.getRows();
+            const definition = JSON.stringify([column.field, column.hierarchical]);
+            if (definition !== this.#hierarchyColumn) {
+                this.#hierarchyColumn = definition;
+                this.#hierarchy = column.hierarchical ? new GridHierarchy() : null;
+            }
+            const metadata = this.#hierarchyMetadata(Boolean(this.#hierarchy));
+            const labels = this.#hierarchy
+                ? this.#hierarchy.project(rows, column, (row, field) => this.#formulas.value(row, field), metadata, this.#collectionView.filter)
+                : rows.map(row => row.label);
             this.#rowInteraction.cancel(); this.#rowInteraction.cancelDrag();
-            this.#rowLayout.retain(store.getRows().map(row => row.label));
+            this.#rowLayout.retain(this.#hierarchy ? labels : store.getRows().map(row => row.label));
             if (this.#structureDirty) this.#rowLayout.resetMeasurements();
-            const info = this.#windowInfo();
             this.#rowLayout.setWindow(info);
             this.#rowLayout.setRows(labels);
             this.#visibleLabels = labels;
+            this.#selection.prune();
             if (info && this.#windowRevision !== info.revision) {
                 this.#endPinned = false;
                 this.#scrollTo(0);
@@ -576,7 +650,7 @@ export const Grid = defineComponent({
             this.#footer.update(this.#formulas, store.getRows());
             this.#declareDerived(structureChanged);
             this.#columnFilters.update(this.#collectionView, model.columns, this.parameters.columnFilters, this.#context.format);
-            this.#renderSort();
+            if (!this.#hierarchy) this.#renderSort();
             this.#checkSets.projectHeaders();
             this.#renderWindow(true);
             this.#renderSelection();
@@ -631,14 +705,14 @@ export const Grid = defineComponent({
             else this.control.removeAttribute('aria-multiselectable');
             for (const [label, tr] of this.#rows) {
                 const selected = this.#selection.isSelected(label);
-                if (mode === 'none') tr.removeAttribute('aria-selected');
+                if (mode === 'none' || this.#hierarchy?.entries.get(label)?.virtual) tr.removeAttribute('aria-selected');
                 else tr.setAttribute('aria-selected', String(selected));
                 tr.setAttribute('part', selected ? 'row selected-row' : 'row');
             }
         }
         /** Scroll the view row of key `label` into the viewport; focus the cell of `field` when given. */
         #revealRow(label, field) {
-            const index = this.#collectionView.getRows().findIndex(row => row.label === label);
+            const index = this.#visibleLabels.indexOf(label);
             this.#endPinned = false;
             const top = this.#rowLayout.offset(index), bottom = this.#rowLayout.offset(index + 1);
             if (top < this.#bodyViewport.scrollTop) this.#scrollTo(top);
@@ -660,7 +734,7 @@ export const Grid = defineComponent({
             if (field !== undefined) throw new TypeError(`grid cannot ${kind} the view value '${field}'`);
         }
         #sort(field, multiple) {
-            if (this.#structure.columns.find(column => column.field === field)?.check) return;
+            if (this.#hierarchy || this.#structure.columns.find(column => column.field === field)?.check) return;
             try {
                 if (this.#formulas.viewFields.has(field)) throw new TypeError(`grid cannot sort by the view value '${field}'`);
                 const criteria = this.#windowInfo() ? parseSort(this.#windowInfo().sortedBy) : this.#collectionView.criteria;
@@ -717,12 +791,14 @@ export const Grid = defineComponent({
                     cell.dataset.field = column.field;
                     cell.draggable = true; cell.tabIndex = 0;
                     cell.setAttribute('aria-label', column.title ?? column.name);
-                    cell.title = column.check ? `${column.title ?? column.name} · ${this.#texts().reorder}` : this.#texts().sort;
-                    const indicator = doc.createElementNS(SVG_NS, 'svg');
-                    indicator.classList.add('sort-indicator'); indicator.setAttribute('viewBox', '0 0 16 16');
-                    indicator.setAttribute('aria-hidden', 'true');
-                    const arrow = doc.createElementNS(SVG_NS, 'path');
-                    arrow.setAttribute('d', 'M4 10L8 6L12 10'); indicator.append(arrow); cell.append(indicator);
+                    cell.title = column.check || this.#hierarchy ? `${column.title ?? column.name} · ${this.#texts().reorder}` : this.#texts().sort;
+                    if (!this.#hierarchy) {
+                        const indicator = doc.createElementNS(SVG_NS, 'svg');
+                        indicator.classList.add('sort-indicator'); indicator.setAttribute('viewBox', '0 0 16 16');
+                        indicator.setAttribute('aria-hidden', 'true');
+                        const arrow = doc.createElementNS(SVG_NS, 'path');
+                        arrow.setAttribute('d', 'M4 10L8 6L12 10'); indicator.append(arrow); cell.append(indicator);
+                    }
                     if (this.parameters.columnFilters && !column.check && !this.#formulas.viewFields.has(column.field)) cell.append(this.#columnFilters.button(column));
                     const handle = doc.createElement('span');
                     handle.className = 'column-resize'; handle.tabIndex = 0;
@@ -829,7 +905,7 @@ export const Grid = defineComponent({
                 const button = this.ownerDocument.createElement('button');
                 button.type = 'button';
                 const icon = this.ownerDocument.createElement('img');
-                icon.src = icons.delete; icon.alt = '';
+                icon.src = iconSource(this, 'delete'); icon.alt = '';
                 button.append(icon);
                 button.addEventListener('click', event => {
                     event.stopPropagation();
@@ -848,8 +924,7 @@ export const Grid = defineComponent({
 
             const keep = new Set(); let previous = null;
             this.#body.querySelector('.empty')?.parentElement.remove();
-            for (const {node, cells} of rows) {
-                const label = node.label;
+            for (const {node, label = node?.label, cells} of rows) {
                 let tr = this.#rows.get(label);
                 if (!tr) {
                     tr = this.ownerDocument.createElement('tr'); tr.setAttribute('part', 'row');
@@ -857,13 +932,16 @@ export const Grid = defineComponent({
                     tr.dataset.row = label;
                     this.#rows.set(label, tr);
                 }
+                const background = this.#hierarchy?.entries.get(label)?.background;
+                if (background) tr.style.setProperty('--grid-hierarchy-background',background);
+                else tr.style.removeProperty('--grid-hierarchy-background');
                 tr.classList.toggle('alternate', (start + keep.size) % 2 === 1);
                 tr.setAttribute('part', this.#selection.isSelected(label) ? 'row selected-row' : 'row');
                 if (this.#selection.mode === 'none') tr.removeAttribute('aria-selected');
                 else tr.setAttribute('aria-selected', String(this.#selection.isSelected(label)));
                 // Under a filter the numbering covers the visible rows only.
                 const partial = this.#collectionView.isFiltered();
-                tr.draggable = this.parameters.selfDragRows;
+                tr.draggable = Boolean(node) && this.parameters.selfDragRows && !this.#hierarchy;
                 let heading = tr.querySelector('th[scope=row]');
                 if (this.#rowHeaders) {
                     if (!heading) {
@@ -900,7 +978,7 @@ export const Grid = defineComponent({
                         content.className = 'cell-content'; content.setAttribute('part','cell-content');
                         td.append(content);
                     }
-                    if (column.edit) td.tabIndex = 0; else td.removeAttribute('tabindex');
+                    if (column.edit && node) td.tabIndex = 0; else td.removeAttribute('tabindex');
                     td.classList.toggle('filtered-numbering', partial && this.#formulas.viewFields.has(column.field));
                     const content = td.firstElementChild;
                     const capped = column.max_height != null;
@@ -917,10 +995,11 @@ export const Grid = defineComponent({
                     existing.delete(column.field);
                 }
                 for (const td of existing.values()) td.remove();
-                this.#renderRowAction(tr, label, this.#columnCount(columns));
+                if (node) this.#renderRowAction(tr, label, this.#columnCount(columns));
+                else tr.querySelector('.row-delete')?.remove();
                 tr.setAttribute('aria-rowindex', String(this.#headerRows + start + keep.size + 1));
                 this.#renderCells(tr, cells, node);
-                this.#cellEditor.decorate(tr, label);
+                if (node) this.#cellEditor.decorate(tr, label);
                 const next = previous ? previous.nextSibling : this.#body.firstChild;
                 if (next !== tr) this.#body.insertBefore(tr, next);
                 this.#rowInteraction.project(tr, label);
@@ -938,14 +1017,63 @@ export const Grid = defineComponent({
                 td.append(text); tr.append(td); this.#body.append(tr);
             }
         }
+        #renderTreeCell(content, label) {
+            const {caption, icon, color, fontWeight, depth, path, branch, opened} = this.#hierarchy.entries.get(label);
+            const tag = branch ? 'button' : 'span';
+            let item = content.firstElementChild;
+            if (item?.localName !== tag || !item.classList.contains('tree-cell')) {
+                item = this.ownerDocument.createElement(tag);
+                item.className = 'tree-cell';
+                if (branch) {
+                    item.type = 'button';
+                    item.addEventListener('click', event => {
+                        event.stopPropagation();
+                        this.#hierarchy.toggle(item.dataset.path);
+                        this.#project();
+                    });
+                }
+                item.append(this.ownerDocument.createElement('span'));
+                content.replaceChildren(item);
+            }
+            item.style.marginInlineStart = depth + 'em';
+            const text = item.lastElementChild;
+            text.textContent = caption;
+            item.style.color = color ?? '';
+            item.style.fontWeight = fontWeight ?? '';
+            if (icon) {
+                if (item.firstElementChild === text) item.prepend(this.ownerDocument.createElement('span'));
+                renderIcon(this, item.firstElementChild, icon);
+            } else if (item.firstElementChild !== text) {
+                item.firstElementChild.remove();
+            }
+            if (branch) {
+                item.dataset.path = path;
+                item.setAttribute('aria-expanded', String(opened));
+            }
+        }
         #renderCells(row, cells, node) {
             const offset = Number(this.#rowHeaders);
             cells.forEach((text, index) => {
                 const content = row.cells[index + offset].firstElementChild;
                 const column = this.#structure.columns[index];
                 content.parentElement.classList.toggle('check-cell', Boolean(column.check));
+                if (this.#hierarchy && index === 0) {
+                    this.#renderTreeCell(content, row.dataset.row);
+                    return;
+                }
+                if (!node) { content.replaceChildren(); return; }
                 if (column.check) {
                     this.#checkSets.project(content,node,column);
+                    return;
+                }
+                content.setAttribute('part', column.format === 'icon' && text ? 'cell-content icon-sample' : 'cell-content');
+                if (column.format === 'icon' && text) {
+                    let image = content.querySelector('[iconslot]');
+                    if (!image) {
+                        image = this.ownerDocument.createElement('span');
+                        content.replaceChildren(image);
+                    }
+                    renderIcon(this, image, text);
                     return;
                 }
                 const color = column.edit?.tag === 'colorpicker';
@@ -960,7 +1088,19 @@ export const Grid = defineComponent({
                     swatch.style.backgroundColor = text;
                     swatch.title = text;
                     swatch.setAttribute('aria-label',text);
-                } else if (content.firstElementChild || content.textContent !== text) content.textContent = text;
+                } else if (text instanceof FormattedContent) {
+                    renderFormatted(text, content, this);
+                } else if (text === '') {
+                    if (content.firstChild) content.replaceChildren();
+                } else {
+                    let value = content.firstElementChild;
+                    if (!value?.classList.contains('cell-text')) {
+                        value = this.ownerDocument.createElement('span');
+                        value.className = 'cell-text';
+                        content.replaceChildren(value);
+                    }
+                    if (value.textContent !== text) value.textContent = text;
+                }
             });
         }
     }

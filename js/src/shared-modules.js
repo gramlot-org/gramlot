@@ -20,11 +20,14 @@ import * as genrojsTytx from '@genrojs/tytx';
 import * as decimal from 'decimal.js';
 import * as msgpack from '@msgpack/msgpack';
 import * as dompurify from 'dompurify';
+import * as fflate from 'fflate';
+import * as markdownHtml from './markdown-html.js';
 import * as randomId from './random-id.js';
 import * as format from './format.js';
 import * as librariesModule from './libraries.js';
 import * as mediaFrame from './media-frame.js';
 import * as validationRun from './validation-run.js';
+import * as textInputDefaults from './text-input-defaults.js';
 import * as rendererAttributes from './renderer/attributes.js';
 import * as viewLabelbox from './view/labelbox.js';
 import * as columnFilter from './stores/column-filter.js';
@@ -32,6 +35,8 @@ import * as collectionFilter from './stores/collection-filter.js';
 import * as idSet from './stores/id-set.js';
 import * as bagCollectionStore from './stores/bag-collection-store.js';
 import * as bagCollectionView from './stores/bag-collection-view.js';
+import * as theme from './theme.js';
+import * as buttonStyles from './components/button-styles.js';
 import * as bases from './components/bases.js';
 import * as choices from './components/choices.js';
 import * as container from './components/container.js';
@@ -45,6 +50,8 @@ import * as popup from './components/popup.js';
 import * as validation from './components/validation.js';
 import * as inputs from './components/inputs.js';
 import * as layout from './components/layout.js';
+import * as systools from './components/systools.js';
+import * as catalog from './components/catalog.js';
 import * as tree from './components/tree.js';
 import * as grid from './components/grid.js';
 import * as editors from './components/editors.js';
@@ -64,11 +71,15 @@ export const sharedModules = Object.freeze({
     'decimal.js': decimal,
     '@msgpack/msgpack': msgpack,
     'dompurify': dompurify,
+    // @genrojs/bag compresses signed resolver tokens with it; the grid export (write-excel-file) uses it too.
+    'fflate': fflate,
+    './markdown-html.js': markdownHtml,
     './random-id.js': randomId,
     './format.js': format,
     './libraries.js': librariesModule,
     './media-frame.js': mediaFrame,
     './validation-run.js': validationRun,
+    './text-input-defaults.js': textInputDefaults,
     './renderer/attributes.js': rendererAttributes,
     './view/labelbox.js': viewLabelbox,
     './stores/column-filter.js': columnFilter,
@@ -76,6 +87,8 @@ export const sharedModules = Object.freeze({
     './stores/id-set.js': idSet,
     './stores/bag-collection-store.js': bagCollectionStore,
     './stores/bag-collection-view.js': bagCollectionView,
+    './theme.js': theme,
+    './components/button-styles.js': buttonStyles,
     './components/bases.js': bases,
     './components/choices.js': choices,
     './components/container.js': container,
@@ -91,6 +104,8 @@ export const sharedModules = Object.freeze({
     './components/inputs.js': inputs,
     './components/layout.js': layout,
     './components/tree.js': tree,
+    './components/systools.js': systools,
+    './components/catalog.js': catalog,
     './components/grid.js': grid,
     './components/editors.js': editors,
     './components/grouplets.js': grouplets,

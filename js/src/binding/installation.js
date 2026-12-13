@@ -1,7 +1,7 @@
 import {validateGridDeclaration, installGridStruct} from './grid-struct.js';
 import {Bag} from '@genrojs/bag';
-import {META_ATTRS, SourceBag} from '@genrojs/builders';
-import {isExpression, withoutBindingAttributes} from '../renderer/attributes.js';
+import {SourceBag} from '@genrojs/builders';
+import {META_ATTRIBUTES, isExpression, withoutBindingAttributes} from '../renderer/attributes.js';
 import {GramlotBuilder} from '../builder/gramlot-builder.js';
 import {pointerTransform} from '@genrojs/builders';
 import {resolvePointerAttribute} from './pointer.js';
@@ -133,7 +133,7 @@ export class DataInstaller {
 // Names never scanned for a default: structural attributes, the defaults and `attr_*` themselves,
 // and the attributes ending in `_path`, which hold a bare path.
 function defaultTarget(node, name, value) {
-    if (name === '_meta' || META_ATTRS.has(name) || name === 'default' || name.startsWith('default_')) return false;
+    if (name === '_meta' || META_ATTRIBUTES.has(name) || name === 'default' || name.startsWith('default_')) return false;
     if (name.startsWith('attr_') || name.endsWith('_path')) return false;
     return node.pointerType(value) !== null;
 }
@@ -146,7 +146,7 @@ function defaultTarget(node, name, value) {
 function setterAttributes(attr) {
     const kept = {};
     for (const [name, value] of Object.entries(withoutBindingAttributes(attr ?? {}))) {
-        if (META_ATTRS.has(name) || name.startsWith('_') || name === 'destination_path' || name === 'value') continue;
+        if (META_ATTRIBUTES.has(name) || name.startsWith('_') || name === 'destination_path' || name === 'value') continue;
         if (value === null || value === undefined) continue;
         kept[name] = value;
     }

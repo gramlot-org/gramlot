@@ -14,7 +14,7 @@ function PreviewElement(HTMLElement) {
             this.frame.title='HTML preview';
             root.append(style,this.frame);
         }
-        renderDocument(value) {return value;}
+        renderDocument(value) {return value ?? '';}
         render() {
             const html=this.renderDocument(this.parameters.value);
             if (this.frame.srcdoc === html) return;
@@ -32,10 +32,24 @@ function PreviewElement(HTMLElement) {
         }
     };
 }
-export const HtmlPreview=defineComponent({name:'htmlPreview',tag:'gramlot-html-preview',base:PreviewElement,
+export const HtmlPreview=defineComponent({examples:[{
+        title: "Preview edited text",
+        build(pane) {
+            pane.textBoxArea({value:'^.text',default:'<h2>Reading list</h2><p>First edition</p>',lbl:'Source',rows:3,live:true});
+            pane.htmlPreview({value:'^.text',height:'140px'});
+        }
+    }],
+    name:'htmlPreview',tag:'gramlot-html-preview',base:PreviewElement,
     parameters:{value:{dtype:'T',default:'',binding:'read'}},implementation:Base=>class extends Base {}});
 
-export const MarkdownPreview=defineComponent({name:'markdownPreview',tag:'gramlot-markdown-preview',base:PreviewElement,
+export const MarkdownPreview=defineComponent({examples:[{
+        title: "Preview edited text",
+        build(pane) {
+            pane.textBoxArea({value:'^.text',default:'## Reading list\n\nFirst edition',lbl:'Source',rows:3,live:true});
+            pane.markdownPreview({value:'^.text',height:'140px'});
+        }
+    }],
+    name:'markdownPreview',tag:'gramlot-markdown-preview',base:PreviewElement,
     parameters:{value:{dtype:'T',default:'',binding:'read'},allowHtml:{dtype:'B',default:false,binding:'read'}},implementation:Base=>class extends Base {
         #renderDocument;
         constructor(){super();this.frame.title='Markdown preview';}

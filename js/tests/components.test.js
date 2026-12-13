@@ -106,8 +106,8 @@ test('collection registration is realm-local, repeatable and rejects conflicting
     inputs.register(one); inputs.register(one); inputs.register(two);
     assert.notEqual(one.customElements.get(Textbox.tag), two.customElements.get(Textbox.tag));
     assert.throws(() => defineCollection({name:'conflict',components:[Textbox]}).register(one), /already registered/);
-    const custom = defineComponent({...Textbox, name:'searchbox', tag:'app-searchbox',
-        parameters:{...Textbox.parameters, placeholder:{dtype:'T',qualification:'intl_str',default:'Search',target:'control'}}});
+    const custom = defineComponent({extends:Textbox, name:'searchbox', tag:'app-searchbox',
+        parameters:{placeholder:{dtype:'T',qualification:'intl_str',default:'Search',target:'control'}}});
     const collection = defineCollection({name:'app',components:[custom]}); collection.register(one);
     const el = one.document.createElement('app-searchbox');
     el.projectAttributes({}, attrs => attrs);
@@ -207,6 +207,37 @@ test('textarea and password reuse editing, shared Data, labels and native constr
     assert.equal(password.control.type,'password');
     password.control.value='secret'; change(window,password.control,'input');
     assert.equal(app.data.getItem('form.password'),'secret');
+    assert.equal(password.shadowRoot.querySelector('button.reveal'),null);
+    app.dispose();
+});
+
+test('passwordbox reveal switches the input type without a change to the value or the binding', () => {
+    const {app, window, element} = fixture((pane, app) => {
+        app.data.setItem('form.password','first'); app.data.setItem('reveal',true);
+        pane.passwordbox({id:'password', value:'^.password', lbl:'Password', live:true, reveal:'^reveal', disabled:'^locked'});
+    });
+    const password=element('password'), input=password.control;
+    const button=password.shadowRoot.querySelector('button.reveal');
+    const iconOf=() => button.querySelector('[iconslot] img').getAttribute('src');
+    assert.equal(button.type,'button'); assert.equal(button.tabIndex,0);
+    assert.equal(input.type,'password'); assert.equal(button.getAttribute('aria-pressed'),'false');
+    assert.equal(button.getAttribute('aria-label'),'Show password');
+    const hiddenIcon=iconOf();
+    button.click();
+    assert.equal(input.type,'text'); assert.equal(input.value,'first');
+    assert.equal(button.getAttribute('aria-pressed'),'true'); assert.equal(button.getAttribute('aria-label'),'Hide password');
+    assert.notEqual(iconOf(),hiddenIcon);
+    input.value='typed'; change(window,input,'input');
+    assert.equal(app.data.getItem('form.password'),'typed'); assert.equal(input.type,'text');
+    button.click(); assert.equal(input.type,'password'); assert.equal(iconOf(),hiddenIcon);
+    button.click(); app.data.setItem('form.password','from data');
+    assert.equal(input.value,'from data'); assert.equal(input.type,'password');
+    assert.equal(button.getAttribute('aria-pressed'),'false');
+    app.data.setItem('locked',true); assert.equal(button.disabled,true);
+    app.data.setItem('locked',false); button.click();
+    app.data.setItem('reveal',false);
+    assert.equal(password.shadowRoot.querySelector('button.reveal'),null); assert.equal(input.type,'password');
+    assert.equal(input.value,'from data');
     app.dispose();
 });
 

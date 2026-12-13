@@ -1,0 +1,15 @@
+{"__format":"grmltx","__version":1,"__blocks":2,"__resources":3}
+{"__cls":"GramlotBuilderBag"}
+[[],"pageRoot","div","::X",{}]
+[["pageRoot"],"span_0","span","homer",{"id":"name"}]
+{"__totalrows":2}
+{"__cls":"Bag"}
+[[],"name",null,"marge",{}]
+[[],"born",null,"1956-03-19::D",{}]
+{"__totalrows":2}
+{"__resource":"assets/workers/index.js","__realm":"worker","__encoding":"text"}
+"const label = \"a::D\";\n// città\n"
+{"__resource":"page_aux.js","__realm":"window","__encoding":"text"}
+"export const tag = 1; // x::D"
+{"__resource":"images/dot.png","__realm":"asset","__encoding":"base64"}
+"iVBORw0KGgo="

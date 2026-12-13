@@ -22,6 +22,23 @@ export function chartTimeLogic(binding){
     return scripts.get(binding);
 }
 export const ChartTimeline=defineComponent({
+    examples:[{
+        title: "Explore monthly snapshots",
+        build(pane) {
+            const records = [{day:new Date('2026-01-15T12:00:00Z'),region:'West',visits:12},{day:new Date('2026-02-15T12:00:00Z'),region:'West',visits:17}];
+            for (const [index,record] of records.entries()) {
+                for (const [field,value] of Object.entries(record)) {
+                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});
+                }
+            }
+            pane.dataSetter({destination_path:'.settings.chartType',value:'bar'});
+            pane.dataSetter({destination_path:'.settings.captionField',value:'region'});
+            pane.dataSetter({destination_path:'.settings.timeField',value:'day'});
+            pane.dataSetter({destination_path:'.settings.timeUnit',value:'month'});
+            pane.dataSetter({destination_path:'.settings.seriesOptions.visits.selected',value:true});
+            pane.chartPane({storepath:'.rows',rowMode:'values',configpath:'.settings',height:'300px'});
+        }
+    }],
     name:'chartTimeline',tag:'gramlot-chart-timeline',base:Container,sourceContext:true,
     parameters:{storepath:{dtype:'T'},rowMode:{dtype:'T'},configpath:{dtype:'T'},timeField:{dtype:'T',binding:'read'},timeStep:{dtype:'T',binding:'read'},timeIndex:{dtype:'R',binding:'read'}},
     implementation:Base=>class extends Base{

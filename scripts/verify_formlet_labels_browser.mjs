@@ -1,16 +1,19 @@
 /** Python Source + selected JS collection, tested with actual native controls in browser engines. */
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {build} from '../js/node_modules/esbuild/lib/main.js';
+import {absentPackagePlugin, libraryPlugin} from '../js/src/build-plugins.js';
 
 const [python, playwrightEntry, ...engines] = process.argv.slice(2);
 if (!playwrightEntry) throw new Error('Usage: node scripts/verify_formlet_labels_browser.mjs PYTHON PLAYWRIGHT_ENTRY [ENGINE ...]');
 const root = fileURLToPath(new URL('../', import.meta.url));
 const playwright = await import(pathToFileURL(playwrightEntry));
+const base = await readFile(new URL('../themes/gramlot-base/theme.css', import.meta.url), 'utf8');
 const wire = execFileSync(python, ['tests/fixtures/components/formlet_labels.py'], {cwd:root, encoding:'utf8'}).trim();
-const bundle = await build({stdin:{contents:`
+const bundle = await build({plugins:[absentPackagePlugin,libraryPlugin],stdin:{contents:`
 import {Gramlot} from './js/src/index.js';
 import inputs from './js/src/components/inputs.js';
 import layout from './js/src/components/layout.js';
@@ -78,6 +81,33 @@ try {
         await page.setViewportSize({width:900,height:900});
         await settle(); g=await geometry(); aligned(g,['a','c','e']); aligned(g,['b','d','f']);
         assert(g.b.host > g.a.host+100, 'responsive columns expand again');
+        const material = await page.addStyleTag({content:base});
+        await page.evaluate(() => document.fonts.ready);
+        for (const mode of ['light','dark']) for (const touch of ['off','on']) {
+            await page.evaluate(([mode,touch]) => {
+                document.documentElement.dataset.theme = mode;
+                gramlot.dom.setTouchMode(touch);
+            },[mode,touch]);
+            await settle(); g=await geometry();
+            // The theme changes rem, so the 20rem responsive minimum fits two or three columns.
+            const tracks = await page.locator('#form').evaluate(el => getComputedStyle(el.control).gridTemplateColumns.split(' ').length);
+            assert.ok([2,3].includes(tracks));
+            for (let column=0; column<tracks; column++) {
+                aligned(g,['a','b','c','d','e','f'].filter((_,i) => i%tracks === column));
+            }
+            assert.equal(g.fixed.explicit,'10rem');
+            const sizes = await page.locator('#a').evaluate(host => {
+                const label=getComputedStyle(host.labelBox);
+                const input=getComputedStyle(host.control);
+                const rgb = name => 'rgb(' + label.getPropertyValue(name).trim().slice(1).match(/../g).map(x => parseInt(x,16)).join(', ') + ')';
+                return [label.color===rgb('--md-sys-color-on-surface-variant'),label.fontSize,input.fontSize,input.height,
+                    host.control.value,host.shadowRoot.activeElement===host.control];
+            });
+            assert.deepEqual(sizes, [true,...(touch==='on'?['14px','16px','44px']:['12px','13px','23px']),'Uncommitted draft',true]);
+        }
+        await page.evaluate(() => { gramlot.dom.setTouchMode('off'); delete document.documentElement.dataset.theme; });
+        await material.evaluate(el=>el.remove());
+        await settle();
         // Label styling reprojects through Source; no widths are supplied by the fixture.
         await page.evaluate(()=>gramlot.src.source.getNode('main.main_0.form').setAttr({lbl_font_size:'22px'}));
         await settle(); g=await geometry(); aligned(g,['a','c','e']);
@@ -90,7 +120,7 @@ try {
         const beforeRemoval=g.c.label;
         await page.evaluate(()=>gramlot.src.source.getNode('main.main_0.form').value.popNode('textbox_1'));
         await settle();
-        const afterRemoval=await page.locator('#e .label-box').evaluate(el=>el.getBoundingClientRect().width);
+        const afterRemoval=await page.locator('#e').evaluate(el=>el.labelBox.getBoundingClientRect().width);
         assert(afterRemoval<beforeRemoval,'removing the widest label releases its width');
         await page.screenshot({path:`/tmp/gramlot-formlet-labels-${engine}.png`});
         await page.evaluate(()=>gramlot.dispose());

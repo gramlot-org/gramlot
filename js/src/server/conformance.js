@@ -4,12 +4,16 @@
  *
  * @module
  */
+import {getUuid} from '@genrojs/toolbox';
 import {AssertionError} from 'node:assert';
 import {isDeepStrictEqual} from 'node:util';
-import {fromTytx, toTytx} from '@genrojs/tytx';
+import {Bag, BagSerializationError} from '@genrojs/bag';
+import {toTytx} from '@genrojs/tytx';
+import {readAnswer} from '../documents.js';
 
 const OWNER_COOKIE = 'gramlot_owner';
 const BOM = Buffer.from([0xef, 0xbb, 0xbf]);
+const ANSWER_MEDIA_TYPE = 'application/jsonl';
 const BOOTSTRAP = /<script type="module" nonce="([^"]+)">import \{PageBootstrap\} from ("[^"]*");await new PageBootstrap\((\{.*?\})\)\.run\(\);<\/script>/;
 
 const expect = (rule, condition, message) => {
@@ -19,6 +23,41 @@ const expect = (rule, condition, message) => {
 const mediaType = headers => (headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
 
 const sleep = seconds => new Promise(done => setTimeout(done, seconds * 1000));
+
+const RESOLVER_TOKEN = /::RSLV:([A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+)/g;
+
+/** The labels and values of the first-level rows of the one Bag block of an RPC answer, read as JSON:
+ * a reader without the key of the page cannot decode its signed resolvers. */
+function valueLabels(text) {
+    try {
+        const lines = text.split(/\r?\n/).filter(line => line !== '');
+        if (JSON.parse(lines[0]).__envelope.__blocks !== 1) return {};
+        const rows = lines.slice(2, -1).map(line => JSON.parse(line));
+        return Object.fromEntries(rows.filter(row => Array.isArray(row[0]) && row[0].length === 0)
+            .map(row => [row[1], row[3]]));
+    } catch {
+        return {};
+    }
+}
+
+/** The envelope of the RPC answer `text` (GC-230 §020); `value` is the Bag of its block when it has one. Null
+ * when `text` is not an RPC answer. */
+function decodedAnswer(text) {
+    let envelope, blocks;
+    try {
+        [envelope, blocks] = readAnswer(text);
+    } catch (error) {
+        if (error instanceof SyntaxError || error instanceof BagSerializationError) return null;
+        throw error;
+    }
+    if (blocks.length) envelope.value = blocks[0];
+    return envelope;
+}
+
+/** The token with its first character changed. */
+function changed(token) {
+    return (token[0] === 'A' ? 'B' : 'A') + token.slice(1);
+}
 
 /** Run the checks of GC-230 §150 against the adapter at baseUrl (mount prefix included) with
  * the page pagePath; throw an AssertionError naming the rule of the first failure. pageTtl is the
@@ -59,6 +98,8 @@ export async function checkProtocol(baseUrl, pagePath, {pageTtl = null} = {}) {
     expect('GC-230-115', typeof config.rpcUrl === 'string' && typeof config.closeUrl === 'string'
         && Array.isArray(config.capabilities),
         `bootstrap config ${JSON.stringify(config)} lacks rpcUrl, closeUrl or a capabilities array`);
+    expect('GC-230-010', typeof config.pageId === 'string' && /^Z[0-9A-Za-z]{21}$/.test(config.pageId),
+        'bootstrap pageId must be a 22-character Toolbox identifier');
     const syntax = config.nameSyntax;
     expect('GC-230-010', syntax?.kind === 'regex' && typeof syntax.pattern === 'string' && Number.isInteger(syntax.flags),
         `bootstrap config nameSyntax ${JSON.stringify(syntax)} is not {kind: 'regex', pattern, flags}`);
@@ -120,10 +161,10 @@ export async function checkProtocol(baseUrl, pagePath, {pageTtl = null} = {}) {
     const parse = (text, decode) => {
         try { return decode(text); } catch { return null; }
     };
-    /** POST the envelope sent to rpc; the response with the decoded envelope as `received`. */
+    /** POST the envelope sent to rpc; the response with the decoded answer as `received`. */
     const call = async (sent, options = {}) => {
         const answer = await request('POST', rpc, {...options, body: toTytx(sent)});
-        return {...answer, received: parse(answer.body, fromTytx)};
+        return {...answer, received: decodedAnswer(answer.body)};
     };
     const outcome = async (rule, sent, code, label, options = {}) => {
         const {status, body, received} = await call(sent, options);
@@ -153,17 +194,17 @@ export async function checkProtocol(baseUrl, pagePath, {pageTtl = null} = {}) {
         response = await call(envelope('data', 'check_endpoint', {value: 'media-type'}), {contentType});
         expect('GC-230-120', response.status === 200 && response.received?.value === 'media-type',
             `rpc as ${contentType} answers ${response.status} ${response.body.slice(0, 200)}, not the endpoint value`);
-        response = await request('POST', config.closeUrl, {body: JSON.stringify({pageId: '0'.repeat(32)}), contentType});
+        response = await request('POST', config.closeUrl, {body: JSON.stringify({pageId: getUuid()}), contentType});
         expect('GC-230-125', response.status === 200 && isDeepStrictEqual(parse(response.body, JSON.parse), {ok: true}),
             `close as ${contentType} answers ${response.status} ${response.body.slice(0, 200)}, not 200 {"ok": true}`);
     }
     // A leading byte order mark is removed by the decoding of the body (GC-230 §120).
     response = await request('POST', rpc, {body: Buffer.concat([BOM,
         Buffer.from(toTytx(envelope('data', 'check_endpoint', {value: 'bom'})))])});
-    expect('GC-230-120', response.status === 200 && parse(response.body, fromTytx)?.value === 'bom',
+    expect('GC-230-120', response.status === 200 && decodedAnswer(response.body)?.value === 'bom',
         `rpc with a leading byte order mark answers ${response.status} ${response.body.slice(0, 200)}, not the endpoint value`);
     response = await request('POST', config.closeUrl, {body: Buffer.concat([BOM,
-        Buffer.from(JSON.stringify({pageId: '0'.repeat(32)}))])});
+        Buffer.from(JSON.stringify({pageId: getUuid()}))])});
     expect('GC-230-125', response.status === 200 && isDeepStrictEqual(parse(response.body, JSON.parse), {ok: true}),
         `close with a leading byte order mark answers ${response.status} ${response.body.slice(0, 200)}, not 200 {"ok": true}`);
     response = await request('POST', rpc, {body: '{'});
@@ -178,11 +219,12 @@ export async function checkProtocol(baseUrl, pagePath, {pageTtl = null} = {}) {
 
     const sent = envelope('source', 'main');
     response = await call(sent);
-    const received = parse(response.body, JSON.parse);
-    expect('GC-230-020', response.status === 200 && mediaType(response.headers) === 'application/json'
-        && received?.id === sent.id && received?.contentType === 'source' && typeof received?.value === 'string',
+    const {received} = response;
+    expect('GC-230-020', response.status === 200 && mediaType(response.headers) === ANSWER_MEDIA_TYPE
+        && response.headers.get('x-tytx-transport') === 'jsonl'
+        && received?.id === sent.id && received?.contentType === 'source' && received?.value instanceof Bag,
         `main answers ${response.status} ${response.headers.get('content-type')} ${response.body.slice(0, 200)}, not 200 `
-        + 'application/json with an envelope echoing id and contentType and carrying the fragment document as a string');
+        + `${ANSWER_MEDIA_TYPE} with an envelope line echoing id and contentType and the Source as one Bag block`);
     // The page belongs to the browser that opened it: a request without its cookies, or with another owner,
     // reaches it only as page_expired, and its close message leaves the page open.
     await outcome('GC-230-135', envelope('source', 'main'), 'page_expired', 'main without the cookies of the page',
@@ -198,7 +240,7 @@ export async function checkProtocol(baseUrl, pagePath, {pageTtl = null} = {}) {
         `after a close without the cookies of the page, check_endpoint answers ${response.status} `
         + `${response.body.slice(0, 200)}: the close of another owner closed the page`);
 
-    await outcome('GC-230-025', envelope('source', 'main', {}, {pageId: '0'.repeat(32)}), 'page_expired',
+    await outcome('GC-230-025', envelope('source', 'main', {}, {pageId: getUuid()}), 'page_expired',
         'main of an unknown page');
     await outcome('GC-230-025', envelope('source', 'gramlot_conformance_missing'), 'not_found', 'an unknown fragment');
     await outcome('GC-230-025', envelope('data', 'gramlot_conformance_missing'), 'not_found', 'an unknown endpoint');
@@ -211,8 +253,8 @@ export async function checkProtocol(baseUrl, pagePath, {pageTtl = null} = {}) {
         'source constructor.prototype.check_fragment');
 
     response = await call(envelope('source', 'check_fragment', {text: 'gramlot-conformance'}));
-    const fragment = parse(response.body, JSON.parse)?.value;
-    expect('GC-230-015', response.status === 200 && typeof fragment === 'string' && fragment.includes('gramlot-conformance'),
+    const fragment = response.received?.value;
+    expect('GC-230-015', response.status === 200 && fragment instanceof Bag && response.body.includes('gramlot-conformance'),
         `check_fragment answers ${response.status} ${response.body.slice(0, 200)}, not a fragment document with its params`);
     // The date crosses the wire typed (::D) and comes back as the same typed value.
     for (const value of [3, 'x', new Date(Date.UTC(2020, 0, 1))]) {
@@ -234,18 +276,30 @@ export async function checkProtocol(baseUrl, pagePath, {pageTtl = null} = {}) {
     }
 
     response = await call(envelope('source', 'check_fragment_auth'));
-    const guarded = parse(response.body, JSON.parse)?.value;
-    expect('GC-230-030', response.status === 200 && typeof guarded === 'string' && guarded.includes('check-public'),
+    const guarded = response.received?.value;
+    expect('GC-230-030', response.status === 200 && guarded instanceof Bag && response.body.includes('check-public'),
         `check_fragment_auth answers ${response.status} ${response.body.slice(0, 200)}, not a fragment document`);
     if (!config.capabilities.includes('auth')) {
-        expect('GC-230-030', !guarded.includes('check-refused'),
-            `check_fragment_auth answers ${guarded.slice(0, 200)}, which contains the element of the refused auth rule`);
+        expect('GC-230-030', !response.body.includes('check-refused'),
+            `check_fragment_auth answers ${response.body.slice(0, 200)}, which contains the element of the refused auth rule`);
     }
 
     const error = await outcome('GC-230-025', envelope('data', 'check_endpoint_raise'), 'application_error',
         'check_endpoint_raise');
     expect('GC-230-025', typeof error.name === 'string' && error.name !== '' && error.message === 'check',
         `check_endpoint_raise answers the error ${JSON.stringify(error)}, not the exception name and the message 'check'`);
+
+    // A server resolver in an answer travels signed for the page and runs with the resolver request.
+    response = await call(envelope('data', 'check_resolver'));
+    const tokens = [...response.body.matchAll(RESOLVER_TOKEN)].map(match => match[1]);
+    expect('GC-230-015', response.status === 200 && tokens.length === 1,
+        `check_resolver answers ${response.status} ${response.body.slice(0, 200)}, not a Bag with one signed resolver token`);
+    response = await call(envelope('resolver', 'load', {payload: '::RSLV:' + tokens[0]}));
+    expect('GC-230-015', response.status === 200 && valueLabels(response.body).depth === 1
+        && [...response.body.matchAll(RESOLVER_TOKEN)].length === 1,
+        `resolver load answers ${response.status} ${response.body.slice(0, 200)}, not the level of depth 1 with one signed resolver token`);
+    await outcome('GC-230-015', envelope('resolver', 'load', {payload: '::RSLV:' + changed(tokens[0])}),
+        'not_authorized', 'resolver load of a changed token');
 
     const close = config.closeUrl;
     response = await request('POST', close, {body: JSON.stringify({pageId})});

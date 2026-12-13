@@ -44,7 +44,6 @@ export class SubscriptionsHandler extends Handler {
         this.#requireTopic(topic.topic);
         if (topic.parent !== undefined && typeof topic.parent !== 'boolean') throw new TypeError('parent must be boolean');
         if (topic.server !== undefined && typeof topic.server !== 'boolean') throw new TypeError('server must be boolean');
-        if (topic.iframe === '*') throw new Error('Recursive iframe broadcast is not implemented yet');
         if (topic.pageId !== undefined && (typeof topic.pageId !== 'string' || !topic.pageId)) throw new TypeError('pageId must be a nonempty string');
         if ((topic.parent || topic.iframe !== undefined || topic.pageId !== undefined) && Object.hasOwn(topic, 'nodeId')) {
             throw new Error('Interframe node addressing is not implemented yet');

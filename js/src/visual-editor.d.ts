@@ -2,7 +2,9 @@ import type {SourceBagNode} from '@genrojs/builders';
 export function visualEditorScope(node:SourceBagNode):SourceBagNode;
 export class VisualEditorLogic {
     setCanvasCss(node:SourceBagNode, texts:string[]):void;
+    /** Open the `.grmlt` text `source`: its Source and, when present, its Data. */
     loadSource(node:SourceBagNode, document:{source:string; filename:string}):void;
+    /** The `.grmlt` text of the edited page. */
     currentSource(node:SourceBagNode):string;
     markSaved(node:SourceBagNode):void;
     initializeDocument(node:SourceBagNode):void;
@@ -49,9 +51,7 @@ export class VisualEditorLogic {
     closeCode(node:SourceBagNode, ...args:unknown[]):unknown;
     closeClipboard(node:SourceBagNode, ...args:unknown[]):unknown;
     closeInsertion(node:SourceBagNode, ...args:unknown[]):unknown;
-    clearSearch(node:SourceBagNode, ...args:unknown[]):unknown;
     isFalse(args:{value:unknown}):boolean;
-    isEmptyText(args:{value:unknown}):boolean;
     codeSaveDisabled(args:{writable:unknown,busy:unknown,content:unknown,saved:unknown}):boolean;
     openCatalogue(node:SourceBagNode, ...args:unknown[]):unknown;
     openProperties(node:SourceBagNode, ...args:unknown[]):unknown;
@@ -59,7 +59,7 @@ export class VisualEditorLogic {
     dropNode(node:SourceBagNode, ...args:unknown[]):unknown;
     insertWidget(node:SourceBagNode, ...args:unknown[]):unknown;
     initializeEditor(node:SourceBagNode, ...args:unknown[]):unknown;
-    prepareWidget(node:SourceBagNode, ...args:unknown[]):unknown;
+    endSourceDrag(node:SourceBagNode, ...args:unknown[]):unknown;
     prepareSource(node:SourceBagNode, ...args:unknown[]):unknown;
     applyDrop(node:SourceBagNode, ...args:unknown[]):unknown;
     showProperties(node:SourceBagNode, ...args:unknown[]):unknown;

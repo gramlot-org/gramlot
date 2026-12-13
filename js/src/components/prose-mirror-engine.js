@@ -1,21 +1,27 @@
+import {applyTextInputDefaults} from '../text-input-defaults.js';
 /** Locally bundled optional ProseMirror engine, initialized only by markdownEditor. */
+import {buttonStyle} from './button-styles.js';
 import {EditorState} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
 import {Slice} from 'prosemirror-model';
 import {toggleMark,setBlockType,wrapIn,lift,baseKeymap} from 'prosemirror-commands';
 import {keymap} from 'prosemirror-keymap';
 import {history,undo,redo,closeHistory} from 'prosemirror-history';
-import {inputRules,wrappingInputRule,textblockTypeInputRule,undoInputRule} from 'prosemirror-inputrules';
+import {InputRule,inputRules,wrappingInputRule,textblockTypeInputRule,undoInputRule} from 'prosemirror-inputrules';
 import {wrapInList,splitListItem,liftListItem,sinkListItem} from 'prosemirror-schema-list';
 import {createMarkdownCodec} from './markdown-codec.js';
 import {markdownRenderer as md} from './markdown-document.js';
 import {positionPopup} from './popup.js';
 
-const styleText=`.markdown-editor-control{display:flex;flex-direction:column;border:1px solid var(--gramlot-border-control,#aaa);border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-surface,white);color:var(--gramlot-ink,#243449)}
-.markdown-content{flex:1;min-height:0;overflow:auto}.ProseMirror{padding:20px;min-height:100%;outline:0;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.6}.ProseMirror:focus-visible{outline:2px solid var(--gramlot-focus-ring,Highlight);outline-offset:-2px}.ProseMirror pre{white-space:pre-wrap;background:var(--gramlot-surface-subtle,#edf1f7);padding:12px}.ProseMirror li{position:relative}.ProseMirror img{max-width:100%}.ProseMirror a{color:var(--gramlot-action,LinkText)}.ProseMirror blockquote{border-left:3px solid var(--gramlot-border-control,#aaa);padding-left:16px;margin-left:0}.ProseMirror table{border-collapse:collapse}.ProseMirror td,.ProseMirror th{border:1px solid var(--gramlot-border-control,#aaa);padding:6px 12px}.markdown-source-block{border:1px dashed var(--gramlot-border-control,#aaa);padding:10px;margin:12px 0;background:var(--gramlot-surface-subtle,#edf1f7);white-space:normal}.ProseMirror-selectednode{outline:2px solid var(--gramlot-focus-ring,Highlight)}.ProseMirror-hideselection *::selection{background:transparent}.ProseMirror-hideselection{caret-color:transparent}
-.markdown-editor-form{position:fixed;inset:auto;margin:0;padding:10px;box-sizing:border-box;border:1px solid var(--gramlot-border-control,#aaa);border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-surface,white);color:var(--gramlot-ink,#243449);font:inherit}
-.markdown-editor-form:popover-open{display:grid;gap:6px;min-width:16rem}.markdown-editor-form label{display:grid;gap:2px}.markdown-editor-form input{font:inherit;padding:4px 6px;border:1px solid var(--gramlot-border-control,#aaa);border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-field-background,Field);color:var(--gramlot-ink,FieldText)}
-.markdown-editor-form .markdown-editor-form-buttons{display:flex;gap:6px;justify-content:flex-end}.markdown-editor-form-error{color:var(--gramlot-danger,#b3261e)}.markdown-editor-form-error:empty{display:none}`;
+const styleText=`${buttonStyle('.markdown-editor-form button')}
+.markdown-editor-form input:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,1px)}
+.markdown-editor-control{display:flex;flex-direction:column;border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,#aaa);border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-surface,white);color:var(--gramlot-ink,#243449)}
+.markdown-content{flex:1;min-height:0;overflow:auto}.ProseMirror{padding:20px;min-height:100%;outline:0;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.6}.ProseMirror:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}.ProseMirror pre,.ProseMirror code{font-family:var(--gramlot-sys-typescale-code-font,monospace)}
+.ProseMirror ::selection,.ProseMirror::selection{background:var(--md-sys-color-secondary-container,Highlight);color:var(--md-sys-color-on-secondary-container,HighlightText)}
+.ProseMirror pre{white-space:pre-wrap;background:var(--gramlot-surface-subtle,#edf1f7);padding:12px}.ProseMirror li{position:relative}.ProseMirror img{max-width:100%}.ProseMirror a{color:var(--gramlot-action,LinkText)}.ProseMirror blockquote{border-left:3px solid var(--gramlot-border-control,#aaa);padding-left:16px;margin-left:0}.ProseMirror table{border-collapse:collapse}.ProseMirror td,.ProseMirror th{border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,#aaa);padding:6px 12px}.markdown-source-block{border:1px dashed var(--gramlot-border-control,#aaa);padding:10px;margin:12px 0;background:var(--gramlot-surface-subtle,#edf1f7);white-space:normal}.ProseMirror-selectednode{outline:2px solid var(--gramlot-focus-ring,Highlight)}.ProseMirror-hideselection *::selection{background:transparent}.ProseMirror-hideselection{caret-color:transparent}
+.markdown-editor-form{position:fixed;inset:auto;margin:0;padding:10px;box-shadow:var(--gramlot-sys-elevation-shadow-2,none);box-sizing:border-box;border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,#aaa);border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-surface,white);color:var(--gramlot-ink,#243449);font:inherit}
+.markdown-editor-form:popover-open{display:grid;gap:6px;min-width:16rem}.markdown-editor-form label{display:grid;gap:2px}.markdown-editor-form input{font:inherit;min-height:max(var(--gramlot-field-height,20px),var(--gramlot-touch-target,0px));padding:4px 6px;border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,#aaa);border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-field-background,Field);color:var(--gramlot-ink,FieldText)}
+.markdown-editor-form .markdown-editor-form-buttons{display:flex;gap:6px;justify-content:flex-end}.markdown-editor-form-error{color:var(--gramlot-error,CanvasText)}.markdown-editor-form-error:empty{display:none}`;
 const styled=new WeakSet();
 // The ProseMirror heading level of each heading tag of markdownEditor:paragraph.
 const HEADING_LEVELS={h1:1,h2:2,h3:3,h4:4,h5:5,h6:6};
@@ -24,9 +30,31 @@ const TOGGLES=new Set(['bold','italic','code','ul','ol','link']);
 // Commands that open a form at their menuline.
 const FORMS=new Set(['link','image']);
 
-/** Markdown input rules of the rich schema: headings, quote, lists and fenced code. New lists are tight, as typed. */
+/**
+ * Input rule that replaces the Markdown of an inline mark with the marked text.
+ * Group 1 is the whole Markdown and group 2 is the text. Text that is already code is not changed.
+ * A getAttrs result of false cancels the rule.
+ */
+function markInputRule(pattern,markType,getAttrs=()=>null) {
+    return new InputRule(pattern,(state,match,start,end)=>{
+        const from=start+match[0].length-match[1].length,marks=state.doc.resolve(from).marks();
+        if(marks.some(mark=>mark.type===state.schema.marks.code))return null;
+        const attrs=getAttrs(match);
+        if(attrs===false)return null;
+        return state.tr.replaceWith(from,end,state.schema.text(match[2],markType.create(attrs).addToSet(marks))).removeStoredMark(markType);
+    });
+}
+
+/** Markdown input rules of the rich schema: headings, quote, lists, fenced code and the inline marks. New lists are tight, as typed. */
 function markdownInputRules(schema) {
+    const {strong,em,code,link}=schema.marks;
     return inputRules({rules:[
+        markInputRule(/(?:^|[^*\\])(\*\*([^*\s](?:[^*]*[^*\s])?)\*\*)$/,strong),
+        markInputRule(/(?:^|[^\w\\])(__([^_\s](?:[^_]*[^_\s])?)__)$/,strong),
+        markInputRule(/(?:^|[^*\\])(\*([^*\s](?:[^*]*[^*\s])?)\*)$/,em),
+        markInputRule(/(?:^|[^\w_\\])(_([^_\s](?:[^_]*[^_\s])?)_)$/,em),
+        markInputRule(/(?:^|[^`\\])(`([^`]+)`)$/,code),
+        markInputRule(/(?:^|[^!\\])(\[([^\]]+)\]\(([^()\s]+)\))$/,link,match=>md.validateLink(match[3]) ? {href:match[3]} : false),
         textblockTypeInputRule(/^(#{1,6})\s$/,schema.nodes.heading,match=>({level:match[1].length})),
         wrappingInputRule(/^\s*>\s$/,schema.nodes.blockquote),
         wrappingInputRule(/^\s*([-+*])\s$/,schema.nodes.bullet_list,{tight:true}),
@@ -129,6 +157,7 @@ export function createMarkdownEditor(host) {
     const closeForm=()=>{if(form.matches(':popover-open'))form.hidePopover();form.replaceChildren();form.onsubmit=null;};
     const field=(caption,value)=>{
         const label=document.createElement('label'),input=document.createElement('input');
+        applyTextInputDefaults(input);
         label.textContent=caption;input.value=value;input.name=caption.toLowerCase();label.append(input);form.append(label);return input;
     };
     const button=(caption,type,action)=>{

@@ -21,7 +21,7 @@ This chapter covers the lower-level extension boundaries and grammar/markup APIs
 | Serialization, types and notifications | Bag/TYTX | Their registered-type and subscription contracts |
 | Source grammar and builder association | Generic Builder JS | `SourceBag`, `BuilderBase`, `RendererBase` |
 | Components and their collections | Gramlot | `defineComponent`, `defineCollection` and the bases and mixins of `@gramlot/gramlot/components` ([Components](105-components.md#gc-105-025)) |
-| Named behavior | Application | The `Logic` export of the page module `foo.js`, else `class Logic` in `foo_aux.js`, or a `js_requires` resource |
+| Named behavior | Application | The `Logic` export of the JavaScript file of the page (`foo.js` for a Python page, `foo_aux.js` for a JavaScript page), or a `js_requires` resource |
 
 The class extension points above exist, but their public compatibility is not
 frozen. Keep HTTP server technology out of core. Missing shared behavior belongs in its
@@ -35,8 +35,8 @@ Reuse ordinary language functions before extending the framework. A helper
 receives a parent Source node and declares its children. Calling it under two
 parents with different `datapath` values gives each copy its own relative Data.
 It can be imported from another module, just like other Python or JavaScript code.
-The [Color Maker lesson](https://gramlot-examples.readthedocs.io/en/latest/lessons/composition/01-color_maker.html)
-demonstrates this composition.
+The lesson *Reusable color maker* of the [gallery](https://gallery-py.gramlot.dev/)
+demonstrates this composition: open **Base**, then **Composition and reuse**.
 
 There is no separate recipe declaration, registry or expansion stage in the
 main/remote pipeline. A reusable helper does not need such a mechanism.

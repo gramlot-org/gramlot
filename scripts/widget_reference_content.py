@@ -2,6 +2,19 @@
 
 # title, purpose, minimal main() body, behavior and boundaries
 COLLECTION_GUIDES = {
+    'systools': (
+        'System tools', 'Inspect Data and theme variables with the standard system tools.',
+        'root.cssVariableEditor(variables=["--gramlot-border-width"])',
+        'Omit variables for the full theme. An empty list produces an empty Grid.',
+    ),
+    'catalog': (
+        'Component and icon catalog',
+        'Browse the widgets, native tags and icons available to a page.',
+        'root.gramlotCatalog(datapath="catalog", height="420px")',
+        'Give the catalog a height and an independent Data address. Read or set '
+        '`catalog.components.selectedPath` to choose a group or a widget. '
+        'For a palette, enable `draggable=True` and let the receiving editor handle the drop.',
+    ),
     'inputs': (
         'Inputs',
         'Use a component when you need typed values, shared labels, validation or choices. '
@@ -182,18 +195,22 @@ COLLECTION_GUIDES = {
         'A companion PageStore supplies processing; the default hook echoes the submitted message:\n\n'
         '```python\nfrom gramlot import ChatPageStore\n\n'
         'class PageStore(ChatPageStore):\n    pass\n```\n\n'
-        'Override `process_message(self, text)` to return a string or Gramlot SourceBag; '
+        'Override `async def process_message(self, text)` to return a string or Gramlot SourceBag, '
+        'or None after writing `self.reply_node` through `await self.run_sync(...)` to show the reply in parts; '
         'plain Data Bags and HTML response formats are not accepted. Build a SourceBag with `self.source_builder()`: in a PageStore opened by GramlotServer it returns a new builder with the collections of the page already loaded, as for `@source` methods, so the store imports no collection. Distinct panes need distinct '
         '`datapath` and `chat_id`; declare allowed IDs in `ChatPageStore.chat_ids` (default `("main",)`). '
         'Application integrations replace the processing hook and own credentials, permissions '
         'and persistence. Logic only delegates behavior; conversation state remains in Data/Source. '
         'During `process_message`, `request_model` gives the selected model, or None without a selector. '
+        '`self.request_identity` gives the identity of the user who wrote the message, as the adapter gives it for the WebSocket, '
+        'and `self.application` gives the application of the page, for example to call its own routes as that user. '
+        'In JavaScript they are `this.requestIdentity` and `this.application`. '
         'The component has no provider/temperature parameters. A file-only export cannot '
         'execute this Python PageStore.\n\n'
         'On the JavaScript server, import `ChatPane` and `ChatPageStore` from `@gramlot/gramlot/page`. '
         'Compose the page with `new ChatPane(root, {datapath: "assistant"})` and export a `PageStore` '
-        'subclass. Override `processMessage(text, {chatId, attachments, feedback, model})` to return text '
-        'or interactive Source. For a Source reply, create a builder with `this.sourceBuilder()`, populate `builder.root` and return `builder.source`. The hook may be asynchronous. '
+        'subclass. Override `async processMessage(text, {chatId, attachments, feedback, model})` to return text '
+        'or interactive Source, or nothing after writing `this.replyNode` through `await this.runSync(...)`. For a Source reply, create a builder with `this.sourceBuilder()`, populate `builder.root` and return `builder.source`. The hook must be async; `feedback` returns a promise. '
         'The attachments Bag contains page-owned references. Call `await this.attachmentContents(attachments)` '
         'when a provider needs the file contents as base64. Declare extra conversation IDs in static `chatIds`. '
         'The Advanced lesson **Echo and interactive replies** includes the complete native page and browser Logic.'),
@@ -227,7 +244,8 @@ COLLECTION_GUIDES.update({
         'chartView renders supported types using ECharts, Plotly, Vega or uPlot; one element per '
         'chart type, such as chartCandlestick, declares its columns as attributes. '
         'Temporal playback selects prepared rows; it does not calculate business aggregates. '
-        'Map territories must match GeoJSON names. Geographic 3D bars are ECharts-only.'),
+        'Map territories must match GeoJSON names. Geographic 3D bars are ECharts-only.'
+        "\n\nGramlot assigns new measures and categories a common cycle of nine colors.\nThe series keep their colors when you switch mode or engine. With a time\ndomain, pie and donut charts keep each category's position even when it\ndisappears from a frame. An existing `seriesOptions` color stays in Data.\nTree charts choose black or white text for each fill, including custom node\ncolors. An explicit sunburst label color takes precedence."),
 })
 
 COLLECTION_GUIDES.update({
@@ -253,3 +271,59 @@ COLLECTION_GUIDES.update({
         'application operation. Its shared menu offers selection, arrows, circles, freehand, '
         'text, color, pen width and deletion.'),
 })
+
+
+GRID_HIERARCHY_GUIDE = """<a id="gc-445-hierarchical"></a>
+## Show a path in the first column
+
+Set `hierarchical` to the path separator on the first column of a resident Grid.
+With `hierarchical="/"`, the path `Colors/Surface/Primary` has three levels.
+Additional columns show values from the same record.
+[See the grid setup example](465-widget-examples.md#gc-465-setup-grid).
+
+Searching with the Grid search box opens the ancestors of every matching row. You can collapse branches while searching. Changing the query reveals its matches, and clearing it restores the branches you had open before searching.
+
+The optional store field `path_order` supplies the numeric position of each level.
+For example, the record with path `months/February` can carry `path_order="1/2"`.
+It precedes `months/October` with `path_order="1/10"`. The order field can stay
+out of the Grid structure. The Grid uses it when all resident rows supply a
+position. Otherwise the view sorts by the complete identifier path, ascending.
+Expansion, captions and metadata always use the identifier path. This fixed order also applies to replacement records and overrides `sortedBy`. Header clicks, keyboard sort and manual row dragging cannot change it. Other Grids sharing the same Bag keep their own order. The optional metadata Bag supplies presentation independently of the records. For
+`storepath=".rows"` the Grid observes the sibling `.rows_meta`. Set
+`store_meta_path=".presentation"` on the Grid to use that path relative to the
+widget instead. An absent metadata entry uses the segment text and theme defaults.
+
+Prefix a segment with a fixed-width decimal order such as `[[01]]gennaio` or
+`[[02]]febbraio` to supply a nonalphabetical sequence. The view sorts the original
+text first. When projecting the hierarchy, it strips the leading marker from
+each segment. For example, `months/[[01]]gennaio` has the identifier
+`months/gennaio` and the default caption `gennaio`. Moving that node to
+`[[03]]gennaio` keeps its expansion and metadata. The source rows retain their
+original values.
+
+Each metadata node has the full identifier path as its literal label and a Bag
+value with optional `caption`, `icon`, `color`, `fontWeight` and `background` fields.
+`color` paints the hierarchy label and disclosure. Set `fontWeight=700` for a bold section title. `background` paints the entire unselected row and accepts a CSS color or theme variable. With the slash separator
+in the example above, a JSON metadata document can contain:
+
+```json
+{"Colors/Surface": {"caption": "Surface colors", "icon": "palette"}}
+```
+
+The same entry applies to a real row or a generated ancestor at that path.
+Changes redraw the caption and icon while retaining expansion and path order.
+The caption color accepts a CSS color, including a theme variable.
+
+For a value column containing different kinds of data, declare
+`edit={"tag": "=#ROW.editor"}`. The named row field supplies an installed widget
+with a two-way `value`, such as `colorpicker` or `textbox`. The Grid reads the
+tag when it creates the editor for that record. Its value binding and validation
+still belong to the edited cell. Other editor options can use row pointers.
+Generated ancestor rows hold no editable value.
+
+A path segment with children has a disclosure button. Expand it with a click,
+Enter or Space. Ancestors missing from the records appear as unselectable group
+rows. Expansion belongs to each Grid and survives replacement of the rows Bag
+at the same address. It never writes group rows into Data. Both row modes work.
+A windowed provider cannot supply a complete hierarchy.
+"""

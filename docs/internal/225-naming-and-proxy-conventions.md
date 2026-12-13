@@ -1,7 +1,34 @@
 # 225 · Naming and proxy conventions
 
+**Phosphor only — 2026-12-12, gramlot-org/gramlot#298.** Owner rule: icons are always and only Phosphor; Material icons are never added or downloaded. The build writes `index_icons.json` from the Phosphor drawings of the 125 base names and `js/src/phosphor-icon-weights.json` from their thin, light and bold drawings. `phosphor-icon-weights.json` replaces `material-icon-weights.json` and keeps its role. `assets/icons/` and `material-icon-asset.js` are removed. This supersedes `assets/icons/chart.svg` of the 2026-11-04 FrameGrid toolbar note: the base name `chart` replaces it.
+
+**Hosted icon assets — 2026-12-12.** The owner approved option A for the offline gallery (“si”): a core hook that maps a hosted icon name and its weight to an asset of the host, and an export that writes every icon. `setHostedIconAssets` takes `hosted` from the existing `hostedIcons` (the import of `gramlot-index/phosphor/names.json`) and the docs word “hosted pages”. The weight keys `regular`, `thin`, `light` and `bold` are the weight words of GC-096 and of the drawing files. `HOSTED_ICON_WEIGHTS` follows the upper-case constant convention. `hostedIconUrl` is internal.
+
+
+**Grid export and print dialog, 2026-12-09.** The owner approved the export and print dialog of issue #225 ("Ok, procedi"). Names come from legacy GenroPy where it has one: `downloadAs` and `csv_colseparator` (export slot `opt_downloadAs`, `opt_csv_colseparator`), `print_title` and `orientation` with the values `H` and `V` (`print_gridres` printParams), `ask` (the legacy `ask` attribute), the ask field option `values` (legacy `code:caption` text). Legacy has no name for the three row scopes or for closed branches. The command parameter `scope` (`all`, `visible`, `selected`) takes the word of the issue. `closedBranches` follows the camelCase parameter convention. `formats` is the plural of the existing parameter `format`. `ROW_SCOPES` follows the upper-case constant convention of `EXPORT_FORMATS`. `exportFileName` follows the camelCase function convention.
+
+**Grid column option, 2026-12-09.** The owner confirmed `hierarchical` on the first Grid column. Its value is the path separator, following the GenroPy column declaration. See [GC-445](../public/445-grid.md#gc-445-390).
+
+**Grid store metadata, 2026-12-09.** The owner confirmed `store_meta_path` on
+the widget (“concordo”) and a text key using the hierarchy separator (“in funzione
+del separatore”). The default metadata sibling appends `_meta` to the store label.
+The owner requested a separate “colonna path order” for numeric positioning with the
+hierarchy field as the default. The optional row field is `path_order`.
+Captions and icons are independent of node identifiers. The owner clarified “[[01]] non fa parte della chiavbe”: leading `[[01]]` is an ordering prefix in supplied Grid paths. The node identifier omits it.
+
+**Grid column option, 2026-12-09.** The owner confirmed `hierarchical` on the first Grid column. Its value is the path separator, following the GenroPy column declaration. See [GC-445](../public/445-grid.md#gc-445-hierarchical).
+
 Document ID: **GC-225**. Started: **2026-10-06**. Each rule names the owner
 decision it comes from. Sections marked **Open** record a question, not a rule.
+
+uPlot charts — 2026-12-07, follow-up to #208. Owner: “procedi a realizzare il tutto”
+and “deve essere cinfigurabile tramite bag e ricevere dati da bag come le altre”.
+Use the existing chartType and render_ inventory for bar, line, area and scatter.
+The engineOptions Bag follows seriesOptions. Its uPlot settings use xScale,
+leftScale, rightScale, timeZone, syncKey, focusProximity, bands and xFields.
+Each band names the two measures in series order and a fill. xFields maps a
+measure to its X column. Per-measure path, width, dash, fill, points, size and
+spanGaps follow uPlot series vocabulary. Source data stays in the chart store.
 
 Chart type syntax — 2026-11-07, owner decisions of 2026-11-07: each chart type declares its `syntax` (the
 word of the owner: "ogni chart type dovrebbe dichiarare la propria sintassi") and its `doc` in its descriptor in
@@ -323,9 +350,10 @@ Block ID: **GC-225-010**.
 | Synchronous call | The synchronous variant of a call takes the suffix `Sync`, as in the JavaScript platform (`readFileSync`, `execFileSync`): `gramlot.rpc.callSync`, the transport `callSync`, `NodeBinding.callSync`, `NodeRequests.submitSync`. The capability of a transport is `supportsCallSync`. Browser only: no Python counterpart. The `dataRemote` attribute is `sync`, the legacy name | owner decision 2026-10-19 (synchronous call and `dataRemote` `sync`); `callSync`, `supportsCallSync` and `submitSync` chosen in review p4, confirmed by the owner on 2026-10-19 |
 | Operations shared by the adapters | `GramlotServer.decode_body`/`decodeBody` (request body to text), `close(text)` (the close message, beside `call(text)` for the request envelope, both named after the action of their URL), `theme_css`/`themeCss` (the theme URL of a page class) and `theme_file`/`themeFile` (the file of a `/themes/` URL: it does not read the pages folder, so it is on `GramlotServer`, review p4d); `GramlotFileServer.companion_file`/`companionFile` (the file of a `.css` or `.js` URL below the pages folder; the files of GC-230 §145, the words of §145). `call` takes `identity` beside `owner`, and `evaluate_auth`/`evaluateAuth` receives it | chosen in review p4 (decision d-adapter-api), confirmed by the owner on 2026-10-19 |
 | Theme of a page | The page attribute keeps the legacy name in both languages, as `css_requires` and `js_requires`: `css_theme` (`static css_theme` in JavaScript); `False`/`false` loads no theme. The `GramlotServer` option follows the camelCase translation: `css_theme` in Python, `cssTheme` in JavaScript | owner decision 2026-10-19 (d-theme: base theme as a server option, `css_theme` on the page); `css_theme`/`cssTheme` confirmed by the owner on 2026-10-19; the "no theme" value chosen in review p4, to be confirmed by the owner |
+| Keyboard focus preference | Page Data uses `focusRing` and the relative `outline` Bag with `width`, `style`, `color` and `offset`. The document state class `gramlot-focus-ring` enables inherited outline declarations. The color token remains `--gramlot-focus-ring`. | GC-000 §11.143, 2026-12-08 |
 | Utility classes of the base theme | A utility class of `gramlot-base` is one lowercase word that names what the element is or does (`stack`, `grid`, `card`, `muted`, `actions`, `eyebrow`); a variant adds `--` (`button--quiet`, `status--success`); an icon class has the prefix `gramlot-icon`. `actions` is a row of actions or buttons; `eyebrow` is the small label above a heading. Both words were already the class names of the lesson stylesheets of `gramlot-examples`, which each copied the rules | the names of the lessons; written and added to the base theme in review p4e, confirmed by the owner on 2026-10-20 (they are public theme CSS) |
 | Typed literals of the page entry | `Bag`, `BagNode` and `createDecimal` are exported by `@gramlot/gramlot/page` and by the runtime under the names of their libraries (Bag, TYTX), without alias; a date or a time is a `Date`. Python has no counterpart: its pages import `Decimal`, `datetime` and `Bag` from their packages | review p4e (typed literals in JS page modules), confirmed by the owner on 2026-10-20 |
-| Lifecycle hooks of server objects | A server-side lifecycle hook or execution helper takes Kajenn's name (Kajenn terminology is the server reference, §015): `PageStore.on_startup` after `BaseApplication.on_startup`, `PageStore.run_sync` after `Server.run_sync`; a JS counterpart, if one is ever mirrored, is the camelCase translation (`onStartup`, `runSync`). JS has no server PageStore: its single-threaded runtime satisfies the rule without an API, since store code cannot run beside a controller there. The adapter seam that `run_sync` uses is the private `GramlotServer._invoke_store`, the name the Uvicorn adapter already used for that path; Python only | owner decision 2026-11-06, relayed by the coordinating session; `_invoke_store` and `_run_on_startup` chosen in the implementation, open for owner review |
+| Lifecycle hooks of server objects | A server-side lifecycle hook or execution helper takes Kajenn's name (Kajenn terminology is the server reference, §015): `PageStore.on_startup` after `BaseApplication.on_startup`, `PageStore.run_sync` after `Server.run_sync`; a JS counterpart is the camelCase translation (`onStartup`, `runSync`). JS `PageStore.runSync` exists since owner 2026-12-11 (gramlot#250, “ok” to the chat reply proposal): it runs the function at once, because store code cannot run beside a controller in one thread, and it keeps chat code the same in both languages. The adapter seam that `run_sync` uses is the private `GramlotServer._invoke_store`, the name the Uvicorn adapter already used for that path; Python only | owner decision 2026-11-06, relayed by the coordinating session; `_invoke_store` and `_run_on_startup` chosen in the implementation, open for owner review |
 
 Widget-name exception (owner, 2026-10-16; constitution 11.84): widget authoring
 names are identical in Python and JavaScript. Do not translate a compound widget
@@ -547,9 +575,13 @@ client/server contract in 0.2.14).
   registry. `registerPage` exists only in JS: only the
   serverless Worker uses it.
   The run of a request and its parsing are private in both languages: `_run`/`#run`,
-  `_parse_request`/`parseRequest` (a module function not exported). The expiry of a
-  page used now (opening and each accepted call, GC-230 §010) is `_expiry`/`#expiry`,
-  private as the run, so there is one place that adds `page_ttl`/`pageTtl` to the clock.
+  `_run_call`/`#runCall`, `_parse_request`/`parseRequest` (a module function not
+  exported). `_run`/`#run` counts the calls in progress of the page
+  (`_page_calls`/`pageCalls`) and `_run_call`/`#runCall` runs the method. The expiry of a
+  page used now (opening and the end of each accepted call, GC-230 §010) is
+  `_expiry`/`#expiry`, private as the run, so there is one place that adds
+  `page_ttl`/`pageTtl` to the clock. `_page_expired`/`#pageExpired` is the one test of
+  an expired page: past expiry and no call in progress.
 - `Page.registerSource` replaces the free function `source` in JS; Python keeps
   `@source`. Endpoints are declared with `@endpoint` (Python) and
   `Page.registerEndpoint` (JS), both with an optional `auth` rule.
@@ -866,6 +898,10 @@ supported patterns and helper exposure are still to be documented and confirmed.
 Natural-language date parsing remains a separate responsibility. This is an
 accepted API name and implementation assignment, not a claim of shipped support.
 
+Format names (#245, 2026-12-09): a named format is lowercase, with words
+separated by `-`: `color`, `color-text`, `color-text-name`. A boolean metaformat
+is a name after `#`, with the same rule as icon names.
+
 <a id="gc-225-065"></a>
 ## 065 · Date-expression parser port
 
@@ -1017,7 +1053,7 @@ Theme naming correction — owner 2026-10-17: “per i temi chiamali mimi e joan
 Validation presentation refinement, owner 2026-10-17: FieldState reuses the error-background token and its existing message timer. Internal data-fading marks only the tooltip opacity transition; no public parameters are added. NativeControl sets standard assistance attributes on its internal text editor.
 
 
-Touch preview (2026-10-17): Page.devices uses desktop/tablet/phone identifiers in both languages (empty means undeclared), passed as bootstrap devices and frozen gramlot.devices. The existing DOM proxy exposes setTouchMode('auto'|'on'|'off'); data-gramlot-touch and --gramlot-touch-target follow the DOM marker and semantic token conventions. Gallery-owned preview controls use gallery-preview-* identities and the existing settings-set message, with touchMode. This implements the owner's touch/page/preview request without another proxy or component alias.
+Touch preview (2026-10-17): Page.devices uses desktop/tablet/phone identifiers in both languages (empty means undeclared), passed as bootstrap devices and frozen gramlot.devices. The existing DOM proxy exposes setTouchMode('auto'|'on'|'off'); data-gramlot-touch and --gramlot-touch-target follow the DOM marker and semantic token conventions. Gallery-owned preview controls use gallery-preview-* identities and the existing settings-set message, with touchMode. This implements the owner's touch/page/preview request without another proxy or component alias. Page.devices and gramlot.devices were removed on 2026-12-09 (amendment 11.156, issue #228).
 
 
 Layout increment — owner-approved scope, 2026-10-17: `formlet`, `groupBox` and `checkbox(variant="switch")` keep identical Python/JS authoring names. Descriptor exports Formlet/GroupBox use gramlot-formlet/gramlot-group-box tags in the layout collection. Existing columns, col_min_width, lbl_*, box_*, lbl_variant and copy retain the reviewed PoC roles. `subTags` on a component definition maps to the existing portable `sub_tags` field (default empty, containers `*`). Internal Container owns the slotted content; readDataScope is the renderer-installed Data-reading capability used by groupBox, not an application proxy. Formlet defaults resolve on their declaring Source node and never mutate descendant Source. Shared labelbox remains the field presentation owner. Switch tokens follow --gramlot-switch-<role>.
@@ -1266,13 +1302,13 @@ Initial reusable-page naming direction — 2026-10-20: owner confirmed “si ini
 Confirmed frame region hooks — 2026-10-20: owner “si” to `top(pane)`, `bottom(pane)`, `left(pane)`, `right(pane)`, `center(pane)` in both Python and JS (GC-070 §1535). Names reuse the existing borderContainer region values and the Page hook convention; `pane` denotes the region contentPane authoring object. Hooks configure and populate that pane. A defined outer-region hook, including an inherited one, causes that region to exist. These names supersede the region-hook naming gap in the initial FramePage direction above; no aliases, alternate spellings or module/export names are added.
 
 
-Confirmed IndexPage panel hook — 2026-10-20: owner “ok” to `panel(pane, node)` (GC-070 §1535). Retain the existing Page `panel` hook spelling in Python and JS; the agreed arguments denote the target tab contentPane and selected navigation BagNode. This is the proposed FramePage/IndexPage design's confirmed authoring contract, not a claim that the current shipped panel implementation already accepts those arguments. The invocation/transport mechanism remains unresolved; no new endpoint, wire format or alias is approved here.
+Historical record, superseded by 11.134 on 2026-12-07. Confirmed IndexPage panel hook — 2026-10-20: owner “ok” to `panel(pane, node)` (GC-070 §1535). Retain the existing Page `panel` hook spelling in Python and JS; the agreed arguments denote the target tab contentPane and selected navigation BagNode. This is the proposed FramePage/IndexPage design's confirmed authoring contract, not a claim that the current shipped panel implementation already accepts those arguments. The invocation/transport mechanism remains unresolved; no new endpoint, wire format or alias is approved here.
 
 
 Confirmed directory index-page filenames — 2026-10-20: owner “si” to `index.py` / `index.js`, according to the Python/JS environment, as the own page of a directory in filesystem-derived IndexPage navigation (GC-070 §1535). This includes intermediate directories whose child Bag is resolver-backed. These are application page filenames, distinct from the reusable `IndexPage` class and its implementation module. No info/meta filename aliases or precedence between Python and JS files is established.
 
 
-Frame/index implementation names — owner implementation instruction, 2026-10-20: “bene procediamo con questa struttura e usiamo la gallery per verificarla”. Apply the existing Page module convention to FramePage: frame_page.py / frame-page.js; export it through the existing Page entries. Source labels frame, top, bottom, left, right, center and tabs identify the declared composition. The class property datapath reuses the existing Source datapath spelling to scope index Data. The existing indexMount / mountIndexPage names remain for the navigation-to-tab coordinator; gallery-specific controls and presentation stay in gramlot-examples. The Source wire method index_panel keeps the same endpoint spelling in Python and JS and invokes panel(pane, node) on a transported one-node selection Bag; this is a request snapshot, not an alternate store.
+Historical record for the panel hook and Source RPC, superseded by 11.134. Frame/index implementation names — owner implementation instruction, 2026-10-20: “bene procediamo con questa struttura e usiamo la gallery per verificarla”. Apply the existing Page module convention to FramePage: frame_page.py / frame-page.js; export it through the existing Page entries. Source labels frame, top, bottom, left, right, center and tabs identify the declared composition. The class property datapath reuses the existing Source datapath spelling to scope index Data. The existing indexMount / mountIndexPage names remain for the navigation-to-tab coordinator; gallery-specific controls and presentation stay in gramlot-examples. The Source wire method index_panel keeps the same endpoint spelling in Python and JS and invokes panel(pane, node) on a transported one-node selection Bag; this is a request snapshot, not an alternate store.
 
 
 Frame navigation implementation, 2026-10-20, under the owner instruction quoted above: `NavigationResolver` follows the existing `RpcResolver` class convention; `navigation-resolver.js` follows component-independent module naming. Its `directory` argument and node attribute carry the relative directory path, while `url` retains page identity and `title` supplies the label. They do not expose filesystem access in core. Gallery endpoint `navigation_section` retains its existing wire name. Gallery Logic methods `galleryInitialize` / `galleryMount` follow existing camelCase named-controller conventions. Source lifecycle `_onBuilt` installs directory resolvers before the first tree render; `_onStart` mounts the gallery presentation.
@@ -1500,16 +1536,16 @@ Overflow indicator revision (2026-10-23). Owner prefers “>> o un icona simile 
 Tree disclosure refinement (2026-10-23). Owner requests an unfilled chevron and tighter spacing before the label. Reuse the existing expander/spacer/icon/caption parts and aria-expanded state; internal chevron/chevronPath locals follow component SVG naming. The SVG rotates on expanded branches without a parallel state attribute. No public API or icon-selection change.
 
 
-Automatic Data companion — 2026-10-24. Owner confirms the additive foo_data.tytx convention. Reuse data for the optional initial-main response field alongside the unchanged value (Source). resolveData / resolve_data follows the server's existing resolveResources / resolve_resources hook convention; null means no companion. RpcHandler.callEnvelope names the existing envelope operation, shared with value-only call. mountMainSource's initialData argument names startup Data and does not replace the Builder-owned root. Gallery route data names the companion file; staged wrappers retain its _data.tytx suffix. Worker initialData holds serialized TYTX, decoded freshly for each main. These implementation names add no author-facing loader or dataSetter alias.
+Automatic Data companion — 2026-10-24. Owner confirms the additive foo_data.tytx convention. Reuse data for the optional initial-main response field alongside the unchanged value (Source). resolveData / resolve_data follows the server's existing resolveResources / resolve_resources hook convention; null means no companion. RpcHandler.callEnvelope names the existing envelope operation, shared with value-only call. mountMainSource's initialData argument names startup Data and does not replace the Builder-owned root. Gallery route data names the companion file; staged wrappers retain its _data.tytx suffix. Worker initialData holds serialized TYTX, decoded freshly for each main. These implementation names add no author-facing loader or dataSetter alias. Superseded on 2026-12-07 (amendments 11.113 and 11.133): `resolveData` / `resolve_data` and the Worker `initialData` are removed. The `data` field and the `initialData` argument of `mountMainSource` stay in the browser for a host that sends the field.
 
 
 Mela appearance — owner-confirmed name, 2026-10-24: “tema Mela per desktop e mobile, chiaro e scuro”. Display name Mela maps to lowercase appearance key `mela` and `themes/mela/theme.css`, following mimi/joanna. Reuse existing semantic tokens; no new component parameter, theme protocol field or DOM marker.
 
 
-Page-loading performance — 2026-10-24. Reuse Page.gramlots and existing collection identities. Internal Python _collection_documents, _prepared_grammars and _load_collections follow underscore-prefixed server state/method conventions; cached schemas are copied into request-local builders. Resource _content names process-fixed verified bytes. No new author-facing API.
+Page-loading performance — 2026-10-24. Reuse Page.gramlots and existing collection identities. Internal Python _collection_documents, _prepared_builders and _prepared_builder follow underscore-prefixed server state/method conventions; since 2026-12-11 (#277) the prepared schema is the class schema of a prepared builder class, read by each request without a copy. Resource _content names process-fixed verified bytes. No new author-facing API.
 
 
-JavaScript loading performance — 2026-10-24. Page.gramlots retains the Python declaration name; pageCollections, iterPageClasses and loadCollections are the camelCase server counterparts of the Python hooks. preparedGrammars names the server-local compilation cache. Gallery-generated descriptor.js contains the existing prepared metadata shape without importing widget implementations. These files sit outside the verified artifact inventory; runtime artifact bytes remain unchanged.
+JavaScript loading performance — 2026-10-24. Page.gramlots retains the Python declaration name; pageCollections, iterPageClasses and preparedBuilder are the camelCase server counterparts of the Python hooks. preparedBuilders names the server-local cache of prepared builder classes. Gallery-generated descriptor.js contains the existing prepared metadata shape without importing widget implementations. These files sit outside the verified artifact inventory; runtime artifact bytes remain unchanged.
 
 `clonePreparedSchema` copies resolved grammar metadata for the server cache, retaining compiled validators and cloning cardinality Maps and parent Sets.
 
@@ -2190,7 +2226,7 @@ compact toolbar and + for files/images, and confirms “Anche PDF” to draft Da
 attachments, preview/removal and server reading. ChatPane keeps its Source frames;
 chatResize sizes the editor/composer in shared core behavior. chatPickAttachments,
 chatRenderAttachments and chatRemoveAttachment follow existing Logic delegation.
-Draft attachments is a Bag keyed a_<randomId>. Each value holds ref, name, mediaType and size, plus url for images. The request snapshots those references. The registered operation is chat_files.receive. The page and owner authorize reads at /gramlot/attachment/{pageId}/{ref}. The underlying binary channel and X-Gramlot-Upload-Offset are defined in GC-230. The 2026-11-29 confirmed protocol supersedes inline base64 and the original byte ceilings. The chat accepts up to five files.
+Draft attachments is a Bag keyed a_<randomId>. Each value holds ref, name, mediaType and size, plus url for images. The request snapshots those references. The registered operation is chat_files.receive. The page and owner authorize reads at /gramlot/attachment/{pageId}/{ref}. Adapters open the file with GramlotServer.openChatAttachment (Python open_chat_attachment). The underlying binary channel and X-Gramlot-Upload-Offset are defined in GC-230. The 2026-11-29 confirmed protocol supersedes inline base64 and the original byte ceilings. The chat accepts up to five files.
 composerHeight and picking are ordinary presentation Data. data-chat-composer,
 data-chat-top and data-chat-toolbar are internal geometry markers for the shared
 ResizeObserver, not application DOM behavior or business state.
@@ -2516,7 +2552,7 @@ The HTTP binary resource and headers are recorded in GC-230. `_Transfer` and
 Uploader selection — 2026-11-01: the per-file selection parameter is `selectedPath`, matching the existing Tree two-way selection convention; its value is the selected queue row label relative to `storepath`, or null. The application declares the form fields and binds them to the selected row metadata through the existing reactive datapath mechanism. Owner confirmed the form direction (“Sì, va bene. Procedi così e poi continua con le altre funzionalità mancanti.”).
 
 
-Per-request application identity — owner 2026-11-01: the host-supplied identity is exposed to a fresh Page as `request_identity` in Python and `requestIdentity` in JavaScript, following the established mechanical snake_case/camelCase rule and the GC-230 term identity. A Uvicorn `identity_provider` is the host-configured provider of that identity. No client metadata is trusted as identity.
+Per-request application identity — owner 2026-11-01: the host-supplied identity is exposed to a fresh Page as `request_identity` in Python and `requestIdentity` in JavaScript, following the established mechanical snake_case/camelCase rule and the GC-230 term identity. A Uvicorn `identity_provider` is the host-configured provider of that identity. No client metadata is trusted as identity. A PageStore gives the identity of its WebSocket with the same names, `request_identity`/`requestIdentity`, and the application with the same name as the Page, `application` (gramlot#249).
 
 
 Deferred attachment queue — 2026-11-01: `manualUpload` is the Boolean counterpart of the existing `autoUpload`, using the established camelCase parameter convention. `manualUpload=False` hides and disables manual start while retaining file selection, allowing the owner-confirmed queue-before-record-save behavior. Once the application sets `autoUpload=True`, queued items start.
@@ -2695,6 +2731,29 @@ Visual Editor. The bounded presentation fix uses `gramlot-chat-send-icon`, follo
 the existing `gramlot-chat-send`/`gramlot-chat-editor` private CSS scope. A masked SVG
 inherits theme foreground color; existing button sizing tokens reserve a circular
 36 px target. No new public chat parameter, action or transport is introduced.
+
+Superseded on 2026-12-12 by gramlot-org/gramlot#218: the Send button takes
+`icon='send'` from the shared icon registry, as the other buttons do. The private
+class `gramlot-chat-send-icon` and its CSS mask are removed.
+
+<a id="gc-225-chat-icons"></a>
+### Chat icons — 2026-12-12
+
+gramlot-org/gramlot#218. The owner chose to add the chat icons in 0.6.0 (option B,
+through the release coordinator) and approved the proposal in this task (“Approve
+the picks”). The base group `communication` gets four names. Each name maps to a
+drawing of the official Phosphor 2.1.1 set:
+
+- `model` → `brain`: choose or configure a model.
+- `agent` → `robot`: identify an agent.
+- `prompt` → `scroll`: edit the system instructions.
+- `chat-new` → `note-pencil`: start a new conversation.
+
+The issue proposed `new-chat`. The name `chat-new` follows the order of the
+existing names: object first, then the modifier (`folder-new`, `user-add`,
+`filter-clear`, `notification-off`). The names are base names, not sector names,
+because ChatPane is a core component and a page without a theme root also needs
+them. The base inventory has 130 names.
 
 
 <a id="gc-225-device-database"></a>
@@ -3538,6 +3597,66 @@ Issue gramlot-org/gramlot#184. The owner asked the editor frame model for the Ma
 - The engine keeps its ProseMirror view internal. The commands are the public API.
 - Toolbar configuration, owner 2026-12-02: “va bene la proposta, una sola barra con i gruppi”. The `toolbar` keyword of `htmlEditor` and `markdownEditor` is `True` (standard toolbar), `False` (no toolbar) or a list of entries: a group name, a command name or `-`. All entries go in the one bar `top.bar`, with one divider between a group and its neighbours. Group names: htmlEditor `history`, `format`, `lists`, `insert`, `tools`; markdownEditor `history`, `block`, `marks`, `lists`, `insert`. `editorToolbar` (`editor-toolbar.js`) and `editor_toolbar` (Python) compose the lines from an editor description (`HTML_EDITOR`, `MARKDOWN_EDITOR`) with `namespace`, `commands`, `groups`, `submenus` and `choices`. `*_EDITOR_GROUPS` hold the groups; `*_EDITOR_TOOLBAR` is the list of standard groups.
 
+<a id="gc-225-first-trial"></a>
+
+### Names of the first trial of the new galleries — 2026-12-06
+
+Issue gramlot-org/gramlot-py-server#47. The names below are in the code of the trial branch. They entered the code before this entry: this entry records them after the fact. Amendments 11.110–11.123 of the constitution hold the decisions.
+
+Names that the owner gave in words:
+
+- `gramlot.addProxy(name, object)` and `gramlot.clearProxy(name)`. Owner, 2026-12-05: “gramlot.addProxy('foo', fooobjcet)”, “se mettimao clearProxy possiamo fare sia override totale che incrementale”. The path of a method is `gramlot.foo.calcola` (amendment 11.116).
+- `gramlot.frameManager` is the proxy of `MultiFramePage`. Owner, 2026-12-06: “oppure opuo essere gramlot.frameManager.open”.
+- `MultiFramePage`, `menubar(self, bar)` and `openframe`. Owner, 2026-12-05: “class Page(MultiFramePage)”, “menubar”, “preferisco openframe” (amendment 11.120).
+- `wrapper` selects named middleware (owner, 2026-12-07, amendment 11.135, superseding 11.112). The prefix precedes the name in each language, as in `wrapper_gallery(self, root, next)` and `wrapperGallery(root, next)`. The continuation is `next(root)`. Gallery URLs use `data,gallery` in that order.
+- `dataSubscriber`, `publish_paths` and `copy_paths`. Owner, 2026-12-06: “us adatasubscriber”, “publish e copy ?” (amendment 11.111).
+- `ext` names a thing of another page: `ext_path`, `ext_data_change`. `remote` names a thing of the server.
+- `GalleryApplication`, in gramlot-examples beside `GalleryPage` (amendment 11.121).
+
+Names that the session chose. Each one follows a name above or an existing convention:
+
+- `gramlot.proxyMethod(name, node)` gives `{group, method}` for an action path. It is a lower-camel-case method of `gramlot`, as `addProxy`.
+- `opensettings(self, bar)` follows `openframe`. `settings(self, pane)` is the page method of `FramePage` that writes the fields of the settings. `settings_id` follows `shell_id`.
+- `MultiFramePage` has the class attributes `shell_id`, `datapath`, `show_tabs` and `theme_group`. The defaults of the first two are `multiframe`.
+- The methods of `gramlot.frameManager` are `mount`, `open`, `frameSelected`, `toggleSettings` and `framesClass`.
+- The state of `MultiFramePage` is below the page `datapath`: `urls`, `opened`, `selected`, `active`, `settingsOpen`, `showTabs`, `themeGroup` and `framesClass` (amendment 11.122).
+- `js_auto_requires` follows `js_requires` and `css_requires`. `{page}` in its value is the name of the page file without the extension (amendment 11.115). The JavaScript name is the same, `static js_auto_requires`, as `js_requires` and `css_requires`; its value in the JavaScript `Page` is `{page}_aux` (amendment 11.129).
+- `module_url` is the static field of a JavaScript page class with the URL of its file. `GramlotFileServer.resolvePage` writes it on the page class that it loads (amendment 11.132). A class in another file that declares `css_requires` or `js_requires` has the line `static module_url = import.meta.url;` (amendment 11.130). The files of the requires are beside that file. Python has no such field: a Python class has `__module__`.
+- `/gramlot/requires/<class>/<name>` is the JavaScript URL of a required file outside the pages folder: `<class>` is the name of the class that declares the name (amendment 11.131). The JavaScript constant is `REQUIRES_URL`; the methods are `requireFolder`, `requireUrl` and `requireFile`.
+- `/gramlot/requires/<module>/<name>` is the URL of a required file. It follows the `/gramlot/` prefix of the other URLs of the server. The Python constant is `REQUIRES_URL`.
+- `Page.application` and `Page.storage`. `storage` and `db` are reserved names of a page (amendment 11.117).
+- `dataSubscriber` has the parameters `destination_path`, `ext_path`, `parent`, `iframe`, `pageId` and `attr`. `destination_path` and `attr` have the names of `dataSetter` and `dataBinder`. `parent`, `iframe` and `pageId` have the names of the `publish` descriptor.
+- The record of `ext_data_change` is `{path, evt, value, attr, index}`, with the field names of the `DataBinder` change.
+- `iframe: '*'` in a `publish` descriptor names all the child pages, as in GenroPy legacy. The message between the pages has the field `all` (amendments 11.118 and 11.123).
+- `_gramlot.settings` holds the settings of the framework in the Data. `_gramlot.settings.lbl_position` follows the attribute `lbl_position` (amendment 11.114).
+- The proxy of `GalleryPage` in gramlot-examples is `gramlot.gallery`, with the method `setTouchMode`.
+
+Internal names, not for page authors:
+
+- JavaScript: `DataSubscriptions` (`data-subscriptions.js`), `DataSubscriber` (`binding/data-subscriber.js`), `EXT_DATA_CHANGE` and `FRAME_DATA_ATTRIBUTES`.
+- JavaScript, frames: `broadcast`, `publishTo` and `openWindow` in `frame-messages.js`; `openFrameWindow` in the context of a component (`view/html.js`); `openPanelWindow` and the parameter `separate` of `detachPanel` in `selected-container.js`.
+- JavaScript, logic: `addMethods` and `clearMethods` of `LogicRegistry`; `importFiles` of `PageBootstrap`.
+- Python: `FRAME_DATA_ATTRIBUTES` in `page/source.py`; `require_folder`, `require_url` and `require_file` of `GramlotFileServer`.
+
+Names of the inspector command — 2026-12-06 (amendment 11.124):
+
+- `gramlot.dev.openInspector()`. Owner, 2026-12-06: “l'nspector deve aprisi con un comando, ad esempio gramlot.openInspector”, “Sì, gramlot.dev”. It follows `genro.dev.openInspector` of GenroPy legacy.
+- The session chose `DevHandler` (`js/src/handlers/dev-handler.js`). It follows the theme-plus-Handler convention of `DeviceHandler`.
+- The session chose `inspector_url` of the Python `GramlotServer`. It follows `markdown_url`. The served file is `gramlot-tools-inspector.js`, the name of the built tool.
+
+Names of the search field of the index page — 2026-12-06 (amendment 11.125). The session chose them:
+
+- `navigationSearch` is the Data key of the search text. It follows `navigationSelection` and `navigationOpen`.
+- `<shell_id>-navigation-search` is the id of the field. It follows `<shell_id>-navigation-button`.
+- `gramlot-index-search` is the CSS class of the field, in `themes/gramlot-index/theme.css`. It follows `gramlot-index-header`.
+- `search` is the key of the text in `TEXTS` of `FramePage`.
+
+Names of `index_url` of the index page — 2026-12-06 (amendment 11.128):
+
+- `index_url` (JavaScript `indexUrl`). Owner, 2026-12-06: “Nel core, index_url”. It follows `index_url` of `frameindex` of GenroPy legacy.
+- The session chose `indexHidden` and `tabsHidden`, the Data keys of the two `hidden` values. The methods of `IndexLogic` are `indexHidden` and `indexTabsHidden`.
+- The session chose `<shell_id>-index`, the id of the frame. It follows `<shell_id>-navigation-search`.
+
 Legacy parity runtime names — owner, 2026-11-07 (legacy parity): the Source node
 methods `watch(watchId, conditionCb, action, delay)`, `unwatch(watchId)` and
 `fireNode(runKwargs)` keep the legacy names and signatures (`gnrdomsource.js:179,
@@ -3549,3 +3668,202 @@ These names add no proxy. The legacy `genro.watch` has no global counterpart: no
 handler theme of this document holds it.
 
 The layout components `trayPane` (window cards) and `formTrayPane` (form fields) share the internal `TrayBase` class factory. Both use `autoSnap` and tray-local `placement.left` and `placement.top`. The public component name owns the card presentation.
+
+Iframe query parameters — 2026-12-07. Owner, gramlot-examples #55 discussion,
+“implementare il meccanismo src_* per gli iframe in gramlot”. The Source
+prefix `src_` follows GenroPy's iframe `setSrc_do` in `genro_widgets.js`.
+The suffix names a query parameter in both languages. `src_wrapper` is an
+instance of this convention. No proxy or new page method is involved.
+
+Iframe lifecycle — 2026-12-07. Owner, “si lazy=True di default. procediamo allora a distinguere html_iframe e iframe e a implementare lazy e onStarted sia in python che in js”.
+`html_iframe` follows `html_button` and `html_dialog`. On `iframe`, `lazy` is
+a Boolean and `onStarted` follows the legacy iframe hook name. Its `pageId`
+is the direct child's identifier in the existing frame protocol.
+
+Dialog sizing — 2026-12-07. Owner, “procediamo allora a implementare autoSize, windowRatio e parentRatio per i dialog sia in python che in js”.
+The three camelCase names follow the Genropy dialog parameters in both
+builders. They belong to the modal component. No new proxy is involved.
+
+Floating pane geometry — 2026-12-07. Owner, “ok teniamo separati movable e constrainTo, eliminiamo _floatingArea e usiamo il nodeId o il riferimento source”.
+Use `constrainTo` for a nodeId or an authored Source reference in both
+builders. No inherited marker or reserved target names. The shared sizing
+parameters are `autoSize`, `parentRatio` and `windowRatio`. Movement remains
+a separate Boolean, `movable`.
+
+Store access — 2026-12-08 (GC-000 §11.141). Server Page methods use Python
+`page_store(page_id=None, path=None)` and JavaScript
+`pageStore(callback, {pageId, path})` with optional options. The callback
+or context receives a Bag rooted at the selected branch. The Kajenn SPA
+scopes follow the same Python convention, `connection_store(path=None)`
+and `user_store(path=None)`. The store operation is `access` and the
+per-store lock is `lock`. These names refer to server APIs, not Source tags.
+
+Gramlot catalog — 2026-12-08. The owner requested `gramlotCatalog` and a
+separate tab for themes, styles and icons. The existing component convention
+gives `GramlotCatalog` and `gramlot-catalog`. Each instance has a `datapath`.
+Use the native tab `selectedPage` and tree `selectedPath`, with `components`
+and `resources` as page names and relative Data branches. `draggable` enables
+the existing Visual Editor widget transfer format. The catalog does not
+insert widgets or change the page theme.
+
+The owner requested separate HTML, SVG and Gramlot roots with toolbar icons
+and confirmed “solo uno” on 2026-12-08. The single active root is
+`components.root` (`gramlot`, `html` or `svg`). The editor supplies its tag
+restriction at `components.scope` within the catalog's own datapath.
+
+Component variants (2026-12-08, #215, GC-000 §11.142). Declare `variants`
+on a component as a list of entries with `name`, optional `attributes` and
+optional `css` (GC-000 §11.145). Here `css` is internal stylesheet text on
+the JavaScript variant descriptor, outside the portable Builder grammar.
+The one reactive Source parameter is `variant`. The update hook is
+`setVariant(newVariant, oldVariant)`. Both arguments are names or null.
+No tag aliases. The same names apply to Python and JavaScript.
+For buttons, `--gramlot-button-border` pairs with `--gramlot-button-background`.
+The `button--standard` toolbar menu line modifier retains its existing meaning.
+
+Component inheritance (2026-12-08, GC-000 §11.147). In `defineComponent`,
+`extends` takes a component descriptor in place of the root `base` factory.
+Use `css` for static internal technical CSS text at each level, as on variant
+entries. Keep `variants`, their generated `variant` parameter and `setVariant`
+local. The Builder sees the effective contract under the component's own name.
+
+Menu composition (2026-12-08, GC-000 §11.149). Use `slots` on `menu` for the
+comma-separated authoring sequence. Owner, “sì, slot_nome va bene. ma come
+fa il menu a sapere su quale oggetto cercare il metodo?”. For a named slot
+such as `customers`, the method name is `slot_customers`. Resolve it on the current
+Page (GC-000 §11.151), using `slot_customers(bar)` for `customers` and
+`slot_customers(bar, "active")` for `customers@active` in both languages.
+
+Page access (2026-12-08, GC-000 §11.150). Use `page` on the root GramlotBuilder.
+Source Bags use the existing node spelling `root_builder` (Python) or
+`rootBuilder` (JavaScript), including the root passed to main.
+
+Frame settings (2026-12-08). The owner confirmed four independent choices
+(“mettiamo nei settings le 4 scelte indipendenti”). The existing Data keys
+`appearance`, `palette` and `theme` keep their meanings for Theme, Palette
+and Mode. Density uses `density` with an integer from −4 to +4 (§11.154), the same
+shell ID prefix and the same frame settings channel. The editor follows
+`appearanceProfile` with `appearanceDensity`. Catalog resources group the
+density samples under `densities`. The existing `gramlot_index` group exposes
+`indexDensityScale` for editor tick selection and `indexResetSlider` for the
+double-click command. Both are named methods under the strict CSP policy.
+
+MultiFramePage (GC-000 §11.153). Declare the slot sequence as the Python
+class attribute `menubar` or JavaScript `static menubar`. The built-in
+`slot_settings(bar)` uses `opensettings`. The existing instance method
+`menubar` remains the imperative form.
+
+<a id="gc-225-material"></a>
+### Material 3 tokens — 2026-12-08
+
+Owner confirmation in the Material 3 design review (decisions 1–17,
+“sì confermo”, “ok”, then “procedi tu con il resto delle scelte e passa
+all’implementazione con gli agenti”). Use Google Material 3 34.0.21 names
+`md.ref`, `md.sys`, `md.comp` and the same hierarchy under `gramlot` for
+extensions. Prefix CSS names with two dashes and replace dots with hyphens.
+Resolve references during generation. System colors use `--md-sys-color-*`.
+Success and warning each add four `--gramlot-sys-color-*` roles following
+error. Code uses `--gramlot-sys-typescale-code-font`. Existing Gramlot
+component hooks remain scoped styling inputs. Component defaults use
+`--md-comp-*` for catalog roles and `--gramlot-comp-*` for missing roles.
+Internal build helpers live in js/scripts/material-colors.mjs
+(`materialColors(seed, dark)`) and material-theme.mjs. CSS shadows use
+`--gramlot-sys-elevation-shadow-1` through `-5` for the corresponding
+Material elevation levels. Further visual choices are delegated for trial,
+pending visual acceptance. No Material Web or Lit runtime.
+
+The internal document event `index:theme-applied` follows a page theme
+overlay change. The internal helper `watchTheme(element, read, redraw)` in `js/src/theme.js`
+watches computed theme values for mounted chart and terminal engines.
+The caller releases its observers at unmount.
+
+The follow-up review on 2026-12-08 requested distinct Material treatments,
+palettes and Material icons, leaving the old profiles alone. Settings uses
+`base` (Filled), `tonal`, `outlined` and `elevated`. The latter three are
+appearance overlays in `themes/appearances/`. Palette uses `default` (Blue),
+`indigo`, `purple`, `green`, `teal`, `orange`, `red` and `neutral`.
+`materialPalettes` declares seeds and schemes for `materialColors(seed, dark, variant)`.
+The internal variants are `vibrant`, `monochrome` and `tonalSpot`.
+The toolbar, tab bar, header, Settings, Tree and button use scoped `--gramlot-comp-*` properties
+for selected colors, container shape and shadows where the Gramlot treatment
+has no direct catalog role. Hosted pages use Phosphor behind the same logical Gramlot icon names. Upstream drawing names belong to the asset mapping. Hosted site configuration uses Python `site_icons`, JavaScript `siteIcons` and the manifest keys `sets`, `names` and `assets`. The Grid multiple membership column uses `checkStateField`, following `checkedField`, to name the record field for fixed, mixed or hidden checkboxes. Each base name occurs once in `base-groups.json` under one task group per base name. Sector and site membership reuse that name. Owner decision and migration: [#252](https://github.com/gramlot-org/gramlot/issues/252).
+These names and treatments are trial choices delegated for visual review.
+
+For the 0.6 framework pass the owner requested “procedi con tutte e 4 le
+fasi” on 2026-12-08. Use the catalog family `--md-comp-badge-large-*` for
+badges shared by Tree, tabs and commands. Gramlot extension names follow
+the existing `--gramlot-comp-<component>-<role>` convention. Fixed technical
+geometry belongs to the component. Use public system roles for visual choices
+and resolve private CSS properties where the style is consumed.
+
+`--gramlot-focus-custom-color` projects the existing custom outline color
+when a selected control needs a different contrast pair. Clear it for all
+other presets. `--gramlot-sys-elevation-shadow-1` through `-5` combine the
+two Material shadow layers at their corresponding system levels. The
+additional logical icon names are `cursor`, `arrow-up-right`, `circle`,
+`text`, `crop` and `rotate-right`.
+
+`buttonStyle(selector)` in `js/src/components/button-styles.js` supplies
+technical CSS for native buttons inside component shadow roots. It has no
+Source registration. Retain the component's own geometry and behavior.
+
+The owner requested “sistema i colori delle serie dei grafici sempre nel framework”.
+Use the existing internal `chartPalette` for categorical colors and new
+measure defaults. Use `chartLabelColor` in chart-type-data.js for ink on an
+individual hierarchy fill. Keep the existing Data and seriesOptions contracts.
+No new public role or widget parameter is required.
+
+Settings tabs (2026-12-08). The owner requested “fai un tab a parte. nei setting per styling”
+and “no ance la densita va nel mixer”. The shared FramePage uses General
+and Styling. Density retains its existing Data path. The trial mixer uses
+relative styling.weight, styling.roundness, styling.elevation, styling.transparency,
+styling.contrast and styling.saturation. Use gramlot-styling for the layout,
+indexResetSlider and indexResetStyling for the existing index logic, and
+private --gramlot-comp-icon-image-<name> slots for standard SVG variants.
+These trial mappings are subject to visual review.
+
+The owner requested “metterei un knob anche  per i bordi da 0 a sottlissimi ecc”.
+The Borders slider binds styling.borders, ranging from 0 to 4 with
+midpoint 2. Use --gramlot-border-width for ordinary theme borders in the
+document and shadow roots. Focus indicators keep their own width.
+
+Styling presets (2026-12-08). The owner requested “i temi potrebbero essere dei preset del mixer”
+and “la save mi da la possinilta di cambiare nome per fare un derivato”.
+Use the index-relative preset branch for language, options, selected, draft, open and error.
+Use edit, cancel and save as local Source fire commands on that branch. The
+preset captures appearance, density and styling.* only. Use the existing
+index preference scope with a :presets suffix for the browser library. The :presets:source key distinguishes identical named snapshots. The index:theme-preset message transfers validated mixer values together from an owned frame.
+
+Widget settings and sliders (2026-12-08). The owner requested “sliders invece di knobs”
+and “una parte sui qidget dove mettere lblposition e box colo background border shadow e round”.
+Retain the existing mixer paths and use horizontalSlider with indexResetSlider.
+The Widgets tab binds the existing _gramlot.settings.lbl_position and a widgets
+branch with color, background, border, shadow, radius and variant. Use the
+existing copy_paths channel and Labelbox presentation defaults. The internal
+data_settings_controls marker isolates the preference editors. The :widgets preference key shares the index scope. The sample
+uses normal field defaults. indexResetWidgets restores only this section.
+
+The hosted icon settings follow the file-server option convention with `site_icon_directory` / `siteIconDirectory`. The catalog calls the Page endpoints `canSaveSiteIcons`, `saveSiteIcons` and `saveThemeIconPreset`. The bootstrap carries the per-theme dictionary as `siteIconPresets`.
+
+### Page hold of PageBootstrap — 2026-12-11
+
+Issue #126 keeps a page hidden until its startup calls settle. The DOM marker
+`data-gramlot-loading` on the document element follows the `data-gramlot-<name>`
+markers (`data-gramlot-touch`, `data-gramlot-library-source`). Its values name the
+states: `hidden`, `waiting` (the loading indicator, after the legacy class `waiting`)
+and `revealing` (the fade-in). The export `pageLoadingStyle` of `js/src/bootstrap.js`
+follows `mobileEnvironmentStyle`: static CSS, exported for its CSP hash. The keyframes
+are `gramlot-loading-spin`, `gramlot-loading-appear` and `gramlot-loading-reveal`. The private methods
+`#holdPage`, `#watchStartupCalls`, `#revealPage` and `#showPage` and the module constants are
+internal. No proxy is added. The owner confirmed the marker values and the export on 2026-12-11.
+
+The starting HTML of the server holds the page from its first frame (owner, 2026-12-11).
+The module `js/src/page-loading.js` holds `pageLoadingStyle` and the build function
+`themeBackgroundStyle(light, dark)`. Its Python counterpart is `gramlot.server.page_loading`
+(`PAGE_LOADING_STYLE`, `THEME_BACKGROUND_STYLES`), loaded from the generated
+`page_loading_styles.json`. The generated JavaScript module is `js/src/server/theme-backgrounds.js`
+(`themeBackgroundStyles`). The server method `page_background_style(cls)` /
+`pageBackgroundStyle(PageClass)` follows `theme_css`/`themeCss`. These names were chosen in
+implementation.
+
+Page authorization (2026-12-05, constitution 11.159): the owner-selected page-authoring method is `pageAuthTags()` in Python and JavaScript. It takes no method name.

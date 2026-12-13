@@ -1,14 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {fromTytx, toTytx} from '@genrojs/tytx';
 import {JSDOM} from 'jsdom';
 import {Gramlot, GramlotBuilder, Bag} from '../src/index.js';
 import inputs from '../src/components/inputs.js';
 import layout from '../src/components/layout.js';
 import tree from '../src/components/tree.js';
 import uploads from '../src/components/uploads.js';
+import catalog from '../src/components/catalog.js';
+import grid from '../src/components/grid.js';
 import {VisualEditor} from '../src/server/visual-editor.js';
+import {densityStyles} from '../src/density.js';
+import {appearanceStyles, paletteStyles} from '../src/index-page-styles.js';
 import {VisualEditorLogic as Logic} from '../src/visual-editor.js';
 import {SourceImport} from '../src/server/source-import.js';
+import {readGrmlt, writeGrmlt} from '../src/documents.js';
 class Page {
     main(root) { new VisualEditor(root, {datapath:this.dataRoot === '' ? '__editor' : 'visualEditor', dataRoot:this.dataRoot, catalogue:this.catalogue}); }
     import_source(metadata) {
@@ -18,15 +24,20 @@ class Page {
 }
 
 const rootPath = 'main.visual.layout.center.design.pageRoot';
+/** The `.grmlt` text of the Source of `builder`, with `data` as its Data block when it is given. */
+const grmlt = (builder, data = null) => writeGrmlt(builder.source, data);
+/** The Source block of the `.grmlt` text `text`, as TYTX. */
+const sourceOf = text => readGrmlt(text).source.toTytx();
 const tick = () => new Promise(resolve => setTimeout(resolve, 30));
 function fixture(t, dataRoot = 'pageData', seed = true, second = false, catalogue = null) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>', {pretendToBeVisual:true});
+    window.matchMedia = () => new window.EventTarget();
     window.ResizeObserver = class {observe() {} unobserve() {} disconnect() {}};
     Object.defineProperty(window.document, 'fonts', {value:new window.EventTarget()});
     window.HTMLDialogElement.prototype.show = window.HTMLDialogElement.prototype.showModal = function () {this.open = true;};
     window.HTMLDialogElement.prototype.close = function () {this.open = false;};
     window.HTMLElement.prototype.showPopover = function () {};
-    const collections = [inputs, layout, tree, uploads];
+    const collections = [inputs, layout, tree, grid, catalog, uploads];
     const app = new Gramlot({document:window.document, transport:false, collections});
     app.src.logicRegistry.register(Logic, {group:null, resource:'visual-source-test'});
     const builder = new GramlotBuilder(null, {collections});
@@ -54,28 +65,48 @@ function fixture(t, dataRoot = 'pageData', seed = true, second = false, catalogu
     return {app, source, node, window, call, drop};
 }
 
-test('catalogue keeps every installed widget once, with logical HTML and Gramlot branches', t => {
-    const f = fixture(t), catalogue = f.app.data.getItem('visualEditor.catalogue');
-    assert.equal(catalogue.getNode('components.commands.button').getAttr('tag'), 'button');
-    assert.equal(catalogue.getNode('components.layout.containers.borderContainer').getAttr('tag'), 'borderContainer');
-    assert.equal(catalogue.getNode('html.text.p').getAttr('tag'), 'p');
-    const tags = [];
-    const visit = bag => {for (const node of bag.getNodes()) {
-        if (node.value instanceof Bag) {assert.equal(node.getAttr('tag'), null); visit(node.value);}
-        else tags.push(node.getAttr('tag'));
-    }};
-    visit(catalogue);
+test('the editor uses the shared draggable catalogue and its active collections', t => {
+    const f = fixture(t), picker = f.window.document.querySelector('gramlot-catalog#visual-catalog');
+    assert.equal(picker.parameters.draggable, true);
+    const store = f.node.GET('.catalogue.components.store');
+    assert.equal(store.getNode('buttons.button',false).getAttr('tag'), 'button');
+    assert.equal(store.getNode('layout.borderContainer',false).getAttr('tag'), 'borderContainer');
     const expected = Object.entries(f.node.builder.schema).filter(([, info]) =>
-        !info._meta?.data_element && !info._meta?.subbuilder && !info._meta?.container).map(([tag]) => tag);
-    assert.deepEqual(tags.sort(), expected.sort());
+        info._meta?.gramlot_component).map(([tag]) => tag);
+    assert.deepEqual(catalogueTags(f), expected.sort());
+});
+
+test('an SVG container accepts a shape from the SVG root', async t => {
+    const f = fixture(t);
+    f.drop('svg');
+    assert.equal(f.node.GET('.error'), '');
+    f.drop('circle', 'pageRoot.svg_0');
+    assert.equal(f.node.GET('.error'), '');
+    await tick();
+    assert.equal(f.source.getNode(rootPath + '.svg_0.circle_0').nodeTag, 'circle');
+});
+
+test('the clear button acts on its own editor search and restores focus', t => {
+    const {app,window} = fixture(t);
+    app.data.setItem('visualEditor.sourceSearch', 'paragraph');
+    app.data.setItem('visualEditor.dataSearch', 'name');
+    const input = window.document.querySelector('input[placeholder="Search Source"]');
+    const clear = input.parentElement.querySelector('.gramlot-search-clear');
+    assert.equal(clear.getAttribute('aria-label'), 'Clear search source');
+    clear.focus();
+    clear.click();
+    assert.equal(window.document.activeElement, input);
+    assert.equal(input.value, '');
+    assert.equal(app.data.getItem('visualEditor.sourceSearch'), '');
+    assert.equal(app.data.getItem('visualEditor.dataSearch'), 'name');
 });
 
 test('native tree search reveals a widget below collapsed catalogue groups', async t => {
     const f = fixture(t);
-    f.app.data.setItem('visualEditor.catalogueSearch', 'borderContainer');
+    f.app.data.setItem('visualEditor.catalogue.components.searchText', 'borderContainer');
     await new Promise(resolve => setTimeout(resolve, 300));
-    const tree = f.window.document.getElementById('visual-widget-tree');
-    assert.equal(tree.shadowRoot.querySelector('[data-path="components.layout.containers.borderContainer"] mark').textContent, 'borderContainer');
+    const tree = f.window.document.querySelector('#visual-catalog gramlot-tree');
+    assert.equal(tree.shadowRoot.querySelector('[data-path="layout.borderContainer"] mark').textContent, 'borderContainer');
 });
 
 test('drop inserts immediately, selects the node and opens editable properties', async t => {
@@ -288,11 +319,12 @@ test('tool starts with one empty selected root and its properties open', async t
     assert.equal(f.app.data.getItem('visualEditor.catalogueOpen'), false);
     assert.equal(f.window.document.querySelectorAll('#visual-editor-frame gramlot-button img').length, 0);
     for (const button of f.window.document.querySelectorAll('#visual-editor-frame [slot="top"] gramlot-button')) {
-        assert.match(button.querySelector('.visual-tool-icon').style.maskImage, /data:image\/svg\+xml,/);
+        const icon = button.shadowRoot.querySelector('[iconslot].standard-icon img');
+        assert.match(icon.getAttribute('src'), /^data:image\/svg\+xml;base64,/);
     }
 });
 
-test('download is the typed page Source alone and New resets only the edited page', async t => {
+test('download is the .grmlt page document and New resets only the edited page', async t => {
     const f = fixture(t);
     f.drop('tabContainer');
     f.drop('formlet', 'pageRoot.tabContainer_0');
@@ -303,8 +335,8 @@ test('download is the typed page Source alone and New resets only the edited pag
     f.app.utl.inout.saveText = (text, filename, type) => { saved = {text, filename, type}; };
     f.call('downloadPage');
     assert.equal(saved.filename, 'page.grmlt');
-    assert.equal(saved.type, 'application/json');
-    const restored = f.app.src.prepareSource(saved.text);
+    assert.equal(saved.type, 'application/jsonl');
+    const restored = f.app.src.prepareSource(readGrmlt(saved.text).source);
     assert.deepEqual(restored.getNodes().map(n => n.label), ['pageRoot']);
     assert.equal(restored.getNode('pageRoot.tabContainer_0.formlet_0').getAttr('title'), 'Details');
     assert.equal(restored.getNode('pageRoot.h2_0').value, 'Your page');
@@ -323,7 +355,7 @@ test('download is the typed page Source alone and New resets only the edited pag
 });
 
 
-test('Copy Source uses the same page-only TYTX as download and reports clipboard failure', async t => {
+test('Copy Source uses the same .grmlt text as download and reports clipboard failure', async t => {
     const f = fixture(t);
     let downloaded, copied;
     f.app.utl.inout.saveText = text => { downloaded = text; };
@@ -406,7 +438,10 @@ test('uploaded Source opens and an invalid Source preserves the edited page', as
     const builder = new GramlotBuilder();
     builder.root.div({node_label:'pageRoot'}).p('Imported design');
     const item = {value:new Bag({name:'example.grmlt'})};
-    f.call('sourceUploaded', {item, result:builder.toTytx()});
+    const target = new SourceImport();
+    target.write(new TextEncoder().encode(grmlt(builder)));
+    const {result} = fromTytx(toTytx(target.finish()));
+    f.call('sourceUploaded', {item, result});
     const design = f.source.getNode('main.visual.layout.center.design');
     assert.match(design.value.toTytx(), /Imported design/);
     assert.equal(f.app.data.getItem('visualEditor.filename'), 'example.grmlt');
@@ -687,6 +722,49 @@ for (const target of ['panel', 'icon']) test(`native tree drag to clipboard ${ta
     assert.equal(data.getItem('visualEditor.clipboard').getNodes().length, 2);
 });
 
+test('a saved .grmlt document reopens with the same Source and its Data', async t => {
+    for (const dataRoot of ['pageData', '']) {
+        const f = fixture(t, dataRoot), prefix = dataRoot ? `${dataRoot}.` : '';
+        f.drop('a');
+        f.app.data.setItem(`${prefix}customer.name`, 'Ada');
+        f.app.data.setItem(`${prefix}customer.visits`, 3);
+        let saved;
+        f.app.utl.inout.saveText = text => { saved = text; };
+        f.call('downloadPage');
+        const {data} = readGrmlt(saved);
+        assert.equal(data.getItem('customer.name'), 'Ada');
+        assert.equal(data.getNode('__editor'), null);
+        const before = f.source.getNode(rootPath).parentBag.toTytx();
+        f.call('newPage');
+        await tick();
+        assert.equal(f.app.data.getItem(`${prefix}customer`), null);
+        const target = new SourceImport();
+        target.write(new TextEncoder().encode(saved));
+        f.call('sourceUploaded', {item:{value:new Bag({name:'saved.grmlt'})}, result:target.finish().result});
+        await tick();
+        assert.equal(f.source.getNode(rootPath).parentBag.toTytx(), before);
+        assert.equal(f.app.data.getItem(`${prefix}customer.name`), 'Ada');
+        assert.equal(f.app.data.getItem(`${prefix}customer.visits`), 3);
+        assert.equal(f.node.GET('.filename'), 'saved.grmlt');
+        assert.equal(f.node.GET('.modified'), false);
+        assert.equal(f.call('currentSource'), saved);
+    }
+});
+
+test('a .grmlt document without Data empties the page Data and saves one block', async t => {
+    const f = fixture(t);
+    f.app.data.setItem('pageData.previous', 'Old value');
+    const builder = new GramlotBuilder();
+    builder.root.div({node_label:'pageRoot', datapath:'pageData'}).p('No Data');
+    f.call('loadSource', {source:grmlt(builder), filename:'plain.grmlt'});
+    await tick();
+    assert.equal(f.app.data.getItem('pageData').getNodes().length, 0);
+    const saved = f.call('currentSource');
+    assert.ok(saved.startsWith('{"__format":"grmlt","__version":1,"__blocks":1}\n'));
+    assert.equal(readGrmlt(saved).data, null);
+    assert.match(sourceOf(saved), /No Data/);
+});
+
 test('Worker Source import enforces file type and decodes UTF-8 across chunks', () => {
     const page = new Page();
     assert.throws(() => page.import_source({name:'wrong.txt'}), /grmlt/);
@@ -694,7 +772,7 @@ test('Worker Source import enforces file type and decodes UTF-8 across chunks', 
     assert.equal(target.maxBytes, 5 * 1024 * 1024);
     const builder = new GramlotBuilder();
     builder.root.div({node_label:'pageRoot'}).p('città');
-    const wire = builder.toTytx();
+    const wire = grmlt(builder);
     const bytes = new TextEncoder().encode(wire);
     const split = bytes.indexOf(0xc3) + 1;
     target.write(bytes.slice(0, split));
@@ -702,7 +780,7 @@ test('Worker Source import enforces file type and decodes UTF-8 across chunks', 
     assert.deepEqual(target.finish(), {state:'completed',result:wire});
     assert.deepEqual(target.abort(), {state:'completed',result:wire});
     const invalidSource = page.import_source({name:'bad.grmlt'});
-    invalidSource.write(new TextEncoder().encode(new Bag({pageRoot:'not Source'}).toTytx()));
+    invalidSource.write(new TextEncoder().encode(writeGrmlt(new Bag({pageRoot:'not Source'}))));
     assert.throws(() => invalidSource.finish(), /pageRoot/);
     assert.deepEqual(invalidSource.abort(), {state:'unsaved'});
     const invalid = page.import_source({name:'bad.grmlt'});
@@ -920,10 +998,29 @@ test('appearance rail applies canonical themes without changing page Source, sel
     document.querySelector('.visual-editor-rail gramlot-button[aria-label="Appearance"]').shadowRoot.querySelector('button').click();
     await tick();
     assert.equal(f.node.GET('.appearanceOpen'),true);
-    for (const [profile,palette,mode] of [['compact','joanna','dark'],['mimi','mimi','light'],['base','default','light']]) {
-        f.node.SET('.appearanceProfile',profile); f.node.SET('.appearancePalette',palette); f.node.SET('.appearanceMode',mode);
+    assert.equal(f.node.GET('.appearanceProfile'), 'tonal');
+    assert.equal(f.node.GET('.appearanceDensity'), 0);
+    assert.equal(f.node.GET('.appearancePalette'), 'default');
+    const fields = ['Profile','Density','Palette','Mode'].map(name =>
+        f.node.value.getNodeByAttr('value', '^.appearance' + name));
+    assert.deepEqual(fields.map(field => field.getAttr('lbl')), ['Theme','Density','Palette','Mode']);
+    assert.equal(fields[1].nodeTag, 'horizontalSlider');
+    assert.deepEqual(['min','max','step','live'].map(key => fields[1].getAttr(key)), [-4,4,1,true]);
+    assert.equal(fields[2].getAttr('values'), 'default:Blue,indigo:Indigo,purple:Purple,green:Green,teal:Teal,orange:Orange,red:Red,neutral:Neutral');
+    for (const density of ['0','base',-5,5,1.5,true]) {
+        assert.throws(() => f.call('applyEditorAppearance', {profile:'base', density, palette:'default', mode:'light'}),
+            /declared theme, density/);
+    }
+    for (const [profile,density,palette,mode] of [
+        ['tonal',0,'purple','dark'], ['tonal',4,'purple','dark'], ['tonal',-4,'purple','dark'],
+        ['base',2,'teal','light'], ['elevated',-1,'default','dark'], ['outlined',1,'indigo','light'],
+        ['base',0,'default','light']
+    ]) {
+        f.node.SET('.appearanceProfile',profile); f.node.SET('.appearanceDensity',density);
+        f.node.SET('.appearancePalette',palette); f.node.SET('.appearanceMode',mode);
         await tick();
         assert.equal(document.documentElement.getAttribute('data-theme'),mode);
+        assert.equal(f.node.GET('.appearanceCss'),[appearanceStyles[profile],paletteStyles[palette],densityStyles[density]].join('\n'));
         assert.equal(document.querySelector('.visual-editor-shell > style').textContent,f.node.GET('.appearanceCss'));
         assert.equal(f.source.getNode('main.visual.layout.center.design').value.toTytx(),before);
         assert.equal(document.getElementById('visual-source-tree'),tree);
@@ -1074,20 +1171,24 @@ function catalogueTags(f) {
     const visit=bag=>{for(const entry of bag.getNodes()) {
         if(entry.value instanceof Bag) visit(entry.value); else tags.push(entry.getAttr('tag'));
     }};
-    visit(f.node.GET('.catalogue'));return tags.sort();
+    visit(f.node.GET('.catalogue.components.store'));return tags.sort();
 }
 
-test('HTML catalogue uses grammar membership and excludes components, webcomponent and empty categories', t => {
+test('HTML catalogue uses grammar membership and excludes components, webcomponent and empty categories', async t => {
     const f=fixture(t,'pageData',false,false,'html'), tags=catalogueTags(f);
     for(const tag of ['a','img','div','input','html_button','html_dialog']) assert.ok(tags.includes(tag),tag);
     for(const tag of ['button','dialog','webcomponent','grid','dataController','svg']) assert.ok(!tags.includes(tag),tag);
-    assert.equal(f.node.GET('.catalogue').getNode('components'),null);
+    assert.equal(f.node.GET('.catalogue.components.store').getNode('buttons'),null);
+    const tabs = f.window.document.querySelector('#visual-catalog gramlot-tab-container');
+    await tick();
+    assert.deepEqual([...tabs.shadowRoot.querySelectorAll('[role=tab]')].map(tab => tab.getAttribute('aria-label')), ['HTML', 'Icons']);
+    assert.equal(f.node.GET('.catalogue.selectedPage'),'html');
 });
 
 test('explicit catalogue lists remain local and reject disallowed direct and AI insertions atomically', async t => {
     const f=fixture(t,'pageData',false,true,['div','a']);await tick();
     assert.deepEqual(catalogueTags(f),['a','div']);
-    assert.ok(f.app.data.getItem('otherEditor.catalogue').getNode('components.commands.button'));
+    assert.ok(f.app.data.getItem('otherEditor.catalogue.components.store').getNode('buttons.button',false));
     const before=f.source.getNode(rootPath).parentBag.toTytx();
     f.drop('img');assert.match(f.node.GET('.error'),/outside the editor catalogue/);
     f.node.SET('.insertion',new Bag({parentPath:'pageRoot',tag:'button'}));f.call('insertWidget');
@@ -1102,7 +1203,7 @@ test('catalogue validates nested upload and clipboard branches before changing t
     const b=new GramlotBuilder(), page=b.root.div({node_label:'pageRoot'});
     page.div({node_label:'nested'}).button('Not HTML');
     const wire=b.toTytx(), before=f.source.getNode(rootPath).parentBag.toTytx();
-    assert.throws(()=>f.call('sourceUploaded',{item:{value:new Bag({name:'bad.grmlt'})},result:wire}),/button.*pageRoot.nested.button_0/);
+    assert.throws(()=>f.call('sourceUploaded',{item:{value:new Bag({name:'bad.grmlt'})},result:grmlt(b)}),/button.*pageRoot.nested.button_0/);
     assert.equal(f.node.GET('.filename'),'page.grmlt');
     f.node.GET('.clipboard').setItem('saved',wire,{name:'Mixed branch',parentTag:'div'});
     f.node.SET('.clipboardSelection','saved');f.call('pasteBranch');
@@ -1110,14 +1211,14 @@ test('catalogue validates nested upload and clipboard branches before changing t
     assert.equal(f.source.getNode(rootPath).parentBag.toTytx(),before);
     assert.equal(f.node.GET('.clipboard').getItem('saved'),wire);
     const good=new GramlotBuilder();good.root.div({node_label:'pageRoot'}).a('Home',{href:'/'});
-    f.call('sourceUploaded',{item:{value:new Bag({name:'good.grmlt'})},result:good.toTytx()});
+    f.call('sourceUploaded',{item:{value:new Bag({name:'good.grmlt'})},result:grmlt(good)});
     assert.equal(f.node.GET('.filename'),'good.grmlt');
 });
 
 test('SourceImport enforces the configured scope before completing an upload', t => {
     for(const [tag,allowed] of [['a',true],['button',false],['webcomponent',false]]) {
         const b=new GramlotBuilder();b.root.div({node_label:'pageRoot'})[tag]({...(tag==='webcomponent'?{code:'custom-element'}:{})});
-        const upload=new SourceImport({catalogue:'html'});upload.write(new TextEncoder().encode(b.toTytx()));
+        const upload=new SourceImport({catalogue:'html'});upload.write(new TextEncoder().encode(grmlt(b)));
         if(allowed) assert.equal(upload.finish().state,'completed');
         else {assert.throws(()=>upload.finish(),/outside the editor catalogue/);assert.notEqual(upload.status().state,'completed');}
     }
@@ -1140,7 +1241,7 @@ test('host load/currentSource/markSaved track only the page Source and survive r
     f.node.SET('.sourceSearch','example');f.app.data.setItem('pageData.title','Sample');
     assert.equal(f.node.GET('.modified'),false);
     const b=new GramlotBuilder();b.root.div({node_label:'pageRoot'}).a('Home',{node_label:'home',href:'/'});
-    f.call('loadSource',{source:b.toTytx(),filename:'host-template.grmlt'});
+    f.call('loadSource',{source:grmlt(b),filename:'host-template.grmlt'});
     await tick();
     assert.equal(f.node.GET('.modified'),false);
     assert.equal(f.node.GET('.filename'),'host-template.grmlt');
@@ -1149,10 +1250,10 @@ test('host load/currentSource/markSaved track only the page Source and survive r
     assert.equal(f.node.GET('.modified'),true);
     assert.equal(f.app.data.getItem('otherEditor.modified'),false);
     assert.match(f.call('currentSource'),/updated/);
-    assert.ok(!f.call('currentSource').includes('catalogueScope'));
+    assert.ok(!f.call('currentSource').includes('catalogue.components.scope'));
     f.call('markSaved');assert.equal(f.node.GET('.modified'),false);
     link.parentBag.popNode(link.label);assert.equal(f.node.GET('.modified'),true);
-    f.call('loadSource',{source:b.toTytx(),filename:'again.grmlt'});
+    f.call('loadSource',{source:grmlt(b),filename:'again.grmlt'});
     f.source.getNode(rootPath+'.home').setValue('Changed text');
     assert.equal(f.node.GET('.modified'),true);
     f.call('markSaved');f.call('newPage');assert.equal(f.node.GET('.modified'),true);
@@ -1162,7 +1263,7 @@ test('failed host loads preserve source, filename, selection and modified state'
     const f=fixture(t,'pageData',false,false,'html');await tick();
     f.drop('a');const before=f.call('currentSource'), selected=f.node.GET('.selection');
     const b=new GramlotBuilder();b.root.div({node_label:'pageRoot'}).button('Disallowed');
-    for(const source of ['bad TYTX',b.toTytx()]) {
+    for(const source of ['bad TYTX',b.toTytx(),grmlt(b)]) {
         assert.throws(()=>f.call('loadSource',{source,filename:'rejected.grmlt'}));
         assert.equal(f.call('currentSource'),before);
         assert.equal(f.node.GET('.filename'),'page.grmlt');
@@ -1193,6 +1294,14 @@ test('isolated canvas keeps live bindings and selection while CSS stays in its o
     assert.ok(frame);
     const input=f.app.src.renderer.records.get(inputNode).element;
     assert.equal(input.ownerDocument,frame.contentDocument);
+    let inspected = 0;
+    f.app.dev.openInspector = async () => { inspected++; };
+    const shortcut = new frame.contentWindow.KeyboardEvent('keydown', {
+        key:'D',ctrlKey:true,shiftKey:true,bubbles:true,cancelable:true
+    });
+    input.dispatchEvent(shortcut);
+    assert.ok(shortcut.defaultPrevented);
+    assert.equal(inspected,1);
     assert.equal(f.source.getNode(rootPath+'.name'),inputNode);
     assert.equal(input.value,'Ada');
     assert.equal(frame.contentWindow.getComputedStyle(frame.contentDocument.body).backgroundColor,'rgb(255, 0, 0)');
@@ -1205,7 +1314,7 @@ test('isolated canvas keeps live bindings and selection while CSS stays in its o
     assert.equal(link.dispatchEvent(ev),false);
     assert.equal(f.node.GET('.selection'),'pageRoot.home');
     assert.equal(f.node.GET('.modified'),false);
-    assert.equal(f.call('currentSource'),before);
+    assert.equal(sourceOf(f.call('currentSource')),sourceOf(before));
     f.call('setCanvasCss',['body { background: rgb(0, 0, 255); }']);
     assert.equal(frame.contentWindow.getComputedStyle(frame.contentDocument.body).backgroundColor,'rgb(0, 0, 255)');
     assert.equal(f.window.document.querySelectorAll('iframe.visual-editor-canvas-frame').length,1);
@@ -1220,7 +1329,7 @@ test('isolated destination survives page replacement and registers components fo
     const frame=f.window.document.querySelector('iframe.visual-editor-canvas-frame');
     const b=new GramlotBuilder(null,{collections:[inputs]});
     b.root.div({node_label:'pageRoot',datapath:'pageData'}).textbox({node_label:'name',value:'^.name'});
-    f.call('loadSource',{source:b.toTytx(),filename:'form.grmlt'});await tick();
+    f.call('loadSource',{source:grmlt(b),filename:'form.grmlt'});await tick();
     const field=f.source.getNode(rootPath+'.name'), element=f.app.src.renderer.records.get(field).element;
     assert.equal(element.ownerDocument,frame.contentDocument);
     assert.ok(element.constructor.gramlotComponent);

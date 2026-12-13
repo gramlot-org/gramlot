@@ -1,6 +1,6 @@
 /* @ts-self-types="./references.d.ts" */
 /**
- * Opaque references to mounted Source nodes and their DOM elements.
+ * Opaque references to mounted Source nodes.
  *
  * @module
  */
@@ -32,7 +32,7 @@ export class References {
                 if (id) {
                     if (references.has(id)) throw new Error('Duplicate Source reference');
                     const mounted = this.entries.get(id);
-                    if (block !== this.sourceRoot && mounted && mounted.node !== node && !excluded.has(mounted.node)) {
+                    if (block !== this.sourceRoot && mounted && mounted !== node && !excluded.has(mounted)) {
                         throw new Error('Duplicate Source reference');
                     }
                     references.set(id, node);
@@ -42,15 +42,15 @@ export class References {
         };
         walk(block);
     }
-    register(node, element) {
+    register(node) {
         const id = node.getAttr('__ref');
         if (!id) return;
         if (this.entries.has(id)) throw new Error(`Duplicate Source reference: ${id}`);
-        this.entries.set(id, {node, dom: element});
+        this.entries.set(id, node);
     }
     remove(node) {
         for (const [id, entry] of this.entries) {
-            if (entry.node === node) this.entries.delete(id);
+            if (entry === node) this.entries.delete(id);
         }
     }
     /** Resolve only directly authored descriptors; message payloads are not expressions. */
@@ -60,11 +60,9 @@ export class References {
                 ? this.resolve(value) : value]));
     }
     resolve(reference) {
-        if (!reference || !['node', 'dom'].includes(reference.kind)) {
-            throw new TypeError('Expected a node or DOM reference');
-        }
-        const entry = this.entries.get(reference.$gramlotRef);
-        if (!entry) throw new Error('Source reference is not mounted');
-        return entry[reference.kind];
+        if (!reference || reference.kind !== 'node') throw new TypeError('Expected a node reference');
+        const node = this.entries.get(reference.$gramlotRef);
+        if (!node) throw new Error('Source reference is not mounted');
+        return node;
     }
 }

@@ -151,6 +151,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-415-shared-state), [
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `action` | T or None | — | — | — |
+| `variant` | T or None | None | read | enum=['standard', 'primary', 'secondary', 'quiet'] |
 
 Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -184,6 +185,7 @@ Shared contracts: [Values and bindings](#gc-415-shared-value), [Disabled, readon
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `action` | T or None | — | — | — |
+| `variant` | T or None | None | read | enum=['standard', 'primary', 'secondary', 'quiet'] |
 
 Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -218,6 +220,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-415-shared-state), [
 | --- | --- | --- | --- | --- |
 | `action` | T or None | — | — | — |
 | `persist` | B | False | — | — |
+| `variant` | T or None | None | read | enum=['standard', 'primary', 'secondary', 'quiet'] |
 
 Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 

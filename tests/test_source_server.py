@@ -12,12 +12,13 @@ from genro_bag import Bag
 from genro_tytx import from_tytx, to_tytx
 from gramlot import GramlotBuilder, Page, endpoint, source
 from gramlot.server import NAME_SYNTAX, GramlotFileServer, GramlotServer, InvalidRequest, gramlot_server
+from rpc_answer import decode_answer
 
 PAGES = Path(__file__).parent / "fixtures/pages"
 
 async def call(server, page_id, content_type="source", name="main", params=None, owner=None):
     """The decoded response envelope of one ``call``."""
-    return from_tytx(await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": content_type,
+    return decode_answer(await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": content_type,
                                                 "name": name, "params": params or {}}), owner=owner))
 
 
@@ -27,13 +28,46 @@ class SourceTests(unittest.TestCase):
         root = builder.root
         panel = root.div("homer", class_="family", data_name="simpson")
         panel.span("bart")
-        reference = builder.reference(panel, "dom")
+        reference = builder.reference(panel)
         self.assertEqual(reference["$gramlotRef"], builder.reference(panel)["$gramlotRef"])
         restored = from_tytx(to_tytx(builder.source))
         node = restored.nodes[0]
         self.assertEqual(node.attr["__ref"], reference["$gramlotRef"])
         self.assertEqual(node.attr["class_"], "family")
         self.assertEqual(node.value.nodes[0].value, "bart")
+
+    def test_reference_has_only_the_node_kind(self):
+        builder = GramlotBuilder()
+        panel = builder.root.div("homer")
+        self.assertEqual(builder.reference(panel)["kind"], "node")
+        with self.assertRaises(TypeError):
+            builder.reference(panel, "dom")
+
+    def test_source_node_attribute_becomes_reference_at_serialization(self):
+        builder = GramlotBuilder()
+        root = builder.root
+        panel = root.div("homer")
+        created = root.button("Created", target=panel)
+        later = root.button("Later")
+        later.set_attr({"target": panel})
+        self.assertIs(created.attr["target"], panel)
+        self.assertIs(later.attr["target"], panel)
+        restored = from_tytx(builder.to_tytx())
+        descriptor = {"$gramlotRef": panel.attr["__ref"], "kind": "node"}
+        self.assertEqual(created.attr["target"], descriptor)
+        self.assertEqual(later.attr["target"], descriptor)
+        self.assertEqual(restored.nodes[0].attr["__ref"], descriptor["$gramlotRef"])
+        self.assertEqual([node.attr["target"] for node in restored.nodes[1:]], [descriptor, descriptor])
+
+    def test_source_node_attribute_becomes_reference_at_render(self):
+        builder = GramlotBuilder()
+        root = builder.root
+        panel = root.div("homer", id="panel")
+        later = root.button("Later")
+        later.set_attr({"target": panel})
+        html = builder.render()
+        self.assertEqual(later.attr["target"], {"$gramlotRef": panel.attr["__ref"], "kind": "node"})
+        self.assertNotIn("target", html)
 
     def test_typed_literals_have_the_wire_types_of_the_javascript_page(self):
         # The twin of js/tests/fixtures/page-literals/typed-literals.js (js/tests/page-literals.test.js): the same
@@ -409,12 +443,19 @@ class PageExpiryTests(unittest.IsolatedAsyncioTestCase):
         def closed(self):
             return "closed"
 
+        @endpoint
+        async def waits(self):
+            type(self).started.set()
+            await type(self).release.wait()
+            return "done"
+
     def setUp(self):
         self.now = 5000.0
         clock = mock.patch.object(gramlot_server, "time", SimpleNamespace(monotonic=lambda: self.now))
         clock.start()
         self.addCleanup(clock.stop)
         self.server = MemoryServer(self.UsedPage, page_ttl=self.TTL)
+        self.UsedPage.started, self.UsedPage.release = asyncio.Event(), asyncio.Event()
 
     async def opened(self, owner="one"):
         return (await self.server.open_page("/", owner=owner)).page_id
@@ -476,6 +517,23 @@ class PageExpiryTests(unittest.IsolatedAsyncioTestCase):
         self.now += 2
         self.assertNotIn("error", await call(self.server, first, owner="one"))
         self.assertEqual((await call(self.server, second, owner="one"))["error"]["code"], "page_expired")
+
+    async def test_a_page_with_a_call_in_progress_does_not_expire(self):
+        page_id = await self.opened()
+        running = asyncio.create_task(call(self.server, page_id, "data", "waits", owner="one"))
+        await self.UsedPage.started.wait()
+        self.now += 3 * self.TTL
+        # Opening another page removes the expired pages; the page of the running call stays.
+        await self.opened()
+        self.assertIn(page_id, self.server._pages)
+        self.UsedPage.release.set()
+        self.assertEqual((await running)["value"], "done")
+        # The expiry counts from the end of the call.
+        self.now += self.TTL - 1
+        await self.opened()
+        self.assertIn(page_id, self.server._pages)
+        self.now += 2
+        self.assertEqual((await call(self.server, page_id, owner="one"))["error"]["code"], "page_expired")
 
 
 if __name__ == "__main__":

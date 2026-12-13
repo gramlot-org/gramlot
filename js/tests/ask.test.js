@@ -117,6 +117,31 @@ test('unsupported legacy widgets fail explicitly without leaving a dialog or tem
     app.dispose();
 });
 
+test('select field lists legacy code:caption values and returns the chosen code', async () => {
+    const {app, document, window} = page(root => root.dataController({subscribe_run: true, script: "this.SET('answer', mode);",
+        _ask: {title: 'Export', fields: [{name: 'mode', lbl: 'Mode', tag: 'select', values: 'xls:Excel,csv:CSV,txt'}]}}));
+    app.publish('run', {mode: 'csv'});
+    const select = document.querySelector('dialog select');
+    assert.deepEqual([...select.options].map(option => [option.value, option.textContent]), [['xls', 'Excel'], ['csv', 'CSV'], ['txt', 'txt']]);
+    assert.equal(select.value, 'csv');
+    select.value = 'xls';
+    select.dispatchEvent(new window.Event('change', {bubbles: true}));
+    confirm(document, window);
+    await settle();
+    assert.equal(app.data.getItem('answer'), 'xls');
+    app.dispose();
+});
+
+test('select requires values and values require select', () => {
+    for (const field of [{name: 'mode', tag: 'select'}, {name: 'mode', values: 'a:A'}]) {
+        const {app} = page(root => root.dataController({nodeId: 'work', script: '', _ask: {fields: [field]}}));
+        const node = sourceTarget(app.src.builder.nodeById('work'));
+        assert.throws(() => app.src.binding.bindingFor(node).providers[0].invoke({kind: 'subscription', topic: 'run', payload: {}}),
+            /ask field values require the select widget/);
+        app.dispose();
+    }
+});
+
 test('pending ask rereads authored references and rejects a removed target without executing', async () => {
     const {app, document, window} = page(root => {
         const target = root.div({nodeId: 'target'});

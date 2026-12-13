@@ -8,6 +8,7 @@ import {fixtureCollectionResource} from './fixture_collection_resources.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mobileEnvironmentStyle} from '../js/src/mobile-environment.js';
+import {pageLoadingStyle} from '../js/src/bootstrap.js';
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:http';
 import {mkdtemp, mkdir, readFile, rm, symlink, writeFile} from 'node:fs/promises';
@@ -23,14 +24,16 @@ const playwright = await import(pathToFileURL(playwrightEntry));
 const root = fileURLToPath(new URL('../', import.meta.url));
 const RUNTIME = join(root, 'js/dist/gramlot.js');
 const viewportStyleHash = createHash('sha256').update(mobileEnvironmentStyle).digest('base64');
-const CSP = `default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'sha256-${viewportStyleHash}'`;
+const loadingStyleHash = createHash('sha256').update(pageLoadingStyle).digest('base64');
+const CSP = `default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'sha256-${viewportStyleHash}' 'sha256-${loadingStyleHash}'`;
 
 // The page also authors a Decimal literal: module.js is imported by the browser for its Logic, where the import
 // map resolves only @gramlot/gramlot/page, so the runtime must export createDecimal for the module to load.
-const jsPage = `import {Page as BasePage, createDecimal} from '@gramlot/gramlot/page';
+// GC-000 §11.129. JavaScript defaults to {page}_aux. Python defaults to {page}.
+const jsPage = (automatic = '') => `import {Page as BasePage, createDecimal} from '@gramlot/gramlot/page';
 
 export class Page extends BasePage {
-    static title = 'Logic form';
+    static title = 'Logic form';${automatic ? `\n    static js_auto_requires = '${automatic}';` : ''}
 
     main(root) {
         root.div('^out', {id: 'out'});
@@ -41,12 +44,12 @@ export class Page extends BasePage {
     }
 }
 `;
-const pyPage = `from decimal import Decimal
+const pyPage = (automatic = '') => `from decimal import Decimal
 from gramlot import Page as Base
 
 
 class Page(Base):
-    title = "Logic form"
+    title = "Logic form"${automatic ? `\n    js_auto_requires = "${automatic}"` : ''}
 
     def main(self, root):
         root.div("^out", id="out")
@@ -102,7 +105,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == server.close_url:
             server.close_page(json.loads(body)["pageId"])
             return self.reply(200, "{}", "application/json")
-        self.reply(200, asyncio.run(server.call(body)), "application/json")
+        self.reply(200, asyncio.run(server.call(body)), "application/jsonl")
 http_server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
 print(f"http://127.0.0.1:{http_server.server_port}", flush=True)
 http_server.serve_forever()
@@ -139,7 +142,7 @@ async function nodeHost(pages, runtime) {
                 server.closePage(JSON.parse(body).pageId);
                 return reply(200, '{}', 'application/json');
             }
-            return reply(200, await server.call(body), 'application/json');
+            return reply(200, await server.call(body), 'application/jsonl');
         } catch (error) {
             reply(500, String(error.stack), 'text/plain');
         }
@@ -171,15 +174,15 @@ try {
     await mkdir(join(js, 'node_modules/@gramlot'), {recursive: true});
     await symlink(join(root, 'js'), join(js, 'node_modules/@gramlot/gramlot'));
     await writeFile(join(js, 'package.json'), '{"type":"module"}\n');
-    await writeFile(join(js, 'module.js'), `${jsPage}\n${logic}`);
-    await writeFile(join(js, 'companion.js'), jsPage);
+    await writeFile(join(js, 'module.js'), `${jsPage('{page}')}\n${logic}`);
+    await writeFile(join(js, 'companion.js'), jsPage());
     await writeFile(join(js, 'companion_aux.js'), logic);
     // Python pages: module.js beside module.py exports Page (unused here) and Logic; else _aux.
     const py = join(folder, 'py');
     await mkdir(py);
-    await writeFile(join(py, 'module.py'), pyPage);
-    await writeFile(join(py, 'module.js'), `${jsPage}\n${logic}`);
-    await writeFile(join(py, 'companion.py'), pyPage);
+    await writeFile(join(py, 'module.py'), pyPage());
+    await writeFile(join(py, 'module.js'), `${jsPage()}\n${logic}`);
+    await writeFile(join(py, 'companion.py'), pyPage('{page}_aux'));
     await writeFile(join(py, 'companion_aux.js'), logic);
 
     hosts.push(['js', await nodeHost(js, await readFile(RUNTIME))], ['py', await pythonHost(py)]);
@@ -200,7 +203,7 @@ try {
                 assert.equal(await page.locator('#out').textContent(), '42', label);
                 assert.equal(await page.locator('#price').textContent(), '12.75', `${label}: Decimal literal`);
                 assert.equal(requests.filter(item => item === '/assets/gramlot.js').length, 1, `${label}: one runtime`);
-                assert.ok(requests.includes(logicUrl), `${label}: ${logicUrl} imported`);
+                assert.deepEqual(requests.filter(url => /^\/(?:module|companion)(?:_aux)?\.js$/.test(url)), [logicUrl], `${label}: only ${logicUrl} imported`);
                 assert.deepEqual(errors, [], label);
                 assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('gramlot-root')).getPropertyValue('--gramlot-toolbar-thickness').trim()), '42px', `${label}: authorized viewport stylesheet`);
                 await page.close();

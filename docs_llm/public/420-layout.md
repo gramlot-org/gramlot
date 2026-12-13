@@ -51,7 +51,10 @@ Dialog and floatingPane share controls, geometry and state. Their movement, resi
 | `beforeClose` | `{"dtype":"T","nullable":true}` | dialog, floatingPane |
 | `width, height, left, top` | `{"binding":"twoWay","dtype":"T","nullable":true}` | dialog, floatingPane |
 | `minWidth, minHeight` | `{"binding":"read","dtype":"T","nullable":true}` | dialog, floatingPane |
+| `autoSize` | `{"binding":"read","default":false,"dtype":["B","T"]}` | dialog, floatingPane |
+| `windowRatio, parentRatio` | `{"binding":"read","default":null,"dtype":["R","L"],"nullable":true}` | dialog, floatingPane |
 | `movable, resizable, collapsible, titlebar` | `{"binding":"read","default":true,"dtype":"B"}` | floatingPane |
+| `constrainTo` | `{"annotation":{"kind":"any"},"binding":"read","default":null,"nullable":true}` | floatingPane |
 | `docked` | `{"binding":"twoWay","default":false,"dtype":"B"}` | floatingPane |
 | `detachable` | `{"binding":"read","default":false,"dtype":"B"}` | floatingPane |
 
@@ -205,7 +208,15 @@ Child parameters projected by the parent:
 | `title` | `{"default":"","dtype":"T"}` |
 | `region` | `{"enum":["top","bottom","left","right","center"],"required":true,"unique":true}` |
 | `width, height` | `{}` |
+| `hidden, splitter` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `drawer` | `{"binding":"read","default":null,"dtype":["B","T"],"enum":[true,false,"close"],"nullable":true}` |
+| `minSize` | `{"binding":"read","default":0,"dtype":"N"}` |
+| `maxSize` | `{"binding":"read","default":null,"dtype":"N","nullable":true}` |
+| `drawer_label, drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `drawer_minimize` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `drawer_onclick` | `{"inline":["evt","show"]}` |
+
+Child parameter pattern: `^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$`.
 
 <a id="gc-420-150"></a>
 <a id="gc-420-framepane"></a>
@@ -246,7 +257,21 @@ Child parameters projected by the parent:
 | `title` | `{"default":"","dtype":"T"}` |
 | `region` | `{"binding":"read","enum":["top","bottom","left","right","center"],"required":true}` |
 | `width, height` | `{}` |
+| `hidden, splitter` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `drawer` | `{"binding":"read","default":null,"dtype":["B","T"],"enum":[true,false,"close"],"nullable":true}` |
+| `minSize` | `{"binding":"read","default":0,"dtype":"N"}` |
+| `maxSize` | `{"binding":"read","default":null,"dtype":"N","nullable":true}` |
+| `drawer_label, drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `drawer_minimize` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `drawer_onclick` | `{"inline":["evt","show"]}` |
+
+Child parameter pattern: `^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$`.
+
+Descendant parameters read by the element:
+
+| Parameters | Contract |
+| --- | --- |
+| `frameTarget` | `{"default":false,"dtype":"B"}` |
 
 <a id="gc-420-175"></a>
 <a id="gc-420-stackcontainer"></a>
@@ -283,6 +308,7 @@ Child parameters projected by the parent:
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
 | `title` | `{"default":"","dtype":"T"}` |
 | `onClose` | `{"inline":[]}` |
+| `hidden, disabled` | `{"binding":"read","default":false,"dtype":"B"}` |
 
 <a id="gc-420-180"></a>
 <a id="gc-420-tabcontainer"></a>
@@ -323,8 +349,12 @@ Child parameters projected by the parent:
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
 | `title` | `{"default":"","dtype":"T","required":true}` |
 | `onClose` | `{"inline":[]}` |
+| `hidden, disabled, closable` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `detachable` | `{"dtype":"B"}` |
-| `caption_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `icon, badge_color` | `{"binding":"read","default":"","dtype":"T"}` |
+| `icon_size, icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
+| `icon_color, caption_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `badge` | `{"binding":"read","dtype":["T","L","R"],"nullable":true}` |
 | `tab_align` | `{"binding":"read","default":"start","dtype":"T","enum":["start","end"]}` |
 
 <a id="gc-420-405"></a>
@@ -456,7 +486,7 @@ Collection: layout. A modal window containing a framePane; remains modal when co
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-dialog).
 
 
-**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize.
+**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize. For a dialog, windowRatio or parentRatio requests a proportional size. With autoSize the ratio caps the fitted content. A manual resize suspends fitting and ratios until the next opening.
 
 
 **Interaction and events.** The window publishes opened and closed. A close request calls the optional beforeClose Logic with reason and waits for its boolean decision. A pending decision deduplicates close requests, and an obsolete decision cannot close a later window session. Escape requests closure through the same guard.
@@ -484,7 +514,7 @@ Collection: layout. A nonmodal window containing a framePane.
 [Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-floatingpane).
 
 
-**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize.
+**Data contract.** Bind open, collapsed and maximized to retain window state in Data. Width, height, left and top accept CSS lengths and support writeback for user geometry changes. The expanded geometry is retained across collapse and maximize. Use constrainTo with a nodeId or Source reference for local geometry. The parentRatio uses the container, windowRatio the viewport. With autoSize a ratio caps the fitted content. Resizing manually suspends automatic sizing until reopening.
 
 
 **Interaction and events.** The window publishes opened and closed. A close request calls the optional beforeClose Logic with reason and waits for its boolean decision. A pending decision deduplicates close requests, and an obsolete decision cannot close a later window session. Activating a floating window raises it above its peers.

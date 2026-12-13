@@ -7,6 +7,7 @@ import {BagCollectionStore} from '../src/stores/bag-collection-store.js';
 import {BagCollectionView} from '../src/stores/bag-collection-view.js';
 import {ChartRenderer,chartContext} from '../src/components/chart-renderer.js';
 import {CHART_THEME,chartTheme} from '../src/components/chart-theme.js';
+import {chartPalette} from '../src/components/chart-domains.js';
 import {EChartsAdapter} from '../src/components/chart-engines/echarts.js';
 import {PlotlyAdapter} from '../src/components/chart-engines/plotly.js';
 import {VegaAdapter} from '../src/components/chart-engines/vega.js';
@@ -15,7 +16,7 @@ import {optionsAddress} from './helpers/chart-options.js';
 
 await EChartsAdapter.load('bar',new JSDOM('').window.document);
 
-const DARK={background:'#1b293b',text:'#edf2fa',axis:'#b8c4d4',grid:'#435064'};
+const DARK={background:'#1b293b',text:'#edf2fa',axis:'#b8c4d4',grid:'#435064',fontFamily:'Roboto, sans-serif'};
 const seriesOptions=new Bag({amount:new Bag({axis:'left',color:'#5470c6'})});
 
 function rowsView() {
@@ -52,7 +53,7 @@ test('chartContext: the legend shows unless the structure sets legend false; the
 
 test('chartTheme reads the theme tokens and keeps CHART_THEME for a token that the page does not define',()=>{
     const {document}=new JSDOM('<div id="chart" style="--gramlot-surface:#1b293b;--gramlot-ink:#edf2fa;--gramlot-border:#435064"></div>').window;
-    assert.deepEqual(chartTheme(document.getElementById('chart')),{background:'#1b293b',text:'#edf2fa',axis:CHART_THEME.axis,grid:'#435064'});
+    assert.deepEqual(chartTheme(document.getElementById('chart')),{background:'#1b293b',text:'#edf2fa',axis:CHART_THEME.axis,grid:'#435064',fontFamily:'Roboto, sans-serif'});
     assert.deepEqual(chartTheme(document.body),CHART_THEME);
 });
 
@@ -95,7 +96,7 @@ test('Vega: legend false removes the legends; background, text, axes and grid fo
             const spec=adapter[`render_${type}`](context);
             assert.deepEqual(spec.legends,[],type);
             assert.equal(spec.background,DARK.background);
-            assert.deepEqual(spec.config.axis,{labelColor:DARK.text,titleColor:DARK.text,domainColor:DARK.axis,tickColor:DARK.axis,gridColor:DARK.grid});
+            assert.deepEqual(spec.config.axis,{labelFont:DARK.fontFamily,titleFont:DARK.fontFamily,labelColor:DARK.text,titleColor:DARK.text,domainColor:DARK.axis,tickColor:DARK.axis,gridColor:DARK.grid});
         }
     } finally {view.disconnect();}
 });
@@ -118,5 +119,30 @@ test('ECharts: legend false removes the legend and the theme colours draw the ba
         // The legend writes the series name once more than the axis name.
         const count=svg=>svg.match(/>amount</g)?.length ?? 0;
         assert.equal(count(hidden),count(shown)-1);
+    } finally {view.disconnect();}
+});
+
+test('static pie and donut share category colors across engines and leave explicit measure colors alone',()=>{
+    const view=rowsView();
+    try {
+        assert.equal(new Set(chartPalette).size,9);
+        for(const chartType of ['pie','donut']) {
+            const context=chartContext(view,new Bag({chartType,captionField:'name',valueFields:'amount'}),seriesOptions);
+            for(const theme of [CHART_THEME,DARK]) {
+                context.theme=theme;
+                const series=new EChartsAdapter(null).validate(context).series[0];
+                assert.deepEqual(series.data.map(item=>item.itemStyle.color),chartPalette.slice(0,3));
+                assert.equal(series.labelLine.lineStyle.opacity,1);
+                const plotly=new PlotlyAdapter(null).validate(context).data[0];
+                assert.deepEqual(plotly.marker.colors,chartPalette.slice(0,3));
+                assert.equal(plotly.insidetextfont.color,'#ffffff');
+                if(chartType==='pie') {
+                    const vega=new VegaAdapter(null).validate(context);
+                    assert.deepEqual(vega.scales[0].range,chartPalette);
+                    assert.equal(vega.marks[1].encode.update.fill.value,'#ffffff');
+                }
+            }
+        }
+        assert.equal(seriesOptions.getItem('amount.color'),'#5470c6');
     } finally {view.disconnect();}
 });

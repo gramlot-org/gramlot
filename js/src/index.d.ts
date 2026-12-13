@@ -11,7 +11,8 @@ export {SourceHandler} from './handlers/source-handler.js';
 export {RpcHandler} from './handlers/rpc-handler.js';
 export {DomHandler} from './handlers/dom-handler.js';
 export {UtilitiesHandler} from './handlers/utilities-handler.js';
-export type {GramlotOptions, GramlotState, Publication, SubscriptionHandle, FormatOptions} from './gramlot.js';
+export {DevHandler} from './handlers/dev-handler.js';
+export type {SiteIcons, GramlotOptions, GramlotState, Publication, SubscriptionHandle, FormatOptions} from './gramlot.js';
 export {PageBootstrap} from './bootstrap.js';
 export type {PageBootstrapOptions, PageResources} from './bootstrap.js';
 export {Exposed, Page, codeMirrorWithOptions} from './server/page.js';
@@ -23,6 +24,8 @@ export {GramlotSvgRenderer} from './renderer/gramlot-svg-renderer.js';
 export {Bag, BagNode} from '@genrojs/bag';
 export {default as createDOMPurify} from 'dompurify';
 export {loadMarkdown} from './markdown-loader.js';
+export function renderMarkdownHtml(text: string, document: Document): Promise<string>;
+export declare function withFrameQuery(attrs: Record<string, unknown> & {src: string}): Record<string, unknown> & {src: string};
 export {createDecimal, toTytx, fromTytx, fromTytxIter} from '@genrojs/tytx';
 export {References} from './references.js';
 export type {SourceReference} from './references.js';
@@ -35,9 +38,16 @@ export {InOut} from './inout.js';
 export type {BeaconNavigator, DomDocument, DomElement, DomEvent, DomFragment, DomNode, DomWindow} from './dom.d.ts';
 
 export {IndexPage} from "./server/index-page.js";
+export {MultiFramePage} from "./server/multi-frame-page.js";
+export {watchTheme} from './theme.js';
+/** The weights of a hosted icon: the drawing under the theme root and the three weight variants of styling.iconWeight. */
+export declare const HOSTED_ICON_WEIGHTS: readonly ['regular', 'thin', 'light', 'bold'];
+/** Give the hosted icons of a document assets supplied by the host, by name and weight. */
+export declare function setHostedIconAssets(document: Document,
+    assets: Record<string, Partial<Record<'regular' | 'thin' | 'light' | 'bold', string>>>): void;
 export {IndexLogic, mountIndexPage} from "./index-page-runtime.js";
 
-export {parseDateExpression} from '@genrojs/toolbox';
+export {getUuid, parseDateExpression} from '@genrojs/toolbox';
 export {objectExtract} from './object-extract.js';
 export type {DateExpressionOptions, DateExpressionResult, DateExpressionErrorCode} from '@genrojs/toolbox';
 

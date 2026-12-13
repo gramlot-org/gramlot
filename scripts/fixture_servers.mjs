@@ -20,6 +20,7 @@ import {GramlotFileServer, InvalidRequest, PageNotFound, ServerCapacity, runtime
 const root = fileURLToPath(new URL('../', import.meta.url));
 const OWNER_COOKIE = 'gramlot_owner';
 const JSON_MEDIA_TYPE = 'application/json';
+const ANSWER_MEDIA_TYPE = 'application/jsonl';
 const MEDIA_TYPES = {'.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8'};
 
 const ownerOf = request => (request.headers.cookie ?? '').split(';').map(part => part.trim())
@@ -40,7 +41,9 @@ async function nodeHost(pages, {prefix = '', csp = null, pageTtl} = {}) {
         const owner = ownerOf(request);
         try {
             const text = server.decodeBody(Buffer.concat(chunks));
-            if (path === server.rpcUrl) return reply(200, await server.call(text, {owner}), JSON_MEDIA_TYPE);
+            if (path === server.rpcUrl) {
+                return reply(200, await server.call(text, {owner}), ANSWER_MEDIA_TYPE, {'X-TYTX-Transport': 'jsonl'});
+            }
             server.close(text, {owner});
         } catch (error) {
             if (error instanceof InvalidRequest) return reply(400, error.message);

@@ -13,10 +13,16 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from genro_tytx import from_tytx, to_tytx
+from genro_bag import Bag, BagSerializationError
+from genro_toolbox import get_uuid
+from genro_tytx import to_tytx
+
+from ..documents import read_answer
 
 OWNER_COOKIE = "gramlot_owner"
+RESOLVER_TOKEN = re.compile(r"::RSLV:([A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+)")
 BOM = b"\xef\xbb\xbf"
+ANSWER_MEDIA_TYPE = "application/jsonl"
 BOOTSTRAP = re.compile(r'<script type="module" nonce="([^"]+)">import \{PageBootstrap\} from ("[^"]*");'
                        r'await new PageBootstrap\((\{.*?\})\)\.run\(\);</script>')
 
@@ -29,6 +35,36 @@ class _NoRedirect(HTTPRedirectHandler):
 def _expect(rule, condition, message):
     if not condition:
         raise AssertionError(f"{rule}: {message}")
+
+
+def _value_labels(text):
+    """The labels and values of the first-level rows of the one Bag block of an RPC answer, read as JSON:
+    a reader without the key of the page cannot decode its signed resolvers."""
+    try:
+        lines = text.splitlines()
+        if json.loads(lines[0])["__envelope"]["__blocks"] != 1:
+            return {}
+        rows = [json.loads(line) for line in lines[2:-1]]
+        return {row[1]: row[3] for row in rows if row[0] == []}
+    except (ValueError, KeyError, TypeError, IndexError):
+        return {}
+
+
+def _decoded_answer(text):
+    """The envelope of the RPC answer ``text`` (GC-230 §020); ``value`` is the Bag of its block when it has
+    one. None when ``text`` is not an RPC answer."""
+    try:
+        envelope, blocks = read_answer(text)
+    except (ValueError, BagSerializationError):
+        return None
+    if blocks:
+        [envelope["value"]] = blocks
+    return envelope
+
+
+def _changed(token):
+    """The token with its first character changed."""
+    return ("B" if token[0] == "A" else "A") + token[1:]
 
 
 def check_protocol(base_url, page_path, *, page_ttl=None):
@@ -73,6 +109,9 @@ def check_protocol(base_url, page_path, *, page_ttl=None):
     _expect("GC-230-115", isinstance(config.get("rpcUrl"), str) and isinstance(config.get("closeUrl"), str)
             and isinstance(config.get("capabilities"), list),
             f"bootstrap config {config!r} lacks rpcUrl, closeUrl or a capabilities array")
+    _expect("GC-230-010", isinstance(config.get("pageId"), str)
+            and re.fullmatch(r"Z[0-9A-Za-z]{21}", config["pageId"]) is not None,
+            "bootstrap pageId must be a 22-character Toolbox identifier")
     syntax = config.get("nameSyntax")
     _expect("GC-230-010", isinstance(syntax, dict) and syntax.get("kind") == "regex"
             and isinstance(syntax.get("pattern"), str) and type(syntax.get("flags")) is int,
@@ -127,12 +166,13 @@ def check_protocol(base_url, page_path, *, page_ttl=None):
                 "params": {} if params is None else params, **fields}
 
     def call(sent, **options):
-        """POST the envelope ``sent`` to rpc; return the status, headers and decoded response."""
+        """POST the envelope ``sent`` to rpc; return the status, headers, body and decoded answer."""
         status, headers, body = request("POST", rpc, to_tytx(sent).encode(), **options)
         try:
-            return status, headers, body, from_tytx(body.decode())
+            text = body.decode()
         except ValueError:
             return status, headers, body, None
+        return status, headers, body, _decoded_answer(text)
 
     def outcome(rule, sent, code, label, **options):
         status, _, body, received = call(sent, **options)
@@ -160,7 +200,7 @@ def check_protocol(base_url, page_path, *, page_ttl=None):
                                        content_type=content_type)
         _expect("GC-230-120", status == 200 and isinstance(received, dict) and received.get("value") == "media-type",
                 f"rpc as {content_type} answers {status} {body[:200]!r}, not the endpoint value")
-        status, _, body = request("POST", config["closeUrl"], json.dumps({"pageId": "0" * 32}).encode(),
+        status, _, body = request("POST", config["closeUrl"], json.dumps({"pageId": get_uuid()}).encode(),
                                   content_type=content_type)
         try:
             closed = json.loads(body)
@@ -171,12 +211,12 @@ def check_protocol(base_url, page_path, *, page_ttl=None):
     # A leading byte order mark is removed by the decoding of the body (GC-230 §120).
     status, _, body = request("POST", rpc, BOM + to_tytx(envelope("data", "check_endpoint", {"value": "bom"})).encode())
     try:
-        received = from_tytx(body.decode())
+        received = _decoded_answer(body.decode())
     except ValueError:
         received = None
     _expect("GC-230-120", status == 200 and isinstance(received, dict) and received.get("value") == "bom",
             f"rpc with a leading byte order mark answers {status} {body[:200]!r}, not the endpoint value")
-    status, _, body = request("POST", config["closeUrl"], BOM + json.dumps({"pageId": "0" * 32}).encode())
+    status, _, body = request("POST", config["closeUrl"], BOM + json.dumps({"pageId": get_uuid()}).encode())
     try:
         closed = json.loads(body)
     except ValueError:
@@ -194,16 +234,13 @@ def check_protocol(base_url, page_path, *, page_ttl=None):
         _expect("GC-230-120", status == 400, f"rpc {label} answers {status}, not 400")
 
     sent = envelope("source", "main")
-    status, headers, body, _ = call(sent)
-    try:
-        received = json.loads(body)
-    except ValueError:
-        received = None
-    _expect("GC-230-020", status == 200 and headers.get_content_type() == "application/json"
+    status, headers, body, received = call(sent)
+    _expect("GC-230-020", status == 200 and headers.get_content_type() == ANSWER_MEDIA_TYPE
+            and headers.get("X-TYTX-Transport") == "jsonl"
             and isinstance(received, dict) and received.get("id") == sent["id"]
-            and received.get("contentType") == "source" and isinstance(received.get("value"), str),
-            f"main answers {status} {headers['Content-Type']} {body[:200]!r}, not 200 application/json with an "
-            "envelope echoing id and contentType and carrying the fragment document as a string")
+            and received.get("contentType") == "source" and isinstance(received.get("value"), Bag),
+            f"main answers {status} {headers['Content-Type']} {body[:200]!r}, not 200 {ANSWER_MEDIA_TYPE} with an "
+            "envelope line echoing id and contentType and the Source as one Bag block")
     # The page belongs to the browser that opened it: a request without its cookies, or with another owner,
     # reaches it only as page_expired, and its close message leaves the page open.
     outcome("GC-230-135", envelope("source", "main"), "page_expired", "main without the cookies of the page",
@@ -218,7 +255,7 @@ def check_protocol(base_url, page_path, *, page_ttl=None):
             f"after a close without the cookies of the page, check_endpoint answers {status} {body[:200]!r}: "
             "the close of another owner closed the page")
 
-    outcome("GC-230-025", envelope("source", "main") | {"pageId": "0" * 32}, "page_expired", "main of an unknown page")
+    outcome("GC-230-025", envelope("source", "main") | {"pageId": get_uuid()}, "page_expired", "main of an unknown page")
     outcome("GC-230-025", envelope("source", "gramlot_conformance_missing"), "not_found", "an unknown fragment")
     outcome("GC-230-025", envelope("data", "gramlot_conformance_missing"), "not_found", "an unknown endpoint")
     outcome("GC-230-025", envelope("data", "main"), "not_found", "data main")
@@ -229,12 +266,9 @@ def check_protocol(base_url, page_path, *, page_ttl=None):
     outcome("GC-230-025", envelope("source", "constructor.prototype.check_fragment"), "not_found",
             "source constructor.prototype.check_fragment")
 
-    status, _, body, _ = call(envelope("source", "check_fragment", {"text": "gramlot-conformance"}))
-    try:
-        value = json.loads(body).get("value")
-    except (ValueError, AttributeError):
-        value = None
-    _expect("GC-230-015", status == 200 and isinstance(value, str) and "gramlot-conformance" in value,
+    status, _, body, received = call(envelope("source", "check_fragment", {"text": "gramlot-conformance"}))
+    value = received.get("value") if isinstance(received, dict) else None
+    _expect("GC-230-015", status == 200 and isinstance(value, Bag) and "gramlot-conformance" in body.decode(),
             f"check_fragment answers {status} {body[:200]!r}, not a fragment document with its params")
     # The date crosses the wire typed (::D) and comes back as the same typed value.
     for sent_value in (3, "x", datetime.date(2020, 1, 1)):
@@ -254,20 +288,30 @@ def check_protocol(base_url, page_path, *, page_ttl=None):
     else:
         outcome("GC-230-030", envelope("data", "check_endpoint_auth"), "not_authenticated", "check_endpoint_auth")
 
-    status, _, body, _ = call(envelope("source", "check_fragment_auth"))
-    try:
-        value = json.loads(body).get("value")
-    except (ValueError, AttributeError):
-        value = None
-    _expect("GC-230-030", status == 200 and isinstance(value, str) and "check-public" in value,
+    status, _, body, received = call(envelope("source", "check_fragment_auth"))
+    value = received.get("value") if isinstance(received, dict) else None
+    _expect("GC-230-030", status == 200 and isinstance(value, Bag) and "check-public" in body.decode(),
             f"check_fragment_auth answers {status} {body[:200]!r}, not a fragment document")
     if "auth" not in config["capabilities"]:
-        _expect("GC-230-030", "check-refused" not in value,
-                f"check_fragment_auth answers {value[:200]!r}, which contains the element of the refused auth rule")
+        _expect("GC-230-030", "check-refused" not in body.decode(),
+                f"check_fragment_auth answers {body[:200]!r}, which contains the element of the refused auth rule")
 
     error = outcome("GC-230-025", envelope("data", "check_endpoint_raise"), "application_error", "check_endpoint_raise")
     _expect("GC-230-025", isinstance(error.get("name"), str) and error["name"] and error.get("message") == "check",
             f"check_endpoint_raise answers the error {error!r}, not the exception name and the message 'check'")
+
+    # A server resolver in an answer travels signed for the page and runs with the resolver request.
+    status, _, body, _ = call(envelope("data", "check_resolver"))
+    tokens = RESOLVER_TOKEN.findall(body.decode())
+    _expect("GC-230-015", status == 200 and len(tokens) == 1,
+            f"check_resolver answers {status} {body[:200]!r}, not a Bag with one signed resolver token")
+    status, _, body, _ = call(envelope("resolver", "load", {"payload": "::RSLV:" + tokens[0]}))
+    text = body.decode()
+    _expect("GC-230-015", status == 200 and _value_labels(text).get("depth") == 1
+            and len(RESOLVER_TOKEN.findall(text)) == 1,
+            f"resolver load answers {status} {body[:200]!r}, not the level of depth 1 with one signed resolver token")
+    outcome("GC-230-015", envelope("resolver", "load", {"payload": "::RSLV:" + _changed(tokens[0])}),
+            "not_authorized", "resolver load of a changed token")
 
     close = config["closeUrl"]
     status, headers, body = request("POST", close, json.dumps({"pageId": page_id}).encode())

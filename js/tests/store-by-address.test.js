@@ -1,3 +1,4 @@
+import icons from '../themes/gramlot-index/icons.json' with {type:'json'};
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM, VirtualConsole} from 'jsdom';
@@ -6,6 +7,7 @@ import grid from '../src/components/grid.js';
 import inputs from '../src/components/inputs.js';
 import layoutComponents from '../src/components/layout.js';
 import charts from '../src/components/charts.js';
+import {chartPalette} from '../src/components/chart-domains.js';
 import {ChartRenderer} from '../src/components/chart-renderer.js';
 import {layoutWindow} from './helpers/layout-window.js';
 
@@ -76,6 +78,7 @@ function chartFixture(t, attrs, before = () => {}) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
     layoutWindow(window);
     window.ResizeObserver = class {observe() {} disconnect() {}};
+    window.matchMedia = () => new window.EventTarget();
     t.mock.method(ChartRenderer.prototype, 'prepare', async () => {});
     t.mock.method(ChartRenderer.prototype, 'resize', () => {});
     const update = t.mock.method(ChartRenderer.prototype, 'update', () => {});
@@ -102,7 +105,7 @@ function errorNotice(f) {
     const notice = f.notice();
     assert.equal(notice.hidden, false);
     assert.equal(notice.dataset.kind, 'error');
-    assert.equal(notice.querySelector('.chart-notice-icon').textContent, '!');
+    assert.ok(notice.querySelector('.chart-notice-icon').style.maskImage.includes(icons.warning));
     assert.equal(notice.querySelector('button').textContent, 'More info');
     return notice.querySelector('.chart-notice-text').textContent;
 }
@@ -203,6 +206,7 @@ test('chartPane configDefaults: a literal parentless Bag stays a parameter and f
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
     layoutWindow(window);
     window.ResizeObserver = class {observe() {} disconnect() {}};
+    window.matchMedia = () => new window.EventTarget();
     t.mock.method(ChartRenderer.prototype, 'prepare', async () => {});
     t.mock.method(ChartRenderer.prototype, 'resize', () => {});
     t.mock.method(ChartRenderer.prototype, 'update', () => {});
@@ -223,6 +227,7 @@ test('chart fields and timeline leave an address without rows to the chart notic
     const {window} = new JSDOM('<main id="gramlot-root"></main>', {virtualConsole});
     layoutWindow(window);
     window.ResizeObserver = class {observe() {} disconnect() {}};
+    window.matchMedia = () => new window.EventTarget();
     t.mock.method(ChartRenderer.prototype, 'prepare', async () => {});
     t.mock.method(ChartRenderer.prototype, 'resize', () => {});
     t.mock.method(ChartRenderer.prototype, 'update', () => {});
@@ -242,5 +247,12 @@ test('chart fields and timeline leave an address without rows to the chart notic
     assert.match(notice().textContent, /collection store requires a Bag at sales/);
     app.data.setItem('sales', salesRows('A', 'B')); await settle();
     assert.equal(app.data.getItem('config.captionField'), 'code', 'chart fields read the rows once the address holds them');
+    assert.equal(app.data.getItem('config.seriesOptions.amount.color'), chartPalette[0]);
+    app.data.setItem('config.seriesOptions.amount.color', '#5470c6');
+    const more = salesRows('A', 'B');
+    more.getNodes().forEach(row => row.setAttr({units:2}));
+    app.data.setItem('sales', more); await settle();
+    assert.equal(app.data.getItem('config.seriesOptions.amount.color'), '#5470c6');
+    assert.equal(app.data.getItem('config.seriesOptions.units.color'), chartPalette[1]);
     assert.deepEqual(errors, []); assert.deepEqual(uncaught, []);
 });

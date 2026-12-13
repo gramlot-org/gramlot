@@ -106,7 +106,6 @@ try {
                             border.contentPane({region:'right',drawer:true,drawer_label:'^caption'});
                             const pane = builder.root.div('ready', {id: `${id}-pane`});
                             const node = builder.reference(pane);
-                            const dom = builder.reference(pane, 'dom');
                             builder.root.input({id: `${id}-input`, value: '^text'});
                             builder.root.input({id: `${id}-radio`, type: 'radio', group: 'choice', value: '^chosen'});
                             builder.root.button('Confirm', {id: `${id}-ask`, action: "this.SET('confirmed', true);", ask: 'Continue?'});
@@ -123,9 +122,8 @@ try {
                             const drawer = document.getElementById(`${id}-border`).shadowRoot.querySelector('.separator[data-side=right] .drawer');
                             if (drawer.querySelector('b')?.textContent !== 'Code' || drawer.querySelector('[onerror]') || window.drawerAttack) throw new Error('Drawer HTML was not sanitized');
                             if (app.state !== 'started') throw new Error('Source did not start');
-                            if (node.$gramlotRef !== dom.$gramlotRef) throw new Error('Reference is not stable');
-                            if (app.dom.reference(dom) !== document.getElementById(`${id}-pane`)) throw new Error('DOM reference failed');
-                            if (app.dom.reference(node) !== app.dom.getBaseSourceNode(app.dom.reference(dom))) throw new Error('Source reference failed');
+                            if (app.dom.getDomNode(app.dom.reference(node)) !== document.getElementById(`${id}-pane`)) throw new Error('DOM reference failed');
+                            if (app.dom.reference(node) !== app.dom.getBaseSourceNode(document.getElementById(`${id}-pane`))) throw new Error('Source reference failed');
                             references.push(node.$gramlotRef);
                             document.getElementById(`${id}-ask`).click();
                             const dialog = document.querySelector('dialog');

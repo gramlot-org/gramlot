@@ -1,3 +1,6 @@
+from pathlib import Path
+
+from genro_tytx import from_tytx
 from gramlot import IndexPage, Page as GramlotPage
 
 
@@ -16,6 +19,10 @@ class Page(GramlotPage):
     title = "Icon catalogue"
 
     def main(self, root):
+        # The page reads its start values from the file beside it.
+        start = from_tytx(Path(__file__).with_name("catalogue_data.tytx").read_text())
+        for node in start.nodes:
+            root.dataSetter(node.label, node.value)
         frame = root.framePane(datapath="catalogue", height="100dvh")
         graphite = "gramlot-toolbar-graphite"
 

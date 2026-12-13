@@ -7,7 +7,7 @@ Document ID: **GC-097**.
 Data and its connection to the Source: pointers, initial values, formulas, controllers, named logic,
 bound controls, buttons, lifecycle. Page structure: [Writing pages](095-writing-pages.md); server
 calls: [Calling the server](098-server-calls.md), [Remote content and lazy Data](099-remote-content.md).
-Gallery families Binding and Controllers of [gramlot-examples](https://gramlot-examples.readthedocs.io/en/latest/).
+Gallery folders Data and bindings and Logic, actions and events: [gallery](https://gallery-py.gramlot.dev/).
 
 <a id="gc-095-040"></a>
 
@@ -55,7 +55,7 @@ Attributes ending in `_path` hold a bare path; a written `^`/`=` is removed with
 | Situation | Use |
 | --- | --- |
 | Local interface preference, such as a preview color or selected tab | `default` for `value`, or `default_<attribute>` on its bound declaration. Defaults fill missing/null Data only. |
-| Sample dataset accompanying `foo.py` or `foo.js` | `foo_data.tytx`: a serialized Data Bag loaded by the host before rendering. |
+| Sample dataset in a file beside the page | The page reads the file in `main` and writes each node with `dataSetter`. The framework does not load the file. See [start data of a page](095-writing-pages.md#gc-095-155). |
 | Data computed by the server | An endpoint, `dataRpc`, or `dataRemote`, depending on when it is needed. |
 | A Source fragment explicitly installs a Data value | `dataSetter`; its declaration is consumed after writing. |
 
@@ -158,18 +158,16 @@ attributes plus `_node`, `_triggerpars`, `_reason` and, for buttons, `_evt` and
 `button_*`; control attributes (`destination_path`, `result_path`, `func`, `formula`, `script`,
 `_if`, `_else`, `_init`, `_onStart`, `_onBuilt`, `_delay`, `_timing`,
 `_userChanges`) are excluded. `this` = group, `this.page` = page instance. Page logic
-= the page module's `Logic` export: `orders.js` (JS page), `orders.js` beside `orders.py`
-(Python page; its `Page` unused); `orders_aux.js` also accepted; both = error. The
-browser imports the page module, so its imports must resolve there: a `Page` with
-server-only imports keeps `orders_aux.js`. A page module without `Logic`, also beside
-a Python page, gives no methods: write `Logic` only when needed; a misspelt export
+= the `Logic` export of the automatic JS file of the page: `orders.js` beside `orders.py`
+(Python page), `orders_aux.js` beside `orders.js` (JS page); the page class names it in
+`js_auto_requires`. A file without `Logic` gives no methods: write `Logic` only when needed; a misspelt export
 (`logic`) shows when a `func` looks for its method. The same
 resource at several levels fills one group from generic to specific; specific wins.
 Errors: explicit `Logic` constructor; method named `page` or like a child group;
 missing name (never an inline fallback). State lives on group or page. Works
 without `'unsafe-eval'`. Lookup/layout: [GC-090 030](090-classes-and-hosts.md#gc-090-030). With
-`GramlotFileServer` (current adapters, gallery) only the page logic exists, as the root group (`func='add'`); a dotted
-name (`business.discount`) needs a `js_requires` group (a `GramlotServer` with a resource system, genro-kajenn).
+`GramlotFileServer` (current adapters, gallery) the page logic is the root group (`func='add'`); a dotted
+name (`business.discount`) needs a `js_requires` group: the file `business.js` beside the class that declares the name.
 The same method name registered twice in a group: the last registration wins; the
 page logic registers after `js_requires`. Gallery lesson: *Named logic*.
 
@@ -406,7 +404,7 @@ Intentional differences: `dataSetter` replaces `data`, no alias; R1 applies
 attributes on null (legacy skipped the whole write); all branch `dataSetter` before
 DOM (legacy: node and direct children); no `?attr` in `destination_path`/`result_path`;
 R3: `stopPropagation` without `preventDefault` plus `type="button"` (legacy: both calls, no type; section 075);
-`css_requires`/`js_requires` need a `GramlotServer` with a resource system (genro-kajenn, part of Genro, the GenroPy successor built on Kajenn, Gramlot and Asqueel), `GramlotFileServer` and current adapters error on any name, last registration of a method name wins; `name:media`
+`css_requires`/`js_requires` name files beside the class that declares them (no resource levels: they come with genro-kajenn, part of Genro, the GenroPy successor built on Kajenn, Gramlot and Asqueel), a name with no file is an error, last registration of a method name wins; `name:media`
 error; `data(...)` is no declaration (`root.data` raises, on other nodes `data` is the Data Bag property), `html_data(...)` is the HTML5 element; controller/`action`/`fire` combinations are errors (legacy chained them and
 also ran the nested controller); no datapath aliases; methods instead of `domNode`/`sourceNode` properties; Source `script` is the HTML5
 element, without `dojo.eval`; macros only via the deprecated preprocessor.
@@ -576,3 +574,43 @@ responses page-local. `ChatPageStore.conversation_messages(chat_id)` selects the
 authoritative message Bag and `conversation_authors()` supplies the user and
 responder labels. Serialize processing in the shared store's lock. Reset semantics
 and application authorization remain the application's responsibility.
+
+
+<a id="gc-095-175"></a>
+## 175 · Data of another page: `dataSubscriber`, `publish_paths` and `copy_paths`
+
+A page receives the changes of a Data path of another page of its family (parent page,
+child pages) through the frame connection of GC-095 §115; no server, no WebSocket.
+`dataBinder` (§160) binds a branch to a store and is a different element.
+
+`dataSubscriber(destination_path, ext_path, ...)` writes value and attributes of
+`ext_path` of the other page in `destination_path`, one way. One attribute names the
+page, otherwise error: `parent=True` (frame parent or opener), `iframe="detail"` (the HTML
+id of the iframe; JavaScript can give its Source node), `iframe="*"` (each child page),
+`pageId` (one child page). Python: `pane.dataSubscriber(".labels", "shared.labels", parent=True)`;
+JavaScript: `pane.dataSubscriber({destination_path: '.labels', ext_path: 'shared.labels', parent: true})`.
+`ext_path`: literal absolute path; relative, `?name` and `#` are errors.
+`destination_path`: can be relative to the node `datapath`; `?name` is an error.
+The current value arrives when the pages connect, and for an element made later; a
+path with no value sends nothing until its first value. A change below `ext_path`
+goes to the same relative path below `destination_path`; a deletion removes the node.
+
+Iframe attributes, set by the parent page: `publish_paths` (the parent page sends; the
+page in the iframe writes nothing, its subscribers of `ext_data_change` receive the
+records) and `copy_paths` (the parent page sends; the page in the iframe writes each
+change at the same path, with no declaration). Each value is one string of literal
+absolute paths separated by commas; a list is an error. Gramlot reads them when the page
+in the iframe connects; they are not HTML attributes. A browser window that a component
+opens for the page of an iframe receives the paths of that iframe.
+`pane.iframe(src="/detail/", id="detail", publish_paths="shared.a, shared.b", copy_paths="app.settings")`.
+
+Each change is one publication of topic `ext_data_change` with the record
+`{path, evt, value, attr, index}`: `path` is the path in the page that sends; `evt` is
+`ins`, `upd_value`, `upd_value_attr`, `upd_attrs` or `del`.
+`gramlot.subscribe('ext_data_change', (record, metadata) => ...)`: `metadata.pageId` is
+the page that sent; the record is in the Data before the subscribers run.
+One change gives one record for each page, with the outermost received path or the path
+of the change below it. A record of a path above an `ext_path` or a copy path has the
+whole branch: the page writes the part at its path, and removes its local value when the
+branch has none there. A change received from a page does not go back to that page.
+`dataSubscriber` and `copy_paths` need pages of the same origin. Values travel as TYTX text.

@@ -1,4 +1,5 @@
 /** Application-owned attachment operations, composed with the shared upload queue. */
+import {buttonStyle} from './button-styles.js';
 import {Bag} from '@genrojs/bag';
 import {toTytx} from '@genrojs/tytx';
 import {defineComponent} from './registry.js';
@@ -6,6 +7,14 @@ import {Container} from './container.js';
 import {readUploadContext} from './upload-engine.js';
 
 export const AttachmentManager = defineComponent({
+    examples:[{
+        title: "Inspect an attachment panel before selecting a record",
+        build(pane) {
+            pane.dataSetter({destination_path:'.queue',value:new Bag()});
+            pane.attachmentManager({storepath:'.queue',contextPath:'.record',operation:'receive',ready:false,
+                listMethod:'list_attachments',readMethod:'read_attachment',removeMethod:'remove_attachment'});
+        }
+    }],
     name:'attachmentManager', tag:'gramlot-attachment-manager', base:Container, sourceContext:true,
     parameters:{operation:{dtype:'T'},storepath:{dtype:'T'},contextPath:{dtype:'T'},
         ready:{dtype:'B',default:false,binding:'read'},listMethod:{dtype:'T'},readMethod:{dtype:'T'},removeMethod:{dtype:'T'},
@@ -27,7 +36,7 @@ export const AttachmentManager = defineComponent({
         constructor() {
             super(); this.control.replaceChildren(); const doc=this.ownerDocument;
             const style=doc.createElement('style');
-            style.textContent=':host{display:block} .attachments{display:grid;gap:.75em} .attachment-list{padding-inline-start:1.2em} .preview img{max-width:100%;max-height:240px} button{font:inherit}';
+            style.textContent=':host{display:block} .attachments{display:grid;gap:.75em} .attachment-list{padding-inline-start:1.2em} .preview img{max-width:100%;max-height:240px} .preview pre{font-family:var(--gramlot-sys-typescale-code-font,monospace)} .preview a{color:var(--gramlot-action,LinkText)}' + buttonStyle('.attachments button');
             const box=doc.createElement('div'); box.className='attachments';
             this.uploader=doc.createElement('gramlot-uploader');
             const heading=doc.createElement('strong'); heading.textContent='Attachments';

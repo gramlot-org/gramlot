@@ -10,6 +10,7 @@ import layout from '../src/components/layout.js';
 import {undo, undoDepth} from '@codemirror/commands';
 import {EditorState, StateField, StateEffect} from '@codemirror/state';
 import {foldable, syntaxTree} from '@codemirror/language';
+import {dragTabOut} from './helpers/drag-tab-out.js';
 
 const {window} = new JSDOM('<body></body>', {pretendToBeVisual:true});
 for (const name of ['window','document','MutationObserver','Window','HTMLElement','Node','getComputedStyle']) globalThis[name] = window[name];
@@ -54,10 +55,27 @@ test('live binding writes once; external updates preserve the engine and undo hi
     host.remove(); assert.equal(host.editor,null);
 });
 
+test('the default mono face follows the theme while an authored font remains local', async () => {
+    const {app,host} = fixture((root,app) => {
+        app.data.setItem('font','monospace');
+        base(root,{fontFamily:'^font'});
+    });
+    try {
+        await host.ready;
+        const view = host.editor.view;
+        assert.equal(host.control.style.fontFamily, 'var(--gramlot-sys-typescale-code-font, monospace)');
+        app.data.setItem('font','Courier');
+        assert.equal(host.control.style.fontFamily, 'Courier');
+        assert.equal(host.editor.view,view);
+    } finally {app.dispose();}
+});
+
 test('configuration and theme do not replace view, selection or undo history',async () => {
     const {app,host}=fixture((root,app)=>{app.data.setItem('wrap',true); app.data.setItem('language','python');base(root,{lineWrapping:'^wrap',language:'^language'});});
     await host.ready; const view=host.editor.view;
     view.dispatch({changes:{from:0,insert:'x'},selection:{anchor:1}});
+    host.style.setProperty('--gramlot-editor-keyword','#b2c5ff');
+    host.style.setProperty('--md-sys-color-secondary-container','#404659');
     app.data.setItem('wrap',false); app.data.setItem('language','markdown');
     assert.equal(host.editor.view,view); assert.equal(view.state.selection.main.head,1); assert.equal(undoDepth(view.state),1);
     assert.equal(view.contentDOM.classList.contains('cm-lineWrapping'),false); undo(view); assert.match(app.data.getItem('document.content'),/^def/);
@@ -150,8 +168,7 @@ test('detachable tab retains Source, editor, selection, Undo and live bindings t
         const tabs = document.getElementById('tabs'), pane = document.getElementById('code-pane');
         const originalParent = pane.parentNode, editorParent = host.parentNode, view = host.editor.view;
         const source = app.src.renderer.elements.get(pane).node;
-        const detach = () => tabs.shadowRoot.querySelector('[role=tab][aria-label="Code"]').dispatchEvent(
-            new window.KeyboardEvent('keydown', {key:'Enter', shiftKey:true}));
+        const detach = () => dragTabOut(window, tabs.shadowRoot.querySelector('[role=tab][aria-label="Code"]'));
         view.dispatch({changes:{from:0,insert:'# edit\n'},selection:{anchor:7}});
         for (let cycle=0; cycle<3; cycle++) {
             detach(); await settle();

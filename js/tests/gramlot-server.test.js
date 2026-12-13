@@ -1,23 +1,30 @@
+import {collectionStyles} from './helpers/collection-styles.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sourceTarget} from '@genrojs/builders';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {mkdtemp, writeFile, symlink, rm} from 'node:fs/promises';
+import {mkdtemp, mkdir, writeFile, symlink, rm} from 'node:fs/promises';
+import {inflateSync} from 'node:zlib';
+import {readFileSync} from 'node:fs';
+import {Bag} from '@genrojs/bag';
 import {join, resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {GramlotServer, Exposed, Page, GramlotBuilder, PageExpired, ServerCapacity, PageNotFound, SourceNotFound, EndpointNotFound,
     InvalidRequest, NotAuthenticated, NotAuthorized, NAME_SYNTAX, NameSyntax} from '../src/server/index.js';
-import {GramlotFileServer} from '../src/server/gramlot-file-server.js';
+import {GramlotFileServer, pageModuleName} from '../src/server/gramlot-file-server.js';
 import {InvalidResourceName} from '../src/server/resources.js';
+import {pageLoadingStyle} from '../src/page-loading.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {SourceBag, sourceBagFromTytx} from '@genrojs/builders';
+import {decodeAnswer} from './helpers/rpc-answer.js';
+import {readAnswer} from '../src/documents.js';
 
 const pages = fileURLToPath(new URL('./fixtures/pages/', import.meta.url));
 
 /** The decoded response envelope of one call. */
 const call = async (server, pageId, contentType, name, params = {}, options = {}) =>
-    fromTytx(await server.call(toTytx({id: 'r1', pageId, contentType, name, params}), options));
+    decodeAnswer(await server.call(toTytx({id: 'r1', pageId, contentType, name, params}), options));
 const main = (server, pageId, options) => call(server, pageId, 'source', 'main', {}, options);
 const code = async response => (await response).error?.code;
 
@@ -33,10 +40,12 @@ test('file server: bootstrap and async main, identity, fresh page state and clea
     assert.notEqual(opened.nonce, opened.pageId);
     assert.ok(!opened.html.includes('<link'));
     assert.equal(await code(main(server, opened.pageId, {owner: 'bob'})), 'page_expired');
-    // The value of a source response is the fragment text of 0.2.12, carried as a string in the envelope.
-    const text = JSON.parse(await server.call(toTytx({id: 'r1', pageId: opened.pageId, contentType: 'source',
-        name: 'main', params: {}}), {owner: 'alice'})).value;
-    const bag = sourceBagFromTytx(text, new GramlotBuilder());
+    // The source answer is the envelope line and one GramlotBuilderBag block, the Source (GC-230 §020).
+    const answer = await server.call(toTytx({id: 'r1', pageId: opened.pageId, contentType: 'source',
+        name: 'main', params: {}}), {owner: 'alice'});
+    assert.deepEqual(JSON.parse(answer.split('\n')[0]), {__envelope: {id: 'r1', contentType: 'source', __blocks: 1}});
+    assert.deepEqual(JSON.parse(answer.split('\n')[1]), {__cls: 'GramlotBuilderBag'});
+    const bag = decodeAnswer(answer).value.bindBuilder(new GramlotBuilder());
     assert.ok(bag instanceof SourceBag);
     assert.equal(bag.getNodes()[0].attr._text, 'homer');
     assert.equal(bag.getNodes()[0].value.getNodes()[0].value, 'bart');
@@ -61,15 +70,122 @@ test('file server: bootstrap and async main, identity, fresh page state and clea
     }
 });
 
+// The Python page tests/fixtures/pages/index.py and the JavaScript page fixtures/pages/index.js are the same page.
+const PYTHON_ANSWERS = `
+import asyncio, json, sys
+from genro_tytx import to_tytx
+from gramlot.server import GramlotFileServer
+async def answers():
+    server = GramlotFileServer("tests/fixtures/pages")
+    page_id = (await server.open_page("/")).page_id
+    calls = [("source", "main", {}), ("source", "check_fragment", {"text": "lisa"})]
+    return [await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": kind, "name": name, "params": params}))
+            for kind, name, params in calls]
+print(json.dumps(asyncio.run(answers())))
+`;
+
+/** The answers of the Python server and of the JavaScript server to the same calls of the same page. */
+async function serverAnswers() {
+    const root = fileURLToPath(new URL('../../', import.meta.url));
+    const python = JSON.parse(execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c', PYTHON_ANSWERS],
+        {cwd: root, env: {...process.env, PYTHONPATH: `${root}/src`}, encoding: 'utf8'}));
+    const server = new GramlotFileServer(pages);
+    const {pageId} = await server.openPage('/');
+    const calls = [['source', 'main', {}], ['source', 'check_fragment', {text: 'lisa'}]];
+    const javascript = [];
+    for (const [contentType, name, params] of calls) {
+        javascript.push(await server.call(toTytx({id: 'r1', pageId, contentType, name, params})));
+    }
+    return {python, javascript};
+}
+
+test('the Python and JavaScript servers answer the same Source fragment with the same Bag block', async () => {
+    const {python, javascript} = await serverAnswers();
+    assert.ok(javascript[1].includes('"lisa"'));
+    assert.equal(javascript[1], python[1]);
+});
+
+test('the Python and JavaScript servers answer the same main with the same Bag block', async () => {
+    const {python, javascript} = await serverAnswers();
+    assert.equal(javascript[0], python[0]);
+});
+
+// The core servers send no Data block in a main answer (GC-101-320, amendment 11.133).
+test('a main answer of the Python and JavaScript servers carries only the Source block', async () => {
+    const {python, javascript} = await serverAnswers();
+    for (const answer of [python[0], javascript[0]]) {
+        assert.equal(JSON.parse(answer.split('\n')[0]).__envelope.__blocks, 1);
+        assert.equal(readAnswer(answer)[1].length, 1);
+    }
+});
+
+const parity = fileURLToPath(new URL('./fixtures/parity/', import.meta.url));
+
+// The Python page js/tests/fixtures/parity/server-resolver.py and the JavaScript page server-resolver.js are the same page.
+const PYTHON_RESOLVER_ANSWER = `
+import asyncio, sys
+from genro_tytx import to_tytx
+from gramlot.server import GramlotFileServer
+async def answer():
+    server = GramlotFileServer(sys.argv[1])
+    page_id = (await server.open_page("/server-resolver")).page_id
+    return await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": "data", "name": "levels", "params": {}}))
+print(asyncio.run(answer()), end="")
+`;
+
+test('the Python and JavaScript servers answer the same server resolver with the same payload', async () => {
+    const root = fileURLToPath(new URL('../../', import.meta.url));
+    const python = execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c', PYTHON_RESOLVER_ANSWER, parity],
+        {cwd: root, env: {...process.env, PYTHONPATH: `${root}/src`}, encoding: 'utf8'});
+    const server = new GramlotFileServer(parity);
+    const {pageId} = await server.openPage('/server-resolver');
+    const javascript = await server.call(toTytx({id: 'r1', pageId, contentType: 'data', name: 'levels', params: {}}));
+    // A token is payload.expiry.signature (genro-toolbox signing): the payload is compressed with zlib, and the
+    // signature depends on the secret of the page. The answers compare with each payload decompressed.
+    const payloads = text => text.replace(/::RSLV:([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+/g,
+        (match, payload) => '::RSLV:' + inflateSync(Buffer.from(payload, 'base64url')).toString('utf8'));
+    assert.match(payloads(javascript), /"resolver_module":"gramlot_page_[0-9a-f]{16}"/);
+    assert.equal(payloads(javascript), payloads(python));
+});
+
+test('the page module name is the same for the Python and JavaScript files of a page, and differs between folders', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'gramlot-page-module-'));
+    try {
+        for (const folder of ['a', 'b']) {
+            await mkdir(join(root, folder));
+            for (const name of ['index.py', 'index.js']) await writeFile(join(root, folder, name), '');
+        }
+        const name = file => pageModuleName(join(root, file));
+        assert.match(name('a/index.js'), /^gramlot_page_[0-9a-f]{16}$/);
+        assert.equal(name('a/index.js'), name('a/index.py'));
+        assert.notEqual(name('a/index.js'), name('b/index.js'));
+        const python = execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c',
+            'import sys; from gramlot.server import page_module_name; print(page_module_name(sys.argv[1]), end="")',
+            join(root, 'a/index.py')], {env: {...process.env, PYTHONPATH: fileURLToPath(new URL('../../src', import.meta.url))},
+            encoding: 'utf8'});
+        assert.equal(python, name('a/index.js'));
+    } finally {
+        await rm(root, {recursive: true, force: true});
+    }
+});
+
+test('a Bag result is the block of the fixture bag.jsonl, as in tests/test_documents.py', async () => {
+    const server = new GramlotFileServer(pages);
+    const {pageId} = await server.openPage('/');
+    const bag = new Bag();
+    bag.setItem('a', 1);
+    const answer = await server.call(toTytx({id: '3', pageId, contentType: 'data', name: 'check_endpoint', params: {value: bag}}));
+    assert.equal(answer, readFileSync(new URL('./fixtures/jsonl/bag.jsonl', import.meta.url), 'utf8'));
+});
+
 test('JS Source is readable by Python using the same Bag wire contract', () => {
     const builder = new GramlotBuilder();
     const source = builder.root;
     const panel = source.div('homer', {class_: 'family', data_name: 'simpson'});
     panel.span('bart');
-    const ref = builder.reference(panel, 'dom');
-    assert.equal(builder.reference(panel).$gramlotRef, ref.$gramlotRef);
+    const ref = builder.reference(panel);
+    assert.deepEqual(builder.reference(panel), {$gramlotRef: ref.$gramlotRef, kind: 'node'});
     assert.throws(() => builder.reference(source), /requires an element/);
-    assert.throws(() => builder.reference(panel, 'other'), /node\/dom/);
     const result = execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c',
         'import sys,json; import gramlot; from genro_builders.builder import SourceBag; from genro_tytx import from_tytx; b=from_tytx(sys.stdin.read()); assert isinstance(b,SourceBag); ' +
         'n=b.nodes[0]; print(json.dumps([n.attr, n.value.nodes[0].value]))'],
@@ -81,6 +197,55 @@ test('JS Source is readable by Python using the same Bag wire contract', () => {
     assert.equal(child, 'bart');
     assert.equal(source.div('x', {color: 'red'}).attr.color, 'red');
     assert.throws(() => source.br().span('x'), /child|void|allowed/i);
+});
+
+test('a Source node given as an attribute value becomes a reference at serialization (#241)', () => {
+    const builder = new GramlotBuilder();
+    const panel = sourceTarget(builder.root.div('homer'));
+    const created = sourceTarget(builder.root.button('Created', {target: panel}));
+    const later = sourceTarget(builder.root.button('Later'));
+    later.setAttr({target: panel});
+    assert.equal(created.getAttr('target'), panel);
+    assert.equal(later.getAttr('target'), panel);
+    const restored = fromTytx(builder.toTytx());
+    const descriptor = {$gramlotRef: panel.getAttr('__ref'), kind: 'node'};
+    assert.deepEqual(created.getAttr('target'), descriptor);
+    assert.deepEqual(later.getAttr('target'), descriptor);
+    assert.equal(restored.getNodes()[0].getAttr('__ref'), descriptor.$gramlotRef);
+    assert.deepEqual(restored.getNodes().slice(1).map(node => node.getAttr('target')), [descriptor, descriptor]);
+});
+
+test('a Source node given as an attribute value becomes a reference at static render (#241)', () => {
+    const builder = new GramlotBuilder();
+    const panel = sourceTarget(builder.root.div('homer', {id: 'panel'}));
+    const later = sourceTarget(builder.root.button('Later'));
+    later.setAttr({target: panel});
+    const html = builder.renderer_html.render(later);
+    assert.deepEqual(later.getAttr('target'), {$gramlotRef: panel.getAttr('__ref'), kind: 'node'});
+    assert.equal(html.includes('target'), false);
+});
+
+test('#126: the starting HTML holds the page with the theme mode and background', async () => {
+    // The same text as tests/test_gramlot_server.py, byte for byte.
+    class ThemePage extends Page { main() {} }
+    class MemoryServer extends GramlotServer {
+        async resolvePage() { return ThemePage; }
+        async resolveResources() { return {css: [], js: []}; }
+    }
+    const {html} = await new MemoryServer().openPage('/');
+    assert.ok(html.includes('<html data-gramlot-library-source="cdn" data-gramlot-theme-root="/themes/" ' +
+        'data-gramlot-loading="hidden"><head><meta charset="utf-8"/>' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1"/>' +
+        `<style>${pageLoadingStyle}</style>` +
+        '<style>:root[data-gramlot-loading]{color-scheme:light dark;background:#f8f9ff;}' +
+        '@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#0e141c;}}</style>' +
+        '<title>'), html.slice(0, 400));
+    for (const theme of [false, 'gramlot-index']) {
+        ThemePage.css_theme = theme;
+        const {html} = await new MemoryServer().openPage('/');
+        assert.ok(html.includes(`<style>${pageLoadingStyle}</style><title>`));
+        assert.ok(!html.includes('color-scheme'));
+    }
 });
 
 test('page isolation, expiration, capacity and bootstrap escaping', async () => {
@@ -99,7 +264,8 @@ test('page isolation, expiration, capacity and bootstrap escaping', async () => 
     assert.ok(html.includes('&lt;/title&gt;'));
     // The CSS URLs are JSON inside the module script (S07, D9): no attribute to break out of.
     assert.ok(!html.includes('<link'));
-    assert.ok(html.includes('"css":["/themes/gramlot-base/theme.css","/x\\" onload=\\"bad"]'));
+    const css = ['/themes/gramlot-base/theme.css', ...collectionStyles(), '/x" onload="bad'];
+    assert.ok(html.includes('"css":' + JSON.stringify(css)));
     await assert.rejects(server.openPage('/'), ServerCapacity);
     server.pages.get(pageId).expires = 0;
     assert.equal(await code(main(server, pageId)), 'page_expired');
@@ -166,6 +332,31 @@ test('call: endpoints return typed values through the envelope', async () => {
     assert.equal(await code(call(server, pageId, 'data', 'check_endpoint', {value: 3}, {owner: 'two'})), 'page_expired');
     server.closePage(pageId, {owner: 'one'});
     assert.equal(await code(call(server, pageId, 'data', 'check_endpoint', {value: 3}, {owner: 'one'})), 'page_expired');
+});
+
+test('call: a server resolver in an answer is signed for its page and runs with the resolver request', async () => {
+    const server = new GramlotFileServer(pages);
+    const {pageId} = await server.openPage('/');
+    const {pageId: otherId} = await server.openPage('/');
+    // The browser keeps a signed token as a ServerSideResolver and sends back its exact payload.
+    let payload = (await call(server, pageId, 'data', 'check_resolver')).value.getNode('level').resolver.payload;
+    assert.match(payload, /^::RSLV:[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+$/);
+    for (const depth of [1, 2]) {
+        const level = (await call(server, pageId, 'resolver', 'load', {payload})).value;
+        assert.equal(level.getItem('depth', true), depth);
+        payload = level.getNode('next').resolver.payload;
+        assert.match(payload, /^::RSLV:[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+$/);
+    }
+    const loaded = await call(server, pageId, 'resolver', 'load', {payload, kwargs: {depth: 5}});
+    assert.equal(loaded.value.getItem('depth', true), 5);
+    const body = payload.slice('::RSLV:'.length);
+    const unsigned = '::RSLV:{"resolver_module": "gramlot.conformance", "resolver_class": "CheckResolver", "args": [], "kwargs": {"depth": 9}}';
+    const changed = '::RSLV:' + (body[0] === 'A' ? 'B' : 'A') + body.slice(1);
+    for (const refused of [changed, unsigned, 'x', undefined]) {
+        assert.equal(await code(call(server, pageId, 'resolver', 'load', {payload: refused})), 'not_authorized');
+    }
+    assert.equal(await code(call(server, otherId, 'resolver', 'load', {payload})), 'not_authorized');
+    assert.equal(await code(call(server, pageId, 'resolver', 'other', {payload})), 'not_found');
 });
 
 test('call: auth is closed by default and evaluateAuth decides', async () => {
@@ -331,6 +522,29 @@ test('main cannot be declared; a name is a Source method or an endpoint, not bot
         {name: 'TypeError', message: 'both is declared both as Source method and endpoint'});
 });
 
+test('a marked method cannot use the name of a member of a base class', () => {
+    class Colliding extends EmptyPage {
+        manifest() {}
+        get storage() { return null; }
+        application() {}
+        toString() { return ''; }
+        title() {}
+    }
+    assert.throws(() => Colliding.registerEndpoint('manifest'),
+        {name: 'TypeError', message: 'registerEndpoint manifest uses the name of an attribute of Page'});
+    assert.throws(() => Colliding.registerSource('application'),
+        {name: 'TypeError', message: 'registerSource application uses the name of an attribute of Page'});
+    assert.throws(() => Colliding.registerEndpoint('toString'),
+        {name: 'TypeError', message: 'registerEndpoint toString uses the name of an attribute of Object'});
+    assert.throws(() => Colliding.registerEndpoint('storage'), {name: 'TypeError', message: /requires an own method/});
+    // A static attribute is not a member of the instance: no collision.
+    Colliding.registerEndpoint('title');
+    class Base extends EmptyPage { rows() { return 1; } }
+    Base.registerEndpoint('rows');
+    class Derived extends Base { rows() { return 2; } }
+    Derived.registerEndpoint('rows');
+});
+
 // Phase 18 (Fable M3): the namespace URIs and the name-segment rule are defined in one place in js/src.
 test('Fable M3: HTML_NS/SVG_NS and SEGMENT are each defined once in js/src', async () => {
     const {readdir, readFile} = await import('node:fs/promises');
@@ -355,6 +569,127 @@ const memoryServer = (PageClass, options) => new (class extends GramlotServer {
     async resolvePage() { return PageClass; }
     async resolveResources() { return {css: [], js: []}; }
 })(options);
+
+test('the root Builder holds the current Page at every level', async () => {
+    const builds = [];
+    class Owner extends Page {
+        main(root) {
+            const nested = root.div().div();
+            const circle = root.svg().circle();
+            builds.push([this, root.rootBuilder.page, nested.rootBuilder.page, circle.rootBuilder.page, circle.builder]);
+        }
+        fragment(root) { this.main(root); }
+    }
+    Owner.registerSource('fragment');
+    const server = memoryServer(Owner);
+    const {pageId} = await server.openPage('/');
+    for (const name of ['main', 'fragment']) {
+        const response = await call(server, pageId, 'source', name);
+        assert.equal(response.error, undefined);
+        const [page, rootPage, nestedPage, svgPage, dialect] = builds.at(-1);
+        assert.equal(rootPage, page);
+        assert.equal(nestedPage, page);
+        assert.equal(svgPage, page);
+        assert.ok(!(dialect instanceof GramlotBuilder));
+    }
+    assert.notEqual(builds[0][0], builds[1][0]);
+    assert.equal(new GramlotBuilder().page, null);
+});
+
+test('Page menu slots expand before transport in main and remote fragments', async () => {
+    class Base extends Page {
+        slot_actions(bar) { bar.menuline({caption: 'Actions'}).menu({slots: 'item', item_value: 'nested'}); }
+    }
+    class Owner extends Base {
+        main(root) {
+            this.label = 'main';
+            root.menu({presentation: 'bar', slots: 'actions, 10, *, |, item', item_value: '01', item_suffix: '!'}).menuline('last');
+        }
+        fragment(root) {
+            this.label = 'remote';
+            root.div().menu({slots: 'item', item_value: '02'});
+        }
+        slot_item(bar, {value, suffix = ''}) { bar.menuline(`${this.label}:${value}${suffix}`); }
+    }
+    Owner.registerSource('fragment');
+    const server = memoryServer(Owner);
+    const {pageId} = await server.openPage('/');
+    const menu = (await main(server, pageId)).value.getNodes()[0];
+    assert.deepEqual(['slots', 'item_value', 'item_suffix'].filter(name => Object.hasOwn(menu.attr, name)), []);
+    const [actions, gap, flex, divider, item, last] = menu.value.getNodes();
+    assert.equal(actions.value.getNodes()[0].value.getNodes()[0].attr.command, 'main:nested');
+    assert.deepEqual([gap.nodeTag, gap.attr.size], ['spacer', 10]);
+    assert.deepEqual([flex.nodeTag, flex.attr.flex], ['spacer', 1]);
+    assert.deepEqual([divider.nodeTag, divider.value], ['menuline', '-']);
+    assert.deepEqual([item.attr.command, last.attr.command], ['main:01!', 'last']);
+    const div = (await call(server, pageId, 'source', 'fragment')).value.getNodes()[0];
+    assert.equal(div.value.getNodes()[0].value.getNodes()[0].attr.command, 'remote:02');
+});
+
+test('menu slots without a Page and invalid declarations', () => {
+    const root = new GramlotBuilder().root;
+    assert.equal(root.menu({slots: '0,*,|'}).value.getNodes().length, 3);
+    assert.throws(() => root.menu({slots: 'unknown'}), /requires a Page/);
+    const builder = new GramlotBuilder(null, {page: new Page()});
+    assert.throws(() => builder.root.menu({slots: 'unknown'}), /slot_unknown/);
+    assert.throws(() => root.menu({slots: 'bad.name'}), /Invalid menu slot/);
+    assert.throws(() => builder.root.menu({slots: 'item@01'}), /Invalid menu slot: 'item@01'/);
+    assert.throws(() => builder.root.menu({slots: 'save_all'}), /Invalid menu slot: 'save_all'/);
+    assert.throws(() => root.menu({slots: ['*']}), /must be a string/);
+});
+
+test('menu slot parameters come from prefixed menu attributes', () => {
+    const calls = [];
+    class Owner extends Page {
+        slot_save(bar, parameters) { calls.push(['save', parameters]); }
+        slot_details(bar, parameters) { calls.push(['details', parameters]); }
+    }
+    const builder = new GramlotBuilder(null, {page: new Owner()});
+    const menu = builder.root.menu({presentation: 'bar', slots: 'save,10,|,*,details',
+        save_mode: 'draft', save_count: 2, other_mode: 'kept'});
+    assert.deepEqual(calls, [['save', {mode: 'draft', count: 2}], ['details', {}]]);
+    assert.deepEqual(['presentation', 'slots', 'save_mode', 'save_count', 'other_mode'].map(name => menu.attr[name]),
+        ['bar', undefined, undefined, undefined, 'kept']);
+});
+
+test('pageAuthTags is the default for main, endpoints and fragments on each direct call', async () => {
+    const executed = [];
+    class Warehouse extends Exposed {
+        stock() { executed.push('stock'); return 12; }
+        reasons(root) { executed.push('reasons'); root.p('Inventory count'); }
+    }
+    Warehouse.registerEndpoint('stock');
+    Warehouse.registerSource('reasons', {auth: 'RETTIFICA'});
+    class MyPage extends Page {
+        warehouse = new Warehouse();
+        pageAuthTags() { return 'WAREHOUSE'; }
+        main(root) { executed.push('main'); root.p('Warehouse'); }
+        inventory(root) { executed.push('inventory'); root.p('Stock'); }
+        adjustments() { executed.push('adjustments'); return ['count']; }
+    }
+    MyPage.registerSource('inventory');
+    MyPage.registerEndpoint('adjustments', {auth: 'RETTIFICA'});
+    const server = memoryServer(MyPage);
+    server.evaluateAuth = (rule, {identity}) => {
+        if (rule === null || rule === identity) return null;
+        return identity === null ? 'not_authenticated' : 'not_authorized';
+    };
+    const {pageId} = await server.openPage('/');
+    for (const [kind, name, rule] of [
+        ['data', 'warehouse.stock', 'WAREHOUSE'], ['source', 'warehouse.reasons', 'RETTIFICA'],
+        ['data', 'adjustments', 'RETTIFICA'], ['source', 'inventory', 'WAREHOUSE'],
+        ['source', 'main', 'WAREHOUSE'],
+    ]) {
+        const other = rule === 'RETTIFICA' ? 'WAREHOUSE' : 'RETTIFICA';
+        executed.length = 0;
+        for (const [identity, expected] of [[null, 'not_authenticated'], [other, 'not_authorized']]) {
+            assert.equal(await code(call(server, pageId, kind, name, {}, {identity})), expected, name);
+        }
+        assert.deepEqual(executed, []);
+        assert.ok('value' in await call(server, pageId, kind, name, {}, {identity: rule}));
+        assert.deepEqual(executed, [name.split('.').at(-1)]);
+    }
+});
 
 test('closeAll empties the registry', async () => {
     const server = memoryServer(EmptyPage);
@@ -474,7 +809,7 @@ test('registerPage registers a page without writing its HTML', async () => {
     const server = memoryServer(TitledPage);
     const registered = await server.registerPage('/', {owner: 'one'});
     assert.deepEqual(Object.keys(registered).sort(), ['nameSyntax', 'pageId', 'resources', 'title']);
-    assert.match(registered.pageId, /^[0-9a-f]{32}$/);
+    assert.match(registered.pageId, /^Z[0-9A-Za-z]{21}$/);
     assert.equal(registered.title, 'Titled');
     assert.deepEqual(registered.resources.collections.map(item=>item.name), server.collections.map(item=>item.name));
     assert.ok(registered.resources.collections.some(item=>item.name === 'audio'));
@@ -554,7 +889,7 @@ test('pagesDir is the absolute pages folder', () => {
 });
 
 // Constitution 11.85: a method name is a method of the page or a path of public attributes from the page.
-test('a dotted name reaches a method of an Exposed object read from the page; its marker gives the only auth', async () => {
+test('a dotted name reaches a method of an Exposed object read from the page; its explicit marker rule applies', async () => {
     const reads = [];
     class Orders extends Exposed {
         constructor(prefix) { super(); this.prefix = prefix; this.archive = new Archive(); }
@@ -629,14 +964,19 @@ test('Page extends Exposed; the markers belong to Exposed and refuse main', () =
 function pageExpiryServer(t) {
     const clock = {now: 5000};
     t.mock.method(performance, 'now', () => clock.now);
+    const gate = {};
+    gate.started = new Promise(resolve => { gate.start = resolve; });
+    gate.released = new Promise(resolve => { gate.release = resolve; });
     class UsedPage extends EmptyPage {
         fails() { throw new Error('fails'); }
         closed() { return 'closed'; }
+        async waits() { gate.start(); await gate.released; return 'done'; }
     }
     UsedPage.registerEndpoint('fails');
     UsedPage.registerEndpoint('closed', {auth: 'admin'});
+    UsedPage.registerEndpoint('waits');
     const TTL = 100;
-    return {clock, TTL, server: memoryServer(UsedPage, {pageTtl: TTL}),
+    return {clock, TTL, gate, server: memoryServer(UsedPage, {pageTtl: TTL}),
         open: async (server, owner = 'one') => (await server.openPage('/', {owner})).pageId};
 }
 const expired = response => response.error?.code === 'page_expired';
@@ -709,6 +1049,25 @@ test('page expiry: a call renews only the page it names', async t => {
     clock.now += 2000;
     assert.equal((await main(server, first, {owner: 'one'})).error, undefined);
     assert.ok(expired(await main(server, second, {owner: 'one'})));
+});
+
+test('page expiry: a page with a call in progress does not expire', async t => {
+    const {clock, TTL, gate, server, open} = pageExpiryServer(t);
+    const pageId = await open(server);
+    const running = call(server, pageId, 'data', 'waits', {}, {owner: 'one'});
+    await gate.started;
+    clock.now += 3 * TTL * 1000;
+    // Opening another page removes the expired pages; the page of the running call stays.
+    await open(server);
+    assert.ok(server.pages.has(pageId));
+    gate.release();
+    assert.equal((await running).value, 'done');
+    // The expiry counts from the end of the call.
+    clock.now += (TTL - 1) * 1000;
+    await open(server);
+    assert.ok(server.pages.has(pageId));
+    clock.now += 2000;
+    assert.ok(expired(await main(server, pageId, {owner: 'one'})));
 });
 
 

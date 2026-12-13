@@ -66,6 +66,19 @@ test('preview binds external Data replacements while keeping scripts sandboxed',
     assert.equal(host.frame.srcdoc,'<p>Second</p>');assert.equal(host.frame.getAttribute('sandbox'),'');
     app.dispose();
 });
+test('preview of an unset path is blank', async()=>{
+    const {Gramlot,GramlotBuilder}=await import('../src/index.js');
+    const {default:editors}=await import('../src/components/editors.js');
+    window.document.body.innerHTML='<main id="gramlot-root"></main>';
+    const app=new Gramlot({document:window.document,transport:false,collections:[editors]});
+    const builder=new GramlotBuilder(null,{collections:[editors]});
+    builder.root.htmlPreview({id:'preview',value:'^unset'});
+    app.src.startSource(builder.toTytx());
+    const host=window.document.getElementById('preview');
+    assert.equal(host.frame.srcdoc,'');
+    assert.equal(host.renderDocument(null),'');assert.equal(host.renderDocument(undefined),'');
+    app.dispose();
+});
 test('IDE history belongs to the active HTML view, with Preview commands disabled',async()=>{
     const {IdeLogic}=await import('../src/ide-runtime.js');
     const {Bag}=await import('@genrojs/bag');

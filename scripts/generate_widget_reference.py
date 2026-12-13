@@ -7,14 +7,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 # Core collections outside the standard set: a page declares them in Page.gramlots (GC-340 §050).
 DECLARED = tuple(json.loads((ROOT / 'src/gramlot/collections/declared.json').read_text()))
-COLLECTIONS = ('inputs', 'buttons', 'layout', 'tree', 'editors', 'typst', 'uploads', 'grid', 'chat', 'grouplets', 'charts', 'audio', 'drawing')
-from widget_reference_content import COLLECTION_GUIDES
+COLLECTIONS = ('inputs', 'buttons', 'layout', 'tree', 'editors', 'typst', 'uploads', 'grid', 'chat', 'grouplets', 'charts', 'audio', 'drawing', 'catalog', 'systools')
+from widget_reference_content import COLLECTION_GUIDES, GRID_HIERARCHY_GUIDE
 from widget_manual_content import COLLECTION_EXPLANATIONS
 from widget_coverage import COVERAGE, behavior_sections, coverage_documents
 
 COLLECTION_IDS = {
     'inputs': 410, 'buttons': 415, 'layout': 420, 'tree': 425, 'editors': 430,
-    'typst': 435, 'uploads': 440, 'grid': 445, 'chat': 450, 'grouplets': 455, 'charts': 480, 'audio': 490, 'drawing': 495,
+    'typst': 435, 'uploads': 440, 'grid': 445, 'chat': 450, 'grouplets': 455, 'charts': 480, 'audio': 490, 'drawing': 495, 'catalog': 500, 'systools': 505,
 }
 
 # Human explanations complement the executable parameter contract.
@@ -39,6 +39,10 @@ DESCRIPTIONS = {
  'checkbox': 'Boolean value, displayed as a checkbox or a switch.',
  'radioButton': 'One Boolean radio option; the Source-scoped group keeps its members mutually exclusive.',
  'radioButtonText': 'A group of local radio choices storing one option code.',
+ 'cssVariableEditor': 'Inspect and edit all theme variables or a selected list.',
+ 'bagNodeEditor': 'Edit the selected Data node value and its typed attributes.',
+ 'bagEditor': 'Browse a Data Bag and edit its selected node below the Tree.',
+ 'multiValueEditor': 'Edit the attributes of a Data node or the scalar entries of a flat Bag.',
  'colorpicker': 'Browser color input, with a bound color value.',
  'horizontalSlider': 'A bounded numeric range displayed horizontally.',
  'knob': 'Edit a bounded number by rotating a dial through a 270-degree arc.',
@@ -74,6 +78,7 @@ DESCRIPTIONS = {
  'tabContainer': 'Selected panels with shaped or underlined tabs on any side.',
  'tree': 'Hierarchical Bag presentation with selection, disclosure and declared drag behavior.',
  'editingStatus': 'Changes and validation feedback from the nearest Source form state.',
+ 'gramlotCatalog': 'Explore components and compare the icons available on a page.',
  'rowActions': 'Shared contextual row actions for the tree presentation.',
  'attachmentManager': 'Reusable attachment queue and list backed by application operations.',
  'imageUploader': 'Editable image value with local crop or an application-owned upload destination.',
@@ -87,6 +92,8 @@ DESCRIPTIONS = {
  'typstPreview': 'Typst document preview with client SVG and PDF compilation; compiler resources are separate from ordinary forms.',
 }
 DETAILS = {
+ 'systools': ('096-themes-and-css.md', 'Theme variables and previews'),
+ 'catalog': ('095-writing-pages.md#gc-095-170', 'Choosing a component or a resource'),
  'audio': ('490-audio.md#gc-490-start', 'Microphone samples and lifecycle'),
  'drawing': ('495-drawing.md#gc-495-start', 'Annotation Bags and drawing tools'),
  'charts': ('480-charts.md#gc-480-start', 'Shared charts, engines and temporal snapshots'),
@@ -118,7 +125,7 @@ def type_name(spec):
     value = spec.get('dtype')
     if value is None:
         a = spec['annotation']
-        value = a.get('name', json.dumps(a, sort_keys=True))
+        value = 'Any' if a.get('kind') == 'any' else a.get('name', json.dumps(a, sort_keys=True))
     if isinstance(value, list): value = ' / '.join(value)
     return str(value) + (' or None' if spec.get('nullable') else '')
 
@@ -136,7 +143,8 @@ FAMILIES = {
     'Buttons, menus and toolbars': ('button', 'toggleButton', 'dropDownButton', 'menu', 'menuline', 'spacer'),
     'Forms and containers': ('editingStatus', 'formlet', 'groupBox', 'contentPane', 'borderContainer', 'framePane', 'stackContainer', 'tabContainer', 'trayPane', 'formTrayPane', 'transformPane'),
     'Dialogs and floating windows': ('dialog', 'floatingPane'),
-    'Trees': ('tree', 'rowActions'),
+    'System tools': ('multiValueEditor', 'bagNodeEditor', 'bagEditor', 'cssVariableEditor'),
+    'Trees': ('tree', 'rowActions', 'gramlotCatalog'),
     'File uploads': ('uploader', 'imageUploader', 'attachmentManager'),
     'Editors and document previews': ('codeMirror', 'htmlEditorCanvas', 'htmlPreview', 'markdownEditorCanvas', 'markdownPreview', 'typstPreview', 'terminal'),
 }
@@ -279,6 +287,10 @@ connects these controls to runnable lessons and screenshots.
     stable.update(grid='gc-345-365', searchBox='gc-345-370', chatMessages='gc-345-375',
                   grouplet='gc-345-380', groupletCard='gc-345-385')
     stable.update(knob='gc-345-645', starRating='gc-345-650')
+    stable['multiValueEditor'] = 'gc-345-660'
+    stable.update(bagNodeEditor='gc-345-665', bagEditor='gc-345-670')
+    stable['cssVariableEditor'] = 'gc-345-675'
+    stable['gramlotCatalog'] = 'gc-345-655'
     stable['gauge'] = 'gc-345-500'
     stable['formTrayPane'] = 'gc-345-415'
     stable['terminal'] = 'gc-345-270'
@@ -339,7 +351,7 @@ connects these controls to runnable lessons and screenshots.
         'Text fields': 300, 'Choices and selectors': 305, 'Numbers, dates and time': 310,
         'Buttons, menus and toolbars': 315, 'Forms and containers': 320,
         'Dialogs and floating windows': 325, 'Trees': 330, 'File uploads': 335,
-        'Editors and document previews': 425,
+        'Editors and document previews': 425, 'System tools': 680,
     }
     for family, widgets in families.items():
         heading = f'\n<a id="gc-345-{family_ids[family]:03d}"></a>\n## {family}\n'
@@ -391,12 +403,25 @@ connects these controls to runnable lessons and screenshots.
                              '| Child parameter | Contract |', '| --- | --- |']
                 for parameter, spec in meta['childParameters'].items():
                     contract.append(f'| `{parameter}` | `{cell(json.dumps(spec, sort_keys=True))}` |')
+            if meta.get('childParameterPattern'):
+                contract.append(f'\nThe parent also reads the child attributes whose names match '
+                                f'`{meta["childParameterPattern"]}`.')
+            if meta.get('descendantParameters'):
+                contract += ['\nParameters read by this element from any descendant:',
+                             '| Descendant parameter | Contract |', '| --- | --- |']
+                for parameter, spec in meta['descendantParameters'].items():
+                    contract.append(f'| `{parameter}` | `{cell(json.dumps(spec, sort_keys=True))}` |')
             out.extend(contract)
             brief.append(f'\nChild grammar: `{grammar_expression(element.get("sub_tags"))}`; '
                          f'parent grammar: `{grammar_expression(element.get("parent_tags"))}`.')
             if meta.get('childParameters'):
                 brief.append('\nChild parameters projected by the parent:')
                 brief += compact_table((parameter, spec, ()) for parameter, spec in meta['childParameters'].items())
+            if meta.get('childParameterPattern'):
+                brief.append(f'\nChild parameter pattern: `{meta["childParameterPattern"]}`.')
+            if meta.get('descendantParameters'):
+                brief.append('\nDescendant parameters read by the element:')
+                brief += compact_table((parameter, spec, ()) for parameter, spec in meta['descendantParameters'].items())
     if 'grid' in collections:
         out.extend(structural_reference(dict(docs)['grid']))
         brief.extend(structural_reference(dict(docs)['grid'], compact=True))
@@ -436,6 +461,17 @@ connects these controls to runnable lessons and screenshots.
                'Tables describe component contracts; ordinary Source/CSS attributes are shared.\n',
                *out[1 + len(docs):]]
         brief = [header, *brief[1:]]
+        if name == 'inputs':
+            moved = []
+            for key in ('multiValueEditor', 'bagNodeEditor', 'bagEditor'):
+                moved.append(f'<a id="{stable[key]}"></a><a id="gc-345-{key.lower()}"></a>\n'
+                             f'- [`{key}`](505-systools.md#gc-505-{key.lower()})')
+            note = 'These editors moved to the standard system tools collection:\n\n' + '\n'.join(moved)
+            out.append(note)
+            brief.append(note)
+        if name == 'grid':
+            out.insert(1, GRID_HIERARCHY_GUIDE)
+            brief.insert(1, GRID_HIERARCHY_GUIDE)
     return tuple(('\n'.join(view) + '\n').replace('gc-345-', f'gc-{document_id}-')
                  for view in (out, brief))
 
@@ -484,6 +520,12 @@ def structural_reference(grammar, *, compact=False):
 
 
 def generated_documents():
+    # Keep the runtime independent of the manual and of the examples repository.
+    # The browser adds descriptions supplied directly by active component grammars.
+    catalog = {'components': DESCRIPTIONS,
+               'collections': {name: {'description': guide[1], 'example': guide[2]}
+                               for name, guide in COLLECTION_GUIDES.items()}}
+    yield ROOT / 'js/src/components/catalog-notes.json', json.dumps(catalog, indent=2, ensure_ascii=False) + '\n'
     for view, text in zip(('docs', 'docs_llm'), render()):
         yield ROOT / view / 'public/345-widget-reference.md', text
     yield from coverage_documents(ROOT, COLLECTIONS, COLLECTION_IDS, COLLECTION_GUIDES)

@@ -26,14 +26,14 @@ function graphicalRange(Base) {
                   border-radius:var(--gramlot-radius-sm,4px);color:var(--gramlot-action,Highlight);
                   touch-action:none;user-select:none;cursor:pointer}
                 .option:has(.knob){border-radius:50%}
-                .option:not(.pointer-focus):has(input:focus-visible){outline:1px solid var(--gramlot-focus-ring,Highlight);outline-offset:-1px}
-                .option:has(:disabled){opacity:.45;cursor:default}
+                .option:not(.pointer-focus):has(input:focus-visible){outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
+                .option:has(:disabled){opacity:var(--md-sys-state-disabled-state-layer-opacity,.38);cursor:default}
                 .option input[type=range]{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;pointer-events:none}
                 .range-art{display:block;pointer-events:none;max-width:100%}
                 .knob{width:5rem;height:5rem;border-radius:50%}
                 .dial-track{stroke:var(--gramlot-border-control,GrayText)}
                 .dial-face{fill:var(--gramlot-field-background,Canvas);stroke:var(--gramlot-border,GrayText)}
-                .dial-value{fill:var(--gramlot-ink,CanvasText);font-family:system-ui;font-weight:600;font-variant-numeric:tabular-nums}
+                .dial-value{fill:var(--gramlot-ink,CanvasText);font-family:var(--gramlot-font-ui,inherit);font-weight:var(--md-sys-typescale-emphasized-label-medium-weight,600);font-variant-numeric:tabular-nums}
                 .rating{border-radius:var(--gramlot-radius-sm,4px);display:inline-flex;align-items:center;min-height:max(2rem,var(--gramlot-touch-target,0px))}
                 .rating svg{width:1.65rem;height:1.65rem;stroke-width:1.6;stroke-linejoin:round;stroke:var(--gramlot-border-control,GrayText);fill:none}
                 .rating svg[data-filled]{stroke:currentColor;fill:currentColor}
@@ -117,6 +117,12 @@ function valueFontSize(characters) {
 }
 
 export const Knob = defineComponent({
+    examples:[{
+        title: "Adjust the gain",
+        build(pane) {
+            pane.knob({value:'^.setting', lbl:'Gain', min:0, max:100, default:35, showValue:true});
+        }
+    }],
     name:'knob', tag:'gramlot-knob', base:NativeControl, mixins:[Labelbox, FieldState], sourceContext:true,
     parameters:{...numericRangeParameters, showValue:{dtype:'B', default:false, binding:'read'}},
     implementation:Base => class extends graphicalRange(Base) {
@@ -153,6 +159,12 @@ export const Knob = defineComponent({
 });
 
 export const StarRating = defineComponent({
+    examples:[{
+        title: "Adjust the rating",
+        build(pane) {
+            pane.starRating({value:'^.setting', lbl:'Rating', max:5, default:3});
+        }
+    }],
     name:'starRating', tag:'gramlot-star-rating', base:NativeControl, mixins:[Labelbox,FieldState], sourceContext:true,
     parameters:{
         value:{dtype:'L', default:0, binding:'twoWay'},

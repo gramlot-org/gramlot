@@ -27,7 +27,7 @@ function written(window, element, run) {
 test('a Data change of srcdoc keeps the sandbox and writes only srcdoc', () => {
     const {window, app, data, frame} = page();
     data.setItem('doc', '<script>run()</script>');
-    mount(app, root => root.iframe({id: 'frame', srcdoc: '^doc'}));
+    mount(app, root => root.iframe({lazy: false, id: 'frame', srcdoc: '^doc'}));
     assert.equal(frame().getAttribute('sandbox'), '');
     assert.equal(frame().getAttribute('srcdoc'), '<script>run()</script>');
     assert.deepEqual(written(window, frame(), () => data.setItem('doc', '<b>two</b>')), ['srcdoc']);
@@ -38,7 +38,7 @@ test('a Data change of srcdoc keeps the sandbox and writes only srcdoc', () => {
 
 test('the iframe has its sandbox while srcdoc is still null', () => {
     const {app, data, frame} = page();
-    mount(app, root => root.iframe({id: 'frame', srcdoc: '^doc'}));
+    mount(app, root => root.iframe({lazy: false, id: 'frame', srcdoc: '^doc'}));
     assert.equal(frame().getAttribute('sandbox'), '');
     assert.equal(frame().hasAttribute('srcdoc'), false);
     data.setItem('doc', '<p>late</p>');
@@ -50,7 +50,7 @@ test('the iframe has its sandbox while srcdoc is still null', () => {
 test('a Source change from a literal srcdoc to Data writes sandbox before srcdoc, and back removes it first', () => {
     const {window, app, data, frame} = page();
     data.setItem('doc', '<script>run()</script>');
-    const node = sourceTarget(mount(app, root => root.iframe({id: 'frame', srcdoc: '<p>lit</p>'})));
+    const node = sourceTarget(mount(app, root => root.iframe({lazy: false, id: 'frame', srcdoc: '<p>lit</p>'})));
     assert.equal(frame().hasAttribute('sandbox'), false);
     assert.deepEqual(written(window, frame(), () => node.setAttr({srcdoc: '^doc'})), ['sandbox', 'srcdoc']);
     assert.equal(frame().getAttribute('sandbox'), '');
@@ -63,7 +63,7 @@ test('a declared sandbox stays as declared, is written before srcdoc, and its re
     const {window, app, data, frame} = page();
     data.setItem('doc', 'one');
     data.setItem('other', 'two');
-    const node = sourceTarget(mount(app, root => root.iframe({id: 'frame', srcdoc: '^doc', sandbox: 'allow-scripts'})));
+    const node = sourceTarget(mount(app, root => root.iframe({lazy: false, id: 'frame', srcdoc: '^doc', sandbox: 'allow-scripts'})));
     assert.equal(frame().getAttribute('sandbox'), 'allow-scripts');
     assert.deepEqual(written(window, frame(), () => node.setAttr({srcdoc: '^other', sandbox: 'allow-forms'})),
         ['sandbox', 'srcdoc']);
@@ -76,7 +76,7 @@ test('a declared sandbox stays as declared, is written before srcdoc, and its re
 
 test('a literal srcdoc gets no sandbox', () => {
     const {app, frame} = page();
-    mount(app, root => root.iframe({id: 'frame', srcdoc: '<p>lit</p>'}));
+    mount(app, root => root.iframe({lazy: false, id: 'frame', srcdoc: '<p>lit</p>'}));
     assert.equal(frame().hasAttribute('sandbox'), false);
     app.dispose();
 });

@@ -5,15 +5,12 @@ files are trusted application code, never uploaded content. With ``reload``
 each opening executes the module again; without it the module runs once per
 real path.
 """
+import hashlib
 import importlib.util
 import sys
 from pathlib import Path
 from urllib.parse import quote
-from uuid import uuid4
 
-from genro_bag import Bag
-from genro_builders.builder import SourceBag
-from genro_tytx import from_tytx
 
 from .assets import gramlot_dev
 from .files import file_below
@@ -22,22 +19,37 @@ from .resources import SEGMENT, InvalidResourceName, parse_requires
 
 # The URL suffixes of the files below the pages folder that reach the browser (GC-230 §145).
 COMPANION_SUFFIXES = (".css", ".js")
+# The URL folder of the files of the requires whose class is outside the pages folder.
+REQUIRES_URL = "/gramlot/requires"
+
+
+def page_module_name(path):
+    """The module name of the page file ``path``, as the JS ``pageModuleName``: ``gramlot_page_`` and the
+    first 16 hex characters of the SHA-256 of the real absolute path without its extension (UTF-8,
+    ``/`` separators). The Python and JavaScript files of one page give the same name, so the
+    ``resolver_module`` of their resolvers is the same; two pages folders give two names."""
+    stem = Path(path).resolve().with_suffix("").as_posix()
+    return "gramlot_page_" + hashlib.sha256(stem.encode("utf-8")).hexdigest()[:16]
 
 
 class GramlotFileServer(GramlotServer):
-    """Resolve pages and their same-name companions below one pages folder.
+    """Resolve pages, their same-name companions and their requires below one pages folder.
 
     Page path ``foo``: the file page ``foo.py`` first, then the folder page
     ``foo/foo.py``; the file wins when both exist. Beside the page file:
-    ``foo.css`` (CSS), ``foo.md`` (README) and the page logic (group null):
-    ``foo.js``, whose ``Logic`` export is the logic (a ``Page`` export, the JS
-    version of the same page, stays unused), else ``foo_aux.js``; both at once
-    raise ``ValueError``. Python cannot read the exports of ``foo.js``: it is the
-    logic module beside a Python page, and without ``Logic`` it gives no logic
-    methods in the browser.
-    The ``_aux`` suffix is reserved. There are no
-    resource levels: a name in ``css_requires``/``js_requires`` raises
-    ``InvalidResourceName``.
+    ``foo.css`` (CSS), ``foo.md`` (README) and the automatic JavaScript file of the
+    page, which ``Page.js_auto_requires`` names: ``foo.js`` for ``Page``. A page class
+    with ``js_auto_requires = "{page}_aux"`` takes ``foo_aux.js`` and leaves ``foo.js``
+    to the JavaScript version of the same page. The ``_aux`` suffix is reserved.
+
+    ``css_requires`` and ``js_requires`` declare files. The file of a name is beside
+    the Python file of the class that declares it. The files of the base classes load
+    first; the automatic files of the page load last. A name with no file raises
+    ``InvalidResourceName``. There are no resource levels.
+
+    A JavaScript file is free code: it runs when the page starts and it can add its
+    methods with ``gramlot.addProxy``. A ``Logic`` export, when the file has one, fills
+    the logic group of its name (group null for the automatic file).
 
     ``reload=None`` takes the value from ``GRAMLOT_DEV`` (true for ``YES`` and
     ``DEBUG``, false when unset); an explicit boolean wins.
@@ -47,8 +59,11 @@ class GramlotFileServer(GramlotServer):
     adds the HTTP part (methods, media types, headers).
     """
 
-    def __init__(self, pages_dir, reload=None, **options):
+    def __init__(self, pages_dir, reload=None, site_icon_directory=None, **options):
         super().__init__(**options)
+        if site_icon_directory is not None:
+            from .site_icon_settings import SiteIconSettings
+            self._site_icon_settings = SiteIconSettings(site_icon_directory)
         self._pages_dir = Path(pages_dir)
         self.reload = gramlot_dev() is not None if reload is None else reload
         self._modules = {}
@@ -76,7 +91,7 @@ class GramlotFileServer(GramlotServer):
         previous = self._modules.get(real)
         module = previous
         if self.reload or module is None:
-            name = previous.__name__ if previous is not None else f"gramlot_page_{uuid4().hex}"
+            name = previous.__name__ if previous is not None else page_module_name(real)
             spec = importlib.util.spec_from_file_location(name, filename)
             module = importlib.util.module_from_spec(spec)
             # Compiled from the source, never from __pycache__: a .pyc is trusted on the source's size and
@@ -92,21 +107,6 @@ class GramlotFileServer(GramlotServer):
                 raise
             self._modules[real] = module
         return getattr(module, "Page", None)
-
-    def resolve_data(self, path):
-        """Read foo_data.tytx beside foo.py without exposing a public file URL."""
-        page_file = self.locate_page(path)
-        filename = page_file.with_name(f"{page_file.stem}_data.tytx")
-        try:
-            real = filename.resolve(strict=True)
-        except FileNotFoundError:
-            return None
-        if not real.is_relative_to(self.pages_dir.resolve()):
-            raise ValueError("Data companion leaves the pages folder")
-        data = from_tytx(real.read_text(encoding="utf-8"))
-        if not isinstance(data, Bag) or isinstance(data, SourceBag):
-            raise TypeError("Initial page data must be a Data Bag")
-        return data
 
     def iter_page_classes(self):
         """Import route-eligible candidates deterministically and classify Page exports."""
@@ -149,30 +149,76 @@ class GramlotFileServer(GramlotServer):
         self._modules.clear()
 
     def resolve_resources(self, path, cls):
-        """``Page.css`` URLs as written, then the companion ``foo.css`` and the page logic."""
-        if parse_requires(cls.css_requires) or parse_requires(cls.js_requires):
-            raise InvalidResourceName("requires need a GramlotServer with a resource system")
+        """``Page.css`` URLs as written, then the requires of the classes of the page from the base class
+        to the page class, then the automatic files of the page: ``foo.css`` and the file of
+        ``Page.js_auto_requires``."""
         page_file = self.locate_page(path)
         css, js = list(cls.css), []
+        for owner in reversed(cls.__mro__):
+            for name in parse_requires(vars(owner).get("css_requires", "")):
+                css.append(self.require_url(owner, name, ".css", "css_requires"))
+            for name in parse_requires(vars(owner).get("js_requires", "")):
+                js.append({"url": self.require_url(owner, name, ".js", "js_requires"), "group": name})
         companion_css = page_file.with_name(f"{page_file.stem}.css")
         if companion_css.is_file():
             css.append(self.url(companion_css))
-        logic = [self.url(filename) for filename in (page_file.with_name(f"{page_file.stem}.js"),
-                                                     page_file.with_name(f"{page_file.stem}_aux.js"))
-                 if filename.is_file()]
-        if len(logic) == 2:
-            raise ValueError(f"Two logic modules for one page: {logic[0]} and {logic[1]}")
-        if logic:
-            js.append({"url": logic[0], "group": None})
+        if not isinstance(cls.js_auto_requires, str):
+            raise InvalidResourceName("Page.js_auto_requires must be a string")
+        automatic = parse_requires(cls.js_auto_requires.replace("{page}", page_file.stem))
+        if len(automatic) > 1:
+            raise InvalidResourceName("Page.js_auto_requires names one file")
+        for name in automatic:
+            companion_js = page_file.with_name(f"{name}.js")
+            if companion_js.is_file():
+                js.append({"url": self.url(companion_js), "group": None})
         return {"css": css, "js": js}
+
+    def require_folder(self, module_name):
+        """The folder of the Python file of the loaded module ``module_name``, or ``None``."""
+        filename = getattr(sys.modules.get(module_name), "__file__", None)
+        return None if filename is None else Path(filename).parent
+
+    def require_url(self, owner, name, suffix, field):
+        """The URL of the file ``<name><suffix>`` beside the Python file of the class ``owner``, which
+        declares ``name`` in ``field``. A file below the pages folder has its URL there. Any other file
+        has the URL ``/gramlot/requires/<module of owner>/<name><suffix>``."""
+        folder = self.require_folder(owner.__module__)
+        filename = None if folder is None else folder.joinpath(*f"{name}{suffix}".split("/"))
+        if filename is None or not filename.is_file():
+            raise InvalidResourceName(f"{owner.__name__}.{field}: no file \"{name}{suffix}\" "
+                                      f"beside the module {owner.__module__}")
+        if filename.resolve().is_relative_to(self.pages_dir.resolve()):
+            return self.url(filename.resolve())
+        return f"{REQUIRES_URL}/{quote(owner.__module__, safe='')}/" + "/".join(
+            quote(part, safe="") for part in f"{name}{suffix}".split("/"))
+
+    def require_file(self, path):
+        """The file of the URL path ``/gramlot/requires/<module>/<name>.css`` or ``.js`` (mount prefix
+        removed, percent-decoded), or ``None``. The module is loaded and one of its page classes declares
+        ``name`` in ``css_requires`` or ``js_requires``: no other file beside a Python module is served."""
+        from ..page import Page
+        module_name, _, resource = path.removeprefix(REQUIRES_URL + "/").partition("/")
+        name, dot, extension = resource.rpartition(".")
+        field = {"css": "css_requires", "js": "js_requires"}.get(extension)
+        module = sys.modules.get(module_name)
+        if module is None or field is None or not dot:
+            return None
+        for value in vars(module).values():
+            if (isinstance(value, type) and issubclass(value, Page) and value.__module__ == module_name
+                    and name in parse_requires(vars(value).get(field, ""))):
+                filename = self.require_folder(module_name).joinpath(*resource.split("/"))
+                return filename.resolve() if filename.is_file() else None
+        return None
 
     def companion_file(self, path):
         """The file of the URL path ``path`` (mount prefix removed, percent-decoded) when it ends in
-        ``.css`` or ``.js`` and its real path is a file below the pages folder: page modules,
-        companions (``foo.css``, ``foo_aux.js``) and ``Page.css`` files placed there; else ``None``.
-        Any other file of the folder is never served (GC-230 §145)."""
+        ``.css`` or ``.js`` and it is the file of a require (``require_file``) or its real path is a file
+        below the pages folder: page modules, companions (``foo.css``, ``foo_aux.js``) and ``Page.css``
+        files placed there; else ``None``. Any other file of the folder is never served (GC-230 §145)."""
         if not path.endswith(COMPANION_SUFFIXES):
             return None
+        if path.startswith(REQUIRES_URL + "/"):
+            return self.require_file(path)
         return file_below(self.pages_dir, path)
 
     def url(self, filename):

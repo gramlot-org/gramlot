@@ -1,6 +1,7 @@
 import {randomId} from '../../random-id.js';
 import {loadLibrary} from '../../libraries.js';
 import {chartType} from '../chart-types/index.js';
+import {chartPalette} from '../chart-domains.js';
 import {cartesianOptions} from './echarts-options.js';
 import {chartBar3DOptions} from '../chart-bar3d-options.js';
 import {chartSpatialOptions} from '../chart-spatial-options.js';
@@ -75,9 +76,9 @@ export class EChartsAdapter {
         if(geoJSON!==this.#mapData) { echarts.registerMap(this.#mapName,geoJSON);this.#mapData=geoJSON; }
         return this.#mapName;
     }
-    render_map({view,category,structure,seriesOptions,domains}) {
+    render_map({view,category,structure,seriesOptions,domains,theme}) {
         const field=structure.getItem('mapValueField'),geoJSON=structure.getItem('geoJSON');
-        const option=chartMapOptions(view,category,field,structure.getItem('mapLabelField'),this.#mapName,geoJSON,seriesOptions.getItem(field)?.getItem('caption'),domains,structure.getItem('mapLabelMode') ?? 'value');
+        const option=chartMapOptions(view,category,field,structure.getItem('mapLabelField'),this.#mapName,geoJSON,seriesOptions.getItem(field)?.getItem('caption'),domains,structure.getItem('mapLabelMode') ?? 'value',theme);
         this.#map(geoJSON);return option;
     }
     render_mapBar3D(context) {
@@ -89,8 +90,8 @@ export class EChartsAdapter {
     render_polygons3D(context) {
         return this.#geographic(context,'polygons3D',chartPolygonGeoJSON(context.view,context.category,context.structure.getItem('geometryField')));
     }
-    #geographic({view,category,structure,fields,settings},type,geoJSON) {
-        const option=chartGeographicOptions(view,type,category,structure.getItem('geometryField'),fields,settings,this.#mapName,geoJSON);
+    #geographic({view,category,structure,fields,settings,theme},type,geoJSON) {
+        const option=chartGeographicOptions(view,type,category,structure.getItem('geometryField'),fields,settings,this.#mapName,geoJSON,theme);
         this.#map(geoJSON);return option;
     }
     render_funnel(context) { return chartFunnelOptions(context); }
@@ -115,9 +116,9 @@ function hideAxes(option,legend) {
     option.grid={...option.grid,left:0,right:0,top:0,...(legend?{}:{bottom:0})};
 }
 /** ECharts theme from the chart colours: background, text of the chart, title, legend and visual map, axes and split lines. */
-function echartsTheme({background,text,axis,grid}) {
+function echartsTheme({background,text,axis,grid,fontFamily}) {
     const axisTheme={axisLine:{lineStyle:{color:axis}},axisTick:{lineStyle:{color:axis}},axisLabel:{color:text},
         nameTextStyle:{color:text},splitLine:{lineStyle:{color:[grid]}}};
-    return {backgroundColor:background,textStyle:{color:text},title:{textStyle:{color:text}},legend:{textStyle:{color:text}},visualMap:{textStyle:{color:text}},
+    return {color:[...chartPalette],backgroundColor:background,textStyle:{color:text,fontFamily},title:{textStyle:{color:text}},legend:{textStyle:{color:text}},visualMap:{textStyle:{color:text}},
         categoryAxis:axisTheme,valueAxis:axisTheme,timeAxis:axisTheme,logAxis:axisTheme};
 }

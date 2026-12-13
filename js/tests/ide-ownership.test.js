@@ -12,6 +12,7 @@ import inputs from '../src/components/inputs.js';
 import tree from '../src/components/tree.js';
 import editors from '../src/components/editors.js';
 import uploads from '../src/components/uploads.js';
+import {dragTabOut} from './helpers/drag-tab-out.js';
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 const deferred = () => {let resolve;const promise = new Promise(r => {resolve = r;});return {promise,resolve};};
@@ -126,7 +127,7 @@ print(b.to_tytx())
     const tabs = app.src.renderer.records.get(tabsSource).element;
     const selectedTab = tabs.shadowRoot.querySelector('[role=tab][aria-selected=true]');
     assert.equal(selectedTab.textContent, 'one');
-    selectedTab.dispatchEvent(new window.KeyboardEvent('keydown', {key:'Enter', shiftKey:true}));
+    dragTabOut(window, selectedTab);
     await settle();
     assert.ok(tabs.shadowRoot.querySelector('dialog[open]'));
     assert.equal(tabsSource.value.getNode('one'),firstPanel);

@@ -3,24 +3,30 @@ import asyncio
 import datetime
 import json
 import os
+import re
+import tempfile
 from pathlib import Path
 import unittest
 from unittest import mock
 
+from genro_bag import Bag, decode_resolver, encode_resolver
+from genro_bag.resolvers import DirectoryResolver
 from genro_builders.builder import SourceBag
 from genro_tytx import from_tytx, to_tytx
 from gramlot import Page, endpoint, source
 from gramlot.page.base import endpoint_methods, source_methods
 from gramlot.server import NAME_SYNTAX, GramlotFileServer, GramlotServer, InvalidRequest
+from gramlot.documents import read_answer
+from rpc_answer import decode_answer
 
 PAGES = Path(__file__).parent / "fixtures/pages"
 
 
 def call(server, page_id, content_type, name, params=None, owner=None, identity=None):
-    """The decoded response envelope of one ``call``."""
+    """The decoded RPC answer of one ``call`` (``decode_answer``)."""
     text = to_tytx({"id": "r1", "pageId": page_id, "contentType": content_type, "name": name,
                     "params": params or {}})
-    return from_tytx(asyncio.run(server.call(text, owner=owner, identity=identity)))
+    return decode_answer(asyncio.run(server.call(text, owner=owner, identity=identity)))
 
 
 def open_page(server, owner=None):
@@ -57,6 +63,7 @@ class NumberAuthPage(Page):
 class CallTests(unittest.TestCase):
     def test_bootstrap_config_carries_rpc_url_close_url_and_capabilities(self):
         opened = asyncio.run(GramlotFileServer(PAGES).open_page("/"))
+        self.assertRegex(opened.page_id, r"^Z[0-9A-Za-z]{21}$")
         self.assertIn(f'"config":{{"pageId":"{opened.page_id}","rpcUrl":"/gramlot/rpc",'
                       '"closeUrl":"/gramlot/close","rootId":"gramlot-root","capabilities":[],'
                       f'"nameSyntax":{json.dumps(NAME_SYNTAX.to_dict(), separators=(",", ":"))}}}', opened.html)
@@ -64,19 +71,96 @@ class CallTests(unittest.TestCase):
         self.assertNotIn("mainUrl", opened.html)
         self.assertNotIn("sourceUrl", opened.html)
 
+    def test_starting_html_holds_the_page_with_the_theme_mode_and_background(self):
+        # Issue #126: the same text as js/tests/gramlot-server.test.js, byte for byte.
+        from gramlot.server.page_loading import PAGE_LOADING_STYLE
+        opened = asyncio.run(GramlotFileServer(PAGES).open_page("/"))
+        self.assertIn('<html data-gramlot-library-source="cdn" data-gramlot-theme-root="/themes/" '
+                      'data-gramlot-loading="hidden"><head><meta charset="utf-8"/>'
+                      '<meta name="viewport" content="width=device-width,initial-scale=1"/>'
+                      f'<style>{PAGE_LOADING_STYLE}</style>'
+                      '<style>:root[data-gramlot-loading]{color-scheme:light dark;background:#f8f9ff;}'
+                      '@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#0e141c;}}</style>'
+                      '<title>', opened.html)
+        for theme in (False, "gramlot-index"):
+            page_class = type("ThemePage", (Page,), {"css_theme": theme, "main": lambda self, root: None})
+            html = asyncio.run(memory_server(page_class).open_page("/")).html
+            self.assertIn(f'<style>{PAGE_LOADING_STYLE}</style><title>', html)
+            self.assertNotIn("color-scheme", html)
+
+    def test_root_builder_holds_the_current_page_at_every_level(self):
+        builds = []
+
+        class Owner(Page):
+            def main(self, root):
+                nested = root.div().div()
+                circle = root.svg().circle()
+                builds.append((self, root.root_builder.page, nested.root_builder.page,
+                               circle.root_builder.page, circle.builder))
+
+            @source
+            def fragment(self, root):
+                self.main(root)
+
+        server = memory_server(Owner)
+        page_id = open_page(server)
+        for name in ("main", "fragment"):
+            response = call(server, page_id, "source", name)
+            self.assertNotIn("error", response)
+            page, root_page, nested_page, svg_page, dialect = builds[-1]
+            self.assertIs(root_page, page)
+            self.assertIs(nested_page, page)
+            self.assertIs(svg_page, page)
+            self.assertNotIsInstance(dialect, Page.source_builder)
+        self.assertIsNot(builds[0][0], builds[1][0])
+        self.assertIsNone(Page.source_builder().page)
+
+    def test_page_menu_slots_expand_before_transport(self):
+        class Base(Page):
+            def slot_actions(self, bar):
+                bar.menuline(caption="Actions").menu(slots="item", item_value="nested")
+
+        class Owner(Base):
+            def main(self, root):
+                self.label = "main"
+                root.menu(presentation="bar", slots="actions, 10, *, |, item", item_value="01",
+                          item_suffix="!").menuline("last")
+
+            @source
+            def fragment(self, root):
+                self.label = "remote"
+                root.div().menu(slots="item", item_value="02")
+
+            def slot_item(self, bar, value, suffix=""):
+                bar.menuline(f"{self.label}:{value}{suffix}")
+
+        server = memory_server(Owner)
+        page_id = open_page(server)
+        menu = call(server, page_id, "source", "main")["value"].nodes[0]
+        self.assertEqual([name for name in ("slots", "item_value", "item_suffix") if name in menu.attr], [])
+        actions, gap, flex, divider, item, last = menu.value.nodes
+        self.assertEqual(actions.value.nodes[0].value.nodes[0].attr["command"], "main:nested")
+        self.assertEqual((gap.node_tag, gap.attr["size"]), ("spacer", 10))
+        self.assertEqual((flex.node_tag, flex.attr["flex"]), ("spacer", 1))
+        self.assertEqual((divider.node_tag, divider.value), ("menuline", "-"))
+        self.assertEqual((item.attr["command"], last.attr["command"]), ("main:01!", "last"))
+        div = call(server, page_id, "source", "fragment")["value"].nodes[0]
+        self.assertEqual(div.value.nodes[0].value.nodes[0].attr["command"], "remote:02")
+
     def test_main_and_fragments_build_their_source(self):
         server = GramlotFileServer(PAGES)
         page_id = open_page(server)
         text = asyncio.run(server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": "source",
                                                 "name": "main", "params": {}})))
-        envelope = json.loads(text)
-        self.assertEqual(list(envelope), ["id", "contentType", "value"])
-        self.assertEqual((envelope["id"], envelope["contentType"]), ("r1", "source"))
-        # The value is the fragment text of 0.2.12, carried as a string in the envelope.
-        main = from_tytx(envelope["value"])
+        lines = text.splitlines()
+        # The envelope line declares one block: the Source, a GramlotBuilderBag block (GC-230 §020).
+        self.assertEqual(json.loads(lines[0]), {"__envelope": {"id": "r1", "contentType": "source", "__blocks": 1}})
+        self.assertEqual(json.loads(lines[1]), {"__cls": "GramlotBuilderBag"})
+        self.assertEqual(json.loads(lines[-1]), {"__totalrows": len(lines) - 3})
+        envelope, (main,) = read_answer(text)
+        self.assertEqual(envelope, {"id": "r1", "contentType": "source"})
         self.assertIsInstance(main, SourceBag)
         self.assertEqual(main.nodes[0].attr["_text"], "homer")
-        self.assertEqual(from_tytx(text)["value"].nodes[0].attr["_text"], "homer")
         for params, expected in (({}, "check"), ({"text": "other"}, "other")):
             self.assertEqual(call(server, page_id, "source", "check_fragment", params)["value"].nodes[0].value, expected)
 
@@ -133,6 +217,65 @@ class CallTests(unittest.TestCase):
                 # A call without identity passes None: the server keeps nothing of an earlier call.
                 call(custom, open_page(custom, owner="one"), "data", "check_endpoint_auth", owner="one")
                 self.assertEqual(rules[-1], ("admin", "one", None))
+
+    def test_page_auth_tags_default_and_explicit_rules_on_direct_calls(self):
+        executed = []
+
+        class Warehouse:
+            @endpoint
+            def stock(self):
+                executed.append("stock")
+                return 12
+
+            @source(auth="RETTIFICA")
+            def reasons(self, root):
+                executed.append("reasons")
+                root.p("Inventory count")
+
+        class MyPage(Page):
+            warehouse = Warehouse()
+
+            def pageAuthTags(self):
+                return "WAREHOUSE"
+
+            def main(self, root):
+                executed.append("main")
+                root.p("Warehouse")
+
+            @source
+            def inventory(self, root):
+                executed.append("inventory")
+                root.p("Stock")
+
+            @endpoint(auth="RETTIFICA")
+            def adjustments(self):
+                executed.append("adjustments")
+                return ["count"]
+
+        server = memory_server(MyPage)
+        def evaluate(rule, *, owner, identity):
+            if rule is None or rule == identity:
+                return None
+            return "not_authenticated" if identity is None else "not_authorized"
+
+        with mock.patch.object(server, "evaluate_auth", side_effect=evaluate):
+            page_id = open_page(server)
+            for kind, method, rule in [
+                ("data", "warehouse.stock", "WAREHOUSE"),
+                ("source", "warehouse.reasons", "RETTIFICA"),
+                ("data", "adjustments", "RETTIFICA"),
+                ("source", "inventory", "WAREHOUSE"),
+                ("source", "main", "WAREHOUSE"),
+            ]:
+                other = "WAREHOUSE" if rule == "RETTIFICA" else "RETTIFICA"
+                with self.subTest(method=method):
+                    executed.clear()
+                    for identity, expected in [(None, "not_authenticated"), (other, "not_authorized")]:
+                        result = call(server, page_id, kind, method, identity=identity)
+                        self.assertEqual(result["error"]["code"], expected)
+                    self.assertEqual(executed, [])
+                    self.assertIn("value", call(server, page_id, kind, method, identity=rule))
+                    self.assertEqual(executed, [method.split(".")[-1]])
 
     def test_evaluate_auth_outside_its_three_outcomes_is_application_error(self):
         class Unsure(GramlotFileServer):
@@ -215,6 +358,83 @@ class CallTests(unittest.TestCase):
                 asyncio.run(server.call(text))
 
 
+TOKEN = re.compile(r"::RSLV:([A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+)")
+
+
+def raw_call(server, page_id, content_type, name, params=None, owner=None):
+    """The RPC answer of one ``call`` as text: signed resolvers are opaque to a Python reader."""
+    text = to_tytx({"id": "r1", "pageId": page_id, "contentType": content_type, "name": name,
+                    "params": params or {}})
+    return asyncio.run(server.call(text, owner=owner))
+
+
+def value_rows(text):
+    """The rows of the one Bag block of an RPC answer, read as JSON."""
+    lines = text.splitlines()
+    assert json.loads(lines[0])["__envelope"]["__blocks"] == 1
+    return [json.loads(line) for line in lines[2:-1]]
+
+
+class ResolverTests(unittest.TestCase):
+    """A server resolver in an answer is signed for its page and runs with the ``resolver`` request (GC-230 §015)."""
+
+    def test_directory_resolver_loads_nested_levels(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "docs", "inner").mkdir(parents=True)
+            Path(folder, "docs", "inner", "note.txt").write_text("x")
+
+            class FolderPage(Page):
+                def main(self, root):
+                    pass
+
+                @endpoint
+                def folder(self):
+                    tree = Bag()
+                    tree["root"] = DirectoryResolver(folder)
+                    return tree
+
+            server = memory_server(FolderPage)
+            page_id = open_page(server)
+            secret = server._pages[page_id][4]
+            text = raw_call(server, page_id, "data", "folder")
+            (token,) = TOKEN.findall(text)
+            self.assertEqual(type(decode_resolver("::RSLV:" + token, secret)), DirectoryResolver)
+            # Each level answers its children with new tokens of the same page.
+            for label in ("docs", "inner"):
+                text = raw_call(server, page_id, "resolver", "load", {"payload": "::RSLV:" + token})
+                labels = [row[1] for row in value_rows(text)]
+                self.assertIn(label, labels)
+                tokens = TOKEN.findall(text)
+                self.assertEqual(len(tokens), 1)
+                token = tokens[0]
+            text = raw_call(server, page_id, "resolver", "load", {"payload": "::RSLV:" + token})
+            self.assertEqual([row[1] for row in value_rows(text)], ["note_txt"])
+
+    def test_changed_unsigned_and_foreign_tokens_are_refused(self):
+        server = GramlotFileServer(PAGES)
+        page_id, other_id = open_page(server), open_page(server)
+        (token,) = TOKEN.findall(raw_call(server, page_id, "data", "check_resolver"))
+        loaded = raw_call(server, page_id, "resolver", "load", {"payload": "::RSLV:" + token})
+        self.assertIn([[], "depth", None, 1, {}], value_rows(loaded))
+        unsigned = encode_resolver(decode_resolver("::RSLV:" + token, server._pages[page_id][4]))
+        for name, payload in (("changed", "::RSLV:" + ("B" if token[0] == "A" else "A") + token[1:]), ("unsigned", unsigned),
+                              ("not a token", "x"), ("missing", None)):
+            with self.subTest(name=name):
+                response = call(server, page_id, "resolver", "load", {"payload": payload})
+                self.assertEqual(response["error"]["code"], "not_authorized")
+        foreign = call(server, other_id, "resolver", "load", {"payload": "::RSLV:" + token})
+        self.assertEqual(foreign["error"]["code"], "not_authorized")
+        self.assertEqual(call(server, page_id, "resolver", "other", {"payload": "::RSLV:" + token})["error"]["code"],
+                         "not_found")
+
+    def test_read_time_kwargs_reach_the_resolver(self):
+        server = GramlotFileServer(PAGES)
+        page_id = open_page(server)
+        (token,) = TOKEN.findall(raw_call(server, page_id, "data", "check_resolver"))
+        text = raw_call(server, page_id, "resolver", "load", {"payload": "::RSLV:" + token, "kwargs": {"depth": 5}})
+        self.assertIn([[], "depth", None, 5, {}], value_rows(text))
+
+
 class DeclarationTests(unittest.TestCase):
     def test_main_cannot_be_declared(self):
         def main(self, root):
@@ -224,6 +444,27 @@ class DeclarationTests(unittest.TestCase):
                                  (source(auth="x"), "@source"), (endpoint(auth="x"), "@endpoint")):
             with self.subTest(label=label), self.assertRaisesRegex(TypeError, f"^{label} cannot declare main$"):
                 decorator(main)
+
+    def test_a_marked_method_cannot_use_the_name_of_a_page_attribute(self):
+        for decorator, label, name in ((endpoint, "@endpoint", "title"), (source, "@source", "storage"),
+                                       (endpoint, "@endpoint", "manifest"), (endpoint, "@endpoint", "db")):
+            function = decorator(lambda self: None)
+            with self.subTest(label=label, name=name), self.assertRaisesRegex(
+                    TypeError, f"^{label} {name} uses the name of an attribute of "):
+                type("Colliding", (Page,), {name: function})
+
+    def test_a_marked_method_can_replace_a_marked_method(self):
+        class Base(Page):
+            @endpoint
+            def rows(self):
+                return 1
+
+        class Derived(Base):
+            @endpoint
+            def rows(self):
+                return 2
+
+        self.assertEqual(endpoint_methods(Derived)["rows"](Derived()), 2)
 
     def test_a_name_is_a_source_method_or_an_endpoint_not_both(self):
         class Both(Page):
@@ -259,7 +500,7 @@ class DeclarationTests(unittest.TestCase):
             def caffè(self):
                 return "x"
 
-        self.assertEqual(endpoint_methods(Accented), {})
+        self.assertEqual(endpoint_methods(Accented), endpoint_methods(Page))
         server = memory_server(Accented)
         self.assertEqual(call(server, open_page(server), "data", "caffè")["error"]["code"], "not_found")
 

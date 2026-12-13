@@ -4,10 +4,12 @@ import {Bag} from '@genrojs/bag';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {Page, PageStore} from '../src/server/page.js';
 import {GramlotServer, PageExpired, InvalidRequest} from '../src/server/gramlot-server.js';
+import {ChatPageStore} from '../src/server/chat.js';
 import {GramlotFileServer} from '../src/server/gramlot-file-server.js';
 import {mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
+import {decodeAnswer} from './helpers/rpc-answer.js';
 
 class OrderStore extends PageStore {
     main(root) {
@@ -106,6 +108,25 @@ class Server extends GramlotServer {
     async resolveResources() { return {css:[],js:[]}; }
     resolvePageStore(){return OrderStore;}
 }
+test('store gives channel identity and server application', async t=>{
+    const server=new Server({websocketUrl:'/gramlot/store'});
+    t.after(()=>server.closeAll());
+    class Application {get storage(){return 'storage';}}
+    const application=new Application();
+    server.application=application;
+    const {pageId}=await server.registerPage('/',{owner:'alice'});
+    const store=server.pageStore(pageId,{owner:'alice'});
+    assert.equal(store.application,application);
+    assert.equal(store.requestIdentity,null);
+    server.connectPageChannel(pageId,()=>{},{owner:'alice',identity:'avatar'});
+    assert.equal(store.requestIdentity,'avatar');
+    server.disconnectPageChannel(pageId,{owner:'bob'});
+    assert.equal(store.requestIdentity,'avatar');
+    server.disconnectPageChannel(pageId,{owner:'alice'});
+    assert.equal(store.requestIdentity,null);
+    server.application=null;
+    assert.equal(store.application,null);
+});
 test('server owns stores and channels, validates both publication endpoints, and cleans up expiry and shutdown', async t=>{
     const server=new Server({websocketUrl:'/gramlot/store'});
     t.after(()=>server.closeAll());
@@ -125,13 +146,13 @@ test('server owns stores and channels, validates both publication endpoints, and
     const publish=(fields,auth=alice)=>server.preparePublish(toTytx({id:'r1',op:'publish',topic:'lookup',
         pageId:first.pageId,targetPageId:second.pageId,payload:{id:3,_subscription_metadata:{pageId:foreign.pageId}},...fields}),auth);
     const [wire,dispatch]=publish({});
-    assert.deepEqual(fromTytx(wire),{id:'r1',contentType:'data',value:'ok'});
+    assert.deepEqual(decodeAnswer(wire),{id:'r1',contentType:'data',value:'ok'});
     assert.equal(destination.data.getItem('result'),null);
     dispatch();
     assert.equal(destination.data.getItem('result'),3);
     assert.deepEqual(received,[{op:'publish',pageId:first.pageId,topic:'loaded',payload:{id:3},metadata:{pageId:second.pageId}}]);
     for(const fields of [{targetPageId:foreign.pageId},{pageId:foreign.pageId},{metadata:{}},{targetPageId:''}]) {
-        const [rejection,action]=publish(fields);assert.ok(fromTytx(rejection).error);assert.equal(action,null);
+        const [rejection,action]=publish(fields);assert.ok(decodeAnswer(rejection).error);assert.equal(action,null);
     }
     assert.throws(()=>server.preparePublish('invalid',alice),InvalidRequest);
     server.disconnectPageChannel(first.pageId,bob);
@@ -206,4 +227,30 @@ test('one bootstrap server selects websocket per page and emits the configured u
     assert.throws(()=>server.pageStore(plain.pageId,{owner:'alice'}),PageExpired);
     const normal=await server.openPage('/', {owner:'alice'});
     assert.match(normal.html,/"websocketUrl":"\/normal"/);
+});
+
+test('openChatAttachment opens a committed chat image only for the page owner', async t => {
+    class ChatServer extends Server { resolvePageStore() { return ChatPageStore; } }
+    const server = new ChatServer();
+    t.after(() => server.closeAll());
+    const {pageId} = await server.registerPage('/', {owner:'alice'});
+    const attachments = server.pageStore(pageId, {owner:'alice'}).attachments;
+    const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+    const commit = async (name, mediaType, bytes) => {
+        const file = await attachments.receive({name, mediaType, size:bytes.length});
+        file.write(bytes);
+        return file.finish().result.ref;
+    };
+    const image = await commit('a.png', 'image/png', png);
+    const text = await commit('a.txt', 'text/plain', new TextEncoder().encode('plain'));
+    const opened = await server.openChatAttachment(pageId, image, {owner:'alice'});
+    assert.equal(opened.type, 'image/png');
+    assert.deepEqual([...opened.bytes], [...png]);
+    assert.equal(await server.openChatAttachment(pageId, text, {owner:'alice'}), null);
+    assert.equal(await server.openChatAttachment(pageId, 'unknown', {owner:'alice'}), null);
+    await assert.rejects(server.openChatAttachment(pageId, image, {owner:'bob'}), PageExpired);
+    const plain = new Server({websocketUrl:'/gramlot/store'});
+    t.after(() => plain.closeAll());
+    const other = await plain.registerPage('/', {owner:'alice'});
+    assert.equal(await plain.openChatAttachment(other.pageId, image, {owner:'alice'}), null);
 });

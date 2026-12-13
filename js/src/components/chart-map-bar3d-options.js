@@ -1,10 +1,11 @@
+import {CHART_THEME} from './chart-theme.js';
 import {chartData} from './chart-data.js';
 import {validateChartGeoJSON} from './chart-geojson.js';
 import {chartMapAnchors} from './chart-map-anchors.js';
 import {chartRange} from './chart-domains.js';
 
 /** Geographic columns retain source values; only drawing positions are offset. */
-export function chartMapBar3DOptions({view,category,fields,settings,structure,seriesOptions,domains},mapName) {
+export function chartMapBar3DOptions({view,category,fields,settings,structure,seriesOptions,domains,theme=CHART_THEME},mapName) {
     const geoJSON=validateChartGeoJSON(structure.getItem('geoJSON'));
     const scale=structure.getItem('mapBarScale') ?? 'zero';
     if(!['zero','extent'].includes(scale))throw new TypeError('Choose zero or extent for geographic bar heights');
@@ -36,6 +37,6 @@ export function chartMapBar3DOptions({view,category,fields,settings,structure,se
         title:{text:scale==='zero'?'Geographic bars · baseline 0':'Geographic bars · truncated baseline',left:'center',top:8,textStyle:{fontSize:14}},
         tooltip:{renderMode:'richText',formatter:p=>`${p.name}\n${p.seriesName}: ${Number(p.value[2]).toLocaleString('en-GB',{maximumFractionDigits:2})}`},
         geo3D:{map:mapName,top:35,bottom:45,boxWidth:100,boxHeight:35,regionHeight:0.15,
-            itemStyle:{color:'#d9e3eb',borderColor:'#8e9ca9',borderWidth:0.3},label:{show:false},shading:'lambert',
+            itemStyle:{color:theme.grid,borderColor:theme.axis,borderWidth:0.3},label:{show:false},shading:'lambert',
             viewControl:{projection:'perspective',distance:145,minDistance:30,maxDistance:300,alpha:45,beta:0}},series};
 }

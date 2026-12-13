@@ -3,16 +3,58 @@ name: Core tests
 # Full suite only on request: run by hand or from Publish release with full_tests.
 on:
   workflow_dispatch:
+    inputs:
+      genro_bag_ref:
+        description: "Branch or tag of genro-org/genro-bag; empty keeps the PyPI release"
+        required: false
+        default: ""
+      genro_bag_js_ref:
+        description: "Branch or tag of genro-org/genro-bag-js; empty keeps the npm release"
+        required: false
+        default: ""
   workflow_call:
 
 permissions:
   contents: read
+
+# A manual run can name source refs of the Bag libraries (gramlot-org/gramlot#290).
+env:
+  GENRO_BAG_REF: ${{ inputs.genro_bag_ref }}
+  GENRO_BAG_JS_REF: ${{ inputs.genro_bag_js_ref }}
 
 defaults:
   run:
     working-directory: gramlot
 
 jobs:
+  contrast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: gramlot
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build core browser resources
+        run: |
+          npm --prefix js ci --ignore-scripts
+          if [ -n "$GENRO_BAG_JS_REF" ]; then
+            git clone --depth=1 --branch="$GENRO_BAG_JS_REF" https://github.com/genro-org/genro-bag-js.git "$RUNNER_TEMP/genro-bag-js"
+            git -C "$RUNNER_TEMP/genro-bag-js" log -1 --format='genro-bag-js %H %s'
+            npm --prefix js install --no-save --install-links --ignore-scripts --no-audit --no-fund "@genrojs/bag@file:$RUNNER_TEMP/genro-bag-js"
+          fi
+          npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
+          npm --prefix js run build
+      - name: Install Chromium
+        run: js/node_modules/.bin/playwright install --with-deps chromium
+      - name: Check theme and menu contrast
+        run: npm --prefix js run test:contrast
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: theme-contrast
+          path: gramlot/js/build/contrast/report.json
   inspector:
     runs-on: ubuntu-latest
     steps:
@@ -24,7 +66,12 @@ jobs:
           node-version: "22"
       - name: Install core and inspector dependencies
         run: |
-          npm --prefix js install --ignore-scripts --package-lock=false
+          npm --prefix js ci --ignore-scripts
+          if [ -n "$GENRO_BAG_JS_REF" ]; then
+            git clone --depth=1 --branch="$GENRO_BAG_JS_REF" https://github.com/genro-org/genro-bag-js.git "$RUNNER_TEMP/genro-bag-js"
+            git -C "$RUNNER_TEMP/genro-bag-js" log -1 --format='genro-bag-js %H %s'
+            npm --prefix js install --no-save --install-links --ignore-scripts --no-audit --no-fund "@genrojs/bag@file:$RUNNER_TEMP/genro-bag-js"
+          fi
           npm --prefix tools/gramlot-tools-inspector install --ignore-scripts --package-lock=false
           npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
       - name: Build collection assets used by inspector browser fixtures
@@ -55,13 +102,25 @@ jobs:
         with:
           node-version: "22"
       - name: Install JavaScript dependencies
-        run: npm --prefix js install --ignore-scripts --package-lock=false
+        run: |
+          npm --prefix js ci --ignore-scripts
+          if [ -n "$GENRO_BAG_JS_REF" ]; then
+            git clone --depth=1 --branch="$GENRO_BAG_JS_REF" https://github.com/genro-org/genro-bag-js.git "$RUNNER_TEMP/genro-bag-js"
+            git -C "$RUNNER_TEMP/genro-bag-js" log -1 --format='genro-bag-js %H %s'
+            npm --prefix js install --no-save --install-links --ignore-scripts --no-audit --no-fund "@genrojs/bag@file:$RUNNER_TEMP/genro-bag-js"
+          fi
       - name: Install collection generator dependencies
         run: npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
       - name: Build browser resources
         run: npm --prefix js run build
       - name: Install Python package and test dependencies
-        run: python -m pip install '.[test]'
+        run: |
+          python -m pip install '.[test]'
+          if [ -n "$GENRO_BAG_REF" ]; then
+            git clone --depth=1 --branch="$GENRO_BAG_REF" https://github.com/genro-org/genro-bag.git "$RUNNER_TEMP/genro-bag"
+            git -C "$RUNNER_TEMP/genro-bag" log -1 --format='genro-bag %H %s'
+            python -m pip install "$RUNNER_TEMP/genro-bag"
+          fi
       - name: Select Python for JavaScript interoperability tests
         run: python -c 'import os, sys; open(os.environ["GITHUB_ENV"], "a").write("GRAMLOT_TEST_PYTHON=" + sys.executable + "\n")'
       - name: Test Python
@@ -75,9 +134,8 @@ jobs:
         run: js/node_modules/.bin/c8 --all --src js/src --include 'js/src/**' --reporter=lcov --reporter=text-summary --report-dir coverage-js npm --prefix js test
       - name: Install Playwright Chromium and WebKit for the browser checks
         run: |
-          npm install --prefix "$RUNNER_TEMP/playwright" --no-fund --no-audit playwright
-          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps chromium webkit
-          entry="$RUNNER_TEMP/playwright/node_modules/playwright/index.mjs"
+          js/node_modules/.bin/playwright install --with-deps chromium webkit
+          entry="$PWD/js/node_modules/playwright/index.mjs"
           echo "PLAYWRIGHT_ENTRY=$entry" >> "$GITHUB_ENV"
           echo "CHROMIUM=$(node --input-type=module -e "const {chromium} = await import('$entry'); console.log(chromium.executablePath())")" >> "$GITHUB_ENV"
       - name: Browser check of binding, strict CSP and iframe srcdoc in Chromium
@@ -88,8 +146,14 @@ jobs:
         run: node scripts/verify_runtime_browser.mjs "$PLAYWRIGHT_ENTRY"
       - name: Browser check of both page logic forms on the JS and Python servers in Chromium
         run: node scripts/verify_page_module_browser.mjs python "$PLAYWRIGHT_ENTRY" chromium
+      - name: Browser check of the page hold until the startup calls settle on the JS and Python servers in Chromium and WebKit
+        run: node scripts/verify_page_hold_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
       - name: Browser check of gramlot.inout in Chromium
         run: node scripts/verify_inout_browser.mjs "$PLAYWRIGHT_ENTRY" chromium
+      - name: Browser check of server resolvers on the Python server in Chromium
+        run: node scripts/verify_server_resolver_browser.mjs python "$PLAYWRIGHT_ENTRY" chromium
+      - name: Browser check of the JSONL answer parity of the Python and JavaScript servers and of the heap peak of a large Source in Chromium
+        run: node scripts/verify_server_parity_browser.mjs "$PLAYWRIGHT_ENTRY"
       - name: Browser checks of the live Source pages 10 and 13 on the Python and JavaScript GramlotFileServer in Chromium
         run: |
           node scripts/verify_live_cards.mjs "$PLAYWRIGHT_ENTRY" "$CHROMIUM"
@@ -98,6 +162,16 @@ jobs:
         run: node scripts/verify_messaging_browser.mjs "$PLAYWRIGHT_ENTRY" chromium
       - name: Browser check of the page theme in owned frames over HTTP and file URLs
         run: node scripts/verify_theme_frames_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
+      - name: Material themes, controls, navigation and touch in Chromium and WebKit
+        run: |
+          node scripts/verify_material_theme_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
+          node scripts/verify_button_components_browser.mjs "$PLAYWRIGHT_ENTRY"
+          node scripts/verify_selector_appearance_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
+          node scripts/verify_formlet_labels_browser.mjs python "$PLAYWRIGHT_ENTRY" chromium webkit
+          node scripts/verify_tree_browser.mjs "$PLAYWRIGHT_ENTRY"
+          node scripts/verify_menu_keyboard_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
+          node scripts/verify_tab_bar_touch_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
+          node scripts/verify_window_tabs_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
       - name: Browser check of live border splitters and retained content
         run: node scripts/verify_border_browser.mjs python "$PLAYWRIGHT_ENTRY" chromium
       - name: Browser check of the IndexPage and IdePage coordinators observing Data by path in Chromium and WebKit

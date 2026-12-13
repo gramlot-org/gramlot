@@ -8,12 +8,12 @@ const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 const MIN_SIDE = 16;
 
 export const RECTANGLE_SELECTION_STYLE = `
-    .gramlot-crop-rectangle{position:relative;width:100%;height:100%;background:#1d2733;border-radius:8px;overflow:hidden}
+    .gramlot-crop-rectangle{position:relative;width:100%;height:100%;background:var(--md-sys-color-surface-container-highest,Canvas);border-radius:var(--md-sys-shape-corner-small,8px);overflow:hidden}
     .gramlot-crop-rectangle .crop-stage{position:absolute;touch-action:none;user-select:none}
     .gramlot-crop-rectangle .crop-stage img{display:block;width:100%;height:100%;pointer-events:none}
     .gramlot-crop-rectangle .crop-selection{position:absolute;border:2px dashed #fff;outline:1px solid #0009;box-shadow:0 0 0 9999px #0008;cursor:move}
-    .gramlot-crop-rectangle .crop-selection:focus-visible{outline:2px solid var(--gramlot-focus-ring,#3766b5)}
-    .gramlot-crop-rectangle .crop-selection span{position:absolute;width:12px;height:12px;margin:-6px;background:#fff;border:1px solid #1d2733;border-radius:2px}
+    .gramlot-crop-rectangle .crop-selection:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,0px)}
+    .gramlot-crop-rectangle .crop-selection span{position:absolute;width:12px;height:12px;margin:-6px;background:#fff;border:1px solid var(--md-sys-color-scrim,black);border-radius:2px}
     .gramlot-crop-rectangle [data-handle=nw],.gramlot-crop-rectangle [data-handle=se]{cursor:nwse-resize}
     .gramlot-crop-rectangle [data-handle=ne],.gramlot-crop-rectangle [data-handle=sw]{cursor:nesw-resize}
     .gramlot-crop-rectangle [data-handle=n],.gramlot-crop-rectangle [data-handle=s]{cursor:ns-resize}

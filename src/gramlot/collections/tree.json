@@ -426,6 +426,36 @@
             "default": false
           },
           {
+            "name": "navigation",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": false
+          },
+          {
             "name": "resolveLazy",
             "kind": "keyword_only",
             "role": "attribute",
@@ -704,6 +734,11 @@
               "default": false,
               "binding": "read"
             },
+            "navigation": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
             "resolveLazy": {
               "dtype": "B",
               "default": true,
@@ -744,6 +779,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Select a topic",
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.topics.Science.Astronomy',value:'Stars and galaxies'});\n            pane.dataSetter({destination_path:'.topics.History',value:'Archives'});\n            pane.tree({storepath:'.topics',selectedPath:'^.selected',height:'12rem'});\n            pane.p('^.selected');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -860,6 +901,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Run an action on a topic",
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.topics.Science.Astronomy',value:'Stars and galaxies'});\n            pane.dataSetter({destination_path:'.topics.History',value:'Archives'});\n            const tree = pane.tree({storepath:'.topics',selectedPath:'^.selected',height:'12rem'});\n            tree.rowActions({position:'end'}).button({icon:'confirm',aria_label:'Mark for review',action:\"this.SET('.status', 'Marked for review')\"});\n            pane.p('^.selected');\n            pane.p('^.status');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,

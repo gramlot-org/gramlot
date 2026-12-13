@@ -19,6 +19,6 @@ export function chartParallelOptions({view,category,fields,seriesOptions}) {
     return {tooltip:{trigger:'item'},
         parallel:{left:60,right:60,top:60,bottom:40,parallelAxisDefault:{type:'value',nameLocation:'start',nameGap:20}},
         parallelAxis,
-        series:[{type:'parallel',lineStyle:{width:2,opacity:0.7},emphasis:{lineStyle:{width:4,opacity:1}},
+        series:[{type:'parallel',lineStyle:{width:2,opacity:1},emphasis:{lineStyle:{width:4,opacity:1}},
             data:rows.map((row,index)=>({name:row.name,value:row.values,lineStyle:{color:chartPalette[index%chartPalette.length]}}))}]};
 }

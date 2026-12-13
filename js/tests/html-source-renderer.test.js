@@ -42,11 +42,11 @@ test('HTML source renderer mounts and reacts with ordered records and cleanup', 
 
 test('same-tag scalar value update preserves element, reference and cleanup ownership', () => {
     const {document, builder, source, renderer} = page();
-    const entries = new Map();
+    const entries = new Set();
     let removed = 0;
     renderer.references = {
         validate() {},
-        register(node, element) { entries.set(node, element); },
+        register(node) { entries.add(node); },
         remove(node) { removed += 1; entries.delete(node); },
     };
     const heading = element(builder, source, 'heading', 'h1', 'old', {__ref: 'heading'});
@@ -56,7 +56,8 @@ test('same-tag scalar value update preserves element, reference and cleanup owne
     heading.setValue('new');
     assert.equal(document.querySelector('h1'), original);
     assert.equal(original.textContent, 'new');
-    assert.equal(entries.get(heading), original);
+    assert.ok(entries.has(heading));
+    assert.equal(renderer.getDomNode(heading), original);
     assert.equal(removed, 0);
     assert.equal(cleaned, 0);
     renderer.dispose();

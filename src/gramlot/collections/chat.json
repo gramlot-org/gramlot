@@ -38,6 +38,12 @@
         "render_tag": "gramlot-chat-messages",
         "gramlot_component": {
           "parameters": {},
+          "examples": [
+            {
+              "title": "Show a short conversation",
+              "source": "build(pane) {\n            const conversation = pane.chatMessages({height:'180px'});\n            conversation.article('Which book is next?',{data_role:'user'});\n            conversation.article('The Dispossessed',{data_role:'assistant'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false

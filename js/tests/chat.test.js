@@ -121,12 +121,24 @@ test('feedback replaces a bound status without rebuilding messages or scrolling'
     assert.equal(log.ownerDocument.querySelector('[role="status"]').textContent,'');
     app.dispose();
 });
-test('scroll follows only when already at the bottom',async()=>{
+test('scroll follows a reply only when already at the bottom',async()=>{
     const {app,log,messages}=fixture();
     Object.defineProperty(log,'clientHeight',{value:100});Object.defineProperty(log,'scrollHeight',{value:500});
-    log.scrollTop=400;messages.setItem('m_a','one',{role:'user',author:'You'});await tick();
+    log.scrollTop=400;messages.setItem('m_a','one',{role:'assistant',author:'Assistant'});await tick();
     assert.equal(log.scrollTop,500);
     log.scrollTop=25;messages.setItem('m_b','two',{role:'assistant',author:'Assistant'});await tick();
+    assert.equal(log.scrollTop,25);app.dispose();
+});
+test('scroll follows a new user message and its reply from any position',async()=>{
+    const {app,log,messages}=fixture();
+    Object.defineProperty(log,'clientHeight',{value:100});Object.defineProperty(log,'scrollHeight',{value:500});
+    messages.setItem('m_a','one',{role:'assistant',author:'Assistant'});await tick();
+    log.scrollTop=25;messages.setItem('m_b','question',{role:'user',author:'You'});await tick();
+    assert.equal(log.scrollTop,500);
+    messages.setItem('m_c','answer',{role:'assistant',author:'Assistant'});await tick();
+    assert.equal(log.scrollTop,500);
+    // A user message rendered again keeps the reading position.
+    log.scrollTop=25;messages.setItem('m_b','question edited',{role:'user',author:'You'});await tick();
     assert.equal(log.scrollTop,25);app.dispose();
 });
 

@@ -1,6 +1,86 @@
 """Explanatory prose for the generated collection manuals."""
 
 COLLECTION_EXPLANATIONS = {
+    "catalog": """## Select a component or an icon
+
+Choose **HTML**, **SVG** or **Gramlot** in the tab strip. Gramlot starts selected and lists the active collections. Switching
+roots keeps the search text and clears the previous selection. Try searching
+for `circle` and selecting SVG to see the shape and its declaration.
+Search can open unresolved groups without constructing their widgets. Only a
+selection builds the detail view. A trusted sample can run live. Other items
+show the declaration and any required parameter placeholders.
+
+Set `catalog.selectedPage` to `html`, `svg`, `gramlot` or `icons`. Set
+`catalog.components.selectedPath` to `inputs.horizontalSlider` to open the
+slider and its preview. A branch such as `inputs` is a valid selection too.
+
+Select a component such as `buttons.button` to see its **Variant** selector.
+The choices come from the component grammar. Each choice updates the same
+live control and adds `variant` to the Python snippet. Choose **Default** to
+remove the override. Variants share the component's tree entry and drag tag.
+
+Open **Reference** to expand Description, Preview, Properties and CSS variables
+independently. **Test** uses multiValueEditor to edit the selected widget's properties.
+Choose General, Behaviour, Validation, Styles or Label and box where available.
+A change updates the live example beside or below the editor. Each widget keeps its own
+draft while the catalog is open. Structured bindings are edited as Data pointers.
+Widgets that need a host or parent can show a declaration until a suitable example is provided.
+
+Each public Gramlot widget has an **Examples** tab between **Reference** and **Test**. Opening it mounts the selected recipe. Open **JavaScript** to see its source. For a service-backed widget such as Terminal, the page must provide the named service to complete the interaction.
+For `systools.multiValueEditor`, change the button attributes or edit the shared counter.
+Each recipe edits its own local Data. Component descriptors supply the ordered
+`examples` list. Each entry has a `title` and a `build(pane)` method that declares
+the live Source using relative bindings and field defaults.
+
+Select a widget to see **CSS variables**. Search by variable name to see its computed
+value on the preview widget, or in the catalog when the widget has no live sample.
+Unset means the theme supplies no value there. The widget can still use a CSS fallback.
+
+Expand **edit → align** to compare **align-left** and **align-right**. Search matches the section path and the full Gramlot name.
+Choose **Light** or **Dark** in the toolbar to change the whole grid. Open **Options** on the right
+to adjust icon size (16–48 px), opacity, glyph color, background, border and hover colors.
+Expand **Icon** or **Icon hover** for color, size and opacity. Expand **Icon box** or **Icon box hover** for fill, border, stroke color and radius in pixels. Point to a sample or turn on **Hover** to hold the preview. Compare Phosphor Regular and Fill side by side for each standard Gramlot name. Page-registered images have an Original column.
+""",
+    "systools": """
+## Edit several properties together
+
+Use `multiValueEditor` when you know the Data address but the property list can
+change. For example, a palette can edit a button draft stored in the attributes
+of the Data node `.button`. Bind the preview to the same attributes, such as
+`^.button?disabled`. The editor writes each accepted change immediately.
+
+```python
+from genro_bag import Bag
+
+pane = root.div(datapath="draft")
+pane.dataSetter(".button", None, variant="primary", disabled=False)
+fields = Bag()
+fields.set_item("variant", None, dtype="T", widget="filteringSelect",
+                values="standard,primary,secondary,quiet")
+pane.dataSetter(".fields", fields)
+pane.multiValueEditor(storepath=".button", rowMode="attributes", fields="^.fields")
+```
+
+The optional `.fields` Bag supplies suggestions for missing properties.
+Use `label` for a caption and `dtype` for a stable type. Text, Boolean,
+integer, real, decimal, date and time use `T`, `B`, `L`, `R`, `N`, `D` and `H`.
+Use `widget="colorpicker"` for a color string or `widget="filteringSelect"`
+with `values` for a choice. A new choice starts at its first code.
+For a free property, enter its name, choose Text, Number or Boolean and
+press **+**. A field definition takes precedence over that selection.
+Press **×** to remove a property.
+
+For a flat Bag, omit `rowMode` and use the Bag address as
+`storepath`. The editor then changes the values of its children.
+
+## Edit CSS variables
+
+Use `root.cssVariableEditor()` for all variables in the current document. Supply
+a list of CSS names, or bind `variables="^.names"`, to show a subset. An empty
+list yields no rows. Search the hierarchy and double-click a value or press F2.
+The manifest supplies the editor for each type. Edits preview in this document
+until you reload it.
+""",
     "inputs": """
 ## Choose the value contract before the appearance
 
@@ -188,7 +268,7 @@ tray for multi-card arrangement; neither implies automatic durable persistence.
 `tree(storepath=...)` reads a Data Bag; `selectedPath` is a two-way path relative
 to that store. Rendering reads already loaded values. Explicit expansion evaluates
 branch resolvers; external selection can load missing ancestors. `autoCollapse`
-closes sibling branches on opening. `hideValues=False` also displays scalar values
+closes sibling branches on opening. `navigation=True` makes a navigation tree. A branch row opens and closes its branch and never selects it. A branch has no disclosure arrow and a semibold caption. Opening a branch closes its siblings, as `autoCollapse` does. A leaf row selects its leaf. `hideValues=False` also displays scalar values
 as visual children, including zero, false and null; selecting such a row reports
 the owning BagNode path, without inserting another Bag node. Use `hideValues=True`
 for a navigation-only view. See [tree contracts](105-components.md#gc-105-120).
@@ -487,10 +567,12 @@ frame = pane.frameGrid(storepath=".rows", rowMode="values", datapath="orders",
 
 `frameGrid(...)` also composes toolbar tools, using options on the frame. Each tool is a toolbar `menuline` with a command of the `grid` namespace, delivered to the frame's target grid:
 
-- `export=True` (`grid:export`): an Export menu that downloads the visible rows, in view order with the current filter, and the visible columns, as `<grid label>.<extension>`. A list such as `export="csv,json"` restricts the formats. Formats: CSV (column captions, then the values as the grid shows them); JSON (an array of objects keyed by field with raw values, converted as the groupBox Copy JSON); TYTX (a typed Bag of the rows); XML (the same Bag under a `GenRoBag` root, values as text without type markers); Excel (an XLSX sheet with bold captions and typed number, date, boolean and text cells, written by the `write-excel-file` engine loaded on first use). TYTX and XML keep the row labels; values rows become nested Bags, attribute rows keep their fields as attributes.
-- `printRows=True` (`grid:printRows`): prints the visible rows as a plain table.
+- `export=True` (`grid:export`): an Export button that opens a dialog, as the legacy export slot. The dialog asks the file name (`downloadAs`, default the grid label), the format, the CSV separator (`csv_colseparator`, default `,`) and the rows (`scope`). With a `hierarchical` first column, it also asks `closedBranches`. A list such as `export="csv,json"` restricts the formats of the dialog. The file name is cleaned as in legacy: spaces, `.` and `/` become `_`, the name has at most 64 ASCII characters, and the format extension is added once. Shift+click exports at once with the default values (legacy `skipOn='Shift'`). Formats: CSV (column captions, then the values as the grid shows them); JSON (an array of objects keyed by field with raw values, converted as the groupBox Copy JSON); TYTX (a typed Bag of the rows); XML (the same Bag under a `GenRoBag` root, values as text without type markers); Excel (an XLSX sheet with bold captions and typed number, date, boolean and text cells, written by the `write-excel-file` engine loaded on first use). TYTX and XML keep the row labels; values rows become nested Bags, attribute rows keep their fields as attributes.
+- `printRows=True` (`grid:printRows`): a Print button that opens a dialog. The dialog asks a title (`print_title`), the orientation (`orientation`: `V` vertical, `H` horizontal, legacy print_gridres values) and the rows (`scope`, `closedBranches`). The rows print as a plain table.
+- Rows of export and print (`scope`): `all` (every row of the store, in view order, without the filter), `visible` (the rows of the current filter, in view order) or `selected` (the selected rows, offered only when rows are selected). The default is `selected` when rows are selected, else `visible`, as legacy `currentData`. With `hierarchical`, the rows of open branches only; `closedBranches` adds the rows of closed branches, in tree order. Virtual branch rows are never exported or printed. Legacy has no `closedBranches`: it exports the rows of open branches only.
+- A publication of `grid:export` or `grid:printRows` with the parameter `ask` false skips the dialog. Its parameters replace the default values.
 - `chart=True` or a chart type such as `chart="bar"` (`grid:chart`): a Chart tool that opens a chartPane of the rows. It requires the frameGrid's own `datapath`.
-- `advancedTools=True`: an "Advanced tools" menu. It contains `grid:lineNumbers`, which shows or hides the row numbers (`rowHeaders`; a `^` pointer writes Data, a literal changes the grid Source), and repeats the Export menu and print when they are enabled.
+- `advancedTools=True`: an "Advanced tools" menu. It contains `grid:lineNumbers`, which shows or hides the row numbers (`rowHeaders`; a `^` pointer writes Data, a literal changes the grid Source), and repeats Export and Print when they are enabled.
 - `addrow=True` (`grid:addrow`): appends a row to the store Bag; `addrow_defaults` gives its initial values. Formulas, totals and the editing session see it like any other row change.
 - `gridsemaphore=True`: an `editingStatus` in the toolbar. The frame becomes the form whose session the grid uses, so it requires the frameGrid's own `datapath`.
 
@@ -519,6 +601,26 @@ frame = pane.frameGrid(storepath=".rows", rowMode="values", datapath="orders",
 The column caption is an external Labelbox menu, not part of the input capsule. It uses the shared `lbl_value`/`lbl_values` mechanism.
 
 `searchOn=True` exposes the available columns. An explicit column list can restrict choices; unknown fields are rejected. Typing applies filtering after a short pause and Enter applies immediately. Escape or the clear button clears it, and changing column clears the query. Invalid/incomplete expressions report an error and preserve the last accepted filter. Bind `searchTime` if the application wants the measured filter duration; this is an output, not the search text. The active view owns filtering and supplies the rows, so this control does not independently issue application database requests. Start with [grid composition and store responsibilities](445-grid.md#gc-445-start).
+
+## Show a path in the first column
+
+Set `hierarchical` to the path separator on the first column of a resident Grid.
+For example, the following structure presents `Colors/Surface/Primary` as three
+levels and shows the value of the same record in the second column.
+
+```python
+columns = pane.grid(storepath=".rows", rowMode="attributes").struct()
+columns.column("path", name="Variable", hierarchical="/")
+columns.column("value", name="Value")
+```
+
+The Grid orders its resident collection view by the complete path, ascending, on load. This fixed order also applies to replacement records and overrides `sortedBy`. Header clicks, keyboard sort and manual row dragging cannot change it. Other Grids sharing the same Bag keep their own order. Keep presentation metadata in separate fields from the path.
+
+A path segment with children has a disclosure button. Expand it with a click,
+Enter or Space. Ancestors missing from the records appear as unselectable group
+rows. Expansion belongs to each Grid and survives replacement of the rows Bag
+at the same address. It never writes group rows into Data. Both row modes work.
+A windowed provider cannot supply a complete hierarchy.
 """,
     "chat": """
 ## A live Source viewport and a conversation composition
@@ -546,7 +648,9 @@ In the composer, Enter sends the message and Shift+Enter inserts a new line. `ch
 
 ChatPane uses `dataBinder`, which requires a PageStore WebSocket. Enable the host capability explicitly: for example, Uvicorn `create_application(pages, websocket=True)`. The default HTTP-only application cannot run this composition.
 
-A Python PageStore subclassing `ChatPageStore` supplies processing. Its default `process_message(self, text)` echoes text; override it for application behavior. Return a string or Gramlot SourceBag, not HTML or a plain Data Bag. Build a SourceBag with `self.source_builder()`: in a PageStore opened by GramlotServer it returns a new builder with the collections of the page already loaded, as for `@source` methods, so the store imports no collection. During processing, `request_attachments` exposes the active request's attachments, `request_model` the selected model, and `feedback(text)` updates transient status. The status row shows `chats.<chat_id>.feedback` whenever it is not empty, also after the request completes. An application that answers later, for example from a thread, writes `chats.<chat_id>.feedback` in the PageStore Data and clears it when the answer is complete. Applications own provider integration, credentials, authorization and persistence. There are no provider or temperature widget parameters, and selecting the collection does not supply an AI service.
+A Python PageStore subclassing `ChatPageStore` supplies processing. Its default `async def process_message(self, text)` echoes text; override it for application behavior. The method must be async. Return a string or Gramlot SourceBag, not HTML or a plain Data Bag, or return None after writing the reply.
+
+When the request arrives, the store shows the user message and an empty assistant message at once. `self.reply_node` (JavaScript `this.replyNode`) is the node of that assistant message. To show a reply in parts while the model writes it, write the node through `run_sync`, the store's way to change Data from async code: `await self.run_sync(self.reply_node.set_value, reply)`. JavaScript writes the same line with `await this.runSync(() => this.replyNode.setValue(reply))`. `process_message` runs outside the store lock, so other operations of the page continue while the model writes. The requests of all the chats of a page run one at a time, in arrival order. When a request fails, the assistant message keeps the parts already written and the composer keeps the draft. Closing the page cancels the running request. Build a SourceBag with `self.source_builder()`: in a PageStore opened by GramlotServer it returns a new builder with the collections of the page already loaded, as for `@source` methods, so the store imports no collection. During processing, `request_attachments` exposes the active request's attachments, `request_model` the selected model, and `await self.feedback(text)` updates transient status. The status row shows `chats.<chat_id>.feedback` whenever it is not empty, also after the request completes. An application that answers later, for example from a thread, writes `chats.<chat_id>.feedback` in the PageStore Data and clears it when the answer is complete. Applications own provider integration, credentials, authorization and persistence. There are no provider or temperature widget parameters, and selecting the collection does not supply an AI service.
 
 Use the complete [ChatPane, Logic and PageStore example](465-widget-examples.md#gc-465-setup-chat) when assembling the page. It needs the chat and layout collections and the normal supporting controls. A file-only export cannot execute this Python PageStore; a viewport appearing successfully does not establish that sending has a working backend.
 """,
@@ -582,9 +686,63 @@ A gridId links the chart to an existing grid view, so filtering remains the grid
 
 ### Engines and time
 
-Only supported types are offered. uPlot requires numeric X values. Engine changes recreate the
-external engine, not the Data. Playback uses prepared calendar snapshots with stable domains;
+The configurator offers the types implemented by each adapter. Changing engines keeps the original Data. Playback uses prepared calendar snapshots with stable domains;
 previous and empty policies distinguish missing periods. Disposal stops playback and subscriptions.
+
+### Plotting a signal with uPlot
+
+Choose **Bars** to compare harmonics or **Lines** to follow a waveform. For example, under a
+container with its own datapath, bind one numeric array and the style Bag for its measure.
+
+```python
+pane.dataSetter(".samples", [1.0, 0.55, 0.22, 0.08])
+pane.dataSetter(".styles", Bag(dict(level=Bag(dict(axis="left", color="#2879ab")))))
+pane.chartView(engine="uplot", chartType="bar", rowMode="samples",
+               storepath=".samples", captionField="harmonic", valueFields="level",
+               seriesOptions="^.styles", sampleStart=1, sampleStep=1,
+               sampleMin=0, sampleMax=1, axes=False, legend=False, height="180px")
+```
+
+Replacing `.samples` updates the canvas. The bounds keep the amplitude scale fixed. Bars
+start at zero and extend the visible X range by half a step on each side, so both end
+bars stay whole. A sample array holds one finite measure. For several measures, use
+rows in a Bag. The bars of each row appear side by side.
+
+For **Lines**, **Area** and **Bars**, supply distinct increasing numbers or dates.
+Text and Boolean categories use ordinal positions in row order. **Scatter** accepts
+unordered numbers or dates, including repeated positions. A null measure in a row
+leaves a gap. A line can bridge gaps with `spanGaps=True`.
+
+In chartPane, open **uPlot options** to set the scales, line style, time zone and cursor.
+For a chartView bind `engineOptions="^.options"` to a Bag in the same block.
+The following settings belong to that Bag.
+
+| Setting | Effect |
+| --- | --- |
+| `xScale` | Use `linear`, `ordinal` for equal spacing, or `log` for positive numeric X on lines, areas and scatter. |
+| `leftScale`, `rightScale` | Use `linear`, `asinh` or `log`. A logarithmic scale requires positive values and bounds. Bars need a zero baseline. |
+| `timeZone` | Set an IANA name such as `Europe/Rome` for date labels. |
+| `syncKey`, `focusProximity` | Give charts the same key to share the X cursor. Set a focus distance in pixels to highlight a nearby series. |
+| `bands` | Each child Bag names `upper` and `lower` measures on one axis and a CSS `fill` colour. Use aligned lines or areas. |
+| `xFields` | Map each measure to its X column in a child Bag. Unmapped measures use captionField. Use numeric or date columns of one kind for lines, areas or scatter without fixed domains. |
+
+In `seriesOptions`, each measure keeps its axis, colour and caption. Choose `path` as
+`linear`, `stepped` or `spline` for lines and areas. Set `width` in pixels, `dash`
+to a list of stroke and gap lengths, `fill` to a CSS colour, `points` to a Boolean and
+`size` to the point diameter. Scatter uses `size` and `fill`. Bars use `fill`.
+Changing the configuration rebuilds the plot. A data refresh can reset a manual zoom.
+
+### uPlot hooks and plugins
+
+uPlot provides hooks that run when a plot is ready, after each draw and when the
+plot is destroyed. A plugin can combine these hooks, for example to draw a
+threshold marker again after a resize and release its resources when the chart closes.
+
+As with the other engines, Gramlot keeps this code inside the adapter. A page
+cannot register hooks or plugins through `engineOptions` or `seriesOptions`.
+A future extension could let a page name a method in its Logic to supply a plugin
+or respond to a hook. This is a design possibility only. There is no setting
+for it in the current chart API.
 
 ### Legend and colours
 

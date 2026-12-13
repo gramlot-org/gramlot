@@ -1,0 +1,10 @@
+{
+  "pageLoadingStyle": "\n:root[data-gramlot-loading=\"hidden\"] body,:root[data-gramlot-loading=\"waiting\"] body{opacity:0;pointer-events:none;}\n:root[data-gramlot-loading=\"revealing\"] body{animation:gramlot-loading-reveal .4s ease-out;}\n@keyframes gramlot-loading-reveal{from{opacity:0;}}\n:root[data-gramlot-loading=\"hidden\"]::after,:root[data-gramlot-loading=\"waiting\"]::after{content:'';position:fixed;top:50%;left:50%;box-sizing:border-box;width:2rem;height:2rem;margin:-1rem 0 0 -1rem;border:3px solid var(--gramlot-text-secondary,#888);border-top-color:transparent;border-radius:50%;opacity:0;animation:gramlot-loading-appear 0s .3s forwards,gramlot-loading-spin .8s linear infinite;}\n@keyframes gramlot-loading-appear{to{opacity:1;}}\n@keyframes gramlot-loading-spin{to{transform:rotate(360deg);}}\n",
+  "themeBackgroundStyles": {
+    "gramlot-base": ":root[data-gramlot-loading]{color-scheme:light dark;background:#f8f9ff;}@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#0e141c;}}",
+    "gramlot-compact": ":root[data-gramlot-loading]{color-scheme:light dark;background:#f9f9ff;}@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#111318;}}",
+    "joanna": ":root[data-gramlot-loading]{color-scheme:light dark;background:#fff7fb;}@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#161217;}}",
+    "mela": ":root[data-gramlot-loading]{color-scheme:light dark;background:#f9f9ff;}@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#111318;}}",
+    "mimi": ":root[data-gramlot-loading]{color-scheme:light dark;background:#f4fbf8;}@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#0e1513;}}"
+  }
+}

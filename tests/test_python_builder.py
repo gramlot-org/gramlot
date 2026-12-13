@@ -10,7 +10,10 @@ from genro_tytx import from_tytx, get_subtype_dict, to_tytx
 
 from gramlot import GramlotBuilder
 from gramlot.page.source import GramlotBuilderBag, GramlotBuilderBagNode
+from gramlot.collection import grammar_document
+from gramlot.collections.grid import mygramlot as grid
 from gramlot.server import GramlotFileServer, InvalidRequest
+from rpc_answer import decode_answer
 
 CONTROLS = json.loads(
     (Path(__file__).parent / "fixtures/collections/controls.json").read_text()
@@ -55,7 +58,7 @@ class BuilderTests(unittest.TestCase):
         self.assertIs(builder.root, builder.source)
         panel = builder.root.div("before", id="panel")
         child = panel.span("after")
-        builder.reference(child, "dom")
+        builder.reference(child)
 
         wire = from_tytx(to_tytx(builder.source))
         node = wire.nodes[0]
@@ -219,8 +222,8 @@ class GramlotSourceClassTests(unittest.TestCase):
         self.assertEqual(own[GramlotBuilderBagNode], {
             "remote", "runtime_to_evaluate", "abs_datapath", "_compose_relative_datapath",
             "_resolve_symbolic_datapath", "get_child", "workspace_name", "workspace_datapath",
-            "_workspace_datapath", "row_field", "_row_datapath", "_symbolic_node"})
-        self.assertEqual(own[GramlotBuilderBag], {"_node_class", "authorized_copy"})
+            "_workspace_datapath", "row_field", "_row_datapath", "_symbolic_node", "reference_attributes"})
+        self.assertEqual(own[GramlotBuilderBag], {"_node_class", "root_builder", "authorized_copy", "reference_attributes"})
 
     def test_a_double_equals_value_is_not_a_pointer(self):
         builder = GramlotBuilder()
@@ -322,7 +325,7 @@ class LegacyTransportProbeTests(unittest.TestCase):
 
 async def fragment(server, page_id, name, params=None):
     """The decoded response envelope of a ``source`` call."""
-    return from_tytx(await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": "source",
+    return decode_answer(await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": "source",
                                                 "name": name, "params": params or {}})))
 
 
@@ -399,6 +402,28 @@ class PlainButtonTest(unittest.TestCase):
                 builder.root.html_button('Invalid', **{attr: 'x'})
         with self.assertRaises(ValueError):
             builder.root.table().html_button('Not a table row')
+
+    def test_html_colgroup_takes_the_colgroup_slot_of_a_table(self):
+        builder = GramlotBuilder(collections=[grammar_document(grid.resource(grid.grammar).read_bytes())])
+        table = builder.root.table()
+        group = table.html_colgroup()
+        group.col(span=2)
+        self.assertEqual(group.node_tag, 'html_colgroup')
+        self.assertIn('<colgroup', builder.renderer_html.render(table))
+
+    def test_child_refused_under_dialog_or_iframe_names_the_html_element(self):
+        for parent in ("dialog", "iframe"):
+            with self.subTest(parent=parent):
+                builder = GramlotBuilder()
+                with self.assertRaisesRegex(
+                    ValueError,
+                    f"'tr' not allowed as child of '{parent}'; for the HTML element use `html_{parent}`",
+                ):
+                    getattr(builder.root, parent)().tr()
+        builder = GramlotBuilder()
+        with self.assertRaises(ValueError) as caught:
+            builder.root.html_dialog().tr()
+        self.assertNotIn("for the HTML element", str(caught.exception))
 
 
 if __name__ == "__main__":

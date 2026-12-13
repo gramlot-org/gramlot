@@ -308,6 +308,12 @@
               "nullable": true
             }
           },
+          "examples": [
+            {
+              "title": "Rotate a label",
+              "source": "build(pane) {\n            pane.horizontalSlider({value:'^.angle', default:0, min:-45, max:45, lbl:'Angle'});\n            pane.transformPane({rotate:'^.angle',height:'6rem'}).div('Rotate me');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -717,6 +723,116 @@
             "default": null
           },
           {
+            "name": "autoSize",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": false
+          },
+          {
+            "name": "windowRatio",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "R"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "L"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "parentRatio",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "R"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "L"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -811,8 +927,40 @@
               "dtype": "T",
               "nullable": true,
               "binding": "read"
+            },
+            "autoSize": {
+              "dtype": [
+                "B",
+                "T"
+              ],
+              "default": false,
+              "binding": "read"
+            },
+            "windowRatio": {
+              "dtype": [
+                "R",
+                "L"
+              ],
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "parentRatio": {
+              "dtype": [
+                "R",
+                "L"
+              ],
+              "nullable": true,
+              "default": null,
+              "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Open a modal dialog",
+              "source": "build(pane) {\n            pane.button('Open note',{action:\"this.SET('.open',true)\"});\n            const note = pane.dialog({open:'^.open',title:'Note',width:'260px',height:'140px'});\n            note.frame.center.textBoxArea({value:'^.note',lbl:'Note',rows:2});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -1222,6 +1370,149 @@
             "default": null
           },
           {
+            "name": "autoSize",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": false
+          },
+          {
+            "name": "windowRatio",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "R"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "L"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "parentRatio",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "R"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "L"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "constrainTo",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "any"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "docked",
             "kind": "keyword_only",
             "role": "attribute",
@@ -1407,6 +1698,40 @@
               "nullable": true,
               "binding": "read"
             },
+            "autoSize": {
+              "dtype": [
+                "B",
+                "T"
+              ],
+              "default": false,
+              "binding": "read"
+            },
+            "windowRatio": {
+              "dtype": [
+                "R",
+                "L"
+              ],
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "parentRatio": {
+              "dtype": [
+                "R",
+                "L"
+              ],
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "constrainTo": {
+              "annotation": {
+                "kind": "any"
+              },
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
             "docked": {
               "dtype": "B",
               "default": false,
@@ -1423,6 +1748,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Open a floating note",
+              "source": "build(pane) {\n            pane.button('Open note',{action:\"this.SET('.open',true)\"});\n            const note = pane.floatingPane({open:'^.open',title:'Note',width:'260px',height:'140px'});\n            note.frame.center.textBoxArea({value:'^.note',lbl:'Note',rows:2});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -1577,6 +1908,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Arrange a heading and body",
+              "source": "build(pane) {\n            const frame = pane.framePane({height:'9rem'});\n            frame.top.div('Reading list');\n            frame.center.div('The Left Hand of Darkness');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -1602,11 +1939,70 @@
             },
             "width": {},
             "height": {},
+            "hidden": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "splitter": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "drawer": {
+              "dtype": [
+                "B",
+                "T"
+              ],
+              "nullable": true,
+              "default": null,
+              "enum": [
+                true,
+                false,
+                "close"
+              ],
+              "binding": "read"
+            },
+            "minSize": {
+              "dtype": "N",
+              "default": 0,
+              "binding": "read"
+            },
+            "maxSize": {
+              "dtype": "N",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "drawer_label": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "drawer_icon": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "drawer_minimize": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
             "drawer_onclick": {
               "inline": [
                 "evt",
                 "show"
               ]
+            }
+          },
+          "childParameterPattern": "^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$",
+          "descendantParameters": {
+            "frameTarget": {
+              "dtype": "B",
+              "default": false
             }
           }
         }
@@ -1899,6 +2295,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Arrange a card on the tray",
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.layout',value:new Bag()});\n            const tray = pane.trayPane({storepath:'.layout',height:'180px'});\n            tray.div('Research',{node_label:'topic',lbl:'Topic'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -2213,6 +2615,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Arrange a card on the tray",
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.layout',value:new Bag()});\n            const tray = pane.formTrayPane({storepath:'.layout',height:'180px'});\n            tray.textbox({node_label:'topic',lbl:'Topic',value:'^.topic',default:'Research'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -2335,6 +2743,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Lay out a two-field form",
+              "source": "build(pane) {\n            const form = pane.formlet({columns:2});\n            form.textbox({lbl:'Title',value:'^.title'});\n            form.numberTextBox({lbl:'Copies',value:'^.copies',default:1});\n        }"
+            }
+          ],
           "presentationDefaults": [
             "lbl_",
             "box_"
@@ -2530,6 +2944,12 @@
               ]
             }
           },
+          "examples": [
+            {
+              "title": "Group a contact field",
+              "source": "build(pane) {\n            const contact = pane.groupBox({lbl:'Contact',datapath:'.contact'});\n            contact.textbox({lbl:'Email',value:'^.email'});\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": true,
           "command": false,
@@ -2564,6 +2984,12 @@
         "render_tag": "gramlot-content-pane",
         "gramlot_component": {
           "parameters": {},
+          "examples": [
+            {
+              "title": "Divide a workspace into regions",
+              "source": "build(pane) {\n            const layout = pane.borderContainer({height:'10rem'});\n            layout.contentPane({region:'left', width:'30%',splitter:true}).div('Topics');\n            layout.contentPane({region:'center'}).div('Selected topic');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false
@@ -2653,6 +3079,12 @@
               "binding": "read"
             }
           },
+          "examples": [
+            {
+              "title": "Divide a workspace into regions",
+              "source": "build(pane) {\n            const layout = pane.borderContainer({height:'10rem'});\n            layout.contentPane({region:'left', width:'30%',splitter:true}).div('Topics');\n            layout.contentPane({region:'center'}).div('Selected topic');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -2678,13 +3110,66 @@
             },
             "width": {},
             "height": {},
+            "hidden": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "splitter": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "drawer": {
+              "dtype": [
+                "B",
+                "T"
+              ],
+              "nullable": true,
+              "default": null,
+              "enum": [
+                true,
+                false,
+                "close"
+              ],
+              "binding": "read"
+            },
+            "minSize": {
+              "dtype": "N",
+              "default": 0,
+              "binding": "read"
+            },
+            "maxSize": {
+              "dtype": "N",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "drawer_label": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "drawer_icon": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "drawer_minimize": {
+              "dtype": "B",
+              "default": true,
+              "binding": "read"
+            },
             "drawer_onclick": {
               "inline": [
                 "evt",
                 "show"
               ]
             }
-          }
+          },
+          "childParameterPattern": "^(splitter|drawer)_[A-Za-z_][A-Za-z0-9_]*$"
         }
       }
     },
@@ -2782,6 +3267,12 @@
               "binding": "twoWay"
             }
           },
+          "examples": [
+            {
+              "title": "Switch between two pages",
+              "source": "build(pane) {\n            pane.filteringSelect({value:'^.page',default:'notes',values:'notes:Notes,preview:Preview',lbl:'Page'});\n            const pages = pane.stackContainer({selectedPage:'^.page',default_selectedPage:'notes',height:'10rem'});\n            pages.contentPane({pageName:'notes',title:'Notes'}).textBoxArea({value:'^.notes', default:'Review chapter one', lbl:'Notes'});\n            pages.contentPane({pageName:'preview',title:'Preview'}).p('^.notes');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -2797,6 +3288,16 @@
             },
             "onClose": {
               "inline": []
+            },
+            "hidden": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "disabled": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
             }
           },
           "sourceContext": true
@@ -2961,6 +3462,12 @@
               ]
             }
           },
+          "examples": [
+            {
+              "title": "Switch between two pages",
+              "source": "build(pane) {\n            const pages = pane.tabContainer({selectedPage:'^.page',default_selectedPage:'notes',height:'10rem'});\n            pages.contentPane({pageName:'notes',title:'Notes'}).textBoxArea({value:'^.notes', default:'Review chapter one', lbl:'Notes'});\n            pages.contentPane({pageName:'preview',title:'Preview'}).p('^.notes');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -2978,8 +3485,57 @@
             "onClose": {
               "inline": []
             },
+            "hidden": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "disabled": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
             "detachable": {
               "dtype": "B"
+            },
+            "closable": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "icon": {
+              "dtype": "T",
+              "default": "",
+              "binding": "read"
+            },
+            "icon_size": {
+              "dtype": "R",
+              "nullable": true,
+              "binding": "read"
+            },
+            "icon_color": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read"
+            },
+            "icon_opacity": {
+              "dtype": "R",
+              "nullable": true,
+              "binding": "read"
+            },
+            "badge": {
+              "dtype": [
+                "T",
+                "L",
+                "R"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
+            "badge_color": {
+              "dtype": "T",
+              "default": "",
+              "binding": "read"
             },
             "caption_color": {
               "dtype": "T",

@@ -83,6 +83,26 @@
             "default": ""
           },
           {
+            "name": "variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -112,8 +132,40 @@
               "dtype": "T",
               "default": "",
               "binding": "read"
+            },
+            "variant": {
+              "dtype": "T",
+              "binding": "read",
+              "nullable": true,
+              "default": null,
+              "enum": [
+                "standard",
+                "primary",
+                "secondary",
+                "quiet"
+              ]
             }
           },
+          "examples": [
+            {
+              "title": "Count button presses",
+              "source": "build(pane) {\n            pane.numberTextBox({lbl:'Count',value:'^.count',default:0,readonly:true});\n            pane.button('Add one',{action:\"this.SET('.count', this.GET('.count') + 1)\"});\n        }"
+            }
+          ],
+          "variants": [
+            {
+              "name": "standard"
+            },
+            {
+              "name": "primary"
+            },
+            {
+              "name": "secondary"
+            },
+            {
+              "name": "quiet"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": true
@@ -252,6 +304,26 @@
             "default": false
           },
           {
+            "name": "variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -291,8 +363,40 @@
               "dtype": "B",
               "default": false,
               "binding": "read"
+            },
+            "variant": {
+              "dtype": "T",
+              "binding": "read",
+              "nullable": true,
+              "default": null,
+              "enum": [
+                "standard",
+                "primary",
+                "secondary",
+                "quiet"
+              ]
             }
           },
+          "examples": [
+            {
+              "title": "Toggle a preference",
+              "source": "build(pane) {\n            pane.toggleButton('Pin item',{value:'^.pinned', default:false});\n        }"
+            }
+          ],
+          "variants": [
+            {
+              "name": "standard"
+            },
+            {
+              "name": "primary"
+            },
+            {
+              "name": "secondary"
+            },
+            {
+              "name": "quiet"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": true
@@ -382,6 +486,26 @@
             "default": false
           },
           {
+            "name": "variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -415,8 +539,40 @@
             "persist": {
               "dtype": "B",
               "default": false
+            },
+            "variant": {
+              "dtype": "T",
+              "binding": "read",
+              "nullable": true,
+              "default": null,
+              "enum": [
+                "standard",
+                "primary",
+                "secondary",
+                "quiet"
+              ]
             }
           },
+          "examples": [
+            {
+              "title": "Choose an action",
+              "source": "build(pane) {\n            const menu = pane.dropDownButton('Actions').menu();\n            menu.menuline({caption:'Save draft',action:\"this.SET('.status', 'Draft saved')\"});\n            pane.p('^.status');\n        }"
+            }
+          ],
+          "variants": [
+            {
+              "name": "standard"
+            },
+            {
+              "name": "primary"
+            },
+            {
+              "name": "secondary"
+            },
+            {
+              "name": "quiet"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": true
@@ -726,6 +882,12 @@
               "default": false
             }
           },
+          "examples": [
+            {
+              "title": "Choose a view",
+              "source": "build(pane) {\n            const bar = pane.menu({presentation:'bar'});\n            bar.menuline({caption:'List',action:\"this.SET('.view','List')\"});\n            bar.menuline({caption:'Cards',action:\"this.SET('.view','Cards')\"});\n            pane.p('^.view');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false
@@ -1264,6 +1426,12 @@
               "default": false
             }
           },
+          "examples": [
+            {
+              "title": "Run a named menu action",
+              "source": "build(pane) {\n            const bar = pane.menu({presentation:'bar'});\n            bar.menuline({caption:'List',action:\"this.SET('.view','List')\"});\n            bar.menuline({caption:'Cards',action:\"this.SET('.view','Cards')\"});\n            pane.p('^.view');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": true
@@ -1346,6 +1514,12 @@
               "nullable": true
             }
           },
+          "examples": [
+            {
+              "title": "Separate toolbar commands",
+              "source": "build(pane) {\n            const bar = pane.menu({presentation:'bar'});\n            bar.menuline({caption:'List',action:\"this.SET('.view','List')\"});\n            bar.spacer({flex:1});\n            bar.menuline({caption:'Cards',action:\"this.SET('.view','Cards')\"});\n            pane.p('^.view');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false

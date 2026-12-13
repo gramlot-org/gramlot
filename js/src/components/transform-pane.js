@@ -3,6 +3,13 @@ import {defineComponent} from './registry.js';
 import {Container} from './container.js';
 
 export const TransformPane = defineComponent({
+    examples:[{
+        title: "Rotate a label",
+        build(pane) {
+            pane.horizontalSlider({value:'^.angle', default:0, min:-45, max:45, lbl:'Angle'});
+            pane.transformPane({rotate:'^.angle',height:'6rem'}).div('Rotate me');
+        }
+    }],
     name: 'transformPane', tag: 'gramlot-transform-pane', base: Container, subTags: '*', sourceContext: true,
     parameters: {
         x: {dtype: 'R', default: 0, binding: 'read'},

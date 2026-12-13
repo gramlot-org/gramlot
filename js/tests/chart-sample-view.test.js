@@ -1,3 +1,4 @@
+import icons from '../themes/gramlot-index/icons.json' with {type:'json'};
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
@@ -40,6 +41,8 @@ test('sample snapshots reuse the renderer and produce real SVG without sample Ba
 
 test('chartView observes a single array Data node and retains its renderer across replacements', async t => {
     const {window}=new JSDOM('<main id="gramlot-root"></main>');
+    const media = new window.EventTarget();
+    window.matchMedia = () => media;
     window.ResizeObserver=class {observe() {} disconnect() {}};
     const updates=[];
     t.mock.method(ChartRenderer.prototype,'prepare',async()=>{});
@@ -59,7 +62,7 @@ test('chartView observes a single array Data node and retains its renderer acros
         assert.equal(updates.length,0);
         assert.equal(host.shadowRoot.querySelector('[role=status]').textContent, 'No data to display');
         assert.equal(host.shadowRoot.querySelector('.chart-notice').dataset.kind, 'info');
-        assert.equal(host.shadowRoot.querySelector('.chart-notice-icon').textContent, 'i');
+        assert.ok(host.shadowRoot.querySelector('.chart-notice-icon').style.maskImage.includes(icons.info));
         assert.equal(host.shadowRoot.querySelector('svg'), null);
         assert.equal(host.shadowRoot.querySelector('.chart-notice button').textContent, 'More info');
         assert.equal(node, null);
@@ -68,6 +71,22 @@ test('chartView observes a single array Data node and retains its renderer acros
             await new Promise(resolve=>setTimeout(resolve,0));
         }
         assert.equal(updates.length,3);
+        const applied = () => window.document.dispatchEvent(new window.Event('index:theme-applied'));
+        const sheet = window.document.createElement('style');
+        window.document.head.append(sheet);
+        sheet.textContent = '#wave { --gramlot-surface: #121318 }';
+        applied();
+        applied();
+        await new Promise(resolve=>setTimeout(resolve,0));
+        assert.equal(updates.length,4, 'a new palette redraws once without writing Data');
+        sheet.textContent = '#wave { --gramlot-ink: #e2e2e9 }';
+        media.dispatchEvent(new window.Event('change'));
+        await new Promise(resolve=>setTimeout(resolve,0));
+        assert.equal(updates.length,5, 'a system color-scheme change redraws the same chart');
+        sheet.textContent = '[data-theme=light] #wave { --gramlot-ink: #1a1b21 }';
+        window.document.documentElement.dataset.theme = 'light';
+        await new Promise(resolve=>setTimeout(resolve,0));
+        assert.equal(updates.length,6, 'a change of explicit mode redraws the same chart');
         assert.ok(updates.every(update=>update.renderer===updates[0].renderer));
         assert.equal(window.document.getElementById('wave'),host);
         assert.ok(Array.isArray(app.data.getNode('samples').staticValue));
@@ -78,6 +97,12 @@ test('chartView observes a single array Data node and retains its renderer acros
         await new Promise(resolve=>setTimeout(resolve,0));
         assert.equal(updates.at(-1).renderer,updates[0].renderer);
         assert.equal(host.shadowRoot.querySelector('.chart-notice').hidden, true);
+        const count = updates.length;
+        host.remove();
+        applied();
+        media.dispatchEvent(new window.Event('change'));
+        await new Promise(resolve=>setTimeout(resolve,0));
+        assert.equal(updates.length,count, 'detached charts stop following the theme');
     } finally {app.dispose();window.close();}
 });
 

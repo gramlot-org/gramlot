@@ -9,6 +9,13 @@ from .builder import GramlotBuilder
 from .databases import _PageDatabases
 from .name_syntax import NAME_SYNTAX
 
+# The metaformats of Gramlot, as STANDARD_METAFORMATS in js/src/boolean-format.js (#221).
+STANDARD_METAFORMATS = {
+    "semaphore": "{icon:'circle', icon_color:'var(--gramlot-success)'};"
+                 "{icon:'circle', icon_color:'var(--gramlot-error)'};{icon:'circle', icon_color:'grey'}",
+    "tick": "{icon:'confirm'};",
+}
+
 MARKERS = {"__gramlot_source__": "@source", "__gramlot_endpoint__": "@endpoint", "__gramlot_upload__": "@upload",
            "__gramlot_terminal__": "@terminal"}
 # The name of a declared method, one segment of NAME_SYNTAX, as in JS page-base.js: an ASCII letter, then
@@ -62,11 +69,30 @@ def terminal_methods(page_class):
 
 
 class Page(_PageDatabases):
+    def __init_subclass__(cls, **kwargs):
+        """Refuse a marked method that uses the name of an attribute of a base class: the method
+        would replace the attribute (as JS ``page-base.js`` ``declare``). A marked method of a base
+        class can be replaced by a marked method."""
+        super().__init_subclass__(**kwargs)
+        for name, value in vars(cls).items():
+            if not isfunction(value):
+                continue
+            marks = [MARKERS[key] for key in MARKERS if getattr(value, key, None) is not None]
+            if not marks:
+                continue
+            for owner in cls.__mro__[1:]:
+                if name not in vars(owner):
+                    continue
+                inherited = vars(owner)[name]
+                if not (isfunction(inherited) and any(getattr(inherited, key, None) is not None for key in MARKERS)):
+                    raise TypeError(f"{marks[0]} {name} uses the name of an attribute of {owner.__name__}")
+                break
+
     def addIcon(self, name, asset):
         """Register a page-local icon name for an image asset."""
         if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", name):
             raise ValueError(f"Invalid icon name: {name}")
-        standard = json.loads(files("gramlot.page").joinpath("index_icons.json").read_text())
+        standard = json.loads(files("gramlot.page").joinpath("base_icon_names.json").read_text())
         icons = self.__dict__.setdefault("_icons", {})
         if name in standard or name in icons:
             raise ValueError(f"Duplicate icon: {name}")
@@ -76,13 +102,62 @@ class Page(_PageDatabases):
             raise ValueError(f"Invalid icon asset: {asset}")
         icons[name] = asset
 
+    @endpoint
+    def canSaveSiteIcons(self):
+        return self._can_save_site_icons()
+
+    @endpoint(auth="admin")
+    def saveSiteIcons(self, selection):
+        if self._site_icon_settings is None:
+            raise RuntimeError("Site icon settings are disabled")
+        self._site_icon_settings.save_selection(selection)
+
+    @endpoint(auth="admin")
+    def saveThemeIconPreset(self, theme, preset):
+        if self._site_icon_settings is None:
+            raise RuntimeError("Site icon settings are disabled")
+        self._site_icon_settings.save_preset(theme, preset)
+
+    def addMetaformat(self, name, format):
+        """Register a page-local boolean metaformat, read as ``#name`` in a format (#221)."""
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", name):
+            raise ValueError(f"Invalid metaformat name: {name}")
+        if not isinstance(format, str):
+            raise ValueError(f"Metaformat {name} must be a format string")
+        metaformats = self.__dict__.setdefault("_metaformats", {})
+        if name in STANDARD_METAFORMATS or name in metaformats:
+            raise ValueError(f"Duplicate metaformat: {name}")
+        metaformats[name] = format
+
     gramlots = ()
     title = "Gramlot"
-    devices = ()
     locale: str | None = None
     time_zone: str | None = None
     installable = False
     app_icon = None
+
+    # The application that serves the page. The server sets it before it calls a method of the page.
+    application = None
+
+    _page_store_access = None
+
+    def page_store(self, page_id=None, path=None):
+        """Open a temporary, exclusive Bag binding on this or another owned page."""
+        if self._page_store_access is None:
+            raise RuntimeError("Page store access requires a registered page")
+        return self._page_store_access(page_id).access(path)
+
+    @property
+    def storage(self):
+        """The storage of the application that serves the page. ``storage`` and ``db`` are reserved
+        names of the page: they give those of the application."""
+        if self.application is None:
+            raise RuntimeError("This page host does not provide an application")
+        return self.application.storage
+
+    def pageAuthTags(self) -> str | None:
+        """Default server rule for main and Source/endpoint methods without an explicit rule."""
+        return None
 
     @property
     def request_identity(self):
@@ -106,8 +181,13 @@ class Page(_PageDatabases):
     # The theme of the page: None takes the base theme of the server (GramlotServer css_theme), a theme name
     # replaces it, False loads no theme. ``css`` is the CSS added after the theme.
     css_theme = None
+    # Files that the server puts in the bootstrap, comma-separated names without extension. The file of a
+    # name is beside the Python file of the class that declares it: ``<name>.css``, ``<name>.js``.
     css_requires = ""
     js_requires = ""
+    # The JavaScript file that a page loads without a declaration, when the file exists beside the page
+    # file. ``{page}`` is the name of the page file without its extension; ``""`` loads no such file.
+    js_auto_requires = "{page}"
     source_builder = GramlotBuilder
 
     def main(self, root):

@@ -6,6 +6,8 @@ from gramlot import source
 class Page(BasePage):
     title = "End-to-end story"
     css = ("/themes/gramlot-base/theme.css",)
+    # 09_end_to_end.js is the JavaScript version of this page: the browser file is 09_end_to_end_aux.js.
+    js_auto_requires = "{page}_aux"
 
     def main(self, root):
         pane = root.div(class_="example-page stack", datapath="story")

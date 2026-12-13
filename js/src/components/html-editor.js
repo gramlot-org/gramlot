@@ -80,5 +80,11 @@ function HtmlControl(HTMLElement) {
 }
 HtmlControl.parameters={disabled:{dtype:'B',default:false,binding:'read'},readonly:{dtype:'B',default:false,binding:'read'},live:{dtype:'B',default:true,binding:'read'}};
 /** The editing area of `htmlEditor`, which composes it in the center of a framePane with the htmlEditor toolbar. */
-export const HtmlEditorCanvas=defineComponent({name:'htmlEditorCanvas',tag:'gramlot-html-editor-canvas',base:HtmlControl,sourceContext:true,mixins:[Labelbox,FieldState],
+export const HtmlEditorCanvas=defineComponent({examples:[{
+        title: "Edit a document",
+        build(pane) {
+            pane.htmlEditorCanvas({value:'^.text',default:'<h2>Reading list</h2><p>First edition</p>',height:'200px',lbl:'Document'});
+        }
+    }],
+    name:'htmlEditorCanvas',tag:'gramlot-html-editor-canvas',base:HtmlControl,sourceContext:true,mixins:[Labelbox,FieldState],
     parameters:{value:{dtype:'T',default:'',binding:'twoWay'}},implementation:Base=>class extends Base {}});

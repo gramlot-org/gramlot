@@ -1,3 +1,4 @@
+import {collectionStyles} from './helpers/collection-styles.js';
 import {layoutWindow} from './helpers/layout-window.js';
 import inputs from '../src/components/inputs.js';
 import test from 'node:test';
@@ -19,9 +20,9 @@ test('index chrome loads after the host theme', async () => {
     const links = async server => JSON.parse(/"css":(\[.*?\])/.exec((await server.openPage('/')).html)[1]);
     const indexCss = '/themes/gramlot-index/theme.css';
     assert.deepEqual(IndexPage.css, [indexCss]);
-    assert.deepEqual(await links(new Listing()), ['/themes/gramlot-base/theme.css',indexCss]);
-    assert.deepEqual(await links(new Listing({cssTheme:'mimi'})), ['/themes/mimi/theme.css',indexCss]);
-    assert.deepEqual(await links(new Listing({cssTheme:false})), [indexCss]);
+    assert.deepEqual(await links(new Listing()), ['/themes/gramlot-base/theme.css', ...collectionStyles(), indexCss]);
+    assert.deepEqual(await links(new Listing({cssTheme:'mimi'})), ['/themes/mimi/theme.css', ...collectionStyles(), indexCss]);
+    assert.deepEqual(await links(new Listing({cssTheme:false})), [...collectionStyles(), indexCss]);
 });
 test('root manifest has mount-scoped URLs, no session; child does not advertise it', async () => {
     const server = new Server();
@@ -35,16 +36,6 @@ test('root manifest has mount-scoped URLs, no session; child does not advertise 
     assert.doesNotMatch((await server.openPage('/child')).html,/rel="manifest"/);
     const old=App.installable; App.installable=false;
     await assert.rejects(server.pageManifest(), PageNotFound); App.installable=old;
-});
-
-test('index panel hook receives a BagNode snapshot and authors an iframe', () => {
-    const b = new GramlotBuilder(); const selection = new Bag();
-    selection.setItem('one', null, {title:'One', url:'/one'});
-    new App().index_panel(b.root, {selection});
-    const iframe = b.source.getNodes()[0];
-    assert.equal(iframe.nodeTag, 'iframe');
-    assert.equal(iframe.getAttr('src'), '/one');
-    assert.equal(iframe.getAttr('title'), 'One');
 });
 
 test('container index creates Source on demand, deduplicates pending requests and retains loaded panels', async t => {
@@ -125,6 +116,33 @@ test('index page tabs close, release their entry, and reopen from navigation', a
     assert.equal(index.entries.size,0);assert.equal(state.getItem('opened').length,0);
 });
 
+test('IndexLogic.indexMount forwards its options to mountIndexPage', async t => {
+    const {default:layout} = await import('../src/components/layout.js');
+    const {default:tree} = await import('../src/components/tree.js');
+    const {document}=new JSDOM('<main id="gramlot-root"></main>',{url:'https://index.test/'}).window;
+    layoutWindow(document.defaultView);
+    document.defaultView.ResizeObserver=class {observe(){}unobserve(){}disconnect(){}};
+    document.defaultView.HTMLElement.prototype.scrollIntoView=function(){};
+    const navigation=new Bag();navigation.setItem('one',null,{title:'one',url:'/one'});
+    class Listing extends IndexPage {static navigation=navigation;behavior(){}}
+    const builder=new GramlotBuilder(null,{collections:[layout, tree, inputs]});new Listing().main(builder.root);
+    const app = new Gramlot({document,transport:false,collections:[layout, tree, inputs]});
+    app.src.logicRegistry.register(IndexLogic, {group:null, resource:'/index_aux.js'});
+    app.src.startSource(builder.source);
+    t.after(()=>{app.dispose();document.defaultView.close();});
+    const renderer=app.src.renderer, root=renderer.elements.get(document.getElementById('index')).node;
+    const calls=[], selections=[], prepared=[], loads=[];
+    new IndexLogic().indexMount.call({page:app}, {parentNode:root}, {state:'index', onSelection:(entries, active)=>selections.push(active),
+        prepareEntry:entry=>prepared.push(entry.url), onLoad:(url,status)=>loads.push(status),
+        async createEntry({url,pane}){calls.push(url);app.src.builder.wrapSource(pane).div({id:'content-one'});}});
+    app.data.getItem('index').setItem('navigationSelection','one');
+    await new Promise(resolve=>setTimeout(resolve,0));
+    assert.deepEqual(calls,['/one']);
+    assert.deepEqual(prepared,['/one']);
+    assert.ok(selections.length>0);
+    assert.ok(loads.includes('ready'));
+});
+
 test('invalid navigation and failed loads notify, clean up and allow a retry',async t=>{
     const {default:layout}=await import('../src/components/layout.js');
     const {default:tree}=await import('../src/components/tree.js');
@@ -200,10 +218,21 @@ test('the index coordinator reads its state at the Data path and keeps no Bag or
     const router = renderer.binding.router, before = router.size;
     assert.throws(() => mountIndexPage(renderer, root, () => {}, () => {}, {state:app.data.getItem('index')}),
         /IndexPage state must be a Data path/);
+    const register = t.mock.method(router, 'register');
     const index = mountIndexPage(renderer, root, () => {}, () => {}, {async createEntry({pane}) {
         app.src.builder.wrapSource(pane).div('content');
     }});
-    assert.equal(router.size, before + 5);
+    const paths = [
+        'navigationSelection', 'active', 'themeName', 'theme', 'appearance', 'density', 'palette',
+        'focusRing', 'outline.width', 'outline.style', 'outline.color', 'outline.offset',
+        'styling.weight', 'styling.iconWeight', 'styling.roundness', 'styling.elevation', 'styling.transparency',
+        'styling.contrast', 'styling.saturation', 'styling.borders',
+        'preset.selected', 'preset.edit', 'preset.cancel', 'preset.save'
+    ].map(key => `index.${key}`);
+    paths.push('_gramlot.settings.lbl_position', '_gramlot.settings.widgets');
+    assert.deepEqual(register.mock.calls.map(call => call.arguments[0].path).sort(), paths.sort());
+    register.mock.restore();
+    assert.equal(router.size, before + paths.length);
     const settle = () => new Promise(resolve => setTimeout(resolve, 0));
     // A navigation Bag replaced at its address is the one the next selection reads.
     const replaced = new Bag(); replaced.setItem('two', null, {title:'Two', url:'/two'});
@@ -265,4 +294,43 @@ test('IndexPage runs its core logic with a page Logic that delegates nothing', a
     await new Promise(resolve => setTimeout(resolve, 0));
     assert.equal(state.getItem('navigationOpen'), false);
     assert.equal(state.getItem('navigationDrawer'), 'close');
+});
+
+test('IndexPage without a navigation drawer opens navigation only from the rail and sets a flush tab inset', async t => {
+    const {default: layout} = await import('../src/components/layout.js');
+    const {default: tree} = await import('../src/components/tree.js');
+    const {default: buttons} = await import('../src/components/buttons.js');
+    const document = new JSDOM('<main id="gramlot-root"></main>', {url: 'https://index.test/'}).window.document;
+    layoutWindow(document.defaultView);
+    document.defaultView.ResizeObserver = class {observe() {} unobserve() {} disconnect() {}};
+    document.defaultView.HTMLElement.prototype.scrollIntoView = function () {};
+    class Listing extends IndexPage {static navigation = new Bag(); static navigationDrawer = false; behavior() {}}
+    const collections = [layout, tree, inputs, buttons];
+    const builder = new GramlotBuilder(null, {collections});
+    new Listing().main(builder.root);
+    const left = builder.source.getNodeByAttr('nodeId', 'indexNavigation');
+    assert.equal(left.getAttr('drawer'), null);
+    assert.equal(left.getAttr('hidden'), '^.navigationHidden');
+    assert.equal(left.getAttr('splitter'), true);
+    const app = new Gramlot({document, transport:false, collections});
+    app.src.startSource(builder.source);
+    t.after(() => {app.dispose(); document.defaultView.close();});
+    const state = app.data.getItem('index');
+    assert.equal(document.getElementById('index-frame').style.getPropertyValue('--gramlot-tab-inset'), '0px');
+    assert.equal(state.getItem('navigationHidden'), false);
+    document.getElementById('index-navigation-button').click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal(state.getItem('navigationOpen'), false);
+    assert.equal(state.getItem('navigationHidden'), true);
+    assert.equal(state.getItem('navigationDrawer'), null);
+});
+
+test('IndexPage without a navigation drawer needs the navigation sidebar tool', () => {
+    class Listing extends IndexPage {
+        static navigation = new Bag(); static navigationDrawer = false; static sidebarTools = ['settings'];
+    }
+    const builder = new GramlotBuilder(null, {collections:[inputs]});
+    assert.throws(() => new Listing().main(builder.root), /navigationDrawer=false needs the navigation sidebar tool/);
+    Listing.navigationDrawer = 'no';
+    assert.throws(() => new Listing().main(new GramlotBuilder(null, {collections:[inputs]}).root), /navigationDrawer must be a boolean/);
 });

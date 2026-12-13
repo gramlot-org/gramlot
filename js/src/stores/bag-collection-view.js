@@ -4,6 +4,9 @@ import {compileFilter} from './collection-filter.js';
 import {containsId, requireId, requireIdSet} from './id-set.js';
 import {publishCollection} from './bag-collection-store.js';
 
+// Compare decimal runs by position (2 before 10) at every level of an order path.
+const numericPathOrder = new Intl.Collator('en', {numeric:true}).compare;
+
 /**
  * Source-owned view over one collection store: independent indices and criteria. A row is
  * identified by its key (node label), as the legacy Bag store identifier: the manual order,
@@ -15,6 +18,7 @@ export class BagCollectionView {
     #listeners = new Set();
     #indices = new Map();
     #sortedBy = '';
+    #hierarchyField = null;
     #filters = new Map();
     #filtered = null;
     constructor(store) {
@@ -61,6 +65,10 @@ export class BagCollectionView {
         return this.#store.getRows().toSorted((a,b) => (this.#indices.get(a.label) ?? Infinity) - (this.#indices.get(b.label) ?? Infinity));
     }
     synchronize(change = {full:true, rows:[]}) {
+        if (this.#hierarchyField !== null) {
+            this.#sortHierarchy(this.#hierarchyField, change);
+            return;
+        }
         if (!change.full && !this.#sortedBy && !this.#filters.size) {
             publishCollection(this.#listeners,{full:change.full, rows:change.rows});
             return;
@@ -69,7 +77,27 @@ export class BagCollectionView {
     }
     sort(sortedBy) {
         const nodes = this.#sorted(this.#orderedNodes(),parseSort(sortedBy));
+        this.#hierarchyField = null;
         this.#commit(nodes,sortedBy,this.#filters);
+    }
+    sortHierarchy(field) {
+        if (this.#hierarchyField !== field) this.#sortHierarchy(field);
+    }
+    #sortHierarchy(field, change) {
+        const nodes = this.#orderedNodes();
+        const hasOrder = nodes.length > 0 && nodes.every(node => {
+            const position = this.value(node, 'path_order');
+            return position != null && position !== '';
+        });
+        const sortField = hasOrder ? 'path_order' : field;
+        const criteria = [{field:sortField, direction:'a'}];
+        const ordered = this.#sorted(nodes, criteria, hasOrder ? numericPathOrder : compare);
+        this.#hierarchyField = field;
+        this.#commit(ordered, sortField + ':a', this.#filters, change);
+    }
+    copySortFrom(view) {
+        if (view.#hierarchyField !== null) this.sortHierarchy(view.#hierarchyField);
+        else this.sort(view.sortedBy);
     }
     /** Move the row of key `label` before or after the row of key `target`; a key absent from the collection moves nothing. */
     moveRow(label, target, after = false) {
@@ -77,6 +105,7 @@ export class BagCollectionView {
         if (label === target || from < 0 || !nodes.some(row => row.label === target)) return;
         const [moved] = nodes.splice(from,1);
         nodes.splice(nodes.findIndex(row => row.label === target)+Number(after),0,moved);
+        this.#hierarchyField = null;
         this.#commit(nodes,'',this.#filters);
     }
     applyFilter(filter, contribution = 'search') {
@@ -147,7 +176,7 @@ export class BagCollectionView {
         const rows = full ? [] : change.rows.filter(node => this.#indices.has(node.label) && (visible === null || visible.has(this.#indices.get(node.label))));
         if (full || rows.length || change.rows.length) publishCollection(this.#listeners,{full,rows});
     }
-    #sorted(nodes, criteria) {
+    #sorted(nodes, criteria, compareKeys = compare) {
         if (!criteria.length) return nodes;
         const keyed = nodes.map(node => ({node,keys:criteria.map(({field}) => this.value(node,field))}));
         for (let index=0; index<criteria.length; index++) {
@@ -156,7 +185,7 @@ export class BagCollectionView {
         }
         return keyed.sort((a,b) => {
             for (const [index,{direction}] of criteria.entries()) {
-                const result = compare(a.keys[index],b.keys[index]);
+                const result = compareKeys(a.keys[index],b.keys[index]);
                 if (result) return direction === 'a' ? result : -result;
             }
             return 0;

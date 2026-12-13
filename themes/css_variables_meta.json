@@ -1,0 +1,8 @@
+{
+  "Gramlot": {"icon": "applications"},
+  "Gramlot›Color": {"caption": "Colors", "icon": "palette"},
+  "Material": {"caption": "Material Design", "icon": "layers"},
+  "Material›Components": {"icon": "group"},
+  "Material›System›Color": {"caption": "System colors", "icon": "palette"},
+  "Material›System›Color›Primary": {"icon": "circle", "color": "var(--md-sys-color-primary)"}
+}

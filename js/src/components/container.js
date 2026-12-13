@@ -9,6 +9,7 @@ export function Container(HTMLElement) {
             const style = this.ownerDocument.createElement('style');
             style.textContent = `:host{box-sizing:border-box;display:block;min-width:0;font:inherit;color:var(--gramlot-ink,CanvasText)}
                 *,*::before,*::after{box-sizing:border-box}.control-box{min-width:0}slot{display:contents}
+                :where(button,input,textarea,select,a,[tabindex]):focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,1px)}
                 ::slotted(*){min-width:0;max-width:100%}`;
             this.controlBox = this.ownerDocument.createElement('div');
             this.controlBox.className = 'control-box';

@@ -1,5 +1,6 @@
 """Stage only explicitly selected public pages, never internal documents."""
 
+import json
 from pathlib import Path
 import re
 import shutil
@@ -39,6 +40,8 @@ PUBLIC_PAGES = (
     "docs/public/480-charts.md",
     "docs/public/490-audio.md",
     "docs/public/495-drawing.md",
+    "docs/public/500-catalog.md",
+    "docs/public/505-systools.md",
     "docs/public/460-widget-coverage.md",
     "docs/public/465-widget-examples.md",
 )
@@ -57,6 +60,8 @@ PUBLIC_LLM_PAGES = (
     "docs_llm/public/480-charts.md",
     "docs_llm/public/490-audio.md",
     "docs_llm/public/495-drawing.md",
+    "docs_llm/public/500-catalog.md",
+    "docs_llm/public/505-systools.md",
 )
 LLM_INDEX = "docs_llm/public/llm/index.md"
 
@@ -139,7 +144,7 @@ def main():
         ("Start here", ("017-inside-gramlot", "055-family", "018-quickstart", "020-evaluate")),
         ("Build applications", ("095-writing-pages", "105-components", "097-data-binding", "098-server-calls", "099-remote-content", "350-menus-toolbars-and-windows")),
         ("Library reference", ("llm/index", "345-widget-reference", "460-widget-coverage", "096-themes-and-css", "090-classes-and-hosts", "030-quality")),
-        ("Collection reference", ('410-inputs', '415-buttons', '420-layout', '425-tree', '430-editors', '435-typst', '440-uploads', '445-grid', '450-chat', '455-grouplets', '480-charts', '490-audio', '495-drawing')),
+        ("Collection reference", ('410-inputs', '415-buttons', '420-layout', '425-tree', '430-editors', '435-typst', '440-uploads', '445-grid', '450-chat', '455-grouplets', '480-charts', '490-audio', '495-drawing', '500-catalog', '505-systools')),
         ("Extend and integrate", ("340-components-and-collections-guide", "100-extensions", "101-server-protocol")),
         ("Appendix: examples", ("025-try", "355-examples-and-visual-tour", "465-widget-examples")),
     )
@@ -152,23 +157,29 @@ def main():
         target = destination / "downloads" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content)
+    phosphor = root / "themes/gramlot-index/phosphor"
+    groups = json.loads((phosphor / "base-groups.json").read_text())
+    icon_names = [name for group in groups.values() for name in group]
     with ZipFile(destination / "downloads/toolbar-icons.zip", "w", ZIP_DEFLATED) as archive:
-        for icon in sorted((root / "assets/icons").glob("*.svg")):
-            archive.write(icon, icon.name)
-        archive.write(root / "LICENSE", "LICENSE")
-        archive.write(root / "NOTICE", "NOTICE")
+        for name in icon_names:
+            archive.write(phosphor / (name + ".svg"), name + ".svg")
+        archive.write(phosphor / "LICENSE", "LICENSE")
     with ZipFile(destination / "downloads/gramlot-themes-and-icons.zip", "w", ZIP_DEFLATED) as archive:
         for path in sorted((root / "themes").rglob("*.css")):
             archive.write(path, path.relative_to(root))
-        for icon in sorted((root / "assets/icons").glob("*.svg")):
-            archive.write(icon, "themes/gramlot-index/icons/" + icon.name)
+        for path in sorted(phosphor.rglob("*")):
+            if path.is_file():
+                archive.write(path, path.relative_to(root))
+        for name in icon_names:
+            archive.write(phosphor / (name + ".svg"), "themes/gramlot-index/icons/" + name + ".svg")
+        archive.write(phosphor / "LICENSE", "themes/gramlot-index/icons/LICENSE")
         archive.write(root / "src/gramlot/page/index_icons.json", "themes/gramlot-index/icons.json")
         archive.write(root / "skills/gramlot-authoring/SKILL.md", "gramlot-authoring/SKILL.md")
         for name in ("LICENSE", "NOTICE"):
             archive.write(root / name, name)
     example = root / "docs/public/examples/toolbars"
     with ZipFile(destination / "downloads/toolbar-example.zip", "w", ZIP_DEFLATED) as archive:
-        for filename in ("index.py", "index_aux.js", "catalogue.py", "catalogue_data.tytx"):
+        for filename in ("index.py", "index.js", "catalogue.py", "catalogue_data.tytx"):
             archive.write(example / filename, filename)
     shutil.copy2(root / "docs/conf.py", destination / "conf.py")
     for relative in (*PUBLIC_PAGES, *PUBLIC_ASSETS):

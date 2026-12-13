@@ -61,6 +61,21 @@ function chartPaneLogic(binding) {
 
 /** One shared Source composition for Python and JavaScript callers. */
 export const ChartPane = defineComponent({
+    examples:[{
+        title: "Configure a weekly chart",
+        build(pane) {
+            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];
+            for (const [index,record] of records.entries()) {
+                for (const [field,value] of Object.entries(record)) {
+                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});
+                }
+            }
+            pane.dataSetter({destination_path:'.settings.chartType',value:'bar'});
+            pane.dataSetter({destination_path:'.settings.captionField',value:'week'});
+            pane.dataSetter({destination_path:'.settings.seriesOptions.visits.selected',value:true});
+            pane.chartPane({storepath:'.rows',rowMode:'values',configpath:'.settings',height:'300px'});
+        }
+    }],
     name:'chartPane',tag:'gramlot-chart-pane',base:Container,sourceContext:true,subTags:'*',
     parameters:{configDefaults:{dtype:'X',nullable:true},storepath:{dtype:'T'},configpath:{dtype:'T'},rowMode:{dtype:'T',default:'attributes'},gridId:{dtype:'T',nullable:true}},
     implementation:Base => class extends Base {
@@ -93,6 +108,7 @@ export const ChartPane = defineComponent({
             const defaults={mapLabelMode:'value',mapBarScale:'zero',selectedTerritory:'',timeField:'',timeEmpty:'previous',timeSnapshotLabel:'',timeStep:'auto',timeUnit:'month',timeHasClock:false,timeIndex:0,timeMax:0,timeAtEnd:true,timeValue:null,timeLabel:'',timePlaying:false,timeSpeed:0.8,engine:'echarts',chartType:'bar',captionField:'',secondCaptionField:'',geometryField:'',mapValueField:'',mapLabelField:'',geoJSON:null,drawer:'close'};
             for(const [key,value] of Object.entries(defaults))if(!configuration.getNode(key))configuration.setItem(key,value);
             if(!configuration.getNode('seriesOptions'))configuration.setItem('seriesOptions',new Bag());
+            if(!configuration.getNode('engineOptions'))configuration.setItem('engineOptions',new Bag());
             if(!configuration.getNode('measureRoles'))configuration.setItem('measureRoles',new Bag());
             if(!(configuration.getItem('seriesOptions') instanceof Bag))throw new TypeError('seriesOptions must be a Bag');
             const logic=chartPaneLogic(node.rootBuilder.binding);
@@ -112,11 +128,10 @@ export const ChartPane = defineComponent({
             const layout=frame.center.borderContainer({id:`${prefix}-layout`,height:'100%'});
             const config=layout.contentPane({region:'right',width:'260px',drawer:`^${configpath}.drawer`,
                 drawer_style:'display:none',detachable:true,title:'Chart configuration',padding:'8px',
-                border_left:'1px solid var(--gramlot-border)',background:'var(--gramlot-surface)',
-                overflow:'auto',display:'grid',gap:'4px',align_content:'start',
-                style:'font-size:12px;--gramlot-field-height:26px;--gramlot-field-padding:2px 5px;--gramlot-grid-row-height:26px'});
+                border_left:'var(--gramlot-border-width,1px) solid var(--gramlot-border)',background:'var(--gramlot-surface)',
+                overflow:'auto',display:'grid',gap:'var(--gramlot-space-1,4px)',align_content:'start'});
             const attrs={id:`${prefix}-view`,configpath,storepath,rowMode:this.parameters.rowMode};
-            for(const key of ['mapLabelMode','mapBarScale','selectedTerritory','timeEmpty','timeField','timeValue','timeStep','engine','mapValueField','mapLabelField','geoJSON','geometryField','chartType','captionField','secondCaptionField','valueFields','seriesOptions'])attrs[key]=`^${configpath}.${key==='timeStep'?'timeUnit':key}`;
+            for(const key of ['mapLabelMode','mapBarScale','selectedTerritory','timeEmpty','timeField','timeValue','timeStep','engine','mapValueField','mapLabelField','geoJSON','geometryField','chartType','captionField','secondCaptionField','valueFields','seriesOptions','engineOptions'])attrs[key]=`^${configpath}.${key==='timeStep'?'timeUnit':key}`;
             if(this.parameters.gridId)attrs.gridId=this.parameters.gridId;
             layout.contentPane({region:'center',min_width:'0'}).chartView(attrs);
             chartControls(config,{configpath,storepath,rowMode:this.parameters.rowMode,prefix});
@@ -124,7 +139,7 @@ export const ChartPane = defineComponent({
             frame.dataController({func:chartTimeLogic(node.rootBuilder.binding),configpath,_timing:`^${configpath}.timeInterval`});
             frame.dataFormula({result_path:`${configpath}.timeAtEnd`,func:`${logic}.timeAtEnd`,index:`^${configpath}.timeIndex`,max:`^${configpath}.timeMax`,_onBuilt:true});
             const timeline=frame.bottom.contentPane({datapath:configpath,display:`^${configpath}.controlState.timelineDisplay`,align_items:'center',flex_wrap:'wrap',gap:'10px',padding:'8px 12px',role:'toolbar',aria_label:'Playback controls',
-                background:'var(--gramlot-surface-subtle)',border_top:'1px solid var(--gramlot-border)'});
+                background:'var(--gramlot-surface-subtle)',border_top:'var(--gramlot-border-width,1px) solid var(--gramlot-border)'});
             const transport=timeline.div({display:'flex',align_items:'center',gap:'2px',flex_shrink:'0'});
             transport.button({icon:'previous',aria_label:'Previous period',title:'Previous period',id:`${prefix}-time-previous`,
                 disabled:`^${configpath}.controlState.previousDisabled`,action:`${logic}.previous`});

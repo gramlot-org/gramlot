@@ -5,6 +5,7 @@ import {Gramlot, GramlotBuilder, Bag} from '../src/index.js';
 import inputs from '../src/components/inputs.js';
 import {sourceTarget} from '@genrojs/builders';
 import {fromTytx, toTytx} from '@genrojs/tytx';
+import {answerText} from './helpers/rpc-answer.js';
 
 const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
 const deferred = () => { let resolve, reject; const promise = new Promise((a,b) => { resolve=a; reject=b; }); return {promise,resolve,reject}; };
@@ -505,7 +506,7 @@ test('push listeners attach without registration; SDK register acknowledgement i
 });
 
 test('native push token drives a real dataRpc parameter; received and tapped fields update bindings',async t=>{
-    const f=pushFixture(t);const calls=[];f.app.rpc.transport={close(){},dispose(){},async call(text){const request=fromTytx(text);calls.push(request);return toTytx({id:request.id,contentType:request.contentType,value:new Bag({registered:true})});}};
+    const f=pushFixture(t);const calls=[];f.app.rpc.transport={close(){},dispose(){},async call(text){const request=fromTytx(text);calls.push(request);return answerText({id:request.id,contentType:request.contentType,value:new Bag({registered:true})});}};
     const b=new GramlotBuilder(null,{collections:[inputs]});
     b.root.dataRpc({method:'pushRegister',result_path:'server.registration',token:'^_gramlot.device.push.registration.token',_if:'token'});
     b.root.span('^_gramlot.device.push.received.body',{id:'push-body'});

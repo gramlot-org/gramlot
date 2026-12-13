@@ -2,7 +2,7 @@
 import json
 from importlib.resources import files
 import pytest
-from gramlot import GramlotBuilder
+from gramlot import GramlotBuilder, Page
 
 
 def builder():
@@ -82,3 +82,37 @@ def test_svg_icon_and_entry_presentation_are_distinct():
     assert item.attr['caption'] == 'Save copy'
     assert item.attr['width'] == '140px'
     assert bar.attr['icon_size'] == 28
+
+
+def test_menu_slots_without_a_page_and_invalid_declarations():
+    root = GramlotBuilder().root
+    assert len(root.menu(slots="0,*,|").static_value) == 3
+    with pytest.raises(ValueError, match="requires a Page"):
+        root.menu(slots="unknown")
+    with pytest.raises(AttributeError, match="slot_unknown"):
+        GramlotBuilder(page=Page()).root.menu(slots="unknown")
+    with pytest.raises(ValueError, match="Invalid menu slot"):
+        root.menu(slots="bad.name")
+    with pytest.raises(ValueError, match="Invalid menu slot: 'item@01'"):
+        GramlotBuilder(page=Page()).root.menu(slots="item@01")
+    with pytest.raises(ValueError, match="Invalid menu slot: 'save_all'"):
+        GramlotBuilder(page=Page()).root.menu(slots="save_all")
+    with pytest.raises(TypeError, match="must be a string"):
+        root.menu(slots=["*"])
+
+
+def test_menu_slot_parameters_come_from_prefixed_menu_attributes():
+    calls = []
+
+    class Owner(Page):
+        def slot_save(self, bar, **parameters):
+            calls.append(("save", parameters))
+
+        def slot_details(self, bar, **parameters):
+            calls.append(("details", parameters))
+
+    menu = GramlotBuilder(page=Owner()).root.menu(presentation="bar", slots="save,10,|,*,details",
+                                                   save_mode="draft", save_count=2, other_mode="kept")
+    assert calls == [("save", {"mode": "draft", "count": 2}), ("details", {})]
+    assert [menu.attr.get(name) for name in ("presentation", "slots", "save_mode", "save_count", "other_mode")] == [
+        "bar", None, None, None, "kept"]

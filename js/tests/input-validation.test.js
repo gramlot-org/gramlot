@@ -117,11 +117,27 @@ test('choice editor validates the proposed code before replacing the committed c
 
 
 test('text editors request browser assistance off without disabling their own choice semantics',t=>{
-    const f=fixture(t,r=>{r.textbox({id:'text'});r.textBoxArea({id:'area'});r.numberTextBox({id:'number'});r.dateTextBox({id:'date'});r.filteringSelect({id:'choice',values:'a:Alpha'});});
-    for(const id of ['text','area','number','date','choice']) {
+    const f=fixture(t,r=>{r.textbox({id:'text'});r.comboBox({id:'key'});r.textBoxArea({id:'area'});r.numberTextBox({id:'number'});r.dateTextBox({id:'date'});r.filteringSelect({id:'choice',values:'a:Alpha'});});
+    for(const id of ['text','key','area','number','date','choice']) {
         const control=f.host(id).control;
         for(const name of ['autocomplete','autocorrect','autocapitalize']) assert.equal(control.getAttribute(name),'off');
         assert.equal(control.getAttribute('spellcheck'),'false');
+        assert.equal(control.getAttribute('writingsuggestions'),'false');
     }
     assert.equal(f.host('choice').control.getAttribute('aria-autocomplete'),'list');
+});
+
+test('native text inputs inherit editing hints and preserve explicit autocomplete',t=>{
+    const f=fixture(t,r=>{
+        r.input({id:'query',type:'search'});
+        r.textarea({id:'notes'});
+        r.input({id:'mail',type:'email',autocomplete:'email'});
+        r.input({id:'tick',type:'checkbox'});
+    });
+    for (const id of ['query','notes']) {
+        assert.equal(f.host(id).getAttribute('autocomplete'),'off');
+        assert.equal(f.host(id).getAttribute('writingsuggestions'),'false');
+    }
+    assert.equal(f.host('mail').getAttribute('autocomplete'),'email');
+    assert.equal(f.host('tick').hasAttribute('writingsuggestions'),false);
 });

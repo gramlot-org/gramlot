@@ -104,6 +104,9 @@ These responsibility categories guide review. Concrete bases, mixins, collaborat
 method precedence and initialization/cleanup order are approved incrementally rather
 than inferred from prototypes.
 
+A derived component inherits its parent’s technical CSS and can override it.
+Shared themes supply common visual choices. See [§11.144](#gc-000-amendment-11-144).
+
 ## 7. Integration repositories
 
 **Integration repositories** (short: **integration repos**) own the adapters and
@@ -5929,3 +5932,1238 @@ items 1 and 2 of amendment 11.107: the button is blocked, not disabled.
 5. The other rules of amendment 11.107 stay.
 
 Rules: [GC-095 §075](public/097-data-binding.md#gc-095-075).
+
+<a id="gc-000-amendment-11-110"></a>
+
+### Amendment 11.110 — The tab of a detachable panel has no key — 2026-12-06
+
+Owner decision of 2026-12-06 ("toglilo"; "per gli shortcut per ora nn li
+mettimao ma se li mettiamo vorrei il meccanismo del legacy"; "l'uso completo
+da tastiera puo essere oggetto di una revisione successiva e facendo in modi
+di poter personalizzare gli shortcut"). It supersedes "keyboard detachment"
+of the correction of 2026-11-28 and "keyboard-operable" of the decisions of
+2026-10-25 and 2026-11-26.
+
+1. The drag of the tab title out of the strip detaches a `detachable=True`
+   panel. No key does this action.
+2. Gramlot components get no keyboard shortcuts for now. When shortcuts come,
+   they use the mechanism of GenroPy legacy.
+3. Full use from the keyboard is the subject of a later revision. In that
+   revision the user can customize the shortcuts.
+
+Rules: [GC-105 §960](public/105-components.md#gc-105-960).
+
+<a id="gc-000-amendment-11-111"></a>
+
+### Amendment 11.111 — Data of another page — 2026-12-06
+
+Owner decisions of 2026-12-06 ("us adatasubscriber"; "no mettli subito tutti";
+"xxx manda e basta", "yyy scrive"; "publish e copy ?"; "teniamo strade
+separate").
+
+1. The element `dataSubscriber(destination_path, ext_path)` writes in a page
+   the changes of one Data path of another page. The changes go one way.
+2. `parent`, `iframe` (an id or `*`) and `pageId` name the other page, as in
+   `publish`. An element without one of them is an error.
+3. `ext_path` is a literal absolute path. `destination_path` can be relative.
+4. Each change is one publication of the topic `ext_data_change`. Its record
+   is `{path, evt, value, attr, index}`, as in `DataBinder`. `path` is the
+   path in the page that sends.
+5. A parent page writes `publish_paths` and `copy_paths` on an iframe.
+   `publish_paths` sends the records only. `copy_paths` also makes the page
+   in the frame write them at the same path. Each value is one string of
+   paths, separated by commas.
+6. A page does not subscribe to the settings of its parent page. The parent
+   page writes `copy_paths="_gramlot.settings"` on its iframes.
+7. A browser window for the page of an iframe receives the paths of the iframe.
+8. `dataSubscriber` and `copy_paths` work between pages of the same origin.
+   Open point: Gramlot applications on different hosts.
+9. `dataBinder` keeps its own `change` message and publishes no event.
+10. Postponed: a server feature like legacy `setInClientData`, and `fired`.
+
+Rules: [GC-095 §175](public/097-data-binding.md#gc-095-175).
+
+<a id="gc-000-amendment-11-112"></a>
+
+### Amendment 11.112 — `main_wrapper` — 2026-12-06
+
+Owner decision of 2026-12-05 ("ok main_wrapper, procedi").
+
+1. A base page class defines `main_wrapper(self, root)` to act before or
+   after the `main` of its subclasses.
+2. When a page has `main_wrapper`, the server calls it in place of `main`.
+   `main_wrapper` calls `self.main(root)`.
+3. A base class above another base class with `main_wrapper` calls
+   `super().main_wrapper(root)`.
+4. The form follows `mainWrapper` of GenroPy legacy.
+5. Python has it now. JavaScript and Rust follow Python.
+
+<a id="gc-000-amendment-11-113"></a>
+
+### Amendment 11.113 — The automatic `foo_data.tytx` rule leaves the core — 2026-12-06
+
+Owner decisions of 2026-12-05 ("ma anche il data non è una regola ma è uno
+storage che ogni pagin a decode di aprire direi"; "b"; "è un loavorto unico.
+fatta la prova passerai tutte le pagine"). It supersedes "Automatic page Data
+companion" of 2026-10-24.
+
+1. The core does not load `foo_data.tytx` by itself.
+   `GramlotFileServer.resolve_data` and the field `data` of the answer of
+   `main` go.
+2. `GalleryPage` reads the data of a lesson from the storage. This applies to
+   the galleries only.
+3. The change of the core comes in one work with the move of all the pages
+   of today to `GalleryPage`, after the trial. Until then the rule stays in
+   the code.
+
+<a id="gc-000-amendment-11-114"></a>
+
+### Amendment 11.114 — The label position setting is a page default — 2026-12-06
+
+Owner decisions of 2026-12-05 ("uelo che noi kettiamo dall 3sterno e solo il
+default"; "se una cosa è nei settings è ovvio che non è costante"; "era
+lbl_posiion aturalmente"; "Sì, quel path") and of 2026-12-06 ("Sì, anche
+card"; "Sì, resta"). It supersedes the label position override and the
+example-default choice of 11.84.
+
+1. A value that a setting can change is in the Data. The settings of the
+   framework are below `_gramlot.settings`.
+2. `_gramlot.settings.lbl_position` is the default label position of a page.
+3. It is a default only. The position of a group and the position of the
+   node come after it.
+4. The field "Label position" has no `example` choice.
+5. The default applies also to a widget with `lbl_variant="card"`.
+6. A page without that value uses the default `TL` of the component.
+7. The value goes to the child pages with `copy_paths` (amendment 11.111),
+   not with the postMessage bridge of 11.84.
+8. The galleries of today keep the override of 11.84 until they move to
+   `GalleryPage`.
+
+<a id="gc-000-amendment-11-115"></a>
+
+### Amendment 11.115 — The files that a page requires — 2026-12-06
+
+Owner decisions of 2026-12-05 ("dobbiamo dire che comunque le js require e
+css requires servono per caricare nel bootstrap dei files"; "ora un fil css
+si aggiunge e basta. uno js si aggiunge e alsuo interno fa quello che
+vuiolel"; "in questo caso foo.js è una requires automatica"; "si"; "ok"). It
+supersedes the rule "`foo.js`, else `foo_aux.js`" of 11.55 item 1 and 11.86
+item 3. For the files beside a class it supersedes 11.57 item 4 and 11.48
+items 1 and 2.
+
+1. `js_requires` and `css_requires` load files in the bootstrap. A CSS file
+   is added. A JavaScript file is added and does what it wants.
+2. The class of a page says which JavaScript file the page loads without a
+   declaration: `js_auto_requires`. The base `Page` says `foo.js` for the
+   page `foo`. `GalleryPage` says `foo_aux.js`: in a gallery `foo.js` is the
+   JavaScript version of the lesson.
+3. No server reads inside these files. The server has no option for them.
+4. For the galleries, the file of a require is beside the Python file of
+   the class that declares it. Resource folders and package or site levels
+   come with the final version on Kajenn, on the model of GenroPy legacy.
+5. For the trial, a file outside the pages folder has the URL
+   `/gramlot/requires/<module>/<name>`, with the name of the Python module
+   of the class (owner, 2026-12-06: "Sì, resta"). For these files this is an
+   exception to "Do not expose Python paths/package metadata in bootstrap"
+   of 2026-10-23. The final form comes with the resource system on Kajenn.
+
+<a id="gc-000-amendment-11-116"></a>
+
+### Amendment 11.116 — `gramlot.addProxy` and the path of an action — 2026-12-06
+
+Owner decisions of 2026-12-05 ("oppure per proteccere potrebbe fare
+gramlot.addProxy('foo', fooobjcet)"; "se mettimao clearProxy possiamo fare
+sia override totale che incrementale"; "no sono vietati. sia clear che
+override"; "il metodo cge devo chiamare è gramlot.foo.calcola direi"; "solo
+se ho fatto add proxy logic") and of 2026-12-06 ("oppure opuo essere
+gramlot.frameManager.open"; "A, resta così"). It adds to the proxies of
+GC-225 §015 and to the named logic of 11.86 and of the decision of
+2026-12-02.
+
+1. A required JavaScript file gives methods to the page with
+   `gramlot.addProxy('foo', object)`. The methods are then at `gramlot.foo`.
+2. `addProxy` on a name that it created before replaces the methods with the
+   same name and keeps the others. `gramlot.clearProxy('foo')` removes the
+   proxy.
+3. `addProxy` and `clearProxy` on a member of `gramlot` that `addProxy` did
+   not create are errors. `src`, `rpc`, `dom` and `utl` are such members.
+4. An `action` or a `func` has the path of the method from `gramlot`, with
+   no parentheses: `action="gramlot.foo.calcola"`. The path is in the place
+   of inline code.
+5. `gramlot.addProxy('logic', object)` adds methods to the page logic. The
+   short form `action="salva"` names a method of the page logic.
+6. An action path from `gramlot` names only a proxy that `addProxy`
+   created. The own methods of `gramlot` are not actions: that rule is
+   postponed.
+7. The proxy of `MultiFramePage` is `gramlot.frameManager`. Its method `open`
+   shows the frame of an icon.
+
+<a id="gc-000-amendment-11-117"></a>
+
+### Amendment 11.117 — `application` and `storage` of a page — 2026-12-06
+
+Owner decisions of 2026-12-05 ("intendevo che gia eravamo d'accordo nell
+avere sel.application.storage.read"; "tutte e due diventano nomi riservati";
+"non credo pcomplichi piu di tabto"; "L'application") and of 2026-12-06
+("Sì, resta lì").
+
+1. A page has `application`: the application that serves it. The server sets
+   it before it calls a method of the page.
+2. `storage` and `db` are reserved names of a page. `self.storage` gives the
+   storage of the application. The form of `self.db` is postponed.
+3. A page on a host without an application gets an error from
+   `self.storage`.
+4. `application.storage` is in the Kajenn adapter of gramlot-py-server.
+5. The application of a gallery declares the storage mount of the gallery,
+   at startup. The site does not declare it.
+
+<a id="gc-000-amendment-11-118"></a>
+
+### Amendment 11.118 — A publication to all the child pages — 2026-12-06
+
+Owner decision of 2026-12-05 ("e la pagian base se campia il tema o altro
+fa una pubish a tutti i figli"). It records one more variant of 11.72, in
+the legacy form.
+
+1. `gramlot.publish({topic, iframe: '*'}, payload)` sends the publication to
+   each ready child page.
+2. Each of these pages delivers it to its subscribers and sends it to its
+   own child pages.
+3. The local subscribers run first, as in 11.72. With no ready child page
+   the publication is local only.
+4. The standard publication `parent_change` of 2026-12-05 is not in the
+   code: `ext_data_change` of amendment 11.111 replaced it.
+
+Rules: [GC-095 §115](public/095-writing-pages.md#gc-095-115).
+
+<a id="gc-000-amendment-11-119"></a>
+
+### Amendment 11.119 — A browser window for the page of a tab — 2026-12-06
+
+Owner decisions of 2026-12-05 ("Sì, finestra separata"; "potrei immaginare
+un MAIUSOLO + detach per farlo come finestra searata cge si rucarica ?";
+"Sì, registra") and of 2026-12-06 ("B, subito"; "Sì, resta"). It adds to
+"Detachable tab presentation" of 2026-10-25, which keeps its rule for the
+window inside the page.
+
+1. The drag of the title of a detachable tab out of the strip opens the
+   window inside the page. The content does not start again.
+2. Shift + the same drag opens the page of the panel in a separate browser
+   window. The page starts again from its URL.
+3. This applies to a panel that has an iframe with a page. Another panel
+   opens the window inside the page.
+4. The panel stays in its tab beside the browser window.
+5. The browser window receives the paths of `publish_paths` and
+   `copy_paths` of the iframe (amendment 11.111).
+6. No key opens the browser window (amendment 11.110).
+
+Rules: [GC-105 §960](public/105-components.md#gc-105-960).
+
+<a id="gc-000-amendment-11-120"></a>
+
+### Amendment 11.120 — `MultiFramePage` and the first trial — 2026-12-06
+
+Owner decisions of 2026-12-05 ("class Page(MultiFramePage)"; "nota che
+ultipage frame puomavere come figlie page 1 page 2 e page 3 non deve
+necessariamente avere le gallery ma solo il meccanismo per mettere pagfine
+figlie in quel modo e settare temi ecc"; "nel legacy è a 2 livelli. qui
+siamo a 3"; "menubar"; "preferisco openframe"; "quind i settings comuni a
+tutti sono nelle pagine base poi il gestore delle gallery aggiunge le sue";
+"ok mi pare che andiamo bene"; "poi solo se diamo persistenza dobbiamo dire
+se sono individuali o per tutti"; "utente"; "la prima prova è solopython e
+solo 2 gallery con solo un paio di esempi ciascuna").
+
+1. `MultiFramePage` is a generic page of the framework, in the core. Its
+   child pages are any pages, also pages that are not Gramlot pages.
+2. The pages have three levels: `MultiFramePage`, then `IndexPage`, then the
+   page that an `IndexPage` opens. In the galleries the third level is
+   `GalleryPage`.
+3. `menubar(self, bar)` writes the bar of icons of the page.
+   `self.openframe(bar, caption, icon, url)` adds an icon that shows the
+   frame of a page. `self.opensettings(bar)` adds the icon of the settings.
+4. The stack of the frames is always there. A setting shows or hides the
+   tabs of the frames.
+5. `settings(self, pane)` writes the panel of the settings. The base page
+   `FramePage` writes appearance, palette and theme. A page adds its fields
+   with `super().settings(pane)`.
+6. The values are "settings" until they are saved. Settings of the user and
+   settings of the application come with persistence. Appearance, palette
+   and theme are then values of the user.
+7. The first trial is Python only, with two galleries and four lessons.
+   JavaScript and Rust translate the Python code after the trial. Until then
+   the asymmetry of 11.47 item 11 is accepted for this code.
+
+<a id="gc-000-amendment-11-121"></a>
+
+### Amendment 11.121 — A gallery can depend on its Kajenn adapter — 2026-12-06
+
+Owner decisions of 2026-12-05 ("se vogliamo che le gllery posaano funzionare
+in modo indipendente dire che lo fanno le gallery"; "L'application";
+"gramlot-examples"; "GalleryApplication") and of 2026-12-06 ("Sì, emenda
+11.56"). It changes item 2 of amendment 11.56 for the galleries.
+
+1. `GalleryApplication`, the Kajenn application class of a gallery, is in
+   `gramlot-examples`, beside `GalleryPage`.
+2. `gramlot-examples` depends on the Kajenn adapter of gramlot-py-server
+   through an optional extra only. The package `gramlot_examples.gallery`
+   does not export `GalleryApplication`: a lesson does not need Kajenn.
+3. The other rules of item 2 of 11.56 stay. The core does not depend on
+   gramlot-examples or on any adapter.
+
+<a id="gc-000-amendment-11-122"></a>
+
+### Amendment 11.122 — The datapath of the user domain — 2026-12-06
+
+Owner decisions of 2026-12-06 ("uello che è nel dominio utente il datapath
+lo deve decidere l'utente , quello che mettono internamente i webcomponnt
+meglio finiscain gramlot"; "dal punto di vista dell galleru comunwu nell
+inspector non si vede").
+
+1. The user decides the datapath of what is in the user domain.
+2. The state that a web component keeps internally is below `_gramlot`. This
+   is `#WORKSPACE` of "Data and structure by address only" (2026-11-10).
+3. A page class that the user inherits is in the user domain. `IndexPage`
+   and `MultiFramePage` keep their state at the `datapath` of the page. The
+   user can change it in the page class. The defaults are `index` and
+   `multiframe`.
+4. The state of a page is in the Data of that page only. The page in a
+   frame does not see it: it receives only the paths of `copy_paths`.
+
+<a id="gc-000-amendment-11-123"></a>
+
+### Amendment 11.123 — Bootstrap order and message fields of the trial — 2026-12-06
+
+Recorded on the delegation of the owner of 2026-12-06 ("dai per approvato
+valutando attentamente in base ai transcript e chiedendo solo se noti
+discrepanze"). The items follow from amendments 11.115, 11.116, 11.118 and
+11.119. The owner did not decide them one by one.
+
+1. `PageBootstrap.run` makes `new Gramlot(config)` and sets `window.gramlot`
+   before it imports the JavaScript files. A required file calls
+   `gramlot.addProxy` when it loads. The check of the Logic rules comes after
+   the imports. This supersedes Q12.2 of amendment 11.48 item 14.
+2. Load order of the CSS: the theme, `Page.css`, the required files of the
+   page classes, the files of the page. This adds the required files to
+   amendment 11.87 item 7.
+3. A publication for all the child pages has the field `all: true` in the
+   message between the pages. A page that receives it sends it to its own
+   child pages.
+4. A browser window that a page opens for the page of an iframe is a child
+   page of that page.
+
+<a id="gc-000-amendment-11-124"></a>
+
+### Amendment 11.124 — A command opens the inspector — 2026-12-06
+
+Owner decisions of 2026-12-06 ("l'nspector deve aprisi con un comando, ad
+esempio gramlot.openInspector poi che si un bottone o dove sia conta poco";
+"Sì, gramlot.dev"; "per sempificare mettiamo il simbolo dell'ìinspector nella
+pagime galleri nell header"; "poi decidiamo il posizionamento ma va bene").
+
+1. A command opens the inspector: `gramlot.dev.openInspector()`. The name
+   follows `genro.dev.openInspector` of GenroPy legacy. A button, a symbol or
+   other code can call the command.
+2. `gramlot.dev` is the proxy of `Gramlot` for the development tools.
+3. The command inspects the page that calls it. It does not inspect another
+   page.
+4. The pages of the new gallery show a symbol for the inspector in their
+   header. The owner decides the position of the symbol later.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+items follow from items 1 and 2. The owner did not decide them one by one.
+
+5. The class of `gramlot.dev` is `DevHandler`.
+6. The command imports `@gramlot/gramlot/tools/inspector` at the first call.
+   The runtime bundle does not contain the inspector. No page loads the
+   inspector before the command.
+7. The command adds one `gramlot-tools-inspector` element to the page and
+   gives it the `Gramlot` instance of that page. A call with the element in
+   the page returns that element.
+8. A server serves the built inspector file as a sibling of the runtime file.
+   The import map of a page names it. The Python server has the property
+   `inspector_url`.
+
+This changes item 2 of amendment 11.61: the core runtime has the command and
+the servers serve the tool. The tool stays optional.
+
+<a id="gc-000-amendment-11-125"></a>
+
+### Amendment 11.125 — A search field in the index page — 2026-12-06
+
+Owner decision of 2026-12-06. Question: does the search field above the tree
+of the lessons enter 0.6.0? Answer: "Sì, in IndexPage".
+
+1. `IndexPage` has a search field above the navigation tree. Each index page
+   has it, not only a gallery.
+2. The field follows the `searchOn` bar above the menu tree of GenroPy legacy
+   (`frameplugin_menu.py`).
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+3. The field writes `navigationSearch` at the `datapath` of the page. The
+   tree reads it as its `searchText`.
+4. The id of the field is `<shell_id>-navigation-search`. Its CSS class is
+   `gramlot-index-search`. Its placeholder is the text `search` of the page
+   language.
+5. No class attribute removes the field.
+
+<a id="gc-000-amendment-11-126"></a>
+
+### Amendment 11.126 — `application` and `storage` on the five Python adapters — 2026-12-06
+
+Owner decisions of 2026-12-06 ("per i py seerver sara fondamentale fare un
+controllo che vadano anche gli altri python oltre kayenn"; "Gallery
+completa"; "oggetto leggerissimo"; "sinmo ano servoni  nodibasta cye rima0ppi
+un file con read e write open e cose"; "per remote edit deve fare anche
+write"). It replaces item 4 of amendment 11.117.
+
+1. The work of the new gallery is checked on the five adapters of
+   gramlot-py-server: Uvicorn, Django, Flask, FastAPI and Kajenn.
+2. The complete gallery works on the five adapters: the tree, the
+   explanation and the code. The alternative was the lessons alone.
+3. Each adapter is the `application` of its pages and has `storage`.
+4. On Uvicorn, Django, Flask and FastAPI the storage is a very light object
+   of gramlot-py-server. gramlot-py-server gets no new dependency. The
+   alternative was `genro-storage`. Kajenn keeps the storage of its server.
+5. The object has no class for a node. It gives a file that reads, writes
+   and opens. The fourth quotation above has typing errors. The work read it
+   as this item. The owner did not correct that reading.
+6. The object writes a file. The remote edit of a gallery needs it.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+7. The class is `gramlot_py_server.storage.Storage`. Its methods have the
+   names of the Kajenn storage: `add_mount`, `has_mount` and `node`.
+8. `node("<mount>:<path>")` returns a `pathlib.Path` of the standard
+   library.
+9. The object has only local folders. Another `protocol` gives an error. A
+   path outside the folder of the mount gives an error. A mount that the
+   object does not have gives an error.
+10. Item 3 of amendment 11.117 stays: a page on a host without an
+    application gets an error from `self.storage`.
+11. The server keeps a weak reference to its application. The server does
+    not keep its application alive.
+
+<a id="gc-000-amendment-11-127"></a>
+
+### Amendment 11.127 — A site of several applications on the four adapters — 2026-12-06
+
+Owner decisions of 2026-12-06. Question: on the other four servers, one
+gallery for each process, or the site with the start page and several
+galleries? Answer: "Sito con più gallery". Question: several applications in
+one process, one common form for the four adapters, or each adapter with its
+own way? Answer: "Forma comune". Question: do `create_site` and `serve_site`
+go on the four adapters, with the list of the Kajenn site recipe? Answer:
+"Sì, scrivi".
+
+1. On each of the five adapters of gramlot-py-server one process serves the
+   start page and several galleries, as the Kajenn site does.
+2. Uvicorn, Django, Flask and FastAPI take the same list of applications.
+   Each item has the keys of an application of a Kajenn site recipe: `code`,
+   `mount`, `pages` and `app_class`.
+3. Each of the four modules has `create_site(applications)` and
+   `serve_site(applications, host, port)`.
+4. `code` is an attribute of the application on the four adapters, as on
+   Kajenn.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+5. `create_site` returns the object of the framework: an ASGI application
+   `Site` on Uvicorn, a URLconf `Site` on Django, a `Flask` app, a `FastAPI`
+   app.
+6. Without `mount` the mount is the `code`, as on Kajenn. Each other key of
+   an item is an option of the adapter.
+7. The application with the longest mount answers a request. Two
+   applications with the same mount give an error.
+8. `base.site_applications` builds the applications for the four modules.
+
+### Amendment 11.128 — `index_url` of the index page — 2026-12-06
+
+Owner decision of 2026-12-06. Question: the introduction of a gallery with no
+lesson open, in the core as `index_url`, or an entry in the tree of the
+gallery? Answer: "Nel core, index_url".
+
+1. `IndexPage` has the attribute `index_url` (JavaScript `indexUrl`), as
+   `index_url` of `frameindex` of GenroPy legacy. Its default is `None`.
+2. With a value, the page of that URL fills the center while no page is open.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+3. The page of `index_url` is in a frame with no tab, as `indexTab = False`
+   of the legacy. The frame has the attributes of `openframe`: its page
+   receives the settings.
+4. The frame hides when a page opens. The tabs hide while no page is open.
+   The frame stays in the document: its page does not load again.
+5. The Data of the index page has `indexHidden` and `tabsHidden`. Two
+   `dataFormula` write them from `active`, with the methods `indexHidden` and
+   `indexTabsHidden` of `IndexLogic`.
+6. The id of the frame is `<shell_id>-index`. Its title is the title of the
+   page.
+7. `GalleryIndexPage` of gramlot-examples sets `index_url` to the page
+   `00-index` of the pages folder of the gallery.
+
+### Amendment 11.129 — The automatic file of a JavaScript page — 2026-12-06
+
+Owner decision of 2026-12-06. Question: which file does a JavaScript page
+`foo.js` load in the browser without a declaration? Answer: "foo_aux.js". The
+other choices were `foo.js` always, and `foo.js` only when it exports `Logic`.
+
+1. In JavaScript the base `Page` has `js_auto_requires = "{page}_aux"`: the
+   page `foo.js` loads `foo_aux.js`. In Python the base `Page` keeps
+   `"{page}"` (amendment 11.115 item 2).
+2. The page file `foo.js` is the page on the server. The bootstrap does not
+   name it.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+3. The JavaScript file server does not read the exports of the page file. For
+   JavaScript pages this completes amendment 11.115 item 3. The error "Two
+   logic modules for one page" does not exist any more.
+4. A JavaScript page class with `js_auto_requires = "{page}"` names its page
+   file: the browser then imports the page file.
+5. The file server answers the URL of each `.js` file of the pages folder, a
+   page file included. This amendment does not change it.
+6. A Python page and a JavaScript page with the same name share `foo_aux.js`
+   when the Python class has `js_auto_requires = "{page}_aux"`.
+
+### Amendment 11.130 — The file of a JavaScript class that declares requires — 2026-12-06
+
+Owner decision of 2026-12-06. Question: how does a JavaScript class say where
+its file is, for `js_requires` and `css_requires`? Answer: "Riga nella
+classe". The other choice was a call after the class,
+`GalleryPage.registerRequires(import.meta.url)`.
+
+1. A JavaScript page class that declares `css_requires` or `js_requires` has
+   the line `static module_url = import.meta.url;`. The files of its requires
+   are beside that file, as the files of a Python class are beside its Python
+   file (amendment 11.115 item 4).
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+2. The name `module_url` was a proposal in the question. The owner did not
+   comment on the name.
+3. `MultiFramePage` exists in JavaScript. Its browser files
+   `multi_frame_page.js` and `multi_frame_page.css` are byte copies of the
+   files beside the Python class. A test compares them.
+
+### Amendment 11.131 — The URL of a required file in JavaScript — 2026-12-06
+
+Owner decision of 2026-12-06. Question: which URL does a required file outside
+the pages folder have in JavaScript? Answer: "Nome della classe". The other
+choices were a name that the class declares (`static module_name`, the same URL
+as Python) and a code computed from the address of the file.
+
+1. In JavaScript a required file outside the pages folder has the URL
+   `/gramlot/requires/<class>/<name>`, with the name of the class that declares
+   the name. Example: `/gramlot/requires/MultiFramePage/multi_frame_page.js`.
+2. The URL is not the URL of Python, which has the name of the Python module
+   (amendment 11.115 item 5). As for Python, this is the form of the trial: the
+   final form comes with the resource system on Kajenn.
+3. Two classes with the same name in two files that declare requires outside
+   the pages folder give an error.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+4. The JavaScript file server has the requires of the Python file server:
+   `resolveResources`, `requireFolder`, `requireUrl`, `requireFile` and
+   `REQUIRES_URL` are the translations of `resolve_resources`,
+   `require_folder`, `require_url`, `require_file` and `REQUIRES_URL`.
+5. The class that declares a require has its own `module_url`. A subclass
+   that declares requires has its own line: the line of a base class does not
+   count. A missing line gives `InvalidResourceName`.
+6. The JavaScript server answers the URL of a required file after it opened a
+   page of the class in the same process. Python finds the class in
+   `sys.modules`; JavaScript has no such list.
+
+### Amendment 11.132 — The server writes `module_url` on the page class — 2026-12-06
+
+Owner decision of 2026-12-06. Question: who writes `module_url` for a
+JavaScript lesson? Answer: "Il server". The other choice was the line
+`static module_url = import.meta.url;` in each lesson.
+
+1. The JavaScript file server writes `module_url` on the page class that it
+   loads. The page file has no line for it.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+2. `GramlotFileServer.resolvePage` writes the field. The value is the URL from
+   which the server imports the page file. A class with its own `module_url`
+   keeps it.
+3. A page class that declares `css_requires` or `js_requires` needs no line:
+   its file is the page file. This changes item 5 of amendment 11.131 for the
+   page class.
+4. A class in another file keeps the line of amendment 11.130: the server
+   does not load that file as a page.
+
+<a id="gc-000-amendment-11-133"></a>
+
+### Amendment 11.133 — A page gets its data with the logic of the application — 2026-12-07
+
+Owner decision of 2026-12-07. Question: how does a page outside the galleries
+get its start data? Answer: "tipicamente è labusiness logc dell'applicazionel.
+ad esempio dal db o da chiamte di rete. i dati inziali sono virtulamente
+nulli."
+
+1. A page gets its data with the logic of the application, for example from
+   the database or from network calls.
+2. The start data of a page are almost empty.
+
+Recorded on the delegation of the owner of 2026-12-06 (amendment 11.123). The
+owner did not decide these items one by one.
+
+3. The framework gives no mechanism in place of the `foo_data.tytx` rule.
+4. Item 3 of amendment 11.113 is done. `GramlotFileServer.resolve_data`,
+   `GramlotServer.resolve_data` and the field `data` of the answer of `main`
+   are not in the Python and JavaScript servers.
+5. The browser still reads a field `data` in the answer of `main` from a host
+   that sends it. The Rust server sends it.
+6. A page with a file of sample data reads the file in `main` and writes each
+   node with `dataSetter`. The docs example `toolbars/catalogue.py` does this.
+7. The serverless build of gramlot-js-server does not put `foo_data.tytx` in
+   the bundle.
+
+### Amendment 11.134 — Local index navigation and lesson ownership — 2026-12-07
+
+Owner instruction in the discussion of gramlot-examples #55, 2026-12-07,
+“ok procediamo allora a rendere generica la IndexPage e a spostare nel wrapper la parte specifica delle gallery sia in python che in js. per ora non tocchiamo le singole lezioni”.
+
+This supersedes the server-side panel hook in 11.90 for Python and JavaScript.
+The browser opens a navigation URL in a local iframe and retains its tab by
+exact URL. It copies the page settings. A destination can still use server services.
+The gallery index owns catalogue navigation. The lesson wrapper owns the heading,
+Inspector, Example, Explanation and Code and passes the example container to the
+existing lesson method under 11.112. Individual lessons are outside this change.
+
+<a id="gc-000-amendment-11-135"></a>
+
+### Amendment 11.135 — Optional page middleware — 2026-12-07
+
+Owner, discussion of gramlot-examples #55, “devi vedere i wrapper come dei middlware”
+and “ok procediamo a implementare i wrapper come middleware sia in python che in js e adattiamo le gallery senza toccare per ora le singole lezioni”.
+
+This supersedes 11.112 and the reference to it in 11.134 for Python and JavaScript.
+With no selection the page builds `main(root)` directly. The URL parameter `wrapper`
+selects named page middleware in order. Each may act before and after `next(pane)`,
+choose the container or stop. The last continuation builds `main`. Selection is
+optional and caller-controlled, so authorization must remain independent.
+The gallery requests start data and presentation explicitly. IndexPage remains
+generic and individual lessons stay unchanged.
+
+<a id="gc-000-amendment-11-136"></a>
+
+### Amendment 11.136 — Iframe query parameters — 2026-12-07
+
+Owner, gramlot-examples #55 discussion, “ok procediamo allora a implementare il meccanismo src_* per gli iframe in gramlot e usiamolo per correggere stack e gallery tray sia in python che in js”.
+
+This extends 11.135 and supersedes its exclusion of individual lesson changes
+for Stack and Gallery tray. An iframe may declare query parameters as
+`src_<name>` alongside its own `src`. The renderer resolves the parameters
+in the iframe's Source context. The child selects its own middleware from
+the resulting URL. The two lessons request `data` for embedded examples.
+
+<a id="gc-000-amendment-11-137"></a>
+
+### Amendment 11.137 — Native and managed iframes — 2026-12-07
+
+Owner, “si lazy=True di default. procediamo allora a distinguere html_iframe e iframe e a implementare lazy e onStarted sia in python che in js. poi semplifichiamo la lezione stack e ricontrolliamo le gallery”.
+
+This supersedes the common iframe identity under 11.136. Both declarations
+render an HTML iframe and retain the sandbox rule for bound srcdoc.
+`html_iframe` uses native navigation. `iframe` owns `src_*`, family messaging
+and Data sharing. By default it waits for first display, then keeps the page
+mounted when hidden. `lazy=False` in Python or `lazy: false` in JavaScript
+starts navigation immediately. `onStarted` runs once per ready child session.
+
+<a id="gc-000-amendment-11-138"></a>
+
+### Amendment 11.138 — Automatic dialog sizing — 2026-12-07
+
+Owner, “si concordo. procediamo allora a implementare autoSize, windowRatio e parentRatio per i dialog sia in python che in js. se lo ridimensiono manualmente sospendiamo l'automatismo fino alla riapertura”.
+
+This extends the window sizing contract for modal dialogs only. A ratio sets
+the requested size or limits content fitting with autoSize. A manual resize
+suspends automatic sizing until the next opening. Moving a dialog leaves
+automatic sizing active. Existing floatingPane geometry is unchanged.
+
+<a id="gc-000-amendment-11-139"></a>
+
+### Amendment 11.139 — Local floating windows — 2026-12-07
+
+Owner, “ok teniamo separati movable e constrainTo, eliminiamo _floatingArea e usiamo il nodeId o il riferimento source. procediamo allora sia in python che in js e poi sistemiamo System monitor”.
+
+Extends 11.138 to floatingPane. This supersedes the earlier marker proposal
+and viewport-only maximization for constrained windows. The optional
+`constrainTo` selects a container by nodeId or Source reference. That
+container bounds placement, movement, resizing, visibility and maximization.
+Without it the viewport remains the reference. Movement is independently
+enabled by `movable`. Source and Data ownership and dialog modality stay
+unchanged. System monitor uses an explicit workspace in both builders.
+
+<a id="gc-000-amendment-11-140"></a>
+
+### Amendment 11.140 — One Toolbox page identifier — 2026-12-08
+
+Owner, “per il pageID: DEVE tassativamentre essere l'id di 22 caratteri che è creato in toolbox python.  deve essere usabile ovunque e deve esserec solo lui”.
+
+Every page opening uses the 22-character identifier defined by Python
+`genro_toolbox.get_uuid()`. Each runtime calls its official Toolbox implementation.
+This supersedes host-specific page ID generation, including hexadecimal UUIDs
+and random tokens. A page keeps that same ID across transports and reconnects.
+The rule covers server, Worker and static pages. Ownership checks, nonces and
+request identifiers remain independent. See [GC-230 §010](internal/230-server-protocol.md#gc-230-010).
+
+<a id="gc-000-amendment-11-141"></a>
+
+### Amendment 11.141 — Scoped access to live stores — 2026-12-08
+
+Owner, Kajenn #49 discussion: “with self.page_store(page_id,path='customers.c123') as customer”,
+“tutto quello che cambia nella subbag va trasmesso”, “usiamo spa” and
+“implementare quanto abbiamo deciso per gli store e i lock sia in python che in js e a sistemare la #49 di kajenn”.
+
+Page reuse is an execution choice. Keep mutable application state in stores.
+Protect the whole destination store during scoped access, regardless of the
+selected path. Begin with a snapshot of the selected branch and bind the
+temporary Bag in both directions for the duration of the operation. Preserve
+ordinary reactive ordering and derived changes. Suppress direct echoes.
+This supersedes application-wide serialization of independent Kajenn page
+requests. The framework owns locking and cleanup. The scope provides
+exclusive access, not rollback or automatic coalescing of reactions.
+
+Page access checks the destination's ownership. Kajenn SPA also uses its
+registry for user and connection scopes. Other hosts supply page scope.
+This decision does not authorize access across unrelated owners or require
+a distributed transport. See [GC-225](internal/225-naming-and-proxy-conventions.md).
+
+<a id="gc-000-amendment-11-142"></a>
+
+### Amendment 11.142 — Component variants without aliases — 2026-12-08
+
+Owner, button review #215: “nella 0.6 mettiamo il concetto di variants senza alias”
+and “se la ckasse primaria definisce setVariant allora usa setVariant se bon revbuold”.
+
+A component may declare named variants with attribute defaults. The canonical
+Source tag stays the same. A reactive `variant` selects the specialization.
+Explicit attributes take precedence over variant defaults. A change can affect
+internal structure. The component handles it through `setVariant` when provided,
+otherwise the renderer rebuilds the affected presentation from Source and Data.
+Keep one catalogue entry per component. No generated authoring names or extra
+registrations. This adds a capability and leaves existing component-specific
+parameters such as `tabMode` and checkbox `mode` unchanged. The suggested
+naming shortcuts remain open for a later review.
+
+<a id="gc-000-amendment-11-143"></a>
+
+### Amendment 11.143 — Optional keyboard focus outline — 2026-12-08
+
+Owner, Tree #214 discussion: “metterei nei settings il ring cosi ho dove abilitare e disabiliate”,
+“si” to disabled by default, then “nei settings darei un select tra none e magari sottile tratteggiato colore”
+and “direi una bag di proprietà che produce il css”.
+
+This supersedes always drawing the Gramlot keyboard outline and the proposed
+binary control. Settings selects a preset or a custom outline derived from a
+property Bag. The preference follows the page theme into owned frames. Keyboard
+operation, selection, validation and drag feedback remain independent. The
+wider style editor is future work tracked in [#220](https://github.com/gramlot-org/gramlot/issues/220).
+
+<a id="gc-000-amendment-11-144"></a>
+
+### Amendment 11.144 — Component inheritance and technical CSS — 2026-12-08
+
+Owner, Gallery review, on separating technical CSS from shared theme styling
+and deriving Foo from Egg, “esatto : i tecnici possono esse ereditati e ridefiniti”,
+then “sì, mettiamolo nella costituzione e vediamo come implementare l’ereditarietà dei componenti e dei loro css tecnici”.
+
+A component owns the technical CSS that makes its structure work, including
+layout, positioning and overflow. A derived component inherits those rules
+and can add or override them. Apply technical CSS from base to specialization.
+Shared themes own common visual choices, including colors, typography, density
+and interaction states. For example, a component centers an icon and the
+theme supplies its size.
+
+This extends §6 and the shared theme principle of §11.84. It supersedes no
+previous decision. The declaration API and composition details remain open.
+[§11.142](#gc-000-amendment-11-142) still governs variants. Variant-specific
+technical CSS is under consideration.
+
+<a id="gc-000-amendment-11-145"></a>
+
+### Amendment 11.145 — Internal technical CSS for variants — 2026-12-08
+
+Owner, after reviewing the optional `css` field on a variant, “ora metterei
+alle varnti la possibilita di definire i css tecnici interni”.
+
+This resolves the open variant question in [§11.144](#gc-000-amendment-11-144)
+and extends [§11.142](#gc-000-amendment-11-142). A variant may supply internal
+technical CSS. Its rules apply after the component's own rules only while that
+variant is active. Shared themes retain common aesthetic choices. The existing
+Source tag, attribute precedence and reactive variant contract are unchanged.
+The general component inheritance API remains open.
+
+<a id="gc-000-amendment-11-146"></a>
+
+### Amendment 11.146 — Variants belong to the declaring component — 2026-12-08
+
+Owner, after proposing final variants, “no le variantiforse sono solo finali
+e non vengono estese . credo sia troppo complesso”. The owner confirmed the
+second option (a derived component declares its own variants) with “per ora
+siol da rivedere se fosse una scelta infelice”.
+
+For now, a derived component inherits the parent's base behavior, parameters
+and technical CSS. Each component declares its own final variants. The parent's
+variant names, defaults, variant CSS and generated `variant` parameter do not
+carry over. Only local declarations generate the derived component's variant
+choices. Revisit this decision if practical use exposes a limitation.
+
+This clarifies [§11.144](#gc-000-amendment-11-144) and
+[§11.145](#gc-000-amendment-11-145) and supersedes no previous decision.
+The inheritance API and dispatch of inherited variant hooks remain open.
+
+<a id="gc-000-amendment-11-147"></a>
+
+### Amendment 11.147 — Component extension and local variant hooks — 2026-12-08
+
+Owner, “sì, setVariant resta locale al componente. procediamo con extends”.
+
+This settles the open API and hook questions in
+[§11.146](#gc-000-amendment-11-146). A component may declare `extends` with
+another component's descriptor. It inherits the parent's base behavior,
+parameters and technical CSS and can specialize them. Its own technical
+rules follow the inherited rules ([§11.144](#gc-000-amendment-11-144)).
+Each component owns its variant declarations and `setVariant` hook. An
+ancestor's hook cannot handle a descendant's variants or suppress the
+rebuild required by [§11.142](#gc-000-amendment-11-142) without a local hook.
+The decision to keep variants local remains reviewable.
+
+<a id="gc-000-amendment-11-148"></a>
+
+### Amendment 11.148 — Declarative menu composition — 2026-12-08
+
+Owner, after reviewing the GenroPy bar syntax and the proposal “La renderei
+una capacità generale di `menu`. Concordi?”, answered “si”.
+
+The shared `menu` authoring API may expand a comma-separated sequence into
+ordinary Source children. Preserve their order. Use `*` for a flexible spacer,
+an integer for a fixed gap in pixels and `|` for a visible divider. Named
+entries represent content and may take a parameter with `@`. Reuse `menuline`
+and `spacer`. This extends the shared menu and bar decision of 2026-10-22
+and supersedes no previous decision. The entry point and named entry
+resolution remain open. No separate slotBar widget is introduced.
+
+<a id="gc-000-amendment-11-149"></a>
+
+### Amendment 11.149 — Menu authoring parameter — 2026-12-08
+
+Owner, “sì, slots va bene. vediamo ora come risolvere i nomi degli slot”.
+The sequence in [§11.148](#gc-000-amendment-11-148) is the `slots` parameter
+of `menu`. This resolves the parameter name and supersedes no previous
+decision. Named slot resolution remains open.
+
+<a id="gc-000-amendment-11-150"></a>
+
+### Amendment 11.150 — Page access through the root Builder — 2026-12-08
+
+Owner, “allorab mettiamo che il builder ad ognio livello conosce page”
+and “la rot conosce page e ogni livello conosce root”.
+When building main or a Source fragment, the root Builder holds the current
+Page instance. Every level reaches it through the root Builder, including
+nodes with a different local dialect. The reference stays local to the build
+and is never part of serialized Source. This supersedes no previous decision.
+
+<a id="gc-000-amendment-11-151"></a>
+
+### Amendment 11.151 — Resolve named menu slots on the Page — 2026-12-08
+
+Owner, “ok procediamo con la risoluzione degli slot sulla page”.
+For each named entry in `menu(slots=...)`, call the current Page's
+`slot_<name>` method with the menu and, when supplied, the parameter
+following `@`. Use the root Builder of §11.150. This resolves the open
+lookup in §§11.148–149 and supersedes no previous decision.
+
+<a id="gc-000-amendment-11-152"></a>
+
+### Amendment 11.152 — Four independent appearance settings — 2026-12-08
+
+Owner, “ok procediamo cosi. mettiamo nei settings le 4 scelte indipendenti
+e poi vediamo come viene intanto nel catalog e poi nel resto”.
+
+This extends §11.120 items 5–6 and §11.144. The settings of FramePage
+separate Theme (visual treatment), Density (measurements and spacing),
+Palette (colors) and Mode (system, light or dark). Selecting a theme no
+longer selects a density or palette in Settings. Desktop single-line fields
+use 17, 20 and 22 CSS pixels for Compact, Base and Wide. Touch keeps its
+44px target. The choices follow the same preference and owned-frame rules.
+Standalone profile stylesheets retain their complete presentation.
+
+<a id="gc-000-amendment-11-153"></a>
+
+### Amendment 11.153 — Declarative MultiFramePage menubar — 2026-12-08
+
+Owner, “sì procediamo con menubar dichiarativa nella MultiFramePage”.
+A page can declare its bar as a `menubar` string using the standard menu
+slots (§§11.148–151). The inherited `settings` slot opens the existing
+settings panel. A page can still build its bar with the method of §11.120
+item 3. This extends that item and supersedes no previous decision.
+
+<a id="gc-000-amendment-11-154"></a>
+
+### Amendment 11.154 — Density as a spacing adjustment — 2026-12-08
+
+Owner, “e rappresenta glispazi extra. 0 è fair enough poi uno se lo aggiusta”
+and “ok procedi con lo slider nei settings e vediamo come viene nella gallery”.
+This supersedes the three Density presets in §11.152. The slider adjusts
+spacing live in integer steps from −4 through +4. Zero is the natural size,
+also restored by double-click. Each step changes desktop field height by
+one CSS pixel, with related changes to gaps and padding. Fonts, corner radii,
+palette and mode stay fixed. Touch retains a 44px minimum.
+
+<a id="gc-000-amendment-11-155"></a>
+
+### Amendment 11.155 — Material 3 for Gramlot applications — 2026-12-08
+
+Owner, Material 3 discussion on 2026-12-08, from “sì confermo la B” through
+“sì confermo corner-full per le search box sia desktop sia touch”, then
+“ok procedi tu con il resto delle scelte e passa all’implementazione con gli agenti. poi vediamo il risultato nella gallery e correggiamo”.
+
+Material 3 is the visual reference for current and future applications.
+Gramlot keeps its own components and inherited technical CSS (§11.144).
+No Google widget wrappers, Material Web or Lit runtime. Use GC-225 for the
+catalog names, CSS projection and Gramlot extensions. The system includes
+46 color roles, separate success and warning families, emphasized weights,
+a code face, desktop body text at 13/16px, the Material touch scale and
+15 corner tokens. Desktop text and icon buttons and outlined fields use
+4px corners. Search uses the full corner on desktop and touch.
+
+This replaces earlier visual defaults where they differ. It preserves
+configurable focus (§11.143), the four independent choices (§11.152) and
+the density scale and minimum touch target (§11.154). The owner delegated
+remaining visual choices for implementation and Gallery review. These
+choices await visual acceptance. This does not authorize a release.
+
+<a id="gc-000-amendment-11-156"></a>
+
+### Amendment 11.156 — Page.devices removed — 2026-12-09
+
+Owner, issue #228 on 2026-12-09: “ok togli devices e procedi col piano”.
+
+This revokes the device suitability part of the Touch preview amendment of
+2026-10-17. No code read `Page.devices`. The only reader, a tooltip of the
+gallery, was removed in gramlot-examples 0.3.4. The attribute also took a
+common name from the methods of the page: an `@endpoint def devices` broke
+the page open. Remove `Page.devices`, `config.devices`, `gramlot.devices`
+and the `devices` field of `THEME_READY`. Touch sizing and
+`gramlot.dom.setTouchMode` stay. A declared method cannot use the name of
+an attribute of a base class (GC-101 §015). Add a page attribute again only
+together with the code that reads it.
+
+<a id="gc-000-amendment-11-157"></a>
+
+### Amendment 11.157 — `db`, `storage` and the `requires` of a page — 2026-12-11
+
+Owner decisions of 2026-12-11 on issue #267 ("si, base"; "si, allineiamo a
+Kajenn develop"; "unificherei a table anche per dbselect"; "la AsqueelPage
+eredita da db page ed è dichiarata nel pyserver che usa kajenn asqueel";
+"lo chiamerei select_method"). It replaces item 3 of amendment 11.117 and
+the database authoring API of 2026-10-28.
+
+Contract and capabilities
+
+1. Every page on every server has `self.db` and `self.storage`.
+2. Each of the two objects has `capabilities`. It has two groups: `base`
+   and `extended`.
+3. Each group has one key for each method of the contract. The value is
+   `true` or `false`. Every key is always present.
+4. A server without a database or a storage gives all the keys `false`.
+   Each method then raises an error that says "unsupported". This applies
+   to gramlot-rust-server, the serverless Worker and the serverless PoC.
+5. Some methods have a sync form and an async form. The two forms are
+   descriptive only. A server can give one form, the other, or both.
+
+Base contract of `storage`
+
+6. `storage` has `add_mount`, `has_mount` and `node("<mount>:<path>")`.
+7. A node has `exists`, `read_text`, `read_bytes`, `write_text`,
+   `write_bytes`, `open(mode)` and `async_open(mode)`.
+8. The object of `open` has `read(size)`, `write(data)` and `close()`. The
+   object of `async_open` has the same methods in async form.
+
+Extended contract of `storage`
+
+9. The extended contract has the other methods of the node of
+   genro_storage, with their names. Examples: `delete`, `copy_to`,
+   `move_to`, `mkdir`, `children`, `size`, `mtime`, `url`, `versions`.
+10. Kajenn gives all of them. Another server gives the ones it can.
+
+Form of `db`
+
+11. The page has the properties `db` and `async_db`, and the methods
+    `get_db(name)` and `get_async_db(name)`. This is the form of Kajenn
+    `develop` (Kajenn #172).
+12. `db` is an object with `capabilities`. kajenn-db gives this object.
+13. The release of Gramlot that carries this form needs a release of Kajenn
+    and kajenn-db with Kajenn #172.
+
+Base contract of `db`
+
+14. `db.pkey(table)` gives the primary key of the table.
+15. `db.caption_field(table)` gives the column that captions a row.
+16. `db.query(table, columns, where, order_by, limit)` gives a list of
+    rows. Each row is a dict of column and value.
+17. `where` is a list of conditions `[column, operator, value]`. All the
+    conditions must be true. The operators are `exact`, `startswith`,
+    `istartswith`, `contains` and `icontains`, as the Django lookups.
+18. `order_by` is a list of columns. A `-` before a column gives the
+    descending order.
+19. The value of `table` depends on the server and on the database. An
+    example is `invc.customer` on Asqueel.
+
+Extended contract of `db`
+
+20. The extended contract has `table`, `migration_plan` and `migrate`.
+21. `table(name)` gives the Asqueel table. Its `query` takes the SQL
+    `where` of Asqueel and all the options of Asqueel.
+22. A server with SQLAlchemy or Django gives `table` the value `false`.
+
+`DbPage` and `AsqueelPage`
+
+23. A page that uses the database inherits from `DbPage`. `DbPage` is in
+    the core, in Python and in JavaScript.
+24. `DbPage` has the endpoint `dbSelect`. It uses only the base contract.
+25. `AsqueelPage` inherits from `DbPage`. It is in gramlot-py-server, with
+    Kajenn and Asqueel. It uses the extended contract.
+26. `DatabaseSelectors`, `self.database` and the three selector providers
+    of gramlot-py-server are removed. The registration of a selector table
+    is removed. The owner did not ask for it.
+
+Parameters of the database widgets
+
+27. `dbSelect`, `dbComboBox` and `checkBoxText` use `table` in place of
+    `dbtable`. The value is the table of the database.
+28. The widgets use `select_method` in place of `method`. The default is
+    `dbSelect`.
+29. The request uses `select_qs` in place of `_querystring` and
+    `select_id` in place of `_id`. `select_` is a reserved prefix.
+30. The widget can give `caption_field`. Without it, `dbSelect` uses
+    `db.caption_field(table)`. There is no `rowcaption` parameter.
+
+`requires` of a page
+
+31. A page declares what it needs in the class attribute `requires`.
+32. `requires` is a dict. Its keys are `server`, `storage` and `db`.
+33. The values of `server` are the capabilities of the bootstrap:
+    `upload`, `pageStoreReconnect` and `auth`.
+34. The values of `storage` and `db` are paths below `capabilities`.
+    Example: `{'db': ['extended.table'], 'storage': ['extended.url']}`.
+35. The lists add up along the class inheritance. `DbPage` declares
+    `base.pkey`, `base.caption_field` and `base.query` under `db`.
+    `AsqueelPage` adds `extended.table`.
+36. A page with one capability that the server does not give is not
+    served. The gallery menu removes it.
+37. The `requires` of the catalog entries of the gallery is removed.
+
+Python and JavaScript have the same names and the same form for each item.
+
+<a id="gc-000-amendment-11-158"></a>
+
+### Amendment 11.158 — Prepared grammar shared by the requests — 2026-12-11
+
+Owner, issue #277 on 2026-12-11: “allora facciamo la parte che ci dà i 13,5 e
+mettiamo un agente a fare in modo che scendano molto”.
+
+This replaces one sentence of the page-loading performance amendment of
+2026-10-24: “mutable builder schema remain request-local”. That copy made each
+page opening copy the grammar of all the collections of the page. A page
+opening took about 28 ms of CPU and 137,000 `deepcopy` calls.
+
+The server prepares the grammar of a set of collections once per process.
+The prepared schema is the class schema of a subclass of the builder class.
+Each request builds with an instance of that subclass and reads the schema
+without a copy. A builder that changes its own grammar copies the class schema
+first. Thus no request changes the schema of another request. Source, Data,
+authentication and authorization stay request-local.
+
+The prepared schema keeps only the data that the builder reads. It has no
+catalog examples and no documentation. The Python schema also has no raw
+signature, because the Python builder reads its compiled form. Python and JS
+follow the same steps with the same names (`_prepared_builder`, `preparedBuilder`).
+
+<a id="gc-000-null-attribute-editing"></a>
+
+### Bounded Builder JS change for attribute editing — 2026-12-11
+
+The owner authorized an opt-in Builder JS write that keeps the key of a cleared
+attribute with value `null`: “Ti autorizzo a intervenire in genro-builders-js con
+un’opzione mirata per conservare la chiave dell’attributo quando il valore viene
+svuotato a null.” The follow-up restricts activation to the attribute editor:
+“Attivala solo nell’editor degli attributi”.
+
+This extends the dependency-edit boundary in §14 for this option in Builder JS.
+The option is enabled only on the generated attribute controls of
+`multiValueEditor`. Builder's default write behavior applies everywhere else.
+
+The owner also authorized publishing this Builder JS correction and then updating
+and testing Gramlot against the published package: “Ti autorizzo a pubblicare la
+versione corretta di genro-builders-js. Poi aggiorna la dipendenza in Gramlot e
+riesegui il test con il pacchetto pubblicato.”
+
+### Amendment 11.159 — Page authorization default for Source and endpoint calls — 2026-12-05
+
+Owner decision in the Kajenn authentication chat (01a244e3-9eda-7fb0-876a-91d1ebf8ff1d):
+“pageAuthTags come default e auth esplicita che prevale” (01a245e6-475b-7da1-86c5-f8a4d5d9641f).
+The owner specified direct calls to `@endpoint` and `@source` (01a245ea-05a0-7073-a964-1ec9c5eb8b92)
+and confirmed “ok, portiamo la demo Kajenn sul dispatcher di Gramlot” (01a245ff-b58c-7960-bd54-5c00d112e321).
+This revises 11.85 item 2 for server calls. The root Page supplies `pageAuthTags()` in both languages.
+Its base result is `None` / `null`. Each call of `main` uses that default. An endpoint or Source method,
+including one reached through a dotted name, uses its declared rule when present and the page default
+otherwise. The host evaluates one rule against the current call identity before invoking the method.
+
+<a id="gc-000-amendment-11-160"></a>
+
+### Amendment 11.160 — No collection fingerprint check in the server — 2026-12-11
+
+Owner, issue #277 on 2026-12-11: “cambiala. la regola è calcolare la probabilità
+del problema e la gravità confrontandola col costo che abbiamo sempre”.
+
+This replaces one sentence of “Fingerprint calculation and verification” of
+2026-10-22: “host recomputes installed-file identity”. The server does not
+read the installed files of a collection to compute its fingerprint.
+The build still writes the fingerprint. The browser still checks the
+`buildId` of each collection module before activation.
+
+The check cost a peak of about 12 MiB and a second read of every grammar
+in each process. A grammar and a module from different builds can occur only
+in development, when the server runs during a new build. A restart corrects it.
+A package installed from PyPI or npm comes from one build.
+
+Rule for checks of this kind: compare the probability and the severity of the
+problem with the cost that the check adds on every run. Keep the check only
+when the risk is larger than that cost.
+
+<a id="gc-000-amendment-11-161"></a>
+
+### Amendment 11.161 — Collection grammars as JSON lines, composed per page — 2026-12-11
+
+Owner, issue #277 on 2026-12-11: “ma non potremmo avere a livello di app una
+collections che è un dict delle collections e la grammatica usa la
+composizione?”, then “togli grammar.json e usa solo il jsonl”. On name
+conflicts: “la regola è che in caso di conflitto con html si usa html come
+prefisso”.
+
+This replaces the prepared builder class of amendment 11.158 in the Python
+server. The build writes the grammar of a collection only as `grammar.jsonl`.
+The first line holds the document header. Each other line holds one abstract
+or one element. The server reads the file one line at a time and keeps one
+schema Bag per collection.
+
+The page schema is the class schema and the schemas of the page collections.
+The server composes it once per builder class and set of collections, without
+a copy of the compiled declarations. Each request builder reads it as its
+schema. A name is declared once. A collection may take the name of a class
+element only when the class keeps the HTML element as `html_<name>`, as
+`dialog` and `html_dialog`, `colgroup` and `html_colgroup`.
+
+Readers that need the whole document rebuild it from the lines:
+`grammar_document` in Python and `grammarDocument` in JS.
+
+<a id="gc-000-amendment-11-162"></a>
+
+### Amendment 11.162 — Drop queryfields from the advanced selector scope — 2026-10-31
+
+After a review of the legacy use, the owner says “allora la casserei. invece
+controlla se asqueel implementa caption_field”. The advanced selector work does
+not include model `queryfields`. This replaces the `queryfields` part of
+GC-315 §195 and its question about a separate Asqueel worktree. It does not
+authorize changes in dependencies. It does not remove composite rowcaption or
+the legacy search from the wider selector work.
+
+The selector uses the existing model metadata `caption_field`. The record
+“Explicit selector caption field” of 2026-11-01 gives the result. No code reads
+`queryfields`.
+
+Recorded on 2026-12-12 from work that was not published (#296). The draft used
+the number 11.105, which another amendment now has.
+
+<a id="gc-000-amendment-11-163"></a>
+
+### Amendment 11.163 — One transmission format for Source and Data — 2026-12-13
+
+Owner, issue #290 on 2026-12-12: “a me interessa stabilizzare e unificare il
+formato bag in modo che il js decodifichi nel browser sempre la stessa cosa e
+che usando jsonl si riduca l'impatto in memoria”. Also “lo scopo finale è di
+unificare la serializzazione tra python js e rust in modo da evitare possibili
+incoerenze”.
+
+1. A Bag travels as a `.tytxl` block of JSON lines. The first line is the
+   header `{"__cls": <class>}`, with `__meta` only when there are metadata.
+   Each node is one row `[parentPath, label, tag, value, attr]`. The last line
+   is `{"__totalrows": N}`. The reader ignores empty lines. Every format key
+   starts with `__`.
+2. The Bag libraries own the format: `to_tytxl` and `from_tytxl` in genro-bag
+   and genro-bag-rs, `toTytxl` and `fromTytxl` in genro-bag-js. The compact mode
+   of TYTX is removed. Size is reduced with gzip.
+3. Every RPC answer is one JSON Lines document, with the HTTP media type
+   `application/jsonl`. Line 1 is `{"__envelope": {...}}` with `id`,
+   `contentType`, `icons`, `metaformats`, `error` or a scalar `value`, and
+   `__blocks`. The blocks follow. An error answer has no block.
+4. The meaning of the blocks is a convention of the application. A `source`
+   answer of `main` from the core servers has only the Source block
+   (amendment 11.133 stays). A remote Source answer has one Source block.
+5. A JSON Lines document is never split. It travels preferably on HTTP. On a
+   WebSocket channel, a `source` call goes on HTTP; other calls use the socket.
+6. A resolver travels as `{resolver_module, resolver_class, args, kwargs}`.
+   `kwargs` holds every constructor parameter with its Python name, defaults
+   included. The client applies `cache_time` and `read_only`. The server runs
+   the rebuilt resolver as read only and keeps no copy.
+7. The module name of a page file is `gramlot_page_` and the first 16 hex
+   characters of the SHA-256 of its absolute path without extension:
+   `page_module_name` in Python and Rust, `pageModuleName` in JS. A Python page
+   and a JS page in one folder get the same name. Two folders get two names.
+8. A `.grmlt` file (VisualEditor) is a header line, a Source block and an
+   optional Data block.
+9. A `.grmltx` file is the serverless package. Its header gives `__format`,
+   `__version`, `__blocks`, `__resources` and, when `main` has them, `icons` and
+   `metaformats`. The blocks and the resources follow; each resource has a header
+   line and a content line. At startup the Worker does not run `main`: the page
+   mounts the packaged blocks.
+10. The XML Recipe is removed: its reader, `sourceFormat` and the `.grmt.xml`
+    fixtures. The XML Recipe decisions of 2026-11-26 (branch
+    `codex/xml-recipe-plan`, commit 93505f59) never entered this constitution
+    and do not apply.
+11. Python, JavaScript and Rust implement one algorithm with the same names.
+    The core parity tests compare the answers of the Python and JavaScript
+    reference servers byte for byte.
+
+GC-230 and GC-101 give the exact format.
+
+<a id="gc-000-amendment-11-164"></a>
+
+### Amendment 11.164 — Value formatting in the core, also in static output — 2026-12-13
+
+The owner decided that value formatting belongs to Gramlot, not to
+genro-builders: “builders è minimalista, lo uso per qualsiasi gerarchia”. The
+Python core gets `gramlot.format.format_value`, the translation of
+`js/src/format.js`, with the same functions, names and error texts. Babel is a
+core dependency and gives the CLDR data in Python. The mask placeholder stays
+`{}`: “usa {} come in format.js”.
+
+The Python and JavaScript static HTML renderers apply `format` with this
+formatter. This replaces the static part of the record “11.82 page context and
+live display”: static renderers no longer keep `format` unapplied, and the
+sentence “No new dependency or Python formatting substitute is introduced” no
+longer applies. A static renderer has no page context; the node gives the
+locale. A format that shows elements, markup or a colour swatch raises an error
+in a static renderer. A parity test runs the same cases in both languages and
+lists the Babel/Intl differences.
+
+The owner also accepted the currency sign: “si ma il simbolo di valuta del
+format si puo usare”. A numeric section can carry one `¤` before or after the
+digits. The `currency` option gives the ISO 4217 code, and `¤` becomes the
+symbol of that currency in the locale. A pattern with `¤` and no `currency` is
+an error. This replaces the currency part of the limits of GC-095 §125.

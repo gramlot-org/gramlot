@@ -7,7 +7,7 @@ import layout from '../src/components/layout.js';
 import {layoutWindow} from './helpers/layout-window.js';
 const settle=()=>new Promise(resolve=>setTimeout(resolve,0));
 async function fixture(t,author,logic=class {}) {
- const {window}=new JSDOM('<main id="gramlot-root"></main>',{url:'https://example.test/'});layoutWindow(window);
+ const {window}=new JSDOM('<main id="gramlot-root"></main>',{url:'https://example.test/'});const {observers,resize,flush}=layoutWindow(window);
  Object.defineProperty(window.document.documentElement,'clientWidth',{value:1024,configurable:true});
  Object.defineProperty(window.document.documentElement,'clientHeight',{value:768,configurable:true});
  window.HTMLDialogElement.prototype.showModal=function(){this.open=true;this.dataset.modal='true';};
@@ -18,7 +18,7 @@ async function fixture(t,author,logic=class {}) {
  const b=new GramlotBuilder(null,{collections:[layout]});author(b.root,app);
  app.src.startSource(b.toTytx());await settle();
  t.after(()=>{app.dispose();window.close();});
- return {app,window,element:id=>window.document.getElementById(id)};
+ return {app,window,observers,resize,flush,element:id=>window.document.getElementById(id)};
 }
 test('Labelbox around the frame preserves window content and binding across reopen',async t=>{
  const f=await fixture(t,(root,app)=>{
@@ -44,6 +44,32 @@ test('window grammar and real frame helpers keep native dialog separate',async t
  assert.equal(f.element('modal').localName,'gramlot-dialog');assert.equal(f.element('native').localName,'dialog');
  for(const prop of ['movable','resizable','collapsible']) {assert.equal(f.element('modal').parameters[prop],false);assert.equal(f.element('float').parameters[prop],true);}
 });
+test('floating title commands never initiate a move or docking and can be individually suppressed',async t=>{
+ const f=await fixture(t,root=>{
+  root.floatingPane({id:'tools',title:'Tools',open:true,detachable:true,maximizable:true,
+   docked:'^docked',left:'^left',top:'^top'}).frame.center.div('Tools');
+  root.floatingPane({id:'locked',open:true,closable:false,collapsible:false,maximizable:false}).frame.center.div('Locked');
+ });
+ const w=f.element('tools'),locked=f.element('locked');
+ assert.equal(w.heading.textContent,'Tools');
+ let captured=false;
+ w.titlebar.setPointerCapture=()=>{captured=true;};
+ for(const name of ['collapseButton','maximizeButton','closeButton']){
+  const button=w[name];
+  assert.equal(locked[name].hidden,true);
+  assert.equal(button.hidden,false);
+  assert.ok(button.getAttribute('aria-label'));
+  button.dispatchEvent(new f.window.MouseEvent('pointerdown',{button:0,bubbles:true}));
+  button.dispatchEvent(new f.window.MouseEvent('dblclick',{bubbles:true}));
+  button.dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+ }
+ assert.equal(captured,false);
+ assert.equal(f.app.data.getItem('docked'),null);
+ assert.equal(f.app.data.getItem('left'),null);
+ assert.equal(await locked.requestClose('escape'),false);
+ assert.equal(locked.opened,true);
+});
+
 test('bound open/collapse retain content and modal session; disabling collapse restores',async t=>{
  const f=await fixture(t,(root,app)=>{app.data.setItem('open',true);root.dialog({id:'modal',open:'^open',collapsible:'^canCollapse',collapsed:'^collapsed'}).frame.center.input({id:'draft',value:'^draft'});});
  const w=f.element('modal'),input=f.element('draft');assert.equal(w.shell.dataset.modal,'true');
@@ -318,4 +344,177 @@ test('detachable: a drag past 6 px on the move handle of a docked window undocks
  const p=f.element('plain'),plainTop=p.querySelector('gramlot-frame-pane>[slot="top"]');let plainCapture=false;plainTop.setPointerCapture=()=>plainCapture=true;
  send(f.element('plainBar'),'pointerdown',0,0);send(f.element('plainBar'),'dblclick',0,0);await settle();
  assert.equal(plainCapture,false);assert.equal(p.parameters.docked,true);
+});
+
+for (const container of ['tabContainer','stackContainer']) {
+ test(`initially open floatingPane waits for a measurable ${container} panel`,async t=>{
+  const f=await fixture(t,root=>{
+   const pane=root[container]({height:'500px'}).contentPane({title:'Panel',pageName:'panel'});
+   pane.floatingPane({id:'float',open:true,width:'780px',height:'460px'}).frame.center.div('Content');
+  });
+  const shell=f.element('float').shell;
+  const observer=f.observers.find(o=>o.targets.has(shell));
+  assert.ok(observer);
+  observer.callback();await settle();
+  assert.equal(shell.style.width,'780px');assert.equal(shell.style.height,'460px');
+  assert.ok(observer.targets.has(shell));
+  shell.getBoundingClientRect=()=>Object.fromEntries(['left','top','width','height'].map(key=>[key,parseFloat(shell.style[key])]));
+  observer.callback();await settle();
+  assert.deepEqual(shell.getBoundingClientRect(),{left:122,top:154,width:780,height:460});
+  assert.equal(observer.targets.size,0);
+  // Hiding an already placed panel during a viewport resize must retain its normal bounds.
+  shell.getBoundingClientRect=()=>({left:0,top:0,width:0,height:0});
+  f.window.dispatchEvent(new f.window.Event('resize'));
+  assert.deepEqual([shell.style.left,shell.style.top,shell.style.width,shell.style.height],['122px','154px','780px','460px']);
+ });
+}
+
+test('a hidden floatingPane releases its pending measurement on close or removal',async t=>{
+ const f=await fixture(t,(root,app)=>{
+  app.data.setItem('show',true);
+  root.floatingPane({id:'float',open:'^show',width:'360px',height:'240px'}).frame.center.div('Content');
+ });
+ const w=f.element('float'),waiting=()=>f.observers.find(o=>o.targets.has(w.shell));
+ const first=waiting();assert.ok(first);
+ f.app.data.setItem('show',false);await settle();
+ assert.equal(first.targets.size,0);
+ first.callback();await settle();assert.equal(w.opened,false);
+ f.app.data.setItem('show',true);await settle();
+ const second=waiting();assert.ok(second);
+ w.remove();assert.equal(second.targets.size,0);
+});
+
+// Supply rectangles only. The component owns placement, bounds and the open session.
+function measuredDialog(w) {
+ const rect = () => {
+  const s = w.shell.style;
+  return {left:parseFloat(s.left),top:parseFloat(s.top),width:parseFloat(s.width),height:parseFloat(s.height)};
+ };
+ w.shell.getBoundingClientRect=rect;
+ Object.defineProperties(w.shell,{offsetWidth:{get:()=>rect().width},offsetHeight:{get:()=>rect().height}});
+ return rect;
+}
+
+test('dialog ratios follow opening order, window resize and the current parent size',async t=>{
+ const f=await fixture(t,root=>{
+  root.dialog({id:'child',open:'^child',parentRatio:0.5}).frame.center.div('Child');
+  root.dialog({id:'parent',open:'^parent',windowRatio:'^ratio'}).frame.center.div('Parent');
+ });
+ const parent=measuredDialog(f.element('parent')),child=measuredDialog(f.element('child'));
+ const set=async (path,value)=>{f.app.data.setItem(path,value);await settle();};
+ await set('ratio',0.75);await set('parent',true);await set('child',true);
+ assert.deepEqual(parent(),{width:768,height:576,left:128,top:96});
+ assert.deepEqual(child(),{width:384,height:288,left:320,top:240});
+ await set('ratio',0.5);
+ assert.equal(parent().width,512);
+ Object.defineProperty(f.window.document.documentElement,'clientWidth',{value:1280});
+ f.window.dispatchEvent(new f.window.Event('resize'));
+ assert.equal(parent().width,640);
+ // The child listener ran first. Deliver the parent's subsequent resize, as the browser does.
+ f.resize(f.element('parent').shell,640,384);f.flush();
+ assert.equal(child().width,320);
+ await set('child',false);await set('parent',false);await set('child',true);
+ assert.equal(child().width,640);
+});
+
+test('moving keeps ratios, resizing suspends them until reopen, automatic sizes never write to Data',async t=>{
+ const f=await fixture(t,root=>root.dialog({id:'modal',open:'^open',windowRatio:'^ratio',
+  movable:true,resizable:true,width:'^width',height:'^height',maximizable:true,collapsible:true}).frame.center.div('Text'));
+ const w=f.element('modal'),rect=measuredDialog(w),set=async(path,v)=>{f.app.data.setItem(path,v);await settle();};
+ const right=handle=>handle.dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+ await set('ratio',0.5);await set('open',true);
+ right(w.titlebar);await set('ratio',0.75);
+ assert.deepEqual(rect(),{width:768,height:576,left:248,top:184});
+ assert.equal(f.app.data.getItem('width'),null);
+ right(w.resizeButton);await settle();
+ assert.equal(f.app.data.getItem('width'),'778px');
+ await set('ratio',0.5);
+ assert.equal(rect().width,778);
+ w.maximizeButton.click();w.maximizeButton.click();await settle();
+ assert.equal(rect().width,778);
+ await set('open',false);await set('open',true);
+ assert.equal(rect().width,512);
+ assert.equal(f.app.data.getItem('width'),'778px');
+});
+
+test('autoSize measures the live center, respects the cap and releases observers',async t=>{
+ const f=await fixture(t,root=>root.dialog({id:'modal',open:'^open',width:'400px',autoSize:true,windowRatio:0.75})
+   .frame.center.div('Flow',{id:'flow'}));
+ const w=f.element('modal'),rect=measuredDialog(w),center=w.querySelector('[slot=center]'),box=center.controlBox;
+ Object.defineProperty(center,'clientHeight',{get:()=>rect().height-60});
+ center.style.padding='10px';
+ let height=150,overflow=50;
+ Object.defineProperties(box,{clientWidth:{get:()=>400},scrollWidth:{get:()=>400+overflow}});
+ box.getBoundingClientRect=()=>({height});
+ f.app.data.setItem('open',true);await settle();
+ assert.equal(rect().height,230);assert.equal(rect().width,450);
+ height=1300;overflow=900;
+ f.element('flow').textContent='Long';await settle();f.flush();
+ assert.equal(rect().height,576);assert.equal(rect().width,768);
+ height=180;overflow=0;f.window.dispatchEvent(new f.window.Event('resize'));
+ assert.equal(rect().height,260);assert.equal(rect().width,400);
+ const observer=f.observers.find(o=>o.targets.has(f.element('flow')));
+ assert.ok(observer);f.app.data.setItem('open',false);await settle();
+ assert.equal(observer.targets.size,0);
+});
+
+test('explicit floating area uses a Source reference or nodeId, independently of movable and Source ancestry',async t=>{
+ const f=await fixture(t,root=>{
+  const area=root.div({id:'target',nodeId:'tools'});
+  area.floatingPane({id:'global',open:'^visible',parentRatio:0.5}).frame.center.div('Global');
+  root.floatingPane({id:'byRef',open:'^visible',constrainTo:area,movable:false,parentRatio:0.5,maximizable:true}).frame.center.div('Tools');
+  root.floatingPane({id:'byName',open:'^visible',constrainTo:'tools',parentRatio:0.5,left:'^left',top:'^top'}).frame.center.div('Tools');
+ });
+ const target=f.element('target'),ref=f.element('byRef'),named=f.element('byName');
+ let width=600,height=400;
+ Object.defineProperties(target,{clientWidth:{get:()=>width},clientHeight:{get:()=>height}});
+ target.style.visibility='visible';
+ target.getBoundingClientRect=()=>({left:70,top:90,width,height});
+ const rect=measuredDialog(ref),other=measuredDialog(named),global=measuredDialog(f.element('global'));
+ f.app.data.setItem('visible',true);await settle();
+ assert.deepEqual(rect(),{left:150,top:100,width:300,height:200});
+ assert.deepEqual(other(),rect());
+ assert.equal(global().width,512);
+ assert.equal(ref.surface.root.style.left,'70px');
+ const left=w=>w.titlebar.dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}));
+ left(ref);left(named);await settle();
+ assert.equal(rect().left,150);
+ assert.equal(f.app.data.getItem('left'),'140px');
+ ref.maximizeButton.click();await settle();
+ assert.deepEqual(rect(),{left:0,top:0,width:600,height:400});
+ width=500;height=360;f.flush();
+ assert.deepEqual(rect(),{left:0,top:0,width:500,height:360});
+ assert.equal(other().width,250);
+ ref.maximizeButton.click();await settle();
+ assert.deepEqual(rect(),{left:125,top:90,width:250,height:180});
+ target.style.visibility='hidden';f.flush();assert.equal(ref.surface.root.hidden,true);
+ target.style.visibility='visible';f.flush();assert.equal(ref.surface.root.hidden,false);
+ f.app.data.setItem('visible',false);await settle();
+ assert.equal(ref.surface.area,null);assert.equal(named.surface.area,null);
+});
+
+test('detaching into a constrained area converts the pointer and docked box to local coordinates',async t=>{
+ const f=await fixture(t,(root,app)=>{
+  app.data.setItem('show',false);app.data.setItem('dock',true);
+  const area=root.div({id:'workspace'});
+  const frame=root.floatingPane({id:'panel',open:'^show',constrainTo:area,docked:'^dock',detachable:true,
+   titlebar:false,maximizable:true,left:'^left',top:'^top'}).frame;
+  frame.top.div('Drag',{id:'drag'});frame.center.div('Content');
+ });
+ const area=f.element('workspace'),w=f.element('panel'),top=w.querySelector('gramlot-frame-pane>[slot="top"]');
+ const box={left:70,top:90,width:600,height:500};
+ Object.defineProperties(area,{clientWidth:{value:box.width},clientHeight:{value:box.height}});
+ area.style.visibility='visible';area.getBoundingClientRect=()=>box;
+ w.surface.root.getBoundingClientRect=()=>box;
+ w.shell.getBoundingClientRect=()=>w.shell.hasAttribute('data-docked')?{left:100,top:200,width:300,height:160}:
+  {left:70+parseFloat(w.shell.style.left),top:90+parseFloat(w.shell.style.top),width:parseFloat(w.shell.style.width),height:parseFloat(w.shell.style.height)};
+ f.app.data.setItem('show',true);await settle();
+ assert.equal(w.surface.root.hasAttribute('data-area'),false);
+ top.setPointerCapture=()=>{};top.hasPointerCapture=()=>false;
+ const send=(el,type,x,y)=>el.dispatchEvent(new f.window.MouseEvent(type,{bubbles:true,composed:true,clientX:x,clientY:y,button:0}));
+ send(f.element('drag'),'pointerdown',110,210);send(top,'pointermove',150,260);
+ assert.equal(w.surface.root.hasAttribute('data-area'),true);
+ assert.deepEqual([w.shell.style.left,w.shell.style.top],['70px','160px']);
+ send(top,'pointermove',200,300);send(top,'pointerup',200,300);await settle();
+ assert.deepEqual([f.app.data.getItem('left'),f.app.data.getItem('top')],['120px','200px']);
 });

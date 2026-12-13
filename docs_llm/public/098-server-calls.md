@@ -5,8 +5,8 @@ Document ID: **GC-098**.
 <!-- The section moved here from Writing pages keeps its block ID and anchor. -->
 
 An endpoint is a page method the browser calls for a value. Server fragments and lazy values:
-[Remote content and lazy Data](099-remote-content.md). Gallery: Controllers family of
-[gramlot-examples](https://gramlot-examples.readthedocs.io/en/latest/).
+[Remote content and lazy Data](099-remote-content.md). Gallery: folder RPC and data exchange of the
+[gallery](https://gallery-py.gramlot.dev/).
 
 <a id="gc-095-100"></a>
 
@@ -25,6 +25,11 @@ transport error or `TimeoutError`); without `_onError` the failure is an unhandl
 rejection. [Request rule](099-remote-content.md#gc-095-105): one call in flight, answer always written, the first
 trigger during the flight waits with its arguments, later ones do nothing; removal
 aborts. Nested in `button` = click mechanism ([GC-095 075](097-data-binding.md#gc-095-075)).
+Page default: the server calls the root `Page.pageAuthTags()` for `main` and
+Source/endpoint methods with no declared rule, including dotted names. Base:
+`None` / `null`. A non-null declared `auth` supplies the complete rule, even for
+a direct request before `main`. Identity comes from the current host call.
+
 Declaration: Python `@endpoint` / `@endpoint(auth="rule")`; JS
 `Page.registerEndpoint(name, {auth})` after the class. Arguments by name (Python) or
 one object (JS); returns a scalar, a Bag or null (data, never code). `dataRpc` sends

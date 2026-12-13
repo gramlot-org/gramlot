@@ -15,6 +15,7 @@ import inputs from '../../src/components/inputs.js';
 import layout from '../../src/components/layout.js';
 import tree from '../../src/components/tree.js';
 import uploads from '../../src/components/uploads.js';
+import catalog from '../../src/components/catalog.js';
 import editors from '../../src/components/editors.js';
 import grid from '../../src/components/grid.js';
 import charts from '../../src/components/charts.js';
@@ -23,7 +24,9 @@ import chat from '../../src/components/chat.js';
 import {layoutWindow} from './layout-window.js';
 
 const python = JSON.parse(readFileSync(0, 'utf8'));
-const COLLECTIONS = [inputs, layout, tree, uploads, editors, grid, charts, drawing, chat];
+// The browser methods of MultiFramePage: the file calls `gramlot.addProxy` when Node imports it.
+const MULTI_FRAME_JS = new URL('../../../src/gramlot/page/multi_frame_page.js', import.meta.url);
+const COLLECTIONS = [inputs, layout, tree, catalog, uploads, editors, grid, charts, drawing, chat];
 // A text that starts with a Source symbol: it must stay text.
 const TEXT = '^text =with symbols';
 
@@ -105,6 +108,13 @@ const CASES = {
     },
     async 'IndexPage (Python)'(window, app) { app.src.startSource(python.index); await settle(); },
     async 'IdePage (Python)'(window, app) { app.src.startSource(python.ide); await settle(); },
+    async 'MultiFramePage (Python)'(window, app) {
+        // The bootstrap of a page sets `window.gramlot` before it imports the required files.
+        globalThis.gramlot = app;
+        await import(MULTI_FRAME_JS);
+        app.src.startSource(python.multiframe);
+        await settle();
+    },
     async 'VisualEditor (JavaScript)'(window, app) {
         app.src.startSource(author(root => new VisualEditor(root, {datapath:'__editor', codeDocument:{key:'page', path:'page.js', language:'javascript', content:'', writable:true}})));
         await settle();
@@ -197,5 +207,6 @@ for (const [name, run] of Object.entries(CASES)) {
     };
     app.dispose();
     window.close();
+    delete globalThis.gramlot;
 }
 process.stdout.write(JSON.stringify(results));

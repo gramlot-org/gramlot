@@ -5,7 +5,7 @@
  */
 
 /**
- * 16 random bytes as 32 lowercase hex characters, the format of the Python `uuid4().hex` ids of the server.
+ * 16 random bytes as 32 lowercase hex characters for local runtime identifiers. Page IDs use Toolbox.
  * `getRandomValues`, unlike `randomUUID`, exists outside secure contexts too.
  */
 export function randomId() {

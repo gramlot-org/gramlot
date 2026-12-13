@@ -3,6 +3,7 @@ import json
 from importlib.resources import files
 import unittest
 from gramlot import GramlotBuilder
+from rpc_answer import decode_answer
 
 
 class ComponentTests(unittest.TestCase):
@@ -112,13 +113,30 @@ class ApplicationCollectionTests(unittest.TestCase):
         opened = asyncio.run(server.open_page('/', prefix='/demo'))
         self.assertIn('"name":"inputs","url":"/demo/components/assets/index.js","buildId":"'+mygramlot.build_id+'"', opened.html)
         for name, tag in [('main', 'gramlot-textbox'), ('more', 'gramlot-checkbox')]:
-            reply = json.loads(asyncio.run(server.call(to_tytx({
-                'id':'1', 'pageId':opened.page_id, 'contentType':'source', 'name':name, 'params':{}}))))
-            self.assertNotIn('error', reply)
-            self.assertIn(tag, reply['value'])
+            text = asyncio.run(server.call(to_tytx({
+                'id':'1', 'pageId':opened.page_id, 'contentType':'source', 'name':name, 'params':{}})))
+            self.assertNotIn('error', decode_answer(text))
+            self.assertIn(tag, text)
 
 
 class ButtonComponentTests(unittest.TestCase):
+    def test_portable_button_variants(self):
+        pane = GramlotBuilder().root.div(datapath='commands')
+        names = ['standard', 'primary', 'secondary', 'quiet']
+        for name in ['button', 'toggleButton', 'dropDownButton']:
+            with self.subTest(name=name):
+                command = getattr(pane, name)
+                node = command('Save', variant='primary')
+                meta = node.attr['_meta']['gramlot_component']
+                self.assertEqual(meta['variants'], [{'name': value} for value in names])
+                self.assertEqual(meta['parameters']['variant']['enum'], names)
+                self.assertEqual(node.attr['variant'], 'primary')
+                self.assertEqual(command('Save', variant='^.tone').attr['variant'], '^.tone')
+                with self.assertRaisesRegex(ValueError, 'Unknown component variant'):
+                    command('Save', variant='unknown')
+                with self.assertRaises(AttributeError):
+                    getattr(pane, name + 'Primary')
+
     def test_builtin_family_without_opt_in_collections(self):
         builder = GramlotBuilder()
         for name, tag, attrs in [

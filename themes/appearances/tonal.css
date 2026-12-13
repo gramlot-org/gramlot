@@ -1,0 +1,18 @@
+@layer gramlot.tokens {
+  :root {
+    --gramlot-button-background: var(--md-sys-color-secondary-container);
+    --gramlot-button-color: var(--md-sys-color-on-secondary-container);
+    --gramlot-header-background: var(--md-sys-color-secondary-container);
+    --gramlot-header-color: var(--md-sys-color-on-secondary-container);
+    --gramlot-comp-tab-bar-selected-background: var(--md-sys-color-primary-container);
+    --gramlot-comp-tab-bar-selected-color: var(--md-sys-color-on-primary-container);
+    --gramlot-grid-header-background: var(--md-sys-color-secondary-container);
+    --gramlot-grid-header-color: var(--md-sys-color-on-secondary-container);
+    --gramlot-field-background: var(--md-sys-color-surface-container-low);
+    --gramlot-comp-tab-bar-track: var(--md-sys-color-surface-container-low);
+    --gramlot-comp-tab-bar-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+    --gramlot-tab-selected-background: var(--md-sys-color-secondary-container);
+    --gramlot-tab-selected-color: var(--md-sys-color-on-secondary-container);
+    --gramlot-comp-tab-bar-shape: var(--md-sys-shape-corner-full);
+  }
+}

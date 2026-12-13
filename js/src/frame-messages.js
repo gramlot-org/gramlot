@@ -1,7 +1,9 @@
 import {toTytx, fromTytx} from '@genrojs/tytx';
 import {SourceBagNode, sourceTarget} from '@genrojs/builders';
 import {assertTransportData} from './references.js';
+import {invokeHook} from './binding/hooks.js';
 import {randomId} from './random-id.js';
+import {EXT_DATA_CHANGE, DataSubscriptions} from './data-subscriptions.js';
 
 const TYPE = 'gramlot:message';
 
@@ -12,7 +14,9 @@ export class FrameMessages {
     #peers = new Map();
     #channels = new Map();
     #closed = false;
-    #listener; #load; #hide; #show; #watch;
+    // The browser windows that `openWindow` opened: window → the Source node of the iframe of the page.
+    #windows = new WeakMap();
+    #listener; #load; #hide; #show; #watch; #subscriptions;
 
     constructor(app, document) {
         this.#app = app;
@@ -30,6 +34,7 @@ export class FrameMessages {
         this.#window.addEventListener('pagehide', this.#hide);
         this.#window.addEventListener('pageshow', this.#show);
         document.addEventListener('load', this.#load, true);
+        this.#subscriptions = new DataSubscriptions(app, this);
     }
 
     #watchFamily() {
@@ -55,6 +60,30 @@ export class FrameMessages {
     /** Internal snapshot of direct Gramlot children, excluding unrelated windows. */
     get children() { return [...this.#peers.values()].filter(peer => !peer.parent); }
     isConnected(window) { return !this.#closed && this.#peers.has(window); }
+    /** Internal snapshot of the connected pages of the family: the parent page and the child pages. */
+    get connections() { return [...this.#peers.values()]; }
+    /** The origin of this page, as the origin of a peer. */
+    get origin() { return this.#origin(this.#document.baseURI); }
+    /** The subscriptions of this page to the Data of the other pages (`dataSubscriber`). */
+    get subscriptions() { return this.#subscriptions; }
+    /** The iframe element that `target` names: the id of the element or its Source node. */
+    frameElement(target) {
+        const node = sourceTarget(target);
+        return typeof target === 'string'
+            ? this.#document.getElementById(target)
+            : node instanceof SourceBagNode ? this.#app.dom.getDomNode(node) : null;
+    }
+
+    /**
+     * Open the page of the iframe `frame` in a browser window. The window is a child page of this page:
+     * it receives the paths of `publish_paths` and `copy_paths` of the iframe.
+     */
+    openWindow(frame, features) {
+        const window = this.#window.open(frame.src, '_blank', features);
+        const node = this.#app.dom.getBaseSourceNode(frame);
+        if (window && node?.nodeTag === 'iframe') this.#windows.set(window, node);
+        return window;
+    }
 
     connect() {
         if (this.parent) { this.#watchFamily(); this.#hello(this.parent); }
@@ -66,7 +95,31 @@ export class FrameMessages {
     ready() {
         if (this.#closed) return;
         this.connect();
-        for (const peer of this.#peers.values()) this.#announce(peer);
+        for (const peer of this.#peers.values()) {
+            this.#announce(peer);
+            this.#started(peer);
+        }
+        // This page is started: register its `dataSubscriber` paths in the pages that are ready.
+        this.#subscriptions.sync();
+    }
+
+    /**
+     * Send the publication to all the child pages that are ready. Each child page delivers it to its
+     * subscribers and sends it to its own child pages. This page does not deliver it to its subscribers.
+     */
+    broadcast(topic, payload) {
+        if (this.#closed || this.#app.state !== 'started') return;
+        this.publishTo(this.children.filter(peer => peer.ready), topic, payload, {all: true});
+    }
+    /**
+     * Send the publication to each connection of `peers`. `flags` go beside the payload: `all` sends the
+     * publication to all the pages below; `copy` has the paths where a page writes an `ext_data_change` record.
+     */
+    publishTo(peers, topic, payload, flags = {}) {
+        if (!peers.length) return;
+        assertTransportData(payload);
+        const wire = toTytx({topic, payload, ...flags});
+        for (const peer of peers) this.#send(peer, {kind: 'message', recipient: peer.session, channel: 'publish', wire});
     }
 
     registerChannel(name, handler, state) {
@@ -99,13 +152,8 @@ export class FrameMessages {
             if (!this.parent) throw new Error('This page has no parent frame or opener');
             peers.push(this.parent);
         }
-        if (descriptor.iframe !== undefined) {
-            const target = descriptor.iframe;
-            const node = sourceTarget(target);
-            const frame = typeof target === 'string'
-                ? this.#document.getElementById(target)
-                : node instanceof SourceBagNode ? this.#app.dom.getDomNode(node) : null;
-            const child = this.#child(frame);
+        if (descriptor.iframe !== undefined && descriptor.iframe !== '*') {
+            const child = this.#child(this.frameElement(descriptor.iframe));
             if (!child) throw new Error('iframe destination must be an active Gramlot iframe ID or Source reference');
             peers.push(child);
         }
@@ -130,6 +178,7 @@ export class FrameMessages {
                 }
                 this.#send(peer, {kind: 'message', recipient: peer.session, channel: 'publish', wire});
             }
+            if (descriptor.iframe === '*') this.broadcast(descriptor.topic, payload);
         };
     }
 
@@ -143,6 +192,7 @@ export class FrameMessages {
             this.#forget(parent.window);
         }
         this.#closed = true;
+        this.#subscriptions.dispose();
         this.#channels.clear();
         this.#window.removeEventListener('message', this.#listener);
         this.#window.removeEventListener('pagehide', this.#hide);
@@ -168,7 +218,9 @@ export class FrameMessages {
         const fresh = old?.session !== message.session;
         if (fresh) this.#forget(peer.window);
         const connection = fresh ? {...peer, session: message.session} : old;
-        Object.assign(connection, {ready: message.ready === true, pageId: message.pageId, channels: message.channels});
+        // `known`: the other page named the session of this page, so it accepts the messages of this page.
+        Object.assign(connection, {ready: message.ready === true, pageId: message.pageId, channels: message.channels,
+            known: connection.known === true || message.recipient === this.#session});
         this.#peers.set(peer.window, connection);
         this.#watchFamily();
         if (fresh && peer.node) connection.release = this.#app.src.binding.bindingFor(peer.node).track(() => {
@@ -176,6 +228,14 @@ export class FrameMessages {
         });
         for (const {handler} of this.#channels.values()) handler.changed(connection);
         return fresh;
+    }
+    // Announce first so a command sent by the hook follows the parent's handshake.
+    #started(connection) {
+        if (connection.kind !== 'iframe' || connection.parent || !connection.ready || connection.started
+            || this.#app.state !== 'started') return;
+        connection.started = true;
+        const handler = connection.node.getAttr('onStarted');
+        if (handler) invokeHook(this.#app.src.binding, connection.node, 'onStarted', handler, {pageId: connection.pageId});
     }
     #receive(event) {
         if (this.#closed || event.data?.type !== TYPE) return;
@@ -187,7 +247,9 @@ export class FrameMessages {
             if (message.kind === 'ready' && message.recipient !== this.#session) return;
             if (!message.channels || typeof message.channels !== 'object' || Array.isArray(message.channels)) return;
             const fresh = this.#remember(peer, message);
-            if (message.kind === 'hello' || fresh) this.#announce(this.#peers.get(peer.window));
+            const connection = this.#peers.get(peer.window);
+            if (message.kind === 'hello' || fresh) this.#announce(connection);
+            this.#started(connection);
             return;
         }
         const connection = this.#peers.get(peer.window);
@@ -200,7 +262,15 @@ export class FrameMessages {
             if (message.channel === 'publish') {
                 if (this.#app.state !== 'started' || !connection.ready) return;
                 if (typeof payload.topic !== 'string' || !payload.topic) return;
-                this.#app.publish(payload.topic, payload.payload);
+                // A change of the Data of the other page is in the Data of this page before the subscribers run.
+                if (payload.topic === EXT_DATA_CHANGE) {
+                    this.#subscriptions.received(connection, payload.payload, payload.copy);
+                }
+                this.#app._subscriptions.publish(payload.topic, payload.payload, {pageId: connection.pageId});
+                // A publication for all the pages below goes on to the child pages of this page.
+                if (payload.all === true && peer.parent && this.#app.state === 'started') {
+                    this.broadcast(payload.topic, payload.payload);
+                }
             } else this.#channels.get(message.channel)?.handler.receive(connection, payload);
         }
     }
@@ -217,7 +287,7 @@ export class FrameMessages {
     #child(frame) {
         if (frame?.localName !== 'iframe' || !frame.isConnected || !frame.contentWindow) return null;
         const node = this.#app.dom.getBaseSourceNode(frame);
-        if (!node || !this.#app.src.binding.bindingFor(node) || this.#app.dom.getDomNode(node) !== frame) return null;
+        if (node?.nodeTag !== 'iframe' || !this.#app.src.binding.bindingFor(node) || this.#app.dom.getDomNode(node) !== frame) return null;
         const sandbox = frame.getAttribute('sandbox');
         const opaque = sandbox !== null && !sandbox.split(/\s+/).includes('allow-same-origin');
         const origin = opaque ? 'null' : this.#origin(frame.hasAttribute('srcdoc')
@@ -239,7 +309,8 @@ export class FrameMessages {
         try {
             if (window && window !== this.#window && window.opener === this.#window
                 && window.location.origin === this.#window.location.origin) {
-                return {window, origin: this.#origin(this.#document.baseURI), parent: false, kind: 'popup'};
+                return {window, origin: this.#origin(this.#document.baseURI), parent: false, kind: 'popup',
+                    frame: this.#windows.get(window) ?? null};
             }
         } catch { /* Cross-origin windows cannot enroll as popups. */ }
         return null;

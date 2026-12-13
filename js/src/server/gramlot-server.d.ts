@@ -4,7 +4,6 @@ import type {UploadTransfer} from './upload.js';
  *
  * @module
  */
-import type {Bag} from '@genrojs/bag';
 import type {GramlotBuilder} from '../builder/gramlot-builder.js';
 import type {Page} from './page.js';
 import type {Resources} from './resources.js';
@@ -64,6 +63,7 @@ import type {PageStore} from './page-store.js';
 
 /** The options of a `GramlotServer`. */
 export interface GramlotServerOptions {
+    siteIcons?: import('../gramlot.js').SiteIcons;
     /** URL of the runtime bundle. */
     runtimeUrl?: string;
     /** URL of the request envelopes. */
@@ -90,7 +90,6 @@ export interface GramlotServerOptions {
 
 /** The result of `registerPage`. */
 export interface RegisteredPage {
-    devices?: Array<'desktop' | 'tablet' | 'phone'>;
     locale?: string;
     timeZone?: string;
     /** The id of the registered page. */
@@ -122,9 +121,13 @@ export class GramlotServer {
     runtimeUrl: string;
     /** Shared optional Markdown module, alongside the runtime. */
     readonly markdownUrl: string;
+    /** Optional inspector module, alongside the runtime. */
+    readonly inspectorUrl: string;
     /** URL of the request envelopes. */
     rpcUrl: string;
     websocketUrl: string | null;
+    /** The object that gives the pages the API of the application (`storage`), or null. The server keeps a weak reference to it. */
+    application: {storage: unknown} | null;
     uploadUrl: string | null;
     /** URL of the page close endpoint. */
     closeUrl: string;
@@ -138,6 +141,8 @@ export class GramlotServer {
     cssTheme: string | false;
     /** The registered pages by id. */
     pages: Map<string, {PageClass: typeof Page; path: string; owner: unknown; expires: number}>;
+    /** The number of calls in progress by page id; a page with a call in progress does not expire. */
+    pageCalls: Map<string, number>;
     /** Create a server. */
     /** Resolve class-local declarations and their named dependencies, base first. */
     pageCollections(PageClass: typeof Page): PreparedCollection[];
@@ -146,12 +151,11 @@ export class GramlotServer {
     collectionGraph(collections: PreparedCollection[]): PreparedCollection[];
     /** The URL of the local copy of each library the collections ship: the first collection that ships it provides it. */
     libraryModules(collections: PreparedCollection[]): Record<string, string>;
-    loadCollections(builder: GramlotBuilder, collections: PreparedCollection[]): void;
+    /** The builder class of `collections`, its class schema prepared once per process and shared without a copy. */
+    preparedBuilder(Builder: typeof GramlotBuilder, collections: PreparedCollection[]): typeof GramlotBuilder;
     constructor(options?: GramlotServerOptions);
     /** The Page class of `path`, or `PageNotFound`. */
     pageManifest(options?: {prefix?: string}): Promise<Record<string, unknown>>;
-    /** Optional initial Data Bag; null when the page has no companion. */
-    resolveData(path: string): Promise<Bag | null>;
     resolvePage(path: string): Promise<typeof Page>;
     /** The resources of the page at `path` in load order and without mount prefix, or `PageNotFound`. */
     resolveResources(path: string, PageClass: typeof Page): Promise<Resources>;
@@ -173,10 +177,11 @@ export class GramlotServer {
     contentSecurityPolicy(policy: string, nonce: string): string;
     /** The CSS URL of the theme of a page class, in an array, or an empty array. */
     themeCss(PageClass: typeof Page): string[];
+    /** The CSS of the theme mode and the theme background of the starting HTML of a page class, or null. Static for each theme. */
+    pageBackgroundStyle(PageClass: typeof Page): string | null;
     /** The file of a `/themes/<path>` URL path whose real path is a file of the core themes, or null. Node.js and Bun only. */
     themeFile(path: string): Promise<string | null>;
     /** Register a page independently of its HTTP or Worker transport; `<path>/index.html` registers `<path>/`. */
-    openChatImage(pageId: string, ref: string, options: {owner: unknown}): Promise<{bytes: Uint8Array; type: string} | null>;
     registerPage(path: string, options?: {owner?: unknown; prefix?: string; websocketUrl?: string | null}): Promise<RegisteredPage>;
     /** Register the page and return its bootstrap; `prefix` is the mount prefix added to root-relative URLs. */
     openPage(path: string, options?: {owner?: unknown; prefix?: string; websocketUrl?: string | null}): Promise<OpenedPage>;
@@ -195,7 +200,9 @@ export class GramlotServer {
     resolvePageStore(PageClass: typeof Page, path: string): typeof PageStore | Promise<typeof PageStore>;
     createPageStore(StoreClass: typeof PageStore, context: {pageId: string; owner: unknown}): PageStore;
     pageStore(pageId: string, context: {owner: unknown}): PageStore;
-    connectPageChannel(pageId: string, send: (wire: string) => void, context: {owner: unknown}): void;
+    /** The committed chat attachment `ref` of the page `pageId`, only for the page owner, or null when the page has no ChatPageStore. */
+    openChatAttachment(pageId: string, ref: string, options: {owner: unknown}): Promise<{bytes: Uint8Array; type: string} | null>;
+    connectPageChannel(pageId: string, send: (wire: string) => void, context: {owner: unknown; identity?: unknown}): void;
     disconnectPageChannel(pageId: string, context: {owner: unknown}): void;
     sharedStore<T extends PageStore>(key: string[], factory: () => T): T;
     closeSharedStore(key: string[]): void;

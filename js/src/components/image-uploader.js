@@ -1,4 +1,5 @@
 /** Editable image value backed by the shared upload engine when an operation is supplied. */
+import {buttonStyle} from './button-styles.js';
 import {defineComponent} from './registry.js';
 import {controlElement} from './bases.js';
 import {UploadEngine, readUploadContext} from './upload-engine.js';
@@ -6,6 +7,12 @@ import {ImageCropDialog} from './image-crop-dialog.js';
 import {captureScreen} from './screen-capture.js';
 
 export const ImageUploader = defineComponent({
+    examples:[{
+        title: "Pick and crop an image",
+        build(pane) {
+            pane.imageUploader({value:'^.image',storepath:'.queue',cropWidth:240,cropHeight:180,outputWidth:320,outputHeight:240});
+        }
+    }],
     name:'imageUploader', tag:'gramlot-image-uploader', base:controlElement, sourceContext:true,
     parameters:{value:{dtype:'T', nullable:true, default:null, binding:'twoWay'},
         storepath:{dtype:'T'}, contextPath:{dtype:'T',nullable:true,default:null}, operation:{dtype:'T', nullable:true, default:null},
@@ -22,7 +29,7 @@ export const ImageUploader = defineComponent({
             const doc = this.ownerDocument;
             this.control = doc.createElement('div'); this.controlBox.append(this.control);
             const style = doc.createElement('style');
-            style.textContent = ':host{display:block} .image-uploader{display:grid;gap:.5em;justify-items:start} img{max-width:100%;max-height:240px} .actions{display:flex;gap:.5em;flex-wrap:wrap} button{font:inherit} .image-uploader[data-drag-over]{outline:2px dashed var(--gramlot-action,#3766b5);outline-offset:4px}';
+            style.textContent = ':host{display:block} .image-uploader{display:grid;gap:.5em;justify-items:start} img{max-width:100%;max-height:240px} .actions{display:flex;gap:.5em;flex-wrap:wrap} .image-uploader[data-drag-over]{outline:2px dashed var(--gramlot-action,Highlight);outline-offset:4px}' + buttonStyle('.image-uploader button');
             const box = doc.createElement('div'); box.className = 'image-uploader';
             this.preview = doc.createElement('img'); this.preview.alt = 'Selected image';
             this.input = doc.createElement('input'); this.input.type = 'file'; this.input.accept = 'image/png,image/jpeg,image/webp'; this.input.hidden = true;

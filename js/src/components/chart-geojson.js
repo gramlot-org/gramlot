@@ -22,6 +22,12 @@ export function validateChartGeoJSON(value) {
 }
 
 export const ChartGeoJSON=defineComponent({
+    examples:[{
+        title: "Open a local GeoJSON map",
+        build(pane) {
+            pane.chartGeoJSON({value:'^.territories'});
+        }
+    }],
     name:'chartGeoJSON',tag:'gramlot-chart-geo-json',base:controlElement,sourceContext:true,
     parameters:{value:{dtype:'X',nullable:true,default:null,binding:'twoWay'}},
     implementation:Base=>class extends Base {
@@ -34,7 +40,7 @@ export const ChartGeoJSON=defineComponent({
             this.control.setAttribute('aria-label','Load GeoJSON');
             this.control.style.cssText='width:100%;min-width:0;font:inherit';
             this.message=doc.createElement('div');this.message.setAttribute('role','status');
-            this.message.style.cssText='font-size:11px;overflow-wrap:anywhere';
+            this.message.style.cssText='font-size:var(--md-sys-typescale-body-small-size,12px);overflow-wrap:anywhere';
             this.controlBox.append(this.control,this.message);
             this.control.addEventListener('change',event=>{event.stopPropagation();this.#load();});
         }

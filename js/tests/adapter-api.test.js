@@ -4,6 +4,8 @@
  * and base theme; and the browser side: the ServerAdapter of the page and the transport contract. The Python
  * counterpart is tests/test_adapter_api.py, with the same inputs and outcomes.
  */
+import {collectionStyles} from './helpers/collection-styles.js';
+import {getUuid} from '@genrojs/toolbox';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp, mkdir, rm, symlink, writeFile} from 'node:fs/promises';
@@ -18,6 +20,7 @@ import {Gramlot, GramlotBuilder, HttpTransport, PageBootstrap, ServerAdapter} fr
 import {WebSocketTransport} from '../src/websocket-transport.js';
 import {NAME_SYNTAX, NameSyntax, GramlotFileServer, GramlotServer, InvalidRequest, InvalidResourceName, Page,
     Exposed} from '../src/server/index.js';
+import {answerText, decodeAnswer} from './helpers/rpc-answer.js';
 
 const PAGE_MODULE = new URL('../src/server/page.js', import.meta.url).href;
 const ADAPTER_MODULE = new URL('../src/server-adapter.js', import.meta.url).href;
@@ -51,7 +54,7 @@ async function write(root, relative, text = '') {
 const bootstrap = html => JSON.parse(html.match(/await new PageBootstrap\((.*)\)\.run\(\);<\/script>/s)[1]);
 
 const call = async (server, pageId, contentType, name, params = {}, options = {}) =>
-    fromTytx(await server.call(toTytx({id: 'r1', pageId, contentType, name, params}), options));
+    decodeAnswer(await server.call(toTytx({id: 'r1', pageId, contentType, name, params}), options));
 
 /** A GramlotServer of `PageClass` with no resources and the core name syntax. */
 function memoryServer(PageClass) {
@@ -81,7 +84,7 @@ test('close closes the owned page of the close message', () => folder(async root
     const {pageId} = await server.openPage('/', {owner: 'one'});
     server.close(JSON.stringify({pageId}), {owner: 'two'});
     assert.equal((await call(server, pageId, 'data', 'echo', {value: 1}, {owner: 'one'})).value, 1);
-    server.close(JSON.stringify({pageId: '0'.repeat(32)}), {owner: 'one'});
+    server.close(JSON.stringify({pageId: getUuid()}), {owner: 'one'});
     server.close(JSON.stringify({pageId, other: 1}), {owner: 'one'});
     assert.equal((await call(server, pageId, 'data', 'echo', {value: 1}, {owner: 'one'})).error.code, 'page_expired');
 }));
@@ -154,7 +157,7 @@ const links = async (server, path = '/') => bootstrap((await server.openPage(pat
 test('the theme link of the bootstrap of a custom server is a file it serves', async () => {
     const server = memoryServer(Home);
     const css = await links(server);
-    assert.deepEqual(css, ['/themes/gramlot-base/theme.css']);
+    assert.deepEqual(css, ['/themes/gramlot-base/theme.css', ...collectionStyles()]);
     assert.ok(await server.themeFile(css[0]));
 });
 
@@ -162,24 +165,24 @@ test('the base theme comes first and a listed base theme loads once', () => fold
     await write(root, 'index.js', jsPage({css: ['/themes/gramlot-base/theme.css', '/local.css']}));
     await write(root, 'plain.js', jsPage({css: ['/local.css']}));
     const server = new GramlotFileServer(root);
-    assert.deepEqual(await links(server), ['/themes/gramlot-base/theme.css', '/local.css']);
-    assert.deepEqual(await links(server, '/plain'), ['/themes/gramlot-base/theme.css', '/local.css']);
+    assert.deepEqual(await links(server), [...collectionStyles(), '/themes/gramlot-base/theme.css', '/local.css']);
+    assert.deepEqual(await links(server, '/plain'), ['/themes/gramlot-base/theme.css', ...collectionStyles(), '/local.css']);
 }));
 
 test('the page replaces the theme or loads none', () => folder(async root => {
     await write(root, 'mimi.js', jsPage({theme: 'mimi'}));
     await write(root, 'none.js', jsPage({css: ['/local.css'], theme: false}));
     const server = new GramlotFileServer(root);
-    assert.deepEqual(await links(server, '/mimi'), ['/themes/mimi/theme.css']);
-    assert.deepEqual(await links(server, '/none'), ['/local.css']);
-    assert.deepEqual(await links(new GramlotFileServer(root, {cssTheme: 'joanna'}), '/none'), ['/local.css']);
+    assert.deepEqual(await links(server, '/mimi'), ['/themes/mimi/theme.css', ...collectionStyles()]);
+    assert.deepEqual(await links(server, '/none'), [...collectionStyles(), '/local.css']);
+    assert.deepEqual(await links(new GramlotFileServer(root, {cssTheme: 'joanna'}), '/none'), [...collectionStyles(), '/local.css']);
 }));
 
 test('the server option chooses the base theme', () => folder(async root => {
     await write(root, 'index.js', jsPage());
     assert.deepEqual(await links(new GramlotFileServer(root, {cssTheme: 'gramlot-compact'})),
-        ['/themes/gramlot-compact/theme.css']);
-    assert.deepEqual(await links(new GramlotFileServer(root, {cssTheme: false})), []);
+        ['/themes/gramlot-compact/theme.css', ...collectionStyles()]);
+    assert.deepEqual(await links(new GramlotFileServer(root, {cssTheme: false})), collectionStyles());
 }));
 
 test('a theme that is not a name is refused', () => folder(async root => {
@@ -266,7 +269,7 @@ function recordingTransport(record) {
         async call(text) {
             const {id, contentType} = fromTytx(text);
             record.push('call');
-            return toTytx({id, contentType, value: new GramlotBuilder().toTytx()});
+            return answerText({id, contentType, value: new GramlotBuilder().toTytx()});
         },
         close(pageId) { record.push(`close:${pageId}`); },
         dispose() { record.push('dispose'); },
@@ -309,7 +312,7 @@ test('websocketUrl selects the shared asynchronous transport; explicit transport
                 sockets[0].dispatchEvent(new window.Event('open'));
                 const sent = sockets[0].messages[0];
                 sockets[0].dispatchEvent(new window.MessageEvent('message', {
-                    data: toTytx({id: sent.id, pageId: 'p', contentType: 'data', value: 42})}));
+                    data: answerText({id: sent.id, pageId: 'p', contentType: 'data', value: 42})}));
                 assert.equal(await result, 42);
             } else assert.equal(app.rpc.transport, transport === false ? null : transport);
         } finally {
@@ -378,7 +381,7 @@ export default class Named extends ServerAdapter {
     const original = globalThis.fetch;
     globalThis.fetch = async (url, options) => {
         const {id, contentType} = fromTytx(options.body);
-        return {ok: true, status: 200, text: async () => toTytx({id, contentType, value: new GramlotBuilder().toTytx()})};
+        return {ok: true, status: 200, text: async () => answerText({id, contentType, value: new GramlotBuilder().toTytx()})};
     };
     try {
         const config = {pageId: 'p', rpcUrl: '/gramlot/rpc', closeUrl: '/gramlot/close', rootId: 'gramlot-root',
@@ -417,7 +420,7 @@ function fakeXMLHttpRequest(record, answer, status = 200) {
 /** The response envelope of `body` with `value`. */
 const answerWith = value => body => {
     const {id, contentType} = fromTytx(body);
-    return toTytx({id, contentType, value});
+    return answerText({id, contentType, value});
 };
 
 test('HttpTransport.callSync posts the envelope with a synchronous XMLHttpRequest; a non-200 status throws', () => {
@@ -440,7 +443,7 @@ test('gramlot.rpc.callSync answers the value through the XMLHttpRequest of the w
     assert.equal(app.rpc.callSync('data', 'total', {price: 1}), 3);
     const sent = fromTytx(record[0].body);
     assert.deepEqual([sent.pageId, sent.contentType, sent.name, sent.params], ['p', 'data', 'total', {price: 1}]);
-    window.XMLHttpRequest = fakeXMLHttpRequest(record, body => toTytx({id: fromTytx(body).id, contentType: 'data',
+    window.XMLHttpRequest = fakeXMLHttpRequest(record, body => answerText({id: fromTytx(body).id, contentType: 'data',
         error: {code: 'not_found', name: 'EndpointNotFound', message: 'Unknown endpoint: x'}}));
     const other = new Gramlot({pageId: 'p', document: window.document, rpcUrl: '/r'});
     assert.throws(() => other.rpc.callSync('data', 'x'), error => error.name === 'RpcError' && error.code === 'not_found');

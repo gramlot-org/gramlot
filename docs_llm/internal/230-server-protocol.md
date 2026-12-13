@@ -59,13 +59,27 @@ Block ID: **GC-230-005**.
 
 Block ID: **GC-230-010**.
 
+- Generate `pageId` once per opening with Toolbox (`get_uuid()` in Python and
+  Rust, `getUuid()` in JavaScript). It is a case-sensitive `Z` followed by 21
+  base62 characters. Use the same value in the bootstrap, calls, routing and
+  close. Reconnecting to an existing page preserves it. A new opening, including
+  a static page opened from disk, generates a fresh ID. See [11.140](../00-constitution.md#gc-000-amendment-11-140).
 - Opening a page registers it with a `pageId` and an **owner** and answers the
   bootstrap: the HTML document with `<title>` from `Page.title`, the import map
   mapping `@gramlot/gramlot/page` to the runtime URL, the root `div` (`gramlot-root`),
   the resources (`css`, `js`) and a module script that imports `PageBootstrap` and
   runs it with `{config, resources}` (`GramlotServer.open_page`, JS `openPage`).
+- The bootstrap holds the page from its first frame (issue #126). The document element
+  carries `data-gramlot-loading="hidden"`. After the viewport `meta`, `<head>` has the
+  style element `pageLoadingStyle` (`js/src/page-loading.js`). Then, when the theme of the
+  page declares them, a second style element gives the theme mode and the theme background
+  (`page_background_style`/`pageBackgroundStyle`): `color-scheme: light dark`, the surface
+  colour of the light block of the theme, and under `prefers-color-scheme: dark` the
+  surface colour of its dark block. The style applies only while the marker is present.
+  The build reads the two colours from each core theme. Python and JavaScript write the
+  same text, byte for byte. `PageBootstrap` removes the marker when the page shows.
 - `config` is `{pageId, rpcUrl, closeUrl, rootId, capabilities, nameSyntax}`, with
-  `devices`, `locale` and `timeZone` when the page declares them (read by `Gramlot`):
+  `locale` and `timeZone` when the page declares them (read by `Gramlot`):
   `rpcUrl` receives every envelope, `closeUrl` the close message, `capabilities` is
   the list of the MAY features the server offers (§040), `nameSyntax` the name
   syntax the server declares (§015), as `{kind: "regex", pattern, flags}`. Replaces
@@ -94,15 +108,18 @@ Block ID: **GC-230-010**.
   `close_all()`/`closeAll()` on shutdown.
 - A page expires `page_ttl` seconds after its last use (JS `pageTtl`, default 1800;
   owner decision 2026-10-19, review phase p4c). Opening the page sets its expiry to
-  now plus `page_ttl`. Every call that names a page of its owner that has not expired
-  moves the expiry to now plus `page_ttl` again, whatever the outcome of the method
-  (`not_found`, `not_authenticated`, `not_authorized` and `application_error`
-  included), because the page is in use (`GramlotServer._run`, JS `#run`). Nothing
+  now plus `page_ttl`. A page with a call in progress does not expire, and the server
+  does not remove it (owner decision 2026-12-11, issue #271). The end of every call
+  that names a page of its owner that has not expired moves the expiry to now plus
+  `page_ttl` again, whatever the outcome of the method (`not_found`,
+  `not_authenticated`, `not_authorized` and `application_error` included), because
+  the page was in use (`GramlotServer._run`, JS `#run`). Thus the expiry counts from
+  the end of the last call: a call longer than `page_ttl` keeps the page. Nothing
   else renews a page: a call of another owner, of an unknown or of an expired page
   answers `page_expired` and changes nothing; a request the server cannot decode
   (`InvalidRequest`), the close message and the requests that name no page renew
-  nothing. A page that no call names for `page_ttl` seconds is removed: its next call
-  answers `page_expired`. The clock is monotonic (Python `time.monotonic`, JS
+  nothing. A page with no call in progress and no call end for `page_ttl` seconds is
+  removed: its next call answers `page_expired`. The clock is monotonic (Python `time.monotonic`, JS
   `performance.now`). The renewal is in the core, in `call`: an adapter does nothing
   for it, and the cookie of §135 has no lifetime to renew.
 - `GramlotServer` creates a new `Page` instance for every call. The contract promises
@@ -116,17 +133,39 @@ Block ID: **GC-230-015**.
 
 | `contentType` | The client asks | The page declares | The value | Mounted |
 |---|---|---|---|---|
-| `source` | a fragment: `main` or another | `main`; `@source` / `Page.registerSource` | the **fragment document**: TYTX JSON of the `GramlotBuilderBag` the method populated (`gramlot_server.py:235-241`, `gramlot-server.js:200-204`) | root for `main`; below a node of the client Source otherwise |
-| `data` | a value or a computation | `@endpoint` / `Page.registerEndpoint` (`base.py:34-37`, `page.js:73-75`) | TYTX JSON of one value: scalar, Bag or null; never code (`gramlot_server.py:232-234`, `gramlot-server.js:199`) | in Data, at the path the caller names |
+| `source` | a fragment: `main` or another | `main`; `@source` / `Page.registerSource` | the **fragment document**: the Source block of the `GramlotBuilderBag` the method populated (§020; `wire_source`/`wireSource`) | root for `main`; below a node of the client Source otherwise |
+| `data` | a value or a computation | `@endpoint` / `Page.registerEndpoint` (`base.py:34-37`, `page.js:73-75`) | one value: a Bag is one block, any other value is TYTX JSON in the envelope line (§020); never code | in Data, at the path the caller names |
+| `resolver` | the value of a server resolver that an answer of this page carried | nothing: the server signed the resolver in that answer | as `data` | in Data, at the node of the resolver |
 
 - A fragment method populates the given root and returns nothing
   (`gramlot_server.py:236-240`, `gramlot-server.js:202-203`); an endpoint returns
   its value.
+- Server resolvers, the counterpart of the legacy `resolverRecall`: a resolver in a
+  Bag of an answer travels as a `::RSLV:` token, signed with a secret of the page.
+  The server generates the secret when it registers the page and keeps it in the page
+  record; the secret dies with the page. The token is the zlib-compressed resolver
+  description, signed with HMAC-SHA256 (genro-bag `sign_resolvers`, `@genrojs/bag`
+  `signResolvers`). The browser keeps the token as a `ServerSideResolver` and never
+  verifies it. Reading the node sends `{contentType: "resolver", name: "load",
+  params: {payload, kwargs}}`: `payload` is the exact token, `kwargs` the read-time
+  kwargs. The server verifies the token with the secret of the page
+  (`decode_resolver`/`decodeResolver`), runs the resolver with `kwargs` and answers
+  its value. Resolvers in that value are signed again. A changed or unsigned token, a
+  token of another page or a class outside the resolver hierarchy answers
+  `not_authorized`; a `name` other than `load` answers `not_found`. A page closed
+  during a call has no secret: the resolvers of that answer stay unsigned, and the
+  `resolver` request refuses them. The client sets the transport of
+  `ServerSideResolver` in `RpcHandler`, one per JavaScript realm. The browser check
+  `scripts/verify_server_resolver_browser.mjs` reads a genro-bag `DirectoryResolver`
+  level by level and sends a changed token.
 - Inline code runs only when it arrives inside a fragment (constitution 11.53); a
   `GramlotBuilderBag` inside a `data` value is a value and activates nothing.
 - Names: `main` is reserved to the whole page; `main` is refused as a declared
   fragment or endpoint name (`base.py` `_mark`, `page-base.js` `declare`). A declared
   method name matches `^[A-Za-z][A-Za-z0-9_]*$` in both languages (`DECLARED_NAME`).
+  A declared method cannot use the name of a non-declared attribute of a base class
+  (`base.py` `Page.__init_subclass__`, `page-base.js` `declare`; issue #228). JS
+  checks the prototype chain and the instance fields of `Page`; statics do not collide.
 - Name syntax: the `name` of a request follows the syntax the server declares,
   `GramlotServer.name_syntax` (JS `nameSyntax`), a `NameSyntax`: a portable regex in
   the format of genro-builders (`Regex(pattern, flags)`, exported as
@@ -141,8 +180,7 @@ Block ID: **GC-230-015**.
   `a.b.c.method` read from the page (constitution 11.85;
   `resolve_declared`/`resolveDeclared`): every segment before the last is a public
   attribute (a getter runs), the last a method declared with the `contentType`'s
-  marker on the class of the object before it, whose `auth` is the only
-  authorization. In JS every object on the path is an `Exposed` instance, so an
+  marker on the class of the object before it, whose explicit `auth` overrides the page default (§030). In JS every object on the path is an `Exposed` instance, so an
   inherited member such as `constructor` never leads to a method. Any other name is
   not declared and answers `not_found`. A subclass of `GramlotServer` may declare a
   narrower syntax; a server whose syntax is not dotted resolves its names itself.
@@ -164,9 +202,77 @@ Block ID: **GC-230-020**. Request checked by `gramlot_server.py:76-91` and
 
 ```
 request:  {id, pageId, contentType, name, params}
-response: {id, contentType, value}
-          {id, contentType, error: {code, name, message}}
+response: {"__envelope":{id, contentType, value, __blocks}}         + __blocks Bag blocks
+          {"__envelope":{id, contentType, error: {code, name, message}, __blocks: 0}}
 close:    {pageId}
+```
+
+The request and the close message are TYTX JSON text. Every RPC answer is one
+JSONL document (the HTTP body, or one whole WebSocket message). The core writes
+and reads it in `documents.py` and `documents.js`, with the same functions in the
+two languages (`write_answer`/`writeAnswer`, `read_answer`/`readAnswer`).
+
+- Line 1 is `{"__envelope":{…}}`. The envelope holds the response fields, TYTX
+  typed, and `__blocks` as its last key. `__blocks` is the number of Bag blocks that
+  follow. It is always present, also when it is 0.
+- Each line is canonical JSON: no spaces between the tokens, UTF-8, one `\n` at
+  the end. A reader accepts `\r\n` and ignores the lines of white space only.
+- A block is the `.tytxl` form of one Bag (genro-bag `to_tytxl`, `@genrojs/bag`
+  `toTytxl`): the header `{"__cls":…}`, one row per node, `{"__totalrows":N}`.
+- The reader reads line 1, then exactly `__blocks` blocks (genro-bag
+  `read_tytxl_blocks`). Fewer blocks or any other line after them is an error
+  (`line N: excess content`). An answer that the client cannot read fails the call.
+- A `data` value that is a Bag (TYTX suffix `X`) is the one block of the answer;
+  the envelope has no `value`. Any other value (scalar, list, dictionary, also when
+  it contains Bags) is the `value` of the envelope line, and `__blocks` is 0.
+- A `source` answer of `main` is a Source block, then at most one Data block (the
+  Data root of the page). A remote Source answer is one Source block. The role of a
+  block comes from its position. The core servers send only the Source block.
+- An error answer has `__blocks` 0.
+- The server builds the whole document before it writes line 1. A value that
+  cannot be serialized is the `application_error` outcome (§025).
+- Resolvers inside a block or inside the envelope line are signed with the secret
+  of the page (§015).
+
+The `.grmlt` file of the Visual Editor is a document of the same form. Line 1 is
+`{"__format":"grmlt","__version":1,"__blocks":N}`, with N 1 or 2. Block 1 is the
+Source, with one `pageRoot` root row. Block 2, when present, is the page Data; it
+never holds `__editor`. `write_grmlt`/`writeGrmlt` write the file and
+`read_grmlt`/`readGrmlt` read it: the reader checks the header, reads exactly N
+blocks, requires the end of the text, and returns the Source and the Data or null.
+The editor Download writes the file. The editor Open (`SourceImport`) and the host
+call `loadSource` read it; a one-line TYTX Source is not a `.grmlt` file.
+
+The `.grmltx` file is the serverless package of a page: a document of the same form,
+with resources after the blocks. Line 1 is
+`{"__format":"grmltx","__version":1,"__blocks":N,"__resources":K}`, with N 1 or 2.
+The header also carries `icons` and `metaformats` when the main answer envelope has
+them: the same keys and values as the envelope line, written only when present.
+The blocks are those of `.grmlt`. Then K resources follow, two lines each: the line
+`{"__resource":path,"__realm":realm,"__encoding":encoding}`, then the content as one
+JSON string. The content line is not TYTX-typed: a text that ends like a TYTX suffix
+stays a string. `path` is a relative path, unique in the file, without empty, `.` or
+`..` segments. `__realm` is `worker` (the page code of the Worker), `window` (the
+browser Logic and its dependencies) or `asset` (CSS, fonts, images, data files).
+`__encoding` is `text` (UTF-8) or `base64`. `write_grmltx`/`writeGrmltx` write the
+file and `read_grmltx`/`readGrmltx` read it: the reader checks the header, reads
+exactly N blocks and K resources, requires the end of the text, and returns the
+Source, the Data or null, the resources in file order, and the `icons` and
+`metaformats` of the header or null. At startup the serverless runtime gives them to
+the same code that receives them from a `source` answer.
+
+Wire examples. The files are in `js/tests/fixtures/jsonl/`; the Python and
+JavaScript tests read the same files.
+
+```
+{"__envelope":{"id":"1","contentType":"data","value":"12.50::N","__blocks":0}}
+
+{"__envelope":{"id":"3","contentType":"data","__blocks":1}}
+{"__cls":"Bag"}
+[[],"a",null,1,{}]
+{"__totalrows":1}
+
+{"__envelope":{"id":"4","contentType":"data","error":{"code":"application_error","name":"ValueError","message":"x"},"__blocks":0}}
 ```
 
 - `id`: a string the client generates; the response carries it back. Over a
@@ -174,14 +280,16 @@ close:    {pageId}
   one request in flight; the next waits for its answer (constitution 11.85,
   `node.requests`).
 - `pageId`: the page of §010.
-- `contentType`: `source` or `data` (§015). The response repeats it.
+- `contentType`: `source`, `data` or `resolver` (§015), or `upload` (resumable
+  upload channel). The response repeats it.
 - `name`: the fragment or endpoint name. `main` is the whole page.
 - `params`: a JSON object, name → value, encoded as TYTX JSON; `{}` when there are
   none. `null`, an array or a scalar is a transport error (§120), never reaches
   `GramlotServer`. A string value carrying a TYTX suffix (`"x::D"`) is decoded by
   TYTX, not passed through as text (genro-tytx decodes only text it encoded):
   endpoint authors do not rely on such strings.
-- `value`: the fragment document or the endpoint value (§015).
+- `value`: the endpoint value when it is not a Bag (§015). A Bag value and a
+  fragment document are the block that follows line 1.
 - `error`: the outcome (§025). `name` and `message` are those of the exception;
   with `GRAMLOT_DEV=DEBUG` the server MAY add further fields (the core adds
   `details`, `gramlot_server.py:205-206`, `gramlot-server.js:171`).
@@ -201,10 +309,10 @@ Block ID: **GC-230-025**. The codes are spelled once, in `OUTCOME_CODES`
 
 | `code` | Cause | Core class |
 |---|---|---|
-| `not_found` | the page declares no fragment or endpoint of that `contentType` and `name` | `SourceNotFound`, `EndpointNotFound` (`gramlot_server.py:222-224`, `gramlot-server.js:188-191`) |
-| `page_expired` | unknown, expired (no call for `page_ttl` seconds, §010), closed or unowned `pageId` | `PageExpired` (`gramlot_server.py:212-213`, `gramlot-server.js:180`) |
+| `not_found` | the page declares no fragment or endpoint of that `contentType` and `name`; a `resolver` request whose `name` is not `load` | `SourceNotFound`, `EndpointNotFound` (`gramlot_server.py:222-224`, `gramlot-server.js:188-191`) |
+| `page_expired` | unknown, expired (no call in progress and no call end for `page_ttl` seconds, §010), closed or unowned `pageId` | `PageExpired` (`gramlot_server.py:212-213`, `gramlot-server.js:180`) |
 | `not_authenticated` | the target carries an `auth` rule and the server knows no identity for the caller | `NotAuthenticated` (`gramlot_server.py:228-231`, `gramlot-server.js:194-198`) |
-| `not_authorized` | the target carries an `auth` rule the caller's identity does not satisfy | `NotAuthorized` (same lines) |
+| `not_authorized` | the target carries an `auth` rule the caller's identity does not satisfy; a `resolver` request whose token is not signed by this page (§015) | `NotAuthorized` (same lines) |
 | `application_error` | the method raised; `name` and `message` are the exception's | any other exception, a value TYTX cannot serialise and an `evaluate_auth`/`evaluateAuth` result outside the three outcomes included (`gramlot_server.py:198-204`, `:221-222`, `gramlot-server.js:164-170`, `:185-187`) |
 
 An outcome is a normal response of the transport (HTTP 200): status codes are for
@@ -220,6 +328,11 @@ Block ID: **GC-230-030**.
 - The same attribute `auth` protects Source elements and endpoints. Its value is a
   rule in the syntax of the genro-routes `AuthPlugin` (`|`, `&`, `!` over tags), the
   legacy `_tags` of elements and `tags` of `@public_method`.
+- For each `main`, source or endpoint call, the server resolves the registered page
+  and owner. An explicit method rule takes precedence. Otherwise it calls the
+  fresh root page's `pageAuthTags()`, including for dotted method names. The
+  base page returns `None` / `null`. The host evaluates the selected rule with the
+  trusted identity of this call before invoking the target.
 - Endpoint: an unsatisfied rule answers `not_authenticated` or `not_authorized`
   (§025); the method does not run (`gramlot_server.py:227-231`,
   `gramlot-server.js:192-198`).
@@ -227,10 +340,12 @@ Block ID: **GC-230-030**.
   evaluator refuses is left out with its subtree; the element never reaches the
   client. The server builds the fragment with `page.source_builder(name, auth=…)`
   and `new PageClass.sourceBuilder(name, {auth})`, passing the evaluator of the
-  owner (`gramlot_server.py:235`, `gramlot-server.js:200-201`).
-  `GramlotBuilder.to_tytx()` and `toTytx()` (`builder.py:122-126`,
-  `gramlot-builder.js:191-193`) serialise `GramlotBuilderBag.authorized_copy(auth)`
-  and `authorizedCopy(auth)` (`source.py:44-69`, `source.js:284-302`): a copy
+  owner (`gramlot_server.py:995-996`, `gramlot-server.js:722-723`). The fragment
+  goes out as `GramlotBuilder.wire_source()` and `wireSource()` (`builder.py:531-537`,
+  `gramlot-builder.js:521-524`) in the Source block of the answer (§020;
+  `gramlot_server.py:1008`, `gramlot-server.js:735`). These return
+  `GramlotBuilderBag.authorized_copy(auth)` and `authorizedCopy(auth)`
+  (`source.py:318-343`, `source.js:869-887`): a copy
   without the refused elements and without the `auth` attribute of the accepted
   ones (the rule belongs to the server), nested Source branches included. The live Source
   of the builder is not changed. An `auth` value that is not a string is a
@@ -245,7 +360,14 @@ Block ID: **GC-230-030**.
   nothing of it between calls, so an adapter never stores a per-request identity on
   the shared server object. Owner confirmed 2026-11-01 that the fresh Page also
   receives this trusted per-call value as read-only `request_identity` (Python)
-  or `requestIdentity` (JavaScript); it is `None`/`null` when absent. An
+  or `requestIdentity` (JavaScript); it is `None`/`null` when absent. A PageStore
+  gives the identity of the WebSocket that serves it as read-only
+  `request_identity`/`requestIdentity`: the adapter passes it with
+  `connect_page_channel(page_id, send, owner=…, identity=…)` (JS
+  `connectPageChannel(pageId, send, {owner, identity})`), and
+  `disconnect_page_channel` sets it back to `None`/`null`. The PageStore
+  `application` is the same object as `Page.application`
+  ([gramlot-org/gramlot#249](https://github.com/gramlot-org/gramlot/issues/249)). An
   application can use it for record-specific authorization. Values from request
   parameters or upload metadata are not authentication. The base evaluator knows no identity: any `auth` rule
   answers `not_authenticated` (closed by default). Kajenn evaluates the avatar tags.
@@ -285,6 +407,8 @@ A server MUST, whatever its kind (the Worker included):
 - read a request body as UTF-8 with a leading byte order mark removed (§120);
 - `source`: build `main` and the declared fragments (§015);
 - `data`: run the declared endpoints (§015);
+- `resolver`: sign the resolvers of its answers with the secret of the page and run
+  the resolvers of valid tokens (§015);
 - `auth` closed by default (§030);
 - close a page on the close message and all pages on shutdown (§010);
 - pass the conformance check of its transports (§150, §205).
@@ -420,8 +544,9 @@ Block ID: **GC-230-120**. Adapters: `tests/http_server.py:73-108`,
   raises it.
 - The adapter passes `owner` (§135) with every call and, when it has an identity
   system, the `identity` of the request (§030).
-- The response is **200** `application/json` with the response envelope of §020,
-  for values and for outcomes alike.
+- The response is **200** with `Content-Type: application/jsonl` and
+  `X-TYTX-Transport: jsonl`. The body is the JSONL answer of §020, for values and
+  for outcomes alike. The client reads the whole text, then decodes it line by line.
 
 <a id="gc-230-125"></a>
 
@@ -499,6 +624,10 @@ Block ID: **GC-230-140**.
   `contentSecurityPolicy`) composes that header: `{nonce}` replaced and, with
   `library_source="cdn"`, the CDN origin of the third-party libraries added to
   `script-src` and `connect-src` (else `default-src`) (GC-325 §160).
+- A policy that refuses inline style elements adds the hashes of the two static styles
+  of the bootstrap (§010): `pageLoadingStyle` and the theme style of the page
+  (`page_background_style`/`pageBackgroundStyle`). Each text is constant for a theme.
+  Without the hashes the page shows without the hold.
 
 <a id="gc-230-145"></a>
 
@@ -541,13 +670,15 @@ this order, over HTTP against a running adapter. `base_url` includes the mount
 prefix; `page_path` names a page of the adapter that declares the fragment
 `check_fragment`, the fragment `check_fragment_auth` (an element with an `auth`
 rule) and the endpoints `check_endpoint`, `check_endpoint_auth`
-(with an `auth` rule) and `check_endpoint_raise` of the core fixtures
+(with an `auth` rule), `check_endpoint_raise` and `check_resolver` (a Bag whose node
+`level` holds a server resolver of depth 1) of the core fixtures
 (`tests/fixtures/pages/index.py`, `js/tests/fixtures/pages/index.js`). The first failure raises `AssertionError` (Python) or rejects with
 `AssertionError` from `node:assert` (JS), its message starting with the rule ID.
-Standard library (`urllib`, `fetch`) plus genro-tytx / `@genrojs/tytx` for the envelope.
+Standard library (`urllib`, `fetch`) plus genro-tytx / `@genrojs/tytx` for the request
+envelope and the answer reader of the core (`read_answer`/`readAnswer`, §020).
 `page_ttl` (JS `pageTtl`) is the `page_ttl` in seconds of the server of the adapter, a
-short one so that the check is fast; with it the check also runs item 18, which takes
-about 2.5 times `page_ttl`; without it item 18 is left out.
+short one so that the check is fast; with it the check also runs item 19, which takes
+about 2.5 times `page_ttl`; without it item 19 is left out.
 
 1. GC-230-105: with a prefix, `GET <prefix>` answers 301 to `<prefix>/`.
 2. GC-230-115: `GET <page>` answers 200 `text/html` with the bootstrap module
@@ -571,8 +702,9 @@ about 2.5 times `page_ttl`; without it item 18 is left out.
    A body with a leading byte order mark is accepted: `rpc` answers the endpoint
    value, `close` `{"ok": true}`. `rpc` also answers 400 to invalid JSON, a body
    without `pageId`, `params: null`, array `params` and an unknown `contentType`.
-10. GC-230-020: `source`/`main` answers 200 `application/json` with an envelope
-    whose `id` and `contentType` echo the request and whose `value` is a string.
+10. GC-230-020: `source`/`main` answers 200 `application/jsonl` with the header
+    `X-TYTX-Transport: jsonl` and a JSONL answer: the envelope line echoes `id` and
+    `contentType`, and the Source is one Bag block.
 11. GC-230-135: the same call without the cookies of the page answers
     `page_expired`; with an owner cookie, the call with another owner value answers
     `page_expired`; a close without the cookies of the page leaves the page usable.
@@ -582,27 +714,33 @@ about 2.5 times `page_ttl`; without it item 18 is left out.
     `constructor.prototype.check_endpoint` and (`source`)
     `constructor.prototype.check_fragment` answer `not_found`.
 13. GC-230-015: `source`/`check_fragment` with `params` answers a fragment
-    document; `data`/`check_endpoint` with `params` answers the value the fixture
+    document, one Bag block; `data`/`check_endpoint` with `params` answers the value the fixture
     computes from them: `3`, `"x"` and a date, which comes back as the same typed
     value.
 14. GC-230-030: `data`/`check_endpoint_auth` (an endpoint with an `auth` rule)
     answers `not_authenticated` on an adapter without the `auth` capability; on an
     adapter with it, `not_authenticated`, `not_authorized` or a value.
-15. GC-230-030: `source`/`check_fragment_auth` answers a fragment document; on an
+15. GC-230-030: `source`/`check_fragment_auth` answers a fragment document, one
+    Bag block; on an
     adapter without the `auth` capability the document does not contain the
     element with the `auth` rule (its text `check-refused`).
 16. GC-230-025: `data`/`check_endpoint_raise` answers `application_error` with the
     exception `name`.
-17. GC-230-125: `close` answers 200 `{"ok": true}`; `main` of the closed page
+17. GC-230-015: `data`/`check_resolver` answers one signed `::RSLV:` token;
+    `resolver`/`load` with it answers the level of depth 1 with one new signed token;
+    the token with its first character changed answers `not_authorized`. The check
+    reads the rows of the block as JSON text: without the secret of the page, a
+    Python reader cannot decode a signed token.
+18. GC-230-125: `close` answers 200 `{"ok": true}`; `main` of the closed page
     answers `page_expired`.
-18. GC-230-010, only with `page_ttl` (review phase p4c): a page opened now answers a
+19. GC-230-010, only with `page_ttl` (review phase p4c): a page opened now answers a
     call at 0.5 `page_ttl`, answers another one at 1.2 `page_ttl` after its opening
     (0.7 `page_ttl` after the previous call, so the previous call renewed it), and
     answers `page_expired` to a call 1.3 `page_ttl` after the previous one.
 
 Not checked: the 503 of a full registry (filling it takes `max_pages` page
 requests), `HEAD` of the runtime and of the files, and the 413 of a server that
-chooses a size. Item 18 needs an adapter whose server has a short `page_ttl`, because
+chooses a size. Item 19 needs an adapter whose server has a short `page_ttl`, because
 the default is 1800 seconds: the reference adapters take one
 (`tests/http_server.py --page-ttl`, `pageTtl` of `startServers` in
 `scripts/fixture_servers.mjs`) and the core tests give it to both checks
@@ -637,7 +775,7 @@ its 0.2.12 code.
   tab inside a dedicated Worker (`gramlot-worker-server.js:9-18`); the window side
   is `WorkerTransport`. Every message goes through `postMessage`.
 - Open: the window sends `{id, open: true}` (0.2.12: `operation: 'open'`) and receives the bootstrap data of §010 with `capabilities: []` and `nameSyntax` (`registerPage`).
-- Calls: the request and response envelopes of §020, unchanged. The Worker
+- Calls: the request envelope and the JSONL answer of §020, unchanged. The Worker
   dispatches on `contentType` and `name` (0.2.12 dispatched on `operation`,
   `gramlot-worker-server.js:35-43`).
 - Close: the close message `{pageId}` without `id`.
@@ -658,8 +796,17 @@ its 0.2.12 code.
 Block ID: **GC-230-305**.
 
 - A server with the `websocket` capability accepts the request envelope as one
-  text message each and answers each with its response envelope; responses may
-  arrive in any order and `id` pairs them.
+  text message each and answers each with the JSONL answer of §020, as one whole
+  text message; responses may arrive in any order and `id` pairs them.
+- A message from the server is a JSONL answer when line 1 is an object with the
+  only key `__envelope` (`is_answer`/`isAnswer`); any other message is one TYTX
+  JSON line (push, binder messages).
+- `PageStoreConnection` (`page-store-connection.js`) reads only line 1 of an
+  answer to route it (`answer_envelope`/`answerEnvelope`). An answer for a
+  descendant page goes to that frame as the same text, byte for byte. The frame
+  decodes the whole answer.
+- `WebSocketTransport` sends `source` calls on HTTP (§120); the other calls go on
+  the socket.
 - A message without `id` from the server is a push (`push` capability).
 - The close message is `{pageId}` without `id`; closing the socket closes the
   page as well.
@@ -692,20 +839,6 @@ The root bootstrap adds the manifest link; child pages do not. An application
 mounted at `/demo` uses `/demo/` for the default scope, id and start URL. Directory
 exports materialize the same method as JSON with relative URLs. This resource
 does not introduce a service worker, offline behavior or another RPC transport.
-
-
-<a id="gc-230-315"></a>
-### 315 · Device suitability metadata
-
-Block ID: **GC-230-315**. Development addition, owner 2026-10-17.
-
-Page.devices is a Python tuple / JS array of desktop, tablet and phone identifiers.
-An empty default means undeclared. For a nonempty declaration, HTTP bootstrap
-config includes a copied devices array. registerPage returns the same optional
-field for Worker hosts; standalone startup forwards it into GramlotOptions.
-The client freezes its own copy as gramlot.devices. This is informational metadata,
-not a permission, redirect rule or responsive transformation. Transport hosts do
-not interpret its contents.
 
 
 <a id="gc-230-uploader-preview"></a>

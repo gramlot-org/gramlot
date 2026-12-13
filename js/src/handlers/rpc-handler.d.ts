@@ -12,16 +12,28 @@ import {Handler} from './handler.js';
  * the page closes the server page with `close` and releases the transport with `dispose` when it is disposed.
  */
 export interface RpcTransport {
-    /** Send the request envelope text; resolves with the response envelope text. */
-    call(text: string, signal?: AbortSignal): Promise<string>;
+    /** Send the request envelope text; resolves with the RPC answer text, a JSONL document (GC-230 §020).
+     * `contentType` is the one of the request. */
+    call(text: string, signal?: AbortSignal, contentType?: string): Promise<string>;
     /** Send the close message of the page `pageId` without waiting; HTTP always uses a beacon. */
     close(pageId: string): void;
     /** Release the transport; called once, after `close`, when the page is disposed. */
     dispose(): void;
     /** True when the transport sends a synchronous call with `callSync`; a transport without it has none. */
     readonly supportsCallSync?: boolean;
-    /** Send the request envelope text and return the response envelope text synchronously; required when `supportsCallSync` is true. */
+    /** Send the request envelope text and return the RPC answer text synchronously; required when `supportsCallSync` is true. */
     callSync?(text: string): string;
+}
+
+/** The checked response of an RPC answer: the envelope fields, `blocks` and `value` (the first block when
+ * there are blocks). The `main` answer has the Source block and at most one Data block. */
+export interface RpcResponse {
+    id: string;
+    contentType: string;
+    value: unknown;
+    blocks: import('@genrojs/bag').Bag[];
+    icons?: Record<string, string>;
+    metaformats?: Record<string, unknown>;
 }
 
 /** The error outcome of a response envelope. */
@@ -83,11 +95,11 @@ export class RpcHandler extends Handler {
         options?: {signal?: AbortSignal}): Promise<unknown>;
     /** Whether the transport sends a synchronous call (`supportsCallSync`). */
     readonly supportsCallSync: boolean;
-    /** Return the checked response envelope, including optional initial-main Data. */
+    /** The checked response of the RPC answer `text`: the envelope fields, the Bags of its blocks and the value. */
+    readResponse(contentType: string, id: string, text: string): RpcResponse;
+    /** Return the checked response (`readResponse`); a WebSocket transport sends a `source` call on HTTP. */
     callEnvelope(contentType: 'source' | 'data' | 'upload', name: string, params?: Record<string, unknown>,
-        options?: {signal?: AbortSignal | null}): Promise<{
-            id: string; contentType: string; value: unknown; sourceFormat?: 'xml'; data?: import('@genrojs/bag').Bag; icons?: Record<string, string>;
-        }>;
+        options?: {signal?: AbortSignal | null}): Promise<RpcResponse>;
     /** Send one envelope synchronously; only with a transport that supports it. */
     callSync(contentType: 'source' | 'data' | 'upload', name: string, params?: Record<string, unknown>): unknown;
 }

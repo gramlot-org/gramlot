@@ -80,5 +80,11 @@ function MarkdownControl(MarkdownElement) {
 }
 MarkdownControl.parameters={disabled:{dtype:'B',default:false,binding:'read'},readonly:{dtype:'B',default:false,binding:'read'},live:{dtype:'B',default:true,binding:'read'}};
 /** The editing area of `markdownEditor`, which composes it in the center of a framePane with the markdownEditor toolbar. */
-export const MarkdownEditorCanvas=defineComponent({name:'markdownEditorCanvas',tag:'gramlot-markdown-editor-canvas',base:MarkdownControl,sourceContext:true,mixins:[Labelbox,FieldState],
+export const MarkdownEditorCanvas=defineComponent({examples:[{
+        title: "Edit a document",
+        build(pane) {
+            pane.markdownEditorCanvas({value:'^.text',default:'## Reading list\n\nFirst edition',height:'200px',lbl:'Document'});
+        }
+    }],
+    name:'markdownEditorCanvas',tag:'gramlot-markdown-editor-canvas',base:MarkdownControl,sourceContext:true,mixins:[Labelbox,FieldState],
     parameters:{value:{dtype:'T',default:'',binding:'twoWay'}},implementation:Base=>class extends Base {}});

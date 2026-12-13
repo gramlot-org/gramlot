@@ -3,6 +3,8 @@ import {generate} from '@gramlot/builder/generate';
 import {mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import './material-theme.mjs';
+import {materialPalettes} from './material-colors.mjs';
 import {typstInputs} from './build-typst.mjs';
 import {build} from 'esbuild';
 import {mkdir, copyFile, cp, readFile, readdir, writeFile, rm} from 'node:fs/promises';
@@ -11,35 +13,84 @@ import {fileURLToPath} from 'node:url';
 import {moduleDoc} from './bundle-banner.mjs';
 import {runtimeOptions} from './runtime-options.mjs';
 import {libraries} from '../src/libraries.js';
+import {pageLoadingStyle, themeBackgroundStyle} from '../src/page-loading.js';
+
+/** The grammar document of a JSONL grammar: the header line, then one declaration per line. */
+function grammarDocument(data) {
+    const lines = data.split('\n').filter(line => line);
+    const document = {...JSON.parse(lines[0]), abstracts:{}, elements:{}};
+    for (const line of lines.slice(1)) {
+        const record = JSON.parse(line);
+        if ('abstract' in record) document.abstracts[record.abstract] = record.declaration;
+        else document.elements[record.element] = record.declaration;
+    }
+    return document;
+}
 const root = new URL('../', import.meta.url);
 const path = value => fileURLToPath(new URL(value, root));
-const compactStyle = await readFile(path('../themes/gramlot-compact/theme.css'), 'utf8');
-const appearanceStyles = {base:'', compact:compactStyle};
-for (const name of ['mimi', 'joanna', 'mela']) {
-    appearanceStyles[name] = compactStyle + '\n' + await readFile(path(`../themes/${name}/theme.css`), 'utf8');
+const base = await readFile(path('../themes/gramlot-base/theme.css'), 'utf8');
+const themeTokens = base.slice(base.indexOf('@layer gramlot.tokens {'), base.indexOf('@layer gramlot.base {'));
+// Appearance overlays never load a standalone profile's sizing or palette.
+const appearanceStyles = {base:''};
+for (const name of ['tonal', 'outlined', 'elevated']) {
+    appearanceStyles[name] = await readFile(path(`../themes/appearances/${name}.css`), 'utf8');
 }
 const paletteStyles = {default:''};
-for (const name of ['compact','mimi','joanna']) {
+for (const name of Object.keys(materialPalettes)) {
+    if (name === 'default') continue;
     paletteStyles[name] = await readFile(path(`../themes/palettes/${name}.css`), 'utf8');
 }
-await writeFile(path('src/index-page-styles.js'), '// Generated from canonical themes; edit themes/, not this file.\nexport const appearanceStyles = ' + JSON.stringify(appearanceStyles) + ';\nexport const paletteStyles = ' + JSON.stringify(paletteStyles) + ';\n');
+// Keep the full named stylesheets available to both hosted and offline pages.
+const compact = await readFile(path('../themes/gramlot-compact/theme.css'), 'utf8');
+const themeProfiles = {base:{css:'', variants:Object.keys(appearanceStyles)}};
+for (const name of ['mimi', 'joanna']) {
+    const sheet = await readFile(path(`../themes/${name}/theme.css`), 'utf8');
+    const palette = await readFile(path(`../themes/palettes/${name}.css`), 'utf8');
+    themeProfiles[name] = {css:compact + '\n' + sheet, variants:['base'], palette};
+}
+await writeFile(path('src/index-page-styles.js'), '// Generated from canonical themes; edit themes/, not this file.\nexport const themeTokens = ' + JSON.stringify(themeTokens) + ';\nexport const appearanceStyles = ' + JSON.stringify(appearanceStyles) + ';\nexport const paletteStyles = ' + JSON.stringify(paletteStyles) + ';\nexport const themeProfiles = ' + JSON.stringify(themeProfiles) + ';\n');
+// The starting HTML of a page declares the theme mode and the theme background (issue #126): the surface colour
+// of the light block and of the forced dark block of each core theme. A theme without them gets no style.
+const surface = (sheet, block) => {
+    const start = sheet.indexOf(block);
+    return start < 0 ? null : /--md-sys-color-surface:\s*([^;]+);/.exec(sheet.slice(start))?.[1] ?? null;
+};
+const themeBackgroundStyles = {};
+for (const name of (await readdir(path('../themes/'))).sort()) {
+    let sheet;
+    try { sheet = await readFile(path(`../themes/${name}/theme.css`), 'utf8'); }
+    catch (error) { if (['ENOENT', 'ENOTDIR'].includes(error.code)) continue; throw error; }
+    const light = surface(sheet, ':root, [data-theme="light"] {'), dark = surface(sheet, ':root[data-theme="dark"]');
+    if (light && dark) themeBackgroundStyles[name] = themeBackgroundStyle(light, dark);
+}
+await writeFile(path('src/server/theme-backgrounds.js'), '// Generated from canonical themes; edit themes/, not this file.\n' +
+    'export const themeBackgroundStyles = ' + JSON.stringify(themeBackgroundStyles, null, 4) + ';\n');
+await writeFile(path('../src/gramlot/server/page_loading_styles.json'),
+    JSON.stringify({pageLoadingStyle, themeBackgroundStyles}, null, 2) + '\n');
 await mkdir(path('dist/'), {recursive: true});
-// Build both authoring registries from the SVG files distributed with the themes.
-const iconDirectory = path('../assets/icons');
-const icons = {};
-for (const file of (await readdir(iconDirectory)).filter(name => name.endsWith('.svg')).sort()) {
-    const svg = await readFile(resolve(iconDirectory, file));
-    icons[file.slice(0, -4)] = 'data:image/svg+xml;base64,' + svg.toString('base64');
+// Build both authoring registries from the Phosphor drawings of the base names (gramlot-org/gramlot#298):
+// a page without a theme root embeds them, and its Weight setting embeds their thin, light and bold drawings.
+const phosphor = path('../themes/gramlot-index/phosphor/');
+const groups = JSON.parse(await readFile(resolve(phosphor, 'base-groups.json'), 'utf8'));
+const baseNames = Object.values(groups).flat().sort();
+const icons = {}, iconWeights = {};
+const svgAsset = async file => 'data:image/svg+xml;base64,' + (await readFile(resolve(phosphor, file))).toString('base64');
+for (const name of baseNames) {
+    icons[name] = await svgAsset(name + '.svg');
+    iconWeights[name] = {};
+    for (const weight of ['thin', 'light', 'bold']) iconWeights[name][weight] = await svgAsset(`weights/${name}-${weight}.svg`);
 }
 await writeFile(path('../src/gramlot/page/index_icons.json'), JSON.stringify(icons, null, 2) + '\n');
-const iconKeys = Object.keys(icons).map(key => "    | '" + key + "'").join('\n');
-await writeFile(path('src/server/toolbar-icon-name.d.ts'), '// Generated from assets/icons/.\nexport type ToolbarIconName =\n' + iconKeys + ';\n');
+await writeFile(path('src/phosphor-icon-weights.json'), JSON.stringify(iconWeights, null, 2) + '\n');
+await writeFile(path('../src/gramlot/page/base_icon_names.json'), JSON.stringify(baseNames, null, 2) + '\n');
+const iconKeys = baseNames.map(key => "    | '" + key + "'").join('\n');
+await writeFile(path('src/server/toolbar-icon-name.d.ts'), '// Generated from the Gramlot base icon vocabulary.\nexport type ToolbarIconName =\n' + iconKeys + ';\n');
 // The prepared grammar of the standard collections is written after the collections; until then the runtime
 // sources read null and load each collection on its own (the generator imports them in Node).
 await writeFile(path('dist/standard-grammar.js'), '// Generated by the build; do not edit.\nexport const standardGrammar = null;\n');
 for (const name of ['LICENSE', 'NOTICE']) await copyFile(path(`../${name}`), path(name));
 // Theme and identity files ship in the npm package (js/) and in the wheel (resources/).
-const shipped = ['themes', 'assets/icons', 'assets/branding/gramlot-logo.svg', 'assets/branding/gramlot-logo-dark.svg',
+const shipped = ['themes', 'assets/branding/gramlot-logo.svg', 'assets/branding/gramlot-logo-dark.svg',
     'assets/branding/app-icon.png', 'assets/branding/gramlot-mark.png', 'assets/branding/gramlot-mark-dark.png', 'assets/branding/svg'];
 for (const target of ['', '../src/gramlot/resources/']) {
     for (const folder of ['themes', 'assets']) await rm(path(`${target}${folder}`), {recursive: true, force: true});
@@ -47,13 +98,21 @@ for (const target of ['', '../src/gramlot/resources/']) {
         await mkdir(dirname(path(`${target}${name}`)), {recursive: true});
         await cp(path(`../${name}`), path(`${target}${name}`), {recursive: true});
     }
-    await cp(iconDirectory, path(`${target}themes/gramlot-index/icons`), {recursive:true});
+    const hostedIcons = path(`${target}themes/gramlot-index/icons`);
+    await mkdir(hostedIcons, {recursive:true});
+    for (const file of [...baseNames.map(name => name + '.svg'), 'LICENSE']) {
+        await copyFile(path('../themes/gramlot-index/phosphor/' + file), resolve(hostedIcons, file));
+    }
     await copyFile(path('../src/gramlot/page/index_icons.json'), path(`${target}themes/gramlot-index/icons.json`));
 }
 // Component modules import the generated icon catalogue. Load them after staging the themes.
 await import('./export-components.mjs');
 const {bundledCollections} = await import('../src/bundled-collections.js');
 const {GramlotBuilder} = await import('../src/builder/gramlot-builder.js');
+const {writeCatalogStyles} = await import('./catalog-widget-styles.mjs');
+const {default:buttons} = await import('../src/components/buttons.js');
+const {default:typst} = await import('../src/components/typst.js');
+await writeCatalogStyles([buttons,...bundledCollections,typst],path('src/components/catalog-widget-styles.json'));
 // Page-side optional agent is independent of the application runtime bundle.
 await build({entryPoints: [path('../tools/gramlot-tools-inspector/src/inspector-agent.js')],
     outfile: path('tools/inspector-agent.js'), bundle: true, format: 'esm',
@@ -87,7 +146,7 @@ try {
         if (!standardNames.includes(record.name) && !declaredNames.includes(record.name)) continue;
         const url = `/gramlot/collections/${encodeURIComponent(record.name)}/${record.buildId.slice(7)}/`;
         const descriptor = {name:record.name,
-            grammar:JSON.parse(await readFile(join(prepared,record.grammar),'utf8')),
+            grammar:grammarDocument(await readFile(join(prepared,record.grammar),'utf8')),
             buildId:record.buildId, module:url+record.module, dependencies:record.dependencies,
             css:record.css.map(file=>url+file),
             // The local copy of each library the collection loads on first use (GC-325 §160).
@@ -179,3 +238,5 @@ await writeFile(path('dist/libraries.json'), JSON.stringify(libraries, null, 2) 
 for (const name of ['gramlot.js', 'gramlot.min.js', 'gramlot-markdown.js', 'runtime-notices.json', 'libraries.json']) {
     await copyFile(path(`dist/${name}`), path(`../src/gramlot/resources/${name}`));
 }
+// The Python server serves the optional inspector for `gramlot.dev.openInspector` (amendment 11.124).
+await copyFile(path('tools/gramlot-tools-inspector.js'), path('../src/gramlot/resources/gramlot-tools-inspector.js'));

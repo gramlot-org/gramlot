@@ -5,6 +5,8 @@ import {Bag} from '@genrojs/bag';
 import {collectionKey} from '../stores/bag-collection-store.js';
 import {defineCollection, defineComponent} from '@gramlot/gramlot/components';
 import {Container} from './container.js';
+import layout from './layout.js';
+import grid from './grid.js';
 import {gridSearch} from './grid-search.js';
 import {ChartSampleView} from './chart-sample-view.js';
 import {ChartDataView} from './chart-data-view.js';
@@ -16,13 +18,28 @@ import {ChartNotice,CHART_NOTICE_STYLE,chartErrorSections,chartTypeSections} fro
 import {ChartSyntaxError} from './chart-syntax.js';
 import {chartTypes} from './chart-types/index.js';
 import {chartTheme} from './chart-theme.js';
+import {watchTheme} from '../theme.js';
 
 const ChartView = defineComponent({
+    examples:[{
+        title: "Plot weekly visits",
+        build(pane) {
+            const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];
+            for (const [index,record] of records.entries()) {
+                for (const [field,value] of Object.entries(record)) {
+                    pane.dataSetter({destination_path:'.rows.r'+index+'.'+field, value});
+                }
+            }
+            pane.dataSetter({destination_path:'.series.visits.axis',value:'left'});
+            pane.dataSetter({destination_path:'.series.visits.color',value:'#3c75a6'});
+            pane.chartView({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',chartType:'line',captionField:'week',valueFields:'visits'});
+        }
+    }],
     name:'chartView', tag:'gramlot-chart-view', base:Container, sourceContext:true,
-    parameters:{sampleMin:{dtype:'R',nullable:true,binding:'read'},sampleMax:{dtype:'R',nullable:true,binding:'read'},sampleStep:{dtype:'R',default:1,binding:'read'},sampleStart:{dtype:'R',default:0,binding:'read'},mapLabelMode:{dtype:'T',default:'value',binding:'read'},mapBarScale:{dtype:'T',default:'zero',binding:'read'},selectedTerritory:{dtype:'T',default:'',binding:'twoWay'},configpath:{dtype:'T'},timeEmpty:{dtype:'T',default:'previous',binding:'read'},timeField:{dtype:'T',default:'',binding:'read'},timeValue:{dtype:'X',nullable:true,binding:'read'},timeStep:{dtype:'T',default:'month',binding:'read'},engine:{dtype:'T',default:'echarts',binding:'read'},legend:{dtype:'B',default:true,binding:'read'},axes:{dtype:'B',default:true,binding:'read'},mapValueField:{dtype:'T',binding:'read'},mapLabelField:{dtype:'T',binding:'read'},geoJSON:{dtype:'X',nullable:true,binding:'read'},geometryField:{dtype:'T',binding:'read'},secondCaptionField:{dtype:'T',binding:'read'},seriesOptions:{dtype:'X',binding:'read'},storepath:{dtype:'T'}, rowMode:{dtype:'T'}, gridId:{dtype:'T'},
+    parameters:{sampleMin:{dtype:'R',nullable:true,binding:'read'},sampleMax:{dtype:'R',nullable:true,binding:'read'},sampleStep:{dtype:'R',default:1,binding:'read'},sampleStart:{dtype:'R',default:0,binding:'read'},mapLabelMode:{dtype:'T',default:'value',binding:'read'},mapBarScale:{dtype:'T',default:'zero',binding:'read'},selectedTerritory:{dtype:'T',default:'',binding:'twoWay'},configpath:{dtype:'T'},timeEmpty:{dtype:'T',default:'previous',binding:'read'},timeField:{dtype:'T',default:'',binding:'read'},timeValue:{dtype:'X',nullable:true,binding:'read'},timeStep:{dtype:'T',default:'month',binding:'read'},engine:{dtype:'T',default:'echarts',binding:'read'},legend:{dtype:'B',default:true,binding:'read'},axes:{dtype:'B',default:true,binding:'read'},mapValueField:{dtype:'T',binding:'read'},mapLabelField:{dtype:'T',binding:'read'},geoJSON:{dtype:'X',nullable:true,binding:'read'},geometryField:{dtype:'T',binding:'read'},secondCaptionField:{dtype:'T',binding:'read'},engineOptions:{dtype:'X',binding:'read'},seriesOptions:{dtype:'X',binding:'read'},storepath:{dtype:'T'}, rowMode:{dtype:'T'}, gridId:{dtype:'T'},
         chartType:{dtype:'T',binding:'read'}, captionField:{dtype:'T',binding:'read'}, valueFields:{dtype:'T',nullable:true,binding:'read'}},
     implementation:Base => class extends Base {
-        #sampleView; #timeView; #revision=0; #active=false; #notice; #context; #grid; #releaseGrid; #view; #releaseView; #renderer; #resize;
+        #sampleView; #timeView; #revision=0; #active=false; #notice; #context; #grid; #releaseGrid; #view; #releaseView; #renderer; #resize; #releaseTheme;
         constructor() {
             super();
             this.control.replaceChildren();
@@ -48,6 +65,7 @@ const ChartView = defineComponent({
             this.#active = true;
             this.#render();
             this.#resize.observe(this.control);
+            this.#releaseTheme = watchTheme(this, () => chartTheme(this), () => this.#render());
         }
         /**
          * Connect the chart to the collection at its storepath and to the grid of gridId, at each draw.
@@ -61,7 +79,7 @@ const ChartView = defineComponent({
                     this.#release();
                     this.#sampleView = new ChartSampleView();
                     this.#timeView = new ChartTimeView(this.#sampleView);
-                    this.#renderer = new ChartRenderer(this.control, this.#timeView, {renderer:'svg', theme:()=>chartTheme(this.control), domains:context=>this.#sampleView.domains(context,this.parameters.sampleMin,this.parameters.sampleMax)});
+                    this.#renderer = new ChartRenderer(this.control, this.#timeView, {renderer:'svg', theme:()=>chartTheme(this), domains:context=>this.#sampleView.domains(context,this.parameters.sampleMin,this.parameters.sampleMax)});
                 }
                 return;
             }
@@ -73,7 +91,7 @@ const ChartView = defineComponent({
                 // shows in the notice, and the Data change that brings them projects the chart again.
                 this.#view = new ChartDataView(this.#context.sourceNode.rootBuilder.binding.collectionStore(path,rowMode));
                 this.#timeView = new ChartTimeView(this.#view.view);
-                this.#renderer = new ChartRenderer(this.control,this.#timeView,{renderer:'svg',theme:()=>chartTheme(this.control),domains:context=>this.#timeView.domains(context),onTerritorySelect:name=>this.#context.writeParameter('selectedTerritory',name)});
+                this.#renderer = new ChartRenderer(this.control,this.#timeView,{renderer:'svg',theme:()=>chartTheme(this),domains:context=>this.#timeView.domains(context),onTerritorySelect:name=>this.#context.writeParameter('selectedTerritory',name)});
                 this.#releaseView = this.#view.view.subscribe(() => {this.#timeView.invalidateDomains();this.#render();});
             }
             this.#linkGrid();
@@ -140,7 +158,7 @@ const ChartView = defineComponent({
                 const structure=new Bag({engine,legend,axes,chartType:typeId,captionField,valueFields,secondCaptionField,geometryField,mapValueField,mapLabelField,mapLabelMode,mapBarScale});
                 structure.setItem('geoJSON',geoJSON);
                 // The final read: the renderer reads seriesOptions at its address where it hands the values to the engine.
-                await this.#renderer.update(structure, {data:this.#context.sourceNode.data, path:this.#context.attrDatapath('seriesOptions')});
+                await this.#renderer.update(structure, {data:this.#context.sourceNode.data, path:this.#context.attrDatapath('seriesOptions'),enginePath:this.#context.attrDatapath('engineOptions')});
                 if(revision!==this.#revision || !this.#renderer)return;
                 this.#notice.hide();
                 this.#renderer.resize();
@@ -170,6 +188,7 @@ const ChartView = defineComponent({
         disconnectedCallback() {
             this.#active = false;
             this.#revision++;
+            this.#releaseTheme();
             this.#resize.disconnect(); this.#unlinkGrid(); this.#release();
         }
     }
@@ -191,7 +210,7 @@ function chartTypeElement(type) {
         if(role.required)spec.required=true;
         parameters[role.parameter==='valueFields'?role.name:role.parameter]=spec;
     }
-    return defineComponent({name,tag,base:ChartView.base,sourceContext:true,parameters,
+    return defineComponent({name,tag,examples:[type.example],base:ChartView.base,sourceContext:true,parameters,
         doc:`${type.doc} chartView with chartType '${type.id}'.`,
         implementation:Base=>ChartView.implementation(class extends Base {
             projectAttributes(attrs,adapt) {
@@ -204,4 +223,4 @@ function chartTypeElement(type) {
 }
 const chartTypeElements=chartTypes.map(chartTypeElement);
 
-export default defineCollection({name:'charts',assets:{echartsGlLicense:new URL('./licenses/echarts-gl.txt',import.meta.url),clayglLicense:new URL('./licenses/claygl.txt',import.meta.url),plotlyLicense:new URL('./licenses/plotly.txt',import.meta.url),vegaLicense:new URL('./licenses/vega.txt',import.meta.url),uplotLicense:new URL('./licenses/uplot.txt',import.meta.url)},components:[ChartPane,ChartView,ChartFields,ChartGeoJSON,ChartTimeline,Gauge,...chartTypeElements]});
+export default defineCollection({name:'charts',dependencies:[layout,grid],assets:{echartsGlLicense:new URL('./licenses/echarts-gl.txt',import.meta.url),clayglLicense:new URL('./licenses/claygl.txt',import.meta.url),plotlyLicense:new URL('./licenses/plotly.txt',import.meta.url),vegaLicense:new URL('./licenses/vega.txt',import.meta.url),uplotLicense:new URL('./licenses/uplot.txt',import.meta.url)},components:[ChartPane,ChartView,ChartFields,ChartGeoJSON,ChartTimeline,Gauge,...chartTypeElements]});

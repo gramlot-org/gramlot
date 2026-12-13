@@ -16,6 +16,10 @@ const CASES = {
         root.div({background_color: 'red', rounded_top: 10, style_aspect_ratio: '16/9'});
         root.div('t', {style: 'color: red', color: 'blue'});
     },
+    cssVariables(root) {
+        root.div({background_color: '--gramlot-error', shadow: '--md-shadow', id: '--x'});
+        root.div({position_anchor: '--a', grid_area: '--g', transition_property: '--p', style_color: '--c'});
+    },
     names(root) {
         root.div({data_role: 'x', aria_label: 'y', _class: 'c', html_width: 3});
         const svg = root.svg({xmlns_xlink: XLINK, data_kind: 'chart'});
@@ -45,7 +49,7 @@ const CASES = {
         data.setItem('m.pct', 'a%sb');
         data.setItem('m.num', 1234.5);
         for (const name of ['none', 'empty', 'zero', 'no', 'pct']) root.div(`^m.${name}`, {mask: 'Ciao {}'});
-        root.div('^m.num', {format: '#,###.00', places: 2, locale: 'it', dtype: 'N'});
+        root.div('^m.num', {format: '#,##0.00', locale: 'it-IT', dtype: 'N'});
     },
     foreign(root) {
         root.svg().html({width: 5}).div({color: 'green', data_x: '1'});
@@ -57,6 +61,13 @@ const CASES = {
         root.dataSetter({destination_path: 'd', value: '${x}'});
         root.dataSetter({destination_path: 'e', value: '^.literal'});
         root.div('ok');
+    },
+    frameQuery(root, data) {
+        data.setItem('term', 'caffè & #1');
+        root.iframe({src: '../demo?x=a%20b&wrapper=old#child', src_wrapper: 'data,gallery',
+            src_q: '^term', src_order_id: 0, src_flag: false, src_empty: '', src_missing: '^missing'});
+        root.iframe({src: '^later', src_wrapper: 'data'});
+        root.iframe({src: 'page#part', src_q: '^missing'});
     },
     srcdoc(root, data) {
         data.setItem('doc', '<script>run()</script>');
@@ -96,6 +107,10 @@ def shortcuts(root, data):
     root.div(background_color="red", rounded_top=10, style_aspect_ratio="16/9")
     root.div("t", style="color: red", color="blue")
 
+def cssVariables(root, data):
+    root.div(background_color="--gramlot-error", shadow="--md-shadow", id="--x")
+    root.div(position_anchor="--a", grid_area="--g", transition_property="--p", style_color="--c")
+
 def names(root, data):
     root.div(data_role="x", aria_label="y", _class="c", html_width=3)
     svg = root.svg(xmlns_xlink=XLINK, data_kind="chart")
@@ -126,7 +141,7 @@ def mask(root, data):
     data.set_item("m.num", 1234.5)
     for name in ("none", "empty", "zero", "no", "pct"):
         root.div(f"^m.{name}", mask="Ciao {}")
-    root.div("^m.num", format="#,###.00", places=2, locale="it", dtype="N")
+    root.div("^m.num", format="#,##0.00", locale="it-IT", dtype="N")
 
 def foreign(root, data):
     root.svg().html(width=5).div(color="green", data_x="1")
@@ -138,6 +153,13 @@ def dataElements(root, data):
     root.dataSetter(destination_path="d", value="\u0024{x}")
     root.dataSetter(destination_path="e", value="^.literal")
     root.div("ok")
+
+def frameQuery(root, data):
+    data.set_item('term', 'caffè & #1')
+    root.iframe(src='../demo?x=a%20b&wrapper=old#child', src_wrapper='data,gallery',
+                src_q='^term', src_order_id=0, src_flag=False, src_empty='', src_missing='^missing')
+    root.iframe(src='^later', src_wrapper='data')
+    root.iframe(src='page#part', src_q='^missing')
 
 def srcdoc(root, data):
     data.set_item("doc", "<script>run()</script>")
@@ -169,7 +191,7 @@ def rendered(case, **opts):
     case(builder.root, builder.data)
     return builder.render(**opts)
 
-cases = {case.__name__: rendered(case) for case in (shortcuts, names, native, nulls, text, mask, foreign, dataElements, srcdoc)}
+cases = {case.__name__: rendered(case) for case in (shortcuts, cssVariables, names, native, nulls, text, mask, foreign, dataElements, frameQuery, srcdoc)}
 documents = {case.__name__: rendered(case, doctype=True) for case in (htmlRoot, otherRoot)}
 print(json.dumps({"cases": cases, "documents": documents}))
 `;
@@ -194,15 +216,19 @@ function mounted(authoring) {
 const EXPECTED = {
     shortcuts: '<div style="background-color: red; aspect-ratio: 16/9; border-top-left-radius: 10px; border-top-right-radius: 10px"></div>'
         + '<div style="color: blue">t</div>',
+    cssVariables: '<div id="--x" style="background-color: var(--gramlot-error); box-shadow: var(--md-shadow)"></div>'
+        + '<div style="position-anchor: --a; grid-area: --g; color: --c; transition-property: --p"></div>',
     names: '<div data-role="x" aria-label="y" class="c" width="3"></div>'
         + `<svg xmlns:xlink="${XLINK}" data-kind="chart"><rect width="10" font-size="12" data-role="r" aria-label="q" /><g></g></svg>`,
     native: '<canvas id="c" width="300"></canvas><img alt="a" width="100" height="50"/>'
         + '<table width="100%" border="1"></table><embed width="1" height="2"/><div style="width: 4"></div>',
     nulls: '<div style="color: blue"></div><canvas></canvas>',
     text: '<p>hello<span>x</span></p><div>true</div><div>false</div>',
-    mask: '<div></div><div></div><div>Ciao 0</div><div>Ciao false</div><div>Ciao a%sb</div><div>1234.5</div>',
+    mask: '<div></div><div></div><div>Ciao 0</div><div>Ciao false</div><div>Ciao a%sb</div><div>1.234,50</div>',
     foreign: `<svg><foreignObject width="5" xmlns="${SVG}"><div xmlns="${HTML}" data-x="1" style="color: green"></div></foreignObject></svg>`,
     dataElements: '<div>ok</div>',
+    frameQuery: '<iframe src="../demo?x=a%20b&amp;wrapper=data,gallery&amp;q=caff%C3%A8%20%26%20%231&amp;order_id=0&amp;flag=false#child"></iframe>'
+        + '<iframe></iframe><iframe src="page#part"></iframe>',
     srcdoc: '<iframe sandbox="" title="p" srcdoc="&lt;script&gt;run()&lt;/script&gt;"></iframe>'
         + '<iframe sandbox="" srcdoc="&lt;script&gt;run()&lt;/script&gt;"></iframe>'
         + '<iframe sandbox=""></iframe><iframe sandbox=""></iframe>'
@@ -442,4 +468,29 @@ print(builder.render(), end="")
 `], {encoding: 'utf8'});
     assert.equal(py, '<p>1.0</p><p>1.00</p><p>2.5</p>');
     assert.equal(rendered(root => { root.p(1.0); root.p('1.00'); root.p(2.5); }), '<p>1</p><p>1.00</p><p>2.5</p>');
+});
+
+
+test('iframe src_* uses local bindings, waits for src and updates the same frame from the original URL', () => {
+    const {document, app, main} = mounted(root => {
+        root.div({datapath: 'panel'}).iframe({lazy: false, src: '^.url', src_wrapper: '^.mode', src_q: '^.query'});
+    });
+    const frame = document.querySelector('iframe');
+    const node = main.getNodes()[0].value.getNodes()[0];
+    app.data.setItem('panel.mode', 'data');
+    assert.equal(frame.hasAttribute('src'), false);
+    assert.equal(frame.hasAttribute('src_wrapper'), false);
+    app.data.setItem('panel.url', '../page#child');
+    assert.equal(frame.getAttribute('src'), '../page?wrapper=data#child');
+    app.data.setItem('panel.query', 'a+b');
+    app.data.setItem('panel.mode', 'data,gallery');
+    assert.equal(frame.getAttribute('src'), '../page?wrapper=data,gallery&q=a%2Bb#child');
+    app.data.setItem('panel.query', null);
+    node.setAttr({src_wrapper: 'gallery'});
+    assert.equal(frame.getAttribute('src'), '../page?wrapper=gallery#child');
+    assert.equal(node.getAttr('src'), '^.url');
+    app.data.setItem('panel.url', null);
+    assert.equal(frame.hasAttribute('src'), false);
+    assert.equal(document.querySelector('iframe'), frame);
+    app.dispose();
 });

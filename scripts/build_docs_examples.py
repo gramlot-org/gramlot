@@ -7,7 +7,6 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from gramlot import GramlotBuilder
 EXAMPLES = ROOT / "docs/public/examples/inside"
 OUTPUT = ROOT / "build/docs-source/downloads/inside"
 PAGES = {"name": "name.py", "triangle": "triangle.py", "many": "many_triangles.py"}
@@ -21,8 +20,9 @@ def main():
         spec = importlib.util.spec_from_file_location(f"docs_example_{route}", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        builder = GramlotBuilder()
-        result = module.Page().main(builder.root)
+        page = module.Page()
+        builder = page.source_builder(page=page)
+        result = page.main(builder.root)
         if result is not None:
             raise TypeError(f"{filename}: Page.main must return None")
         target = OUTPUT / route

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 import {build} from 'esbuild';
 import {JSDOM} from 'jsdom';
-import {Gramlot, GramlotBuilder, loadMarkdown} from '../src/index.js';
+import {Gramlot, GramlotBuilder, loadMarkdown, renderMarkdownHtml} from '../src/index.js';
 import editors from '../src/components/editors.js';
 import {runtimeOptions} from '../scripts/runtime-options.mjs';
 
@@ -58,4 +58,17 @@ test('lazy preview uses latest Data and reconnects the same DOM without stale wr
     app.data.setItem('text','# Next');
     assert.match(preview.frame.srcdoc,/<h1>Next<\/h1>/);
     assert.equal(preview.shadowRoot.querySelectorAll('iframe').length,1);
+});
+
+test('rich Markdown fragments and preview documents share sanitization', async t => {
+    const {window} = new JSDOM();
+    t.after(() => window.close());
+    const {renderMarkdownDocument} = await import('../src/components/markdown-document.js');
+    const text = '# Title\n\n[link](lesson "gallery")\n\n<b onclick="x()">ok</b><style>body{}</style><form><input><button>go</button></form><script>x()</script>';
+    const html = await renderMarkdownHtml(text, window.document);
+    assert.match(html, /<h1>Title<\/h1>/);
+    assert.match(html, /title="gallery"/);
+    assert.match(html, /<b>ok<\/b>/);
+    assert.doesNotMatch(html, /onclick|<(style|form|input|button|script)/);
+    assert.ok(renderMarkdownDocument(text, {allowHtml:true, document:window.document}).includes('<body>' + html + '</body>'));
 });

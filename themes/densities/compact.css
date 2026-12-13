@@ -1,0 +1,37 @@
+/* Compact desktop measurements. Touch targets take precedence in gramlot.touch. */
+@layer gramlot.tokens {
+  :root {
+    --gramlot-field-height: 17px;
+    --gramlot-field-font-size: 12px;
+    --gramlot-field-padding: 0 5px;
+    --gramlot-field-line-height: 1.15;
+    --gramlot-button-height: 17px;
+    --gramlot-button-padding: 0 5px;
+    --gramlot-button-gap: 3px;
+    --gramlot-button-icon-size: 12px;
+    --gramlot-button-icon-padding: 2px;
+    --gramlot-toolbar-gap: 2px;
+    --gramlot-tab-height: 20px;
+    --gramlot-tab-padding: 0 5px;
+    --gramlot-tab-strip-padding: 1px 2px;
+    --gramlot-tab-gap: 1px;
+    --gramlot-search-height: 19px;
+    --gramlot-search-font-size: 12px;
+    --gramlot-tree-row-height: 20px;
+    --gramlot-grid-row-height: 19px;
+    --gramlot-grid-header-height: 21px;
+    --gramlot-grid-group-height: 18px;
+    --gramlot-grid-cell-padding: 1px 5px;
+    --gramlot-label-gap: 2px;
+    --gramlot-space-1: 2px;
+    --gramlot-space-2: 4px;
+    --gramlot-space-3: 6px;
+    --gramlot-space-4: 8px;
+    --gramlot-space-6: 12px;
+    --gramlot-space-8: 16px;
+    --gramlot-space-12: 24px;
+  }
+}
+@layer gramlot.base {
+  html { font-size: 12px; }
+}

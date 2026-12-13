@@ -18,3 +18,12 @@ for(const mode of ['attributes','values'])test(`live field discovery: ${mode}`,(
     rows.popNode('b');put('c',{team:'C',total:'text'});
     assert.deepEqual(chartFields(store),{fields:['team','total'],measures:[],dates:[]});
 });
+
+test('numeric columns with null gaps remain selectable for uPlot',()=>{
+    const data=new Bag(),rows=new Bag();data.setItem('rows',rows);data.setBackref();
+    rows.setItem('a',new Bag({level:2,empty:null}));
+    rows.setItem('b',new Bag({level:null,empty:null}));
+    const store=new BagCollectionStore(data,'rows','values');
+    assert.deepEqual(chartFields(store,true).measures,['level']);
+    assert.deepEqual(chartFields(store).measures,[]);
+});

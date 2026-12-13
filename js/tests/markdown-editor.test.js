@@ -50,6 +50,15 @@ test('supported Markdown keeps its document structure and complex blocks retain 
     assert.equal(codec.parse('```html\n<div>x</div>\n```').firstChild.type.name,'code_block');
     const nested=codec.parse('> | A | B |\n> | - | - |\n> | 1 | 2 |');assert.equal(nested.firstChild.type.name,'source_block');
 });
+test('a source block in a list item or a quote gets the container prefix on each line',()=>{
+    const {nodes}=codec.schema,table='| A |\n|---|\n| 1 |';
+    const blocks=()=>[nodes.paragraph.create(null,codec.schema.text('item')),nodes.source_block.create({source:table})];
+    const listed=codec.serialize(nodes.doc.create(null,nodes.bullet_list.create(null,nodes.list_item.create(null,blocks()))));
+    assert.equal(listed,'* item\n\n  | A |\n  |---|\n  | 1 |');
+    const quoted=codec.serialize(nodes.doc.create(null,nodes.blockquote.create(null,blocks())));
+    assert.equal(quoted,'> item\n>\n> | A |\n> |---|\n> | 1 |');
+    for (const value of [listed,quoted]) assert.match(renderMarkdownDocument(value),/<table>/);
+});
 test('reference definitions and frontmatter retain the whole source as one opaque block',()=>{
     for(const source of ['---\ntitle: Demo\n---\n\n# Heading','[guide]: https://example.com\n\n[guide]']){
         const doc=codec.parse(source);assert.equal(doc.childCount,1);assert.equal(doc.firstChild.attrs.source,source);
@@ -318,6 +327,28 @@ test('Markdown input rules make headings, quotes, lists and code blocks',async()
     const f=fixture('');await f.host.ready;
     const view=viewOf(f.host);select(view,1);type(view,'## ');press(view,'Backspace');
     assert.equal(view.state.doc.firstChild.type.name,'paragraph','Backspace undoes the input rule');
+    f.stop();
+});
+test('Markdown input rules make bold, italic, code and links',async()=>{
+    for(const [typed,expected,mark] of [['a **bold** b','a **bold** b','strong'],['a __bold__ b','a **bold** b','strong'],
+        ['a *it* b','a *it* b','em'],['a _it_ b','a *it* b','em'],['a `code` b','a `code` b','code'],
+        ['a [site](https://example.org) b','a [site](https://example.org) b','link']]) {
+        const f=fixture('');await f.host.ready;
+        const view=viewOf(f.host);select(view,1);type(view,typed);
+        assert.equal(f.app.data.getItem('source'),expected,typed);
+        assert.equal(view.state.doc.firstChild.child(1).marks[0].type.name,mark,typed);
+        assert.equal(view.state.doc.firstChild.lastChild.marks.length,0,`${typed}: the text after the mark is plain`);
+        f.stop();
+    }
+    for(const typed of ['snake_case_name','[x](javascript:alert(1))']) {
+        const f=fixture('');await f.host.ready;
+        const view=viewOf(f.host);select(view,1);type(view,typed);
+        assert.equal(view.state.doc.firstChild.childCount,1,typed);assert.equal(view.state.doc.firstChild.firstChild.marks.length,0,typed);
+        f.stop();
+    }
+    const f=fixture('');await f.host.ready;
+    const view=viewOf(f.host);select(view,1);type(view,'**b**');press(view,'Backspace');
+    assert.equal(view.state.doc.textContent,'**b**','Backspace undoes the input rule');
     f.stop();
 });
 

@@ -98,10 +98,12 @@ Use `searchBox` for the grid's filtering UI. It requires a FrameGrid target reso
 
 `frameGrid(...)` also composes toolbar tools, using options on the frame. Each tool is a toolbar `menuline` with a command of the `grid` namespace, delivered to the frame's target grid:
 
-- `export=True` (`grid:export`): an Export menu that downloads the visible rows, in view order with the current filter, and the visible columns, as `<grid label>.<extension>`. A list such as `export="csv,json"` restricts the formats. Formats: CSV (column captions, then the values as the grid shows them); JSON (an array of objects keyed by field with raw values, converted as the groupBox Copy JSON); TYTX (a typed Bag of the rows); XML (the same Bag under a `GenRoBag` root, values as text without type markers); Excel (an XLSX sheet with bold captions and typed number, date, boolean and text cells, written by the `write-excel-file` engine loaded on first use). TYTX and XML keep the row labels; values rows become nested Bags, attribute rows keep their fields as attributes.
-- `printRows=True` (`grid:printRows`): prints the visible rows as a plain table.
+- `export=True` (`grid:export`): an Export button that opens a dialog, as the legacy export slot. The dialog asks the file name (`downloadAs`, default the grid label), the format, the CSV separator (`csv_colseparator`, default `,`) and the rows (`scope`). With a `hierarchical` first column, it also asks `closedBranches`. A list such as `export="csv,json"` restricts the formats of the dialog. The file name is cleaned as in legacy: spaces, `.` and `/` become `_`, the name has at most 64 ASCII characters, and the format extension is added once. Shift+click exports at once with the default values (legacy `skipOn='Shift'`). Formats: CSV (column captions, then the values as the grid shows them); JSON (an array of objects keyed by field with raw values, converted as the groupBox Copy JSON); TYTX (a typed Bag of the rows); XML (the same Bag under a `GenRoBag` root, values as text without type markers); Excel (an XLSX sheet with bold captions and typed number, date, boolean and text cells, written by the `write-excel-file` engine loaded on first use). TYTX and XML keep the row labels; values rows become nested Bags, attribute rows keep their fields as attributes.
+- `printRows=True` (`grid:printRows`): a Print button that opens a dialog. The dialog asks a title (`print_title`), the orientation (`orientation`: `V` vertical, `H` horizontal, legacy print_gridres values) and the rows (`scope`, `closedBranches`). The rows print as a plain table.
+- Rows of export and print (`scope`): `all` (every row of the store, in view order, without the filter), `visible` (the rows of the current filter, in view order) or `selected` (the selected rows, offered only when rows are selected). The default is `selected` when rows are selected, else `visible`, as legacy `currentData`. With `hierarchical`, the rows of open branches only; `closedBranches` adds the rows of closed branches, in tree order. Virtual branch rows are never exported or printed. Legacy has no `closedBranches`: it exports the rows of open branches only.
+- A publication of `grid:export` or `grid:printRows` with the parameter `ask` false skips the dialog. Its parameters replace the default values.
 - `chart=True` or a chart type such as `chart="bar"` (`grid:chart`): a Chart tool that opens a chartPane of the rows. It requires the frameGrid's own `datapath`.
-- `advancedTools=True`: an "Advanced tools" menu. It contains `grid:lineNumbers`, which shows or hides the row numbers (`rowHeaders`; a `^` pointer writes Data, a literal changes the grid Source), and repeats the Export menu and print when they are enabled.
+- `advancedTools=True`: an "Advanced tools" menu. It contains `grid:lineNumbers`, which shows or hides the row numbers (`rowHeaders`; a `^` pointer writes Data, a literal changes the grid Source), and repeats Export and Print when they are enabled.
 - `addrow=True` (`grid:addrow`): appends a row to the store Bag; `addrow_defaults` gives its initial values. Formulas, totals and the editing session see it like any other row change.
 - `gridsemaphore=True`: an `editingStatus` in the toolbar. The frame becomes the form whose session the grid uses, so it requires the frameGrid's own `datapath`.
 
@@ -126,11 +128,81 @@ The column caption is an external Labelbox menu, not part of the input capsule. 
 
 `searchOn=True` exposes the available columns. An explicit column list can restrict choices; unknown fields are rejected. Typing applies filtering after a short pause and Enter applies immediately. Escape or the clear button clears it, and changing column clears the query. Invalid/incomplete expressions report an error and preserve the last accepted filter. Bind `searchTime` if the application wants the measured filter duration; this is an output, not the search text. The active view owns filtering and supplies the rows, so this control does not independently issue application database requests. Start with [grid composition and store responsibilities](445-grid.md#gc-445-start).
 
+## Show a path in the first column
+
+Set `hierarchical` to the path separator on the first column of a resident Grid.
+For example, the following structure presents `Colors/Surface/Primary` as three
+levels and shows the value of the same record in the second column.
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
+
+The Grid orders its resident collection view by the complete path, ascending, on load. This fixed order also applies to replacement records and overrides `sortedBy`. Header clicks, keyboard sort and manual row dragging cannot change it. Other Grids sharing the same Bag keep their own order. Keep presentation metadata in separate fields from the path.
+
+A path segment with children has a disclosure button. Expand it with a click,
+Enter or Space. Ancestors missing from the records appear as unselectable group
+rows. Expansion belongs to each Grid and survives replacement of the rows Bag
+at the same address. It never writes group rows into Data. Both row modes work.
+A windowed provider cannot supply a complete hierarchy.
+
 ## Choose a component
 
 - [`grid`](#gc-445-grid): Virtualized Bag rows with a declarative column structure; database access belongs to the store/provider.
 - [`searchBox`](#gc-445-searchbox): Search control connected to the enclosing grid Source context.
 
+
+<a id="gc-445-hierarchical"></a>
+## Show a path in the first column
+
+Set `hierarchical` to the path separator on the first column of a resident Grid.
+With `hierarchical="/"`, the path `Colors/Surface/Primary` has three levels.
+Additional columns show values from the same record.
+[See the grid setup example](465-widget-examples.md#gc-465-setup-grid).
+
+Searching with the Grid search box opens the ancestors of every matching row. You can collapse branches while searching. Changing the query reveals its matches, and clearing it restores the branches you had open before searching.
+
+The optional store field `path_order` supplies the numeric position of each level.
+For example, the record with path `months/February` can carry `path_order="1/2"`.
+It precedes `months/October` with `path_order="1/10"`. The order field can stay
+out of the Grid structure. The Grid uses it when all resident rows supply a
+position. Otherwise the view sorts by the complete identifier path, ascending.
+Expansion, captions and metadata always use the identifier path. This fixed order also applies to replacement records and overrides `sortedBy`. Header clicks, keyboard sort and manual row dragging cannot change it. Other Grids sharing the same Bag keep their own order. The optional metadata Bag supplies presentation independently of the records. For
+`storepath=".rows"` the Grid observes the sibling `.rows_meta`. Set
+`store_meta_path=".presentation"` on the Grid to use that path relative to the
+widget instead. An absent metadata entry uses the segment text and theme defaults.
+
+Prefix a segment with a fixed-width decimal order such as `[[01]]gennaio` or
+`[[02]]febbraio` to supply a nonalphabetical sequence. The view sorts the original
+text first. When projecting the hierarchy, it strips the leading marker from
+each segment. For example, `months/[[01]]gennaio` has the identifier
+`months/gennaio` and the default caption `gennaio`. Moving that node to
+`[[03]]gennaio` keeps its expansion and metadata. The source rows retain their
+original values.
+
+Each metadata node has the full identifier path as its literal label and a Bag
+value with optional `caption`, `icon`, `color`, `fontWeight` and `background` fields.
+`color` paints the hierarchy label and disclosure. Set `fontWeight=700` for a bold section title. `background` paints the entire unselected row and accepts a CSS color or theme variable. With the slash separator
+in the example above, a JSON metadata document can contain:
+
+```json
+{"Colors/Surface": {"caption": "Surface colors", "icon": "palette"}}
+```
+
+The same entry applies to a real row or a generated ancestor at that path.
+Changes redraw the caption and icon while retaining expansion and path order.
+The caption color accepts a CSS color, including a theme variable.
+
+For a value column containing different kinds of data, declare
+`edit={"tag": "=#ROW.editor"}`. The named row field supplies an installed widget
+with a two-way `value`, such as `colorpicker` or `textbox`. The Grid reads the
+tag when it creates the editor for that record. Its value binding and validation
+still belong to the edited cell. Other editor options can use row pointers.
+Generated ancestor rows hold no editable value.
+
+A path segment with children has a disclosure button. Expand it with a click,
+Enter or Space. Ancestors missing from the records appear as unselectable group
+rows. Expansion belongs to each Grid and survives replacement of the rows Bag
+at the same address. It never writes group rows into Data. Both row modes work.
+A windowed provider cannot supply a complete hierarchy.
 
 <a id="gc-445-005"></a>
 <a id="gc-445-010"></a>
@@ -193,6 +265,7 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `viewport` | X or None | None | write | — |
 | `sortRequest` | T | '' | write | — |
 | `storepath` | T | — | — | — |
+| `store_meta_path` | T or None | None | — | — |
 | `structpath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
 | `delrow` | T or None | None | — | — |
@@ -311,7 +384,9 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `edit` | keyword_only | B / dict | False | [] |
 | `check` | keyword_only | T | None | [] |
 | `checked` | keyword_only | T | None | [] |
+| `hierarchical` | keyword_only | T | None | [] |
 | `checkedField` | keyword_only | T | None | [] |
+| `checkStateField` | keyword_only | T | None | [] |
 | `title` | keyword_only | T | None | [] |
 | `formula` | keyword_only | T | None | [] |
 | `calculated` | keyword_only | B | None | [] |

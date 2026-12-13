@@ -94,16 +94,16 @@ def test_unowned_and_edited_files_are_never_overwritten(project):
     root, config = project
     package = root / "src/sample/widgets"
     package.mkdir(parents=True)
-    (package / "grammar.json").write_text("manual")
+    (package / "grammar.jsonl").write_text("manual")
     with pytest.raises(ValueError, match="Unowned output conflict"):
         run("build", config)
-    assert (package / "grammar.json").read_text() == "manual"
-    (package / "grammar.json").unlink()
+    assert (package / "grammar.jsonl").read_text() == "manual"
+    (package / "grammar.jsonl").unlink()
     assert run("build", config) == 0
-    (package / "grammar.json").write_text("edited")
+    (package / "grammar.jsonl").write_text("edited")
     with pytest.raises(ValueError, match="fingerprint mismatch"):
         run("build", config)
-    assert (package / "grammar.json").read_text() == "edited"
+    assert (package / "grammar.jsonl").read_text() == "edited"
 
 
 def test_transaction_restores_complete_prior_build_on_validation_failure(tmp_path):
@@ -200,13 +200,13 @@ def test_check_is_read_only_and_build_only_recovers_a_pending_transaction(projec
     root, config = project
     assert run("build", config) == 0
     output = root / "src"
-    target = output / "sample/widgets/grammar.json"
+    target = output / "sample/widgets/grammar.jsonl"
     old = target.read_bytes()
     script = """
 import os,sys
 from pathlib import Path
 from gramlot.preparation.transaction import Transaction
-root=Path(sys.argv[1]);name='sample/widgets/grammar.json'
+root=Path(sys.argv[1]);name='sample/widgets/grammar.jsonl'
 Transaction(root).commit({name:((root/name).read_bytes(),b'interrupted')},lambda:os._exit(77))
 """
     assert (

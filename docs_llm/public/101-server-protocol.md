@@ -39,7 +39,7 @@ owner §135) and returns page ID, HTML, nonce. HTML: `<title>` from `Page.title`
 declared core collection of the page, e.g. `typst`; + `@gramlot/libraries/<name>` → local copy of each library a
 collection ships, GC-325 §165), root `div` (`gramlot-root`), module script running `PageBootstrap` with
 `{config, resources}`; import map and script share the nonce. `config` = `{pageId, rpcUrl, closeUrl, rootId,
-capabilities, nameSyntax}` (+ `devices`, `locale`, `timeZone` when declared); `nameSyntax` =
+capabilities, nameSyntax}` (+ `locale`, `timeZone` when declared); `nameSyntax` =
 `{kind: "regex", pattern, flags}`. `resources` = `{css: [url], js: [{url, group}]}` (+ `collections`,
 `serverAdapter`). `css`: theme first (server `css_theme`/`cssTheme`, default `gramlot-base`, `False`/`false`
 none; the page's own `css_theme` replaces it), then `Page.css` and the companion; each URL once, last
@@ -48,10 +48,11 @@ position. `serverAdapter` = URL of a module whose default export is the page's `
 it the runtime's HTTP `ServerAdapter`. `<path>/index.html` → `<path>/`. Missing page `PageNotFound`, full
 registry `ServerCapacity`. Calls of another owner, unknown or expired pages → `page_expired`; page IDs are not
 login. Close by the close message or `close_all()`/`closeAll()` on shutdown. A page expires `page_ttl`
-(`pageTtl`, default 1800 s) after its last use: opening sets the expiry to now + `page_ttl`, and every call that
-names a non-expired page of its owner moves it to now + `page_ttl` again, whatever the outcome of the method.
+(`pageTtl`, default 1800 s) after its last use: opening sets the expiry to now + `page_ttl`; a page with a call in
+progress does not expire; the end of every call that names a non-expired page of its owner moves the expiry to
+now + `page_ttl` again, whatever the outcome of the method.
 Calls of another owner, of unknown or expired pages, undecodable requests and the close message renew nothing;
-a page no call names for `page_ttl` is removed (next call → `page_expired`). `GramlotServer.call` renews; the
+a page with no call in progress and no call end for `page_ttl` is removed (next call → `page_expired`). `GramlotServer.call` renews; the
 adapter does nothing. A new `Page` per call; no state between calls unless a capability (§040).
 
 Prepared collection resources are inventoried at host startup. Python pages select
@@ -68,18 +69,20 @@ and an identity/load failure prevents normal page startup. See the
 
 Block ID: **GC-101-015**.
 
-`source`: a fragment (`main`; `@source`/`registerSource`), value = TYTX JSON of the populated
-`GramlotBuilderBag`, mounted in the root (`main`) or below a Source node. `data`: a value
-(`@endpoint`/`registerEndpoint`), one TYTX value (scalar, Bag, null; never code), written in Data. Fragment
+`source`: a fragment (`main`; `@source`/`registerSource`), value = the Source block of the populated
+`GramlotBuilderBag` (§020), mounted in the root (`main`) or below a Source node. `data`: a value
+(`@endpoint`/`registerEndpoint`), one value (a Bag = one block, other values TYTX in the envelope line;
+never code), written in Data. Fragment
 methods populate the root and return nothing; endpoints return the value. Inline code runs only inside a
 fragment; a `GramlotBuilderBag` inside `data` activates nothing. `main` reserved; declared names
-`^[A-Za-z][A-Za-z0-9_]*$`; not both fragment and endpoint. Request `name` follows the server syntax
+`^[A-Za-z][A-Za-z0-9_]*$`; not both fragment and endpoint; not the name of a base-class attribute (`title`, `storage`, `manifest`…;
+Python `TypeError` at class definition, JS at `register*`; JS statics do not collide; declared replaces declared). Request `name` follows the server syntax
 `name_syntax`/`nameSyntax` (`NameSyntax`): genro-builders portable regex matched whole, constructs read
 differently by Python and JS (`\w`, `(?P<…>)`, inline flags, `IGNORECASE`) refused at creation; carried by the
 bootstrap, checked in the browser for the `remote` helper and names read from Data; outside it →
 `not_found`. Default `NAME_SYNTAX`: page method or path `a.b.c.method` (ASCII letter + letters/digits/`_`
 segments); segments before the last = public attributes (no leading `_`, getters run); the last = method with
-the content type's marker on the class of the object before it; its `auth` is the only authorization; JS path
+the content type's marker on the class of the object before it; its explicit `auth` overrides the root page’s `pageAuthTags()`; JS path
 objects are `Exposed` (no `constructor` route). Subclasses may narrow the syntax; a non-dotted syntax resolves
 its names itself. Python receives `params` as keywords, JS as one object; no type check.
 
@@ -89,8 +92,18 @@ its names itself. Python receives `params` as keywords, JS as one object; no typ
 
 Block ID: **GC-101-020**.
 
-Request `{id, pageId, contentType, name, params}`; response `{id, contentType, value}` or
-`{id, contentType, error: {code, name, message}}`; close `{pageId}`. `id`: browser string echoed back
+Request `{id, pageId, contentType, name, params}` (TYTX JSON); close `{pageId}`. Every answer is one JSONL
+document (HTTP body or one WebSocket message): line 1 `{"__envelope":{id, contentType, value | error,
+__blocks}}`, `__blocks` last and always present, then exactly `__blocks` Bag blocks in `.tytxl` form (header
+`{"__cls":…}`, rows, `{"__totalrows":N}`). Canonical JSON lines (no spaces, UTF-8, `\n`); `\r\n` and blank
+lines accepted; fewer blocks or extra lines = error. A Bag `data` value = one block, no `value`; other values
+in the envelope, `__blocks:0`. `main` = Source block + optional Data block (§320); remote Source = one block;
+error = `__blocks:0`. Whole answer built before line 1. Readers and writer: `gramlot.documents` /
+`documents.js` (`write_answer`/`writeAnswer`, `read_answer`/`readAnswer`, `write_grmlt`/`writeGrmlt`, `read_grmlt`/`readGrmlt`, `write_grmltx`/`writeGrmltx`, `read_grmltx`/`readGrmltx`); a `.grmlt`
+file = `{"__format":"grmlt","__version":1,"__blocks":N}` + Source block (one `pageRoot` row) + optional Data
+block; a `.grmltx` file (serverless package) = `{"__format":"grmltx","__version":1,"__blocks":N,"__resources":K}`
+(+ `icons`, `metaformats` of the main answer envelope when present) + the `.grmlt` blocks + K resources, each `{"__resource":path,"__realm":"worker|window|asset","__encoding":"text|base64"}`
++ the content as one plain JSON string (not TYTX-typed). `id`: browser string echoed back
 (pairs messages without ordering); one request in flight per Source node. `params`: object, TYTX JSON, `{}`
 when empty; `null`, array or scalar = transport error (§120); a string with a TYTX suffix (`"x::D"`) is
 decoded by TYTX. `error.name`/`message` from the exception; `GRAMLOT_DEV=DEBUG` adds `details`. Extra fields
@@ -120,9 +133,9 @@ children left out of the serialised fragment; accepted ones sent without `auth`;
 non-string rule → `application_error`; a builder without evaluator keeps everything. Evaluator:
 `evaluate_auth(rule, *, owner, identity)`/`evaluateAuth(rule, {owner, identity})` → `None`/`null` (allow),
 `not_authenticated`, `not_authorized`; other results → `application_error`. `identity` travels with the call
-(`call(text, owner=…, identity=…)`/`call(text, {owner, identity})`), never stored on the shared server. The fresh Page exposes this trusted value read-only as `request_identity`/`requestIdentity`, or None/null if absent. Applications use it for record checks; client fields are not authentication. Base
+(`call(text, owner=…, identity=…)`/`call(text, {owner, identity})`), never stored on the shared server. The fresh Page exposes this trusted value read-only as `request_identity`/`requestIdentity`, or None/null if absent. Applications use it for record checks; client fields are not authentication. A PageStore gives the identity of its WebSocket read-only as `request_identity`/`requestIdentity`: the adapter passes it with `connect_page_channel(…, identity=…)`/`connectPageChannel(…, {owner, identity})`; None/null before the connection and after `disconnect_page_channel`. The PageStore `application` is the same object as `Page.application`, the way to the host server (e.g. the Kajenn application). Base
 evaluator: every rule `not_authenticated`; identity-aware servers override it and announce `auth`. `auth`
-protects what the server builds, not page source: a JS page module served for its `Logic` is readable; a
+protects what the server builds, not page source: the URL of a JS page module answers, so its source is readable; a
 Worker page runs in the browser.
 
 <a id="gc-101-035"></a>
@@ -213,8 +226,8 @@ ignored; empty/absent or lookalikes such as `application/jsonp` refused). Body r
 non-UTF-8 → `InvalidRequest` → 400 without calling the server. Body = request envelope as TYTX JSON; `call`
 raises `InvalidRequest` (→ 400) for undecodable text, non-object, non-string `id`/`pageId`/`contentType`/`name`,
 `contentType` other than `source`/`data`, non-object `params`. The adapter passes `owner` (§135) and, with an
-identity system, `identity` (§030). Response 200 `application/json` with the response envelope, values and
-outcomes alike.
+identity system, `identity` (§030). Response 200 `application/jsonl` with `X-TYTX-Transport: jsonl`, the
+JSONL answer of §020, values and outcomes alike.
 
 <a id="gc-101-125"></a>
 
@@ -276,8 +289,9 @@ Block ID: **GC-101-145**.
 `GramlotFileServer`; `None`/`null` outside the themes folder; JS needs Node.js or Bun, a Worker has no files),
 media type by extension; `GET`/`HEAD` `.css`/`.js` → file whose real path is inside the pages folder
 (page modules, `foo.css`, `foo_aux.js`, `Page.css` files there; `companion_file`/`companionFile`; NUL in the
-path names no file); nothing else from the folder. A JS page module holding `Logic` is served (source readable,
-`auth` rules included; `main` still runs on the server); `foo_aux.js` pages and Python modules are not.
+path names no file); nothing else from the folder. A JS page module is a `.js` file of the folder: its URL answers (source readable,
+`auth` rules included; `main` still runs on the server); the bootstrap names it only when the page class names it in
+`js_auto_requires`. Python modules are never served.
 Root-relative bootstrap resources → 200 `text/css`/`text/javascript`.
 
 <a id="gc-101-150"></a>
@@ -295,7 +309,8 @@ rule identifier whose last number is the section here. Items: 1 §105 301; 2 §1
 flags and reuse; 6 §110 runtime 200 / POST 405; 7 §145 resources; 8 §115 404, 405 with `Allow` for `POST`,
 `HEAD`, `PUT`, `DELETE`, `PATCH`, `index.html` mapping; 9 §120/§125 405, 415, 400 (invalid UTF-8, invalid JSON,
 no `pageId`, `params` null or array, unknown `contentType`), mixed-case and `charset` accepted, BOM accepted,
-invalid closes leave the page usable; 10 §020 `source`/`main` envelope; 11 §135 other owner → `page_expired`,
+invalid closes leave the page usable; 10 §020 `source`/`main` 200 `application/jsonl`, `X-TYTX-Transport:
+jsonl`, Source as one block; 11 §135 other owner → `page_expired`,
 foreign close leaves the page; 12 §025 `page_expired`, `not_found` (unknown names, `data` `main`,
 `constructor` paths); 13 §015 fragment and typed endpoint values (`3`, `"x"`, a date); 14 §030
 `check_endpoint_auth`; 15 §030 `check_fragment_auth` without the refused element; 16 §025
@@ -314,7 +329,7 @@ Block ID: **GC-101-205**.
 `@gramlot/gramlot-serverless` (gramlot-js-server): one dedicated Worker per tab running `GramlotWorkerServer`
 (a `GramlotServer`); window side `WorkerTransport`; all via `postMessage`. Open `{id, open: true}` →
 `{id, open}` with the `registerPage` bootstrap data, `capabilities: []`, `nameSyntax`; calls `{id, text}` →
-`{id, text}` (request/response envelope text); failed open or `InvalidRequest` → `{id, error: {name,
+`{id, text}` (request envelope / JSONL answer text); failed open or `InvalidRequest` → `{id, error: {name,
 message}}`; close `{pageId}` without `id`. No §120 transport errors. No synchronous call (`dataRemote` with
 `sync` reads asynchronously). Null owner, check always matches; `auth` protects nothing. Conformance: envelope
 items 10 and 12–16 over `postMessage`.
@@ -327,7 +342,9 @@ items 10 and 12–16 over `postMessage`.
 
 Block ID: **GC-101-305**.
 
-`websocket` capability: one text message per request envelope, one per response, any order, paired by `id`;
+`websocket` capability: one text message per request envelope, one whole JSONL answer per response, any
+order, paired by `id`; routing reads only line 1 (`__envelope`) and passes the same text to a descendant
+frame; `source` calls go on HTTP;
 server messages without `id` = push (`push`); close `{pageId}` without `id`; closing the socket closes the page.
 No current adapter offers it; the base runtime has no WebSocket transport.
 
@@ -361,25 +378,12 @@ root 404. No page registered, no envelope or endpoint; public metadata. Server o
 manifest; mounted at `/demo` → scope, id, start URL `/demo/`. Page side:
 [Writing pages](095-writing-pages.md#gc-095-110).
 
-<a id="gc-101-315"></a>
-
-### 315 · Device suitability
-
-Block ID: **GC-101-315**.
-
-`Page.devices` (tuple/array of `desktop`, `tablet`, `phone`; empty = undeclared) → copy in `config.devices`
-(HTTP) or the `registerPage` result (Worker) → frozen `gramlot.devices`. Information only, not permission,
-redirect or layout; adapters do not interpret it.
-
-
 <a id="gc-101-320"></a>
 
-## 320 · Optional initial Data companion
+## 320 · The `data` field of the `main` answer
 
 Block ID: **GC-101-320**.
 
-The successful `source/main` response retains `id`, `contentType` and `value` (the existing Source representation). If the page has a same-name `_data.tytx` companion, the envelope additionally carries `data`, a TYTX-encoded Bag. Missing companions omit that field. Errors carry neither value nor data. Remote Source responses and endpoint values are unchanged.
+Successful `source/main` = Source block; the Python and JavaScript servers send no Data block, load no `_data.tytx`, have no `resolveData` / `resolve_data`. Remote Source = one Source block.
 
-`GramlotServer.resolveData(path)` / `resolve_data(path)` supplies this optional Bag; the neutral server returns null/None, the file server reads the companion, and the Worker reads its embedded serialized copy. The registered page path is used only after normal owner/expiry validation. `RpcHandler.call` keeps returning the value; `callEnvelope` exposes the checked envelope to startup. Startup validates Source and Data before installing the companion into the existing Builder-owned Data root, then installs main normally. A Data installation is not rolled back after a later Source installation error, consistent with existing startup rules.
-
-This adds an initial-Data mechanism without replacing dataSetter, defaults, endpoints or resolvers. The initial main result is not replaced by a {source, data} value.
+The browser accepts one optional Data block after the Source block from a host that sends it. `RpcHandler.callEnvelope` reads the whole answer and gives its blocks to startup; startup reads all blocks first, installs the Data Bag into the existing Builder-owned Data root, then installs main. A Data installation is not rolled back after a later Source installation error. More than two blocks stops the page before installation. Errors carry no block.

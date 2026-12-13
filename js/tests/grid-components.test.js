@@ -28,7 +28,7 @@ function struct() {
     return bag;
 }
 
-function fixture(t, {mode = 'attributes', inline = false, two = false, empty = false, rowHeaders = false, rowResize = false, selfDragRows = false, locale = 'en-US', attrs = {}} = {}) {
+function fixture(t, {mode = 'attributes', inline = false, two = false, empty = false, hierarchical, rowHeaders = false, rowResize = false, selfDragRows = false, locale = 'en-US', attrs = {}} = {}) {
     t.mock.timers.enable({apis:['setTimeout']});
     const flush = () => t.mock.timers.tick(0);
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
@@ -45,7 +45,7 @@ function fixture(t, {mode = 'attributes', inline = false, two = false, empty = f
         const g = pane.grid({id, node_label: id, storepath: '.rows', rowMode: mode, rowHeaders, rowResize, selfDragRows, ...attrs, ...(inline ? {} : {structpath: '.structure'})});
         if (inline) {
             const s = g.struct();
-            s.column({field: 'code', name: 'Code'});
+            s.column({field: 'code', name: 'Code', ...(hierarchical ? {hierarchical} : {})});
             s.colgroup({code: 'numbers', name: 'Numbers'}).column({field: 'amount', name: 'Amount', dtype: 'N', format: '0.00', width: '120px'});
         }
     };
@@ -82,6 +82,20 @@ for (const mode of ['values','attributes']) test(`${mode}: row invalidations coa
     assert.ok(reads.every(node=>node===row));
     assert.equal(timer.mock.callCount(),2,'there is no polling');
     release();
+});
+
+test('Grid separates selected rows, active indication and hover without resizing the editor', () => {
+    const selected = /tbody tr\[aria-selected=true\] \{([^}]+)\}/.exec(gridStyles)[1];
+    assert.match(selected, /--gramlot-grid-selected-background, .*--md-sys-color-surface-container-highest/);
+    assert.match(selected, /--gramlot-grid-color, .*--md-sys-color-on-surface/);
+    assert.doesNotMatch(selected, /outline/);
+    assert.match(gridStyles, /:host\(:focus-within\) tbody tr\[aria-selected=true\] \{[^}]*--md-sys-color-primary/);
+    assert.match(gridStyles, /tbody tr:hover:not\(\[aria-selected=true\]\) \{[^}]*--gramlot-grid-row-hover-background[^}]*--md-sys-state-hover-state-layer-opacity/);
+    assert.match(gridStyles, /@media \(forced-colors: active\)[^}]*background: Highlight; color: HighlightText/);
+    const editor = /\.cell-editor\{([^}]+)\}/.exec(gridStyles)[1];
+    assert.match(editor, /--gramlot-field-radius:0px/);
+    assert.match(editor, /--gramlot-field-block-size:min\(var\(--grid-editor-height\)/);
+    assert.doesNotMatch(editor, /--gramlot-field-font-size:/);
 });
 
 test('full invalidation absorbs pending row changes and pulls the final order once', t => {
@@ -1414,4 +1428,199 @@ for (const check of ['single', 'multiple']) test(`${check}: narrow check cells c
  const textCell=f.host.shadowRoot.querySelector('td[data-field=code]');
  assert.equal(textCell.classList.contains('check-cell'),false);
  assert.equal(textCell.textContent,'A');
+});
+
+for (const mode of ['values', 'attributes']) test(`hierarchical first column projects real and virtual branches in ${mode} mode`, t => {
+    const {host, rows, flush, app} = fixture(t, {mode, empty:true, inline:true, hierarchical:'/', attrs:{selectionMode:'single', selectedId:'^.id'}});
+    const add = (label, code, amount) => rows.setItem(label, mode === 'values' ? new Bag({code,amount}) : null,
+        mode === 'attributes' ? {code,amount} : {});
+    add('r1','Colors/Surface/Primary',12);
+    add('r2','Colors/Surface',5);
+    add('r3','Shape/Radius',8);
+    flush();
+    const root = host.shadowRoot;
+    const toggle = name => [...root.querySelectorAll('button.tree-cell')].find(item => item.textContent === name).click();
+    const captions = () => [...root.querySelectorAll('tbody .tree-cell')].map(item => item.textContent);
+    assert.deepEqual(captions(), ['Colors','Shape']);
+    toggle('Colors'); toggle('Surface');
+    assert.deepEqual(captions(), ['Colors','Surface','Primary','Shape']);
+    assert.equal(root.querySelector('tr[data-row="r1"] td[data-field="amount"]').textContent,'12.00');
+    root.querySelector('tr[data-row="r1"]').click();
+    assert.equal(app.data.getItem('model.id'),'r1');
+    toggle('Colors');
+    assert.equal(app.data.getItem('model.id'),null);
+    toggle('Colors');
+    assert.deepEqual(captions(), ['Colors','Surface','Primary','Shape']);
+    add('r1','Shape/Radius/Small',6);
+    flush();
+    assert.deepEqual(captions(), ['Colors','Surface','Shape']);
+    assert.deepEqual(rows.keys(), ['r1','r2','r3']);
+});
+
+test('hierarchical search reveals filtered rows and preserves browsing expansion', t => {
+    const f = fixture(t, {inline:true, empty:true, hierarchical:'>'});
+    for (const [label,code,amount] of [['one','A>Group>First',1],['two','B>Group>Second',1],['three','B>Group>Third',2]]) {
+        f.rows.setItem(label,null,{code,amount});
+    }
+    f.flush();
+    const root = f.host.shadowRoot;
+    const branch = path => root.querySelector(`.tree-cell[data-path="${path}"]`);
+    const visible = () => [...root.querySelectorAll('tbody .tree-cell')].map(cell => cell.textContent);
+    const filter = value => {
+        f.source._internal.gridCollectionView.applyFilter(value ? {value,columns:['amount'],dtype:'N'} : null);
+        f.flush();
+    };
+    branch('A').click();
+    assert.deepEqual(visible(),['A','Group','B']);
+    filter('=1');
+    assert.deepEqual(visible(),['A','Group','First','B','Group','Second']);
+    branch('B>Group').click();
+    assert.deepEqual(visible(),['A','Group','First','B','Group']);
+    filter('=9');
+    assert.deepEqual(visible(),[]);
+    filter('=2');
+    assert.deepEqual(visible(),['B','Group','Third']);
+    filter(null);
+    assert.deepEqual(visible(),['A','Group','B']);
+    assert.equal(branch('A>Group').getAttribute('aria-expanded'),'false');
+    assert.equal(branch('B').getAttribute('aria-expanded'),'false');
+});
+
+for (const explicit of [false, true]) test(`hierarchical metadata uses ${explicit ? 'the explicit' : 'the sibling'} Data path`, t => {
+    const f = fixture(t, {inline:true, empty:true, hierarchical:'.',
+        attrs:explicit ? {store_meta_path:'.presentation'} : {}});
+    const path = explicit ? 'model.presentation' : 'model.rows_meta';
+    const tree = () => [...f.host.shadowRoot.querySelectorAll('.tree-cell')];
+    f.rows.setItem('first', null, {code:'aa.nn', amount:1});
+    f.rows.setItem('second', null, {code:'bb', amount:2});
+    f.flush();
+    tree()[0].click();
+    assert.deepEqual(tree().map(item => item.textContent), ['aa', 'nn', 'bb']);
+
+    if (explicit) f.app.data.setItem('model.rows_meta', new Bag({bb:{caption:'Ignored'}}));
+    const meta = new Bag({aa:{caption:'Zed', icon:'folder', background:'var(--section)'}, 'aa.nn':{caption:'Normal size', color:'red', fontWeight:700}});
+    f.app.data.setItem(path, meta);
+    f.flush();
+    assert.deepEqual(tree().map(item => item.textContent), ['Zed', 'Normal size', 'bb']);
+    assert.equal(tree()[0].dataset.path, 'aa');
+    assert.equal(tree()[0].closest('tr').style.getPropertyValue('--grid-hierarchy-background'),'var(--section)');
+    assert.ok(tree()[0].querySelector('[iconslot]'));
+    assert.equal(tree()[1].style.color, 'red');
+    assert.equal(tree()[1].style.fontWeight, '700');
+    meta.getNode(['aa.nn']).staticValue.setItem('caption', 'Renamed');
+    f.flush();
+    assert.equal(tree()[1].textContent, 'Renamed');
+    f.app.data.popNode(path);
+    f.flush();
+    assert.deepEqual(tree().map(item => item.textContent), ['aa', 'nn', 'bb']);
+    assert.equal(tree()[0].getAttribute('aria-expanded'), 'true');
+    assert.equal(tree()[0].querySelector('[iconslot]'), null);
+    assert.equal(tree()[0].closest('tr').style.getPropertyValue('--grid-hierarchy-background'),'');
+    assert.equal(tree()[1].style.color, '');
+});
+
+for (const mode of ['values','attributes']) test(`hierarchical ${mode} uses numeric path_order when supplied by the store`, t => {
+    const f = fixture(t, {inline:true, empty:true, mode, hierarchical:'>'});
+    const rows = new Bag();
+    const add = (bag, label, fields) => mode === 'values'
+        ? bag.setItem(label, new Bag(fields)) : bag.setItem(label, null, fields);
+    add(rows, 'oct', {code:'mesi>ottobre', path_order:'01>10'});
+    add(rows, 'feb', {code:'mesi>febbraio', path_order:'01>2'});
+    add(rows, 'jan', {code:'mesi>gennaio', path_order:'01>1'});
+    add(rows, 'other', {code:'altro', path_order:'02'});
+    f.app.data.setItem('model.rows_meta', new Bag({'mesi>gennaio':{caption:'January'}}));
+    f.app.data.setItem('model.rows', rows);
+    f.flush();
+    const tree = () => [...f.host.shadowRoot.querySelectorAll('.tree-cell')];
+    const labels = () => tree().map(item => item.textContent);
+    assert.deepEqual(labels(), ['mesi','altro']);
+    tree()[0].click();
+    assert.deepEqual(labels(), ['mesi','January','febbraio','ottobre','altro']);
+    assert.equal(f.source._internal.gridCollectionView.sortedBy, 'path_order:a');
+    add(rows, 'oct', {code:'mesi>ottobre', path_order:'01>0'});
+    f.flush();
+    assert.deepEqual(labels(), ['mesi','ottobre','January','febbraio','altro']);
+
+    const plain = new Bag();
+    add(plain, 'jan', {code:'mesi>gennaio'});
+    add(plain, 'feb', {code:'mesi>febbraio'});
+    f.app.data.setItem('model.rows', plain);
+    f.flush();
+    assert.equal(f.source._internal.gridCollectionView.sortedBy, 'code:a');
+    assert.deepEqual(labels(), ['mesi','febbraio','January']);
+    add(plain, 'jan', {code:'mesi>gennaio', path_order:'01>1'});
+    f.flush();
+    assert.equal(f.source._internal.gridCollectionView.sortedBy, 'code:a');
+    add(plain, 'feb', {code:'mesi>febbraio', path_order:'01>2'});
+    f.flush();
+    assert.deepEqual(labels(), ['mesi','January','febbraio']);
+    assert.equal(f.host.shadowRoot.querySelectorAll('[data-field=path_order]').length, 0);
+});
+
+test('order prefixes sort siblings while metadata and expansion follow the clean path', t => {
+    const f = fixture(t, {inline:true, empty:true, hierarchical:'>'});
+    f.app.data.setItem('model.rows_meta', new Bag({'months>gennaio':{icon:'folder'}}));
+    const setMonth = rank => f.rows.setItem('jan', null, {code:`months>[[${rank}]]gennaio>[[01]]alfa`});
+    f.rows.setItem('feb', null, {code:'months>[[02]]febbraio'});
+    setMonth('01');
+    f.flush();
+    const cell = path => f.host.shadowRoot.querySelector(`button.tree-cell[data-path="${path}"]`);
+    const labels = () => [...f.host.shadowRoot.querySelectorAll('.tree-cell')].map(el => el.textContent);
+    cell('months').click();
+    cell('months>gennaio').click();
+    assert.deepEqual(labels(), ['months','gennaio','alfa','febbraio']);
+    assert.ok(cell('months>gennaio').querySelector('[iconslot]'));
+    setMonth('03');
+    f.flush();
+    assert.deepEqual(labels(), ['months','febbraio','gennaio','alfa']);
+    assert.equal(cell('months>gennaio').getAttribute('aria-expanded'), 'true');
+    assert.ok(cell('months>gennaio').querySelector('[iconslot]'));
+    assert.equal(f.rows.getNode('jan').getAttr('code'), 'months>[[03]]gennaio>[[01]]alfa');
+});
+
+test('hierarchical requires a separator on the first declared column', () => {
+    for (const [field, separator] of [['amount','/'], ['code',''], ['code',true]]) {
+        const data = struct();
+        data.getNode('view_0.rows_0.' + field).setAttr({hierarchical:separator});
+        assert.throws(() => new GridStructure(data), /hierarchical/);
+    }
+});
+
+test('hierarchical grids keep a fixed path order for loaded and replaced stores without mutating shared records', t => {
+    const f = fixture(t, {empty:true, attrs:{selfDragRows:true, sortedBy:'amount:a'}});
+    const rows = new Bag();
+    rows.setItem('z',null,{code:'Z/B',amount:1});
+    rows.setItem('a2',null,{code:'A/Y',amount:2});
+    rows.setItem('a1',null,{code:'A/C',amount:3});
+    f.app.data.setItem('model.rows',rows);
+    f.flush();
+    const cell = f.app.data.getNode('model.structure.view_0.rows_0.code');
+    cell.setAttr({hierarchical:'/'});
+    f.flush();
+    const root = f.host.shadowRoot, view = f.source._internal.gridCollectionView;
+    const captions = () => [...root.querySelectorAll('tbody .tree-cell')].map(el => el.textContent);
+    assert.deepEqual(captions(), ['A','Z']);
+    root.querySelector('button.tree-cell').click();
+    assert.deepEqual(captions(), ['A','C','Y','Z']);
+    assert.equal(view.sortedBy,'code:a');
+    for (const header of root.querySelectorAll('th[data-field]')) {
+        header.click();
+        header.dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'Enter',shiftKey:true,bubbles:true}));
+        assert.doesNotMatch(header.title,/ascending|descending/i);
+    }
+    f.source.setAttr({sortedBy:'amount:d'});
+    f.flush();
+    assert.equal(view.sortedBy,'code:a');
+    assert.equal(root.querySelector('.sort-indicator, [aria-sort], tbody tr[draggable=true]'),null);
+    assert.deepEqual(captions(), ['A','C','Y','Z']);
+    const replacement = new Bag();
+    replacement.setItem('r1',null,{code:'D/P',amount:1});
+    replacement.setItem('r2',null,{code:'B/P',amount:2});
+    f.app.data.setItem('model.rows',replacement);
+    f.flush();
+    assert.deepEqual(captions(), ['B','D']);
+    assert.deepEqual(replacement.keys(), ['r1','r2']);
+    cell.setAttr({hierarchical:null});
+    f.flush();
+    assert.equal(view.sortedBy,'amount:d');
 });

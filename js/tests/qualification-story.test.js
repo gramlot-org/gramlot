@@ -1,3 +1,4 @@
+import {collectionStyles} from './helpers/collection-styles.js';
 import './fixtures/standard-collection-imports.mjs';
 import {standardCollections} from '../dist/standard-collections.js';
 // Phase S16: the end-to-end story of source plan §8.1 (GC-210 §065) on `fixtures/qualification/09_end_to_end`,
@@ -62,6 +63,7 @@ async def run():
         print(json.dumps(reply), flush=True)
 asyncio.run(run())
 `;
+import {decodeAnswer} from './helpers/rpc-answer.js';
 
 function pythonHost() {
     const child = spawn(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c', PYTHON_HOST, PAGES],
@@ -173,10 +175,12 @@ async function runStory(t, server) {
     try {
         app = await new PageBootstrap({...args, document}).run();
         assert.equal(app.state, 'started');
+        // The page hold of PageBootstrap keeps its own timers until the page shows (issue #126): wait for its end.
+        while (document.documentElement.hasAttribute('data-gramlot-loading')) await new Promise(done => setTimeout(done, 25));
         assert.equal(window.gramlot, app);
-        // Page.css then the same-name stylesheet, both with the mount prefix; the page module 09_end_to_end.js gives the Logic.
-        assert.deepEqual(args.resources, {collections:standardCollections.map(({name,module,buildId})=>({name,url:PAGES+module,buildId})),css: [`${PAGES}/themes/gramlot-base/theme.css`, `${PAGES}/09_end_to_end.css`],
-            js: [{url: `${PAGES}/09_end_to_end.js`, group: null}]});
+        // Page.css then the same-name stylesheet, both with the mount prefix; 09_end_to_end_aux.js gives the Logic.
+        assert.deepEqual(args.resources, {collections:standardCollections.map(({name,module,buildId})=>({name,url:PAGES+module,buildId})),css: [...collectionStyles(PAGES), `${PAGES}/themes/gramlot-base/theme.css`, `${PAGES}/09_end_to_end.css`],
+            js: [{url: `${PAGES}/09_end_to_end_aux.js`, group: null}]});
         assert.deepEqual([...document.head.querySelectorAll('link[rel="stylesheet"]')].map(link => link.getAttribute('href')),
             args.resources.css);
         assert.equal(typeof app.logic.press, 'function');
@@ -270,7 +274,7 @@ async function runStory(t, server) {
         window.dispatchEvent(new window.Event('pagehide'));
         await Promise.all(beacons);
         assert.equal(app.state, 'disposed');
-        const after = fromTytx(await server.call(toTytx(
+        const after = decodeAnswer(await server.call(toTytx(
             {id: 'after', pageId: opened.pageId, contentType: 'source', name: 'main', params: {}})));
         assert.equal(after.error.code, 'page_expired');
         const closed = root.innerHTML;

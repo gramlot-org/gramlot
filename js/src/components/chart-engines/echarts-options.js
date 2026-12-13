@@ -17,11 +17,15 @@ export function cartesianOptions({view,category,fields,settings,seriesOptions,do
             tooltip:{trigger:radial || scatter ? 'item' : 'axis'},
             grid:{left:80,right:75,top:65,bottom:65}};
         if (radial) {
+            const labels=source.map(row=>chartLabel(row[0],kind));
+            const order=domains?domains.labels:[...new Set(labels)];
+            const colors=new Map(order.map((label,i)=>[label,chartPalette[i%chartPalette.length]]));
             option.legend = {show:true,type:'scroll',orient:'horizontal',left:12,right:12,bottom:10,height:24};
             option.series = fields.map(field => ({id:field,name:chartCaption(seriesOptions,field),type:'pie',top:12,bottom:64,left:12,right:12,
                 label:{alignTo:'edge',edgeDistance:10,overflow:'truncate'},labelLayout:{hideOverlap:true},
                 radius:donut ? ['35%','65%'] : '65%',
-                data:source.map(row => ({name:kind === 'time' ? new Date(row[0]).toISOString().slice(0,10) : String(row[0]),value:row[1],...(domains?{itemStyle:{color:chartPalette[domains.labels.indexOf(chartLabel(row[0],kind))%chartPalette.length]}}:{})}))}));
+                labelLine:{lineStyle:{width:1.5,opacity:1}},
+                data:source.map((row,i)=>({name:labels[i],value:row[1],itemStyle:{color:colors.get(labels[i])}}))}));
         } else {
             const renderedSource = horizontal && kind === 'time' ? source.map(row => [new Date(row[0]).toISOString().slice(0,10),...row.slice(1)]) : source;
             option.dataset = {source:renderedSource,sourceHeader:false};
