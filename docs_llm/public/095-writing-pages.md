@@ -1252,13 +1252,17 @@ described in [pointer templates](097-data-binding.md#gc-095-130).
 
 The Python and JavaScript static renderers apply the same attribute and style
 rules, so `style_*`, `color` and the other shortcuts compose a `style` attribute in
-both. Static rendering consumes `format` but does not apply it: the Intl formatter
-runs only in the live renderer of the browser, and Python has no formatter. The
-node text of a number differs: Python writes `str(value)`, so `1.0` stays `1.0`,
-while JavaScript writes `String(value)`, which gives `1`. The live page always
-writes the text in JavaScript; there `format` gives the same exact text from either
-authoring language. `mask` only wraps the text: a static page that needs an exact
-number text passes it as a string.
+both. Static rendering applies `format` with the same formatter as the browser:
+`formatValue` in JavaScript and its translation `format_value` in Python, which
+reads the CLDR data through Babel. A static renderer has no page context, so the
+node gives `locale`, and `timeZone` for DHZ values. A boolean or colour format
+that shows elements, markup or a colour swatch raises an error in a static
+renderer: only the browser writes them. Babel and the browser can read different
+CLDR versions; `tests/fixtures/format-parity-cases.json` lists the known
+differences, such as Latin digits in Python where the locale writes native
+digits. Without `format`, the node text of a number differs: Python writes
+`str(value)`, so `1.0` stays `1.0`, while JavaScript writes `String(value)`,
+which gives `1`. `mask` only wraps that text.
 
 
 <a id="gc-095-155"></a>

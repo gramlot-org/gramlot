@@ -208,7 +208,7 @@ export function textValue(value) {
 
 /**
  * `[item, attrs]` with the display directives consumed (HTML only).
- * The live page supplies its formatter; string renderers retain unformatted values.
+ * The renderer supplies its formatter: the live page its Gramlot.format, a string renderer formatValue.
  * Plain masks use the same {} composition as the formatter, skipping empty text.
  */
 export function displayItem(item, attrs, format = null) {

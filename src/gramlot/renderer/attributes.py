@@ -6,6 +6,8 @@ Same table and same functions as ``js/src/renderer/attributes.js`` (source plan 
 import re
 from urllib.parse import quote, unquote_plus, urlencode
 
+from ..format import apply_mask
+
 XHTML_NS = "http://www.w3.org/1999/xhtml"
 SVG_NS = "http://www.w3.org/2000/svg"
 
@@ -219,24 +221,31 @@ def text_value(value):
     return str(value)
 
 
-def display_item(item, attrs):
-    """Consume display directives; static output supports {} masks, not Intl formatting."""
+def display_item(item, attrs, format=None):
+    """``(item, attrs)`` with the display directives consumed (HTML only).
+
+    The renderer supplies its formatter. Plain masks use the same {} composition as the formatter,
+    skipping empty text.
+    """
     rest = dict(attrs)
-    mask = rest.get("mask")
+    mask, pattern, locale, time_zone, dtype, places = (
+        rest.get(name) for name in ("mask", "format", "locale", "timeZone", "dtype", "places"))
     for name in DISPLAY_ATTRIBUTES:
         rest.pop(name, None)
 
     def display(value):
+        if format and pattern is not None:
+            if places is not None:
+                raise ValueError("places is not implemented; specify precision in format")
+            return format(value, {"pattern": pattern, "mask": mask, **({} if locale is None else {"locale": locale}),
+                                  **({} if time_zone is None else {"timeZone": time_zone}),
+                                  **({} if dtype is None else {"dtype": dtype})})
         if isinstance(value, bool):
             value = text_value(value)
         if mask is None:
             return value
         text = "" if value is None else text_value(value)
-        if not text:
-            return text
-        if not isinstance(mask, str) or re.search(r"[{}]", mask.replace("{}", "")):
-            raise ValueError("This formatter mask supports only {} placeholders")
-        return mask.replace("{}", text)
+        return text if text == "" else apply_mask(text, mask)
 
     if isinstance(item, list):
         if "_text" in rest:
