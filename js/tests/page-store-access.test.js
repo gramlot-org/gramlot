@@ -196,6 +196,115 @@ test('an access whose callback fails ends after its writes to a held shared path
     await settled();
 });
 
+/** A page with `count` writable bindings `v0`, `v1`, ... to held targets, for the rules of queued access writes. */
+function heldBindings(t, count) {
+    const page = areaStore(t);
+    const targets = Array.from({length:count}, (_, index) => {
+        const target = areaStore(t);
+        page.bindPath('v' + index, target, 'shape', {authorize:() => true, writable:true});
+        return {target, ...holdStore(target)};
+    });
+    return {page, targets};
+}
+
+const tick = () => new Promise(resolve => setImmediate(resolve));
+
+for (const failed of [0, 1, 2]) {
+    test(`an access ends after all its queued writes when write ${failed} of 3 fails`, async t => {
+        const settled = noUnhandledRejections(t);
+        const {page, targets} = heldBindings(t, 3);
+        let ended = false;
+        const accessed = page.access({}, undefined, bag => {
+            targets.forEach((_, index) => bag.setItem(`v${index}.base`, 10 + index));
+        }).finally(() => { ended = true; });
+        accessed.catch(() => {});
+        // The failed write settles first; the access waits for the others.
+        targets[failed].target.close();
+        targets[failed].release();
+        await targets[failed].held;
+        await tick();
+        assert.equal(ended, false);
+        const others = targets.filter((_, index) => index !== failed);
+        for (const other of others) {
+            assert.equal(ended, false);
+            assert.equal(other.target.data.getItem('shape.base'), 1);
+            other.release();
+            await other.held;
+            await tick();
+        }
+        await assert.rejects(accessed, /closed/);
+        targets.forEach(({target}, index) => {
+            if (index !== failed) assert.equal(target.data.getItem('shape.base'), 10 + index);
+        });
+        await settled();
+    });
+}
+
+test('an access with failed first and last writes ends only after the middle write', async t => {
+    const settled = noUnhandledRejections(t);
+    const {page, targets} = heldBindings(t, 3);
+    let ended = false;
+    const accessed = page.access({}, undefined, bag => {
+        targets.forEach((_, index) => bag.setItem(`v${index}.base`, 10 + index));
+    }).finally(() => { ended = true; });
+    accessed.catch(() => {});
+    for (const index of [2, 0]) {
+        targets[index].target.close();
+        targets[index].release();
+        await targets[index].held;
+    }
+    await tick();
+    assert.equal(ended, false);
+    targets[1].release();
+    await targets[1].held;
+    await assert.rejects(accessed, /closed/);
+    assert.equal(targets[1].target.data.getItem('shape.base'), 11);
+    await settled();
+});
+
+test('an access gives the callback error before a write error and ends after all its writes', async t => {
+    const settled = noUnhandledRejections(t);
+    const {page, targets} = heldBindings(t, 3);
+    let ended = false;
+    const accessed = page.access({}, undefined, bag => {
+        targets.forEach((_, index) => bag.setItem(`v${index}.base`, 10 + index));
+        throw new Error('callback failed');
+    }).finally(() => { ended = true; });
+    accessed.catch(() => {});
+    targets[0].target.close();
+    for (const {release, held} of targets) {
+        assert.equal(ended, false);
+        release();
+        await held;
+        await tick();
+    }
+    await assert.rejects(accessed, /callback failed/);
+    assert.deepEqual([1, 2].map(index => targets[index].target.data.getItem('shape.base')), [11, 12]);
+    await settled();
+});
+
+test('a failed shared write does not end the access before another queued write settles', async t => {
+    const settled = noUnhandledRejections(t);
+    const {page, targets:[left, right]} = heldBindings(t, 2);
+    let ended = false;
+    const accessed = page.access({}, undefined, bag => {
+        bag.setItem('v0.base', 55);
+        bag.setItem('v1.base', 77);
+    }).finally(() => { ended = true; });
+    const rejected = assert.rejects(accessed, /closed/);
+    left.target.close();
+    left.release();
+    await left.held;
+    await tick();
+    const endedBeforeRelease = ended;
+    assert.equal(right.target.data.getItem('shape.base'), 1);
+    right.release();
+    await Promise.all([right.held, rejected]);
+    assert.equal(right.target.data.getItem('shape.base'), 77);
+    assert.equal(endedBeforeRelease, false, 'access ended before the right write');
+    await settled();
+});
+
 test('binding a held target gives the identifier after release, or the error and no binding', async t => {
     const settled = noUnhandledRejections(t);
     const target = areaStore(t), page = areaStore(t);

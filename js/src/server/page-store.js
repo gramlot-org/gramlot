@@ -33,6 +33,17 @@ function* deltas(event, pathlist) {
     }
 }
 
+/** Wait until every Promise of `pending` has settled. A Promise added to `pending` while this function waits is
+ * waited for too. Returns `{error}` with the reason of the first rejected Promise in list order, or undefined. */
+async function settled(pending) {
+    let failure;
+    for (let index = 0; index < pending.length; index++) {
+        try { await pending[index]; }
+        catch (error) { failure ??= {error}; }
+    }
+    return failure;
+}
+
 /** One live Data Bag and synchronous Source recipe per server page. */
 export class PageStore {
     #subscribers;
@@ -105,7 +116,8 @@ export class PageStore {
         const id = 'access_' + getUuid();
         // An attached Bag emits its atomic replace event on the parent.
         const holder = new Bag();
-        // A write to a held shared path returns a Promise: the access ends after every such write.
+        // A write to a held shared path returns a Promise. The access ends only when every such write has
+        // settled, whatever the number of writes and the order of their failures.
         const pending = [];
         let bag, replacing = false;
         try {
@@ -132,20 +144,19 @@ export class PageStore {
                 for (const {path, value, attr} of deltas(event, event.pathlist.slice(1))) {
                     const written = this.#change(id, {path, value, attr, evt:event.evt, index:event.ind});
                     if (written) {
-                        // Promise.all below gives the error to the caller; this keeps it handled meanwhile.
+                        // settled() below gives the error to the caller; this keeps it handled meanwhile.
                         written.catch(() => {});
                         pending.push(written);
                     }
                 }
             }});
-            let result;
+            let result, failure;
             try { result = await callback(bag); }
-            catch (error) {
-                // A failed callback ends after its queued writes too: none applies after the access.
-                await Promise.allSettled(pending);
-                throw error;
-            }
-            await Promise.all(pending);
+            catch (error) { failure = {error}; }
+            // The caller receives the first error: the callback error, else the first write error in queue order.
+            const writeFailure = await settled(pending);
+            failure ??= writeFailure;
+            if (failure) throw failure.error;
             return result;
         } finally {
             holder.unsubscribe(id, {any:true});
