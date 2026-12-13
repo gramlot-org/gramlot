@@ -1,5 +1,5 @@
-"""The ``.grmltx`` file, the serverless package (GC-230 §020). The fixture ``js/tests/fixtures/jsonl/page.grmltx``
-is shared with ``js/tests/grmltx.test.js``."""
+"""The ``.grmltx`` file, the serverless package (GC-230 §020). The fixtures ``js/tests/fixtures/jsonl/page.grmltx``
+and ``icons.grmltx`` are shared with ``js/tests/grmltx.test.js``."""
 import datetime
 import unittest
 from pathlib import Path
@@ -40,9 +40,25 @@ def resources():
     ]
 
 
+# The ``icons`` and ``metaformats`` of ``icons.grmltx``, as the main answer envelope carries them.
+META = {"icons": {"logo": "images/dot.png"}, "metaformats": {"yesno": "Yes;No"}}
+
+
 class WriteGrmltxTests(unittest.TestCase):
     def test_the_grmltx_fixture(self):
         self.assertEqual(write_grmltx(page_source(), start_data(), resources()), fixture("page.grmltx"))
+
+    def test_the_grmltx_fixture_with_icons_and_metaformats(self):
+        self.assertEqual(write_grmltx(page_source(), None, resources()[2:], **META), fixture("icons.grmltx"))
+
+    def test_read_icons_and_metaformats(self):
+        document = read_grmltx(fixture("icons.grmltx"))
+        self.assertEqual(document["icons"], META["icons"])
+        self.assertEqual(document["metaformats"], META["metaformats"])
+        self.assertEqual(document["resources"], resources()[2:])
+        plain = read_grmltx(fixture("page.grmltx"))
+        self.assertIsNone(plain["icons"])
+        self.assertIsNone(plain["metaformats"])
 
     def test_invalid_resource(self):
         one = {"path": "a.js", "realm": "window", "encoding": "text", "content": ""}

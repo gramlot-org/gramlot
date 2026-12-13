@@ -210,7 +210,8 @@ A `.grmlt` file has the line
 opens this file; the Data block holds the page Data and never `__editor`.
 
 A `.grmltx` file is the serverless package of a page. Its line 1 is
-`{"__format":"grmltx","__version":1,"__blocks":N,"__resources":K}`. The blocks of
+`{"__format":"grmltx","__version":1,"__blocks":N,"__resources":K}`, with the
+`icons` and `metaformats` of the main answer envelope when present. The blocks of
 `.grmlt` follow, then K resources of two lines each: the line
 `{"__resource":path,"__realm":realm,"__encoding":encoding}`, then the content as one
 JSON string, not TYTX-typed. `__realm` is `worker`, `window` or `asset`;

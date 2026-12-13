@@ -1,5 +1,5 @@
-// The `.grmltx` file, the serverless package (GC-230 §020). The fixture `tests/fixtures/jsonl/page.grmltx` is
-// shared with `tests/test_grmltx.py`.
+// The `.grmltx` file, the serverless package (GC-230 §020). The fixtures `tests/fixtures/jsonl/page.grmltx` and
+// `icons.grmltx` are shared with `tests/test_grmltx.py`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -36,6 +36,23 @@ function resources() {
 
 test('the grmltx fixture', () => {
     assert.equal(writeGrmltx(pageSource(), startData(), resources()), fixture('page.grmltx'));
+});
+
+/** The `icons` and `metaformats` of `icons.grmltx`, as the main answer envelope carries them. */
+const meta = {icons: {logo: 'images/dot.png'}, metaformats: {yesno: 'Yes;No'}};
+
+test('the grmltx fixture with icons and metaformats', () => {
+    assert.equal(writeGrmltx(pageSource(), null, resources().slice(2), meta), fixture('icons.grmltx'));
+});
+
+test('readGrmltx gives the icons and the metaformats of the header', () => {
+    const document = readGrmltx(fixture('icons.grmltx'));
+    assert.deepEqual(document.icons, meta.icons);
+    assert.deepEqual(document.metaformats, meta.metaformats);
+    assert.deepEqual(document.resources, resources().slice(2));
+    const plain = readGrmltx(fixture('page.grmltx'));
+    assert.equal(plain.icons, null);
+    assert.equal(plain.metaformats, null);
 });
 
 test('readGrmltx gives the Source, the Data and the resources', () => {

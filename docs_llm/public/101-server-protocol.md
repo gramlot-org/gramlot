@@ -102,7 +102,7 @@ error = `__blocks:0`. Whole answer built before line 1. Readers and writer: `gra
 `documents.js` (`write_answer`/`writeAnswer`, `read_answer`/`readAnswer`, `write_grmlt`/`writeGrmlt`, `read_grmlt`/`readGrmlt`, `write_grmltx`/`writeGrmltx`, `read_grmltx`/`readGrmltx`); a `.grmlt`
 file = `{"__format":"grmlt","__version":1,"__blocks":N}` + Source block (one `pageRoot` row) + optional Data
 block; a `.grmltx` file (serverless package) = `{"__format":"grmltx","__version":1,"__blocks":N,"__resources":K}`
-+ the `.grmlt` blocks + K resources, each `{"__resource":path,"__realm":"worker|window|asset","__encoding":"text|base64"}`
+(+ `icons`, `metaformats` of the main answer envelope when present) + the `.grmlt` blocks + K resources, each `{"__resource":path,"__realm":"worker|window|asset","__encoding":"text|base64"}`
 + the content as one plain JSON string (not TYTX-typed). `id`: browser string echoed back
 (pairs messages without ordering); one request in flight per Source node. `params`: object, TYTX JSON, `{}`
 when empty; `null`, array or scalar = transport error (§120); a string with a TYTX suffix (`"x::D"`) is
