@@ -489,6 +489,7 @@
         "--gramlot-tab-gap": {"type": "length"},
         "--gramlot-tab-height": {"type": "length"},
         "--gramlot-tab-hover-background": {"type": "color"},
+        "--gramlot-tab-inset": {"type": "length"},
         "--gramlot-tab-padding": {"type": "padding"},
         "--gramlot-tab-radius": {"type": "border-radius"},
         "--gramlot-tab-selected-background": {"type": "color"},

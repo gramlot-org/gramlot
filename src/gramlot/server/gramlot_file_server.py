@@ -5,11 +5,11 @@ files are trusted application code, never uploaded content. With ``reload``
 each opening executes the module again; without it the module runs once per
 real path.
 """
+import hashlib
 import importlib.util
 import sys
 from pathlib import Path
 from urllib.parse import quote
-from uuid import uuid4
 
 
 from .assets import gramlot_dev
@@ -21,6 +21,15 @@ from .resources import SEGMENT, InvalidResourceName, parse_requires
 COMPANION_SUFFIXES = (".css", ".js")
 # The URL folder of the files of the requires whose class is outside the pages folder.
 REQUIRES_URL = "/gramlot/requires"
+
+
+def page_module_name(path):
+    """The module name of the page file ``path``, as the JS ``pageModuleName``: ``gramlot_page_`` and the
+    first 16 hex characters of the SHA-256 of the real absolute path without its extension (UTF-8,
+    ``/`` separators). The Python and JavaScript files of one page give the same name, so the
+    ``resolver_module`` of their resolvers is the same; two pages folders give two names."""
+    stem = Path(path).resolve().with_suffix("").as_posix()
+    return "gramlot_page_" + hashlib.sha256(stem.encode("utf-8")).hexdigest()[:16]
 
 
 class GramlotFileServer(GramlotServer):
@@ -82,7 +91,7 @@ class GramlotFileServer(GramlotServer):
         previous = self._modules.get(real)
         module = previous
         if self.reload or module is None:
-            name = previous.__name__ if previous is not None else f"gramlot_page_{uuid4().hex}"
+            name = previous.__name__ if previous is not None else page_module_name(real)
             spec = importlib.util.spec_from_file_location(name, filename)
             module = importlib.util.module_from_spec(spec)
             # Compiled from the source, never from __pycache__: a .pyc is trusted on the source's size and

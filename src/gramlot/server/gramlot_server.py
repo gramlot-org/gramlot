@@ -430,6 +430,16 @@ class GramlotServer:
         self._pages[page_id] = (self._expiry(), *record[1:])
         return self._page_stores[page_id]
 
+    def open_chat_attachment(self, page_id, ref, *, owner):
+        """The committed chat attachment ``ref`` of the page ``page_id``, only for the page owner.
+
+        Return ``(stream, media_type)``, or None when the page has no ChatPageStore. The
+        attachments of the store decide which files they open.
+        """
+        from ..page.chat import ChatPageStore
+        store = self.page_store(page_id, owner=owner)
+        return store.attachments.open_image(ref) if isinstance(store, ChatPageStore) else None
+
     def connect_page_channel(self, page_id, send, *, owner, identity=None):
         """Register an adapter's outbound channel until the page closes.
 

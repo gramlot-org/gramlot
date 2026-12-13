@@ -523,7 +523,8 @@ export class GramlotBuilder extends HtmlBuilder {
         return this.auth === null ? this.source : this.source.authorizedCopy(this.auth);
     }
 
-    /** The Source as it is sent (`wireSource`) encoded as TYTX text, as the Python `to_tytx`. */
+    /** The Source of `wireSource` encoded as TYTX text, as the Python `to_tytx`. It embeds a Source for
+     * `startSource`. The servers do not send this text: an RPC answer carries `wireSource` as a `.tytxl` block. */
     toTytx() {
         return toTytx(this.wireSource());
     }

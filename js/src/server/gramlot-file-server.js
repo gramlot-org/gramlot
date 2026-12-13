@@ -4,6 +4,8 @@
  *
  * @module
  */
+import {createHash} from 'node:crypto';
+import {realpathSync} from 'node:fs';
 import {readdir, realpath, stat} from 'node:fs/promises';
 import {basename, dirname, extname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -22,6 +24,17 @@ const encodeSegment = segment => encodeURIComponent(segment)
 const COMPANION_SUFFIXES = ['.css', '.js'];
 /** The URL prefix of a required file outside the pages folder. */
 export const REQUIRES_URL = '/gramlot/requires';
+
+/** The module name of the page file `path`, as the Python `page_module_name`: `gramlot_page_` and the
+ * first 16 hex characters of the SHA-256 of the real absolute path without its extension (UTF-8, `/`
+ * separators). The Python and JavaScript files of one page give the same name, so the `resolver_module`
+ * of their resolvers is the same; two pages folders give two names. A page module registers its
+ * resolvers under this name: `registerResolver(cls, {module: pageModuleName(fileURLToPath(import.meta.url)), …})`. */
+export function pageModuleName(path) {
+    const real = realpathSync(resolve(path));
+    const stem = real.slice(0, real.length - extname(real).length).split(sep).join('/');
+    return 'gramlot_page_' + createHash('sha256').update(stem, 'utf8').digest('hex').slice(0, 16);
+}
 
 /** Minimal reference GramlotServer on one pages folder, with APIs shared by Node.js and Bun.
  * The Python counterpart is src/gramlot/server/gramlot_file_server.py. Page path foo: the

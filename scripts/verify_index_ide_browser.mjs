@@ -26,7 +26,8 @@ ide.main(b.root.div(node_label='ideHost', height='400px'))
 print(json.dumps({'wire': b.to_tytx()}))
 `], {cwd: root, encoding: 'utf8'}));
 const application = `
-import {Gramlot, Bag, IndexLogic, fromTytx, toTytx} from './js/src/index.js';
+import {Gramlot, Bag, IndexLogic, fromTytx} from './js/src/index.js';
+import {writeAnswer} from './js/src/documents.js';
 import {IdeLogic} from './js/src/ide-runtime.js';
 import inputs from './js/src/components/inputs.js';
 import layout from './js/src/components/layout.js';
@@ -46,7 +47,7 @@ function fixtureResponse(method, args) {
 const transport = {
     async call(wire) {
         const {id, contentType, name, params} = fromTytx(wire);
-        return toTytx({id, contentType, value:fixtureResponse(name, params)});
+        return writeAnswer({id, contentType, value:fixtureResponse(name, params)}, []);
     },
     async close() {},
     dispose() {},

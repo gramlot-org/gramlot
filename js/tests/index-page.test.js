@@ -295,3 +295,42 @@ test('IndexPage runs its core logic with a page Logic that delegates nothing', a
     assert.equal(state.getItem('navigationOpen'), false);
     assert.equal(state.getItem('navigationDrawer'), 'close');
 });
+
+test('IndexPage without a navigation drawer opens navigation only from the rail and sets a flush tab inset', async t => {
+    const {default: layout} = await import('../src/components/layout.js');
+    const {default: tree} = await import('../src/components/tree.js');
+    const {default: buttons} = await import('../src/components/buttons.js');
+    const document = new JSDOM('<main id="gramlot-root"></main>', {url: 'https://index.test/'}).window.document;
+    layoutWindow(document.defaultView);
+    document.defaultView.ResizeObserver = class {observe() {} unobserve() {} disconnect() {}};
+    document.defaultView.HTMLElement.prototype.scrollIntoView = function () {};
+    class Listing extends IndexPage {static navigation = new Bag(); static navigationDrawer = false; behavior() {}}
+    const collections = [layout, tree, inputs, buttons];
+    const builder = new GramlotBuilder(null, {collections});
+    new Listing().main(builder.root);
+    const left = builder.source.getNodeByAttr('nodeId', 'indexNavigation');
+    assert.equal(left.getAttr('drawer'), null);
+    assert.equal(left.getAttr('hidden'), '^.navigationHidden');
+    assert.equal(left.getAttr('splitter'), true);
+    const app = new Gramlot({document, transport:false, collections});
+    app.src.startSource(builder.source);
+    t.after(() => {app.dispose(); document.defaultView.close();});
+    const state = app.data.getItem('index');
+    assert.equal(document.getElementById('index-frame').style.getPropertyValue('--gramlot-tab-inset'), '0px');
+    assert.equal(state.getItem('navigationHidden'), false);
+    document.getElementById('index-navigation-button').click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal(state.getItem('navigationOpen'), false);
+    assert.equal(state.getItem('navigationHidden'), true);
+    assert.equal(state.getItem('navigationDrawer'), null);
+});
+
+test('IndexPage without a navigation drawer needs the navigation sidebar tool', () => {
+    class Listing extends IndexPage {
+        static navigation = new Bag(); static navigationDrawer = false; static sidebarTools = ['settings'];
+    }
+    const builder = new GramlotBuilder(null, {collections:[inputs]});
+    assert.throws(() => new Listing().main(builder.root), /navigationDrawer=false needs the navigation sidebar tool/);
+    Listing.navigationDrawer = 'no';
+    assert.throws(() => new Listing().main(new GramlotBuilder(null, {collections:[inputs]}).root), /navigationDrawer must be a boolean/);
+});

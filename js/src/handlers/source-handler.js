@@ -99,7 +99,7 @@ export class SourceHandler extends Handler {
             if (!(wire instanceof GramlotBuilderBag)) throw new TypeError('Source values must be GramlotBuilderBags');
             return wire.bindBuilder(builder).activateCode();
         }
-        // A source envelope decodes its value: anything but a SourceBag or a TYTX text is not a Source.
+        // A TYTX text comes from startSource, the chat or the visual editor. Anything else is not a Source.
         if (typeof wire !== 'string') throw new TypeError('Source value did not decode to SourceBag');
         const source = sourceBagFromTytx(wire, builder);
         if (!(source instanceof GramlotBuilderBag)) throw new TypeError('Source values must be GramlotBuilderBags');

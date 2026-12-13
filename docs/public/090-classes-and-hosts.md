@@ -229,7 +229,8 @@ codes, headers, cookies and media types.
 
 `call(text, *, owner=None, identity=None)`/`call(text, {owner, identity})` takes the request
 envelope `{id, pageId, contentType, name, params}` as TYTX text and returns the
-response envelope as TYTX text. `contentType` `source` builds a fragment (`main`
+answer as a JSONL document: the envelope line, then one `.tytxl` block for each
+Bag of the answer. `contentType` `source` builds a fragment (`main`
 is the whole page), `data` runs an endpoint. Every failure other than
 `InvalidRequest` is an outcome inside the response, with `code` `not_found`,
 `page_expired`, `not_authenticated`, `not_authorized` or `application_error`;

@@ -9,7 +9,7 @@ export {GramlotServer, EndpointNotFound, InvalidRequest, NotAuthenticated, NotAu
     SourceNotFound, ServerCapacity} from './gramlot-server.js';
 export type {GramlotServerOptions, OpenedPage, RegisteredPage} from './gramlot-server.js';
 export {GramlotBuilder} from '../builder/gramlot-builder.js';
-export {GramlotFileServer} from './gramlot-file-server.js';
+export {GramlotFileServer, pageModuleName} from './gramlot-file-server.js';
 export type {GramlotFileServerOptions} from './gramlot-file-server.js';
 export {gramlotDev, runtimeAsset, collectionAssets} from './assets.js';
 export {checkProtocol} from './conformance.js';

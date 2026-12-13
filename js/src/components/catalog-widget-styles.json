@@ -571,6 +571,7 @@
     "--gramlot-popup-available-width",
     "--gramlot-radius-sm",
     "--gramlot-shadow",
+    "--gramlot-surface-subtle",
     "--gramlot-sys-color-on-warning-container",
     "--gramlot-sys-color-warning",
     "--gramlot-sys-color-warning-container",

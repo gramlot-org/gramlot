@@ -50,7 +50,7 @@ function TabBar(HTMLElement) {
                     grid-template-rows:1fr;opacity:1;transition:grid-template-rows var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,ease-out),opacity var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,ease-out)}
                 :host([inert]){grid-template-rows:0fr;opacity:0}
                 .clip{overflow:hidden;min-height:0;min-width:0}
-                .scroll{box-sizing:border-box;padding:4px 8px;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+                .scroll{box-sizing:border-box;padding:4px var(--gramlot-tab-inset,8px);overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
                 :host([data-position=vertical]){grid-template-rows:1fr;grid-template-columns:1fr;
                     transition:grid-template-columns var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,ease-out),opacity var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,ease-out)}
                 :host([data-position=vertical][inert]){grid-template-columns:0fr}
