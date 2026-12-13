@@ -3,7 +3,7 @@ import {Page as BasePage} from '../../../src/server/page.js';
 
 /** The server resolver of the conformance check: a level with its depth and the resolver of the next level. */
 class CheckResolver extends BagResolver {
-    static classKwargs = {...BagResolver.classKwargs, readOnly: true, depth: 0};
+    static classKwargs = {cacheTime: 0, readOnly: true, depth: 0};
 
     load({depth}) {
         const level = new Bag();
