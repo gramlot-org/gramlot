@@ -34,13 +34,12 @@ in `.github/release-notes/`.
 - `Page.devices`, `config.devices`, `gramlot.devices` and the field `devices` of `THEME_READY` are removed.
 - A marked method (`@source`, `@endpoint`, `@upload`, `@terminal`) cannot use the name of a non-marked attribute of a base class. Python raises `TypeError` in `Page.__init_subclass__`. JavaScript raises `TypeError` in `declare`.
 - Python `visual_editor.TOOL_ICONS` holds icon names, not data URIs.
-- `dataSubscriber` protocol: each `subscribe` message carries a `request` number. The page answers with `{op: 'value', request, record}`, and `record` is null when the path has no value. The initial value of a requested path comes only in this answer. It is no longer sent as an `ext_data_change` publication, so a subscriber of `ext_data_change` does not receive it. `publish_paths` and `copy_paths` do not change (#316).
 - `reference(node)` takes one argument. The reference kind `dom` is removed. `References.register(node)` takes no element and `resolve` accepts only `kind: 'node'`. The browser gets the DOM element with `gramlot.dom.getDomNode(node)`.
 
 ### Added
 
 - `MultiFramePage`: a bar of icons that opens pages in frames, in Python and JavaScript. A page can declare its bar as a `menubar` string.
-- Data between pages: `dataSubscriber`, `publish_paths` and `copy_paths` on an iframe, a publication to all the child pages.
+- Data between pages: `dataSubscriber`, `publish_paths` and `copy_paths` on an iframe, a publication to all the child pages. A `dataSubscriber` asks the current value with `{op: 'subscribe', path, request}` and receives it only in the answer `{op: 'value', request, record}`, not as an `ext_data_change` publication. `record` is null when the path has no value.
 - `css_requires` and `js_requires` load their files in the bootstrap. A JavaScript class outside the pages folder declares `static module_url = import.meta.url;`.
 - `gramlot.addProxy` lets a JavaScript file add its methods to the `gramlot` namespace.
 - `page.application` and `page.storage` on the page, on all Python adapters and on the Node.js and Bun adapter.
@@ -88,8 +87,6 @@ in `.github/release-notes/`.
 - `htmlEditor`: Jodit popups, tooltips and dialogs stay in the shadow root of the editor. In a modal `<dialog>` they can be clicked. The editor adds no CSS to `document.head`.
 - An RPC answer, a `.grmlt` file and a `.grmltx` file accept a large Bag. JavaScript stopped with `RangeError` (#313).
 - `readGrmlt` and `read_grmlt` refuse a Data block that holds `__editor`. The editor Open no longer replaces the editor state (#313).
-- JavaScript `PageStore.access` ends only when all its queued writes to held shared paths have settled, whatever their number and the order of their failures. The caller receives the callback error, else the first write error in queue order. No write applies after the access. A closed target rejects the access (#313, #314, #316).
-- Each `dataSubscriber` request gets its own initial value, whatever the number of requests on the same `ext_path`. A `dataSubscriber` that received its value keeps its local changes (#313, #314, #316).
 - One record for a `dataSubscriber` and a `copy_paths` path writes a separate copy of a Bag in each path (#313).
 - The modulepreload links carry the nonce of the bootstrap (#299).
 - The server uses less memory for the first page: the grammars are JSON lines, and the prepared grammar is shared between page openings (#280, #285).
