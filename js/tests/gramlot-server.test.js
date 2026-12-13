@@ -122,8 +122,8 @@ test('a main answer of the Python and JavaScript servers carries only the Source
 });
 
 test('the Python and JavaScript servers answer the same server resolver with the same token, signature excepted', {
-    todo: 'the resolver wire differs: genro-bag writes the page module name (gramlot_page_<id>), the args and every '
-        + 'class kwarg; genro-bag-js writes the registered module and only the encoded kwargs',
+    todo: 'resolver_module differs: genro-bag writes the page module name (gramlot_page_<id>), genro-bag-js the '
+        + 'registered name; every kwarg is written by both from genro-bag-js ba2329f',
 }, async () => {
     const {python, javascript} = await serverAnswers();
     // A token is payload.expiry.signature (genro-toolbox signing); the signature depends on the secret of the page.
