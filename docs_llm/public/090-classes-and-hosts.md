@@ -146,7 +146,7 @@ Python routes bootstrap to `open_page(path, owner=...)` (maps `<path>/index.html
 Shared rules are core; the adapter adds only HTTP (routes, methods, status, headers, cookies, media
 types).
 `call(text, *, owner=None, identity=None)`/`call(text, {owner, identity})`: TYTX request envelope
-`{id, pageId, contentType, name, params}` → TYTX response envelope; `source` =
+`{id, pageId, contentType, name, params}` → JSONL answer document (envelope line, then one `.tytxl` block per Bag); `source` =
 fragment (`main` = whole page), `data` = endpoint; failures other than
 `InvalidRequest` are outcomes in the response (`not_found`, `page_expired`,
 `not_authenticated`, `not_authorized`, `application_error`), status codes only for

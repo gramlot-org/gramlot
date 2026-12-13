@@ -537,7 +537,10 @@ class GramlotBuilder(HtmlBuilder):
         return self.source if self.auth is None else self.source.authorized_copy(self.auth)
 
     def to_tytx(self):
-        """The Source as it is sent (``wire_source``) encoded as TYTX text, as the JS ``toTytx``."""
+        """The Source of ``wire_source`` encoded as TYTX text, as the JS ``toTytx``.
+
+        It embeds a Source for ``startSource``. The servers do not send this text:
+        an RPC answer carries ``wire_source`` as a ``.tytxl`` block."""
         return to_tytx(self.wire_source())
 
     @property

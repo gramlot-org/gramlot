@@ -2220,7 +2220,7 @@ compact toolbar and + for files/images, and confirms “Anche PDF” to draft Da
 attachments, preview/removal and server reading. ChatPane keeps its Source frames;
 chatResize sizes the editor/composer in shared core behavior. chatPickAttachments,
 chatRenderAttachments and chatRemoveAttachment follow existing Logic delegation.
-Draft attachments is a Bag keyed a_<randomId>. Each value holds ref, name, mediaType and size, plus url for images. The request snapshots those references. The registered operation is chat_files.receive. The page and owner authorize reads at /gramlot/attachment/{pageId}/{ref}. The underlying binary channel and X-Gramlot-Upload-Offset are defined in GC-230. The 2026-11-29 confirmed protocol supersedes inline base64 and the original byte ceilings. The chat accepts up to five files.
+Draft attachments is a Bag keyed a_<randomId>. Each value holds ref, name, mediaType and size, plus url for images. The request snapshots those references. The registered operation is chat_files.receive. The page and owner authorize reads at /gramlot/attachment/{pageId}/{ref}. Adapters open the file with GramlotServer.openChatAttachment (Python open_chat_attachment). The underlying binary channel and X-Gramlot-Upload-Offset are defined in GC-230. The 2026-11-29 confirmed protocol supersedes inline base64 and the original byte ceilings. The chat accepts up to five files.
 composerHeight and picking are ordinary presentation Data. data-chat-composer,
 data-chat-top and data-chat-toolbar are internal geometry markers for the shared
 ResizeObserver, not application DOM behavior or business state.

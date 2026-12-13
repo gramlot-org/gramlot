@@ -182,7 +182,6 @@ export class GramlotServer {
     /** The file of a `/themes/<path>` URL path whose real path is a file of the core themes, or null. Node.js and Bun only. */
     themeFile(path: string): Promise<string | null>;
     /** Register a page independently of its HTTP or Worker transport; `<path>/index.html` registers `<path>/`. */
-    openChatImage(pageId: string, ref: string, options: {owner: unknown}): Promise<{bytes: Uint8Array; type: string} | null>;
     registerPage(path: string, options?: {owner?: unknown; prefix?: string; websocketUrl?: string | null}): Promise<RegisteredPage>;
     /** Register the page and return its bootstrap; `prefix` is the mount prefix added to root-relative URLs. */
     openPage(path: string, options?: {owner?: unknown; prefix?: string; websocketUrl?: string | null}): Promise<OpenedPage>;
@@ -201,6 +200,8 @@ export class GramlotServer {
     resolvePageStore(PageClass: typeof Page, path: string): typeof PageStore | Promise<typeof PageStore>;
     createPageStore(StoreClass: typeof PageStore, context: {pageId: string; owner: unknown}): PageStore;
     pageStore(pageId: string, context: {owner: unknown}): PageStore;
+    /** The committed chat attachment `ref` of the page `pageId`, only for the page owner, or null when the page has no ChatPageStore. */
+    openChatAttachment(pageId: string, ref: string, options: {owner: unknown}): Promise<{bytes: Uint8Array; type: string} | null>;
     connectPageChannel(pageId: string, send: (wire: string) => void, context: {owner: unknown; identity?: unknown}): void;
     disconnectPageChannel(pageId: string, context: {owner: unknown}): void;
     sharedStore<T extends PageStore>(key: string[], factory: () => T): T;
