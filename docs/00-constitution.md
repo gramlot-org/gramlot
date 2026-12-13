@@ -7089,3 +7089,55 @@ The selector uses the existing model metadata `caption_field`. The record
 
 Recorded on 2026-12-12 from work that was not published (#296). The draft used
 the number 11.105, which another amendment now has.
+
+<a id="gc-000-amendment-11-163"></a>
+
+### Amendment 11.163 — One transmission format for Source and Data — 2026-12-13
+
+Owner, issue #290 on 2026-12-12: “a me interessa stabilizzare e unificare il
+formato bag in modo che il js decodifichi nel browser sempre la stessa cosa e
+che usando jsonl si riduca l'impatto in memoria”. Also “lo scopo finale è di
+unificare la serializzazione tra python js e rust in modo da evitare possibili
+incoerenze”.
+
+1. A Bag travels as a `.tytxl` block of JSON lines. The first line is the
+   header `{"__cls": <class>}`, with `__meta` only when there are metadata.
+   Each node is one row `[parentPath, label, tag, value, attr]`. The last line
+   is `{"__totalrows": N}`. The reader ignores empty lines. Every format key
+   starts with `__`.
+2. The Bag libraries own the format: `to_tytxl` and `from_tytxl` in genro-bag
+   and genro-bag-rs, `toTytxl` and `fromTytxl` in genro-bag-js. The compact mode
+   of TYTX is removed. Size is reduced with gzip.
+3. Every RPC answer is one JSON Lines document, with the HTTP media type
+   `application/jsonl`. Line 1 is `{"__envelope": {...}}` with `id`,
+   `contentType`, `icons`, `metaformats`, `error` or a scalar `value`, and
+   `__blocks`. The blocks follow. An error answer has no block.
+4. The meaning of the blocks is a convention of the application. A `source`
+   answer of `main` from the core servers has only the Source block
+   (amendment 11.133 stays). A remote Source answer has one Source block.
+5. A JSON Lines document is never split. It travels preferably on HTTP. On a
+   WebSocket channel, a `source` call goes on HTTP; other calls use the socket.
+6. A resolver travels as `{resolver_module, resolver_class, args, kwargs}`.
+   `kwargs` holds every constructor parameter with its Python name, defaults
+   included. The client applies `cache_time` and `read_only`. The server runs
+   the rebuilt resolver as read only and keeps no copy.
+7. The module name of a page file is `gramlot_page_` and the first 16 hex
+   characters of the SHA-256 of its absolute path without extension:
+   `page_module_name` in Python and Rust, `pageModuleName` in JS. A Python page
+   and a JS page in one folder get the same name. Two folders get two names.
+8. A `.grmlt` file (VisualEditor) is a header line, a Source block and an
+   optional Data block.
+9. A `.grmltx` file is the serverless package. Its header gives `__format`,
+   `__version`, `__blocks`, `__resources` and, when `main` has them, `icons` and
+   `metaformats`. The blocks and the resources follow; each resource has a header
+   line and a content line. At startup the Worker does not run `main`: the page
+   mounts the packaged blocks.
+10. The XML Recipe is removed: its reader, `sourceFormat` and the `.grmt.xml`
+    fixtures. The XML Recipe decisions of 2026-11-26 (branch
+    `codex/xml-recipe-plan`, commit 93505f59) never entered this constitution
+    and do not apply.
+11. Python, JavaScript and Rust implement one algorithm with the same names.
+    The core parity tests compare the answers of the Python and JavaScript
+    reference servers byte for byte.
+
+GC-230 and GC-101 give the exact format.
