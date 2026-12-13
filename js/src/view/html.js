@@ -5,9 +5,9 @@ import {renderFormatted} from '../formatted-content.js';
 import {createLabelbox, projectLabelbox, labelboxStyle} from './labelbox.js';
 import {commandFrame, frameRecipient} from './menu-command.js';
 import {randomId} from '../random-id.js';
-import {SourceBag, META_ATTRS, resolveRenderTag, sourceAttributeItems, SvgBuilder, pointerTransform} from '@genrojs/builders';
+import {SourceBag, resolveRenderTag, sourceAttributeItems, SvgBuilder, pointerTransform} from '@genrojs/builders';
 import {ControlAdapter} from './controls.js';
-import {SVG_NS, XHTML_NS} from '../renderer/attributes.js';
+import {META_ATTRIBUTES, SVG_NS, VOID_TAGS, XHTML_NS} from '../renderer/attributes.js';
 import {requireNoScriptAttributes, requireStyleClassAttributes} from '../renderer/attributes.js';
 import {webcomponentCode} from '../webcomponent.js';
 
@@ -50,7 +50,7 @@ export class HtmlElement {
         this.invokeScript = invokeScript;
         this.callLogic = callLogic;
         this.reportError = reportError;
-        this.metadataAttributes = new Set([...META_ATTRS, '_text', ...metadataAttributes]);
+        this.metadataAttributes = new Set([...META_ATTRIBUTES, '_text', ...metadataAttributes]);
     }
 
     definition(node) {
@@ -160,7 +160,7 @@ export class HtmlElement {
             });
         }
         const text = document.createTextNode(this.text(node));
-        if (namespace !== XHTML_NS || !meta.void) element.append(text);
+        if (namespace !== XHTML_NS || !VOID_TAGS.has(tag)) element.append(text);
         const record = {element, text, tag, presentation: element};
         if (this.hasLabelbox(node)) {
             this.validateLabelbox(node);
@@ -322,7 +322,7 @@ export class HtmlElement {
                 renderIcon(element, slot, element.entryIcon ?? iconAttributes.icon);
                 attrs = {...attrs}; delete attrs.icon;
             }
-        } else if (isHtml && !this.definition(node).meta.void && (attrs.icon != null || record.icon)) {
+        } else if (isHtml && !VOID_TAGS.has(record.tag) && (attrs.icon != null || record.icon)) {
             if (!record.icon) {
                 record.icon = element.ownerDocument.createElement("span");
                 record.icon.setAttribute("aria-hidden", "true");

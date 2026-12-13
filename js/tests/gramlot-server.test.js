@@ -105,10 +105,7 @@ test('the Python and JavaScript servers answer the same Source fragment with the
     assert.equal(javascript[1], python[1]);
 });
 
-test('the Python and JavaScript servers answer the same main with the same Bag block', {
-    todo: 'Builder JS writes _meta void on a void element: html5.json is not the export of the Python grammar '
-        + '(genro-org/genro-builders-js#26)',
-}, async () => {
+test('the Python and JavaScript servers answer the same main with the same Bag block', async () => {
     const {python, javascript} = await serverAnswers();
     assert.equal(javascript[0], python[0]);
 });

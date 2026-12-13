@@ -12,7 +12,8 @@ import buttons from '../components/buttons.js';
 import {ComponentCollection} from '../components/registry.js';
 import {objectExtract} from '../object-extract.js';
 import {Bag} from '@genrojs/bag';
-import {HtmlBuilder, META_ATTRS, SourceBagNode, sourceTarget} from '@genrojs/builders';
+import {HtmlBuilder, SourceBagNode, sourceTarget} from '@genrojs/builders';
+import {META_ATTRIBUTES} from '../renderer/attributes.js';
 import {toTytx} from '@genrojs/tytx';
 // Loading the Gramlot Source classes adds GramlotBuilderBag to the TYTX subtype
 // dictionary of X, so every GramlotBuilder user can encode and decode it.
@@ -280,7 +281,7 @@ export class GramlotBuilder extends HtmlBuilder {
      */
     frameRoute(attrs, {owner, tag, prefix, composed, parameters = new Set()}) {
         const declared = name => new Set(this.schema[name].attributes.parameters.filter(parameter => !parameter.kind.startsWith('var_')).map(parameter => parameter.name));
-        const source = new Set([...FRAMEWORK_ATTRIBUTES, ...META_ATTRS]);
+        const source = new Set([...FRAMEWORK_ATTRIBUTES, ...META_ATTRIBUTES]);
         const childNames = declared(tag), frameNames = declared('framePane');
         // A declared parameter family (grid selected_<field>); most elements declare none.
         const family = this.schema[tag]._meta.parameterPattern, pattern = family ? new RegExp(family) : null;
