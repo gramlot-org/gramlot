@@ -203,10 +203,18 @@ document: the HTTP body, or one whole WebSocket message.
 The Python module `gramlot.documents` and the JavaScript module `documents.js`
 write and read these documents with the same functions:
 `write_answer`/`writeAnswer`, `read_answer`/`readAnswer`, `write_grmlt`/`writeGrmlt`,
-`read_grmlt`/`readGrmlt`. A `.grmlt` file has the line
+`read_grmlt`/`readGrmlt`, `write_grmltx`/`writeGrmltx`, `read_grmltx`/`readGrmltx`.
+A `.grmlt` file has the line
 `{"__format":"grmlt","__version":1,"__blocks":N}`, then a Source block with one
 `pageRoot` root row, then an optional Data block. The Visual Editor downloads and
 opens this file; the Data block holds the page Data and never `__editor`.
+
+A `.grmltx` file is the serverless package of a page. Its line 1 is
+`{"__format":"grmltx","__version":1,"__blocks":N,"__resources":K}`. The blocks of
+`.grmlt` follow, then K resources of two lines each: the line
+`{"__resource":path,"__realm":realm,"__encoding":encoding}`, then the content as one
+JSON string, not TYTX-typed. `__realm` is `worker`, `window` or `asset`;
+`__encoding` is `text` or `base64`.
 
 - `id` is a string the browser generates. The response carries it back; over a
   transport without ordering (WebSocket) it pairs request and response. A Source node
