@@ -9,7 +9,17 @@ from pathlib import Path
 from genro_bag import Bag, BagSerializationError
 from genro_tytx import to_tytx
 from gramlot import GramlotBuilder
-from gramlot.documents import answer_envelope, encode_line, is_answer, read_answer, read_grmlt, write_answer, write_grmlt
+from gramlot.documents import (
+    answer_envelope,
+    encode_line,
+    is_answer,
+    read_answer,
+    read_grmlt,
+    read_grmltx,
+    write_answer,
+    write_grmlt,
+    write_grmltx,
+)
 from gramlot.page.source import GramlotBuilderBag
 from gramlot.server import GramlotFileServer
 
@@ -151,6 +161,33 @@ class ReadGrmltTests(unittest.TestCase):
             with self.subTest(message=message), self.assertRaises(BagSerializationError) as caught:
                 read_grmlt(text)
             self.assertEqual(str(caught.exception), message)
+
+
+def large_bag(rows=150000):
+    """A large Bag: in JavaScript one argument for each line was over the engine limit of a spread call."""
+    bag = Bag()
+    for index in range(rows):
+        bag.set_item(f"r{index}", index)
+    return bag
+
+
+class LargeBagTests(unittest.TestCase):
+    def test_writers_write_a_bag_of_150000_nodes(self):
+        bag = large_bag()
+        answer = write_answer({"id": "r1", "contentType": "data"}, [bag])
+        self.assertEqual(len(read_answer(answer)[1][0]), 150000)
+        self.assertEqual(len(read_grmlt(write_grmlt(page_source(), bag))["data"]), 150000)
+        self.assertEqual(len(read_grmltx(write_grmltx(page_source(), bag))["data"]), 150000)
+
+
+class GrmltEditorDataTests(unittest.TestCase):
+    def test_read_grmlt_refuses_a_data_block_that_holds_editor(self):
+        data = Bag()
+        data.set_item("__editor.filename", "other.grmlt")
+        text = write_grmlt(page_source(), data)
+        with self.assertRaises(BagSerializationError) as caught:
+            read_grmlt(text)
+        self.assertEqual(str(caught.exception), "the grmlt Data block holds __editor")
 
 
 if __name__ == "__main__":

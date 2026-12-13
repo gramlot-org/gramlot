@@ -32,6 +32,8 @@ export const FORMAT_KEY = '__format';
 export const VERSION_KEY = '__version';
 export const GRMLT_FORMAT = 'grmlt';
 export const GRMLT_VERSION = 1;
+/** The editor branch of the page Data: a `.grmlt` Data block never holds it (GC-230 §020). */
+const EDITOR_KEY = '__editor';
 export const GRMLTX_FORMAT = 'grmltx';
 export const GRMLTX_VERSION = 1;
 export const RESOURCES_KEY = '__resources';
@@ -104,6 +106,12 @@ export class DocumentLines {
     }
 }
 
+/** Append each line of `blockLines` to `lines`. A loop, not a spread call: a large Bag has more lines than
+ * the engine accepts as arguments of one call. */
+function appendLines(lines, blockLines) {
+    for (const line of blockLines) lines.push(line);
+}
+
 /** Return the `__blocks` of a header: a non-negative integer. */
 export function readBlockCount(lineNumber, header) {
     const count = header[BLOCKS_KEY];
@@ -125,7 +133,7 @@ export function isBlockValue(value) {
 export function writeAnswer(envelope, blocks, signKey = null) {
     const header = {[ENVELOPE_KEY]: {...envelope, [BLOCKS_KEY]: blocks.length}};
     const lines = signKey === null ? [encodeLine(header)] : signResolvers(signKey, () => [encodeLine(header)]);
-    for (const block of blocks) lines.push(...block.toTytxl({signKey}));
+    for (const block of blocks) appendLines(lines, block.toTytxl({signKey}));
     return lines.join('');
 }
 
@@ -180,7 +188,7 @@ export function readAnswer(text, signKey = null) {
 export function writeGrmlt(source, data = null) {
     const blocks = data === null ? [source] : [source, data];
     const lines = [encodeLine({[FORMAT_KEY]: GRMLT_FORMAT, [VERSION_KEY]: GRMLT_VERSION, [BLOCKS_KEY]: blocks.length})];
-    for (const block of blocks) lines.push(...block.toTytxl());
+    for (const block of blocks) appendLines(lines, block.toTytxl());
     return lines.join('');
 }
 
@@ -200,6 +208,9 @@ export function readGrmlt(text) {
     }
     const blocks = lines.readBlocks(count);
     lines.readEnd();
+    if (count === 2 && blocks[1].getNode(EDITOR_KEY)) {
+        throw new BagSerializationError(`the grmlt Data block holds ${EDITOR_KEY}`);
+    }
     return {source: blocks[0], data: count === 2 ? blocks[1] : null};
 }
 
@@ -228,7 +239,7 @@ export function writeGrmltx(source, data = null, resources = [], {icons = null, 
     if (icons !== null) header[ICONS_KEY] = icons;
     if (metaformats !== null) header[METAFORMATS_KEY] = metaformats;
     const lines = [encodeLine(header)];
-    for (const block of blocks) lines.push(...block.toTytxl());
+    for (const block of blocks) appendLines(lines, block.toTytxl());
     const paths = new Set();
     for (const [index, resource] of resources.entries()) {
         checkResource(`resource ${index + 1}`, resource, paths);

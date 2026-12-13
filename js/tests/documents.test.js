@@ -7,7 +7,7 @@ import {JSDOM} from 'jsdom';
 import {BagSerializationError} from '@genrojs/bag';
 import {fromTytx} from '@genrojs/tytx';
 import {Bag, Gramlot, GramlotBuilder} from '../src/index.js';
-import {answerEnvelope, encodeLine, isAnswer, readAnswer, readGrmlt, writeAnswer, writeGrmlt} from '../src/documents.js';
+import {answerEnvelope, encodeLine, isAnswer, readAnswer, readGrmlt, readGrmltx, writeAnswer, writeGrmlt, writeGrmltx} from '../src/documents.js';
 import {GramlotBuilderBag} from '../src/builder/source.js';
 
 const fixture = name => readFileSync(new URL(`./fixtures/jsonl/${name}`, import.meta.url), 'utf8');
@@ -131,6 +131,14 @@ test('readGrmlt errors', () => {
     }
 });
 
+test('readGrmlt refuses a Data block that holds __editor', () => {
+    const data = new Bag();
+    data.setItem('__editor.filename', 'other.grmlt');
+    const text = writeGrmlt(pageSource(), data);
+    assert.throws(() => readGrmlt(text), error => error instanceof BagSerializationError &&
+        error.message === 'the grmlt Data block holds __editor');
+});
+
 test('a page mounts from a JSONL answer: the Source block and the Data block', async () => {
     const document = new JSDOM('<main></main>').window.document;
     const app = new Gramlot({pageId: 'page', element: document.querySelector('main'), transport: {
@@ -161,4 +169,19 @@ test('a main answer with more than one Data block stops the page before the moun
     assert.equal(document.getElementById('panel'), null);
     assert.equal(app.data.getItem('name'), null);
     app.dispose();
+});
+
+// A large Bag: one argument for each line was over the engine limit of a spread call (RangeError).
+function largeBag(rows = 150000) {
+    const bag = new Bag();
+    for (let index = 0; index < rows; index += 1) bag.setItem(`r${index}`, index);
+    return bag;
+}
+
+test('writeAnswer, writeGrmlt and writeGrmltx write a Bag of 150000 nodes', () => {
+    const bag = largeBag();
+    const answer = writeAnswer({id: 'r1', contentType: 'data'}, [bag]);
+    assert.equal(readAnswer(answer)[1][0].getNodes().length, 150000);
+    assert.equal(readGrmlt(writeGrmlt(pageSource(), bag)).data.getNodes().length, 150000);
+    assert.equal(readGrmltx(writeGrmltx(pageSource(), bag)).data.getNodes().length, 150000);
 });
