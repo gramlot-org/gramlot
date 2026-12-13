@@ -5,12 +5,13 @@ import {Page} from './page-base.js';
 // Built-in texts by language of the page locale; English when the language has none.
 export const TEXTS = {
     en: {navigation:'Navigation', settings:'Settings', tools:'Application tools',
-        general:'General', weight:'Weight', roundness:'Corners', elevation:'Depth',
+        baseStyle:'Base style', typography:'Typography', geometry:'Geometry', spacing:'Spacing', icons:'Icons', iconWeight:'Icon weight', states:'States', stateHint:'Keyboard focus is set in General.',
+        general:'General', weight:'Text weight', roundness:'Corners', elevation:'Depth',
         transparency:'Transparency', contrast:'Contrast', saturation:'Saturation', borders:'Borders',
         reset:'Reset all', hint:'Double-click a slider to reset it.',
         appearance:'Variant', savePreset:'Save preset', custom:'Custom',
         presetName:'Preset name', cancel:'Cancel', save:'Save',
-        derive:'Change the name to save a copy. Keep your preset’s name to update it.', density:'Density', palette:'Palette', themeName:'Theme', theme:'Scheme',
+        derive:'Change the name to save a copy. Keep your preset’s name to update it.', density:'Spacing', palette:'Palette', themeName:'Theme', theme:'Scheme',
         focusRing:'Focus ring', preview:'Preview',
         rings:'none:None,thin:Thin,dashed:Dashed,standard:Standard,custom:Custom',
         width:'Width (px)', style:'Style', color:'Color', offset:'Offset (px)',
@@ -18,12 +19,13 @@ export const TEXTS = {
         palettes:'default:Theme default,indigo:Indigo,purple:Purple,green:Green,teal:Teal,orange:Orange,red:Red,neutral:Neutral',
         themes:'auto:System,light:Light,dark:Dark', tabs:'Tabs', search:'Search', clearSearch:'Clear search'},
     it: {navigation:'Navigazione', settings:'Impostazioni', tools:"Strumenti dell'applicazione",
-        general:'Generale', weight:'Peso', roundness:'Angoli', elevation:'Rilievo',
+        baseStyle:'Stile base', typography:'Tipografia', geometry:'Geometria', spacing:'Spaziatura', icons:'Icone', iconWeight:'Peso icone', states:'Stati', stateHint:'Il focus da tastiera si imposta in Generale.',
+        general:'Generale', weight:'Peso testo', roundness:'Angoli', elevation:'Rilievo',
         transparency:'Trasparenza', contrast:'Contrasto', saturation:'Saturazione', borders:'Bordi',
         reset:'Ripristina', hint:'Doppio clic per ripristinare un cursore.',
         appearance:'Variante', savePreset:'Salva preset', custom:'Personalizzato',
         presetName:'Nome preset', cancel:'Annulla', save:'Salva',
-        derive:'Cambia nome per creare una copia. Mantieni il nome del tuo preset per aggiornarlo.', density:'Densità', palette:'Palette', themeName:'Tema', theme:'Schema',
+        derive:'Cambia nome per creare una copia. Mantieni il nome del tuo preset per aggiornarlo.', density:'Spaziatura', palette:'Palette', themeName:'Tema', theme:'Schema',
         focusRing:'Contorno focus', preview:'Anteprima',
         rings:'none:Nessuno,thin:Sottile,dashed:Tratteggiato,standard:Standard,custom:Personalizzato',
         width:'Spessore (px)', style:'Stile', color:'Colore', offset:'Distanza (px)',
@@ -129,13 +131,22 @@ export class FramePage extends Page {
         commands.button(texts.cancel, {fire:'.cancel', class:'button--quiet'});
         commands.button(texts.save, {fire:'.save'});
         const mixer = styling.div({class:'gramlot-styling'});
-        for (const name of ['density','weight','roundness','elevation','transparency','contrast','saturation','borders']) {
-            const value = name === 'density' ? '^.density' : '^.styling.' + name;
-            mixer.horizontalSlider({id:`${prefix}-${name}`, lbl:texts[name], lbl_position:'L', value,
-                lbl_width:'7.5em', width:'100%', thin:true, min:name === 'borders' ? 0 : -4, max:4,
-                step:1, live:true, connect_ondblclick:'gramlot_index.indexResetSlider'});
-            mixer.span(value, {class:'gramlot-slider-value'});
+        for (const [section,names] of [
+            ['spacing',['density']], ['baseStyle',['transparency']],
+            ['palette',['contrast','saturation']], ['typography',['weight']],
+            ['geometry',['roundness','elevation','borders']], ['icons',['iconWeight']],
+        ]) {
+            mixer.strong(texts[section]);
+            for (const name of names) {
+                const value = name === 'density' ? '^.density' : '^.styling.' + name;
+                mixer.horizontalSlider({id:`${prefix}-${name}`, lbl:texts[name], lbl_position:'L', value,
+                    lbl_width:'7.5em', width:'100%', thin:true, min:name === 'borders' ? 0 : -4, max:4,
+                    step:1, live:true, connect_ondblclick:'gramlot_index.indexResetSlider'});
+                mixer.span(name === 'density' ? '^.spacingLabel' : value, {class:'gramlot-slider-value'});
+            }
         }
+        mixer.strong(texts.states);
+        mixer.div(texts.stateHint, {class:'muted'});
         const footer = styling.div({class:'gramlot-styling-footer'});
         footer.div(texts.hint, {class:'muted'});
         footer.button(texts.reset, {action:'gramlot_index.indexResetStyling'});

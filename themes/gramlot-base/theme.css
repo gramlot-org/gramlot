@@ -560,8 +560,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     --gramlot-grid-header-color: var(--md-sys-color-on-surface);
     --gramlot-grid-group-background: color-mix(in srgb, var(--md-sys-color-primary) 15%, var(--md-sys-color-surface));
     --gramlot-grid-group-color: var(--md-sys-color-on-surface);
-    --gramlot-button-background: color-mix(in srgb, var(--md-sys-color-primary) 18%, var(--md-sys-color-surface));
-    --gramlot-button-color: var(--md-sys-color-on-surface);
+    --gramlot-button-background: var(--md-sys-color-primary-container);
+    --gramlot-button-color: var(--md-sys-color-on-primary-container);
     --gramlot-editor-keyword: var(--md-sys-color-primary);
     --gramlot-editor-function: var(--md-sys-color-tertiary);
     --gramlot-editor-string: var(--md-sys-color-secondary);
@@ -1172,9 +1172,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 }
 .gramlot-styling-presets > gramlot-dialog { position:absolute; }
 .gramlot-styling {
-  display:grid; grid-template-columns:minmax(0,1fr) 2em;
+  display:grid; grid-template-columns:minmax(0,1fr) 4em;
   align-items:center; gap:0 6px; padding:6px 8px;
 }
+.gramlot-styling > strong, .gramlot-styling > .muted { grid-column:1 / -1; }
+.gramlot-styling > strong { padding-block:6px 2px; color:var(--gramlot-text-secondary); }
 .gramlot-styling .gramlot-slider-value { text-align:center; font-variant-numeric:tabular-nums; color:var(--gramlot-action); }
 .gramlot-widget-preview { display:grid; gap:10px; align-items:center; padding-top:14px; }
 .gramlot-widget-preview > :last-child { justify-self:end; }

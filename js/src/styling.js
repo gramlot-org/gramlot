@@ -4,7 +4,7 @@ import iconWeights from './phosphor-icon-weights.json' with {type:'json'};
 import {themeTokens, paletteStyles, themeProfiles} from './index-page-styles.js';
 
 export const stylingDefaults = Object.freeze({
-    'styling.weight':0, 'styling.roundness':0, 'styling.elevation':0,
+    'styling.weight':0, 'styling.iconWeight':0, 'styling.roundness':0, 'styling.elevation':0,
     'styling.transparency':0, 'styling.contrast':0, 'styling.saturation':0, 'styling.borders':2,
 });
 
@@ -48,8 +48,9 @@ export function stylingStyles(values, themeRoot, document = null) {
         for (const [,role,initial] of themeTokens.matchAll(/(--md-sys-typescale-[\w-]+-weight): (\d+);/g)) {
             rules.push(role + ':' + Math.min(900, Number(initial) + weight * 50) + ';');
         }
-        rules.push(symbols(weight, themeRoot, document));
     }
+    const iconWeight = values['styling.iconWeight'];
+    if (iconWeight) rules.push(symbols(iconWeight, themeRoot, document));
     if (corners) {
         for (const [,role,initial] of themeTokens.matchAll(/(--md-sys-shape-corner-[\w-]+): (\d+)px;/g)) {
             if (initial !== '0' && !role.endsWith('-full')) {

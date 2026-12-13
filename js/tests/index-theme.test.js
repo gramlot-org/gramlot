@@ -355,7 +355,7 @@ test('Styling persists independently and validates each saved adjustment', t => 
     app.data.setItem('project.styling.borders',0);
     app.data.setItem('project.styling.elevation',-4);
     const saved = JSON.parse(window.localStorage.getItem(key));
-    assert.deepEqual(saved,{...dark,...focusDefaults,...stylingDefaults,'styling.weight':-3,'styling.elevation':-4,'styling.borders':0});
+    assert.deepEqual(saved,{...dark,...focusDefaults,...stylingDefaults,'styling.weight':-3,'styling.iconWeight':-3,'styling.elevation':-4,'styling.borders':0});
     app.data.setItem('project.styling.elevation',2.5);
     assert.deepEqual(JSON.parse(window.localStorage.getItem(key)),saved);
 });
@@ -390,4 +390,39 @@ test('presets keep mode, palette and focus, restore the selected name and reject
     const library = JSON.parse(window.localStorage.getItem('gramlot.index.theme:/app:presets'));
     assert.deepEqual(library.map(item => [item.name,item.values.density]),[['B',-3],['A',-3]]);
     for (const item of library) for (const key of ['palette','theme','focusRing']) assert.ok(!(key in item.values));
+});
+
+test('stored shared weight splits once and zero remains an explicit icon choice', t => {
+    const {app,window,mount} = fixture(t);
+    const key = 'gramlot.index.theme:/app';
+    const old = {...stylingDefaults, 'styling.weight':-3, appearance:'outlined', density:-3};
+    delete old['styling.iconWeight'];
+    window.localStorage.setItem(key+':presets',JSON.stringify([{name:'Ink',values:old}]));
+    const read = path => app.data.getItem('project.'+path);
+    const set = (path,value) => app.data.setItem('project.'+path,value);
+    const stop = mount();
+    set('preset.selected','user-ink');
+    assert.equal(read('styling.iconWeight'),-3);
+    assert.equal(read('spacingLabel'),'12.5%');
+    set('styling.iconWeight',0);
+    assert.equal(read('styling.weight'),-3);
+    const node = app.dom.getBaseSourceNode(window.document.getElementById('index'));
+    node.FIRE('.preset.edit');
+    set('preset.draft','Independent');
+    node.FIRE('.preset.save');
+    stop();
+    mount();
+    assert.equal(read('styling.iconWeight'),0);
+    assert.equal(read('styling.weight'),-3);
+    set('preset.selected','user-ink');
+    assert.equal(read('styling.iconWeight'),-3);
+    set('preset.selected','user-independent');
+    assert.equal(read('styling.iconWeight'),0);
+    set('styling.weight',4);
+    assert.equal(read('styling.iconWeight'),0);
+    for (let step=-4;step<=4;step++) {
+        set('density',step);
+        assert.equal(read('spacingLabel'),(step+4)*12.5+'%');
+    }
+    assert.ok(!('spacingLabel' in JSON.parse(window.localStorage.getItem(key))));
 });

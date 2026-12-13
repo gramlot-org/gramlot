@@ -143,10 +143,15 @@ centre while no entry is open. This is new and needs no change.
 | Palette | `default`, `compact`, `mimi`, `joanna` | `default` (Blue), `indigo`, `purple`, `green`, `teal`, `orange`, `red`, `neutral` | falls back to `default` |
 | Phone default | `compact` | `tonal` | — |
 
-- Density, Palette, Mode and Theme are four independent settings.
-- Density is a slider from −4 to +4. Zero is the natural size.
-- The labels "Theme", "Colors" and "Color mode" are now "Base style",
-  "Palette" and "Mode". New tabs: Density, Focus ring, Styling and Widgets.
+- General holds Theme, Scheme, Base style, Palette and Focus ring.
+- Styling displays Spacing from 0% to 100%. Keep writing `density` as an
+  integer from −4 to +4. Zero still means natural size (50%).
+- Text weight and Icon weight are independent. If application code needs
+  both to move together, set `styling.weight` and `styling.iconWeight` to
+  the same value. Older browser preferences and personal presets initialize
+  a missing icon weight from the saved text weight.
+- The standard Filled button now uses the primary container and its matching
+  foreground. Check custom palettes for contrast in both schemes.
 
 Change:
 

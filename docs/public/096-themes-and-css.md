@@ -742,7 +742,8 @@ the prefix `--md-sys-color-`.
 | `--gramlot-ink`, `--gramlot-header-color`, `--gramlot-navigation-text` | `on-surface` |
 | `--gramlot-text-secondary`, `--gramlot-label-color` | `on-surface-variant` |
 | `--gramlot-navigation` | `surface-container` |
-| `--gramlot-grid-header-background`, `--gramlot-header-background`, `--gramlot-button-background` | Filled mixes 10%, 12% and 18% of `primary` into `surface`, respectively. |
+| `--gramlot-grid-header-background`, `--gramlot-header-background` | Filled mixes 10% and 12% of `primary` into `surface`, respectively. |
+| `--gramlot-button-background`, `--gramlot-button-color` | The standard Filled button uses `primary-container` and `on-primary-container`, respectively. |
 | `--gramlot-border`, `--gramlot-border-control` | `outline-variant`, `outline` respectively |
 | `--gramlot-action`, `--gramlot-action-hover` | `primary`, `on-primary-container` respectively |
 | `--gramlot-selected` | `secondary-container` |
@@ -1144,7 +1145,7 @@ For resource URLs, packaging and host responsibilities, see
 Block ID: **GC-096-060**.
 
 Open **Settings → Styling** and choose a preset to apply its base style
-and eight sliders together. Palette, Mode and Focus ring stay independent.
+and nine sliders together. Palette, Mode and Focus ring stay independent.
 Use General to change the base style on its own.
 
 | Preset | Starting point |
@@ -1165,22 +1166,34 @@ creates a separate copy. Names already used by another preset are reserved.
 The browser stores personal presets under the same origin and project path
 or theme group as the index preferences. Other devices have their own library.
 
-The mixer controls are Density, Weight, Corners, Depth,
-Transparency, Contrast, Saturation and Borders. The first seven use −4 to +4.
-Borders has five steps. Use 0 for no ordinary borders, 1 for a lighter
-half-pixel stroke (some browsers round up), 2 for the original 1px,
-3 for 2px or 4 for 3px. The focus ring remains independent.
-Use the arrow keys or drag. Double-click to reset one slider. **Reset all**
-centers all eight without changing Base style, Palette, Mode or Focus ring in General.
+The seven groups organize nine sliders. The last group points to the
+keyboard focus controls in General. Paths are relative to the index.
+
+| Group | Controls and Data paths | Effect |
+| --- | --- | --- |
+| Spacing | Spacing (`density`) | Field height, gaps and padding |
+| Base style | Transparency (`styling.transparency`) | Dialogs, menus and modal backdrop |
+| Palette | Contrast (`styling.contrast`), Saturation (`styling.saturation`) | Border and secondary text contrast, accent saturation within the available gamut |
+| Typography | Text weight (`styling.weight`) | Local type scale |
+| Geometry | Corners (`styling.roundness`), Depth (`styling.elevation`), Borders (`styling.borders`) | Corner radius except the search capsule, shadows and ordinary border width |
+| Icons | Icon weight (`styling.iconWeight`) | Stroke weight of standard Phosphor icons |
+| States | Focus ring (`focusRing`) in General | Keyboard focus indicator, independent of the preset |
+
+Drag or use the arrow keys. Double-click to reset one slider. **Reset all**
+centers all nine while keeping the base style, palette, scheme and focus ring.
 The index saves adjustments and sends them to its owned frames.
 
-Weight uses the local type scale. Weighted standard icon slots use Phosphor Thin at −4 and −3, Light at −2 and −1, Regular at zero and Bold above zero. A hosted page reads them under its theme root. A page without a theme root uses the drawings of the 130 base names embedded in the runtime. Custom icons keep their own artwork. Corners preserves
-the search capsule. Depth adjusts shadows, Transparency affects dialog and
-menu surfaces and the modal backdrop, Contrast adjusts borders and secondary
-text, and Saturation adjusts the three accent families within the available
-color gamut. Density keeps its existing Data path. The other seven values use
-`styling.weight`, `styling.roundness`, `styling.elevation`,
-`styling.transparency`, `styling.contrast`, `styling.saturation` and `styling.borders` relative to the index.
+Sliders use integer steps from −4 to +4 except Borders. Its five positions
+0 through 4 give ordinary borders of 0, 0.5, 1, 2 and 3 CSS pixels.
+Browsers may round up a half-pixel stroke.
+
+Icon weight selects Thin at −4 and −3, Light at −2 and −1, Regular at zero
+and Bold above zero. A hosted page reads these drawings under its theme root.
+A page without a theme root uses the drawings of the 130 base names embedded
+in the runtime. Custom icons keep their own artwork.
+When loading older browser preferences or personal presets without an icon
+weight, the index uses the saved text weight for both. Subsequent edits are
+independent. An explicit icon weight of zero keeps Regular.
 
 **Settings → Widgets** controls the page defaults for labeled widgets.
 Pick a label position, a card presentation, text and background roles,
@@ -1198,7 +1211,9 @@ pages through `copy_paths`. The latter contains `variant`, `color`,
 `background`, `border`, `shadow` and `radius`. The renderer supplies these
 defaults before applying the group and node attributes.
 
-Density runs from −4 through +4, centered on 23px fields and buttons. Each step adds one CSS pixel
+Spacing displays 0% (compact), 50% (natural) and 100% (spacious) at
+`density` values −4, 0 and +4. Each step represents 12.5 percentage points.
+At 50%, desktop fields and buttons are 23px high. Each step adds one CSS pixel
 to the single-line field height. Padding and gaps change with it. Double-click
 the slider to restore 0. Missing or obsolete saved density resets to 0 while
 preserving the other choices.

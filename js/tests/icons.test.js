@@ -136,7 +136,7 @@ test('hosted icons use the mount root and every upstream drawing is packaged', (
 test('hosted weight settings use native Phosphor weights under the page mount', () => {
     const root = '/nested/themes/';
     for (const [step, style] of [[-4,'thin'],[-3,'thin'],[-2,'light'],[-1,'light'],[1,'bold'],[4,'bold']]) {
-        const css = stylingStyles({...stylingDefaults, 'styling.weight':step}, root);
+        const css = stylingStyles({...stylingDefaults, 'styling.iconWeight':step}, root);
         assert.ok(css.includes('--gramlot-comp-icon-image-save:url("/nested/themes/gramlot-index/phosphor/weights/save-' + style + '.svg")'));
     }
     assert.ok(!stylingStyles(stylingDefaults, root).includes('--gramlot-comp-icon-image-save'));
@@ -157,15 +157,15 @@ test('hosted icon assets of the host replace the files under the theme root, by 
     assert.match(slot('save').style.getPropertyValue('--gramlot-icon-image'), new RegExp(regular.replace(/[+/]/g, '\\$&')));
     // A name without an asset keeps its file under the theme root.
     assert.equal(slot('home').querySelector('img').getAttribute('src'), '/nested/themes/gramlot-index/phosphor/home.svg');
-    const css = stylingStyles({...stylingDefaults, 'styling.weight':1}, '/nested/themes/', document);
+    const css = stylingStyles({...stylingDefaults, 'styling.iconWeight':1}, '/nested/themes/', document);
     assert.ok(css.includes('--gramlot-comp-icon-image-save:url(' + JSON.stringify(bold) + ')'));
     assert.ok(css.includes('--gramlot-comp-icon-image-home:url("/nested/themes/gramlot-index/phosphor/weights/home-bold.svg")'));
     // A weight without an asset keeps its file.
-    assert.ok(stylingStyles({...stylingDefaults, 'styling.weight':-4}, '/nested/themes/', document)
+    assert.ok(stylingStyles({...stylingDefaults, 'styling.iconWeight':-4}, '/nested/themes/', document)
         .includes('--gramlot-comp-icon-image-save:url("/nested/themes/gramlot-index/phosphor/weights/save-thin.svg")'));
     // Another document is not changed.
     const other = new JSDOM('<html></html>').window.document;
-    assert.ok(stylingStyles({...stylingDefaults, 'styling.weight':1}, '/nested/themes/', other)
+    assert.ok(stylingStyles({...stylingDefaults, 'styling.iconWeight':1}, '/nested/themes/', other)
         .includes('--gramlot-comp-icon-image-save:url("/nested/themes/gramlot-index/phosphor/weights/save-bold.svg")'));
     assert.throws(() => setHostedIconAssets(document, {nothere:{regular}}), /Unknown hosted icon: nothere/);
     assert.throws(() => setHostedIconAssets(document, {save:{fill:regular}}), /Invalid hosted icon weights: save/);
@@ -206,7 +206,7 @@ test('a page without a theme root shows eye-off and its weights from the embedde
     const img = window.document.querySelector('#reveal').shadowRoot.querySelector('[iconslot] img');
     assert.equal(img.getAttribute('src'), asset('eye-off.svg'));
     for (const [step, style] of [[-4,'thin'],[-1,'light'],[2,'bold']]) {
-        const css = stylingStyles({...stylingDefaults, 'styling.weight':step}, null);
+        const css = stylingStyles({...stylingDefaults, 'styling.iconWeight':step}, null);
         assert.ok(css.includes('--gramlot-comp-icon-image-eye-off:url(' + JSON.stringify(asset('weights/eye-off-' + style + '.svg')) + ');'), style);
         assert.doesNotMatch(css, /viewBox=\\"0 -960 960 960|%3Csvg/, style);
     }
@@ -302,4 +302,13 @@ test('previous theme presets keep their colors and use zero box padding', async 
     const {siteIconPresets} = await new SiteIconSettings(directory).bootstrap({});
     assert.equal(siteIconPresets.base.icon.color, 'primary');
     for (const key of boxes) assert.equal(siteIconPresets.base[key].padding, 0);
+});
+
+test('text and icon weights generate independent styling rules', () => {
+    const text = stylingStyles({...stylingDefaults,'styling.weight':2},null);
+    const icons = stylingStyles({...stylingDefaults,'styling.iconWeight':-2},null);
+    assert.match(text,/--md-sys-typescale-body-medium-weight:/);
+    assert.doesNotMatch(text,/--gramlot-comp-icon-image-/);
+    assert.match(icons,/--gramlot-comp-icon-image-settings:/);
+    assert.doesNotMatch(icons,/--md-sys-typescale-/);
 });
