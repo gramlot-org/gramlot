@@ -108,8 +108,8 @@ class GramlotHtmlRenderer(HtmlRenderer):
 
     def adapt_attrs(self, attrs):
         """``_meta``, binding attributes and None values out; ``html_<name>`` is the literal attribute ``<name>``
-        and ``gramlot_<name>`` an error; Builder's style shortcuts on the rest, a ``--name`` value as ``var(--name)``;
-        DOM names."""
+        and ``gramlot_<name>`` an error; ``dtype`` kept for the display directives; Builder's style shortcuts on the
+        rest, a ``--name`` value as ``var(--name)``; DOM names."""
         own = f"{self.builder._name}_"
         prefixes = self.builder.dialect_prefixes
         literal = {}
@@ -119,6 +119,10 @@ class GramlotHtmlRenderer(HtmlRenderer):
                 continue
             if name.startswith(own):
                 raise ValueError(f"{name}: the attribute prefix '{own}' is not accepted; use the prefix '{prefixes[0]}'")
+            # Builder retains dtype (_retained_attr_prefixes); the Gramlot display directives consume it.
+            if name == "dtype":
+                literal["dtype"] = value
+                continue
             prefix = next((candidate for candidate in prefixes if name.startswith(candidate)), None)
             if prefix is not None:
                 literal[name[len(prefix):]] = value

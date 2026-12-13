@@ -130,7 +130,8 @@ export class GramlotHtmlRenderer extends HtmlRenderer {
 
     /**
      * `_meta`, binding attributes and null values out; `html_<name>` is the literal attribute `<name>`
-     * and `gramlot_<name>` an error; Builder's style shortcuts on the rest, a `--name` value as `var(--name)`; DOM names.
+     * and `gramlot_<name>` an error; `dtype` kept for the display directives; Builder's style shortcuts on the rest,
+     * a `--name` value as `var(--name)`; DOM names.
      */
     adaptAttrs(attrs) {
         const {_meta, ...rest} = attrs;
@@ -142,6 +143,11 @@ export class GramlotHtmlRenderer extends HtmlRenderer {
             if (value == null) continue;
             if (name.startsWith(own)) {
                 throw new Error(`${name}: the attribute prefix '${own}' is not accepted; use the prefix '${prefixes[0]}'`);
+            }
+            // Builder retains dtype (retainedAttrPrefixes); the Gramlot display directives consume it.
+            if (name === 'dtype') {
+                literal.dtype = value;
+                continue;
             }
             const prefix = prefixes.find(candidate => name.startsWith(candidate));
             if (prefix) literal[name.slice(prefix.length)] = value;

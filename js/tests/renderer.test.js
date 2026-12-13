@@ -19,13 +19,16 @@ function sourceBlock(builder, author) {
     return block;
 }
 
-test('HTML void behavior follows collection metadata, including aliases', () => {
+// The HTML void elements come from VOID_TAGS of Builder, by rendered tag (genro-org/genro-builders-js#26):
+// collection metadata does not make an element void.
+test('HTML void behavior follows the rendered tag, including aliases', () => {
     const collection = {
         document_format: html5.document_format,
         grammar: {...html5.grammar, name: 'void-aliases'},
         abstracts: {},
         elements: {
             linebreak: {...html5.elements.br, _meta: {...html5.elements.br._meta, render_tag: 'void-alias'}},
+            hardbreak: {...html5.elements.span, _meta: {...html5.elements.span._meta, render_tag: 'br'}},
             emptyText: {...html5.elements.textarea, _meta: {render_tag: 'span'}},
         },
     };
@@ -33,11 +36,13 @@ test('HTML void behavior follows collection metadata, including aliases', () => 
     const {builder, renderer} = new Gramlot({document, element: document.getElementById('root'), transport: false,
         collections: [collection]}).src;
     builder.root.linebreak();
+    builder.root.hardbreak();
     builder.root.br();
     builder.root.input();
     builder.root.emptyText();
-    assert.equal(document.querySelector('br').childNodes.length, 0);
-    assert.equal(document.querySelector('void-alias').childNodes.length, 0);
+    for (const br of document.querySelectorAll('br')) assert.equal(br.childNodes.length, 0);
+    assert.equal(document.querySelectorAll('br').length, 2);
+    assert.equal(document.querySelector('void-alias').childNodes.length, 1);
     assert.equal(document.querySelector('input').childNodes.length, 0);
     assert.equal(document.querySelector('span').childNodes.length, 1);
     assert.equal(document.querySelector('span').firstChild.nodeType, 3);

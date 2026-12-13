@@ -5,6 +5,15 @@ import {applyMask} from '../format.js';
 
 export const XHTML_NS = 'http://www.w3.org/1999/xhtml';
 export const SVG_NS = 'http://www.w3.org/2000/svg';
+// HTML void elements by rendered tag: a copy of VOID_TAGS in genro-builders-js src/renderer/html.js, which uses it
+// only when it writes the HTML text. The live DOM needs it too (genro-org/genro-builders-js#26).
+export const VOID_TAGS = new Set([
+    'area', 'base', 'br', 'col', 'embed', 'hr', 'img',
+    'input', 'link', 'meta', 'source', 'track', 'wbr',
+]);
+// Source meta attributes of every node: translation of META_ATTRIBUTES in src/gramlot/page/builder.py.
+export const META_ATTRIBUTES = new Set(['_meta', 'datapath', 'nodeId', 'ns', 'form', 'formId', '_anchor', 'updateOn',
+    '_workspace', '_workspace_path', 'childname']);
 
 // Binding attributes are read by the Gramlot runtime and never reach the output (source plan, S02).
 // The names are the resolved ones: runtimeValues turns the keyword names `_if`/`_else` into `if`/`else`.

@@ -35,7 +35,7 @@ DATA_INLINE_ATTRIBUTES = {"dataFormula": "formula", "dataController": "script"}
 # Builder's framework call keywords, accepted by every element.
 FRAMEWORK_ATTRIBUTES = frozenset({"node_label", "node_position", "nodeId", "target_id", "datapath",
                                   "iterate", "store", "_tag", "_meta", "ns"})
-# Source meta attributes of every node (Builder JS META_ATTRS).
+# Source meta attributes of every node (JS META_ATTRIBUTES in js/src/renderer/attributes.js).
 META_ATTRIBUTES = frozenset({"_meta", "datapath", "nodeId", "ns", "form", "formId", "_anchor", "updateOn",
                              "_workspace", "_workspace_path", "childname"})
 # Export formats of the grid:export command, in dialog order.
