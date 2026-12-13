@@ -85,14 +85,7 @@ in `.github/release-notes/`.
 ### Fixed
 
 - `htmlEditor`: Jodit popups, tooltips and dialogs stay in the shadow root of the editor. In a modal `<dialog>` they can be clicked. The editor adds no CSS to `document.head`.
-- An RPC answer, a `.grmlt` file and a `.grmltx` file accept a large Bag. JavaScript stopped with `RangeError` (#313).
-- `readGrmlt` and `read_grmlt` refuse a Data block that holds `__editor`. The editor Open no longer replaces the editor state (#313).
-- One record for a `dataSubscriber` and a `copy_paths` path writes a separate copy of a Bag in each path (#313).
-- The modulepreload links carry the nonce of the bootstrap (#299).
 - The server uses less memory for the first page: the grammars are JSON lines, and the prepared grammar is shared between page openings (#280, #285).
-- The prepared builder class keeps the `_meta` of `button` and `menu` (#281).
-- The editor keeps a cleared numeric attribute (#279).
-- Keywords and context colours get no colour name (#275).
 - A page stays alive while one of its calls runs (#274).
 - A new user message in the chat shows at every scroll position (#262).
 - `htmlPreview` with a null value, the `indexMount` options, menu texts and the `html_*` hint (#256).
