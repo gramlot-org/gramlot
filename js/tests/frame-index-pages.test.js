@@ -38,7 +38,7 @@ test('FramePage writes the fields of the settings that every page has', () => {
     const names = ['appearance', 'density', 'palette', 'theme', 'focusRing'];
     const fields = names.map(name => b.source.getNodeByAttr('id', `app-${name}`));
     assert.deepEqual(fields.map(node => node.nodeTag), names.map(name => name === 'density' ? 'horizontalSlider' : 'filteringSelect'));
-    assert.deepEqual(fields.map(node => node.getAttr('lbl')), ['Variante', 'Densità', 'Palette', 'Schema', 'Contorno focus']);
+    assert.deepEqual(fields.map(node => node.getAttr('lbl')), ['Variante', 'Spaziatura', 'Palette', 'Schema', 'Contorno focus']);
     assert.deepEqual(fields.map(node => node.getAttr('value')), names.map(name => '^.' + name));
     const borders = b.source.getNodeByAttr('id', 'app-borders');
     assert.deepEqual(['lbl','min','max','value'].map(key => borders.getAttr(key)), ['Bordi',0,4,'^.styling.borders']);

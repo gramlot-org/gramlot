@@ -29,14 +29,14 @@ const stylesheetUrl = link => link.href.split(/[?#]/, 1)[0];
 const complete = values => values && keys.every(key => valid(key, values[key])) &&
     themeProfiles[values.themeName].variants.includes(values.appearance);
 
-// A preset is a snapshot of the base treatment and the eight mixer controls.
+// A preset is a snapshot of the base treatment and the nine mixer controls.
 // Palette, color mode and keyboard focus are independent preferences.
 const presetKeys = ['appearance', 'density', ...Object.keys(stylingDefaults)];
 const snapshot = values => Object.fromEntries(presetKeys.map(key => [key, values[key]]));
 const matches = (preset, values) => presetKeys.every(key => preset.values[key] === values[key]);
 const preset = (name, appearance, density, {weight=0, roundness=0, elevation=0, transparency=0,
     contrast=0, saturation=0, borders=2} = {}) => ({id:name, name, values:{
-    appearance, density, 'styling.weight':weight, 'styling.roundness':roundness,
+    appearance, density, 'styling.weight':weight, 'styling.iconWeight':weight, 'styling.roundness':roundness,
     'styling.elevation':elevation, 'styling.transparency':transparency,
     'styling.contrast':contrast, 'styling.saturation':saturation, 'styling.borders':borders,
 }});
@@ -60,6 +60,15 @@ const presetErrors = {
         storage:'Il browser non ha potuto salvare questo preset.'},
 };
 
+// Before the split, a single stored weight controlled text and icons.
+// Migrate only persisted selections. Live frame messages must be complete.
+function splitStoredWeight(values) {
+    if (values && !Object.hasOwn(values, 'styling.iconWeight') && valid('styling.weight', values['styling.weight'])) {
+        values['styling.iconWeight'] = values['styling.weight'];
+    }
+    return values;
+}
+
 function readPresets(win, key) {
     try {
         const records = JSON.parse(win.localStorage.getItem(key) ?? '[]');
@@ -67,6 +76,7 @@ function readPresets(win, key) {
         const seen = new Set(factoryPresets.map(item => item.name.toLowerCase()));
         const items = [];
         for (const record of records) {
+            splitStoredWeight(record?.values);
             if (!validName(record?.name) || seen.has(record.name.toLowerCase()) ||
                 !record.values || !presetKeys.every(key => valid(key, record.values[key]))) continue;
             seen.add(record.name.toLowerCase());
@@ -237,6 +247,9 @@ export class PageTheme {
                 if (this.#app.data.getItem(`${path}.${key}`) !== value) this.#app.data.setItem(`${path}.${key}`, value);
             }
             for (const entry of this.#indexes) {
+                const spacing = (density + 4) * 12.5 + '%';
+                const spacingPath = entry.path + '.spacingLabel';
+                if (this.#app.data.getItem(spacingPath) !== spacing) this.#app.data.setItem(spacingPath, spacing);
                 const variants = profile.variants.map(value => {
                     const caption = value === 'base' ? (themeName === 'base' ? 'Filled' : 'Standard') : value[0].toUpperCase() + value.slice(1);
                     return value + ':' + caption;
@@ -355,7 +368,7 @@ export class PageTheme {
     };
     #read(key) {
         try {
-            const value = {themeName:'base', ...focusDefaults, ...stylingDefaults, ...JSON.parse(this.#window.localStorage.getItem(key))};
+            const value = {themeName:'base', ...focusDefaults, ...stylingDefaults, ...splitStoredWeight(JSON.parse(this.#window.localStorage.getItem(key)))};
             // Retiring one profile must not discard the user's other settings.
             for (const key of ['density', 'appearance', 'palette']) {
                 if ((key === 'density' || Object.hasOwn(value, key)) && !valid(key, value[key])) value[key] = this.#default(key);

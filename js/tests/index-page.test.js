@@ -225,7 +225,7 @@ test('the index coordinator reads its state at the Data path and keeps no Bag or
     const paths = [
         'navigationSelection', 'active', 'themeName', 'theme', 'appearance', 'density', 'palette',
         'focusRing', 'outline.width', 'outline.style', 'outline.color', 'outline.offset',
-        'styling.weight', 'styling.roundness', 'styling.elevation', 'styling.transparency',
+        'styling.weight', 'styling.iconWeight', 'styling.roundness', 'styling.elevation', 'styling.transparency',
         'styling.contrast', 'styling.saturation', 'styling.borders',
         'preset.selected', 'preset.edit', 'preset.cancel', 'preset.save'
     ].map(key => `index.${key}`);

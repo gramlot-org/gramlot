@@ -17,7 +17,7 @@ for (const [name, icon] of Object.entries(hostedIcons)) {
 
 const namePattern = /^[A-Za-z][A-Za-z0-9_-]*$/;
 const contexts = new WeakMap();
-// The weights of a hosted icon: the drawing under the theme root and the three weight variants of styling.weight.
+// The weights of a hosted icon: the drawing under the theme root and the three weight variants of styling.iconWeight.
 export const HOSTED_ICON_WEIGHTS = ['regular', 'thin', 'light', 'bold'];
 const hostedAssets = new WeakMap();
 

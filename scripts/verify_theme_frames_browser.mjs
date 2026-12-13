@@ -97,7 +97,7 @@ try {
                 const owned = await childFrame(page, 'owned');
                 await checkRing(page, owned, engine, 'none', null);
                 await page.getByRole('tab',{name:'Styling'}).click();
-                assert.equal(await page.locator('.gramlot-styling input[type=range]').count(),8);
+                assert.equal(await page.locator('.gramlot-styling input[type=range]').count(),9);
                 await page.getByRole('tab',{name:'Widgets'}).click();
                 const preview = page.locator('#frame-widget-preview');
                 const boxState = () => preview.evaluate(field => {
@@ -119,6 +119,16 @@ try {
                 const slider = page.locator('#frame-density input[type=range]');
                 await checkDensity(page,owned,0,'23px');
                 const range = name => page.locator('#frame-' + name + ' input[type=range]');
+                assert.deepEqual(await owned.evaluate(() => {
+                    const css = getComputedStyle(document.documentElement);
+                    return ['background', 'color'].map((part, i) =>
+                        css.getPropertyValue('--gramlot-button-' + part).trim() ===
+                        css.getPropertyValue('--md-sys-color-' + (i ? 'on-' : '') + 'primary-container').trim());
+                }), [true, true]);
+                await range('weight').press('Home');
+                assert.equal(await range('weight').inputValue(), '-4');
+                assert.equal(await range('iconWeight').inputValue(), '0');
+                await range('weight').dblclick();
                 const picker = page.locator('#frame-preset input');
                 const command = name => page.getByRole('button',{name,exact:true});
                 const draft = page.locator('#frame-preset-name input');
@@ -167,7 +177,7 @@ try {
                 await page.locator('#frame-borders input[type=range]').dblclick();
                 assert.equal(await borders.inputValue(), '2');
                 await borders.press('Home');
-                for (const key of ['weight','roundness','elevation','contrast','saturation','transparency']) {
+                for (const key of ['weight','iconWeight','roundness','elevation','contrast','saturation','transparency']) {
                     await range(key).press(key === 'transparency' ? 'End' : 'Home');
                 }
                 await owned.waitForFunction(() => {

@@ -1,5 +1,27 @@
 # 070 · Release and current development status
 
+### Theme Designer settings for 0.6.0 · 2026-12-13
+
+The owner asked to map the eight develop adjustments to seven groups
+(“vediamo come ricondurre le 8 regolazioni che abbiamo in develop a questi 7 gruppi”)
+and asked “possiamo farla cosi entrra nella 0.6.0?”. This is a local release
+candidate for review. Inclusion and release remain pending.
+
+The Python and JavaScript frame settings now separate text and icon weights.
+Existing stored presets initialize both from the former weight. Spacing shows
+a percentage over the signed density steps. GC-096-060 lists the nine sliders.
+States points to keyboard focus in General. Other interaction state editing
+and independent libraries for each group remain outside this change.
+The standard Filled button uses the primary container role pair.
+
+The build, 61 focused JavaScript tests, 15 Python tests and Chromium and WebKit
+frame checks over HTTP and file URLs passed. A separate local comparison with
+a Theme Designer export matched 54 roles in each scheme and 24 button cases
+(four variants, three states, two schemes). Other widgets remain unverified
+against that export. The 544 contrast scans found no violations or errors.
+All 390 inconclusive results concern non-text menu checkmarks in three menu
+contexts. The public documentation check passed for 38 pages.
+
 ### The Visual Editor writes and reads `.grmlt` files · 2026-12-12
 
 Issue #290, phase 8, branch `feat/290-tytxl`. The Visual Editor Download writes a

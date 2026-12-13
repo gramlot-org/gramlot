@@ -42,7 +42,9 @@ in `.github/release-notes/`.
 - Modal dialogs: `autoSize`, `windowRatio` and `parentRatio`. `floatingPane`: `constrainTo` and `movable`.
 - Component variants: a reactive `variant` attribute, `extends` and a local `setVariant` hook.
 - `menu(slots=...)` builds a bar from a comma-separated sequence. A named slot calls the page method `slot_<name>`. The slot `foo` gets the parameter `xxx` from the menu attribute `foo_xxx=...`. A slot name has only letters and digits. Every Builder level reaches the page through the root Builder.
-- Material 3 themes, colour roles and Material Symbols Rounded icons. Settings has independent Theme, Density, Palette and Mode choices, and the tabs Focus ring, Styling and Widgets. Density is a slider from −4 to +4.
+- Material 3 themes, colour roles and Phosphor icons. Styling groups nine
+  sliders with independent text and icon weights and a percentage readout
+  for spacing. Standard Filled buttons use the primary container colour pair.
 - uPlot charts: grouped bars, areas, scatter and chart options from a Bag.
 - Grid: `hierarchical` on the first column shows a path as a tree.
 - Grid: `grid:export` and `grid:printRows` open a dialog. Export asks the file name, the format, the CSV separator and the rows. Print asks a title, the orientation and the rows. The rows are `all`, `visible` or `selected`. Shift+click, or `ask` false, skips the dialog. The frameGrid toolbar has one Export command; its parameter `formats` lists the formats.
