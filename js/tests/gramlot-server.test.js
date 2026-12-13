@@ -111,12 +111,13 @@ test('the Python and JavaScript servers answer the same main with the same Bag b
     assert.equal(javascript[0], python[0]);
 });
 
-test('a main answer carries the Data root of the page as a second block, the same from both servers', {
-    todo: 'no server writes a Data block in a main answer (gramlot_server.py and gramlot-server.js send one Source block)',
-}, async () => {
+// The core servers send no Data block in a main answer (GC-101-320, amendment 11.133).
+test('a main answer of the Python and JavaScript servers carries only the Source block', async () => {
     const {python, javascript} = await serverAnswers();
-    for (const answer of [python[0], javascript[0]]) assert.equal(readAnswer(answer)[1].length, 2);
-    assert.equal(javascript[0], python[0]);
+    for (const answer of [python[0], javascript[0]]) {
+        assert.equal(JSON.parse(answer.split('\n')[0]).__envelope.__blocks, 1);
+        assert.equal(readAnswer(answer)[1].length, 1);
+    }
 });
 
 test('the Python and JavaScript servers answer the same server resolver with the same token, signature excepted', {
