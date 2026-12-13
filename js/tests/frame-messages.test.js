@@ -226,22 +226,24 @@ test('a page serves a Data path that a child page registers: the current value, 
     const local = [];
     app.subscribe('ext_data_change', payload => local.push(payload));
     receive({kind: 'hello', ready: true, channels: CHANNELS});
-    const register = (op, path) => receive({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op, path})});
+    const register = (op, path, request) => receive({kind: 'message', channel: 'dataSubscriber',
+        wire: toTytx({op, path, request})});
+    const answers = () => registered(sent).filter(message => message.op === 'value');
     assert.deepEqual(published(sent), []);
-    // A path with no value sends nothing at the registration; its first value sends a record.
-    register('subscribe', 'missing.value');
+    // A path with no value answers its request with no record; its first value sends a record.
+    register('subscribe', 'missing.value', 1);
+    assert.deepEqual(answers(), [{op: 'value', request: 1, record: null}]);
     assert.deepEqual(published(sent), []);
     app.data.setItem('missing.value', 1);
     assert.deepEqual(published(sent), [{topic: 'ext_data_change',
         payload: {path: 'missing.value', evt: 'ins', value: 1, attr: {}, index: 0}}]);
-    // The registration of a path with a value sends the current value as one record, to that page only.
-    register('subscribe', '_gramlot.settings');
-    const first = published(sent).slice(1);
-    assert.equal(first.length, 1);
-    assert.deepEqual({topic: first[0].topic, all: first[0].all, path: first[0].payload.path, evt: first[0].payload.evt},
-        {topic: 'ext_data_change', all: undefined, path: '_gramlot.settings', evt: 'upd_value'});
-    assert.equal(first[0].payload.value.getItem('lbl_position'), 'TC');
-    assert.equal(first[0].payload.value.getItem('grid.density'), 'compact');
+    // The registration of a path with a value answers its request with the current value, to that page only.
+    register('subscribe', '_gramlot.settings', 2);
+    assert.equal(published(sent).length, 1);
+    const {request, record} = answers().at(-1);
+    assert.deepEqual({request, path: record.path, evt: record.evt}, {request: 2, path: '_gramlot.settings', evt: 'upd_value'});
+    assert.equal(record.value.getItem('lbl_position'), 'TC');
+    assert.equal(record.value.getItem('grid.density'), 'compact');
     // A change of a value sends its record: the path in this page, the value and the attributes.
     app.data.setItem('_gramlot.settings.lbl_position', 'L', {caption: 'Label'});
     assert.deepEqual(published(sent).at(-1), {topic: 'ext_data_change',
@@ -443,10 +445,13 @@ test('one change gives one record to a page that receives more than one path wit
     // The replacement of the branch above gives one record of the outermost path.
     app.data.setItem('shared', new Bag({inner: new Bag({x: 5})}));
     assert.deepEqual(records().slice(5), [['shared', ['shared.inner']]]);
-    // A path that the page does not receive yet sends its current value.
+    // A path that the page does not receive yet answers with its current value too, then sends its changes.
     app.data.setItem('extra.value', 1);
     register('extra');
-    assert.deepEqual(records().slice(6), [['extra', undefined]]);
+    assert.equal(records().length, 6);
+    assert.equal(registered(sent).at(-1).record.path, 'extra');
+    app.data.setItem('extra.value', 2);
+    assert.deepEqual(records().slice(6), [['extra.value', undefined]]);
     app.dispose(); window.close();
 });
 
@@ -479,9 +484,9 @@ test('a page writes the part of a record of a path above a dataSubscriber path o
     change({path: '_gramlot.settings', evt: 'upd_value', value: new Bag({touchMode: 'off'}), attr: {}, index: null},
         ['_gramlot.settings']);
     assert.equal(app.data.getNode('prefs.label'), null);
-    // The current value of a path that the page registered comes on the channel: the dataSubscriber of
-    // that path writes it, and no subscriber of ext_data_change runs.
-    from({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'value',
+    // The current value of a path that the page registered answers its request on the channel: the
+    // dataSubscriber of that path writes it, and no subscriber of ext_data_change runs.
+    from({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'value', request: registered(toParent)[0].request,
         record: {path: '_gramlot.settings.lbl_position', evt: 'upd_value', value: 'TC', attr: {}, index: null}})});
     assert.equal(app.data.getItem('prefs.label'), 'TC');
     assert.equal(app.data.getNode('_gramlot.settings.lbl_position'), null);
@@ -521,8 +526,9 @@ test('dataSubscriber writes in its destination path the changes of the ext path 
     assert.deepEqual(registered(child.sent), []);
     child.receive({kind: 'ready'});
     other.receive({kind: 'hello'}); other.receive({kind: 'ready'});
-    assert.deepEqual(registered(child.sent), [{op: 'subscribe', path: 'shared.labels'}, {op: 'subscribe', path: 'shared.any'}]);
-    assert.deepEqual(registered(other.sent), [{op: 'subscribe', path: 'shared.any'}, {op: 'subscribe', path: 'shared.byPage'}]);
+    const paths = sent => registered(sent).map(({op, path}) => ({op, path}));
+    assert.deepEqual(paths(child.sent), [{op: 'subscribe', path: 'shared.labels'}, {op: 'subscribe', path: 'shared.any'}]);
+    assert.deepEqual(paths(other.sent), [{op: 'subscribe', path: 'shared.any'}, {op: 'subscribe', path: 'shared.byPage'}]);
     // The record of the named iframe goes to the destination path; the path below the ext path is kept.
     child.change({path: 'shared.labels', evt: 'upd_value', value: new Bag({position: 'R'}), attr: {}, index: null});
     child.change({path: 'shared.labels.position', evt: 'upd_value', value: 'L', attr: {}, index: null});
@@ -559,15 +565,18 @@ test('a second dataSubscriber of a registered ext path receives the current valu
     const receive = message => window.dispatchEvent(new window.MessageEvent('message', {source: frame.contentWindow,
         origin: 'https://parent.test', data: {type: 'gramlot:message', session: 'child-session', ready: true,
             channels: CHANNELS, pageId: 'child-page', recipient: sent[0]?.message.session, ...message}}));
+    const answer = request => receive({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'value', request,
+        record: {path: 'shared.labels', evt: 'upd_value', value: 'R', attr: {}, index: null}})});
     receive({kind: 'hello'}); receive({kind: 'ready'});
-    assert.deepEqual(registered(sent), [{op: 'subscribe', path: 'shared.labels'}]);
-    receive({kind: 'message', channel: 'publish', wire: toTytx({topic: 'ext_data_change',
-        payload: {path: 'shared.labels', evt: 'upd_value', value: 'R', attr: {}, index: null}})});
+    assert.deepEqual(registered(sent), [{op: 'subscribe', path: 'shared.labels', request: registered(sent)[0].request}]);
+    answer(registered(sent)[0].request);
     assert.equal(app.data.getItem('prefs.first'), 'R');
-    // The element made after the connection asks the current value again; the answer reaches its destination.
+    // The element made after the connection asks the current value with a new request; the answer reaches its destination.
     pane.dataSubscriber({destination_path: '.second', ext_path: 'shared.labels', iframe: 'child'});
-    assert.deepEqual(registered(sent), [{op: 'subscribe', path: 'shared.labels'}, {op: 'subscribe', path: 'shared.labels'}]);
-    receive({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'value',
+    const [first, second] = registered(sent);
+    assert.deepEqual([first.op, second.op, second.path], ['subscribe', 'subscribe', 'shared.labels']);
+    assert.notEqual(second.request, first.request);
+    receive({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'value', request: second.request,
         record: {path: 'shared.labels', evt: 'upd_value', value: 'R', attr: {}, index: null}})});
     assert.equal(app.data.getItem('prefs.second'), 'R');
     assert.equal(app.data.getItem('prefs.first'), 'R');
@@ -588,16 +597,108 @@ test('the current value for a second dataSubscriber keeps the local changes of t
     const receive = message => window.dispatchEvent(new window.MessageEvent('message', {source: frame.contentWindow,
         origin: 'https://parent.test', data: {type: 'gramlot:message', session: 'child-session', ready: true,
             channels: CHANNELS, pageId: 'child-page', recipient: sent[0]?.message.session, ...message}}));
+    const answer = request => receive({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'value', request,
+        record: {path: 'shared.labels', evt: 'upd_value', value: 'R', attr: {}, index: null}})});
     receive({kind: 'hello'}); receive({kind: 'ready'});
-    receive({kind: 'message', channel: 'publish', wire: toTytx({topic: 'ext_data_change',
-        payload: {path: 'shared.labels', evt: 'upd_value', value: 'R', attr: {}, index: null}})});
+    answer(registered(sent)[0].request);
     app.data.setItem('prefs.first', 'local');
     pane.dataSubscriber({destination_path: '.second', ext_path: 'shared.labels', iframe: 'child'});
-    receive({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'value',
+    receive({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'value', request: registered(sent)[1].request,
         record: {path: 'shared.labels', evt: 'upd_value', value: 'R', attr: {}, index: null}})});
     assert.equal(app.data.getItem('prefs.second'), 'R');
     assert.equal(app.data.getItem('prefs.first'), 'local');
     app.dispose(); window.close();
+});
+
+/** A page with one iframe page connected for `dataSubscriber`, and the pane `prefs` that holds the subscribers. */
+function subscriberPage(t) {
+    const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
+    const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
+    const builder = new GramlotBuilder();
+    builder.root.iframe({lazy: false, id: 'child', srcdoc: ''});
+    const pane = builder.root.div({datapath: 'prefs'});
+    pane.dataSubscriber({destination_path: '.first', ext_path: 'shared.labels', iframe: 'child'});
+    app.src.startSource(builder.source);
+    const frame = window.document.getElementById('child');
+    const sent = [];
+    frame.contentWindow.postMessage = message => sent.push({message});
+    const receive = message => window.dispatchEvent(new window.MessageEvent('message', {source: frame.contentWindow,
+        origin: 'https://parent.test', data: {type: 'gramlot:message', session: 'child-session', ready: true,
+            channels: CHANNELS, pageId: 'child-page', recipient: sent[0]?.message.session, ...message}}));
+    const record = value => ({path: 'shared.labels', evt: 'upd_value', value, attr: {}, index: null});
+    // The page in the iframe answers the requests in their order, as it receives them.
+    let answered = 0;
+    const answer = value => receive({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'value',
+        request: registered(sent).filter(message => message.op === 'subscribe')[answered++].request,
+        record: value === null ? null : record(value)})});
+    receive({kind: 'hello'}); receive({kind: 'ready'});
+    answer('R');
+    const subscribe = name => pane.dataSubscriber({destination_path: '.' + name, ext_path: 'shared.labels', iframe: 'child'});
+    const values = names => names.map(name => app.data.getItem('prefs.' + name));
+    t.after(() => { app.dispose(); window.close(); });
+    return {app, sent, answer, subscribe, values};
+}
+
+test('three consecutive new dataSubscribers of one path each receive the current value', t => {
+    const {app, sent, answer, subscribe, values} = subscriberPage(t);
+    app.data.setItem('prefs.first', 'local');
+    for (const name of ['second', 'third', 'fourth']) subscribe(name);
+    assert.equal(registered(sent).filter(message => message.op === 'subscribe').length, 4);
+    for (const value of ['A', 'B', 'C']) answer(value);
+    assert.deepEqual(values(['first', 'second', 'third', 'fourth']), ['local', 'A', 'B', 'C']);
+});
+
+test('each new dataSubscriber receives the answer of its own request, also an answer with no value', t => {
+    const {app, answer, subscribe, values} = subscriberPage(t);
+    for (const name of ['second', 'third', 'fourth']) subscribe(name);
+    answer('A');
+    app.data.setItem('prefs.second', 'local');
+    answer(null);
+    answer('C');
+    assert.deepEqual(values(['first', 'second', 'third', 'fourth']), ['R', 'local', null, 'C']);
+});
+
+test('new dataSubscribers between local changes receive the current value and keep the local changes', t => {
+    const {app, answer, subscribe, values} = subscriberPage(t);
+    app.data.setItem('prefs.first', 'local 1');
+    subscribe('second');
+    answer('A');
+    app.data.setItem('prefs.second', 'local 2');
+    subscribe('third');
+    app.data.setItem('prefs.first', 'local 3');
+    subscribe('fourth');
+    answer('B');
+    app.data.setItem('prefs.third', 'local 4');
+    answer('C');
+    assert.deepEqual(values(['first', 'second', 'third', 'fourth']), ['local 3', 'local 2', 'local 4', 'C']);
+});
+
+test('two late dataSubscribers receive their current value when their requests overlap', t => {
+    const outer = new JSDOM('<iframe></iframe>', {url: 'https://parent.test/'}).window;
+    const window = outer.document.querySelector('iframe').contentWindow;
+    window.document.body.innerHTML = '<main></main>';
+    const toParent = [];
+    outer.postMessage = (message, origin) => toParent.push({message, origin});
+    const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
+    const builder = new GramlotBuilder();
+    builder.root.dataSubscriber({destination_path: 'edit', ext_path: 'record', parent: true});
+    app.src.startSource(builder.source);
+    const session = toParent[0].message.session;
+    const from = message => window.dispatchEvent(new window.MessageEvent('message', {source: outer,
+        origin: 'https://parent.test', data: {type: 'gramlot:message', session: 'parent-session', ready: true,
+            channels: CHANNELS, pageId: 'parent-page', recipient: session, ...message}}));
+    t.after(() => { app.dispose(); outer.close(); });
+    from({kind: 'hello'}); from({kind: 'ready'});
+    const record = {path: 'record', evt: 'upd_value', value: new Bag({v: 1}), attr: {}, index: null};
+    const answer = request => from({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'value', request, record})});
+    answer(registered(toParent)[0].request);
+    app.data.setItem('edit.v', 42);
+    for (const destination_path of ['second', 'third']) {
+        builder.root.dataSubscriber({destination_path, ext_path: 'record', parent: true});
+    }
+    assert.equal(registered(toParent).length, 3);
+    for (const {request} of registered(toParent).slice(1)) answer(request);
+    assert.deepEqual(['edit', 'second', 'third'].map(path => app.data.getItem(path + '.v')), [42, 1, 1]);
 });
 
 test('a record for a dataSubscriber and a copy path writes a copy of its Bag in each destination', () => {
