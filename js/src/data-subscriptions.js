@@ -20,14 +20,17 @@ const LITERAL_PATH = /^[^.?#\[\]!:]+(?:\.[^.?#\[\]!:]+)*$/;
  *
  * A page sends a path to another page in three cases:
  * - The other page has an element `dataSubscriber` for the path. It registers the path with the message
- *   `{op: 'subscribe', path}` on the family channel `dataSubscriber`, and writes each record in the destination
- *   path of the element.
+ *   `{op: 'subscribe', path, request}` on the family channel `dataSubscriber`, and writes each record in the
+ *   destination path of the element.
  * - The page wrote the path in `publish_paths` of the iframe of the other page. The other page writes nothing.
  * - The page wrote the path in `copy_paths` of the iframe of the other page. The other page writes each
  *   record at the same path of its Data.
  *
- * A page that registers a path that it receives already gets no second publication: the current value comes
- * as the message `{op: 'value', record}` on the family channel, for the `dataSubscriber` of that path only.
+ * The page answers each `subscribe` message with the message `{op: 'value', request, record}` on the family
+ * channel. `record` is the current value of the path, or null when the path has no value. The answer goes only
+ * to the `dataSubscriber` elements that the request asked for: an element that received its value before
+ * keeps its local changes. One request is sent for the new elements of a path at each registration, so each
+ * new element receives its own current value, whatever the number of requests pending on the path.
  *
  * One change gives one record for each page, also when the page receives more than one path that contains
  * the change. The record then has the path of the outermost of these paths, or the path of the change below
@@ -47,8 +50,11 @@ export class DataSubscriptions {
     #registered = new Map();
     /** For each connected window, the subscriptions that already asked its current value. */
     #delivered = new Map();
-    /** For each connected window, the subscriptions that wait for the current value of their ext path. */
+    /** For each connected window, the requests that wait for an answer: request number -> the subscriptions
+     * that the request asks the current value for. */
     #awaiting = new Map();
+    /** The number of the last `subscribe` request. */
+    #request = 0;
     #served = new Map();
 
     constructor(app, frames) {
@@ -92,28 +98,25 @@ export class DataSubscriptions {
         if (this.#app.state !== 'started' || !peer.ready || !peer.known) return;
         this.#declare(peer);
         if (!peer.channels?.[CHANNEL]) return;
-        const wanted = new Set(), fresh = new Set(), matching = new Set();
+        const wanted = new Set(), matching = new Set(), fresh = new Map();
         const delivered = this.#delivered.get(peer.window) ?? new Set();
-        const awaiting = new Set();
         for (const subscription of this.#subscriptions) {
             if (!this.#matches(subscription, peer)) continue;
             wanted.add(subscription.extPath);
             matching.add(subscription);
-            if (!delivered.has(subscription)) {
-                fresh.add(subscription.extPath);
-                awaiting.add(subscription);
-            }
-        }
-        // The answer of a new request is for the new subscriptions of its path only: an older subscription of
-        // that path keeps its local value. An older subscription of another path still waits for its answer.
-        for (const subscription of this.#awaiting.get(peer.window) ?? []) {
-            if (matching.has(subscription) && !fresh.has(subscription.extPath)) awaiting.add(subscription);
+            if (delivered.has(subscription)) continue;
+            if (!fresh.has(subscription.extPath)) fresh.set(subscription.extPath, new Set());
+            fresh.get(subscription.extPath).add(subscription);
         }
         const registered = this.#registered.get(peer.window) ?? new Set();
-        // A new subscription of a registered path asks again: the page answers with the current value
-        // (GC-097 §175: an element made after the connection receives the current value too).
+        const awaiting = this.#awaiting.get(peer.window) ?? new Map();
+        // Each new subscription asks the current value with its own request (GC-097 §175: an element made after
+        // the connection receives the current value too). The answer goes to the subscriptions of the request only.
         for (const path of wanted) {
-            if (!registered.has(path) || fresh.has(path)) this.#frames.send(peer.window, CHANNEL, {op: 'subscribe', path});
+            if (registered.has(path) && !fresh.has(path)) continue;
+            const request = ++this.#request;
+            awaiting.set(request, fresh.get(path) ?? new Set());
+            this.#frames.send(peer.window, CHANNEL, {op: 'subscribe', path, request});
         }
         for (const path of registered) {
             if (!wanted.has(path)) this.#frames.send(peer.window, CHANNEL, {op: 'unsubscribe', path});
@@ -147,12 +150,17 @@ export class DataSubscriptions {
     receive(peer, message) {
         if (message.op === 'value') {
             const record = message.record;
-            if (typeof record?.path !== 'string') throw new TypeError('dataSubscriber value requires a record with a path');
-            const awaiting = this.#awaiting.get(peer.window) ?? new Set();
-            for (const subscription of [...this.#subscriptions]) {
+            if (record !== null && typeof record?.path !== 'string') {
+                throw new TypeError('dataSubscriber value requires a record with a path, or null');
+            }
+            const awaiting = this.#awaiting.get(peer.window);
+            const subscriptions = awaiting?.get(message.request);
+            if (!subscriptions) return;
+            awaiting.delete(message.request);
+            if (record === null) return;
+            for (const subscription of subscriptions) {
                 const {destinationPath, extPath, ...target} = subscription;
-                if (extPath !== record.path || !awaiting.has(subscription) || !this.#matches(target, peer)) continue;
-                awaiting.delete(subscription);
+                if (extPath !== record.path || !this.#subscriptions.has(subscription) || !this.#matches(target, peer)) continue;
                 this.#apply(peer, record, extPath, destinationPath);
             }
             return;
@@ -162,13 +170,9 @@ export class DataSubscriptions {
         }
         if (message.op === 'subscribe') {
             if (peer.origin !== this.#frames.origin) throw new Error('dataSubscriber requires a page of the same origin');
-            if (this.#serve(peer, message.path, 'requested')) {
-                this.#current(peer, message.path);
-                return;
-            }
-            // The page receives the path already: the current value goes to its `dataSubscriber` only.
-            const record = this.#record(message.path);
-            if (record) this.#frames.send(peer.window, CHANNEL, {op: 'value', record});
+            this.#serve(peer, message.path, 'requested');
+            // The current value goes to the `dataSubscriber` elements of the request only.
+            this.#frames.send(peer.window, CHANNEL, {op: 'value', request: message.request, record: this.#record(message.path)});
         } else if (message.op === 'unsubscribe') {
             const target = this.#served.get(message.path)?.peers.get(peer.window);
             if (!target) return;
