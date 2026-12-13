@@ -77,14 +77,14 @@ print(json.dumps({"format": [case_result(case) for case in fixture["format"]],
 test('Python format_value gives the text of JS formatValue for the same cases', () => {
     const py = JSON.parse(execFileSync(python, ['-c', PYTHON_CASES, CASES_PATH], {encoding: 'utf8'}));
     const js = CASES.map(caseResult);
-    // A case without `python` gives the same result in both languages.
+    // A case without `python` gives the same result in both languages. A known difference gives the same
+    // result, or Python gives one of the two listed texts. The CLDR version of each runtime decides; the
+    // browser text of the JavaScript runtime is not checked, because it changes with the ICU of Node.
+    const accepted = (item, left, right) => util.isDeepStrictEqual(left, right) || (item.python !== undefined
+        && [item.python, item.browser].some(text => util.isDeepStrictEqual(right, text)));
     const differences = CASES.map((item, index) => ({value: item.value, options: item.options, js: js[index], py: py.format[index]}))
-        .filter((item, index) => !util.isDeepStrictEqual(item.py, CASES[index].python ?? item.js));
+        .filter((item, index) => !accepted(CASES[index], item.js, item.py));
     assert.deepEqual(differences, []);
-    // A case with `python` documents a Babel/Intl difference: it is a difference today.
-    for (const [index, item] of CASES.entries()) {
-        if (item.python) assert.notDeepEqual(js[index], item.python, item.difference);
-    }
     assert.deepEqual(py.fullYearDatePattern, LOCALES.map(locale => fullYearDatePattern(locale)));
 });
 
