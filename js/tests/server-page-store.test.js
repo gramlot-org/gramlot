@@ -8,6 +8,7 @@ import {GramlotFileServer} from '../src/server/gramlot-file-server.js';
 import {mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
+import {decodeAnswer} from './helpers/rpc-answer.js';
 
 class OrderStore extends PageStore {
     main(root) {
@@ -144,13 +145,13 @@ test('server owns stores and channels, validates both publication endpoints, and
     const publish=(fields,auth=alice)=>server.preparePublish(toTytx({id:'r1',op:'publish',topic:'lookup',
         pageId:first.pageId,targetPageId:second.pageId,payload:{id:3,_subscription_metadata:{pageId:foreign.pageId}},...fields}),auth);
     const [wire,dispatch]=publish({});
-    assert.deepEqual(fromTytx(wire),{id:'r1',contentType:'data',value:'ok'});
+    assert.deepEqual(decodeAnswer(wire),{id:'r1',contentType:'data',value:'ok'});
     assert.equal(destination.data.getItem('result'),null);
     dispatch();
     assert.equal(destination.data.getItem('result'),3);
     assert.deepEqual(received,[{op:'publish',pageId:first.pageId,topic:'loaded',payload:{id:3},metadata:{pageId:second.pageId}}]);
     for(const fields of [{targetPageId:foreign.pageId},{pageId:foreign.pageId},{metadata:{}},{targetPageId:''}]) {
-        const [rejection,action]=publish(fields);assert.ok(fromTytx(rejection).error);assert.equal(action,null);
+        const [rejection,action]=publish(fields);assert.ok(decodeAnswer(rejection).error);assert.equal(action,null);
     }
     assert.throws(()=>server.preparePublish('invalid',alice),InvalidRequest);
     server.disconnectPageChannel(first.pageId,bob);

@@ -8,6 +8,10 @@ import type {GramlotServerOptions} from './gramlot-server.js';
 import type {Page} from './page.js';
 import type {Resources} from './resources.js';
 
+/** The module name of the page file `path` (`gramlot_page_` + 16 hex characters of SHA-256 of the real
+ * path without extension), as the Python `page_module_name`. */
+export function pageModuleName(path: string): string;
+
 /** Options of `GramlotFileServer`: those of `GramlotServer` and `reload`. */
 export interface GramlotFileServerOptions extends GramlotServerOptions {
     /** Discover trusted candidate Page classes without running page methods. */

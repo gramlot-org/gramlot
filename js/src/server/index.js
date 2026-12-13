@@ -10,7 +10,7 @@ export {Exposed, Page, PageStore} from './page.js';
 export {GramlotServer, EndpointNotFound, InvalidRequest, NotAuthenticated, NotAuthorized, PageExpired, PageNotFound,
     SourceNotFound, ServerCapacity} from './gramlot-server.js';
 export {GramlotBuilder} from '../builder/gramlot-builder.js';
-export {GramlotFileServer} from './gramlot-file-server.js';
+export {GramlotFileServer, pageModuleName} from './gramlot-file-server.js';
 export {gramlotDev, runtimeAsset, collectionAssets} from './assets.js';
 export {checkProtocol} from './conformance.js';
 export {InvalidResourceName, parseRequires} from './resources.js';

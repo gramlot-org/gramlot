@@ -13,6 +13,7 @@ from gramlot.page.source import GramlotBuilderBag, GramlotBuilderBagNode
 from gramlot.collection import grammar_document
 from gramlot.collections.grid import mygramlot as grid
 from gramlot.server import GramlotFileServer, InvalidRequest
+from rpc_answer import decode_answer
 
 CONTROLS = json.loads(
     (Path(__file__).parent / "fixtures/collections/controls.json").read_text()
@@ -324,7 +325,7 @@ class LegacyTransportProbeTests(unittest.TestCase):
 
 async def fragment(server, page_id, name, params=None):
     """The decoded response envelope of a ``source`` call."""
-    return from_tytx(await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": "source",
+    return decode_answer(await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": "source",
                                                 "name": name, "params": params or {}})))
 
 

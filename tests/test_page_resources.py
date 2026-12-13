@@ -17,14 +17,15 @@ from unittest import mock
 from genro_tytx import to_tytx
 from collection_styles import collection_styles
 from gramlot import Page
-from gramlot.server import (GramlotFileServer, GramlotServer, ServerCapacity, InvalidResourceName, PageNotFound,
+from gramlot.server import (GramlotFileServer, GramlotServer, page_module_name, ServerCapacity, InvalidResourceName, PageNotFound,
                             parse_requires)
 from gramlot.server.resources import load_order
+from rpc_answer import decode_answer
 
 
 async def main_envelope(server, page_id, owner=None):
-    """The response envelope of ``main`` as plain JSON: its ``value`` is the fragment text."""
-    return json.loads(await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": "source",
+    """The decoded RPC answer of ``main``: its ``value`` is the Source."""
+    return decode_answer(await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": "source",
                                                  "name": "main", "params": {}}), owner=owner))
 
 PAGE = ('from gramlot import Page as Base\n'
@@ -128,7 +129,7 @@ class FileHostPageTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(server.locate_page("/orders"), real / "orders/orders.py")
             write(root, "orders.py", page())
             self.assertEqual(server.locate_page("/orders"), real / "orders.py")
-            self.assertIn("ok", (await main_envelope(server, (await server.open_page("/orders")).page_id))["value"])
+            self.assertEqual((await main_envelope(server, (await server.open_page("/orders")).page_id))["value"].nodes[0].value, "ok")
             self.assertEqual(server.locate_page("/orders/orders"), real / "orders/orders.py")
 
     async def test_segments_aux_suffix_and_other_language(self):
@@ -139,7 +140,7 @@ class FileHostPageTests(unittest.IsolatedAsyncioTestCase):
             server = GramlotFileServer(root)
             for path in ("/01_hello-world", "/_private", "/", "/index"):
                 with self.subTest(path=path):
-                    self.assertIn("ok", (await main_envelope(server, (await server.open_page(path)).page_id))["value"])
+                    self.assertEqual((await main_envelope(server, (await server.open_page(path)).page_id))["value"].nodes[0].value, "ok")
             for path in ("/foo_aux", "/sub/foo_aux", "/only_js", "/a.b", "/à", "/a b", "/../index", "/a//b",
                          "/index.py", "/missing", "/%2e%2e/index"):
                 with self.subTest(path=path), self.assertRaises(PageNotFound):
@@ -210,6 +211,23 @@ class Page(BasePage):
             finally:
                 server.close_all()
             self.assertNotIn(name, sys.modules)
+
+    def test_two_servers_on_two_folders_register_two_page_modules(self):
+        # The module name is page_module_name of the real path: two folders with index.py give two names (#290).
+        with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second:
+            servers = []
+            try:
+                for root, title in ((first, "first"), (second, "second")):
+                    self.titled(root, title)
+                    servers.append(GramlotFileServer(root))
+                pages = [server.resolve_page('/') for server in servers]
+                names = [page.__module__ for page in pages]
+                self.assertNotEqual(names[0], names[1])
+                self.assertEqual(names, [page_module_name(Path(root) / "index.py") for root in (first, second)])
+                self.assertEqual([sys.modules[name].Page.title for name in names], ["first", "second"])
+            finally:
+                for server in servers:
+                    server.close_all()
 
     def test_failed_first_import_leaves_no_registered_module(self):
         with tempfile.TemporaryDirectory() as root:
@@ -325,7 +343,7 @@ class FileHostResourceTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(InvalidResourceName, "Invalid resource name"):
                 await server.open_page("/invalid")
             self.assertEqual(server._pages, {})
-            self.assertIn("ok", (await main_envelope(server, (await server.open_page("/blank")).page_id))["value"])
+            self.assertEqual((await main_envelope(server, (await server.open_page("/blank")).page_id))["value"].nodes[0].value, "ok")
 
     async def test_requires_of_a_base_class_outside_the_pages_folder(self):
         with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as package:

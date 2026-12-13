@@ -8,6 +8,7 @@ import {fromTytx, getSubtypeDict, toTytx} from '@genrojs/tytx';
 import {RendererBase, SourceBag, SourceBagNode, sourceBagFromTytx, sourceTarget} from '@genrojs/builders';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
 import {GramlotBuilderBag, GramlotBuilderBagNode} from '../src/builder/source.js';
+import {answerText} from './helpers/rpc-answer.js';
 
 const python = process.env.GRAMLOT_TEST_PYTHON ?? 'python3';
 
@@ -339,7 +340,7 @@ function envelope({main, source, ...rest}) {
     return {close() {}, dispose() {}, ...rest, async call(text, signal) {
         const {id, contentType, name, params} = fromTytx(text);
         const value = name === 'main' ? await main() : await source(name, params, signal);
-        return toTytx({id, contentType, value});
+        return answerText({id, contentType, value});
     }};
 }
 

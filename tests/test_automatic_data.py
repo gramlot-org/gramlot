@@ -4,10 +4,11 @@ import asyncio
 from genro_bag import Bag
 from genro_tytx import from_tytx, to_tytx
 from gramlot.server import GramlotFileServer
+from rpc_answer import decode_answer
 
 
 def response(server, page_id, name='main', kind='source'):
-    return from_tytx(asyncio.run(server.call(to_tytx(dict(
+    return decode_answer(asyncio.run(server.call(to_tytx(dict(
         id='r', pageId=page_id, contentType=kind, name=name, params={}
     )))))
 

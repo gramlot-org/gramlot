@@ -40,13 +40,13 @@ export class SourceHandler extends Handler {
     /** Start from an embedded typed Source, with the same observed insertion as `main`. */
     startSource(wire: SourceBag | string): Gramlot;
     /** Validate and insert `main` in the Source. */
-    mountMainSource(wire: SourceBag | string, initialData?: Bag | null, sourceFormat?: 'xml'): Gramlot;
+    mountMainSource(wire: SourceBag | string, initialData?: Bag | null): Gramlot;
     installInitialData(data: Bag, destination?: Bag): void;
     /**
      * A typed Source from a SourceBag, a TYTX wire or an explicitly tagged XML recipe, before any
      * effect. The received Source activates its inline code.
      */
-    prepareSource(wire: SourceBag | string, builder?: GramlotBuilder, sourceFormat?: 'xml'): SourceBag;
+    prepareSource(wire: SourceBag | string, builder?: GramlotBuilder): SourceBag;
     /**
      * Replace the children of one Source node with a remote Source, only after the incoming Source
      * validates. Resolves with true when mounted, false otherwise: the target left the Source, the page

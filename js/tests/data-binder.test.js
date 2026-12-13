@@ -5,6 +5,7 @@ import {Bag} from '@genrojs/bag';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {Gramlot} from '../src/index.js';
 import {mount} from './fixtures/mount.js';
+import {answerText} from './helpers/rpc-answer.js';
 
 function page(t, build, {open = true} = {}) {
     const window = new JSDOM('<main></main>', {url: 'http://localhost/py/'}).window;
@@ -16,7 +17,11 @@ function page(t, build, {open = true} = {}) {
         send(text) { this.messages.push(fromTytx(text)); }
         close() { this.readyState = 3; }
         open() { this.readyState = 1; this.dispatchEvent(new window.Event('open')); }
-        receive(message) { this.dispatchEvent(new window.MessageEvent('message', {data: toTytx({pageId: 'page-one', ...message})})); }
+        // A message without op is an RPC answer: a JSONL document (GC-230 §020).
+        receive(message) {
+            const fields = {pageId: 'page-one', ...message};
+            this.dispatchEvent(new window.MessageEvent('message', {data: 'op' in message ? toTytx(fields) : answerText(fields)}));
+        }
     };
     const app = new Gramlot({document: window.document, element: window.document.querySelector('main'),
         pageId: 'page-one', websocketUrl: '/py/gramlot/store',
