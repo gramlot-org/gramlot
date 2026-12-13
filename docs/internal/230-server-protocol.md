@@ -243,6 +243,24 @@ blocks, requires the end of the text, and returns the Source and the Data or nul
 The editor Download writes the file. The editor Open (`SourceImport`) and the host
 call `loadSource` read it; a one-line TYTX Source is not a `.grmlt` file.
 
+The `.grmltx` file is the serverless package of a page: a document of the same form,
+with resources after the blocks. Line 1 is
+`{"__format":"grmltx","__version":1,"__blocks":N,"__resources":K}`, with N 1 or 2.
+The header also carries `icons` and `metaformats` when the main answer envelope has
+them: the same keys and values as the envelope line, written only when present.
+The blocks are those of `.grmlt`. Then K resources follow, two lines each: the line
+`{"__resource":path,"__realm":realm,"__encoding":encoding}`, then the content as one
+JSON string. The content line is not TYTX-typed: a text that ends like a TYTX suffix
+stays a string. `path` is a relative path, unique in the file, without empty, `.` or
+`..` segments. `__realm` is `worker` (the page code of the Worker), `window` (the
+browser Logic and its dependencies) or `asset` (CSS, fonts, images, data files).
+`__encoding` is `text` (UTF-8) or `base64`. `write_grmltx`/`writeGrmltx` write the
+file and `read_grmltx`/`readGrmltx` read it: the reader checks the header, reads
+exactly N blocks and K resources, requires the end of the text, and returns the
+Source, the Data or null, the resources in file order, and the `icons` and
+`metaformats` of the header or null. At startup the serverless runtime gives them to
+the same code that receives them from a `source` answer.
+
 Wire examples. The files are in `js/tests/fixtures/jsonl/`; the Python and
 JavaScript tests read the same files.
 

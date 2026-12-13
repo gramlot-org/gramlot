@@ -13,6 +13,13 @@ RPC answer
     Line 1 is ``{"__format":"grmlt","__version":1,"__blocks":N}``. Block 1 is the
     Source, block 2 the optional Data.
 
+``.grmltx`` file, the serverless package
+    Line 1 is ``{"__format":"grmltx","__version":1,"__blocks":N,"__resources":K}``, with
+    ``icons`` and ``metaformats`` of the main answer envelope when present. The
+    blocks of ``.grmlt`` follow, then K resources of two lines each:
+    ``{"__resource":path,"__realm":realm,"__encoding":encoding}`` and the content as one
+    JSON string, not TYTX-typed: a text that ends like a TYTX suffix stays a string.
+
 Framing: the rules of ``.tytxl``. A line that holds only JSON whitespace (space, tab,
 CR, LF) is ignored. Line numbers count from line 1 of the document. The JavaScript
 translation is ``js/src/documents.js``.
@@ -31,14 +38,26 @@ FORMAT_KEY = "__format"
 VERSION_KEY = "__version"
 GRMLT_FORMAT = "grmlt"
 GRMLT_VERSION = 1
+GRMLTX_FORMAT = "grmltx"
+GRMLTX_VERSION = 1
+RESOURCES_KEY = "__resources"
+ICONS_KEY = "icons"
+METAFORMATS_KEY = "metaformats"
+RESOURCE_KEY = "__resource"
+REALM_KEY = "__realm"
+ENCODING_KEY = "__encoding"
+REALMS = ("window", "worker", "asset")
+ENCODINGS = ("text", "base64")
 JSON_WHITESPACE = " \t\r\n"
 END_OF_TEXT = object()
 
 
-def encode_line(record):
-    """Return one record as a canonical line, TYTX-typed, LF included."""
-    [typed] = to_tytx_iter([record])
-    return json.dumps(typed, ensure_ascii=False, separators=(",", ":")) + "\n"
+def encode_line(record, typed=True):
+    """Return one record as a canonical line, LF included: TYTX-typed, or plain JSON when ``typed`` is
+    False."""
+    if typed:
+        [record] = to_tytx_iter([record])
+    return json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
 class DocumentLines:
@@ -56,15 +75,18 @@ class DocumentLines:
         self.line_number += 1
         return line
 
-    def read_record(self):
-        """Return (line number, TYTX value) of the next line that is not ignored, or (line number,
-        ``END_OF_TEXT``) at the end of the text."""
+    def read_record(self, typed=True):
+        """Return (line number, value) of the next line that is not ignored, or (line number,
+        ``END_OF_TEXT``) at the end of the text. The value is TYTX-decoded, or plain JSON when ``typed`` is
+        False."""
         for line in self:
             if line.strip(JSON_WHITESPACE):
                 try:
                     record = json.loads(line)
                 except ValueError as error:
                     raise BagSerializationError(f"line {self.line_number}: invalid JSON") from error
+                if not typed:
+                    return self.line_number, record
                 [value] = from_tytx_iter([record])
                 return self.line_number, value
         return self.line_number + 1, END_OF_TEXT
@@ -175,3 +197,82 @@ def read_grmlt(text):
     blocks = lines.read_blocks(count)
     lines.read_end()
     return {"source": blocks[0], "data": blocks[1] if count == 2 else None}
+
+
+def check_resource(where, resource, paths):
+    """Raise when ``resource`` ``{path, realm, encoding, content}`` cannot be written or read: the path is
+    relative, without empty, ``.`` or ``..`` segments, and not in ``paths``; the realm and the encoding are
+    known; the content is a string. ``where`` opens the message."""
+    path, realm, encoding, content = (resource["path"], resource["realm"], resource["encoding"],
+                                      resource["content"])
+    if not isinstance(path, str) or path.startswith("/") or any(
+            segment in ("", ".", "..") for segment in path.split("/")):
+        raise BagSerializationError(f"{where}: invalid resource path")
+    if path in paths:
+        raise BagSerializationError(f"{where}: duplicate resource path {path}")
+    if realm not in REALMS:
+        raise BagSerializationError(f"{where}: unknown realm of {path}")
+    if encoding not in ENCODINGS:
+        raise BagSerializationError(f"{where}: unknown encoding of {path}")
+    if not isinstance(content, str):
+        raise BagSerializationError(f"{where}: the content of {path} is not a string")
+    paths.add(path)
+
+
+def write_grmltx(source, data=None, resources=(), *, icons=None, metaformats=None):
+    """Return the ``.grmltx`` text (GC-230 §020): the header line, the Source block, the Data block when
+    ``data`` is not None, then each resource of ``resources`` ``[{path, realm, encoding, content}]``, in the
+    given order. The header carries ``icons`` and ``metaformats``, the fields of the main answer envelope,
+    when they are not None."""
+    blocks = [source] if data is None else [source, data]
+    header = {FORMAT_KEY: GRMLTX_FORMAT, VERSION_KEY: GRMLTX_VERSION, BLOCKS_KEY: len(blocks),
+              RESOURCES_KEY: len(resources)}
+    if icons is not None:
+        header[ICONS_KEY] = icons
+    if metaformats is not None:
+        header[METAFORMATS_KEY] = metaformats
+    lines = [encode_line(header)]
+    for block in blocks:
+        lines.extend(block.to_tytxl())
+    paths = set()
+    for index, resource in enumerate(resources):
+        check_resource(f"resource {index + 1}", resource, paths)
+        lines.append(encode_line({RESOURCE_KEY: resource["path"], REALM_KEY: resource["realm"],
+                                  ENCODING_KEY: resource["encoding"]}))
+        lines.append(encode_line(resource["content"], typed=False))
+    return "".join(lines)
+
+
+def read_grmltx(text):
+    """Return ``{"source": SourceBag, "data": Bag or None, "resources": [...], "icons": ..., "metaformats": ...}``
+    of the ``.grmltx`` text (GC-230 §020): the resources ``{path, realm, encoding, content}`` in file order,
+    and the ``icons`` and ``metaformats`` of the header or None."""
+    lines = DocumentLines(text)
+    line_number, header = lines.read_record()
+    if not isinstance(header, dict) or header.get(FORMAT_KEY) != GRMLTX_FORMAT:
+        raise BagSerializationError(f"line {line_number}: missing grmltx header")
+    if header.get(VERSION_KEY) != GRMLTX_VERSION:
+        raise BagSerializationError(f"line {line_number}: unknown grmltx version")
+    count = read_block_count(line_number, header)
+    if count not in (1, 2):
+        raise BagSerializationError(f"line {line_number}: a grmltx document has 1 or 2 blocks")
+    resource_count = header.get(RESOURCES_KEY)
+    if type(resource_count) is not int or resource_count < 0:
+        raise BagSerializationError(f"line {line_number}: {RESOURCES_KEY} must be a non-negative integer")
+    blocks = lines.read_blocks(count)
+    resources = []
+    paths = set()
+    for _ in range(resource_count):
+        header_line, record = lines.read_record()
+        if not isinstance(record, dict) or list(record) != [RESOURCE_KEY, REALM_KEY, ENCODING_KEY]:
+            raise BagSerializationError(f"line {header_line}: missing resource header")
+        content_line, content = lines.read_record(typed=False)
+        if content is END_OF_TEXT:
+            raise BagSerializationError(f"line {content_line}: missing resource content")
+        resource = {"path": record[RESOURCE_KEY], "realm": record[REALM_KEY], "encoding": record[ENCODING_KEY],
+                    "content": content}
+        check_resource(f"line {header_line}", resource, paths)
+        resources.append(resource)
+    lines.read_end()
+    return {"source": blocks[0], "data": blocks[1] if count == 2 else None, "resources": resources,
+            "icons": header.get(ICONS_KEY), "metaformats": header.get(METAFORMATS_KEY)}

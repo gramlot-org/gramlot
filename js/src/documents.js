@@ -11,6 +11,12 @@
  * `.grmlt` file: line 1 is `{"__format":"grmlt","__version":1,"__blocks":N}`. Block 1 is the Source,
  * block 2 the optional Data.
  *
+ * `.grmltx` file, the serverless package: line 1 is
+ * `{"__format":"grmltx","__version":1,"__blocks":N,"__resources":K}`, with `icons` and `metaformats` of the main
+ * answer envelope when present. The blocks of `.grmlt` follow, then K
+ * resources of two lines each: `{"__resource":path,"__realm":realm,"__encoding":encoding}` and the content as
+ * one JSON string, not TYTX-typed: a text that ends like a TYTX suffix stays a string.
+ *
  * Framing: the rules of `.tytxl`. A line that holds only JSON whitespace (space, tab, CR, LF) is
  * ignored. Line numbers count from line 1 of the document. Translation of the Python
  * `gramlot.documents`.
@@ -26,16 +32,26 @@ export const FORMAT_KEY = '__format';
 export const VERSION_KEY = '__version';
 export const GRMLT_FORMAT = 'grmlt';
 export const GRMLT_VERSION = 1;
+export const GRMLTX_FORMAT = 'grmltx';
+export const GRMLTX_VERSION = 1;
+export const RESOURCES_KEY = '__resources';
+export const ICONS_KEY = 'icons';
+export const METAFORMATS_KEY = 'metaformats';
+export const RESOURCE_KEY = '__resource';
+export const REALM_KEY = '__realm';
+export const ENCODING_KEY = '__encoding';
+export const REALMS = ['window', 'worker', 'asset'];
+export const ENCODINGS = ['text', 'base64'];
 export const JSON_WHITESPACE = ' \t\r\n';
 export const END_OF_TEXT = Symbol('END_OF_TEXT');
 
 // Python `isinstance(value, dict)`.
 const isMapping = value => value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
 
-/** Return one record as a canonical line, TYTX-typed, LF included. */
-export function encodeLine(record) {
-    const [typed] = toTytxIter([record]);
-    return JSON.stringify(typed) + '\n';
+/** Return one record as a canonical line, LF included: TYTX-typed, or plain JSON when `typed` is false. */
+export function encodeLine(record, typed = true) {
+    if (typed) [record] = toTytxIter([record]);
+    return JSON.stringify(record) + '\n';
 }
 
 /** The lines of a document text, read one at a time and counted. */
@@ -55,9 +71,9 @@ export class DocumentLines {
         return item;
     }
 
-    /** Return [line number, TYTX value] of the next line that is not ignored, or [line number,
-     * END_OF_TEXT] at the end of the text. */
-    readRecord() {
+    /** Return [line number, value] of the next line that is not ignored, or [line number, END_OF_TEXT] at
+     * the end of the text. The value is TYTX-decoded, or plain JSON when `typed` is false. */
+    readRecord(typed = true) {
         for (let item = this.next(); !item.done; item = this.next()) {
             const line = item.value;
             // Python `line.strip(JSON_WHITESPACE)`.
@@ -68,6 +84,7 @@ export class DocumentLines {
             } catch (error) {
                 throw new BagSerializationError(`line ${this.lineNumber}: invalid JSON`, {cause: error});
             }
+            if (!typed) return [this.lineNumber, record];
             const [value] = fromTytxIter([record]);
             return [this.lineNumber, value];
         }
@@ -184,4 +201,78 @@ export function readGrmlt(text) {
     const blocks = lines.readBlocks(count);
     lines.readEnd();
     return {source: blocks[0], data: count === 2 ? blocks[1] : null};
+}
+
+/** Raise when `resource` `{path, realm, encoding, content}` cannot be written or read: the path is relative,
+ * without empty, `.` or `..` segments, and not in `paths`; the realm and the encoding are known; the content
+ * is a string. `where` opens the message. */
+export function checkResource(where, resource, paths) {
+    const {path, realm, encoding, content} = resource;
+    if (typeof path !== 'string' || path.startsWith('/') || path.split('/').some(segment => ['', '.', '..'].includes(segment))) {
+        throw new BagSerializationError(`${where}: invalid resource path`);
+    }
+    if (paths.has(path)) throw new BagSerializationError(`${where}: duplicate resource path ${path}`);
+    if (!REALMS.includes(realm)) throw new BagSerializationError(`${where}: unknown realm of ${path}`);
+    if (!ENCODINGS.includes(encoding)) throw new BagSerializationError(`${where}: unknown encoding of ${path}`);
+    if (typeof content !== 'string') throw new BagSerializationError(`${where}: the content of ${path} is not a string`);
+    paths.add(path);
+}
+
+/** Return the `.grmltx` text (GC-230 §020): the header line, the Source block, the Data block when `data` is
+ * not null, then each resource of `resources` `[{path, realm, encoding, content}]`, in the given order. The
+ * header carries `icons` and `metaformats`, the fields of the main answer envelope, when they are not null. */
+export function writeGrmltx(source, data = null, resources = [], {icons = null, metaformats = null} = {}) {
+    const blocks = data === null ? [source] : [source, data];
+    const header = {[FORMAT_KEY]: GRMLTX_FORMAT, [VERSION_KEY]: GRMLTX_VERSION, [BLOCKS_KEY]: blocks.length,
+        [RESOURCES_KEY]: resources.length};
+    if (icons !== null) header[ICONS_KEY] = icons;
+    if (metaformats !== null) header[METAFORMATS_KEY] = metaformats;
+    const lines = [encodeLine(header)];
+    for (const block of blocks) lines.push(...block.toTytxl());
+    const paths = new Set();
+    for (const [index, resource] of resources.entries()) {
+        checkResource(`resource ${index + 1}`, resource, paths);
+        const {path, realm, encoding, content} = resource;
+        lines.push(encodeLine({[RESOURCE_KEY]: path, [REALM_KEY]: realm, [ENCODING_KEY]: encoding}), encodeLine(content, false));
+    }
+    return lines.join('');
+}
+
+/** Return `{source, data, resources, icons, metaformats}` of the `.grmltx` text (GC-230 §020): the Source Bag,
+ * the Data Bag or null, the resources `[{path, realm, encoding, content}]` in file order, and the `icons` and
+ * `metaformats` of the header or null. */
+export function readGrmltx(text) {
+    const lines = new DocumentLines(text);
+    const [lineNumber, header] = lines.readRecord();
+    if (!isMapping(header) || header[FORMAT_KEY] !== GRMLTX_FORMAT) {
+        throw new BagSerializationError(`line ${lineNumber}: missing grmltx header`);
+    }
+    if (header[VERSION_KEY] !== GRMLTX_VERSION) {
+        throw new BagSerializationError(`line ${lineNumber}: unknown grmltx version`);
+    }
+    const count = readBlockCount(lineNumber, header);
+    if (![1, 2].includes(count)) {
+        throw new BagSerializationError(`line ${lineNumber}: a grmltx document has 1 or 2 blocks`);
+    }
+    const resourceCount = header[RESOURCES_KEY];
+    if (!Number.isInteger(resourceCount) || resourceCount < 0) {
+        throw new BagSerializationError(`line ${lineNumber}: ${RESOURCES_KEY} must be a non-negative integer`);
+    }
+    const blocks = lines.readBlocks(count);
+    const resources = [];
+    const paths = new Set();
+    for (let index = 0; index < resourceCount; index++) {
+        const [headerLine, record] = lines.readRecord();
+        if (!isMapping(record) || Object.keys(record).join() !== [RESOURCE_KEY, REALM_KEY, ENCODING_KEY].join()) {
+            throw new BagSerializationError(`line ${headerLine}: missing resource header`);
+        }
+        const [contentLine, content] = lines.readRecord(false);
+        if (content === END_OF_TEXT) throw new BagSerializationError(`line ${contentLine}: missing resource content`);
+        const resource = {path: record[RESOURCE_KEY], realm: record[REALM_KEY], encoding: record[ENCODING_KEY], content};
+        checkResource(`line ${headerLine}`, resource, paths);
+        resources.push(resource);
+    }
+    lines.readEnd();
+    return {source: blocks[0], data: count === 2 ? blocks[1] : null, resources,
+        icons: header[ICONS_KEY] ?? null, metaformats: header[METAFORMATS_KEY] ?? null};
 }
