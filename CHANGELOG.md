@@ -7,10 +7,18 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-13
+
 [Upgrade from 0.5.x to 0.6.0](MIGRATION-0.6.md) gives each change below with the steps to make.
 
 ### Breaking changes
 
+- Every RPC answer is one JSON Lines document (`application/jsonl`): an envelope line, then one `.tytxl` block for each Bag. An error answer has no block. Read it with `read_answer` / `readAnswer` (#290).
+- The XML Recipe is removed: its reader, `sourceFormat` and the `.grmt.xml` files. The Visual Editor `loadSource` takes and `currentSource` returns `.grmlt` text (#290).
+- genro-bag 0.32.0 and `@genrojs/bag` 0.14.0: `to_tytx` and `toTytx` have no compact mode. A resolver payload holds every parameter of the resolver (#290).
+- `@genrojs/builders` 0.8.0: an HTML element is void by its rendered tag, not by a collection `_meta.void`. SVG `metadata`, `feDiffuseLighting` and `feSpecularLighting` keep their content (#310).
+- JavaScript `GramlotServer.openChatImage` is renamed `openChatAttachment` (#305).
+- Icons are Phosphor only, also on a page without a theme root (#302).
 - A Python page loads only the file that `Page.js_auto_requires` names, by default `foo.js`. It no longer loads `foo_aux.js` when `foo.js` is missing. Rename `foo_aux.js` to `foo.js`, or set `js_auto_requires = "{page}_aux"`. A leftover `foo_aux.js` gives "named logic ... not found ... (resources: none)".
 - A JavaScript page `foo.js` loads `foo_aux.js`. The browser no longer imports the page file. Move the `Logic` export to `foo_aux.js`.
 - The core does not load `foo_data.tytx`. `resolve_data`, `resolveData` and the field `data` of the answer of `main` are removed. A page gets its data with the logic of the application.
@@ -49,17 +57,42 @@ in `.github/release-notes/`.
 - Grid: `hierarchical` on the first column shows a path as a tree.
 - Grid: `grid:export` and `grid:printRows` open a dialog. Export asks the file name, the format, the CSV separator and the rows. Print asks a title, the orientation and the rows. The rows are `all`, `visible` or `selected`. Shift+click, or `ask` false, skips the dialog. The frameGrid toolbar has one Export command; its parameter `formats` lists the formats.
 - `AskDialog` accepts `select` fields with `code:caption` values.
+- `.grmlt`, the Visual Editor file: a header line, the Source block and an optional Data block. `.grmltx`, the serverless package: the blocks of `main`, its icons and metaformats, and its resources. Python `write_grmlt`, `read_grmlt`, `write_grmltx`, `read_grmltx` and their JavaScript translations (#290).
+- The module name of a page file comes from the hash of its path, the same in Python and JavaScript: `page_module_name` / `pageModuleName` (#290).
+- Static output formats values too: `gramlot.format.format_value` is the Python translation of `format.js`, with Babel (#306).
+- `pageAuthTags()` on the page: the auth rule of `main` and of each Source or endpoint method without its own `auth` rule. The base result `None` / `null` keeps the 0.5.x behaviour (#284).
+- Server resolvers run on the server: a resolver in an answer travels as a signed `::RSLV:` token, and a read of its node calls the server (#282).
+- A page stays hidden while it starts and shows when its startup calls settle. After 300 ms a ring shows in the middle of the window (#265).
+- `numberTextBox` accepts the locale grouping separator. `gramlot.format` accepts explicit date patterns such as `dd/MM/yyyy` (#266).
+- `passwordbox`: the option `reveal` shows a button that shows or hides the text (#303).
+- Python `GramlotServer.open_chat_attachment` (#305). ChatPane takes its Send icon from the icon registry (#304).
+- `IndexPage.navigation_drawer` (JavaScript `static navigationDrawer`) and the CSS property `--gramlot-tab-inset` (#300).
+- The `systools` collection groups `multiValueEditor`, `bagNodeEditor`, `bagEditor` and the new `cssVariableEditor` (#260).
+- Containers declare the child attributes that they read. `defineComponent` accepts `childParameterPattern` and `descendantParameters` (#264).
+- The PageStore keeps the socket identity (`request_identity` / `requestIdentity`) and the application of the page (#263).
+- Colours: a colour name for every colour notation; a text colour through the colour formats; a boolean value through its format; a `--name` style value written as `var(--name)` (#257, #258, #259, #261).
+- The chat reply shows in parts while the model writes it (#272).
+- The tree has a navigation mode, which the IndexPage uses (#206).
+- `markdownEditor`: inline input rules (#247).
 - Scoped access to a live store: Python `page_store(page_id, path=...)` and JavaScript `pageStore(callback, {pageId, path})` lock the whole store.
 
 ### Changed
 
-- Python requires `genro-toolbox` 0.20.0 or later. The JavaScript package requires `@genrojs/toolbox` 0.20.0 or later.
+- Python requires `genro-toolbox` 0.21.0, `genro-bag` 0.32.0, `genro-builders` 0.32.0 and `babel` 2.19.0 or later. The JavaScript package requires `@genrojs/toolbox` 0.21.0, `@genrojs/bag` 0.14.0 and `@genrojs/builders` 0.8.0 or later.
 - The base theme CSS contains the Roboto fonts. It grows from about 33 KB to about 178 KB.
 - Buttons use the Material 3 look. The classes `button--secondary` and `button--quiet` still apply.
 
 ### Fixed
 
 - `htmlEditor`: Jodit popups, tooltips and dialogs stay in the shadow root of the editor. In a modal `<dialog>` they can be clicked. The editor adds no CSS to `document.head`.
+- The modulepreload links carry the nonce of the bootstrap (#299).
+- The server uses less memory for the first page: the grammars are JSON lines, and the prepared grammar is shared between page openings (#280, #285).
+- The prepared builder class keeps the `_meta` of `button` and `menu` (#281).
+- The editor keeps a cleared numeric attribute (#279).
+- Keywords and context colours get no colour name (#275).
+- A page stays alive while one of its calls runs (#274).
+- A new user message in the chat shows at every scroll position (#262).
+- `htmlPreview` with a null value, the `indexMount` options, menu texts and the `html_*` hint (#256).
 
 ## [0.5.3] — 2026-12-03
 
