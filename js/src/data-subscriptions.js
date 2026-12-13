@@ -35,10 +35,18 @@ const LITERAL_PATH = /^[^.?#\[\]!:]+(?:\.[^.?#\[\]!:]+)*$/;
  *
  * A page writes the records before its subscribers of `ext_data_change` receive them.
  */
+/** A copy of a Bag value: one record can reach more than one destination path, and each destination holds its
+ * own Bag. Other values are returned as they are. */
+function copied(value) {
+    return value instanceof Bag ? value.deepcopy() : value;
+}
+
 export class DataSubscriptions {
     #app; #frames;
     #subscriptions = new Set();
     #registered = new Map();
+    /** For each connected window, the subscriptions that already asked its current value. */
+    #delivered = new Map();
     #served = new Map();
 
     constructor(app, frames) {
@@ -82,24 +90,36 @@ export class DataSubscriptions {
         if (this.#app.state !== 'started' || !peer.ready || !peer.known) return;
         this.#declare(peer);
         if (!peer.channels?.[CHANNEL]) return;
-        const wanted = new Set();
+        const wanted = new Set(), fresh = new Set(), matching = new Set();
+        const delivered = this.#delivered.get(peer.window) ?? new Set();
         for (const subscription of this.#subscriptions) {
-            if (this.#matches(subscription, peer)) wanted.add(subscription.extPath);
+            if (!this.#matches(subscription, peer)) continue;
+            wanted.add(subscription.extPath);
+            matching.add(subscription);
+            if (!delivered.has(subscription)) fresh.add(subscription.extPath);
         }
         const registered = this.#registered.get(peer.window) ?? new Set();
+        // A new subscription of a registered path asks again: the page answers with the current value
+        // (GC-097 §175: an element made after the connection receives the current value too).
         for (const path of wanted) {
-            if (!registered.has(path)) this.#frames.send(peer.window, CHANNEL, {op: 'subscribe', path});
+            if (!registered.has(path) || fresh.has(path)) this.#frames.send(peer.window, CHANNEL, {op: 'subscribe', path});
         }
         for (const path of registered) {
             if (!wanted.has(path)) this.#frames.send(peer.window, CHANNEL, {op: 'unsubscribe', path});
         }
-        if (wanted.size) this.#registered.set(peer.window, wanted);
-        else this.#registered.delete(peer.window);
+        if (wanted.size) {
+            this.#registered.set(peer.window, wanted);
+            this.#delivered.set(peer.window, matching);
+        } else {
+            this.#registered.delete(peer.window);
+            this.#delivered.delete(peer.window);
+        }
     }
 
     /** Family channel: the page `peer` is no longer connected. */
     disconnected(peer) {
         this.#registered.delete(peer.window);
+        this.#delivered.delete(peer.window);
         for (const [path, served] of [...this.#served]) {
             served.peers.delete(peer.window);
             this.#close(path);
@@ -160,6 +180,7 @@ export class DataSubscriptions {
     dispose() {
         this.#subscriptions.clear();
         this.#registered.clear();
+        this.#delivered.clear();
         for (const {registration} of this.#served.values()) registration.close();
         this.#served.clear();
     }
@@ -175,11 +196,11 @@ export class DataSubscriptions {
             const path = destinationPath + record.path.slice(extPath.length);
             if (record.evt === 'del') data.popNode(path, reason);
             else if (record.evt === 'upd_attrs') data.getNode(path).setAttr(record.attr, reason, false, false);
-            else data.setItem(path, record.value, record.attr, record.index ?? '>', false, false, reason);
+            else data.setItem(path, copied(record.value), record.attr, record.index ?? '>', false, false, reason);
         } else if (extPath.startsWith(record.path + '.') && record.evt !== 'upd_attrs') {
             const node = record.evt !== 'del' && record.value instanceof Bag
                 ? record.value.getNode(extPath.slice(record.path.length + 1)) : null;
-            if (node) data.setItem(destinationPath, node.value, {...node.attr}, '>', false, false, reason);
+            if (node) data.setItem(destinationPath, copied(node.value), {...node.attr}, '>', false, false, reason);
             else if (data.getNode(destinationPath)) data.popNode(destinationPath, reason);
         }
     }

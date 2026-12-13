@@ -545,6 +545,66 @@ test('dataSubscriber writes in its destination path the changes of the ext path 
     app.dispose(); window.close();
 });
 
+test('a second dataSubscriber of a registered ext path receives the current value', () => {
+    const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
+    const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
+    const builder = new GramlotBuilder();
+    builder.root.iframe({lazy: false, id: 'child', srcdoc: ''});
+    const pane = builder.root.div({datapath: 'prefs'});
+    pane.dataSubscriber({destination_path: '.first', ext_path: 'shared.labels', iframe: 'child'});
+    app.src.startSource(builder.source);
+    const frame = window.document.getElementById('child');
+    const sent = [];
+    frame.contentWindow.postMessage = message => sent.push({message});
+    const receive = message => window.dispatchEvent(new window.MessageEvent('message', {source: frame.contentWindow,
+        origin: 'https://parent.test', data: {type: 'gramlot:message', session: 'child-session', ready: true,
+            channels: CHANNELS, pageId: 'child-page', recipient: sent[0]?.message.session, ...message}}));
+    receive({kind: 'hello'}); receive({kind: 'ready'});
+    assert.deepEqual(registered(sent), [{op: 'subscribe', path: 'shared.labels'}]);
+    receive({kind: 'message', channel: 'publish', wire: toTytx({topic: 'ext_data_change',
+        payload: {path: 'shared.labels', evt: 'upd_value', value: 'R', attr: {}, index: null}})});
+    assert.equal(app.data.getItem('prefs.first'), 'R');
+    // The element made after the connection asks the current value again; the answer reaches its destination.
+    pane.dataSubscriber({destination_path: '.second', ext_path: 'shared.labels', iframe: 'child'});
+    assert.deepEqual(registered(sent), [{op: 'subscribe', path: 'shared.labels'}, {op: 'subscribe', path: 'shared.labels'}]);
+    receive({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'value',
+        record: {path: 'shared.labels', evt: 'upd_value', value: 'R', attr: {}, index: null}})});
+    assert.equal(app.data.getItem('prefs.second'), 'R');
+    assert.equal(app.data.getItem('prefs.first'), 'R');
+    app.dispose(); window.close();
+});
+
+test('a record for a dataSubscriber and a copy path writes a copy of its Bag in each destination', () => {
+    const outer = new JSDOM('<iframe></iframe>', {url: 'https://parent.test/'}).window;
+    const window = outer.document.querySelector('iframe').contentWindow;
+    window.document.body.innerHTML = '<main></main>';
+    const toParent = [];
+    outer.postMessage = (message, origin) => toParent.push({message, origin});
+    const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
+    const builder = new GramlotBuilder();
+    builder.root.dataSubscriber({destination_path: 'prefs.settings', ext_path: '_gramlot.settings', parent: true});
+    app.src.startSource(builder.source);
+    const session = toParent[0].message.session;
+    const from = message => window.dispatchEvent(new window.MessageEvent('message', {source: outer,
+        origin: 'https://parent.test', data: {type: 'gramlot:message', session: 'parent-session', ready: true,
+            channels: CHANNELS, pageId: 'parent-page', recipient: session, ...message}}));
+    from({kind: 'hello'}); from({kind: 'ready'});
+    from({kind: 'message', channel: 'publish', wire: toTytx({topic: 'ext_data_change',
+        payload: {path: '_gramlot.settings', evt: 'upd_value', value: new Bag({touchMode: 'on'}), attr: {}, index: null},
+        copy: ['_gramlot.settings']})});
+    const copied = app.data.getItem('_gramlot.settings'), subscribed = app.data.getItem('prefs.settings');
+    assert.equal(copied.getItem('touchMode'), 'on');
+    assert.equal(subscribed.getItem('touchMode'), 'on');
+    assert.notEqual(copied, subscribed);
+    // A local change of one destination does not reach the other.
+    const seen = [];
+    app.data.subscribe('copy-test', {any: event => seen.push(event.pathlist.join('.'))});
+    subscribed.setItem('touchMode', 'off');
+    assert.equal(copied.getItem('touchMode'), 'on');
+    assert.deepEqual(seen, ['prefs.settings.touchMode']);
+    app.dispose(); window.close(); outer.close();
+});
+
 test('dataSubscriber requires the page to subscribe, a literal ext path and a destination path', () => {
     const start = attrs => {
         const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;

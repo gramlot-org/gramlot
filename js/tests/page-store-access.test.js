@@ -146,6 +146,35 @@ test('a write to a held shared path gives its error to the caller', async t => {
     await settled();
 });
 
+test('an access write to a held shared path resolves after the target applies it', async t => {
+    const settled = noUnhandledRejections(t);
+    const target = areaStore(t), page = areaStore(t);
+    page.bindPath('view', target, 'shape', {authorize:() => true, writable:true});
+    const {held, release} = holdStore(target);
+    let done = false;
+    const accessed = page.access({}, 'view', bag => { bag.setItem('base', 5); }).then(() => { done = true; });
+    await new Promise(resolve => setTimeout(resolve, 10));
+    assert.equal(done, false);
+    assert.equal(target.data.getItem('shape.base'), 1);
+    release();
+    await Promise.all([held, accessed]);
+    assert.equal(target.data.getItem('shape.base'), 5);
+    await settled();
+});
+
+test('an access write to a held shared path gives its error to the caller when the target closes', async t => {
+    const settled = noUnhandledRejections(t);
+    const target = areaStore(t), page = areaStore(t);
+    page.bindPath('view', target, 'shape', {authorize:() => true, writable:true});
+    const {held, release} = holdStore(target);
+    const accessed = page.access({}, 'view', bag => { bag.setItem('base', 5); });
+    target.close();
+    release();
+    await held;
+    await assert.rejects(accessed, /closed/);
+    await settled();
+});
+
 test('binding a held target gives the identifier after release, or the error and no binding', async t => {
     const settled = noUnhandledRejections(t);
     const target = areaStore(t), page = areaStore(t);
