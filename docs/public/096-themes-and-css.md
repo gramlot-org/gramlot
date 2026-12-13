@@ -1174,7 +1174,7 @@ Use the arrow keys or drag. Double-click to reset one slider. **Reset all**
 centers all eight without changing Base style, Palette, Mode or Focus ring in General.
 The index saves adjustments and sends them to its owned frames.
 
-Weight uses the local type scale. On hosted pages, weighted standard icon slots use Phosphor Thin at −4 and −3, Light at −2 and −1, Regular at zero and Bold above zero. Custom icons keep their own artwork. Corners preserves
+Weight uses the local type scale. Weighted standard icon slots use Phosphor Thin at −4 and −3, Light at −2 and −1, Regular at zero and Bold above zero. A hosted page reads them under its theme root. A page without a theme root uses the drawings of the 125 base names embedded in the runtime. Custom icons keep their own artwork. Corners preserves
 the search capsule. Depth adjusts shadows, Transparency affects dialog and
 menu surfaces and the modal backdrop, Contrast adjusts borders and secondary
 text, and Saturation adjusts the three accent families within the available

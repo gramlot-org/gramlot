@@ -20,6 +20,7 @@
   "calendar": {"source": "calendar"},
   "cancel": {"source": "x"},
   "car": {"source": "car", "sectors": ["transport"]},
+  "caret-double-right": {"source": "caret-double-right"},
   "caret-down": {"source": "caret-down"},
   "caret-up": {"source": "caret-up"},
   "chart": {"source": "chart-bar"},
