@@ -62,7 +62,7 @@ export class VisualEditor {
         const source = sourceStack.contentPane({node_label:'source', region:'center', title:'Source', detachable:true,
             display:'flex', flex_direction:'column', min_height:0, overflow:'hidden'});
         this.search(source, 'sourceSearch', 'Search Source');
-        // XML recipes are composed in their own Source Bag before the page mounts them.
+        // The editor can be composed in its own Source Bag before the page mounts it: the tree reads that Bag.
         const documentRoot = pane.parentBag.root;
         const sourceRoot = documentRoot === pane.builder.source.root ? pane.builder.source : documentRoot;
         source.tree({storepath:`*S.${sourceRoot.relativePath(pane)}.layout.center.design`, hideValues:true, getLabel:'sourceLabel', searchText:'^.sourceSearch', selectedPath:'^.selection',

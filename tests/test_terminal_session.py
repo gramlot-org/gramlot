@@ -12,6 +12,7 @@ from gramlot.page import terminal
 from gramlot.server import GramlotServer
 from gramlot.server.gramlot_server import EndpointNotFound, NotAuthenticated, PageExpired
 from gramlot.server.terminal import ACK, INPUT, OUTPUT, RESIZE, TerminalClosed, TerminalSession
+from rpc_answer import decode_answer
 
 
 def ack(count):
@@ -349,7 +350,7 @@ class TerminalDeclarationTests(unittest.TestCase):
         self.addCleanup(server.close_all)
         page_id = asyncio.run(server.open_page("/", owner="alice")).page_id
         text = to_tytx({"id": "r1", "pageId": page_id, "contentType": "source", "name": "main", "params": {}})
-        result = from_tytx(asyncio.run(server.call(text, owner="alice")))
+        result = decode_answer(asyncio.run(server.call(text, owner="alice")))
         self.assertNotIn("error", result)
         node = result["value"].get_node("#0")
         self.assertEqual(node.node_tag, "terminal")

@@ -2053,9 +2053,13 @@ and stale edits are rejected. `_meta` is hidden; non-scalar values remain read-o
 Attributes use normal Source serialization, including its null semantics, and
 unedited attributes and child nodes are preserved.
 
-New resets the edited Source/Data. Download and Copy Source export only pageRoot
-as TYTX (`.grmlt`), not collections, Logic or editor state. Open uses SourceImport
-and the shared uploader (5 MiB maximum); malformed Source leaves the design intact.
+New resets the edited Source/Data. Download and Copy Source export one `.grmlt`
+file (GC-101 §205): the pageRoot Source block, then the page Data block when the
+Data is not empty. The file holds no collections, Logic or editor state, and never
+`__editor`. Open uses SourceImport and the shared uploader (5 MiB maximum); it reads
+the file with `read_grmlt`/`readGrmlt`, then replaces the Source and the page Data.
+A file without a Data block empties the page Data. A malformed file leaves the
+design and the Data intact.
 Only open trusted Source: its page behavior may execute. Clipboard errors are
 reported; there is no alternate clipboard path.
 
@@ -2083,8 +2087,8 @@ implicitly. See the adapter guides for the host boundary.
 ### Host-owned documents
 
 Delegate the page Logic to `VisualEditorLogic`. The host calls
-`loadSource(node, {source, filename})` with TYTX to open a stored document, reads
-`currentSource(node)` to save the current pageRoot TYTX, then calls
+`loadSource(node, {source, filename})` with `.grmlt` text to open a stored document, reads
+`currentSource(node)` to save the `.grmlt` text of the edited page, then calls
 `markSaved(node)` only after its storage operation succeeds. Loading uses the same
 shape, catalogue and renderer validation as upload; a rejected load preserves the
 Source, filename, selection and modified state. A successful load resets selection
@@ -2146,8 +2150,8 @@ The leading dot makes these paths relative to the page's `preview` datapath.
 Absolute bindings such as `^page.title` still address the actual Data root:
 for an existing template using those paths, keep the default `data_root=""`
 and populate `page.title` / `texts.nav_home` there. The editor never rewrites
-bindings when choosing a Data root. Sample Data is not part of the `.grmlt`
-Source export; the publishing host supplies its own values.
+bindings when choosing a Data root. The sample Data goes in the Data block of the
+`.grmlt` file; the publishing host supplies its own values.
 
 Known limits: scalar metadata editors do not cover every object/callback type;
 undo/redo and sibling reordering are not implemented. WebKit automatic bottom

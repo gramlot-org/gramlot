@@ -515,11 +515,17 @@ export class GramlotBuilder extends HtmlBuilder {
         return {$gramlotRef: id, kind: 'node'};
     }
 
-    /** The Source encoded as TYTX text, as the Python `to_tytx`. With an `auth` evaluator, the elements
+    /** The Source as it is sent, as the Python `wire_source`. With an `auth` evaluator, the elements
      * whose `auth` rule it refuses are left out (GramlotBuilderBag.authorizedCopy). A Source node given as
      * an attribute value is serialized as its reference (GramlotBuilderBag.referenceAttributes). */
-    toTytx() {
+    wireSource() {
         this.source.referenceAttributes();
-        return toTytx(this.auth === null ? this.source : this.source.authorizedCopy(this.auth));
+        return this.auth === null ? this.source : this.source.authorizedCopy(this.auth);
+    }
+
+    /** The Source of `wireSource` encoded as TYTX text, as the Python `to_tytx`. It embeds a Source for
+     * `startSource`. The servers do not send this text: an RPC answer carries `wireSource` as a `.tytxl` block. */
+    toTytx() {
+        return toTytx(this.wireSource());
     }
 }

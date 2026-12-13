@@ -3,10 +3,24 @@ name: Core tests
 # Full suite only on request: run by hand or from Publish release with full_tests.
 on:
   workflow_dispatch:
+    inputs:
+      genro_bag_ref:
+        description: "Branch or tag of genro-org/genro-bag; empty keeps the PyPI release"
+        required: false
+        default: ""
+      genro_bag_js_ref:
+        description: "Branch or tag of genro-org/genro-bag-js; empty keeps the npm release"
+        required: false
+        default: ""
   workflow_call:
 
 permissions:
   contents: read
+
+# A manual run can name source refs of the Bag libraries (gramlot-org/gramlot#290).
+env:
+  GENRO_BAG_REF: ${{ inputs.genro_bag_ref }}
+  GENRO_BAG_JS_REF: ${{ inputs.genro_bag_js_ref }}
 
 defaults:
   run:
@@ -25,6 +39,11 @@ jobs:
       - name: Build core browser resources
         run: |
           npm --prefix js ci --ignore-scripts
+          if [ -n "$GENRO_BAG_JS_REF" ]; then
+            git clone --depth=1 --branch="$GENRO_BAG_JS_REF" https://github.com/genro-org/genro-bag-js.git "$RUNNER_TEMP/genro-bag-js"
+            git -C "$RUNNER_TEMP/genro-bag-js" log -1 --format='genro-bag-js %H %s'
+            npm --prefix js install --no-save --install-links --ignore-scripts --no-audit --no-fund "@genrojs/bag@file:$RUNNER_TEMP/genro-bag-js"
+          fi
           npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
           npm --prefix js run build
       - name: Install Chromium
@@ -48,6 +67,11 @@ jobs:
       - name: Install core and inspector dependencies
         run: |
           npm --prefix js ci --ignore-scripts
+          if [ -n "$GENRO_BAG_JS_REF" ]; then
+            git clone --depth=1 --branch="$GENRO_BAG_JS_REF" https://github.com/genro-org/genro-bag-js.git "$RUNNER_TEMP/genro-bag-js"
+            git -C "$RUNNER_TEMP/genro-bag-js" log -1 --format='genro-bag-js %H %s'
+            npm --prefix js install --no-save --install-links --ignore-scripts --no-audit --no-fund "@genrojs/bag@file:$RUNNER_TEMP/genro-bag-js"
+          fi
           npm --prefix tools/gramlot-tools-inspector install --ignore-scripts --package-lock=false
           npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
       - name: Build collection assets used by inspector browser fixtures
@@ -78,13 +102,25 @@ jobs:
         with:
           node-version: "22"
       - name: Install JavaScript dependencies
-        run: npm --prefix js ci --ignore-scripts
+        run: |
+          npm --prefix js ci --ignore-scripts
+          if [ -n "$GENRO_BAG_JS_REF" ]; then
+            git clone --depth=1 --branch="$GENRO_BAG_JS_REF" https://github.com/genro-org/genro-bag-js.git "$RUNNER_TEMP/genro-bag-js"
+            git -C "$RUNNER_TEMP/genro-bag-js" log -1 --format='genro-bag-js %H %s'
+            npm --prefix js install --no-save --install-links --ignore-scripts --no-audit --no-fund "@genrojs/bag@file:$RUNNER_TEMP/genro-bag-js"
+          fi
       - name: Install collection generator dependencies
         run: npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
       - name: Build browser resources
         run: npm --prefix js run build
       - name: Install Python package and test dependencies
-        run: python -m pip install '.[test]'
+        run: |
+          python -m pip install '.[test]'
+          if [ -n "$GENRO_BAG_REF" ]; then
+            git clone --depth=1 --branch="$GENRO_BAG_REF" https://github.com/genro-org/genro-bag.git "$RUNNER_TEMP/genro-bag"
+            git -C "$RUNNER_TEMP/genro-bag" log -1 --format='genro-bag %H %s'
+            python -m pip install "$RUNNER_TEMP/genro-bag"
+          fi
       - name: Select Python for JavaScript interoperability tests
         run: python -c 'import os, sys; open(os.environ["GITHUB_ENV"], "a").write("GRAMLOT_TEST_PYTHON=" + sys.executable + "\n")'
       - name: Test Python
@@ -116,6 +152,8 @@ jobs:
         run: node scripts/verify_inout_browser.mjs "$PLAYWRIGHT_ENTRY" chromium
       - name: Browser check of server resolvers on the Python server in Chromium
         run: node scripts/verify_server_resolver_browser.mjs python "$PLAYWRIGHT_ENTRY" chromium
+      - name: Browser check of the JSONL answer parity of the Python and JavaScript servers and of the heap peak of a large Source in Chromium
+        run: node scripts/verify_server_parity_browser.mjs "$PLAYWRIGHT_ENTRY"
       - name: Browser checks of the live Source pages 10 and 13 on the Python and JavaScript GramlotFileServer in Chromium
         run: |
           node scripts/verify_live_cards.mjs "$PLAYWRIGHT_ENTRY" "$CHROMIUM"

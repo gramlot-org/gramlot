@@ -12,6 +12,7 @@ import {fromTytx, toTytx} from '@genrojs/tytx';
 import {sourceTarget} from '@genrojs/builders';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
 import {mount} from './fixtures/mount.js';
+import {answerText} from './helpers/rpc-answer.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const XHTML = 'http://www.w3.org/1999/xhtml';
@@ -20,7 +21,7 @@ const XHTML = 'http://www.w3.org/1999/xhtml';
 function envelope({source}) {
     return {close() {}, dispose() {}, async call(text) {
         const {id, contentType, name, params} = fromTytx(text);
-        return toTytx({id, contentType, value: await source(name, params)});
+        return answerText({id, contentType, value: await source(name, params)});
     }};
 }
 

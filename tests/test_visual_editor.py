@@ -2,6 +2,7 @@ from pathlib import Path
 import pytest
 from gramlot import GramlotBuilder, VisualEditor
 from gramlot.collection import grammar_document
+from gramlot.documents import write_grmlt
 
 
 def test_composition_uses_independent_roots_and_exposes_source_regions():
@@ -65,7 +66,7 @@ def test_catalogue_scope_is_serialized_and_upload_rejects_nested_components():
         page=source.root.div(node_label='pageRoot')
         getattr(page.div(node_label='nested'),tag)('Example')
         upload=SourceImport(catalogue='html')
-        upload.write(source.to_tytx().encode())
+        upload.write(write_grmlt(source.source).encode())
         if allowed:
             assert upload.finish()['state']=='completed'
         else:
@@ -75,3 +76,21 @@ def test_catalogue_scope_is_serialized_and_upload_rejects_nested_components():
     for scope in ('all',{},['a']):
         with pytest.raises((ValueError,TypeError),match='catalogue'):
             SourceImport(catalogue=scope)
+
+
+def test_source_import_reads_only_grmlt_files():
+    from gramlot import SourceImport
+    from genro_bag import BagSerializationError
+    from genro_bag import Bag
+    source=GramlotBuilder()
+    source.root.div(node_label='pageRoot').p('città')
+    data=Bag({'name':'Ada'})
+    upload=SourceImport()
+    text=write_grmlt(source.source,data)
+    upload.write(text.encode())
+    assert upload.finish()=={'state':'completed','result':text}
+    legacy=SourceImport()
+    legacy.write(source.to_tytx().encode())
+    with pytest.raises(BagSerializationError,match='line 1: invalid JSON'):
+        legacy.finish()
+    assert legacy.status()['state']!='completed'

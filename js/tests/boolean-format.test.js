@@ -11,6 +11,7 @@ import {formatValue} from '../src/format.js';
 import {FormattedContent, MetaformatRegistry, booleanSegments, parseDict, segmentParts} from '../src/boolean-format.js';
 import {displayText, renderFormatted} from '../src/formatted-content.js';
 import {Page, GramlotServer} from '../src/server/index.js';
+import {decodeAnswer} from './helpers/rpc-answer.js';
 
 const B = (value, pattern, metaformats = new MetaformatRegistry()) =>
     formatValue(value, {dtype:'B', pattern}, {locale:'it', metaformats});
@@ -148,7 +149,7 @@ test('Page addMetaformat accompanies Source responses', async () => {
     }
     const server = new Server();
     const {pageId} = await server.openPage('/');
-    const response = fromTytx(await server.call(toTytx({id:'main', pageId, contentType:'source', name:'main', params:{}})));
+    const response = decodeAnswer(await server.call(toTytx({id:'main', pageId, contentType:'source', name:'main', params:{}})));
     assert.equal(response.error, undefined);
     assert.deepEqual(response.metaformats, {onoff:"{icon:'confirm'};{icon:'cancel'}"});
     assert.throws(() => new FormatPage().addMetaformat('tick', 'x'), /Duplicate metaformat/);

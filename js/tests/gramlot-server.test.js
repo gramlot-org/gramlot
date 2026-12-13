@@ -4,22 +4,27 @@ import assert from 'node:assert/strict';
 import {sourceTarget} from '@genrojs/builders';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {mkdtemp, writeFile, symlink, rm} from 'node:fs/promises';
+import {mkdtemp, mkdir, writeFile, symlink, rm} from 'node:fs/promises';
+import {inflateSync} from 'node:zlib';
+import {readFileSync} from 'node:fs';
+import {Bag} from '@genrojs/bag';
 import {join, resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {GramlotServer, Exposed, Page, GramlotBuilder, PageExpired, ServerCapacity, PageNotFound, SourceNotFound, EndpointNotFound,
     InvalidRequest, NotAuthenticated, NotAuthorized, NAME_SYNTAX, NameSyntax} from '../src/server/index.js';
-import {GramlotFileServer} from '../src/server/gramlot-file-server.js';
+import {GramlotFileServer, pageModuleName} from '../src/server/gramlot-file-server.js';
 import {InvalidResourceName} from '../src/server/resources.js';
 import {pageLoadingStyle} from '../src/page-loading.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {SourceBag, sourceBagFromTytx} from '@genrojs/builders';
+import {decodeAnswer} from './helpers/rpc-answer.js';
+import {readAnswer} from '../src/documents.js';
 
 const pages = fileURLToPath(new URL('./fixtures/pages/', import.meta.url));
 
 /** The decoded response envelope of one call. */
 const call = async (server, pageId, contentType, name, params = {}, options = {}) =>
-    fromTytx(await server.call(toTytx({id: 'r1', pageId, contentType, name, params}), options));
+    decodeAnswer(await server.call(toTytx({id: 'r1', pageId, contentType, name, params}), options));
 const main = (server, pageId, options) => call(server, pageId, 'source', 'main', {}, options);
 const code = async response => (await response).error?.code;
 
@@ -35,10 +40,12 @@ test('file server: bootstrap and async main, identity, fresh page state and clea
     assert.notEqual(opened.nonce, opened.pageId);
     assert.ok(!opened.html.includes('<link'));
     assert.equal(await code(main(server, opened.pageId, {owner: 'bob'})), 'page_expired');
-    // The value of a source response is the fragment text of 0.2.12, carried as a string in the envelope.
-    const text = JSON.parse(await server.call(toTytx({id: 'r1', pageId: opened.pageId, contentType: 'source',
-        name: 'main', params: {}}), {owner: 'alice'})).value;
-    const bag = sourceBagFromTytx(text, new GramlotBuilder());
+    // The source answer is the envelope line and one GramlotBuilderBag block, the Source (GC-230 §020).
+    const answer = await server.call(toTytx({id: 'r1', pageId: opened.pageId, contentType: 'source',
+        name: 'main', params: {}}), {owner: 'alice'});
+    assert.deepEqual(JSON.parse(answer.split('\n')[0]), {__envelope: {id: 'r1', contentType: 'source', __blocks: 1}});
+    assert.deepEqual(JSON.parse(answer.split('\n')[1]), {__cls: 'GramlotBuilderBag'});
+    const bag = decodeAnswer(answer).value.bindBuilder(new GramlotBuilder());
     assert.ok(bag instanceof SourceBag);
     assert.equal(bag.getNodes()[0].attr._text, 'homer');
     assert.equal(bag.getNodes()[0].value.getNodes()[0].value, 'bart');
@@ -61,6 +68,117 @@ test('file server: bootstrap and async main, identity, fresh page state and clea
         assert.equal(node.value, '1');
         assert.equal(node.attr.id, pageId);
     }
+});
+
+// The Python page tests/fixtures/pages/index.py and the JavaScript page fixtures/pages/index.js are the same page.
+const PYTHON_ANSWERS = `
+import asyncio, json, sys
+from genro_tytx import to_tytx
+from gramlot.server import GramlotFileServer
+async def answers():
+    server = GramlotFileServer("tests/fixtures/pages")
+    page_id = (await server.open_page("/")).page_id
+    calls = [("source", "main", {}), ("source", "check_fragment", {"text": "lisa"})]
+    return [await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": kind, "name": name, "params": params}))
+            for kind, name, params in calls]
+print(json.dumps(asyncio.run(answers())))
+`;
+
+/** The answers of the Python server and of the JavaScript server to the same calls of the same page. */
+async function serverAnswers() {
+    const root = fileURLToPath(new URL('../../', import.meta.url));
+    const python = JSON.parse(execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c', PYTHON_ANSWERS],
+        {cwd: root, env: {...process.env, PYTHONPATH: `${root}/src`}, encoding: 'utf8'}));
+    const server = new GramlotFileServer(pages);
+    const {pageId} = await server.openPage('/');
+    const calls = [['source', 'main', {}], ['source', 'check_fragment', {text: 'lisa'}]];
+    const javascript = [];
+    for (const [contentType, name, params] of calls) {
+        javascript.push(await server.call(toTytx({id: 'r1', pageId, contentType, name, params})));
+    }
+    return {python, javascript};
+}
+
+test('the Python and JavaScript servers answer the same Source fragment with the same Bag block', async () => {
+    const {python, javascript} = await serverAnswers();
+    assert.ok(javascript[1].includes('"lisa"'));
+    assert.equal(javascript[1], python[1]);
+});
+
+test('the Python and JavaScript servers answer the same main with the same Bag block', {
+    todo: 'Builder JS writes _meta void on a void element: html5.json is not the export of the Python grammar '
+        + '(genro-org/genro-builders-js#26)',
+}, async () => {
+    const {python, javascript} = await serverAnswers();
+    assert.equal(javascript[0], python[0]);
+});
+
+// The core servers send no Data block in a main answer (GC-101-320, amendment 11.133).
+test('a main answer of the Python and JavaScript servers carries only the Source block', async () => {
+    const {python, javascript} = await serverAnswers();
+    for (const answer of [python[0], javascript[0]]) {
+        assert.equal(JSON.parse(answer.split('\n')[0]).__envelope.__blocks, 1);
+        assert.equal(readAnswer(answer)[1].length, 1);
+    }
+});
+
+const parity = fileURLToPath(new URL('./fixtures/parity/', import.meta.url));
+
+// The Python page js/tests/fixtures/parity/server-resolver.py and the JavaScript page server-resolver.js are the same page.
+const PYTHON_RESOLVER_ANSWER = `
+import asyncio, sys
+from genro_tytx import to_tytx
+from gramlot.server import GramlotFileServer
+async def answer():
+    server = GramlotFileServer(sys.argv[1])
+    page_id = (await server.open_page("/server-resolver")).page_id
+    return await server.call(to_tytx({"id": "r1", "pageId": page_id, "contentType": "data", "name": "levels", "params": {}}))
+print(asyncio.run(answer()), end="")
+`;
+
+test('the Python and JavaScript servers answer the same server resolver with the same payload', async () => {
+    const root = fileURLToPath(new URL('../../', import.meta.url));
+    const python = execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c', PYTHON_RESOLVER_ANSWER, parity],
+        {cwd: root, env: {...process.env, PYTHONPATH: `${root}/src`}, encoding: 'utf8'});
+    const server = new GramlotFileServer(parity);
+    const {pageId} = await server.openPage('/server-resolver');
+    const javascript = await server.call(toTytx({id: 'r1', pageId, contentType: 'data', name: 'levels', params: {}}));
+    // A token is payload.expiry.signature (genro-toolbox signing): the payload is compressed with zlib, and the
+    // signature depends on the secret of the page. The answers compare with each payload decompressed.
+    const payloads = text => text.replace(/::RSLV:([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+/g,
+        (match, payload) => '::RSLV:' + inflateSync(Buffer.from(payload, 'base64url')).toString('utf8'));
+    assert.match(payloads(javascript), /"resolver_module":"gramlot_page_[0-9a-f]{16}"/);
+    assert.equal(payloads(javascript), payloads(python));
+});
+
+test('the page module name is the same for the Python and JavaScript files of a page, and differs between folders', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'gramlot-page-module-'));
+    try {
+        for (const folder of ['a', 'b']) {
+            await mkdir(join(root, folder));
+            for (const name of ['index.py', 'index.js']) await writeFile(join(root, folder, name), '');
+        }
+        const name = file => pageModuleName(join(root, file));
+        assert.match(name('a/index.js'), /^gramlot_page_[0-9a-f]{16}$/);
+        assert.equal(name('a/index.js'), name('a/index.py'));
+        assert.notEqual(name('a/index.js'), name('b/index.js'));
+        const python = execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c',
+            'import sys; from gramlot.server import page_module_name; print(page_module_name(sys.argv[1]), end="")',
+            join(root, 'a/index.py')], {env: {...process.env, PYTHONPATH: fileURLToPath(new URL('../../src', import.meta.url))},
+            encoding: 'utf8'});
+        assert.equal(python, name('a/index.js'));
+    } finally {
+        await rm(root, {recursive: true, force: true});
+    }
+});
+
+test('a Bag result is the block of the fixture bag.jsonl, as in tests/test_documents.py', async () => {
+    const server = new GramlotFileServer(pages);
+    const {pageId} = await server.openPage('/');
+    const bag = new Bag();
+    bag.setItem('a', 1);
+    const answer = await server.call(toTytx({id: '3', pageId, contentType: 'data', name: 'check_endpoint', params: {value: bag}}));
+    assert.equal(answer, readFileSync(new URL('./fixtures/jsonl/bag.jsonl', import.meta.url), 'utf8'));
 });
 
 test('JS Source is readable by Python using the same Bag wire contract', () => {
