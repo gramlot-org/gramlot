@@ -138,7 +138,13 @@ export class PageStore {
                     }
                 }
             }});
-            const result = await callback(bag);
+            let result;
+            try { result = await callback(bag); }
+            catch (error) {
+                // A failed callback ends after its queued writes too: none applies after the access.
+                await Promise.allSettled(pending);
+                throw error;
+            }
             await Promise.all(pending);
             return result;
         } finally {

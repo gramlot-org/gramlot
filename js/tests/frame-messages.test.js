@@ -574,6 +574,32 @@ test('a second dataSubscriber of a registered ext path receives the current valu
     app.dispose(); window.close();
 });
 
+test('the current value for a second dataSubscriber keeps the local changes of the first', () => {
+    const window = new JSDOM('<main></main>', {url: 'https://parent.test/'}).window;
+    const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
+    const builder = new GramlotBuilder();
+    builder.root.iframe({lazy: false, id: 'child', srcdoc: ''});
+    const pane = builder.root.div({datapath: 'prefs'});
+    pane.dataSubscriber({destination_path: '.first', ext_path: 'shared.labels', iframe: 'child'});
+    app.src.startSource(builder.source);
+    const frame = window.document.getElementById('child');
+    const sent = [];
+    frame.contentWindow.postMessage = message => sent.push({message});
+    const receive = message => window.dispatchEvent(new window.MessageEvent('message', {source: frame.contentWindow,
+        origin: 'https://parent.test', data: {type: 'gramlot:message', session: 'child-session', ready: true,
+            channels: CHANNELS, pageId: 'child-page', recipient: sent[0]?.message.session, ...message}}));
+    receive({kind: 'hello'}); receive({kind: 'ready'});
+    receive({kind: 'message', channel: 'publish', wire: toTytx({topic: 'ext_data_change',
+        payload: {path: 'shared.labels', evt: 'upd_value', value: 'R', attr: {}, index: null}})});
+    app.data.setItem('prefs.first', 'local');
+    pane.dataSubscriber({destination_path: '.second', ext_path: 'shared.labels', iframe: 'child'});
+    receive({kind: 'message', channel: 'dataSubscriber', wire: toTytx({op: 'value',
+        record: {path: 'shared.labels', evt: 'upd_value', value: 'R', attr: {}, index: null}})});
+    assert.equal(app.data.getItem('prefs.second'), 'R');
+    assert.equal(app.data.getItem('prefs.first'), 'local');
+    app.dispose(); window.close();
+});
+
 test('a record for a dataSubscriber and a copy path writes a copy of its Bag in each destination', () => {
     const outer = new JSDOM('<iframe></iframe>', {url: 'https://parent.test/'}).window;
     const window = outer.document.querySelector('iframe').contentWindow;
