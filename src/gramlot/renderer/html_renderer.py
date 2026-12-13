@@ -10,20 +10,34 @@ from .attributes import (
     without_null_values,
 )
 from .svg_renderer import GramlotSvgRenderer
+from ..boolean_format import FormattedContent
+from ..format import IntlFormatters, format_value
 from ..webcomponent import webcomponent_code
 
 
 class GramlotHtmlRenderer(HtmlRenderer):
     """The Gramlot attribute rules on Builder's HtmlRenderer.
 
-    Style shortcuts, the parent-dialect prefix, noConvertStyle, DOM names, ``mask``, ``_text``
-    as node text and the document wrapper; the same rules as the JS GramlotHtmlRenderer.
+    Style shortcuts, the parent-dialect prefix, noConvertStyle, DOM names, ``format`` and ``mask``,
+    ``_text`` as node text and the document wrapper; the same rules as the JS GramlotHtmlRenderer.
     """
 
     def __init__(self, builder):
         super().__init__(builder)
         # noConvertStyle attributes taken out in _handle_meta, put back in rendered_item.
         self._native_attributes = {}
+        # The bounded cache of the Intl objects of format_value.
+        self.intl_formatters = IntlFormatters()
+
+    def format(self, value, options):
+        """The node text of ``value`` through ``format_value``, as Gramlot.format without a page context.
+
+        The node gives the locale and, for DHZ, the time zone. A string renderer writes text only.
+        """
+        result = format_value(value, options, intl_formatters=self.intl_formatters)
+        if isinstance(result, FormattedContent):
+            raise ValueError("A string renderer writes text: elements, markup and colour swatches of a format need the browser")
+        return result
 
     def get_render(self, builder):
         """HTML nodes (GramlotBuilder, HtmlBuilder) → this renderer; SVG nodes → one GramlotSvgRenderer owned by it."""
@@ -114,7 +128,8 @@ class GramlotHtmlRenderer(HtmlRenderer):
 
     def rendered_item(self, node, item, runtime_attrs, *, tag, **opts):
         """The HTML string of one node: noConvertStyle put back, display directives consumed, ``_text`` as node text."""
-        item, attrs = display_item(self.expression_value(node, item), self.restore_native_attributes(node, runtime_attrs))
+        item, attrs = display_item(self.expression_value(node, item), self.restore_native_attributes(node, runtime_attrs),
+                                   self.format)
         text = attrs.pop("_text", None)
         if isinstance(item, list) and text is not None:
             item = [self._escape_text(text_value(text)), *item]

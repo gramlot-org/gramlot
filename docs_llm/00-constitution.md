@@ -6744,3 +6744,29 @@ incoerenze”.
     reference servers byte for byte.
 
 GC-230 and GC-101 give the exact format.
+
+<a id="gc-000-amendment-11-164"></a>
+
+### Amendment 11.164 — Value formatting in the core, also in static output — 2026-12-13
+
+The owner decided that value formatting belongs to Gramlot, not to
+genro-builders: “builders è minimalista, lo uso per qualsiasi gerarchia”. The
+Python core gets `gramlot.format.format_value`, the translation of
+`js/src/format.js`, with the same functions, names and error texts. Babel is a
+core dependency and gives the CLDR data in Python. The mask placeholder stays
+`{}`: “usa {} come in format.js”.
+
+The Python and JavaScript static HTML renderers apply `format` with this
+formatter. This replaces the static part of the record “11.82 page context and
+live display”: static renderers no longer keep `format` unapplied, and the
+sentence “No new dependency or Python formatting substitute is introduced” no
+longer applies. A static renderer has no page context; the node gives the
+locale. A format that shows elements, markup or a colour swatch raises an error
+in a static renderer. A parity test runs the same cases in both languages and
+lists the Babel/Intl differences.
+
+The owner also accepted the currency sign: “si ma il simbolo di valuta del
+format si puo usare”. A numeric section can carry one `¤` before or after the
+digits. The `currency` option gives the ISO 4217 code, and `¤` becomes the
+symbol of that currency in the locale. A pattern with `¤` and no `currency` is
+an error. This replaces the currency part of the limits of GC-095 §125.
