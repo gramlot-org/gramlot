@@ -76,6 +76,10 @@ export class GramlotBuilder extends HtmlBuilder {
      * gets the DOM element with `gramlot.dom.getDomNode(node)`.
      */
     reference(node: SourceBagNode): SourceReference;
-    /** The Source encoded as TYTX text; with an `auth` evaluator, without the elements whose `auth` rule it refuses. */
+    /**
+     * The Source of `wireSource` encoded as TYTX text, to embed a Source for `startSource`. With an `auth`
+     * evaluator, without the elements whose `auth` rule it refuses. An RPC answer carries `wireSource` as a
+     * `.tytxl` block, not this text.
+     */
     toTytx(): string;
 }

@@ -2087,8 +2087,8 @@ implicitly. See the adapter guides for the host boundary.
 ### Host-owned documents
 
 Delegate the page Logic to `VisualEditorLogic`. The host calls
-`loadSource(node, {source, filename})` with TYTX to open a stored document, reads
-`currentSource(node)` to save the current pageRoot TYTX, then calls
+`loadSource(node, {source, filename})` with `.grmlt` text to open a stored document, reads
+`currentSource(node)` to save the `.grmlt` text of the edited page, then calls
 `markSaved(node)` only after its storage operation succeeds. Loading uses the same
 shape, catalogue and renderer validation as upload; a rejected load preserves the
 Source, filename, selection and modified state. A successful load resets selection

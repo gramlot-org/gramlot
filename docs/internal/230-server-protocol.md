@@ -322,10 +322,12 @@ Block ID: **GC-230-030**.
   evaluator refuses is left out with its subtree; the element never reaches the
   client. The server builds the fragment with `page.source_builder(name, auth=…)`
   and `new PageClass.sourceBuilder(name, {auth})`, passing the evaluator of the
-  owner (`gramlot_server.py:235`, `gramlot-server.js:200-201`).
-  `GramlotBuilder.to_tytx()` and `toTytx()` (`builder.py:122-126`,
-  `gramlot-builder.js:191-193`) serialise `GramlotBuilderBag.authorized_copy(auth)`
-  and `authorizedCopy(auth)` (`source.py:44-69`, `source.js:284-302`): a copy
+  owner (`gramlot_server.py:995-996`, `gramlot-server.js:722-723`). The fragment
+  goes out as `GramlotBuilder.wire_source()` and `wireSource()` (`builder.py:531-537`,
+  `gramlot-builder.js:521-524`) in the Source block of the answer (§020;
+  `gramlot_server.py:1008`, `gramlot-server.js:735`). These return
+  `GramlotBuilderBag.authorized_copy(auth)` and `authorizedCopy(auth)`
+  (`source.py:318-343`, `source.js:869-887`): a copy
   without the refused elements and without the `auth` attribute of the accepted
   ones (the rule belongs to the server), nested Source branches included. The live Source
   of the builder is not changed. An `auth` value that is not a string is a

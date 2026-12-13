@@ -43,8 +43,8 @@ export class SourceHandler extends Handler {
     mountMainSource(wire: SourceBag | string, initialData?: Bag | null): Gramlot;
     installInitialData(data: Bag, destination?: Bag): void;
     /**
-     * A typed Source from a SourceBag, a TYTX wire or an explicitly tagged XML recipe, before any
-     * effect. The received Source activates its inline code.
+     * A typed Source from a SourceBag or a TYTX wire, before any effect. The received Source
+     * activates its inline code.
      */
     prepareSource(wire: SourceBag | string, builder?: GramlotBuilder): SourceBag;
     /**
