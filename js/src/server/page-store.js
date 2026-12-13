@@ -105,6 +105,8 @@ export class PageStore {
         const id = 'access_' + getUuid();
         // An attached Bag emits its atomic replace event on the parent.
         const holder = new Bag();
+        // A write to a held shared path returns a Promise: the access ends after every such write.
+        const pending = [];
         let bag, replacing = false;
         try {
             this.#subscribe(id, path ?? '', wire => {
@@ -128,10 +130,17 @@ export class PageStore {
                 if (event.reason === id || event.reason === 'autocreate') return;
                 if (replacing && event.node === bag.parentNode) return;
                 for (const {path, value, attr} of deltas(event, event.pathlist.slice(1))) {
-                    this.#change(id, {path, value, attr, evt:event.evt, index:event.ind});
+                    const written = this.#change(id, {path, value, attr, evt:event.evt, index:event.ind});
+                    if (written) {
+                        // Promise.all below gives the error to the caller; this keeps it handled meanwhile.
+                        written.catch(() => {});
+                        pending.push(written);
+                    }
                 }
             }});
-            return await callback(bag);
+            const result = await callback(bag);
+            await Promise.all(pending);
+            return result;
         } finally {
             holder.unsubscribe(id, {any:true});
             this.#subscribers.delete(id);

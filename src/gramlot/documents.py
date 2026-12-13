@@ -38,6 +38,8 @@ FORMAT_KEY = "__format"
 VERSION_KEY = "__version"
 GRMLT_FORMAT = "grmlt"
 GRMLT_VERSION = 1
+# The editor branch of the page Data: a ``.grmlt`` Data block never holds it (GC-230 §020).
+EDITOR_KEY = "__editor"
 GRMLTX_FORMAT = "grmltx"
 GRMLTX_VERSION = 1
 RESOURCES_KEY = "__resources"
@@ -196,6 +198,8 @@ def read_grmlt(text):
         raise BagSerializationError(f"line {line_number}: a grmlt document has 1 or 2 blocks")
     blocks = lines.read_blocks(count)
     lines.read_end()
+    if count == 2 and blocks[1].get_node(EDITOR_KEY) is not None:
+        raise BagSerializationError(f"the grmlt Data block holds {EDITOR_KEY}")
     return {"source": blocks[0], "data": blocks[1] if count == 2 else None}
 
 
