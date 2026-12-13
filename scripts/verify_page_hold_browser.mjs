@@ -38,8 +38,12 @@ const SAMPLER = () => {
         const root = document.documentElement;
         const body = document.body;
         const after = root ? getComputedStyle(root, '::after') : null;
+        // The start time of the delay animation: the timeline time of the frame in which the hold style applies.
+        const appear = document.getAnimations?.().find(animation => animation.animationName === 'gramlot-loading-appear');
         window.holdSamples.push({
             time: Math.round(performance.now() - start),
+            at: performance.now(),
+            appearStart: appear?.startTime ?? null,
             marker: root?.getAttribute('data-gramlot-loading') ?? null,
             background: root ? getComputedStyle(root).backgroundColor : null,
             visible: body ? getComputedStyle(body).opacity !== '0' : false,
@@ -87,7 +91,13 @@ try {
                 JSON.stringify(samples.filter(sample => sample.marker === 'waiting').slice(0, 3)));
             const indicated = samples.filter(sample => sample.indicator);
             assert.ok(indicated.every(sample => ['hidden', 'waiting'].includes(sample.marker)), `${label}: indicator only while held`);
-            assert.ok(indicated[0].time >= 290, `${label}: the indicator after its delay of 300 ms (${indicated[0].time} ms)`);
+            // The CSS delay runs from the start time of the animation, not from the start of the sampler: the
+            // browser can give the animation the time of a frame that began before the sampler ran.
+            const appearStart = samples.find(sample => sample.appearStart !== null)?.appearStart;
+            assert.equal(typeof appearStart, 'number', `${label}: the delay animation of the indicator has a start time`);
+            // 1 ms covers the coarsening of the browser clocks.
+            assert.ok(indicated[0].at >= appearStart + 300 - 1, `${label}: the indicator after its delay of 300 ms ` +
+                `(${(indicated[0].at - appearStart).toFixed(1)} ms after the animation start)`);
             assert.ok(samples.some(sample => sample.marker === 'revealing' && sample.visible), `${label}: the page fades in`);
             assert.deepEqual(await page.evaluate(style => ({
                 pointerEvents: getComputedStyle(document.body).pointerEvents,
@@ -98,7 +108,7 @@ try {
             assert.deepEqual(errors, [], label);
             const first = shown[0].time;
             console.log(`PASS ${label}: ${samples.length} samples, first frame ${samples[0].background} at ${samples[0].time} ms, ` +
-                `indicator at ${indicated[0].time} ms, page shown at ${first} ms with both startup values`);
+                `indicator at ${indicated[0].time} ms (${(indicated[0].at - appearStart).toFixed(1)} ms after its animation start), page shown at ${first} ms with both startup values`);
             await page.close();
         }
         await browser.close();

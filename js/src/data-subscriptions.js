@@ -47,6 +47,8 @@ export class DataSubscriptions {
     #registered = new Map();
     /** For each connected window, the subscriptions that already asked its current value. */
     #delivered = new Map();
+    /** For each connected window, the subscriptions that wait for the current value of their ext path. */
+    #awaiting = new Map();
     #served = new Map();
 
     constructor(app, frames) {
@@ -92,11 +94,20 @@ export class DataSubscriptions {
         if (!peer.channels?.[CHANNEL]) return;
         const wanted = new Set(), fresh = new Set(), matching = new Set();
         const delivered = this.#delivered.get(peer.window) ?? new Set();
+        const awaiting = new Set();
         for (const subscription of this.#subscriptions) {
             if (!this.#matches(subscription, peer)) continue;
             wanted.add(subscription.extPath);
             matching.add(subscription);
-            if (!delivered.has(subscription)) fresh.add(subscription.extPath);
+            if (!delivered.has(subscription)) {
+                fresh.add(subscription.extPath);
+                awaiting.add(subscription);
+            }
+        }
+        // The answer of a new request is for the new subscriptions of its path only: an older subscription of
+        // that path keeps its local value. An older subscription of another path still waits for its answer.
+        for (const subscription of this.#awaiting.get(peer.window) ?? []) {
+            if (matching.has(subscription) && !fresh.has(subscription.extPath)) awaiting.add(subscription);
         }
         const registered = this.#registered.get(peer.window) ?? new Set();
         // A new subscription of a registered path asks again: the page answers with the current value
@@ -110,9 +121,11 @@ export class DataSubscriptions {
         if (wanted.size) {
             this.#registered.set(peer.window, wanted);
             this.#delivered.set(peer.window, matching);
+            this.#awaiting.set(peer.window, awaiting);
         } else {
             this.#registered.delete(peer.window);
             this.#delivered.delete(peer.window);
+            this.#awaiting.delete(peer.window);
         }
     }
 
@@ -120,6 +133,7 @@ export class DataSubscriptions {
     disconnected(peer) {
         this.#registered.delete(peer.window);
         this.#delivered.delete(peer.window);
+        this.#awaiting.delete(peer.window);
         for (const [path, served] of [...this.#served]) {
             served.peers.delete(peer.window);
             this.#close(path);
@@ -134,8 +148,12 @@ export class DataSubscriptions {
         if (message.op === 'value') {
             const record = message.record;
             if (typeof record?.path !== 'string') throw new TypeError('dataSubscriber value requires a record with a path');
-            for (const {destinationPath, extPath, ...target} of [...this.#subscriptions]) {
-                if (extPath === record.path && this.#matches(target, peer)) this.#apply(peer, record, extPath, destinationPath);
+            const awaiting = this.#awaiting.get(peer.window) ?? new Set();
+            for (const subscription of [...this.#subscriptions]) {
+                const {destinationPath, extPath, ...target} = subscription;
+                if (extPath !== record.path || !awaiting.has(subscription) || !this.#matches(target, peer)) continue;
+                awaiting.delete(subscription);
+                this.#apply(peer, record, extPath, destinationPath);
             }
             return;
         }
@@ -181,6 +199,7 @@ export class DataSubscriptions {
         this.#subscriptions.clear();
         this.#registered.clear();
         this.#delivered.clear();
+        this.#awaiting.clear();
         for (const {registration} of this.#served.values()) registration.close();
         this.#served.clear();
     }

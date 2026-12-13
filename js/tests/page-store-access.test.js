@@ -175,6 +175,27 @@ test('an access write to a held shared path gives its error to the caller when t
     await settled();
 });
 
+test('an access whose callback fails ends after its writes to a held shared path', async t => {
+    const settled = noUnhandledRejections(t);
+    const target = areaStore(t), page = areaStore(t);
+    page.bindPath('view', target, 'shape', {authorize:() => true, writable:true});
+    const {held, release} = holdStore(target);
+    let ended = false;
+    const accessed = page.access({}, 'view', bag => {
+        bag.setItem('base', 5);
+        throw new Error('callback failed');
+    }).finally(() => { ended = true; });
+    accessed.catch(() => {});
+    await new Promise(resolve => setTimeout(resolve, 10));
+    assert.equal(ended, false);
+    release();
+    await held;
+    await assert.rejects(accessed, /callback failed/);
+    // The write is applied before the access ends, never after.
+    assert.equal(target.data.getItem('shape.base'), 5);
+    await settled();
+});
+
 test('binding a held target gives the identifier after release, or the error and no binding', async t => {
     const settled = noUnhandledRejections(t);
     const target = areaStore(t), page = areaStore(t);
