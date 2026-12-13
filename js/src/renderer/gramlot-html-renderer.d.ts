@@ -5,13 +5,16 @@
  */
 import {HtmlRenderer} from '@genrojs/builders';
 import type {BuilderBase, RendererBase, SourceBagNode} from '@genrojs/builders';
+import type {FormatOptions} from '../gramlot.js';
 
 /**
  * The string renderer of a Gramlot Source. It carries the Gramlot attribute rules on the builder
- * `HtmlRenderer`: style shortcuts, the parent-dialect prefix, DOM names, `_text` as node text and
+ * `HtmlRenderer`: style shortcuts, the parent-dialect prefix, DOM names, `format` and `mask`, `_text` as node text and
  * the document wrapper. The live `GramlotRenderer` extends it and replaces only the output.
  */
 export class GramlotHtmlRenderer extends HtmlRenderer {
+    /** The node text of a value through the core formatter, without a page context; text only. */
+    format(value: unknown, options: string | FormatOptions): string;
     /** The compiler of the `==` expressions: a string renderer has none. */
     get inlineCompiler(): unknown;
     /** HTML nodes render with this renderer; SVG nodes with one `GramlotSvgRenderer` owned by it. */
