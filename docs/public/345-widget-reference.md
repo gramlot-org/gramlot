@@ -885,13 +885,13 @@ Collection: **inputs**. Browser element: `gramlot-passwordbox`.
 **Data contract.** A nullable two-way string. The native password control masks its display while the binding carries the entered string.
 
 
-**Interaction and events.** Change commits the string. With `live=True`, input commits outside IME composition. There is no component-specific change callback.
+**Interaction and events.** Change commits the string. With `live=True`, input commits outside IME composition. There is no component-specific change callback. With `reveal=True`, an icon button at the end of the field shows the text in clear and hides it again. The button changes only the input type: the value and the binding do not change. It has the accessible name "Show password" or "Hide password", carries `aria-pressed` and is reachable with Tab.
 
 
 **Composition.** The component renders its own control and optional field label. It takes no Source children.
 
 
-**Limits and lifecycle.** The component supplies visual masking. Credential handling and storage remain application responsibilities.
+**Limits and lifecycle.** The component supplies visual masking. Credential handling and storage remain application responsibilities. The revealed text starts hidden, and a new value from Data or a rebuild hides it again.
 
 Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readonly and live updates](#gc-345-shared-state), [Labels and field presentation](#gc-345-shared-labels), [Placeholders](#gc-345-shared-placeholder), [Validation](#gc-345-shared-validation).
 
@@ -899,6 +899,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- | --- | --- | --- |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
+| `reveal` | B | False | read | — |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
