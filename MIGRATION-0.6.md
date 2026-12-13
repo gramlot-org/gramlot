@@ -335,6 +335,21 @@ token. Each page has its own secret. In the browser the node holds a
 - Python `open_chat_attachment` and JavaScript `openChatAttachment` replace
   `openChatImage`. Adapters call them for `/gramlot/attachment/{pageId}/{ref}`.
 
+### 5.7 `dataSubscriber` initial value
+
+- Old (0.5.x): the initial value of the first `dataSubscriber` of a path came
+  as an `ext_data_change` publication. A later `dataSubscriber` of the same
+  path received `{op: 'value', record}`.
+- New (0.6.0): each `subscribe` message carries a `request` number. The page
+  answers each request with `{op: 'value', request, record}`. `record` is null
+  when the path has no value. The answer goes only to the `dataSubscriber`
+  elements of that request.
+- A subscriber of `ext_data_change` does not receive the initial value of a
+  `dataSubscriber` path. It receives the changes that follow. `publish_paths`
+  and `copy_paths` do not change.
+- Code that sends or reads the `dataSubscriber` channel messages itself must
+  send and read `request`.
+
 ## 6. Adapters and examples
 
 - The `gallery` command of the adapters is removed: `gramlot <server> gallery`
@@ -376,7 +391,9 @@ token. Each page has its own secret. In the browser the node holds a
 16. Save Visual Editor files as `.grmlt`.
 17. Read RPC answers with `read_answer` / `readAnswer`, and rename
     `openChatImage` to `openChatAttachment`.
-18. From a version before 0.5.x, do section 8 first.
+18. Do not expect the initial value of a `dataSubscriber` path in an
+    `ext_data_change` subscriber.
+19. From a version before 0.5.x, do section 8 first.
 
 ## 8. Upgrade from a version before 0.5.x
 
