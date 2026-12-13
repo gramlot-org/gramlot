@@ -13,7 +13,7 @@ class CheckResolver(BagSyncResolver):
     def load(self):
         level = Bag()
         level["depth"] = self.depth
-        level["next"] = CheckResolver(self.depth + 1)
+        level["next"] = CheckResolver(depth=self.depth + 1)
         return level
 
 
@@ -50,5 +50,5 @@ class Page(BasePage):
     @endpoint
     def check_resolver(self):
         root = Bag()
-        root["level"] = CheckResolver(1)
+        root["level"] = CheckResolver(depth=1)
         return root
