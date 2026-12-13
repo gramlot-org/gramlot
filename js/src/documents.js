@@ -12,7 +12,8 @@
  * block 2 the optional Data.
  *
  * `.grmltx` file, the serverless package: line 1 is
- * `{"__format":"grmltx","__version":1,"__blocks":N,"__resources":K}`. The blocks of `.grmlt` follow, then K
+ * `{"__format":"grmltx","__version":1,"__blocks":N,"__resources":K}`, with `icons` and `metaformats` of the main
+ * answer envelope when present. The blocks of `.grmlt` follow, then K
  * resources of two lines each: `{"__resource":path,"__realm":realm,"__encoding":encoding}` and the content as
  * one JSON string, not TYTX-typed: a text that ends like a TYTX suffix stays a string.
  *
@@ -34,6 +35,8 @@ export const GRMLT_VERSION = 1;
 export const GRMLTX_FORMAT = 'grmltx';
 export const GRMLTX_VERSION = 1;
 export const RESOURCES_KEY = '__resources';
+export const ICONS_KEY = 'icons';
+export const METAFORMATS_KEY = 'metaformats';
 export const RESOURCE_KEY = '__resource';
 export const REALM_KEY = '__realm';
 export const ENCODING_KEY = '__encoding';
@@ -216,11 +219,15 @@ export function checkResource(where, resource, paths) {
 }
 
 /** Return the `.grmltx` text (GC-230 §020): the header line, the Source block, the Data block when `data` is
- * not null, then each resource of `resources` `[{path, realm, encoding, content}]`, in the given order. */
-export function writeGrmltx(source, data = null, resources = []) {
+ * not null, then each resource of `resources` `[{path, realm, encoding, content}]`, in the given order. The
+ * header carries `icons` and `metaformats`, the fields of the main answer envelope, when they are not null. */
+export function writeGrmltx(source, data = null, resources = [], {icons = null, metaformats = null} = {}) {
     const blocks = data === null ? [source] : [source, data];
-    const lines = [encodeLine({[FORMAT_KEY]: GRMLTX_FORMAT, [VERSION_KEY]: GRMLTX_VERSION, [BLOCKS_KEY]: blocks.length,
-        [RESOURCES_KEY]: resources.length})];
+    const header = {[FORMAT_KEY]: GRMLTX_FORMAT, [VERSION_KEY]: GRMLTX_VERSION, [BLOCKS_KEY]: blocks.length,
+        [RESOURCES_KEY]: resources.length};
+    if (icons !== null) header[ICONS_KEY] = icons;
+    if (metaformats !== null) header[METAFORMATS_KEY] = metaformats;
+    const lines = [encodeLine(header)];
     for (const block of blocks) lines.push(...block.toTytxl());
     const paths = new Set();
     for (const [index, resource] of resources.entries()) {
@@ -231,8 +238,9 @@ export function writeGrmltx(source, data = null, resources = []) {
     return lines.join('');
 }
 
-/** Return `{source, data, resources}` of the `.grmltx` text (GC-230 §020): the Source Bag, the Data Bag or
- * null, and the resources `[{path, realm, encoding, content}]` in file order. */
+/** Return `{source, data, resources, icons, metaformats}` of the `.grmltx` text (GC-230 §020): the Source Bag,
+ * the Data Bag or null, the resources `[{path, realm, encoding, content}]` in file order, and the `icons` and
+ * `metaformats` of the header or null. */
 export function readGrmltx(text) {
     const lines = new DocumentLines(text);
     const [lineNumber, header] = lines.readRecord();
@@ -265,5 +273,6 @@ export function readGrmltx(text) {
         resources.push(resource);
     }
     lines.readEnd();
-    return {source: blocks[0], data: count === 2 ? blocks[1] : null, resources};
+    return {source: blocks[0], data: count === 2 ? blocks[1] : null, resources,
+        icons: header[ICONS_KEY] ?? null, metaformats: header[METAFORMATS_KEY] ?? null};
 }

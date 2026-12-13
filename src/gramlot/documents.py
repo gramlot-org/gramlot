@@ -14,7 +14,8 @@ RPC answer
     Source, block 2 the optional Data.
 
 ``.grmltx`` file, the serverless package
-    Line 1 is ``{"__format":"grmltx","__version":1,"__blocks":N,"__resources":K}``. The
+    Line 1 is ``{"__format":"grmltx","__version":1,"__blocks":N,"__resources":K}``, with
+    ``icons`` and ``metaformats`` of the main answer envelope when present. The
     blocks of ``.grmlt`` follow, then K resources of two lines each:
     ``{"__resource":path,"__realm":realm,"__encoding":encoding}`` and the content as one
     JSON string, not TYTX-typed: a text that ends like a TYTX suffix stays a string.
@@ -40,6 +41,8 @@ GRMLT_VERSION = 1
 GRMLTX_FORMAT = "grmltx"
 GRMLTX_VERSION = 1
 RESOURCES_KEY = "__resources"
+ICONS_KEY = "icons"
+METAFORMATS_KEY = "metaformats"
 RESOURCE_KEY = "__resource"
 REALM_KEY = "__realm"
 ENCODING_KEY = "__encoding"
@@ -216,13 +219,19 @@ def check_resource(where, resource, paths):
     paths.add(path)
 
 
-def write_grmltx(source, data=None, resources=()):
+def write_grmltx(source, data=None, resources=(), *, icons=None, metaformats=None):
     """Return the ``.grmltx`` text (GC-230 §020): the header line, the Source block, the Data block when
     ``data`` is not None, then each resource of ``resources`` ``[{path, realm, encoding, content}]``, in the
-    given order."""
+    given order. The header carries ``icons`` and ``metaformats``, the fields of the main answer envelope,
+    when they are not None."""
     blocks = [source] if data is None else [source, data]
-    lines = [encode_line({FORMAT_KEY: GRMLTX_FORMAT, VERSION_KEY: GRMLTX_VERSION, BLOCKS_KEY: len(blocks),
-                          RESOURCES_KEY: len(resources)})]
+    header = {FORMAT_KEY: GRMLTX_FORMAT, VERSION_KEY: GRMLTX_VERSION, BLOCKS_KEY: len(blocks),
+              RESOURCES_KEY: len(resources)}
+    if icons is not None:
+        header[ICONS_KEY] = icons
+    if metaformats is not None:
+        header[METAFORMATS_KEY] = metaformats
+    lines = [encode_line(header)]
     for block in blocks:
         lines.extend(block.to_tytxl())
     paths = set()
@@ -235,8 +244,9 @@ def write_grmltx(source, data=None, resources=()):
 
 
 def read_grmltx(text):
-    """Return ``{"source": SourceBag, "data": Bag or None, "resources": [...]}`` of the ``.grmltx`` text
-    (GC-230 §020): the resources ``{path, realm, encoding, content}`` in file order."""
+    """Return ``{"source": SourceBag, "data": Bag or None, "resources": [...], "icons": ..., "metaformats": ...}``
+    of the ``.grmltx`` text (GC-230 §020): the resources ``{path, realm, encoding, content}`` in file order,
+    and the ``icons`` and ``metaformats`` of the header or None."""
     lines = DocumentLines(text)
     line_number, header = lines.read_record()
     if not isinstance(header, dict) or header.get(FORMAT_KEY) != GRMLTX_FORMAT:
@@ -264,4 +274,5 @@ def read_grmltx(text):
         check_resource(f"line {header_line}", resource, paths)
         resources.append(resource)
     lines.read_end()
-    return {"source": blocks[0], "data": blocks[1] if count == 2 else None, "resources": resources}
+    return {"source": blocks[0], "data": blocks[1] if count == 2 else None, "resources": resources,
+            "icons": header.get(ICONS_KEY), "metaformats": header.get(METAFORMATS_KEY)}
