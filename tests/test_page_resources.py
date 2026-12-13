@@ -17,7 +17,7 @@ from unittest import mock
 from genro_tytx import to_tytx
 from collection_styles import collection_styles
 from gramlot import Page
-from gramlot.server import (GramlotFileServer, GramlotServer, ServerCapacity, InvalidResourceName, PageNotFound,
+from gramlot.server import (GramlotFileServer, GramlotServer, page_module_name, ServerCapacity, InvalidResourceName, PageNotFound,
                             parse_requires)
 from gramlot.server.resources import load_order
 from rpc_answer import decode_answer
@@ -211,6 +211,23 @@ class Page(BasePage):
             finally:
                 server.close_all()
             self.assertNotIn(name, sys.modules)
+
+    def test_two_servers_on_two_folders_register_two_page_modules(self):
+        # The module name is page_module_name of the real path: two folders with index.py give two names (#290).
+        with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second:
+            servers = []
+            try:
+                for root, title in ((first, "first"), (second, "second")):
+                    self.titled(root, title)
+                    servers.append(GramlotFileServer(root))
+                pages = [server.resolve_page('/') for server in servers]
+                names = [page.__module__ for page in pages]
+                self.assertNotEqual(names[0], names[1])
+                self.assertEqual(names, [page_module_name(Path(root) / "index.py") for root in (first, second)])
+                self.assertEqual([sys.modules[name].Page.title for name in names], ["first", "second"])
+            finally:
+                for server in servers:
+                    server.close_all()
 
     def test_failed_first_import_leaves_no_registered_module(self):
         with tempfile.TemporaryDirectory() as root:
