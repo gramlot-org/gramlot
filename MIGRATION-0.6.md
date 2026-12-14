@@ -246,6 +246,25 @@ Change:
 Symptom: Python raises `TypeError` for the second argument of `reference`.
 JavaScript ignores it and gives a `node` reference.
 
+### 4.5 Visual Editor files are `.grmlt`
+
+- Old (0.5.x): `loadSource(node, {source, filename})` took a TYTX text, and
+  `currentSource(node)` gave the TYTX text of `pageRoot`.
+- New (0.6.0): both use `.grmlt` text: a header line, the Source block and an
+  optional Data block. The XML Recipe is removed: its reader, `sourceFormat`
+  and the `.grmt.xml` files.
+
+Change: save and open Visual Editor files as `.grmlt`. Convert a saved TYTX
+Source with `write_grmlt` / `writeGrmlt` of the core.
+
+### 4.6 HTML void elements by tag
+
+An HTML element is void when its rendered tag is in the HTML void list (`br`,
+`input`, `img` and others). A collection `_meta.void` no longer makes an
+element void. A collection alias is void only when its rendered tag is void.
+SVG `metadata`, `feDiffuseLighting` and `feSpecularLighting` keep their
+content.
+
 ## 5. Server side
 
 ### 5.1 Page ID
@@ -274,8 +293,12 @@ use.
 
 ### 5.4 Dependencies
 
-- Python: `genro-toolbox>=0.21.0` and `genro-bag>=0.31.0`.
-- JavaScript: `@genrojs/toolbox` 0.21.0 and `@genrojs/bag` 0.13.0 or later.
+- Python: `genro-toolbox>=0.21.0`, `genro-bag>=0.32.0`,
+  `genro-builders>=0.32.0` and `babel>=2.19.0`.
+- JavaScript: `@genrojs/toolbox` 0.21.0, `@genrojs/bag` 0.14.0 and
+  `@genrojs/builders` 0.8.0 or later.
+- genro-bag 0.32.0 and `@genrojs/bag` 0.14.0: `to_tytx` and `toTytx` have no
+  compact mode. Remove the `compact` argument.
 - `@gramlot/gramlot-js-server`, `@gramlot/gramlot-serverless` and
   `@gramlot/gramlot-examples` declare the peer dependency `@gramlot/gramlot`
   as `*`. Install `@gramlot/gramlot` 0.6 in the same project. npm does not
@@ -298,6 +321,19 @@ token. Each page has its own secret. In the browser the node holds a
   (GC-230 §015).
 - A resolver class that the browser must run must be registered on both sides.
   Other classes stay on the server.
+
+### 5.6 RPC answers are JSON Lines
+
+- Old (0.5.x): an RPC answer was one TYTX JSON object. The Source or the Data
+  Bag was its `value`.
+- New (0.6.0): every RPC answer is one JSON Lines document, media type
+  `application/jsonl`. Line 1 is the envelope `{"__envelope": {...}}` with
+  `__blocks`. Each Bag follows as a `.tytxl` block. An error answer has no
+  block. The request does not change.
+- A host that calls `GramlotServer.call` and sends the text itself must send
+  `application/jsonl`. A reader uses `read_answer` / `readAnswer` of the core.
+- Python `open_chat_attachment` and JavaScript `openChatAttachment` replace
+  `openChatImage`. Adapters call them for `/gramlot/attachment/{pageId}/{ref}`.
 
 ## 6. Adapters and examples
 
@@ -337,7 +373,10 @@ token. Each page has its own secret. In the browser the node holds a
 14. Install `@gramlot/gramlot` 0.6 beside the adapters: their peer
     dependency is `*`.
 15. Replace `AsqueelDb.session()` with `open()` and `close()` or `abort()`.
-16. From a version before 0.5.x, do section 8 first.
+16. Save Visual Editor files as `.grmlt`.
+17. Read RPC answers with `read_answer` / `readAnswer`, and rename
+    `openChatImage` to `openChatAttachment`.
+18. From a version before 0.5.x, do section 8 first.
 
 ## 8. Upgrade from a version before 0.5.x
 
