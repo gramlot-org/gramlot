@@ -21,7 +21,24 @@ and JSONL login refusal handling (adapter #62, #54, #56, #60). The JS
 adapter integrates its Asqueel gallery exports (#44). The packed core passed
 67 Node and 45 Bun server tests. Both hosts passed the Chromium harness.
 The read-only PostgreSQL selector and invoice relation test passed.
-Full combined qualification and owner acceptance remain pending.
+
+Local qualification of the integration included 685 core Python tests
+(5 additional expected failures for Builders validation), 2,520 core JS
+tests, 478 Python adapter tests and separate passes for the two SPA browser
+cases and the prepared XL cache case. Examples passed 205 Python and 402
+JS tests. Rust passed 17 tests with the tree feature. Chromium and WebKit
+passed the wheel and login dialog checks. The login dialog exercise used
+simulated HTTP answers. A separate adapter test used real Kajenn responses.
+The theme suite reported no violations or errors in 444 scans. All 318
+incomplete axe checks were non-text menu checkmarks with matching style
+measurements (minimum contrast 5.65 to 1). The catalog bundle from
+`226349d1` passed the local Docker qualification. All seven gallery paths
+returned a bootstrap through the installed Node application.
+
+The linked core checkout still failed check_resolver in the Node and Bun
+protocol checks with a stack overflow. Both passed with the packed core.
+Keep this distinction when reproducing the results. JS #45 still needs a
+decision on WebSocket transport. Owner acceptance and release are pending.
 The separate theme migration, provider pairing and gallery drafts remain
 in their original working copies.
 
