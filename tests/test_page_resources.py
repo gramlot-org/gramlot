@@ -212,6 +212,32 @@ class Page(BasePage):
                 server.close_all()
             self.assertNotIn(name, sys.modules)
 
+    def test_two_servers_sharing_a_folder_keep_their_own_stores(self):
+        for reload in (False, True):
+            for first in (0, 1):
+                with self.subTest(reload=reload, first=first), tempfile.TemporaryDirectory() as root:
+                    write(root, 'index.py', 'class Page: pass\nclass PageStore: pass')
+                    sites = [GramlotFileServer(root, reload=reload) for _ in range(2)]
+                    try:
+                        pages = [site.resolve_page('/') for site in sites]
+                        name = pages[0].__module__
+                        stores = [site.resolve_page_store(page) for site, page in zip(sites, pages)]
+                        self.assertIsNot(stores[0], stores[1])
+                        self.assertIs(sys.modules[name].PageStore, stores[1])
+                        if reload:
+                            write(root, 'index.py', 'raise RuntimeError("broken page")')
+                            with self.assertRaises(RuntimeError):
+                                sites[0].resolve_page('/')
+                            self.assertIs(sys.modules[name].Page, pages[1])
+                        sites[first].close_all()
+                        other = 1 - first
+                        self.assertIs(sys.modules[name].Page, pages[other])
+                        self.assertIs(sites[other].resolve_page_store(pages[other]), stores[other])
+                    finally:
+                        for site in sites:
+                            site.close_all()
+                    self.assertNotIn(name, sys.modules)
+
     def test_two_servers_on_two_folders_register_two_page_modules(self):
         # The module name is page_module_name of the real path: two folders with index.py give two names (#290).
         with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second:

@@ -15,6 +15,22 @@ for (const engine of engines) {
         await page.setContent('<!doctype html><h2>Title</h2><span role="status">Ready</span>' +
             '<button>Save</button><button class="button--primary">Confirm</button><div></div>');
         await page.addStyleTag({content:css});
+        for (const selector of ['[data-theme="dark"]', '.gramlot-toolbar-graphite']) {
+            const colors = await page.evaluate(selector => {
+                const strip = document.createElement('section');
+                if (selector.startsWith('.')) strip.className = selector.slice(1);
+                else strip.dataset.theme = 'dark';
+                document.body.append(strip);
+                const token = (node, name) => getComputedStyle(node).getPropertyValue(name).trim();
+                const values = ['--gramlot-choice-background', '--gramlot-field-background',
+                    '--gramlot-button-color', '--md-sys-color-on-primary-container'].map(name => token(strip, name));
+                strip.remove();
+                return [...values, token(document.body, '--gramlot-button-color')];
+            }, selector);
+            assert.equal(colors[0], colors[1], selector);
+            assert.equal(colors[2], colors[3], selector);
+            assert.notEqual(colors[2], colors[4], selector);
+        }
         const result = await page.evaluate(({appearances, palettes, density}) => {
             const root = document.documentElement;
             const sheet = document.head.appendChild(document.createElement('style'));

@@ -1,5 +1,30 @@
 # 070 · Release and current development status
 
+### Local 0.6.1 consolidation · 2026-12-14
+
+The owner requested “sì procedi con il consolidamento della 0.6.1 su develop,
+senza pubblicare nulla per ora” and noted concurrent work and outstanding
+investigations. The integration uses isolated local develop copies. It does not
+publish packages, move main, deploy the catalog or discard ongoing work.
+
+Core includes the Mela removal (#322), catalog recipe selection (#324) and
+fixes for shared page folders (#318), scoped colors (#319), navigation overflow
+(#320) and auto-height grid scrolling (#321). Servers sharing a page folder
+keep the path-based resolver name. Each resolves its own store and releases
+only its own module. A failed reload restores the registered module.
+The focused resource tests passed. Chromium and WebKit passed the theme,
+border and three-entry navigation checks. Grid tests cover the transition
+from fitting rows to capped height.
+
+Python integrates gallery appearance, socket identity, attachment serving
+and JSONL login refusal handling (adapter #62, #54, #56, #60). The JS
+adapter integrates its Asqueel gallery exports (#44). The packed core passed
+67 Node and 45 Bun server tests. Both hosts passed the Chromium harness.
+The read-only PostgreSQL selector and invoice relation test passed.
+Full combined qualification and owner acceptance remain pending.
+The separate theme migration, provider pairing and gallery drafts remain
+in their original working copies.
+
 ### QR and linear barcode display · 2026-12-14
 
 For [#295](https://github.com/gramlot-org/gramlot/issues/295), the owner confirmed

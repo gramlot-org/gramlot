@@ -382,6 +382,8 @@ export const Grid = defineComponent({
         #renderWindow(force = false) {
             const viewport = this.#bodyViewport;
             const maximum = Math.max(0, this.#rowLayout.totalHeight - viewport.clientHeight);
+            // A grid sized to its rows must let the page consume the wheel.
+            viewport.style.overscrollBehaviorY = this.parameters.autoHeight && maximum === 0 ? 'auto' : '';
             const top = this.#endPinned ? maximum : Math.min(viewport.scrollTop, maximum);
             let {start, end} = this.#rowLayout.window(top, viewport.clientHeight);
             const info = this.#windowInfo();

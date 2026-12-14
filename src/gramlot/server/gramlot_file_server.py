@@ -23,6 +23,11 @@ COMPANION_SUFFIXES = (".css", ".js")
 REQUIRES_URL = "/gramlot/requires"
 
 
+# Multiple sites can load the same file. Its resolver name is shared across
+# languages, but each site's module owns its own Page and PageStore classes.
+_page_modules = {}
+
+
 def page_module_name(path):
     """The module name of the page file ``path``, as the JS ``pageModuleName``: ``gramlot_page_`` and the
     first 16 hex characters of the SHA-256 of the real absolute path without its extension (UTF-8,
@@ -96,15 +101,20 @@ class GramlotFileServer(GramlotServer):
             module = importlib.util.module_from_spec(spec)
             # Compiled from the source, never from __pycache__: a .pyc is trusted on the source's size and
             # whole-second mtime, so an edit of the same size within one second would run the old code.
+            registered = sys.modules.get(name)
             sys.modules[name] = module
             try:
                 exec(compile(spec.loader.get_source(spec.name), str(filename), "exec"), module.__dict__)
             except BaseException:
-                if previous is None:
+                if registered is None:
                     del sys.modules[name]
                 else:
-                    sys.modules[name] = previous
+                    sys.modules[name] = registered
                 raise
+            active = _page_modules.setdefault(name, [])
+            if previous is not None:
+                active.remove(previous)
+            active.append(module)
             self._modules[real] = module
         return getattr(module, "Page", None)
 
@@ -138,14 +148,24 @@ class GramlotFileServer(GramlotServer):
     def resolve_page_store(self, page_class):
         """Read the separate PageStore declaration from the page's own module."""
         from ..page.page_store import PageStore
-        return vars(sys.modules[page_class.__module__]).get("PageStore", PageStore)
+        module = next(module for module in self._modules.values()
+                      if vars(module).get("Page") in page_class.__mro__)
+        return vars(module).get("PageStore", PageStore)
 
     def close_all(self):
         """Release pages and their registered modules when the adapter shuts down."""
         super().close_all()
         for module in self._modules.values():
-            if sys.modules.get(module.__name__) is module:
-                del sys.modules[module.__name__]
+            name = module.__name__
+            active = _page_modules[name]
+            active.remove(module)
+            if not active:
+                del _page_modules[name]
+            if sys.modules.get(name) is module:
+                if active:
+                    sys.modules[name] = active[-1]
+                else:
+                    del sys.modules[name]
         self._modules.clear()
 
     def resolve_resources(self, path, cls):

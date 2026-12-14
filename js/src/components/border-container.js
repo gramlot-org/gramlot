@@ -89,7 +89,7 @@ export const ContentPane = defineComponent({
         constructor() {
             super();
             const style = this.ownerDocument.createElement('style');
-            style.textContent = ':host{min-height:0;overflow:auto}.control-box{height:100%;min-height:0}';
+            style.textContent = ':host{min-height:0;overflow:auto}.control-box{display:flow-root;height:100%;min-height:0}';
             this.shadowRoot.append(style);
         }
         projectAttributes(attrs) {

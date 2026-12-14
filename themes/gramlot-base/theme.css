@@ -537,10 +537,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
     --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
 
+  }
+  /* Resolve aliases where the palette changes, including inside a light page. */
+  :root, [data-theme="dark"], .gramlot-toolbar-graphite {
     --gramlot-ink: var(--md-sys-color-on-surface);
     --gramlot-background: var(--md-sys-color-surface);
     --gramlot-surface: var(--md-sys-color-surface-container-lowest);
-    --gramlot-border-width: 1px;
     --gramlot-border: var(--md-sys-color-outline-variant);
     --gramlot-action: var(--md-sys-color-primary);
     --gramlot-selected: var(--md-sys-color-secondary-container);
@@ -570,6 +572,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     --gramlot-success-background: var(--gramlot-sys-color-success-container);
     --gramlot-warning: var(--gramlot-sys-color-warning);
     --gramlot-warning-background: var(--gramlot-sys-color-warning-container);
+    --md-comp-badge-large-color: var(--md-sys-color-error);
+    --md-comp-badge-large-label-text-color: var(--md-sys-color-on-error);
+    --gramlot-choice-background: var(--gramlot-field-background);
+    --gramlot-tab-hover-background: color-mix(in srgb, var(--gramlot-ink) 8%, transparent);
+    --gramlot-tab-selected-color: var(--md-sys-color-primary);
+    --gramlot-comp-tab-bar-selected-background: var(--md-sys-color-primary);
+    --gramlot-comp-tab-bar-selected-color: var(--md-sys-color-on-primary);
+    --gramlot-comp-tab-bar-track: var(--md-sys-color-surface-container);
+    --md-comp-list-list-item-selected-container-color: color-mix(in srgb, var(--md-sys-color-primary) 20%, var(--md-sys-color-surface));
+    --md-comp-list-list-item-selected-label-text-color: var(--md-sys-color-on-surface);
+    --md-comp-data-table-row-item-selected-container-color: color-mix(in srgb, var(--md-sys-color-primary) 20%, var(--md-sys-color-surface));
+    --gramlot-button-hover: color-mix(in srgb, var(--gramlot-button-color) calc(100% * var(--md-sys-state-hover-state-layer-opacity)), var(--gramlot-button-background));
+    --gramlot-field-readonly-background: var(--gramlot-surface-subtle);
+    --gramlot-focus-ring: var(--gramlot-action);
+  }
+  :root {
+    --gramlot-border-width: 1px;
     --gramlot-sys-typescale-code-font: "Roboto Mono", monospace;
     --gramlot-font-ui: var(--md-sys-typescale-body-medium-font);
     --gramlot-font-code: var(--gramlot-sys-typescale-code-font);
@@ -585,29 +604,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     --md-comp-search-bar-container-shape: var(--md-sys-shape-corner-full);
     --md-comp-badge-large-size: 16px;
     --md-comp-badge-large-shape: var(--md-sys-shape-corner-full);
-    --md-comp-badge-large-color: var(--md-sys-color-error);
-    --md-comp-badge-large-label-text-color: var(--md-sys-color-on-error);
     --md-comp-data-table-container-shape: var(--md-sys-shape-corner-extra-small);
     --gramlot-field-radius: var(--md-comp-outlined-text-field-container-shape);
     --gramlot-field-font-size: var(--md-sys-typescale-body-medium-size);
     --gramlot-field-line-height: min(var(--md-sys-typescale-body-medium-line-height), calc(var(--gramlot-field-height) - 2px));
     --gramlot-search-font-size: var(--gramlot-field-font-size);
-    --gramlot-choice-background: var(--gramlot-field-background);
     --gramlot-choice-border-width: var(--gramlot-border-width);
     --gramlot-label-size: var(--md-sys-typescale-label-medium-size);
     --gramlot-formlet-gap: var(--gramlot-space-2) var(--gramlot-space-4);
     --gramlot-tab-radius: var(--md-sys-shape-corner-extra-small);
-    --gramlot-tab-hover-background: color-mix(in srgb, var(--gramlot-ink) 8%, transparent);
-    --gramlot-tab-selected-color: var(--md-sys-color-primary);
-    --gramlot-comp-tab-bar-selected-background: var(--md-sys-color-primary);
-    --gramlot-comp-tab-bar-selected-color: var(--md-sys-color-on-primary);
-    --gramlot-comp-tab-bar-track: var(--md-sys-color-surface-container);
     --gramlot-comp-tab-bar-shape: var(--md-sys-shape-corner-full);
     --gramlot-comp-tree-shape: var(--md-sys-shape-corner-full);
-    --md-comp-list-list-item-selected-container-color: color-mix(in srgb, var(--md-sys-color-primary) 20%, var(--md-sys-color-surface));
-    --md-comp-list-list-item-selected-label-text-color: var(--md-sys-color-on-surface);
-    --md-comp-data-table-row-item-selected-container-color: color-mix(in srgb, var(--md-sys-color-primary) 20%, var(--md-sys-color-surface));
-    --gramlot-button-hover: color-mix(in srgb, var(--gramlot-button-color) calc(100% * var(--md-sys-state-hover-state-layer-opacity)), var(--gramlot-button-background));
     --gramlot-shadow: var(--gramlot-sys-elevation-shadow-2);
     /* Key and ambient shadows, scaled from each Material elevation in CSS pixels. */
     --gramlot-sys-elevation-shadow-1:
@@ -640,7 +647,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     --gramlot-search-height: 25px;
     --gramlot-field-height: 23px;
     --gramlot-field-padding: 2px 9px;
-    --gramlot-field-readonly-background: var(--gramlot-surface-subtle);
     --gramlot-label-gap: 4.5px;
     --gramlot-tree-row-height: 26px;
     --gramlot-grid-row-height: 25px;
@@ -654,7 +660,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     --gramlot-space-6: 22.5px;
     --gramlot-space-8: 30px;
     --gramlot-space-12: 45px;
-    --gramlot-focus-ring: var(--gramlot-action);
     --gramlot-page-width: 72rem;
   }
 

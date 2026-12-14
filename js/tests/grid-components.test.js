@@ -564,6 +564,18 @@ test('autoHeight marks the host and its style lets the rows give the height', t 
     assert.equal(f.host.hasAttribute('data-auto-height'), false);
 });
 
+test('autoHeight hands vertical scrolling to the page only when the rows fit', t => {
+    const f = fixture(t, {attrs:{autoHeight:true, max_height:'12em'}});
+    const body = f.host.shadowRoot.querySelector('.body-viewport');
+    Object.defineProperty(body, 'clientHeight', {value:160});
+    f.layout.flush();
+    assert.equal(body.style.overscrollBehaviorY, 'auto');
+    for (let i=0; i<20; i++) f.rows.setItem('extra'+i, null, {code:'More', amount:i});
+    f.flush();
+    f.layout.flush();
+    assert.equal(body.style.overscrollBehaviorY, '');
+});
+
 test('the empty text has the visible width and stays at the start edge', t => {
     const f = fixture(t, {empty:true});
     const text = f.host.shadowRoot.querySelector('td.empty > .empty-text');
