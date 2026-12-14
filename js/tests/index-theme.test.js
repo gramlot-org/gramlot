@@ -197,7 +197,7 @@ test('file export uses the owning windows and null origin; a standalone page kee
     assert.equal(root.window.document.documentElement.hasAttribute('data-theme'),false);
     const overlay = root.window.document.createElement('link');
     overlay.rel = 'stylesheet';
-    overlay.href = '/themes/mela/theme.css';
+    overlay.href = '/themes/joanna/theme.css';
     root.window.document.head.append(overlay);
     root.app.data.setItem('project.focusRing','thin');
     assert.equal(overlay.media,'');
@@ -254,7 +254,7 @@ test('an inherited theme supersedes only canonical linked profiles, densities an
     joanna.media = 'screen';
     const densities = ['compact','wide'].map(name => add('/themes/densities/' + name + '.css'));
     const appCss=add('/customer/themes/joanna/theme.css');
-    const other=add('https://other.test/themes/mela/theme.css');
+    const other=add('https://other.test/themes/mimi/theme.css');
     const disabled=add('/themes/palettes/compact.css',true);
     const localStyle=window.document.createElement('style');
     localStyle.textContent='.brand { color: red; }'; window.document.head.append(localStyle);
@@ -336,7 +336,7 @@ test('density follows the profile and palette in the cascade and does not change
 
 test('retired appearance and palette choices do not clear mode, density or focus', t => {
     const {window,app,mount} = fixture(t);
-    const saved = {appearance:'mela',palette:'joanna',theme:'dark',density:3,...custom};
+    const saved = {appearance:'retired',palette:'joanna',theme:'dark',density:3,...custom};
     window.localStorage.setItem('gramlot.index.theme:/app',JSON.stringify(saved));
     mount();
     for (const [key,value] of Object.entries({...saved,appearance:'base',palette:'default'})) {

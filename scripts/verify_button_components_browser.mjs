@@ -9,7 +9,7 @@ import {build} from '../js/node_modules/esbuild/lib/main.js';
 const playwright = await import(pathToFileURL(process.argv[2]));
 const root = fileURLToPath(new URL('../', import.meta.url));
 const themes = {};
-for (const name of ['gramlot-base','gramlot-compact','mimi','joanna','mela']) themes[name] = await readFile(new URL(`../themes/${name}/theme.css`, import.meta.url),'utf8');
+for (const name of ['gramlot-base','gramlot-compact','mimi','joanna']) themes[name] = await readFile(new URL(`../themes/${name}/theme.css`, import.meta.url),'utf8');
 const indexCss = await readFile(new URL('../themes/gramlot-index/theme.css', import.meta.url),'utf8');
 const palettes = [''];
 for (const name of ['indigo','purple','green','teal','orange','red','neutral']) {
@@ -293,7 +293,7 @@ try {
             }
             for(const theme of Object.keys(themes)) {
                 const css=themes['gramlot-base']+(theme==='gramlot-base'?'':themes['gramlot-compact'])+
-                    (['mimi','joanna','mela'].includes(theme)?themes[theme]:'');
+                    (['mimi','joanna'].includes(theme)?themes[theme]:'');
                 await checkPresentation(page,theme,css);
                 for(const touch of ['off','on']) {
                     await page.evaluate(mode=>gramlot.dom.setTouchMode(mode),touch);

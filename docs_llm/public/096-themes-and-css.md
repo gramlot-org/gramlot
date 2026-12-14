@@ -21,7 +21,7 @@ stylesheets: Base (`gramlot-base`) unless the server option `css_theme`/`cssThem
 chooses another or `False` none; a page replaces it with `css_theme = "<name>"` or
 loads none with `css_theme = False`. `Page.css` = stylesheets after the theme
 (overlays, application CSS); a listed Base loads once. Base is the one complete core
-theme; Compact, Mimi, Joanna and Mela are overlays loaded with `Page.css`. No `root.css()`
+theme; Compact, Mimi and Joanna are overlays loaded with `Page.css`. No `root.css()`
 API. `css_requires` names CSS files beside the class that declares them (GC-090 030); `Page.css` holds stylesheet URLs.
 
 <a id="gc-096-010"></a>
@@ -67,10 +67,10 @@ resources; Python is not executed by JavaScript serverless exports.
 
 Block ID: **GC-096-017**.
 
-Standalone order is Base → optional `gramlot-compact` → optional `mimi`,
-`joanna` or `mela` → optional palette. Use `/themes/<folder>/theme.css`.
+Standalone order is Base → optional `gramlot-compact` → optional `mimi`
+or `joanna` → optional palette. Use `/themes/<folder>/theme.css`.
 Desktop field height/root font in px are Base 23/13, Compact 28/13,
-Mimi 24/12.5, Joanna 32/14 and Mela 28/13. Settings offers separate Material treatments. Standalone `/themes/densities/compact.css` and `wide.css` also
+Mimi 24/12.5 and Joanna 32/14. Settings offers separate Material treatments. Standalone `/themes/densities/compact.css` and `wide.css` also
 set typography and are distinct from the slider.
 
 Field metrics inherit through `--gramlot-field-*` and label metrics through
@@ -183,7 +183,7 @@ Gramlot buttons declare emphasis with `variant`. For native HTML controls and
 button-like links, the CSS classes are `button--primary`, `button--secondary`
 and `button--quiet`. Ordinary buttons use `--gramlot-button-background` and the CSS border shorthand
 `--gramlot-button-border`. Compact, Joanna and Mimi use a one-pixel control
-border on the panel surface. Base and Mela use a distinct fill. Keep the
+border on the panel surface. Base uses a distinct fill. Keep the
 default styling for ordinary actions. Toolbar commands remain plain unless
 a menu line explicitly requests `button--standard`.
 
@@ -397,7 +397,6 @@ from the final `primary` color. The browser loads packaged CSS.
 | Red | `red` | `#ef003f` | `/themes/palettes/red.css` |
 | Neutral | `neutral` | `#7a7a7a` | `/themes/palettes/neutral.css` |
 
-Standalone Mela uses `#0066cc`. It has no separate Settings palette entry.
 Success and warning use fixed seeds `#2e7d32` and `#ffb300` across all
 palettes. Their light and dark values still differ.
 
@@ -445,24 +444,3 @@ Override `--gramlot-tree-selected-background` and
 also affects ordinary row text. Both controls keep selected rows visible
 when focus leaves. The primary active marker follows focus within the control,
 independently of the configured keyboard outline.
-
-<a id="gc-096-080"></a>
-
-## 080 · Mela on desktop and touch
-
-Block ID: **GC-096-080**.
-
-Mela remains a standalone profile. Load Base,
-Compact and then `/themes/mela/theme.css`. The profile supplies its own
-generated colors and responsive sizing. Toolbar placement, modal dialogs and
-nonmodal floating windows remain application and component responsibilities.
-
-<a id="gc-096-mela-mobile"></a>
-
-### Mela on touch devices
-
-The standalone profile has additional rules for a viewport up to 640px wide
-or a coarse pointer. These can increase type and control sizes. They are
-separate from the initial phone choice in Settings. The mobile environment
-owns outer safe-area clearance. Avoid duplicating it inside iframe content.
-Check native viewport behavior on the target device.

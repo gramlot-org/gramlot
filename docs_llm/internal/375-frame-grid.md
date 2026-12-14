@@ -160,7 +160,7 @@ Owner requests shorter, more rounded group bands and borderless SVG toolbar
 commands with subtle hover. Group spacers previously inherited the body-cell
 height; they now share border-box sizing, zero vertical padding and the group
 height with the colored bands. Theme heights are Base 24px, Compact 22px, Mimi
-20px and Joanna 22px; Mela inherits Compact. Upper corners use radius-lg.
+20px and Joanna 22px. Upper corners use radius-lg.
 The gallery removes its explicit button surfaces/borders and selects the existing
 menu labelPosition=tooltip, iconSize=20 presentation. Shared menu hover, focus,
 accessible names and overflow remain the existing implementation.

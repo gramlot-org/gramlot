@@ -18,7 +18,7 @@ place in the tree of the gallery. Use matching core, examples and host packages
 when running them locally.
 
 Choose **Theme**, **Density**, **Palette** and **Mode** in Gallery Settings.
-Try Mela and drag Density from −4 to +4. The controls grow while text size,
+Try Compact and drag Density from −4 to +4. The controls grow while text size,
 shapes and colors stay the same. Double-click the slider to return to 0.
 
 <a id="gc-355-010"></a>
