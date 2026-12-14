@@ -444,6 +444,7 @@ export function menuLine(Base) {
         prepareCommand(event) {
             if (this.parameters.group || this.disabled || this.hidden) return false;
             if (this.submenu) { event.stopPropagation(); if(this.submenu.opened)this.submenu.close();else this.openSubmenu();return false; }
+            if (this.menuOwner.parameters.values != null) this.menuOwner.menuBinding.select(this.parameters.code);
             const drop=labelboxPresentation(this.menuOwner)?.parentElement;
             if (drop?.localName==='gramlot-drop-down-button') drop.selectCommand(this,event.shiftKey);
             else this.menuOwner.closeChain();

@@ -134,7 +134,7 @@ test('D1a: a default keeps the attributes of an existing Data node with a null v
 test('Q7: a default on a null path is skipped', () => {
     const {app, data} = page();
     app.src.startSource(authored(root => root.div({datapath: '^sel'}).input({value: '^.x', default: 'D'})));
-    assert.equal(data.getNodes().length, 0);
+    assert.deepEqual(data.keys(), ['_gramlot']);
     app.dispose();
 });
 
@@ -168,7 +168,7 @@ test('attr_*: no effect when the Data node of value does not exist', () => {
     const {app, data} = page();
     app.src.startSource(authored(root => root.input({value: '^prezzo', attr_dtype: 'N'})));
     assert.equal(data.getNode('prezzo'), null);
-    assert.equal(data.getNodes().length, 0);
+    assert.deepEqual(data.keys(), ['_gramlot']);
     app.dispose();
 });
 
