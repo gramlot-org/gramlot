@@ -1,5 +1,22 @@
 # 070 · Release and current development status
 
+### Gallery review #67 · 2026-12-14
+
+The owner requested “ok integra la #67 su develop, chiudi la sessione e
+prendiamo in carico qui i problemi segnalati. senza pubblicare nulla”.
+Examples develop now includes 822c3c3 locally (46 lessons). The dedicated
+session was archived. The integration build, catalog check, 16 Python tests
+and two JS tests passed. The earlier full-suite totals below predate #67.
+
+The release review owns the following open items. The deployment imports
+wire_selector_page, absent from the Python adapter. The import failure
+was reproduced. The lesson review also reported the Node monitor needing
+the PageStore channel (JS #45), Code defaulting to Python on Node, Rust
+missing initial _data.tytx (16/41 Base lessons pass without test injection),
+and the Rust database build using two genro-bag versions through Asqueel.
+Check the full launcher for the missing advanced_gallery README and unresolved
+Node imports in the serverless bundle. No publication or issue closure.
+
 ### Local 0.6.1 consolidation · 2026-12-14
 
 The owner requested “sì procedi con il consolidamento della 0.6.1 su develop,
