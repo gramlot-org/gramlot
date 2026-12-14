@@ -392,7 +392,7 @@ test('Q7: a dataSetter on a null path is skipped', () => {
         const box = root.div({datapath: '^sel'});
         box.dataSetter({destination_path: '.x', value: 1});
     }));
-    assert.equal(data.getNodes().length, 0);
+    assert.deepEqual(data.keys(), ['_gramlot']);
     assert.equal(app.src.source.getItem('main').getNodes()[0].value.getNodes().length, 0);
     app.dispose();
 });
@@ -475,7 +475,7 @@ test('an invalid form fails at validation, before any installation', () => {
     });
     source.getNodes()[1].setAttr({destination_path: 'y?caption'}, false);
     assert.throws(() => app.src.startSource(source), /'destination_path' does not accept '\?attr'/);
-    assert.equal(data.getNodes().length, 0);
+    assert.deepEqual(data.keys(), ['_gramlot']);
     assert.equal(app.src.binding.size, 0);
     app.dispose();
 });
@@ -487,7 +487,7 @@ test('gate decision 2: a dataSetter inside svg is an error before any write', ()
         root.svg().dataSetter({destination: 'y', value: 2});
     });
     assert.throws(() => app.src.startSource(source), /dataSetter '.*': dataSetter is not supported inside svg/);
-    assert.equal(data.getNodes().length, 0);
+    assert.deepEqual(data.keys(), ['_gramlot']);
     app.dispose();
 });
 

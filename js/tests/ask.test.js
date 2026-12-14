@@ -31,7 +31,7 @@ test('controller ask gathers fields through native Data binding, then executes o
     await settle();
     assert.equal(app.data.getItem('answer'), 'Grace');
     assert.equal(document.querySelector('dialog'), null);
-    assert.deepEqual(app.data.getNodes().map(node => node.label), ['answer']);
+    assert.deepEqual(app.data.keys(), ['_gramlot', 'answer']);
     app.dispose();
 });
 
@@ -113,7 +113,7 @@ test('unsupported legacy widgets fail explicitly without leaving a dialog or tem
     const node = sourceTarget(app.src.builder.nodeById('work'));
     assert.throws(() => app.src.binding.bindingFor(node).providers[0].invoke({kind: 'subscription', topic: 'run', payload: {}}), /Unsupported ask widget/);
     assert.equal(document.querySelector('dialog'), null);
-    assert.equal(app.data.getNodes().length, 0);
+    assert.deepEqual(app.data.keys(), ['_gramlot']);
     app.dispose();
 });
 
@@ -192,6 +192,6 @@ test('controller confirmation formats current arguments as text without dialog f
     confirm(document, window);
     await settle();
     assert.equal(app.data.getItem('answer'), name);
-    assert.deepEqual(app.data.getNodes().map(node => node.label), ['answer']);
+    assert.deepEqual(app.data.keys(), ['_gramlot', 'answer']);
     app.dispose();
 });

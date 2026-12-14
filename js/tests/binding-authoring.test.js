@@ -394,7 +394,8 @@ test('the browser runtime executes no logic at authoring; at mount only the data
     builder.root.dataController({script: 'this.SET("z", 1)'});
     assert.equal(builder.data.getNodes().length, 0);
     const renderer = mount();
-    assert.deepEqual(renderer.builder.data.getNodes().map(node => [node.label, node.value]), [['x', 1]]);
+    assert.deepEqual(renderer.builder.data.keys(), ['_gramlot', 'x']);
+    assert.equal(renderer.builder.data.getItem('x'), 1);
     renderer.dispose();
 });
 

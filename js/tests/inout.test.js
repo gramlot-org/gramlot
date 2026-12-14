@@ -132,14 +132,17 @@ test('download: JSON from Bag.toJson, XML inside one root element, any other for
     app.dispose();
 });
 
-test('restore cancellation settles without changing Data, including an empty change event', async () => {
+test('restore cancellation preserves the target branch, including an empty change event', async () => {
     for (const event of ['cancel','change']) {
         const {window,app}=page();
-        const before=app.data.toTytx();
+        const branch = app.data.getItem('modulo');
+        const before = branch.toTytx();
         window.HTMLInputElement.prototype.click=function(){this.dispatchEvent(new window.Event(event));};
         try {
             await assert.rejects(app.utl.inout.restore('modulo'),{name:'AbortError'});
-            assert.equal(app.data.toTytx(),before);
+            assert.equal(app.data.getItem('modulo'), branch);
+            assert.equal(branch.toTytx(), before);
+            assert.equal(app.data.getItem('altro'), 'testo');
         } finally {app.dispose();window.close();}
     }
 });

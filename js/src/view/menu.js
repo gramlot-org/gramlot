@@ -1,4 +1,5 @@
 /** Menu-owned RpcResolver and validated, keyed Bag-to-Source projection. */
+import {parseChoices} from '../components/choices.js';
 import {Bag} from '@genrojs/bag';
 import {SourceBag, sourceTarget} from '@genrojs/builders';
 import {toTytx} from '@genrojs/tytx';
@@ -63,8 +64,32 @@ export class MenuBinding {
     get node(){return this.binding.node;}
     attach(){this.element.menuBinding=this;this.refresh();}
     detach(){this.#closed=true;this.#generation++;this.node.requests.inflight?.cancel();delete this.element.menuBinding;this.element.close(false);}
+    select(code) {
+        this.binding.runtime.renderer.html.writeParameter(this.node, 'value', code);
+    }
     refresh(){
         const [,attrs]=this.node.rootBuilder.runtimeValues(this.node);
+        if (this.node.hasAttr('values')) {
+            if (attrs.resolver) throw new TypeError('Menu values and resolver are alternative entry sources');
+            if (this.#key === null && this.node.value instanceof SourceBag
+                && this.node.value.getNodes().some(line => !resolverMenuLines.has(line))) {
+                throw new TypeError('Menu values require a menu without explicit entries');
+            }
+            const values = attrs.values ?? '';
+            if (this.#key !== values) {
+                const choices = parseChoices(values);
+                this.#key = values;
+                project(this.node, choices.map(({id, caption}, index) => ({
+                    label: 'choice_' + index, attrs: {code:id, caption, checked:id === attrs.value}
+                })));
+            } else if (this.node.value instanceof SourceBag) {
+                for (const line of this.node.value.getNodes()) {
+                    const checked = line.getAttr('code') === attrs.value;
+                    if (line.getAttr('checked') !== checked) line.setAttr({checked});
+                }
+            }
+            return;
+        }
         const params=Object.fromEntries(Object.entries(attrs).filter(([key])=>key.startsWith('resolver_')).map(([key,value])=>[key.slice(9),value]));
         const key=toTytx([attrs.resolver,params,attrs.cacheTime,attrs.sync]);
         if(key===this.#key)return;

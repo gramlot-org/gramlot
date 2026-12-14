@@ -4,7 +4,8 @@
  *
  * @module
  */
-import {Bag} from '@genrojs/bag';
+import {enumChoices} from '../components/choices.js';
+import {Bag, BagCbResolver} from '@genrojs/bag';
 import {SourceBag, sourceBagFromTytx} from '@genrojs/builders';
 import {Handler} from './handler.js';
 import {GramlotBuilder} from '../builder/gramlot-builder.js';
@@ -29,6 +30,11 @@ export class SourceHandler extends Handler {
         this.logicRegistry = new LogicRegistry(gramlot, CORE_LOGIC_GROUPS);
         this.createPageBuilder = () => SourceHandler.pageBuilder(collections, nameSyntax);
         this.builder = this.createPageBuilder();
+        this.builder.data.setItem('_gramlot.widgets.enum', new BagCbResolver({
+            readOnly: true,
+            callback: ({widget, property}) => enumChoices(
+                this.builder.schema[widget]?._meta?.gramlot_component?.parameters[property]?.enum)
+        }));
         this.binding = new BindingRuntime(gramlot, {subscriptions});
         this.builder.binding = this.binding;
         this.binding.attach();

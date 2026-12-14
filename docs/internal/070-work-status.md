@@ -1,5 +1,42 @@
 # 070 · Release and current development status
 
+### Widget enum choices and menus · 2026-12-14
+
+For [#326](https://github.com/gramlot-org/gramlot/issues/326) the owner chose
+`=_gramlot.widgets.enum?widget=barCode&property=format` and confirmed “ok procediamo”
+for the enum resolver and choice menus. This replaces the earlier `_widgets`
+proposal. There is no namespace amendment or `internal` resolver.
+
+Implemented locally, pending acceptance. A read-only resolver reads the page
+grammar. Choice menus use the native entries and follow the selected text code.
+The QR lesson uses native groups, a filtering select and a context menu. Chromium
+verified all 22 entries, keyboard selection and clicks. Python and JavaScript
+produced both pointers. The Rust lesson compiles with the current core vocabulary,
+but the adapter's embedded Source grammar rejects `qrCode`.
+
+Owner clarification on 2026-12-14 in the #326 implementation chat
+(“gebnericamente la bag dein dati non è serializzabile+”, then “ok” to retaining
+`BagCbResolver` and testing application data only). A page's entire live Data Bag
+need not be serializable. No wire descriptor is required for this resolver.
+Both cancellation paths now check the identity and typed contents of `modulo`
+and the unaffected sibling.
+
+Local consolidation for 0.6.1 reproduced a failure when thawing a choice
+menu. The binding now recognizes its projected lines on rebuild while still
+rejecting explicit entries. Tests cover selection after thaw, conflicting
+entry sources and duplicate codes. The JS build passed. The first suite run
+lacked Python dependencies. With GRAMLOT_TEST_PYTHON set to the project
+interpreter and PYTHONPATH pointing at this worktree's src, all 2,527 JS
+tests passed with none skipped. The runner logged documentElement, document
+and pointer capture errors without failing tests. Focused Python checks
+passed (71 tests and 39 subtests, one expected Builders Regex failure).
+
+Deferred to 0.6.2 per the owner's consolidation instructions for #326:
+the Rust grammar issue above and the visual editor. New or Open replaces
+root Data and removes the resolver. The document boundary for runtime-owned
+Data still needs confirmation.
+No release or publication.
+
 ### QR and linear barcode display · 2026-12-14
 
 For [#295](https://github.com/gramlot-org/gramlot/issues/295), the owner confirmed

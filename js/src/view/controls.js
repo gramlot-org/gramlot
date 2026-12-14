@@ -49,6 +49,8 @@ export class ControlAdapter {
     static classFor(element, attrs) {
         if (element.namespaceURI !== XHTML_NS) return null;
         if (element.constructor.gramlotComponent) {
+            // A choice menu writes through its commands and has no form control.
+            if (element.localName === 'gramlot-menu') return null;
             if (element.constructor.gramlotComponent.parameters.value?.binding !== 'twoWay') return null;
             return element.control.type === 'radio' ? ComponentRadioControl : ComponentControl;
         }
@@ -66,7 +68,7 @@ export class ControlAdapter {
      * `attrs` are the attributes of the renderer's resolved projection (`^`, `=` and `==` resolved).
      */
     static shape(element, attrs) {
-        if (element?.constructor.gramlotComponent?.parameters.value?.binding === 'twoWay' && element.control.type === 'radio') return JSON.stringify([]);
+        if (element?.constructor.gramlotComponent && ControlAdapter.classFor(element, attrs) === ComponentRadioControl) return JSON.stringify([]);
         if (element?.namespaceURI !== XHTML_NS || !CONTROL_TAGS.has(element.localName)) return null;
         return JSON.stringify(REBUILD_ATTRIBUTES.filter(name =>
             (name !== 'type' || element.localName !== 'input') &&

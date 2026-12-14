@@ -74,7 +74,9 @@ test('the Data root is Builder\'s: identities, construction order and the inner 
     assert.equal(app.src.binding.root, app.src.builder._dataroot);
     assert.equal(app.src.binding.root.getItem('_root_'), app.src.builder.data);
     assert.equal(app.data.getItem('main'), null);
-    assert.deepEqual(app.data.keys(), []);
+    assert.deepEqual(app.data.keys(), ['_gramlot']);
+    assert.deepEqual(app.data.getItem('_gramlot.widgets').keys(), ['enum']);
+    assert.equal(app.data.getNode('_gramlot.widgets.enum').resolver.readOnly, true);
     app.data.setItem('x', 7);
     assert.equal(app.src.binding.root.getItem('_root_.x'), 7);
     assert.equal(app.src.binding.root.getItem('_root_').getItem('x'), 7);

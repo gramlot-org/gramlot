@@ -1,3 +1,4 @@
+import {enumChoices} from './choices.js';
 import {Bag} from '@genrojs/bag';
 import {styleParameters, labelboxParameters, parameterThemes, parameterTheme} from '../widget-properties.js';
 
@@ -52,9 +53,8 @@ function recipe(builder, build, tag) {
 
 function fieldMetadata(name, spec, value) {
     const types = [spec.dtype].flat();
-    if (spec.enum?.length && spec.enum.every(item => typeof item === 'string' && !/[:,]/.test(item))) {
-        return {widget:'filteringSelect',values:spec.enum.join(',')};
-    }
+    const values = enumChoices(spec.enum);
+    if (values !== null) return {widget:'filteringSelect',values};
     // A pointer stays editable as authored text, including for structured Data or numeric bindings.
     if (typeof value === 'string') return {dtype:'T'};
     const dtype = types.find(type => ['T','B','L','R','N','D','H'].includes(type)) ?? 'T';

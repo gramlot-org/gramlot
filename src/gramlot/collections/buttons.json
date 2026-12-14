@@ -644,6 +644,46 @@
             "default": null
           },
           {
+            "name": "value",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "values",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "showTooltip",
             "kind": "keyword_only",
             "role": "attribute",
@@ -826,6 +866,16 @@
             },
             "icon_opacity": {
               "dtype": "R",
+              "nullable": true,
+              "binding": "read"
+            },
+            "value": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "twoWay"
+            },
+            "values": {
+              "dtype": "T",
               "nullable": true,
               "binding": "read"
             },

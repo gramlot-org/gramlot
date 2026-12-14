@@ -134,7 +134,7 @@ test('all four separators resize with consistent limits and no Data changes; fix
         assert.equal(border.control.style.getPropertyValue(`--${side}`),['left','top'].includes(side)?'101px':'99px');
         assert.equal(s.getAttribute('role'),'separator');
     }
-    assert.equal(app.data.getNodes().length,0);
+    assert.deepEqual(app.data.keys(), ['_gramlot']);
     app.dispose();
 });
 
@@ -312,7 +312,7 @@ test('literal, read-only, CSS string and transformed dimensions never acquire wr
         assert.equal(border.control.style.getPropertyValue('--left'),'101px');
         assert.equal(app.data.getItem('size'),100);
         assert.equal(app.data.getItem('css'),'100px');
-        assert.equal(app.data.getNodes().length,2);
+        assert.deepEqual(app.data.keys(), ['_gramlot', 'size', 'css']);
         app.dispose();
     }
 });
