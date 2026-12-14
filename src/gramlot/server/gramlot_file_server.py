@@ -148,8 +148,10 @@ class GramlotFileServer(GramlotServer):
     def resolve_page_store(self, page_class):
         """Read the separate PageStore declaration from the page's own module."""
         from ..page.page_store import PageStore
-        module = next(module for module in self._modules.values()
-                      if vars(module).get("Page") in page_class.__mro__)
+        # The environment subclass precedes the route class, which in turn
+        # can inherit from a different route. Follow class order, not file order.
+        module = next(module for cls in page_class.__mro__
+                      for module in self._modules.values() if vars(module).get("Page") is cls)
         return vars(module).get("PageStore", PageStore)
 
     def close_all(self):

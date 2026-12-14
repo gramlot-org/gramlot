@@ -238,6 +238,20 @@ class Page(BasePage):
                             site.close_all()
                     self.assertNotIn(name, sys.modules)
 
+    def test_store_belongs_to_the_route_even_if_its_base_is_another_page(self):
+        with tempfile.TemporaryDirectory() as root:
+            server = GramlotFileServer(root, reload=False)
+            try:
+                write(root, 'first.py', 'from gramlot import Page as Base\nclass Page(Base): pass\nclass PageStore: pass')
+                first = server.resolve_page('/first')
+                write(root, 'second.py', f'from {first.__module__} import Page as Base\n'
+                      'class Page(Base): pass\nclass PageStore: pass')
+                second = server.resolve_page('/second')
+                cls = server._environment_page(second)
+                self.assertIs(server.resolve_page_store(cls), sys.modules[second.__module__].PageStore)
+            finally:
+                server.close_all()
+
     def test_two_servers_on_two_folders_register_two_page_modules(self):
         # The module name is page_module_name of the real path: two folders with index.py give two names (#290).
         with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second:
