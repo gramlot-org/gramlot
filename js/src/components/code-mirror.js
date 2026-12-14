@@ -5,6 +5,7 @@ import {Labelbox} from './labelbox.js';
 import {FieldState} from './field-state.js';
 
 const languages = ['text', 'gramlot-py', 'gramlot-js', 'gramlot-rs', 'python', 'rust', 'javascript', 'typescript', 'json', 'html', 'css', 'xml', 'markdown', 'sql', 'typst', 'yaml'];
+const themes = ['light', 'dark', 'one-dark', 'dracula', 'monokai', 'solarized'];
 let engineModule;
 function EditorControl(HTMLElement) {
     return class extends controlElement(HTMLElement) {
@@ -51,6 +52,7 @@ function EditorControl(HTMLElement) {
         releaseControl() { ++this.#generation; this.editor?.destroy(); this.editor = null; super.releaseControl(); }
         projectAttributes(attrs) {
             const rest = super.projectAttributes(attrs), p = this.parameters;
+            if (p.theme !== null && !themes.includes(p.theme)) throw new TypeError(`Unsupported CodeMirror theme: ${p.theme}`);
             if (!languages.includes(p.language)) throw new TypeError(`Unsupported CodeMirror language: ${p.language}`);
             if (!Number.isInteger(p.indentUnit) || p.indentUnit < 1 || p.indentUnit > 16) throw new TypeError('indentUnit must be an integer from 1 to 16');
             if (!Number.isFinite(p.fontSize) || p.fontSize < 8 || p.fontSize > 48) throw new TypeError('fontSize must be from 8 to 48');
@@ -90,6 +92,7 @@ export const CodeMirror = defineComponent({examples:[{
     }],
     name:'codeMirror', tag:'gramlot-code-mirror', base:EditorControl, sourceContext:true, mixins:[Labelbox,FieldState],
     parameters:{value:{dtype:'T', default:'', binding:'twoWay'}, language:{dtype:'T', default:'text', binding:'read', enum:languages},
+        theme:{dtype:'T', nullable:true, default:null, binding:'read', enum:themes},
         lineNumbers:toggle, lineWrapping:toggle, indentUnit:{dtype:'L',default:4,binding:'read'},
         fontSize:{dtype:'L',default:14,binding:'read'}, fontFamily:{dtype:'T',default:'monospace',binding:'read'},
         folding:toggle, bracketMatching:toggle, autoCloseBrackets:toggle, autoIndent:toggle, autocompletion:toggle, highlightActiveLine:toggle, highlightSelectionMatches:toggle},

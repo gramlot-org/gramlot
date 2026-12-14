@@ -1,5 +1,26 @@
 # 070 · Release and current development status
 
+### CodeMirror options · 2026-12-14
+
+For [#325](https://github.com/gramlot-org/gramlot/issues/325) in 0.6.1 the owner
+confirmed “e metti anche che le opzioni non si aprono in un drawer ma in un dialog da una icona nella ttolbar codemitor”.
+The toolbar icon and dialog share the document's `.optionsOpen` binding.
+The IDE reuses its document toolbar. Standalone editors provide their own.
+Python and JS checks cover the dialog and independent documents. Chromium
+(`node js/tests/editor-options.browser.mjs`) checks two editors, live application
+colors, selection, scroll, undo and a retained chat draft. The modal blocks
+interaction until closed.
+
+The owner confirmed “Sì, confermo i preset e i valori proposti, compreso Solarized Dark. Procedi con l’implementazione e i test.”
+The `theme` read binding follows application colors when omitted or null.
+The six values are `light`, `dark`, `one-dark`, `dracula`, `monokai` and
+`solarized` (Solarized Dark). Chromium verified each choice in the dialog,
+including syntax, gutters, selections, independent editors and clearing the
+choice to restore the current application colors after a palette change.
+The runtime build passed, as did 60 targeted JS tests and 11 Python component
+tests. The Python suite also reported the expected upstream Regex failure.
+The IDE fixture logged unknown Markdown commands. See GC-105 §125.
+
 ### Gallery review #67 · 2026-12-14
 
 The owner requested “ok integra la #67 su develop, chiudi la sessione e

@@ -1366,11 +1366,26 @@ Activate the `editors` collection for `codeMirror`. The optional browser collect
 pane.codeMirror(value="^document.source", language="python", height="340px")
 ```
 
-Languages: `text` (default), `python`, `javascript`, `typescript`, `json`, `html`, `css`, `xml`, `markdown`, `sql`, `typst`. Unknown languages fail explicitly. Defaults are four spaces (`indentUnit`, range 1–16), monospace 14px (`fontFamily`, `fontSize`, range 8–48), with `lineNumbers`, `lineWrapping`, `folding`, `bracketMatching`, `autoCloseBrackets`, `autoIndent`, `autocompletion`, `highlightActiveLine` and `highlightSelectionMatches` enabled. These parameters accept read bindings. Existing text is never reformatted by configuration. Completion uses local language support, without an LSP or remote project service. Theme colors use Gramlot CSS variables and update with the surrounding theme.
+Languages: `text` (default), `python`, `javascript`, `typescript`, `json`, `html`, `css`, `xml`, `markdown`, `sql`, `typst`. Unknown languages fail explicitly. Defaults are four spaces (`indentUnit`, range 1–16), monospace 14px (`fontFamily`, `fontSize`, range 8–48), with `lineNumbers`, `lineWrapping`, `folding`, `bracketMatching`, `autoCloseBrackets`, `autoIndent`, `autocompletion`, `highlightActiveLine` and `highlightSelectionMatches` enabled. These parameters accept read bindings. Existing text is never reformatted by configuration. Completion uses local language support, without an LSP or remote project service.
+
+Omit `theme` to follow the application palette. To change one editor at runtime,
+bind `theme` to Data and set that value to `None` in Python or `null` in JavaScript
+to follow the current application palette again.
+
+```python
+document = pane.div(datapath="document")
+document.dataSetter(".theme", "one-dark")
+document.codeMirror(value="^.source", language="python", theme="^.theme", height="340px")
+```
+
+The supported values are `light`, `dark`, `one-dark`, `dracula`, `monokai` and
+`solarized` (Solarized Dark). Other names are rejected. Switching changes
+the editor colors in place and preserves text, selection, cursor, scroll
+position and undo history. Other editors keep their own colors.
 
 `readonly` prevents changes while preserving selection, copy and search. `disabled` also prevents focus. Incoming Data changes still project in either state. Tab indents, Shift+Tab outdents; Escape followed by Tab leaves the editor. Ctrl/Cmd+F opens search/replace with case and regex controls. Replacement is unavailable in read-only mode. Ctrl/Cmd+S publishes the editor's local `save` topic with `{value}`; the consuming application owns persistence and error handling. The gallery examples use a Data snapshot, not filesystem saving.
 
-For an editor with its own right options drawer, activate `inputs`, `layout` and `editors`, and use the reusable Source composition:
+Use the reusable Source composition to give the editor its own settings button.
 
 ```python
 from gramlot.page import code_mirror_with_options
@@ -1379,7 +1394,11 @@ code_mirror_with_options(pane, datapath="document", value="^.source",
                          language="python", height="420px")
 ```
 
-JavaScript exports `codeMirrorWithOptions(parent, {datapath, value, language, height, ...attributes})` from `@gramlot/gramlot/page`. Python accepts the corresponding keyword arguments. The required `datapath` scopes the composition; relative editor pointers resolve there. Settings live under `.settings` and belong to that instance. The returned Source pane is the shared `borderContainer`; the drawer uses shared inputs and the center uses the same `codeMirror` control. Read-only and disabled remain caller-owned attributes, outside the configuration drawer. No global preference store is created.
+JavaScript exports `codeMirrorWithOptions(parent, {datapath, value, language, theme, height, ...attributes})` from `@gramlot/gramlot/page`. Python accepts the corresponding keyword arguments. The required `datapath` scopes the composition. Relative editor pointers resolve there. Select **Editor options** on the document toolbar in the IDE or above a standalone editor. The dialog changes the current editor immediately through `.settings` under that instance’s path. Closing the dialog leaves the editor and its settings in place. The caller still controls `readonly` and `disabled`. The helper returns the composed Source pane.
+
+In **Editor options**, choose a **Theme** or clear the field to **Follow application**.
+A literal `theme` initializes `.settings.theme`. If you supply a binding such as
+`theme="^.palette"`, the selector and editor share that Data path.
 
 The DOM component's `ready` promise resolves after the optional engine is created. Once ready, `setDiagnostics([{from, to, severity, message}])` replaces diagnostics; an empty array clears them. `revealPosition(offset)` selects and reveals a document offset. `undo()` and `redo()` execute the corresponding editor history command, returning whether it ran; read-only and disabled editors reject them. The local `historyChanged` publication carries `{canUndo, canRedo}` when availability changes, including initial readiness and external replacement. Removing the component cancels pending creation and destroys its engine. Syntax diagnostics supplied by a host are separate from language highlighting; Python server validation, remote file save/reload, Markdown preview and the IDE are subsequent work.
 

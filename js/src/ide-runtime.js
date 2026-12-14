@@ -175,7 +175,7 @@ export class IdeLogic {
                 const preview = rich || typst || recipe;
                 const views = preview ? editorArea.tabContainer({height:'100%',selectedPage:`^.documents.${key}.view`}) : null;
                 const code = preview ? views.contentPane({title:'Code',pageName:'code',height:'100%'}) : editorArea;
-                codeMirrorWithOptions(code,{datapath:`.documents.${key}`,value:'^.content',language:doc.getItem('language'),
+                codeMirrorWithOptions(code,{toolbar,datapath:`.documents.${key}`,value:'^.content',language:doc.getItem('language'),
                     height:'100%', readonly:'^.readonly',nodeId:`${context.editorPrefix}_editor_${key}`,
                     editorView:'code',selfsubscribe_historyChanged:'ideHistoryChanged'});
                 target.dataController({func:'ideSave',documentKey:key,[`subscribe_${context.editorPrefix}_editor_${key}_save`]:true});

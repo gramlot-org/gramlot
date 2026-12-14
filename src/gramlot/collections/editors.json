@@ -1777,6 +1777,26 @@
             "default": "text"
           },
           {
+            "name": "theme",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "lineNumbers",
             "kind": "keyword_only",
             "role": "attribute",
@@ -2582,6 +2602,20 @@
                 "sql",
                 "typst",
                 "yaml"
+              ]
+            },
+            "theme": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "read",
+              "enum": [
+                "light",
+                "dark",
+                "one-dark",
+                "dracula",
+                "monokai",
+                "solarized"
               ]
             },
             "lineNumbers": {

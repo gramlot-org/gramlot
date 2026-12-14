@@ -235,6 +235,18 @@ print(b.to_tytx())
     assert.equal(app.data.getItem('ide.active'),documentKey('/workspace','b.py'));
     assert.equal(window.document.querySelectorAll('.gramlot-ide-save')[1].control.disabled,true);
     assert.equal(window.document.querySelectorAll('.gramlot-ide-undo')[1].control.disabled,true);
+    const commands=window.document.querySelectorAll('.gramlot-ide-document-toolbar .gramlot-editor-options-button');
+    assert.equal(commands.length,2);
+    assert.equal(window.document.querySelectorAll('.gramlot-editor-options-button').length,2);
+    window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+    window.HTMLDialogElement.prototype.close=function(){this.open=false;};
+    commands[1].control.click();
+    await new Promise(resolve=>setTimeout(resolve,0));
+    assert.equal(ideDocuments.documents.getItem(key).getItem('optionsOpen'),false);
+    assert.equal(ideDocuments.documents.getItem(documentKey('/workspace','b.py')).getItem('optionsOpen'),true);
+    window.document.querySelectorAll('.gramlot-editor-options gramlot-dialog')[1].closeButton.click();
+    await new Promise(resolve=>setTimeout(resolve,0));
+    assert.equal(ideDocuments.documents.getItem(documentKey('/workspace','b.py')).getItem('optionsOpen'),false);
     const tabs=window.document.querySelector('gramlot-tab-container');
     tabs.shadowRoot.querySelector('[aria-label="Close ● a.py"]').click();
     assert.ok(app.data.getNode(`ide.documents.${key}`));assert.equal(editor.isConnected,true);
