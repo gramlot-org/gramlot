@@ -3430,6 +3430,7 @@
     "--gramlot-surface-subtle",
     "--gramlot-sys-elevation-shadow-2"
   ],
+  "gramlot-qr-code": [],
   "gramlot-uploader": [
     "--gramlot-action",
     "--gramlot-border",
@@ -3589,5 +3590,6 @@
     "--gramlot-touch-target",
     "--md-sys-state-disabled-state-layer-opacity",
     "--md-sys-typescale-body-small-size"
-  ]
+  ],
+  "gramlot-bar-code": []
 }

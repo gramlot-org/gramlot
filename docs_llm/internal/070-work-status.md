@@ -1,5 +1,30 @@
 # 070 · Release and current development status
 
+### QR and linear barcode display · 2026-12-14
+
+For [#295](https://github.com/gramlot-org/gramlot/issues/295), the owner confirmed
+“Sì, procedi con l’integrazione di entrambi su develop.” This brings the work of
+`b60524e9` into the current collection and catalog contracts. Standard `drawing`
+supplies `qrCode` with Lean QR 2.7.4. Pages declare `barcodes` for `barCode`
+with JsBarcode 3.12.3. The earlier choice was “Tutti i formati standard di
+JsBarcode, con Code 128 predefinito”. Both encoders load on demand and read text
+from Data. Device pairing, authorization and scanning are outside this change.
+
+The two widgets have live catalog examples with relative Data bindings. GC-510
+covers linear barcodes, preserving GC-500 for the catalog. The current build
+generates JSONL grammars. Chromium and WebKit rendered the QR and all 22 linear
+formats with local and CDN resources. ZXing recovered the input text for QR,
+Code 128 and EAN-13 in all four runs. The wheel and npm package inventory
+include both grammars and local encoders. Strict Sphinx and the 39-page public
+documentation check passed.
+
+The full Python run passed 683 tests and 499 subtests with five expected
+failures. The full JavaScript run passed 2,514 of 2,522 checks while the
+catalog examples and generated artifacts were being aligned. All eight failures
+passed on rerun after rebuilding. The final build also passed 112 focused JS
+tests and 82 Python tests with 50 subtests. No release or deployment.
+The site and course items of #295 remain separate.
+
 ### Theme Designer settings for 0.6.0 · 2026-12-13
 
 The owner asked to map the eight develop adjustments to seven groups

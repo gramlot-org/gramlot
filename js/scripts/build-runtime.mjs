@@ -112,7 +112,8 @@ const {GramlotBuilder} = await import('../src/builder/gramlot-builder.js');
 const {writeCatalogStyles} = await import('./catalog-widget-styles.mjs');
 const {default:buttons} = await import('../src/components/buttons.js');
 const {default:typst} = await import('../src/components/typst.js');
-await writeCatalogStyles([buttons,...bundledCollections,typst],path('src/components/catalog-widget-styles.json'));
+const {default:barcodes} = await import('../src/components/barcodes.js');
+await writeCatalogStyles([buttons,...bundledCollections,typst,barcodes],path('src/components/catalog-widget-styles.json'));
 // Page-side optional agent is independent of the application runtime bundle.
 await build({entryPoints: [path('../tools/gramlot-tools-inspector/src/inspector-agent.js')],
     outfile: path('tools/inspector-agent.js'), bundle: true, format: 'esm',

@@ -32,7 +32,7 @@ export function runtimeAsset(name = null) {
 }
 
 /** The entry points of every collection the core packages: the standard set, which every page receives, and the
- * collections a page declares in `Page.gramlots` (`typst`). A host serves the collections of its page graph from
+ * collections a page declares in `Page.gramlots` (`typst` and `barcodes`). A host serves the collections of its page graph from
  * them, as Python reads a declared collection from its package; hosts verify the complete artifact inventories. */
 export function collectionAssets() {
     return [...standardCollections, ...declaredCollections].map(collection => ({

@@ -19,7 +19,7 @@ const require = createRequire(join(js, 'package.json'));
 const packageOf = specifier => specifier.split('/').slice(0, specifier.startsWith('@') ? 2 : 1).join('/');
 
 /** A string of each library, present in its local copy and absent from Gramlot code. */
-const markers = {echarts: 'registerPreprocessor', echartsGl: 'Geo3D', uplot: 'pxRatio', plotly: 'newPlot',
+const markers = {leanQr: 'toImageData', echarts: 'registerPreprocessor', echartsGl: 'Geo3D', uplot: 'pxRatio', plotly: 'newPlot',
     vega: 'Dataflow', writeExcelFile: 'xl/worksheets', jodit: 'jodit-wysiwyg', codemirror: 'EditorView',
     prosemirror: 'NodeSelection', typst: 'WebAssembly', xterm: 'registerCsiHandler', xtermFit: 'proposeDimensions',
     markdownIt: 'renderMarkdownDocument'};
@@ -39,9 +39,12 @@ test('the manifest names the installed versions, the same file on jsDelivr and i
         }
         if (library.url === null) { assert.equal(library.integrity, null, name); continue; }
         const pkg = packageOf(library.local);
-        const file = library.local.slice(pkg.length + 1);
+        // An exported package root can point at an ESM file whose subpath is private.
+        const file = library.local === pkg
+            ? fileURLToPath(import.meta.resolve(pkg)).slice(join(js, 'node_modules', pkg).length + 1)
+            : library.local.slice(pkg.length + 1);
         assert.equal(library.url, `https://cdn.jsdelivr.net/npm/${pkg}@${library.packages[pkg]}/${file}`, name);
-        const bytes = await readFile(join(js, 'node_modules', library.local));
+        const bytes = await readFile(join(js, 'node_modules', pkg, file));
         assert.equal(library.integrity, 'sha384-' + createHash('sha384').update(bytes).digest('base64'), name);
     }
 });
@@ -93,7 +96,8 @@ test('the bootstrap carries the library source, the import map the integrity of 
     const cdn = await new Server().openPage('/');
     assert.match(cdn.html, /<html\b[^>]* data-gramlot-library-source="cdn"(?=[\s>])/);
     const map = JSON.parse(/<script type="importmap"[^>]*>(.*?)<\/script>/.exec(cdn.html)[1]);
-    assert.deepEqual(map.integrity, {[libraries.echarts.url]: libraries.echarts.integrity,
+    assert.deepEqual(map.integrity, {[libraries.leanQr.url]: libraries.leanQr.integrity,
+        [libraries.jsBarcode.url]: libraries.jsBarcode.integrity, [libraries.echarts.url]: libraries.echarts.integrity,
         [libraries.uplot.url]: libraries.uplot.integrity, [libraries.xterm.url]: libraries.xterm.integrity,
         [libraries.xtermFit.url]: libraries.xtermFit.integrity});
     const local = await new Server({librarySource: 'local'}).openPage('/');
@@ -111,7 +115,7 @@ test('the import map names the local copy of each library in the artifact of its
     const server = new Server();
     const {html} = await server.openPage('/');
     const imports = JSON.parse(html.match(/<script type="importmap"[^>]*>(.*?)<\/script>/s)[1]).imports;
-    const owners = {writeExcelFile: 'grid', markdownIt: 'editors', codemirror: 'editors', jodit: 'editors', prosemirror: 'editors',
+    const owners = {leanQr: 'drawing', writeExcelFile: 'grid', markdownIt: 'editors', codemirror: 'editors', jodit: 'editors', prosemirror: 'editors',
         xterm: 'editors', xtermFit: 'editors', xtermStyle: 'editors', echarts: 'charts', echartsGl: 'charts', uplot: 'charts',
         uplotStyle: 'charts', plotly: 'charts', vega: 'charts'};
     const libraries = Object.fromEntries(Object.entries(imports).filter(([key]) => key.startsWith('@gramlot/libraries/'))

@@ -41,6 +41,11 @@ server with them.
 
 ## 170 · Choosing the right component
 
+Use [qrCode](495-drawing.md#gc-495-qrcode) directly for a QR image, e.g. `pane.qrCode(value="^.url", size=200)`.
+For a linear symbol, [declare barcodes](340-components-and-collections-guide.md#gc-340-050-barcodes)
+and use `pane.barCode(value="^.product", format="EAN13")`. Keep identifiers as text.
+Both components observe Data. Scanning and access authorization are separate operations.
+
 The standard `systools` collection supplies the Bag editors and `cssVariableEditor`. Call them directly on a Source container. In the Catalog they appear under Gramlot → systools. [System tools](505-systools.md)
 
 On a hosted page, use a standard Gramlot name such as `icon="save"` to show the packaged Phosphor icon. Use [gramlotCatalog](500-catalog.md) to choose a widget or compare Phosphor Regular and Fill in the searchable Icons grid.

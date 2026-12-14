@@ -52,6 +52,7 @@ src/gramlot/collections/layout/
 src/gramlot/collections/tree/
 src/gramlot/collections/editors/
 src/gramlot/collections/typst/
+src/gramlot/collections/barcodes/
 src/gramlot/resources/components/
 
 src/gramlot/collections/grouplets/
