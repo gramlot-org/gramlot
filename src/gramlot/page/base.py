@@ -6,7 +6,7 @@ from importlib.resources import files
 from inspect import isfunction
 
 from .builder import GramlotBuilder
-from .databases import _PageDatabases
+from .databases import _PageServices
 from .name_syntax import NAME_SYNTAX
 
 # The metaformats of Gramlot, as STANDARD_METAFORMATS in js/src/boolean-format.js (#221).
@@ -68,7 +68,7 @@ def terminal_methods(page_class):
     return _declared(page_class, "__gramlot_terminal__")
 
 
-class Page(_PageDatabases):
+class Page(_PageServices):
     def __init_subclass__(cls, **kwargs):
         """Refuse a marked method that uses the name of an attribute of a base class: the method
         would replace the attribute (as JS ``page-base.js`` ``declare``). A marked method of a base
@@ -136,6 +136,9 @@ class Page(_PageDatabases):
     installable = False
     app_icon = None
 
+    # Requirements accumulate along the inheritance chain before registration.
+    requires = {}
+
     # The application that serves the page. The server sets it before it calls a method of the page.
     application = None
 
@@ -146,14 +149,6 @@ class Page(_PageDatabases):
         if self._page_store_access is None:
             raise RuntimeError("Page store access requires a registered page")
         return self._page_store_access(page_id).access(path)
-
-    @property
-    def storage(self):
-        """The storage of the application that serves the page. ``storage`` and ``db`` are reserved
-        names of the page: they give those of the application."""
-        if self.application is None:
-            raise RuntimeError("This page host does not provide an application")
-        return self.application.storage
 
     def pageAuthTags(self) -> str | None:
         """Default server rule for main and Source/endpoint methods without an explicit rule."""

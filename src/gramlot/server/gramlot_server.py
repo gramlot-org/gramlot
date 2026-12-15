@@ -23,6 +23,7 @@ from genro_tytx import from_tytx_iter
 from genro_tytx import from_tytx, to_tytx
 
 from ..documents import is_block_value, write_answer
+from ..page.databases import supports_page
 from ..page.base import MARKERS, Page, resolve_declared
 from ..page.builder import GramlotBuilder
 from ..page.page_store import PageStore
@@ -214,7 +215,6 @@ class GramlotServer:
         from threading import RLock
         self._shared_stores_lock = RLock()
         self._page_registry_lock = RLock()
-        self._database_access = None
         self.application = None
         self._page_channels = {}
         self._terminals = {}
@@ -265,6 +265,10 @@ class GramlotServer:
             directive = directives[names.index(name)]
             directive.extend(origin for origin in self.library_origins if origin not in directive)
         return "; ".join(" ".join(directive) for directive in directives)
+
+    def supports_page(self, cls):
+        """Whether the host satisfies all requirements of this page class."""
+        return supports_page(self, cls)
 
     def resolve_page(self, path):
         """Return the ``Page`` class of ``path``, or raise ``PageNotFound``."""
@@ -635,7 +639,7 @@ class GramlotServer:
     async def page_manifest(self, *, prefix=""):
         """Return the root app manifest without creating a page session."""
         cls = self.resolve_page("/")
-        if cls.installable is not True:
+        if not self.supports_page(cls) or cls.installable is not True:
             raise PageNotFound("The root page is not installable")
         result = cls().manifest(base_url=prefix + "/")
         if inspect.isawaitable(result):
@@ -687,7 +691,6 @@ class GramlotServer:
     def page_for_call(self, cls, *, page_id, owner, identity):
         """Supply the Page after the server has checked the record and its owner."""
         page = cls()
-        page._database_access = self._database_access
         page.application = self.application
         page.page_id = page_id
         page._request_identity = identity
@@ -723,6 +726,8 @@ class GramlotServer:
         if not isinstance(cls, type) or not issubclass(cls, Page) or cls is Page:
             raise TypeError("Page modules must expose a subclass of gramlot.Page")
         cls = self._environment_page(cls)
+        if not self.supports_page(cls):
+            raise PageNotFound(f"Page not found: {path}")
         selected = self.page_collections(cls)
         resolved = self.resolve_resources(path, cls)
         collection_css = [self.collection_url(c, path) for c in selected for path in c.css]
@@ -742,7 +747,6 @@ class GramlotServer:
                     raise TypeError("PageStore must subclass gramlot.PageStore")
                 store = self.create_page_store(store_class, page_id=page_id, owner=owner)
                 store._shared_store_registry = self.shared_store
-                store._database_access = self._database_access
                 store._application = lambda: self.application
                 from ..page.chat import ChatPageStore
                 if isinstance(store, ChatPageStore):

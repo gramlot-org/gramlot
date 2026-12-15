@@ -107,14 +107,13 @@ Escape cancels the draft, and an arbitrary unmatched caption remains invalid.
 See [choice editing](105-components.md#gc-105-055) and
 [free text suggestions](105-components.md#gc-105-060).
 
-`dbSelect` and `dbComboBox` obtain remote suggestions through `method`; they do
-not add a database to the core. `dbSelect` stores the selected key (text or integer),
+`dbSelect` and `dbComboBox` obtain remote suggestions through `select_method`,
+which defaults to `dbSelect` on a `DbPage`. `dbSelect` stores the selected key (text or integer),
 while `dbComboBox` accepts free text. `caption_field` controls display separately
 from identity; `selectedCaption`, `selectedRecord` and `selectedCb` expose the
 selection contract. Database query features require the relevant server
 integration. A file-only export cannot execute a Python endpoint or provide a
-database integration; a JavaScript Worker endpoint may supply its own values. Declare the provider
-and its authorization in the host rather than introducing application requests.
+database integration; a JavaScript Worker endpoint may supply its own values. Authorize access to the table and fields in the host.
 
 `numberTextBox`, `dateTextBox` and `timeTextBox` separate localized editing text
 from typed Data. Numbers use finite real values by default; `dtype="L"` requests

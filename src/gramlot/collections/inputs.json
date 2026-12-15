@@ -41138,7 +41138,7 @@
             "default": null
           },
           {
-            "name": "dbtable",
+            "name": "table",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
@@ -41205,7 +41205,7 @@
             "default": false
           },
           {
-            "name": "method",
+            "name": "select_method",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
@@ -41928,7 +41928,7 @@
               "binding": "read",
               "qualification": "intl_str"
             },
-            "dbtable": {
+            "table": {
               "dtype": "T",
               "binding": "read"
             },
@@ -41948,7 +41948,7 @@
               "default": false,
               "binding": "read"
             },
-            "method": {
+            "select_method": {
               "dtype": "T",
               "default": "dbSelect",
               "binding": "read"
@@ -42022,7 +42022,7 @@
           "examples": [
             {
               "title": "Search a table provided by the page",
-              "source": "build(pane) {\n            pane.textbox({lbl:'Table', value:'^.table', placeholder:'package.table'});\n            pane.dbSelect({value:'^.record', dbtable:'^.table', disabled:'^.table:=!{}', lbl:'Record'});\n            pane.p('Enter a table available to this page’s database selector.');\n        }"
+              "source": "build(pane) {\n            pane.textbox({lbl:'Table', value:'^.table', placeholder:'package.table'});\n            pane.dbSelect({value:'^.record', table:'^.table', disabled:'^.table:=!{}', lbl:'Record'});\n            pane.p('Enter a table available to this page’s database selector.');\n        }"
             }
           ],
           "presentationDefaults": [],
@@ -43807,7 +43807,7 @@
             "default": null
           },
           {
-            "name": "dbtable",
+            "name": "table",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
@@ -43874,7 +43874,7 @@
             "default": false
           },
           {
-            "name": "method",
+            "name": "select_method",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
@@ -44564,7 +44564,7 @@
               "binding": "read",
               "qualification": "intl_str"
             },
-            "dbtable": {
+            "table": {
               "dtype": "T",
               "binding": "read"
             },
@@ -44584,7 +44584,7 @@
               "default": false,
               "binding": "read"
             },
-            "method": {
+            "select_method": {
               "dtype": "T",
               "default": "dbSelect",
               "binding": "read"
@@ -44653,7 +44653,7 @@
           "examples": [
             {
               "title": "Search a table provided by the page",
-              "source": "build(pane) {\n            pane.textbox({lbl:'Table', value:'^.table', placeholder:'package.table'});\n            pane.dbComboBox({value:'^.record', dbtable:'^.table', disabled:'^.table:=!{}', lbl:'Record'});\n            pane.p('Enter a table available to this page’s database selector.');\n        }"
+              "source": "build(pane) {\n            pane.textbox({lbl:'Table', value:'^.table', placeholder:'package.table'});\n            pane.dbComboBox({value:'^.record', table:'^.table', disabled:'^.table:=!{}', lbl:'Record'});\n            pane.p('Enter a table available to this page’s database selector.');\n        }"
             }
           ],
           "presentationDefaults": [],
@@ -46603,7 +46603,7 @@
             "default": null
           },
           {
-            "name": "dbtable",
+            "name": "table",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
@@ -46614,7 +46614,7 @@
             "default": null
           },
           {
-            "name": "method",
+            "name": "select_method",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
@@ -47137,11 +47137,11 @@
               "dtype": "T",
               "binding": "read"
             },
-            "dbtable": {
+            "table": {
               "dtype": "T",
               "binding": "read"
             },
-            "method": {
+            "select_method": {
               "dtype": "T",
               "binding": "read"
             },

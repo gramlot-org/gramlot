@@ -5,7 +5,7 @@ import type {UploadTransfer} from './upload.js';
  * @module
  */
 import type {GramlotBuilder} from '../builder/gramlot-builder.js';
-import type {Page} from './page.js';
+import type {Page, PageApplication} from './page.js';
 import type {Resources} from './resources.js';
 import type {NameSyntax, NameSyntaxDescriptor} from '../builder/name-syntax.js';
 
@@ -127,7 +127,7 @@ export class GramlotServer {
     rpcUrl: string;
     websocketUrl: string | null;
     /** The object that gives the pages the API of the application (`storage`), or null. The server keeps a weak reference to it. */
-    application: {storage: unknown} | null;
+    application: PageApplication | null;
     uploadUrl: string | null;
     /** URL of the page close endpoint. */
     closeUrl: string;
@@ -157,6 +157,7 @@ export class GramlotServer {
     /** The Page class of `path`, or `PageNotFound`. */
     pageManifest(options?: {prefix?: string}): Promise<Record<string, unknown>>;
     resolvePage(path: string): Promise<typeof Page>;
+    supportsPage(PageClass: typeof Page): boolean;
     /** The resources of the page at `path` in load order and without mount prefix, or `PageNotFound`. */
     resolveResources(path: string, PageClass: typeof Page): Promise<Resources>;
     /** The capabilities announced in the bootstrap; none in the base server. */

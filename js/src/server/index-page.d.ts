@@ -3,6 +3,7 @@ import type {Bag} from '@genrojs/bag';
 /** Tree navigation on a Bag and URL-identified retained tab panels. */
 export class IndexPage extends FramePage {
     static navigation: Bag;
+    readonly navigation: Bag;
     static datapath: string;
     static navigationSelection: string | null;
     static indexUrl: string | null;

@@ -60,7 +60,7 @@ _ROWS = {
     "checkBoxText": (
         "A nullable string stores comma-separated codes, or null for no selection. Editing preserves the order of retained codes and appends newly selected ones.",
         "A native check change commits the code list. Arrows, Home and End move focus among options. There is no component-specific selection callback.",
-        "The field generates options from text or Bag `values`, or a complete `dbtable`/`method` result. `popup=True` puts the same choices behind a caption button; `cols` arranges them. It takes no Source option children.",
+        "The field generates options from text or Bag `values`, or a complete `table`/`select_method` result. `popup=True` puts the same choices behind a caption button; `cols` arranges them. It takes no Source option children.",
         "The column count must be positive. Readonly and disabled lock the options. An edit preserves stored codes that have no current visible option.",
         ["bases", "choices", "check-box-text"], ["choice-components", "input-validation"], ["02-checks_and_switches/02-checkbox_text.md"],
         "Shows inline and popup choices sharing their bound code list.",
@@ -159,7 +159,7 @@ _ROWS = {
     ),
     "dbSelect": (
         "A nullable string or safe integer key identifies the selection. The endpoint returns `{rows, identifier, caption}`. Caption, record and requested `selected_*` projections are separate from the key.",
-        "The page's remote service uses `method` for searches and identity lookup. Accepted selection writes the outputs and calls optional named Logic `selectedCb` with `{value, record}`. Identity resolution can refresh outputs without notifying that callback.",
+        "The page's remote service uses `select_method` for searches and identity lookup. Accepted selection writes the outputs and calls optional named Logic `selectedCb` with `{value, record}`. Identity resolution can refresh outputs without notifying that callback.",
         "A field leaf with an internal popup. Its optional sanitized row template supports record placeholders in text.",
         "Unmatched drafts cannot write a key. `autoSelect` checks for a sole candidate with a two-row request. Selections using `validate_notnull` have a condition-change check. Database behavior and required response fields belong to the provider.",
         ["choice-editor", "database-choices"], ["database-components", "form-state"], [_CUSTOMERS],

@@ -888,7 +888,7 @@ Collection: inputs. Multiple choices from text, a Bag, a remote list or the shar
 **Interaction and events.** A native check change commits the code list. Arrows, Home and End move focus among options. There is no component-specific selection callback.
 
 
-**Composition.** The field generates options from text or Bag `values`, or a complete `dbtable`/`method` result. `popup=True` puts the same choices behind a caption button; `cols` arranges them. It takes no Source option children.
+**Composition.** The field generates options from text or Bag `values`, or a complete `table`/`select_method` result. `popup=True` puts the same choices behind a caption button; `cols` arranges them. It takes no Source option children.
 
 
 **Limits and lifecycle.** The column count must be positive. Readonly and disabled lock the options. An edit preserves stored codes that have no current visible option.
@@ -904,7 +904,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `cols` | `{"binding":"read","default":1,"dtype":"L"}` |
 | `popup, hierarchical, eagerCheck` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `checkChildren` | `{"binding":"read","default":true,"dtype":"B"}` |
-| `identifier, labelAttribute, dbtable, method, caption_field, order_by, condition` | `{"binding":"read","dtype":"T"}` |
+| `identifier, labelAttribute, table, select_method, caption_field, order_by, condition` | `{"binding":"read","dtype":"T"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -1052,7 +1052,7 @@ Collection: inputs. Remote choices through an application method or the configur
 **Data contract.** A nullable string or safe integer key identifies the selection. The endpoint returns `{rows, identifier, caption}`. Caption, record and requested `selected_*` projections are separate from the key.
 
 
-**Interaction and events.** The page's remote service uses `method` for searches and identity lookup. Accepted selection writes the outputs and calls optional named Logic `selectedCb` with `{value, record}`. Identity resolution can refresh outputs without notifying that callback.
+**Interaction and events.** The page's remote service uses `select_method` for searches and identity lookup. Accepted selection writes the outputs and calls optional named Logic `selectedCb` with `{value, record}`. Identity resolution can refresh outputs without notifying that callback.
 
 
 **Composition.** A field leaf with an internal popup. Its optional sanitized row template supports record placeholders in text.
@@ -1067,9 +1067,9 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
-| `dbtable, caption_field, condition, columns, hiddenColumns, auxColumns, template, order_by` | `{"binding":"read","dtype":"T"}` |
+| `table, caption_field, condition, columns, hiddenColumns, auxColumns, template, order_by` | `{"binding":"read","dtype":"T"}` |
 | `weakCondition` | `{"binding":"read","default":false,"dtype":["B","T"]}` |
-| `method` | `{"binding":"read","default":"dbSelect","dtype":"T"}` |
+| `select_method` | `{"binding":"read","default":"dbSelect","dtype":"T"}` |
 | `templateNull` | `{"binding":"read","default":"","dtype":"T"}` |
 | `limit` | `{"binding":"read","default":10,"dtype":"L"}` |
 | `searchDelay` | `{"binding":"read","default":300,"dtype":"L"}` |
@@ -1108,9 +1108,9 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
-| `dbtable, caption_field, condition, columns, hiddenColumns, auxColumns, template, order_by` | `{"binding":"read","dtype":"T"}` |
+| `table, caption_field, condition, columns, hiddenColumns, auxColumns, template, order_by` | `{"binding":"read","dtype":"T"}` |
 | `weakCondition` | `{"binding":"read","default":false,"dtype":["B","T"]}` |
-| `method` | `{"binding":"read","default":"dbSelect","dtype":"T"}` |
+| `select_method` | `{"binding":"read","default":"dbSelect","dtype":"T"}` |
 | `templateNull` | `{"binding":"read","default":"","dtype":"T"}` |
 | `limit` | `{"binding":"read","default":10,"dtype":"L"}` |
 | `searchDelay` | `{"binding":"read","default":300,"dtype":"L"}` |

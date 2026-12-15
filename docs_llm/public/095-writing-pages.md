@@ -41,6 +41,26 @@ server with them.
 
 ## 170 · Choosing the right component
 
+For a database selector use `DbPage` from `gramlot.db` or `@gramlot/gramlot/db`.
+For example, `pane.dbSelect(value="^.customer", table="invc.customer")` stores a
+model key. The application supplies the database and controls access to its tables
+and columns. The `dbSelect` endpoint reads its key and caption from the model.
+To supply your own remote choices, set `select_method` to your endpoint name.
+The request contains either `select_qs` or `select_id`. The `select_` prefix is reserved.
+
+A page or PageStore reads the default database through `self.db` or `self.async_db`
+and a named database through `self.get_db(name)` or `self.get_async_db(name)`.
+JavaScript uses `this.db`, `this.asyncDb`, `this.getDb(name)` and `this.getAsyncDb(name)`.
+Storage is `self.storage` or `this.storage`. The `capabilities` of each service have
+`base` and `extended` groups of booleans. Unsupported services have all flags false.
+
+Declare additional requirements on the class, for example
+`requires = {"db": ["extended.table"], "storage": ["base.node"]}` (a static field
+in JavaScript). Use `server` for bootstrap capabilities. These lists accumulate
+through inheritance. `DbPage` requires `base.pkey`, `base.caption_field`, and
+`base.query`. A host missing a requirement refuses the page. A menu can use
+`server.supports_page(PageClass)` or `server.supportsPage(PageClass)` to omit it.
+
 Use [qrCode](495-drawing.md#gc-495-qrcode) directly for a QR image, e.g. `pane.qrCode(value="^.url", size=200)`.
 For a linear symbol, [declare barcodes](340-components-and-collections-guide.md#gc-340-050-barcodes)
 and use `pane.barCode(value="^.product", format="EAN13")`. Keep identifiers as text.

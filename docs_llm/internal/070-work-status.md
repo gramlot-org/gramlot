@@ -1,5 +1,48 @@
 # 070 · Release and current development status
 
+<a id="gc-070-concurrent-first-open"></a>
+
+### Python module loading and database galleries · 2026-12-15
+
+The owner approved “Sì, lock per istanza sul caricamento e test di regressione”
+in CMaster 0.6.1 (01a27507-b11f-7592-9524-44a3694dfd9b). A Python
+GramlotFileServer rechecks its module cache under an instance lock before
+executing the page source. Cached pages with reload disabled bypass the lock.
+The lock ends before PageStore setup or application code handles a request.
+It does not coordinate distinct instances (#318) or ensure that a class
+replaced by a concurrent development reload remains resolvable.
+
+The two-thread test reproduced duplicate execution before the fix. The
+corrected loader passed the regression and 200 opens across 50 fresh
+instances. The Python core suite passed 705 tests with five expected
+failures. Chromium opened Code and returned to Example in all nine Asqueel
+and six Chart lessons on Kajenn using a read-only PostgreSQL connection.
+The selector exercise included changing the state, keeping an existing
+customer, weak conditions, free input and a suggestion. The Python model
+tree now uses the same bookmark and info icons as JavaScript.
+
+<a id="gc-070-query-columns"></a>
+
+### Database query contract · 2026-12-15
+
+The owner approved [GC-000 §11.165](../00-constitution.md#gc-000-amendment-11-165)
+for #267. Core #328 now reads ordered query descriptors before fetching in
+Python and JavaScript. Both selectors use the compiler's result names, including
+`_state_name` for Asqueel's `@state.name`. The provider receives the full
+projection and resolves repeated hidden outputs or reports physical collisions.
+The display metadata excludes hidden-only fields and survives empty results.
+
+Local checks passed on 2026-12-15. The selector suites covered 18 Python and
+58 JavaScript tests, including both widgets against the JavaScript endpoint.
+Both suites now verify that empty short labels and empty long labels with a
+null short label remain empty even when the query returns no rows.
+Six in-memory SQLite cases per language exercised the local Asqueel providers
+with search, identity, nulls and empty results. Strict Sphinx and public link
+checks passed. Five direct endpoint checks per language confirmed matching
+headers for empty, null and populated labels. CMaster reported successful
+PostgreSQL checks on both adapters. Owner acceptance remains pending.
+#267 stays open.
+
 <a id="gc-070-kajenn-spa-packages"></a>
 ### Kajenn SPA package design · 2026-12-15
 
@@ -37,6 +80,25 @@ have shipped 0.6.1 (CMaster 0.6.1, thread 01a27507-b11f-7592-9524-44a3694dfd9b,
 2026-12-15). Preserve existing sources and local work. Rust capabilities,
 gallery parity and adapter checks are outside the acceptance criteria for
 these two releases. No Rust release version was assigned.
+
+### Database pages and host capabilities · 2026-12-14
+
+Owner scope for [#267](https://github.com/gramlot-org/gramlot/issues/267) under
+amendment 11.157 was “Includi anche #267 e la migrazione delle 15 lezioni nella 0.6.1”.
+Core Python and JavaScript now expose database and storage services, check inherited
+`requires` before serving a page, and offer the same check for menus. `DbPage`
+uses model metadata and portable queries. Remote database choices use `table`,
+`select_method` and either `select_qs` or `select_id`. Hosts own model access.
+The application exposes the database capability map before a request through
+`db_capabilities` in Python and `dbCapabilities` in JavaScript.
+
+Local checks passed for the JS build, TypeScript declarations, widget reference,
+39 public documentation pages, 696 Python tests and 503 subtests (five expected
+failures). JavaScript passed 2531 of 2532 tests. The expiry conformance test failed
+again in isolation. Concurrent initial requests can load two classes for one file
+and raise `StopIteration` in Python `resolve_page_store`. Reproduced separately
+on 4e68afef before #267. This remains open. Adapter integration, gallery migration,
+release dependency verification under 11.157 item 13 and acceptance remain separate.
 
 ### Widget enum choices and menus · 2026-12-14
 

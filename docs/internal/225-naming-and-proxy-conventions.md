@@ -1,5 +1,20 @@
 # 225 · Naming and proxy conventions
 
+<a id="gc-225-query-columns"></a>
+
+**Query result names, 2026-12-15 (#267).** GC-000 §11.165 reserves
+`query.columns` for ordered result descriptors and `query.fetch()` for rows.
+Use dictionary access such as `column['name']`. The flat keys `name`, `dtype`,
+`source`, `name_long` and `name_short` have identical spelling in Python and
+JavaScript. Presentation keys live directly on the descriptor. The selector
+response's `columns` remains an ordered list of visible result names.
+
+**Database pages, 2026-12-14 (#267).** GC-000 §11.157 names `DbPage` and
+the `dbSelect` endpoint. The service helpers follow §010, e.g.
+`db_capabilities` / `dbCapabilities` and `supports_page` / `supportsPage`.
+Capability paths and the request keys `table`, `select_method`, `select_qs`,
+`select_id` and `caption_field` are data and retain their spelling in both languages.
+
 **Widget choices, 2026-12-14 (#326).** Owner proposed
 `=_gramlot.widgets.enum?widget=barCode&property=format` and confirmed “ok procediamo”
 for `enum` only. This supersedes the issue's earlier `_widgets` proposal.
@@ -1402,7 +1417,7 @@ Editable Python gallery — owner 2026-10-21: “si procediamo con la gallery ed
 Shared collection artifact verification — owner, 2026-10-23: "Confermo API condivisa nel core". The public JavaScript functions `collectionBuildId(metadata, files)` and `verifyCollectionArtifact(metadata, files)` belong to core and are shared by the generator and hosts. They use asynchronous Web Crypto, accept a Map of relative paths to Uint8Array bytes and have no filesystem or server dependency. The first returns the framed SHA-256 buildId; the second resolves only after checking the exact inventory, wrapper and fingerprint. This replaces duplicated JavaScript fingerprint implementations, without changing the artifact format or the Python verification contract.
 
 
-Database selectors (owner implementation instruction, 2026-10-18; GC-315 §050):
+Database selectors (historical, 2026-10-18, superseded by amendment 11.157):
 canonical widget names dbSelect/dbComboBox and tags gramlot-db-select/
 gramlot-db-combo-box follow the inputs collection conventions. The shared
 DatabaseSelectors Python mixin exposes endpoint dbSelect and delegates to its
@@ -2836,8 +2851,8 @@ Owner: "ok allora completiamolo" after the legacy/PoC comparison; complete remot
 lists confirmed with "Sì, elenco completo come nel legacy". Reuse `popup`,
 `identifier`, `labelAttribute` and `_displayedValue` (renamed `_dv_displayedValue` on
 2026-11-10, see "Derived values `_dv_`") from the inspected legacy,
-and `dbtable`, `method`, `caption_field`, `order_by`, `condition_*` from current
-selectors. `limit=None` denotes the complete option list. Internal camelCase
+and `table`, `select_method`, `caption_field`, `order_by`, `condition_*` from
+selectors (names updated by amendment 11.157). `limit=None` denotes the complete option list. Internal camelCase
 helpers `choiceOptions` and `selectionDisplay` follow existing component/context
 conventions. No hierarchy or search contract is added.
 

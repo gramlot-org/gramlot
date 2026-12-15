@@ -11,3 +11,6 @@ __all__ += ["file_system_tree", "IdePage"]
 
 from .tree_store import tree_store
 __all__ += ['tree_store']
+
+from .databases import UnsupportedDb, UnsupportedStorage, db_capabilities, storage_capabilities
+__all__ += ["UnsupportedDb", "UnsupportedStorage", "db_capabilities", "storage_capabilities"]

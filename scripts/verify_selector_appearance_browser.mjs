@@ -31,7 +31,7 @@ const script = await build({
             if (kind === 'select') {
                 const field = panel.select(at);
                 for (const label of ['Alpha','Beta','Gamma']) field.option(label, {value:label});
-            } else if (kind === 'dbSelect') panel.dbSelect({...at, dbtable:'people', searchDelay:0});
+            } else if (kind === 'dbSelect') panel.dbSelect({...at, table:'people', searchDelay:0});
             else panel[kind]({...at, values:'a:Alpha,b:Beta,c:Gamma', ...(kind === 'checkBoxText' ? {popup:true} : {})});
         }
         panel.input({id:'plain-text',type:'text'});

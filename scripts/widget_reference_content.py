@@ -31,10 +31,10 @@ COLLECTION_GUIDES = {
         'tracks the error and blocks saving. See '
         '[form editing state](340-components-and-collections-guide.md#gc-340-110) and '
         '[field behavior](105-components.md#gc-105-040).\n\n'
-        '`dbSelect` and `dbComboBox` describe remote choices, not a built-in database. '
-        'The generic `method` contract uses an application endpoint; Asqueel query capabilities '
-        'require its server integration. A file-only export cannot execute Python endpoints '
-        'or provide a database integration; a JavaScript Worker endpoint may supply its own values.'),
+        '`dbSelect` and `dbComboBox` use `table` on a `DbPage`. The host supplies the database. '
+        'Set `select_method` to name an application endpoint. Searches send `select_qs` and '
+        'identity lookups send `select_id`. A Worker can supply its own values through a '
+        'custom JavaScript endpoint.'),
     'buttons': (
         'Menus and buttons',
         'One command hierarchy can appear as a popup or a toolbar. A toolbar is '

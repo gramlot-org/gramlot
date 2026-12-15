@@ -1,3 +1,4 @@
+import type {PageApplication, PageDb, PageStorage} from './page.js';
 import type {Bag} from '@genrojs/bag';
 import type {GramlotBuilder} from '../builder/gramlot-builder.js';
 
@@ -8,7 +9,12 @@ export class PageStore {
     /** Trusted host identity of the WebSocket that serves this store, or null. */
     readonly requestIdentity: unknown;
     /** The application that serves the page, as `Page.application`, or null. */
-    readonly application: {storage: unknown} | null;
+    readonly application: PageApplication | null;
+    readonly storage: PageStorage;
+    readonly db: PageDb;
+    readonly asyncDb: PageDb;
+    getDb(name: string): PageDb;
+    getAsyncDb(name: string): PageDb;
     main(root: GramlotBuilder['root']): void;
     start(): void;
     close(): void;

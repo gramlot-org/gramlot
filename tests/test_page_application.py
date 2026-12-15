@@ -72,7 +72,7 @@ class PageApplicationTests(unittest.IsolatedAsyncioTestCase):
         opened = await server.open_page("/")
         response = await call(server, opened.page_id, "read", path="lessons:a.txt")
         self.assertEqual(response["error"]["name"], "RuntimeError")
-        self.assertEqual(response["error"]["message"], "This page host does not provide an application")
+        self.assertEqual(response["error"]["message"], "Storage unsupported by this host")
 
     def test_a_page_outside_a_server_has_no_application(self):
         self.assertIsNone(StoragePage().application)

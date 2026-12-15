@@ -1,11 +1,10 @@
-> Current local gallery work: see §170; earlier dated sections retain their stated scope.
+> Historical record. Amendment 11.157 supersedes the selector provider and widget API. See [GC-105](../public/105-components.md) for the current core contract.
 
 # 315 · Database selectors: legacy audit
 
 Document ID: **GC-315**.
 [Expanded counterpart](../../docs/future/315-database-selectors.md).
 
-> Current status: the bounded SQLAlchemy/SQLite implementation is approved in [§050](#gc-315-050). Earlier audit sections are historical evidence, not the current implementation boundary.
 
 <a id="gc-315-005"></a>
 ## 005 · Scope and evidence

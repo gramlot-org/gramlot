@@ -141,7 +141,7 @@ test('form records are not stored on Logic and pending validation survives DOM r
 test('selected identity resolution and hard-condition errors block a form',async t => {
     const f=fixture(t,(form,app) => {
         app.data.setItem('record.customer',1);app.data.setItem('state','NSW');
-        form.dbSelect({id:'customer',value:'^.customer',dbtable:'customer',condition:'$state = :state',condition_state:'^state'});
+        form.dbSelect({id:'customer',value:'^.customer',table:'customer',condition:'$state = :state',condition_state:'^state'});
         app.rpc.call=async (_kind,_method,params) => ({rows:[{id:1,name:'Mario'}],identifier:'id',caption:'name',
             ...(params.state==='VIC' ? {errors:'Customer belongs to another state.'} : {})});
     });await tick();await tick();
@@ -164,13 +164,13 @@ test('required dbSelect candidate lookup gates acceptance until the unique candi
     let answer;
     const f=fixture(t,(form,app) => {
         app.data.setItem('record.customer',1);app.data.setItem('state','NSW');
-        form.dbSelect({id:'customer',value:'^.customer',dbtable:'customer',validate_notnull:true,
+        form.dbSelect({id:'customer',value:'^.customer',table:'customer',validate_notnull:true,
             condition:'$state = :state',condition_state:'^state'});
         app.rpc.call=async (_kind,_method,params) => {
-            if (params.state === 'VIC' && Object.hasOwn(params,'_querystring')) {
+            if (params.state === 'VIC' && Object.hasOwn(params,'select_qs')) {
                 return new Promise(resolve => {answer=resolve;});
             }
-            return {rows:[{id:params._id ?? 1,name:'Customer'}],identifier:'id',caption:'name'};
+            return {rows:[{id:params.select_id ?? 1,name:'Customer'}],identifier:'id',caption:'name'};
         };
     });await tick();await tick();
     f.app.data.setItem('state','VIC');assert.equal(f.state.accept(),false);

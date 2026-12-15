@@ -513,14 +513,14 @@ are written to `_dv_displayedValue` on the bound value node (not an attribute bi
 An attribute whose name starts with `_dv_` is a derived value: writing it never makes
 a form modified.
 
-For database options use `dbtable` with the configured DatabaseSelectors service,
-or `method` for an application endpoint. The method receives `_querystring=""`,
-`limit=None` and the declared `dbtable`, `caption_field`, `order_by`, `condition`
+For database options use `table` with a `DbPage`,
+or `select_method` for an application endpoint. The method receives `select_qs=""`,
+`limit=None` and the declared `table`, `caption_field`, `order_by`, `condition`
 and resolved `condition_*` parameters. It returns `{rows, identifier, caption}`.
 A null limit requests the **complete** eligible list, not remote search or paging.
 Database integer identities become decimal text codes in the multi-value string.
-Condition SQL is an Asqueel capability; other providers keep their registered
-filter/endpoint contract. Providers retain table and column authorization.
+The base endpoint accepts bound equality filters such as `condition="$state=:state"`
+and `condition_state="^.state"`. The host controls access to model tables and columns.
 `values` and remote options are mutually exclusive. Stale requests are aborted
 and ignored; errors are visible without overwriting the stored selection.
 
@@ -551,7 +551,7 @@ ambiguous text stays on Source and blocks form acceptance without changing Data.
 Escape restores the current selection. Use checkboxes for duplicate captions or
 captions containing commas. Explicit external Data changes supersede a draft.
 
-Load remote hierarchy into a Bag with `dataRemote`; `dbtable`/`method` supply flat
+Load remote hierarchy into a Bag with `dataRemote`; `table`/`select_method` supply flat
 choices and cannot be combined with `hierarchical`. Typing searches descriptions of loaded options; it does not fetch unloaded branches.
 
 <a id="gc-105-070"></a>
@@ -2183,17 +2183,30 @@ and WebKit HTTP use the shared uploader without an alternate transport.
 ### Choosing a database selector's caption
 
 ```python
-pane.dbSelect(value='^.state', dbtable='states', caption_field='code')
+pane.dbSelect(value='^.state', table='invc.state', caption_field='code')
 ```
 
 `caption_field` chooses the record field used as its displayed text. It also
 accepts a Data binding, for example `caption_field='^.state_caption'`. The selected
 identifier stays in `value`; `selectedCaption` receives the resulting text.
-Omit the parameter to use the server default. The Asqueel provider accepts fields
-already exposed by the selection registration, including registered formula
-fields. Its default search/order use that caption; explicitly configured search
-and ordering remain independent. Custom method endpoints own the same request
-parameter's implementation. This is not a composite legacy rowcaption expression.
+Omitting the parameter uses `db.caption_field(table)`. The default endpoint
+searches the caption by prefix, then by containment if necessary. A custom
+`select_method` receives the same `caption_field` parameter.
+
+For a filtered list use `condition="$state=:state", condition_state="^.state"`.
+The default endpoint accepts equality tests joined by `AND`. It binds values
+separately. Set `weakCondition=True` to repeat an empty search without this filter.
+For ordering use comma-separated field names and prefix descending fields with
+`-`. Filtering choices does not restrict access to records. The application must
+authorize the requested table and fields.
+
+The widget sends `select_qs` for text or `select_id` for a stored key. A custom
+endpoint returns `rows` (records), `identifier` (key field name) and `caption`
+(display field name). For `auxColumns`, include `columns` and `headers` in display
+order, even for empty results. Use the actual result keys in `columns` and in
+each record. With Asqueel, `auxColumns='@state.name'` displays `_state_name`.
+Use `selected__state_name='.state_name'` to copy its value to Data. A null
+value keeps its key. Hidden fields alone do not add display columns.
 
 <a id="gc-105-selectable-labels"></a>
 ## Selectable labels

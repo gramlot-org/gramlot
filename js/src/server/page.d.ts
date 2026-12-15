@@ -57,9 +57,13 @@ export class Page extends Exposed {
     /** Trusted host identity of the current invocation, or null. */
     readonly requestIdentity: unknown;
     /** The application that serves the page, or null. The server sets it before it calls a method of the page. */
-    application: {storage: unknown} | null;
-    /** The storage of the application that serves the page; an error on a host without an application. */
-    readonly storage: unknown;
+    application: PageApplication | null;
+    static requires: {db?: string[]; storage?: string[]; server?: string[]};
+    readonly storage: PageStorage;
+    readonly db: PageDb;
+    readonly asyncDb: PageDb;
+    getDb(name: string): PageDb;
+    getAsyncDb(name: string): PageDb;
     /** Default server rule for main and Source/endpoint methods without an explicit rule. */
     pageAuthTags(): string | null;
     /** The title of the page document. */
@@ -120,3 +124,36 @@ export {SourceImport} from './source-import.js';
 export {PageStore} from './page-store.js';
 
 export {ChatPane, ChatPageStore} from './chat.js';
+
+export type ServiceCapabilities = {base: Record<string,boolean>; extended: Record<string,boolean>};
+type CapabilityOptions = {base?: string[] | true; extended?: string[] | true};
+export function dbCapabilities(options?: CapabilityOptions): ServiceCapabilities;
+export function storageCapabilities(options?: CapabilityOptions): ServiceCapabilities;
+export interface PageDb {
+    capabilities: ServiceCapabilities;
+    pkey(table: string): string | Promise<string>;
+    captionField(table: string): string | Promise<string>;
+    query(table: string, columns: string[], where: [string,string,unknown][], orderBy: string[],
+          limit: number | null): Record<string,unknown>[] | Promise<Record<string,unknown>[]>;
+    table(name: string): unknown;
+    migrationPlan(...args: unknown[]): unknown;
+    migrate(...args: unknown[]): unknown;
+}
+export interface PageStorage {
+    capabilities: ServiceCapabilities;
+    addMount(options: object): unknown;
+    hasMount(name: string): boolean;
+    node(path: string): unknown;
+}
+export interface PageApplication {
+    dbCapabilities: ServiceCapabilities;
+    db: PageDb;
+    asyncDb: PageDb;
+    storage: PageStorage;
+    getDb(name: string): PageDb;
+    getAsyncDb(name: string): PageDb;
+}
+export interface UnsupportedDb extends PageDb {}
+export class UnsupportedDb {}
+export interface UnsupportedStorage extends PageStorage {}
+export class UnsupportedStorage {}

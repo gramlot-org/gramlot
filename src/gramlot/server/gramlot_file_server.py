@@ -9,6 +9,7 @@ import hashlib
 import importlib.util
 import sys
 from pathlib import Path
+from threading import RLock
 from urllib.parse import quote
 
 
@@ -72,6 +73,7 @@ class GramlotFileServer(GramlotServer):
         self._pages_dir = Path(pages_dir)
         self.reload = gramlot_dev() is not None if reload is None else reload
         self._modules = {}
+        self._module_lock = RLock()
 
     @property
     def pages_dir(self):
@@ -93,29 +95,36 @@ class GramlotFileServer(GramlotServer):
     def resolve_page(self, path):
         filename = self.locate_page(path)
         real = filename.resolve()
-        previous = self._modules.get(real)
-        module = previous
-        if self.reload or module is None:
-            name = previous.__name__ if previous is not None else page_module_name(real)
-            spec = importlib.util.spec_from_file_location(name, filename)
-            module = importlib.util.module_from_spec(spec)
-            # Compiled from the source, never from __pycache__: a .pyc is trusted on the source's size and
-            # whole-second mtime, so an edit of the same size within one second would run the old code.
-            registered = sys.modules.get(name)
-            sys.modules[name] = module
-            try:
-                exec(compile(spec.loader.get_source(spec.name), str(filename), "exec"), module.__dict__)
-            except BaseException:
-                if registered is None:
-                    del sys.modules[name]
-                else:
-                    sys.modules[name] = registered
-                raise
-            active = _page_modules.setdefault(name, [])
-            if previous is not None:
-                active.remove(previous)
-            active.append(module)
-            self._modules[real] = module
+        if not self.reload:
+            cached = self._modules.get(real)
+            if cached is not None:
+                return getattr(cached, "Page", None)
+        # Recheck under the instance lock so concurrent first opens publish
+        # one module and keep the same Page and PageStore classes.
+        with self._module_lock:
+            previous = self._modules.get(real)
+            module = previous
+            if self.reload or module is None:
+                name = previous.__name__ if previous is not None else page_module_name(real)
+                spec = importlib.util.spec_from_file_location(name, filename)
+                module = importlib.util.module_from_spec(spec)
+                # Compiled from the source, never from __pycache__: a .pyc is trusted on the source's size and
+                # whole-second mtime, so an edit of the same size within one second would run the old code.
+                registered = sys.modules.get(name)
+                sys.modules[name] = module
+                try:
+                    exec(compile(spec.loader.get_source(spec.name), str(filename), "exec"), module.__dict__)
+                except BaseException:
+                    if registered is None:
+                        del sys.modules[name]
+                    else:
+                        sys.modules[name] = registered
+                    raise
+                active = _page_modules.setdefault(name, [])
+                if previous is not None:
+                    active.remove(previous)
+                active.append(module)
+                self._modules[real] = module
         return getattr(module, "Page", None)
 
     def iter_page_classes(self):

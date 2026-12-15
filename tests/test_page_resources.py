@@ -168,6 +168,48 @@ class FileHostPageTests(unittest.IsolatedAsyncioTestCase):
 
 
 class FileHostReloadTests(unittest.TestCase):
+    def test_concurrent_first_open_shares_one_page_and_store(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier, Event
+
+        start = Barrier(2, timeout=5)
+        executing = Event()
+        duplicate = Event()
+
+        def during_import():
+            if executing.is_set():
+                duplicate.set()
+            else:
+                executing.set()
+                # Give the second thread a chance to enter the same import.
+                duplicate.wait(timeout=0.25)
+
+        with tempfile.TemporaryDirectory() as root:
+            write(root, 'index.py', """from gramlot import Page as BasePage
+from gramlot.page.page_store import PageStore as BaseStore
+from concurrent_page_probe import during_import
+during_import()
+class Page(BasePage): pass
+class PageStore(BaseStore): pass
+""")
+            server = GramlotFileServer(root, reload=False)
+
+            def resolve():
+                start.wait()
+                return server.resolve_page('/')
+
+            try:
+                probe = mock.Mock(during_import=during_import)
+                with mock.patch.dict(sys.modules, concurrent_page_probe=probe):
+                    with ThreadPoolExecutor(max_workers=2) as pool:
+                        futures = [pool.submit(resolve) for _ in range(2)]
+                        first, second = [future.result(timeout=5) for future in futures]
+                    self.assertFalse(duplicate.is_set())
+                    self.assertIs(first, second)
+                    self.assertIs(server.resolve_page_store(first), sys.modules[first.__module__].PageStore)
+            finally:
+                server.close_all()
+
     def test_page_modules_support_dataclasses_type_hints_and_pickle_and_shutdown_cleanup(self):
         with tempfile.TemporaryDirectory() as root:
             write(root, 'index.py', '''from __future__ import annotations
