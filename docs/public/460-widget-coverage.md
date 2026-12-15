@@ -5,7 +5,7 @@ Document ID: **GC-460**.
 <a id="gc-460-005"></a>
 ## Scope and evidence
 
-This audit covers all **99 component declarations in 16 packaged collections**. The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob, star rating, multiValueEditor, QR and linear barcode entries document the local development preview. The inventory comes from packaged grammars; the behavior paragraphs were reviewed against implementation and test assertions on 2026-11-04. The reference documents purpose, parameters/defaults, Data, interaction/events, composition and limits for each declaration. An explicitly absent callback or unsupported behavior is part of the contract, not a missing implementation to invent.
+This audit covers all **100 component declarations in 16 packaged collections**. The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob, star rating, multiValueEditor, QR and linear barcode entries document the local development preview. The inventory comes from packaged grammars; the behavior paragraphs were reviewed against implementation and test assertions on 2026-11-04. The reference documents purpose, parameters/defaults, Data, interaction/events, composition and limits for each declaration. An explicitly absent callback or unsupported behavior is part of the contract, not a missing implementation to invent.
 
 Parameter coverage is checked mechanically against metadata. Behavioral coverage is a source review, not proof that every possible interaction, failure, accessibility requirement or host/browser combination has been tested. Test files below are inspected evidence: their presence is not a new test-run result or a maturity rating. A statement that no callback is declared concerns component-specific callback parameters; ordinary Source event handling remains available. Example links are confined to the appendix and are teaching evidence, not a substitute for behavioral qualification.
 
@@ -30,6 +30,7 @@ Dedicated catalogue lessons now cover `transformPane` and `rowActions`; their ex
 | `colorpicker` | [Reference](410-inputs.md#gc-410-colorpicker) | [Reviewed](410-inputs.md#gc-410-colorpicker) | [Reviewed](410-inputs.md#gc-410-colorpicker) |
 | `horizontalSlider` | [Reference](410-inputs.md#gc-410-horizontalslider) | [Reviewed](410-inputs.md#gc-410-horizontalslider) | [Reviewed](410-inputs.md#gc-410-horizontalslider) |
 | `verticalSlider` | [Reference](410-inputs.md#gc-410-verticalslider) | [Reviewed](410-inputs.md#gc-410-verticalslider) | [Reviewed](410-inputs.md#gc-410-verticalslider) |
+| `slider2d` | [Reference](410-inputs.md#gc-410-slider2d) | [Reviewed](410-inputs.md#gc-410-slider2d) | [Reviewed](410-inputs.md#gc-410-slider2d) |
 | `knob` | [Reference](410-inputs.md#gc-410-knob) | [Reviewed](410-inputs.md#gc-410-knob) | [Reviewed](410-inputs.md#gc-410-knob) |
 | `starRating` | [Reference](410-inputs.md#gc-410-starrating) | [Reviewed](410-inputs.md#gc-410-starrating) | [Reviewed](410-inputs.md#gc-410-starrating) |
 | `numberTextBox` | [Reference](410-inputs.md#gc-410-numbertextbox) | [Reviewed](410-inputs.md#gc-410-numbertextbox) | [Reviewed](410-inputs.md#gc-410-numbertextbox) |
@@ -224,6 +225,16 @@ These links identify the owning code and test suites examined. Shared suites can
 **Tests inspected:** [components.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/components.test.js).
 
 [Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-verticalslider).
+
+
+<a id="gc-460-slider2d"></a>
+### `slider2d`
+
+**Implementation:** `js/src/components/inputs.js`, `js/src/components/slider2d.js`.
+
+**Tests inspected:** `js/tests/components.test.js`.
+
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-slider2d).
 
 
 <a id="gc-460-knob"></a>

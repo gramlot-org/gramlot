@@ -6914,3 +6914,14 @@ value is null. The selector's existing display list refers to those result
 names (§§11.103–11.104 and GC-225). The compiler owns alias resolution.
 This decision leaves the `auxColumns` syntax unchanged. Localization and
 additional standard attributes remain open.
+
+### Amendment 11.166 — Standard two-axis input — 2026-12-14
+
+Owner, 2026-12-14: “aggiungilo agli slider e prevedi anche la variante joystick
+che al rilascio ritorna al centro cion una velocita parametrizzabile” and
+“si ma anche una 'curva' credo che nelle animazion ci sia”. Promote Studio's
+slider2d interaction to the standard inputs. The ordinary slider holds its
+position. The joystick returns on release with speed in units per second
+and a configurable easing curve.
+
+The owner also confirmed “deve essere un parametro dello slider 2 d e per ora mettiamo 30 quad”. The position curve is independent of return easing. This extends the inputs collection and supersedes no existing input.

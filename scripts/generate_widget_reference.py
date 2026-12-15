@@ -46,6 +46,7 @@ DESCRIPTIONS = {
  'bagEditor': 'Browse a Data Bag and edit its selected node below the Tree.',
  'multiValueEditor': 'Edit the attributes of a Data node or the scalar entries of a flat Bag.',
  'colorpicker': 'Browser color input, with a bound color value.',
+ 'slider2d': 'Adjust a pair of numbers on a plane or play a spring-return joystick.',
  'horizontalSlider': 'A bounded numeric range displayed horizontally.',
  'knob': 'Edit a bounded number by rotating a dial through a 270-degree arc.',
  'starRating': 'Choose a whole-number rating by clicking or dragging across a configurable row of stars.',
@@ -142,7 +143,7 @@ FAMILIES = {
     'Text fields': ('textbox', 'passwordbox', 'textBoxArea'),
     'Choices and selectors': ('checkbox', 'radioButton', 'radioButtonText', 'checkBoxText',
                               'colorpicker', 'filteringSelect', 'callbackSelect', 'comboBox', 'dbSelect', 'dbComboBox'),
-    'Numbers, dates and time': ('numberTextBox', 'horizontalSlider', 'verticalSlider', 'knob', 'starRating',
+    'Numbers, dates and time': ('numberTextBox', 'horizontalSlider', 'verticalSlider', 'slider2d', 'knob', 'starRating',
                               'dateTextBox', 'dateCalendar', 'timeTextBox'),
     'Buttons, menus and toolbars': ('button', 'toggleButton', 'dropDownButton', 'menu', 'menuline', 'spacer'),
     'Forms and containers': ('editingStatus', 'formlet', 'groupBox', 'contentPane', 'borderContainer', 'framePane', 'stackContainer', 'tabContainer', 'trayPane', 'formTrayPane', 'transformPane'),
@@ -292,6 +293,7 @@ connects these controls to runnable lessons and screenshots.
     stable.update(grid='gc-345-365', searchBox='gc-345-370', chatMessages='gc-345-375',
                   grouplet='gc-345-380', groupletCard='gc-345-385')
     stable.update(qrCode='gc-345-685', barCode='gc-345-690')
+    stable.update(slider2d='gc-345-700')
     stable.update(knob='gc-345-645', starRating='gc-345-650')
     stable['multiValueEditor'] = 'gc-345-660'
     stable.update(bagNodeEditor='gc-345-665', bagEditor='gc-345-670')
@@ -376,6 +378,24 @@ connects these controls to runnable lessons and screenshots.
                     f'\nCollection: **{name}**. Browser element: `{element["_meta"]["render_tag"]}`.\n',
                     f'[{caption}]({guide}).\n']
             brief += [heading, f'Collection: {name}. {descriptions[key]}\n']
+            if len(collections) == 1 and key == 'slider2d':
+                hint = """
+Bind `point` to a Bag with numeric `x` and `y`. Right and up are positive.
+Drag to change both values together. Arrow keys move by one step. Home,
+a double click or a double tap centers the point. Both axes share the range.
+
+Set `min=-30`, `max=30`, `step=0.1` and `curve="quadratic"` for a position.
+Use `variant="joystick"`, `returnSpeed=8` and `returnEasing="ease-out"` for a joystick.
+
+The default response is linear. With a quadratic response, moving halfway
+from zero to the right edge gives 7.5 in the position range. The point stays
+where you release it. In joystick mode, release starts a return to zero.
+Distance divided by `returnSpeed` (units per second) sets the duration.
+`returnEasing` is a CSS easing function. The bound point updates throughout
+the return, which a new gesture can interrupt.
+"""
+                out.append(hint)
+                brief.append(hint)
             if len(collections) == 1 and key in ('horizontalSlider', 'verticalSlider'):
                 hint = 'Use `thin=True` for a two-pixel track and `showValue=True` to display the current number at the thumb during dragging or keyboard adjustments. Both options accept read bindings and default to false. The label follows the native input value even when `live=False` commits Data on release. A horizontal slider places it above the thumb and a vertical slider beside it. Choose a step such as 0.25 when the user needs to stop at 3.75.'
                 out.append('\n' + hint + '\n')

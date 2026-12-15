@@ -1,3 +1,31 @@
+# What's new in Gramlot 0.6.2
+
+In **Base → Sliders**, drag the point to change two values together.
+The `slider2d` input binds both coordinates to one point. In joystick mode
+the point returns to the centre on release. Try **Synthesizer** to hear
+how the two axes control tremolo and vibrato.
+
+In **Base → Hierarchical choices**, check Documents with the branch
+closed. With `eagerCheck` enabled, the tree waits for the remote children
+and reports the selected leaves together.
+
+## Six gallery lessons
+
+- **Chart → Comparing series** shows synchronized cursors, confidence
+  bands, independently sampled series and missing readings.
+- **Advanced → Real-time** lets you mix up to four signals, save an
+  experiment and control the instrument from a second page. The console
+  reads the peak back from the laboratory.
+
+These lessons include Python and JavaScript sources. Use Gramlot and
+Gramlot Examples 0.6.2 with the 0.6.1 Python or JavaScript server.
+
+## Gramlot 0.6.1
+
+Choose a CodeMirror theme in the toolbar, switch between chat and history
+without losing a draft, and share barcode formats across selectors and
+menus. See the [0.6.1 release notes](https://github.com/gramlot-org/gramlot/releases/tag/v0.6.1).
+
 # What's new in Gramlot 0.6.0
 
 Before you upgrade an application, read [Upgrade from 0.5.x to 0.6.0](MIGRATION-0.6.md).

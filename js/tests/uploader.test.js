@@ -198,7 +198,13 @@ test('per-file metadata is snapshotted independently at preparation', async t =>
 
 
 test('shared uploader sends files through the Worker transport', async t => {
-    const f = setup(t, false);
+    let finish;
+    const completed = new Promise((resolve, reject) => {
+        finish = resolve;
+        const timer = setTimeout(() => reject(new Error('Worker upload did not complete within 5 seconds')), 5000);
+        t.after(() => clearTimeout(timer));
+    });
+    const f = setup(t, false, {onComplete:'done', logic:class { done() { finish(); } }});
     f.app.uploadUrl = null;
     let received;
     f.app.rpc.transport = {close() {}, dispose() {}, upload:async (request, progress) => {
@@ -210,7 +216,7 @@ test('shared uploader sends files through the Worker transport', async t => {
     const row = f.store.getNodes()[0].value;
     row.getItem('metadata').setItem('title', 'Worker example');
     f.host.startButton.click();
-    await tick(); await tick();
+    await completed;
     assert.equal(received.block.byteLength, 5);
     assert.equal(received.offset, 0);
     assert.equal(received.authorization, 'secret');
