@@ -1,5 +1,14 @@
 # 070 · Release and current development status
 
+<a id="gc-070-kajenn-spa-packages"></a>
+### Kajenn SPA package design · 2026-12-15
+
+[GC-515](../future/515-kajenn-spa-packages.md) records the owner's design for
+one file server per Gramlot application and explicitly declared packages.
+Current galleries still use separate applications. Schema templates and
+release timing remain open. No migration or registry change is approved
+by this record.
+
 ### ChatPane history · #327 · 2026-12-15
 
 The owner confirmed the Python and JavaScript contract with “ok” in thread
