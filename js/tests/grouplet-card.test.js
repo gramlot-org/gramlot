@@ -19,8 +19,8 @@ async function settle() {
 async function fixture(t, author, source) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
     layoutWindow(window);
-    window.HTMLElement.prototype.showPopover = function () { this.setAttribute('data-test-open', ''); };
-    window.HTMLElement.prototype.hidePopover = function () { this.removeAttribute('data-test-open'); };
+    window.HTMLElement.prototype.showPopover = function () {this.style.display='block'; this.setAttribute('data-test-open', ''); };
+    window.HTMLElement.prototype.hidePopover = function () {this.style.display=''; this.removeAttribute('data-test-open'); };
     window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     const calls = [];
     const app = new Gramlot({document: window.document, pageId: 'cards', collections: [grouplets, inputs],

@@ -9,6 +9,7 @@ export class IndexPage extends FramePage {
     static shellId = 'index';
     static datapath = 'index';
     static navigation = null;
+    get navigation() { return this.constructor.navigation; }
     static navigationSelection = null;
     // The URL of the page that fills the center while no page is open, as `index_url` of GenroPy legacy.
     static indexUrl = null;
@@ -20,7 +21,8 @@ export class IndexPage extends FramePage {
     static css = ['/themes/gramlot-index/theme.css'];
 
     main(root) {
-        const {navigation, datapath, shellId, navigationSelection, themeGroup, navigationDrawer, sidebarTools} = this.constructor;
+        const {navigation} = this;
+        const {datapath, shellId, navigationSelection, themeGroup, navigationDrawer, sidebarTools} = this.constructor;
         if (!(navigation instanceof Bag)) throw new TypeError('IndexPage.navigation must be a Bag');
         if (themeGroup !== null && (typeof themeGroup !== 'string' || !themeGroup.trim())) {
             throw new TypeError('IndexPage.themeGroup must be nonempty text');

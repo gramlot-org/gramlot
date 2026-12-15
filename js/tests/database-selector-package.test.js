@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {DbPage} from '@gramlot/gramlot/db';
 import {JSDOM} from 'jsdom';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
 import inputs from '../src/components/inputs.js';
@@ -26,7 +27,7 @@ function fixture(t, author, remote, Logic = class {}) {
 
 const rows=[{id:0,name:'Zero',email:'zero@test'},{id:2,name:'Ada',email:'ada@test'}];
 const reply=rows=>({rows,identifier:'id',caption:'name'});
-const lookup=(method,kw)=>reply(rows.filter(r=>'_id' in kw?r.id===kw._id:r.name.includes(kw._querystring)));
+const lookup=(method,kw)=>reply(rows.filter(r=>'select_id' in kw?r.id===kw.select_id:r.name.includes(kw.select_qs)));
 
 test('reopening highlights the current identity while a fresh query highlights its first candidate', async t => {
     const f=fixture(t,(r,a)=>{a.data.setItem('choice',2);r.dbSelect({id:'choice',value:'^choice',searchDelay:0});},lookup);
@@ -45,7 +46,7 @@ test('reopening highlights the current identity while a fresh query highlights i
 
 test('reopening never highlights an unrelated candidate when the current key is absent from the result window', async t => {
     const f=fixture(t,(r,a)=>{a.data.setItem('choice',2);r.dbSelect({id:'choice',value:'^choice',searchDelay:0});},
-        (method,kw)=>reply('_id' in kw?[rows[1]]:[rows[0]]));
+        (method,kw)=>reply('select_id' in kw?[rows[1]]:[rows[0]]));
     await settle();f.host('choice').toggle.click();await settle();
     assert.equal(f.host('choice').choices.querySelector('[aria-selected=true]'),null);
     f.key('choice','Enter');assert.equal(f.app.data.getItem('choice'),2);
@@ -89,7 +90,7 @@ test('projection includes output and template fields on search and lookup withou
     });
     await settle(); assert.equal(f.app.data.getItem('email'),'zero@test');
     f.type('choice','Ze');await settle();
-    assert.equal(calls.length,2);assert.equal(calls[0]._id,0);assert.equal(calls[1]._querystring,'Ze');
+    assert.equal(calls.length,2);assert.equal(calls[0].select_id,0);assert.equal(calls[1].select_qs,'Ze');
     assert.equal(f.host('choice').choices.lastElementChild.textContent,'Zero Torino');
 });
 
@@ -147,7 +148,7 @@ test('dbSelect refuses ambiguous exact captions on blur but commits an explicitl
 
 for (const widget of ['dbSelect', 'dbComboBox']) test(`${widget} renders record HTML templates and keeps the original selection contract`, async t => {
     const calls = [];
-    const f = fixture(t, r => r[widget]({id:'choice', value:'^choice', method:'customers', searchDelay:0,
+    const f = fixture(t, r => r[widget]({id:'choice', value:'^choice', select_method:'customers', searchDelay:0,
         template:'<b>{name}</b><br><span>{city}</span>', hiddenColumns:'city', selected_city:'city', selectedCaption:'caption'}),
     (method, kw) => { calls.push(kw); return reply([{id:0, name:'Ada', city:'Torino'}]); });
     f.type('choice', 'Ad'); await settle();
@@ -222,7 +223,7 @@ test('template placeholders cannot populate HTML attributes', async t => {
 test('typed zero, lookup, projected outputs, callback and rejected draft',async t=>{
     let observed;
     class Logic {picked(node,kw){observed={kw,email:node.getRelativeData('email')};}}
-    const f=fixture(t,(r,a)=>{a.data.setItem('choice',0);r.dbSelect({id:'choice',value:'^choice',dbtable:'customers',searchDelay:0,
+    const f=fixture(t,(r,a)=>{a.data.setItem('choice',0);r.dbSelect({id:'choice',value:'^choice',table:'customers',searchDelay:0,
         selectedCaption:'caption',selectedRecord:'record',selected_email:'email',selectedCb:'picked',hiddenColumns:'email'});},lookup,Logic);
     await settle();assert.equal(f.host('choice').control.value,'Zero');assert.equal(f.app.data.getItem('record.id'),0);
     f.type('choice','Ad');await settle();f.key('choice','Enter');assert.equal(f.app.data.getItem('choice'),2);
@@ -233,7 +234,7 @@ test('typed zero, lookup, projected outputs, callback and rejected draft',async 
     assert.equal(f.app.data.getItem('record'),null);assert.equal(f.app.data.getItem('email'),null);
 });
 test('free text and clearing remove old selected outputs',async t=>{
-    const f=fixture(t,r=>r.dbComboBox({id:'choice',value:'^choice',method:'dedicated',searchDelay:0,selected_email:'email'}),lookup);
+    const f=fixture(t,r=>r.dbComboBox({id:'choice',value:'^choice',select_method:'dedicated',searchDelay:0,selected_email:'email'}),lookup);
     f.type('choice','Ad');await settle();f.key('choice','ArrowDown');f.key('choice','Enter');assert.equal(f.app.data.getItem('choice'),'Ada');assert.equal(f.app.data.getItem('email'),'ada@test');
     f.type('choice','New customer');await settle();f.event(f.host('choice').control,'change');
     assert.equal(f.app.data.getItem('choice'),'New customer');assert.equal(f.app.data.getItem('email'),null);
@@ -241,54 +242,54 @@ test('free text and clearing remove old selected outputs',async t=>{
 });
 test('dedicated method, bound filters, cancellation, response races and removal',async t=>{
     const calls=[];
-    const f=fixture(t,(r,a)=>{a.data.setItem('country','IT');r.dbSelect({id:'choice',node_label:'choice',value:'^choice',method:'customers',condition_country:'^country',searchDelay:0});},
+    const f=fixture(t,(r,a)=>{a.data.setItem('country','IT');r.dbSelect({id:'choice',node_label:'choice',value:'^choice',select_method:'customers',condition_country:'^country',searchDelay:0});},
         (method,kw,signal)=>new Promise(resolve=>calls.push({method,kw,signal,resolve})));
     f.type('choice','old');f.type('choice','new');assert.equal(calls[0].signal.aborted,true);
-    assert.equal(calls[1].method,'customers');assert.equal(calls[1].kw.country,'IT');assert.equal('dbtable' in calls[1].kw,false);
+    assert.equal(calls[1].method,'customers');assert.equal(calls[1].kw.country,'IT');assert.equal('table' in calls[1].kw,false);
     calls[1].resolve(reply([rows[1]]));await settle();calls[0].resolve(reply([rows[0]]));await settle();assert.equal(f.host('choice').choices.lastElementChild.textContent,'Ada');
     f.type('choice','pending');f.app.data.setItem('country','GB');assert.equal(calls[2].signal.aborted,true);
     f.type('choice','remove');const host=f.host('choice');f.app.src.source.popNode('main.choice');assert.equal(calls[3].signal.aborted,true);
     calls[3].resolve(reply(rows));await settle();assert.equal(host.choices.hidden,true);
 });
 test('debounce, invalid response, external clear and sole candidate',async t=>{
-    const calls=[];const f=fixture(t,r=>r.dbSelect({id:'choice',value:'^choice',dbtable:'customers',searchDelay:20}),async(method,kw)=>{
-        calls.push(kw);return reply(kw._querystring==='duplicate'?[rows[0],rows[0]]:rows);});
+    const calls=[];const f=fixture(t,r=>r.dbSelect({id:'choice',value:'^choice',table:'customers',searchDelay:20}),async(method,kw)=>{
+        calls.push(kw);return reply(kw.select_qs==='duplicate'?[rows[0],rows[0]]:rows);});
     f.type('choice','a');f.type('choice','duplicate');assert.equal(calls.length,0);
     await new Promise(r=>setTimeout(r,40));assert.equal(calls.length,1);assert.match(f.host('choice').message.textContent,/duplicate/);
     f.type('choice','pending');f.app.data.setItem('choice',0);await settle();f.app.data.setItem('choice',null);
     await new Promise(r=>setTimeout(r,40));assert.equal(f.host('choice').control.value,'');
-    const auto=fixture(t,r=>r.dbSelect({id:'auto',value:'^choice',dbtable:'customers',autoSelect:true}),()=>reply([rows[0]]));
+    const auto=fixture(t,r=>r.dbSelect({id:'auto',value:'^choice',table:'customers',autoSelect:true}),()=>reply([rows[0]]));
     await settle();await settle();assert.equal(auto.app.data.getItem('choice'),0);
 });
 test('autoSelect reacts to Data but never mistakes a limited result for a sole candidate',async t=>{
-    const f=fixture(t,(r,a)=>{a.data.setItem('auto',false);r.dbSelect({id:'choice',value:'^choice',dbtable:'customers',autoSelect:'^auto',limit:1});},
+    const f=fixture(t,(r,a)=>{a.data.setItem('auto',false);r.dbSelect({id:'choice',value:'^choice',table:'customers',autoSelect:'^auto',limit:1});},
         (method,kw)=>reply(rows.slice(0,kw.limit)));
     f.app.data.setItem('auto',true);await settle();await settle();assert.equal(f.app.data.getItem('choice'),null);
-    const sole=fixture(t,(r,a)=>{a.data.setItem('auto',false);r.dbSelect({id:'choice',value:'^choice',dbtable:'customers',autoSelect:'^auto'});},()=>reply([rows[0]]));
+    const sole=fixture(t,(r,a)=>{a.data.setItem('auto',false);r.dbSelect({id:'choice',value:'^choice',table:'customers',autoSelect:'^auto'});},()=>reply([rows[0]]));
     sole.app.data.setItem('auto',true);await settle();await settle();assert.equal(sole.app.data.getItem('choice'),0);
 });
 test('a changed filter cancels an asynchronous validation before it can commit an ineligible row',async t=>{
     let finish;
     class Logic {check(){return new Promise(resolve=>{finish=resolve;});}}
-    const f=fixture(t,(r,a)=>{a.data.setItem('country','IT');r.dbSelect({id:'choice',value:'^choice',method:'eligible',
+    const f=fixture(t,(r,a)=>{a.data.setItem('country','IT');r.dbSelect({id:'choice',value:'^choice',select_method:'eligible',
         condition_country:'^country',searchDelay:0,validate_call:'check'});},lookup,Logic);
     f.type('choice','Ad');await settle();f.key('choice','Enter');
     f.app.data.setItem('country','GB');finish(true);await settle();assert.equal(f.app.data.getItem('choice'),null);
 });
 test('string keys, visible columns, hidden fields and disabled autoSelect',async t=>{
     let requests=0;
-    const f=fixture(t,r=>r.dbSelect({id:'choice',value:'^choice',method:'strings',searchDelay:0,columns:'name,country',hiddenColumns:'email'}),()=>{
+    const f=fixture(t,r=>r.dbSelect({id:'choice',value:'^choice',select_method:'strings',searchDelay:0,columns:'name,country',hiddenColumns:'email'}),()=>{
         requests++;return reply([{id:'a',name:'Ada',country:'GB',email:'private@test'}]);});
     f.type('choice','Ada');await settle();assert.equal(f.host('choice').choices.lastElementChild.textContent,'AdaGB');
     f.key('choice','Enter');assert.equal(f.app.data.getItem('choice'),'a');
-    const locked=fixture(t,r=>r.dbSelect({id:'choice',value:'^choice',dbtable:'customers',autoSelect:true,disabled:true,hasDownArrow:false}),()=>{throw Error('Disabled autoSelect requested data');});
+    const locked=fixture(t,r=>r.dbSelect({id:'choice',value:'^choice',table:'customers',autoSelect:true,disabled:true,hasDownArrow:false}),()=>{throw Error('Disabled autoSelect requested data');});
     await settle();assert.equal(locked.app.data.getItem('choice'),null);assert.equal(locked.host('choice').toggle.hidden,true);
 });
 
 test('Escape restores accepted combo text and preserves its selected projection', async t => {
     let notifications = 0;
     class Logic { picked() { notifications++; } }
-    const f = fixture(t, r => r.dbComboBox({id:'choice', value:'^choice', method:'dedicated', searchDelay:0,
+    const f = fixture(t, r => r.dbComboBox({id:'choice', value:'^choice', select_method:'dedicated', searchDelay:0,
         selected_email:'email', selectedCaption:'caption', selectedRecord:'record', selectedCb:'picked'}), lookup, Logic);
     f.type('choice', 'Ad'); await settle(); f.key('choice', 'ArrowDown'); f.key('choice', 'Enter');
     const record = f.app.data.getItem('record');
@@ -307,11 +308,11 @@ test('failed current lookup clears the previous projection but stale failure can
     let rejectOld;
     const f = fixture(t, (r, a) => {
         a.data.setItem('choice', 0);
-        r.dbSelect({id:'choice', value:'^choice', method:'dedicated',
+        r.dbSelect({id:'choice', value:'^choice', select_method:'dedicated',
             selected_email:'email', selectedCaption:'caption', selectedRecord:'record'});
     }, (method, parameters) => {
-        if (parameters._id === 99) throw new Error('Lookup unavailable');
-        if (parameters._id === 98) return new Promise((resolve, reject) => { rejectOld = reject; });
+        if (parameters.select_id === 99) throw new Error('Lookup unavailable');
+        if (parameters.select_id === 98) return new Promise((resolve, reject) => { rejectOld = reject; });
         return lookup(method, parameters);
     });
     await settle(); assert.equal(f.app.data.getItem('record.id'), 0);
@@ -331,7 +332,7 @@ test('cancelled identity lookup never restarts autoSelect over a subsequent draf
     const requests = [];
     const f = fixture(t, (r, a) => {
         a.data.setItem('choice', 0);
-        r.dbSelect({id:'choice', value:'^choice', method:'dedicated', autoSelect:true, searchDelay:0});
+        r.dbSelect({id:'choice', value:'^choice', select_method:'dedicated', autoSelect:true, searchDelay:0});
     }, (method, parameters, signal) => new Promise(resolve => requests.push({parameters, signal, resolve})));
     await settle();
     const oldLookups = requests.slice();
@@ -350,26 +351,44 @@ test('cancelled identity lookup never restarts autoSelect over a subsequent draf
 });
 
 
-test('auxColumns sends relation paths and renders native returned keys with metadata', async t => {
-    const calls=[];
-    const f=fixture(t,(r,a)=>r.dbSelect({id:'choice',value:'^choice',searchDelay:0,
+for (const widget of ['dbSelect','dbComboBox']) test(widget + ' consumes DbPage relation metadata and selected fields', async t => {
+    const calls = [], page = new DbPage();
+    page.application = {db:{
+        pkey:() => 'id',
+        captionField:() => 'name',
+        query(table, projection) {
+            assert.deepEqual(projection, ['id','name','@state.name','_state_name']);
+            return {
+                columns:[
+                    {name:'id',dtype:'I',source:'app.city.id',name_short:null,name_long:null},
+                    {name:'name',dtype:'T',source:'app.city.name',name_short:null,name_long:'Customer'},
+                    {name:'_state_name',dtype:'T',source:'app.state.name',name_short:'State',name_long:'State name'},
+                ],
+                async fetch() { return [{id:1,name:'Ada',_state_name:'<b>Tasmania</b>'}]; }
+            };
+        }
+    }};
+    const f=fixture(t,r=>r[widget]({id:'choice',table:'app.city',value:'^choice',searchDelay:0,
         auxColumns:'@state.name',selected__state_name:'stateName'}),(method,kw)=>{
         calls.push(kw);
+        assert.equal(method,'dbSelect');
         assert.equal(kw.auxColumns,'@state.name');
         assert.equal(kw.hiddenColumns,'_state_name');
-        return {rows:[{id:1,name:'Ada',_state_name:'<b>Tasmania</b>'}],identifier:'id',caption:'name',
-            columns:['name','_state_name'],headers:['Customer','State']};
+        return page.dbSelect(kw);
     });
     f.type('choice','Ad');await settle();
     assert.equal(f.host('choice').choices.lastElementChild.textContent,'CustomerAdaState<b>Tasmania</b>');
     assert.equal(f.host('choice').choices.querySelector('b'),null);
-    f.key('choice','Enter');assert.equal(f.app.data.getItem('choice'),1);
+    if (widget === 'dbComboBox') f.key('choice','ArrowDown');
+    f.key('choice','Enter');assert.equal(f.app.data.getItem('choice'),widget === 'dbSelect' ? 1 : 'Ada');
     assert.equal(f.app.data.getItem('stateName'),'<b>Tasmania</b>');
     f.app.data.setItem('choice',null);await settle();
     assert.equal(f.app.data.getItem('stateName'),null);
-    f.app.data.setItem('choice',1);await settle();
-    assert.equal(calls.at(-1)._id,1);
-    assert.equal(f.app.data.getItem('stateName'),'<b>Tasmania</b>');
+    if (widget === 'dbSelect') {
+        f.app.data.setItem('choice',1);await settle();
+        assert.equal(calls.at(-1).select_id,1);
+        assert.equal(f.app.data.getItem('stateName'),'<b>Tasmania</b>');
+    }
 });
 
 test('auxColumns refuses unsupported services, malformed metadata and missing values', async t => {
@@ -445,7 +464,7 @@ test('Escape followed by blur lets the selected-caption lookup finish', async t 
         a.data.setItem('choice', 2);
         r.dbSelect({id:'choice', value:'^choice', selected_email:'email', searchDelay:0});
     }, (method,kw,currentSignal) => {
-        if (deferred && '_id' in kw) {
+        if (deferred && 'select_id' in kw) {
             signal = currentSignal;
             return new Promise(resolve => {finish = resolve;});
         }
@@ -507,7 +526,7 @@ test('bound caption_field refreshes selected caption without replacing the widge
         root.dbSelect({id:'choice',value:'^choice',caption_field:'^captionField',selectedCaption:'caption',searchDelay:0});
     }, (method,kw)=>{
         calls.push(kw);
-        return {rows: rows.filter(r=>'_id' in kw ? r.id===kw._id : r[kw.caption_field].includes(kw._querystring)),identifier:'id',caption:kw.caption_field};
+        return {rows: rows.filter(r=>'select_id' in kw ? r.id===kw.select_id : r[kw.caption_field].includes(kw.select_qs)),identifier:'id',caption:kw.caption_field};
     });
     await settle();
     const widget=f.host('choice'), control=widget.control;
@@ -516,19 +535,19 @@ test('bound caption_field refreshes selected caption without replacing the widge
     assert.equal(f.host('choice'),widget); assert.equal(widget.control,control);
     assert.equal(control.value,'zero@test'); assert.equal(f.app.data.getItem('choice'),0);
     assert.equal(f.app.data.getItem('caption'),'zero@test');
-    assert.ok(calls.some(kw=>kw._id===0 && kw.caption_field==='email'));
+    assert.ok(calls.some(kw=>kw.select_id===0 && kw.caption_field==='email'));
     f.type('choice','ada@');await settle();
-    assert.ok(calls.some(kw=>kw._querystring==='ada@' && kw.caption_field==='email'));
+    assert.ok(calls.some(kw=>kw.select_qs==='ada@' && kw.caption_field==='email'));
     f.key('choice','Enter'); assert.equal(f.app.data.getItem('choice'),2);
 });
 
 test('dbComboBox forwards caption_field to a custom method and keeps free text', async t=>{
     const calls=[];
-    const f=fixture(t,root=>root.dbComboBox({id:'combo',value:'^value',method:'people',caption_field:'email',searchDelay:0}),
+    const f=fixture(t,root=>root.dbComboBox({id:'combo',value:'^value',select_method:'people',caption_field:'email',searchDelay:0}),
         (method,kw)=>{calls.push({method,...kw});return {rows:[rows[1]],identifier:'id',caption:'email'};});
     f.type('combo','custom');await settle(); f.key('combo','Enter');
     assert.equal(f.app.data.getItem('value'),'custom');
-    assert.ok(calls.some(kw=>kw.method==='people' && kw.caption_field==='email' && kw._querystring==='custom'));
+    assert.ok(calls.some(kw=>kw.method==='people' && kw.caption_field==='email' && kw.select_qs==='custom'));
 });
 
 test('a caption_field change rejects a late lookup from the previous caption', async t=>{

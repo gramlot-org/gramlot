@@ -1,5 +1,27 @@
 # 225 · Naming and proxy conventions
 
+<a id="gc-225-query-columns"></a>
+
+**Query result names, 2026-12-15 (#267).** GC-000 §11.165 reserves
+`query.columns` for ordered result descriptors and `query.fetch()` for rows.
+Use dictionary access such as `column['name']`. The flat keys `name`, `dtype`,
+`source`, `name_long` and `name_short` have identical spelling in Python and
+JavaScript. Presentation keys live directly on the descriptor. The selector
+response's `columns` remains an ordered list of visible result names.
+
+**Database pages, 2026-12-14 (#267).** GC-000 §11.157 names `DbPage` and
+the `dbSelect` endpoint. The service helpers follow §010, e.g.
+`db_capabilities` / `dbCapabilities` and `supports_page` / `supportsPage`.
+Capability paths and the request keys `table`, `select_method`, `select_qs`,
+`select_id` and `caption_field` are data and retain their spelling in both languages.
+
+**Widget choices, 2026-12-14 (#326).** Owner proposed
+`=_gramlot.widgets.enum?widget=barCode&property=format` and confirmed “ok procediamo”
+for `enum` only. This supersedes the issue's earlier `_widgets` proposal.
+The existing system root owns one read-only resolver. The query keys name
+the widget and property in the page grammar. Menu `value` and `values`
+follow the local choice editors. No `internal` resolver is part of this change.
+
 **Phosphor only — 2026-12-12, gramlot-org/gramlot#298.** Owner rule: icons are always and only Phosphor; Material icons are never added or downloaded. The build writes `index_icons.json` from the Phosphor drawings of the 125 base names and `js/src/phosphor-icon-weights.json` from their thin, light and bold drawings. `phosphor-icon-weights.json` replaces `material-icon-weights.json` and keeps its role. `assets/icons/` and `material-icon-asset.js` are removed. This supersedes `assets/icons/chart.svg` of the 2026-11-04 FrameGrid toolbar note: the base name `chart` replaces it.
 
 **Hosted icon assets — 2026-12-12.** The owner approved option A for the offline gallery (“si”): a core hook that maps a hosted icon name and its weight to an asset of the host, and an export that writes every icon. `setHostedIconAssets` takes `hosted` from the existing `hostedIcons` (the import of `gramlot-index/phosphor/names.json`) and the docs word “hosted pages”. The weight keys `regular`, `thin`, `light` and `bold` are the weight words of GC-096 and of the drawing files. `HOSTED_ICON_WEIGHTS` follows the upper-case constant convention. `hostedIconUrl` is internal.
@@ -1395,7 +1417,7 @@ Editable Python gallery — owner 2026-10-21: “si procediamo con la gallery ed
 Shared collection artifact verification — owner, 2026-10-23: "Confermo API condivisa nel core". The public JavaScript functions `collectionBuildId(metadata, files)` and `verifyCollectionArtifact(metadata, files)` belong to core and are shared by the generator and hosts. They use asynchronous Web Crypto, accept a Map of relative paths to Uint8Array bytes and have no filesystem or server dependency. The first returns the framed SHA-256 buildId; the second resolves only after checking the exact inventory, wrapper and fingerprint. This replaces duplicated JavaScript fingerprint implementations, without changing the artifact format or the Python verification contract.
 
 
-Database selectors (owner implementation instruction, 2026-10-18; GC-315 §050):
+Database selectors (historical, 2026-10-18, superseded by amendment 11.157):
 canonical widget names dbSelect/dbComboBox and tags gramlot-db-select/
 gramlot-db-combo-box follow the inputs collection conventions. The shared
 DatabaseSelectors Python mixin exposes endpoint dbSelect and delegates to its
@@ -2829,8 +2851,8 @@ Owner: "ok allora completiamolo" after the legacy/PoC comparison; complete remot
 lists confirmed with "Sì, elenco completo come nel legacy". Reuse `popup`,
 `identifier`, `labelAttribute` and `_displayedValue` (renamed `_dv_displayedValue` on
 2026-11-10, see "Derived values `_dv_`") from the inspected legacy,
-and `dbtable`, `method`, `caption_field`, `order_by`, `condition_*` from current
-selectors. `limit=None` denotes the complete option list. Internal camelCase
+and `table`, `select_method`, `caption_field`, `order_by`, `condition_*` from
+selectors (names updated by amendment 11.157). `limit=None` denotes the complete option list. Internal camelCase
 helpers `choiceOptions` and `selectionDisplay` follow existing component/context
 conventions. No hierarchy or search contract is added.
 
@@ -3867,3 +3889,12 @@ The module `js/src/page-loading.js` holds `pageLoadingStyle` and the build funct
 implementation.
 
 Page authorization (2026-12-05, constitution 11.159): the owner-selected page-authoring method is `pageAuthTags()` in Python and JavaScript. It takes no method name.
+
+<a id="gc-225-codes-20261207"></a>
+### QR and linear barcode names · 2026-12-07
+
+Owner correction “qrCode e poi anche barCode”, followed by “ok” for standard
+`qrCode` and optional `barcodes`. The authoring names map to `gramlot-qr-code`
+and `gramlot-bar-code`. The standard drawing collection owns `qrCode`.
+`value`, `size` and `format` follow the existing read parameter conventions.
+The library manifest keys are `leanQr` and `jsBarcode`. No new proxy is involved.

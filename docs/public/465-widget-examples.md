@@ -40,7 +40,7 @@ pane.numberTextBox(value="^.seats", lbl="Seats")
 
 For typed fields, incomplete text belongs to Source editing state; Data retains the last typed value. A parseable value can be invalid under validation rules: the form tracks the error and blocks saving. See [form editing state](340-components-and-collections-guide.md#gc-340-110) and [field behavior](105-components.md#gc-105-040).
 
-`dbSelect` and `dbComboBox` describe remote choices, not a built-in database. The generic `method` contract uses an application endpoint; Asqueel query capabilities require its server integration. A file-only export cannot execute Python endpoints or provide a database integration; a JavaScript Worker endpoint may supply its own values.
+`dbSelect` and `dbComboBox` use `table` on a `DbPage`. The host supplies the database. Set `select_method` to name an application endpoint. Searches send `select_qs` and identity lookups send `select_id`. A Worker can supply its own values through a custom JavaScript endpoint.
 
 
 <a id="gc-465-editingstatus"></a>
@@ -652,7 +652,10 @@ chat = ChatPane(root, datapath="assistant", height="480px")
 chat.frame.top.strong("Assistant")
 ```
 
-The environment needs both chat and layout. This body is the UI part; sending also requires the Page Logic delegates and PageStore below, plus a host with PageStore WebSocket enabled. For Uvicorn, pass `websocket=True` to `create_application(pages, websocket=True)`; the default HTTP-only setup is insufficient. Kajenn also supports its explicit WebSocket option. `ChatPane` accepts a required `datapath`, optional `chat_id="main"` (a literal identifier starting with a letter, then letters/digits/underscores), optional `models` and frame attributes. `models` maps each model value to its caption, for example `models={"haiku": "Haiku"}`. It adds a model selector beside the attachment button that writes `.model`. Each conversation uses its own Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose existing Source containers for composition.
+The environment needs both chat and layout. This body is the UI part; sending also requires the Page Logic delegates and PageStore below, plus a host with PageStore WebSocket enabled. For Uvicorn, pass `websocket=True` to `create_application(pages, websocket=True)`; the default HTTP-only setup is insufficient. Kajenn also supports its explicit WebSocket option. `ChatPane` accepts a required `datapath`, optional `chat_id="main"` (a literal identifier starting with a letter, then letters/digits/underscores), optional `models`, `history` and frame attributes. `models` maps each model value to its caption, for example `models={"haiku": "Haiku"}`. It adds a model selector beside the attachment button that writes `.model`. Each conversation uses its own Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose existing Source containers for composition.
+
+<a id="gc-450-history"></a>
+Pass `history=True` (JavaScript `history: true`) to start in Chat with a Chat/History selector in the top region. This uses the standard inputs collection. Add application content to `chat.history` and persistent controls to `chat.topTools`. Both share the pane datapath. The selector and stack bind to `^.chatView` (`chat` or `history`). Switching keeps the conversation and unsent draft mounted. The application supplies the history and tool actions. By default both handles are None (JavaScript null) and the top region remains available to the page.
 
 Companion page JavaScript:
 
@@ -692,6 +695,15 @@ from gramlot import ChatPane
 
 chat = ChatPane(root, datapath="assistant", chat_id="main", height="480px")
 chat.frame.top.strong("Assistant")
+```
+
+
+To show analysis steps alongside a chat, replace the chat declaration in the setup example with these lines.
+```python
+chat = ChatPane(root, datapath="assistant", height="480px", history=True)
+chat.topTools.checkbox(value="^.hideDetails", lbl="Hide details")
+chat.history.div("Filtered orders by region")
+chat.history.div("Region = North", hidden="^.hideDetails")
 ```
 
 
@@ -1082,7 +1094,7 @@ No dedicated lesson identified in the reviewed catalogue.
 
 
 <a id="gc-465-setup-drawing"></a>
-## Drawing and annotations: setup
+## QR codes, drawing and annotations: setup
 
 [Collection manual](495-drawing.md). The environment must supply the collection and the services described in that manual. The following body belongs in `main(self, root)`; it is not a standalone application.
 
@@ -1102,6 +1114,14 @@ Initialize the annotations Bag before mounting. image supplies an optional image
 Drawing annotations retained in Data.
 
 - [06-drawing](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/06-editors/06-drawing.md)
+
+<a id="gc-465-qrcode"></a>
+### `qrCode`
+
+Bind pane.qrCode(value="^.url", size=200) to a URL and replace the URL in Data.
+
+No dedicated lesson identified in the reviewed catalogue.
+
 
 <a id="gc-465-setup-catalog"></a>
 ## Component and icon catalog: setup
@@ -1174,5 +1194,27 @@ The catalog example contains a text node and a nested numeric field.
 ### `cssVariableEditor`
 
 The catalog example limits the grid to the theme border width.
+
+No dedicated lesson identified in the reviewed catalogue.
+
+
+<a id="gc-465-setup-barcodes"></a>
+## Linear barcodes: setup
+
+[Collection manual](510-barcodes.md). The environment must supply the collection and the services described in that manual. The following body belongs in `main(self, root)`; it is not a standalone application.
+
+```python
+pane = root.div(datapath="label")
+pane.dataSetter(".number", "4006381333931")
+pane.barCode(value="^.number", format="EAN13")
+```
+
+JsBarcode loads on first use. Choose CODE128 for general text within its character set. Use UPC for UPC-A. Choose EAN13 or EAN8 for the corresponding retail identifiers. Keep the value as text so leading zeros reach the encoder.
+
+
+<a id="gc-465-barcode"></a>
+### `barCode`
+
+Change a valid EAN-13 check digit to see the image clear. Restore the correct digit to redraw it.
 
 No dedicated lesson identified in the reviewed catalogue.

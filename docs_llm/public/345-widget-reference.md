@@ -22,7 +22,7 @@ The value type and writeback behavior depend on the control. Use a Data pointer 
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `value` | `{"binding":"twoWay","dtype":"T","nullable":true}` | textbox, radioButtonText, textBoxArea, passwordbox, filteringSelect, callbackSelect, comboBox, dbComboBox, checkBoxText |
+| `value` | `{"binding":"twoWay","dtype":"T","nullable":true}` | textbox, radioButtonText, textBoxArea, passwordbox, filteringSelect, callbackSelect, comboBox, dbComboBox, checkBoxText, menu |
 | `value` | `{"binding":"twoWay","dtype":"B"}` | checkbox |
 | `value` | `{"binding":"twoWay","default":false,"dtype":"B"}` | radioButton, toggleButton |
 | `value` | `{"binding":"twoWay","default":"#000000","dtype":"T"}` | colorpicker |
@@ -36,6 +36,7 @@ The value type and writeback behavior depend on the control. Use a Data pointer 
 | `value` | `{"binding":"read","default":"","dtype":"T"}` | htmlPreview, markdownPreview, typstPreview |
 | `value` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` | imageUploader |
 | `value` | `{"binding":"twoWay","default":null,"dtype":"X","nullable":true}` | chartGeoJSON |
+| `value` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` | qrCode, barCode |
 
 <a id="gc-345-225"></a>
 <a id="gc-345-shared-state"></a>
@@ -160,6 +161,70 @@ StackContainer and tabContainer select one child panel; selectedPage uses its pa
 | --- | --- | --- |
 | `selectedPage` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` | stackContainer, tabContainer |
 | `selected` | `{"binding":"twoWay","default":null,"dtype":"L","nullable":true}` | stackContainer, tabContainer |
+
+<a id="gc-345-695"></a>
+## QR codes and linear barcodes
+
+
+<a id="gc-345-685"></a>
+<a id="gc-345-qrcode"></a>
+### `qrCode`
+
+Collection: drawing. Show text or a URL as a QR code on the page.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-qrcode).
+
+
+**Data contract.** Bind value to text and size to a positive integer in CSS pixels (default 200). Both are read-only inputs.
+
+
+**Interaction and events.** Changes redraw the image in the browser. No Data write, navigation, pairing or scan occurs.
+
+
+**Composition.** Leaf in the standard drawing collection. Put a descriptive caption or a usable link beside the image.
+
+
+**Limits and lifecycle.** Empty or null clears the code. An invalid value, size or encoding failure leaves a message and no previous symbol. Allow room for the four-module border.
+
+Shared contracts: [Values and bindings](#gc-345-shared-value).
+
+
+| Parameters | Contract |
+| --- | --- |
+| `size` | `{"binding":"read","default":200,"dtype":"L"}` |
+
+Child grammar: `''`; parent grammar: `None`.
+
+<a id="gc-345-690"></a>
+<a id="gc-345-barcode"></a>
+### `barCode`
+
+Collection: barcodes. Show a text identifier as a linear barcode in a selected format.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-barcode).
+
+
+**Data contract.** Use a text value to preserve leading zeros. Bind format to a listed identifier or omit it for CODE128.
+
+
+**Interaction and events.** A change to either input redraws the symbol. The component never writes back a calculated check digit.
+
+
+**Composition.** Leaf in the optional barcodes collection. Declare the collection on the page or an inherited page base.
+
+
+**Limits and lifecycle.** Null or empty text clears the image. Invalid data or an unsupported format removes the symbol and displays a message. JsBarcode applies format-specific checks.
+
+Shared contracts: [Values and bindings](#gc-345-shared-value).
+
+
+| Parameters | Contract |
+| --- | --- |
+| `format` | `{"binding":"read","default":"CODE128","dtype":"T","enum":["CODE128","CODE128A","CODE128B","CODE128C","CODE39","CODE93","CODE93FULLASCII","EAN13","EAN8","EAN5","EAN2","UPC","UPCE","ITF","ITF14","MSI","MSI10","MSI11","MSI1010","MSI1110","PHARMACODE","CODABAR"]}` |
+
+Child grammar: `''`; parent grammar: `None`.
 
 <a id="gc-345-490"></a>
 ## Audio and drawing
@@ -823,7 +888,7 @@ Collection: inputs. Multiple choices from text, a Bag, a remote list or the shar
 **Interaction and events.** A native check change commits the code list. Arrows, Home and End move focus among options. There is no component-specific selection callback.
 
 
-**Composition.** The field generates options from text or Bag `values`, or a complete `dbtable`/`method` result. `popup=True` puts the same choices behind a caption button; `cols` arranges them. It takes no Source option children.
+**Composition.** The field generates options from text or Bag `values`, or a complete `table`/`select_method` result. `popup=True` puts the same choices behind a caption button; `cols` arranges them. It takes no Source option children.
 
 
 **Limits and lifecycle.** The column count must be positive. Readonly and disabled lock the options. An edit preserves stored codes that have no current visible option.
@@ -839,7 +904,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `cols` | `{"binding":"read","default":1,"dtype":"L"}` |
 | `popup, hierarchical, eagerCheck` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `checkChildren` | `{"binding":"read","default":true,"dtype":"B"}` |
-| `identifier, labelAttribute, dbtable, method, caption_field, order_by, condition` | `{"binding":"read","dtype":"T"}` |
+| `identifier, labelAttribute, table, select_method, caption_field, order_by, condition` | `{"binding":"read","dtype":"T"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -987,7 +1052,7 @@ Collection: inputs. Remote choices through an application method or the configur
 **Data contract.** A nullable string or safe integer key identifies the selection. The endpoint returns `{rows, identifier, caption}`. Caption, record and requested `selected_*` projections are separate from the key.
 
 
-**Interaction and events.** The page's remote service uses `method` for searches and identity lookup. Accepted selection writes the outputs and calls optional named Logic `selectedCb` with `{value, record}`. Identity resolution can refresh outputs without notifying that callback.
+**Interaction and events.** The page's remote service uses `select_method` for searches and identity lookup. Accepted selection writes the outputs and calls optional named Logic `selectedCb` with `{value, record}`. Identity resolution can refresh outputs without notifying that callback.
 
 
 **Composition.** A field leaf with an internal popup. Its optional sanitized row template supports record placeholders in text.
@@ -1002,9 +1067,9 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
-| `dbtable, caption_field, condition, columns, hiddenColumns, auxColumns, template, order_by` | `{"binding":"read","dtype":"T"}` |
+| `table, caption_field, condition, columns, hiddenColumns, auxColumns, template, order_by` | `{"binding":"read","dtype":"T"}` |
 | `weakCondition` | `{"binding":"read","default":false,"dtype":["B","T"]}` |
-| `method` | `{"binding":"read","default":"dbSelect","dtype":"T"}` |
+| `select_method` | `{"binding":"read","default":"dbSelect","dtype":"T"}` |
 | `templateNull` | `{"binding":"read","default":"","dtype":"T"}` |
 | `limit` | `{"binding":"read","default":10,"dtype":"L"}` |
 | `searchDelay` | `{"binding":"read","default":300,"dtype":"L"}` |
@@ -1043,9 +1108,9 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
-| `dbtable, caption_field, condition, columns, hiddenColumns, auxColumns, template, order_by` | `{"binding":"read","dtype":"T"}` |
+| `table, caption_field, condition, columns, hiddenColumns, auxColumns, template, order_by` | `{"binding":"read","dtype":"T"}` |
 | `weakCondition` | `{"binding":"read","default":false,"dtype":["B","T"]}` |
-| `method` | `{"binding":"read","default":"dbSelect","dtype":"T"}` |
+| `select_method` | `{"binding":"read","default":"dbSelect","dtype":"T"}` |
 | `templateNull` | `{"binding":"read","default":"","dtype":"T"}` |
 | `limit` | `{"binding":"read","default":10,"dtype":"L"}` |
 | `searchDelay` | `{"binding":"read","default":300,"dtype":"L"}` |
@@ -1443,12 +1508,12 @@ Collection: buttons. A hierarchy presented as a popup or a permanent horizontal/
 
 **Limits and lifecycle.** Opening modifiers match exactly. Popup resolver work can wait for the first opening. Invalid results preserve existing entries and superseded replies cannot replace newer results.
 
-Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
+Shared contracts: [Values and bindings](#gc-345-shared-value), [Icons and label presentation](#gc-345-shared-icons).
 
 
 | Parameters | Contract |
 | --- | --- |
-| `icon_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `icon_color, values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
 | `showTooltip` | `{"binding":"read","dtype":"B","nullable":true}` |
 | `presentation` | `{"default":"popup","dtype":"T","enum":["popup","bar"]}` |
@@ -2367,6 +2432,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `language` | `{"binding":"read","default":"text","dtype":"T","enum":["text","gramlot-py","gramlot-js","gramlot-rs","python","rust","javascript","typescript","json","html","css","xml","markdown","sql","typst","yaml"]}` |
+| `theme` | `{"binding":"read","default":null,"dtype":"T","enum":["light","dark","one-dark","dracula","monokai","solarized"],"nullable":true}` |
 | `lineNumbers, lineWrapping, folding, bracketMatching, autoCloseBrackets, autoIndent, autocompletion, highlightActiveLine, highlightSelectionMatches` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `indentUnit` | `{"binding":"read","default":4,"dtype":"L"}` |
 | `fontSize` | `{"binding":"read","default":14,"dtype":"L"}` |

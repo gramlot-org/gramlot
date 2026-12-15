@@ -70,6 +70,47 @@ test('the default mono face follows the theme while an authored font remains loc
     } finally {app.dispose();}
 });
 
+test('theme bindings follow Data and return to application styling without resetting history',async t=>{
+    const {app,host,stop}=fixture(root=>base(root,{theme:'^document.theme'}));
+    t.after(stop);
+    await host.ready;
+    const {view}=host.editor;
+    assert.equal(host.parameters.theme,null);
+    view.dispatch({changes:{from:0,insert:'# edit\n'},selection:{anchor:12,head:8}});
+    const {selection,doc}=view.state;
+    for (const theme of ['light','dark','one-dark','dracula','monokai','solarized',null]) {
+        app.data.setItem('document.theme',theme);
+        assert.equal(host.parameters.theme,theme);
+        assert.equal(host.editor.view,view);
+        assert.ok(view.state.selection.eq(selection));
+        assert.equal(view.state.doc,doc);
+        assert.equal(undoDepth(view.state),1);
+    }
+    assert.equal(host.undo(),true);
+    assert.match(app.data.getItem('document.content'),/^def/);
+});
+
+test('theme rejects unsupported names instead of choosing a fallback',()=>{
+    for (const theme of ['One Dark','solarized-dark','application','']) {
+        assert.throws(()=>fixture(root=>base(root,{theme})),/Unsupported CodeMirror theme/);
+    }
+});
+
+test('editor options share an explicit theme binding with the caller',async t=>{
+    const {app,host,stop}=fixture((root,app)=>{
+        app.data.setItem('document.palette','dracula');
+        codeMirrorWithOptions(root,{datapath:'document',value:'^.content',id:'editor',theme:'^.palette'});
+    });
+    t.after(stop);
+    await host.ready;
+    assert.equal(host.parameters.theme,'dracula');
+    const field=window.document.querySelector('.gramlot-editor-settings gramlot-filtering-select');
+    assert.equal(field.parameters.value,'dracula');
+    app.data.setItem('document.palette',null);
+    assert.equal(field.parameters.value,null);
+    assert.equal(host.parameters.theme,null);
+});
+
 test('configuration and theme do not replace view, selection or undo history',async () => {
     const {app,host}=fixture((root,app)=>{app.data.setItem('wrap',true); app.data.setItem('language','python');base(root,{lineWrapping:'^wrap',language:'^language'});});
     await host.ready; const view=host.editor.view;
@@ -104,10 +145,22 @@ test('readonly and disabled use engine facets and keep Data projection',async ()
 });
 
 test('options composition controls the same editor through Data',async () => {
-    const {app,host}=fixture(root=>codeMirrorWithOptions(root,{datapath:'document',value:'^.content',id:'editor',language:'python'}));
+    const {app,host}=fixture(root=>codeMirrorWithOptions(root,{datapath:'document',value:'^.content',id:'editor',language:'python',theme:'one-dark'}));
     await host.ready; const view=host.editor.view;
+    assert.equal(host.parameters.theme,'one-dark');
+    window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+    window.HTMLDialogElement.prototype.close=function(){this.open=false;};
+    const command=window.document.querySelector('.gramlot-editor-options-button');
+    const dialog=window.document.querySelector('gramlot-dialog');
+    command.control.click();
+    await new Promise(resolve=>setTimeout(resolve,0));
+    assert.equal(app.data.getItem('document.optionsOpen'),true);
+    assert.equal(dialog.parameters.open,true);
     app.data.setItem('document.settings.indentUnit',2);
     app.data.setItem('document.settings.lineNumbers',false);
+    dialog.closeButton.click();
+    await new Promise(resolve=>setTimeout(resolve,0));
+    assert.equal(app.data.getItem('document.optionsOpen'),false);
     assert.equal(host.parameters.indentUnit,2); assert.equal(host.editor.view,view);
     assert.equal(host.shadowRoot.querySelector('.cm-lineNumbers'),null);
     host.remove();

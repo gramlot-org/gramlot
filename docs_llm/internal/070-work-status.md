@@ -1,5 +1,283 @@
 # 070 · Release and current development status
 
+<a id="gc-070-release-061-review"></a>
+
+### Release verification on review request · 2026-12-15
+
+The owner confirmed “Sì, usa il passaggio da bozza a pronta nei quattro repository”
+in CMaster 0.6.1 (01a27507-b11f-7592-9524-44a3694dfd9b). In the core,
+Examples and both server repositories, marking a draft pull request to
+main ready for review runs the full suite in the pull request context.
+Manual dispatch and release verification remain available. No branch
+protection changes are required.
+
+<a id="gc-070-release-061-dependencies"></a>
+
+### 0.6.1 dependency checks · 2026-12-15
+
+The owner requested current dependencies in CMaster 0.6.1
+(01a27507-b11f-7592-9524-44a3694dfd9b). With the refreshed libraries,
+all 2,538 core JavaScript tests passed. Inspector passed 40 tests and
+browser checks in Chromium, Firefox and WebKit. The suite now checks
+declared collections including Typst alongside standard collections,
+waits for FileReader completion and exercises the installed TypeScript CLI.
+The core Python suite passed 705 tests with five expected failures. The
+wheel and npm archive contain the same runtime. Strict Sphinx and public
+link checks passed. Asqueel JS 0.10.1 was published and verified with
+the adapter on npm and PostgreSQL. Integrated checks passed for the
+Python server (401, three skipped), Node (75), Bun (76 with PostgreSQL),
+serverless (76), create (3) and Examples (209 Python, 405 JavaScript).
+Gramlot package publication remains pending.
+
+<a id="gc-070-concurrent-first-open"></a>
+
+### Python module loading and database galleries · 2026-12-15
+
+The owner approved “Sì, lock per istanza sul caricamento e test di regressione”
+in CMaster 0.6.1 (01a27507-b11f-7592-9524-44a3694dfd9b). A Python
+GramlotFileServer rechecks its module cache under an instance lock before
+executing the page source. Cached pages with reload disabled bypass the lock.
+The lock ends before PageStore setup or application code handles a request.
+It does not coordinate distinct instances (#318) or ensure that a class
+replaced by a concurrent development reload remains resolvable.
+
+The two-thread test reproduced duplicate execution before the fix. The
+corrected loader passed the regression and 200 opens across 50 fresh
+instances. The Python core suite passed 705 tests with five expected
+failures. Chromium opened Code and returned to Example in all nine Asqueel
+and six Chart lessons on Kajenn using a read-only PostgreSQL connection.
+The selector exercise included changing the state, keeping an existing
+customer, weak conditions, free input and a suggestion. The Python model
+tree now uses the same bookmark and info icons as JavaScript.
+
+<a id="gc-070-query-columns"></a>
+
+### Database query contract · 2026-12-15
+
+The owner approved [GC-000 §11.165](../00-constitution.md#gc-000-amendment-11-165)
+for #267. Core #328 now reads ordered query descriptors before fetching in
+Python and JavaScript. Both selectors use the compiler's result names, including
+`_state_name` for Asqueel's `@state.name`. The provider receives the full
+projection and resolves repeated hidden outputs or reports physical collisions.
+The display metadata excludes hidden-only fields and survives empty results.
+
+Local checks passed on 2026-12-15. The selector suites covered 18 Python and
+58 JavaScript tests, including both widgets against the JavaScript endpoint.
+Both suites now verify that empty short labels and empty long labels with a
+null short label remain empty even when the query returns no rows.
+Six in-memory SQLite cases per language exercised the local Asqueel providers
+with search, identity, nulls and empty results. Strict Sphinx and public link
+checks passed. Five direct endpoint checks per language confirmed matching
+headers for empty, null and populated labels. CMaster reported successful
+PostgreSQL checks on both adapters. Owner acceptance remains pending.
+#267 stays open.
+
+<a id="gc-070-kajenn-spa-packages"></a>
+### Kajenn SPA package design · 2026-12-15
+
+[GC-515](../future/515-kajenn-spa-packages.md) records the owner's design for
+one file server per Gramlot application and explicitly declared packages.
+Current galleries still use separate applications. Schema templates and
+release timing remain open. No migration or registry change is approved
+by this record.
+
+### ChatPane history · #327 · 2026-12-15
+
+The owner confirmed the Python and JavaScript contract with “ok” in thread
+01a278fa-a97d-7c23-acf3-bb2a826c96ac. With `history=True` (`true` in JS),
+Chat opens first. The application supplies `chat.history` and adds controls
+to `chat.topTools`. Both handles are None/null by default and the original
+layout stays intact. The implementation uses the existing frame top and
+a radioButtonText bound to the same local `.chatView` as a stackContainer.
+No PageStore changes.
+
+Implemented locally on candidate base 6570bf7e. Passed 21 Python and 60 JS
+tests across chat, layout, choices and strict CSP, TypeScript checking, build,
+reference freshness, strict Sphinx and public documentation checks. Chromium
+verified both Source producers at 375 px with a local conversation snapshot,
+including the application control, message, original editor and unsent draft
+across a round trip. Live WebSocket integration was outside that browser test.
+CMaster rechecked the same 21 Python and 60 JavaScript tests on local
+develop without the pending database changes. Both Chromium runs, the
+runtime build, ChatPane declaration check, widget references, strict Sphinx
+and public documentation checks passed. Release qualification remains open.
+
+### Release scope · 2026-12-15
+
+The owner deferred all Rust work until both Gramlot and the Python server
+have shipped 0.6.1 (CMaster 0.6.1, thread 01a27507-b11f-7592-9524-44a3694dfd9b,
+2026-12-15). Preserve existing sources and local work. Rust capabilities,
+gallery parity and adapter checks are outside the acceptance criteria for
+these two releases. No Rust release version was assigned.
+
+### Database pages and host capabilities · 2026-12-14
+
+Owner scope for [#267](https://github.com/gramlot-org/gramlot/issues/267) under
+amendment 11.157 was “Includi anche #267 e la migrazione delle 15 lezioni nella 0.6.1”.
+Core Python and JavaScript now expose database and storage services, check inherited
+`requires` before serving a page, and offer the same check for menus. `DbPage`
+uses model metadata and portable queries. Remote database choices use `table`,
+`select_method` and either `select_qs` or `select_id`. Hosts own model access.
+The application exposes the database capability map before a request through
+`db_capabilities` in Python and `dbCapabilities` in JavaScript.
+
+Local checks passed for the JS build, TypeScript declarations, widget reference,
+39 public documentation pages, 696 Python tests and 503 subtests (five expected
+failures). JavaScript passed 2531 of 2532 tests. The expiry conformance test failed
+again in isolation. Concurrent initial requests can load two classes for one file
+and raise `StopIteration` in Python `resolve_page_store`. Reproduced separately
+on 4e68afef before #267. This remains open. Adapter integration, gallery migration,
+release dependency verification under 11.157 item 13 and acceptance remain separate.
+
+### Widget enum choices and menus · 2026-12-14
+
+For [#326](https://github.com/gramlot-org/gramlot/issues/326) the owner chose
+`=_gramlot.widgets.enum?widget=barCode&property=format` and confirmed “ok procediamo”
+for the enum resolver and choice menus. This replaces the earlier `_widgets`
+proposal. There is no namespace amendment or `internal` resolver.
+
+Approved for local integration into develop on 2026-12-14. A read-only resolver reads the page
+grammar. Choice menus use the native entries and follow the selected text code.
+The QR lesson uses native groups, a filtering select and a context menu. Chromium
+verified all 22 entries, keyboard selection and clicks. Python and JavaScript
+produced both pointers. The Rust lesson compiles with the current core vocabulary,
+but the adapter's embedded Source grammar rejects `qrCode`.
+
+Owner clarification on 2026-12-14 in the #326 implementation chat
+(“gebnericamente la bag dein dati non è serializzabile+”, then “ok” to retaining
+`BagCbResolver` and testing application data only). A page's entire live Data Bag
+need not be serializable. No wire descriptor is required for this resolver.
+Both cancellation paths now check the identity and typed contents of `modulo`
+and the unaffected sibling.
+
+Local consolidation for 0.6.1 reproduced a failure when thawing a choice
+menu. The binding now recognizes its projected lines on rebuild while still
+rejecting explicit entries. Tests cover selection after thaw, conflicting
+entry sources and duplicate codes. The JS build passed. The first suite run
+lacked Python dependencies. With GRAMLOT_TEST_PYTHON set to the project
+interpreter and PYTHONPATH pointing at this worktree's src, all 2,527 JS
+tests passed with none skipped. The runner logged documentElement, document
+and pointer capture errors without failing tests. Focused Python checks
+passed (71 tests and 39 subtests, one expected Builders Regex failure).
+
+On 2026-12-14 the owner confirmed “ok conserva il sorgente Rust e procedi con l’integrazione della #326 su develop. La correzione dell’adapter resta per la 0.6.2. Senza pubblicare nulla”.
+The local integration with #325 passed the runtime build and all 2,528 JS
+tests. The focused Python checks passed 20 tests and 12 subtests with one
+expected upstream Regex failure. The gallery retains the original Rust
+source. Its catalog check and QR lesson Python/JS Source parity check passed.
+These checks do not establish Rust adapter support.
+
+Deferred to 0.6.2 per the owner's consolidation instructions for #326:
+the Rust grammar issue above and the visual editor. New or Open replaces
+root Data and removes the resolver. The document boundary for runtime-owned
+Data still needs confirmation.
+No release or publication.
+
+### CodeMirror options · 2026-12-14
+
+For [#325](https://github.com/gramlot-org/gramlot/issues/325) in 0.6.1 the owner
+confirmed “e metti anche che le opzioni non si aprono in un drawer ma in un dialog da una icona nella ttolbar codemitor”.
+The toolbar icon and dialog share the document's `.optionsOpen` binding.
+The IDE reuses its document toolbar. Standalone editors provide their own.
+Python and JS checks cover the dialog and independent documents. Chromium
+(`node js/tests/editor-options.browser.mjs`) checks two editors, live application
+colors, selection, scroll, undo and a retained chat draft. The modal blocks
+interaction until closed.
+
+The owner confirmed “Sì, confermo i preset e i valori proposti, compreso Solarized Dark. Procedi con l’implementazione e i test.”
+The `theme` read binding follows application colors when omitted or null.
+The six values are `light`, `dark`, `one-dark`, `dracula`, `monokai` and
+`solarized` (Solarized Dark). Chromium verified each choice in the dialog,
+including syntax, gutters, selections, independent editors and clearing the
+choice to restore the current application colors after a palette change.
+The runtime build passed, as did 60 targeted JS tests and 11 Python component
+tests. The Python suite also reported the expected upstream Regex failure.
+The IDE fixture logged unknown Markdown commands. See GC-105 §125.
+
+### Gallery review #67 · 2026-12-14
+
+The owner requested “ok integra la #67 su develop, chiudi la sessione e
+prendiamo in carico qui i problemi segnalati. senza pubblicare nulla”.
+Examples develop now includes 822c3c3 locally (46 lessons). The dedicated
+session was archived. The integration build, catalog check, 16 Python tests
+and two JS tests passed. The earlier full-suite totals below predate #67.
+
+The release review owns the following open items. The deployment imports
+wire_selector_page, absent from the Python adapter. The import failure
+was reproduced. The lesson review also reported the Node monitor needing
+the PageStore channel (JS #45), Code defaulting to Python on Node, Rust
+missing initial _data.tytx (16/41 Base lessons pass without test injection),
+and the Rust database build using two genro-bag versions through Asqueel.
+Check the full launcher for the missing advanced_gallery README and unresolved
+Node imports in the serverless bundle. No publication or issue closure.
+
+### Local 0.6.1 consolidation · 2026-12-14
+
+The owner requested “sì procedi con il consolidamento della 0.6.1 su develop,
+senza pubblicare nulla per ora” and noted concurrent work and outstanding
+investigations. The integration uses isolated local develop copies. It does not
+publish packages, move main, deploy the catalog or discard ongoing work.
+
+Core includes the Mela removal (#322), catalog recipe selection (#324) and
+fixes for shared page folders (#318), scoped colors (#319), navigation overflow
+(#320) and auto-height grid scrolling (#321). Servers sharing a page folder
+keep the path-based resolver name. Each resolves its own store and releases
+only its own module. A failed reload restores the registered module.
+The focused resource tests passed. Chromium and WebKit passed the theme,
+border and three-entry navigation checks. Grid tests cover the transition
+from fitting rows to capped height.
+
+Python integrates gallery appearance, socket identity, attachment serving
+and JSONL login refusal handling (adapter #62, #54, #56, #60). The JS
+adapter integrates its Asqueel gallery exports (#44). The packed core passed
+67 Node and 45 Bun server tests. Both hosts passed the Chromium harness.
+The read-only PostgreSQL selector and invoice relation test passed.
+
+Local qualification of the integration included 685 core Python tests
+(5 additional expected failures for Builders validation), 2,520 core JS
+tests, 478 Python adapter tests and separate passes for the two SPA browser
+cases and the prepared XL cache case. Examples passed 205 Python and 402
+JS tests. Rust passed 17 tests with the tree feature. Chromium and WebKit
+passed the wheel and login dialog checks. The login dialog exercise used
+simulated HTTP answers. A separate adapter test used real Kajenn responses.
+The theme suite reported no violations or errors in 444 scans. All 318
+incomplete axe checks were non-text menu checkmarks with matching style
+measurements (minimum contrast 5.65 to 1). The catalog bundle from
+`226349d1` passed the local Docker qualification. All seven gallery paths
+returned a bootstrap through the installed Node application.
+
+The linked core checkout still failed check_resolver in the Node and Bun
+protocol checks with a stack overflow. Both passed with the packed core.
+Keep this distinction when reproducing the results. JS #45 still needs a
+decision on WebSocket transport. Owner acceptance and release are pending.
+The separate theme migration, provider pairing and gallery drafts remain
+in their original working copies.
+
+### QR and linear barcode display · 2026-12-14
+
+For [#295](https://github.com/gramlot-org/gramlot/issues/295), the owner confirmed
+“Sì, procedi con l’integrazione di entrambi su develop.” This brings the work of
+`b60524e9` into the current collection and catalog contracts. Standard `drawing`
+supplies `qrCode` with Lean QR 2.7.4. Pages declare `barcodes` for `barCode`
+with JsBarcode 3.12.3. The earlier choice was “Tutti i formati standard di
+JsBarcode, con Code 128 predefinito”. Both encoders load on demand and read text
+from Data. Device pairing, authorization and scanning are outside this change.
+
+The two widgets have live catalog examples with relative Data bindings. GC-510
+covers linear barcodes, preserving GC-500 for the catalog. The current build
+generates JSONL grammars. Chromium and WebKit rendered the QR and all 22 linear
+formats with local and CDN resources. ZXing recovered the input text for QR,
+Code 128 and EAN-13 in all four runs. The wheel and npm package inventory
+include both grammars and local encoders. Strict Sphinx and the 39-page public
+documentation check passed.
+
+The full Python run passed 683 tests and 499 subtests with five expected
+failures. The full JavaScript run passed 2,514 of 2,522 checks while the
+catalog examples and generated artifacts were being aligned. All eight failures
+passed on rerun after rebuilding. The final build also passed 112 focused JS
+tests and 82 Python tests with 50 subtests. No release or deployment.
+The site and course items of #295 remain separate.
+
 ### Theme Designer settings for 0.6.0 · 2026-12-13
 
 The owner asked to map the eight develop adjustments to seven groups

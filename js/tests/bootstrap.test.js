@@ -572,8 +572,9 @@ test('only the wrapper selection reaches the main Source from the page URL', asy
 /** The values the marker `data-gramlot-loading` of `window` takes, in order, with the time from the call in ms. */
 function loadingMarkers(window) {
     const start = Date.now(), values = [];
-    const record = () => values.push([window.document.documentElement.getAttribute('data-gramlot-loading'), Date.now() - start]);
-    new window.MutationObserver(record).observe(window.document.documentElement,
+    const root = window.document.documentElement;
+    const record = () => values.push([root.getAttribute('data-gramlot-loading'), Date.now() - start]);
+    new window.MutationObserver(record).observe(root,
         {attributes: true, attributeFilter: ['data-gramlot-loading']});
     return values;
 }

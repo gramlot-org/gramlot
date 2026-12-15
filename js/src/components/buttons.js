@@ -241,6 +241,8 @@ export const Menu = defineComponent({examples:[{
     name:'menu',tag:'gramlot-menu',base:MenuContainer,
     subTags:'menuline,spacer,contentPane',parameters:{
         ...toolbarIconParameters,
+        value:{dtype:'T',nullable:true,binding:'twoWay'},
+        values:{dtype:'T',nullable:true,binding:'read'},
         showTooltip:{dtype:'B',nullable:true,binding:'read'},
         presentation:{dtype:'T',default:'popup',enum:['popup','bar']},
         orientation:{dtype:'T',default:'horizontal',enum:['horizontal','vertical']},

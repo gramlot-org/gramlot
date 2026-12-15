@@ -36,6 +36,41 @@ const colors = syntaxHighlighting(HighlightStyle.define([
     {tag:tags.comment, color:'var(--gramlot-text-secondary, CanvasText)', fontStyle:'italic'},
     {tag:[tags.function(tags.variableName), tags.tagName], color:'var(--gramlot-editor-function, CanvasText)'}
 ]));
+// Each extension overrides tokens only on its own .cm-editor. Removing it
+// restores inheritance, including application changes made while it was active.
+function palette({dark, background, ink, gutter, muted, border, selection, match, keyword, string, number, fn}) {
+    return EditorView.theme({'&': {
+        colorScheme:dark ? 'dark' : 'light',
+        '--gramlot-field-background':background, '--gramlot-ink':ink,
+        '--gramlot-surface-subtle':gutter, '--gramlot-text-secondary':muted,
+        '--gramlot-border-control':border, '--gramlot-editor-keyword':keyword,
+        '--gramlot-editor-string':string, '--gramlot-editor-number':number,
+        '--gramlot-editor-function':fn, '--md-sys-color-surface-container-highest':selection,
+        '--md-sys-color-secondary-container':selection, '--md-sys-color-tertiary-container':match,
+        '--md-sys-color-primary-container':selection, '--gramlot-button-background':gutter,
+        '--gramlot-button-color':ink, '--gramlot-button-hover':selection
+    }}, {dark});
+}
+const presets = {
+    light:palette({dark:false, background:'#ffffff', ink:'#24292f', gutter:'#f6f8fa',
+        muted:'#57606a', border:'#d0d7de', selection:'#b6d7ff', match:'#fff1b8',
+        keyword:'#cf222e', string:'#0a3069', number:'#0550ae', fn:'#6639ba'}),
+    dark:palette({dark:true, background:'#1e1e1e', ink:'#d4d4d4', gutter:'#252526',
+        muted:'#a0a0a0', border:'#454545', selection:'#264f78', match:'#594524',
+        keyword:'#c586c0', string:'#ce9178', number:'#b5cea8', fn:'#dcdcaa'}),
+    'one-dark':palette({dark:true, background:'#282c34', ink:'#abb2bf', gutter:'#21252b',
+        muted:'#9098a8', border:'#3e4451', selection:'#3e4c63', match:'#54452d',
+        keyword:'#c678dd', string:'#98c379', number:'#d19a66', fn:'#61afef'}),
+    dracula:palette({dark:true, background:'#282a36', ink:'#f8f8f2', gutter:'#21222c',
+        muted:'#97a4cf', border:'#44475a', selection:'#44475a', match:'#574366',
+        keyword:'#ff79c6', string:'#f1fa8c', number:'#bd93f9', fn:'#50fa7b'}),
+    monokai:palette({dark:true, background:'#272822', ink:'#f8f8f2', gutter:'#20211c',
+        muted:'#a6a492', border:'#49483e', selection:'#49483e', match:'#57542d',
+        keyword:'#f92672', string:'#e6db74', number:'#ae81ff', fn:'#a6e22e'}),
+    solarized:palette({dark:true, background:'#002b36', ink:'#93a1a1', gutter:'#073642',
+        muted:'#839496', border:'#586e75', selection:'#164b59', match:'#514627',
+        keyword:'#859900', string:'#2aa198', number:'#d33682', fn:'#268bd2'})
+};
 const theme = EditorView.theme({
     '&': {height:'100%', color:'var(--gramlot-ink, CanvasText)', backgroundColor:'var(--gramlot-field-background, Canvas)'},
     '&.cm-focused': {outline:'var(--gramlot-focus-outline, none)', outlineOffset:'var(--gramlot-focus-custom-offset, -2px)'},
@@ -45,7 +80,7 @@ const theme = EditorView.theme({
     '.cm-gutters': {color:'var(--gramlot-text-secondary, GrayText)', backgroundColor:'var(--gramlot-surface-subtle, Canvas)', borderColor:'var(--gramlot-border-control, GrayText)'},
     '.cm-activeLine, .cm-activeLineGutter': {backgroundColor:'color-mix(in srgb, var(--gramlot-ink, CanvasText) calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%), transparent)'},
     '.cm-selectionBackground': {backgroundColor:'var(--md-sys-color-surface-container-highest, Highlight)'},
-    '&.cm-focused .cm-selectionBackground': {backgroundColor:'var(--md-sys-color-secondary-container, Highlight)'},
+    '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {backgroundColor:'var(--md-sys-color-secondary-container, Highlight)'},
     '.cm-selectionMatch, .cm-searchMatch': {backgroundColor:'var(--md-sys-color-tertiary-container, Highlight)'},
     '.cm-searchMatch.cm-searchMatch-selected': {backgroundColor:'var(--md-sys-color-primary-container, Highlight)'},
     '.cm-panels, .cm-tooltip': {color:'var(--gramlot-ink, CanvasText)', backgroundColor:'var(--gramlot-field-background, Canvas)', borderColor:'var(--gramlot-border-control, GrayText)'},
@@ -60,7 +95,7 @@ const theme = EditorView.theme({
 function configuration(host) {
     const p = host.parameters;
     const baseLanguage = gramlotModes[p.language];
-    return [languages[baseLanguage ?? p.language](),
+    return [p.theme === null ? [] : presets[p.theme], languages[baseLanguage ?? p.language](),
         baseLanguage ? gramlotHighlighting(host.componentBuilder, p.language) : [], indentUnit.of(' '.repeat(p.indentUnit)),
         EditorState.tabSize.of(p.indentUnit), EditorState.readOnly.of(Boolean(p.readonly || p.disabled)),
         EditorView.editable.of(!p.disabled), EditorView.contentAttributes.of({'aria-readonly':String(p.readonly), 'aria-disabled':String(p.disabled), tabindex:p.disabled ? '-1' : '0', 'aria-label':p.lbl || 'Code editor'}),

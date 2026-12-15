@@ -33,7 +33,7 @@ for (const name of ['grid', 'layout', 'inputs', 'tree']) {
 const base = await readFile(`${repo}/themes/gramlot-base/theme.css`, 'utf8');
 const compact = await readFile(`${repo}/themes/gramlot-compact/theme.css`, 'utf8');
 const themes = {base:'', compact};
-for (const name of ['mimi','joanna','mela']) themes[name] = compact + '\n' + await readFile(`${repo}/themes/${name}/theme.css`, 'utf8');
+for (const name of ['mimi','joanna']) themes[name] = compact + '\n' + await readFile(`${repo}/themes/${name}/theme.css`, 'utf8');
 const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if (assets.has(url.pathname)) {res.writeHead(200, {'Content-Type':'text/javascript'}); res.end(assets.get(url.pathname));}

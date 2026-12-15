@@ -507,7 +507,7 @@ export const DbSelect = defineComponent({
         title: "Search a table provided by the page",
         build(pane) {
             pane.textbox({lbl:'Table', value:'^.table', placeholder:'package.table'});
-            pane.dbSelect({value:'^.record', dbtable:'^.table', disabled:'^.table:=!{}', lbl:'Record'});
+            pane.dbSelect({value:'^.record', table:'^.table', disabled:'^.table:=!{}', lbl:'Record'});
             pane.p('Enter a table available to this page’s database selector.');
         }
     }],
@@ -520,7 +520,7 @@ export const DbComboBox = defineComponent({
         title: "Search a table provided by the page",
         build(pane) {
             pane.textbox({lbl:'Table', value:'^.table', placeholder:'package.table'});
-            pane.dbComboBox({value:'^.record', dbtable:'^.table', disabled:'^.table:=!{}', lbl:'Record'});
+            pane.dbComboBox({value:'^.record', table:'^.table', disabled:'^.table:=!{}', lbl:'Record'});
             pane.p('Enter a table available to this page’s database selector.');
         }
     }],
@@ -547,8 +547,8 @@ export const CheckBoxText = defineComponent({
         checkChildren: {dtype: 'B', default: true, binding: 'read'},
         identifier: {dtype: 'T', binding: 'read'},
         labelAttribute: {dtype: 'T', binding: 'read'},
-        dbtable: {dtype: 'T', binding: 'read'},
-        method: {dtype: 'T', binding: 'read'},
+        table: {dtype: 'T', binding: 'read'},
+        select_method: {dtype: 'T', binding: 'read'},
         caption_field: {dtype: 'T', binding: 'read'},
         order_by: {dtype: 'T', binding: 'read'},
         condition: {dtype: 'T', binding: 'read'}

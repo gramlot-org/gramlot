@@ -5,24 +5,28 @@ import {JSDOM} from 'jsdom';
 import {Bag} from '@genrojs/bag';
 import {sourceTarget} from '@genrojs/builders';
 import {Gramlot,GramlotBuilder} from '../src/index.js';
+import {enumChoices} from '../src/components/choices.js';
+import barcodes from '../src/components/barcodes.js';
+import inputs from '../src/components/inputs.js';
 import layout from '../src/components/layout.js';
 import {layoutWindow} from './helpers/layout-window.js';
 const settle=()=>new Promise(resolve=>setTimeout(resolve,0));
-function fixture(t,author,remote=async()=>new Bag()){
+function fixture(t,author,remote=async()=>new Bag(),collections=[layout]){
  const {window}=new JSDOM('<main id="gramlot-root"></main>',{url:'https://example.test/menu'});layoutWindow(window);
  // jsdom omits native window.opener; an element id must not impersonate a popup parent.
  window.opener=null;
+ window.HTMLElement.prototype.scrollIntoView=function(){};
  const matches=window.Element.prototype.matches;
  window.Element.prototype.matches=function(s){return s===':popover-open'?this.hasAttribute('data-test-open'):matches.call(this,s);};
- window.HTMLElement.prototype.showPopover=function(){this.setAttribute('data-test-open','');};
- window.HTMLElement.prototype.hidePopover=function(){this.removeAttribute('data-test-open');};
- const app=new Gramlot({document:window.document,transport:false,collections:[layout]});
+ window.HTMLElement.prototype.showPopover=function(){this.style.display='block';this.setAttribute('data-test-open','');};
+ window.HTMLElement.prototype.hidePopover=function(){this.style.display='';this.removeAttribute('data-test-open');};
+ const app=new Gramlot({document:window.document,transport:false,collections});
  t.after(()=>{app.dispose();window.close();});
  const group=app.commands.registerGroup('documenti');group.register('save',{label:'Save',publish:'save'});group.register('toggle',{label:'Details',publish:'toggle'});group.register('toggleDetails',{label:'Details',publish:'toggleDetails'});
  const received=[];
  app.src.logicRegistry.register(class Logic {toggleDetails(node){node.SET('details',!node.GET('details'));} save(node,message){received.push(message);node.SET('received',message.parameters.id??0);}},{resource:'test:menu'});
  app.rpc.call=(kind,method,params)=>remote(method,params);
- const b=new GramlotBuilder(null,{collections:[layout]});
+ const b=new GramlotBuilder(null,{collections});
  if(typeof author === "function")author(b.root,app);
  app.src.startSource(typeof author === "string" ? author : b.toTytx());
  const element=id=>window.document.getElementById(id);
@@ -91,8 +95,8 @@ test('menu status texts follow the page locale with English fallback',async t=>{
   window.opener=null;
   const matches=window.Element.prototype.matches;
   window.Element.prototype.matches=function(s){return s===':popover-open'?this.hasAttribute('data-test-open'):matches.call(this,s);};
-  window.HTMLElement.prototype.showPopover=function(){this.setAttribute('data-test-open','');};
-  window.HTMLElement.prototype.hidePopover=function(){this.removeAttribute('data-test-open');};
+  window.HTMLElement.prototype.showPopover=function(){this.style.display='block';this.setAttribute('data-test-open','');};
+  window.HTMLElement.prototype.hidePopover=function(){this.style.display='';this.removeAttribute('data-test-open');};
   const app=new Gramlot({document:window.document,transport:false,collections:[layout],locale});
   t.after(()=>{app.dispose();window.close();});
   let count=0;app.rpc.call=async()=>{count++;if(count===1)throw new Error('offline');return new Bag();};
@@ -574,4 +578,90 @@ test('overflow reserves the measured opener on both axes before projecting the s
    bar.overflow.layout();
    assert.deepEqual(Array.from(bar.children, line => line.slot), ['', 'overflow', 'overflow']);
  }
+});
+
+test('enum choices preserve text codes and decline unsupported declarations', () => {
+ assert.equal(enumChoices(['02','01','A']),'02,01,A');
+ for (const items of [undefined,[],[''],['a:b'],['a,b'],[true,false,'close'],[1,2]]) {
+  assert.equal(enumChoices(items),null);
+ }
+});
+
+test('choice menus preserve codes, follow Data and reuse native menu navigation', t => {
+ const {app,window,element}=fixture(t,(root,app)=>{
+  app.data.setItem('form.code','01');
+  app.data.setItem('form.options','01:First,02');
+  const pane=root.div({datapath:'form'});
+  pane.menu({id:'literal',presentation:'bar',value:'^.code',values:'01:First,02'});
+  pane.menu({id:'bound',value:'^.code',values:'^.options'});
+ });
+ const bar=element('literal'), popup=element('bound');
+ assert.equal(bar.items[0].parameters.caption,'First');
+ assert.equal(bar.items[1].parameters.caption,'02');
+ assert.equal(bar.items[0].getAttribute('aria-checked'),'true');
+ bar.items[0].control.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,composed:true}));
+ assert.equal(window.document.activeElement,bar.items[1]);
+ bar.items[1].control.click();
+ assert.equal(app.data.getItem('form.code'),'02');
+ assert.equal(popup.items[1].getAttribute('aria-checked'),'true');
+ app.data.setItem('form.options','02:Second');
+ assert.equal(popup.items.length,1);
+ assert.equal(popup.items[0].parameters.caption,'Second');
+ app.data.setItem('form.code','01');
+ assert.equal(popup.items[0].getAttribute('aria-checked'),'false');
+ app.data.setItem('form.options',null);
+ assert.equal(popup.items.length,0);
+ app.data.setItem('form.options','01:Again');
+ assert.equal(popup.items[0].getAttribute('aria-checked'),'true');
+ assert.equal(app.data.getItem('_gramlot.widgets.enum?widget=barCode&property=format'),null);
+});
+test('optional barcode enum is available before both barcode instances', async t => {
+ const values='=_gramlot.widgets.enum?widget=barCode&property=format';
+ const {app,element,window}=fixture(t,(root,app)=>{
+  app.data.setItem('label.format','EAN2');
+  const pane=root.div({datapath:'label'});
+  pane.filteringSelect({id:'selector',value:'^.format',values});
+  pane.menu({id:'formats',value:'^.format',values});
+  pane.barCode({format:'^.format'});
+  pane.barCode({format:'^.format'});
+ },undefined,[layout,inputs,barcodes]);
+ const formats=app.src.builder.schema.barCode._meta.gramlot_component.parameters.format.enum;
+ assert.equal(formats.length,22);
+ assert.equal(element('selector').parameters.values,formats.join(','));
+ assert.deepEqual(element('formats').items.map(item=>item.parameters.code),formats);
+ const lines=element('formats').items;
+ assert.equal(lines[formats.indexOf('EAN2')].getAttribute('aria-checked'),'true');
+ const input=element('selector').control;
+ await settle();
+ assert.equal(input.value,'EAN2');
+ input.focus();
+ input.value='EAN13';
+ input.dispatchEvent(new window.Event('input',{bubbles:true}));
+ await settle();
+ input.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+ assert.equal(app.data.getItem('label.format'),'EAN13');
+ assert.equal(lines[formats.indexOf('EAN13')].getAttribute('aria-checked'),'true');
+ assert.equal(lines[formats.indexOf('EAN2')].getAttribute('aria-checked'),'false');
+ lines[0].control.click();
+ await settle();
+ assert.equal(input.value,'CODE128');
+});
+
+test('choice menus reuse projected entries after a Source rebuild', t => {
+ const {app,element}=fixture(t,root=>root.div().menu({id:'choices',value:'^code',values:'01:First,02'}));
+ const menu=element('choices').menuBinding.node;
+ app.src.renderer.freeze(menu);
+ app.data.setItem('code','02');
+ app.src.renderer.unfreeze(menu);
+ const lines=element('choices').items;
+ assert.deepEqual(lines.map(line=>line.parameters.code),['01','02']);
+ assert.equal(lines[1].getAttribute('aria-checked'),'true');
+ lines[0].control.click();
+ assert.equal(app.data.getItem('code'),'01');
+});
+
+test('choice menus reject conflicting entry sources and duplicate codes', t => {
+ assert.throws(()=>fixture(t,root=>root.div().menu({values:'A',resolver:'items'})),/alternative entry sources/);
+ assert.throws(()=>fixture(t,root=>root.div().menu({values:'A'}).menuline('documenti:save')),/without explicit entries/);
+ assert.throws(()=>fixture(t,root=>root.div().menu({values:'A,A'})),/duplicate choice code/);
 });

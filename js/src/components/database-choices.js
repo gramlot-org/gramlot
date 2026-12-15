@@ -2,11 +2,11 @@ import createDOMPurify from 'dompurify';
 
 /** Database suggestions share the choice editor and the ordinary data RPC. */
 export const databaseParameters = {
-    dbtable: {dtype:'T', binding:'read'},
+    table: {dtype:'T', binding:'read'},
     caption_field: {dtype:'T', binding:'read'},
     condition: {dtype:'T', binding:'read'},
     weakCondition: {dtype:['B','T'], default:false, binding:'read'},
-    method: {dtype:'T', default:'dbSelect', binding:'read'},
+    select_method: {dtype:'T', default:'dbSelect', binding:'read'},
     columns: {dtype:'T', binding:'read'},
     hiddenColumns: {dtype:'T', binding:'read'},
     auxColumns: {dtype:'T', binding:'read'},
@@ -22,7 +22,7 @@ export const databaseParameters = {
     selectedRecord: {dtype:'T'},
     selectedCb: {dtype:'T'}
 };
-const requestParameters = ['dbtable','method','caption_field','columns','hiddenColumns','auxColumns','order_by','limit','ignoreCase','condition','weakCondition'];
+const requestParameters = ['table','select_method','caption_field','columns','hiddenColumns','auxColumns','order_by','limit','ignoreCase','condition','weakCondition'];
 
 export function databaseChoices(Base) {
     return class extends Base {
@@ -105,7 +105,7 @@ export function databaseChoices(Base) {
             return this.constructor.loadChoices({...this.parameters,...this.#configuration},this.pageContext,keywords,signal,required);
         }
         static async loadChoices(configuration,context,keywords,signal,required = new Set()) {
-            const parameters = Object.fromEntries(requestParameters.filter(key => key !== 'method' && configuration[key] != null)
+            const parameters = Object.fromEntries(requestParameters.filter(key => key !== 'select_method' && configuration[key] != null)
                 .map(key => [key, configuration[key]]));
             if (parameters.weakCondition === false) delete parameters.weakCondition;
             if (required.size) parameters.hiddenColumns = [...new Set([
@@ -114,11 +114,14 @@ export function databaseChoices(Base) {
             for (const [key, value] of Object.entries(configuration)) {
                 if (key.startsWith('condition_')) {
                     const name = key.slice(10);
-                    if (!name || name.startsWith('_') || requestParameters.includes(name)) throw new TypeError('Invalid condition parameter.');
+                    if (!name || name.startsWith('_') || name.startsWith('select_') || requestParameters.includes(name)) throw new TypeError('Invalid condition parameter.');
                     parameters[name] = value;
                 }
             }
-            const result = await context.remote(configuration.method, {...parameters, ...keywords}, signal);
+            // ChoiceEditor also drives callbackSelect. Only the database endpoint uses select_*.
+            const {_id, _querystring, ...options} = keywords;
+            const lookup = Object.hasOwn(keywords, '_id') ? {select_id:_id} : {select_qs:_querystring};
+            const result = await context.remote(configuration.select_method, {...parameters, ...options, ...lookup}, signal);
             if (!result || !Array.isArray(result.rows) || typeof result.identifier !== 'string' || typeof result.caption !== 'string') {
                 throw new TypeError('Database selectors require {rows, identifier, caption}.');
             }

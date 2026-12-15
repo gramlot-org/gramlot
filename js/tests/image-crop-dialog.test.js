@@ -56,7 +56,7 @@ function gestureFixture(t) {
     };
     f.values = () => {
         const transform = f.frame.querySelector('img').style.transform;
-        const m = transform.match(/translate\((-?[\d.]+)px, (-?[\d.]+)px\) rotate\((-?[\d.]+)deg\) scale\(([\d.]+)\)/);
+        const m = transform.replace(/translate\((-?[\d.]+)px\)/, 'translate($1px, 0px)').match(/translate\((-?[\d.]+)px, (-?[\d.]+)px\) rotate\((-?[\d.]+)deg\) scale\(([\d.]+)\)/);
         assert.ok(m,transform); return {x:Number(m[1]),y:Number(m[2]),rotate:Number(m[3]),zoom:Number(m[4])};
     };
     f.finish = async () => { f.button('Confirm').click(); f.complete(new f.window.Blob(['crop'],{type:'image/png'})); return (await f.result).transform; };

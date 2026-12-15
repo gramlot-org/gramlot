@@ -108,7 +108,7 @@ export class PageTheme {
             const root = new URL(directory, this.#document.baseURI);
             this.#baseUrl = new URL('gramlot-base/theme.css', root).href;
             this.#overlays = new Set([
-                'gramlot-compact/theme.css', 'mimi/theme.css', 'joanna/theme.css', 'mela/theme.css',
+                'gramlot-compact/theme.css', 'mimi/theme.css', 'joanna/theme.css',
                 ...Object.keys(appearanceStyles).filter(name => name !== 'base').map(name => `appearances/${name}.css`),
                 'palettes/compact.css', 'palettes/mimi.css', 'palettes/joanna.css',
                 ...Object.keys(paletteStyles).filter(name => name !== 'default').map(name => `palettes/${name}.css`),

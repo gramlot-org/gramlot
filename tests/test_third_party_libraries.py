@@ -41,9 +41,9 @@ class LibrarySourceTests(unittest.TestCase):
         self.assertRegex(html, r'<html\b[^>]*\sdata-gramlot-library-source="cdn"(?=[\s>])')
         imports = json.loads(re.search(r'<script type="importmap"[^>]*>(.*?)</script>', html).group(1))
         modules = {entry["url"]: entry["integrity"] for entry in cdn.libraries.values()
-                   if entry["url"] is not None and entry["format"] == "module"}
+                   if entry["url"] is not None and entry["format"] != "style"}
         self.assertEqual(imports["integrity"], modules)
-        self.assertEqual(set(modules), {cdn.libraries[name]["url"] for name in ("echarts", "uplot", "xterm", "xtermFit")})
+        self.assertEqual(set(modules), {cdn.libraries[name]["url"] for name in ("echarts", "uplot", "xterm", "xtermFit", "leanQr", "jsBarcode")})
 
     def test_the_import_map_names_the_local_copy_of_each_library_in_its_collection(self):
         cdn = server()
@@ -51,7 +51,7 @@ class LibrarySourceTests(unittest.TestCase):
         imports = json.loads(re.search(r'<script type="importmap"[^>]*>(.*?)</script>', html).group(1))["imports"]
         libraries = {key[len("@gramlot/libraries/"):]: url for key, url in imports.items()
                      if key.startswith("@gramlot/libraries/")}
-        owners = {"writeExcelFile": "grid", "markdownIt": "editors", "codemirror": "editors", "jodit": "editors",
+        owners = {"leanQr": "drawing", "writeExcelFile": "grid", "markdownIt": "editors", "codemirror": "editors", "jodit": "editors",
                   "prosemirror": "editors", "xterm": "editors", "xtermFit": "editors", "xtermStyle": "editors",
                   "echarts": "charts", "echartsGl": "charts", "uplot": "charts", "uplotStyle": "charts",
                   "plotly": "charts", "vega": "charts"}

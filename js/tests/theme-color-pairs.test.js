@@ -10,7 +10,7 @@ const contrast = (a, b) => (Math.max(luminance(a), luminance(b)) + .05) /
     (Math.min(luminance(a), luminance(b)) + .05);
 
 for (const file of ['gramlot-base/theme.css', 'gramlot-compact/theme.css', 'mimi/theme.css',
-    'joanna/theme.css', 'mela/theme.css', 'palettes/compact.css', 'palettes/mimi.css', 'palettes/joanna.css',
+    'joanna/theme.css', 'palettes/compact.css', 'palettes/mimi.css', 'palettes/joanna.css',
     ...['indigo','purple','green','teal','orange','red','neutral'].map(name => `palettes/${name}.css`)]) {
     test(`${file}: surface/header pairs remain legible in light, system dark and explicit dark`, () => {
         const css = readFileSync(new URL(`../../themes/${file}`, import.meta.url), 'utf8');

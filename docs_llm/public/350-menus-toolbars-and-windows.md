@@ -16,6 +16,29 @@ A **menu** is a hierarchy of `menuline` entries. A popup displays compact rows;
 as menus. A `dropDownButton` is a separate split action control, not the definition
 of a menu.
 
+To choose a code, bind `value` to the selection and supply `values` in place of
+explicit entries or an RPC resolver. For example, `values="01:First,02"` shows
+**First** and **02**. Choosing **First** writes the text `01`. A `^` pointer
+to the list also updates the entries when the list changes.
+
+With the optional `barcodes` collection declared, both controls below read the
+formats from the same widget definition. Right-click the group to open the menu.
+The check mark follows the field even when the menu is closed.
+
+```python
+linear = pane.groupBox(lbl="Barcode", datapath=".linear")
+options = "=_gramlot.widgets.enum?widget=barCode&property=format"
+linear.filteringSelect(lbl="Format", value="^.format", values=options, default="CODE128")
+linear.menu(value="^.format", values=options)
+linear.barCode(value="^.value", format="^.format")
+```
+
+The absolute path belongs to the page runtime. Its read-only resolver reads
+the page grammar when the `=` pointer is evaluated, even before the first
+widget instance. It preserves declaration order and accepts nonempty text
+codes without commas or colons. Missing or unsupported enums return null.
+The resolver neither loads collections nor copies their lists into Data.
+
 | Need | Declaration | What opens |
 | --- | --- | --- |
 | Context menu on an area | `area.menu()` | Right-click or keyboard context action |

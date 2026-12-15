@@ -1,6 +1,12 @@
 import {Page} from './page.js';
 
-export class DatabaseSelectors extends Page {
-    database: {select(parameters: Record<string, unknown>): unknown};
-    dbSelect(parameters: Record<string, unknown>): unknown;
+export class DbPage extends Page {
+    dbSelect(parameters: Record<string, unknown>): Promise<{
+        identifier: string;
+        caption: string;
+        columns?: string[];
+        headers?: string[];
+        errors?: string;
+        rows: Record<string, unknown>[];
+    }>;
 }

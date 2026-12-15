@@ -1,3 +1,4 @@
+import {withPageServices} from './page-services.js';
 import {IconRegistry} from '../icons.js';
 import {MetaformatRegistry} from '../boolean-format.js';
 /* @ts-self-types="./page.d.ts" */
@@ -126,7 +127,8 @@ export class Exposed {
 }
 
 /** Server-side page base; unrelated to browser view components. */
-export class Page extends Exposed {
+export class Page extends withPageServices(Exposed) {
+    static requires = {};
     /** Open an exclusive two-way Bag binding for this invocation. */
     async pageStore(callback, {pageId, path} = {}) {
         if (!this._pageStoreAccess) throw new Error('Page store access requires a registered page');
@@ -160,13 +162,6 @@ export class Page extends Exposed {
 
     /** The application that serves the page. The server sets it before it calls a method of the page. */
     application = null;
-
-    /** The storage of the application that serves the page. `storage` and `db` are reserved names of the
-     * page: they give those of the application. */
-    get storage() {
-        if (this.application === null) throw new Error('This page host does not provide an application');
-        return this.application.storage;
-    }
 
     /** Default server rule for main and Source/endpoint methods without an explicit rule. */
     pageAuthTags() { return null; }

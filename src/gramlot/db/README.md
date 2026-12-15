@@ -1,11 +1,10 @@
 # Database contracts
 
-`DatabaseSelectors` is a Page mixin exposing the default `dbSelect` data endpoint.
-Set `database` to an explicitly configured provider with `select(**parameters)`.
-The core neither imports a SQL library nor owns a connection or a database model.
+Pages that use a database inherit from `gramlot.db.DbPage`. Its `dbSelect`
+endpoint reads `self.db` through `pkey`, `caption_field` and `query`. The host
+owns the connection, model, field access policy and query implementation.
 
-The request/result and widget contracts are documented in GC-315 section 050.
-Dedicated Page endpoints use `method` and return the same result shape. SQLAlchemy
-and the SQLite gallery belong to gramlot-py-server, not this package.
-
-Direct auxColumns relation projection and its columns/headers response metadata are documented in GC-315 section 175. Providers must reject unexposed fields; unsupported metadata is rejected by the shared component.
+Database widgets specify `table` and can choose a dedicated endpoint with
+`select_method`. See [GC-105](../../../docs/public/105-components.md) for
+the request and result and [amendment 11.157](../../../docs/00-constitution.md#gc-000-amendment-11-157)
+for capability declarations.

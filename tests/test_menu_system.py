@@ -9,6 +9,14 @@ def builder():
     return GramlotBuilder(collections=[json.loads(files('gramlot').joinpath('collections/layout.json').read_text())])
 
 
+def test_menu_uses_the_same_widget_enum_pointer_as_a_selector():
+    pane = builder().root.groupBox(lbl='Barcode', datapath='.linear')
+    options = '=_gramlot.widgets.enum?widget=barCode&property=format'
+    menu = pane.menu(value='^.format', values=options)
+    assert menu.attr['value'] == '^.format'
+    assert menu.attr['values'] == options
+
+
 def test_regions_are_created_once_and_remain_real_source_nodes():
     frame = builder().root.framePane()
     assert frame.top is frame.top

@@ -1,3 +1,9 @@
+// Only text codes representable by the choice grammar can be exposed verbatim.
+export function enumChoices(items) {
+    if (!items?.length || !items.every(item => typeof item === 'string' && item && !/[:,]/.test(item))) return null;
+    return items.join(',');
+}
+
 /** Local choices share the same code:caption grammar in editors and groups. */
 export function parseChoices(values, separator = ',') {
     if (typeof separator !== 'string' || !separator) throw new TypeError('separator must be a nonempty string');

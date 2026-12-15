@@ -9,6 +9,7 @@ import hashlib
 import importlib.util
 import sys
 from pathlib import Path
+from threading import RLock
 from urllib.parse import quote
 
 
@@ -21,6 +22,11 @@ from .resources import SEGMENT, InvalidResourceName, parse_requires
 COMPANION_SUFFIXES = (".css", ".js")
 # The URL folder of the files of the requires whose class is outside the pages folder.
 REQUIRES_URL = "/gramlot/requires"
+
+
+# Multiple sites can load the same file. Its resolver name is shared across
+# languages, but each site's module owns its own Page and PageStore classes.
+_page_modules = {}
 
 
 def page_module_name(path):
@@ -67,6 +73,7 @@ class GramlotFileServer(GramlotServer):
         self._pages_dir = Path(pages_dir)
         self.reload = gramlot_dev() is not None if reload is None else reload
         self._modules = {}
+        self._module_lock = RLock()
 
     @property
     def pages_dir(self):
@@ -88,24 +95,36 @@ class GramlotFileServer(GramlotServer):
     def resolve_page(self, path):
         filename = self.locate_page(path)
         real = filename.resolve()
-        previous = self._modules.get(real)
-        module = previous
-        if self.reload or module is None:
-            name = previous.__name__ if previous is not None else page_module_name(real)
-            spec = importlib.util.spec_from_file_location(name, filename)
-            module = importlib.util.module_from_spec(spec)
-            # Compiled from the source, never from __pycache__: a .pyc is trusted on the source's size and
-            # whole-second mtime, so an edit of the same size within one second would run the old code.
-            sys.modules[name] = module
-            try:
-                exec(compile(spec.loader.get_source(spec.name), str(filename), "exec"), module.__dict__)
-            except BaseException:
-                if previous is None:
-                    del sys.modules[name]
-                else:
-                    sys.modules[name] = previous
-                raise
-            self._modules[real] = module
+        if not self.reload:
+            cached = self._modules.get(real)
+            if cached is not None:
+                return getattr(cached, "Page", None)
+        # Recheck under the instance lock so concurrent first opens publish
+        # one module and keep the same Page and PageStore classes.
+        with self._module_lock:
+            previous = self._modules.get(real)
+            module = previous
+            if self.reload or module is None:
+                name = previous.__name__ if previous is not None else page_module_name(real)
+                spec = importlib.util.spec_from_file_location(name, filename)
+                module = importlib.util.module_from_spec(spec)
+                # Compiled from the source, never from __pycache__: a .pyc is trusted on the source's size and
+                # whole-second mtime, so an edit of the same size within one second would run the old code.
+                registered = sys.modules.get(name)
+                sys.modules[name] = module
+                try:
+                    exec(compile(spec.loader.get_source(spec.name), str(filename), "exec"), module.__dict__)
+                except BaseException:
+                    if registered is None:
+                        del sys.modules[name]
+                    else:
+                        sys.modules[name] = registered
+                    raise
+                active = _page_modules.setdefault(name, [])
+                if previous is not None:
+                    active.remove(previous)
+                active.append(module)
+                self._modules[real] = module
         return getattr(module, "Page", None)
 
     def iter_page_classes(self):
@@ -138,14 +157,26 @@ class GramlotFileServer(GramlotServer):
     def resolve_page_store(self, page_class):
         """Read the separate PageStore declaration from the page's own module."""
         from ..page.page_store import PageStore
-        return vars(sys.modules[page_class.__module__]).get("PageStore", PageStore)
+        # The environment subclass precedes the route class, which in turn
+        # can inherit from a different route. Follow class order, not file order.
+        module = next(module for cls in page_class.__mro__
+                      for module in self._modules.values() if vars(module).get("Page") is cls)
+        return vars(module).get("PageStore", PageStore)
 
     def close_all(self):
         """Release pages and their registered modules when the adapter shuts down."""
         super().close_all()
         for module in self._modules.values():
-            if sys.modules.get(module.__name__) is module:
-                del sys.modules[module.__name__]
+            name = module.__name__
+            active = _page_modules[name]
+            active.remove(module)
+            if not active:
+                del _page_modules[name]
+            if sys.modules.get(name) is module:
+                if active:
+                    sys.modules[name] = active[-1]
+                else:
+                    del sys.modules[name]
         self._modules.clear()
 
     def resolve_resources(self, path, cls):

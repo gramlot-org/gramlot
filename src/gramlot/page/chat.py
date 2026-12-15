@@ -17,13 +17,15 @@ _CHAT_ID = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 class ChatPane:
     """Compose real frames. Page Logic delegates the chat* handlers to core."""
 
-    def __init__(self, parent, *, datapath, chat_id="main", models=None, **attributes):
+    def __init__(self, parent, *, datapath, chat_id="main", models=None, history=False, **attributes):
         if not _CHAT_ID.fullmatch(chat_id):
             raise ValueError("chat_id must be a literal identifier")
         if models is not None and (not isinstance(models, dict) or not models
                                    or not all(isinstance(key, str) and isinstance(caption, str)
                                               for key, caption in models.items())):
             raise TypeError("models must map model values to captions")
+        if not isinstance(history, bool):
+            raise TypeError("history must be a boolean")
         self.frame = parent.framePane(datapath=datapath, **attributes)
         frame = self.frame
         frame.dataSetter('.conversation', Bag(dict(messages=Bag(), ready=False, request=None, response=None, feedback="")))
@@ -38,10 +40,22 @@ class ChatPane:
         frame.dataSetter('.model', next(iter(models)) if models else None)
         frame.dataBinder('.conversation', f'chats.{chat_id}')
         frame.dataController(func='chatCompleted', response='^.conversation.response')
-        self.messages = frame.center.chatMessages(height='100%', min_height=0)
+        self.history = self.topTools = None
+        conversation_frame = frame
+        if history:
+            frame.dataSetter('.chatView', 'chat')
+            bar = frame.top.div(display='flex', align_items='center', gap='10px', padding='4px 10px')
+            bar.radioButtonText(value='^.chatView', values='chat:Chat,history:History', cols=2,
+                                aria_label='Chat view', flex_shrink=0)
+            self.topTools = bar.div(display='flex', align_items='center', gap='8px',
+                                    flex=1, min_width=0, overflow_x='auto')
+            views = frame.center.stackContainer(selectedPage='^.chatView', height='100%')
+            conversation_frame = views.framePane(pageName='chat', height='100%')
+            self.history = views.contentPane(pageName='history', height='100%', overflow='auto')
+        self.messages = conversation_frame.center.chatMessages(height='100%', min_height=0)
         self.messages.dataController(func='chatRender', messages='^.conversation.messages', _onBuilt=True)
-        frame.bottom.set_attr(height='^.composerHeight', splitter=False)
-        self.composer = frame.bottom.framePane(height='100%', **{'data-chat-composer': True})
+        conversation_frame.bottom.set_attr(height='^.composerHeight', splitter=False)
+        self.composer = conversation_frame.bottom.framePane(height='100%', **{'data-chat-composer': True})
         self.composer.top.set_attr(height='2px', **{'data-chat-top': True})
         self.composer.bottom.set_attr(height='44px')
         pane = self.composer.center.contentPane(overflow='hidden')

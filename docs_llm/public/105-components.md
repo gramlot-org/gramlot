@@ -513,14 +513,14 @@ are written to `_dv_displayedValue` on the bound value node (not an attribute bi
 An attribute whose name starts with `_dv_` is a derived value: writing it never makes
 a form modified.
 
-For database options use `dbtable` with the configured DatabaseSelectors service,
-or `method` for an application endpoint. The method receives `_querystring=""`,
-`limit=None` and the declared `dbtable`, `caption_field`, `order_by`, `condition`
+For database options use `table` with a `DbPage`,
+or `select_method` for an application endpoint. The method receives `select_qs=""`,
+`limit=None` and the declared `table`, `caption_field`, `order_by`, `condition`
 and resolved `condition_*` parameters. It returns `{rows, identifier, caption}`.
 A null limit requests the **complete** eligible list, not remote search or paging.
 Database integer identities become decimal text codes in the multi-value string.
-Condition SQL is an Asqueel capability; other providers keep their registered
-filter/endpoint contract. Providers retain table and column authorization.
+The base endpoint accepts bound equality filters such as `condition="$state=:state"`
+and `condition_state="^.state"`. The host controls access to model tables and columns.
 `values` and remote options are mutually exclusive. Stale requests are aborted
 and ignored; errors are visible without overwriting the stored selection.
 
@@ -551,7 +551,7 @@ ambiguous text stays on Source and blocks form acceptance without changing Data.
 Escape restores the current selection. Use checkboxes for duplicate captions or
 captions containing commas. Explicit external Data changes supersede a draft.
 
-Load remote hierarchy into a Bag with `dataRemote`; `dbtable`/`method` supply flat
+Load remote hierarchy into a Bag with `dataRemote`; `table`/`select_method` supply flat
 choices and cannot be combined with `hierarchical`. Typing searches descriptions of loaded options; it does not fetch unloaded branches.
 
 <a id="gc-105-070"></a>
@@ -1366,11 +1366,26 @@ Activate the `editors` collection for `codeMirror`. The optional browser collect
 pane.codeMirror(value="^document.source", language="python", height="340px")
 ```
 
-Languages: `text` (default), `python`, `javascript`, `typescript`, `json`, `html`, `css`, `xml`, `markdown`, `sql`, `typst`. Unknown languages fail explicitly. Defaults are four spaces (`indentUnit`, range 1–16), monospace 14px (`fontFamily`, `fontSize`, range 8–48), with `lineNumbers`, `lineWrapping`, `folding`, `bracketMatching`, `autoCloseBrackets`, `autoIndent`, `autocompletion`, `highlightActiveLine` and `highlightSelectionMatches` enabled. These parameters accept read bindings. Existing text is never reformatted by configuration. Completion uses local language support, without an LSP or remote project service. Theme colors use Gramlot CSS variables and update with the surrounding theme.
+Languages: `text` (default), `python`, `javascript`, `typescript`, `json`, `html`, `css`, `xml`, `markdown`, `sql`, `typst`. Unknown languages fail explicitly. Defaults are four spaces (`indentUnit`, range 1–16), monospace 14px (`fontFamily`, `fontSize`, range 8–48), with `lineNumbers`, `lineWrapping`, `folding`, `bracketMatching`, `autoCloseBrackets`, `autoIndent`, `autocompletion`, `highlightActiveLine` and `highlightSelectionMatches` enabled. These parameters accept read bindings. Existing text is never reformatted by configuration. Completion uses local language support, without an LSP or remote project service.
+
+Omit `theme` to follow the application palette. To change one editor at runtime,
+bind `theme` to Data and set that value to `None` in Python or `null` in JavaScript
+to follow the current application palette again.
+
+```python
+document = pane.div(datapath="document")
+document.dataSetter(".theme", "one-dark")
+document.codeMirror(value="^.source", language="python", theme="^.theme", height="340px")
+```
+
+The supported values are `light`, `dark`, `one-dark`, `dracula`, `monokai` and
+`solarized` (Solarized Dark). Other names are rejected. Switching changes
+the editor colors in place and preserves text, selection, cursor, scroll
+position and undo history. Other editors keep their own colors.
 
 `readonly` prevents changes while preserving selection, copy and search. `disabled` also prevents focus. Incoming Data changes still project in either state. Tab indents, Shift+Tab outdents; Escape followed by Tab leaves the editor. Ctrl/Cmd+F opens search/replace with case and regex controls. Replacement is unavailable in read-only mode. Ctrl/Cmd+S publishes the editor's local `save` topic with `{value}`; the consuming application owns persistence and error handling. The gallery examples use a Data snapshot, not filesystem saving.
 
-For an editor with its own right options drawer, activate `inputs`, `layout` and `editors`, and use the reusable Source composition:
+Use the reusable Source composition to give the editor its own settings button.
 
 ```python
 from gramlot.page import code_mirror_with_options
@@ -1379,7 +1394,11 @@ code_mirror_with_options(pane, datapath="document", value="^.source",
                          language="python", height="420px")
 ```
 
-JavaScript exports `codeMirrorWithOptions(parent, {datapath, value, language, height, ...attributes})` from `@gramlot/gramlot/page`. Python accepts the corresponding keyword arguments. The required `datapath` scopes the composition; relative editor pointers resolve there. Settings live under `.settings` and belong to that instance. The returned Source pane is the shared `borderContainer`; the drawer uses shared inputs and the center uses the same `codeMirror` control. Read-only and disabled remain caller-owned attributes, outside the configuration drawer. No global preference store is created.
+JavaScript exports `codeMirrorWithOptions(parent, {datapath, value, language, theme, height, ...attributes})` from `@gramlot/gramlot/page`. Python accepts the corresponding keyword arguments. The required `datapath` scopes the composition. Relative editor pointers resolve there. Select **Editor options** on the document toolbar in the IDE or above a standalone editor. The dialog changes the current editor immediately through `.settings` under that instance’s path. Closing the dialog leaves the editor and its settings in place. The caller still controls `readonly` and `disabled`. The helper returns the composed Source pane.
+
+In **Editor options**, choose a **Theme** or clear the field to **Follow application**.
+A literal `theme` initializes `.settings.theme`. If you supply a binding such as
+`theme="^.palette"`, the selector and editor share that Data path.
 
 The DOM component's `ready` promise resolves after the optional engine is created. Once ready, `setDiagnostics([{from, to, severity, message}])` replaces diagnostics; an empty array clears them. `revealPosition(offset)` selects and reveals a document offset. `undo()` and `redo()` execute the corresponding editor history command, returning whether it ran; read-only and disabled editors reject them. The local `historyChanged` publication carries `{canUndo, canRedo}` when availability changes, including initial readiness and external replacement. Removing the component cancels pending creation and destroys its engine. Syntax diagnostics supplied by a host are separate from language highlighting; Python server validation, remote file save/reload, Markdown preview and the IDE are subsequent work.
 
@@ -2164,17 +2183,30 @@ and WebKit HTTP use the shared uploader without an alternate transport.
 ### Choosing a database selector's caption
 
 ```python
-pane.dbSelect(value='^.state', dbtable='states', caption_field='code')
+pane.dbSelect(value='^.state', table='invc.state', caption_field='code')
 ```
 
 `caption_field` chooses the record field used as its displayed text. It also
 accepts a Data binding, for example `caption_field='^.state_caption'`. The selected
 identifier stays in `value`; `selectedCaption` receives the resulting text.
-Omit the parameter to use the server default. The Asqueel provider accepts fields
-already exposed by the selection registration, including registered formula
-fields. Its default search/order use that caption; explicitly configured search
-and ordering remain independent. Custom method endpoints own the same request
-parameter's implementation. This is not a composite legacy rowcaption expression.
+Omitting the parameter uses `db.caption_field(table)`. The default endpoint
+searches the caption by prefix, then by containment if necessary. A custom
+`select_method` receives the same `caption_field` parameter.
+
+For a filtered list use `condition="$state=:state", condition_state="^.state"`.
+The default endpoint accepts equality tests joined by `AND`. It binds values
+separately. Set `weakCondition=True` to repeat an empty search without this filter.
+For ordering use comma-separated field names and prefix descending fields with
+`-`. Filtering choices does not restrict access to records. The application must
+authorize the requested table and fields.
+
+The widget sends `select_qs` for text or `select_id` for a stored key. A custom
+endpoint returns `rows` (records), `identifier` (key field name) and `caption`
+(display field name). For `auxColumns`, include `columns` and `headers` in display
+order, even for empty results. Use the actual result keys in `columns` and in
+each record. With Asqueel, `auxColumns='@state.name'` displays `_state_name`.
+Use `selected__state_name='.state_name'` to copy its value to Data. A null
+value keeps its key. Hidden fields alone do not add display columns.
 
 <a id="gc-105-selectable-labels"></a>
 ## Selectable labels

@@ -1,5 +1,9 @@
 # Future work
 
+[GC-515 · Applications and packages in Kajenn SPA](515-kajenn-spa-packages.md)
+records the application boundary, package paths, URL prefixes and SQL schemas.
+Template syntax and implementation timing remain open.
+
 [Grouplets and cards — GC-360](360-grouplets-implementation-plan.md): optional collection and six gallery lessons. Saved resources and shared-form composition remain future increments.
 
 ## Common menu system — 2026-10-22

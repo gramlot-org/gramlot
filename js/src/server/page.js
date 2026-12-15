@@ -24,3 +24,5 @@ export {SourceImport} from './source-import.js';
 export {PageStore} from './page-store.js';
 
 export {ChatPane, ChatPageStore} from './chat.js';
+
+export {UnsupportedDb, UnsupportedStorage, dbCapabilities, storageCapabilities} from './page-services.js';

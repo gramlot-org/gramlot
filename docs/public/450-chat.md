@@ -9,7 +9,10 @@ Document ID: **GC-450**.
 
 The environment Page base supplies the collections used below. [Configure them once](340-components-and-collections-guide.md#gc-340-050). [Setup examples are in the appendix](465-widget-examples.md#gc-465-setup-chat).
 
-The environment needs both chat and layout. This body is the UI part; sending also requires the Page Logic delegates and PageStore below, plus a host with PageStore WebSocket enabled. For Uvicorn, pass `websocket=True` to `create_application(pages, websocket=True)`; the default HTTP-only setup is insufficient. Kajenn also supports its explicit WebSocket option. `ChatPane` accepts a required `datapath`, optional `chat_id="main"` (a literal identifier starting with a letter, then letters/digits/underscores), optional `models` and frame attributes. `models` maps each model value to its caption, for example `models={"haiku": "Haiku"}`. It adds a model selector beside the attachment button that writes `.model`. Each conversation uses its own Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose existing Source containers for composition.
+The environment needs both chat and layout. This body is the UI part; sending also requires the Page Logic delegates and PageStore below, plus a host with PageStore WebSocket enabled. For Uvicorn, pass `websocket=True` to `create_application(pages, websocket=True)`; the default HTTP-only setup is insufficient. Kajenn also supports its explicit WebSocket option. `ChatPane` accepts a required `datapath`, optional `chat_id="main"` (a literal identifier starting with a letter, then letters/digits/underscores), optional `models`, `history` and frame attributes. `models` maps each model value to its caption, for example `models={"haiku": "Haiku"}`. It adds a model selector beside the attachment button that writes `.model`. Each conversation uses its own Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose existing Source containers for composition.
+
+<a id="gc-450-history"></a>
+Pass `history=True` (JavaScript `history: true`) to start in Chat with a Chat/History selector in the top region. This uses the standard inputs collection. Add application content to `chat.history` and persistent controls to `chat.topTools`. Both share the pane datapath. The selector and stack bind to `^.chatView` (`chat` or `history`). Switching keeps the conversation and unsent draft mounted. The application supplies the history and tool actions. By default both handles are None (JavaScript null) and the top region remains available to the page.
 
 Companion page JavaScript:
 
@@ -31,7 +34,15 @@ On the JavaScript server, import `ChatPane` and `ChatPageStore` from `@gramlot/g
 
 [Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-chat).
 
-`ChatPane` requires `datapath`. It builds real Source controls and initializes conversation, draft, pending/error and attachment state in that Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose those existing containers for composition. The frame has no top region until the page authors content in `.frame.top`; without a height, that region takes the height of its content. `chat_id` is a literal identifier starting with a letter and continuing with letters, digits or underscores. Separate panes need separate datapaths and IDs; the companion `ChatPageStore.chat_ids` must allow those IDs. The default allowed conversation is `main`.
+`ChatPane` requires `datapath`. It builds real Source controls and initializes conversation, draft, pending/error and attachment state in that Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose those existing containers for composition. By default the frame has no top region until the page authors content in `.frame.top`; without a height, that region takes the height of its content. `chat_id` is a literal identifier starting with a letter and continuing with letters, digits or underscores. Separate panes need separate datapaths and IDs; the companion `ChatPageStore.chat_ids` must allow those IDs. The default allowed conversation is `main`.
+
+### Review application history
+
+To show analysis steps alongside a chat, replace the chat declaration in the setup example with these lines.
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-chat).
+
+Chat opens first. Select History to see the steps in place of the messages and composer. The Hide details control remains in the top bar in both views. The application can bind its own history records and controls here. Switching back to Chat reveals the same messages and draft. The composer toolbar (`chat.toolbar`) belongs to Chat only.
 
 ### Model selector
 

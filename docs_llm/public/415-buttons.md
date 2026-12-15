@@ -33,6 +33,7 @@ The value type and writeback behavior depend on the control. Use a Data pointer 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
 | `value` | `{"binding":"twoWay","default":false,"dtype":"B"}` | toggleButton |
+| `value` | `{"binding":"twoWay","dtype":"T","nullable":true}` | menu |
 
 <a id="gc-415-225"></a>
 <a id="gc-415-shared-state"></a>
@@ -178,12 +179,12 @@ Collection: buttons. A hierarchy presented as a popup or a permanent horizontal/
 
 **Limits and lifecycle.** Opening modifiers match exactly. Popup resolver work can wait for the first opening. Invalid results preserve existing entries and superseded replies cannot replace newer results.
 
-Shared contracts: [Icons and label presentation](#gc-415-shared-icons).
+Shared contracts: [Values and bindings](#gc-415-shared-value), [Icons and label presentation](#gc-415-shared-icons).
 
 
 | Parameters | Contract |
 | --- | --- |
-| `icon_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `icon_color, values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
 | `showTooltip` | `{"binding":"read","dtype":"B","nullable":true}` |
 | `presentation` | `{"default":"popup","dtype":"T","enum":["popup","bar"]}` |

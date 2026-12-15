@@ -55,9 +55,9 @@ export function checkBoxChoices(Base) {
         get choiceType() { return 'checkbox'; }
         get multiple() { return true; }
         choiceOptions() {
-            const {values, identifier, labelAttribute, dbtable, method, hierarchical} = this.parameters;
+            const {values, identifier, labelAttribute, table, select_method, hierarchical} = this.parameters;
             if (hierarchical) return [];
-            if (dbtable || method) return this.#rows;
+            if (table || select_method) return this.#rows;
             if (typeof values === 'string') return parseChoices(values);
             // Bag options are read at the address of the `values` pointer, never from the projected value.
             const options = this.#sourceContext.getStaticData(this.#sourceContext.attrDatapath('values'));
@@ -75,11 +75,11 @@ export function checkBoxChoices(Base) {
             const current = this.readControlValue();
             this.#attrs = attrs;
             const rest = super.projectAttributes(attrs, adapt);
-            const {values, popup, disabled, readonly, dbtable, method, hierarchical} = this.parameters;
-            if (hierarchical && (dbtable || method)) throw new TypeError('Load hierarchical values into a Bag with dataRemote, not the flat selector service');
+            const {values, popup, disabled, readonly, table, select_method, hierarchical} = this.parameters;
+            if (hierarchical && (table || select_method)) throw new TypeError('Load hierarchical values into a Bag with dataRemote, not the flat selector service');
             if (hierarchical && !this.#tree) this.#tree = new CheckBoxTree(this, this.#sourceContext);
             if (!hierarchical && this.#tree) { this.#tree.dispose(); this.#tree = null; }
-            if ((dbtable || method) && values !== '') throw new TypeError('Remote choices and values are mutually exclusive');
+            if ((table || select_method) && values !== '') throw new TypeError('Remote choices and values are mutually exclusive');
             // `values` is a `^` parameter of dtype 'X': a change inside the options Bag or a replacement at
             // its address projects the control again, and the options are read at that address.
             this.summary.hidden = !popup; this.summary.disabled = Boolean(disabled || readonly || !this.#available);
@@ -89,7 +89,7 @@ export function checkBoxChoices(Base) {
             if (this.control.parentNode !== target) target.append(this.control);
             this.writeControlValue(current);
             const config = Object.fromEntries(Object.entries(attrs).filter(([key]) =>
-                ['dbtable','method','caption_field','order_by','condition'].includes(key) || key.startsWith('condition_')));
+                ['table','select_method','caption_field','order_by','condition'].includes(key) || key.startsWith('condition_')));
             const signature = JSON.stringify(config);
             if (signature !== this.#configuration) { this.#configuration = signature; this.loadOptions(config); }
             for (const key of Object.keys(rest)) if (key.startsWith('condition_')) delete rest[key];
@@ -98,7 +98,7 @@ export function checkBoxChoices(Base) {
         setPageContext(context) { super.setPageContext(context); this.#configuration = undefined; this.projectAttributes(this.#attrs); }
         async loadOptions(config) {
             this.#request?.abort(); this.#request = null;
-            if (!(config.dbtable || config.method)) {
+            if (!(config.table || config.select_method)) {
                 this.#available = true; this.optionsMessage.textContent = '';
                 this.summary.disabled = Boolean(this.parameters.disabled || this.parameters.readonly);
                 for (const input of this.control.querySelectorAll('input')) input.disabled = this.summary.disabled;
@@ -109,14 +109,14 @@ export function checkBoxChoices(Base) {
             this.closeChoices(); this.#available = false; this.summary.disabled = true;
             for (const input of this.control.querySelectorAll('input')) input.disabled = true;
             this.optionsMessage.textContent = 'Loading options…'; this.summary.setAttribute('aria-busy','true');
-            const {method, ...parameters} = config;
+            const {select_method, ...parameters} = config;
             try {
             for (const key of Object.keys(parameters)) if (key.startsWith('condition_')) {
                 const name = key.slice(10);
-                if (!name || name.startsWith('_') || ['limit','dbtable','condition','caption_field','order_by'].includes(name)) throw new TypeError('Invalid condition parameter');
+                if (!name || name.startsWith('_') || name.startsWith('select_') || ['limit','table','condition','caption_field','order_by'].includes(name)) throw new TypeError('Invalid condition parameter');
                 parameters[name] = parameters[key]; delete parameters[key];
             }
-                const result = await this.pageContext.remote(method || 'dbSelect', {...parameters, _querystring:'', limit:null}, controller.signal);
+                const result = await this.pageContext.remote(select_method || 'dbSelect', {...parameters, select_qs:'', limit:null}, controller.signal);
                 if (controller.signal.aborted || !this.pageContext.isActive()) return;
                 if (!result || !Array.isArray(result.rows) || typeof result.identifier !== 'string' || typeof result.caption !== 'string') throw new TypeError('Options require {rows, identifier, caption}');
                 const ids = new Set();

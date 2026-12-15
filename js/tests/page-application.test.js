@@ -53,7 +53,7 @@ test('storage without an application is an error', async () => {
     const server = new MemoryServer();
     const opened = await server.openPage('/');
     const response = await call(server, opened.pageId, 'read', {path: 'lessons:a.txt'});
-    assert.equal(response.error.message, 'This page host does not provide an application');
+    assert.equal(response.error.message, 'Storage unsupported by this host');
 });
 
 test('a page outside a server has no application', () => {

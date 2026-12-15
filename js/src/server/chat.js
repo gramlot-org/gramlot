@@ -7,12 +7,13 @@ const identifier = /^[A-Za-z][A-Za-z0-9_]*$/;
 const conversation = ready => new Bag({messages: new Bag(), ready, request: null, response: null, feedback: ''});
 
 export class ChatPane {
-    constructor(parent, {datapath, chat_id = 'main', models = null, ...attributes}) {
+    constructor(parent, {datapath, chat_id = 'main', models = null, history = false, ...attributes}) {
         if (typeof chat_id !== 'string' || !identifier.test(chat_id)) throw new TypeError('Invalid chat_id');
         if (models !== null && (typeof models !== 'object' || Array.isArray(models) || !Object.keys(models).length
                 || !Object.values(models).every(caption => typeof caption === 'string'))) {
             throw new TypeError('models must map model values to captions');
         }
+        if (typeof history !== 'boolean') throw new TypeError('history must be a boolean');
         const frame = this.frame = parent.framePane({datapath, ...attributes});
         const defaults = {
             conversation: conversation(false), messageData: new Bag(), draft: '', pending: false,
@@ -24,10 +25,23 @@ export class ChatPane {
         }
         frame.dataBinder({destination_path: '.conversation', server_path: 'chats.' + chat_id});
         frame.dataController({func:'chatCompleted', response:'^.conversation.response'});
-        this.messages = frame.center.chatMessages({height:'100%', min_height:0});
+        this.history = this.topTools = null;
+        let conversationFrame = frame;
+        if (history) {
+            frame.dataSetter({destination_path:'.chatView', value:'chat'});
+            const bar = frame.top.div({display:'flex', align_items:'center', gap:'10px', padding:'4px 10px'});
+            bar.radioButtonText({value:'^.chatView', values:'chat:Chat,history:History', cols:2,
+                aria_label:'Chat view', flex_shrink:0});
+            this.topTools = bar.div({display:'flex', align_items:'center', gap:'8px',
+                flex:1, min_width:0, overflow_x:'auto'});
+            const views = frame.center.stackContainer({selectedPage:'^.chatView', height:'100%'});
+            conversationFrame = views.framePane({pageName:'chat', height:'100%'});
+            this.history = views.contentPane({pageName:'history', height:'100%', overflow:'auto'});
+        }
+        this.messages = conversationFrame.center.chatMessages({height:'100%', min_height:0});
         this.messages.dataController({func:'chatRender', messages:'^.conversation.messages', _onBuilt:true});
-        frame.bottom.setAttr({height:'^.composerHeight', splitter:false});
-        this.composer = frame.bottom.framePane({height:'100%', 'data-chat-composer':true});
+        conversationFrame.bottom.setAttr({height:'^.composerHeight', splitter:false});
+        this.composer = conversationFrame.bottom.framePane({height:'100%', 'data-chat-composer':true});
         this.composer.top.setAttr({height:'2px', 'data-chat-top':true});
         this.composer.bottom.setAttr({height:'44px'});
         const pane = this.composer.center.contentPane({overflow:'hidden'});

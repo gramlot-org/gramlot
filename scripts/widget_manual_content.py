@@ -107,14 +107,13 @@ Escape cancels the draft, and an arbitrary unmatched caption remains invalid.
 See [choice editing](105-components.md#gc-105-055) and
 [free text suggestions](105-components.md#gc-105-060).
 
-`dbSelect` and `dbComboBox` obtain remote suggestions through `method`; they do
-not add a database to the core. `dbSelect` stores the selected key (text or integer),
+`dbSelect` and `dbComboBox` obtain remote suggestions through `select_method`,
+which defaults to `dbSelect` on a `DbPage`. `dbSelect` stores the selected key (text or integer),
 while `dbComboBox` accepts free text. `caption_field` controls display separately
 from identity; `selectedCaption`, `selectedRecord` and `selectedCb` expose the
 selection contract. Database query features require the relevant server
 integration. A file-only export cannot execute a Python endpoint or provide a
-database integration; a JavaScript Worker endpoint may supply its own values. Declare the provider
-and its authorization in the host rather than introducing application requests.
+database integration; a JavaScript Worker endpoint may supply its own values. Authorize access to the table and fields in the host.
 
 `numberTextBox`, `dateTextBox` and `timeTextBox` separate localized editing text
 from typed Data. Numbers use finite real values by default; `dtype="L"` requests
@@ -634,7 +633,20 @@ chat = ChatPane(root, datapath="assistant", chat_id="main", height="480px")
 chat.frame.top.strong("Assistant")
 ```
 
-`ChatPane` requires `datapath`. It builds real Source controls and initializes conversation, draft, pending/error and attachment state in that Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose those existing containers for composition. The frame has no top region until the page authors content in `.frame.top`; without a height, that region takes the height of its content. `chat_id` is a literal identifier starting with a letter and continuing with letters, digits or underscores. Separate panes need separate datapaths and IDs; the companion `ChatPageStore.chat_ids` must allow those IDs. The default allowed conversation is `main`.
+`ChatPane` requires `datapath`. It builds real Source controls and initializes conversation, draft, pending/error and attachment state in that Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose those existing containers for composition. By default the frame has no top region until the page authors content in `.frame.top`; without a height, that region takes the height of its content. `chat_id` is a literal identifier starting with a letter and continuing with letters, digits or underscores. Separate panes need separate datapaths and IDs; the companion `ChatPageStore.chat_ids` must allow those IDs. The default allowed conversation is `main`.
+
+### Review application history
+
+To show analysis steps alongside a chat, replace the chat declaration in the setup example with these lines.
+
+```python
+chat = ChatPane(root, datapath="assistant", height="480px", history=True)
+chat.topTools.checkbox(value="^.hideDetails", lbl="Hide details")
+chat.history.div("Filtered orders by region")
+chat.history.div("Region = North", hidden="^.hideDetails")
+```
+
+Chat opens first. Select History to see the steps in place of the messages and composer. The Hide details control remains in the top bar in both views. The application can bind its own history records and controls here. Switching back to Chat reveals the same messages and draft. The composer toolbar (`chat.toolbar`) belongs to Chat only.
 
 ### Model selector
 
@@ -876,3 +888,11 @@ component releases event handlers and Data registrations. Save annotations throu
 application's own persistence contract; the drawing component does not perform a server save.
 """,
 })
+
+COLLECTION_EXPLANATIONS['barcodes'] = """### Reading the printed identifier
+
+The image includes the human-readable identifier. Some formats compute a check digit
+when supplied with the payload alone. The original Data stays unchanged. To verify
+a complete EAN-13, supply all thirteen digits. An incorrect check digit clears the
+image. Give the symbol enough space and check the printed result with the intended scanner.
+"""

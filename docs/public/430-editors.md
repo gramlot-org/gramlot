@@ -280,6 +280,7 @@ Shared contracts: [Values and bindings](#gc-430-shared-value), [Disabled, readon
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `language` | T | 'text' | read | enum=['text', 'gramlot-py', 'gramlot-js', 'gramlot-rs', 'python', 'rust', 'javascript', 'typescript', 'json', 'html', 'css', 'xml', 'markdown', 'sql', 'typst', 'yaml'] |
+| `theme` | T or None | None | read | enum=['light', 'dark', 'one-dark', 'dracula', 'monokai', 'solarized'] |
 | `lineNumbers` | B | True | read | — |
 | `lineWrapping` | B | True | read | — |
 | `indentUnit` | L | 4 | read | — |

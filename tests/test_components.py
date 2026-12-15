@@ -159,6 +159,36 @@ class ButtonComponentTests(unittest.TestCase):
 
 
 class CodeMirrorComponentTests(unittest.TestCase):
+    def test_editor_options_open_in_a_dialog_without_a_drawer(self):
+        from gramlot.page import code_mirror_with_options
+        collections = files('gramlot').joinpath('collections')
+        builder = GramlotBuilder(collections=[json.loads(collections.joinpath(f'{name}.json').read_text())
+                                              for name in ('inputs', 'layout', 'editors')])
+        code_mirror_with_options(builder.root, datapath='document', value='^.source')
+        rows = json.JSONDecoder().raw_decode(builder.to_tytx())[0]['rows']
+        attrs = {row[2]: row[4] for row in rows}
+        self.assertEqual(attrs['toggleButton']['icon'], 'settings')
+        self.assertEqual(attrs['toggleButton']['value'], '^.optionsOpen')
+        self.assertEqual(attrs['dialog']['open'], '^.optionsOpen')
+        self.assertEqual(attrs['codeMirror']['value'], '^.source')
+        self.assertEqual(attrs['codeMirror']['theme'], '^.settings.theme')
+        theme = next(row[4] for row in rows if row[2] == 'filteringSelect' and row[4].get('lbl') == 'Theme')
+        self.assertEqual(theme['value'], attrs['codeMirror']['theme'])
+        self.assertEqual(theme['placeholder'], 'Follow application')
+        self.assertFalse(any('drawer' in row[4] for row in rows))
+
+    def test_theme_grammar_and_binding(self):
+        grammar = json.loads(files('gramlot').joinpath('collections/editors.json').read_text())
+        theme = grammar['elements']['codeMirror']['_meta']['gramlot_component']['parameters']['theme']
+        self.assertEqual(theme['enum'], ['light', 'dark', 'one-dark', 'dracula', 'monokai', 'solarized'])
+        self.assertIsNone(theme['default'])
+        self.assertTrue(theme['nullable'])
+        self.assertEqual(theme['binding'], 'read')
+        builder = GramlotBuilder(collections=[grammar])
+        builder.root.div(datapath='document').codeMirror(value='^.source', theme='^.theme')
+        rows = json.JSONDecoder().raw_decode(builder.to_tytx())[0]['rows']
+        self.assertEqual(next(row[4]['theme'] for row in rows if row[2] == 'codeMirror'), '^.theme')
+
     def test_yaml_is_a_declared_language(self):
         grammar = json.loads(files('gramlot').joinpath('collections/editors.json').read_text())
         meta = grammar['elements']['codeMirror']['_meta']['gramlot_component']['parameters']

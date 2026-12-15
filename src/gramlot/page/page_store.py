@@ -15,7 +15,7 @@ from genro_bag import Bag
 from genro_toolbox import get_uuid
 from genro_tytx import from_tytx, to_tytx
 from .builder import GramlotBuilder
-from .databases import _PageDatabases
+from .databases import _PageServices
 from .store_lock import StoreLock
 
 _PATH = re.compile(r"^[^.?#\[\]!:]+(?:\.[^.?#\[\]!:]+)*$")
@@ -151,7 +151,7 @@ class _StoreAccess:
         self.__exit__(*exc)
 
 
-class PageStore(_PageDatabases):
+class PageStore(_PageServices):
     """One live Bag per page ID. Subclasses declare their recipe in main(root)."""
 
     def __init__(self):

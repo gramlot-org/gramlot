@@ -168,6 +168,48 @@ class FileHostPageTests(unittest.IsolatedAsyncioTestCase):
 
 
 class FileHostReloadTests(unittest.TestCase):
+    def test_concurrent_first_open_shares_one_page_and_store(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier, Event
+
+        start = Barrier(2, timeout=5)
+        executing = Event()
+        duplicate = Event()
+
+        def during_import():
+            if executing.is_set():
+                duplicate.set()
+            else:
+                executing.set()
+                # Give the second thread a chance to enter the same import.
+                duplicate.wait(timeout=0.25)
+
+        with tempfile.TemporaryDirectory() as root:
+            write(root, 'index.py', """from gramlot import Page as BasePage
+from gramlot.page.page_store import PageStore as BaseStore
+from concurrent_page_probe import during_import
+during_import()
+class Page(BasePage): pass
+class PageStore(BaseStore): pass
+""")
+            server = GramlotFileServer(root, reload=False)
+
+            def resolve():
+                start.wait()
+                return server.resolve_page('/')
+
+            try:
+                probe = mock.Mock(during_import=during_import)
+                with mock.patch.dict(sys.modules, concurrent_page_probe=probe):
+                    with ThreadPoolExecutor(max_workers=2) as pool:
+                        futures = [pool.submit(resolve) for _ in range(2)]
+                        first, second = [future.result(timeout=5) for future in futures]
+                    self.assertFalse(duplicate.is_set())
+                    self.assertIs(first, second)
+                    self.assertIs(server.resolve_page_store(first), sys.modules[first.__module__].PageStore)
+            finally:
+                server.close_all()
+
     def test_page_modules_support_dataclasses_type_hints_and_pickle_and_shutdown_cleanup(self):
         with tempfile.TemporaryDirectory() as root:
             write(root, 'index.py', '''from __future__ import annotations
@@ -211,6 +253,46 @@ class Page(BasePage):
             finally:
                 server.close_all()
             self.assertNotIn(name, sys.modules)
+
+    def test_two_servers_sharing_a_folder_keep_their_own_stores(self):
+        for reload in (False, True):
+            for first in (0, 1):
+                with self.subTest(reload=reload, first=first), tempfile.TemporaryDirectory() as root:
+                    write(root, 'index.py', 'class Page: pass\nclass PageStore: pass')
+                    sites = [GramlotFileServer(root, reload=reload) for _ in range(2)]
+                    try:
+                        pages = [site.resolve_page('/') for site in sites]
+                        name = pages[0].__module__
+                        stores = [site.resolve_page_store(page) for site, page in zip(sites, pages)]
+                        self.assertIsNot(stores[0], stores[1])
+                        self.assertIs(sys.modules[name].PageStore, stores[1])
+                        if reload:
+                            write(root, 'index.py', 'raise RuntimeError("broken page")')
+                            with self.assertRaises(RuntimeError):
+                                sites[0].resolve_page('/')
+                            self.assertIs(sys.modules[name].Page, pages[1])
+                        sites[first].close_all()
+                        other = 1 - first
+                        self.assertIs(sys.modules[name].Page, pages[other])
+                        self.assertIs(sites[other].resolve_page_store(pages[other]), stores[other])
+                    finally:
+                        for site in sites:
+                            site.close_all()
+                    self.assertNotIn(name, sys.modules)
+
+    def test_store_belongs_to_the_route_even_if_its_base_is_another_page(self):
+        with tempfile.TemporaryDirectory() as root:
+            server = GramlotFileServer(root, reload=False)
+            try:
+                write(root, 'first.py', 'from gramlot import Page as Base\nclass Page(Base): pass\nclass PageStore: pass')
+                first = server.resolve_page('/first')
+                write(root, 'second.py', f'from {first.__module__} import Page as Base\n'
+                      'class Page(Base): pass\nclass PageStore: pass')
+                second = server.resolve_page('/second')
+                cls = server._environment_page(second)
+                self.assertIs(server.resolve_page_store(cls), sys.modules[second.__module__].PageStore)
+            finally:
+                server.close_all()
 
     def test_two_servers_on_two_folders_register_two_page_modules(self):
         # The module name is page_module_name of the real path: two folders with index.py give two names (#290).

@@ -5,16 +5,18 @@ from importlib.resources import files
 import pytest
 
 from gramlot import GramlotBuilder, Page
-from gramlot.db import DatabaseSelectors
+from gramlot.db import DbPage
+from gramlot.page import db_capabilities, storage_capabilities
+from gramlot.server import GramlotServer, PageNotFound
 from gramlot.page.base import endpoint_methods
 
 
-def test_database_input_grammar_preserves_typed_keys_and_legacy_names():
+def test_database_input_grammar_preserves_typed_keys_and_model_names():
     grammar = json.loads(files('gramlot').joinpath('collections/inputs.json').read_text())
     builder = GramlotBuilder(collections=[grammar])
     pane = builder.root.div(datapath='form')
     for value in (0, 12, 'code', None, '^.customer'):
-        node = pane.DBSELECT(value=value, dbtable='customers', method='eligible', condition_country='^.country',
+        node = pane.DBSELECT(value=value, table='invc.customer', select_method='eligible', condition_country='^.country',
                              selected_email='.email', lbl='Customer', templateNull='—')
         assert node.attr['_meta']['render_tag'] == 'gramlot-db-select'
         assert node.attr.get('value') == value
@@ -25,18 +27,6 @@ def test_database_input_grammar_preserves_typed_keys_and_legacy_names():
     assert builder.to_tytx()
 
 
-def test_default_endpoint_delegates_without_a_database_dependency():
-    class Provider:
-        def select(self, **parameters):
-            return parameters
-    class Example(DatabaseSelectors, Page):
-        database = Provider()
-    assert 'dbSelect' in endpoint_methods(Example)
-    assert Example().dbSelect(dbtable='customers', _id=0) == {'dbtable':'customers', '_id':0}
-    with pytest.raises(ValueError, match='dedicated'):
-        Example().dbSelect(dbtable='customers', _id=0, where='SQL')
-
-
 def test_selector_template_is_a_declared_read_bound_presentation_parameter():
     grammar = json.loads(files('gramlot').joinpath('collections/inputs.json').read_text())
     builder = GramlotBuilder(collections=[grammar])
@@ -45,3 +35,149 @@ def test_selector_template_is_a_declared_read_bound_presentation_parameter():
             node = getattr(builder.root, name)(value='^.choice', template=template, hiddenColumns='city')
             assert node.attr['template'] == template
     assert builder.to_tytx()
+
+
+class Database:
+    def __init__(self):
+        self.calls = []
+
+    def pkey(self, table):
+        return "id"
+
+    def caption_field(self, table):
+        return "name"
+
+    def query(self, table, columns, where, order_by, limit):
+        self.calls.append([table, columns, where, order_by, limit])
+        fields = {
+            "id": ("id", "invc.customer.id", None, None),
+            "name": ("name", "invc.customer.name", "Customer", None),
+            "code": ("code", None, None, None),
+            "@state.name": ("_state_name", "invc.state.name", "State name", "State"),
+        }
+        descriptors = [
+            dict(name=key, source=source, name_long=label, name_short=short, dtype=None)
+            for field in columns if field != "_state_name"
+            for key, source, label, short in [fields[field]]
+        ]
+
+        class Query:
+            def __bool__(self):
+                raise AssertionError("Test the fetched rows")
+
+            def fetch(self):
+                if any(term[0] == "state" or term[1] == "istartswith" or term[2] == "absent" for term in where):
+                    return []
+                row = {"id": 0, "name": "Rome", "code": "RM", "_state_name": None}
+                return [{col["name"]: row[col["name"]] for col in descriptors}]
+
+        query = Query()
+        query.columns = descriptors
+        return query
+
+
+def test_default_endpoint_searches_on_the_base_contract():
+    assert "dbSelect" in endpoint_methods(DbPage)
+    page = DbPage()
+    db = Database()
+    page.application = type("App", (), {"db": db})()
+    result = page.dbSelect(table="invc.customer", select_qs="om", condition="$state=:state",
+                           state="MI", weakCondition=True, auxColumns="@state.name", hiddenColumns="code")
+    assert result["rows"] == [{"id": 0, "name": "Rome", "_state_name": None, "code": "RM"}]
+    assert result["headers"] == ["Customer", "State"]
+    assert result["columns"] == ["name", "_state_name"]
+    assert db.calls[0][2] == [["state", "exact", "MI"], ["name", "istartswith", "om"]]
+    assert db.calls[-1] == ["invc.customer", ["id", "name", "@state.name", "code"],
+                            [["name", "icontains", "om"]], ["name", "id"], 10]
+    result = page.dbSelect(table="invc.customer", select_id=0, condition="$state=:state", state="MI")
+    assert result["errors"] == "Current value does not fit condition."
+    assert db.calls[-1][2:] == [[["id", "exact", 0]], ["name", "id"], 1]
+    page.dbSelect(table="invc.customer", select_qs="", caption_field="code", order_by="-code", limit=None)
+    assert db.calls[-1] == ["invc.customer", ["id", "code"], [], ["-code"], None]
+
+
+@pytest.mark.parametrize("lookup", [{"select_qs": ""}, {"select_id": 0},
+                                    {"select_qs": "absent"}, {"select_id": "absent"}])
+def test_visible_result_metadata_survives_empty_and_nullable_rows(lookup):
+    db = Database()
+    page = DbPage()
+    page.application = type("App", (), {"db": db})()
+    result = page.dbSelect(table="invc.customer", columns="name,code", auxColumns="@state.name",
+                           hiddenColumns="_state_name", **lookup)
+    assert db.calls[-1][1] == ["id", "name", "code", "@state.name", "_state_name"]
+    assert result["columns"] == ["name", "code", "_state_name"]
+    assert result["headers"] == ["Customer", "code", "State"]
+    assert result["rows"] == ([] if "absent" in lookup.values() else [
+        {"id": 0, "name": "Rome", "code": "RM", "_state_name": None}
+    ])
+
+
+@pytest.mark.parametrize(("short", "long"), [("", "State name"), (None, "")])
+def test_selector_preserves_empty_labels(short, long):
+    class EmptyLabelDatabase(Database):
+        def query(self, table, columns, where, order_by, limit):
+            query = super().query(table, columns, where, order_by, limit)
+            query.columns[-1].update(name_short=short, name_long=long)
+            return query
+
+    page = DbPage()
+    page.application = type("App", (), {"db": EmptyLabelDatabase()})()
+    result = page.dbSelect(table="invc.customer", select_qs="absent", auxColumns="@state.name")
+    assert result["rows"] == []
+    assert result["headers"] == ["Customer", ""]
+
+
+def test_hidden_physical_collision_is_a_provider_error():
+    class Collision(Database):
+        def query(self, table, columns, where, order_by, limit):
+            assert columns == ["id", "name", "@state.name", "_state_name"]
+            raise ValueError("Ambiguous projection")
+
+    page = DbPage()
+    page.application = type("App", (), {"db": Collision()})()
+    with pytest.raises(ValueError, match="Ambiguous projection"):
+        page.dbSelect(table="invc.customer", select_qs="Rome", auxColumns="@state.name",
+                      hiddenColumns="_state_name")
+
+
+@pytest.mark.parametrize("extra", [{"where":"sql"}, {"condition":"$state=:state OR 1=1", "state":"MI"},
+                                   {"select_qs":"a"}, {"select_more":0}, {"columns":"$code AS name"},
+                                   {"order_by":"$state DESC"}, {"_querystring":"a"}])
+def test_db_select_rejects_unbound_or_non_model_parameters(extra):
+    page = DbPage()
+    db = Database()
+    page.application = type("App", (), {"db": db})()
+    with pytest.raises(ValueError):
+        page.dbSelect(table="invc.customer", select_id=1, **extra)
+    assert not db.calls
+
+
+def test_requirements_accumulate_and_block_registration():
+    import asyncio
+
+    class Invoice(DbPage):
+        requires = {"db": ["extended.table"], "storage": ["base.node"], "server": ["upload"]}
+
+    class Server(GramlotServer):
+        capabilities = ["upload"]
+
+        def resolve_page(self, path):
+            return Invoice
+
+    server = Server()
+    assert not server.supports_page(Invoice)
+    with pytest.raises(PageNotFound):
+        asyncio.run(server.open_page("/"))
+    assert not server._pages
+    class App:
+        db_capabilities = db_capabilities(extended=["table"])
+        storage = type("Storage", (), {"capabilities": storage_capabilities(base=True)})()
+
+    app = App()
+    server.application = app
+    assert not server.supports_page(Invoice)
+    app.db_capabilities = db_capabilities(base=True, extended=["table"])
+    assert server.supports_page(Invoice)
+    app.storage.capabilities = storage_capabilities()
+    assert not server.supports_page(Invoice)
+    server.close_all()

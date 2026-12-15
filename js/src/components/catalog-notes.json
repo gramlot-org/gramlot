@@ -7,6 +7,8 @@
     "chartTimeline": "Prepared calendar snapshots and playback bounds from the original store.",
     "gauge": "One value of the node on a needle dial, a progress ring or a half-circle arc.",
     "audioAnalyser": "Live microphone waveform and spectrum arrays written into Data.",
+    "qrCode": "Show text or a URL as a QR code on the page.",
+    "barCode": "Show a text identifier as a linear barcode in a selected format.",
     "drawingPane": "SVG annotation editing over an original Data Bag.",
     "grid": "Virtualized Bag rows with a declarative column structure; database access belongs to the store/provider.",
     "searchBox": "Search control connected to the enclosing grid Source context.",
@@ -129,8 +131,12 @@
       "example": "pane = root.div(datapath=\"audio\")\npane.checkbox(value=\"^.running\", lbl=\"Microphone\")\npane.audioAnalyser(running=\"^.running\", waveform=\"^.waveform\", spectrum=\"^.spectrum\",\n                   sampleRate=\"^.sampleRate\", status=\"^.status\", error=\"^.error\")"
     },
     "drawing": {
-      "description": "Annotate an image or an empty surface using the shared drawingPane. Annotation records stay in the supplied Data Bag.",
+      "description": "Use `pane.qrCode(value=\"^.url\", size=200)` for a QR image. Lean QR encodes the text locally. For linear symbols see [barcodes](510-barcodes.md). Use drawingPane to annotate an image or an empty surface. Annotation records stay in the supplied Data Bag.",
       "example": "from genro_bag import Bag\npane = root.div(datapath=\"drawing\")\npane.dataSetter(\".annotations\", Bag())\npane.drawingPane(annotations=\"^.annotations\", height=\"360px\")"
+    },
+    "barcodes": {
+      "description": "Use `barCode` to display a text identifier. For a QR image use standard [qrCode](495-drawing.md#gc-495-qrcode).",
+      "example": "pane = root.div(datapath=\"label\")\npane.dataSetter(\".number\", \"4006381333931\")\npane.barCode(value=\"^.number\", format=\"EAN13\")"
     }
   }
 }

@@ -31,10 +31,10 @@ COLLECTION_GUIDES = {
         'tracks the error and blocks saving. See '
         '[form editing state](340-components-and-collections-guide.md#gc-340-110) and '
         '[field behavior](105-components.md#gc-105-040).\n\n'
-        '`dbSelect` and `dbComboBox` describe remote choices, not a built-in database. '
-        'The generic `method` contract uses an application endpoint; Asqueel query capabilities '
-        'require its server integration. A file-only export cannot execute Python endpoints '
-        'or provide a database integration; a JavaScript Worker endpoint may supply its own values.'),
+        '`dbSelect` and `dbComboBox` use `table` on a `DbPage`. The host supplies the database. '
+        'Set `select_method` to name an application endpoint. Searches send `select_qs` and '
+        'identity lookups send `select_id`. A Worker can supply its own values through a '
+        'custom JavaScript endpoint.'),
     'buttons': (
         'Menus and buttons',
         'One command hierarchy can appear as a popup or a toolbar. A toolbar is '
@@ -171,11 +171,19 @@ COLLECTION_GUIDES = {
         'The environment needs both chat and layout. This body is the UI part; sending also '
         'requires the Page Logic delegates and PageStore below, plus a host with PageStore WebSocket enabled. For Uvicorn, pass `websocket=True` to `create_application(pages, websocket=True)`; the default HTTP-only setup is insufficient. Kajenn also supports its explicit WebSocket option. `ChatPane` accepts a required '
         '`datapath`, optional `chat_id="main"` (a literal identifier starting with a letter, '
-        'then letters/digits/underscores), optional `models` and frame attributes. `models` maps each '
+        'then letters/digits/underscores), optional `models`, `history` and frame attributes. `models` maps each '
         'model value to its caption, for example `models={"haiku": "Haiku"}`. It adds a model selector '
         'beside the attachment button that writes `.model`. Each conversation uses its own '
         'Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose existing Source '
         'containers for composition.\n\n'
+        '<a id="gc-450-history"></a>\n'
+        'Pass `history=True` (JavaScript `history: true`) to start in Chat with a Chat/History '
+        'selector in the top region. This uses the standard inputs collection. Add application '
+        'content to `chat.history` and persistent controls to `chat.topTools`. Both share the pane '
+        'datapath. The selector and stack bind to `^.chatView` (`chat` or `history`). Switching '
+        'keeps the conversation and unsent draft mounted. The application supplies the history '
+        'and tool actions. By default both handles are None (JavaScript null) and the top region '
+        'remains available to the page.\n\n'
         'Companion page JavaScript:\n\n'
         '```javascript\n'
         'import {chatRender, chatSend, chatDraftKey, chatCompleted, chatReset, chatResize,\n'
@@ -259,8 +267,10 @@ COLLECTION_GUIDES.update({
         'Microphone access requires permission and a secure browser context. Waveform and spectrum '
         'are arrays stored as Bag values, not a node per sample. Bind status and error to display '
         'feedback. Stopping, pagehide and disposal release the microphone and audio context.'),
-    'drawing': ('Drawing and annotations',
-        'Annotate an image or an empty surface using the shared drawingPane. '
+    'drawing': ('QR codes, drawing and annotations',
+        'Use `pane.qrCode(value="^.url", size=200)` for a QR image. Lean QR encodes the text locally. '
+        'For linear symbols see [barcodes](510-barcodes.md). '
+        'Use drawingPane to annotate an image or an empty surface. '
         'Annotation records stay in the supplied Data Bag.',
         'from genro_bag import Bag\n'
         'pane = root.div(datapath="drawing")\n'
@@ -327,3 +337,13 @@ rows. Expansion belongs to each Grid and survives replacement of the rows Bag
 at the same address. It never writes group rows into Data. Both row modes work.
 A windowed provider cannot supply a complete hierarchy.
 """
+
+COLLECTION_GUIDES['barcodes'] = (
+    'Linear barcodes',
+    'Use `barCode` to display a text identifier. For a QR image use standard [qrCode](495-drawing.md#gc-495-qrcode).',
+    'pane = root.div(datapath="label")\n'
+    'pane.dataSetter(".number", "4006381333931")\n'
+    'pane.barCode(value="^.number", format="EAN13")',
+    'JsBarcode loads on first use. Choose CODE128 for general text within its character set. '
+    'Use UPC for UPC-A. Choose EAN13 or EAN8 for the corresponding retail identifiers. '
+    'Keep the value as text so leading zeros reach the encoder.')

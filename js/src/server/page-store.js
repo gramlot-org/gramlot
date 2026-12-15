@@ -1,3 +1,4 @@
+import {withPageServices} from './page-services.js';
 import {Bag} from '@genrojs/bag';
 import {DATA_ROOT} from '@genrojs/builders';
 import {getUuid} from '@genrojs/toolbox';
@@ -45,7 +46,7 @@ async function settled(pending) {
 }
 
 /** One live Data Bag and synchronous Source recipe per server page. */
-export class PageStore {
+export class PageStore extends withPageServices(Object) {
     #subscribers;
     #bindings;
     #clients;
@@ -59,6 +60,7 @@ export class PageStore {
     #waiting = [];
 
     constructor() {
+        super();
         this.builder = new GramlotBuilder();
         this.data = this.builder.data;
         this.#subscribers = new Map();

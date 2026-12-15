@@ -95,6 +95,13 @@ try {
             });
             await page.locator('iframe[src="/three"]').waitFor();
             await page.waitForFunction(el => el.offsetHeight === 32, await bar.elementHandle(), {timeout:3000});
+            const indexSheet = await page.addStyleTag({path: root + 'themes/gramlot-index/theme.css'});
+            const navigation = page.locator('#index-navigation-search');
+            assert.equal(await navigation.evaluate(field => {
+                const pane = field.closest('gramlot-content-pane');
+                return pane.scrollHeight - pane.clientHeight;
+            }), 0, 'a three-entry index must not scroll for the search margin');
+            await indexSheet.evaluate(sheet => sheet.remove());
             const frame = page.frameLocator('iframe[src="/three"]');
             const draft = frame.getByRole('textbox',{name:'Draft'});
             await draft.fill('Unsubmitted iframe draft');

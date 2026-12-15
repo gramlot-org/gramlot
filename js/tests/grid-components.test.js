@@ -564,6 +564,18 @@ test('autoHeight marks the host and its style lets the rows give the height', t 
     assert.equal(f.host.hasAttribute('data-auto-height'), false);
 });
 
+test('autoHeight hands vertical scrolling to the page only when the rows fit', t => {
+    const f = fixture(t, {attrs:{autoHeight:true, max_height:'12em'}});
+    const body = f.host.shadowRoot.querySelector('.body-viewport');
+    Object.defineProperty(body, 'clientHeight', {value:160});
+    f.layout.flush();
+    assert.equal(body.style.overscrollBehaviorY, 'auto');
+    for (let i=0; i<20; i++) f.rows.setItem('extra'+i, null, {code:'More', amount:i});
+    f.flush();
+    f.layout.flush();
+    assert.equal(body.style.overscrollBehaviorY, '');
+});
+
 test('the empty text has the visible width and stays at the start edge', t => {
     const f = fixture(t, {empty:true});
     const text = f.host.shadowRoot.querySelector('td.empty > .empty-text');
@@ -1269,8 +1281,8 @@ for (const mode of ['values','attributes']) test(`${mode}: set filters react to 
 
 test('column popup uses a shared grid, isolated literal search and preserved selections',t=>{
     const f=fixture(t);
-    f.window.HTMLElement.prototype.showPopover=function(){this.setAttribute('data-open','true');};
-    f.window.HTMLElement.prototype.hidePopover=function(){this.removeAttribute('data-open');};
+    f.window.HTMLElement.prototype.showPopover=function(){this.style.display='block';this.setAttribute('data-open','true');};
+    f.window.HTMLElement.prototype.hidePopover=function(){this.style.display='';this.removeAttribute('data-open');};
     f.rows.setItem('r2',null,{code:'B',amount:12.5});f.rows.setItem('r3',null,{code:'C',amount:20});
     f.source.setAttr({columnFilters:true});f.flush();
     const root=f.host.shadowRoot;
@@ -1339,8 +1351,8 @@ test('column popup uses a shared grid, isolated literal search and preserved sel
 
 test('date popup applies periods atomically, preserves invalid drafts and resets without rebuilding',async t=>{
     const f=fixture(t,{empty:true});
-    f.window.HTMLElement.prototype.showPopover=function(){this.setAttribute('data-open','true');};
-    f.window.HTMLElement.prototype.hidePopover=function(){this.removeAttribute('data-open');};
+    f.window.HTMLElement.prototype.showPopover=function(){this.style.display='block';this.setAttribute('data-open','true');};
+    f.window.HTMLElement.prototype.hidePopover=function(){this.style.display='';this.removeAttribute('data-open');};
     const date=text=>new Date(text+'T00:00:00Z');
     for(const [id,day] of [['a','2026-03-05'],['b','2026-03-14'],['c','2026-04-02']])f.rows.setItem(id,null,{day:date(day),code:id});
     f.app.data.getItem('model.structure.view_0.rows_0').setItem('day',null,{tag:'cell',field:'day',name:'Date',dtype:'D'});

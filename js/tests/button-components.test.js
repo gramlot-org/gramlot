@@ -12,8 +12,8 @@ function fixture(author, storage) {
     window.Element.prototype.matches = function (selector) {
         return selector === ':popover-open' ? this.hasAttribute('data-test-open') : matches.call(this, selector);
     };
-    window.HTMLElement.prototype.showPopover = function () { this.setAttribute('data-test-open', ''); };
-    window.HTMLElement.prototype.hidePopover = function () { this.removeAttribute('data-test-open'); };
+    window.HTMLElement.prototype.showPopover = function () { this.setAttribute('data-test-open', ''); this.style.display = 'block'; };
+    window.HTMLElement.prototype.hidePopover = function () { this.removeAttribute('data-test-open'); this.style.display = ''; };
     window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     if (storage) for (const [key, value] of storage) window.localStorage.setItem(key, value);
     const app = new Gramlot({element: window.document.querySelector('main'), transport: false});

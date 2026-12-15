@@ -11,7 +11,7 @@ root = builder.root.main(max_width='1100px', margin='24px auto', padding='16px')
 root.h1('FrameGrid')
 root.p('One grid, shared command bars. Each frame owns its rows and receives its own commands.')
 themes = root.div(display='flex', flex_wrap='wrap', gap='12px', margin_bottom='20px')
-for theme in ('base', 'compact', 'mimi', 'joanna', 'mela'):
+for theme in ('base', 'compact', 'mimi', 'joanna'):
     for mode in ('light', 'dark'):
         themes.a(f'{theme.title()} · {mode}', href=f'/?theme={theme}&mode={mode}')
 

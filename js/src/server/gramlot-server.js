@@ -1,3 +1,4 @@
+import {supportsPage} from './page-services.js';
 /* @ts-self-types="./gramlot-server.d.ts" */
 import {collectionGraph} from './collection-graph.js';
 import {standardCollections} from '../../dist/standard-collections.js';
@@ -211,6 +212,9 @@ export class GramlotServer {
         }
         return directives.map(directive => directive.join(' ')).join('; ');
     }
+
+    /** Check all service requirements inherited by this page. */
+    supportsPage(PageClass) { return supportsPage(this, PageClass); }
 
     /** The Page class of path, or PageNotFound. */
     async resolvePage(path) { throw new PageNotFound(`Page not found: ${path}`); }
@@ -454,7 +458,7 @@ export class GramlotServer {
     /** Describe the root application without registering a page session. */
     async pageManifest({prefix = ''} = {}) {
         const PageClass = await this.resolvePage('/');
-        if (PageClass.installable !== true) throw new PageNotFound('The root page is not installable');
+        if (!this.supportsPage(PageClass) || PageClass.installable !== true) throw new PageNotFound('The root page is not installable');
         const result = await new PageClass().manifest({baseUrl: prefix + '/'});
         if (!isMapping(result) || !isJson(result)) throw new TypeError('Page.manifest must return a JSON object');
         return result;
@@ -500,8 +504,10 @@ export class GramlotServer {
         if (typeof PageClass !== 'function' || !(PageClass.prototype instanceof Page)) {
             throw new TypeError('Page modules must export a subclass of Page');
         }
-        const StoreClass = await this.resolvePageStore(PageClass, path);
+        const resolvedClass = PageClass;
         PageClass = this.environmentPage(PageClass);
+        if (!this.supportsPage(PageClass)) throw new PageNotFound(`Page not found: ${path}`);
+        const StoreClass = await this.resolvePageStore(resolvedClass, path);
         const selected = this.pageCollections(PageClass);
         const resolved = await this.resolveResources(path, PageClass);
         const resources = loadOrder({...resolved, css: [...this.themeCss(PageClass), ...selected.flatMap(collection=>collection.css ?? []), ...resolved.css]});

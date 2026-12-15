@@ -6914,7 +6914,8 @@ Base contract of `db`
 
 14. `db.pkey(table)` gives the primary key of the table.
 15. `db.caption_field(table)` gives the column that captions a row.
-16. `db.query(table, columns, where, order_by, limit)` gives a list of
+16. **Superseded by [§11.165](#gc-000-amendment-11-165).** The original contract
+    for `db.query(table, columns, where, order_by, limit)` gave a list of
     rows. Each row is a dict of column and value.
 17. `where` is a list of conditions `[column, operator, value]`. All the
     conditions must be true. The operators are `exact`, `startswith`,
@@ -7167,3 +7168,39 @@ format si puo usare”. A numeric section can carry one `¤` before or after the
 digits. The `currency` option gives the ISO 4217 code, and `¤` becomes the
 symbol of that currency in the locale. A pattern with `¤` and no `currency` is
 an error. This replaces the currency part of the limits of GC-095 §125.
+
+<a id="gc-000-amendment-11-165"></a>
+
+### Amendment 11.165 — Query metadata and fetched rows — 2026-12-15
+
+Owner decision for #267, thread `01a27892-ee0a-71d3-acb4-0cdc40b00ece`.
+The owner said “si. la query da i metadati e la fetch il risultato” and
+confirmed the flat dictionaries and the five required keys with “ok”.
+This replaces §11.157 point 16 only. Implementation is pending.
+
+1. In Python and JavaScript, the base call
+   `db.query(table, columns, where, order_by, limit)` returns a query object.
+   The input `columns` describes the requested projection.
+2. The public property `query.columns` describes the result in projection order.
+   It is available before `fetch()`, including for queries that yield zero rows.
+   Callers need no access to compiler internals.
+3. Each result column is a flat dictionary with all five keys below.
+   Only `name` must have a non-null value. Use `None` in Python or `null` in
+   JavaScript for unavailable values. Additional attributes are allowed.
+4. `query.fetch()` returns a list of row dictionaries, empty for zero rows.
+   Each row uses the result names from `query.columns` as keys.
+
+| Key | Meaning |
+| --- | --- |
+| `name` | Actual result key, including any alias |
+| `dtype` | Data type |
+| `source` | Originating model column |
+| `name_long` | Human-readable name |
+| `name_short` | Short display name |
+
+For example, when Asqueel resolves `@state.name` to `_state_name`, the
+descriptor's `name` and the row key are both `_state_name`, even when the
+value is null. The selector's existing display list refers to those result
+names (§§11.103–11.104 and GC-225). The compiler owns alias resolution.
+This decision leaves the `auxColumns` syntax unchanged. Localization and
+additional standard attributes remain open.

@@ -556,9 +556,9 @@ test('full validation includes filtered rows and watches rule dependencies after
 });
 for (const tag of ['filteringSelect','callbackSelect','dbSelect']) {
     test(`${tag}: unopened choice cells resolve identity through the shared provider`,async t=>{
-        const options={tag,validate_select:true,...(tag==='filteringSelect'?{values:'good:Good'}:tag==='callbackSelect'?{callback:'choices'}:{dbtable:'test.items'})};
+        const options={tag,validate_select:true,...(tag==='filteringSelect'?{values:'good:Good'}:tag==='callbackSelect'?{callback:'choices'}:{table:'test.items'})};
         const f=await fixture(t,{count:2,nameColumn:{edit:options},nameValue:i=>i?'missing':'good'});
-        if(tag==='dbSelect')f.app.rpc.call=async(_kind,_method,params)=>({rows:params._id==='good'?[{id:'good',caption:'Good'}]:[],identifier:'id',caption:'caption'});
+        if(tag==='dbSelect')f.app.rpc.call=async(_kind,_method,params)=>({rows:params.select_id==='good'?[{id:'good',caption:'Good'}]:[],identifier:'id',caption:'caption'});
         if(tag==='callbackSelect')t.mock.method(f.source.rootBuilder.binding.logicRegistry,'resolve',()=>({group:{},method:(_node,params)=>({rows:params._id==='good'?[{id:'good',caption:'Good'}]:[],identifier:'id',caption:'caption'})}));
         assert.equal(await f.source.formState.validate(),false);
         assert.deepEqual(f.source.formState.errorEntries.map(e=>e.path),['record.rows.r1.name']);

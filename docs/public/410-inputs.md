@@ -13,7 +13,7 @@ The environment Page base supplies the collections used below. [Configure them o
 
 For typed fields, incomplete text belongs to Source editing state; Data retains the last typed value. A parseable value can be invalid under validation rules: the form tracks the error and blocks saving. See [form editing state](340-components-and-collections-guide.md#gc-340-110) and [field behavior](105-components.md#gc-105-040).
 
-`dbSelect` and `dbComboBox` describe remote choices, not a built-in database. The generic `method` contract uses an application endpoint; Asqueel query capabilities require its server integration. A file-only export cannot execute Python endpoints or provide a database integration; a JavaScript Worker endpoint may supply its own values.
+`dbSelect` and `dbComboBox` use `table` on a `DbPage`. The host supplies the database. Set `select_method` to name an application endpoint. Searches send `select_qs` and identity lookups send `select_id`. A Worker can supply its own values through a custom JavaScript endpoint.
 
 [All collections](345-widget-reference.md) · [Shared labels and validation](105-components.md#gc-105-020) · [Bindings](097-data-binding.md)
 
@@ -42,14 +42,13 @@ Escape cancels the draft, and an arbitrary unmatched caption remains invalid.
 See [choice editing](105-components.md#gc-105-055) and
 [free text suggestions](105-components.md#gc-105-060).
 
-`dbSelect` and `dbComboBox` obtain remote suggestions through `method`; they do
-not add a database to the core. `dbSelect` stores the selected key (text or integer),
+`dbSelect` and `dbComboBox` obtain remote suggestions through `select_method`,
+which defaults to `dbSelect` on a `DbPage`. `dbSelect` stores the selected key (text or integer),
 while `dbComboBox` accepts free text. `caption_field` controls display separately
 from identity; `selectedCaption`, `selectedRecord` and `selectedCb` expose the
 selection contract. Database query features require the relevant server
 integration. A file-only export cannot execute a Python endpoint or provide a
-database integration; a JavaScript Worker endpoint may supply its own values. Declare the provider
-and its authorization in the host rather than introducing application requests.
+database integration; a JavaScript Worker endpoint may supply its own values. Authorize access to the table and fields in the host.
 
 `numberTextBox`, `dateTextBox` and `timeTextBox` separate localized editing text
 from typed Data. Numbers use finite real values by default; `dtype="L"` requests
@@ -505,7 +504,7 @@ Collection: **inputs**. Browser element: `gramlot-check-box-text`.
 **Interaction and events.** A native check change commits the code list. Arrows, Home and End move focus among options. There is no component-specific selection callback.
 
 
-**Composition.** The field generates options from text or Bag `values`, or a complete `dbtable`/`method` result. `popup=True` puts the same choices behind a caption button; `cols` arranges them. It takes no Source option children.
+**Composition.** The field generates options from text or Bag `values`, or a complete `table`/`select_method` result. `popup=True` puts the same choices behind a caption button; `cols` arranges them. It takes no Source option children.
 
 
 **Limits and lifecycle.** The column count must be positive. Readonly and disabled lock the options. An edit preserves stored codes that have no current visible option.
@@ -524,8 +523,8 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `checkChildren` | B | True | read | — |
 | `identifier` | T | — | read | — |
 | `labelAttribute` | T | — | read | — |
-| `dbtable` | T | — | read | — |
-| `method` | T | — | read | — |
+| `table` | T | — | read | — |
+| `select_method` | T | — | read | — |
 | `caption_field` | T | — | read | — |
 | `order_by` | T | — | read | — |
 | `condition` | T | — | read | — |
@@ -692,7 +691,7 @@ Collection: **inputs**. Browser element: `gramlot-db-select`.
 **Data contract.** A nullable string or safe integer key identifies the selection. The endpoint returns `{rows, identifier, caption}`. Caption, record and requested `selected_*` projections are separate from the key.
 
 
-**Interaction and events.** The page's remote service uses `method` for searches and identity lookup. Accepted selection writes the outputs and calls optional named Logic `selectedCb` with `{value, record}`. Identity resolution can refresh outputs without notifying that callback.
+**Interaction and events.** The page's remote service uses `select_method` for searches and identity lookup. Accepted selection writes the outputs and calls optional named Logic `selectedCb` with `{value, record}`. Identity resolution can refresh outputs without notifying that callback.
 
 
 **Composition.** A field leaf with an internal popup. Its optional sanitized row template supports record placeholders in text.
@@ -706,11 +705,11 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | --- | --- | --- | --- | --- |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
-| `dbtable` | T | — | read | — |
+| `table` | T | — | read | — |
 | `caption_field` | T | — | read | — |
 | `condition` | T | — | read | — |
 | `weakCondition` | B / T | False | read | — |
-| `method` | T | 'dbSelect' | read | — |
+| `select_method` | T | 'dbSelect' | read | — |
 | `columns` | T | — | read | — |
 | `hiddenColumns` | T | — | read | — |
 | `auxColumns` | T | — | read | — |
@@ -760,11 +759,11 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | --- | --- | --- | --- | --- |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
-| `dbtable` | T | — | read | — |
+| `table` | T | — | read | — |
 | `caption_field` | T | — | read | — |
 | `condition` | T | — | read | — |
 | `weakCondition` | B / T | False | read | — |
-| `method` | T | 'dbSelect' | read | — |
+| `select_method` | T | 'dbSelect' | read | — |
 | `columns` | T | — | read | — |
 | `hiddenColumns` | T | — | read | — |
 | `auxColumns` | T | — | read | — |
