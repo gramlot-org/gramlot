@@ -1,3 +1,4 @@
+import {RemoteResolver} from '../src/binding/remote-resolver.js';
 import {IconRegistry} from '../src/icons.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -1401,6 +1402,24 @@ test('checking an unloaded branch lists its path without loading and its childre
     assert.equal(loads, 1);
     assert.equal(checkState(f, 'folder.lazy.child'), true);
     assert.equal(f.app.data.getItem('model.checked'), 'folder.alpha,folder.beta,folder.lazy');
+});
+
+test('eagerCheck waits for the remote children before publishing the closed branch selection', async t => {
+    let finish;
+    class RemoteChildren extends RemoteResolver {
+        startLoad(perform) { return perform({}); }
+        loadAsync() { return new Promise(resolve => { finish = resolve; }); }
+    }
+    const f = fixture(t, {attrs: {checkedPaths: '^.checked', eagerCheck: true}});
+    f.store.getItem('folder').setItem('lazy', new RemoteChildren({cacheTime: -1, onError: assert.fail}));
+    await settle();
+    checkBox(f, 'folder').click();
+    await settle();
+    assert.equal(f.app.data.getItem('model.checked'), null);
+    finish(new Bag({guide: null, reference: null}));
+    await settle();
+    assert.equal(f.row('folder').getAttribute('aria-expanded'), 'false');
+    assert.equal(f.app.data.getItem('model.checked'), 'folder.alpha,folder.beta,folder.lazy.guide,folder.lazy.reference');
 });
 
 test('eagerCheck commits the editable leaves together without expanding or changing disabled siblings', async t => {

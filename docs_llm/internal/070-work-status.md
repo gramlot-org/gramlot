@@ -19,6 +19,22 @@ the synthesizer gain and pitch parameters. The #331 test waits for the
 completion callback. A delayed read passed and a stalled read failed
 with the intended five-second diagnostic. Release qualification is pending.
 
+The owner added the six lessons (“Sì, recupera tutte e sei”) and the tree
+fix (“Sì, includi la correzione e la lezione”) in the same CMaster thread.
+Chart has four uPlot comparisons. Advanced has the signal laboratory and
+its remote control. Source parity passed for all six and Hierarchical
+choices. Under the existing eagerCheck rule the tree waits for the
+remote load before collecting leaves. The regression test failed before
+the change and passed afterwards. The full core JavaScript suite passed
+2,541 tests. Chromium verified both hosts in memory, including the closed
+branch selection, cursor synchronization, signal calculations, save and
+restore, and the peak returned by the embedded instrument.
+
+The installed Python gallery needs the system-monitor extra during page
+discovery on FastAPI. The bare installation failed on the psutil import.
+The test with the monitor, chat and FastAPI extras passed. Rust sources
+from the recovery remain separate. No package or site was published.
+
 <a id="gc-070-release-061-published"></a>
 
 ### Release verification completed · 2026-12-15

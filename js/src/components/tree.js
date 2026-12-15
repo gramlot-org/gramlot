@@ -1,6 +1,7 @@
 import {iconSource,renderIcon} from '../icons.js';
 /** Bag hierarchy, lazy branch expansion, captions and path selection. */
 import {Bag} from '@genrojs/bag';
+import {RemoteResolver} from '../binding/remote-resolver.js';
 import createDOMPurify from 'dompurify';
 import {defineComponent, defineCollection} from './registry.js';
 import {Container} from './container.js';
@@ -1017,7 +1018,14 @@ export const Tree = defineComponent({
             if (this.#resolutions.has(path)) return this.#resolutions.get(path);
             this.#loading.add(path); this.#errors.delete(path); this.#schedule();
             const pending = (async () => {
-                try { await Promise.resolve().then(() => node.getValue()); }
+                try {
+                    await Promise.resolve().then(() => {
+                        const resolver = node.resolver;
+                        const value = node.getValue();
+                        // Remote reads return the cached value while the request populates the node.
+                        return resolver instanceof RemoteResolver ? resolver.loading : value;
+                    });
+                }
                 catch (error) { this.#errors.set(path, error); if (!searching) this.#expanded.delete(path); }
                 finally { this.#loading.delete(path); this.#resolutions.delete(path); this.#schedule(); }
             })();

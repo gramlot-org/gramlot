@@ -15,6 +15,8 @@ in `.github/release-notes/`.
 
 ### Fixed
 
+- Wait for remote children before publishing the eager checkbox selection in a closed tree.
+
 - Wait for completion in the Worker upload test instead of assuming that
   two timer ticks are sufficient to read a file (#331).
 
