@@ -1,7 +1,10 @@
 name: Core tests
 
-# Full suite only on request: run by hand or from Publish release with full_tests.
+# Run on review request for main, manual dispatch or Publish release with full_tests.
 on:
+  pull_request:
+    branches: [main]
+    types: [ready_for_review]
   workflow_dispatch:
     inputs:
       genro_bag_ref:

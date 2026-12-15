@@ -1,5 +1,16 @@
 # 070 · Release and current development status
 
+<a id="gc-070-release-061-review"></a>
+
+### Release verification on review request · 2026-12-15
+
+The owner confirmed “Sì, usa il passaggio da bozza a pronta nei quattro repository”
+in CMaster 0.6.1 (01a27507-b11f-7592-9524-44a3694dfd9b). In the core,
+Examples and both server repositories, marking a draft pull request to
+main ready for review runs the full suite in the pull request context.
+Manual dispatch and release verification remain available. No branch
+protection changes are required.
+
 <a id="gc-070-release-061-dependencies"></a>
 
 ### 0.6.1 dependency checks · 2026-12-15
