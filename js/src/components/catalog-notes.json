@@ -26,6 +26,7 @@
     "bagEditor": "Browse a Data Bag and edit its selected node below the Tree.",
     "multiValueEditor": "Edit the attributes of a Data node or the scalar entries of a flat Bag.",
     "colorpicker": "Browser color input, with a bound color value.",
+    "slider2d": "Adjust a pair of numbers on a plane or play a spring-return joystick.",
     "horizontalSlider": "A bounded numeric range displayed horizontally.",
     "knob": "Edit a bounded number by rotating a dial through a 270-degree arc.",
     "starRating": "Choose a whole-number rating by clicking or dragging across a configurable row of stars.",

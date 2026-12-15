@@ -88,6 +88,13 @@ _ROWS = {
         ["bases"], ["components"], ["05-numbers_and_sliders/02-vertical_slider.md"],
         "Shows the vertical presentation and its numeric value.",
     ),
+    "slider2d": (
+        "Bind point to one Bag with numeric x and y. Both coordinates update together.",
+        "Drag or use arrow keys. Home centers the point. A joystick returns on release.",
+        _LEAF, "Choose bounds around zero and a positive step and returnSpeed. The response curve and return easing are independent.",
+        ["slider2d"], ["components"], [],
+        "The local Base lesson Sliders pairs a quadratic pad with a joystick and adjustable return speed and easing.",
+    ),
     "knob": (
         "Bind a real value to the same min, max and step as a slider. The optional showValue displays the localized number in the dial. The font becomes smaller when the number has more characters, so the number stays inside the indicator. A page can style the number with the CSS part value: gramlot-knob::part(value).",
         "Click or drag along the arc. Arrow keys adjust one step. The default commits on release and live=True updates Data during the drag.",

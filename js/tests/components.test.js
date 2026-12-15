@@ -383,3 +383,48 @@ test('component radio group reset retains host, inner control, focus and relativ
     input.click();assert.equal(app.data.getItem('form.moving'),true);
     app.dispose();
 });
+
+test('slider2d commits a quadratic point and centers on Home', () => {
+    const {app,window,element} = fixture(pane => pane.slider2d({
+        id:'pad',point:'^.point',curve:'quadratic',min:-30,max:30,step:0.1
+    }));
+    const pad = element('pad').control;
+    pad.querySelector('.plane').getBoundingClientRect = () => ({left:0,bottom:100,width:100,height:100});
+    pad.setPointerCapture = () => {};
+    for (const type of ['pointerdown','pointerup']) {
+        const event = new window.MouseEvent(type,{clientX:75,clientY:0});
+        Object.defineProperties(event,{isPrimary:{value:true},pointerId:{value:1}});
+        pad.dispatchEvent(event);
+    }
+    const coords = () => ['x','y'].map(axis => app.data.getItem('form.point.'+axis));
+    assert.deepEqual(coords(),[7.5,30]);
+    pad.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowLeft'}));
+    assert.deepEqual(coords(),[7.4,30]);
+    pad.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Home'}));
+    assert.deepEqual(coords(),[0,0]);
+});
+
+test('joystick publishes the animated return at the requested speed and easing', () => {
+    const {app,window,element} = fixture(pane => pane.slider2d({
+        id:'stick',point:'^.point',variant:'joystick',returnSpeed:4,returnEasing:'linear',step:0.1
+    }));
+    const pad = element('stick').control;
+    let tick, timing, cancelled = false;
+    window.requestAnimationFrame = callback => {tick = callback; return 1;};
+    window.cancelAnimationFrame = () => {};
+    const animation = {playState:'running',effect:{getComputedTiming:()=>({progress:0.5})},
+        cancel(){cancelled=true;}};
+    pad.animate = (_,options) => {timing=options;return animation;};
+    const arrow = type => pad.dispatchEvent(new window.KeyboardEvent(type,{key:'ArrowUp'}));
+    arrow('keydown');
+    arrow('keydown');
+    arrow('keyup');
+    assert.equal(timing.duration,50);
+    assert.equal(timing.easing,'linear');
+    tick();
+    assert.equal(app.data.getItem('form.point.y'),0.1);
+    animation.playState='finished';
+    tick();
+    assert.equal(app.data.getItem('form.point.y'),0);
+    assert.equal(cancelled,true);
+});

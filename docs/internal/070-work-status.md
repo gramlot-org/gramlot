@@ -1,5 +1,42 @@
 # 070 · Release and current development status
 
+<a id="gc-070-recovery-062"></a>
+
+### Two-axis input and Worker upload test · 2026-12-15
+
+CMaster 0.6.1 (01a27507-b11f-7592-9524-44a3694dfd9b), owner confirmation
+“Sì, includi sintetizzatore e #331”. Recovered the standard slider2d and
+joystick from the local Studio core, including the approved point contract,
+component tests and documentation. No Studio theme or density trial is
+part of this change. See [slider2d](../public/410-inputs.md#gc-410-slider2d).
+The Python and JavaScript Sliders and Synthesizer lessons live in Examples.
+Rust is unchanged.
+
+Local develop checks passed for the core (2,540 JavaScript tests and
+705 Python tests with 503 subtests and five expected failures). Chromium
+and WebKit exercised the controls at 1150 and 390 pixels and verified
+the synthesizer gain and pitch parameters. The #331 test waits for the
+completion callback. A delayed read passed and a stalled read failed
+with the intended five-second diagnostic. Release qualification is pending.
+
+<a id="gc-070-release-061-published"></a>
+
+### Release verification completed · 2026-12-15
+
+The owner authorized publication in CMaster 0.6.1
+(01a27507-b11f-7592-9524-44a3694dfd9b). Core, Examples and both servers
+passed their full release workflows. Clean installs confirmed all three
+Python packages and all five npm packages at 0.6.1. The installed packages
+passed 20 adapter tests and 35 gallery tests. All release jobs that installed
+Examples in the final Python run used 0.6.1 after registry propagation.
+The live home, 0.6 and 0.6.1 release pages and sitemap matched the verified
+build. Navigation passed in Chromium and WebKit at 375, 768 and 1440 pixels.
+
+Follow-up: the Worker upload test can read the result before FileReader
+finishes. Delaying the read reproduced the timing issue. The unmodified
+full suite passed on the same tag. Keep the release pages and GramlotX links
+when regenerating the site from the editorial repository.
+
 <a id="gc-070-release-061-review"></a>
 
 ### Release verification on review request · 2026-12-15

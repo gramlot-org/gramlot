@@ -114,6 +114,12 @@ Shows the vertical presentation and its numeric value.
 
 - [02-vertical_slider](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/01-inputs/05-numbers_and_sliders/02-vertical_slider.md)
 
+<a id="gc-465-slider2d"></a>
+### `slider2d`
+
+The local Base lesson Sliders pairs a quadratic pad with a joystick and adjustable return speed and easing.
+
+
 <a id="gc-465-knob"></a>
 ### `knob`
 

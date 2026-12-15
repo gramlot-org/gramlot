@@ -1,3 +1,4 @@
+import {Slider2d} from './slider2d.js';
 import tree from './tree.js';
 import {renderIcon} from '../icons.js';
 import {checkBoxChoices} from './check-box-text.js';
@@ -555,5 +556,5 @@ export const CheckBoxText = defineComponent({
     }, implementation: checkBoxChoices
 });
 export default defineCollection({name: 'inputs', dependencies:[tree], components: [EditingStatus, Textbox, Checkbox, RadioButtonText,
-    TextBoxArea, Passwordbox, RadioButton, Colorpicker, HorizontalSlider, VerticalSlider, Knob, StarRating,
+    TextBoxArea, Passwordbox, RadioButton, Colorpicker, HorizontalSlider, VerticalSlider, Slider2d, Knob, StarRating,
     NumberTextBox, DateTextBox, TimeTextBox, FilteringSelect, CallbackSelect, ComboBox, DbSelect, DbComboBox, CheckBoxText, DateCalendar]});

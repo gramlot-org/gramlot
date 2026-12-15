@@ -7,6 +7,17 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+### Added
+
+- Bind a two-axis slider to a single point with numeric x and y values.
+  Use the joystick variant to return to the center on release. The return
+  speed and easing are independent of the position curve.
+
+### Fixed
+
+- Wait for completion in the Worker upload test instead of assuming that
+  two timer ticks are sufficient to read a file (#331).
+
 ## [0.6.1] — 2026-12-15
 
 ### Added

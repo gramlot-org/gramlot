@@ -53,8 +53,8 @@ Disabled prevents interaction; readonly preserves reading without accepting edit
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `disabled, readonly` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar |
-| `live` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox |
+| `disabled, readonly` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, slider2d, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar |
+| `live` | `{"binding":"read","default":false,"dtype":"B"}` | textbox, checkbox, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, slider2d, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox |
 
 <a id="gc-410-230"></a>
 <a id="gc-410-shared-labels"></a>
@@ -64,8 +64,8 @@ lbl supplies a field label; lbl_position places it. The lbl_* and box_* style fa
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `lbl` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar |
-| `lbl_position` | `{"binding":"read","default":"TL","dtype":"T","enum":["TL","TC","TR","L","R","BL","BC","BR"]}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar |
+| `lbl` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, slider2d, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar |
+| `lbl_position` | `{"binding":"read","default":"TL","dtype":"T","enum":["TL","TC","TR","L","R","BL","BC","BR"]}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, slider2d, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, dbSelect, dbComboBox, checkBoxText, dateCalendar |
 
 <a id="gc-410-235"></a>
 <a id="gc-410-shared-placeholder"></a>
@@ -669,6 +669,60 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `min` | `{"binding":"read","default":0,"dtype":"R","target":"control"}` |
 | `max` | `{"binding":"read","default":100,"dtype":"R","target":"control"}` |
 | `step` | `{"binding":"read","default":1,"dtype":"R","target":"control"}` |
+
+Child grammar: `''`; parent grammar: `None`.
+
+<a id="gc-410-700"></a>
+<a id="gc-410-slider2d"></a>
+### `slider2d`
+
+Collection: inputs. Adjust a pair of numbers on a plane or play a spring-return joystick.
+
+
+Bind `point` to a Bag with numeric `x` and `y`. Right and up are positive.
+Drag to change both values together. Arrow keys move by one step. Home,
+a double click or a double tap centers the point. Both axes share the range.
+
+Set `min=-30`, `max=30`, `step=0.1` and `curve="quadratic"` for a position.
+Use `variant="joystick"`, `returnSpeed=8` and `returnEasing="ease-out"` for a joystick.
+
+The default response is linear. With a quadratic response, moving halfway
+from zero to the right edge gives 7.5 in the position range. The point stays
+where you release it. In joystick mode, release starts a return to zero.
+Distance divided by `returnSpeed` (units per second) sets the duration.
+`returnEasing` is a CSS easing function. The bound point updates throughout
+the return, which a new gesture can interrupt.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-slider2d).
+
+
+**Data contract.** Bind point to one Bag with numeric x and y. Both coordinates update together.
+
+
+**Interaction and events.** Drag or use arrow keys. Home centers the point. A joystick returns on release.
+
+
+**Composition.** The component renders its own control and optional field label. It takes no Source children.
+
+
+**Limits and lifecycle.** Choose bounds around zero and a positive step and returnSpeed. The response curve and return easing are independent.
+
+Shared contracts: [Disabled, readonly and live updates](#gc-410-shared-state), [Labels and field presentation](#gc-410-shared-labels).
+
+
+| Parameters | Contract |
+| --- | --- |
+| `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
+| `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `curve` | `{"binding":"read","default":"linear","dtype":"T","enum":["linear","quadratic"]}` |
+| `point` | `{"binding":"twoWay","default":null,"dtype":"X","nullable":true}` |
+| `min` | `{"binding":"read","default":-4,"dtype":"R"}` |
+| `max` | `{"binding":"read","default":4,"dtype":"R"}` |
+| `step` | `{"binding":"read","default":1,"dtype":"R"}` |
+| `returnSpeed` | `{"binding":"read","default":8,"dtype":"R"}` |
+| `returnEasing` | `{"binding":"read","default":"ease-out","dtype":"T"}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["joystick"],"nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
