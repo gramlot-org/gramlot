@@ -30,6 +30,13 @@ the change and passed afterwards. The full core JavaScript suite passed
 branch selection, cursor synchronization, signal calculations, save and
 restore, and the peak returned by the embedded instrument.
 
+The final Examples suites passed 412 JavaScript tests and 210 Python
+tests with 233 subtests. Python reported two closed-loop finalizer warnings.
+Chromium verified all six lessons through the catalogues and Code tabs
+using the installed packages. WebKit passed the asynchronous tree check.
+The intercepted HTTP test in WebKit had session and close errors and
+does not qualify the full WebKit path.
+
 The installed Python gallery needs the system-monitor extra during page
 discovery on FastAPI. The bare installation failed on the psutil import.
 The test with the monitor, chat and FastAPI extras passed. Rust sources
