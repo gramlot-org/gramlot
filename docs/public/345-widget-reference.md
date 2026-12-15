@@ -79,11 +79,11 @@ Each widget below links only the shared contracts it supports. A shared name can
 
 The value type and writeback behavior depend on the control. Use a Data pointer for binding; see [Data binding](097-data-binding.md).
 
-Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [toggleButton](#gc-345-togglebutton), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [htmlPreview](#gc-345-htmlpreview), [markdownEditorCanvas](#gc-345-markdowneditorcanvas), [markdownPreview](#gc-345-markdownpreview), [typstPreview](#gc-345-typstpreview), [imageUploader](#gc-345-imageuploader), [chartGeoJSON](#gc-345-chartgeojson), [qrCode](#gc-345-qrcode), [barCode](#gc-345-barcode).
+Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar), [toggleButton](#gc-345-togglebutton), [menu](#gc-345-menu), [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [htmlPreview](#gc-345-htmlpreview), [markdownEditorCanvas](#gc-345-markdowneditorcanvas), [markdownPreview](#gc-345-markdownpreview), [typstPreview](#gc-345-typstpreview), [imageUploader](#gc-345-imageuploader), [chartGeoJSON](#gc-345-chartgeojson), [qrCode](#gc-345-qrcode), [barCode](#gc-345-barcode).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
-| `value` | T or None | — | twoWay | — | [textbox](#gc-345-textbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext) |
+| `value` | T or None | — | twoWay | — | [textbox](#gc-345-textbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [menu](#gc-345-menu) |
 | `value` | B | — | twoWay | — | [checkbox](#gc-345-checkbox) |
 | `value` | B | False | twoWay | — | [radioButton](#gc-345-radiobutton), [toggleButton](#gc-345-togglebutton) |
 | `value` | T | '#000000' | twoWay | — | [colorpicker](#gc-345-colorpicker) |
@@ -1849,12 +1849,13 @@ Collection: **buttons**. Browser element: `gramlot-menu`.
 
 **Limits and lifecycle.** Opening modifiers match exactly. Popup resolver work can wait for the first opening. Invalid results preserve existing entries and superseded replies cannot replace newer results.
 
-Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
+Shared contracts: [Values and bindings](#gc-345-shared-value), [Icons and label presentation](#gc-345-shared-icons).
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `icon_color` | T or None | — | read | — |
 | `icon_opacity` | R or None | — | read | — |
+| `values` | T or None | — | read | — |
 | `showTooltip` | B or None | — | read | — |
 | `presentation` | T | 'popup' | — | enum=['popup', 'bar'] |
 | `orientation` | T | 'horizontal' | — | enum=['horizontal', 'vertical'] |
@@ -2904,6 +2905,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `language` | T | 'text' | read | enum=['text', 'gramlot-py', 'gramlot-js', 'gramlot-rs', 'python', 'rust', 'javascript', 'typescript', 'json', 'html', 'css', 'xml', 'markdown', 'sql', 'typst', 'yaml'] |
+| `theme` | T or None | None | read | enum=['light', 'dark', 'one-dark', 'dracula', 'monokai', 'solarized'] |
 | `lineNumbers` | B | True | read | — |
 | `lineWrapping` | B | True | read | — |
 | `indentUnit` | L | 4 | read | — |

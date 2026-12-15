@@ -22,7 +22,7 @@ The value type and writeback behavior depend on the control. Use a Data pointer 
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `value` | `{"binding":"twoWay","dtype":"T","nullable":true}` | textbox, radioButtonText, textBoxArea, passwordbox, filteringSelect, callbackSelect, comboBox, dbComboBox, checkBoxText |
+| `value` | `{"binding":"twoWay","dtype":"T","nullable":true}` | textbox, radioButtonText, textBoxArea, passwordbox, filteringSelect, callbackSelect, comboBox, dbComboBox, checkBoxText, menu |
 | `value` | `{"binding":"twoWay","dtype":"B"}` | checkbox |
 | `value` | `{"binding":"twoWay","default":false,"dtype":"B"}` | radioButton, toggleButton |
 | `value` | `{"binding":"twoWay","default":"#000000","dtype":"T"}` | colorpicker |
@@ -1508,12 +1508,12 @@ Collection: buttons. A hierarchy presented as a popup or a permanent horizontal/
 
 **Limits and lifecycle.** Opening modifiers match exactly. Popup resolver work can wait for the first opening. Invalid results preserve existing entries and superseded replies cannot replace newer results.
 
-Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
+Shared contracts: [Values and bindings](#gc-345-shared-value), [Icons and label presentation](#gc-345-shared-icons).
 
 
 | Parameters | Contract |
 | --- | --- |
-| `icon_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `icon_color, values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
 | `showTooltip` | `{"binding":"read","dtype":"B","nullable":true}` |
 | `presentation` | `{"default":"popup","dtype":"T","enum":["popup","bar"]}` |
@@ -2432,6 +2432,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `language` | `{"binding":"read","default":"text","dtype":"T","enum":["text","gramlot-py","gramlot-js","gramlot-rs","python","rust","javascript","typescript","json","html","css","xml","markdown","sql","typst","yaml"]}` |
+| `theme` | `{"binding":"read","default":null,"dtype":"T","enum":["light","dark","one-dark","dracula","monokai","solarized"],"nullable":true}` |
 | `lineNumbers, lineWrapping, folding, bracketMatching, autoCloseBrackets, autoIndent, autocompletion, highlightActiveLine, highlightSelectionMatches` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `indentUnit` | `{"binding":"read","default":4,"dtype":"L"}` |
 | `fontSize` | `{"binding":"read","default":14,"dtype":"L"}` |

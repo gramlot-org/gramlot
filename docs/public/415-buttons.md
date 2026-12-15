@@ -82,11 +82,12 @@ Each widget below links only the shared contracts it supports. A shared name can
 
 The value type and writeback behavior depend on the control. Use a Data pointer for binding; see [Data binding](097-data-binding.md).
 
-Applies to: [toggleButton](#gc-415-togglebutton).
+Applies to: [toggleButton](#gc-415-togglebutton), [menu](#gc-415-menu).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
-| `value` | B | False | twoWay | — | All listed above |
+| `value` | B | False | twoWay | — | [toggleButton](#gc-415-togglebutton) |
+| `value` | T or None | — | twoWay | — | [menu](#gc-415-menu) |
 
 <a id="gc-415-225"></a>
 <a id="gc-415-shared-state"></a>
@@ -249,12 +250,13 @@ Collection: **buttons**. Browser element: `gramlot-menu`.
 
 **Limits and lifecycle.** Opening modifiers match exactly. Popup resolver work can wait for the first opening. Invalid results preserve existing entries and superseded replies cannot replace newer results.
 
-Shared contracts: [Icons and label presentation](#gc-415-shared-icons).
+Shared contracts: [Values and bindings](#gc-415-shared-value), [Icons and label presentation](#gc-415-shared-icons).
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `icon_color` | T or None | — | read | — |
 | `icon_opacity` | R or None | — | read | — |
+| `values` | T or None | — | read | — |
 | `showTooltip` | B or None | — | read | — |
 | `presentation` | T | 'popup' | — | enum=['popup', 'bar'] |
 | `orientation` | T | 'horizontal' | — | enum=['horizontal', 'vertical'] |
