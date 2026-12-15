@@ -634,7 +634,20 @@ chat = ChatPane(root, datapath="assistant", chat_id="main", height="480px")
 chat.frame.top.strong("Assistant")
 ```
 
-`ChatPane` requires `datapath`. It builds real Source controls and initializes conversation, draft, pending/error and attachment state in that Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose those existing containers for composition. The frame has no top region until the page authors content in `.frame.top`; without a height, that region takes the height of its content. `chat_id` is a literal identifier starting with a letter and continuing with letters, digits or underscores. Separate panes need separate datapaths and IDs; the companion `ChatPageStore.chat_ids` must allow those IDs. The default allowed conversation is `main`.
+`ChatPane` requires `datapath`. It builds real Source controls and initializes conversation, draft, pending/error and attachment state in that Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose those existing containers for composition. By default the frame has no top region until the page authors content in `.frame.top`; without a height, that region takes the height of its content. `chat_id` is a literal identifier starting with a letter and continuing with letters, digits or underscores. Separate panes need separate datapaths and IDs; the companion `ChatPageStore.chat_ids` must allow those IDs. The default allowed conversation is `main`.
+
+### Review application history
+
+To show analysis steps alongside a chat, replace the chat declaration in the setup example with these lines.
+
+```python
+chat = ChatPane(root, datapath="assistant", height="480px", history=True)
+chat.topTools.checkbox(value="^.hideDetails", lbl="Hide details")
+chat.history.div("Filtered orders by region")
+chat.history.div("Region = North", hidden="^.hideDetails")
+```
+
+Chat opens first. Select History to see the steps in place of the messages and composer. The Hide details control remains in the top bar in both views. The application can bind its own history records and controls here. Switching back to Chat reveals the same messages and draft. The composer toolbar (`chat.toolbar`) belongs to Chat only.
 
 ### Model selector
 

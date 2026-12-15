@@ -4,8 +4,10 @@ import type {GramlotBuilder} from '../builder/gramlot-builder.js';
 
 type Pane = GramlotBuilder['root'];
 export class ChatPane {
-    constructor(parent: Pane, options: {datapath: string; chat_id?: string; models?: Record<string, string> | null; [attribute: string]: unknown});
+    constructor(parent: Pane, options: {datapath: string; chat_id?: string; history?: boolean; models?: Record<string, string> | null; [attribute: string]: unknown});
     frame: Pane;
+    history: Pane | null;
+    topTools: Pane | null;
     composer: Pane;
     messages: Pane;
     editor: Pane;

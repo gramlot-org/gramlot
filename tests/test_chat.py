@@ -222,9 +222,32 @@ def test_composition_has_no_top_region_until_the_page_authors_one():
     ui=ChatPane(b.root,datapath='chat')
     regions=[node.attr.get('region') for node in ui.frame.value.nodes if node.node_tag=='contentPane']
     assert regions==['center','bottom']
+    assert ui.history is None and ui.topTools is None
     ui.frame.top.h2('Chat')
     top=[node for node in ui.frame.value.nodes if node.attr.get('region')=='top']
     assert len(top)==1 and 'height' not in top[0].attr
+
+
+def test_history_uses_the_outer_top_and_keeps_the_composer_in_chat():
+    path = Path(__file__).parents[1] / 'src/gramlot/collections'
+    b = GramlotBuilder(collections=[json.loads((path / (name+'.json')).read_text())
+                                    for name in ('layout', 'chat', 'inputs')])
+    ui = ChatPane(b.root, datapath='chat', history=True)
+    ui.history.div('Filter applied')
+    ui.topTools.checkbox(value='^.details', lbl='Details')
+    regions = {n.attr['region']: n for n in ui.frame.value.nodes if n.node_tag == 'contentPane'}
+    assert set(regions) == {'top', 'center'}
+    bar, = regions['top'].value.nodes
+    selector, tools = bar.value.nodes
+    stack, = regions['center'].value.nodes
+    assert tools is ui.topTools
+    assert selector.attr['value'] == stack.attr['selectedPage'] == '^.chatView'
+    conversation, history = stack.value.nodes
+    assert history is ui.history
+    assert conversation.attr['pageName'] == 'chat' and history.attr['pageName'] == 'history'
+    assert b.to_tytx()
+    with pytest.raises(TypeError, match='history'):
+        ChatPane(b.root, datapath='other', history='false')
 
 
 def test_status_shows_feedback_also_when_not_pending():

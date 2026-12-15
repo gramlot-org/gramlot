@@ -1,5 +1,34 @@
 # 070 · Release and current development status
 
+### ChatPane history · #327 · 2026-12-15
+
+The owner confirmed the Python and JavaScript contract with “ok” in thread
+01a278fa-a97d-7c23-acf3-bb2a826c96ac. With `history=True` (`true` in JS),
+Chat opens first. The application supplies `chat.history` and adds controls
+to `chat.topTools`. Both handles are None/null by default and the original
+layout stays intact. The implementation uses the existing frame top and
+a radioButtonText bound to the same local `.chatView` as a stackContainer.
+No PageStore changes.
+
+Implemented locally on candidate base 6570bf7e. Passed 21 Python and 60 JS
+tests across chat, layout, choices and strict CSP, TypeScript checking, build,
+reference freshness, strict Sphinx and public documentation checks. Chromium
+verified both Source producers at 375 px with a local conversation snapshot,
+including the application control, message, original editor and unsent draft
+across a round trip. Live WebSocket integration was outside that browser test.
+CMaster rechecked the same 21 Python and 60 JavaScript tests on local
+develop without the pending database changes. Both Chromium runs, the
+runtime build, ChatPane declaration check, widget references, strict Sphinx
+and public documentation checks passed. Release qualification remains open.
+
+### Release scope · 2026-12-15
+
+The owner deferred all Rust work until both Gramlot and the Python server
+have shipped 0.6.1 (CMaster 0.6.1, thread 01a27507-b11f-7592-9524-44a3694dfd9b,
+2026-12-15). Preserve existing sources and local work. Rust capabilities,
+gallery parity and adapter checks are outside the acceptance criteria for
+these two releases. No Rust release version was assigned.
+
 ### Widget enum choices and menus · 2026-12-14
 
 For [#326](https://github.com/gramlot-org/gramlot/issues/326) the owner chose

@@ -652,7 +652,10 @@ chat = ChatPane(root, datapath="assistant", height="480px")
 chat.frame.top.strong("Assistant")
 ```
 
-The environment needs both chat and layout. This body is the UI part; sending also requires the Page Logic delegates and PageStore below, plus a host with PageStore WebSocket enabled. For Uvicorn, pass `websocket=True` to `create_application(pages, websocket=True)`; the default HTTP-only setup is insufficient. Kajenn also supports its explicit WebSocket option. `ChatPane` accepts a required `datapath`, optional `chat_id="main"` (a literal identifier starting with a letter, then letters/digits/underscores), optional `models` and frame attributes. `models` maps each model value to its caption, for example `models={"haiku": "Haiku"}`. It adds a model selector beside the attachment button that writes `.model`. Each conversation uses its own Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose existing Source containers for composition.
+The environment needs both chat and layout. This body is the UI part; sending also requires the Page Logic delegates and PageStore below, plus a host with PageStore WebSocket enabled. For Uvicorn, pass `websocket=True` to `create_application(pages, websocket=True)`; the default HTTP-only setup is insufficient. Kajenn also supports its explicit WebSocket option. `ChatPane` accepts a required `datapath`, optional `chat_id="main"` (a literal identifier starting with a letter, then letters/digits/underscores), optional `models`, `history` and frame attributes. `models` maps each model value to its caption, for example `models={"haiku": "Haiku"}`. It adds a model selector beside the attachment button that writes `.model`. Each conversation uses its own Data scope. `.frame`, `.composer`, `.messages` and `.toolbar` expose existing Source containers for composition.
+
+<a id="gc-450-history"></a>
+Pass `history=True` (JavaScript `history: true`) to start in Chat with a Chat/History selector in the top region. This uses the standard inputs collection. Add application content to `chat.history` and persistent controls to `chat.topTools`. Both share the pane datapath. The selector and stack bind to `^.chatView` (`chat` or `history`). Switching keeps the conversation and unsent draft mounted. The application supplies the history and tool actions. By default both handles are None (JavaScript null) and the top region remains available to the page.
 
 Companion page JavaScript:
 
@@ -692,6 +695,15 @@ from gramlot import ChatPane
 
 chat = ChatPane(root, datapath="assistant", chat_id="main", height="480px")
 chat.frame.top.strong("Assistant")
+```
+
+
+To show analysis steps alongside a chat, replace the chat declaration in the setup example with these lines.
+```python
+chat = ChatPane(root, datapath="assistant", height="480px", history=True)
+chat.topTools.checkbox(value="^.hideDetails", lbl="Hide details")
+chat.history.div("Filtered orders by region")
+chat.history.div("Region = North", hidden="^.hideDetails")
 ```
 
 

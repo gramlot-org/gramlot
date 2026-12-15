@@ -4,6 +4,7 @@ import {Bag} from '@genrojs/bag';
 import {fromTytx} from '@genrojs/tytx';
 import {ChatPane, ChatPageStore} from '../src/server/chat.js';
 import {GramlotBuilder} from '../src/index.js';
+import inputs from '../src/components/inputs.js';
 import layout from '../src/components/layout.js';
 import chat from '../src/components/chat.js';
 
@@ -15,7 +16,7 @@ function* walk(bag) {
 }
 
 function pane(options = {}) {
-    const builder = new GramlotBuilder(null, {collections:[layout, chat]});
+    const builder = new GramlotBuilder(null, {collections:[layout, chat, inputs]});
     const ui = new ChatPane(builder.root, {datapath:'chat', ...options});
     return {builder, ui, nodes:[...walk(builder.source)]};
 }
@@ -70,6 +71,8 @@ test('ChatPane has no top region until the page authors one, and Enter sends fro
     const frame = nodes[0];
     assert.deepEqual(frame.value.getNodes().filter(n => n.nodeTag === 'contentPane').map(n => n.attr.region), ['center', 'bottom']);
     assert.equal(ui.modelSelector, null);
+    assert.equal(ui.history, null);
+    assert.equal(ui.topTools, null);
     assert.equal(ui.editor.attr.connect_onkeydown, 'chatDraftKey');
     assert.equal(ui.sendButton.attr.title, 'Send message (Enter)');
     assert.equal(ui.sendButton.attr.icon, 'send');
@@ -80,6 +83,26 @@ test('ChatPane has no top region until the page authors one, and Enter sends fro
     const top = frame.value.getNodes().filter(n => n.attr.region === 'top');
     assert.equal(top.length, 1);
     assert.equal(top[0].attr.height, undefined);
+});
+
+test('ChatPane history shares the top bar and keeps the composer inside Chat', () => {
+    const {ui, builder} = pane({history:true});
+    ui.history.div('Filter applied');
+    ui.topTools.checkbox({value:'^.details', lbl:'Details'});
+    const regions = ui.frame.value.getNodes().filter(n => n.nodeTag === 'contentPane');
+    assert.deepEqual(regions.map(n => n.attr.region), ['top', 'center']);
+    const [bar] = regions[0].value.getNodes();
+    const [selector, tools] = bar.value.getNodes();
+    const [stack] = regions[1].value.getNodes();
+    assert.equal(tools.value, ui.topTools.value);
+    assert.equal(selector.attr.value, '^.chatView');
+    assert.equal(stack.attr.selectedPage, '^.chatView');
+    const [conversation, history] = stack.value.getNodes();
+    assert.equal(history.value, ui.history.value);
+    assert.equal(conversation.attr.pageName, 'chat');
+    assert.equal(history.attr.pageName, 'history');
+    assert.ok(builder.toTytx());
+    assert.throws(() => pane({history:'false'}), /history/);
 });
 
 test('ChatPane model selector sits beside the attachment button and writes .model', () => {
