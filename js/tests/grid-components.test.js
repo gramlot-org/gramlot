@@ -1281,8 +1281,8 @@ for (const mode of ['values','attributes']) test(`${mode}: set filters react to 
 
 test('column popup uses a shared grid, isolated literal search and preserved selections',t=>{
     const f=fixture(t);
-    f.window.HTMLElement.prototype.showPopover=function(){this.setAttribute('data-open','true');};
-    f.window.HTMLElement.prototype.hidePopover=function(){this.removeAttribute('data-open');};
+    f.window.HTMLElement.prototype.showPopover=function(){this.style.display='block';this.setAttribute('data-open','true');};
+    f.window.HTMLElement.prototype.hidePopover=function(){this.style.display='';this.removeAttribute('data-open');};
     f.rows.setItem('r2',null,{code:'B',amount:12.5});f.rows.setItem('r3',null,{code:'C',amount:20});
     f.source.setAttr({columnFilters:true});f.flush();
     const root=f.host.shadowRoot;
@@ -1351,8 +1351,8 @@ test('column popup uses a shared grid, isolated literal search and preserved sel
 
 test('date popup applies periods atomically, preserves invalid drafts and resets without rebuilding',async t=>{
     const f=fixture(t,{empty:true});
-    f.window.HTMLElement.prototype.showPopover=function(){this.setAttribute('data-open','true');};
-    f.window.HTMLElement.prototype.hidePopover=function(){this.removeAttribute('data-open');};
+    f.window.HTMLElement.prototype.showPopover=function(){this.style.display='block';this.setAttribute('data-open','true');};
+    f.window.HTMLElement.prototype.hidePopover=function(){this.style.display='';this.removeAttribute('data-open');};
     const date=text=>new Date(text+'T00:00:00Z');
     for(const [id,day] of [['a','2026-03-05'],['b','2026-03-14'],['c','2026-04-02']])f.rows.setItem(id,null,{day:date(day),code:id});
     f.app.data.getItem('model.structure.view_0.rows_0').setItem('day',null,{tag:'cell',field:'day',name:'Date',dtype:'D'});

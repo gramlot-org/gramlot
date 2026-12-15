@@ -67,8 +67,9 @@ async function mounted(run) {
         assert.deepEqual(resources.js, [{url: `${root}/${REQUIRES}/multi_frame_page.js`, group: 'multi_frame_page'}]);
         assert.equal(resources.css.at(-1), `${root}/${REQUIRES}/multi_frame_page.css`);
         const {window} = new JSDOM(html, {url: pathToFileURL(`${root}/`).href});
+        Object.defineProperty(window.screen, 'width', {value:375});
         const layoutTest = layoutWindow(window);
-        window.HTMLElement.prototype.showPopover = function() {};
+        window.HTMLElement.prototype.showPopover = function() {this.style.display='block';};
         const append = window.document.head.append.bind(window.document.head);
         window.document.head.append = (...nodes) => {
             append(...nodes);
@@ -146,7 +147,7 @@ test('MultiFramePage: the settings panel, the theme fields and the tabs field', 
     // The fields that every page has, then the field of the tabs.
     for (const name of ['appearance', 'density', 'palette', 'theme', 'showTabs']) assert.ok(document.getElementById(`multiframe-${name}`), name);
     // mount connected the theme: the Data has the values and a change reaches the document.
-    // The screen of jsdom has no size: the appearance default is the one of a phone.
+    // The fixture uses a phone screen.
     assert.deepEqual([read('theme'), read('appearance'), read('density'), read('palette')], ['auto', 'tonal', 0, 'default']);
     const slider = document.getElementById('multiframe-density').control;
     const selected = () => document.querySelector('.gramlot-styling .gramlot-slider-value').textContent;

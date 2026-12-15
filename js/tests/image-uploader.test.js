@@ -9,6 +9,13 @@ import uploads from '../src/components/uploads.js';
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 async function setup(t, operation = null, result = '/images/photo.png', contextPath = null, getDisplayMedia = null, onComplete = null, logic = null, attributes = {}) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
+    let reading;
+    window.FileReader = class extends window.FileReader {
+        readAsDataURL(blob) {
+            reading = new Promise(resolve => this.addEventListener('loadend', resolve, {once:true}));
+            super.readAsDataURL(blob);
+        }
+    };
     window.URL.createObjectURL = () => 'blob:original'; window.URL.revokeObjectURL = () => {};
     window.Image = class { naturalWidth = 4; naturalHeight = 4; async decode() {} };
     window.ResizeObserver = class { observe() {} disconnect() {} };
@@ -43,7 +50,7 @@ async function setup(t, operation = null, result = '/images/photo.png', contextP
     Object.defineProperty(host.input,'files',{value:[file],configurable:true});
     t.after(() => {app.dispose();window.close();});
     const select = async () => {host.input.dispatchEvent(new window.Event('change')); await tick();};
-    const action = async caption => {const dialog = window.document.querySelector('dialog'); assert.ok(dialog); [...dialog.querySelectorAll('button')].find(el => el.textContent === caption).click(); await tick(); await tick();};
+    const action = async caption => {const dialog = window.document.querySelector('dialog'); assert.ok(dialog); [...dialog.querySelectorAll('button')].find(el => el.textContent === caption).click(); await tick(); await reading; await tick();};
     return {window,app,host,store,calls,select,action,get sent(){return sent;}};
 }
 

@@ -289,7 +289,7 @@ test('style shortcuts, names and noConvertStyle reach the live DOM', () => {
     });
     const panel = document.getElementById('panel');
     assert.equal(panel.style.backgroundColor, 'red');
-    assert.equal(panel.style.aspectRatio, '16/9');
+    assert.equal(panel.style.aspectRatio, '16 / 9');
     assert.equal(panel.style.borderTopLeftRadius, '10px');
     assert.equal(panel.getAttribute('data-role'), 'x');
     assert.equal(panel.getAttribute('aria-label'), 'y');

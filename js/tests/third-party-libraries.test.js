@@ -142,8 +142,9 @@ test('contentSecurityPolicy adds the CDN origin to the directives of scripts and
     assert.equal(local.contentSecurityPolicy("script-src 'nonce-{nonce}'", 'n1'), "script-src 'nonce-n1'");
 });
 
-test('shipped standard collections hold no third-party library in their start-up graph', async () => {
+test('shipped standard and declared collections hold no third-party library in their start-up graph', async () => {
     const names = JSON.parse(await readFile(join(repository, 'src/gramlot/collections/standard.json'), 'utf8'));
+    names.push(...JSON.parse(await readFile(join(repository, 'src/gramlot/collections/declared.json'), 'utf8')));
     const deferred = new Set();
     for (const name of names) {
         const assets = join(repository, 'src/gramlot/collections', name, 'assets');

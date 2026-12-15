@@ -7,6 +7,31 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+## [0.6.1] — 2026-12-15
+
+### Added
+
+- Choose from six CodeMirror themes in the toolbar options dialog, or use
+  the application palette (#325).
+- Render QR codes with the standard collection and barcodes with the
+  optional collection. Menus and selectors can share choices from widget
+  schemas (#295, #326).
+- Enable chat history while keeping application tools visible in both views
+  (#327).
+- Use DbPage and AsqueelPage for database selectors. Compiled column names
+  and labels are available even if a query returns no rows (#267, #328).
+
+### Changed
+
+- Refresh JavaScript dependencies and the bundled chart, spreadsheet and
+  editor libraries. The Mela theme has moved out of the core.
+
+### Fixed
+
+- Protect the first Python page module load when concurrent requests reach
+  the same file server instance. The lock does not coordinate separate
+  instances or concurrent reloads.
+
 ## [0.6.0] — 2026-12-13
 
 [Upgrade from 0.5.x to 0.6.0](MIGRATION-0.6.md) gives each change below with the steps to make.

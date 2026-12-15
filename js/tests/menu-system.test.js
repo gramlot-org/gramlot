@@ -18,8 +18,8 @@ function fixture(t,author,remote=async()=>new Bag(),collections=[layout]){
  window.HTMLElement.prototype.scrollIntoView=function(){};
  const matches=window.Element.prototype.matches;
  window.Element.prototype.matches=function(s){return s===':popover-open'?this.hasAttribute('data-test-open'):matches.call(this,s);};
- window.HTMLElement.prototype.showPopover=function(){this.setAttribute('data-test-open','');};
- window.HTMLElement.prototype.hidePopover=function(){this.removeAttribute('data-test-open');};
+ window.HTMLElement.prototype.showPopover=function(){this.style.display='block';this.setAttribute('data-test-open','');};
+ window.HTMLElement.prototype.hidePopover=function(){this.style.display='';this.removeAttribute('data-test-open');};
  const app=new Gramlot({document:window.document,transport:false,collections});
  t.after(()=>{app.dispose();window.close();});
  const group=app.commands.registerGroup('documenti');group.register('save',{label:'Save',publish:'save'});group.register('toggle',{label:'Details',publish:'toggle'});group.register('toggleDetails',{label:'Details',publish:'toggleDetails'});
@@ -95,8 +95,8 @@ test('menu status texts follow the page locale with English fallback',async t=>{
   window.opener=null;
   const matches=window.Element.prototype.matches;
   window.Element.prototype.matches=function(s){return s===':popover-open'?this.hasAttribute('data-test-open'):matches.call(this,s);};
-  window.HTMLElement.prototype.showPopover=function(){this.setAttribute('data-test-open','');};
-  window.HTMLElement.prototype.hidePopover=function(){this.removeAttribute('data-test-open');};
+  window.HTMLElement.prototype.showPopover=function(){this.style.display='block';this.setAttribute('data-test-open','');};
+  window.HTMLElement.prototype.hidePopover=function(){this.style.display='';this.removeAttribute('data-test-open');};
   const app=new Gramlot({document:window.document,transport:false,collections:[layout],locale});
   t.after(()=>{app.dispose();window.close();});
   let count=0;app.rpc.call=async()=>{count++;if(count===1)throw new Error('offline');return new Bag();};

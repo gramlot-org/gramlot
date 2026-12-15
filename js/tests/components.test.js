@@ -82,7 +82,7 @@ test('checkbox shares labelbox while radio groups commit independent string code
     first.control.querySelector('input[value="a"]').click();
     assert.equal(app.data.getItem('form.first'), 'a'); assert.equal(second.readControlValue(), 'b');
     assert.equal(first.control.getAttribute('aria-label'), first.fieldLabel.textContent);
-    assert.equal(first.control.style.gridTemplateColumns, 'repeat(2, minmax(0, 1fr))');
+    assert.equal(first.control.style.gridTemplateColumns, 'repeat(2, minmax(0px, 1fr))');
     app.dispose();
 });
 

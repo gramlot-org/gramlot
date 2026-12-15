@@ -1,5 +1,23 @@
 # 070 · Release and current development status
 
+<a id="gc-070-release-061-dependencies"></a>
+
+### 0.6.1 dependency checks · 2026-12-15
+
+The owner requested current dependencies in CMaster 0.6.1
+(01a27507-b11f-7592-9524-44a3694dfd9b). With the refreshed libraries,
+all 2,538 core JavaScript tests passed. Inspector passed 40 tests and
+browser checks in Chromium, Firefox and WebKit. The suite now checks
+declared collections including Typst alongside standard collections,
+waits for FileReader completion and exercises the installed TypeScript CLI.
+The core Python suite passed 705 tests with five expected failures. The
+wheel and npm archive contain the same runtime. Strict Sphinx and public
+link checks passed. Asqueel JS 0.10.1 was published and verified with
+the adapter on npm and PostgreSQL. Integrated checks passed for the
+Python server (401, three skipped), Node (75), Bun (76 with PostgreSQL),
+serverless (76), create (3) and Examples (209 Python, 405 JavaScript).
+Gramlot package publication remains pending.
+
 <a id="gc-070-concurrent-first-open"></a>
 
 ### Python module loading and database galleries · 2026-12-15

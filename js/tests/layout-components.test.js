@@ -68,7 +68,7 @@ test('formlet inherits resolved defaults in declaring scope, preserves overrides
     assert.equal(input.selectionStart,2);assert.equal(field.shadowRoot.activeElement,input);
     assert.equal(field.box.dataset.position,'TL');assert.equal(field.fieldLabel.style.color,'green');
     assert.equal(element('override').box.dataset.position,'TR');assert.equal(element('override').fieldLabel.style.color,'blue');
-    assert.equal(element('form').control.style.gridTemplateColumns,'repeat(1, minmax(0, 1fr))');
+    assert.equal(element('form').control.style.gridTemplateColumns,'repeat(1, minmax(0px, 1fr))');
     const node=app.src.source.getNode('main.form.name');
     assert.equal(node.getAttr('lbl_position'),null);
     node.setAttr({lbl_position:'BR'});assert.equal(field.box.dataset.position,'BR');
