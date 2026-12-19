@@ -569,3 +569,69 @@ framework fills that slot and projects `icon_` appearance through the same Data
 binding mechanism as other attributes. The element can be a `span` or `div`.
 A widget does not implement a separate name resolver or copy the icon catalogue.
 `iconSrc`, `iconSize`, `iconColor` and `iconOpacity` are replaced by this contract.
+
+<a id="gc-350-070"></a>
+## 070 · Browse settings with OptionsPane
+
+Open Settings, type a display name, expand Connections with Right Arrow
+and select Proxy with Enter. Return to General. Your draft is still there.
+The native tree selects a page in a stack. The other editors stay mounted.
+
+In a Python page, give the component a bounded parent and its own Data context.
+
+```python
+from gramlot import OptionsPane
+
+def preferences(pane):
+    options = OptionsPane(pane, datapath=".preferences", title="Settings")
+    options.section("general", "General").formlet().textbox(
+        lbl="Display name", value="^.displayName", live=True)
+    options.section("connections", "Connections").formlet().textbox(
+        lbl="Server", value="^.server")
+    options.section("connections.proxy", "Proxy").formlet().textbox(
+        lbl="Proxy host", value="^.proxy")
+```
+
+JavaScript uses the same section paths and returns the same native content panes.
+
+```javascript
+import {OptionsPane} from '@gramlot/gramlot';
+
+function preferences(pane) {
+    const options = new OptionsPane(pane, {datapath:'.preferences', title:'Settings'});
+    options.section('general', 'General').formlet().textbox({
+        lbl:'Display name', value:'^.displayName', live:true});
+    options.section('connections', 'Connections').formlet().textbox({
+        lbl:'Server', value:'^.server'});
+    options.section('connections.proxy', 'Proxy').formlet().textbox({
+        lbl:'Proxy host', value:'^.proxy'});
+}
+```
+
+Declare each parent before its children. Each dotted segment starts with an
+ASCII letter and continues with letters, digits or underscores. Use stable,
+unique paths and localize the titles. The first section opens initially.
+The component owns `.sections` and `.selectedPath`. The latter binds both
+`tree.selectedPath` and `stackContainer.selectedPage`. Set it to a declared
+path to change pages. Give two instances distinct datapaths. Each editor
+inherits the instance context, including editors on nested pages.
+
+For an IndexPage or MultiFramePage, override `settings` and mount one
+OptionsPane at the shell datapath (`self.datapath` or `this.constructor.datapath`).
+Pass the Appearance section to `super().settings(...)` in Python or
+`super.settings(...)` in JavaScript to reuse the host theme and style controls.
+These controls deliberately affect the whole application. Add General,
+Connections, LLM and any application sections such as Repository with
+`section(path, title)`. The application supplies the fields, decides when
+to save and handles credentials. Keep secrets out of Source and shared Data.
+
+Place the Settings gear immediately before the right opener in the top bar.
+IndexPage uses `gramlot_index.indexToggleSettings`. MultiFramePage provides
+`opensettings(bar)`. Both use the shell's `^.settingsOpen` binding.
+The existing settings window defaults to 390px. Set
+`--gramlot-comp-settings-width` on the frame to give the editors more room.
+OptionsPane fills its parent by default or accepts an explicit CSS `height`.
+With the Base theme, at 32rem or less of available pane width, navigation
+moves above the editor.
+
+Runnable Python source in the core repository at `docs/public/examples/toolbars/options_pane.py`.

@@ -32,7 +32,7 @@ def main():
     source = root / "build/docs-source"
     site = root / "build/docs-site"
     downloads = llm_downloads(root)
-    example_files = {"inside/theme.css", "inside/runtime.js", "toolbar-icons.zip", "toolbar-example.zip", "gramlot-themes-and-icons.zip"} | {
+    example_files = {"inside/theme.css", "inside/runtime.js", "toolbar-icons.zip", "toolbar-example.zip", "options-pane.zip", "gramlot-themes-and-icons.zip"} | {
         f"inside/{route}/{name}"
         for route in ("name", "triangle", "many")
         for name in ("index.html", "page.css", "source.tytx")

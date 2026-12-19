@@ -80,4 +80,5 @@ export {randomId} from './random-id.js';
 
 export {PageStore} from './server/page-store.js';
 
+export {OptionsPane} from './server/options-pane.js';
 export {ChatPane, ChatPageStore} from './server/chat.js';
