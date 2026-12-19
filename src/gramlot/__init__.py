@@ -10,8 +10,9 @@ from .page.frame_page import FramePage
 from .page.index_page import IndexPage
 from .page.multi_frame_page import MultiFramePage
 
+from .page.options_pane import OptionsPane
 from .page.chat import ChatPane, ChatPageStore
-__all__ += ['ChatPane', 'ChatPageStore']
+__all__ += ['OptionsPane', 'ChatPane', 'ChatPageStore']
 
 from .page.visual_editor import VisualEditor, SourceImport
 __all__ += ['VisualEditor', 'SourceImport']

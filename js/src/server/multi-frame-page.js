@@ -59,7 +59,7 @@ export class MultiFramePage extends FramePage {
         })) frame.dataSetter({datapath,destination_path,value});
         super.main(frame.center);
         const settings = frame.center.floatingPane({id:`${shellId}-settings`, title:this._texts().settings, datapath,
-            open:'^.settingsOpen', width:'390px', height:'var(--gramlot-comp-settings-height, 478px)'});
+            open:'^.settingsOpen', width:'var(--gramlot-comp-settings-width, 390px)', height:'var(--gramlot-comp-settings-height, 478px)'});
         settings.frame.center.setAttr({padding:'12px', overflow:'auto'});
         this.settings(settings.frame.center);
     }

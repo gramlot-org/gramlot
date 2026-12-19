@@ -41,6 +41,10 @@ server with them.
 
 ## 170 · Choosing the right component
 
+Use [OptionsPane](350-menus-toolbars-and-windows.md#gc-350-070) for a tree
+of settings with one retained editor per section. Place the Settings gear
+immediately before the right opener in the application toolbar.
+
 For a database selector use `DbPage` from `gramlot.db` or `@gramlot/gramlot/db`.
 For example, `pane.dbSelect(value="^.customer", table="invc.customer")` stores a
 model key. The application supplies the database and controls access to its tables

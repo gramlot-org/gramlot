@@ -1,5 +1,12 @@
 # 225 · Naming and proxy conventions
 
+<a id="gc-225-options-pane"></a>
+
+**OptionsPane (#333, 2026-12-17).** Like ChatPane, a Python and JavaScript
+Source composition class. `section(path, title)` returns a native contentPane.
+`.sections` stores the navigation Bag. `.selectedPath` follows the Tree name
+and supplies the stack pageName. No new browser proxy or widget tag.
+
 <a id="gc-225-query-columns"></a>
 
 **Query result names, 2026-12-15 (#267).** GC-000 §11.165 reserves
