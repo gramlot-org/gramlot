@@ -82,7 +82,7 @@ export function databaseChoices(Base) {
                 ? 'min(var(--gramlot-choice-popup-min-width,28rem),var(--gramlot-popup-available-width,100vw))' : '';
             if (this.parameters.caption_field != null && !this.parameters.caption_field.trim()) throw new TypeError('caption_field must be a nonempty field name.');
             if (this.parameters.condition != null && !this.parameters.condition.trim()) throw new TypeError('condition must be a nonempty expression.');
-            if (typeof this.parameters.weakCondition !== 'boolean' &&
+            if ('weakCondition' in this.parameters && typeof this.parameters.weakCondition !== 'boolean' &&
                 (typeof this.parameters.weakCondition !== 'string' || !this.parameters.weakCondition.trim())) {
                 throw new TypeError('weakCondition must be boolean or a nonempty expression.');
             }
@@ -118,7 +118,7 @@ export function databaseChoices(Base) {
                     parameters[name] = value;
                 }
             }
-            // ChoiceEditor also drives callbackSelect. Only the database endpoint uses select_*.
+            // ChoiceEditor also drives callbackSelect. RPC selectors use select_*.
             const {_id, _querystring, ...options} = keywords;
             const lookup = Object.hasOwn(keywords, '_id') ? {select_id:_id} : {select_qs:_querystring};
             const result = await context.remote(configuration.select_method, {...parameters, ...options, ...lookup}, signal);

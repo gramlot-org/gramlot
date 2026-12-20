@@ -164,6 +164,14 @@ _ROWS = {
         ["choice-editor"], ["choice-components"], ["03-selection/05-combo_box.md"],
         "Shows suggestions alongside free text. Choice tests cover the Bag-backed provider.",
     ),
+    "remoteSelect": (
+        "A nullable safe integer or nonempty string key. The endpoint returns `{rows, identifier, caption}`. The latter two name the row fields for the unique key and text caption. Preserve key types. Return an empty array for no matches.",
+        "The required `select_method` receives `select_qs` or `select_id`, plus `limit` and `ignoreCase`. Optional column and ordering arguments follow `dbSelect`. Choosing commits the key and clearing writes null.",
+        _OPTIONS,
+        "An exact caption alone does not commit. The provider owns filtering and identity resolution.",
+        ["choice-editor", "database-choices"], ["database-components"], [],
+        "The [offline weather example](095-writing-pages.md#gc-095-170) uses an ordinary Page and two endpoints.",
+    ),
     "dbSelect": (
         "A nullable string or safe integer key identifies the selection. The endpoint returns `{rows, identifier, caption}`. Caption, record and requested `selected_*` projections are separate from the key.",
         "The page's remote service uses `select_method` for searches and identity lookup. Accepted selection writes the outputs and calls optional named Logic `selectedCb` with `{value, record}`. Identity resolution can refresh outputs without notifying that callback.",

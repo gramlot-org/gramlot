@@ -181,3 +181,16 @@ def test_requirements_accumulate_and_block_registration():
     app.storage.capabilities = storage_capabilities()
     assert not server.supports_page(Invoice)
     server.close_all()
+
+
+def test_remote_select_uses_an_application_endpoint_without_a_table():
+    grammar = json.loads(files('gramlot').joinpath('collections/inputs.json').read_text())
+    builder = GramlotBuilder(collections=[grammar])
+    pane = builder.root.div(datapath='weather')
+    for key in (0, '0', None, '^.place'):
+        node = pane.remoteSelect(value=key, select_method='searchPlaces', searchDelay=350, lbl='Place')
+        assert node.attr['_meta']['render_tag'] == 'gramlot-remote-select'
+        assert node.attr.get('value') == key
+        assert node.attr['select_method'] == 'searchPlaces'
+        assert 'table' not in node.attr
+    assert builder.to_tytx()

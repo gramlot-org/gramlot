@@ -57,6 +57,7 @@ DESCRIPTIONS = {
  'filteringSelect': 'Search a closed set of local choices; Data stores the selected code.',
  'callbackSelect': 'Choices supplied by a page callback.',
  'comboBox': 'Suggestions with free text allowed.',
+ 'remoteSelect': 'Search an application RPC and store the chosen key without a database.',
  'dbSelect': 'Remote choices through an application method or the configured Asqueel integration; the component itself supplies no database adapter.',
  'dbComboBox': 'Remote suggestions with free text; the application owns authorization and persistence.',
  'checkBoxText': 'Multiple choices from text, a Bag, a remote list or the shared checkbox tree.',
@@ -142,7 +143,7 @@ FAMILIES = {
     'Reusable fragments': ('grouplet', 'groupletCard'),
     'Text fields': ('textbox', 'passwordbox', 'textBoxArea'),
     'Choices and selectors': ('checkbox', 'radioButton', 'radioButtonText', 'checkBoxText',
-                              'colorpicker', 'filteringSelect', 'callbackSelect', 'comboBox', 'dbSelect', 'dbComboBox'),
+                              'colorpicker', 'filteringSelect', 'callbackSelect', 'comboBox', 'remoteSelect', 'dbSelect', 'dbComboBox'),
     'Numbers, dates and time': ('numberTextBox', 'horizontalSlider', 'verticalSlider', 'slider2d', 'knob', 'starRating',
                               'dateTextBox', 'dateCalendar', 'timeTextBox'),
     'Buttons, menus and toolbars': ('button', 'toggleButton', 'dropDownButton', 'menu', 'menuline', 'spacer'),
@@ -293,7 +294,7 @@ connects these controls to runnable lessons and screenshots.
     stable.update(grid='gc-345-365', searchBox='gc-345-370', chatMessages='gc-345-375',
                   grouplet='gc-345-380', groupletCard='gc-345-385')
     stable.update(qrCode='gc-345-685', barCode='gc-345-690')
-    stable.update(slider2d='gc-345-700')
+    stable.update(slider2d='gc-345-700', remoteSelect='gc-345-705')
     stable.update(knob='gc-345-645', starRating='gc-345-650')
     stable['multiValueEditor'] = 'gc-345-660'
     stable.update(bagNodeEditor='gc-345-665', bagEditor='gc-345-670')

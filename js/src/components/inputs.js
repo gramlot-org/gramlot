@@ -503,6 +503,32 @@ export const ComboBox = defineComponent({
         }
     }
 });
+export const RemoteSelect = defineComponent({
+    examples:[{
+        title: "Search places through a page endpoint",
+        build(pane) {
+            pane.remoteSelect({value:'^.place', select_method:'searchPlaces', lbl:'Place'});
+        }
+    }],
+    name:'remoteSelect', tag:'gramlot-remote-select', base:ChoiceEditor, mixins:[Labelbox, FieldState],
+    parameters:{
+        value:{dtype:['T','L'], nullable:true, binding:'twoWay'},
+        select_method:{dtype:'T', binding:'read'},
+        columns:databaseParameters.columns, auxColumns:databaseParameters.auxColumns,
+        hiddenColumns:databaseParameters.hiddenColumns, order_by:databaseParameters.order_by,
+        limit:databaseParameters.limit, ignoreCase:databaseParameters.ignoreCase,
+        searchDelay:databaseParameters.searchDelay, hasDownArrow:databaseParameters.hasDownArrow,
+        emptyLabel:databaseParameters.emptyLabel, selectedCaption:databaseParameters.selectedCaption,
+        selectedRecord:databaseParameters.selectedRecord, selectedCb:databaseParameters.selectedCb
+    },
+    implementation:Base => class extends databaseChoices(Base) {
+        get matchTypedChoice() { return false; }
+        projectAttributes(attrs, adapt) {
+            if (!attrs.select_method?.trim()) throw new TypeError('remoteSelect requires select_method.');
+            return super.projectAttributes(attrs, adapt);
+        }
+    }
+});
 export const DbSelect = defineComponent({
     examples:[{
         title: "Search a table provided by the page",
@@ -557,4 +583,4 @@ export const CheckBoxText = defineComponent({
 });
 export default defineCollection({name: 'inputs', dependencies:[tree], components: [EditingStatus, Textbox, Checkbox, RadioButtonText,
     TextBoxArea, Passwordbox, RadioButton, Colorpicker, HorizontalSlider, VerticalSlider, Slider2d, Knob, StarRating,
-    NumberTextBox, DateTextBox, TimeTextBox, FilteringSelect, CallbackSelect, ComboBox, DbSelect, DbComboBox, CheckBoxText, DateCalendar]});
+    NumberTextBox, DateTextBox, TimeTextBox, FilteringSelect, CallbackSelect, ComboBox, RemoteSelect, DbSelect, DbComboBox, CheckBoxText, DateCalendar]});
