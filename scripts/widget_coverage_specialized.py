@@ -205,7 +205,7 @@ COVERAGE['canvasSvg'] = _record(
     'Grid visibility and snapping are independent flags in the component workspace. Both start off. The child SVG owns zoom and moveOffsets.',
     'Use Show grid and Snap to grid in the toolbar. Zoom out and Zoom in flank the scale readout. Restore layout clears manual offsets and keeps the view. Dragging a branch snaps its leading group and preserves the relative positions of all descendants.',
     'Give the canvas a height and add one standard svg child with movable=True. The viewport scrolls independently of its toolbar.',
-    'The thin toolbar slider shows and edits gridStep in whole SVG units (1–100, default 10). The grid fills the viewport through zoom and pan. The origin of the dragged group snaps to the nearest grid intersection. Removing the canvas releases its Data and size observers.',
+    'The thin toolbar slider shows and edits gridStep in whole SVG units (1–100, default 10). The grid fills the viewport through zoom and pan. The origin of the dragged group snaps to the nearest grid intersection. Undo and Redo replay one completed move. Restore clears offsets and history. Removing the canvas releases its Data and size observers.',
     'js/src/components/canvas-svg.js js/src/view/svg-movement.js', 'js/tests/svg.test.js js/tests/svg-movement.browser.mjs',
     '', 'See the [movable SVG lesson](095-writing-pages.md#gc-095-svg-movable).')
 COVERAGE['drawingPane'] = _record(

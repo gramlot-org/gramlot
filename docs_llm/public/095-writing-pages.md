@@ -495,7 +495,12 @@ moves any nodes by itself. A plain SVG still works without the toolbar.
 
 **Zoom in** and **Zoom out** change the scale around the viewport center
 by a factor of 1.25 and its inverse. The percentage tracks the buttons,
-pinch and Data changes. **Restore layout** clears manual offsets, keeping
+pinch and Data changes.
+
+**Undo** and **Redo** each act on one completed drag, including a whole
+branch and its connections. A new move after Undo discards the redo steps.
+The canvas keeps its own history in memory. Replacing the bound offsets
+starts a new history. **Restore layout** clears offsets and history, keeping
 zoom, scrolling, selection and both grid settings. These controls also
 work without external bindings.
 

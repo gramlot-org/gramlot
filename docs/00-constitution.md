@@ -7321,3 +7321,8 @@ Owner in session 01a29382-0d37-7b81-b9d4-a58d0f40c774 (#341):
 “aggiungi una griglia sottilissima opzionale con snap to grid. questo signifiva creare un webcomponent canvasSvg con una toolbar”.
 Add the optional grid and snapping toolbar in the standard drawing collection
 as `canvasSvg`. The standard SVG movement decision above remains in force.
+
+Owner follow-up in the same session, “si . pendso che per il canvas undo e redo siano importanti”.
+Each canvas keeps private Bag history for completed moves. One branch drag
+is one step. A new move clears redo. Restore clears both offsets and history.
+This extends the toolbar without changing the public offsets binding.

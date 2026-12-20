@@ -46,6 +46,8 @@ export class SvgMovement {
     #timer;
     #suppress = false;
     #offsets = new Bag();
+    #undo = new Bag();
+    #redo = new Bag();
     #zoom = 100;
     #trackpad;
     #wheelGesture;
@@ -88,7 +90,11 @@ export class SvgMovement {
     project() {
         const {resolved, node} = this.#root;
         if (node.getAttr('moveOffsets') != null) {
-            this.#offsets = resolved.moveOffsets ?? new Bag();
+            if (resolved.moveOffsets !== this.#offsets && (resolved.moveOffsets != null || this.#offsets.length)) {
+                this.#offsets = resolved.moveOffsets ?? new Bag();
+                this.#clearHistory();
+                this.#showHistory();
+            }
             if (!(this.#offsets instanceof Bag)) throw new TypeError('moveOffsets requires a Bag');
         }
         if (node.getAttr('zoom') != null) this.#zoom = resolved.zoom ?? 100;
@@ -186,11 +192,54 @@ export class SvgMovement {
         this.#zoomAt(this.#zoomStart(x,y),factor,x,y);
     }
 
+    get canUndo() { return this.#undo.length > 0; }
+    get canRedo() { return this.#redo.length > 0; }
+
+    #showHistory() {
+        const canvas = this.#svg.parentElement;
+        if (canvas?.localName === 'gramlot-canvas-svg' && canvas.isConnected)
+            canvas.showHistory(this.canUndo,this.canRedo);
+    }
+
+    #clearHistory() {
+        this.#undo = new Bag();
+        this.#redo = new Bag();
+    }
+
+    // One entry per gesture. Remember only the affected rows, including missing ones.
+    #remember(stack,ids) {
+        const rows = new Bag();
+        for (const id of ids) rows.setItem(id,this.#offsets.getItem(id)?.deepcopy() ?? null);
+        stack.setItem('move_'+stack.length,rows);
+    }
+
+    undo() { this.#replay(this.#undo,this.#redo); }
+    redo() { this.#replay(this.#redo,this.#undo); }
+
+    #replay(from,to) {
+        if (!from.length) return;
+        this.cancel();
+        const rows = from.pop('move_'+(from.length-1));
+        this.#remember(to,rows.keys());
+        const offsets = this.#offsets.deepcopy();
+        for (const row of rows.getNodes()) {
+            if (row.value == null) offsets.pop(row.label);
+            else offsets.setItem(row.label,row.value.deepcopy());
+        }
+        this.#commit(offsets);
+    }
+
+    #commit(offsets) {
+        this.#offsets = offsets;
+        this.#paint();
+        this.#renderer.html.writeParameter(this.#root.node,'moveOffsets',offsets.length ? offsets : null);
+        this.#showHistory();
+    }
+
     restoreLayout() {
         this.cancel();
-        this.#offsets = new Bag();
-        this.#paint();
-        this.#renderer.html.writeParameter(this.#root.node,'moveOffsets',null);
+        this.#clearHistory();
+        this.#commit(new Bag());
     }
 
     // Preserve the original point in drawing coordinates. Reading back the previous
@@ -350,8 +399,11 @@ export class SvgMovement {
             const {dx,dy} = this.#offset(id);
             offsets.setItem(id,new Bag({dx:dx+g.dx,dy:dy+g.dy}));
         }
-        this.#offsets = offsets;
-        this.#renderer.html.writeParameter(this.#root.node,'moveOffsets',offsets);
+        if (this.#svg.parentElement.localName === 'gramlot-canvas-svg') {
+            this.#remember(this.#undo,g.ids);
+            this.#redo = new Bag();
+        }
+        this.#commit(offsets);
     }
 
     #release() {

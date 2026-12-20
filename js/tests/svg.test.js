@@ -161,7 +161,12 @@ print(to_tytx(builder.source))
     assert.equal(svg.parentElement.style.resize,'both');
     assert.equal(svg.parentElement.localName,'gramlot-canvas-svg');
     const tools = svg.parentElement.querySelectorAll('gramlot-menu-line');
-    assert.equal(tools.length,6);
+    assert.equal(tools.length,8);
+    for (const [index,label] of [[5,'Undo'],[6,'Redo']]) {
+        assert.equal(tools[index].control.getAttribute('aria-label'),label);
+        assert.equal(tools[index].parameters.tooltip,label);
+        assert.equal(tools[index].control.disabled,true);
+    }
     assert.equal(svg.hasAttribute('moveOffsets'),false);
     assert.equal(svg.querySelector('g').hasAttribute('moveId'),false);
     assert.equal(svg.style.zoom,'1');
@@ -181,7 +186,7 @@ print(to_tytx(builder.source))
     assert.equal(svg.querySelector('line').getAttribute('x2'),'275');
     assert.equal(svg.querySelector('path').getAttribute('d'),'M325 100 C430 100 420 180 525 180');
     app.data.setItem('diagram.zoom',150);
-    tools[5].control.click();
+    tools[7].control.click();
     assert.equal(app.data.getItem('diagram.offsets'),null);
     assert.equal(svg.style.zoom,'1.5');
     assert.equal(b.getAttribute('transform'),'translate(290 80)');

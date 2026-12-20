@@ -120,7 +120,7 @@ Collection: drawing. Move SVG groups with an optional fine grid and snapping too
 **Composition.** Give the canvas a height and add one standard svg child with movable=True. The viewport scrolls independently of its toolbar.
 
 
-**Limits and lifecycle.** The thin toolbar slider shows and edits gridStep in whole SVG units (1–100, default 10). The grid fills the viewport through zoom and pan. The origin of the dragged group snaps to the nearest grid intersection. Removing the canvas releases its Data and size observers.
+**Limits and lifecycle.** The thin toolbar slider shows and edits gridStep in whole SVG units (1–100, default 10). The grid fills the viewport through zoom and pan. The origin of the dragged group snaps to the nearest grid intersection. Undo and Redo replay one completed move. Restore clears offsets and history. Removing the canvas releases its Data and size observers.
 
 
 | Parameters | Contract |

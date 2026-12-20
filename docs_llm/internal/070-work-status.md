@@ -67,6 +67,16 @@ Build, references, strict Sphinx, 101 targeted JS tests and 43 Python tests
 with 58 subtests passed. Spinner request #345 was sent to the coordinator.
 Owner “ok procedi e fai mettere da 0.6.3 tra i rilasciaabili” confirmed
 standard node event bindings and requested release candidacy from Master.
+
+Reconciled #341 against public develop 4029f5eb separately from the local
+SettingsPane candidate. Owner confirmed private Bag history, “si . pendso
+che per il canvas undo e redo siano importanti”. The standard Undo and
+Redo lines track availability per canvas. Each completed drag stores the
+affected rows as one step. Restore clears both stacks. Verified branch and
+edge replay, a new drag after Undo, overflow, disabled actions and isolation.
+The public build passed 126 targeted JS tests, 43 Python tests with 58
+subtests and the standalone preview in Chromium and WebKit. Local only.
+
 Master registered #341 as a 0.6.3 candidate and in the draft changelog.
 Integration is still pending.
 The lesson now displays selection, current hover and last double click.

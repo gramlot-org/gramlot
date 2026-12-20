@@ -18,6 +18,8 @@ function toolbarLogic(binding) {
         class Logic {
             zoomOut(node) { movement(node.parentNode.parentNode)?.zoomBy(0.8); }
             zoomIn(node) { movement(node.parentNode.parentNode)?.zoomBy(1.25); }
+            undo(node) { movement(node.parentNode.parentNode)?.undo(); }
+            redo(node) { movement(node.parentNode.parentNode)?.redo(); }
             restoreLayout(node) { movement(node.parentNode.parentNode)?.restoreLayout(); }
             grid(node) { node.setRelativeData('.grid', !node.getRelativeData('.grid')); }
             snap(node) { node.setRelativeData('.snap', !node.getRelativeData('.snap')); }
@@ -95,7 +97,8 @@ export const CanvasSvg = defineComponent({
         connectedCallback() {
             const node = this.#node, path = node.workspaceDatapath;
             const builder = node.rootBuilder;
-            if (!node.data.getItem(path)) node.data.setItem(path,new Bag({grid:false,snap:false,gridStep:this.parameters.gridStep}));
+            if (!node.data.getItem(path)) node.data.setItem(path,new Bag({grid:false,snap:false,
+                gridStep:this.parameters.gridStep,undoDisabled:true,redoDisabled:true}));
             if (!node.value?.getNode('bar')) {
                 const logic = toolbarLogic(builder.binding);
                 const bar = builder.wrapSource(node).menu({node_label:'bar',slot:'toolbar',datapath:path,
@@ -111,6 +114,8 @@ export const CanvasSvg = defineComponent({
                 bar.contentPane({width:'68px'}).div('^.zoom',{text_align:'center',aria_label:'Zoom'});
                 bar.menuline({caption:'Zoom in',tooltip:'Zoom in',icon:'zoom-in',action:`${logic}.zoomIn`});
                 bar.spacer({flex:1});
+                bar.menuline({caption:'Undo',tooltip:'Undo',icon:'undo',disabled:'^.undoDisabled',action:`${logic}.undo`});
+                bar.menuline({caption:'Redo',tooltip:'Redo',icon:'redo',disabled:'^.redoDisabled',action:`${logic}.redo`});
                 bar.menuline({caption:'Restore layout',tooltip:'Restore layout',icon:'refresh',action:`${logic}.restoreLayout`});
             }
             this.#registration = builder.binding.router.register({path,subtree:true,
@@ -132,6 +137,12 @@ export const CanvasSvg = defineComponent({
             this.#observer?.disconnect();
         }
 
+        showHistory(canUndo,canRedo) {
+            const state = this.#state;
+            if (state.getItem('undoDisabled') !== !canUndo) state.setItem('undoDisabled',!canUndo);
+            if (state.getItem('redoDisabled') !== !canRedo) state.setItem('redoDisabled',!canRedo);
+        }
+
         showZoom(percent) {
             const state = this.#node.data.getItem(this.#node.workspaceDatapath);
             const label = `${percent}%`;
@@ -148,8 +159,10 @@ export const CanvasSvg = defineComponent({
             const [svg] = this.#slot.assignedElements();
             if (svg) {
                 this.#observer.observe(svg);
-                this.showZoom(movement(this.#node).zoom);
-            }
+                const controller = movement(this.#node);
+                this.showZoom(controller.zoom);
+                this.showHistory(controller.canUndo,controller.canRedo);
+            } else this.showHistory(false,false);
             this.#paint();
         }
 

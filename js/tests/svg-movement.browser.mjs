@@ -248,12 +248,41 @@ try {
         'translate(17 9) translate(43 51)','translate(17 9) translate(124 63)']);
     assert.equal(await surface.locator('line').getAttribute('x2'),'141');
     assert.equal(await page.evaluate(() => app.data.getItem('leftCanvas.offsets.A.dx')),17);
+    const undo = tools.nth(5).locator('button');
+    const redo = tools.nth(6).locator('button');
+    const command = async (button,canvas = '#leftCanvas') => {
+        if (!await button.isVisible())
+            await page.locator(canvas+' .toolbar-more').click({timeout:5000});
+        await button.click({timeout:3000});
+    };
+    const branch = await groups('leftCanvas');
+    await command(undo);
+    assert.deepEqual(await groups('leftCanvas'),['translate(43 51)','translate(124 63)']);
+    assert.equal(await surface.locator('line').getAttribute('x2'),'124');
+    assert.equal(await page.evaluate(() => app.data.getItem('leftCanvas.offsets')),null);
+    assert.ok(await undo.isDisabled() && await redo.isEnabled());
+    await command(redo);
+    assert.deepEqual(await groups('leftCanvas'),branch);
+    assert.equal(await surface.locator('line').getAttribute('x2'),'141');
+    assert.equal(await page.evaluate(() => app.data.getItem('leftCanvas.offsets.B.dy')),9);
     assert.equal(await page.evaluate(() => rightCanvas.snapStep),0);
     await tools.nth(1).click();
     assert.equal(await page.evaluate(() => leftCanvas.snapStep),0);
     const center = await surface.locator('circle').first().boundingBox();
     await drag(center.x+15,center.y+15,center.x+27,center.y+21);
     assert.equal(await page.evaluate(() => app.data.getItem('leftCanvas.offsets.A.dx')),21);
+    await command(undo);
+    assert.deepEqual(await groups('leftCanvas'),branch);
+    assert.ok(await undo.isEnabled() && await redo.isEnabled());
+    await drag(center.x+15,center.y+15,center.x+33,center.y+21);
+    assert.equal(await page.evaluate(() => app.data.getItem('leftCanvas.offsets.A.dx')),23);
+    assert.ok(await redo.isDisabled());
+    await command(undo);
+    await command(undo);
+    assert.ok(await undo.isDisabled());
+    await command(redo);
+    await command(redo);
+    assert.equal(await page.evaluate(() => app.data.getItem('leftCanvas.offsets.A.dx')),23);
     const label = page.locator('#leftCanvas gramlot-menu');
     const scroll = () => surface.evaluate(svg => {
         const view = svg.assignedSlot.parentElement;
@@ -267,7 +296,11 @@ try {
     assert.match(await label.innerText(),/187.5%/);
     const beforeReset = await scroll();
     assert.ok(beforeReset[0] > 0);
-    await tools.nth(5).click();
+    await command(undo);
+    assert.deepEqual(await scroll(),beforeReset);
+    assert.ok(await redo.isEnabled());
+    await command(tools.nth(7).locator('button'));
+    assert.ok(await undo.isDisabled() && await redo.isDisabled());
     assert.deepEqual(await groups('leftCanvas'),['translate(43 51)','translate(124 63)']);
     assert.equal(await page.evaluate(() => app.data.getItem('leftCanvas.offsets')),null);
     assert.equal(await page.evaluate(() => app.data.getItem('leftCanvas.zoom')),187.5);
@@ -289,7 +322,12 @@ try {
     assert.equal(await page.evaluate(() => rightCanvas.snapStep),100);
     await otherTools.nth(4).click();
     assert.equal(await page.evaluate(() => rightCanvas.snapStep),100);
-    await otherTools.nth(5).click();
+    await command(otherTools.nth(5).locator('button'),'#rightCanvas');
+    assert.equal((await groups('rightCanvas'))[0],'translate(43 51)');
+    assert.ok(await undo.isDisabled() && await redo.isDisabled());
+    await command(otherTools.nth(6).locator('button'),'#rightCanvas');
+    assert.equal((await groups('rightCanvas'))[0],'translate(12 4) translate(43 51)');
+    await command(otherTools.nth(7).locator('button'),'#rightCanvas');
     assert.equal((await groups('rightCanvas'))[0],'translate(43 51)');
     assert.equal(await right.evaluate(svg => svg.style.zoom),'1.25');
     assert.match(await label.innerText(),/150%/);

@@ -13,7 +13,7 @@ The subsequent owner request for `canvasSvg` follows the drawing collection
 convention (`CanvasSvg`, `gramlot-canvas-svg`, `canvas-svg.js`). Its toolbar
 uses the existing menu and the component workspace, without a new proxy.
 Owner #341 confirmed “Sì, campo numerico e gridStep” and “Sì, aggiungi grid”
-in session 01a29382-0d37-7b81-b9d4-a58d0f40c774. The lower-camel
+in session 01a29382-0d37-7b81-b9d4-a58d0f40c774.
 The later request “Sul passo della griglia, al posto del 10” replaces the field
 with a thin `horizontalSlider` and a visible value, retaining the parameter.
 `gridStep` is the canvas grid spacing in SVG units. The base name `grid`
