@@ -10,7 +10,9 @@ localized drafts and typed writes. See GC-105 §045 and GC-410.
 The JS build, 119 targeted JS tests, 39 Python tests with 8 subtests,
 generated references and public Sphinx checks passed. Chromium and WebKit
 passed the form and compact toolbar checks in light and dark themes.
-Integration and release remain with Master.
+Master verified the same runtime and test sources in isolation. The
+SettingsPane browser regression checks passed for Python and JavaScript
+in Chromium and WebKit. Release approval is pending.
 
 <a id="gc-070-tab-strip-ant"></a>
 

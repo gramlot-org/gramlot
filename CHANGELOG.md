@@ -9,6 +9,10 @@ in `.github/release-notes/`.
 
 ### Added
 
+- Enable `numberTextBox(spinner=True)` to adjust a localized number with
+  the arrow buttons or the Up and Down keys. The default step is 1.
+  Set `step` to change it. The field respects `min` and `max` (#345).
+
 - Load `gramlot-embed.js` once to use horizontal sliders, vertical sliders
   and text boxes directly in HTML. Mount reusable, trusted, same-origin
   `.grmlt` blocks with `gramlot-grmlt` and give each copy its own Data path.
