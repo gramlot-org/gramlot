@@ -20,8 +20,8 @@ function PreviewElement(HTMLElement){
                 a{display:inline-flex;align-items:center;box-sizing:border-box;min-height:var(--gramlot-touch-target,0px);color:var(--gramlot-action,LinkText);border-radius:var(--gramlot-radius-sm,4px);padding:4px 8px;text-decoration:underline;white-space:nowrap}
                 a[href]:hover{color:var(--gramlot-action-hover,LinkText);background:var(--gramlot-selected,Canvas)}
                 a:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,0px)}
-                a[aria-disabled=true]{opacity:var(--md-sys-state-disabled-state-layer-opacity,.38);pointer-events:none}
-                .status{white-space:pre-wrap;font-size:var(--md-sys-typescale-body-small-size,12px);overflow:auto;max-height:8em}
+                a[aria-disabled=true]{opacity:var(--gramlot-sys-state-disabled-state-layer-opacity,.38);pointer-events:none}
+                .status{white-space:pre-wrap;font-size:var(--gramlot-sys-typescale-body-small-size,12px);overflow:auto;max-height:8em}
                 .pages{flex:1;min-height:0;overflow:auto;padding:16px}
                 img{display:block;width:100%;height:auto;background:white;box-shadow:var(--gramlot-sys-elevation-shadow-1,none)}
                 img[hidden]{display:none}`;

@@ -49,7 +49,18 @@ export async function exerciseAffordance(page, switchTheme, theme) {
 
     await switchTheme('palette');
     const palette = await measure(page);
-    assert.notEqual(palette.rowBackground, rest.rowBackground, 'mounted tree ignored the palette change');
+    // Ant palettes may share the same neutral fill. Check the actual role, then
+    // change that role on the mounted tree and verify both update and restoration.
+    assert.notEqual(palette.buttonBackground, rest.buttonBackground, 'mounted button ignored the palette');
+    const root = page.locator('html');
+    const selectedFill = () => root.evaluate(element =>
+        getComputedStyle(element).getPropertyValue('--gramlot-color-fill-secondary').trim());
+    const rgb = hex => 'rgb(' + hex.slice(1).match(/../g).map(pair => parseInt(pair, 16)).join(', ') + ')';
+    assert.equal(palette.rowBackground, rgb(await selectedFill()));
+    await root.evaluate(element => element.style.setProperty('--gramlot-color-fill-secondary', '#123456'));
+    assert.equal((await measure(page)).rowBackground, 'rgb(18, 52, 86)');
+    await root.evaluate(element => element.style.removeProperty('--gramlot-color-fill-secondary'));
+    assert.equal((await measure(page)).rowBackground, palette.rowBackground);
     await switchTheme('reset');
 
     if (theme !== 'gramlot-index') {

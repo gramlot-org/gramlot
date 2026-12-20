@@ -1,3 +1,9 @@
+import {Bag} from '@genrojs/bag';
+import drawingCollection from '../src/components/drawing.js';
+import tree from '../src/components/tree.js';
+import inputs from '../src/components/inputs.js';
+import layout from '../src/components/layout.js';
+import {layoutWindow} from './helpers/layout-window.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -128,5 +134,102 @@ print(to_tytx(b.source))
     assert.equal(document.querySelector('foreignObject').namespaceURI, SVG);
     assert.equal(document.querySelector('foreignObject > div').namespaceURI, HTML);
     assert.equal(document.querySelector('foreignObject > div').textContent, 'Python');
+    app.dispose();
+});
+
+test('the Python movement lesson binds zoom, selection and layout reset without replacing the SVG', async () => {
+    const root = fileURLToPath(new URL('../../', import.meta.url));
+    const {Logic} = await import('../../docs/public/examples/svg/movement.js');
+    const wire = execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c', `
+from gramlot import GramlotBuilder
+from genro_tytx import to_tytx
+from docs.public.examples.svg.movement import Page
+import json
+from pathlib import Path
+builder = GramlotBuilder(collections=[json.loads(Path(f'src/gramlot/collections/{name}.json').read_text())
+                                     for name in ('tree','inputs','layout','drawing')])
+Page().main(builder.root)
+print(to_tytx(builder.source))
+`], {cwd:root, encoding:'utf8'}).trim();
+    const {window} = new JSDOM('<main id="gramlot-root"></main>');
+    layoutWindow(window);
+    const {document} = window;
+    const app = new Gramlot({document,transport:false,collections:[tree,inputs,layout,drawingCollection]});
+    app.src.logicRegistry.register(Logic,{group:null,resource:'/movement.js'});
+    app.src.startSource(wire);
+    const svg = document.querySelector('svg');
+    assert.equal(svg.parentElement.style.resize,'both');
+    assert.equal(svg.parentElement.localName,'gramlot-canvas-svg');
+    const tools = svg.parentElement.querySelectorAll('gramlot-menu-line');
+    assert.equal(tools.length,8);
+    for (const [index,label] of [[5,'Undo'],[6,'Redo']]) {
+        assert.equal(tools[index].control.getAttribute('aria-label'),label);
+        assert.equal(tools[index].parameters.tooltip,label);
+        assert.equal(tools[index].hidden,true);
+    }
+    assert.equal(svg.hasAttribute('moveOffsets'),false);
+    assert.equal(svg.querySelector('g').hasAttribute('moveId'),false);
+    assert.equal(svg.style.zoom,'1');
+    const b = svg.querySelectorAll('g')[1];
+    b.dispatchEvent(new window.MouseEvent('mouseenter'));
+    assert.equal(app.data.getItem('diagram.hovered'),'B');
+    b.querySelector('text').dispatchEvent(new window.MouseEvent('click',{bubbles:true,detail:1}));
+    b.querySelector('circle').dispatchEvent(new window.MouseEvent('dblclick',{bubbles:true,detail:2}));
+    assert.equal(app.data.getItem('diagram.doubleClicked'),'B');
+    b.dispatchEvent(new window.MouseEvent('mouseleave'));
+    assert.equal(app.data.getItem('diagram.hovered'),null);
+    assert.equal(app.data.getItem('diagram.selected'),'B');
+    const offsets = new Bag();
+    offsets.setItem('B',new Bag({dx:10,dy:20}));
+    app.data.setItem('diagram.offsets',offsets);
+    assert.equal(b.getAttribute('transform'),'translate(10 20) translate(290 80)');
+    assert.equal(svg.querySelector('line').getAttribute('x2'),'275');
+    assert.equal(svg.querySelector('path').getAttribute('d'),'M325 100 C430 100 420 180 525 180');
+    app.data.setItem('diagram.zoom',150);
+    tools[7].control.click();
+    assert.equal(app.data.getItem('diagram.offsets'),null);
+    assert.equal(svg.style.zoom,'1.5');
+    assert.equal(b.getAttribute('transform'),'translate(290 80)');
+    assert.equal(svg.querySelector('path').getAttribute('d'),'M315 80 C420 80 420 180 525 180');
+    assert.strictEqual(document.querySelectorAll('g')[1],b);
+    app.dispose();
+});
+
+test('offset changes, clearing and live SVG replacement use the same local Data binding', () => {
+    const builder = new GramlotBuilder();
+    const drawing = builder.root.div({datapath:'chart'}).svg({movable:true,moveOffsets:'^.offsets'});
+    drawing.g({movable:true,moveId:'A'});
+    const {app,document} = setup();
+    app.src.startSource(builder.toTytx());
+    const svg = document.querySelector('svg');
+    const group = svg.querySelector('g');
+    const source = app.src.renderer.elements.get(svg).node;
+    const offsets = new Bag();
+    offsets.setItem('A',new Bag({dx:4,dy:3}));
+    app.data.setItem('chart.offsets',offsets);
+    assert.equal(group.getAttribute('transform'),'translate(4 3)');
+    app.data.setItem('chart.offsets.A.dx',12);
+    assert.equal(group.getAttribute('transform'),'translate(12 3)');
+    source.value.popNode(source.value.getNodes()[0].label);
+    source.builder.wrapSource(source).g({movable:true,moveId:'A'});
+    const replacement = svg.querySelector('g');
+    assert.notEqual(group,replacement);
+    assert.equal(replacement.getAttribute('transform'),'translate(12 3)');
+    offsets.clear();
+    assert.equal(replacement.hasAttribute('transform'),false);
+    app.dispose();
+});
+
+test('late movable groups opt in without enabling background gestures on an ordinary SVG', () => {
+    const builder = new GramlotBuilder();
+    builder.root.svg({width:400,height:200}).circle({r:10});
+    const {app,document} = setup();
+    app.src.startSource(builder.toTytx());
+    const svg = document.querySelector('svg');
+    assert.equal(svg.hasAttribute('style'),false);
+    const source = app.src.renderer.elements.get(svg).node;
+    source.builder.wrapSource(source).g({movable:true,moveId:'late'});
+    assert.equal(svg.querySelector('g').style.touchAction,'none');
+    assert.notEqual(svg.style.touchAction,'none');
     app.dispose();
 });

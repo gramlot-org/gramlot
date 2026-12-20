@@ -34,12 +34,12 @@ export function FieldState(Base) {
             this.message.setAttribute('popover', 'manual');
             this.message.setAttribute('role', 'tooltip');
             const style = this.ownerDocument.createElement('style');
-            style.textContent = `#control[aria-invalid="true"]{background:var(--gramlot-error-background,var(--md-sys-color-error-container,Canvas))}
-                input#control[aria-invalid="true"],textarea#control[aria-invalid="true"]{color:var(--md-sys-color-on-error-container,CanvasText);border-color:var(--gramlot-error,var(--md-sys-color-error,Mark))}
-                #field-message{position:fixed;inset:auto;margin:0;padding:.4em .65em;border:1px solid var(--gramlot-error,var(--md-sys-color-error,Mark));border-radius:var(--gramlot-radius-sm,4px);
-                    color:var(--md-sys-color-on-error-container,CanvasText);background:var(--gramlot-error-background,var(--md-sys-color-error-container,Canvas));font:inherit;font-size:var(--md-sys-typescale-label-medium-size,12px);box-shadow:var(--gramlot-shadow,var(--gramlot-sys-elevation-shadow-2,none));
-                    max-width:min(28em,var(--gramlot-popup-available-width,100vw));max-height:var(--gramlot-popup-available-height,100vh);overflow:auto;overflow-wrap:anywhere;opacity:1;transition:opacity ${MESSAGE_FADE_DURATION}ms var(--md-sys-motion-easing-standard-decelerate,ease-out)}
-                #field-message[data-severity="warning"]{color:var(--gramlot-sys-color-on-warning-container,CanvasText);border-color:var(--gramlot-warning,var(--gramlot-sys-color-warning,Mark));background:var(--gramlot-warning-background,var(--gramlot-sys-color-warning-container,Canvas))}
+            style.textContent = `#control[aria-invalid="true"]{background:var(--gramlot-error-background,var(--gramlot-color-error-bg,Canvas))}
+                input#control[aria-invalid="true"],textarea#control[aria-invalid="true"]{color:var(--gramlot-color-error-bg-ink,CanvasText);border-color:var(--gramlot-error,var(--gramlot-color-error,Mark))}
+                #field-message{position:fixed;inset:auto;margin:0;padding:.4em .65em;border:1px solid var(--gramlot-error,var(--gramlot-color-error,Mark));border-radius:var(--gramlot-radius-sm,4px);
+                    color:var(--gramlot-color-error-bg-ink,CanvasText);background:var(--gramlot-error-background,var(--gramlot-color-error-bg,Canvas));font:inherit;font-size:var(--gramlot-sys-typescale-label-medium-size,12px);box-shadow:var(--gramlot-shadow,var(--gramlot-sys-elevation-shadow-2,none));
+                    max-width:min(28em,var(--gramlot-popup-available-width,100vw));max-height:var(--gramlot-popup-available-height,100vh);overflow:auto;overflow-wrap:anywhere;opacity:1;transition:opacity ${MESSAGE_FADE_DURATION}ms var(--gramlot-sys-motion-easing-standard-decelerate,ease-out)}
+                #field-message[data-severity="warning"]{color:var(--gramlot-color-warning-bg-ink,CanvasText);border-color:var(--gramlot-warning,var(--gramlot-color-warning,Mark));background:var(--gramlot-warning-background,var(--gramlot-color-warning-bg,Canvas))}
                 #field-message[data-fading]{opacity:0}
                 @media(prefers-reduced-motion:reduce){#field-message{transition:none}}`;
             this.shadowRoot.append(style);

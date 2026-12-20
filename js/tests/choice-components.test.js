@@ -426,13 +426,13 @@ test('choice rows keep pointer hover, keyboard target and stripe apart', async t
     const css = [...host.shadowRoot.querySelectorAll('style')].map(style => style.textContent).join('');
     const rule = selector => css.slice(css.indexOf(`${selector}{`)).split('}')[0];
     assert.match(rule('.choice:hover:not([aria-selected=true])'),
-        /background:var\(--gramlot-choice-hover-background,.*--md-sys-state-hover-state-layer-opacity/);
+        /background:var\(--gramlot-choice-hover-background,.*--gramlot-sys-state-hover-state-layer-opacity/);
     assert.doesNotMatch(rule('.choice:hover:not([aria-selected=true])'), /--gramlot-selected/);
     assert.match(rule('.choice:nth-child(even)'), /background:var\(--gramlot-choice-alternate-background,transparent\)/);
-    assert.match(rule('.choice[aria-selected=true]'), /background:var\(--gramlot-selected,var\(--md-sys-color-secondary-container,Highlight\)\)/);
-    assert.match(rule('.choice[aria-selected=true]'), /color:var\(--md-sys-color-on-secondary-container/);
+    assert.match(rule('.choice[aria-selected=true]'), /background:var\(--gramlot-selected,var\(--gramlot-color-secondary-bg,Highlight\)\)/);
+    assert.match(rule('.choice[aria-selected=true]'), /color:var\(--gramlot-color-secondary-bg-ink/);
     assert.doesNotMatch(rule('.choice[aria-selected=true]'), /box-shadow/);
-    assert.match(rule(':host(:focus-within) .choice[aria-selected=true]'), /box-shadow:inset 0 0 0 1px var\(--md-sys-color-primary,Highlight\)/);
+    assert.match(rule(':host(:focus-within) .choice[aria-selected=true]'), /box-shadow:inset 0 0 0 1px var\(--gramlot-color-primary,Highlight\)/);
     host.control.focus(); f.key('choice','ArrowDown'); await settle();
     const targets = () => [...host.choices.children].filter(row => row.getAttribute('aria-selected') === 'true').map(row => row.textContent);
     assert.deepEqual(targets(), ['C']);
@@ -518,4 +518,115 @@ for (const live of [false,true]) test('textbox search clears through its normal 
         f.app.data.setItem(key,false);
         assert.equal(clear.disabled,false);
     }
+});
+
+test('local choices expose id and caption, callback choices retain provider fields', async t => {
+    class Logic {
+        search(node, args) {
+            assert.deepEqual(args, {_querystring:'A'});
+            return {rows:[{code:'a', name:'Alpha', weather:'snow'}, {code:'b', name:'Alba', weather:'sun'}],
+                identifier:'code', caption:'name'};
+        }
+        local(node, {record, code}) { return record.id === code && record.caption === 'Alpha'; }
+        matchesWeather(node, {record, weather}) { return record.weather === weather; }
+    }
+    const f = fixture(t, r => {
+        r.filteringSelect({id:'local', values:'a:Alpha,b:Alba', filter:'local', filter_code:'a'});
+        r.callbackSelect({id:'callback', callback:'search', filter:'matchesWeather', filter_weather:'snow'});
+    }, Logic);
+    for (const id of ['local','callback']) {
+        f.type(id,'A'); await settle();
+        assert.equal(f.host(id).choices.textContent, 'Alpha');
+    }
+});
+
+test('open filtered combo sees additional fields on reactive store rows', async t => {
+    const bag = new Bag();
+    bag.setItem('a','alpha',{caption:'Alpha'});
+    class Logic { matchesWeather(node, {record, weather}) { return record.weather === weather; } }
+    const f = fixture(t, (r,a) => {
+        a.data.setItem('recent',bag);
+        r.comboBox({id:'combo', store:'^recent', filter:'matchesWeather', filter_weather:'snow'});
+    }, Logic);
+    f.type('combo','Al'); await settle();
+    const host = f.host('combo');
+    assert.match(host.choices.textContent, /No matches for this filter/);
+    bag.setItem('a','alpha',{caption:'Alpha',weather:'snow'}); await settle();
+    assert.equal(host.choices.hidden, false);
+    assert.equal(host.choices.textContent, 'Alpha');
+    assert.equal(host.control.value,'Al');
+});
+
+test('shared clear command writes null and respects read-only fields', async t => {
+    const f = fixture(t, (r,a) => {
+        a.data.setItem('city','a');
+        r.filteringSelect({id:'town',value:'^city',values:'a:Alpha',readonly:'^locked'});
+    });
+    await settle();
+    const host = f.host('town');
+    f.app.data.setItem('locked',true);
+    await settle();
+    host.clearChoice.click();
+    assert.equal(f.app.data.getItem('city'),'a');
+    f.app.data.setItem('locked',false);
+    await settle();
+    host.clearChoice.click();
+    await settle();
+    assert.equal(f.app.data.getItem('city'),null);
+    assert.equal(host.control.value,'');
+});
+
+test('callbackSelect reports pending search and ignores late replies after Escape', async t => {
+    let finish;
+    const f = fixture(t, r => r.callbackSelect({id:'cities',value:'^place',callback:'lookup'}),
+        class {lookup(){return new Promise(resolve => {finish = resolve;});}});
+    const host = f.host('cities');
+    f.type('cities','co');
+    await settle();
+    assert.equal(host.choices.textContent,'Searching…');
+    assert.equal(host.choices.querySelectorAll('[role=option]').length,0);
+    f.key('cities','Escape');
+    finish({rows:[{id:'a',name:'Cortina'}],identifier:'id',caption:'name'});
+    await settle();
+    assert.equal(host.choices.hidden,true);
+    assert.equal(host.control.getAttribute('aria-busy'),'false');
+});
+
+test('comboBox clears an edited draft and callbackSelect clears an identity', async t => {
+    const f = fixture(t,(r,a) => {
+        a.data.setItem('city','a');
+        r.comboBox({id:'free',value:'^text',values:'a:Alpha'});
+        r.callbackSelect({id:'cb',value:'^city',callback:'lookup'});
+    }, class {lookup(){return {identifier:'id',caption:'name',rows:[{id:'a',name:'Alpha'}]};}});
+    await settle();
+    f.type('free','Draft');
+    f.host('free').clearChoice.click();
+    f.host('cb').clearChoice.click();
+    await settle();
+    assert.equal(f.app.data.getItem('text'),null);
+    assert.equal(f.app.data.getItem('city'),null);
+    assert.equal(f.host('free').control.value,'');
+});
+
+test('a stalled choice lookup expires and a late response cannot replace the retry', async t => {
+    let finish;
+    const result = name => ({rows:[{id:'a',name}],identifier:'id',caption:'name'});
+    const f = fixture(t, r => r.callbackSelect({id:'cities',value:'^place',callback:'lookup'}),
+        class {lookup(){return finish ? result('Merano') : new Promise(resolve => {finish = resolve;});}});
+    const host = f.host('cities');
+    host.control.focus();
+    t.mock.timers.enable({apis:['setTimeout']});
+    const pending = host.search('cort');
+    assert.equal(host.choices.textContent,'Searching…');
+    t.mock.timers.tick(12000);
+    await pending;
+    assert.equal(host.choices.hidden,true);
+    assert.equal(host.control.getAttribute('aria-busy'),'false');
+    assert.equal(host.control.getAttribute('aria-invalid'),'true');
+    await host.search('mer');
+    finish(result('Cortina'));
+    t.mock.timers.reset();
+    await settle();
+    assert.equal(host.choices.textContent,'Merano');
+    assert.equal(host.choices.hidden,false);
 });

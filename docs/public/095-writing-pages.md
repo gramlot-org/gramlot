@@ -1,6 +1,6 @@
 # Writing pages
 
-Use the native widget and its bindings for each interaction. A field declares its own `lbl`; related fields share a formlet. Prefer the built-in menu, toolbar and layout containers to HTML wrappers and custom event handling. Reserve `dataSetter` for an assignment the binding cannot express. Use `icon="copy"` for a shared icon and bind `icon_size`, `icon_color` or `icon_opacity` to Data. Python and JavaScript support page-local names via `addIcon`. Rust supports standard names and asset URLs. [Toolbar and icon contract](350-menus-toolbars-and-windows.md#icons-one-name-or-asset-one-presentation-namespace)
+Use the native widget and its bindings for each interaction. A field declares its own `lbl`; related fields share a formlet. Prefer the built-in menu, toolbar and layout containers to HTML wrappers and custom event handling. Reserve `dataSetter` for an assignment the binding cannot express. For contextual help, use the shared Phosphor `icon="help"` with an accessible name and tooltip, as requested by the owner on 2026-12-14. Use `icon="copy"` for a shared icon and bind `icon_size`, `icon_color` or `icon_opacity` to Data. Python and JavaScript support page-local names via `addIcon`. Rust supports standard names and asset URLs. [Toolbar and icon contract](350-menus-toolbars-and-windows.md#icons-one-name-or-asset-one-presentation-namespace)
 
 **Self-contained examples:** each example page contains its application-specific
 Page, PageStore, endpoints and helper code. Extract a shared module only when it
@@ -46,6 +46,160 @@ they are separate from the portable collection mechanism.
 <a id="gc-095-170"></a>
 
 ## 170 · Choosing the right component
+
+For a single widget, a container or a reusable composition, see
+[component kinds](105-components.md#gc-105-component-kinds). For a page,
+a block or a few controls in an existing HTML document, see
+[choosing an export](#gc-095-export-grmlt).
+
+Prefer Phosphor icons for recognizable toolbar actions. Keep a localized
+`caption` for the tooltip and accessible name and set `labelPosition="tooltip"`
+on the menu line. Keep the label visible when the icon alone is ambiguous.
+
+Use one [SettingsPane](350-menus-toolbars-and-windows.md#gc-350-070) for
+application settings. Declare only application branches in `settings(options)`.
+The framework supplies Appearance last, with Theme, Style and Widgets
+as child sections. SettingsPane includes tree search and a title bar for
+each section. Pass `tools` to `section` for its own commands. Place the Settings gear
+immediately before the right panel opener in the application toolbar.
+When there is no right panel, place Settings last.
+
+For a list supplied by an application RPC, use [remoteSelect](410-inputs.md#gc-410-remoteselect)
+on an ordinary Page. This offline example starts with Pine Bay. Type `Lake`,
+then choose Lake Vale to load its forecast. Typing even a complete name leaves
+the key unchanged. Clearing writes null. The popup shows the region and
+country below the name. The field displays just the name after selection.
+The selector requests the template fields in `hiddenColumns` for both
+search and key lookup. This fixture always returns all its fields.
+
+```python
+from gramlot import Page as BasePage, endpoint
+
+
+class Page(BasePage):
+    towns = {
+        1: {"name": "Pine Bay", "region": "East", "country": "Italy"},
+        2: {"name": "Lake Hill", "region": None, "country": "Italy"},
+        3: {"name": "Lake Vale", "region": "West", "country": "Italy"},
+    }
+
+    def main(self, root):
+        pane = root.div(datapath="weather")
+        pane.dataSetter(".place", 1)
+        pane.remoteSelect(value="^.place", select_method="searchPlaces",
+                          lbl="Place", searchDelay=350, templateNull="—",
+                          template="<b>{name}</b><br><small>{region} · {country}</small>")
+        pane.dataRpc("outlook", place_id="^.place", result_path=".forecast")
+        pane.span("^.forecast")
+
+    @endpoint
+    def searchPlaces(self, limit, ignoreCase, hiddenColumns, select_qs=None, select_id=None):
+        def matches(key, name):
+            if select_id is not None:
+                return key == select_id
+            if ignoreCase:
+                return select_qs.casefold() in name.casefold()
+            return select_qs in name
+
+        rows = [{"id": key, **town} for key, town in self.towns.items()
+                if matches(key, town["name"])]
+        return {"rows": rows[:limit], "identifier": "id", "caption": "name"}
+
+    @endpoint
+    def outlook(self, place_id):
+        return "" if place_id is None else "Sunny in " + self.towns[place_id]["name"]
+```
+
+<a id="gc-095-choice-filter"></a>
+
+**Filter the returned choices.** To show only snowy places, include a
+`weather` field in each row returned by `searchPlaces`. In the weather pane
+above, bind the preference to `.weather` and use this declaration:
+
+```python
+pane.remoteSelect(value="^.place", select_method="searchPlaces",
+                  filter="matchesWeather", filter_weather="^.weather")
+```
+
+The same declaration in JavaScript:
+
+```js
+pane.remoteSelect({value:'^.place', select_method:'searchPlaces',
+    filter:'matchesWeather', filter_weather:'^.weather'});
+```
+
+Both call this synchronous browser Logic method:
+
+```js
+export class Logic {
+    matchesWeather(node, {record, weather}) {
+        return !weather || weather === 'any' || record.weather === weather;
+    }
+}
+```
+
+Use `filter_weather="snow"` for a fixed choice. Each `filter_*` supplies
+the argument named after the prefix. Return a boolean and treat `record`
+as read-only. For `remoteSelect`, `callbackSelect`, `dbSelect` and
+`dbComboBox` it is the full provider row. For `filteringSelect` and
+`comboBox` with `values`, `a:Alpha` gives `{id:'a', caption:'Alpha'}`.
+A combo store supplies node attributes plus the node value as `id`.
+
+Changing sun to snow to any while the list is open reuses the original
+matches for the current query. The latest preference applies when a reply
+arrives or a combo store row changes. Only visible suggestions participate
+in keyboard navigation. Filtering leaves the selected value, caption,
+identity lookup, clear action and free-text editing intact.
+
+**Limit the displayed matches.** Keep the provider's candidate count
+separate from the number of suggestions shown. For example, request 12
+places and bind the display cap to a positive integer in Data.
+
+```python
+pane.dataSetter(".maxResults", 3)
+pane.remoteSelect(value="^.place", select_method="searchPlaces", limit=12,
+                  filter="matchesWeather", filter_weather="^.weather",
+                  maxResults="^.maxResults")
+```
+
+```js
+pane.dataSetter({destination_path:'.maxResults', value:3});
+pane.remoteSelect({value:'^.place', select_method:'searchPlaces', limit:12,
+    filter:'matchesWeather', filter_weather:'^.weather', maxResults:'^.maxResults'});
+```
+
+If the first six places are sunny, a rain filter can still show matches
+seven through nine. The clear command does not use a result slot. Changing
+the filter or cap reuses all candidates, including enriched fields. Omit
+`maxResults` or set it to null to display all matches. A local filter that
+excludes every candidate shows a separate status from an empty search.
+
+Use the circled × to reset an editable nullable choice to null and restore
+its placeholder. RPC suggestion searches debounce typing for 200 ms by
+default. Set `searchDelay` to change this interval. When the request starts,
+the popup shows a non-selectable searching status. Escape cancels the draft.
+After a 12-second search timeout, type again to retry.
+
+**Progressive details.** To show initial matches while weather data loads,
+add `enrich_method="placeWeather"` to the filtered `remoteSelect` above.
+The search endpoint receives `select_progressive=True` for `select_qs`
+only. Keep `select_id` lookups complete. Include a JSON-compatible
+`detailKey`, `detailPending=True` and a null value for each pending field
+in every search row. Keep pending rows visible with
+`return record.detailPending || !weather || weather === 'any' || record.weather === weather;`
+inside `matchesWeather`.
+
+The detail endpoint receives `keys` as a JSON string containing the list of
+detail keys. Validate the keys and their ownership on the server. Return
+`{"rows": [{"id": 3, "weather": "snow"}]}` using the original ID types.
+The editor matches by ID, fills only null fields, clears `detailPending`
+and reapplies the current filter and template. A new search or dismissal
+cancels the update. A missing detail leaves the field null.
+
+The provider receives no filter arguments. Use `condition_country="^.country"`
+to send `country` to an endpoint that accepts it. Enforce access and query
+constraints there. A local filter cannot recover rows beyond the provider's
+`limit`, so an empty list need not mean there are no matches in the database.
 
 For a database selector use `DbPage` from `gramlot.db` or `@gramlot/gramlot/db`.
 For example, `pane.dbSelect(value="^.customer", table="invc.customer")` stores a
@@ -188,6 +342,11 @@ For an adjustable level, place a knob and a slider in a formlet and bind both to
 
 Choose button emphasis through `variant`, for example `pane.button("Save", variant="primary")`. See [command buttons](105-components.md#gc-105-095). Keep the component tag unchanged when its variant changes.
 
+Put commands, including Confirm and Cancel, in a native `menu(presentation="bar")`.
+Give each `menuline` a caption even if the current theme shows only icons.
+Keep the command group recognizable through placement and spacing on a
+transparent surface. See [surface roles and toolbar labels](096-themes-and-css.md#gc-096-060).
+
 Display toolbar icons as commands in a native toolbar. A grid of individually bordered form buttons is prohibited for these commands and their catalogue. Use a compact silhouette and a distinct fill or visible edge for a push button. In an icon toolbar, keep the resting command transparent and highlight it on hover, selection or while its popup is open. Reserve shadows for surfaces that need elevation. Preserve the touch target and visible keyboard focus. For placement, grouping, overflow and shared SVG names, use the [toolbar recipe](350-menus-toolbars-and-windows.md#gc-350-050).
 
 Use the Gramlot container, widget, collection or binding whenever it provides
@@ -294,6 +453,107 @@ a whole layout, not just a field. See [shared labels](105-components.md#gc-105-0
 Style keywords such as `color` and `padding` describe CSS independently from
 HTML attributes such as `type`, `name` and `disabled`.
 
+<a id="gc-095-export-grmlt"></a>
+
+### Choose a page, a block or a direct control
+
+For a recipe page that already contains the instructions, add just a
+slider in HTML. If several pages need the same calculator, compose it
+once as a block. To study a complete application page, start in the Gallery.
+
+| Goal | Where to start | Result |
+| --- | --- | --- |
+| Download an application page | In the Gallery, choose **Download .grmlt** on a page that offers it. | A page document containing Source and, optionally, a Data block. |
+| Reuse a group of controls in HTML | Compose and test the block in Gramlot Studio. | A trusted `.grmlt` document for `gramlot-grmlt` with a single `pageRoot`, relative bindings and inline defaults. |
+| Add one or two controls | Load the embed module once and write the supported tags directly in HTML. | Live controls without a separate document or a Studio project. |
+
+The document APIs are `write_grmlt` and `read_grmlt` in
+`gramlot.documents`, and `writeGrmlt` and `readGrmlt` in
+`@gramlot/gramlot/documents`. When a builder is already available, serialize its wire
+Source so that references and the configured authorization rules apply.
+Include only Data intended for the recipient.
+
+```python
+from gramlot.documents import read_grmlt, write_grmlt
+
+def export_page(builder, public_data=None):
+    return write_grmlt(builder.wire_source(), public_data)
+
+def read_page(text):
+    document = read_grmlt(text)
+    return document["source"], document["data"]
+```
+
+Omitting Data gives `None` on read in Python and `null` in JavaScript.
+A page with a separate Data block cannot be mounted by `gramlot-grmlt`.
+A saved document does not include server methods or create a standalone
+HTML application. A block invoking a server method still needs a host
+providing that method. Use local computation in the static example below.
+
+<a id="gc-095-embedded"></a>
+
+### Static HTML with live Gramlot controls
+
+Serve `gramlot-embed.js` as a JavaScript module from your site. Copy it from
+`js/dist` after the core build, or use the packaged asset
+`runtime_asset("gramlot-embed.js")` in Python or `runtimeAsset("gramlot-embed.js")`
+in JavaScript. Load it once per document. It includes the browser runtime.
+List the standard collections used by the page on the script, separated by
+spaces. Their dependencies are activated automatically (`inputs` brings `tree`).
+
+```html
+<script type="module" src="./gramlot-embed.js" collections="inputs"></script>
+<gramlot-horizontal-slider datapath="pan" value="^.width" default="30"
+    min="10" max="70" step="1" live="true" lbl="Width in cm"></gramlot-horizontal-slider>
+<gramlot-grmlt src="./pan.grmlt" datapath="pan"></gramlot-grmlt>
+```
+
+Remove the `gramlot-grmlt` line to use the slider on its own. The first direct controls are
+`gramlot-horizontal-slider`, `gramlot-vertical-slider` and `gramlot-textbox`.
+Use `lbl` to name the real control. The host element is preserved inside
+the renderer's field layout. Attributes are read on mount. A slider value
+can be numeric or bound. Use `default` for the initial value of a binding.
+Use the normal native input and change events on the host page.
+
+The second tag takes a trusted, same-origin HTTP(S) `.grmlt` v1 file with
+one GramlotBuilderBag Source rooted at `pageRoot`, inline defaults and no
+Data block. Redirects fail. Use a simple instance name for `datapath`.
+Author blocks with relative paths. For example, a control bound to
+`^.width` in this block and the external slider share `pan.width`.
+Use a different path for an independent copy. Each instance gets fresh
+Source nodes. Concurrent instances share the document download.
+Removing the tag releases its Source and bindings. Data remains in the
+page. Changing `src` or `datapath` loads a replacement. Listen on the
+element for `load` or `error` (message in `event.detail`).
+An unsuccessful fetch or decode leaves the previous view intact.
+Optional fallback HTML elements inside the tag remain visible until a
+successful mount. Keep recipe text and other permanent content outside.
+
+Use the site's own stylesheet, scoped to the block. The module leaves
+the host viewport in place. A Data path provides no security boundary.
+Source can run code with the page's privileges and use absolute paths.
+Only embed documents you control. Inline actions and formulas require a
+compatible CSP. No backend is needed for local computation. Server calls,
+companion Logic, stylesheets and third-party engines are outside this
+single-file example. A standalone HTML export is a separate operation.
+
+To inspect the shared page, call `openInspector()` on a document element
+or import the named function from the same module URL. In development
+place this import map **before** the module script. Serve the optional
+Inspector from `js/tools` and the two prepared collection modules from
+`js/dist/components` using the paths below.
+
+```html
+<script type="importmap">
+{"imports":{
+  "@gramlot/gramlot":"./gramlot-embed.js",
+  "@gramlot/gramlot/tools/inspector":"./gramlot-tools-inspector.js",
+  "@gramlot/collections/layout":"./components/layout/assets/collection.js",
+  "@gramlot/collections/tree":"./components/tree/assets/collection.js"
+}}
+</script>
+```
+
 <a id="gc-095-010"></a>
 
 ## 010 · From a page to the browser
@@ -331,10 +591,10 @@ gaps, card padding and form controls; load it after Base with `Page.css`:
 
 ```python
 class Page(BasePage):
-    css = ("/themes/gramlot-compact/theme.css",)
+    css = ("/themes/palettes/teal.css",)
 ```
 
-In JavaScript, write `static css = ['/themes/gramlot-compact/theme.css']`. Put the
+In JavaScript, write `static css = ['/themes/palettes/teal.css']`. Put the
 list on a shared application Page base class to avoid repeating it in every page.
 HTML elements and classes in `main` stay the same. Application CSS can override
 theme rules. Color mode is separate: `data-theme="light"` or `data-theme="dark"` on
@@ -396,6 +656,87 @@ SVG presentation attributes (`fill`, `stroke`, `stroke-width`, `opacity`,
 `transform` and the others) accept `^` pointers like every other attribute. A null
 value removes the attribute
 ([Data binding and controllers](097-data-binding.md#gc-095-070)).
+
+<a id="gc-095-svg-movable"></a>
+
+### Move a node or branch
+
+Drag B in the example to move just B. Shift-drag B to move C with it.
+On touch, hold for half a second before dragging a branch. Click or tap a
+group to select it through its ordinary `connect_onclick` handler. A drag
+starts at five screen pixels and suppresses that click. A cancelled node
+drag discards its preview. A second touch cancels the preview and starts
+a pinch around the midpoint of the two fingers. On a trackpad, pinch over
+the drawing to zoom around the pointer. The browser reports this through
+Ctrl-wheel or native gesture events. Ordinary wheel input remains available
+for scrolling. Drag the lower right corner of the example panel to resize
+it horizontally and vertically.
+
+Declare standard event bindings on the SVG group. In the example,
+`connect_onmouseenter` and `connect_onmouseleave` track the pointer across
+the whole node, including its label. `connect_onclick` selects the node
+and `connect_ondblclick` records the last double click. The browser sends
+two clicks before a double click. Each method receives the declaring
+Source node and the event, even when the target is a child shape.
+
+For a toolbar, place the SVG inside `panel.canvasSvg(height="300px")`.
+**Show grid** covers the viewport, including the space beyond the SVG
+when zooming out. The thin horizontal slider sets `gridStep` from 1 to 100 SVG units
+(default 10, in increments of 1). The value stays visible beside the slider. Set `gridStep=20` for a different starting value or bind
+`gridStep="^.step"` to share it with Data. Zoom changes the apparent
+spacing and pan keeps the grid aligned to the drawing. Neither changes
+the step. **Snap to grid**
+aligns the dragged group's origin to the nearest intersection even when the
+grid is hidden. Both controls start off and belong to this canvas alone.
+Only the dragged group snaps. Its logical descendants travel the same
+distance when dragging a branch, keeping their spacing. Neither switch
+moves any nodes by itself. A plain SVG still works without the toolbar.
+
+**Zoom in** and **Zoom out** change the scale around the viewport center
+by a factor of 1.25 and its inverse. The percentage tracks the buttons,
+pinch and Data changes.
+
+**Undo** and **Redo** each act on one completed drag, including a whole
+branch and its connections. Each command appears in the toolbar or its
+overflow menu only when a step is available in that direction. A new move
+after Undo discards the redo steps.
+The canvas keeps its own history in memory. Replacing the bound offsets
+starts a new history. **Restore layout** clears offsets and history, keeping
+zoom, scrolling, selection and both grid settings. These controls also
+work without external bindings.
+
+Set `movable=True` on the live `svg` to enable pinch and background pan,
+even for a drawing without movable groups. Give it a scrollable container.
+The background moves only where the drawing overflows. `zoom` is a
+percentage (100 initially). Bind it to a positive number with `^.zoom` to
+synchronize pinch and a control without rebuilding the diagram.
+
+Set `movable=True` on each draggable `g`. Use a unique `moveId` per drawing
+(letters, digits and underscores). Use `moveParent` for the logical parent.
+Keep the groups and their edges in the same SVG coordinate system as
+siblings. Connecting two groups does not make one the parent of the other.
+
+On a `line` with numeric endpoints or a `path` with one absolute cubic
+(`M x y C x1 y1 x2 y2 x y`), set `moveFrom` and `moveTo` to the group IDs.
+Each endpoint keeps its original position relative to its group. Each
+cubic control follows the adjacent endpoint. The original Source geometry
+stays intact.
+
+By default offsets belong to the live SVG instance. Use
+`moveOffsets="^.offsets"` to share them with the page. A completed drag
+writes a Bag keyed by group ID, with numeric `dx` and `dy` in SVG units in
+each child Bag. Replace the binding value with an empty Bag or null to
+restore the current automatic layout without resetting zoom or requesting
+a new diagram. Keep the Bag outside a rebuilt branch to retain offsets for
+the same diagram. Clear it when changing to unrelated data.
+
+```{literalinclude} examples/svg/movement.py
+:language: python
+```
+
+```{literalinclude} examples/svg/movement.js
+:language: javascript
+```
 
 <a id="gc-095-030"></a>
 
@@ -629,12 +970,12 @@ application and its host. Opening a known URL remains local.
 
 ### Build a site with the gallery's structure
 
-Call the base `settings(pane)` to keep Theme, Density, Palette and Mode.
+IndexPage and MultiFramePage provide SettingsPane automatically.
 For a project default, set `.density` to an integer from −4 to +4 in the
 shell's Data. Leave individual dimensions unset in a catalog example so the
 same control follows each choice. [Appearance settings](096-themes-and-css.md#gc-096-065)
 
-The shared index builds a Navigation rail, title header and Settings panel from standard Gramlot components. Set `title`, `logo_url` (JavaScript `logoUrl`) and a navigation Bag. Set `navigation_selection` (JS `navigationSelection`) to a navigation path to open that page on startup. Set `index_url` (JS `indexUrl`) to the URL of the page that fills the center while no page is open. Each subclass can add tools with `toolbar(rail)`, header content with `header(pane)`, and settings with `settings(pane)`. Call the superclass hooks to preserve their content. The header hook returns its header; settings returns the formlet, ready for more fields. Set `theme_group` (JS `themeGroup`) to the same string on separate index pages to share the preference across browser tabs on the same origin. With no group, each pathname has its own preference. The standard settings IDs use the shell ID as their prefix. A project can set `settings_id` (JS `settingsId`) to choose a distinct prefix. The standard Navigation action writes the local `.navigationOpen`; the Settings action writes `.settingsOpen`. A click on the drawer handle updates the same navigation field. [Shared themes and retained tabs](096-themes-and-css.md#gc-096-045)
+The shared index builds a Navigation rail, title header and Settings panel from standard Gramlot components. Set `title`, `logo_url` (JavaScript `logoUrl`) and a navigation Bag. Set `navigation_selection` (JS `navigationSelection`) to a navigation path to open that page on startup. Set `index_url` (JS `indexUrl`) to the URL of the page that fills the center while no page is open. Each subclass can add tools with `toolbar(rail)`, header content with `header(pane)`, and application sections with `settings(options)`. The header hook returns its header. Each `options.section(path, title)` returns a content pane. The settings hook has no return value. Set `theme_group` (JS `themeGroup`) to the same string on separate index pages to share the preference across browser tabs on the same origin. With no group, each pathname has its own preference. The standard settings IDs use the shell ID as their prefix. A project can set `settings_id` (JS `settingsId`) to choose a distinct prefix. The standard Navigation action writes the local `.navigationOpen`; the Settings action writes `.settingsOpen`. A click on the drawer handle updates the same navigation field. [Shared themes and retained tabs](096-themes-and-css.md#gc-096-045)
 
 Use `IndexPage` for a navigation tree plus retained iframe tabs. Use `FramePage`
 when the center is your own layout and you do not need that navigation/tab
@@ -647,7 +988,7 @@ application and are the extension points.
 | `left(pane)` | Navigation width, logo, drawer presentation | Call `super().left(pane)` for the tree |
 | `center(pane)` | Tab presentation | Call `super().center(pane)` for the retained tabs |
 | `right(pane)` | Tools, details or a Code panel | No prescribed contents or automatic source viewer |
-| `bottom(pane)` | Settings drawer or status | No prescribed contents |
+| `bottom(pane)` | Output drawer or status | No prescribed contents |
 
 Put the root Page above the pages it navigates to. A concrete numbered layout is:
 
@@ -738,8 +1079,8 @@ Add these hooks to the root Page to refine its navigation and bottom drawer:
 
     def bottom(self, pane):
         pane.set_attr({"height": "140px", "drawer": "close",
-                       "drawer_label": "Settings", "padding": "12px"})
-        pane.p("Put application settings here.")
+                       "drawer_label": "Output", "padding": "12px"})
+        pane.p("Build output appears here.")
 ```
 
 Leave `center` inherited unless you need to customize it. If you override it,

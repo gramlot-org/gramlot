@@ -369,8 +369,7 @@ of the core and of the serverless package.
 
 The npm and PyPI packages carry the same theme and logo files:
 
-- the `themes/` folder: the complete theme `gramlot-base`, the overlays
-  `gramlot-compact`, `mimi` and `joanna`, and `gramlot-index`, the theme of the
+- the `themes/` folder: the complete theme `gramlot-base`, and `gramlot-index`, the theme of the
   index page, each with its `theme.css`;
 - of `assets/branding/`, `gramlot-logo.svg`, `gramlot-logo-dark.svg`,
   `gramlot-mark.png`, `gramlot-mark-dark.png`, `app-icon.png` and the 24 SVG
@@ -417,7 +416,7 @@ The rest of the identity kit is not packaged.
 | `@gramlot/gramlot/runtime` | The bundled browser runtime, the file a server serves at its runtime URL (section 020) | One ES module with the exports of `@gramlot/gramlot` |
 | `@gramlot/gramlot/components` | Authoring of components ([Components](105-components.md#gc-105-025)) | `defineComponent`, `defineCollection`, `ComponentCollection`, `NativeControl`, `ChoiceGroup`, `Labelbox`, `FieldState` |
 | `@gramlot/gramlot/components/inputs`, `@gramlot/gramlot/components/layout` | The `inputs` and `layout` collections ([Components](105-components.md#gc-105-035)) | The collection as default export; `toDocument()` gives its grammar |
-| `@gramlot/gramlot/index-page-runtime` | The browser behavior of `IndexPage` alone ([Writing pages](095-writing-pages.md#gc-095-110)) | `IndexLogic` (export it as the `Logic` of the automatic JavaScript file of the index page); `mountIndexPage(renderer, root, onSelection, prepareEntry, options)`, which returns `{dispose()}` (`options.state` is the Data path of the index state); `THEME_READY` and `THEME_SET`, the types of the theme messages between the index and its iframes; `THEMES` (`light`, `dark`) and `APPEARANCES` (`base`, `compact`, `mimi`, `joanna`) |
+| `@gramlot/gramlot/index-page-runtime` | The browser behavior of `IndexPage` alone ([Writing pages](095-writing-pages.md#gc-095-110)) | `IndexLogic` (export it as the `Logic` of the automatic JavaScript file of the index page); `mountIndexPage(renderer, root, onSelection, prepareEntry, options)`, which returns `{dispose()}` (`options.state` is the Data path of the index state); `THEME_READY` and `THEME_SET`, the types of the theme messages between the index and its iframes; `THEMES` (`light`, `dark`) and `APPEARANCES` (`base`, `tonal`, `outlined`, `elevated`) |
 | `@gramlot/gramlot/tools/inspector` | The optional inspector of a live page: a palette with the Data and Source trees, styles, a property editor and path breakpoints | Importing it defines the custom element `gramlot-tools-inspector` (class `GramlotToolsInspector`); also `InspectorConnection` and `attachInspectorAgent` |
 | `@gramlot/gramlot/tools/inspector-agent` | The page side of an inspector connection, without the runtime or the palette | `attachInspectorAgent(gramlot, port)`, which returns `{dispose()}` |
 
@@ -572,7 +571,7 @@ theme of the server (`GramlotServer(css_theme="gramlot-base")`, JS
 the page replaces it with `css_theme` (a theme name) or loads none with
 `css_theme = False` (JS `static css_theme = false`). The URL is
 `/themes/<name>/theme.css`. `Page.css` holds the additional CSS: an overlay such as
-`/themes/gramlot-compact/theme.css`, application stylesheets. A page that still
+`/themes/palettes/teal.css`, application stylesheets. A page that still
 lists the base theme in `Page.css` loads it once.
 
 **Page files.** `GramlotFileServer` serves one pages folder. For the page path `orders` it

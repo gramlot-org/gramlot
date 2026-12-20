@@ -1,4 +1,38 @@
-# What's new in Gramlot 0.6.2
+# What's new in Gramlot 0.6.3
+
+## Use Gramlot in an HTML page
+
+Load `gramlot-embed.js` once. With `collections="inputs"`, you can add a
+horizontal slider, a vertical slider or a text box directly to the page.
+For a reusable block, load a trusted same-origin `.grmlt` document with
+`gramlot-grmlt`. Give each instance its own `datapath`.
+
+## Edit a diagram
+
+Drag nodes or whole branches in `canvasSvg`. Their connectors follow.
+Adjust grid spacing and snapping independently. Undo and Redo appear
+when a move is available in that direction.
+
+## Configure an application
+
+Declare application sections in `settings(options)`. Index pages supply
+a single `SettingsPane` and add Appearance last, with Theme, Style and
+Widgets. Review custom styles that reference Material tokens or the
+retired Compact, Joanna and Mimi theme paths.
+
+## Edit numbers and search records
+
+Use `pane.numberTextBox(value="^.quantity", spinner=True, step=0.25)`
+to adjust a quantity with the mouse or arrow keys. Use `remoteSelect`
+to search an application endpoint, show details progressively and apply
+`maxResults` after filtering.
+
+## Resume a paused Kajenn page
+
+With gramlot-py-server 0.6.3, a planned pause can preserve authorized
+pages in the same process. Restarting the process ends those sessions.
+
+## Gramlot 0.6.2
 
 In **Base → Sliders**, drag the point to change two values together.
 The `slider2d` input binds both coordinates to one point. In joystick mode

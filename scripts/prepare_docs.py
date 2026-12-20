@@ -94,6 +94,8 @@ def llm_downloads(root):
 
 
 PUBLIC_ASSETS = (
+    "docs/public/examples/svg/movement.py",
+    "docs/public/examples/svg/movement.js",
     "docs/public/examples/inside/name.py",
     "docs/public/examples/inside/triangle.py",
     "docs/public/examples/inside/many_triangles.py",
@@ -180,6 +182,9 @@ def main():
         for name in ("LICENSE", "NOTICE"):
             archive.write(root / name, name)
     example = root / "docs/public/examples/toolbars"
+    with ZipFile(destination / "downloads/options-pane.zip", "w", ZIP_DEFLATED) as archive:
+        archive.write(example / "options_pane.py", "index.py")
+        archive.write(example / "index.js", "index.js")
     with ZipFile(destination / "downloads/toolbar-example.zip", "w", ZIP_DEFLATED) as archive:
         for filename in ("index.py", "index.js", "catalogue.py", "catalogue_data.tytx"):
             archive.write(example / filename, filename)

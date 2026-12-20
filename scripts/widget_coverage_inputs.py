@@ -112,7 +112,7 @@ _ROWS = {
     "numberTextBox": (
         "A nullable typed number. Use the default finite real entry, `dtype='L'` for safe integers or `dtype='N'` for exact Decimal entry. Empty input commits null.",
         _TYPED, _LEAF,
-        "Entry accepts the locale decimal symbol. It accepts the locale grouping separator only between complete digit groups: in it-IT, 5.000 is 5000 and 1.5 is rejected. It rejects incomplete numbers and input outside configured bounds. Exact editing requires a Decimal backend and also follows an existing Decimal value. A rejected parse leaves the last typed Data value in place.",
+        "Entry accepts the locale decimal symbol. It accepts the locale grouping separator only between complete digit groups: in it-IT, 5.000 is 5000 and 1.5 is rejected. It rejects incomplete numbers and input outside configured bounds. Exact editing requires a Decimal backend and also follows an existing Decimal value. With `spinner=True`, arrows and ↑/↓ apply a positive `step` (default 1) to the current draft. See [typed editors](105-components.md#gc-105-045). A rejected parse leaves the last typed Data value in place.",
         ["typed-editor"], ["typed-components", "form-state"], ["05-numbers_and_sliders/03-number_textbox.md"],
         "Demonstrates numeric formats and bounds. Typed-editor tests cover exact Decimal entry.",
     ),
@@ -163,6 +163,14 @@ _ROWS = {
         "The bound value distinguishes null from an edited empty string. Malformed or duplicate Bag choices are rejected.",
         ["choice-editor"], ["choice-components"], ["03-selection/05-combo_box.md"],
         "Shows suggestions alongside free text. Choice tests cover the Bag-backed provider.",
+    ),
+    "remoteSelect": (
+        "A nullable safe integer or nonempty string key. The endpoint returns `{rows, identifier, caption}`. The latter two name the row fields for the unique key and text caption. Preserve key types. Return an empty array for no matches.",
+        "The required `select_method` receives `select_qs` or `select_id`, plus `limit` and `ignoreCase`. Optional column and ordering arguments follow `dbSelect`. Choosing commits the key and clearing writes null.",
+        "Use `template` for sanitized HTML with text placeholders such as `<b>{name}</b><br>{region}`. It takes precedence over `auxColumns`. Both search and key lookup request these fields through `hiddenColumns`. Return every field, including nulls. `templateNull` replaces null with literal text and defaults to empty text.",
+        "An exact caption alone does not commit. The provider owns filtering and identity resolution.",
+        ["choice-editor", "database-choices"], ["database-components", "database-selector-package"], [],
+        "The [offline weather example](095-writing-pages.md#gc-095-170) uses an ordinary Page and two endpoints.",
     ),
     "dbSelect": (
         "A nullable string or safe integer key identifies the selection. The endpoint returns `{rows, identifier, caption}`. Caption, record and requested `selected_*` projections are separate from the key.",

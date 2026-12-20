@@ -20,7 +20,6 @@ const opposite = mode => mode === 'dark' ? 'light' : 'dark';
 
 async function openPage(page, theme) {
     const profiles = ['gramlot-base'];
-    if (['joanna', 'mimi'].includes(theme)) profiles.push('gramlot-compact');
     if (theme !== 'gramlot-base') profiles.push(theme);
     const links = profiles.map(name => `<link rel="stylesheet" href="/themes/${name}/theme.css">`).join('');
     // A real origin for axe's frames, with no adapter, external network or listening port.

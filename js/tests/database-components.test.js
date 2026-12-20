@@ -172,3 +172,113 @@ test('dbComboBox condition changes preserve free text and never select a sole ca
     await settle();f.app.data.setItem('country','FR');await settle();
     assert.equal(f.app.data.getItem('choice'),'My own text');assert.equal(calls,0);
 });
+
+test('remoteSelect resolves typed keys and commits only explicit choices or clearing', async t => {
+    const places = [{id:0,name:'Zero'}, {id:'0',name:'Other'}];
+    const calls = [];
+    const f = fixture(t, (root, app) => {
+        app.data.setItem('place', 0);
+        root.remoteSelect({id:'town', value:'^place', select_method:'searchPlaces', searchDelay:0});
+    }, (method, kw) => {
+        calls.push({method, kw});
+        if (kw.select_qs === 'error') throw new Error('Unavailable');
+        return reply(places.filter(row => 'select_id' in kw
+            ? row.id === kw.select_id : row.name.startsWith(kw.select_qs)));
+    });
+    const town = f.host('town');
+    await settle();
+    assert.equal(town.control.value, 'Zero');
+    assert.deepEqual(calls[0], {method:'searchPlaces', kw:{select_id:0, limit:10, ignoreCase:true}});
+    f.app.data.setItem('place','0');
+    await settle();
+    assert.equal(town.control.value,'Other');
+    f.type('town','Zero');
+    await settle();
+    f.event(town.control,'change');
+    assert.equal(f.app.data.getItem('place'),'0');
+    f.type('town','missing');
+    await settle();
+    assert.equal(town.choices.querySelector('[role=option]').textContent,'Clear selection');
+    assert.equal(town.choices.querySelector('[role=status]').textContent,'No results');
+    f.type('town','error');
+    await settle();
+    assert.match(town.message.textContent,/Unavailable/);
+    assert.equal(f.app.data.getItem('place'),'0');
+    f.type('town','Z');
+    await settle();
+    f.key('town','Enter');
+    assert.equal(f.app.data.getItem('place'),0);
+    f.type('town','');
+    f.event(town.control,'change');
+    assert.equal(f.app.data.getItem('place'),null);
+});
+
+test('remoteSelect ignores superseded searches and waits for composition', async t => {
+    const calls = [];
+    const f = fixture(t, root => root.remoteSelect({id:'town', value:'^place',
+        select_method:'searchPlaces', searchDelay:0}), (method, kw, signal) =>
+        new Promise(resolve => calls.push({kw, signal, resolve})));
+    const town = f.host('town');
+    town.control.focus();
+    town.control.value = 'A';
+    town.control.dispatchEvent(new f.window.InputEvent('input',{isComposing:true}));
+    assert.equal(calls.length,0);
+    f.event(town.control,'compositionend');
+    f.type('town','Ad');
+    assert.equal(calls[0].signal.aborted,true);
+    calls[1].resolve(reply([rows[1]]));
+    await settle();
+    calls[0].resolve(reply(rows));
+    await settle();
+    assert.equal(town.choices.textContent,'Clear selectionAda');
+});
+
+test('remoteSelect requires a method before starting identity resolution', t => {
+    const f = fixture(t, root => root.remoteSelect({id:'town', select_method:'searchPlaces'}),
+        () => assert.fail('Unexpected lookup'));
+    for (const select_method of [undefined, '  ']) {
+        assert.throws(() => f.host('town').projectAttributes({select_method, value:1}), /requires select_method/);
+    }
+});
+
+test('remoteSelect shares auxiliary columns and selected fields with dbSelect', async t => {
+    const calls = [];
+    const f = fixture(t, root => root.remoteSelect({id:'town', value:'^place',
+        select_method:'searchPlaces', searchDelay:0, auxColumns:'region', selected_zone:'zone'}),
+    (method, kw) => {
+        calls.push(kw);
+        return {...reply([{id:1, name:'Lake Hill', region:'North', zone:'N'}]),
+            columns:['name','region'], headers:['Place','Region']};
+    });
+    f.type('town','Lake');
+    await settle();
+    assert.equal(calls[0].auxColumns,'region');
+    assert.equal(calls[0].hiddenColumns,'zone');
+    assert.match(f.host('town').choices.textContent,/RegionNorth/);
+    f.key('town','Enter');
+    assert.equal(f.app.data.getItem('zone'),'N');
+});
+
+test('database choices filter returned fields without changing provider conditions', async t => {
+    class Logic { accept(node, {record, email}) { return record.email === email; } }
+    for (const tag of ['dbSelect','dbComboBox']) {
+        const calls = [];
+        const f = fixture(t, r => {
+            r[tag]({id:'choice',table:'customers',searchDelay:0,condition_country:'IT',
+                filter:'accept',filter_email:'^email'});
+            r.div({id:'styled',filter_blur:'2px'});
+        }, (method,kw) => { calls.push(kw); return lookup(method,kw); }, Logic);
+        f.app.data.setItem('email','zero@test');
+        f.type('choice',''); await settle();
+        const host = f.host('choice');
+        assert.equal(host.style.filter,'');
+        assert.equal(f.host('styled').style.filter,'blur(2px)');
+        assert.match(host.choices.textContent,/Zero$/);
+        f.app.data.setItem('email','ada@test');
+        assert.match(host.choices.textContent,/Ada$/);
+        assert.doesNotMatch(host.choices.textContent,/Zero/);
+        assert.equal(calls.length,1);
+        assert.equal(calls[0].country,'IT');
+        assert.ok(!('email' in calls[0]));
+    }
+});

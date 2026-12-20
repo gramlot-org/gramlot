@@ -100,7 +100,7 @@ try {
                 const label=getComputedStyle(host.labelBox);
                 const input=getComputedStyle(host.control);
                 const rgb = name => 'rgb(' + label.getPropertyValue(name).trim().slice(1).match(/../g).map(x => parseInt(x,16)).join(', ') + ')';
-                return [label.color===rgb('--md-sys-color-on-surface-variant'),label.fontSize,input.fontSize,input.height,
+                return [label.color===rgb('--gramlot-color-text-secondary'),label.fontSize,input.fontSize,input.height,
                     host.control.value,host.shadowRoot.activeElement===host.control];
             });
             assert.deepEqual(sizes, [true,...(touch==='on'?['14px','16px','44px']:['12px','13px','23px']),'Uncommitted draft',true]);

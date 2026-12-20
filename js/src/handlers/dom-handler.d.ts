@@ -11,6 +11,7 @@ import {Handler} from './handler.js';
 /** The DOM and its correspondence with the Source. */
 export class DomHandler extends Handler {
     setFrameAppearance(appearance: string): void;
+    loginStyle(resolve: (local: StyleSelection) => StyleSelection | Promise<StyleSelection>, save?: (value: StyleSelection) => void): Promise<void>;
     mountIndexTheme(path: string): () => void;
     /** Navigate the current document to an absolute HTTP(S) URL without credentials. */
     navigate(url: string): void;
@@ -22,3 +23,5 @@ export class DomHandler extends Handler {
     /** The element built from a Source node, or null. */
     getDomNode(sourceNode: SourceBagNode): DomElement | null;
 }
+
+export interface StyleSelection { name: string; palette?: string; density?: number; spacingX?: number; spacingY?: number; roundness?: number; fontSize?: number; motion?: boolean; labelPosition?: "auto" | "beside" | "below" | "tooltip" }

@@ -1,3 +1,4 @@
+import {commandStyle} from '../icon-presets.js';
 import {labelboxContent} from '../view/labelbox.js';
 import {SVG_NS} from '../renderer/attributes.js';
 /** Responsive menu projection. Original Source and light-DOM nodes never move. */
@@ -44,23 +45,23 @@ export class ToolbarOverflow {
           :host([role=toolbar][aria-orientation=vertical]) .toolbar-viewport{flex-direction:column;align-items:stretch;overflow:clip;width:100%}
           :host([role=toolbar]) ::slotted(*){flex-shrink:0}
           :host([role=toolbar]) .toolbar-viewport[data-measuring]{flex:none;width:max-content;height:max-content;overflow:visible}
-          .toolbar-more{flex:0 0 auto;width:max(var(--gramlot-field-height,32px),var(--gramlot-touch-target,0px));height:max(var(--gramlot-field-height,32px),var(--gramlot-touch-target,0px));padding:0;border:0;border-radius:var(--md-comp-icon-button-small-container-shape-square,4px);--_container-color:transparent;background:var(--_container-color);color:inherit;font:inherit;display:grid;place-items:center}
+          .toolbar-more{flex:0 0 auto;width:max(var(--gramlot-field-height,32px),var(--gramlot-touch-target,0px));height:max(var(--gramlot-field-height,32px),var(--gramlot-touch-target,0px));padding:0;border:0;border-radius:var(--gramlot-comp-icon-button-small-container-shape-square,4px);--_container-color:transparent;background:var(--_container-color);color:inherit;font:inherit;display:grid;place-items:center}
           :host([aria-orientation=horizontal]) .toolbar-more{height:max(var(--gramlot-field-height,0px),calc(var(--gramlot-toolbar-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,4px)),var(--gramlot-touch-target,0px))}
           .toolbar-more svg{display:block;width:min(18px,var(--gramlot-toolbar-icon-size,18px));height:min(18px,var(--gramlot-toolbar-icon-size,18px));pointer-events:none}
           .toolbar-more:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
-          .toolbar-more[aria-expanded=true]{--_container-color:var(--gramlot-comp-toolbar-selected-background,var(--md-sys-color-secondary-container,Highlight));
-             color:var(--gramlot-comp-toolbar-selected-color,var(--md-sys-color-on-secondary-container,HighlightText))}
+          .toolbar-more[aria-expanded=true]{--_container-color:var(--gramlot-comp-toolbar-selected-background,var(--gramlot-color-secondary-bg,Highlight));
+             color:var(--gramlot-comp-toolbar-selected-color,var(--gramlot-color-secondary-bg-ink,HighlightText))}
           .toolbar-more[aria-expanded=true]:focus-visible{outline-color:var(--gramlot-focus-custom-color,currentColor)}
-          .toolbar-more:hover:not(:active){background:color-mix(in srgb,currentColor calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%),var(--_container-color))}
-          .toolbar-more:active{background:color-mix(in srgb,currentColor calc(var(--md-sys-state-pressed-state-layer-opacity,.10) * 100%),var(--_container-color));
-             border-radius:var(--md-comp-icon-button-small-pressed-container-shape,4px)}
+          .toolbar-more:hover:not(:active){background:color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-hover-state-layer-opacity,.08) * 100%),var(--_container-color))}
+          .toolbar-more:active{background:color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-pressed-state-layer-opacity,.10) * 100%),var(--_container-color));
+             border-radius:var(--gramlot-comp-icon-button-small-pressed-container-shape,4px)}
           @media(forced-colors:active){.toolbar-more:is([aria-expanded=true],:hover,:active){forced-color-adjust:none;background:Highlight;color:HighlightText}}
           :host([role=toolbar][aria-orientation=vertical]) .toolbar-more{width:100%}
           .toolbar-more[hidden]{display:none}
           .toolbar-overflow{position:fixed;inset:auto;margin:0;padding:5px;box-sizing:border-box;min-width:min(16rem,var(--gramlot-popup-available-width));width:max-content;
              max-width:var(--gramlot-popup-available-width);max-height:var(--gramlot-popup-available-height);overflow:auto;
-             background:var(--md-sys-color-surface-container,Canvas);color:var(--md-sys-color-on-surface,CanvasText);
-             border:var(--gramlot-border-width,1px) solid var(--gramlot-border,ButtonBorder);border-radius:var(--md-sys-shape-corner-extra-small,4px);box-shadow:var(--gramlot-sys-elevation-shadow-2)}
+             background:var(--gramlot-color-bg-container,Canvas);color:var(--gramlot-color-text,CanvasText);
+             border:var(--gramlot-border-width,1px) solid var(--gramlot-border,ButtonBorder);border-radius:var(--gramlot-sys-shape-corner-extra-small,4px);box-shadow:var(--gramlot-sys-elevation-shadow-2)}
           .toolbar-overflow ::slotted([role=separator]){margin:5px 7px;border-top:var(--gramlot-border-width,1px) solid var(--gramlot-border,ButtonBorder)}
         `;
         menu.shadowRoot.append(style,this.#viewport,this.#button,this.#panel);
@@ -132,6 +133,7 @@ export class ToolbarOverflow {
         // slots synchronously before paint. No clones or Source changes are made.
         for(const unit of units){unit.removeAttribute('slot');unit.removeAttribute('data-menu-overflow');}
         this.#overflow.clear();
+        this.labelsBelow = false;
         const candidates = [];
         for (const unit of units) {
             const line = labelboxContent(unit);
@@ -161,6 +163,11 @@ export class ToolbarOverflow {
             !separator(list.slice(index+1).find(item=>labelboxContent(item).localName!=='gramlot-spacer')));
         const required=remaining=>remaining.reduce((sum,unit)=>sum+lengths.get(unit),0)+Math.max(0,remaining.length-1)*gap;
         let remaining=tidy(units);
+        if (!vertical && commandStyle(menu.ownerDocument)?.position === 'auto' && required(remaining)>available) {
+            this.labelsBelow = true;
+            for (const item of menu.items) item.refreshAvailability();
+            for (const unit of units) lengths.set(unit,measure(unit));
+        }
         // Measure both presentations at their intrinsic sizes with the original controls.
         const compact = new Map();
         for (const unit of candidates) {

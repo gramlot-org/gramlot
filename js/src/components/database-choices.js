@@ -14,7 +14,7 @@ export const databaseParameters = {
     templateNull: {dtype:'T', default:'', binding:'read'},
     order_by: {dtype:'T', binding:'read'},
     limit: {dtype:'L', default:10, binding:'read'},
-    searchDelay: {dtype:'L', default:300, binding:'read'},
+    searchDelay: {dtype:'L', default:200, binding:'read'},
     ignoreCase: {dtype:'B', default:true, binding:'read'},
     hasDownArrow: {dtype:'B', default:true, binding:'read'},
     emptyLabel: {dtype:'T', qualification:'intl_str', default:'Clear selection', binding:'read'},
@@ -51,7 +51,7 @@ export function databaseChoices(Base) {
         textValue(text) { return text === '' ? null : text; }
         projectAttributes(attrs, adapt) {
             const configuration = Object.fromEntries(Object.entries(attrs).filter(([key]) =>
-                requestParameters.includes(key) || ['autoSelect','template','templateNull','emptyLabel','validate_notnull'].includes(key)
+                requestParameters.includes(key) || ['autoSelect','enrich_method','template','templateNull','emptyLabel','validate_notnull'].includes(key)
                 || key.startsWith('condition_') || key.startsWith('selected_')));
             const conditionKeys = new Set([...Object.keys(configuration), ...Object.keys(this.#configuration)]
                 .filter(key => key === 'condition' || key === 'weakCondition' || key.startsWith('condition_')));
@@ -82,7 +82,7 @@ export function databaseChoices(Base) {
                 ? 'min(var(--gramlot-choice-popup-min-width,28rem),var(--gramlot-popup-available-width,100vw))' : '';
             if (this.parameters.caption_field != null && !this.parameters.caption_field.trim()) throw new TypeError('caption_field must be a nonempty field name.');
             if (this.parameters.condition != null && !this.parameters.condition.trim()) throw new TypeError('condition must be a nonempty expression.');
-            if (typeof this.parameters.weakCondition !== 'boolean' &&
+            if ('weakCondition' in this.parameters && typeof this.parameters.weakCondition !== 'boolean' &&
                 (typeof this.parameters.weakCondition !== 'string' || !this.parameters.weakCondition.trim())) {
                 throw new TypeError('weakCondition must be boolean or a nonempty expression.');
             }
@@ -90,7 +90,6 @@ export function databaseChoices(Base) {
             if (!Number.isInteger(limit) || limit < 1) throw new TypeError('limit must be a positive integer.');
             if (!Number.isInteger(searchDelay) || searchDelay < 0) throw new TypeError('searchDelay must be a non-negative integer.');
             this.toggle.hidden = !hasDownArrow;
-            this.control.style.paddingRight = hasDownArrow ? '' : 'var(--gramlot-field-padding, .25em)';
             for (const key of Object.keys(rest)) if (key.startsWith('condition_') || key.startsWith('selected_')) delete rest[key];
             return rest;
         }
@@ -118,9 +117,10 @@ export function databaseChoices(Base) {
                     parameters[name] = value;
                 }
             }
-            // ChoiceEditor also drives callbackSelect. Only the database endpoint uses select_*.
+            // ChoiceEditor also drives callbackSelect. RPC selectors use select_*.
             const {_id, _querystring, ...options} = keywords;
             const lookup = Object.hasOwn(keywords, '_id') ? {select_id:_id} : {select_qs:_querystring};
+            if (configuration.enrich_method && !Object.hasOwn(keywords, '_id')) lookup.select_progressive = true;
             const result = await context.remote(configuration.select_method, {...parameters, ...options, ...lookup}, signal);
             if (!result || !Array.isArray(result.rows) || typeof result.identifier !== 'string' || typeof result.caption !== 'string') {
                 throw new TypeError('Database selectors require {rows, identifier, caption}.');
@@ -157,7 +157,7 @@ export function databaseChoices(Base) {
             if (row.id === null) {
                 super.renderChoice(row, item);
                 item.style.color = 'var(--gramlot-text-secondary,GrayText)';
-                item.style.borderBottom = 'var(--gramlot-border-width,1px) solid var(--gramlot-border,var(--md-sys-color-outline-variant,ButtonBorder))';
+                item.style.borderBottom = 'var(--gramlot-border-width,1px) solid var(--gramlot-border,var(--gramlot-color-border-secondary,ButtonBorder))';
                 item.style.marginBottom = 'var(--gramlot-space-1,.25rem)';
                 return;
             }
@@ -185,7 +185,7 @@ export function databaseChoices(Base) {
                     label.textContent = row.headers[index];
                     label.style.display = 'block'; label.style.opacity = '.7';
                     const value = this.ownerDocument.createElement('span');
-                    value.textContent = row.record[name] ?? '';
+                    value.textContent = row.record[name] ?? (this.parameters.enrich_method ? (row.record.detailPending ? '…' : '—') : '');
                     cell.append(label, value); return cell;
                 }));
                 return;

@@ -6,6 +6,7 @@ export class MultiFramePage extends FramePage {
     static showTabs: boolean;
     /** Menu slot sequence, or null for the instance method. */
     static menubar: string | null;
+    commandBar(frame: any): void;
     slot_settings(bar: any): void;
     static themeGroup: string | null;
     /** The file of the class: the files of `css_requires` and `js_requires` are beside it. */
@@ -18,7 +19,6 @@ export class MultiFramePage extends FramePage {
     openframe(bar: any, options: {caption: string; icon?: string | null; url?: string | null; [attribute: string]: unknown}): any;
     /** Add to `bar` the icon that opens and closes the panel of the settings. */
     opensettings(bar: any, attributes?: Record<string, unknown>): any;
-    settings(pane: any): any;
     center(pane: any): void;
     behavior(shell: any): void;
 }

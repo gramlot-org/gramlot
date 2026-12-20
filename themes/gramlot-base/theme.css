@@ -7,10 +7,12 @@
   body { margin: 0; }
   img, picture, video, canvas { display: block; max-inline-size: 100%; }
   svg { max-inline-size: 100%; }
+  /* The canvas viewport scrolls over the zoomed drawing. */
+  gramlot-canvas-svg > svg { max-inline-size: none; }
   button, input, select, textarea { font: inherit; }
 }
 
-/* Generated Material palette */
+/* Generated Ant palette */
 /*! Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic) Roboto-Italic[wdth,wght].ttf: Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -214,424 +216,786 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 @layer gramlot.tokens {
   :root, [data-theme="light"] {
     color-scheme: light;
-    --md-sys-color-primary: #005fac;
-    --md-sys-color-on-primary: #ffffff;
-    --md-sys-color-primary-container: #d4e3ff;
-    --md-sys-color-on-primary-container: #004883;
-    --md-sys-color-inverse-primary: #a4c9ff;
-    --md-sys-color-primary-fixed: #d4e3ff;
-    --md-sys-color-primary-fixed-dim: #a4c9ff;
-    --md-sys-color-on-primary-fixed: #001c39;
-    --md-sys-color-on-primary-fixed-variant: #004883;
-    --md-sys-color-secondary: #545d7e;
-    --md-sys-color-on-secondary: #ffffff;
-    --md-sys-color-secondary-container: #dbe1ff;
-    --md-sys-color-on-secondary-container: #3d4665;
-    --md-sys-color-secondary-fixed: #dbe1ff;
-    --md-sys-color-secondary-fixed-dim: #bcc5eb;
-    --md-sys-color-on-secondary-fixed: #101a37;
-    --md-sys-color-on-secondary-fixed-variant: #3d4665;
-    --md-sys-color-tertiary: #5b598a;
-    --md-sys-color-on-tertiary: #ffffff;
-    --md-sys-color-tertiary-container: #e3dfff;
-    --md-sys-color-on-tertiary-container: #444171;
-    --md-sys-color-tertiary-fixed: #e3dfff;
-    --md-sys-color-tertiary-fixed-dim: #c4c1f9;
-    --md-sys-color-on-tertiary-fixed: #181543;
-    --md-sys-color-on-tertiary-fixed-variant: #444171;
-    --md-sys-color-error: #ba1a1a;
-    --md-sys-color-on-error: #ffffff;
-    --md-sys-color-error-container: #ffdad6;
-    --md-sys-color-on-error-container: #93000a;
-    --md-sys-color-surface: #f8f9ff;
-    --md-sys-color-on-surface: #161c24;
-    --md-sys-color-surface-variant: #dce3f2;
-    --md-sys-color-on-surface-variant: #404753;
-    --md-sys-color-surface-dim: #d5dae6;
-    --md-sys-color-surface-bright: #f8f9ff;
-    --md-sys-color-surface-container-lowest: #ffffff;
-    --md-sys-color-surface-container-low: #eff3ff;
-    --md-sys-color-surface-container: #e9eefa;
-    --md-sys-color-surface-container-high: #e3e8f4;
-    --md-sys-color-surface-container-highest: #dee2ee;
-    --md-sys-color-inverse-surface: #2b313a;
-    --md-sys-color-inverse-on-surface: #ecf1fd;
-    --md-sys-color-outline: #707784;
-    --md-sys-color-outline-variant: #c0c7d5;
-    --md-sys-color-shadow: #000000;
-    --md-sys-color-scrim: #000000;
-    --gramlot-sys-color-success: #3c6939;
-    --gramlot-sys-color-on-success: #ffffff;
-    --gramlot-sys-color-success-container: #bcf0b4;
-    --gramlot-sys-color-on-success-container: #245024;
-    --gramlot-sys-color-warning: #7d570d;
-    --gramlot-sys-color-on-warning: #ffffff;
-    --gramlot-sys-color-warning-container: #ffdeac;
-    --gramlot-sys-color-on-warning-container: #604100;
+    --gramlot-color-bg-container: #ffffff;
+    --gramlot-color-bg-base: #ffffff;
+    --gramlot-color-bg-layout: #f5f5f5;
+    --gramlot-color-bg-elevated: #ffffff;
+    --gramlot-color-bg-spotlight: #262626;
+    --gramlot-color-text-light-solid: #ffffff;
+    --gramlot-color-text: #1f1f1f;
+    --gramlot-color-text-secondary: #595959;
+    --gramlot-color-text-tertiary: #8c8c8c;
+    --gramlot-color-fill: #d9d9d9;
+    --gramlot-color-fill-secondary: #f0f0f0;
+    --gramlot-color-fill-tertiary: #f5f5f5;
+    --gramlot-color-border: #d9d9d9;
+    --gramlot-color-border-secondary: #f0f0f0;
+    --gramlot-color-shadow: #000000;
+    --gramlot-color-bg-mask: #000000;
+    --gramlot-color-text-base: #000000;
+    --gramlot-color-primary-1: #e6f8ff;
+    --gramlot-color-primary-2: #a3e3ff;
+    --gramlot-color-primary-3: #7ad3ff;
+    --gramlot-color-primary-4: #52bfff;
+    --gramlot-color-primary-5: #29a9ff;
+    --gramlot-color-primary-6: #0090ff;
+    --gramlot-color-primary-7: #0074d9;
+    --gramlot-color-primary-8: #0059b3;
+    --gramlot-color-primary-9: #00418c;
+    --gramlot-color-primary-10: #002c66;
+    --gramlot-color-link: #0059b3;
+    --gramlot-color-primary-button: #0090ff;
+    --gramlot-color-primary-button-ink: #000000;
+    --gramlot-color-primary-bg: #e6f8ff;
+    --gramlot-color-primary-bg-hover: #a3e3ff;
+    --gramlot-color-primary-border: #7ad3ff;
+    --gramlot-color-primary-border-hover: #52bfff;
+    --gramlot-color-primary: #0090ff;
+    --gramlot-color-primary-hover: #29a9ff;
+    --gramlot-color-primary-active: #0074d9;
+    --gramlot-color-primary-text: #0090ff;
+    --gramlot-color-primary-text-hover: #29a9ff;
+    --gramlot-color-primary-text-active: #0074d9;
+    --gramlot-color-primary-ink: #000000;
+    --gramlot-color-primary-bg-ink: #000000;
+    --gramlot-color-secondary-1: #e6f8ff;
+    --gramlot-color-secondary-2: #a3e3ff;
+    --gramlot-color-secondary-3: #7ad3ff;
+    --gramlot-color-secondary-4: #52bfff;
+    --gramlot-color-secondary-5: #29a9ff;
+    --gramlot-color-secondary-6: #0090ff;
+    --gramlot-color-secondary-7: #0074d9;
+    --gramlot-color-secondary-8: #0059b3;
+    --gramlot-color-secondary-9: #00418c;
+    --gramlot-color-secondary-10: #002c66;
+    --gramlot-color-secondary-bg: #e6f8ff;
+    --gramlot-color-secondary-bg-hover: #a3e3ff;
+    --gramlot-color-secondary-border: #7ad3ff;
+    --gramlot-color-secondary-border-hover: #52bfff;
+    --gramlot-color-secondary: #0090ff;
+    --gramlot-color-secondary-hover: #29a9ff;
+    --gramlot-color-secondary-active: #0074d9;
+    --gramlot-color-secondary-text: #0090ff;
+    --gramlot-color-secondary-text-hover: #29a9ff;
+    --gramlot-color-secondary-text-active: #0074d9;
+    --gramlot-color-secondary-ink: #000000;
+    --gramlot-color-secondary-bg-ink: #000000;
+    --gramlot-color-tertiary-1: #e6f8ff;
+    --gramlot-color-tertiary-2: #a3e3ff;
+    --gramlot-color-tertiary-3: #7ad3ff;
+    --gramlot-color-tertiary-4: #52bfff;
+    --gramlot-color-tertiary-5: #29a9ff;
+    --gramlot-color-tertiary-6: #0090ff;
+    --gramlot-color-tertiary-7: #0074d9;
+    --gramlot-color-tertiary-8: #0059b3;
+    --gramlot-color-tertiary-9: #00418c;
+    --gramlot-color-tertiary-10: #002c66;
+    --gramlot-color-tertiary-bg: #e6f8ff;
+    --gramlot-color-tertiary-bg-hover: #a3e3ff;
+    --gramlot-color-tertiary-border: #7ad3ff;
+    --gramlot-color-tertiary-border-hover: #52bfff;
+    --gramlot-color-tertiary: #0090ff;
+    --gramlot-color-tertiary-hover: #29a9ff;
+    --gramlot-color-tertiary-active: #0074d9;
+    --gramlot-color-tertiary-text: #0090ff;
+    --gramlot-color-tertiary-text-hover: #29a9ff;
+    --gramlot-color-tertiary-text-active: #0074d9;
+    --gramlot-color-tertiary-ink: #000000;
+    --gramlot-color-tertiary-bg-ink: #000000;
+    --gramlot-color-error-1: #fff2f0;
+    --gramlot-color-error-2: #fff1f0;
+    --gramlot-color-error-3: #ffccc7;
+    --gramlot-color-error-4: #ffa39e;
+    --gramlot-color-error-5: #ff7875;
+    --gramlot-color-error-6: #ff4d4f;
+    --gramlot-color-error-7: #d9363e;
+    --gramlot-color-error-8: #b32430;
+    --gramlot-color-error-9: #8c1523;
+    --gramlot-color-error-10: #660e1b;
+    --gramlot-color-error-bg: #fff2f0;
+    --gramlot-color-error-bg-hover: #fff1f0;
+    --gramlot-color-error-border: #ffccc7;
+    --gramlot-color-error-border-hover: #ffa39e;
+    --gramlot-color-error: #ff4d4f;
+    --gramlot-color-error-hover: #ff7875;
+    --gramlot-color-error-active: #d9363e;
+    --gramlot-color-error-text: #ff4d4f;
+    --gramlot-color-error-text-hover: #ff7875;
+    --gramlot-color-error-text-active: #d9363e;
+    --gramlot-color-error-ink: #000000;
+    --gramlot-color-error-bg-ink: #000000;
+    --gramlot-color-success-1: #f6ffed;
+    --gramlot-color-success-2: #d9f7be;
+    --gramlot-color-success-3: #b7eb8f;
+    --gramlot-color-success-4: #95de64;
+    --gramlot-color-success-5: #73d13d;
+    --gramlot-color-success-6: #52c41a;
+    --gramlot-color-success-7: #389e0d;
+    --gramlot-color-success-8: #237804;
+    --gramlot-color-success-9: #135200;
+    --gramlot-color-success-10: #092b00;
+    --gramlot-color-success-bg: #f6ffed;
+    --gramlot-color-success-bg-hover: #d9f7be;
+    --gramlot-color-success-border: #b7eb8f;
+    --gramlot-color-success-border-hover: #95de64;
+    --gramlot-color-success: #52c41a;
+    --gramlot-color-success-hover: #73d13d;
+    --gramlot-color-success-active: #389e0d;
+    --gramlot-color-success-text: #52c41a;
+    --gramlot-color-success-text-hover: #73d13d;
+    --gramlot-color-success-text-active: #389e0d;
+    --gramlot-color-success-ink: #000000;
+    --gramlot-color-success-bg-ink: #000000;
+    --gramlot-color-warning-1: #fffbe6;
+    --gramlot-color-warning-2: #fff1b8;
+    --gramlot-color-warning-3: #ffe58f;
+    --gramlot-color-warning-4: #ffd666;
+    --gramlot-color-warning-5: #ffc53d;
+    --gramlot-color-warning-6: #faad14;
+    --gramlot-color-warning-7: #d48806;
+    --gramlot-color-warning-8: #ad6800;
+    --gramlot-color-warning-9: #874d00;
+    --gramlot-color-warning-10: #613400;
+    --gramlot-color-warning-bg: #fffbe6;
+    --gramlot-color-warning-bg-hover: #fff1b8;
+    --gramlot-color-warning-border: #ffe58f;
+    --gramlot-color-warning-border-hover: #ffd666;
+    --gramlot-color-warning: #faad14;
+    --gramlot-color-warning-hover: #ffc53d;
+    --gramlot-color-warning-active: #d48806;
+    --gramlot-color-warning-text: #faad14;
+    --gramlot-color-warning-text-hover: #ffc53d;
+    --gramlot-color-warning-text-active: #d48806;
+    --gramlot-color-warning-ink: #000000;
+    --gramlot-color-warning-bg-ink: #000000;
+    --gramlot-color-info-1: #e6f4ff;
+    --gramlot-color-info-2: #bae0ff;
+    --gramlot-color-info-3: #91caff;
+    --gramlot-color-info-4: #69b1ff;
+    --gramlot-color-info-5: #4096ff;
+    --gramlot-color-info-6: #1677ff;
+    --gramlot-color-info-7: #0958d9;
+    --gramlot-color-info-8: #003eb3;
+    --gramlot-color-info-9: #002c8c;
+    --gramlot-color-info-10: #001d66;
+    --gramlot-color-info-bg: #e6f4ff;
+    --gramlot-color-info-bg-hover: #bae0ff;
+    --gramlot-color-info-border: #91caff;
+    --gramlot-color-info-border-hover: #69b1ff;
+    --gramlot-color-info: #1677ff;
+    --gramlot-color-info-hover: #4096ff;
+    --gramlot-color-info-active: #0958d9;
+    --gramlot-color-info-text: #1677ff;
+    --gramlot-color-info-text-hover: #4096ff;
+    --gramlot-color-info-text-active: #0958d9;
+    --gramlot-color-info-ink: #000000;
+    --gramlot-color-info-bg-ink: #000000;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
-      --md-sys-color-primary: #a4c9ff;
-      --md-sys-color-on-primary: #00315d;
-      --md-sys-color-primary-container: #004883;
-      --md-sys-color-on-primary-container: #d4e3ff;
-      --md-sys-color-inverse-primary: #005fac;
-      --md-sys-color-primary-fixed: #d4e3ff;
-      --md-sys-color-primary-fixed-dim: #a4c9ff;
-      --md-sys-color-on-primary-fixed: #001c39;
-      --md-sys-color-on-primary-fixed-variant: #004883;
-      --md-sys-color-secondary: #bcc5eb;
-      --md-sys-color-on-secondary: #262f4d;
-      --md-sys-color-secondary-container: #3d4665;
-      --md-sys-color-on-secondary-container: #dbe1ff;
-      --md-sys-color-secondary-fixed: #dbe1ff;
-      --md-sys-color-secondary-fixed-dim: #bcc5eb;
-      --md-sys-color-on-secondary-fixed: #101a37;
-      --md-sys-color-on-secondary-fixed-variant: #3d4665;
-      --md-sys-color-tertiary: #c4c1f9;
-      --md-sys-color-on-tertiary: #2d2b59;
-      --md-sys-color-tertiary-container: #444171;
-      --md-sys-color-on-tertiary-container: #e3dfff;
-      --md-sys-color-tertiary-fixed: #e3dfff;
-      --md-sys-color-tertiary-fixed-dim: #c4c1f9;
-      --md-sys-color-on-tertiary-fixed: #181543;
-      --md-sys-color-on-tertiary-fixed-variant: #444171;
-      --md-sys-color-error: #ffb4ab;
-      --md-sys-color-on-error: #690005;
-      --md-sys-color-error-container: #93000a;
-      --md-sys-color-on-error-container: #ffdad6;
-      --md-sys-color-surface: #0e141c;
-      --md-sys-color-on-surface: #dee2ee;
-      --md-sys-color-surface-variant: #404753;
-      --md-sys-color-on-surface-variant: #c0c7d5;
-      --md-sys-color-surface-dim: #0e141c;
-      --md-sys-color-surface-bright: #343943;
-      --md-sys-color-surface-container-lowest: #090e16;
-      --md-sys-color-surface-container-low: #161c24;
-      --md-sys-color-surface-container: #1a2028;
-      --md-sys-color-surface-container-high: #252a33;
-      --md-sys-color-surface-container-highest: #30353e;
-      --md-sys-color-inverse-surface: #dee2ee;
-      --md-sys-color-inverse-on-surface: #2b313a;
-      --md-sys-color-outline: #8a919f;
-      --md-sys-color-outline-variant: #404753;
-      --md-sys-color-shadow: #000000;
-      --md-sys-color-scrim: #000000;
-      --gramlot-sys-color-success: #a1d39a;
-      --gramlot-sys-color-on-success: #0a390f;
-      --gramlot-sys-color-success-container: #245024;
-      --gramlot-sys-color-on-success-container: #bcf0b4;
-      --gramlot-sys-color-warning: #f0be6d;
-      --gramlot-sys-color-on-warning: #432c00;
-      --gramlot-sys-color-warning-container: #604100;
-      --gramlot-sys-color-on-warning-container: #ffdeac;
+      --gramlot-color-bg-container: #141414;
+      --gramlot-color-bg-base: #000000;
+      --gramlot-color-bg-layout: #000000;
+      --gramlot-color-bg-elevated: #1f1f1f;
+      --gramlot-color-bg-spotlight: #424242;
+      --gramlot-color-text-light-solid: #ffffff;
+      --gramlot-color-text: #d9d9d9;
+      --gramlot-color-text-secondary: #a6a6a6;
+      --gramlot-color-text-tertiary: #737373;
+      --gramlot-color-fill: #2e2e2e;
+      --gramlot-color-fill-secondary: #1f1f1f;
+      --gramlot-color-fill-tertiary: #141414;
+      --gramlot-color-border: #424242;
+      --gramlot-color-border-secondary: #303030;
+      --gramlot-color-shadow: #000000;
+      --gramlot-color-bg-mask: #000000;
+      --gramlot-color-text-base: #ffffff;
+      --gramlot-color-primary-1: #111e2c;
+      --gramlot-color-primary-2: #0f2c45;
+      --gramlot-color-primary-3: #0e395b;
+      --gramlot-color-primary-4: #0b4c7e;
+      --gramlot-color-primary-5: #0765ad;
+      --gramlot-color-primary-6: #037ddc;
+      --gramlot-color-primary-7: #279ae8;
+      --gramlot-color-primary-8: #4fb6f3;
+      --gramlot-color-primary-9: #77cdf8;
+      --gramlot-color-primary-10: #a0dffa;
+      --gramlot-color-link: #279ae8;
+      --gramlot-color-primary-button: #0765ad;
+      --gramlot-color-primary-button-ink: #ffffff;
+      --gramlot-color-primary-bg: #0e395b;
+      --gramlot-color-primary-bg-hover: #0b4c7e;
+      --gramlot-color-primary-border: #0e395b;
+      --gramlot-color-primary-border-hover: #0b4c7e;
+      --gramlot-color-primary: #037ddc;
+      --gramlot-color-primary-hover: #279ae8;
+      --gramlot-color-primary-active: #0765ad;
+      --gramlot-color-primary-text: #037ddc;
+      --gramlot-color-primary-text-hover: #279ae8;
+      --gramlot-color-primary-text-active: #0765ad;
+      --gramlot-color-primary-ink: #000000;
+      --gramlot-color-primary-bg-ink: #ffffff;
+      --gramlot-color-secondary-1: #111e2c;
+      --gramlot-color-secondary-2: #0f2c45;
+      --gramlot-color-secondary-3: #0e395b;
+      --gramlot-color-secondary-4: #0b4c7e;
+      --gramlot-color-secondary-5: #0765ad;
+      --gramlot-color-secondary-6: #037ddc;
+      --gramlot-color-secondary-7: #279ae8;
+      --gramlot-color-secondary-8: #4fb6f3;
+      --gramlot-color-secondary-9: #77cdf8;
+      --gramlot-color-secondary-10: #a0dffa;
+      --gramlot-color-secondary-bg: #111e2c;
+      --gramlot-color-secondary-bg-hover: #0f2c45;
+      --gramlot-color-secondary-border: #0e395b;
+      --gramlot-color-secondary-border-hover: #0b4c7e;
+      --gramlot-color-secondary: #037ddc;
+      --gramlot-color-secondary-hover: #279ae8;
+      --gramlot-color-secondary-active: #0765ad;
+      --gramlot-color-secondary-text: #037ddc;
+      --gramlot-color-secondary-text-hover: #279ae8;
+      --gramlot-color-secondary-text-active: #0765ad;
+      --gramlot-color-secondary-ink: #000000;
+      --gramlot-color-secondary-bg-ink: #ffffff;
+      --gramlot-color-tertiary-1: #111e2c;
+      --gramlot-color-tertiary-2: #0f2c45;
+      --gramlot-color-tertiary-3: #0e395b;
+      --gramlot-color-tertiary-4: #0b4c7e;
+      --gramlot-color-tertiary-5: #0765ad;
+      --gramlot-color-tertiary-6: #037ddc;
+      --gramlot-color-tertiary-7: #279ae8;
+      --gramlot-color-tertiary-8: #4fb6f3;
+      --gramlot-color-tertiary-9: #77cdf8;
+      --gramlot-color-tertiary-10: #a0dffa;
+      --gramlot-color-tertiary-bg: #111e2c;
+      --gramlot-color-tertiary-bg-hover: #0f2c45;
+      --gramlot-color-tertiary-border: #0e395b;
+      --gramlot-color-tertiary-border-hover: #0b4c7e;
+      --gramlot-color-tertiary: #037ddc;
+      --gramlot-color-tertiary-hover: #279ae8;
+      --gramlot-color-tertiary-active: #0765ad;
+      --gramlot-color-tertiary-text: #037ddc;
+      --gramlot-color-tertiary-text-hover: #279ae8;
+      --gramlot-color-tertiary-text-active: #0765ad;
+      --gramlot-color-tertiary-ink: #000000;
+      --gramlot-color-tertiary-bg-ink: #ffffff;
+      --gramlot-color-error-1: #2c1618;
+      --gramlot-color-error-2: #451d1f;
+      --gramlot-color-error-3: #5b2526;
+      --gramlot-color-error-4: #7e2e2f;
+      --gramlot-color-error-5: #ad393a;
+      --gramlot-color-error-6: #dc4446;
+      --gramlot-color-error-7: #e86e6b;
+      --gramlot-color-error-8: #f39c97;
+      --gramlot-color-error-9: #f8c6c2;
+      --gramlot-color-error-10: #faedec;
+      --gramlot-color-error-bg: #2c1618;
+      --gramlot-color-error-bg-hover: #451d1f;
+      --gramlot-color-error-border: #5b2526;
+      --gramlot-color-error-border-hover: #7e2e2f;
+      --gramlot-color-error: #dc4446;
+      --gramlot-color-error-hover: #e86e6b;
+      --gramlot-color-error-active: #ad393a;
+      --gramlot-color-error-text: #dc4446;
+      --gramlot-color-error-text-hover: #e86e6b;
+      --gramlot-color-error-text-active: #ad393a;
+      --gramlot-color-error-ink: #000000;
+      --gramlot-color-error-bg-ink: #ffffff;
+      --gramlot-color-success-1: #162312;
+      --gramlot-color-success-2: #1d3712;
+      --gramlot-color-success-3: #274916;
+      --gramlot-color-success-4: #306317;
+      --gramlot-color-success-5: #3c8618;
+      --gramlot-color-success-6: #49aa19;
+      --gramlot-color-success-7: #6abe39;
+      --gramlot-color-success-8: #8fd460;
+      --gramlot-color-success-9: #b2e58b;
+      --gramlot-color-success-10: #d5f2bb;
+      --gramlot-color-success-bg: #162312;
+      --gramlot-color-success-bg-hover: #1d3712;
+      --gramlot-color-success-border: #274916;
+      --gramlot-color-success-border-hover: #306317;
+      --gramlot-color-success: #49aa19;
+      --gramlot-color-success-hover: #6abe39;
+      --gramlot-color-success-active: #3c8618;
+      --gramlot-color-success-text: #49aa19;
+      --gramlot-color-success-text-hover: #6abe39;
+      --gramlot-color-success-text-active: #3c8618;
+      --gramlot-color-success-ink: #000000;
+      --gramlot-color-success-bg-ink: #ffffff;
+      --gramlot-color-warning-1: #2b2111;
+      --gramlot-color-warning-2: #443111;
+      --gramlot-color-warning-3: #594214;
+      --gramlot-color-warning-4: #7c5914;
+      --gramlot-color-warning-5: #aa7714;
+      --gramlot-color-warning-6: #d89614;
+      --gramlot-color-warning-7: #e8b339;
+      --gramlot-color-warning-8: #f3cc62;
+      --gramlot-color-warning-9: #f8df8b;
+      --gramlot-color-warning-10: #faedb5;
+      --gramlot-color-warning-bg: #2b2111;
+      --gramlot-color-warning-bg-hover: #443111;
+      --gramlot-color-warning-border: #594214;
+      --gramlot-color-warning-border-hover: #7c5914;
+      --gramlot-color-warning: #d89614;
+      --gramlot-color-warning-hover: #e8b339;
+      --gramlot-color-warning-active: #aa7714;
+      --gramlot-color-warning-text: #d89614;
+      --gramlot-color-warning-text-hover: #e8b339;
+      --gramlot-color-warning-text-active: #aa7714;
+      --gramlot-color-warning-ink: #000000;
+      --gramlot-color-warning-bg-ink: #ffffff;
+      --gramlot-color-info-1: #111a2c;
+      --gramlot-color-info-2: #112545;
+      --gramlot-color-info-3: #15325b;
+      --gramlot-color-info-4: #15417e;
+      --gramlot-color-info-5: #1554ad;
+      --gramlot-color-info-6: #1668dc;
+      --gramlot-color-info-7: #3c89e8;
+      --gramlot-color-info-8: #65a9f3;
+      --gramlot-color-info-9: #8dc5f8;
+      --gramlot-color-info-10: #b7dcfa;
+      --gramlot-color-info-bg: #111a2c;
+      --gramlot-color-info-bg-hover: #112545;
+      --gramlot-color-info-border: #15325b;
+      --gramlot-color-info-border-hover: #15417e;
+      --gramlot-color-info: #1668dc;
+      --gramlot-color-info-hover: #3c89e8;
+      --gramlot-color-info-active: #1554ad;
+      --gramlot-color-info-text: #1668dc;
+      --gramlot-color-info-text-hover: #3c89e8;
+      --gramlot-color-info-text-active: #1554ad;
+      --gramlot-color-info-ink: #ffffff;
+      --gramlot-color-info-bg-ink: #ffffff;
     }
   }
   :root[data-theme="dark"], [data-theme="dark"], .gramlot-toolbar-graphite {
     color-scheme: dark;
-    --md-sys-color-primary: #a4c9ff;
-    --md-sys-color-on-primary: #00315d;
-    --md-sys-color-primary-container: #004883;
-    --md-sys-color-on-primary-container: #d4e3ff;
-    --md-sys-color-inverse-primary: #005fac;
-    --md-sys-color-primary-fixed: #d4e3ff;
-    --md-sys-color-primary-fixed-dim: #a4c9ff;
-    --md-sys-color-on-primary-fixed: #001c39;
-    --md-sys-color-on-primary-fixed-variant: #004883;
-    --md-sys-color-secondary: #bcc5eb;
-    --md-sys-color-on-secondary: #262f4d;
-    --md-sys-color-secondary-container: #3d4665;
-    --md-sys-color-on-secondary-container: #dbe1ff;
-    --md-sys-color-secondary-fixed: #dbe1ff;
-    --md-sys-color-secondary-fixed-dim: #bcc5eb;
-    --md-sys-color-on-secondary-fixed: #101a37;
-    --md-sys-color-on-secondary-fixed-variant: #3d4665;
-    --md-sys-color-tertiary: #c4c1f9;
-    --md-sys-color-on-tertiary: #2d2b59;
-    --md-sys-color-tertiary-container: #444171;
-    --md-sys-color-on-tertiary-container: #e3dfff;
-    --md-sys-color-tertiary-fixed: #e3dfff;
-    --md-sys-color-tertiary-fixed-dim: #c4c1f9;
-    --md-sys-color-on-tertiary-fixed: #181543;
-    --md-sys-color-on-tertiary-fixed-variant: #444171;
-    --md-sys-color-error: #ffb4ab;
-    --md-sys-color-on-error: #690005;
-    --md-sys-color-error-container: #93000a;
-    --md-sys-color-on-error-container: #ffdad6;
-    --md-sys-color-surface: #0e141c;
-    --md-sys-color-on-surface: #dee2ee;
-    --md-sys-color-surface-variant: #404753;
-    --md-sys-color-on-surface-variant: #c0c7d5;
-    --md-sys-color-surface-dim: #0e141c;
-    --md-sys-color-surface-bright: #343943;
-    --md-sys-color-surface-container-lowest: #090e16;
-    --md-sys-color-surface-container-low: #161c24;
-    --md-sys-color-surface-container: #1a2028;
-    --md-sys-color-surface-container-high: #252a33;
-    --md-sys-color-surface-container-highest: #30353e;
-    --md-sys-color-inverse-surface: #dee2ee;
-    --md-sys-color-inverse-on-surface: #2b313a;
-    --md-sys-color-outline: #8a919f;
-    --md-sys-color-outline-variant: #404753;
-    --md-sys-color-shadow: #000000;
-    --md-sys-color-scrim: #000000;
-    --gramlot-sys-color-success: #a1d39a;
-    --gramlot-sys-color-on-success: #0a390f;
-    --gramlot-sys-color-success-container: #245024;
-    --gramlot-sys-color-on-success-container: #bcf0b4;
-    --gramlot-sys-color-warning: #f0be6d;
-    --gramlot-sys-color-on-warning: #432c00;
-    --gramlot-sys-color-warning-container: #604100;
-    --gramlot-sys-color-on-warning-container: #ffdeac;
+    --gramlot-color-bg-container: #141414;
+    --gramlot-color-bg-base: #000000;
+    --gramlot-color-bg-layout: #000000;
+    --gramlot-color-bg-elevated: #1f1f1f;
+    --gramlot-color-bg-spotlight: #424242;
+    --gramlot-color-text-light-solid: #ffffff;
+    --gramlot-color-text: #d9d9d9;
+    --gramlot-color-text-secondary: #a6a6a6;
+    --gramlot-color-text-tertiary: #737373;
+    --gramlot-color-fill: #2e2e2e;
+    --gramlot-color-fill-secondary: #1f1f1f;
+    --gramlot-color-fill-tertiary: #141414;
+    --gramlot-color-border: #424242;
+    --gramlot-color-border-secondary: #303030;
+    --gramlot-color-shadow: #000000;
+    --gramlot-color-bg-mask: #000000;
+    --gramlot-color-text-base: #ffffff;
+    --gramlot-color-primary-1: #111e2c;
+    --gramlot-color-primary-2: #0f2c45;
+    --gramlot-color-primary-3: #0e395b;
+    --gramlot-color-primary-4: #0b4c7e;
+    --gramlot-color-primary-5: #0765ad;
+    --gramlot-color-primary-6: #037ddc;
+    --gramlot-color-primary-7: #279ae8;
+    --gramlot-color-primary-8: #4fb6f3;
+    --gramlot-color-primary-9: #77cdf8;
+    --gramlot-color-primary-10: #a0dffa;
+    --gramlot-color-link: #279ae8;
+    --gramlot-color-primary-button: #0765ad;
+    --gramlot-color-primary-button-ink: #ffffff;
+    --gramlot-color-primary-bg: #0e395b;
+    --gramlot-color-primary-bg-hover: #0b4c7e;
+    --gramlot-color-primary-border: #0e395b;
+    --gramlot-color-primary-border-hover: #0b4c7e;
+    --gramlot-color-primary: #037ddc;
+    --gramlot-color-primary-hover: #279ae8;
+    --gramlot-color-primary-active: #0765ad;
+    --gramlot-color-primary-text: #037ddc;
+    --gramlot-color-primary-text-hover: #279ae8;
+    --gramlot-color-primary-text-active: #0765ad;
+    --gramlot-color-primary-ink: #000000;
+    --gramlot-color-primary-bg-ink: #ffffff;
+    --gramlot-color-secondary-1: #111e2c;
+    --gramlot-color-secondary-2: #0f2c45;
+    --gramlot-color-secondary-3: #0e395b;
+    --gramlot-color-secondary-4: #0b4c7e;
+    --gramlot-color-secondary-5: #0765ad;
+    --gramlot-color-secondary-6: #037ddc;
+    --gramlot-color-secondary-7: #279ae8;
+    --gramlot-color-secondary-8: #4fb6f3;
+    --gramlot-color-secondary-9: #77cdf8;
+    --gramlot-color-secondary-10: #a0dffa;
+    --gramlot-color-secondary-bg: #111e2c;
+    --gramlot-color-secondary-bg-hover: #0f2c45;
+    --gramlot-color-secondary-border: #0e395b;
+    --gramlot-color-secondary-border-hover: #0b4c7e;
+    --gramlot-color-secondary: #037ddc;
+    --gramlot-color-secondary-hover: #279ae8;
+    --gramlot-color-secondary-active: #0765ad;
+    --gramlot-color-secondary-text: #037ddc;
+    --gramlot-color-secondary-text-hover: #279ae8;
+    --gramlot-color-secondary-text-active: #0765ad;
+    --gramlot-color-secondary-ink: #000000;
+    --gramlot-color-secondary-bg-ink: #ffffff;
+    --gramlot-color-tertiary-1: #111e2c;
+    --gramlot-color-tertiary-2: #0f2c45;
+    --gramlot-color-tertiary-3: #0e395b;
+    --gramlot-color-tertiary-4: #0b4c7e;
+    --gramlot-color-tertiary-5: #0765ad;
+    --gramlot-color-tertiary-6: #037ddc;
+    --gramlot-color-tertiary-7: #279ae8;
+    --gramlot-color-tertiary-8: #4fb6f3;
+    --gramlot-color-tertiary-9: #77cdf8;
+    --gramlot-color-tertiary-10: #a0dffa;
+    --gramlot-color-tertiary-bg: #111e2c;
+    --gramlot-color-tertiary-bg-hover: #0f2c45;
+    --gramlot-color-tertiary-border: #0e395b;
+    --gramlot-color-tertiary-border-hover: #0b4c7e;
+    --gramlot-color-tertiary: #037ddc;
+    --gramlot-color-tertiary-hover: #279ae8;
+    --gramlot-color-tertiary-active: #0765ad;
+    --gramlot-color-tertiary-text: #037ddc;
+    --gramlot-color-tertiary-text-hover: #279ae8;
+    --gramlot-color-tertiary-text-active: #0765ad;
+    --gramlot-color-tertiary-ink: #000000;
+    --gramlot-color-tertiary-bg-ink: #ffffff;
+    --gramlot-color-error-1: #2c1618;
+    --gramlot-color-error-2: #451d1f;
+    --gramlot-color-error-3: #5b2526;
+    --gramlot-color-error-4: #7e2e2f;
+    --gramlot-color-error-5: #ad393a;
+    --gramlot-color-error-6: #dc4446;
+    --gramlot-color-error-7: #e86e6b;
+    --gramlot-color-error-8: #f39c97;
+    --gramlot-color-error-9: #f8c6c2;
+    --gramlot-color-error-10: #faedec;
+    --gramlot-color-error-bg: #2c1618;
+    --gramlot-color-error-bg-hover: #451d1f;
+    --gramlot-color-error-border: #5b2526;
+    --gramlot-color-error-border-hover: #7e2e2f;
+    --gramlot-color-error: #dc4446;
+    --gramlot-color-error-hover: #e86e6b;
+    --gramlot-color-error-active: #ad393a;
+    --gramlot-color-error-text: #dc4446;
+    --gramlot-color-error-text-hover: #e86e6b;
+    --gramlot-color-error-text-active: #ad393a;
+    --gramlot-color-error-ink: #000000;
+    --gramlot-color-error-bg-ink: #ffffff;
+    --gramlot-color-success-1: #162312;
+    --gramlot-color-success-2: #1d3712;
+    --gramlot-color-success-3: #274916;
+    --gramlot-color-success-4: #306317;
+    --gramlot-color-success-5: #3c8618;
+    --gramlot-color-success-6: #49aa19;
+    --gramlot-color-success-7: #6abe39;
+    --gramlot-color-success-8: #8fd460;
+    --gramlot-color-success-9: #b2e58b;
+    --gramlot-color-success-10: #d5f2bb;
+    --gramlot-color-success-bg: #162312;
+    --gramlot-color-success-bg-hover: #1d3712;
+    --gramlot-color-success-border: #274916;
+    --gramlot-color-success-border-hover: #306317;
+    --gramlot-color-success: #49aa19;
+    --gramlot-color-success-hover: #6abe39;
+    --gramlot-color-success-active: #3c8618;
+    --gramlot-color-success-text: #49aa19;
+    --gramlot-color-success-text-hover: #6abe39;
+    --gramlot-color-success-text-active: #3c8618;
+    --gramlot-color-success-ink: #000000;
+    --gramlot-color-success-bg-ink: #ffffff;
+    --gramlot-color-warning-1: #2b2111;
+    --gramlot-color-warning-2: #443111;
+    --gramlot-color-warning-3: #594214;
+    --gramlot-color-warning-4: #7c5914;
+    --gramlot-color-warning-5: #aa7714;
+    --gramlot-color-warning-6: #d89614;
+    --gramlot-color-warning-7: #e8b339;
+    --gramlot-color-warning-8: #f3cc62;
+    --gramlot-color-warning-9: #f8df8b;
+    --gramlot-color-warning-10: #faedb5;
+    --gramlot-color-warning-bg: #2b2111;
+    --gramlot-color-warning-bg-hover: #443111;
+    --gramlot-color-warning-border: #594214;
+    --gramlot-color-warning-border-hover: #7c5914;
+    --gramlot-color-warning: #d89614;
+    --gramlot-color-warning-hover: #e8b339;
+    --gramlot-color-warning-active: #aa7714;
+    --gramlot-color-warning-text: #d89614;
+    --gramlot-color-warning-text-hover: #e8b339;
+    --gramlot-color-warning-text-active: #aa7714;
+    --gramlot-color-warning-ink: #000000;
+    --gramlot-color-warning-bg-ink: #ffffff;
+    --gramlot-color-info-1: #111a2c;
+    --gramlot-color-info-2: #112545;
+    --gramlot-color-info-3: #15325b;
+    --gramlot-color-info-4: #15417e;
+    --gramlot-color-info-5: #1554ad;
+    --gramlot-color-info-6: #1668dc;
+    --gramlot-color-info-7: #3c89e8;
+    --gramlot-color-info-8: #65a9f3;
+    --gramlot-color-info-9: #8dc5f8;
+    --gramlot-color-info-10: #b7dcfa;
+    --gramlot-color-info-bg: #111a2c;
+    --gramlot-color-info-bg-hover: #112545;
+    --gramlot-color-info-border: #15325b;
+    --gramlot-color-info-border-hover: #15417e;
+    --gramlot-color-info: #1668dc;
+    --gramlot-color-info-hover: #3c89e8;
+    --gramlot-color-info-active: #1554ad;
+    --gramlot-color-info-text: #1668dc;
+    --gramlot-color-info-text-hover: #3c89e8;
+    --gramlot-color-info-text-active: #1554ad;
+    --gramlot-color-info-ink: #ffffff;
+    --gramlot-color-info-bg-ink: #ffffff;
   }
 }
-/* End Material palette */
+/* End Ant palette */
 @layer gramlot.tokens {
   :root {
     --gramlot-brand-blue: #456bc4;
     --gramlot-brand-yellow: #ffc400;
-    --md-sys-typescale-body-large-font: "Roboto", sans-serif;
-    --md-sys-typescale-body-large-weight: 400;
-    --md-sys-typescale-body-large-size: 16px;
-    --md-sys-typescale-body-large-line-height: 24px;
-    --md-sys-typescale-body-large-tracking: 0.5px;
-    --md-sys-typescale-emphasized-body-large-weight: 500;
-    --md-sys-typescale-body-medium-font: "Roboto", sans-serif;
-    --md-sys-typescale-body-medium-weight: 400;
-    --md-sys-typescale-body-medium-size: 13px;
-    --md-sys-typescale-body-medium-line-height: 16px;
-    --md-sys-typescale-body-medium-tracking: 0.25px;
-    --md-sys-typescale-emphasized-body-medium-weight: 500;
-    --md-sys-typescale-body-small-font: "Roboto", sans-serif;
-    --md-sys-typescale-body-small-weight: 400;
-    --md-sys-typescale-body-small-size: 12px;
-    --md-sys-typescale-body-small-line-height: 16px;
-    --md-sys-typescale-body-small-tracking: 0.4px;
-    --md-sys-typescale-emphasized-body-small-weight: 500;
-    --md-sys-typescale-display-large-font: "Roboto", sans-serif;
-    --md-sys-typescale-display-large-weight: 400;
-    --md-sys-typescale-display-large-size: 57px;
-    --md-sys-typescale-display-large-line-height: 64px;
-    --md-sys-typescale-display-large-tracking: -0.25px;
-    --md-sys-typescale-emphasized-display-large-weight: 500;
-    --md-sys-typescale-display-medium-font: "Roboto", sans-serif;
-    --md-sys-typescale-display-medium-weight: 400;
-    --md-sys-typescale-display-medium-size: 45px;
-    --md-sys-typescale-display-medium-line-height: 52px;
-    --md-sys-typescale-display-medium-tracking: 0px;
-    --md-sys-typescale-emphasized-display-medium-weight: 500;
-    --md-sys-typescale-display-small-font: "Roboto", sans-serif;
-    --md-sys-typescale-display-small-weight: 400;
-    --md-sys-typescale-display-small-size: 36px;
-    --md-sys-typescale-display-small-line-height: 44px;
-    --md-sys-typescale-display-small-tracking: 0px;
-    --md-sys-typescale-emphasized-display-small-weight: 500;
-    --md-sys-typescale-headline-large-font: "Roboto", sans-serif;
-    --md-sys-typescale-headline-large-weight: 400;
-    --md-sys-typescale-headline-large-size: 32px;
-    --md-sys-typescale-headline-large-line-height: 40px;
-    --md-sys-typescale-headline-large-tracking: 0px;
-    --md-sys-typescale-emphasized-headline-large-weight: 500;
-    --md-sys-typescale-headline-medium-font: "Roboto", sans-serif;
-    --md-sys-typescale-headline-medium-weight: 400;
-    --md-sys-typescale-headline-medium-size: 28px;
-    --md-sys-typescale-headline-medium-line-height: 36px;
-    --md-sys-typescale-headline-medium-tracking: 0px;
-    --md-sys-typescale-emphasized-headline-medium-weight: 500;
-    --md-sys-typescale-headline-small-font: "Roboto", sans-serif;
-    --md-sys-typescale-headline-small-weight: 400;
-    --md-sys-typescale-headline-small-size: 24px;
-    --md-sys-typescale-headline-small-line-height: 32px;
-    --md-sys-typescale-headline-small-tracking: 0px;
-    --md-sys-typescale-emphasized-headline-small-weight: 500;
-    --md-sys-typescale-label-large-font: "Roboto", sans-serif;
-    --md-sys-typescale-label-large-weight: 500;
-    --md-sys-typescale-label-large-size: 13px;
-    --md-sys-typescale-label-large-line-height: 16px;
-    --md-sys-typescale-label-large-tracking: 0.1px;
-    --md-sys-typescale-emphasized-label-large-weight: 700;
-    --md-sys-typescale-label-medium-font: "Roboto", sans-serif;
-    --md-sys-typescale-label-medium-weight: 500;
-    --md-sys-typescale-label-medium-size: 12px;
-    --md-sys-typescale-label-medium-line-height: 16px;
-    --md-sys-typescale-label-medium-tracking: 0.5px;
-    --md-sys-typescale-emphasized-label-medium-weight: 700;
-    --md-sys-typescale-label-small-font: "Roboto", sans-serif;
-    --md-sys-typescale-label-small-weight: 500;
-    --md-sys-typescale-label-small-size: 11px;
-    --md-sys-typescale-label-small-line-height: 16px;
-    --md-sys-typescale-label-small-tracking: 0.5px;
-    --md-sys-typescale-emphasized-label-small-weight: 700;
-    --md-sys-typescale-title-large-font: "Roboto", sans-serif;
-    --md-sys-typescale-title-large-weight: 400;
-    --md-sys-typescale-title-large-size: 22px;
-    --md-sys-typescale-title-large-line-height: 28px;
-    --md-sys-typescale-title-large-tracking: 0px;
-    --md-sys-typescale-emphasized-title-large-weight: 500;
-    --md-sys-typescale-title-medium-font: "Roboto", sans-serif;
-    --md-sys-typescale-title-medium-weight: 500;
-    --md-sys-typescale-title-medium-size: 16px;
-    --md-sys-typescale-title-medium-line-height: 24px;
-    --md-sys-typescale-title-medium-tracking: 0.15px;
-    --md-sys-typescale-emphasized-title-medium-weight: 700;
-    --md-sys-typescale-title-small-font: "Roboto", sans-serif;
-    --md-sys-typescale-title-small-weight: 500;
-    --md-sys-typescale-title-small-size: 14px;
-    --md-sys-typescale-title-small-line-height: 20px;
-    --md-sys-typescale-title-small-tracking: 0.1px;
-    --md-sys-typescale-emphasized-title-small-weight: 700;
-    --md-sys-shape-corner-extra-extra-large: 48px;
-    --md-sys-shape-corner-extra-large: 28px;
-    --md-sys-shape-corner-extra-large-increased: 32px;
-    --md-sys-shape-corner-extra-large-top: 28px 28px 0px 0px;
-    --md-sys-shape-corner-extra-small: 4px;
-    --md-sys-shape-corner-extra-small-top: 4px 4px 0px 0px;
-    --md-sys-shape-corner-full: 9999px;
-    --md-sys-shape-corner-large: 16px;
-    --md-sys-shape-corner-large-increased: 20px;
-    --md-sys-shape-corner-large-end: 0px 16px 16px 0px;
-    --md-sys-shape-corner-large-start: 16px 0px 0px 16px;
-    --md-sys-shape-corner-large-top: 16px 16px 0px 0px;
-    --md-sys-shape-corner-medium: 12px;
-    --md-sys-shape-corner-none: 0px;
-    --md-sys-shape-corner-small: 8px;
-    --md-sys-state-disabled-state-layer-opacity: 0.38;
-    --md-sys-state-dragged-state-layer-opacity: 0.16;
-    --md-sys-state-focus-state-layer-opacity: 0.1;
-    --md-sys-state-hover-state-layer-opacity: 0.08;
-    --md-sys-state-pressed-state-layer-opacity: 0.1;
-    --md-sys-state-focus-indicator-inner-offset: -3px;
-    --md-sys-state-focus-indicator-outer-offset: 2px;
-    --md-sys-state-focus-indicator-thickness: 3px;
-    --md-sys-elevation-level0: 0px;
-    --md-sys-elevation-level1: 1px;
-    --md-sys-elevation-level2: 3px;
-    --md-sys-elevation-level3: 6px;
-    --md-sys-elevation-level4: 8px;
-    --md-sys-elevation-level5: 12px;
-    --md-sys-motion-duration-extra-long1: 700ms;
-    --md-sys-motion-duration-extra-long2: 800ms;
-    --md-sys-motion-duration-extra-long3: 900ms;
-    --md-sys-motion-duration-extra-long4: 1000ms;
-    --md-sys-motion-duration-long1: 450ms;
-    --md-sys-motion-duration-long2: 500ms;
-    --md-sys-motion-duration-long3: 550ms;
-    --md-sys-motion-duration-long4: 600ms;
-    --md-sys-motion-duration-medium1: 250ms;
-    --md-sys-motion-duration-medium2: 300ms;
-    --md-sys-motion-duration-medium3: 350ms;
-    --md-sys-motion-duration-medium4: 400ms;
-    --md-sys-motion-duration-short1: 50ms;
-    --md-sys-motion-duration-short2: 100ms;
-    --md-sys-motion-duration-short3: 150ms;
-    --md-sys-motion-duration-short4: 200ms;
-    --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
-    --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
-    --md-sys-motion-easing-legacy: cubic-bezier(0.4, 0, 0.2, 1);
-    --md-sys-motion-easing-legacy-accelerate: cubic-bezier(0.4, 0, 1, 1);
-    --md-sys-motion-easing-legacy-decelerate: cubic-bezier(0, 0, 0.2, 1);
-    --md-sys-motion-easing-linear: cubic-bezier(0, 0, 1, 1);
-    --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
-    --md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
-    --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
-    --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+    --gramlot-sys-typescale-body-large-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-body-large-weight: 400;
+    --gramlot-sys-typescale-body-large-size: calc(16px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-body-large-line-height: calc(24px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-body-large-tracking: 0.5px;
+    --gramlot-sys-typescale-emphasized-body-large-weight: 500;
+    --gramlot-sys-typescale-body-medium-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-body-medium-weight: 400;
+    --gramlot-sys-typescale-body-medium-size: calc(13px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-body-medium-line-height: calc(16px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-body-medium-tracking: 0.25px;
+    --gramlot-sys-typescale-emphasized-body-medium-weight: 500;
+    --gramlot-sys-typescale-body-small-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-body-small-weight: 400;
+    --gramlot-sys-typescale-body-small-size: calc(12px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-body-small-line-height: calc(16px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-body-small-tracking: 0.4px;
+    --gramlot-sys-typescale-emphasized-body-small-weight: 500;
+    --gramlot-sys-typescale-display-large-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-display-large-weight: 400;
+    --gramlot-sys-typescale-display-large-size: calc(57px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-display-large-line-height: calc(64px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-display-large-tracking: -0.25px;
+    --gramlot-sys-typescale-emphasized-display-large-weight: 500;
+    --gramlot-sys-typescale-display-medium-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-display-medium-weight: 400;
+    --gramlot-sys-typescale-display-medium-size: calc(45px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-display-medium-line-height: calc(52px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-display-medium-tracking: 0px;
+    --gramlot-sys-typescale-emphasized-display-medium-weight: 500;
+    --gramlot-sys-typescale-display-small-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-display-small-weight: 400;
+    --gramlot-sys-typescale-display-small-size: calc(36px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-display-small-line-height: calc(44px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-display-small-tracking: 0px;
+    --gramlot-sys-typescale-emphasized-display-small-weight: 500;
+    --gramlot-sys-typescale-headline-large-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-headline-large-weight: 400;
+    --gramlot-sys-typescale-headline-large-size: calc(32px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-headline-large-line-height: calc(40px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-headline-large-tracking: 0px;
+    --gramlot-sys-typescale-emphasized-headline-large-weight: 500;
+    --gramlot-sys-typescale-headline-medium-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-headline-medium-weight: 400;
+    --gramlot-sys-typescale-headline-medium-size: calc(28px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-headline-medium-line-height: calc(36px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-headline-medium-tracking: 0px;
+    --gramlot-sys-typescale-emphasized-headline-medium-weight: 500;
+    --gramlot-sys-typescale-headline-small-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-headline-small-weight: 400;
+    --gramlot-sys-typescale-headline-small-size: calc(24px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-headline-small-line-height: calc(32px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-headline-small-tracking: 0px;
+    --gramlot-sys-typescale-emphasized-headline-small-weight: 500;
+    --gramlot-sys-typescale-label-large-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-label-large-weight: 500;
+    --gramlot-sys-typescale-label-large-size: calc(13px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-label-large-line-height: calc(16px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-label-large-tracking: 0.1px;
+    --gramlot-sys-typescale-emphasized-label-large-weight: 700;
+    --gramlot-sys-typescale-label-medium-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-label-medium-weight: 500;
+    --gramlot-sys-typescale-label-medium-size: calc(12px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-label-medium-line-height: calc(16px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-label-medium-tracking: 0.5px;
+    --gramlot-sys-typescale-emphasized-label-medium-weight: 700;
+    --gramlot-sys-typescale-label-small-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-label-small-weight: 500;
+    --gramlot-sys-typescale-label-small-size: calc(11px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-label-small-line-height: calc(16px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-label-small-tracking: 0.5px;
+    --gramlot-sys-typescale-emphasized-label-small-weight: 700;
+    --gramlot-sys-typescale-title-large-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-title-large-weight: 400;
+    --gramlot-sys-typescale-title-large-size: calc(22px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-title-large-line-height: calc(28px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-title-large-tracking: 0px;
+    --gramlot-sys-typescale-emphasized-title-large-weight: 500;
+    --gramlot-sys-typescale-title-medium-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-title-medium-weight: 500;
+    --gramlot-sys-typescale-title-medium-size: calc(16px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-title-medium-line-height: calc(24px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-title-medium-tracking: 0.15px;
+    --gramlot-sys-typescale-emphasized-title-medium-weight: 700;
+    --gramlot-sys-typescale-title-small-font: "Roboto", sans-serif;
+    --gramlot-sys-typescale-title-small-weight: 500;
+    --gramlot-sys-typescale-title-small-size: calc(14px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-title-small-line-height: calc(20px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-title-small-tracking: 0.1px;
+    --gramlot-sys-typescale-emphasized-title-small-weight: 700;
+    --gramlot-sys-shape-corner-extra-extra-large: 48px;
+    --gramlot-sys-shape-corner-extra-large: 28px;
+    --gramlot-sys-shape-corner-extra-large-increased: 32px;
+    --gramlot-sys-shape-corner-extra-large-top: 28px 28px 0px 0px;
+    --gramlot-sys-shape-corner-extra-small: 4px;
+    --gramlot-sys-shape-corner-extra-small-top: 4px 4px 0px 0px;
+    --gramlot-sys-shape-corner-full: 9999px;
+    --gramlot-sys-shape-corner-large: 16px;
+    --gramlot-sys-shape-corner-large-increased: 20px;
+    --gramlot-sys-shape-corner-large-end: 0px 16px 16px 0px;
+    --gramlot-sys-shape-corner-large-start: 16px 0px 0px 16px;
+    --gramlot-sys-shape-corner-large-top: 16px 16px 0px 0px;
+    --gramlot-sys-shape-corner-medium: 12px;
+    --gramlot-sys-shape-corner-none: 0px;
+    --gramlot-sys-shape-corner-small: 8px;
+    --gramlot-sys-state-disabled-state-layer-opacity: 0.38;
+    --gramlot-sys-state-dragged-state-layer-opacity: 0.16;
+    --gramlot-sys-state-focus-state-layer-opacity: 0.1;
+    --gramlot-sys-state-hover-state-layer-opacity: 0.08;
+    --gramlot-sys-state-pressed-state-layer-opacity: 0.1;
+    --gramlot-sys-state-focus-indicator-inner-offset: -3px;
+    --gramlot-sys-state-focus-indicator-outer-offset: 2px;
+    --gramlot-sys-state-focus-indicator-thickness: 3px;
+    --gramlot-sys-elevation-level0: 0px;
+    --gramlot-sys-elevation-level1: 1px;
+    --gramlot-sys-elevation-level2: 3px;
+    --gramlot-sys-elevation-level3: 6px;
+    --gramlot-sys-elevation-level4: 8px;
+    --gramlot-sys-elevation-level5: 12px;
+    --gramlot-sys-motion-duration-extra-long1: 700ms;
+    --gramlot-sys-motion-duration-extra-long2: 800ms;
+    --gramlot-sys-motion-duration-extra-long3: 900ms;
+    --gramlot-sys-motion-duration-extra-long4: 1000ms;
+    --gramlot-sys-motion-duration-long1: 450ms;
+    --gramlot-sys-motion-duration-long2: 500ms;
+    --gramlot-sys-motion-duration-long3: 550ms;
+    --gramlot-sys-motion-duration-long4: 600ms;
+    --gramlot-sys-motion-duration-medium1: 250ms;
+    --gramlot-sys-motion-duration-medium2: 300ms;
+    --gramlot-sys-motion-duration-medium3: 350ms;
+    --gramlot-sys-motion-duration-medium4: 400ms;
+    --gramlot-sys-motion-duration-short1: 50ms;
+    --gramlot-sys-motion-duration-short2: 100ms;
+    --gramlot-sys-motion-duration-short3: 150ms;
+    --gramlot-sys-motion-duration-short4: 200ms;
+    --gramlot-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+    --gramlot-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --gramlot-sys-motion-easing-legacy: cubic-bezier(0.4, 0, 0.2, 1);
+    --gramlot-sys-motion-easing-legacy-accelerate: cubic-bezier(0.4, 0, 1, 1);
+    --gramlot-sys-motion-easing-legacy-decelerate: cubic-bezier(0, 0, 0.2, 1);
+    --gramlot-sys-motion-easing-linear: cubic-bezier(0, 0, 1, 1);
+    --gramlot-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --gramlot-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+    --gramlot-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+    --gramlot-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
 
+    --gramlot-border-width: 1px;
   }
-  /* Resolve aliases where the palette changes, including inside a light page. */
-  :root, [data-theme="dark"], .gramlot-toolbar-graphite {
-    --gramlot-ink: var(--md-sys-color-on-surface);
-    --gramlot-background: var(--md-sys-color-surface);
-    --gramlot-surface: var(--md-sys-color-surface-container-lowest);
-    --gramlot-border: var(--md-sys-color-outline-variant);
-    --gramlot-action: var(--md-sys-color-primary);
-    --gramlot-selected: var(--md-sys-color-secondary-container);
-    --gramlot-error: var(--md-sys-color-error);
-    --gramlot-navigation: var(--md-sys-color-surface-container);
-    --gramlot-header-background: color-mix(in srgb, var(--md-sys-color-primary) 12%, var(--md-sys-color-surface));
-    --gramlot-header-color: var(--md-sys-color-on-surface);
-    --gramlot-surface-subtle: var(--md-sys-color-surface-container-low);
-    --gramlot-text-secondary: var(--md-sys-color-on-surface-variant);
-    --gramlot-border-control: var(--md-sys-color-outline);
-    --gramlot-navigation-text: var(--md-sys-color-on-surface);
-    --gramlot-action-hover: var(--md-sys-color-on-primary-container);
-    --gramlot-error-background: var(--md-sys-color-error-container);
-    --gramlot-label-color: var(--md-sys-color-on-surface-variant);
-    --gramlot-field-background: var(--md-sys-color-surface-container-lowest);
-    --gramlot-grid-header-background: color-mix(in srgb, var(--md-sys-color-primary) 10%, var(--md-sys-color-surface));
-    --gramlot-grid-header-color: var(--md-sys-color-on-surface);
-    --gramlot-grid-group-background: color-mix(in srgb, var(--md-sys-color-primary) 15%, var(--md-sys-color-surface));
-    --gramlot-grid-group-color: var(--md-sys-color-on-surface);
-    --gramlot-button-background: var(--md-sys-color-primary-container);
-    --gramlot-button-color: var(--md-sys-color-on-primary-container);
-    --gramlot-editor-keyword: var(--md-sys-color-primary);
-    --gramlot-editor-function: var(--md-sys-color-tertiary);
-    --gramlot-editor-string: var(--md-sys-color-secondary);
-    --gramlot-editor-number: var(--md-sys-color-on-surface-variant);
-    --gramlot-success: var(--gramlot-sys-color-success);
-    --gramlot-success-background: var(--gramlot-sys-color-success-container);
-    --gramlot-warning: var(--gramlot-sys-color-warning);
-    --gramlot-warning-background: var(--gramlot-sys-color-warning-container);
-    --md-comp-badge-large-color: var(--md-sys-color-error);
-    --md-comp-badge-large-label-text-color: var(--md-sys-color-on-error);
+  /* Recompute derived colors in a locally themed region as well as the document. */
+  :root, [data-theme="dark"], [data-theme="light"], .gramlot-toolbar-graphite {
+    --gramlot-ink: var(--gramlot-color-text);
+    --gramlot-background: var(--gramlot-color-bg-container);
+    --gramlot-surface: var(--gramlot-color-bg-base);
+    --gramlot-border: var(--gramlot-color-border-secondary);
+    --gramlot-comp-button-filled-container-color: var(--gramlot-color-primary-button);
+    --gramlot-comp-button-filled-label-text-color: var(--gramlot-color-primary-button-ink);
+    --gramlot-action: var(--gramlot-color-primary);
+    --gramlot-selected: var(--gramlot-color-secondary-bg);
+    --gramlot-error: var(--gramlot-color-error);
+    --gramlot-navigation: var(--gramlot-color-bg-container);
+    --gramlot-header-background: var(--gramlot-color-bg-container);
+    --gramlot-header-color: var(--gramlot-color-text);
+    --gramlot-surface-subtle: var(--gramlot-color-bg-layout);
+    --gramlot-text-secondary: var(--gramlot-color-text-secondary);
+    --gramlot-border-control: var(--gramlot-color-text-tertiary);
+    --gramlot-navigation-text: var(--gramlot-color-text);
+    --gramlot-action-hover: var(--gramlot-color-primary-bg-ink);
+    --gramlot-error-background: var(--gramlot-color-error-bg);
+    --gramlot-label-color: var(--gramlot-color-text-secondary);
+    --gramlot-field-background: var(--gramlot-color-bg-base);
+    --gramlot-grid-header-background: var(--gramlot-color-bg-container);
+    --gramlot-grid-header-color: var(--gramlot-color-text);
+    --gramlot-grid-group-background: var(--gramlot-color-bg-elevated);
+    --gramlot-grid-group-color: var(--gramlot-color-text);
+    --gramlot-button-background: var(--gramlot-color-primary-bg);
+    --gramlot-button-color: var(--gramlot-color-primary-bg-ink);
+    --gramlot-editor-keyword: var(--gramlot-color-primary);
+    --gramlot-editor-function: var(--gramlot-color-tertiary);
+    --gramlot-editor-string: var(--gramlot-color-secondary);
+    --gramlot-editor-number: var(--gramlot-color-text-secondary);
+    --gramlot-success: var(--gramlot-color-success);
+    --gramlot-success-background: var(--gramlot-color-success-bg);
+    --gramlot-warning: var(--gramlot-color-warning);
+    --gramlot-warning-background: var(--gramlot-color-warning-bg);
     --gramlot-choice-background: var(--gramlot-field-background);
-    --gramlot-tab-hover-background: color-mix(in srgb, var(--gramlot-ink) 8%, transparent);
-    --gramlot-tab-selected-color: var(--md-sys-color-primary);
-    --gramlot-comp-tab-bar-selected-background: var(--md-sys-color-primary);
-    --gramlot-comp-tab-bar-selected-color: var(--md-sys-color-on-primary);
-    --gramlot-comp-tab-bar-track: var(--md-sys-color-surface-container);
-    --md-comp-list-list-item-selected-container-color: color-mix(in srgb, var(--md-sys-color-primary) 20%, var(--md-sys-color-surface));
-    --md-comp-list-list-item-selected-label-text-color: var(--md-sys-color-on-surface);
-    --md-comp-data-table-row-item-selected-container-color: color-mix(in srgb, var(--md-sys-color-primary) 20%, var(--md-sys-color-surface));
-    --gramlot-button-hover: color-mix(in srgb, var(--gramlot-button-color) calc(100% * var(--md-sys-state-hover-state-layer-opacity)), var(--gramlot-button-background));
     --gramlot-field-readonly-background: var(--gramlot-surface-subtle);
     --gramlot-focus-ring: var(--gramlot-action);
   }
   :root {
-    --gramlot-border-width: 1px;
     --gramlot-sys-typescale-code-font: "Roboto Mono", monospace;
-    --gramlot-font-ui: var(--md-sys-typescale-body-medium-font);
+    --gramlot-font-ui: var(--gramlot-sys-typescale-body-medium-font);
     --gramlot-font-code: var(--gramlot-sys-typescale-code-font);
-    --gramlot-radius-sm: var(--md-sys-shape-corner-extra-small);
-    --gramlot-radius: var(--md-sys-shape-corner-small);
-    --gramlot-radius-lg: var(--md-sys-shape-corner-medium);
-    --gramlot-window-radius: var(--md-sys-shape-corner-small);
-    --md-comp-button-small-container-shape-square: var(--md-sys-shape-corner-extra-small);
-    --md-comp-icon-button-small-container-shape-square: var(--md-sys-shape-corner-extra-small);
-    --md-comp-button-small-pressed-container-shape: var(--md-sys-shape-corner-extra-small);
-    --md-comp-icon-button-small-pressed-container-shape: var(--md-sys-shape-corner-extra-small);
-    --md-comp-outlined-text-field-container-shape: var(--md-sys-shape-corner-extra-small);
-    --md-comp-search-bar-container-shape: var(--md-sys-shape-corner-full);
-    --md-comp-badge-large-size: 16px;
-    --md-comp-badge-large-shape: var(--md-sys-shape-corner-full);
-    --md-comp-data-table-container-shape: var(--md-sys-shape-corner-extra-small);
-    --gramlot-field-radius: var(--md-comp-outlined-text-field-container-shape);
-    --gramlot-field-font-size: var(--md-sys-typescale-body-medium-size);
-    --gramlot-field-line-height: min(var(--md-sys-typescale-body-medium-line-height), calc(var(--gramlot-field-height) - 2px));
+    --gramlot-radius-sm: var(--gramlot-sys-shape-corner-extra-small);
+    --gramlot-radius: var(--gramlot-sys-shape-corner-small);
+    --gramlot-radius-lg: var(--gramlot-sys-shape-corner-medium);
+    --gramlot-window-radius: var(--gramlot-sys-shape-corner-small);
+    --gramlot-comp-button-small-container-shape-square: var(--gramlot-sys-shape-corner-extra-small);
+    --gramlot-comp-icon-button-small-container-shape-square: var(--gramlot-sys-shape-corner-extra-small);
+    --gramlot-comp-button-small-pressed-container-shape: var(--gramlot-sys-shape-corner-extra-small);
+    --gramlot-comp-icon-button-small-pressed-container-shape: var(--gramlot-sys-shape-corner-extra-small);
+    --gramlot-comp-outlined-text-field-container-shape: var(--gramlot-sys-shape-corner-extra-small);
+    --gramlot-comp-search-bar-container-shape: var(--gramlot-sys-shape-corner-full);
+    --gramlot-comp-badge-large-size: 16px;
+    --gramlot-comp-badge-large-shape: var(--gramlot-sys-shape-corner-full);
+    --gramlot-comp-badge-large-color: var(--gramlot-color-error);
+    --gramlot-comp-badge-large-label-text-color: var(--gramlot-color-error-ink);
+    --gramlot-comp-data-table-container-shape: var(--gramlot-sys-shape-corner-extra-small);
+    --gramlot-field-radius: var(--gramlot-comp-outlined-text-field-container-shape);
+    --gramlot-field-font-size: var(--gramlot-sys-typescale-body-medium-size);
+    --gramlot-field-line-height: min(var(--gramlot-sys-typescale-body-medium-line-height), calc(var(--gramlot-field-height) - 2px));
     --gramlot-search-font-size: var(--gramlot-field-font-size);
     --gramlot-choice-border-width: var(--gramlot-border-width);
-    --gramlot-label-size: var(--md-sys-typescale-label-medium-size);
+    --gramlot-label-size: var(--gramlot-sys-typescale-label-medium-size);
     --gramlot-formlet-gap: var(--gramlot-space-2) var(--gramlot-space-4);
-    --gramlot-tab-radius: var(--md-sys-shape-corner-extra-small);
-    --gramlot-comp-tab-bar-shape: var(--md-sys-shape-corner-full);
-    --gramlot-comp-tree-shape: var(--md-sys-shape-corner-full);
+    --gramlot-tab-radius: var(--gramlot-sys-shape-corner-extra-small);
+    --gramlot-tab-hover-background: color-mix(in srgb, var(--gramlot-ink) 8%, transparent);
+    --gramlot-tab-selected-color: var(--gramlot-color-link);
+    --gramlot-comp-tab-bar-selected-background: var(--gramlot-color-primary);
+    --gramlot-comp-tab-bar-selected-color: var(--gramlot-color-primary-ink);
+    --gramlot-comp-tab-bar-track: var(--gramlot-color-bg-container);
+    --gramlot-comp-tab-bar-shape: var(--gramlot-sys-shape-corner-full);
+    --gramlot-comp-tree-shape: var(--gramlot-sys-shape-corner-full);
+    --gramlot-comp-list-list-item-selected-container-color: var(--gramlot-color-fill-secondary);
+    --gramlot-comp-list-list-item-selected-label-text-color: var(--gramlot-color-text);
+    --gramlot-comp-data-table-row-item-selected-container-color: var(--gramlot-color-fill-secondary);
+    --gramlot-button-hover: color-mix(in srgb, var(--gramlot-button-color) calc(100% * var(--gramlot-sys-state-hover-state-layer-opacity)), var(--gramlot-button-background));
     --gramlot-shadow: var(--gramlot-sys-elevation-shadow-2);
-    /* Key and ambient shadows, scaled from each Material elevation in CSS pixels. */
+    /* Key and ambient shadows, scaled from each elevation in CSS pixels. */
     --gramlot-sys-elevation-shadow-1:
-      0 var(--md-sys-elevation-level1) calc(var(--md-sys-elevation-level1) * 2) color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent),
-      0 var(--md-sys-elevation-level1) calc(var(--md-sys-elevation-level1) * 3) var(--md-sys-elevation-level1) color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent);
+      0 var(--gramlot-sys-elevation-level1) calc(var(--gramlot-sys-elevation-level1) * 2) color-mix(in srgb, var(--gramlot-color-shadow) 30%, transparent),
+      0 var(--gramlot-sys-elevation-level1) calc(var(--gramlot-sys-elevation-level1) * 3) var(--gramlot-sys-elevation-level1) color-mix(in srgb, var(--gramlot-color-shadow) 15%, transparent);
     --gramlot-sys-elevation-shadow-2:
-      0 calc(var(--md-sys-elevation-level2) / 3) calc(var(--md-sys-elevation-level2) * 2 / 3) color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent),
-      0 calc(var(--md-sys-elevation-level2) * 2 / 3) calc(var(--md-sys-elevation-level2) * 2) calc(var(--md-sys-elevation-level2) * 2 / 3) color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent);
+      0 calc(var(--gramlot-sys-elevation-level2) / 3) calc(var(--gramlot-sys-elevation-level2) * 2 / 3) color-mix(in srgb, var(--gramlot-color-shadow) 30%, transparent),
+      0 calc(var(--gramlot-sys-elevation-level2) * 2 / 3) calc(var(--gramlot-sys-elevation-level2) * 2) calc(var(--gramlot-sys-elevation-level2) * 2 / 3) color-mix(in srgb, var(--gramlot-color-shadow) 15%, transparent);
     --gramlot-sys-elevation-shadow-3:
-      0 calc(var(--md-sys-elevation-level3) / 6) calc(var(--md-sys-elevation-level3) / 2) color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent),
-      0 calc(var(--md-sys-elevation-level3) * 2 / 3) calc(var(--md-sys-elevation-level3) * 4 / 3) calc(var(--md-sys-elevation-level3) / 2) color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent);
+      0 calc(var(--gramlot-sys-elevation-level3) / 6) calc(var(--gramlot-sys-elevation-level3) / 2) color-mix(in srgb, var(--gramlot-color-shadow) 30%, transparent),
+      0 calc(var(--gramlot-sys-elevation-level3) * 2 / 3) calc(var(--gramlot-sys-elevation-level3) * 4 / 3) calc(var(--gramlot-sys-elevation-level3) / 2) color-mix(in srgb, var(--gramlot-color-shadow) 15%, transparent);
     --gramlot-sys-elevation-shadow-4:
-      0 calc(var(--md-sys-elevation-level4) / 4) calc(var(--md-sys-elevation-level4) * 3 / 8) color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent),
-      0 calc(var(--md-sys-elevation-level4) * 3 / 4) calc(var(--md-sys-elevation-level4) * 5 / 4) calc(var(--md-sys-elevation-level4) / 2) color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent);
+      0 calc(var(--gramlot-sys-elevation-level4) / 4) calc(var(--gramlot-sys-elevation-level4) * 3 / 8) color-mix(in srgb, var(--gramlot-color-shadow) 30%, transparent),
+      0 calc(var(--gramlot-sys-elevation-level4) * 3 / 4) calc(var(--gramlot-sys-elevation-level4) * 5 / 4) calc(var(--gramlot-sys-elevation-level4) / 2) color-mix(in srgb, var(--gramlot-color-shadow) 15%, transparent);
     --gramlot-sys-elevation-shadow-5:
-      0 calc(var(--md-sys-elevation-level5) / 3) calc(var(--md-sys-elevation-level5) / 3) color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent),
-      0 calc(var(--md-sys-elevation-level5) * 2 / 3) var(--md-sys-elevation-level5) calc(var(--md-sys-elevation-level5) / 2) color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent);
+      0 calc(var(--gramlot-sys-elevation-level5) / 3) calc(var(--gramlot-sys-elevation-level5) / 3) color-mix(in srgb, var(--gramlot-color-shadow) 30%, transparent),
+      0 calc(var(--gramlot-sys-elevation-level5) * 2 / 3) var(--gramlot-sys-elevation-level5) calc(var(--gramlot-sys-elevation-level5) / 2) color-mix(in srgb, var(--gramlot-color-shadow) 15%, transparent);
     --gramlot-button-height: 23px;
     --gramlot-button-padding: 2px 10px;
     --gramlot-button-gap: 5.5px;
@@ -666,45 +1030,45 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 }
 
 @layer gramlot.base {
-  html { font-size: var(--md-sys-typescale-body-medium-size); scroll-behavior: smooth; }
+  html { font-size: var(--gramlot-sys-typescale-body-medium-size); scroll-behavior: smooth; }
   body {
     min-block-size: 100vh;
     background: var(--gramlot-background);
     color: var(--gramlot-ink);
-    font: var(--md-sys-typescale-body-medium-weight) var(--md-sys-typescale-body-medium-size)/var(--md-sys-typescale-body-medium-line-height) var(--gramlot-font-ui);
-    letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+    font: var(--gramlot-sys-typescale-body-medium-weight) var(--gramlot-sys-typescale-body-medium-size)/var(--gramlot-sys-typescale-body-medium-line-height) var(--gramlot-font-ui);
+    letter-spacing: var(--gramlot-sys-typescale-body-medium-tracking);
     text-rendering: optimizeLegibility;
   }
   :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, figure) { margin-block: 0 .75rem; }
   :where(h1, h2, h3, h4, h5, h6) { text-wrap: balance; }
   h1 {
-    font: var(--md-sys-typescale-emphasized-title-large-weight) var(--md-sys-typescale-title-large-size)/var(--md-sys-typescale-title-large-line-height) var(--md-sys-typescale-title-large-font);
-    letter-spacing: var(--md-sys-typescale-title-large-tracking);
+    font: var(--gramlot-sys-typescale-emphasized-title-large-weight) var(--gramlot-sys-typescale-title-large-size)/var(--gramlot-sys-typescale-title-large-line-height) var(--gramlot-sys-typescale-title-large-font);
+    letter-spacing: var(--gramlot-sys-typescale-title-large-tracking);
   }
   h2 {
-    font: var(--md-sys-typescale-emphasized-title-medium-weight) var(--md-sys-typescale-title-medium-size)/var(--md-sys-typescale-title-medium-line-height) var(--md-sys-typescale-title-medium-font);
-    letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+    font: var(--gramlot-sys-typescale-emphasized-title-medium-weight) var(--gramlot-sys-typescale-title-medium-size)/var(--gramlot-sys-typescale-title-medium-line-height) var(--gramlot-sys-typescale-title-medium-font);
+    letter-spacing: var(--gramlot-sys-typescale-title-medium-tracking);
   }
   h3 {
-    font: var(--md-sys-typescale-emphasized-title-small-weight) var(--md-sys-typescale-title-small-size)/var(--md-sys-typescale-title-small-line-height) var(--md-sys-typescale-title-small-font);
-    letter-spacing: var(--md-sys-typescale-title-small-tracking);
+    font: var(--gramlot-sys-typescale-emphasized-title-small-weight) var(--gramlot-sys-typescale-title-small-size)/var(--gramlot-sys-typescale-title-small-line-height) var(--gramlot-sys-typescale-title-small-font);
+    letter-spacing: var(--gramlot-sys-typescale-title-small-tracking);
   }
   h4 {
-    font: var(--md-sys-typescale-emphasized-label-large-weight) var(--md-sys-typescale-label-large-size)/var(--md-sys-typescale-label-large-line-height) var(--md-sys-typescale-label-large-font);
-    letter-spacing: var(--md-sys-typescale-label-large-tracking);
+    font: var(--gramlot-sys-typescale-emphasized-label-large-weight) var(--gramlot-sys-typescale-label-large-size)/var(--gramlot-sys-typescale-label-large-line-height) var(--gramlot-sys-typescale-label-large-font);
+    letter-spacing: var(--gramlot-sys-typescale-label-large-tracking);
   }
   h5 {
-    font: var(--md-sys-typescale-emphasized-label-medium-weight) var(--md-sys-typescale-label-medium-size)/var(--md-sys-typescale-label-medium-line-height) var(--md-sys-typescale-label-medium-font);
-    letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+    font: var(--gramlot-sys-typescale-emphasized-label-medium-weight) var(--gramlot-sys-typescale-label-medium-size)/var(--gramlot-sys-typescale-label-medium-line-height) var(--gramlot-sys-typescale-label-medium-font);
+    letter-spacing: var(--gramlot-sys-typescale-label-medium-tracking);
   }
   h6 {
-    font: var(--md-sys-typescale-emphasized-label-small-weight) var(--md-sys-typescale-label-small-size)/var(--md-sys-typescale-label-small-line-height) var(--md-sys-typescale-label-small-font);
-    letter-spacing: var(--md-sys-typescale-label-small-tracking);
+    font: var(--gramlot-sys-typescale-emphasized-label-small-weight) var(--gramlot-sys-typescale-label-small-size)/var(--gramlot-sys-typescale-label-small-line-height) var(--gramlot-sys-typescale-label-small-font);
+    letter-spacing: var(--gramlot-sys-typescale-label-small-tracking);
   }
   :where(p, li, dd, td, th) { overflow-wrap: anywhere; }
   :where(ul, ol) { padding-inline-start: 1.5rem; }
   :where(li + li) { margin-block-start: 0.25rem; }
-  :where(a) { color: var(--gramlot-action); text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; }
+  :where(a) { color: var(--gramlot-color-link); text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; }
   :where(a:hover) { color: var(--gramlot-action-hover); }
   .gramlot-focus-ring {
     --gramlot-focus-outline: var(--gramlot-focus-custom-outline, 2px solid var(--gramlot-focus-ring, Highlight));
@@ -729,7 +1093,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
   :where(code, kbd) { border-radius: var(--gramlot-radius-sm); background: var(--gramlot-surface-subtle); padding: 0.1em 0.3em; font-size: 0.9em; }
   pre { overflow-x: auto; border: var(--gramlot-border-width,1px) solid var(--gramlot-border); border-radius: var(--gramlot-radius); background: var(--gramlot-surface-subtle); padding: 1rem; }
   pre code { background: none; padding: 0; }
-  blockquote { border-inline-start: 3px solid var(--md-sys-color-primary); padding-inline-start: 1rem; color: var(--gramlot-text-secondary); }
+  blockquote { border-inline-start: 3px solid var(--gramlot-color-primary); padding-inline-start: 1rem; color: var(--gramlot-text-secondary); }
   hr { border: 0; border-block-start: var(--gramlot-border-width,1px) solid var(--gramlot-border); margin-block: 2rem; }
   :where(small, figcaption, caption) { color: var(--gramlot-text-secondary); font-size: 0.875rem; }
   :where(svg.gramlot-icon) { inline-size: 1.25em; block-size: 1.25em; flex: none; fill: currentColor; vertical-align: -0.2em; }
@@ -752,19 +1116,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     min-block-size: max(var(--gramlot-button-height), var(--gramlot-touch-target, 0px));
     min-inline-size: var(--gramlot-touch-target, 0px);
     border: var(--gramlot-button-border);
-    border-radius: var(--md-comp-button-small-container-shape-square);
+    border-radius: var(--gramlot-comp-button-small-container-shape-square);
     background: var(--gramlot-button-background);
     color: var(--gramlot-button-color, var(--gramlot-ink));
     padding: var(--gramlot-button-padding);
     font: inherit;
-    font-size: var(--md-sys-typescale-label-large-size);
-    letter-spacing: var(--md-sys-typescale-label-large-tracking);
-    font-weight: var(--md-sys-typescale-label-large-weight);
-    line-height: min(var(--md-sys-typescale-label-large-line-height), calc(var(--gramlot-button-height) - 2px));
+    font-size: var(--gramlot-sys-typescale-label-large-size);
+    letter-spacing: var(--gramlot-sys-typescale-label-large-tracking);
+    font-weight: var(--gramlot-sys-typescale-label-large-weight);
+    line-height: min(var(--gramlot-sys-typescale-label-large-line-height), calc(var(--gramlot-button-height) - 2px));
     text-align: center;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+    transition: background-color var(--gramlot-sys-motion-duration-short3) var(--gramlot-sys-motion-easing-standard);
   }
   :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button):hover:not(:disabled, :active) {
     background: var(--gramlot-button-hover);
@@ -775,27 +1139,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     outline-offset: var(--gramlot-focus-custom-offset,1px);
   }
   /* Paint the native control only. Command hosts style their inner control. */
-  :where(button, input, .button):where(.button--primary) { background: var(--md-comp-button-filled-container-color, var(--gramlot-action)); color: var(--md-comp-button-filled-label-text-color, var(--md-sys-color-on-primary)); border-color: transparent; }
-  :where(button, input, .button):where(.button--primary):hover:not(:disabled, :active) { background: color-mix(in srgb, currentColor calc(100% * var(--md-sys-state-hover-state-layer-opacity)), var(--md-comp-button-filled-container-color, var(--gramlot-action))); }
-  :where(button, input, .button):where(.button--secondary, button.secondary) { background: var(--md-comp-button-tonal-container-color, var(--md-sys-color-secondary-container)); color: var(--md-comp-button-tonal-label-text-color, var(--md-sys-color-on-secondary-container)); border-color: transparent; }
-  :where(button, input, .button):where(.button--secondary, button.secondary):hover:not(:disabled, :active) { background: color-mix(in srgb, currentColor calc(100% * var(--md-sys-state-hover-state-layer-opacity)), var(--md-comp-button-tonal-container-color, var(--md-sys-color-secondary-container))); }
-  :where(button, input, .button):where(.button--quiet, button.quiet) { background: transparent; color: var(--gramlot-action); border: 0; }
-  :where(button, input, .button):where(.button--quiet, button.quiet):hover:not(:disabled, :active) { background: var(--gramlot-selected); color: var(--md-sys-color-on-secondary-container); }
+  :where(button, input, .button):where(.button--primary) { background: var(--gramlot-comp-button-filled-container-color, var(--gramlot-action)); color: var(--gramlot-comp-button-filled-label-text-color, var(--gramlot-color-primary-ink)); border-color: transparent; }
+  :where(button, input, .button):where(.button--primary):hover:not(:disabled, :active) { background: color-mix(in srgb, currentColor calc(100% * var(--gramlot-sys-state-hover-state-layer-opacity)), var(--gramlot-comp-button-filled-container-color, var(--gramlot-action))); }
+  :where(button, input, .button):where(.button--secondary, button.secondary) { background: var(--gramlot-comp-button-tonal-container-color, var(--gramlot-color-secondary-bg)); color: var(--gramlot-comp-button-tonal-label-text-color, var(--gramlot-color-secondary-bg-ink)); border-color: transparent; }
+  :where(button, input, .button):where(.button--secondary, button.secondary):hover:not(:disabled, :active) { background: color-mix(in srgb, currentColor calc(100% * var(--gramlot-sys-state-hover-state-layer-opacity)), var(--gramlot-comp-button-tonal-container-color, var(--gramlot-color-secondary-bg))); }
+  :where(button, input, .button):where(.button--quiet, button.quiet) { background: transparent; color: var(--gramlot-color-link); border: 0; }
+  :where(button, input, .button):where(.button--quiet, button.quiet):hover:not(:disabled, :active) { background: var(--gramlot-selected); color: var(--gramlot-color-secondary-bg-ink); }
   :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button):active:not(:disabled) {
-    --_pressed: color-mix(in srgb, currentColor calc(var(--md-sys-state-pressed-state-layer-opacity) * 100%), transparent);
-    border-radius: var(--md-comp-button-small-pressed-container-shape);
+    --_pressed: color-mix(in srgb, currentColor calc(var(--gramlot-sys-state-pressed-state-layer-opacity) * 100%), transparent);
+    border-radius: var(--gramlot-comp-button-small-pressed-container-shape);
     background-image: linear-gradient(var(--_pressed), var(--_pressed));
   }
   :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button):disabled {
-    color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(100% * var(--md-sys-state-disabled-state-layer-opacity)), transparent);
-    background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+    color: color-mix(in srgb, var(--gramlot-color-text) calc(100% * var(--gramlot-sys-state-disabled-state-layer-opacity)), transparent);
+    background: color-mix(in srgb, var(--gramlot-color-text) 12%, transparent);
     cursor: not-allowed;
   }
   @media (forced-colors: active) {
     :where(button, input[type="button"], input[type="submit"], input[type="reset"], .button) { border: 1px solid ButtonText; }
   }
 
-  :where(label) { display: inline-block; margin-block-end: var(--gramlot-space-1); font-size: var(--gramlot-label-size); font-weight: var(--md-sys-typescale-label-medium-weight); }
+  :where(label) { display: inline-block; margin-block-end: var(--gramlot-space-1); font-size: var(--gramlot-label-size); font-weight: var(--gramlot-sys-typescale-label-medium-weight); }
   :where(label:has(input:disabled)) { color: var(--gramlot-text-secondary); }
   :where(input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]), select, textarea) {
     display: block;
@@ -808,7 +1172,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     color: var(--gramlot-ink);
     padding: var(--gramlot-field-padding);
     font-size: var(--gramlot-field-font-size);
-    letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+    letter-spacing: var(--gramlot-sys-typescale-body-medium-tracking);
     line-height: var(--gramlot-field-line-height,1.5);
   }
   :where(input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"])) { block-size: var(--gramlot-field-height); }
@@ -832,7 +1196,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
   }
   :where(select):focus-visible { outline: var(--gramlot-focus-thin-outline,none); outline-offset: var(--gramlot-focus-custom-offset,-1px); }
   :where(select).pointer-focus:focus { outline: none; }
-  :where(select)[aria-invalid="true"], :where(select):user-invalid { background-color: var(--gramlot-error-background); color: var(--md-sys-color-on-error-container); }
+  :where(select)[aria-invalid="true"], :where(select):user-invalid { background-color: var(--gramlot-error-background); color: var(--gramlot-color-error-bg-ink); }
   @media (forced-colors: active) {
     :where(select) {
       appearance: auto;
@@ -846,7 +1210,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
   :where(input, select, textarea):disabled { opacity: 0.6; cursor: not-allowed; }
   :where(input, select, textarea)[aria-invalid="true"] { border-color: var(--gramlot-error); }
   :where(input, select, textarea):user-invalid { border-color: var(--gramlot-error); }
-  :where(input[type="checkbox"], input[type="radio"], input[type="range"], input[type="color"], progress) { accent-color: var(--md-sys-color-primary); }
+  :where(input[type="checkbox"], input[type="radio"], input[type="range"], input[type="color"], progress) { accent-color: var(--gramlot-color-primary); }
   :where(input[type="checkbox"], input[type="radio"]) { inline-size: 1.125rem; block-size: 1.125rem; margin: 0; vertical-align: -0.2em; cursor: pointer; }
   :where(input[type="range"]) { inline-size: 100%; cursor: pointer; }
   :where(input[type="color"]) { min-inline-size: 3rem; min-block-size: var(--gramlot-field-height); border: var(--gramlot-border-width,1px) solid var(--gramlot-border-control); border-radius: var(--gramlot-field-radius); background: var(--gramlot-surface); cursor: pointer; }
@@ -863,16 +1227,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
   :where(thead) { background: var(--gramlot-surface-subtle); }
   :where(th) { font-weight: 650; }
   :where(tbody tr:hover) { background: color-mix(in srgb, var(--gramlot-ink) 8%, var(--gramlot-surface)); }
-  :where(tr[aria-selected="true"]) { background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); }
+  :where(tr[aria-selected="true"]) { background: var(--gramlot-color-fill-secondary); color: var(--gramlot-color-text); }
 
   :where(details) { border: var(--gramlot-border-width,1px) solid var(--gramlot-border); border-radius: var(--gramlot-radius); background: var(--gramlot-surface); padding: 0.75rem 1rem; }
   :where(summary) { cursor: pointer; font-weight: 650; }
   :where(details[open] > summary) { margin-block-end: 0.75rem; }
   :where(dialog) { max-inline-size: min(90vw, 40rem); border: var(--gramlot-border-width,1px) solid var(--gramlot-border); border-radius: var(--gramlot-radius-lg); background: var(--gramlot-surface); color: var(--gramlot-ink); padding: clamp(1rem, 3vw, 2rem); box-shadow: var(--gramlot-shadow); }
-  :where(dialog::backdrop) { background: color-mix(in srgb, var(--md-sys-color-scrim) 42%, transparent); }
+  :where(dialog::backdrop) { background: color-mix(in srgb, var(--gramlot-color-bg-mask) 42%, transparent); }
   :where(progress, meter) { inline-size: 100%; block-size: 0.75rem; }
   :where([role="alert"]) { color: var(--gramlot-error); }
-  :where(mark) { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); padding-inline: 0.2em; }
+  :where(mark) { background: var(--gramlot-color-tertiary-bg); color: var(--gramlot-color-tertiary-bg-ink); padding-inline: 0.2em; }
 }
 
 @layer gramlot.components {
@@ -902,13 +1266,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
   .card > :last-child { margin-block-end: 0; }
   .example-art { display: block; inline-size: 100%; block-size: auto; }
   .muted { color: var(--gramlot-text-secondary); }
+  /* A translucent tint composes with the local surface, including nested frames. */
+  .surface--default { background:var(--gramlot-surface); }
+  .surface--transparent { background:transparent; }
+  .surface--muted { background:var(--gramlot-surface-muted,color-mix(in srgb,var(--gramlot-color-text) 4%,transparent)); }
+  .surface--contrasted { background:var(--gramlot-surface-contrasted,color-mix(in srgb,var(--gramlot-color-text) 12%,transparent)); }
+  .surface--elevated { background:var(--gramlot-color-bg-elevated); box-shadow:var(--gramlot-shadow); }
+  .surface--emphasized { background:var(--gramlot-color-primary); color:var(--gramlot-color-primary-ink); }
   .actions { display: flex; flex-wrap: wrap; gap: var(--gramlot-space-2); }
-  .eyebrow { margin: 0; color: var(--gramlot-text-secondary); font-size: var(--md-sys-typescale-label-small-size); font-weight: var(--md-sys-typescale-emphasized-label-small-weight); letter-spacing: var(--md-sys-typescale-label-small-tracking); text-transform: uppercase; }
+  .eyebrow { margin: 0; color: var(--gramlot-text-secondary); font-size: var(--gramlot-sys-typescale-label-small-size); font-weight: var(--gramlot-sys-typescale-emphasized-label-small-weight); letter-spacing: var(--gramlot-sys-typescale-label-small-tracking); text-transform: uppercase; }
   .surface-subtle { background: var(--gramlot-surface-subtle); }
-  .status { display: inline-flex; align-items: center; gap: 0.4em; border-radius: var(--md-sys-shape-corner-full); padding: 0.25em 0.65em; font-size: var(--md-sys-typescale-label-small-size); font-weight: var(--md-sys-typescale-label-small-weight); letter-spacing: var(--md-sys-typescale-label-small-tracking); }
-  .status--success { background: var(--gramlot-success-background); color: var(--gramlot-sys-color-on-success-container); }
-  .status--warning { background: var(--gramlot-warning-background); color: var(--gramlot-sys-color-on-warning-container); }
-  .status--error { background: var(--gramlot-error-background); color: var(--md-sys-color-on-error-container); }
+  .status { display: inline-flex; align-items: center; gap: 0.4em; border-radius: var(--gramlot-sys-shape-corner-full); padding: 0.25em 0.65em; font-size: var(--gramlot-sys-typescale-label-small-size); font-weight: var(--gramlot-sys-typescale-label-small-weight); letter-spacing: var(--gramlot-sys-typescale-label-small-tracking); }
+  .status--success { background: var(--gramlot-success-background); color: var(--gramlot-color-success-bg-ink); }
+  .status--warning { background: var(--gramlot-warning-background); color: var(--gramlot-color-warning-bg-ink); }
+  .status--error { background: var(--gramlot-error-background); color: var(--gramlot-color-error-bg-ink); }
   .sr-only { position: absolute; inline-size: 1px; block-size: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   @container (max-width: 25rem) { .card .grid { grid-template-columns: 1fr; } }
 }
@@ -922,34 +1293,34 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 @layer gramlot.touch {
   :root[data-gramlot-touch="off"] {--gramlot-drawer-reveal:0;}
   :root[data-gramlot-touch="on"] {
-    --md-sys-typescale-body-medium-size:14px;
-    --md-sys-typescale-body-medium-line-height:20px;
-    --md-sys-typescale-label-large-size:14px;
-    --md-sys-typescale-label-large-line-height:20px;
-    --md-comp-button-small-container-shape-square:var(--md-sys-shape-corner-full);
-    --md-comp-icon-button-small-container-shape-square:var(--md-sys-shape-corner-full);
-    --md-comp-button-small-pressed-container-shape:var(--md-sys-shape-corner-small);
-    --md-comp-icon-button-small-pressed-container-shape:var(--md-sys-shape-corner-small);
-    --gramlot-search-font-size:var(--md-sys-typescale-body-large-size);
-    --gramlot-drawer-reveal:1;--gramlot-touch-target:44px;--gramlot-comp-settings-height:666px; --gramlot-field-height:44px; --gramlot-field-font-size:var(--md-sys-typescale-body-large-size);
-    --gramlot-field-padding:8px 10px; --gramlot-field-line-height:var(--md-sys-typescale-body-large-line-height);
+    --gramlot-sys-typescale-body-medium-size:calc(14px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-body-medium-line-height:calc(20px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-label-large-size:calc(14px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-label-large-line-height:calc(20px * var(--gramlot-font-scale, 1));
+    --gramlot-comp-button-small-container-shape-square:var(--gramlot-sys-shape-corner-full);
+    --gramlot-comp-icon-button-small-container-shape-square:var(--gramlot-sys-shape-corner-full);
+    --gramlot-comp-button-small-pressed-container-shape:var(--gramlot-sys-shape-corner-small);
+    --gramlot-comp-icon-button-small-pressed-container-shape:var(--gramlot-sys-shape-corner-small);
+    --gramlot-search-font-size:var(--gramlot-sys-typescale-body-large-size);
+    --gramlot-drawer-reveal:1;--gramlot-touch-target:44px;--gramlot-comp-settings-height:700px; --gramlot-field-height:44px; --gramlot-field-font-size:var(--gramlot-sys-typescale-body-large-size);
+    --gramlot-field-padding:8px 10px; --gramlot-field-line-height:var(--gramlot-sys-typescale-body-large-line-height);
     --gramlot-label-size:14px; --gramlot-label-gap:6px; --gramlot-space-2:10px;
     --gramlot-calendar-width:322px; --gramlot-choice-toggle-width:44px;
     --gramlot-tree-row-height:44px; --gramlot-grid-row-height:44px; --gramlot-grid-header-height:44px;
     --gramlot-button-icon-size:24px;}
   @media (pointer: coarse) {
     :root:not([data-gramlot-touch="off"]) {
-    --md-sys-typescale-body-medium-size:14px;
-    --md-sys-typescale-body-medium-line-height:20px;
-    --md-sys-typescale-label-large-size:14px;
-    --md-sys-typescale-label-large-line-height:20px;
-    --md-comp-button-small-container-shape-square:var(--md-sys-shape-corner-full);
-    --md-comp-icon-button-small-container-shape-square:var(--md-sys-shape-corner-full);
-    --md-comp-button-small-pressed-container-shape:var(--md-sys-shape-corner-small);
-    --md-comp-icon-button-small-pressed-container-shape:var(--md-sys-shape-corner-small);
-    --gramlot-search-font-size:var(--md-sys-typescale-body-large-size);
-    --gramlot-drawer-reveal:1;--gramlot-touch-target:44px;--gramlot-comp-settings-height:666px; --gramlot-field-height:44px; --gramlot-field-font-size:var(--md-sys-typescale-body-large-size);
-    --gramlot-field-padding:8px 10px; --gramlot-field-line-height:var(--md-sys-typescale-body-large-line-height);
+    --gramlot-sys-typescale-body-medium-size:calc(14px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-body-medium-line-height:calc(20px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-label-large-size:calc(14px * var(--gramlot-font-scale, 1));
+    --gramlot-sys-typescale-label-large-line-height:calc(20px * var(--gramlot-font-scale, 1));
+    --gramlot-comp-button-small-container-shape-square:var(--gramlot-sys-shape-corner-full);
+    --gramlot-comp-icon-button-small-container-shape-square:var(--gramlot-sys-shape-corner-full);
+    --gramlot-comp-button-small-pressed-container-shape:var(--gramlot-sys-shape-corner-small);
+    --gramlot-comp-icon-button-small-pressed-container-shape:var(--gramlot-sys-shape-corner-small);
+    --gramlot-search-font-size:var(--gramlot-sys-typescale-body-large-size);
+    --gramlot-drawer-reveal:1;--gramlot-touch-target:44px;--gramlot-comp-settings-height:700px; --gramlot-field-height:44px; --gramlot-field-font-size:var(--gramlot-sys-typescale-body-large-size);
+    --gramlot-field-padding:8px 10px; --gramlot-field-line-height:var(--gramlot-sys-typescale-body-large-line-height);
     --gramlot-label-size:14px; --gramlot-label-gap:6px; --gramlot-space-2:10px;
     --gramlot-calendar-width:322px; --gramlot-choice-toggle-width:44px;
     --gramlot-tree-row-height:44px; --gramlot-grid-row-height:44px; --gramlot-grid-header-height:44px;
@@ -971,15 +1342,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     --gramlot-grid-empty-background: var(--gramlot-surface-subtle);
     --gramlot-grid-color: var(--gramlot-ink);
     --gramlot-grid-border-color: var(--gramlot-border);
-    --gramlot-grid-header-border-color: var(--md-sys-color-outline-variant);
+    --gramlot-grid-header-border-color: var(--gramlot-color-border-secondary);
     --gramlot-grid-header-highlight: transparent;
     --gramlot-grid-column-border-color: color-mix(in srgb, var(--gramlot-border) 65%, transparent);
     --gramlot-grid-row-border-color: var(--gramlot-border);
-    --gramlot-grid-row-alt-background: color-mix(in srgb, var(--gramlot-surface) 40%, var(--gramlot-surface-subtle));
-    --gramlot-grid-radius: var(--md-comp-data-table-container-shape);
-    --gramlot-grid-font-size: var(--md-sys-typescale-body-medium-size);
-    --gramlot-grid-line-height: var(--md-sys-typescale-body-medium-line-height);
-    --gramlot-grid-header-weight: var(--md-sys-typescale-emphasized-label-medium-weight);
+    --gramlot-grid-row-alt-background: var(--gramlot-color-bg-layout);
+    --gramlot-grid-radius: var(--gramlot-comp-data-table-container-shape);
+    --gramlot-grid-font-size: var(--gramlot-sys-typescale-body-medium-size);
+    --gramlot-grid-line-height: var(--gramlot-sys-typescale-body-medium-line-height);
+    --gramlot-grid-header-weight: var(--gramlot-sys-typescale-emphasized-label-medium-weight);
     --gramlot-grid-row-header-width: 44px;
     --gramlot-grid-column-min-width: 40px;
     --gramlot-grid-column-width: 10rem;
@@ -993,7 +1364,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
   display:flex;align-items:center;gap:5px;flex:none;min-width:0;box-sizing:border-box;
   inline-size:var(--gramlot-search-width);max-inline-size:100%;
   min-block-size:max(var(--gramlot-search-height),var(--gramlot-touch-target,0px));
-  padding-inline:8px 1px;border:var(--gramlot-border-width,1px) solid var(--gramlot-border);border-radius:var(--md-comp-search-bar-container-shape);
+  padding-inline:8px 1px;border:var(--gramlot-border-width,1px) solid var(--gramlot-border);border-radius:var(--gramlot-comp-search-bar-container-shape);
   background:var(--gramlot-field-background);color:var(--gramlot-ink);
   font-size:var(--gramlot-search-font-size);line-height:1.2;
 }
@@ -1035,25 +1406,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 .visual-editor-fields {
   --gramlot-field-padding:1px 5px;
   --gramlot-formlet-gap:4px;
-  --gramlot-label-size:var(--md-sys-typescale-label-medium-size);
+  --gramlot-label-size:var(--gramlot-sys-typescale-label-medium-size);
   --gramlot-label-gap:2px;
-  font-size:var(--md-sys-typescale-body-small-size);
+  font-size:var(--gramlot-sys-typescale-body-small-size);
 }
-.visual-editor-destination { margin:8px 10px 2px; font-size:var(--md-sys-typescale-body-small-size); overflow-wrap:anywhere; }
-.visual-editor-widget { margin:0 10px 8px; font-size:var(--md-sys-typescale-title-small-size); }
-.visual-editor-hint { margin:0 0 8px; font-size:var(--md-sys-typescale-body-small-size); color:var(--gramlot-text-secondary); }
+.visual-editor-destination { margin:8px 10px 2px; font-size:var(--gramlot-sys-typescale-body-small-size); overflow-wrap:anywhere; }
+.visual-editor-widget { margin:0 10px 8px; font-size:var(--gramlot-sys-typescale-title-small-size); }
+.visual-editor-hint { margin:0 0 8px; font-size:var(--gramlot-sys-typescale-body-small-size); color:var(--gramlot-text-secondary); }
 .visual-parameter-field { display:grid;gap:2px;min-width:0; }
 .visual-validation-advanced { margin-top:6px; }
-.visual-validation-advanced summary { cursor:pointer; margin-bottom:4px; font-weight:var(--md-sys-typescale-emphasized-label-medium-weight); }
+.visual-validation-advanced summary { cursor:pointer; margin-bottom:4px; font-weight:var(--gramlot-sys-typescale-emphasized-label-medium-weight); }
 .visual-editor-fields select { min-height:max(24px,var(--gramlot-touch-target,0px));padding:1px 5px;font:inherit; }
-.visual-editor-fields .label-box label { margin:0;font-size:var(--md-sys-typescale-body-small-size);font-weight:var(--md-sys-typescale-label-medium-weight);line-height:1.35; }
+.visual-editor-fields .label-box label { margin:0;font-size:var(--gramlot-sys-typescale-body-small-size);font-weight:var(--gramlot-sys-typescale-label-medium-weight);line-height:1.35; }
 .visual-editor-fields .visual-editor-hint { margin:0;line-height:1.5; }
 .visual-editor-fields .visual-labelbox-heading { align-items:end; }
 .visual-editor-fields .visual-labelbox-heading > gramlot-button { margin-bottom:2px; }
 .visual-editor-fields .label-box label { overflow-wrap:anywhere; }
 
 /* Inspector-like property table; the value cell contains its row commands. */
-.visual-editor-attribute-list { border:var(--gramlot-border-width,1px) solid var(--gramlot-border);border-radius:0;overflow:hidden;font-size:var(--md-sys-typescale-body-small-size, 12px); }
+.visual-editor-attribute-list { border:var(--gramlot-border-width,1px) solid var(--gramlot-border);border-radius:0;overflow:hidden;font-size:var(--gramlot-sys-typescale-body-small-size, 12px); }
 .visual-editor-attribute-row { display:grid;grid-template-columns:minmax(90px,38%) minmax(0,1fr);min-height:max(24px,var(--gramlot-touch-target,0px));
   border-bottom:var(--gramlot-border-width,1px) solid var(--gramlot-border); }
 .visual-editor-attribute-row:last-child { border-bottom:0; }
@@ -1061,7 +1432,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 .visual-editor-attribute-name { display:flex;align-items:center;min-width:0;padding:1px 5px;overflow-wrap:anywhere;
   background:var(--gramlot-surface-subtle);border-right:var(--gramlot-border-width,1px) solid var(--gramlot-border); }
 .visual-editor-attribute-value { display:flex;align-items:center;min-width:0; }
-.visual-editor-attribute-heading { font-weight:var(--md-sys-typescale-emphasized-label-medium-weight);color:var(--gramlot-text-secondary);background:var(--gramlot-surface-subtle); }
+.visual-editor-attribute-heading { font-weight:var(--gramlot-sys-typescale-emphasized-label-medium-weight);color:var(--gramlot-text-secondary);background:var(--gramlot-surface-subtle); }
 .visual-editor-attribute-heading .visual-editor-attribute-value { padding-left:5px; }
 .visual-editor-attribute-row input { flex:1;min-width:0;width:100%;height:max(23px,var(--gramlot-touch-target,0px));box-sizing:border-box;border:0;border-radius:0;
   padding:1px 5px;font:inherit;background:transparent;color:var(--gramlot-ink); }
@@ -1076,11 +1447,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 /* Tool density is local: authored widgets in the canvas retain their own sizing. */
 .visual-editor-sidebar,.visual-editor-popup,.visual-editor-fields,.visual-editor-chat,
 .visual-editor-toolbar,.visual-editor-rail,.visual-editor-code {
-  font-size:var(--md-sys-typescale-body-small-size, 12px);line-height:1.3;
-  --gramlot-field-height:max(24px,var(--gramlot-touch-target,0px));--gramlot-field-font-size:var(--md-sys-typescale-body-small-size, 12px);--gramlot-field-padding:1px 5px;
+  font-size:var(--gramlot-sys-typescale-body-small-size, 12px);line-height:1.3;
+  --gramlot-field-height:max(24px,var(--gramlot-touch-target,0px));--gramlot-field-font-size:var(--gramlot-sys-typescale-body-small-size, 12px);--gramlot-field-padding:1px 5px;
   --gramlot-field-line-height:1.3;--gramlot-button-padding:1px 5px;
   --gramlot-tree-row-height:max(24px,var(--gramlot-touch-target,0px));--gramlot-tab-height:max(24px,var(--gramlot-touch-target,0px));--gramlot-tab-padding:1px 6px;
-  --gramlot-tab-strip-padding:0;--gramlot-tab-gap:0;--gramlot-label-size:var(--md-sys-typescale-label-medium-size);--gramlot-label-gap:2px;
+  --gramlot-tab-strip-padding:0;--gramlot-tab-gap:0;--gramlot-label-size:var(--gramlot-sys-typescale-label-medium-size);--gramlot-label-gap:2px;
   --gramlot-region-header-padding:0 5px;
 }
 :is(.visual-editor-sidebar,.visual-editor-popup) gramlot-tree::part(row) { min-height:var(--gramlot-tree-row-height);border-radius:var(--gramlot-comp-tree-shape); }
@@ -1093,7 +1464,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 .visual-editor-shell { position:relative;min-width:0;isolation:isolate;background:var(--gramlot-background);color:var(--gramlot-ink);
   font-size:var(--gramlot-field-font-size,13px);line-height:1.4;
   --gramlot-region-header-background:transparent;--gramlot-region-header-padding:0 8px;
-  --gramlot-region-header-border:transparent;--gramlot-region-title-size:var(--md-sys-typescale-label-small-size);
+  --gramlot-region-header-border:transparent;--gramlot-region-title-size:var(--gramlot-sys-typescale-label-small-size);
   --gramlot-splitter-background:color-mix(in srgb,var(--gramlot-border) 60%,transparent); }
 .visual-editor-layout { width:calc(100% - max(32px,var(--gramlot-touch-target,0px) + 5px));margin-left:max(32px,var(--gramlot-touch-target,0px) + 5px); }
 .visual-editor-rail { position:absolute;inset:0 auto 0 0;width:max(32px,var(--gramlot-touch-target,0px) + 5px);padding:3px 2px;gap:3px;
@@ -1103,28 +1474,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 .visual-editor-rail,.visual-editor-toolbar { --gramlot-action:var(--gramlot-text-secondary);--gramlot-action-hover:var(--gramlot-ink); }
 .visual-editor-toolbar { height:max(30px,var(--gramlot-touch-target,0px) + 3px);box-sizing:border-box;padding:1px 6px;gap:2px;border-bottom:1px solid var(--gramlot-splitter-background);
   background:var(--gramlot-background); --gramlot-button-padding:2px 4px; --gramlot-button-gap:2px; }
-.visual-editor-brand { font-size:var(--md-sys-typescale-body-small-size, 12px);font-weight:var(--md-sys-typescale-emphasized-label-medium-weight);letter-spacing:var(--md-sys-typescale-label-medium-tracking);white-space:nowrap;margin-right:4px; }
+.visual-editor-brand { font-size:var(--gramlot-sys-typescale-body-small-size, 12px);font-weight:var(--gramlot-sys-typescale-emphasized-label-medium-weight);letter-spacing:var(--gramlot-sys-typescale-label-medium-tracking);white-space:nowrap;margin-right:4px; }
 .visual-toolbar-divider { width:1px;height:16px;background:var(--gramlot-border);margin:0 3px; }
-.visual-editor-filename { font-size:var(--md-sys-typescale-body-small-size, 12px);color:var(--gramlot-text-secondary);padding:0 4px;white-space:nowrap; }
-.visual-editor-sidebar,.visual-editor-chat { background:color-mix(in srgb,var(--gramlot-background) 65%,var(--gramlot-surface)); }
+.visual-editor-filename { font-size:var(--gramlot-sys-typescale-body-small-size, 12px);color:var(--gramlot-text-secondary);padding:0 4px;white-space:nowrap; }
+.visual-editor-sidebar,.visual-editor-chat { background:var(--gramlot-background); }
 .visual-editor-workspace { background:var(--gramlot-surface); }
 .visual-editor-canvas { box-sizing:border-box;min-height:100%;padding:2px;display:flex;flex-direction:column; }
 .visual-editor-canvas > div { flex:1;min-height:180px;box-sizing:border-box;background:var(--gramlot-surface); }
 .visual-editor-canvas > div.gramlot-source-selected { outline:1px dashed color-mix(in srgb,var(--gramlot-action) 35%,transparent)!important;outline-offset:-1px!important; }
-.visual-editor-file-status { margin:0;padding:0 6px;font-size:var(--md-sys-typescale-body-small-size, 12px);color:var(--gramlot-text-secondary);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
-.visual-editor-destination { margin:2px 10px 4px;opacity:.65;font-size:var(--md-sys-typescale-label-small-size, 11px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
-.visual-editor-error { position:absolute;bottom:8px;left:320px;max-width:calc(100% - 340px);margin:0;padding:6px 10px;background:var(--gramlot-error-background);color:var(--md-sys-color-on-error-container);border-radius:var(--md-sys-shape-corner-extra-small); }
-.visual-editor-chat select { min-height:max(24px,var(--gramlot-touch-target,0px));padding:1px 4px;border-color:transparent;background:transparent;font-size:var(--md-sys-typescale-body-small-size, 12px);text-overflow:ellipsis; }
+.visual-editor-file-status { margin:0;padding:0 6px;font-size:var(--gramlot-sys-typescale-body-small-size, 12px);color:var(--gramlot-text-secondary);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.visual-editor-destination { margin:2px 10px 4px;opacity:.65;font-size:var(--gramlot-sys-typescale-label-small-size, 11px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.visual-editor-error { position:absolute;bottom:8px;left:320px;max-width:calc(100% - 340px);margin:0;padding:6px 10px;background:var(--gramlot-error-background);color:var(--gramlot-color-error-bg-ink);border-radius:var(--gramlot-sys-shape-corner-extra-small); }
+.visual-editor-chat select { min-height:max(24px,var(--gramlot-touch-target,0px));padding:1px 4px;border-color:transparent;background:transparent;font-size:var(--gramlot-sys-typescale-body-small-size, 12px);text-overflow:ellipsis; }
 .visual-editor-chat select { flex-shrink:0; }
-.visual-editor-chat .gramlot-chat-editor { border-color:var(--gramlot-border);background:var(--gramlot-surface);font-size:var(--md-sys-typescale-body-small-size, 12px); }
+.visual-editor-chat .gramlot-chat-editor { border-color:var(--gramlot-border);background:var(--gramlot-surface);font-size:var(--gramlot-sys-typescale-body-small-size, 12px); }
 @media (max-width:900px) { .visual-editor-brand { display:none; }.visual-editor-file-status{max-width:110px;} }
 
 .visual-labelbox-section { display:grid;gap:3px;min-width:0; }
 .visual-labelbox-heading { display:grid;grid-template-columns:minmax(0,1fr) 22px;align-items:center;gap:3px; }
-.visual-labelbox-heading > gramlot-button { --gramlot-button-padding:2px;font-size:var(--md-sys-typescale-body-medium-size, 13px); }
-.visual-labelbox-title { font-weight:var(--md-sys-typescale-emphasized-label-medium-weight);color:var(--gramlot-text-secondary); }
+.visual-labelbox-heading > gramlot-button { --gramlot-button-padding:2px;font-size:var(--gramlot-sys-typescale-body-medium-size, 13px); }
+.visual-labelbox-title { font-weight:var(--gramlot-sys-typescale-emphasized-label-medium-weight);color:var(--gramlot-text-secondary); }
 .visual-labelbox-attribute { display:grid;grid-template-columns:minmax(80px,40%) minmax(0,1fr);align-items:start;gap:4px;
-  padding:3px;border:var(--gramlot-border-width,1px) solid var(--gramlot-border);border-radius:var(--md-sys-shape-corner-extra-small); }
+  padding:3px;border:var(--gramlot-border-width,1px) solid var(--gramlot-border);border-radius:var(--gramlot-sys-shape-corner-extra-small); }
 .visual-labelbox-attribute[hidden] { display:none; }
 
 /* Selection is a view-only decoration: no border, padding, size or Source writes. */
@@ -1134,27 +1505,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 }
 .visual-source-tree::part(selected-row),
 .visual-clipboard-tree::part(selected-row) {
-  color:var(--md-comp-list-list-item-selected-label-text-color);
-  background:var(--md-comp-list-list-item-selected-container-color);
+  color:var(--gramlot-comp-list-list-item-selected-label-text-color);
+  background:var(--gramlot-comp-list-list-item-selected-container-color);
   box-shadow:inset 3px 0 var(--gramlot-action, Highlight);
 }
 
 .visual-clipboard { padding:3px; gap:2px; border-top:var(--gramlot-border-width,1px) solid var(--gramlot-border); }
-.visual-clipboard-title { font-weight:var(--md-sys-typescale-emphasized-label-medium-weight); }
-.visual-clipboard .visual-editor-hint { font-size:var(--md-sys-typescale-label-small-size, 11px); }
+.visual-clipboard-title { font-weight:var(--gramlot-sys-typescale-emphasized-label-medium-weight); }
+.visual-clipboard .visual-editor-hint { font-size:var(--gramlot-sys-typescale-label-small-size, 11px); }
 
 /* Graphite command strips carry their own ink and popup surfaces in either page mode. */
 .gramlot-toolbar-graphite {
   color-scheme:dark;
-  --gramlot-ink:var(--md-sys-color-on-surface);
-  --gramlot-field-background:var(--md-sys-color-surface-container-highest);
-  --gramlot-border-control:var(--md-sys-color-outline);
-  --gramlot-selected:var(--md-sys-color-secondary-container);
-  --gramlot-action:var(--md-sys-color-on-surface);
-  --gramlot-action-hover:var(--md-sys-color-primary);
-  --gramlot-focus-ring:var(--md-sys-color-primary);
+  --gramlot-ink:var(--gramlot-color-text);
+  --gramlot-field-background:var(--gramlot-color-fill-secondary);
+  --gramlot-border-control:var(--gramlot-color-border);
+  --gramlot-selected:var(--gramlot-color-secondary-bg);
+  --gramlot-action:var(--gramlot-color-text);
+  --gramlot-action-hover:var(--gramlot-color-primary);
+  --gramlot-focus-ring:var(--gramlot-color-primary);
   color:var(--gramlot-ink);
-  background:var(--md-sys-color-surface-container-high);
+  background:var(--gramlot-color-bg-elevated);
 }
 /* FrameGrid owns its single command/search toolbar. */
 .gramlot-grid-toolbar { box-sizing:border-box; padding:2px 6px; min-height:40px; background:var(--gramlot-surface-subtle); border-bottom:var(--gramlot-border-width,1px) solid var(--gramlot-border-control); }
@@ -1168,7 +1539,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
   background:color-mix(in srgb, var(--gramlot-surface, Canvas) 55%, transparent); }
 /* The layer of `_lockScreen` over the locked element of a `dataRpc` (legacy hiderLocked); the element is `inert`. */
 .gramlot-lock-layer { z-index:999; }
-.gramlot-waiting-message { text-align:center; font-size:var(--md-sys-typescale-headline-small-size); font-weight:var(--md-sys-typescale-emphasized-label-medium-weight); color:var(--gramlot-text-secondary, CanvasText); }
+.gramlot-waiting-message { text-align:center; font-size:var(--gramlot-sys-typescale-headline-small-size); font-weight:var(--gramlot-sys-typescale-emphasized-label-medium-weight); color:var(--gramlot-text-secondary, CanvasText); }
 
 /* The signed density steps align with the centres of the slider thumb at both limits. */
 .gramlot-styling-presets {
@@ -1183,28 +1554,92 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
 .gramlot-styling > strong, .gramlot-styling > .muted { grid-column:1 / -1; }
 .gramlot-styling > strong { padding-block:6px 2px; color:var(--gramlot-text-secondary); }
 .gramlot-styling .gramlot-slider-value { text-align:center; font-variant-numeric:tabular-nums; color:var(--gramlot-action); }
-.gramlot-widget-preview { display:grid; gap:10px; align-items:center; padding-top:14px; }
-.gramlot-widget-preview > :last-child { justify-self:end; }
+.gramlot-settings-editor { max-width:26rem; margin:0 auto; --gramlot-slider-min-height:24px; }
+.gramlot-settings-editor gramlot-slider2d { inline-size:5.5rem; }
+.gramlot-widget-color, .gramlot-widget-scale {
+    display:flex; align-items:center; gap:6px; min-width:0; width:100%;
+}
+.gramlot-widget-color > :first-child, .gramlot-widget-scale > :first-child { flex:1; min-width:0; }
+.gramlot-widget-scale > :first-child { max-width:10rem; }
+.gramlot-widget-color > :first-child { max-width:12rem; }
+.gramlot-widget-color:not([data-preset="custom"]) > :last-child { display:none; }
+.gramlot-widget-scale > span {
+    min-width:3.3em; text-align:end; font-variant-numeric:tabular-nums; color:var(--gramlot-text-secondary);
+}
+.gramlot-service-pause::backdrop { background:rgb(10 18 30 / 48%); }
+.gramlot-widget-preview {
+    display:grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap:10px; align-items:center; padding:12px; margin-block:0 12px;
+    background:var(--gramlot-color-fill-tertiary); border-radius:var(--gramlot-radius-sm);
+}
+.gramlot-widget-preview > * { min-width:0; }
 .gramlot-styling-footer {
   display:flex; align-items:center; justify-content:space-between; gap:8px;
-  padding:4px 8px; font-size:var(--md-sys-typescale-body-small-size);
+  padding:4px 8px; font-size:var(--gramlot-sys-typescale-body-small-size);
 }
 .gramlot-styling-footer > :last-child { flex:none; }
 .gramlot-density { min-width:0; width:100%; }
 .gramlot-density-scale {
   display:grid; grid-template-columns:repeat(8,minmax(0,1fr)) 0;
   margin-inline:8px; color:var(--gramlot-text-secondary);
-  font-size:var(--md-sys-typescale-label-small-size); font-variant-numeric:tabular-nums; line-height:1.55;
+  font-size:var(--gramlot-sys-typescale-label-small-size); font-variant-numeric:tabular-nums; line-height:1.55;
 }
 .gramlot-density-scale > span {
   position:relative; width:1.8em; margin-inline-start:-.9em;
-  text-align:center; border-radius:var(--md-sys-shape-corner-extra-small); white-space:nowrap; margin-top:5px;
+  text-align:center; border-radius:var(--gramlot-sys-shape-corner-extra-small); white-space:nowrap; margin-top:5px;
 }
 .gramlot-density-scale > span::before {
   content:""; position:absolute; inset-block-start:-5px; inset-inline-start:50%;
   height:3px; border-inline-start:1px solid currentColor;
 }
 .gramlot-density-scale > .selected {
-  background:var(--gramlot-selected); color:var(--md-sys-color-on-secondary-container); font-weight:var(--md-sys-typescale-emphasized-label-small-weight);
+  background:var(--gramlot-selected); color:var(--gramlot-color-secondary-bg-ink); font-weight:var(--gramlot-sys-typescale-emphasized-label-small-weight);
 }
 .gramlot-density-scale > .selected::before { border-color:var(--gramlot-action); border-width:2px; }
+
+@layer gramlot.components {
+  .gramlot-options-pane {
+    container: gramlot-options / inline-size;
+    height: 100%;
+    min-height: 0;
+  }
+  .gramlot-options-column {
+    display: grid;
+    grid-template-rows: max(34px, calc(var(--gramlot-touch-target, 0px) + 8px)) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    height: 100%;
+  }
+  .gramlot-options-toolbar {
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 2px 6px;
+    border-bottom: 1px solid var(--gramlot-border);
+  }
+  nav.gramlot-options-column > .gramlot-options-toolbar {
+    display: flex;
+    align-items: center;
+    --gramlot-search-width: 100%;
+  }
+  .gramlot-options-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gramlot-options-body { min-height: 0; padding: 8px; }
+  .gramlot-options-layout { --gramlot-splitter-size: 5px; }
+  .gramlot-options-layout::part(layout) {
+    grid-template-columns: minmax(0, min(var(--left, 0px), 100% - 240px)) minmax(0, 1fr) 0;
+  }
+  .gramlot-options-layout > gramlot-content-pane > nav {
+    overflow: auto;
+    background: var(--gramlot-surface-subtle);
+  }
+  .gramlot-options-layout > gramlot-content-pane > gramlot-stack-container {
+    background: var(--gramlot-color-bg-container);
+  }
+  @container gramlot-options (max-width: 32rem) {
+    .gramlot-options-layout { --gramlot-splitter-size: 0px; }
+    .gramlot-options-layout::part(layout) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 2fr);
+      grid-template-areas: "left" "center";
+    }
+    .gramlot-options-layout::part(splitter) { display: none; }
+  }
+}

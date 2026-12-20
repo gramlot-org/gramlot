@@ -1,3 +1,4 @@
+import {searchIcon} from './search-field.js';
 import {NativeControl} from './bases.js';
 import {parseChoices} from './choices.js';
 import {choiceFieldStyles} from './choice-field-styles.js';
@@ -10,6 +11,10 @@ export function ChoiceEditor(HTMLElement) {
     return class extends NativeControl(HTMLElement) {
         #value;
         #rows = [];
+        #candidates;
+        #query;
+        #filterArgs = {};
+        #maxResults;
         #active = -1;
         #generation = 0;
         #opened = false;
@@ -25,24 +30,63 @@ export function ChoiceEditor(HTMLElement) {
             super();
             const doc = this.ownerDocument;
             const style = doc.createElement('style');
-            style.textContent = choiceFieldStyles + `.option{position:relative} #control{width:100%;padding-right:calc(var(--gramlot-choice-toggle-width,1.6em) + .2em)}
+            style.textContent = choiceFieldStyles + `
+                .choice-clear{position:absolute;inset-block:0;inset-inline-end:calc(1px + var(--gramlot-choice-toggle-width,1.6em));
+                    inline-size:24px;min-height:0;padding:0;border:0;background:transparent;color:inherit;cursor:pointer;
+                    display:grid;place-items:center}
+                /* Keep the click target intact and move only the glyph toward the chevron. */
+                .choice-field:has(>.choice-toggle:not([hidden]))>.choice-clear svg{justify-self:end;margin-inline-end:1px}
+                .choice-field :is(.choice-clear,.clear) svg.choice-clear-icon{
+                    display:block;width:14px;height:14px;border-radius:50%;background:#e2e5e7;
+                    stroke:#505960;fill:none;stroke-width:2.5;stroke-linecap:round;pointer-events:none}
+                @media(forced-colors:active){.choice-field :is(.choice-clear,.clear) svg.choice-clear-icon{
+                    background:ButtonFace;stroke:ButtonText;outline:1px solid ButtonText}}
+                .choice-clear:focus-visible{outline:var(--gramlot-focus-thin-outline,1px solid currentColor);outline-offset:-2px}
+                .choice-field:not(.search-entry):has(>.choice-toggle[hidden])>input#control{padding-inline-end:.5em}
+                .choice-field:has(>.choice-toggle[hidden])>.choice-clear{inset-inline-end:1px}
+                .choice-field:has(>.choice-toggle[hidden])>.choice-toggle,
+                .choice-clear:disabled,.search-entry>.choice-clear,input:placeholder-shown~.choice-clear{display:none}
+                .choice-field:not(.search-entry):has(>.choice-clear:enabled)>input#control:not(:placeholder-shown){
+                    padding-inline-end:calc(var(--gramlot-choice-toggle-width,1.6em) + 26px)}
+                .choice-field:not(.search-entry):has(>.choice-toggle[hidden]):has(>.choice-clear:enabled)>input#control:not(:placeholder-shown){
+                    padding-inline-end:26px}
+                .search-state{display:flex;align-items:center;gap:.55em;padding:.35em .55em}
+                .search-state.loading::before{content:"";width:.85em;height:.85em;border:2px solid currentColor;
+                    border-right-color:transparent;border-radius:50%;animation:choice-spin .75s linear infinite}
+                @keyframes choice-spin{to{transform:rotate(1turn)}}
+                @media(prefers-reduced-motion:reduce){.search-state.loading::before{animation:none}}
+                .option{position:relative} #control{width:100%;padding-right:calc(var(--gramlot-choice-toggle-width,1.6em) + .2em)}
 
                 .choices{min-width:min(var(--gramlot-choice-popup-min-width,0px),var(--gramlot-popup-available-width,100vw));max-width:var(--gramlot-popup-available-width,100vw);position:fixed;inset:auto;margin:0;padding:var(--gramlot-popup-padding,4px);box-sizing:border-box;max-height:min(var(--gramlot-choice-max-height,20rem),var(--gramlot-popup-available-height,100vh));overflow:auto;
-                    border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,var(--md-sys-color-outline,ButtonBorder));border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-surface,Canvas);color:var(--gramlot-ink,CanvasText);font:inherit;font-size:var(--gramlot-field-font-size,1em);line-height:1.4;box-shadow:var(--gramlot-shadow,var(--gramlot-sys-elevation-shadow-2,none))}
+                    border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,var(--gramlot-color-border,ButtonBorder));border-radius:var(--gramlot-radius-sm,4px);background:var(--gramlot-surface,Canvas);color:var(--gramlot-ink,CanvasText);font:inherit;font-size:var(--gramlot-field-font-size,1em);line-height:1.4;box-shadow:var(--gramlot-shadow,var(--gramlot-sys-elevation-shadow-2,none))}
                 .choices[hidden]{display:none} .choice{min-height:var(--gramlot-touch-target,0px);display:flex;align-items:center;padding:var(--gramlot-choice-item-padding,.25em .5em);border-radius:var(--gramlot-radius-sm,4px);cursor:pointer}
                 .choice:nth-child(even){background:var(--gramlot-choice-alternate-background,transparent)}
-                .choice:hover:not([aria-selected=true]){background:var(--gramlot-choice-hover-background,color-mix(in srgb,currentColor calc(100% * var(--md-sys-state-hover-state-layer-opacity,.08)),transparent))}
+                .choice:hover:not([aria-selected=true]){background:var(--gramlot-choice-hover-background,color-mix(in srgb,currentColor calc(100% * var(--gramlot-sys-state-hover-state-layer-opacity,.08)),transparent))}
                 .choice-detail{margin-inline-start:var(--gramlot-space-3,.75rem);color:var(--gramlot-text-secondary,GrayText)}
-                .choice[aria-selected=true]{background:var(--gramlot-selected,var(--md-sys-color-secondary-container,Highlight));color:var(--md-sys-color-on-secondary-container,HighlightText)}
+                .choice[aria-selected=true]{background:var(--gramlot-selected,var(--gramlot-color-secondary-bg,Highlight));color:var(--gramlot-color-secondary-bg-ink,HighlightText)}
                 .choice[aria-selected=true] .choice-detail{color:inherit}
-                :host(:focus-within) .choice[aria-selected=true]{box-shadow:inset 0 0 0 1px var(--md-sys-color-primary,Highlight)}
+                :host(:focus-within) .choice[aria-selected=true]{box-shadow:inset 0 0 0 1px var(--gramlot-color-primary,Highlight)}
                 @media(forced-colors:active){.choice[aria-selected=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}}`;
             this.toggle = doc.createElement('button');
             this.toggle.className = 'toggle choice-toggle'; this.toggle.type = 'button'; this.toggle.tabIndex = -1;
             this.control.parentElement.classList.add('choice-field');
             trackChoiceFocus(this.control.parentElement);
             this.toggle.setAttribute('aria-label', 'Show options');
-            this.control.parentElement.append(this.toggle);
+            this.clearChoice = doc.createElement('button');
+            this.clearChoice.type = 'button';
+            this.clearChoice.tabIndex = -1;
+            this.clearChoice.className = 'choice-clear';
+            this.clearChoice.setAttribute('aria-label','Clear selection');
+            const clearIcon = searchIcon(doc,'M7 7l10 10M17 7L7 17');
+            clearIcon.classList.add('choice-clear-icon');
+            this.clearChoice.append(clearIcon);
+            this.clearChoice.addEventListener('mousedown', event => event.preventDefault());
+            this.clearChoice.addEventListener('click', () => {
+                if (this.locked || !this.active || this.parameters.validate_notnull) return;
+                this.control.focus({preventScroll:true});
+                this.choose({id:null, caption:''});
+            });
+            this.control.parentElement.append(this.clearChoice, this.toggle);
             this.choices = doc.createElement('div');
             this.choices.id = 'choices'; this.choices.className = 'choices'; this.choices.hidden = true;
             this.choices.setAttribute('role', 'listbox'); this.choices.setAttribute('popover', 'manual');
@@ -68,6 +112,7 @@ export function ChoiceEditor(HTMLElement) {
                     else this.activate(this.#active < 0 ? (direction > 0 ? 0 : this.#rows.length - 1) : Math.max(0, this.#active + direction));
                 } else if (event.key === 'Enter') {
                     event.preventDefault();
+                    if (this.constrained && this.#opened && !this.#candidates) return;
                     if (this.#opened && this.#rows[this.#active]) this.choose(this.#rows[this.#active]);
                     else this.commitDraft();
                 } else if (event.key === 'Escape') {
@@ -94,6 +139,7 @@ export function ChoiceEditor(HTMLElement) {
         get autoHighlight() { return true; }
         get matchTypedChoice() { return true; }
         get emptyChoice() { return null; }
+        get hasChoiceStore() { return false; }
         get choiceSource() { return this.parameters.callback ?? this.parameters.values; }
         get searchDelay() { return 0; }
         textValue(text) { return text; }
@@ -110,15 +156,33 @@ export function ChoiceEditor(HTMLElement) {
         get active() { return this.isConnected && this.pageContext?.isActive(); }
         projectAttributes(attrs, adapt) {
             const rest = super.projectAttributes(attrs, adapt);
+            const {maxResults} = this.parameters;
+            if (maxResults != null && (!Number.isInteger(maxResults) || maxResults < 1)) {
+                throw new TypeError('maxResults must be a positive integer.');
+            }
+            const capChanged = this.#maxResults !== maxResults;
+            this.#maxResults = maxResults;
+            const filterArgs = {};
+            for (const key of Object.keys(attrs)) {
+                if (!key.startsWith('filter_')) continue;
+                filterArgs[key.slice(7)] = attrs[key];
+                delete rest[key];
+            }
+            this.#filterArgs = filterArgs;
             const source = this.choiceSource;
             const changed = source !== this.#source || this.parameters.separator !== this.#separator;
             this.#separator = this.parameters.separator;
             this.#source = source;
             this.toggle.disabled = this.locked;
+            this.clearChoice.disabled = this.locked || Boolean(this.parameters.validate_notnull);
+            if (!this.control.hasAttribute('placeholder')) this.control.placeholder = '';
+            const refreshStore = changed && this.#opened && this.parameters.filter && this.hasChoiceStore;
             if (changed && this.revalidateDraftOnSourceChange) this.#dirty = false;
             if (changed) { this.#rows = []; this.#picked = null; }
             if (changed || this.locked) this.closeChoices({cancelLookup: changed});
-            if (changed && this.active && !this.#dirty) this.resolveValue();
+            if (refreshStore) this.search(this.#query);
+            else if (changed && this.active && !this.#dirty) this.resolveValue();
+            else if (this.#opened && this.#candidates && (this.parameters.filter || capChanged)) this.#renderChoices();
             return rest;
         }
         setPageContext(context) { super.setPageContext(context); this.resolveValue(); }
@@ -168,7 +232,8 @@ export function ChoiceEditor(HTMLElement) {
             if (this.constrained && text !== '' && matches.length !== 1) {
                 this.error('Choose a value from the list.'); return {ok: false};
             }
-            const value = this.constrained ? (text === '' ? null : matches[0].id) : this.textValue(text);
+            const value = picked?.id === null ? null
+                : this.constrained ? (text === '' ? null : matches[0].id) : this.textValue(text);
             return this.validateCandidate(value, accepted => {
                 this.validationValueCheck()(accepted,value);
                 this.#value = accepted; this.#dirty = false; this.#picked = null;
@@ -195,17 +260,28 @@ export function ChoiceEditor(HTMLElement) {
             if (this.pageContext.form && this.#resolvingValue) this.pageContext.formSelectionPending(true);
             const generation = ++this.#generation;
             this.control.setAttribute('aria-busy', 'true'); this.error('');
+            let timer;
             try {
-                const rows = await this.loadChoices(keywords, controller.signal);
+                let pending = this.loadChoices(keywords, controller.signal);
+                if (!this.#resolvingValue && (this.parameters.select_method || this.parameters.callback)) {
+                    // A callback can ignore cancellation. Settle the lookup even then.
+                    const cancelled = new Promise((_, reject) => {
+                        controller.signal.addEventListener('abort', () => reject(controller.signal.reason), {once:true});
+                    });
+                    timer = setTimeout(() => controller.abort(new Error('Search timed out. Type to retry.')), 12000);
+                    pending = Promise.race([pending, cancelled]);
+                }
+                const rows = await pending;
                 if (generation !== this.#generation || !this.active) return null;
                 return rows;
             } catch (error) {
                 if (generation === this.#generation && this.active) {
-                    this.error(error.message);
+                    this.error(controller.signal.reason?.message ?? error.message);
                     if (this.pageContext.form && this.#resolvingValue) this.pageContext.formSelectionError(error.message);
                 }
                 return null;
             } finally {
+                clearTimeout(timer);
                 if (generation === this.#generation) {
                     if (this.pageContext.form && this.#resolvingValue) this.pageContext.formSelectionPending(false);
                     this.#requestController = null; this.#resolvingValue = false; this.control.setAttribute('aria-busy', 'false'); }
@@ -239,26 +315,50 @@ export function ChoiceEditor(HTMLElement) {
         async search(query, navigation = 0) {
             if (this.locked || !this.active) return;
             this.closeChoices(); this.#rows = [];
-            const rows = await this.request({_querystring: query});
-            if (!rows || this.locked || this.shadowRoot.activeElement !== this.control) return;
-            const emptyChoice = this.emptyChoice;
-            this.#rows = emptyChoice ? [emptyChoice, ...rows] : rows;
-            const doc = this.ownerDocument;
-            this.choices.replaceChildren(...this.#rows.map((row, index) => {
-                const item = doc.createElement('div'); item.id = `choice-${index}`;
-                item.className = 'choice'; item.setAttribute('role', 'option'); this.renderChoice(row, item);
-                item.addEventListener('click', () => this.choose(row)); return item;
-            }));
-            if (!this.#rows.length) this.choices.textContent = 'No results';
-            const view = doc.defaultView;
-            this.choices.hidden = false; this.choices.showPopover(); this.#opened = true;
+            const pending = this.request({_querystring: query});
+            const generation = this.#generation;
+            if ((this.parameters.select_method || this.parameters.callback) && this.shadowRoot.activeElement === this.control) {
+                this.#showSearching();
+            }
+            const rows = await pending;
+            if (generation !== this.#generation) return;
+            if (this.locked || !this.active || this.shadowRoot.activeElement !== this.control) {
+                this.closeChoices(); return;
+            }
+            if (!rows) {
+                this.closeChoices();
+                return;
+            }
+            this.#candidates = rows;
+            this.#query = query;
+            try {
+                this.#renderChoices(navigation);
+            } catch (error) {
+                this.closeChoices();
+                this.error(error.message);
+                return;
+            }
+            if (rows.length && this.parameters.enrich_method) this.#enrich(rows);
+        }
+        #showSearching() {
+            const status = this.ownerDocument.createElement('div');
+            status.className = 'search-state loading';
+            status.setAttribute('role','status');
+            status.textContent = 'Searching…';
+            this.choices.replaceChildren(status);
+            this.#active = -1;
+            this.#showPopup();
+        }
+        #showPopup() {
+            const view = this.ownerDocument.defaultView;
+            this.choices.hidden = false;
+            if (!this.#opened) this.choices.showPopover();
+            this.#opened = true;
             const inset = parseFloat(view.getComputedStyle(this).getPropertyValue('--gramlot-choice-popup-inset') || '2');
             positionPopup(this.choices, this.control, {matchWidth: true, inset});
             this.control.setAttribute('aria-expanded', 'true');
-            const reopening = this.constrained && !this.#dirty && query === '' && this.#value != null;
-            this.activate(reopening ? this.#rows.findIndex(row => row.id === this.#value)
-                : navigation < 0 ? this.#rows.length - 1 : navigation > 0 ? 0
-                : this.autoHighlight && rows.length ? (emptyChoice ? 1 : 0) : -1);
+            if (this.#cleanup) return;
+            const doc = this.ownerDocument;
             const close = () => this.closeChoices();
             const outside = event => { if (!event.composedPath().includes(this)) close(); };
             const scroll = event => { if (!event.composedPath().includes(this.choices)) close(); };
@@ -269,9 +369,70 @@ export function ChoiceEditor(HTMLElement) {
                 view.removeEventListener('resize', close);
             };
         }
+        async #enrich(rows) {
+            const controller = new AbortController();
+            this.#requestController = controller;
+            let details;
+            try {
+                const keys = rows.map(row => row.record.detailKey);
+                const reply = await this.pageContext.remote(this.parameters.enrich_method,
+                    {keys: JSON.stringify(keys)}, controller.signal);
+                details = new Map(reply.rows.map(row => [row.id, row]));
+            } catch {
+                if (controller.signal.aborted) return;
+                details = new Map();
+            }
+            if (controller.signal.aborted || this.#candidates !== rows || !this.#opened || !this.active) return;
+            this.#requestController = null;
+            const active = this.#rows[this.#active]?.id;
+            const scroll = this.choices.scrollTop;
+            this.#candidates = rows.map(row => {
+                const detail = details.get(row.id);
+                const record = {...row.record, detailPending:false};
+                for (const key of Object.keys(record)) {
+                    if (key !== row.captionField && key !== 'id' && key !== 'detailKey' &&
+                        record[key] == null) record[key] = detail?.[key] ?? null;
+                }
+                return {...row,record};
+            });
+            this.#renderChoices();
+            const index = this.#rows.findIndex(row => row.id === active);
+            if (index >= 0) { this.activate(index); this.choices.scrollTop = scroll; }
+        }
+        #renderChoices(navigation = 0) {
+            const filter = this.parameters.filter;
+            const matches = filter ? this.#candidates.filter(row => {
+                const keep = this.pageContext.callLogic(filter, {...this.#filterArgs, record: row.record ?? row});
+                if (typeof keep !== 'boolean') throw new TypeError('Choice filter must return a boolean.');
+                return keep;
+            }) : this.#candidates;
+            const rows = this.#maxResults == null ? matches : matches.slice(0, this.#maxResults);
+            const emptyChoice = this.emptyChoice;
+            this.#rows = emptyChoice ? [emptyChoice, ...rows] : rows;
+            const doc = this.ownerDocument;
+            this.choices.replaceChildren(...this.#rows.map((row, index) => {
+                const item = doc.createElement('div'); item.id = `choice-${index}`;
+                item.className = 'choice'; item.setAttribute('role', 'option'); this.renderChoice(row, item);
+                item.addEventListener('click', () => this.choose(row)); return item;
+            }));
+            if (!rows.length) {
+                const status = doc.createElement('div');
+                status.className = 'search-state';
+                status.setAttribute('role', 'status');
+                status.textContent = filter && this.#candidates.length
+                    ? 'No matches for this filter. Try clearing the filter.'
+                    : 'No results';
+                this.choices.append(status);
+            }
+            this.#showPopup();
+            const reopening = this.constrained && !this.#dirty && this.#query === '' && this.#value != null;
+            this.activate(reopening ? this.#rows.findIndex(row => row.id === this.#value)
+                : navigation < 0 ? this.#rows.length - 1 : navigation > 0 ? 0
+                : this.autoHighlight && rows.length ? (emptyChoice ? 1 : 0) : -1);
+        }
         activate(index) {
             this.#active = this.#rows.length && index >= 0 ? Math.min(index, this.#rows.length - 1) : -1;
-            for (const [i, item] of [...this.choices.children].entries()) {
+            for (const [i, item] of [...this.choices.querySelectorAll(':scope > [role="option"]')].entries()) {
                 item.setAttribute('aria-selected', String(i === this.#active));
                 if (i === this.#active) item.scrollIntoView({block: 'nearest'});
             }
@@ -287,6 +448,7 @@ export function ChoiceEditor(HTMLElement) {
                 this.#resolvingValue = false; ++this.#generation;
                 this.control.setAttribute('aria-busy', 'false');
             }
+            this.#candidates = null;
             this.#cleanup?.(); this.#cleanup = null;
             if (this.#opened) this.choices.hidePopover();
             this.#opened = false; this.choices.hidden = true;
@@ -299,6 +461,8 @@ export function ChoiceEditor(HTMLElement) {
 }
 ChoiceEditor.parameters = {...NativeControl.parameters,
     value: {dtype: 'T', nullable: true, binding: 'twoWay'},
+    filter: {dtype: 'T'},
+    maxResults: {dtype: 'L', binding: 'read', nullable: true},
     placeholder: {dtype: 'T', qualification: 'intl_str', default: '', target: 'control'}};
 
 export function localChoices(Base) {
@@ -314,7 +478,7 @@ export function localChoices(Base) {
                     const id = node.staticValue, caption = node.attr.caption;
                     if (typeof id !== 'string' || !id || typeof caption !== 'string' || ids.has(id)) throw new TypeError('Invalid or duplicate store choice');
                     ids.add(id);
-                    return {id, caption};
+                    return parameters.filter ? {id, caption, record: {...node.attr, id}} : {id, caption};
                 });
             } else rows = parseChoices(parameters.values ?? '', parameters.separator);
             return rows.filter(row => Object.hasOwn(keywords, '_id') ? row.id === keywords._id
@@ -334,7 +498,8 @@ export function callbackChoices(Base) {
             return result.rows.map(record => {
                 const id = record[result.identifier], caption = record[result.caption];
                 if (typeof id !== 'string' || !id || typeof caption !== 'string' || ids.has(id)) throw new TypeError('Invalid or duplicate choice code/caption');
-                ids.add(id); return {id, caption};
+                ids.add(id);
+                return parameters.filter ? {id, caption, record} : {id, caption};
             });
         }
     };

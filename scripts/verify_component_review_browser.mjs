@@ -9,9 +9,9 @@ import {build} from '../js/node_modules/esbuild/lib/main.js';
 const [entry, ...engines] = process.argv.slice(2);
 const playwright = await import(pathToFileURL(entry));
 const root = fileURLToPath(new URL('../', import.meta.url));
-const themes = {};
-for (const theme of ['gramlot-base', 'gramlot-compact', 'mimi', 'joanna']) {
-    themes[theme] = await readFile(new URL(`../themes/${theme}/theme.css`, import.meta.url), 'utf8');
+const themes = {'gramlot-base':await readFile(new URL('../themes/gramlot-base/theme.css',import.meta.url),'utf8')};
+for (const name of ['green','indigo','purple','teal']) {
+    themes[name] = await readFile(new URL(`../themes/palettes/${name}.css`,import.meta.url),'utf8');
 }
 const bundle = await build({plugins:[absentPackagePlugin,libraryPlugin], stdin: {resolveDir: root, contents: `
 import {Gramlot, GramlotBuilder} from './js/src/index.js';
@@ -55,8 +55,7 @@ try {
         assert.equal(await field.inputValue(),'Uncommitted');
         assert.equal(await page.evaluate(()=>gramlot.data.getItem('customer.name')),'Ada');
         for (const theme of Object.keys(themes)) {
-            const css=themes['gramlot-base']+(theme==='gramlot-base'?'':themes['gramlot-compact'])
-                +(['mimi','joanna'].includes(theme)?themes[theme]:'');
+            const css=themes['gramlot-base']+(theme==='gramlot-base'?'':themes[theme]);
             await page.locator('#theme').evaluate((el,text)=>el.textContent=text,css);
             for (const touch of ['off','on']) {
                 const size=await page.evaluate(touch=>{
@@ -123,8 +122,10 @@ try {
                 await choice.locator('.toggle').click();
                 await option(2).click();
                 await choice.locator('.toggle').click();
+                await page.mouse.move(0,0);
+                const idle = await option(0).evaluate(el => getComputedStyle(el).backgroundColor);
                 await option(0).hover();
-                assert.equal(await option(0).evaluate(el => getComputedStyle(el).textDecorationLine),'underline');
+                assert.notEqual(await option(0).evaluate(el => getComputedStyle(el).backgroundColor),idle);
                 assert.equal(await option(2).getAttribute('aria-selected'),'true');
                 assert.notEqual(await option(0).evaluate(el => getComputedStyle(el).backgroundColor),
                                 await option(2).evaluate(el => getComputedStyle(el).backgroundColor));

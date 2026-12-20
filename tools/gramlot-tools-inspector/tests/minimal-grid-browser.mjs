@@ -18,9 +18,10 @@ window.qualification = app;
 `, resolveDir: repo, sourcefile: 'minimal-grid-qualification.js'}, bundle: true, format: 'esm',
     platform: 'browser', target: 'es2022', write: false});
 const baseStyle = await readFile(`${repo}/themes/gramlot-base/theme.css`, 'utf8');
-const compactStyle = await readFile(`${repo}/themes/gramlot-compact/theme.css`, 'utf8');
-const themeStyles = {base: '', compact: compactStyle};
-for (const name of ['mimi', 'joanna']) themeStyles[name] = compactStyle + await readFile(`${repo}/themes/${name}/theme.css`, 'utf8');
+const themeStyles = {base:''};
+for (const file of ['densities/compact','densities/wide','palettes/teal','palettes/purple']) {
+    themeStyles[file.split('/')[1]] = await readFile(`${repo}/themes/${file}.css`, 'utf8');
+}
 const html = (theme, mode) => `<!doctype html><html lang="en" data-theme="${mode}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gramlot · Bag grid and themes</title><link rel="stylesheet" href="/base.css"><link id="appearance" rel="stylesheet" href="/appearance.css?theme=${theme}"><style>main{background:var(--gramlot-surface)}</style></head><body><div id="app"></div><script type="module" src="/qualification.js"></script></body></html>`;
 const server = createServer((request, response) => {
     const address = new URL(request.url, 'http://localhost');
@@ -94,7 +95,7 @@ try {
             assert.ok((await geometry()).scrollHeight > (await geometry()).bodyHeight);
             const rowHandle = await first.locator('tbody tr').first().elementHandle();
             const colors = {}, heights = {};
-            for (const theme of ['base', 'compact', 'mimi', 'joanna']) {
+            for (const theme of Object.keys(themeStyles)) {
                 for (const mode of ['light', 'dark']) {
                     await page.evaluate(async ({theme, mode}) => {
                         document.documentElement.dataset.theme = mode;
@@ -121,9 +122,10 @@ try {
                 }
                 assert.notEqual(colors[`${theme}-light`], colors[`${theme}-dark`], `${theme} follows dark mode`);
             }
-            // base and compact share the 32px row height; density differs against mimi and joanna only.
-            assert.ok(heights.base > heights.joanna && heights.base > heights.mimi, 'theme density changes actual row geometry');
-            assert.ok(heights.joanna > heights.mimi, 'Joanna retains its own density');
+            assert.ok(heights.compact < heights.base && heights.base < heights.wide,
+                'density changes actual row geometry');
+            assert.equal(heights.teal,heights.base);
+            assert.equal(heights.purple,heights.base);
             // Force classic, space-occupying scrollbars as well as the platform default.
             await first.evaluate(host => {
                 const style = document.createElement('style');

@@ -91,10 +91,10 @@ export const Terminal = defineComponent({examples:[{
             // Keep the session's ANSI palette. Only the terminal UI follows the page.
             return {
                 background:read('--gramlot-surface'), foreground:read('--gramlot-ink'),
-                cursor:read('--gramlot-action'), cursorAccent:read('--md-sys-color-on-primary'),
-                selectionBackground:read('--md-sys-color-secondary-container'),
-                selectionForeground:read('--md-sys-color-on-secondary-container'),
-                selectionInactiveBackground:read('--md-sys-color-surface-container-highest')
+                cursor:read('--gramlot-action'), cursorAccent:read('--gramlot-color-primary-ink'),
+                selectionBackground:read('--gramlot-color-secondary-bg'),
+                selectionForeground:read('--gramlot-color-secondary-bg-ink'),
+                selectionInactiveBackground:read('--gramlot-color-fill-secondary')
             };
         }
         #family() {

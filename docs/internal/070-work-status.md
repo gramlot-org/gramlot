@@ -1,4 +1,524 @@
 # 070 · Release and current development status
+<a id="gc-070-number-spinner"></a>
+
+### Optional number spinner (#345) · 2026-12-20
+
+Giovanni confirmed “va bene numberTextBox con spinner=True” through Master
+0.6.3. The local implementation on develop 5199d285 adds the opt-in arrows
+and keyboard stepping with a default step of 1. It uses TypedEditor for
+localized drafts and typed writes. See GC-105 §045 and GC-410.
+The JS build, 119 targeted JS tests, 39 Python tests with 8 subtests,
+generated references and public Sphinx checks passed. Chromium and WebKit
+passed the form and compact toolbar checks in light and dark themes.
+Master verified the same runtime and test sources in isolation. The
+SettingsPane browser regression checks passed for Python and JavaScript
+in Chromium and WebKit. Release approval is pending.
+
+<a id="gc-070-tab-strip-ant"></a>
+
+### Base tab contrast · 2026-12-20
+
+The Ant migration mapped both the tab strip and the active panel to the
+same background. Use the existing layout surface for the strip and its
+hover calculation. The active tab and panel retain the container surface.
+The unchanged window and tab browser check passed in light and dark modes
+on Chromium and WebKit. Build, 66 targeted JS tests and reference freshness
+passed on the integrated candidate.
+
+The startup hold test now checks the Ant base surface in each mode
+(white in light mode, #141414 in dark mode). It still rejects any white
+frame in dark mode. All 16 combinations of Chromium/WebKit, Python/JS,
+standard/strict styles and light/dark mode passed locally.
+
+<a id="gc-070-export-boundaries"></a>
+
+### Application pages, blocks and widgets · 2026-12-20
+
+Owner clarification in Master 01a27de4-b969-7ed2-ab96-a4fe6d0ca4d2:
+“per le pagine appiative per ora dalla gallery” and “per i blocchetti
+embedded si usa studio”. Simple controls may be placed directly in HTML.
+See [GC-095](../public/095-writing-pages.md#gc-095-export-grmlt) and
+[GC-105](../public/105-components.md#gc-105-component-kinds).
+No new export UI or API in core. The existing document APIs preserved
+Source and Data across Python → JS → Python for a custom MultiFramePage
+and an OptionsPane fragment. The Python example in both editions passed
+with and without Data. The strict public build and 39-page check passed.
+
+<a id="gc-070-embedded"></a>
+
+### Static HTML embedding · 2026-12-20
+
+Owner “per la 0.6.3 vorrei entrambe le modalità. procedi coordinandoti con master 0.6.3 e gramlot studio”.
+Integrated on the development base de099db5. See GC-095 §005 and GC-225 Embedded HTML.
+One browser module mounts direct horizontal/vertical sliders and textbox
+through the renderer and trusted same-origin Source-only v1 documents through
+`gramlot-grmlt`. Host Data persists across unmounts. No dependency on a
+gallery, editor or server. The optional Inspector uses an import map.
+
+Targeted checks passed on develop baseline 4029f5eb with this work
+(103 JS, 7 Python). A separate candidate copy at 4011ba87 including
+4d5461b0 passed 42 checks covering embedding, distribution, drawing,
+Ant and SettingsPane. Chrome at 1200 and 390 CSS pixels with local fixtures
+verified bidirectional pan sizing, two independent calculators sharing
+one request, and demand-loaded Inspector on both builds. Studio separately
+confirmed HTML preview and LAN interaction.
+
+After integration, 140 targeted JS tests and 119 Python tests with 246
+subtests passed, including frame messaging, PageStore, rendering and
+asset checks. Chromium and WebKit at 390 and 1200 CSS pixels verified
+bidirectional updates, independent scopes and one same-origin request.
+Local wheel and npm archives contained identical browser runtimes.
+The 39-page strict manual and link checks passed.
+The Inspector browser fixture now distinguishes the Ant action token
+from the independent link color. Chromium and WebKit verified editing,
+reset, CSS export, compact density and reconnection. The full suite totals
+below precede the Embedded change. No packages were published.
+
+<a id="gc-070-consolidation-063"></a>
+
+### Development consolidation · 2026-12-20
+
+Owner request in Master 01a27de4-b969-7ed2-ab96-a4fe6d0ca4d2:
+“ok procedi a consolidare su develop tutto quello che è pronto”.
+The candidate on 4029f5eb combines the disabled-axis correction, Ant
+themes, base pages and SettingsPane, cooperative recovery, and #341
+including branch Undo and Redo. The choice APIs remain those of develop.
+Embedded and #345 are separate. No package release is implied.
+
+Runtime candidate 4011ba87 passed 2,572 JS tests on Node 22.23.2,
+716 Python tests with five expected failures and 503 subtests, 40
+Inspector checks and the strict 39-page manual check. The contrast
+fixtures now check the live focus ring and the selected tree row's
+neutral role, including replacement and restoration. Chromium completed
+144 scans without reported violations or errors. The 102 incomplete
+observations concern non-text symbols. Chromium and WebKit checked the
+settings and SVG toolbars. Kajenn recovery requires the matching Python
+adapter. A retained session does not survive process replacement.
+
+<a id="gc-070-svg-movable"></a>
+
+### Standard SVG movement · 2026-12-20
+
+Visibility follow-up on develop 5199d285, session 01a29382-0d37-7b81-b9d4-a58d0f40c774.
+Owner “undo. deve essee nascosto se non posso andiare indietro e redo non deve essere presente se non abbiamo da andare avanti”.
+This supersedes the disabled presentation below. Native menu visibility
+bindings omit unavailable commands from the bar and overflow menu.
+Build and 189 targeted JS tests passed. Chromium and WebKit verified
+all four combinations of available actions, including after Restore.
+Master verified this update on 77cd70dc with 64 targeted JS tests,
+SVG and spinner browser checks, reference generation and strict Sphinx.
+
+Implemented #341 in isolation from origin/develop 625c1602. See the
+[owner decision](../00-constitution.md#gc-000-svg-movable) and the
+[authoring example](../public/095-writing-pages.md#gc-095-svg-movable).
+The live renderer handles logical subtree movement, line and single cubic
+connections, pan, pinch and optional offset and zoom bindings. The example
+uses sibling groups and edges in one coordinate system. Checked the Python
+lesson through TYTX, selection, Data reset and dynamic replacement. Chromium
+passed mouse and emulated touch, 30/100/200% zoom, pinch midpoint, isolation
+and removal during drag. The targeted JS run passed 58 checks. Python passed
+99 tests with 177 subtests. The strict Sphinx build passed.
+WebKit passed the desktop checks. The full JS run passed 2,545 of 2,550
+checks. The remaining bundle comparison and its four children passed on
+rerun after rebuilding the runtime (6/6 in runtime-bundle.test.js).
+Follow-up in the same session, “il pinch in non va troppo bene e il pinck
+out nemmeno” and “il pannello svg resizable”. Trackpad zoom now handles
+Ctrl-wheel and WebKit gesture events. Touch zoom uses the initial midpoint
+anchor throughout the gesture. The lesson has a two-axis resize handle.
+The follow-up build, 64 targeted tests and Chromium gesture checks passed.
+
+[Canvas toolbar](../00-constitution.md#gc-000-canvas-svg) follow-up.
+The standard drawing collection provides `canvasSvg`. Its independent
+workspace switches display a 10-unit grid and snap the dragged origin.
+Verified branch spacing, a non-unit viewBox, zoom, links, two canvases and
+free movement after switching snap off in Chromium. The local Python
+example passed resizing, toolbar and placement checks in Chromium and
+WebKit. Build, generated reference check, strict Sphinx build, 92 targeted
+JS tests and 43 Python tests with 58 subtests passed. The full JS run
+above predates this component.
+Toolbar follow-up, owner “metterei nella toolbar anche lo zoom con + e -
+e il ripristino del layout”. The canvas toolbar now shows zoom out, scale,
+zoom in and restore layout. The lesson no longer needs its own zoom input
+or restore action. Verified bound and private state, view preservation and
+isolation in Chromium, and the lesson controls in WebKit. Build, 92 targeted
+JS tests, generated references and strict Sphinx passed.
+
+Owner follow-up in the same session: “Sì, campo numerico e gridStep” and
+“Sì, aggiungi grid”. The base icon `grid` uses Phosphor `grid-nine` in all
+five weights/styles. The numeric field and two-way `gridStep` share one
+positive spacing for grid and snap (10 SVG units by default). The grid
+background covers the scrollable viewport even outside the SVG. Chromium
+pixel checks passed at 40% and after scrolling. The local example showed
+step 20 at 64% in Chromium and WebKit. Build, reference check, strict
+Sphinx, 47 targeted JS tests and 43 Python tests with 58 subtests passed.
+
+Base theme follow-up from the Gallery report. A 600 × 280 SVG zoomed to
+125% was capped at the viewport width of 640 px. The base reset now exempts
+only direct SVG children of `gramlot-canvas-svg` from that limit. The theme
+copies for npm and Python match the canonical CSS. Without inline overrides,
+`js/tests/canvas-svg-theme.browser.mjs` passed in Chromium and WebKit:
+750 px width, horizontal pan, grid, snap, restore, 80% zoom and an ordinary
+SVG still constrained to its 300 px parent. All 54 targeted JS checks passed.
+Gallery confirmed offline checks without the CSS override in Chromium and
+WebKit on `6a703dae`.
+Owner follow-up “intanto metti uno slider sottile col valore visibile”,
+“Sul passo della griglia, al posto del 10”. The thin Gramlot horizontalSlider
+replaces the numeric field. Its adjacent value remains visible after blur.
+The chosen native range is 1–100 whole SVG units, with 10 as the default.
+The local preview loads the packaged base CSS. Checked light and dark
+layouts and overflow, keyboard edits, pan and snap in Chromium and WebKit.
+Build, references, strict Sphinx, 101 targeted JS tests and 43 Python tests
+with 58 subtests passed. Spinner request #345 was sent to the coordinator.
+Owner “ok procedi e fai mettere da 0.6.3 tra i rilasciaabili” confirmed
+standard node event bindings and requested release candidacy from Master.
+
+Reconciled #341 against public develop 4029f5eb separately from the local
+SettingsPane candidate. Owner confirmed private Bag history, “si . pendso
+che per il canvas undo e redo siano importanti”. The standard Undo and
+Redo lines track availability per canvas. Each completed drag stores the
+affected rows as one step. Restore clears both stacks. Verified branch and
+edge replay, a new drag after Undo, overflow, disabled actions and isolation.
+The public build passed 126 targeted JS tests, 43 Python tests with 58
+subtests and the standalone preview in Chromium and WebKit. Local only.
+
+Master registered #341 as a 0.6.3 candidate and in the draft changelog.
+Integration is still pending.
+The lesson now displays selection, current hover and last double click.
+The seven SVG tests, strict Sphinx build and Chromium and WebKit checks
+passed, including drag without changing selection. No Workbench changes.
+
+<a id="gc-070-select-feedback"></a>
+
+### Choice feedback and visible results · 2026-12-20
+
+Giovanni authorized the four select fixes for 0.6.3 and the GitHub workflow
+after tests (Master 01a27de4-b969-7ed2-ab96-a4fe6d0ca4d2, Ask Sage
+01a2837c-f7f0-7461-bea8-e07a0467068e). Editable nullable choices now
+clear to null (#342). Remote suggestion searches use a 200 ms default delay,
+show pending feedback and allow retry after a 12-second timeout (#343).
+The popup distinguishes empty results from an empty filtered view (#340).
+The reactive maxResults cap applies after filtering and enrichment (#344).
+The provider limit is unchanged. See GC-095 §170 and GC-410.
+
+Chromium and WebKit in dark mode at 390 and 1440 px verified matches
+seven through nine out of twelve, cap and filter changes without refetch,
+keyboard selection, clear and placeholder restoration. The full JavaScript run
+passed 2,560 tests. The 98-test targeted run included an additional RPC
+timer check covering timeout, retry and stale replies.
+Python passed 708 tests with 5 expected failures. Strict Sphinx and all
+39 public pages passed. Ask Sage verified MeteoGram against the separate
+SettingsPane build with 28 Python tests and a dark Chromium fixture. Of 100
+candidates, rain matched positions 7, 42, 87 and 100. A persisted cap of three
+showed 7, 42 and 87 without client ranking fields. No release or deployment.
+
+<a id="gc-070-progressive-select"></a>
+
+### MeteoGram choice integration · 2026-12-20
+
+Giovanni authorized the develop push after tests for #340 and progressive
+remoteSelect (Master 01a27de4-b969-7ed2-ab96-a4fe6d0ca4d2). The integration
+keeps the existing #339 popup templates. Optional `enrich_method` requests
+details for the current search. The editor combines rows by ID and reapplies
+the latest local filter. Lookup by ID remains a single call. GC-095 §170
+documents the contract. Clear buttons, debounce changes and transport
+timeouts are outside this integration.
+
+Chromium at 390 and 1440 px verified pending fields, template updates,
+refiltering without additional searches and keyboard selection. The
+selector tests cover superseded and dismissed detail requests. Python
+passed 708 tests with 5 expected failures. All 2,552 JavaScript tests passed.
+Strict Sphinx and 39 public
+pages passed. This change does not ship SettingsPane or publish a release.
+<a id="gc-070-base-page-select-checks"></a>
+
+### Base pages with the candidate selectors
+
+Master session 01a27de4-b969-7ed2-ab96-a4fe6d0ca4d2 requested an isolated
+check of c3497ba5 with the nine local selector changes from select-settings-feedback.
+The toolbar test exercises Enter, clicks and an independent right panel at
+1280, 390 and 1280 CSS pixels, then widens the retained floating window.
+The settings test uses the scheme selector at 390 pixels in both languages.
+Phosphor reset actions and the application hooks are unchanged.
+32 Python and 215 JavaScript tests passed. Chromium and WebKit passed the
+options, settings, index/IDE and frame theme checks. Strict Sphinx and 39
+public pages passed. The selector candidate needs regenerated GC-345 and
+GC-410 in both editions. This change excludes the candidate and its references.
+No shared merge or publication.
+
+<a id="gc-070-settings-reset-icons"></a>
+
+### SettingsPane reset icons · 2026-12-20
+
+Giovanni requested Phosphor icons where practical in toolbars (Master
+01a27de4-b969-7ed2-ab96-a4fe6d0ca4d2, Reset style screenshot). Style and
+Widgets now use the undo icon instead of visible reset labels. The captions
+remain available as tooltips and accessible names. Local checks passed for
+32 Python and 25 JavaScript tests, Chromium and WebKit on both page builders,
+the runtime build, generated references and 39 public documentation pages.
+
+<a id="gc-070-options-toolbar"></a>
+
+### OptionsPane toolbars · 2026-12-20
+
+Giovanni requested paired toolbars via Gallery session
+01a283bc-cfde-7683-b189-fbcc54be5efc. The core adds opt-in tree search
+and section commands to OptionsPane. SettingsPane enables both. The title
+and text reset commands follow the selected section. No Gallery changes.
+Local validation on 7296a42f included 32 Python and 195 JavaScript tests,
+Chromium and WebKit for both languages, narrow and desktop layout, equal
+header and content offsets, isolated filters, retained drafts, custom tools,
+Style and Widgets reset actions, frame themes, runtime and strict docs builds
+and 39 public pages. Master owns local integration. No publication.
+
+<a id="gc-070-options-splitter"></a>
+
+### OptionsPane and Appearance navigation · 2026-12-20
+
+Giovanni requested a resizable divider, distinct navigation background and
+Theme, Style and Widgets as children of Appearance through Gallery session
+01a283bc-cfde-7683-b189-fbcc54be5efc. The Python and JavaScript compositions
+on 1d6868a2 share the native border splitter and retained editors.
+Local checks passed for 31 Python and 194 JavaScript tests, Chromium and
+WebKit (keyboard and pointer resizing, independent panes, narrow layout,
+group activation, preference and draft retention, frame themes over HTTP
+and file URLs), runtime build and strict public docs. Master owns the local
+merge. Gallery verification of this revision is separate. No publication.
+
+<a id="gc-070-gallery-python-consolidation"></a>
+
+### Python gallery integration candidate · 2026-12-20
+
+Local consolidation for the gallery review requested through session
+01a283bc-cfde-7683-b189-fbcc54be5efc. Owner scope: “per ora fai andare solo python”.
+The isolated develop candidate combines 625c1602, SettingsPane 4dcb36cf,
+choice filters ce781f65 and shared-settings-062 with its gallery header,
+appearance controls and cooperative recovery changes. The application hook
+contributes sections before the frame appends its common controls and Appearance.
+The runtime build, generated reference check, 50 focused Python tests and
+2,557 core JavaScript tests passed. The Python gallery still needs to be
+checked against this exact candidate. Node proxy work is on hold.
+No upstream integration or deployment.
+
+<a id="gc-070-settings-pane"></a>
+
+### Application settings · 2026-12-20
+
+Owner [clarification on #333](https://github.com/gramlot-org/gramlot/issues/333#issuecomment-7884778626)
+and coordination session 01a2838c-afb4-7221-a2eb-d4d67766fe5b.
+SettingsPane supersedes the opt-in application pattern of December 17.
+Local Python and JS frame implementations call the application hook, add
+Tabs on MultiFramePage and append one Appearance. Chromium and WebKit
+verified both languages with and without application branches, retained
+drafts, tab visibility, theme persistence and restored selection on reopen.
+The owned-frame theme suite passed over HTTP and file URLs. The focused
+suites passed 31 Python and 178 JavaScript tests. Strict Sphinx, public links,
+mirrored anchors and the downloadable example passed. GC-350 §070
+documents migration. Gallery and Studio integration are coordinated separately.
+Core review and integration remain pending.
+
+<a id="gc-070-choice-filter"></a>
+
+### Local choice filters · 2026-12-20
+
+Owner “oltre a condition anche filter che agisce 'dopo'” and “crea issue , fai
+sessione per implementare e poi alla fine per riferire a master” (issue #340).
+Implemented for the four searchable selects and both combo variants. GC-095
+§170 shows the MeteoGram signature. Chromium verified delayed and stale
+responses, request counts, columns, keyboard selection, reset and clear.
+The general JS run reported 17 failures in 2,546 tests. All affected groups
+passed on rerun after environment setup and preserving unfiltered store row
+shape. Python selector and reference tests passed (43), as did the reference
+generator, strict Sphinx build and public link checks. Release lead integration
+and acceptance remain pending.
+
+<a id="gc-070-disabled-slider2d"></a>
+
+### Disabled two-axis controls · 2026-12-20
+
+Owner confirmation “ok” in CMaster 01a27507-b11f-7592-9524-44a3694dfd9b
+covers the component-only fix for 0.6.3 (a20a13fe). The native ranges
+of slider2d and joystick stay transparent when disabled. Shared input
+styles and native keyboard controls are unchanged. Chromium reproduced
+opacity 0.38 on all four disabled axes before the fix. Chromium and WebKit
+passed enabled, disabled and re-enabled checks with
+`node js/tests/slider2d.browser.mjs`. Build and 19 component tests passed.
+Integrated in the isolated local candidate based on develop 4029f5eb.
+Build, 19 component tests and both browser checks passed on that base.
+Shared integration is pending.
+
+<a id="gc-070-options-pane"></a>
+
+### OptionsPane · 2026-12-17
+
+Owner “con albero e stack” and “ok procedi con l'implementazione della #333 per la 0.6.3”.
+Implemented the opt-in Python and JavaScript composition for #333. GC-350 §070
+includes the IndexPage example. Existing pages retain their settings unless
+they opt in. Local checks cover nested selection, two instances, draft retention,
+keyboard navigation, light and dark schemes and the responsive settings window
+in Chromium and WebKit. Application adoption and release acceptance remain open.
+
+<a id="gc-070-remote-select-template"></a>
+
+### RPC choice templates · 2026-12-20
+
+Owner confirmed “si” to exposing the existing `dbSelect` parameters
+`template` and `templateNull` on `remoteSelect` (#339, GC-000 §§11.96–98).
+The [weather example](../public/095-writing-pages.md#gc-095-170) shows
+the popup fields and the endpoint's `hiddenColumns` argument. Local checks
+passed for 95 JavaScript tests, 40 Python tests and 39 documentation pages.
+Offline Chromium at 390 and 1440 px verified two-line options, null replacement,
+a plain selected caption and one forecast request. No publication.
+
+<a id="gc-070-remote-select"></a>
+
+### RPC choices for 0.6.3 · 2026-12-20
+
+Owner request [#339](https://github.com/gramlot-org/gramlot/issues/339),
+session 01a2837c-f7f0-7461-bea8-e07a0467068e (“e metti subito una sessione a
+farlo e metterlo in develop per emtrare nella 0.6.3”). The standard inputs
+collection now exposes [remoteSelect](../public/410-inputs.md#gc-410-remoteselect)
+in Python and JavaScript. As in GenroPy 6fa90fcf52
+(`genro_widgets.js`, RemoteBaseCombo and BaseSelect), RPC and database choices
+share the selector. Gramlot keeps the current `select_method` protocol.
+An exact caption on blur cannot commit a key by itself, as required by #339.
+
+Offline Chromium verified initial ID resolution, an unchanged key on Tab,
+one forecast call on keyboard selection and the disabled state. All 2,545
+JavaScript tests passed after rebuilding the runtime and grammar. The Python
+suite passed 706 tests and 503 subtests with five expected failures. The
+strict documentation build and public checks passed for 39 pages. This is
+development work for 0.6.3, with no release or deployment.
+
+<a id="gc-070-toolbar-slots"></a>
+### Toolbar authoring · 2026-12-17
+
+Owner “metti nelle skill, di autoring che la stringa è molto piu semplice da gestirew”.
+The authoring skill and GC-350 now recommend slot strings for toolbar layout.
+This preference leaves runtime behavior unchanged.
+
+<a id="gc-070-gallery-header"></a>
+### Gallery section menu and compact spacing · 2026-12-17
+
+Owner: “A destra nella stessa barra, eliminando la colonna di icone”,
+“Sì, mostra la sezione attiva (es. Base ▾), poi Ricerca e Impostazioni”,
+“±50% su entrambi gli assi”. The hosted Python and JavaScript galleries
+place the active section, global search and settings in one header.
+MultiFramePage uses the IndexPage command_bar/commandBar convention
+and keeps the existing left rail by default. Settings use compact desktop
+rows and preserve touch targets. Both spacing axes retain the quadratic
+response and neutral center. Down increases vertical spacing.
+Local checks passed (22 Python and 56 JS core tests, Chromium and WebKit
+at 390 and 1280 on both hosts, global search, one WebSocket and server total).
+Owner authorized deployment on 2026-12-17 (“sì procedi con il deploy su gpkube delle gallery python e js e verifica che le modifiche siano online”).
+Both public hosts now serve release-0.6.2-header-1217r5. Rust excluded.
+Python briefly returned 503 during the single-replica replacement under the
+existing quota. The original rolling strategy was restored. The first Node
+menu check timed out at 15 seconds. Subsequent public runs passed on both
+hosts: Chromium and WebKit desktop and phone, header and search, compact
+controls, ±50% spacing, matching JS and CSS, one PageStore socket, Chart
+(8 rows), Asqueel (1000 rows) and client reconnect retaining eight page IDs.
+The reconnect test did not restart the server.
+
+<a id="gc-070-settings-sizing"></a>
+### Settings width, spacing and scheme · 2026-12-17
+
+Owner “gli slider non si devono espandere”, “se tiroinbasso penso di aumentare lo spacing”,
+“anche qui ci deve essere un max width” and “nelle options dovrei anche poter impostare dark e light”.
+Shared Python and JavaScript settings center the tabs at up to 26rem,
+with 10rem tracks and 12rem color selectors. Only the settings projection
+reverses the vertical coordinate. Stored spacing and other slider2d uses
+keep their existing semantics. General exposes System, Light and Dark.
+The scheme persists independently of Style edits and reset.
+Local checks passed for 56 JavaScript tests, 22 Python tests and the
+Python MultiFramePage browser fixture on Chromium and WebKit at 1440 and
+390 pixels, including reload, drag direction and custom color access.
+Owner “sì procedi con il deploy su gpkube delle gallery python e js e verifica che le modifiche siano online”.
+Both public galleries now serve release-0.6.2-settings-1217r4 with identical
+browser bundles and theme CSS. Public checks passed on Chromium and WebKit
+at 1440 and 390 pixels. On mobile WebKit, forcing a reload while frames
+were still loading produced transient errors. Retesting after network
+idle passed on both hosts. Reconnection preserved eight Gramlot pages,
+Chart returned eight rows and Asqueel returned 1000 on each site.
+
+<a id="gc-070-cooperative-suspension"></a>
+### Cooperative suspension · 2026-12-17
+
+GC-000 cooperative suspension implemented for Kajenn and Kajenn SPA.
+The browser root waits for attached frames and pending PageStore RPCs.
+Two tabs on a SPA and a silent client on a regular mount passed adapter tests.
+Chromium and WebKit each passed two local cycles with four retained page IDs,
+ordered onBeforeSuspend/onResume events, a separate responsive mount and
+subsequent edits.
+The adapter suite passed 404 tests with three skips. The full JavaScript
+run exposed stale distribution bundles and inline visibility expressions
+in the widget sliders. Rebuilt both bundles and replaced those expressions
+with indexWidgetStepLabel in both page authors. All affected checks passed
+on rerun, including strict CSP and distribution hashes. The final targeted
+runs passed 65 JavaScript tests and seven Python page tests.
+
+Owner requested “procedi con il deploy su gpkube delle gallery python e js e verifica che funzioni il reset soft”.
+A disabled Kajenn mount could accept a socket and close it immediately,
+giving frame pages duplicate resume events. The primary channel now waits
+for the application's resumed reply after a planned pause. A temporary
+gpkube pod with the deployed Python image verified one event pair on
+each of eight pages, 503 during the pause and continued editing after
+recovery. The public Node gallery required independent advertisement of
+pageStoreReconnect when uploads are off. Both public galleries recovered
+eight retained pages from a client disconnect and changed the order
+total from 50 to 75. Chart returned eight rows and Asqueel returned 1000
+on each site. Python runs release-0.6.2-coop-1217r2 and Node runs
+release-0.6.2-coop-1217r3 with the same browser bundle. Planned pause
+remains a Kajenn operation. No public administration endpoint was added.
+
+<a id="gc-070-shared-style"></a>
+### Shared application settings · 2026-12-16
+
+Owner “sì procedi per tutte le applicazioni e poi aggiorna le gallery su gpkube”.
+Owner on 2026-12-17 “Sì, includi l’adapter Kajenn e verifica il reset soft”.
+The retained PageStore client blocks interaction during suspension and waits
+for the whole family to resubscribe before confirming recovery. The Kajenn
+adapter pauses one mount without replacing the process. Two cycles each in
+Chromium and WebKit retained four page IDs and edits. The paused app returned
+503 while a second app returned 200. No hard restart persistence is implied.
+
+Both gpkube galleries now run core de0be9d7ce, with the Python gallery
+using adapter d047c778a4. Settings passed at 390 and 1280 pixels on both
+engines and hosts. A client-only WebSocket interruption on public Python
+preserved all 12 page IDs. After reconnection, quantity changed from 4 to
+6 and the total from 50 to 75. Both galleries loaded eight Chart rows
+and 1000 Asqueel rows. No package release or Rust deployment.
+
+Owner update on 2026-12-17 “preferirei per rounded e shadow uno slider
+sottile”, “metti anche il nome del colore”, “fammi scegliere anche bombatura”
+and “fammi scelta separata per iconbox e icon size”. The updated shared
+settings add thin sliders, named samples and custom RGB choices for
+labels, box backgrounds and borders. Style separates button and toolbar
+curvature, icon size, box padding and box radius.
+
+Owner on 2026-12-17 “nei menu devo vedere i colori non i nomi”.
+The shared Widgets selectors show samples for text, background and
+border. The localized captions remain accessible names.
+The first sample rollout used bb5aa002c1. The targeted checks
+passed for Python (22) and JavaScript (64). Chromium and WebKit verified
+the samples against the applied styles, persistence, reset and the single
+store calculation on the public galleries at desktop and mobile widths.
+
+GC-000 §11.167 covers the shared Ant theme selection and Widgets preview.
+Both authoring languages use the same style contract. A block-level index
+iframe removes the inline baseline gap. The deployed Python and Node galleries
+use the single application from gramlot-examples a736189. No package release.
+
+Verification on 2026-12-17 covered 705 Python tests and 503 subtests with
+five expected failures. JavaScript passed 2537 tests in the full run and
+the timed-out Typst case passed on rerun. Chromium and WebKit verified
+theme changes, persistence, widget previews and resets on both gallery hosts.
+
+The first shared settings rollout used core 3f2900330a on 2026-12-17.
+Some Node requests failed during the replica transition. After rollout,
+both public hosts passed the single-store calculation and the multiframe
+and settings checks at 1280 and 390 pixels in Chromium and WebKit.
+Chart returned eight rows and Asqueel returned 1000 on each host.
+The normal rollout strategy is restored. Rust was excluded.
 
 <a id="gc-070-recovery-062"></a>
 

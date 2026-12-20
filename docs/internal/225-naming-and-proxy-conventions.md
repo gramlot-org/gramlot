@@ -1,5 +1,88 @@
 # 225 · Naming and proxy conventions
 
+<a id="gc-225-number-spinner"></a>
+
+**Number editor (#345, 2026-12-20).** Giovanni confirmed “va bene numberTextBox con spinner=True”
+through Master 0.6.3. The boolean `spinner` enables arrows on `numberTextBox`.
+The existing numeric `step` convention supplies the increment, default 1.
+
+<a id="gc-225-embedded"></a>
+
+**Embedded HTML · 2026-12-20.** Owner “per la 0.6.3 vorrei entrambe le modalità. procedi coordinandoti con master 0.6.3 e gramlot studio” and “sì collections”.
+Use the registered component tags (first horizontalSlider, verticalSlider and textbox)
+and the document tag `gramlot-grmlt` with `src` and `datapath`.
+The browser entry `gramlot-embed.js` reads `collections` on its module script.
+Use the existing `openInspector` name and standard load/error events.
+The embedded page option preserves host viewport ownership. No new proxy or template syntax.
+
+<a id="gc-225-svg-movable"></a>
+
+**Movable SVG (#341).** Native SVG keeps its element names. The boolean
+`movable` applies to the viewport on `svg` and to dragging on `g`. The
+lower-camel Source attributes `moveId`, `moveParent`, `moveFrom`, `moveTo`,
+`moveOffsets` and `zoom` belong to Gramlot. The internal view class
+`SvgMovement` in `svg-movement.js` follows the view naming convention.
+No new proxy or public tag for standard SVG movement.
+
+The subsequent owner request for `canvasSvg` follows the drawing collection
+convention (`CanvasSvg`, `gramlot-canvas-svg`, `canvas-svg.js`). Its toolbar
+uses the existing menu and the component workspace, without a new proxy.
+Owner #341 confirmed “Sì, campo numerico e gridStep” and “Sì, aggiungi grid”
+in session 01a29382-0d37-7b81-b9d4-a58d0f40c774.
+The later request “Sul passo della griglia, al posto del 10” replaces the field
+with a thin `horizontalSlider` and a visible value, retaining the parameter.
+`gridStep` is the canvas grid spacing in SVG units. The base name `grid`
+maps to Phosphor `grid-nine` in the data group, distinct from `table`.
+
+<a id="gc-225-settings-pane"></a>
+
+Giovanni's Gallery request for #333 replaces the Appearance tabs with
+`appearance.theme`, `appearance.style` and `appearance.widgets`. The internal
+`_group` helper marks a grouping branch with the Tree's `navigation` flag
+on that Bag node. Its children keep the usual section paths. BorderContainer
+exposes the `layout` and `splitter` parts for scoped responsive styling.
+
+
+**SettingsPane (2026-12-20).** The application settings composition derives
+from OptionsPane. The frame supplies `settings(options)` in both languages.
+Only the framework calls the frame hooks `_common_settings` / `_commonSettings`
+and `_appearance_settings` / `_appearanceSettings`. The branch names `tabs`
+(on MultiFramePage) and `appearance` are stable keys in the section Bag.
+Captions are localized. Existing preference paths, widget IDs and storage keys
+remain unchanged. No browser proxy is added.
+
+<a id="gc-225-choice-filter"></a>
+
+**ChoiceEditor (#340).** Owner request “oltre a condition anche filter che agisce 'dopo'”.
+Use the existing named Logic convention for `filter` and the prefix convention
+of `condition_*` for local `filter_*` arguments. The integration signature is
+`matchesWeather(node, {record, weather})`. No new proxy or tag.
+
+Use `maxResults` (#344) for the reactive local result cap in both languages,
+following the `searchDelay` naming convention. Keep `limit` for the provider.
+The local cap is a choice parameter, not a `filter_*` argument.
+
+<a id="gc-225-options-pane"></a>
+
+**OptionsPane (#333, 2026-12-17).** Like ChatPane, a Python and JavaScript
+Source composition class. `section(path, title)` returns a native contentPane.
+Giovanni's request through Gallery adds the boolean `toolbar` and the section
+callback `tools` for direct native menu composition. The optional search
+labels follow `search_label` / `searchLabel` and `clear_label` / `clearLabel`.
+The shared search field binds to `.sectionSearch` in the pane context.
+`.sections` stores the navigation Bag. `.selectedPath` follows the Tree name
+and supplies the stack pageName. No new browser proxy or widget tag.
+
+<a id="gc-225-remote-select"></a>
+
+**RPC choices (#339).** Python and JavaScript use `remoteSelect`, class
+`RemoteSelect`, tag `gramlot-remote-select`, following `dbSelect`. The required
+`select_method` names the page endpoint. Keep `select_qs` and `select_id`
+for RPC lookups and the separate browser Logic contract for `callbackSelect`.
+
+The optional `enrich_method` names the second endpoint for progressive search.
+Use `select_progressive` on search requests and `detailKey` and `detailPending` on result records.
+
 <a id="gc-225-query-columns"></a>
 
 **Query result names, 2026-12-15 (#267).** GC-000 §11.165 reserves
@@ -372,6 +455,8 @@ Block ID: **GC-225-010**.
 | Name syntax | `NameSyntax` holds the syntax of a method name a server declares; `NAME_SYNTAX` is the core default; the server property, the builder property and the bootstrap field are `name_syntax`/`nameSyntax`; `matches(name)` tests a name. No convention covered the name: it uses the words of the decision ("la sintassi del nome"). Its serialisation follows genro-builders `CustomTypes`: `to_dict`/`from_dict` in Python, `toJSON`/`fromJSON` in JavaScript, an exception to the mechanical camelCase translation, as in the library it extends. `NameSyntax` extends the genro-builders `Regex` in Python | chosen in review p4, confirmed by the owner on 2026-10-19 |
 | Synchronous call | The synchronous variant of a call takes the suffix `Sync`, as in the JavaScript platform (`readFileSync`, `execFileSync`): `gramlot.rpc.callSync`, the transport `callSync`, `NodeBinding.callSync`, `NodeRequests.submitSync`. The capability of a transport is `supportsCallSync`. Browser only: no Python counterpart. The `dataRemote` attribute is `sync`, the legacy name | owner decision 2026-10-19 (synchronous call and `dataRemote` `sync`); `callSync`, `supportsCallSync` and `submitSync` chosen in review p4, confirmed by the owner on 2026-10-19 |
 | Operations shared by the adapters | `GramlotServer.decode_body`/`decodeBody` (request body to text), `close(text)` (the close message, beside `call(text)` for the request envelope, both named after the action of their URL), `theme_css`/`themeCss` (the theme URL of a page class) and `theme_file`/`themeFile` (the file of a `/themes/` URL: it does not read the pages folder, so it is on `GramlotServer`, review p4d); `GramlotFileServer.companion_file`/`companionFile` (the file of a `.css` or `.js` URL below the pages folder; the files of GC-230 §145, the words of §145). `call` takes `identity` beside `owner`, and `evaluate_auth`/`evaluateAuth` receives it | chosen in review p4 (decision d-adapter-api), confirmed by the owner on 2026-10-19 |
+| Surface roles | Use Base utility classes `surface--default`, `surface--transparent`, `surface--contrasted`, `surface--muted`, `surface--elevated`, `surface--emphasized`. For the Style field `labelPosition` use the toolbar values `beside`, `below`, `tooltip`, plus `auto` for responsive presentation. | Owner, 2026-12-14 |
+| Application Style | Use the existing frame Data scope. `style` holds the editable selection. `fontSize`, `roundness`, `density`, `palette` and `motion` name the adjustments. Use relative reset event `.reset`. FramePage.style_themes / styleThemes supplies the application catalogue as a Bag. DomHandler.loginStyle resolves and optionally saves style preferences. | GC-000 application Style, 2026-12-14 |
 | Theme of a page | The page attribute keeps the legacy name in both languages, as `css_requires` and `js_requires`: `css_theme` (`static css_theme` in JavaScript); `False`/`false` loads no theme. The `GramlotServer` option follows the camelCase translation: `css_theme` in Python, `cssTheme` in JavaScript | owner decision 2026-10-19 (d-theme: base theme as a server option, `css_theme` on the page); `css_theme`/`cssTheme` confirmed by the owner on 2026-10-19; the "no theme" value chosen in review p4, to be confirmed by the owner |
 | Keyboard focus preference | Page Data uses `focusRing` and the relative `outline` Bag with `width`, `style`, `color` and `offset`. The document state class `gramlot-focus-ring` enables inherited outline declarations. The color token remains `--gramlot-focus-ring`. | GC-000 §11.143, 2026-12-08 |
 | Utility classes of the base theme | A utility class of `gramlot-base` is one lowercase word that names what the element is or does (`stack`, `grid`, `card`, `muted`, `actions`, `eyebrow`); a variant adds `--` (`button--quiet`, `status--success`); an icon class has the prefix `gramlot-icon`. `actions` is a row of actions or buttons; `eyebrow` is the small label above a heading. Both words were already the class names of the lesson stylesheets of `gramlot-examples`, which each copied the rules | the names of the lessons; written and added to the base theme in review p4e, confirmed by the owner on 2026-10-20 (they are public theme CSS) |
@@ -2776,7 +2861,7 @@ The issue proposed `new-chat`. The name `chat-new` follows the order of the
 existing names: object first, then the modifier (`folder-new`, `user-add`,
 `filter-clear`, `notification-off`). The names are base names, not sector names,
 because ChatPane is a core component and a page without a theme root also needs
-them. The base inventory has 130 names.
+them. The base inventory had 130 names before the addition of `grid` (#341).
 
 
 <a id="gc-225-device-database"></a>
@@ -3744,6 +3829,37 @@ No tag aliases. The same names apply to Python and JavaScript.
 For buttons, `--gramlot-button-border` pairs with `--gramlot-button-background`.
 The `button--standard` toolbar menu line modifier retains its existing meaning.
 
+Settings density (2026-12-17). The gramlot-settings-editor class scopes
+--gramlot-slider-min-height for thin sliders to shared application settings.
+The existing touch target remains the minimum on touch devices.
+
+Service suspension (2026-12-17). ServiceNotice owns the gramlot-service-pause
+dialog and confirmation for the primary PageStoreConnection. The server
+family channel uses restoring while its children or snapshots are pending.
+The Kajenn adapter owns soft_pause and soft_resume on the application.
+The PageStore protocol uses prepare_suspend and ready_to_suspend for the
+two directions of planned suspension. After a planned pause, resume and
+resumed confirm that the primary channel has reached the application.
+onBeforeSuspend and onResume are
+local camelCase lifecycle topics published through Gramlot subscriptions.
+
+Widget settings (2026-12-17). The internal filteringSelect marker
+data_widget_sample projects to data-widget-sample with the existing
+color, background or border key. Both the field and the options use
+widget-sample for the visual representation of a role. data_widget_color
+supplies the RGB value for Custom. The settings branch uses customColor,
+customBackground and customBorder. indexWidgetStep and indexSetWidgetStep
+map radiusStep and shadowStep to the existing role values. The shared
+Style keys are bevel, iconSize, iconBoxPadding and iconBoxRadius. The
+first icon step means Auto (9 for size and −1 for padding and radius).
+gramlot-widget-color and gramlot-widget-scale group the corresponding controls.
+
+Theme selectors (2026-12-14). The owner confirmed “Sì, esponi data-variant sul widget”.
+Project the resolved variant name on the component host as `data-variant`.
+Remove the attribute when the variant is null. A theme can target
+`gramlot-button[data-variant="primary"]` without crossing the shadow boundary.
+The Source parameter remains `variant`.
+
 Component inheritance (2026-12-08, GC-000 §11.147). In `defineComponent`,
 `extends` takes a component descriptor in place of the root `base` factory.
 Use `css` for static internal technical CSS text at each level, as on variant
@@ -3776,8 +3892,24 @@ class attribute `menubar` or JavaScript `static menubar`. The built-in
 `slot_settings(bar)` uses `opensettings`. The existing instance method
 `menubar` remains the imperative form.
 
+<a id="gc-225-ant"></a>
+### Ant Design names — 2026-12-13
+
+Under §11.167 the owner confirmed “Sì, nomi Ant con prefisso --gramlot-”.
+Project Ant semantic camelCase names into kebab case with the Gramlot
+prefix. For example, colorPrimaryHover becomes --gramlot-color-primary-hover.
+Use the same projection for Gramlot extensions, including additional accent
+families. Keep Gramlot's sys and comp scopes for its own non-color system
+and component settings. The Ant palette generator follows the existing
+palette module convention with ant in place of material. No old aliases.
+The owner confirmed “Sì, picker e dieci gradazioni Ant”. The Designer
+uses one to three color pickers and ten steps per seed in each mode.
+Remove HCT controls, preset and spec choices.
+
 <a id="gc-225-material"></a>
 ### Material 3 tokens — 2026-12-08
+
+Historical record. Superseded by §11.167 and GC-225 Ant Design names.
 
 Owner confirmation in the Material 3 design review (decisions 1–17,
 “sì confermo”, “ok”, then “procedi tu con il resto delle scelte e passa

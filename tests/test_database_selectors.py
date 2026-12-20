@@ -30,9 +30,11 @@ def test_database_input_grammar_preserves_typed_keys_and_model_names():
 def test_selector_template_is_a_declared_read_bound_presentation_parameter():
     grammar = json.loads(files('gramlot').joinpath('collections/inputs.json').read_text())
     builder = GramlotBuilder(collections=[grammar])
-    for name in ('dbSelect', 'dbComboBox'):
+    for name in ('dbSelect', 'dbComboBox', 'remoteSelect'):
         for template in ('<b>{name}</b><br>{city}', '^.template'):
-            node = getattr(builder.root, name)(value='^.choice', template=template, hiddenColumns='city')
+            node = getattr(builder.root, name)(value='^.choice', template=template, templateNull='^.missing',
+                                               select_method='eligible', hiddenColumns='city')
+            assert node.attr['templateNull'] == '^.missing'
             assert node.attr['template'] == template
     assert builder.to_tytx()
 
@@ -181,3 +183,23 @@ def test_requirements_accumulate_and_block_registration():
     app.storage.capabilities = storage_capabilities()
     assert not server.supports_page(Invoice)
     server.close_all()
+
+
+def test_remote_select_uses_an_application_endpoint_without_a_table():
+    grammar = json.loads(files('gramlot').joinpath('collections/inputs.json').read_text())
+    builder = GramlotBuilder(collections=[grammar])
+    pane = builder.root.div(datapath='weather')
+    for key in (0, '0', None, '^.place'):
+        node = pane.remoteSelect(value=key, select_method='searchPlaces', searchDelay=350, lbl='Place',
+                                 enrich_method='placeWeather', maxResults='^.maxResults', template='{name}', templateNull='—',
+                                 filter='matchesWeather', filter_weather='^.weather')
+        assert node.attr['filter'] == 'matchesWeather'
+        assert node.attr['filter_weather'] == '^.weather'
+        assert node.attr['enrich_method'] == 'placeWeather'
+        assert node.attr['maxResults'] == '^.maxResults'
+        assert node.attr['templateNull'] == '—'
+        assert node.attr['_meta']['render_tag'] == 'gramlot-remote-select'
+        assert node.attr.get('value') == key
+        assert node.attr['select_method'] == 'searchPlaces'
+        assert 'table' not in node.attr
+    assert builder.to_tytx()

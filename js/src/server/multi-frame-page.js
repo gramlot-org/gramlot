@@ -1,6 +1,7 @@
 /* @ts-self-types="./multi-frame-page.d.ts" */
 /** A bar of icons that opens other pages, each one in its frame, on the reusable five-region frame. */
 import {Bag} from '@genrojs/bag';
+import {SettingsPane} from './settings-pane.js';
 import {FramePage} from './frame-page.js';
 
 /**
@@ -10,8 +11,8 @@ import {FramePage} from './frame-page.js';
  * Declare menu slots with `static menubar = 'home,*,settings'` or write the icons in
  * `menubar(bar)`. The page builds the bar with the methods that it
  * inherits: `this.openframe(bar, {caption, icon, url})` adds the icon of a frame and
- * `this.opensettings(bar)` adds the icon of the settings. `settings(pane)` writes the panel of the
- * settings: the fields of `FramePage` and the field that shows or hides the tabs.
+ * `this.opensettings(bar)` adds the icon of the settings. `settings(options)` adds application
+ * sections. The framework appends Tabs and Appearance.
  *
  * Each frame has one panel with an iframe. The iframe loads when the panel shows for the first time.
  *
@@ -37,31 +38,37 @@ export class MultiFramePage extends FramePage {
     static js_requires = 'multi_frame_page';
 
     main(root) {
-        const {shellId, datapath, showTabs, themeGroup, menubar} = this.constructor;
+        const {shellId, datapath, showTabs, themeGroup} = this.constructor;
         if (themeGroup !== null && (typeof themeGroup !== 'string' || !themeGroup.trim())) {
             throw new TypeError('MultiFramePage.themeGroup must be nonempty text');
         }
         // `openframe` adds one record for each frame: `{code, caption, url}`.
         this.frames = [];
         const frame = root.framePane({id:`${shellId}-frame`, class:'gramlot-index-frame', height:'100%', min_height:0});
-        const region = frame.left;
-        region.setAttr({id:`${shellId}-menubar-region`, width:'calc(max(36px, var(--gramlot-touch-target, 0px)) + 6px)', class:'gramlot-index-rail-region', datapath});
-        const bar = region.menu({slots:menubar, id:`${shellId}-menubar`, class:'gramlot-index-rail',
-            presentation:'bar', orientation:'vertical', labelPosition:'tooltip', icon_size:24,
-            width:'100%', height:'100%', aria_label:this._texts().tools});
-        if (menubar === null) this.menubar(bar);
+        this.commandBar(frame);
         const urls = new Bag();
         for (const record of this.frames) urls.setItem(record.code, record.url);
         for (const [destination_path,value] of Object.entries({
             '.urls':urls, '.opened':new Bag(), '.selected':new Bag(),
             '.active':this.frames.length ? this.frames[0].code : null,
             '.settingsOpen':false, '.showTabs':showTabs, '.themeGroup':themeGroup,
+            '.styleThemes':this.constructor.styleThemes,
         })) frame.dataSetter({datapath,destination_path,value});
         super.main(frame.center);
         const settings = frame.center.floatingPane({id:`${shellId}-settings`, title:this._texts().settings, datapath,
-            open:'^.settingsOpen', width:'390px', height:'var(--gramlot-comp-settings-height, 478px)'});
+            open:'^.settingsOpen', width:'var(--gramlot-comp-settings-width, 44rem)', height:'var(--gramlot-comp-settings-height, 478px)'});
         settings.frame.center.setAttr({padding:'12px', overflow:'auto'});
-        this.settings(settings.frame.center);
+        new SettingsPane(settings.frame.center, {page:this});
+    }
+
+    commandBar(frame) {
+        const {shellId, datapath, menubar} = this.constructor;
+        const region = frame.left;
+        region.setAttr({id:`${shellId}-menubar-region`, width:'calc(var(--gramlot-rail-width, max(36px, var(--gramlot-touch-target, 0px))) + 6px)', class:'gramlot-index-rail-region', datapath});
+        const bar = region.menu({slots:menubar, id:`${shellId}-menubar`, class:'gramlot-index-rail',
+            presentation:'bar', orientation:'vertical', labelPosition:'tooltip', icon_size:24,
+            width:'100%', height:'100%', aria_label:this._texts().tools});
+        if (menubar === null) this.menubar(bar);
     }
 
     /** Write the bar of icons: the page defines it. */
@@ -90,11 +97,10 @@ export class MultiFramePage extends FramePage {
             action:'gramlot.frameManager.toggleSettings', ...kwargs});
     }
 
-    settings(pane) {
-        const fields = super.settings(pane);
+    _commonSettings(options) {
+        const fields = options.section('tabs', this._texts().tabs).formlet({columns:1});
         fields.checkbox({id:`${this.constructor.settingsId ?? this.constructor.shellId}-showTabs`,
             lbl:this._texts().tabs, value:'^.showTabs', mode:'switch'});
-        return fields;
     }
 
     center(pane) {

@@ -18,6 +18,9 @@ def environ(value):
 
 
 class RuntimeAssetTests(unittest.TestCase):
+    def test_static_html_entry(self):
+        self.assertIn(b"gramlot-grmlt", runtime_asset("gramlot-embed.js").read_bytes())
+
     def test_packaged_runtime(self):
         content = runtime_asset("gramlot.js").read_text(encoding="utf-8")
         self.assertIn("Gramlot", content)

@@ -27,7 +27,7 @@ const servers = [...await startServers(fixtures), ...(await startServers(fixture
     .map(([language, server]) => [`${language} strict-styles`, server])];
 
 // The theme background of gramlot-base in each mode of the system, as getComputedStyle gives it.
-const BACKGROUNDS = {light: 'rgb(248, 249, 255)', dark: 'rgb(14, 20, 28)'};
+const BACKGROUNDS = {light: 'rgb(255, 255, 255)', dark: 'rgb(20, 20, 20)'};
 
 // Runs in the page before its scripts: one sample per animation frame until the marker is removed, and one
 // sample at each change of the marker.
@@ -81,7 +81,7 @@ try {
             const held = samples.filter(sample => sample.marker !== null);
             assert.deepEqual(held.filter(sample => sample.background !== BACKGROUNDS[mode]), [],
                 `${label}: the theme background while the page is held`);
-            assert.ok(samples.every(sample => sample.background !== 'rgb(255, 255, 255)'), `${label}: no white frame`);
+            if (mode === 'dark') assert.ok(samples.every(sample => sample.background !== 'rgb(255, 255, 255)'), `${label}: no white frame`);
             const shown = samples.filter(sample => sample.visible);
             assert.ok(shown.length > 0, `${label}: the page shows`);
             assert.deepEqual(shown.filter(sample => sample.detail !== 'detail of ready'), [],

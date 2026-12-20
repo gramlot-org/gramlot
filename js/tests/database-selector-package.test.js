@@ -426,9 +426,9 @@ test('both database controls show native provider errors instead of empty result
 });
 
 
-test('templateNull preserves zero, false and empty text in both database controls', async t => {
-    for (const kind of ['dbSelect', 'dbComboBox']) {
-        const f = fixture(t, r => r[kind]({id:'choice', template:'<span>{amount}</span>',
+test('templateNull preserves zero, false and empty text in RPC selectors', async t => {
+    for (const kind of ['dbSelect', 'dbComboBox', 'remoteSelect']) {
+        const f = fixture(t, r => r[kind]({id:'choice', select_method:'amounts', template:'<span>{amount}</span>',
             templateNull:'—', searchDelay:0}),
             () => reply([null, 0, false, ''].map((amount, id) => ({id, name:String(id), amount}))));
         await settle(); f.host('choice').toggle.click(); await settle();
@@ -562,4 +562,161 @@ test('a caption_field change rejects a late lookup from the previous caption', a
     assert.equal(f.host('choice').control.value,'zero@test');
     assert.equal(f.app.data.getItem('caption'),'zero@test');
     assert.equal(f.app.data.getItem('choice'),0);
+});
+
+test('remoteSelect fills missing cells by identity and keeps the active row', async t => {
+    let finish;
+    const f = fixture(t,r => r.remoteSelect({id:'town',value:'^place',select_method:'lookup',
+        auxColumns:'info',enrich_method:'details'}), (method,params) => {
+        if (method === 'details') return new Promise(resolve => {finish = resolve;});
+        assert.equal(params.select_progressive,true);
+        return {...reply(rows.map(row => ({...row,detailKey:row.id,detailPending:true,info:null}))),
+            columns:['name','info'],headers:['Name','Info']};
+    });
+    const host = f.host('town');
+    host.control.focus();
+    await host.search('a');
+    assert.match(host.choices.textContent,/…/);
+    f.key('town','ArrowDown');
+    finish({rows:[{id:2,info:'East'},{id:0,info:'West'}]});
+    await settle();
+    assert.match(host.choices.textContent,/Zero.*West.*Ada.*East/);
+    assert.match(host.choices.querySelector('[aria-selected=true]').textContent,/Ada/);
+});
+
+test('progressive templates refilter details locally and ignore superseded and dismissed replies', async t => {
+    class Logic {
+        matchesWeather(node, {record, weather}) { return record.detailPending || record.weather === weather; }
+    }
+    const calls = [], pending = [];
+    const f = fixture(t, r => r.remoteSelect({id:'town', value:'^place', select_method:'lookup',
+        enrich_method:'details', template:'<b>{name}</b><small>{weather}</small>', templateNull:'—',
+        filter:'matchesWeather', filter_weather:'^weather'}), (method,params,signal) => {
+        if (method === 'details') return new Promise(resolve => pending.push({params,signal,resolve}));
+        calls.push(params);
+        return reply(rows.map(row => ({...row,detailKey:[row.id,45],detailPending:true,weather:null})));
+    }, Logic);
+    f.app.data.setItem('weather','snow');
+    const host = f.host('town');
+    host.control.focus();
+    await host.search('a');
+    assert.equal(calls[0].select_progressive,true);
+    assert.ok(!('filter_weather' in calls[0]) && !('enrich_method' in calls[0]));
+    assert.deepEqual(JSON.parse(pending[0].params.keys),[[0,45],[2,45]]);
+    await host.search('ab');
+    assert.ok(pending[0].signal.aborted);
+    pending[0].resolve({rows:[{id:0,weather:'snow'}]});
+    await settle();
+    const cells = () => [...host.choices.querySelectorAll('small')].map(el => el.textContent);
+    assert.deepEqual(cells(),['—','—']);
+    pending[1].resolve({rows:[{id:2,weather:'sun'},{id:0,name:'Wrong',weather:'snow'}]});
+    await settle();
+    assert.deepEqual(cells(),['snow']);
+    assert.equal(host.choices.querySelector('b').textContent,'Zero');
+    f.app.data.setItem('weather','sun');
+    await settle();
+    assert.deepEqual(cells(),['sun']);
+    assert.equal(calls.length,2);
+    await host.search('abc');
+    f.key('town','Escape');
+    assert.ok(pending[2].signal.aborted);
+    pending[2].resolve({rows:[{id:2,weather:'sun'}]});
+    await settle();
+    assert.equal(host.control.getAttribute('aria-expanded'),'false');
+});
+
+for (const tag of ['remoteSelect','dbSelect','dbComboBox']) {
+    test(tag + ' shows pending status and clears through the shared command', async t => {
+        let finish;
+        const f = fixture(t,r => r[tag]({id:'town',value:'^place',select_method:'lookup'}),
+            () => new Promise(resolve => {finish = resolve;}));
+        const host = f.host('town');
+        assert.equal(host.searchDelay,200);
+        host.control.focus();
+        const pending = host.search('A');
+        assert.equal(host.choices.textContent,'Searching…');
+        assert.equal(host.control.getAttribute('aria-expanded'),'true');
+        finish(reply([rows[1]]));
+        await pending;
+        host.choices.querySelectorAll('.choice')[host.emptyChoice ? 1 : 0].click();
+        await settle();
+        assert.notEqual(f.app.data.getItem('place'),null);
+        host.clearChoice.click();
+        await settle();
+        assert.equal(f.app.data.getItem('place'),null);
+        assert.equal(host.control.value,'');
+    });
+}
+
+test('maxResults caps matches after enrichment without another candidate lookup', async t => {
+    class Logic {
+        keep(node,{record,weather}) { return record.detailPending || record.weather === weather; }
+    }
+    const calls = [];
+    let finish;
+    const records = Array.from({length:12}, (_,id) => Object.freeze({
+        id, name:'Town '+id, detailKey:id, detailPending:true, weather:null
+    }));
+    const f = fixture(t,(r,app) => {
+        app.data.setItem('cap',3);
+        app.data.setItem('weather','rain');
+        r.remoteSelect({id:'town', value:'^place', select_method:'lookup', limit:12,
+            enrich_method:'details', maxResults:'^cap', filter:'keep', filter_weather:'^weather'});
+    }, (method,params) => {
+        calls.push([method,params]);
+        if (method === 'details') return new Promise(resolve => {finish=resolve;});
+        return reply(records);
+    },Logic);
+    const host = f.host('town');
+    const visible = () => [...host.choices.querySelectorAll('[role=option]')].map(e=>e.textContent).slice(1);
+    host.control.focus();
+    await host.search('Town');
+    assert.equal(calls[0][1].limit,12);
+    assert.ok(!('maxResults' in calls[0][1]));
+    assert.equal(JSON.parse(calls[1][1].keys).length,12);
+    assert.deepEqual(visible(),['Town 0','Town 1','Town 2']);
+    finish({rows:records.map(({id})=>({id,weather:id<6?'sun':'rain'}))});
+    await settle();
+    assert.deepEqual(visible(),['Town 6','Town 7','Town 8']);
+    f.app.data.setItem('cap',1);await settle();
+    assert.deepEqual(visible(),['Town 6']);
+    f.app.data.setItem('weather','sun');await settle();
+    assert.deepEqual(visible(),['Town 0']);
+    f.app.data.setItem('cap',null);await settle();
+    assert.equal(visible().length,6);
+    assert.equal(calls.length,2);
+});
+
+test('RPC search waits 200 ms, times out after 12 s and retries without accepting stale data', async t => {
+    const calls = [];
+    const f = fixture(t,r => r.remoteSelect({id:'town',value:'^place',select_method:'lookup'}),
+        (method,params,signal) => new Promise(resolve => calls.push({params,signal,resolve})));
+    const host = f.host('town');
+    t.mock.timers.enable({apis:['setTimeout']});
+    f.type('town','A');
+    t.mock.timers.tick(199);
+    assert.equal(calls.length,0);
+    f.type('town','Ad');
+    t.mock.timers.tick(199);
+    assert.equal(calls.length,0);
+    t.mock.timers.tick(1);
+    assert.equal(calls.length,1);
+    assert.equal(calls[0].params.select_qs,'Ad');
+    assert.equal(host.choices.querySelector('[role=status]').textContent,'Searching…');
+    t.mock.timers.tick(11999);
+    assert.equal(calls[0].signal.aborted,false);
+    t.mock.timers.tick(1);
+    t.mock.timers.reset();
+    await settle();
+    assert.equal(calls[0].signal.aborted,true);
+    assert.equal(host.control.getAttribute('aria-busy'),'false');
+    assert.match(host.message.textContent,/timed out/);
+    const retry = host.search('Zero');
+    calls[1].resolve(reply([rows[0]]));
+    await retry;
+    calls[0].resolve(reply([rows[1]]));
+    await settle();
+    assert.equal(host.control.getAttribute('aria-invalid'),'false');
+    assert.match(host.choices.textContent,/Zero/);
+    assert.doesNotMatch(host.choices.textContent,/Ada/);
 });

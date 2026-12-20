@@ -20,7 +20,7 @@ function EditorControl(HTMLElement) {
             style.textContent = `:host{display:block;height:300px;min-height:0;min-width:0}
                 .control-box,.editor-control{height:100%;min-height:0;min-width:0}
                 .editor-control{border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,GrayText);border-radius:var(--gramlot-radius-sm,4px);overflow:hidden}
-                :host([data-editor-disabled]) .editor-control{opacity:var(--md-sys-state-disabled-state-layer-opacity,.38)}
+                :host([data-editor-disabled]) .editor-control{opacity:var(--gramlot-sys-state-disabled-state-layer-opacity,.38)}
                 .editor-status{padding:1em;color:var(--gramlot-text-secondary,GrayText)}`;
             this.shadowRoot.append(style);
             // Engine transactions emit one normalized control event. Native contenteditable

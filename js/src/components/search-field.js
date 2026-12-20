@@ -9,12 +9,12 @@ export const searchFieldStyles = `
     box-sizing:border-box;inline-size:100%;min-inline-size:0;min-height:0;
     height:max(var(--gramlot-search-height,26px),var(--gramlot-touch-target,0px));
     font:inherit;line-height:1.2;padding:0 28px;padding-inline-end:calc(max(24px,var(--gramlot-touch-target,0px)) + 2px);
-    border:var(--gramlot-border-width,1px) solid var(--gramlot-border,GrayText);border-radius:var(--md-comp-search-bar-container-shape,var(--md-sys-shape-corner-full,999px));
-    transition:border-color var(--md-sys-motion-duration-short3,150ms) var(--md-sys-motion-easing-standard,ease)}
+    border:var(--gramlot-border-width,1px) solid var(--gramlot-border,GrayText);border-radius:var(--gramlot-comp-search-bar-container-shape,var(--gramlot-sys-shape-corner-full,999px));
+    transition:border-color var(--gramlot-sys-motion-duration-short3,150ms) var(--gramlot-sys-motion-easing-standard,ease)}
 .search-entry>input:is(#control,[role=searchbox]):not([aria-invalid=true]){
     background:var(--gramlot-field-background,Canvas);color:inherit}
 .search-entry>input:is(#control,[role=searchbox]):hover{border-color:var(--gramlot-border-control,GrayText)}
-.search-entry>input:is(#control,[role=searchbox]):focus{border-color:var(--md-sys-color-primary,Highlight)}
+.search-entry>input:is(#control,[role=searchbox]):focus{border-color:var(--gramlot-color-primary,Highlight)}
 .search-entry>input:is(#control,[role=searchbox])[aria-invalid=true]{border-color:var(--gramlot-error,Mark)}
 .search-entry>input::placeholder{color:var(--gramlot-text-secondary,GrayText);opacity:1}
 .search-lens{position:absolute;inset-inline-start:8px;pointer-events:none;color:var(--gramlot-text-secondary,GrayText)}
@@ -22,6 +22,7 @@ export const searchFieldStyles = `
     inline-size:max(24px,var(--gramlot-touch-target,0px));min-block-size:0;block-size:max(calc(var(--gramlot-search-height,26px) - 2px),var(--gramlot-touch-target,0px));
     inset-inline-end:1px;border:0;border-radius:50%;background:transparent;color:var(--gramlot-text-secondary,GrayText);cursor:pointer}
 .search-entry :is(.clear,.info):hover{color:var(--gramlot-ink,CanvasText);background:var(--gramlot-surface-subtle,ButtonFace)}
+.choice-field.search-entry .clear:hover{background:transparent;color:var(--gramlot-text-secondary,GrayText)}
 .search-entry input:placeholder-shown~.clear,.search-entry .clear:disabled,.search-entry .info[hidden]{display:none}
 .search-entry button:focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-3px)}
 .search-entry svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -62,6 +63,10 @@ export function searchField(Base, clearValue) {
                 // Even an explicitly empty placeholder must participate in :placeholder-shown.
                 if (!this.control.hasAttribute('placeholder')) this.control.placeholder = '';
                 const {lens, clear} = this.#search = searchControls(this.ownerDocument,'Clear search');
+                if (this.clearChoice) {
+                    clear.removeAttribute('title');
+                    clear.replaceChildren(this.clearChoice.firstElementChild.cloneNode(true));
+                }
                 clear.addEventListener('mousedown', event => event.preventDefault());
                 clear.addEventListener('click', () => {
                     this.control.focus({preventScroll:true});
@@ -77,7 +82,7 @@ export function searchField(Base, clearValue) {
         }
         projectAttributes(attrs, adapt) {
             const rest = super.projectAttributes(attrs,adapt);
-            if (this.#search) this.#search.clear.disabled = this.control.disabled || this.control.readOnly;
+            if (this.#search) this.#search.clear.disabled = this.control.disabled || this.control.readOnly || Boolean(this.clearChoice && this.parameters.validate_notnull);
             return rest;
         }
     };

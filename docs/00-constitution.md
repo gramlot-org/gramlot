@@ -5708,6 +5708,18 @@ currently authorized snapshot. Offline edits and in-flight calls are not
 replayed. A shared family continues to use the primary page’s physical socket.
 This extends the earlier bounded PageStore PoC for hosts that opt in.
 
+<a id="gc-000-cooperative-suspension"></a>
+### Cooperative suspension of retained pages — 2026-12-17
+
+Owner asked “prima del soft tramite websocket avvisiamo tutte le pagine ?”
+and answered “si” to the bounded handshake, frame acknowledgements and
+onBeforeSuspend/onResume events. For a planned pause, notify the connected
+family before closing its channel. Block new PageStore operations and allow
+pending calls to finish within a shared deadline. The root confirms for its
+family. Resume after authorized state returns. This extends retained-page
+reconnection. Unexpected loss still uses the existing recovery path.
+No worker restart or cross-process persistence is implied.
+
 <a id="gc-000-tab-bar-detach-gesture"></a>
 ### Dragging a detachable tabBar title — 2026-11-26
 
@@ -7215,3 +7227,102 @@ position. The joystick returns on release with speed in units per second
 and a configurable easing curve.
 
 The owner also confirmed “deve essere un parametro dello slider 2 d e per ora mettiamo 30 quad”. The position curve is independent of return easing. This extends the inputs collection and supersedes no existing input.
+
+<a id="gc-000-amendment-11-167"></a>
+
+### Amendment 11.167 — Ant Design and Phosphor — 2026-12-13
+
+In the Theme Designer review the owner chose “ok andiamo su ant che ha
+una licenza piu libera” and clarified “togliamo del tutto material”.
+
+This supersedes §11.155's Material 3 reference, its 46 color roles and
+its Material naming requirements. Ant Design is the sole reference for
+color generation and semantic colors in Gramlot and Theme Designer.
+Use Phosphor for icons. Gramlot owns the widgets, their layout, state
+behavior and theme application. Remove Material dependencies and names
+without a compatibility layer. This decision does not authorize deleting
+saved themes, publishing packages or deploying the application.
+
+
+<a id="gc-000-application-style"></a>
+
+### Application Style preferences — 2026-12-14
+
+Owner, gallery review: “se scelgo il tema le variazioni si settano allo standard per il tema”,
+“ovviamente il concetto ddi variante cromatica non appare nei temi brandizzati”,
+“si e dovrei vedere immediatamente l'effetto su tutto” and “segue anche il touch7no touch, largo stretto e dimensioni del device”.
+
+This supersedes §11.152 and the preservation of independent choices in §11.155
+for application Style. Theme selection and Reset restore the selected theme's
+defaults. Offer only the permitted Ant palettes on unbranded themes, bounded
+rounding, density and font size, and a motion switch. The shared frame must
+respect system scheme, input type, available width and device dimensions.
+Retain §11.154's minimum touch size and the owned-frame boundary. Application
+controls such as gallery tabs remain application settings.
+
+Owner: “il salvataggio lo farei sempre nello storage del browser e se l'applicativolo prevede un salvataggio sulle pre utente”.
+The owner accepted passing local preferences to the application at login
+(“perfetto riesci a farmi tutto ?”). Store selection and user adjustments
+in the browser. The application owns resolving local, user and organizational
+preferences and optionally saving to a user account. Core remains independent
+of authentication and database technology.
+
+Owner: “Sì, temi standard più quelli aggiunti dallo sviluppatore”.
+The application provides its additional themes alongside the standard themes.
+A public gallery of themes on the Gramlot website is a future possibility.
+Theme icons can vary by semantic name, including omission. Keep §11.167's
+Phosphor requirement. Owner: “icone diverse a parita di significato semantico”.
+
+Owner, 2026-12-14: “si” to the six semantic surface roles on regions,
+containers and bars. The theme determines their rendering. An unspecified
+region shows its container's base color. The top has no special treatment.
+“le toolbar devono sempre essere riconoscibili e i comandi devono sempre stare in toolbar”
+includes confirmation and cancellation actions. Commands always have captions.
+“Quattro opzioni. Automatica, a fianco, sotto, solo icone.” Automatic layout
+uses captions below icons on vertical bars. On horizontal bars try beside,
+then below if space is tight. Keep the caption visible without an icon.
+
+The density control uses the standard two-axis input (§11.166), centered on
+the selected theme with quadratic adjustments of ±50% and 44px touch targets.
+
+Owner amendment, 2026-12-17, “±50% su entrambi gli assi”. This supersedes
+the ±30% limit for shared Settings spacing. Moving right increases horizontal
+spacing and moving down increases vertical spacing. Keep the selected theme
+at the center and retain saved offsets.
+
+Owner, 2026-12-16, “sì procedi per tutte le applicazioni e poi aggiorna le gallery su gpkube”.
+This replaces the legacy theme selector and Styling panel in the shared Python
+and JavaScript frames. General holds application settings. Style offers the
+Ant themes without Mimi or Joanna. Widgets keeps label and card preferences
+with compact controls and a live preview. The hosted rollout covers Python
+and JavaScript galleries only.
+
+<a id="gc-000-svg-movable"></a>
+
+### Standard SVG movement · 2026-12-20
+
+Owner decision in session 01a29382-0d37-7b81-b9d4-a58d0f40c774 (#341),
+“deve essere una capacità dello svg standard”, “se muovo con shift muove
+ianche i figi”, “mettici anche la gesture pinch in e pinch out”. The owner
+confirmed each proposal with “ok” and root activation with “si”. Extend
+standard live SVG with opt-in background pan and midpoint pinch zoom,
+group drag, Shift or touch hold for logical descendants, local identifiers
+and explicit edge endpoints. A second touch cancels node drag. Initial
+anchors and adjacent cubic controls follow their respective nodes. A private
+offset Bag and percentage zoom allow optional two-way bindings. See
+[GC-095](public/095-writing-pages.md#gc-095-svg-movable).
+This extends SVG interaction only and supersedes no previous decision.
+
+<a id="gc-000-canvas-svg"></a>
+
+### SVG canvas toolbar · 2026-12-20
+
+Owner in session 01a29382-0d37-7b81-b9d4-a58d0f40c774 (#341):
+“aggiungi una griglia sottilissima opzionale con snap to grid. questo signifiva creare un webcomponent canvasSvg con una toolbar”.
+Add the optional grid and snapping toolbar in the standard drawing collection
+as `canvasSvg`. The standard SVG movement decision above remains in force.
+
+Owner follow-up in the same session, “si . pendso che per il canvas undo e redo siano importanti”.
+Each canvas keeps private Bag history for completed moves. One branch drag
+is one step. A new move clears redo. Restore clears both offsets and history.
+This extends the toolbar without changing the public offsets binding.

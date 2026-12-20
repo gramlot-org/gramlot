@@ -95,17 +95,17 @@ export function chartControls(config, {configpath,storepath,rowMode,prefix}) {
         category(parent) { select(parent,'Category / territory field','captionField',columns,'categoryId'); },
         geoJSON(parent) {
             parent.chartGeoJSON({value:`^${configpath}.geoJSON`});
-            parent.div('Link the category / territory field to GeoJSON properties.name.',{style:'font-size:var(--md-sys-typescale-body-small-size,12px)'});
+            parent.div('Link the category / territory field to GeoJSON properties.name.',{style:'font-size:var(--gramlot-sys-typescale-body-small-size,12px)'});
         },
         mapMeasure(parent) {
             select(parent,'Map measure','mapValueField',[['','No measures']],'mapMeasureId');
             select(parent,'Map label field','mapLabelField',columns,'mapLabelId');
             select(parent,'Map labels','mapLabelMode',[['none','None'],['name','Names'],['value','Values'],['nameValue','Names and values']]);
-            parent.div('Calculated measures must be supplied as store columns.',{style:'font-size:var(--md-sys-typescale-body-small-size,12px)'});
+            parent.div('Calculated measures must be supplied as store columns.',{style:'font-size:var(--gramlot-sys-typescale-body-small-size,12px)'});
         },
         mapBarScale(parent) {
             select(parent,'Height scale','mapBarScale',[['zero','From zero'],['extent','Data range']]);
-            parent.div('Selected measures share one height scale. Data range truncates the baseline; tooltip values are unchanged.',{style:'font-size:var(--md-sys-typescale-body-small-size,12px)'});
+            parent.div('Selected measures share one height scale. Data range truncates the baseline; tooltip values are unchanged.',{style:'font-size:var(--gramlot-sys-typescale-body-small-size,12px)'});
         },
         secondDimension(parent) { select(parent,'Second dimension','secondCaptionField',columns,'secondCategoryId'); },
         geometry(parent) { select(parent,'Coordinate field','geometryField',columns,'geometryId'); },

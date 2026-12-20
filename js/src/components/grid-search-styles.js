@@ -7,11 +7,11 @@ export const gridSearchStyles = searchFieldStyles + `
 .control-box{position:relative}
 .search-entry:has(.info:not([hidden])) .clear{inset-inline-end:calc(max(24px,var(--gramlot-touch-target,0px)) + 1px)}
 .search-entry:has(.info:not([hidden])) input:is(#control,[role=searchbox]){padding-inline-end:calc(2 * max(24px,var(--gramlot-touch-target,0px)) + 4px)}
-input:disabled{opacity:var(--md-sys-state-disabled-state-layer-opacity,.38)}
+input:disabled{opacity:var(--gramlot-sys-state-disabled-state-layer-opacity,.38)}
 .error{position:absolute;inset-block-start:calc(100% + .35rem);inset-inline:0;z-index:1;
     border:var(--gramlot-border-width,1px) solid var(--gramlot-border,GrayText);border-radius:var(--gramlot-radius,.5rem);
-    background:var(--gramlot-error-background,var(--md-sys-color-error-container,Canvas));color:var(--md-sys-color-on-error-container,CanvasText);
-    font-size:var(--md-sys-typescale-label-medium-size,12px);padding:.5rem .75rem;box-shadow:var(--gramlot-shadow,var(--gramlot-sys-elevation-shadow-2,none))}
+    background:var(--gramlot-error-background,var(--gramlot-color-error-bg,Canvas));color:var(--gramlot-color-error-bg-ink,CanvasText);
+    font-size:var(--gramlot-sys-typescale-label-medium-size,12px);padding:.5rem .75rem;box-shadow:var(--gramlot-shadow,var(--gramlot-sys-elevation-shadow-2,none))}
 .error:empty{display:none}
 .search-help{position:fixed;inset:auto;margin:0;inline-size:19rem;max-inline-size:calc(100vw - 1rem);
     max-block-size:var(--gramlot-popup-available-height,80vh);overflow:auto;padding:1rem;

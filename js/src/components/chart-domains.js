@@ -1,10 +1,8 @@
 import {chartData} from './chart-data.js';
 
-// Material Color Utilities Hct.from(hue, 65, 48), in this order:
-// 260, 32, 170, 315, 82, 220, 355, 135, 285. A fixed tone keeps stored
-// measure colors readable on light and dark plots without rewriting Data.
+// Ant preset steps with contrast against both plot backgrounds and white labels.
 export const chartPalette=Object.freeze([
-    '#0072d3','#c5492b','#008261','#9950cb','#956b00','#007d96','#c04381','#428100','#6062e4'
+    '#0958d9','#d4380d','#006d75','#9254de','#876800','#2f54eb','#c41d7f','#237804','#ad4e00'
 ]);
 export function chartRange(values,zero=false) {
     let min=zero?0:Infinity,max=zero?0:-Infinity;

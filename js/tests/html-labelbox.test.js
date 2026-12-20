@@ -198,7 +198,7 @@ test('The label position of the page (_gramlot.settings.lbl_position) is the def
     // Inspect the projected styles here. The browser test checks CSS variable resolution.
     const style = id => box(id).labelbox.previous.box.style;
     assert.match(style('plain'),/box-shadow:\s*var\(--gramlot-sys-elevation-shadow-3\)/);
-    assert.match(style('plain'),/border-radius:\s*var\(--md-sys-shape-corner-medium\)/);
+    assert.match(style('plain'),/border-radius:\s*var\(--gramlot-sys-shape-corner-medium\)/);
     assert.match(style('own'),/border:\s*2px solid red/);
     assert.match(style('grouped'),/background:\s*ivory/);
     assert.equal(box('unlabeled').dataset.variant,undefined);

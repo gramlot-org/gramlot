@@ -35,6 +35,8 @@ export function projectParameters(element, attrs) {
     const previous = element.parameters?.variant ?? null;
     element.parameters = parameterValues(component, attrs);
     if (component.variants && element.parameters.variant !== previous) {
+        if (element.parameters.variant == null) element.removeAttribute('data-variant');
+        else element.setAttribute('data-variant',element.parameters.variant);
         applyVariantStyle(element, component.variants, element.parameters.variant);
         if (typeof element.setVariant === 'function') element.setVariant(element.parameters.variant, previous);
     }

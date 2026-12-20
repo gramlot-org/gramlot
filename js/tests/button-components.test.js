@@ -72,6 +72,7 @@ test('button variants project onto existing controls and preserve authored class
             assert.ok(button.classList.contains('authored'));
             assert.equal(button.controlBox.dataset.variant, variant ?? undefined);
             assert.equal(button.hasAttribute('variant'), false);
+            assert.equal(button.getAttribute('data-variant'),variant);
         });
         assert.equal(element('toggleButton').control.getAttribute('aria-pressed'), 'true');
     }

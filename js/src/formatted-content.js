@@ -68,6 +68,7 @@ export function displayText(value, document) {
 function colorNodes(part, document) {
     if (!isColor(part.value, document)) return [document.createTextNode(colorText(part, document))];
     const swatch = document.createElement('span');
+    swatch.setAttribute('part','color-swatch');
     swatch.style.cssText = 'display:inline-block;width:.8em;height:.8em;vertical-align:middle;'
         + 'border:1px solid currentColor;box-sizing:border-box';
     swatch.style.background = part.value;
@@ -78,7 +79,10 @@ function colorNodes(part, document) {
     }
     swatch.setAttribute('aria-hidden', 'true');
     swatch.style.marginInlineEnd = '.3em';
-    return [swatch, document.createTextNode(colorText(part, document))];
+    const label = document.createElement('span');
+    label.setAttribute('part','color-value');
+    label.textContent = colorText(part, document);
+    return [swatch,label];
 }
 
 /**

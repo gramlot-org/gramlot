@@ -620,7 +620,7 @@ test('#126: the hold takes the style of the starting HTML of a server, and the t
     assert.equal(document.documentElement.hasAttribute('data-gramlot-loading'), false);
     assert.equal(holdStyle(document).length, 0);
     // The style of the theme background applies only with the marker: it stays, without effect.
-    assert.match(background.textContent, /^:root\[data-gramlot-loading\]\{color-scheme:light dark;background:#f8f9ff;\}/);
+    assert.match(background.textContent, /^:root\[data-gramlot-loading\]\{color-scheme:light dark;background:#ffffff;\}/);
     app.dispose();
     window.close();
 });

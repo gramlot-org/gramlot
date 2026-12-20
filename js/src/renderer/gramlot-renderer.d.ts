@@ -75,6 +75,7 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
     /** Build an inserted node and report the build to the binding runtime. */
     unmountView(node: SourceBagNode): void;
     mountView(node: SourceBagNode): void;
+    embedFragment(branches: SourceBag, label: string, source: SourceBag, destination: DomNode, host?: DomElement | null): void;
     insert(node: SourceBagNode): void;
     /** Build the DOM of a node inside `container`, before `before`. */
     buildNode(node: SourceBagNode, container: DomNode, before?: DomNode | null, parent?: unknown): {

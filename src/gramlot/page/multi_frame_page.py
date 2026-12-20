@@ -1,6 +1,7 @@
 """A bar of icons that opens other pages, each one in its frame, on the reusable five-region frame."""
 
 from genro_bag import Bag
+from .settings_pane import SettingsPane
 from .frame_page import FramePage
 
 
@@ -10,8 +11,8 @@ class MultiFramePage(FramePage):
     Declare the menu slots in ``menubar = "home,*,settings"``, or write the icons in
     ``menubar(self, bar)``. The page builds the bar with the methods that it
     inherits: ``self.openframe(bar, caption=..., icon=..., url=...)`` adds the icon of a frame and
-    ``self.opensettings(bar)`` adds the icon of the settings. ``settings(self, pane)`` writes the panel of
-    the settings: the fields of ``FramePage`` and the field that shows or hides the tabs.
+    ``self.opensettings(bar)`` adds the icon of the settings. ``settings(self, options)`` adds application
+    sections. The framework appends Tabs and Appearance.
 
     Each frame has one panel with an iframe. The iframe loads when the panel shows for the first time.
 
@@ -38,8 +39,27 @@ class MultiFramePage(FramePage):
         # ``openframe`` adds one record for each frame: ``{"code", "caption", "url"}``.
         self.frames = []
         frame = root.framePane(id=f"{self.shell_id}-frame", class_="gramlot-index-frame", height="100%", min_height=0)
+        self.command_bar(frame)
+        urls = Bag()
+        for record in self.frames:
+            urls.set_item(record["code"], record["url"])
+        for path, value in {
+            ".urls": urls, ".opened": Bag(), ".selected": Bag(),
+            ".active": self.frames[0]["code"] if self.frames else None,
+            ".settingsOpen": False, ".showTabs": self.show_tabs, ".themeGroup": self.theme_group,
+            ".styleThemes": self.style_themes,
+        }.items():
+            frame.dataSetter(path, value, datapath=self.datapath)
+        super().main(frame.center)
+        settings = frame.center.floatingPane(id=f"{self.shell_id}-settings", title=self._texts()["settings"],
+                                             datapath=self.datapath, open="^.settingsOpen", width="var(--gramlot-comp-settings-width, 44rem)", height="var(--gramlot-comp-settings-height, 480px)")
+        settings.frame.center.set_attr({"padding": "12px", "overflow": "auto"})
+        SettingsPane(settings.frame.center, page=self)
+
+    def command_bar(self, frame):
+        """Place the frame selector and commands in their owning region."""
         region = frame.left
-        region.set_attr({"id": f"{self.shell_id}-menubar-region", "width": "calc(max(36px, var(--gramlot-touch-target, 0px)) + 6px)",
+        region.set_attr({"id": f"{self.shell_id}-menubar-region", "width": "calc(var(--gramlot-rail-width, max(36px, var(--gramlot-touch-target, 0px))) + 6px)",
                          "class": "gramlot-index-rail-region", "datapath": self.datapath})
         menubar = self.menubar
         slots = menubar if isinstance(menubar, str) else None
@@ -49,20 +69,6 @@ class MultiFramePage(FramePage):
                           aria_label=self._texts()["tools"])
         if slots is None:
             menubar(bar)
-        urls = Bag()
-        for record in self.frames:
-            urls.set_item(record["code"], record["url"])
-        for path, value in {
-            ".urls": urls, ".opened": Bag(), ".selected": Bag(),
-            ".active": self.frames[0]["code"] if self.frames else None,
-            ".settingsOpen": False, ".showTabs": self.show_tabs, ".themeGroup": self.theme_group,
-        }.items():
-            frame.dataSetter(path, value, datapath=self.datapath)
-        super().main(frame.center)
-        settings = frame.center.floatingPane(id=f"{self.shell_id}-settings", title=self._texts()["settings"],
-                                             datapath=self.datapath, open="^.settingsOpen", width="390px", height="var(--gramlot-comp-settings-height, 478px)")
-        settings.frame.center.set_attr({"padding": "12px", "overflow": "auto"})
-        self.settings(settings.frame.center)
 
     def menubar(self, bar):
         """Write the bar of icons: the page defines it."""
@@ -90,11 +96,10 @@ class MultiFramePage(FramePage):
                             icon="settings", checked="^.settingsOpen",
                             action="gramlot.frameManager.toggleSettings", **kwargs)
 
-    def settings(self, pane):
-        fields = super().settings(pane)
+    def _common_settings(self, options):
+        fields = options.section("tabs", self._texts()["tabs"]).formlet(columns=1)
         fields.checkbox(id=f"{self.settings_id or self.shell_id}-showTabs", lbl=self._texts()["tabs"],
                         value="^.showTabs", mode="switch")
-        return fields
 
     def center(self, pane):
         pane.dataFormula(".framesClass", func="gramlot.frameManager.framesClass", showTabs="^.showTabs", _init=True)

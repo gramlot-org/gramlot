@@ -23,7 +23,10 @@ await writeFile(dir + '/child.html', html(child));
 // The foreign frame address is set by the test: over HTTP it is the same file on another origin.
 const parent = `const collections=G.bundledCollections;
 const b=new G.GramlotBuilder(null,{collections}); const shell=b.root.div({datapath:'project'});
-new G.FramePage().settings(shell);
+class Project extends G.FramePage { static datapath = 'project'; }
+new G.SettingsPane(shell, {page:new Project()});
+// Keep a dedicated icon sample even when the Settings actions are text-only.
+shell.menu({presentation:'bar',aria_label:'Icon sample'}).menuline({caption:'Home',icon:'home'});
 shell.iframe({id:'owned',src:'child.html'}); shell.iframe({id:'foreign',src:new URLSearchParams(location.search).get('foreign') || 'about:blank'});
 window.app=new G.Gramlot({rootId:'root',transport:false,collections}); app.src.startSource(b.toTytx()); app.dom.mountIndexTheme('project');`;
 await writeFile(dir + '/index.html', html(parent));
@@ -96,121 +99,121 @@ try {
                 await page.waitForFunction(() => window.app?.state === 'started');
                 const owned = await childFrame(page, 'owned');
                 await checkRing(page, owned, engine, 'none', null);
-                await page.getByRole('tab',{name:'Styling'}).click();
-                assert.equal(await page.locator('.gramlot-styling input[type=range]').count(),9);
-                await page.getByRole('tab',{name:'Widgets'}).click();
+                assert.equal(await page.getByRole('combobox',{name:'Theme',exact:true}).count(),0);
+                await page.getByRole('treeitem',{name:'Style',exact:true}).click();
+                const names = await page.evaluate(() => app.data.getItem('project.style.names'));
+                assert.doesNotMatch(names,/mimi|joanna/i);
+                assert.match(names,/Portolano/);
+                await page.getByRole('treeitem',{name:'Widgets'}).click();
                 const preview = page.locator('#frame-widget-preview');
                 const boxState = () => preview.evaluate(field => {
                     const box = field.closest('.gramlot-labelbox');
                     return [box.dataset.position,box.dataset.variant ?? null,box.style.boxShadow,box.style.borderRadius];
                 });
+                for (const [key,caption,count] of [['color','Primary',7],['background','Secondary',9],['border','Strong',7]]) {
+                    const host = page.locator('#frame-widget-'+key);
+                    await host.locator('.choice-toggle').click();
+                    const options = host.getByRole('option');
+                    assert.equal(await options.count(),count);
+                    assert.ok((await options.allTextContents()).includes('Custom'));
+                    assert.equal(await options.locator('.widget-sample').count(),count);
+                    const option = host.getByRole('option',{name:caption,exact:true});
+                    const paint = el => {
+                        const s = getComputedStyle(el);
+                        return [s.backgroundColor,s.borderTopColor,s.borderTopWidth,el.getBoundingClientRect().width>0];
+                    };
+                    const sample = await option.locator('.widget-sample').evaluate(paint);
+                    assert.ok(sample[3]);
+                    await option.click();
+                    const closed = await host.locator('.choice-field>.widget-sample').evaluate(paint);
+                    const applied = await preview.evaluate((field,key)=>{
+                        const box = field.closest('.gramlot-labelbox');
+                        const s = getComputedStyle(box);
+                        if (key==='color') return [getComputedStyle(box.querySelector('.label-box label')).color];
+                        return key==='border' ? [s.borderTopColor,s.borderTopWidth] : [s.backgroundColor];
+                    },key);
+                    const colors = s => key==='border' ? s.slice(1,3) : s.slice(0,1);
+                    assert.deepEqual(colors(sample),applied);
+                    assert.deepEqual(colors(closed),applied);
+                }
+                for (const [key,field,hex,rgb] of [['color','customColor','#9d43bf','rgb(157, 67, 191)'],
+                    ['background','customBackground','#fdeae5','rgb(253, 234, 229)'],['border','customBorder','#156756','rgb(21, 103, 86)']]) {
+                    const picker = page.locator('#frame-widget-'+field+' input');
+                    assert.ok(await picker.isHidden());
+                    await choose(page,'widget-'+key,'Custom');
+                    await picker.waitFor({state:'visible',timeout:3000});
+                    await picker.evaluate((el,color)=>{
+                        el.value=color;
+                        for (const type of ['input','change']) el.dispatchEvent(new Event(type,{bubbles:true}));
+                    },hex);
+                    await page.waitForTimeout(100);
+                    const sample = page.locator('#frame-widget-'+key+' .choice-field>.widget-sample');
+                    assert.equal(await sample.evaluate(el=>getComputedStyle(el).backgroundColor),rgb);
+                    assert.equal(await preview.evaluate((el,key)=>{
+                        const box=el.closest('.gramlot-labelbox');
+                        if (key==='color') return getComputedStyle(box.querySelector('.label-box label')).color;
+                        return getComputedStyle(box)[key==='border'?'borderTopColor':'backgroundColor'];
+                    },key),rgb);
+                }
                 await choose(page,'widget-position','Top center');
-                await choose(page,'widget-variant','Card');
-                await choose(page,'widget-shadow','Level 3');
-                await page.getByText('Rounded',{exact:true}).waitFor();
-                await choose(page,'widget-radius','Extra large');
-                assert.equal((await boxState())[3],'var(--md-sys-shape-corner-extra-large)');
-                await choose(page,'widget-radius','Medium');
-                assert.deepEqual(await boxState(),['TC','card','var(--gramlot-sys-elevation-shadow-3)','var(--md-sys-shape-corner-medium)']);
+                await page.getByRole('radio',{name:'Card'}).click();
+                const slider = async (id,step) => {
+                    const control = page.locator('#frame-'+id+' input[type=range]');
+                    await control.press('Home');
+                    for (let i=0;i<step+1;i++) await control.press('ArrowRight');
+                    assert.equal(await control.inputValue(),String(step));
+                };
+                await slider('widget-shadow',3);
+                await slider('widget-radius',5);
+                assert.equal((await boxState())[3],'var(--gramlot-sys-shape-corner-extra-large)');
+                await slider('widget-radius',3);
+                assert.deepEqual(await boxState(),['TC','card','var(--gramlot-sys-elevation-shadow-3)','var(--gramlot-sys-shape-corner-medium)']);
                 assert.equal(await page.locator('#frame-widget-position').evaluate(el => el.closest('.gramlot-labelbox').dataset.variant),undefined);
                 await page.getByRole('button',{name:'Reset widgets'}).click();
                 assert.deepEqual(await boxState(),['TL',null,'','']);
-                await page.getByRole('tab',{name:'Styling'}).click();
-                const slider = page.locator('#frame-density input[type=range]');
+                await page.getByRole('treeitem',{name:'Style',exact:true}).click();
                 await checkDensity(page,owned,0,'23px');
-                const range = name => page.locator('#frame-' + name + ' input[type=range]');
-                assert.deepEqual(await owned.evaluate(() => {
-                    const css = getComputedStyle(document.documentElement);
-                    return ['background', 'color'].map((part, i) =>
-                        css.getPropertyValue('--gramlot-button-' + part).trim() ===
-                        css.getPropertyValue('--md-sys-color-' + (i ? 'on-' : '') + 'primary-container').trim());
-                }), [true, true]);
-                await range('weight').press('Home');
-                assert.equal(await range('weight').inputValue(), '-4');
-                assert.equal(await range('iconWeight').inputValue(), '0');
-                await range('weight').dblclick();
-                const picker = page.locator('#frame-preset input');
-                const command = name => page.getByRole('button',{name,exact:true});
-                const draft = page.locator('#frame-preset-name input');
-                await choose(page, 'preset', 'Pillow');
-                await checkDensity(page, owned, 4, '27px');
-                await command('Save preset').click();
-                assert.equal(await draft.inputValue(), 'Pillow 2');
-                await draft.fill('Pillow');
-                await command('Save').click();
-                await page.getByText('This name is taken. Choose a different name.').waitFor();
-                await draft.fill('My copy, v1');
-                await command('Save').click();
-                await draft.waitFor({state:'hidden'});
-                assert.equal(await picker.inputValue(), 'My copy, v1');
-                await slider.press('Home');
-                await command('Save preset').click();
-                assert.equal(await draft.inputValue(), 'My copy, v1');
-                await draft.fill('Derivative');
-                await command('Save').click();
-                await draft.waitFor({state:'hidden'});
-                await choose(page,'preset','My copy, v1');
+                await choose(page,'baseTheme','Pillow');
                 await checkDensity(page,owned,4,'27px');
-                await choose(page,'preset','Derivative');
-                await checkDensity(page,owned,-4,'19px');
-                await slider.press('ArrowRight');
-                await command('Save preset').click();
-                await command('Save').click();
-                await draft.waitFor({state:'hidden'});
-                await choose(page,'preset','Flat');
-                await choose(page,'preset','Derivative');
+                await choose(page,'baseTheme','Blueprint');
                 await checkDensity(page,owned,-3,'20px');
-                await command('Save preset').click();
-                await draft.fill('Not saved');
-                await command('Cancel').click();
-                await draft.waitFor({state:'hidden'});
-                await choose(page,'preset','Standard');
-                await checkDensity(page,owned,0,'23px');
-                const borders = range('borders');
-                assert.equal(await borders.inputValue(), '2');
-                await borders.press('Home');
-                for (const [step,width] of ['0px','0.5px','1px','2px','3px'].entries()) {
-                    if (step) await borders.press('ArrowRight');
-                    await owned.waitForFunction(width => getComputedStyle(document.documentElement)
-                        .getPropertyValue('--gramlot-border-width').trim() === width, width, {timeout:5000});
+                for (const brand of ['Portolano','Officina','Serra','Amarena','Faro']) {
+                    await choose(page,'baseTheme',brand);
+                    assert.ok(await page.locator('#frame-palette').isHidden());
+                    const primary = await page.evaluate(() => getComputedStyle(document.documentElement)
+                        .getPropertyValue('--gramlot-color-primary').trim());
+                    await owned.waitForFunction(value => getComputedStyle(document.documentElement)
+                        .getPropertyValue('--gramlot-color-primary').trim() === value,primary,{timeout:5000});
                 }
-                await page.locator('#frame-borders input[type=range]').dblclick();
-                assert.equal(await borders.inputValue(), '2');
-                await borders.press('Home');
-                for (const key of ['weight','iconWeight','roundness','elevation','contrast','saturation','transparency']) {
-                    await range(key).press(key === 'transparency' ? 'End' : 'Home');
-                }
-                await owned.waitForFunction(() => {
-                    const css = getComputedStyle(document.documentElement);
-                    return css.getPropertyValue('--md-sys-elevation-level3').trim() === '0px' &&
-                        css.getPropertyValue('--md-sys-color-primary').trim() === '#5e5e5e' &&
-                        css.getPropertyValue('--md-comp-dialog-container-color').includes('84%');
+                await choose(page,'baseTheme','Standard');
+                const range = key => page.locator('#frame-'+key+' input[type=range]');
+                await range('bevel').press('End');
+                await range('iconSize').press('ArrowRight');
+                await range('iconBoxPadding').press('ArrowRight');
+                await range('iconBoxRadius').press('ArrowRight');
+                await range('iconBoxPadding').press('ArrowRight');
+                const iconGeometry = () => page.evaluate(()=>{
+                    const slot = [...document.querySelectorAll('gramlot-menu-line')].flatMap(el=>[...el.shadowRoot.querySelectorAll('[iconslot]')]).find(el=>el.getBoundingClientRect().width);
+                    const s=getComputedStyle(slot);
+                    return [s.width,s.paddingLeft,s.borderRadius];
                 });
-                assert.deepEqual(await owned.evaluate(() => {
-                    const css = getComputedStyle(document.documentElement);
-                    return ['--md-sys-typescale-body-medium-weight','--md-sys-shape-corner-extra-small',
-                        '--md-sys-shape-corner-full'].map(role => css.getPropertyValue(role).trim())
-                        .concat(css.getPropertyValue('--gramlot-comp-icon-image-settings').includes('data:image/svg+xml'));
-                }), ['200','0px','9999px',true]);
-                await slider.press('End');
-                await page.getByRole('button',{name:'Reset all'}).click();
-                assert.equal(await borders.inputValue(), '2');
+                assert.deepEqual(await iconGeometry(),['10px','1px','0px']);
+                await owned.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue('--gramlot-toolbar-bevel').includes('inset'),null,{timeout:3000});
+                await range('bevel').press('Home');
+                await owned.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue('--gramlot-toolbar-bevel').includes('-1.2px'),null,{timeout:3000});
+                await choose(page,'palette','Teal');
+                await page.locator('#frame-fontSize input').press('ArrowRight');
+                await page.locator('#frame-roundness input').press('ArrowRight');
+                await page.locator('#frame-density #control').click({position:{x:18,y:18}});
+                const selection = () => page.evaluate(() =>
+                    ['palette','fontSize','roundness','spacing.x','spacing.y'].map(key=>app.data.getItem('project.style.'+key)));
+                const adjusted = await selection();
+                assert.deepEqual(adjusted.slice(0,3),['teal',1,1]);
+                assert.ok(adjusted[3]<0 && adjusted[4]>0);
+                await page.getByRole('button',{name:'Reset style'}).click();
+                assert.deepEqual(await selection(),['default',0,0,0,0]);
                 await checkDensity(page,owned,0,'23px');
-                await owned.waitForFunction(() => !getComputedStyle(document.documentElement)
-                    .getPropertyValue('--gramlot-comp-icon-image-settings'));
-                await slider.press('Home');
-                for (let value = -4; value <= 4; value++) {
-                    if (value !== -4) await slider.press('ArrowRight');
-                    await checkDensity(page,owned,value,(23 + value) + 'px');
-                }
-                await page.locator('#frame-density input[type=range]').dblclick();
-                await checkDensity(page,owned,0,'23px');
-                await slider.press('ArrowRight');
-                await slider.press('ArrowRight');
-                await checkDensity(page,owned,2,'25px');
-                assert.deepEqual(await page.evaluate(() => ['appearance','palette','theme'].map(key =>
-                    app.data.getItem('project.' + key))),['base','default','auto']);
-                await page.getByRole('tab',{name:'General'}).click();
+                await page.getByRole('treeitem',{name:'Theme'}).click();
                 const width = page.locator('#frame-outline-width input');
                 assert.ok(await width.isHidden());
                 await choose(page, 'focusRing', 'Standard');
@@ -218,7 +221,7 @@ try {
                     await page.evaluate(value => app.data.setItem('project.theme', value), value);
                     await owned.waitForFunction(value => document.documentElement.getAttribute('data-theme') === value, value);
                     await checkRing(page, owned, engine, 'standard', ['2px', 'solid', '1px',
-                        value === 'dark' ? 'rgb(164, 201, 255)' : 'rgb(0, 95, 172)']);
+                        value === 'dark' ? 'rgb(3, 125, 220)' : 'rgb(0, 144, 255)']);
                 }
                 if (kind === 'http') {
                     const foreign = await childFrame(page, 'foreign');
@@ -229,9 +232,9 @@ try {
                         getComputedStyle(document.documentElement).getPropertyValue('--gramlot-field-height').trim()),'23px');
                     assert.equal(await foreign.evaluate(() => document.documentElement.classList.contains('gramlot-focus-ring')), false);
                     await choose(page, 'focusRing', 'Thin');
-                    await checkRing(page, owned, engine, 'thin', ['1px', 'solid', '1px', 'rgb(164, 201, 255)']);
+                    await checkRing(page, owned, engine, 'thin', ['1px', 'solid', '1px', 'rgb(3, 125, 220)']);
                     await choose(page, 'focusRing', 'Dashed');
-                    await checkRing(page, owned, engine, 'dashed', ['1px', 'dashed', '1px', 'rgb(164, 201, 255)']);
+                    await checkRing(page, owned, engine, 'dashed', ['1px', 'dashed', '1px', 'rgb(3, 125, 220)']);
                     await choose(page, 'focusRing', 'Custom');
                     await width.waitFor();
                     await width.fill('3');
@@ -251,7 +254,7 @@ try {
                     await width.waitFor();
                     const restored = await childFrame(page, 'owned');
                     await checkRing(page, restored, engine, 'custom', custom);
-                    await checkDensity(page,restored,2,'25px');
+                    await checkDensity(page,restored,0,'23px');
                     await choose(page, 'focusRing', 'None');
                     assert.ok(await width.isHidden());
                     await checkRing(page, restored, engine, 'none', null);

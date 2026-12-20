@@ -1,6 +1,6 @@
 {
   "name": "@gramlot/gramlot",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "Declarative HTML/SVG interfaces with live data binding, authored in JavaScript or Python.",
   "license": "Apache-2.0",
   "repository": {
@@ -68,9 +68,9 @@
     "write-excel-file": "4.1.17"
   },
   "devDependencies": {
+    "@ant-design/colors": "8.0.1",
     "@axe-core/playwright": "4.14.1",
     "@gramlot/builder": "file:../tools/gramlot-builder",
-    "@material/material-color-utilities": "0.4.0",
     "c8": "12.0.0",
     "esbuild": "0.28.2",
     "jsdom": "31.3.0",
@@ -80,6 +80,7 @@
   "exports": {
     ".": "./src/index.js",
     "./server": "./src/server/index.js",
+    "./embed": "./dist/gramlot-embed.js",
     "./runtime": "./dist/gramlot.js",
     "./build-plugins": "./src/build-plugins.js",
     "./markdown": "./src/markdown.js",

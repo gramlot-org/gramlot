@@ -116,7 +116,7 @@ test('configuration and theme do not replace view, selection or undo history',as
     await host.ready; const view=host.editor.view;
     view.dispatch({changes:{from:0,insert:'x'},selection:{anchor:1}});
     host.style.setProperty('--gramlot-editor-keyword','#b2c5ff');
-    host.style.setProperty('--md-sys-color-secondary-container','#404659');
+    host.style.setProperty('--gramlot-color-secondary-bg','#404659');
     app.data.setItem('wrap',false); app.data.setItem('language','markdown');
     assert.equal(host.editor.view,view); assert.equal(view.state.selection.main.head,1); assert.equal(undoDepth(view.state),1);
     assert.equal(view.contentDOM.classList.contains('cm-lineWrapping'),false); undo(view); assert.match(app.data.getItem('document.content'),/^def/);

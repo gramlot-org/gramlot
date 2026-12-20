@@ -42,6 +42,8 @@ For typed fields, incomplete text belongs to Source editing state; Data retains 
 
 `dbSelect` and `dbComboBox` use `table` on a `DbPage`. The host supplies the database. Set `select_method` to name an application endpoint. Searches send `select_qs` and identity lookups send `select_id`. A Worker can supply its own values through a custom JavaScript endpoint.
 
+[Local choice filters](095-writing-pages.md#gc-095-choice-filter) use a synchronous Logic predicate in `filter`. Only the predicate receives stripped `filter_*` arguments. Reactive changes narrow the original query results without RPC or selection writes.
+
 
 <a id="gc-465-editingstatus"></a>
 ### `editingStatus`
@@ -174,6 +176,12 @@ Shows a named browser Logic provider. Choice tests cover request races and failu
 Shows suggestions alongside free text. Choice tests cover the Bag-backed provider.
 
 - [05-combo_box](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/01-inputs/03-selection/05-combo_box.md)
+
+<a id="gc-465-remoteselect"></a>
+### `remoteSelect`
+
+The [offline weather example](095-writing-pages.md#gc-095-170) uses an ordinary Page and two endpoints.
+
 
 <a id="gc-465-dbselect"></a>
 ### `dbSelect`
@@ -1127,6 +1135,12 @@ Drawing annotations retained in Data.
 Bind pane.qrCode(value="^.url", size=200) to a URL and replace the URL in Data.
 
 No dedicated lesson identified in the reviewed catalogue.
+
+
+<a id="gc-465-canvassvg"></a>
+### `canvasSvg`
+
+See the [movable SVG lesson](095-writing-pages.md#gc-095-svg-movable).
 
 
 <a id="gc-465-setup-catalog"></a>

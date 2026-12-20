@@ -2,11 +2,11 @@ import {positionPopup} from './popup.js';
 
 // The title, drag preview and overflow menu show the same badge in separate shadow trees.
 const tabBadgeStyles = `
-    .badge{box-sizing:border-box;min-width:var(--md-comp-badge-large-size,16px);padding:var(--gramlot-tab-badge-padding,0 .35em);
-        border-radius:var(--md-comp-badge-large-shape,999px);text-align:center;
-        font:var(--md-sys-typescale-label-small-weight,500) var(--gramlot-tab-badge-size,var(--md-sys-typescale-label-small-size,11px))/var(--md-comp-badge-large-size,16px) var(--md-sys-typescale-label-small-font,sans-serif);
-        background:var(--gramlot-tab-badge-background,var(--md-comp-badge-large-color,Highlight));
-        color:var(--gramlot-tab-badge-color,var(--md-comp-badge-large-label-text-color,HighlightText))}
+    .badge{box-sizing:border-box;min-width:var(--gramlot-comp-badge-large-size,16px);padding:var(--gramlot-tab-badge-padding,0 .35em);
+        border-radius:var(--gramlot-comp-badge-large-shape,999px);text-align:center;
+        font:var(--gramlot-sys-typescale-label-small-weight,500) var(--gramlot-tab-badge-size,var(--gramlot-sys-typescale-label-small-size,11px))/var(--gramlot-comp-badge-large-size,16px) var(--gramlot-sys-typescale-label-small-font,sans-serif);
+        background:var(--gramlot-tab-badge-background,var(--gramlot-comp-badge-large-color,Highlight));
+        color:var(--gramlot-tab-badge-color,var(--gramlot-comp-badge-large-label-text-color,HighlightText))}
 `;
 
 const minimumTabWidth = 80;
@@ -47,41 +47,41 @@ function TabBar(HTMLElement) {
             const style = this.ownerDocument.createElement('style');
             style.textContent = `
                 :host{display:var(--gramlot-tab-strip-display,grid);flex:none;min-width:0;min-height:0;
-                    grid-template-rows:1fr;opacity:1;transition:grid-template-rows var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,ease-out),opacity var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,ease-out)}
+                    grid-template-rows:1fr;opacity:1;transition:grid-template-rows var(--gramlot-sys-motion-duration-short4,200ms) var(--gramlot-sys-motion-easing-standard,ease-out),opacity var(--gramlot-sys-motion-duration-short4,200ms) var(--gramlot-sys-motion-easing-standard,ease-out)}
                 :host([inert]){grid-template-rows:0fr;opacity:0}
                 .clip{overflow:hidden;min-height:0;min-width:0}
                 .scroll{box-sizing:border-box;padding:4px var(--gramlot-tab-inset,8px);overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
                 :host([data-position=vertical]){grid-template-rows:1fr;grid-template-columns:1fr;
-                    transition:grid-template-columns var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,ease-out),opacity var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,ease-out)}
+                    transition:grid-template-columns var(--gramlot-sys-motion-duration-short4,200ms) var(--gramlot-sys-motion-easing-standard,ease-out),opacity var(--gramlot-sys-motion-duration-short4,200ms) var(--gramlot-sys-motion-easing-standard,ease-out)}
                 :host([data-position=vertical][inert]){grid-template-columns:0fr}
                 :host([data-position=vertical]) .scroll{height:100%}
                 :host([data-position=horizontal]) .scroll{display:flex;align-items:stretch;overflow:hidden}
                 :host([data-position=horizontal]) slot{display:block;min-width:0;flex:1;overflow:clip}
-                .more{flex:none;width:max(30px,var(--gramlot-touch-target,0px));min-height:max(24px,var(--gramlot-touch-target,0px));font:var(--md-sys-typescale-emphasized-title-medium-weight,600) var(--md-sys-typescale-title-medium-size,16px) var(--gramlot-font-ui,sans-serif);
-                    color:inherit;background:transparent;border:0;border-radius:var(--md-comp-icon-button-small-container-shape-square,4px);cursor:pointer}
+                .more{flex:none;width:max(30px,var(--gramlot-touch-target,0px));min-height:max(24px,var(--gramlot-touch-target,0px));font:var(--gramlot-sys-typescale-emphasized-title-medium-weight,600) var(--gramlot-sys-typescale-title-medium-size,16px) var(--gramlot-font-ui,sans-serif);
+                    color:inherit;background:transparent;border:0;border-radius:var(--gramlot-comp-icon-button-small-container-shape-square,4px);cursor:pointer}
                 button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
-                button:not(:active):is(:hover,:focus-visible){background:color-mix(in srgb,currentColor calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%),transparent)}
-                button:active{background:color-mix(in srgb,currentColor calc(var(--md-sys-state-pressed-state-layer-opacity,.10) * 100%),transparent)}
+                button:not(:active):is(:hover,:focus-visible){background:color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-hover-state-layer-opacity,.08) * 100%),transparent)}
+                button:active{background:color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-pressed-state-layer-opacity,.10) * 100%),transparent)}
                 @media(forced-colors:active){button:is(:hover,:focus-visible){forced-color-adjust:none;background:Highlight;color:HighlightText}}
                 [role=menu]{position:fixed;inset:auto;margin:0;padding:4px;box-sizing:border-box;
                     min-width:min(10rem,var(--gramlot-popup-available-width));max-width:var(--gramlot-popup-available-width);
                     max-height:var(--gramlot-popup-available-height);overflow:auto;border:var(--gramlot-border-width,1px) solid var(--gramlot-border,ButtonBorder);
-                    border-radius:var(--md-sys-shape-corner-extra-small,4px);background:var(--md-sys-color-surface-container,Canvas);color:var(--md-sys-color-on-surface,CanvasText);
+                    border-radius:var(--gramlot-sys-shape-corner-extra-small,4px);background:var(--gramlot-color-bg-container,Canvas);color:var(--gramlot-color-text,CanvasText);
                     box-shadow:var(--gramlot-sys-elevation-shadow-2)}
                 [role=menuitem]{box-sizing:border-box;display:flex;align-items:center;gap:.75em;width:100%;padding:5px 8px;
-                    min-height:var(--gramlot-touch-target,24px);border:0;border-radius:var(--md-sys-shape-corner-extra-small,4px);background:transparent;color:inherit;
+                    min-height:var(--gramlot-touch-target,24px);border:0;border-radius:var(--gramlot-sys-shape-corner-extra-small,4px);background:transparent;color:inherit;
                     text-align:start;font:inherit;cursor:pointer}
                 .caption{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
                 ${tabBadgeStyles}
                 .drag-preview{position:fixed;inset:auto;left:0;top:0;margin:0;box-sizing:border-box;
                     padding:0 10px;pointer-events:none;user-select:none;border:var(--gramlot-border-width,1px) solid var(--gramlot-border,ButtonBorder);
-                    border-radius:var(--md-sys-shape-corner-small,8px);background:var(--md-sys-color-surface-container-high,Canvas);color:var(--tabs-text,var(--gramlot-ink,CanvasText));
+                    border-radius:var(--gramlot-sys-shape-corner-small,8px);background:var(--gramlot-color-bg-elevated,Canvas);color:var(--tabs-text,var(--gramlot-ink,CanvasText));
                     box-shadow:var(--gramlot-sys-elevation-shadow-2);font:var(--gramlot-field-font-size,12px) var(--gramlot-font-ui,sans-serif);overflow:visible;will-change:transform}
                 .drag-preview:popover-open{display:flex;align-items:center;justify-content:center;gap:.4em}
                 .drag-preview .caption{flex:0 1 auto}
                 .drag-preview[data-detach]{outline:2px solid var(--gramlot-action,Highlight);box-shadow:var(--gramlot-sys-elevation-shadow-3)}
                 .drag-preview[data-detach]::after{content:'↗';position:absolute;right:-6px;top:-7px;
-                    border-radius:50%;padding:1px 4px;background:var(--gramlot-action,Highlight);color:var(--md-sys-color-on-primary,HighlightText);font-weight:bold}
+                    border-radius:50%;padding:1px 4px;background:var(--gramlot-action,Highlight);color:var(--gramlot-color-primary-ink,HighlightText);font-weight:bold}
                 @media(prefers-reduced-motion:reduce){:host{transition:none!important}}`;
             const clip = this.ownerDocument.createElement('div');
             const scroll = this.ownerDocument.createElement('div');
@@ -367,21 +367,21 @@ function TabBar(HTMLElement) {
 export const tabBarStyles = `
     ${tabBadgeStyles}
     gramlot-tab-bar .tabs.tabs{position:relative;box-sizing:border-box;display:flex;align-items:stretch;
-        min-width:min-content;width:100%;padding:0;border:0;gap:0;overflow:visible;border-radius:var(--md-sys-shape-corner-small,8px);
-        background:var(--tabs-track,var(--gramlot-comp-tab-bar-track,var(--md-sys-color-surface-container,Canvas)))}
+        min-width:min-content;width:100%;padding:0;border:0;gap:0;overflow:visible;border-radius:var(--gramlot-sys-shape-corner-small,8px);
+        background:var(--tabs-track,var(--gramlot-comp-tab-bar-track,var(--gramlot-color-bg-container,Canvas)))}
     gramlot-tab-bar .tabs:has([aria-selected=true])::before{content:"";position:absolute;top:0;left:0;
         pointer-events:none;border-radius:var(--gramlot-comp-tab-bar-shape,4px);width:var(--capsule-width);height:var(--capsule-height);
-        transform:translate(var(--capsule-x),var(--capsule-y));translate:var(--capsule-shift,none);transition:transform var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,ease-out),translate var(--md-sys-motion-duration-short2,100ms) var(--md-sys-motion-easing-standard,ease-out);
+        transform:translate(var(--capsule-x),var(--capsule-y));translate:var(--capsule-shift,none);transition:transform var(--gramlot-sys-motion-duration-short4,200ms) var(--gramlot-sys-motion-easing-standard,ease-out),translate var(--gramlot-sys-motion-duration-short2,100ms) var(--gramlot-sys-motion-easing-standard,ease-out);
         background:var(--tabs-active,var(--gramlot-comp-tab-bar-selected-background,ButtonFace));
         box-shadow:var(--gramlot-comp-tab-bar-shadow,none)}
     gramlot-tab-bar .tabs[data-following]::before{transition:none}
     gramlot-tab-bar .tabs .tab-entry{box-sizing:border-box;min-width:${minimumTabWidth}px;flex:1 1 0;overflow:hidden;
         height:max(var(--gramlot-tab-height,24px),var(--gramlot-touch-target,0px));border:0;border-radius:var(--gramlot-comp-tab-bar-shape,4px);
         background:transparent;color:var(--tabs-text,var(--gramlot-ink,CanvasText));
-        transition:flex-grow var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,ease-out),min-width var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,ease-out)}
-    gramlot-tab-bar .tabs:has([data-dragging]) .tab-entry{transition:translate var(--md-sys-motion-duration-short2,100ms) var(--md-sys-motion-easing-standard,ease-out)}
-    gramlot-tab-bar .tab-entry[data-dragging]{opacity:var(--md-sys-state-dragged-state-layer-opacity,.16)}
-    gramlot-tab-bar .tabs:has([data-dragging] [aria-selected=true])::before{opacity:var(--md-sys-state-dragged-state-layer-opacity,.16)}
+        transition:flex-grow var(--gramlot-sys-motion-duration-short4,200ms) var(--gramlot-sys-motion-easing-standard,ease-out),min-width var(--gramlot-sys-motion-duration-short4,200ms) var(--gramlot-sys-motion-easing-standard,ease-out)}
+    gramlot-tab-bar .tabs:has([data-dragging]) .tab-entry{transition:translate var(--gramlot-sys-motion-duration-short2,100ms) var(--gramlot-sys-motion-easing-standard,ease-out)}
+    gramlot-tab-bar .tab-entry[data-dragging]{opacity:var(--gramlot-sys-state-dragged-state-layer-opacity,.16)}
+    gramlot-tab-bar .tabs:has([data-dragging] [aria-selected=true])::before{opacity:var(--gramlot-sys-state-dragged-state-layer-opacity,.16)}
     gramlot-tab-bar[data-position=horizontal] .tab-entry{max-width:200px;contain:inline-size}
     gramlot-tab-bar .tab-entry[data-overflow]{display:none}
     @starting-style{gramlot-tab-bar .tabs .tab-entry{flex-grow:0;min-width:0}}
@@ -393,19 +393,19 @@ export const tabBarStyles = `
     gramlot-tab-bar .tabs .tab-entry[data-dragging] [role=tab]{cursor:grabbing}
     gramlot-tab-bar .tabs .tab-entry:has([aria-selected=true]){color:var(--gramlot-comp-tab-bar-selected-color,CanvasText)}
     gramlot-tab-bar .tabs .tab-entry:has([aria-selected=true])::after{display:none}
-    gramlot-tab-bar .tabs .tab-entry [aria-selected=true]{color:inherit;font-weight:var(--md-sys-typescale-emphasized-label-large-weight,600)}
+    gramlot-tab-bar .tabs .tab-entry [aria-selected=true]{color:inherit;font-weight:var(--gramlot-sys-typescale-emphasized-label-large-weight,600)}
     gramlot-tab-bar .tabs .tab-entry .close{position:absolute;inset-inline-start:0;top:0;height:100%;
-        margin:0;padding:0;width:20px;min-width:0;font:var(--md-sys-typescale-title-small-size,14px) var(--gramlot-font-ui,sans-serif);opacity:0}
+        margin:0;padding:0;width:20px;min-width:0;font:var(--gramlot-sys-typescale-title-small-size,14px) var(--gramlot-font-ui,sans-serif);opacity:0}
     gramlot-tab-bar .tabs .tab-entry:is(:hover,:focus-within) .close{opacity:1}
     @media(hover:hover){gramlot-tab-bar .tabs .tab-entry button:hover:not(:active,:disabled){
-        background:color-mix(in srgb,currentColor calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%),transparent)}}
+        background:color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-hover-state-layer-opacity,.08) * 100%),transparent)}}
     @media(pointer:coarse){gramlot-tab-bar .tabs .tab-entry{height:max(44px,var(--gramlot-touch-target,0px))}
         gramlot-tab-bar .tabs .tab-entry .close{opacity:1;width:${touchCloseWidth}px}
         gramlot-tab-bar .tabs .tab-entry [role=tab]{padding-inline:8px}
         gramlot-tab-bar .tabs .tab-entry:has(.close:not([hidden])) [role=tab]{padding-inline-start:${touchCloseWidth}px}}
     gramlot-tab-bar[data-position=vertical] .tabs.tabs{height:100%;max-width:none;width:100%}
     gramlot-tab-bar[data-position=vertical] .tabs .tab-entry{min-height:24px}
-    gramlot-tab-bar .tabs .closing{animation:tab-bar-close var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,ease-out) forwards;pointer-events:none}
+    gramlot-tab-bar .tabs .closing{animation:tab-bar-close var(--gramlot-sys-motion-duration-short4,200ms) var(--gramlot-sys-motion-easing-standard,ease-out) forwards;pointer-events:none}
     @keyframes tab-bar-close{to{min-width:0;min-height:0;flex-grow:0}}
     @media(prefers-reduced-motion:reduce){gramlot-tab-bar .tabs .closing{animation:none;display:none}
         gramlot-tab-bar .tabs::before,gramlot-tab-bar .tabs .tab-entry{transition:none!important}}

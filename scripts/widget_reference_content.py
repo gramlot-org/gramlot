@@ -34,7 +34,10 @@ COLLECTION_GUIDES = {
         '`dbSelect` and `dbComboBox` use `table` on a `DbPage`. The host supplies the database. '
         'Set `select_method` to name an application endpoint. Searches send `select_qs` and '
         'identity lookups send `select_id`. A Worker can supply its own values through a '
-        'custom JavaScript endpoint.'),
+        'custom JavaScript endpoint.\n\n'
+        '[Local choice filters](095-writing-pages.md#gc-095-choice-filter) use a synchronous '
+        'Logic predicate in `filter`. Only the predicate receives stripped `filter_*` arguments. '
+        'Reactive changes narrow the original query results without RPC or selection writes.'),
     'buttons': (
         'Menus and buttons',
         'One command hierarchy can appear as a popup or a toolbar. A toolbar is '
@@ -270,6 +273,7 @@ COLLECTION_GUIDES.update({
     'drawing': ('QR codes, drawing and annotations',
         'Use `pane.qrCode(value="^.url", size=200)` for a QR image. Lean QR encodes the text locally. '
         'For linear symbols see [barcodes](510-barcodes.md). '
+        'Use [canvasSvg](095-writing-pages.md#gc-095-svg-movable) for a movable diagram with grid and snap controls. '
         'Use drawingPane to annotate an image or an empty surface. '
         'Annotation records stay in the supplied Data Bag.',
         'from genro_bag import Bag\n'

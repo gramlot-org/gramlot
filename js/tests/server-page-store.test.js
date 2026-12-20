@@ -211,6 +211,23 @@ test('file page store is the separate module export, starts without websocket an
     assert.equal(server.pages.size,1);
 });
 
+test('a WebSocket server retains pages independently of file uploads', async t => {
+    class Gallery extends GramlotServer {
+        resolvePage() { return TestPage; }
+        resolveResources() { return {css:[],js:[]}; }
+    }
+    const server = new Gallery();
+    t.after(() => server.closeAll());
+    assert.deepEqual(server.capabilities, []);
+    server.websocketUrl = '/gramlot/store';
+    const page = await server.openPage('/', {owner:'alice'});
+    assert.deepEqual(server.capabilities, ['pageStoreReconnect']);
+    assert.match(page.html, /"capabilities":\["pageStoreReconnect"\]/);
+    const store = server.pageStore(page.pageId, {owner:'alice'});
+    server.disconnectPageChannel(page.pageId, {owner:'alice'});
+    assert.equal(server.pageStore(page.pageId, {owner:'alice'}), store);
+});
+
 test('one bootstrap server selects websocket per page and emits the configured upload endpoint', async t => {
     class Bootstrap extends GramlotServer {
         resolvePage() { return TestPage; }

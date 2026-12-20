@@ -8,6 +8,7 @@ import {numericRange, numericRangeParameters} from './numeric-range.js';
 import {Knob, StarRating} from './graphical-ranges.js';
 import {NativeControl, ChoiceGroup} from './bases.js';
 import {Labelbox} from './labelbox.js';
+import {widgetSample} from '../view/labelbox.js';
 import {TypedEditor, numberEditor, dateEditor, timeEditor} from './typed-editor.js';
 import {CalendarControl} from './date-calendar.js';
 import {FieldState} from './field-state.js';
@@ -58,12 +59,12 @@ export const Checkbox = defineComponent({
             const style = this.ownerDocument.createElement('style');
             style.textContent = `input[role=switch]{appearance:none;position:relative;flex:none;cursor:pointer;
                 width:var(--gramlot-switch-width,2.5em);height:var(--gramlot-switch-height,1.4em);min-width:0;min-height:0;
-                margin:0;border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,ButtonBorder);border-radius:var(--md-sys-shape-corner-full,999px);
-                background:var(--gramlot-switch-off,var(--md-sys-color-surface-container-highest,Canvas));transition:background var(--md-sys-motion-duration-short2,100ms) var(--md-sys-motion-easing-standard,ease)}
+                margin:0;border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,ButtonBorder);border-radius:var(--gramlot-sys-shape-corner-full,999px);
+                background:var(--gramlot-switch-off,var(--gramlot-color-fill-secondary,Canvas));transition:background var(--gramlot-sys-motion-duration-short2,100ms) var(--gramlot-sys-motion-easing-standard,ease)}
                 input[role=switch]::before{content:'';position:absolute;top:var(--gramlot-switch-inset,2px);bottom:var(--gramlot-switch-inset,2px);left:var(--gramlot-switch-inset,2px);width:calc(var(--gramlot-switch-height,1.4em) - 2 * var(--gramlot-switch-inset,2px) - 2px);
-                    border-radius:50%;background:var(--gramlot-switch-thumb,var(--md-sys-color-outline,ButtonText));box-shadow:var(--gramlot-sys-elevation-shadow-1,none);transition:left var(--md-sys-motion-duration-short2,100ms) var(--md-sys-motion-easing-standard,ease)}
-                input[role=switch]:checked{background:var(--gramlot-switch-on,var(--md-sys-color-primary,Highlight));border-color:transparent}
-                input[role=switch]:checked::before{background:var(--gramlot-switch-thumb,var(--md-sys-color-on-primary,HighlightText));left:calc(100% - var(--gramlot-switch-height,1.4em) + var(--gramlot-switch-inset,2px) + 2px)}
+                    border-radius:50%;background:var(--gramlot-switch-thumb,var(--gramlot-color-border,ButtonText));box-shadow:var(--gramlot-sys-elevation-shadow-1,none);transition:left var(--gramlot-sys-motion-duration-short2,100ms) var(--gramlot-sys-motion-easing-standard,ease)}
+                input[role=switch]:checked{background:var(--gramlot-switch-on,var(--gramlot-color-primary,Highlight));border-color:transparent}
+                input[role=switch]:checked::before{background:var(--gramlot-switch-thumb,var(--gramlot-color-primary-ink,HighlightText));left:calc(100% - var(--gramlot-switch-height,1.4em) + var(--gramlot-switch-inset,2px) + 2px)}
                 input[role=switch]:disabled{cursor:not-allowed}
                 @media(forced-colors:active){
                     input[role=switch]{forced-color-adjust:none;background:Canvas;border-color:ButtonText}
@@ -157,7 +158,7 @@ export const Passwordbox = defineComponent({
             inline-size:max(24px, var(--gramlot-touch-target,0px)); min-block-size:0; border:0;
             border-radius:var(--gramlot-field-radius,4px); background:transparent; color:var(--gramlot-text-secondary,GrayText); cursor:pointer; }
         .reveal:enabled:hover { color:var(--gramlot-ink,CanvasText); background:var(--gramlot-surface-subtle,ButtonFace); }
-        .reveal:disabled { cursor:not-allowed; opacity:var(--md-sys-state-disabled-state-layer-opacity,.38); }
+        .reveal:disabled { cursor:not-allowed; opacity:var(--gramlot-sys-state-disabled-state-layer-opacity,.38); }
     `,
     implementation: Base => passwordReveal(textEditor('input', 'password')(Base))
 });
@@ -276,12 +277,12 @@ function rangeEditor(vertical) {
                   background:var(--gramlot-action,Highlight);border-radius:50%}
                 :host([data-thin]) input::-moz-range-track{block-size:2px;background:var(--gramlot-border-control,GrayText)}
                 :host([data-thin]) input::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--gramlot-action,Highlight)}
-                :host([data-thin]) input[type=range]{min-block-size:max(32px,var(--gramlot-touch-target,0px))}
+                :host([data-thin]) input[type=range]{min-block-size:max(var(--gramlot-slider-min-height,32px),var(--gramlot-touch-target,0px))}
                 .range-anchor{display:inline-flex;position:relative;vertical-align:middle;max-width:100%;${vertical ? '' : 'width:100%'}}
                 .range-anchor input{margin:0}
-                .range-value{position:absolute;pointer-events:none;padding:3px 7px;border-radius:var(--gramlot-radius-sm,var(--md-sys-shape-corner-extra-small,4px));white-space:nowrap;
-                  z-index:1;font:inherit;font-weight:var(--md-sys-typescale-emphasized-label-large-weight,600);font-size:var(--md-sys-typescale-label-large-size,13px);line-height:var(--md-sys-typescale-label-large-line-height,1.25);font-variant-numeric:tabular-nums;
-                  background:var(--md-sys-color-inverse-surface,CanvasText);color:var(--md-sys-color-inverse-on-surface,Canvas);
+                .range-value{position:absolute;pointer-events:none;padding:3px 7px;border-radius:var(--gramlot-radius-sm,var(--gramlot-sys-shape-corner-extra-small,4px));white-space:nowrap;
+                  z-index:1;font:inherit;font-weight:var(--gramlot-sys-typescale-emphasized-label-large-weight,600);font-size:var(--gramlot-sys-typescale-label-large-size,13px);line-height:var(--gramlot-sys-typescale-label-large-line-height,1.25);font-variant-numeric:tabular-nums;
+                  background:var(--gramlot-color-bg-spotlight,CanvasText);color:var(--gramlot-color-text-light-solid,Canvas);
                   ${vertical ? 'left:100%;bottom:var(--range-position);transform:translateY(50%)' :
                     'bottom:calc(50% + 10px);inset-inline-start:var(--range-position);transform:translateX(-50%)'}}
                 ${vertical ? '' : '.range-anchor:dir(rtl) .range-value{transform:translateX(50%)}'}
@@ -394,7 +395,8 @@ export const NumberTextBox = defineComponent({
     name: 'numberTextBox', tag: 'gramlot-number-text-box', base: TypedEditor, mixins: [Labelbox, FieldState],
     parameters: {value: {dtype: ['L', 'R', 'N'], nullable: true, binding: 'twoWay'},
         dtype: {dtype: 'T', default: 'R'}, min: {dtype: 'R', nullable: true, binding: 'read'},
-        max: {dtype: 'R', nullable: true, binding: 'read'}}, implementation: numberEditor
+        max: {dtype: 'R', nullable: true, binding: 'read'},
+        spinner: {dtype: 'B', default: false}, step: {dtype: 'R', default: 1, binding: 'read'}}, implementation: numberEditor
 });
 export const DateTextBox = defineComponent({
     examples:[{
@@ -441,11 +443,44 @@ export const FilteringSelect = defineComponent({
     parameters: {values: {dtype: 'T', default: '', binding: 'read'}, separator: {dtype: 'T', default: ',', binding: 'read'}},
     variants:[{...searchVariant, css:searchVariant.css + '.search-entry>.choice-toggle{display:none}'}],
     implementation: Base => class extends searchField(localChoices(Base), field => field.choose({id:null, caption:''})) {
+        #sample;
         constructor() {
             super();
             this.control.addEventListener('click', () => {
-                if (this.parameters.variant === 'search' && this.choices.hidden) this.search('');
+                if ((this.dataset.widgetSample || this.parameters.variant === 'search') && this.choices.hidden) this.search('');
             });
+        }
+        connectedCallback() {
+            super.connectedCallback();
+            if (!this.dataset.widgetSample || this.#sample) return;
+            this.control.inputMode = 'none';
+            this.control.setAttribute('aria-autocomplete','none');
+            this.control.addEventListener('beforeinput', event => event.preventDefault());
+            this.#sample = this.ownerDocument.createElement('span');
+            this.#sample.setAttribute('aria-hidden','true');
+            this.control.parentElement.append(this.#sample);
+            this.selectionResolved(null);
+        }
+        static get observedAttributes() { return ['data-widget-color']; }
+        attributeChangedCallback(name, previous, color) {
+            this.controlBox.style.setProperty('--_gramlot-widget-color',color);
+        }
+        renderChoice(row, item) {
+            if (!this.dataset.widgetSample) return super.renderChoice(row,item);
+            item.setAttribute('aria-label',row.caption);
+            const sample = this.ownerDocument.createElement('span');
+            sample.setAttribute('aria-hidden','true');
+            item.append(sample,this.ownerDocument.createTextNode(row.caption));
+            this.paintSample(sample,row.id);
+        }
+        paintSample(sample, key) {
+            sample.className = 'widget-sample';
+            sample.removeAttribute('style');
+            Object.assign(sample.style,widgetSample(this.dataset.widgetSample,key));
+        }
+        selectionAccepted(row) { this.selectionResolved(row); }
+        selectionResolved(row) {
+            if (this.#sample) this.paintSample(this.#sample,row?.id ?? 'theme');
         }
     }
 });
@@ -496,10 +531,39 @@ export const ComboBox = defineComponent({
                 || changedPath.startsWith(`${path}.`) || path.startsWith(`${changedPath}.`)) this.#storeSource = {path};
             return super.projectAttributes(attrs, adapt);
         }
+        get hasChoiceStore() { return this.#storeSource !== null; }
         get choiceSource() { return this.#storeSource ?? super.choiceSource; }
         loadChoices(keywords) {
             const store = this.#context.getStaticData(this.#context.attrDatapath('store'));
             return this.constructor.loadChoices({...this.parameters, store}, this.pageContext, keywords);
+        }
+    }
+});
+export const RemoteSelect = defineComponent({
+    examples:[{
+        title: "Search places through a page endpoint",
+        build(pane) {
+            pane.remoteSelect({value:'^.place', select_method:'searchPlaces', lbl:'Place'});
+        }
+    }],
+    name:'remoteSelect', tag:'gramlot-remote-select', base:ChoiceEditor, mixins:[Labelbox, FieldState],
+    parameters:{
+        value:{dtype:['T','L'], nullable:true, binding:'twoWay'},
+        select_method:{dtype:'T', binding:'read'},
+        enrich_method:{dtype:'T', binding:'read'},
+        template:databaseParameters.template, templateNull:databaseParameters.templateNull,
+        columns:databaseParameters.columns, auxColumns:databaseParameters.auxColumns,
+        hiddenColumns:databaseParameters.hiddenColumns, order_by:databaseParameters.order_by,
+        limit:databaseParameters.limit, ignoreCase:databaseParameters.ignoreCase,
+        searchDelay:databaseParameters.searchDelay, hasDownArrow:databaseParameters.hasDownArrow,
+        emptyLabel:databaseParameters.emptyLabel, selectedCaption:databaseParameters.selectedCaption,
+        selectedRecord:databaseParameters.selectedRecord, selectedCb:databaseParameters.selectedCb
+    },
+    implementation:Base => class extends databaseChoices(Base) {
+        get matchTypedChoice() { return false; }
+        projectAttributes(attrs, adapt) {
+            if (!attrs.select_method?.trim()) throw new TypeError('remoteSelect requires select_method.');
+            return super.projectAttributes(attrs, adapt);
         }
     }
 });
@@ -557,4 +621,4 @@ export const CheckBoxText = defineComponent({
 });
 export default defineCollection({name: 'inputs', dependencies:[tree], components: [EditingStatus, Textbox, Checkbox, RadioButtonText,
     TextBoxArea, Passwordbox, RadioButton, Colorpicker, HorizontalSlider, VerticalSlider, Slider2d, Knob, StarRating,
-    NumberTextBox, DateTextBox, TimeTextBox, FilteringSelect, CallbackSelect, ComboBox, DbSelect, DbComboBox, CheckBoxText, DateCalendar]});
+    NumberTextBox, DateTextBox, TimeTextBox, FilteringSelect, CallbackSelect, ComboBox, RemoteSelect, DbSelect, DbComboBox, CheckBoxText, DateCalendar]});

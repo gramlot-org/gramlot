@@ -92,7 +92,7 @@ Block ID: **GC-230-010**.
   for no theme); then the CSS the server resolves (`Page.css`, companions). Each URL
   appears once, in its last position, so a page that still lists the base theme in
   `Page.css` loads it once. The core ships one complete theme, `gramlot-base`;
-  `gramlot-compact`, `mimi` and `joanna` are overlays a page loads after it with
+  a page can add a palette such as `/themes/palettes/teal.css` with
   `Page.css`. `serverAdapter` is the URL of a module whose default
   export is the `ServerAdapter` class of the page (`GramlotServer.server_adapter`,
   JS `serverAdapter`); the module imports the core from `@gramlot/gramlot/page`,
@@ -808,8 +808,14 @@ Block ID: **GC-230-305**.
 - `WebSocketTransport` sends `source` calls on HTTP (§120); the other calls go on
   the socket.
 - A message without `id` from the server is a push (`push` capability).
-- The close message is `{pageId}` without `id`; closing the socket closes the
-  page as well.
+- The close message is `{pageId}` without `id`. Socket loss closes the page
+  unless the host retains pages. With `pageStoreReconnect`, a dropped primary socket suspends the family.
+  The browser blocks interaction, rejects pending calls and reconnects using
+  the same page IDs. Each page subscribes again. The confirmation appears
+  after fresh snapshots and reattachment of the retained child frames.
+  An explicit close still ends the logical page. No operation is replayed.
+  A server process exit can lose in-memory pages. An HTTP 503 alone gives
+  no evidence that the page was retained.
 - Released adapter support remains planned. The isolated Uvicorn PoC now
   supplies WebSocketTransport on the shared PageStore channel (GC-250 §018),
   as requested by the owner on 2026-10-27. It keeps these RPC envelopes and

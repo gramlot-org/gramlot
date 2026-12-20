@@ -13,8 +13,8 @@ function fixture(t, author) {
     window.HTMLElement.prototype.hidePopover = function () {};
     const app = new Gramlot({document:window.document,transport:false,collections:[inputs],locale:'it-IT',timeZone:'America/Los_Angeles'});
     const b = new GramlotBuilder(null,{collections:[inputs]});
-    author(b.root, app); app.src.startSource(b.toTytx());
     t.after(()=>{app.dispose();window.close();});
+    author(b.root, app); app.src.startSource(b.toTytx());
     const host = id => window.document.getElementById(id);
     const event = (input,type) => input.dispatchEvent(new window.Event(type,{bubbles:true}));
     const type = (id,text,commit=true) => {
@@ -134,7 +134,7 @@ from decimal import Decimal
 from gramlot import GramlotBuilder
 with open('src/gramlot/collections/inputs.json') as f: grammar=json.load(f)
 b=GramlotBuilder(collections=[grammar])
-b.root.numberTextBox(id='n',value=Decimal('9007199254740993.25'),dtype='N',format='0.00')
+b.root.numberTextBox(id='n',spinner=True,step=0.25,value=Decimal('9007199254740993.25'),dtype='N',format='0.00')
 b.root.dateTextBox(id='d',value=date(2026,10,16))
 b.root.dateCalendar(id='calendar',value=date(2026,10,16),lbl='Day')
 b.root.timeTextBox(id='h',value=time(9,30,15))
@@ -145,6 +145,8 @@ print(b.to_tytx())
     t.after(()=>{app.dispose();window.close();});app.src.startSource(wire);
     const host=id=>window.document.getElementById(id);
     assert.equal(host('n').readControlValue().toString(),'9007199254740993.25');
+    assert.equal(host('n').parameters.step,0.25);
+    assert.equal(host('n').control.getAttribute('role'),'spinbutton');
     assert.equal(host('d').readControlValue().toISOString(),'2026-10-16T00:00:00.000Z');
     assert.equal(host('calendar').readControlValue().toISOString(),'2026-10-16T00:00:00.000Z');
     assert.equal(host('calendar').control.querySelector('[aria-pressed="true"]').dataset.date,'2026-10-16');
@@ -167,4 +169,78 @@ test('period_to writes accepted period bounds relative to the editor, never from
     assert.equal(f.host('single').control.getAttribute('aria-invalid'),'true');
     f.type('from','domani');assert.equal(f.app.data.getItem('range.from').toISOString(),'2026-09-12T00:00:00.000Z');
     assert.equal(f.app.data.getItem('range.to').toISOString(),'2026-08-31T00:00:00.000Z');
+});
+
+test('number spinner uses the localized draft and rejects invalid text and out-of-range steps', t=>{
+    const f=fixture(t,(r,a)=>{
+        a.data.setItem('delta',0.1);
+        r.numberTextBox({id:'amount',value:'^amount',spinner:true,step:'^delta',min:0,max:1000.3,
+            readonly:'^locked',disabled:'^off',lbl:'Amount'});
+        r.numberTextBox({id:'plain',value:'^plain'});
+    });
+    const field=f.host('amount'), input=field.control;
+    const [up,down]=field.shadowRoot.querySelectorAll('button');
+    const key=(target,key)=>target.dispatchEvent(new f.window.KeyboardEvent('keydown',{key,cancelable:true}));
+    const value=()=>f.app.data.getItem('amount');
+    assert.equal(input.getAttribute('role'),'spinbutton');
+    assert.equal(input.getAttribute('aria-valuemax'),'1000.3');
+    assert.equal(up.tabIndex,-1);
+    assert.equal(f.host('plain').shadowRoot.querySelector('button'),null);
+    assert.equal(key(f.host('plain').control,'ArrowUp'),true);
+    f.type('amount','1.000,2',false);
+    up.click();
+    assert.equal(value(),1000.3);
+    assert.equal(field.shadowRoot.activeElement,input);
+    assert.equal(input.getAttribute('aria-valuenow'),'1000.3');
+    assert.equal(key(input,'ArrowUp'),false);
+    assert.equal(value(),1000.3);
+    f.type('amount','1.2',false);
+    down.click();
+    assert.equal(input.value,'1.2');
+    assert.equal(value(),1000.3);
+    f.type('amount','0,2');
+    assert.equal(input.getAttribute('aria-valuenow'),'0.2');
+    input.dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'ArrowUp',isComposing:true}));
+    assert.equal(value(),0.2);
+    key(input,'ArrowUp');
+    assert.equal(value(),0.3);
+    f.app.data.setItem('amount',0);
+    down.click();
+    assert.equal(value(),0);
+    f.app.data.setItem('delta',2);
+    key(input,'ArrowUp');
+    assert.equal(value(),2);
+    for(const flag of ['locked','off']){
+        f.app.data.setItem(flag,true);
+        assert.ok(up.disabled && down.disabled);
+        key(input,'ArrowDown');
+        assert.equal(value(),2);
+        f.app.data.setItem(flag,false);
+    }
+    f.app.dispose();
+    up.click();
+    assert.equal(value(),2);
+});
+
+test('integer and exact spinners keep independent typed values', t=>{
+    const f=fixture(t,(r,a)=>{
+        a.data.setItem('exact',createDecimal('9007199254740993.25'));
+        r.numberTextBox({id:'count',value:'^count',dtype:'L',spinner:true});
+        r.numberTextBox({id:'exact',value:'^exact',dtype:'N',spinner:true,step:0.1});
+    });
+    const up=id=>f.host(id).shadowRoot.querySelector('button').click();
+    up('count');
+    up('exact');
+    assert.equal(f.app.data.getItem('count'),1);
+    assert.equal(f.app.data.getItem('exact').toString(),'9007199254740993.35');
+    f.app.data.setItem('count',Number.MAX_SAFE_INTEGER);
+    up('count');
+    assert.equal(f.app.data.getItem('count'),Number.MAX_SAFE_INTEGER);
+});
+
+test('spinner rejects a nonpositive step and fractional integer increments', t=>{
+    for (const [dtype,step] of [['R',0],['R',-1],['L',0.5]]) {
+        assert.throws(()=>fixture(t,r=>r.numberTextBox({value:'^qty',dtype,spinner:true,step})),
+            /positive step/);
+    }
 });

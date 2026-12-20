@@ -6,7 +6,17 @@ import {answerEnvelope, isAnswer, readAnswer} from './documents.js';
 
 /** A logical server channel using the common Gramlot family connection. */
 export class PageStoreConnection {
-    constructor(gramlot, url, document) {
+    #notice;
+    #restoring = false;
+    #preparing = false;
+    #waiting = new Set();
+    #confirmationPending = false;
+    #awaitingResume = false;
+    #snapshots = new Set();
+    #children = new Set();
+
+    constructor(gramlot, url, document, notice) {
+        this.#notice = notice;
         this.gramlot = gramlot;
         this.canReconnect = gramlot.capabilities.includes('pageStoreReconnect');
         this.window = document.defaultView;
@@ -56,11 +66,23 @@ export class PageStoreConnection {
         address.searchParams.set('pageId', this.gramlot.pageId);
         const socket = this.socket = new this.window.WebSocket(address.href);
         socket.addEventListener('open', () => {
-            if (this.socket === socket) this.connected();
+            if (this.socket !== socket) return;
+            // A disabled mount can accept the transport before declining the application.
+            if (this.#awaitingResume) socket.send(toTytx({op:'resume', pageId:this.gramlot.pageId}));
+            else this.connected();
         });
         socket.addEventListener('message', event => {
             if (this.socket !== socket) return;
-            try { this.deliver(event.data); }
+            try {
+                if (this.#awaitingResume) {
+                    const reply = fromTytx(event.data);
+                    if (reply.op !== 'resumed' || reply.pageId !== this.gramlot.pageId) return;
+                    this.#awaitingResume = false;
+                    this.connected();
+                    return;
+                }
+                this.deliver(event.data);
+            }
             catch (error) { this.fail(error); }
         });
         socket.addEventListener('error', () => {
@@ -84,10 +106,45 @@ export class PageStoreConnection {
         });
     }
 
+    #prepare() {
+        if (this.#preparing || !this.canReconnect) return;
+        this.#preparing = true;
+        if (!this.parent) {
+            if (!this.#restoring) this.#notice.show(true);
+            for (const [pageId, route] of this.routes) this.#notify(pageId, route);
+        }
+        try { this.gramlot.publish('onBeforeSuspend'); }
+        catch (error) {
+            this.window.console.error('onBeforeSuspend failed', error);
+            return;
+        }
+        this.#confirmationPending = true;
+        this.#confirm();
+    }
+
+    #notify(pageId, route) {
+        this.#waiting.add(pageId);
+        this.frames.send(route, 'server', toTytx({op:'prepare_suspend', pageId}));
+    }
+
+    #confirm() {
+        if (!this.ready || !this.#confirmationPending || this.calls.size || this.#waiting.size) return;
+        this.#confirmationPending = false;
+        this.send({op:'ready_to_suspend'});
+    }
+
     suspend(error) {
         if (this.reconnecting) return;
         this.ready = false;
         this.reconnecting = true;
+        if (!this.#restoring && !this.parent && !this.#preparing) this.#notice.show(true);
+        if (!this.parent && this.#preparing) this.#awaitingResume = true;
+        this.#waiting.clear();
+        this.#confirmationPending = false;
+        this.#preparing = false;
+        this.#restoring = true;
+        this.#snapshots.clear();
+        for (const child of this.routes.values()) this.#children.add(child);
         this.routes.clear();
         for (const call of this.calls.values()) call.finish(error);
         for (const binder of this.binders.values()) binder.suspend();
@@ -95,7 +152,17 @@ export class PageStoreConnection {
     }
 
     peerChanged(peer) {
-        if (this.closed || !peer.parent || !this.parent) return;
+        if (this.closed) return;
+        if (!peer.parent) {
+            const state = peer.channels.server;
+            if (this.ready && this.#children.has(peer.window) && state?.ready && !state.restoring
+                && this.routes.get(peer.pageId) === peer.window) {
+                this.#children.delete(peer.window);
+                this.#resume();
+            }
+            return;
+        }
+        if (!this.parent) return;
         const state = peer.channels.server;
         if (!state) {
             // A parent without a PageStore (a plain container page) leaves this page its own socket.
@@ -116,7 +183,17 @@ export class PageStoreConnection {
         if (this.parent) this.upstream({op: 'attach', pageId: this.gramlot.pageId});
         for (const binder of this.binders.values()) this.subscribe(binder);
         for (const call of this.calls.values()) this.sendCall(call);
-        this.frames.setChannelState('server', {endpoint: this.endpoint, ready: true});
+        this.frames.setChannelState('server', {endpoint:this.endpoint, ready:true, restoring:this.#restoring});
+        this.#resume();
+    }
+
+    #resume() {
+        if (!this.ready || this.#preparing || !this.#restoring || this.#snapshots.size || this.#children.size) return;
+        this.#restoring = false;
+        this.frames.setChannelState('server', {endpoint:this.endpoint, ready:true});
+        if (!this.parent) this.#notice.show(false);
+        try { this.gramlot.publish('onResume'); }
+        catch (error) { this.window.console.error('onResume failed', error); }
     }
 
     receive(peer, payload) {
@@ -133,16 +210,26 @@ export class PageStoreConnection {
             if (this.routes.has(pageId)) return;
             this.routes.set(pageId, peer.window);
         } else if (this.routes.get(pageId) !== peer.window) return;
+        if (!this.parent && payload.op === 'ready_to_suspend') {
+            if (this.#waiting.delete(pageId)) this.#confirm();
+            return;
+        }
         if (payload.op === 'detach') this.routes.delete(pageId);
         this.upstream(payload);
+        if (!this.parent && this.#preparing && payload.op === 'attach') this.#notify(pageId, peer.window);
+        if (payload.op === 'detach' && this.#waiting.delete(pageId)) this.#confirm();
     }
 
     forget(window) {
+        this.#children.delete(window);
         for (const [pageId, route] of this.routes) {
             if (route !== window) continue;
             this.routes.delete(pageId);
+            this.#waiting.delete(pageId);
             if (this.ready && !this.closed) this.upstream({op: 'detach', pageId});
         }
+        this.#confirm();
+        this.#resume();
     }
 
     upstream(message) {
@@ -164,6 +251,10 @@ export class PageStoreConnection {
                 this.calls.get(message.id)?.finish(null, wire);
                 return;
             }
+            if (message.op === 'prepare_suspend') {
+                this.#prepare();
+                return;
+            }
             if (message.op === 'closed') {
                 this.fail(new Error('PageStore page closed on the server'));
                 return;
@@ -174,7 +265,10 @@ export class PageStoreConnection {
                 return;
             }
             const binder = this.binders.get(message.binderId);
-            if (binder) binder.apply(message);
+            if (binder) {
+                binder.apply(message);
+                if (message.op === 'snapshot' && this.#snapshots.delete(binder)) this.#resume();
+            }
         } else {
             const window = this.routes.get(message.pageId);
             if (window) this.frames.send(window, 'server', wire);
@@ -188,15 +282,18 @@ export class PageStoreConnection {
     }
 
     subscribe(binder) {
+        if (this.#restoring) this.#snapshots.add(binder);
         this.send({op: 'subscribe', binderId: binder.id, path: binder.serverPath});
     }
 
     unregister(binder) {
         if (!this.binders.delete(binder.id)) return;
+        if (this.#snapshots.delete(binder)) this.#resume();
         if (!this.closed && this.ready) this.send({op: 'unsubscribe', binderId: binder.id});
     }
 
     send(message) {
+        if (this.#preparing && message.op === 'change') throw new Error('PageStore is suspending');
         this.upstream({...message, pageId: this.gramlot.pageId});
     }
 
@@ -217,6 +314,7 @@ export class PageStoreConnection {
     /** Queue until attached, then pair responses by id independently of binder changes. */
     call(text, signal) {
         if (this.closed) return Promise.reject(this.error ?? new Error('PageStore connection is closed'));
+        if (this.#preparing) return Promise.reject(new Error('PageStore is suspending'));
         if (this.reconnecting) return Promise.reject(new Error('PageStore is reconnecting'));
         if (signal?.aborted) return Promise.reject(signal.reason);
         const message = fromTytx(text);
@@ -230,6 +328,7 @@ export class PageStoreConnection {
                 signal?.removeEventListener('abort', abort);
                 if (wire === undefined) reject(error);
                 else resolve(wire);
+                if (this.#preparing) queueMicrotask(() => this.#confirm());
             }};
             const abort = () => {
                 call.finish(signal.reason);
@@ -268,6 +367,9 @@ export class PageStoreConnection {
     close() {
         if (this.closed) return;
         this.closed = true;
+        this.#notice.clear();
+        this.#children.clear();
+        this.#snapshots.clear();
         if (this.retryTimer !== null) this.window.clearTimeout(this.retryTimer);
         if (this.parent && this.ready && this.frames.isConnected(this.parent)) {
             for (const pageId of [...this.routes.keys(), this.gramlot.pageId]) {

@@ -12,19 +12,19 @@ export function controlElement(HTMLElement) {
             style.textContent = `:host{display:inline-block;font:inherit} *,*::before,*::after{box-sizing:border-box}
                 input,textarea{font:inherit;max-width:100%} .control-box{min-width:0;color:var(--gramlot-ink,CanvasText)}
                 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea{
-                    appearance:none;box-sizing:border-box;width:100%;border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,var(--md-sys-color-outline,ButtonBorder));
-                    border-radius:var(--gramlot-field-radius,var(--md-comp-outlined-text-field-container-shape,var(--md-sys-shape-corner-extra-small,4px)));background:var(--gramlot-field-background,Canvas);color:var(--gramlot-ink,CanvasText);
+                    appearance:none;box-sizing:border-box;width:100%;border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,var(--gramlot-color-border,ButtonBorder));
+                    border-radius:var(--gramlot-field-radius,var(--gramlot-comp-outlined-text-field-container-shape,var(--gramlot-sys-shape-corner-extra-small,4px)));background:var(--gramlot-field-background,Canvas);color:var(--gramlot-ink,CanvasText);
                     height:var(--gramlot-field-block-size,auto);min-height:var(--gramlot-field-height,28px);padding:var(--gramlot-field-padding,.25em .5em);font-size:var(--gramlot-field-font-size,1em);line-height:var(--gramlot-field-line-height,inherit)}
                 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){
                     height:var(--gramlot-field-block-size,var(--gramlot-field-height,auto))}
                 input:read-only:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea:read-only{
                     background:var(--gramlot-field-readonly-background,Canvas)}
                 :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea):enabled:not([aria-invalid=true]):hover{
-                    border-color:var(--md-comp-outlined-text-field-hover-outline-color,var(--md-sys-color-on-surface,CanvasText))}
+                    border-color:var(--gramlot-comp-outlined-text-field-hover-outline-color,var(--gramlot-color-text,CanvasText))}
                 :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea):enabled:not([aria-invalid=true]):focus{
-                    border-color:var(--md-comp-outlined-text-field-focus-outline-color,var(--md-sys-color-primary,Highlight))}
+                    border-color:var(--gramlot-comp-outlined-text-field-focus-outline-color,var(--gramlot-color-primary,Highlight))}
                 :is(input,textarea)[aria-invalid=true]{--gramlot-border-width:1px}
-                input:disabled,textarea:disabled{opacity:var(--md-sys-state-disabled-state-layer-opacity,.38);cursor:not-allowed}
+                input:disabled,textarea:disabled{opacity:var(--gramlot-sys-state-disabled-state-layer-opacity,.38);cursor:not-allowed}
                 @media(forced-colors:active){
                     input,textarea{--gramlot-border-width:1px}
                     input:disabled,textarea:disabled{opacity:1;color:GrayText}
@@ -33,7 +33,7 @@ export function controlElement(HTMLElement) {
                 input::placeholder,textarea::placeholder{color:var(--gramlot-text-secondary,GrayText)}
                 input:focus-visible,textarea:focus-visible,button:focus-visible{outline:var(--gramlot-field-focus-outline,var(--gramlot-focus-outline,none));outline-offset:var(--gramlot-focus-custom-offset,var(--gramlot-field-focus-offset,1px))}
                 textarea{resize:var(--gramlot-field-resize,both)}
-                input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--md-sys-color-primary,Highlight)}
+                input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--gramlot-color-primary,Highlight)}
                 input[type=range],input[type=color],button{min-width:var(--gramlot-touch-target,0px);min-height:var(--gramlot-touch-target,0px)}
                 input[type=checkbox],input[type=radio]{min-width:calc(var(--gramlot-touch-target,0px) / 2);min-height:calc(var(--gramlot-touch-target,0px) / 2)}
                 .options{display:grid;gap:.3em .8em} .option{display:flex;align-items:center;gap:.35em;min-width:var(--gramlot-touch-target,0px);min-height:var(--gramlot-touch-target,0px)}

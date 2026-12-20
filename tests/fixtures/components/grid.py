@@ -14,7 +14,7 @@ pane = builder.root.main(datapath="demo", node_label="pane",
 pane.h1("Grid · Bag, values and attributes")
 pane.p("Read-only Bag rows. The header stays outside the scrolling body; themes supply the presentation.")
 themes = pane.div(display="flex", flex_wrap="wrap", gap="var(--gramlot-space-3)", margin_bottom="var(--gramlot-space-4)")
-for theme in ["base", "compact", "mimi", "joanna"]:
+for theme in ("base", "compact", "wide", "teal", "purple"):
     for mode in ["light", "dark"]:
         themes.a(f"{theme.title()} · {mode}", href=f"/?theme={theme}&mode={mode}")
 

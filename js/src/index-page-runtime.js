@@ -1,6 +1,6 @@
 /* @ts-self-types="./index-page-runtime.d.ts" */
 import {Bag} from '@genrojs/bag';
-import {stylingDefaults} from './styling.js';
+import {widgetSettings} from './view/labelbox.js';
 
 // Built-in texts by language of the page locale; English when the language has none.
 const TEXTS = {
@@ -203,13 +203,22 @@ export class IndexLogic {
     indexResetSlider(node) {
         node.SET(node.getAttr('value'), (node.getAttr('min') + node.getAttr('max')) / 2);
     }
+    indexWidgetStep({key, role}) {
+        return widgetSettings['widgets.'+key].indexOf(role ?? 'theme') - 1;
+    }
+    indexWidgetStepLabel({step}) {
+        return step === -1 ? 'Auto' : String(step);
+    }
+    indexSetWidgetStep(node, {key, step}) {
+        node.SET('.widgets.'+key, widgetSettings['widgets.'+key][step+1]);
+    }
     indexResetWidgets(node) {
+        for (const key of ['customColor','customBackground','customBorder']) node.SET('.widgets.'+key, '#000000');
         node.SET('.lbl_position', 'TL');
         for (const key of ['variant','color','background','border','shadow','radius']) node.SET('.widgets.' + key, 'theme');
     }
     indexResetStyling(node) {
-        node.SET('.density', 0);
-        for (const [path, value] of Object.entries(stylingDefaults)) node.SET('.' + path, value);
+        node.FIRE('.reset');
     }
     indexDensityScale(node, {density}) {
         for (const tick of node.parentNode.value.getNodes()) {

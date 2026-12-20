@@ -22,12 +22,12 @@ import type {DevHandler} from './handlers/dev-handler.js';
 export interface SiteIconPreset {
     icon: {color:string; size:number; opacity:number};
     iconHover: Omit<SiteIconPreset['icon'], 'size'>;
-    box: {background:string; border:boolean; outline:string; radius:number};
-    boxHover: SiteIconPreset['box'];
+    box: {background:string; border:boolean; outline:string; radius:number; padding:number};
+    boxHover: Omit<SiteIconPreset['box'], 'radius' | 'padding'>;
     iconSelected: SiteIconPreset['iconHover'];
     iconChecked: SiteIconPreset['iconHover'];
-    boxSelected: SiteIconPreset['box'];
-    boxChecked: SiteIconPreset['box'];
+    boxSelected: SiteIconPreset['boxHover'];
+    boxChecked: SiteIconPreset['boxHover'];
 }
 export interface SiteIcons {
     sets?: string[];
@@ -36,6 +36,8 @@ export interface SiteIcons {
 }
 
 export interface GramlotOptions {
+    /** Leave the host document's viewport configuration intact. */
+    embedded?: boolean;
     siteIcons?: SiteIcons;
     siteIconPresets?: Record<string, SiteIconPreset>;
     /** Experimental shared family WebSocket for PageStore synchronization and asynchronous RPC. */

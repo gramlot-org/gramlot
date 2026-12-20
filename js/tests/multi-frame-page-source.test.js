@@ -94,16 +94,22 @@ test('start values, settings and controllers', () => {
     const ids = byId(builder);
     assert.equal(ids['multiframe-settings-button'].getAttr('action'), 'gramlot.frameManager.toggleSettings');
     // The fields of FramePage, then the field of the tabs.
-    for (const name of ['appearance', 'density', 'palette', 'theme', 'showTabs']) assert.ok(`multiframe-${name}` in ids, name);
-    assert.equal(ids['multiframe-density'].nodeTag, 'horizontalSlider');
-    assert.equal(ids['multiframe-density'].getAttr('value'), '^.density');
+    for (const name of ['baseTheme', 'density', 'palette', 'labelPosition', 'showTabs']) assert.ok(`multiframe-${name}` in ids, name);
+    assert.equal(ids['multiframe-theme'].getAttr('value'), '^.theme');
+    assert.equal(ids['multiframe-theme'].getAttr('values'), 'auto:System,light:Light,dark:Dark');
+    assert.deepEqual(['min','max','step','curve'].map(k => ids['multiframe-density'].getAttr(k)),
+        [-50,50,0.1,'quadratic']);
+    assert.equal(ids['multiframe-density'].nodeTag, 'slider2d');
+    assert.equal(ids['multiframe-density'].getAttr('point'), '^.spacing');
     assert.equal(ids['multiframe-showTabs'].getAttr('value'), '^.showTabs');
     const panels = every.filter(node => node.getAttr('pageName'));
-    assert.deepEqual(panels.map(panel => [panel.getAttr('pageName'), panel.getAttr('title'), panel.getAttr('detachable')]),
+    assert.deepEqual(panels.map(panel => panel.getAttr('pageName')), ['frame_0','frame_1','tabs','appearance.theme','appearance.style','appearance.widgets']);
+    assert.deepEqual(panels.slice(0, 2).map(panel => [panel.getAttr('pageName'), panel.getAttr('title'), panel.getAttr('detachable')]),
         [['frame_0', 'One', true], ['frame_1', 'Two', true]]);
     const funcs = new Set(every.filter(node => node.getAttr('func')).map(node => node.getAttr('func')));
     assert.deepEqual(funcs, new Set(['gramlot.frameManager.mount', 'gramlot.frameManager.frameSelected',
-        'gramlot.frameManager.framesClass']));
+        'gramlot.frameManager.framesClass','gramlot_index.indexWidgetStep',
+        'gramlot_index.indexWidgetStepLabel','gramlot_index.indexSetWidgetStep']));
 });
 
 test('showTabs of the class is the start value', () => {

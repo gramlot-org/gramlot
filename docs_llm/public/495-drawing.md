@@ -5,7 +5,7 @@ Document ID: **GC-495**.
 <a id="gc-495-start"></a>
 ## Start here
 
-Use `pane.qrCode(value="^.url", size=200)` for a QR image. Lean QR encodes the text locally. For linear symbols see [barcodes](510-barcodes.md). Use drawingPane to annotate an image or an empty surface. Annotation records stay in the supplied Data Bag.
+Use `pane.qrCode(value="^.url", size=200)` for a QR image. Lean QR encodes the text locally. For linear symbols see [barcodes](510-barcodes.md). Use [canvasSvg](095-writing-pages.md#gc-095-svg-movable) for a movable diagram with grid and snap controls. Use drawingPane to annotate an image or an empty surface. Annotation records stay in the supplied Data Bag.
 
 The environment Page base supplies the collections used below. [Configure them once](340-components-and-collections-guide.md#gc-340-050). [Setup examples are in the appendix](465-widget-examples.md#gc-465-setup-drawing).
 
@@ -98,5 +98,33 @@ Collection: drawing. SVG annotation editing over an original Data Bag.
 | `annotations` | `{"binding":"read","dtype":"X"}` |
 | `aspectRatio` | `{"binding":"read","default":null,"dtype":"R","nullable":true}` |
 | `toolbar` | `{"binding":"read","default":true,"dtype":"B"}` |
+
+Child grammar: `*`; parent grammar: `None`.
+
+<a id="gc-495-710"></a>
+<a id="gc-495-canvassvg"></a>
+### `canvasSvg`
+
+Collection: drawing. Move SVG groups with an optional fine grid and snapping toolbar.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-canvassvg).
+
+
+**Data contract.** Grid visibility and snapping are independent flags in the component workspace. Both start off. The child SVG owns zoom and moveOffsets.
+
+
+**Interaction and events.** Use Show grid and Snap to grid in the toolbar. Zoom out and Zoom in flank the scale readout. Restore layout clears manual offsets and keeps the view. Dragging a branch snaps its leading group and preserves the relative positions of all descendants.
+
+
+**Composition.** Give the canvas a height and add one standard svg child with movable=True. The viewport scrolls independently of its toolbar.
+
+
+**Limits and lifecycle.** The thin toolbar slider shows and edits gridStep in whole SVG units (1–100, default 10). The grid fills the viewport through zoom and pan. The origin of the dragged group snaps to the nearest grid intersection. Undo and Redo replay one completed move. Restore clears offsets and history. Removing the canvas releases its Data and size observers.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `gridStep` | `{"binding":"twoWay","default":10,"dtype":"R"}` |
 
 Child grammar: `*`; parent grammar: `None`.

@@ -118,7 +118,10 @@ export async function exerciseMenus(page, scan, switchTheme, theme) {
             const styles = await scan(state);
             const text = styles.find(item => item.part === 'text' && item.focusVisible);
             assert.equal(text.selector, '#' + nested + ' button#control');
-            return [text.foreground, text.background];
+            // Ant keeps ordinary text neutral. The live focus ring carries the palette.
+            const outline = styles.find(item => item.part === 'outline' && item.selector === text.selector);
+            assert.ok(outline, 'The focused submenu must retain its visible outline');
+            return [text.foreground, text.background, outline.foreground];
         };
         let paint = await focusedPaint(prefix + '-submenu');
         for (const change of theme === 'gramlot-index' ? ['palette'] : ['palette', 'mode']) {

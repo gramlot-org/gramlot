@@ -18,7 +18,9 @@ export class FrameMessages {
     #windows = new WeakMap();
     #listener; #load; #hide; #show; #watch; #subscriptions;
 
-    constructor(app, document) {
+    #embedded;
+    constructor(app, document, embedded = false) {
+        this.#embedded = embedded;
         this.#app = app;
         this.#document = document;
         this.#window = document.defaultView;
@@ -30,10 +32,12 @@ export class FrameMessages {
         };
         this.#hide = event => { if (!event.persisted) this.#app.dispose({beacon: true}); };
         this.#show = () => this.ready();
-        this.#window.addEventListener('message', this.#listener);
         this.#window.addEventListener('pagehide', this.#hide);
-        this.#window.addEventListener('pageshow', this.#show);
-        document.addEventListener('load', this.#load, true);
+        if (!embedded) {
+            this.#window.addEventListener('message', this.#listener);
+            this.#window.addEventListener('pageshow', this.#show);
+            document.addEventListener('load', this.#load, true);
+        }
         this.#subscriptions = new DataSubscriptions(app, this);
     }
 
@@ -86,6 +90,7 @@ export class FrameMessages {
     }
 
     connect() {
+        if (this.#embedded) return;
         if (this.parent) { this.#watchFamily(); this.#hello(this.parent); }
         for (const frame of this.#document.getElementsByTagName('iframe')) {
             const child = this.#child(frame);

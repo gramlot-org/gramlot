@@ -103,4 +103,6 @@ export declare function loadLibrary(name: string, document: Document, localImpor
 
 export {PageStore} from './server/page-store.js';
 
+export {SettingsPane} from './server/settings-pane.js';
+export {OptionsPane} from './server/options-pane.js';
 export {ChatPane, ChatPageStore} from './server/chat.js';

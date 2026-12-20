@@ -1,6 +1,7 @@
 """Bag navigation and retained page tabs on the reusable five-region frame."""
 
 from genro_bag import Bag
+from .settings_pane import SettingsPane
 from .frame_page import TEXTS, FramePage
 from .search_field import _search_field
 
@@ -36,21 +37,22 @@ class IndexPage(FramePage):
             ".navigation": navigation, ".navigationSelection": self.navigation_selection,
             ".active": None, ".opened": Bag(), ".navigationOpen": True,
             ".settingsOpen": False, ".themeGroup": self.theme_group,
+            ".styleThemes": self.style_themes,
         }.items():
             frame.dataSetter(path, value, datapath=self.datapath)
         self.command_bar(frame)
         super().main(frame.center)
         settings = frame.center.floatingPane(id=f"{self.shell_id}-settings", title=self._texts()["settings"],
-                                             datapath=self.datapath, open="^.settingsOpen", width="390px", height="var(--gramlot-comp-settings-height, 478px)")
+                                             datapath=self.datapath, open="^.settingsOpen", width="var(--gramlot-comp-settings-width, 44rem)", height="var(--gramlot-comp-settings-height, 478px)")
         settings.frame.center.set_attr({"padding": "12px", "overflow": "auto"})
-        self.settings(settings.frame.center)
+        SettingsPane(settings.frame.center, page=self)
 
     def command_bar(self, frame):
         """Place the index tools in the frame that owns them."""
         if not self.sidebar_tools:
             return
         region = frame.left
-        region.set_attr({"id": f"{self.shell_id}-rail-region", "width": "calc(max(36px, var(--gramlot-touch-target, 0px)) + 6px)",
+        region.set_attr({"id": f"{self.shell_id}-rail-region", "width": "calc(var(--gramlot-rail-width, max(36px, var(--gramlot-touch-target, 0px))) + 6px)",
                          "class": "gramlot-index-rail-region", "datapath": self.datapath})
         rail = region.menu(id=f"{self.shell_id}-rail", class_="gramlot-index-rail",
                                presentation="bar", orientation="vertical",
@@ -111,7 +113,7 @@ class IndexPage(FramePage):
             pane.dataFormula(".indexHidden", func="gramlot_index.indexHidden", active="^.active", _init=True)
             pane.dataFormula(".tabsHidden", func="gramlot_index.indexTabsHidden", active="^.active", _init=True)
             self.openframe(pane, caption=self.title, url=self.index_url, id=f"{self.shell_id}-index",
-                           hidden="^.indexHidden")
+                           display="block", hidden="^.indexHidden")
             tabs["hidden"] = "^.tabsHidden"
         pane.tabContainer(node_label="tabs", tabMode="tabBar", height="100%",
                           selectedPage="^.active", **tabs)

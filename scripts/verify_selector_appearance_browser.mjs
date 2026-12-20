@@ -93,12 +93,10 @@ async function checkSelectedContrast(row, hover = false) {
             return [r,g,b];
         };
         const ink = rgb(s.color), background = rgb(s.backgroundColor);
-        const role = name => rgb(s.getPropertyValue('--md-sys-color-' + name).trim());
+        const role = name => rgb(s.getPropertyValue('--gramlot-color-' + name).trim());
         const option = el.getAttribute('role') === 'option';
-        const surface = role('surface');
-        const fillRole = option ? role('secondary-container') :
-            role('primary').map((value, i) => .2 * value + .8 * surface[i]);
-        const label = role(option ? 'on-secondary-container' : 'on-surface');
+        const fillRole = role(option ? 'secondary-bg' : 'fill-secondary');
+        const label = role(option ? 'secondary-bg-ink' : 'text');
         if (background.some((value, i) => Math.abs(value - fillRole[i]) > 1))
             throw new Error('Unexpected selection background ' + s.backgroundColor);
         if (ink.some((value, i) => value !== label[i])) throw new Error('Unexpected selection text ' + s.color);
@@ -106,7 +104,7 @@ async function checkSelectedContrast(row, hover = false) {
             const c = channel / 255;
             return sum + [0.2126,0.7152,0.0722][i] * (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
         },0);
-        const opacity = hover ? Number(s.getPropertyValue('--md-sys-state-hover-state-layer-opacity')) : 0;
+        const opacity = hover ? Number(s.getPropertyValue('--gramlot-sys-state-hover-state-layer-opacity')) : 0;
         if (hover && (!el.matches(':hover') || s.backgroundImage === 'none' || opacity !== .08))
             throw new Error('Missing selected-row hover layer');
         const fill = background.map((channel,i) => channel * (1-opacity) + ink[i] * opacity);
@@ -137,20 +135,20 @@ async function checkFieldStates(page) {
         const channels = s.getPropertyValue(key).trim().slice(1).match(/../g).map(x => parseInt(x,16));
         return s[property] === 'rgb(' + channels.join(', ') + ')';
     };
-    assert.ok(await field.evaluate(matches,['borderTopColor','--md-sys-color-on-surface']));
+    assert.ok(await field.evaluate(matches,['borderTopColor','--gramlot-color-text']));
     await field.focus();
-    assert.ok(await field.evaluate(matches,['borderTopColor','--md-sys-color-primary']));
+    assert.ok(await field.evaluate(matches,['borderTopColor','--gramlot-color-primary']));
     const host = page.locator('#typed-text');
     const message = host.locator('#field-message');
     for (const severity of ['error','warning']) {
         await host.evaluate((el,severity)=>el.presentValidation(severity === 'error' ?
             {error:'Invalid',warnings:[]} : {error:null,warnings:['Check this value']}),severity);
-        const prefix = severity === 'error' ? '--md-sys-color-' : '--gramlot-sys-color-';
+        const prefix = '--gramlot-color-';
         assert.equal(await field.getAttribute('aria-invalid'),String(severity==='error'));
         assert.ok(await message.isVisible());
         for (const el of severity==='error' ? [field,message] : [message]) {
-            assert.ok(await el.evaluate(matches,['backgroundColor',prefix+severity+'-container']));
-            assert.ok(await el.evaluate(matches,['color',prefix+'on-'+severity+'-container']));
+            assert.ok(await el.evaluate(matches,['backgroundColor',prefix+severity+'-bg']));
+            assert.ok(await el.evaluate(matches,['color',prefix+severity+'-bg-ink']));
         }
     }
     await host.evaluate(el=>el.presentValidation({error:null,warnings:[]}));
@@ -159,7 +157,7 @@ async function checkFieldStates(page) {
     assert.ok(await disabled.isDisabled());
     assert.ok(await disabled.evaluate(el=>{
         const s = getComputedStyle(el);
-        return Number(s.opacity)===Number(s.getPropertyValue('--md-sys-state-disabled-state-layer-opacity'));
+        return Number(s.opacity)===Number(s.getPropertyValue('--gramlot-sys-state-disabled-state-layer-opacity'));
     }));
 }
 
@@ -179,8 +177,8 @@ async function checkBadge(page) {
     assert.deepEqual(await badge.evaluate(el => {
         const s = getComputedStyle(el);
         const rgb = name => 'rgb(' + s.getPropertyValue(name).trim().slice(1).match(/../g).map(x => parseInt(x,16)).join(', ') + ')';
-        return [s.height, s.borderRadius, s.fontSize, s.backgroundColor === rgb('--md-sys-color-error'),
-            s.color === rgb('--md-sys-color-on-error')];
+        return [s.height, s.borderRadius, s.fontSize, s.backgroundColor === rgb('--gramlot-color-error'),
+            s.color === rgb('--gramlot-color-error-ink')];
     }), ['16px', '9999px', '11px', true, true]);
     await update('#fff49b');
     assert.deepEqual(await colors(), ['rgb(255, 244, 155)', 'rgb(0, 0, 0)']);
@@ -209,7 +207,7 @@ async function checkGrid(page, touch) {
     const selection = () => row.evaluate(el => {
         const s = getComputedStyle(el);
         const rgb = key => 'rgb(' + s.getPropertyValue(key).trim().slice(1).match(/../g).map(x => parseInt(x,16)).join(', ') + ')';
-        return [el.getAttribute('aria-selected'),s.outlineStyle,s.outlineColor === rgb('--md-sys-color-primary')];
+        return [el.getAttribute('aria-selected'),s.outlineStyle,s.outlineColor === rgb('--gramlot-color-primary')];
     });
     assert.deepEqual(await selection(),['true','solid',true]);
     await page.locator('#before-tree button').focus();
@@ -411,7 +409,8 @@ try {
                         const style=getComputedStyle(el);
                         const rgb=key=>style.getPropertyValue(key).trim().slice(1).match(/../g).map(x=>parseInt(x,16)).join(', ');
                         return {attached:el.isConnected,focus:el.parentNode.matches(':focus-visible'),
-                            active:style.boxShadow.includes('rgb('+rgb('--md-sys-color-primary')+')'),
+                            selected:el.parentNode.getAttribute('aria-selected')==='true' &&
+                                getComputedStyle(el.querySelector('.caption')).fontWeight===style.getPropertyValue('--gramlot-sys-typescale-label-large-weight').trim(),
                             outline:style.outlineStyle, ring:style.outlineColor==='rgb('+rgb('--gramlot-focus-ring')+')'};
                     });
                     await row.hover();
@@ -423,7 +422,7 @@ try {
                                 app.data.setItem('settings.palette',palette);
                             },[palette,profile]);
                             await checkSelectedContrast(row,true);
-                            assert.deepEqual(await inspect(),{attached:true,focus:true,active:true,
+                            assert.deepEqual(await inspect(),{attached:true,focus:true,selected:true,
                                 outline:'solid',ring:true},[name,mode,palette,profile].join(' '));
                         }
                     }

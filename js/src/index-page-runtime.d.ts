@@ -8,6 +8,9 @@ export function mountIndexPage(renderer: any, root: any,
 export class IndexLogic {
     indexMount(node: any): void;
     indexResetSlider(node: any): void;
+    indexWidgetStep(params: {key:string, role:string}): number;
+    indexWidgetStepLabel(params: {step:number}): string;
+    indexSetWidgetStep(node: any, params: {key:string, step:number}): void;
     indexResetWidgets(node: any): void;
     indexResetStyling(node: any): void;
     indexDensityScale(node: any, params: {density: number}): void;

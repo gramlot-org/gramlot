@@ -57,8 +57,8 @@ export const GroupletCard = defineComponent({
                     gap: .65rem;
                     padding: .6rem .85rem;
                     min-width: 0;
-                    background: var(--gramlot-card-header-background, var(--gramlot-header-background, var(--md-sys-color-secondary-container, Canvas)));
-                    color: var(--gramlot-card-header-color, var(--gramlot-header-color, var(--md-sys-color-on-secondary-container, CanvasText)));
+                    background: var(--gramlot-card-header-background, var(--gramlot-header-background, var(--gramlot-color-secondary-bg, Canvas)));
+                    color: var(--gramlot-card-header-color, var(--gramlot-header-color, var(--gramlot-color-secondary-bg-ink, CanvasText)));
                 }
                 button {
                     font: inherit;
@@ -77,9 +77,9 @@ export const GroupletCard = defineComponent({
                     flex: 1;
                     min-width: 0;
                     padding: 0;
-                    font-size: var(--md-sys-typescale-title-small-size, 14px);
-                    font-weight: var(--md-sys-typescale-title-small-weight, 500);
-                    line-height: var(--md-sys-typescale-title-small-line-height, 20px);
+                    font-size: var(--gramlot-sys-typescale-title-small-size, 14px);
+                    font-weight: var(--gramlot-sys-typescale-title-small-weight, 500);
+                    line-height: var(--gramlot-sys-typescale-title-small-line-height, 20px);
                     text-align: start;
                     overflow-wrap: break-word;
                 }
@@ -109,7 +109,7 @@ export const GroupletCard = defineComponent({
                 .card-doc-button:hover,
                 .card-doc-close:hover,
                 .card-title:not(:disabled):hover {
-                    background: color-mix(in srgb, currentColor calc(100% * var(--md-sys-state-hover-state-layer-opacity, .08)), transparent);
+                    background: color-mix(in srgb, currentColor calc(100% * var(--gramlot-sys-state-hover-state-layer-opacity, .08)), transparent);
                 }
                 .card-check {
                     flex: none;
@@ -125,7 +125,7 @@ export const GroupletCard = defineComponent({
                     gap: .35rem;
                     min-width: 0;
                     max-width: 100%;
-                    font-size: var(--md-sys-typescale-body-small-size, 12px);
+                    font-size: var(--gramlot-sys-typescale-body-small-size, 12px);
                     line-height: 1.4;
                     cursor: pointer;
                 }
@@ -138,7 +138,7 @@ export const GroupletCard = defineComponent({
                     flex: none;
                     min-height: var(--gramlot-touch-target, 36px);
                     padding: .35rem .5rem;
-                    font-size: var(--md-sys-typescale-body-small-size, 12px);
+                    font-size: var(--gramlot-sys-typescale-body-small-size, 12px);
                 }
                 .card-header { flex-wrap: wrap; }
                 .card-doc-button, .card-doc-close {
@@ -161,8 +161,8 @@ export const GroupletCard = defineComponent({
                     background: var(--gramlot-surface, Canvas);
                     color: var(--gramlot-ink, CanvasText);
                     box-shadow: var(--gramlot-sys-elevation-shadow-3);
-                    font-size: var(--md-sys-typescale-body-large-size, 16px);
-                    line-height: var(--md-sys-typescale-body-large-line-height, 24px);
+                    font-size: var(--gramlot-sys-typescale-body-large-size, 16px);
+                    line-height: var(--gramlot-sys-typescale-body-large-line-height, 24px);
                     overflow-wrap: anywhere;
                 }
                 .card-doc-heading {
@@ -172,9 +172,9 @@ export const GroupletCard = defineComponent({
                     padding: .6rem 1rem;
                     border-bottom: var(--gramlot-border-width,1px) solid var(--gramlot-border-control, ButtonBorder);
                 }
-                .card-doc-heading h2 { flex: 1; font-size: var(--md-sys-typescale-title-medium-size, 16px); margin: 0; }
+                .card-doc-heading h2 { flex: 1; font-size: var(--gramlot-sys-typescale-title-medium-size, 16px); margin: 0; }
                 .card-doc-body { padding: .25rem 1.25rem 1rem; }
-                .card-doc-body :is(h1, h2, h3) { font-size: var(--md-sys-typescale-title-medium-size, 16px); line-height: var(--md-sys-typescale-title-medium-line-height, 24px); }
+                .card-doc-body :is(h1, h2, h3) { font-size: var(--gramlot-sys-typescale-title-medium-size, 16px); line-height: var(--gramlot-sys-typescale-title-medium-line-height, 24px); }
                 .card-doc-body :is(ul, ol) { padding-inline-start: 1.5rem; }
                 .card-doc-body li + li { margin-top: .4rem; }
                 .card-doc-body a { color: var(--gramlot-action, LinkText); }
@@ -204,8 +204,8 @@ export const GroupletCard = defineComponent({
                     gap: .5rem;
                     padding: .75rem;
                 }
-                .card-shell[data-side=left] > .card-header { border-bottom-right-radius: var(--md-sys-shape-corner-small, 8px); }
-                .card-shell[data-side=right] > .card-header { border-bottom-left-radius: var(--md-sys-shape-corner-small, 8px); }
+                .card-shell[data-side=left] > .card-header { border-bottom-right-radius: var(--gramlot-sys-shape-corner-small, 8px); }
+                .card-shell[data-side=right] > .card-header { border-bottom-left-radius: var(--gramlot-sys-shape-corner-small, 8px); }
                 .card-shell:not([data-side=top]) > .card-header > .card-title { flex: 0; }
 
                 .card-shell[data-collapsed] { display: block; }

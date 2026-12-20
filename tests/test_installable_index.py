@@ -31,7 +31,7 @@ def test_index_chrome_loads_after_the_selected_host_theme():
     index_css = '/themes/gramlot-index/theme.css'
     assert IndexPage.css == (index_css,)
     assert css_links(Listing()) == ['/themes/gramlot-base/theme.css', *collection_styles(), index_css]
-    assert css_links(Listing(css_theme='mimi')) == ['/themes/mimi/theme.css', *collection_styles(), index_css]
+    assert css_links(Listing(css_theme='fixture-theme')) == ['/themes/fixture-theme/theme.css', *collection_styles(), index_css]
     assert css_links(Listing(css_theme=False)) == [*collection_styles(), index_css]
 
 def test_manifest_mount_and_root_only():
@@ -64,7 +64,7 @@ def test_source_custom_bottom():
     assert Custom().main(b.source) is None
     text = b.render()
     assert 'Custom bottom' in text
-    assert 'index-theme' in text
+    assert 'index-baseTheme' in text
     assert 'index-navigation-button' in text
     assert 'index-settings-button' in text
     assert 'iframe' not in text
@@ -220,22 +220,29 @@ def test_index_texts_follow_the_language_of_the_page_locale():
     assert attr("index-navigation-search")["placeholder"] == "Cerca"
     assert attr("index-rail")["aria_label"] == "Strumenti dell'applicazione"
     assert attr("index-settings")["title"] == "Impostazioni"
-    assert attr("index-appearance")["lbl"] == "Variante"
-    assert attr("index-iconWeight")["value"] == "^.styling.iconWeight"
-    assert [attr("index-borders")[key] for key in ("lbl", "min", "max", "value")] == ["Bordi", 0, 4, "^.styling.borders"]
-    assert attr("index-density")["lbl"] == "Spaziatura"
-    assert attr("index-density")["value"] == "^.density"
-    assert [attr("index-density")[key] for key in ("min", "max", "step", "live")] == [-4, 4, 1, True]
-    assert attr("index-density")["connect_ondblclick"] == 'gramlot_index.indexResetSlider'
-    assert attr("index-palette")["lbl"] == "Palette"
-    assert attr("index-palette")["values"] == "default:Del tema,indigo:Indaco,purple:Viola,green:Verde,teal:Petrolio,orange:Arancio,red:Rosso,neutral:Neutro"
-    assert attr("index-theme")["lbl"] == "Schema"
+    for field in ("baseTheme", "palette", "labelPosition"):
+        assert attr(f"index-{field}")["width"] == "min(100%, 12rem)"
+    assert attr("index-widget-preview")["lbl"] == "Nome"
+    assert attr("index-widget-variant")["value"] == "^.widgets.variant"
+    for field in ("radius", "shadow"):
+        assert attr(f"index-widget-{field}")["value"] == f"^.{field}Step"
+        assert attr(f"index-widget-{field}")["thin"] is True
+    assert attr("index-baseTheme")["lbl"] == "Tema base"
+    assert attr("index-baseTheme")["value"] == "^.name"
+    assert attr("index-palette")["hidden"] == "^.locked.palette"
+    assert [attr("index-density")[key] for key in ("point", "min", "max", "curve")] == [
+        "^.spacing", -50, 50, "quadratic"]
+    for field in ("roundness", "fontSize"):
+        slider = attr(f"index-{field}")
+        assert slider["width"] == "min(100%, 10rem)"
+        assert [slider[key] for key in ("min", "max", "step", "live")] == [
+            f"^.min.{field}", f"^.max.{field}", 1, True]
+    assert attr("index-motion")["mode"] == "switch"
     assert attr("index-focusRing")["lbl"] == "Contorno focus"
     assert attr("index-focusRing")["value"] == "^.focusRing"
     assert attr("index-focusRing")["values"] == "none:Nessuno,thin:Sottile,dashed:Tratteggiato,standard:Standard,custom:Personalizzato"
     for name in ("width", "style", "color", "offset"):
         assert attr(f"index-outline-{name}")["value"] == f"^.{name}"
-    assert attr("index-theme")["values"] == "auto:Sistema,light:Chiaro,dark:Scuro"
 
     class French(Root):
         locale = "fr-FR"

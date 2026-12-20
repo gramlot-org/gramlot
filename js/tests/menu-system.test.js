@@ -453,8 +453,8 @@ test('toolbar style inherits through groups, supports occurrence overrides and u
  const f=fixture(t,(root,app)=>{app.data.setItem('mode','below');app.data.setItem('size',32);
  const bar=frame(root).top.menu({presentation:'bar',orientation:'vertical',labelPosition:'tooltip',icon_size:24,id:'styles'});
  const group=bar.menuline({group:true,labelPosition:'^mode',icon_size:'^size'});
- group.menuline('documenti:save',{id:'inherited'});
- group.menuline('documenti:save',{id:'override',labelPosition:'beside',icon_size:36,tooltip:'Save this document'});
+ group.menuline('documenti:save',{id:'inherited',icon:'save'});
+ group.menuline('documenti:save',{id:'override',icon:'save',labelPosition:'beside',icon_size:36,tooltip:'Save this document'});
  });
  const inherited=f.element('inherited'),override=f.element('override');
  f.element('styles').refreshItems();
@@ -664,4 +664,31 @@ test('choice menus reject conflicting entry sources and duplicate codes', t => {
  assert.throws(()=>fixture(t,root=>root.div().menu({values:'A',resolver:'items'})),/alternative entry sources/);
  assert.throws(()=>fixture(t,root=>root.div().menu({values:'A'}).menuline('documenti:save')),/without explicit entries/);
  assert.throws(()=>fixture(t,root=>root.div().menu({values:'A,A'})),/duplicate choice code/);
+});
+
+test('automatic toolbar captions adapt before overflow and omitted icons retain their command', t=>{
+ const f=fixture(t,root=>{
+  const bar=frame(root).top.menu({presentation:'bar',id:'bar'});
+  for(const id of ['one','two'])bar.menuline('documenti:save',{id,icon:'save'});
+ });
+ const bar=f.element('bar'),item=f.element('one');
+ let width=160;
+ Object.defineProperty(bar,'clientWidth',{get:()=>width,configurable:true});
+ for(const unit of bar.children)unit.getBoundingClientRect=()=>({width:unit.control.classList.contains('toolbar-below')?60:100,height:32});
+ f.app._iconPresets.commands('auto',{});
+ bar.overflow.layout();
+ assert.equal(item.control.classList.contains('toolbar-below'),true);
+ assert.equal(bar.overflow.contains(f.element('two')),false);
+ width=320;
+ bar.overflow.layout();
+ assert.equal(item.control.classList.contains('toolbar-below'),false);
+ f.app._iconPresets.commands('tooltip',{save:null});
+ assert.equal(item.control.classList.contains('toolbar-tooltip'),false);
+ assert.equal(item.control.querySelector('.menu-caption').textContent,'Save');
+ assert.equal(item.icon.querySelector('img'),null);
+ f.click('one');
+ assert.equal(f.received.length,1);
+ f.app._iconPresets.commands('tooltip',{});
+ assert.ok(item.icon.querySelector('img'));
+ assert.equal(item.control.classList.contains('toolbar-tooltip'),true);
 });

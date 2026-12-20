@@ -122,7 +122,8 @@ test('hosted icons use the mount root and every upstream drawing is packaged', (
         for (const name of members) assert.ok(Object.hasOwn(names, name), name);
     }
     for (const [name, entry] of Object.entries(names)) assert.ok(base.includes(name) || entry.sectors?.length, name);
-    assert.equal(base.length, 130);
+    assert.equal(base.length, 131);
+    assert.equal(names.grid.source,'grid-nine');
     for (const [name,{source}] of Object.entries(names)) {
         for (const weight of ['regular','fill','thin','light','bold']) {
             const suffix = weight === 'regular' ? '.svg' : '-' + weight + '.svg';
@@ -179,7 +180,7 @@ test('without a theme root the registry embeds the Phosphor drawing of each base
     const root = new URL('../../themes/gramlot-index/phosphor/', import.meta.url);
     const base = Object.values(JSON.parse(readFileSync(new URL('base-groups.json', root), 'utf8'))).flat().sort();
     const registry = new IconRegistry();
-    assert.equal(base.length, 130);
+    assert.equal(base.length, 131);
     for (const name of base) {
         const svg = readFileSync(new URL(name + '.svg', root), 'utf8');
         assert.match(svg, /Phosphor Icons 2\.1\.1: assets\/regular\//, name);
@@ -273,17 +274,23 @@ test('site saves are permission checked, independent and visible to a newly open
     const selection = {sets:[],names:['bus'],assets:{}};
     const preset = structuredClone(iconPresetContract.defaults);
     preset.icon.color = 'primary';
-    preset.boxSelected.padding = 8;
+    preset.icon.size = 10;
+    preset.box.padding = 8;
+    preset.box.radius = 0;
     assert.equal((await rpc('canSaveSiteIcons',{},'guest')).value,false);
     assert.equal((await rpc('saveSiteIcons',{selection},'guest')).error.code,'not_authorized');
     assert.equal((await rpc('saveSiteIcons',{selection},'admin')).error,undefined);
-    assert.equal((await rpc('saveThemeIconPreset',{theme:'joanna',preset},'admin')).error,undefined);
+    assert.equal((await rpc('saveThemeIconPreset',{theme:'base',preset},'admin')).error,undefined);
+    const tooSmall = {...preset,icon:{...preset.icon,size:9}};
+    assert.ok((await rpc('saveThemeIconPreset',{theme:'base',preset:tooSmall},'admin')).error);
+    const invalid = {...preset,boxSelected:{...preset.boxSelected,padding:8}};
+    assert.ok((await rpc('saveThemeIconPreset',{theme:'base',preset:invalid},'admin')).error);
     assert.ok((await rpc('saveThemeIconPreset',{theme:'other',preset},'admin')).error);
     const reopened = new Server(pages, {siteIconDirectory:directory});
     const {html} = await reopened.openPage('/',{owner:'second',prefix:'/gallery'});
     const {config} = JSON.parse(html.match(/new PageBootstrap\((.+?)\)\.run\(/s)[1]);
     assert.deepEqual(config.siteIcons,selection);
-    assert.deepEqual(config.siteIconPresets,{joanna:preset});
+    assert.deepEqual(config.siteIconPresets,{base:preset});
 });
 
 test('previous theme presets keep their colors and use zero box padding', async t => {
@@ -296,19 +303,40 @@ test('previous theme presets keep their colors and use zero box padding', async 
     t.after(() => rm(directory, {force:true, recursive:true}));
     const preset = structuredClone(iconPresetContract.defaults);
     preset.icon.color = 'primary';
-    const boxes = ['box', 'boxHover', 'boxSelected', 'boxChecked'];
-    for (const key of boxes) delete preset[key].padding;
+    delete preset.box.padding;
+    preset.box.radius = 14;
+    const boxes = ['boxHover', 'boxSelected', 'boxChecked'];
+    for (const key of boxes) preset[key].radius = 3;
+    preset.boxHover.padding = 7;
     await writeFile(join(directory, 'base.json'), JSON.stringify(preset));
     const {siteIconPresets} = await new SiteIconSettings(directory).bootstrap({});
     assert.equal(siteIconPresets.base.icon.color, 'primary');
-    for (const key of boxes) assert.equal(siteIconPresets.base[key].padding, 0);
+    assert.equal(siteIconPresets.base.box.padding, 0);
+    assert.equal(siteIconPresets.base.box.radius, 14);
+    for (const key of boxes) assert.deepEqual(siteIconPresets.base[key],iconPresetContract.defaults[key]);
+});
+
+test('site icons share radius and padding across all states', async t => {
+    const {iconPresetContract,SiteIconPresets} = await import('../src/icon-presets.js');
+    const {window} = new JSDOM('',{url:'https://example.test/'});
+    t.after(() => window.close());
+    const preset = structuredClone(iconPresetContract.defaults);
+    preset.box.radius = 12;
+    preset.box.padding = 0;
+    const site = new SiteIconPresets(window.document,{base:preset});
+    assert.match(site.style.textContent,/--gramlot-site-icon-radius:12px/);
+    assert.match(site.style.textContent,/--gramlot-site-icon-padding:0px/);
+    for (const state of ['hover','selected','checked']) {
+        assert.ok(site.style.textContent.includes('--gramlot-site-icon-'+state+'-color:'));
+        assert.doesNotMatch(site.style.textContent,new RegExp('--gramlot-site-icon-'+state+'-(radius|padding)'));
+    }
 });
 
 test('text and icon weights generate independent styling rules', () => {
     const text = stylingStyles({...stylingDefaults,'styling.weight':2},null);
     const icons = stylingStyles({...stylingDefaults,'styling.iconWeight':-2},null);
-    assert.match(text,/--md-sys-typescale-body-medium-weight:/);
+    assert.match(text,/--gramlot-sys-typescale-body-medium-weight:/);
     assert.doesNotMatch(text,/--gramlot-comp-icon-image-/);
     assert.match(icons,/--gramlot-comp-icon-image-settings:/);
-    assert.doesNotMatch(icons,/--md-sys-typescale-/);
+    assert.doesNotMatch(icons,/--gramlot-sys-typescale-/);
 });

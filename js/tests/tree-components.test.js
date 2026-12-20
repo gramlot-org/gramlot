@@ -67,10 +67,10 @@ test('Tree selection persists after focus leaves and keeps the configured keyboa
     const f = fixture(t);
     const css = [...f.host.shadowRoot.querySelectorAll('style')].map(style => style.textContent).join('');
     const selection = /\[role=treeitem\]\[aria-selected=true\]>\.row\{([^}]+)\}/.exec(css)[1];
-    assert.match(selection, /--gramlot-tree-selected-background,.*--md-sys-color-secondary-container/);
-    assert.match(selection, /--gramlot-tree-selected-color,.*--md-sys-color-on-secondary-container/);
+    assert.match(selection, /--gramlot-tree-selected-background,.*--gramlot-color-secondary-bg/);
+    assert.match(selection, /--gramlot-tree-selected-color,.*--gramlot-color-secondary-bg-ink/);
     assert.doesNotMatch(selection, /box-shadow|outline/);
-    assert.match(css, /:host\(:focus-within\) \[aria-selected=true\]>\.row\{box-shadow:.*--md-sys-color-primary/);
+    assert.doesNotMatch(css, /\[aria-selected=true\]>\.row\{[^}]*box-shadow/);
     assert.match(css, /:focus-visible>\.row\{outline:var\(--gramlot-focus-outline,none\)/);
     assert.match(css, /@media\(forced-colors:active\)[^}]+background:Highlight;color:HighlightText/);
     await tick();

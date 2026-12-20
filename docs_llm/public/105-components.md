@@ -19,7 +19,26 @@ For concise per-collection recipes and complete parameter contracts, start at th
 <a id="gc-105-005"></a>
 ## 005 · One definition, two authoring languages
 
-A component has one JavaScript definition: its parameters and browser behavior.
+<a id="gc-105-component-kinds"></a>
+
+### What creates the Source?
+
+- **Gramlot component** — one Source node per declared widget or container.
+  Authored children are separate nodes. Browser implementation details do
+  not determine the Source node count.
+- **Server component** — imported server-language helper emitting a Source
+  fragment. Python and JS `OptionsPane` and `SettingsPane` are compositions.
+- **Client component** — application JS helper imported in the browser to
+  build a fragment. This term implies no custom tag or registration API.
+- Classify leaf versus container independently of endpoint needs.
+  `horizontalSlider` is local, `remoteSelect` needs a search endpoint,
+  and a `borderContainer` may hold both.
+
+A [saved fragment](095-writing-pages.md#gc-095-export-grmlt) carries the
+resulting Source. The authoring helper and any required endpoint
+implementations stay in their respective applications.
+
+A Gramlot component has one JavaScript definition for its parameters and browser behavior.
 Python reads the generated JSON grammar; it does not run JavaScript and does not
 need a handwritten Python class for each widget. Widget names are identical in
 both languages and lookup is case-insensitive: `radioButtonText` and
@@ -28,7 +47,7 @@ both languages and lookup is case-insensitive: `radioButtonText` and
 The inputs collection contains `textbox`, `checkbox`, `radioButtonText`, `textBoxArea`,
 `passwordbox`, `radioButton`, `colorpicker`, `horizontalSlider`, `verticalSlider`,
 `numberTextBox`, `dateTextBox`, `timeTextBox`, `filteringSelect`, `callbackSelect`,
-`comboBox`, `dbSelect`, `dbComboBox`, `checkBoxText` and `dateCalendar`.
+`comboBox`, `remoteSelect`, `dbSelect`, `dbComboBox`, `checkBoxText` and `dateCalendar`.
 It demonstrates a single native control and a composite group using the same
 labelbox and binding contract. Localization is prepared through `intl_str`
 metadata; text is not translated.
@@ -344,6 +363,25 @@ pane.dataSetter(".departure", time(9, 30))
 | `dateTextBox` | civil `D` | Existing date parser: locale date or supported words such as `oggi`/`domani`; one complete date, not a period. Without `workdate`, relative words use the browser's current local day at each edit, not the current field value. `workdate` explicitly overrides that reference day. |
 | `timeTextBox` | civil `H` | 24-hour `H:mm`/`HH:mm`, optional `:ss` and `.fff`; no timezone shift. |
 
+For an editable quantity with two arrows, enable `spinner`. The same field fits
+a form or a toolbar. These Python and JavaScript declarations use a relative
+binding inside a pane with its own datapath.
+
+```python
+pane.numberTextBox(value="^.quantity", lbl="Quantity", spinner=True, step=0.25, min=0, max=12)
+```
+
+```javascript
+pane.numberTextBox({value:"^.quantity", lbl:"Quantity", spinner:true, step:0.25, min:0, max:12});
+```
+
+Click an arrow or press ↑ or ↓ to add or subtract one step from the current
+draft. An empty field starts from zero. A step outside the bounds leaves the
+field unchanged. Correct invalid text before stepping. The default step is 1.
+Use a positive step and a safe integer step for `dtype="L"`. Direct entry
+accepts values between steps. Read-only and disabled fields cannot step.
+Without `spinner`, the field keeps its normal text editing behavior.
+
 Focus shows editable text; leaving shows Gramlot formatting. The component's
 `format` is the formatter's `pattern`; `locale` overrides the page locale.
 Numbers default to `0.####################`, times to `short`. Dates default to
@@ -454,7 +492,12 @@ select* declares the component and a startup controller;
 shared browser Logic creates and searches the random records. There is no server
 request and repeated searches preserve the records. Cards and fields have bounded
 widths. Free-text comboBox and multiple selections follow in §§060–065.
-`filteringSelect` and `callbackSelect` do not provide a database query. `dbSelect` and `dbComboBox` use the separate remote-choice contract; database integration remains host-owned.
+
+For choices supplied by an application endpoint, use
+[`remoteSelect`](410-inputs.md#gc-410-remoteselect). It shares the RPC protocol
+with `dbSelect` and `dbComboBox`. An ordinary Page can resolve keys and search
+without a table. See the [weather example](095-writing-pages.md#gc-095-170).
+Database integration remains host-owned.
 
 
 <a id="gc-105-060"></a>
@@ -651,8 +694,7 @@ long draft. HTML controls outside the inputs collection keep their behavior.
 Try the gallery lesson *Required values and length* for the basics. The complete field engine is described in §076; form and save handling is not provided.
 
 Component shadow roots inherit semantic theme variables for fields, labelbox,
-choices, calendar and errors. Base, Compact, mimi and joanna are
-available in light/dark mode; see [theme profiles](096-themes-and-css.md).
+choices, calendar and errors. The Style themes support light and dark modes. See [theme profiles](096-themes-and-css.md).
 
 Text editors request `autocomplete="off"`, `autocorrect="off"`, `autocapitalize="off"`, `spellcheck="false"` and `writingsuggestions="false"` on the actual internal input/textarea. These hints reduce unrelated browser/OS suggestions; they cannot force external password managers or OS services to comply. Filtering/callback selection keeps its own accessible list suggestions.
 
@@ -1259,7 +1301,7 @@ tabs.contentPane(pageName="help", title="Help", tab_align="end",
                  caption_color="var(--gramlot-success)")
 ```
 
-Changing mode, position, alignment, icons, badge values or caption colours never rebuilds panels or emits selection notifications. CSS owns layout and theme presentation. Existing --gramlot-tab-* tokens cover density, shape, palette and indicator/badge styling; mimi and joanna use their own compact defaults. Touch retains larger interaction targets and scrollable strips.
+Changing mode, position, alignment, icons, badge values or caption colours never rebuilds panels or emits selection notifications. CSS owns layout and theme presentation. Existing --gramlot-tab-* tokens cover density, shape, palette and indicator/badge styling. Touch retains larger interaction targets and scrollable strips.
 
 
 <a id="gc-105-120"></a>
@@ -1302,7 +1344,12 @@ Class callbacks return a CSS class string. `getLabelClass` replaces the node's l
 
 A branch with the Bag node attribute `section=True` shows its caption and disclosure arrow without a folder icon. Its arrow and keyboard controls follow normal expansion, including `autoCollapse`. Selecting the caption selects the branch.
 
-`navigation=True` makes a navigation tree. A branch row opens and closes its branch and never selects it. A branch has no disclosure arrow and a semibold caption. Opening a branch closes its siblings, as `autoCollapse` does. A leaf row selects its leaf.
+A single branch with the Bag node attribute `navigation=True` toggles on
+click, Enter or Space and keeps the selected editor. It retains its disclosure
+arrow and the tree's existing sibling expansion policy. SettingsPane uses
+this for Appearance beside selectable application sections.
+
+`navigation=True` on the tree makes a navigation tree. A branch row opens and closes its branch and never selects it. A branch has no disclosure arrow and a semibold caption. Opening a branch closes its siblings, as `autoCollapse` does. A leaf row selects its leaf.
 
 Structural parts include tree, group, node, branch, leaf, row, caption, icon, expander, spacer, value-node, value-row and value. Default icon parts distinguish branch-icon, leaf-icon, opened-icon and closed-icon. Named callbacks and live Bag attribute changes refresh the presentation. Callback results must satisfy their contract; asynchronous results and legacy string label callbacks are unsupported.
 

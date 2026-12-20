@@ -24,13 +24,13 @@ export class ImageCropDialog {
         const style = document.createElement('style');
         style.textContent = `
             .gramlot-image-crop-dialog{box-sizing:border-box;width:min(100% - 2rem, 510px);max-width:calc(100vw - 2rem);max-height:calc(100vh - 2rem);
-                border:var(--gramlot-border-width,1px) solid var(--gramlot-border,#d5dde6);border-radius:var(--md-sys-shape-corner-medium,12px);padding:0;
+                border:var(--gramlot-border-width,1px) solid var(--gramlot-border,#d5dde6);border-radius:var(--gramlot-sys-shape-corner-medium,12px);padding:0;
                 color:var(--gramlot-ink,#202a35);background:var(--gramlot-surface,#fff);
-                box-shadow:var(--gramlot-sys-elevation-shadow-3);font:var(--md-sys-typescale-body-medium-size,14px)/1.4 var(--gramlot-font-ui,sans-serif)}
-            .gramlot-image-crop-dialog::backdrop{background:color-mix(in srgb,var(--md-sys-color-scrim,black) 42%,transparent)}
+                box-shadow:var(--gramlot-sys-elevation-shadow-3);font:var(--gramlot-sys-typescale-body-medium-size,14px)/1.4 var(--gramlot-font-ui,sans-serif)}
+            .gramlot-image-crop-dialog::backdrop{background:color-mix(in srgb,var(--gramlot-color-bg-mask,black) 42%,transparent)}
             .gramlot-image-crop-dialog *{box-sizing:border-box}
             .gramlot-image-crop-dialog .crop-heading{padding:22px 24px 16px}
-            .gramlot-image-crop-dialog h2{font-size:var(--md-sys-typescale-title-medium-size,16px);line-height:var(--md-sys-typescale-title-medium-line-height,24px);margin:0 0 4px;letter-spacing:-.02em}
+            .gramlot-image-crop-dialog h2{font-size:var(--gramlot-sys-typescale-title-medium-size,16px);line-height:var(--gramlot-sys-typescale-title-medium-line-height,24px);margin:0 0 4px;letter-spacing:-.02em}
             .gramlot-image-crop-dialog .crop-subtitle{margin:0;color:var(--gramlot-text-secondary,#62748a);font-size:.9em}
             .gramlot-image-crop-dialog .crop-body{padding:0 24px 20px}
             .gramlot-image-crop-dialog .crop-position{display:grid;grid-template-columns:minmax(0,1fr) max(34px,var(--gramlot-touch-target,0px));gap:8px;align-items:stretch;margin:0 auto;max-width:100%}
@@ -39,16 +39,16 @@ export class ImageCropDialog {
             .gramlot-image-crop-dialog .crop-viewport [aria-label="Crop preview"]:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
             .gramlot-image-crop-dialog .crop-handles{display:flex;flex-direction:column;align-items:center;justify-content:space-between}
             .gramlot-image-crop-dialog .crop-handle{width:max(32px,var(--gramlot-touch-target,0px));height:max(32px,var(--gramlot-touch-target,0px));padding:0;display:grid;place-items:center;
-                border:1px solid transparent;border-radius:var(--md-comp-icon-button-small-container-shape-square,4px);background:transparent;color:var(--gramlot-text-secondary,#62748a);
+                border:1px solid transparent;border-radius:var(--gramlot-comp-icon-button-small-container-shape-square,4px);background:transparent;color:var(--gramlot-text-secondary,#62748a);
                 line-height:1;touch-action:none}
             .gramlot-image-crop-dialog .crop-handle span{display:block;width:20px;height:20px;background:currentColor;mask:center/contain no-repeat;pointer-events:none}
             .gramlot-image-crop-dialog .crop-handle:hover,.gramlot-image-crop-dialog .crop-handle:focus-visible{
-                background:var(--md-sys-color-secondary-container,Highlight);color:var(--md-sys-color-on-secondary-container,HighlightText)}
+                background:var(--gramlot-color-secondary-bg,Highlight);color:var(--gramlot-color-secondary-bg-ink,HighlightText)}
             .gramlot-image-crop-dialog .crop-handle:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,2px)}
             .gramlot-image-crop-dialog .crop-rotate-handle{cursor:grab}
             .gramlot-image-crop-dialog .crop-zoom-handle{cursor:nwse-resize}
             .gramlot-image-crop-dialog .crop-help{margin:0 auto 0 0;flex:1 1 125px;color:var(--gramlot-text-secondary,#7c8793);
-                font-size:var(--md-sys-typescale-body-small-size,12px);font-style:italic;font-weight:var(--md-sys-typescale-body-small-weight,400);line-height:1.35}
+                font-size:var(--gramlot-sys-typescale-body-small-size,12px);font-style:italic;font-weight:var(--gramlot-sys-typescale-body-small-weight,400);line-height:1.35}
             .gramlot-image-crop-dialog .crop-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 24px;
                 border-top:var(--gramlot-border-width,1px) solid var(--gramlot-border,#e2e8ef)}
             .gramlot-image-crop-dialog .crop-action-buttons{display:flex;gap:6px;margin-left:auto}
@@ -71,7 +71,7 @@ export class ImageCropDialog {
         frame.setAttribute('aria-label', 'Crop preview'); frame.setAttribute('role','group'); frame.tabIndex = 0;
         frame.setAttribute('aria-description','Use arrow keys to move the image. Use the adjacent controls to zoom or rotate.');
         Object.assign(frame.style, {position:'relative',overflow:'hidden',width:`${width}px`,height:`${height}px`,
-            maxWidth:'none',background:'var(--md-sys-color-surface-container-highest,Canvas)',margin:'auto',touchAction:'none',userSelect:'none',cursor:'grab'});
+            maxWidth:'none',background:'var(--gramlot-color-fill-secondary,Canvas)',margin:'auto',touchAction:'none',userSelect:'none',cursor:'grab'});
         this.#frameImage = document.createElement('img');
         this.#frameImage.src = image.src;
         this.#frameImage.alt = ''; this.#frameImage.draggable = false;

@@ -3,6 +3,7 @@ import {labelboxContent, labelboxPresentation} from '../view/labelbox.js';
 import {projectToolbarIconStyle} from './toolbar-icon-style.js';
 import {projectParameters} from './parameters.js';
 import {positionPopup} from './popup.js';
+import {commandStyle} from '../icon-presets.js';
 import {ToolbarOverflow} from './toolbar-overflow.js';
 
 // Built-in status texts by language of the page locale; English when the language has none.
@@ -29,18 +30,18 @@ export function MenuContainer(HTMLElement) {
             style.textContent = `:host{box-sizing:border-box;color:var(--gramlot-ink,CanvasText)}
                 :host([role=menu]){position:fixed;inset:auto;margin:0;padding:3px;min-width:0;width:max-content;font:inherit;
                   max-width:min(28rem,var(--gramlot-popup-available-width));max-height:var(--gramlot-popup-available-height);overflow:auto;
-                  background:var(--md-comp-menu-container-color,var(--md-sys-color-surface-container,Canvas));color:var(--md-sys-color-on-surface,CanvasText);
-                  border:var(--gramlot-border-width,1px) solid var(--gramlot-border,ButtonBorder);border-radius:var(--md-sys-shape-corner-extra-small,4px);box-shadow:var(--gramlot-sys-elevation-shadow-2)}
+                  background:var(--gramlot-comp-menu-container-color,var(--gramlot-color-bg-container,Canvas));color:var(--gramlot-color-text,CanvasText);
+                  border:var(--gramlot-border-width,1px) solid var(--gramlot-border,ButtonBorder);border-radius:var(--gramlot-sys-shape-corner-extra-small,4px);box-shadow:var(--gramlot-sys-elevation-shadow-2)}
                 :host([role=toolbar][aria-orientation=vertical]){flex-direction:column;align-items:stretch}
-                :host([role=toolbar]){display:flex;gap:var(--gramlot-toolbar-gap,4px);align-items:center;
+                :host([role=toolbar]){display:flex;box-shadow:var(--gramlot-toolbar-bevel,none);gap:var(--gramlot-toolbar-gap,4px);align-items:center;
                   --gramlot-toolbar-icon-size:var(--gramlot-button-icon-size,24px)}
-                :host([role=menu]) ::slotted([role=separator]){margin:5px 7px 5px 2.5rem;border-top:var(--gramlot-border-width,1px) solid var(--gramlot-border,var(--md-sys-color-outline-variant,ButtonBorder))}
-                :host([role=toolbar][aria-orientation=horizontal]) ::slotted([role=separator]){border-top:0;border-left:var(--gramlot-border-width,1px) solid var(--gramlot-border,var(--md-sys-color-outline-variant,ButtonBorder));align-self:stretch;margin:4px}
-                :host([role=toolbar][aria-orientation=vertical]) ::slotted([role=separator]){border-left:0;border-top:var(--gramlot-border-width,1px) solid var(--gramlot-border,var(--md-sys-color-outline-variant,ButtonBorder));align-self:stretch;margin:4px}
+                :host([role=menu]) ::slotted([role=separator]){margin:5px 7px 5px 2.5rem;border-top:var(--gramlot-border-width,1px) solid var(--gramlot-border,var(--gramlot-color-border-secondary,ButtonBorder))}
+                :host([role=toolbar][aria-orientation=horizontal]) ::slotted([role=separator]){border-top:0;border-left:var(--gramlot-border-width,1px) solid var(--gramlot-border,var(--gramlot-color-border-secondary,ButtonBorder));align-self:stretch;margin:4px}
+                :host([role=toolbar][aria-orientation=vertical]) ::slotted([role=separator]){border-left:0;border-top:var(--gramlot-border-width,1px) solid var(--gramlot-border,var(--gramlot-color-border-secondary,ButtonBorder));align-self:stretch;margin:4px}
                 :host([data-menu-inline]){display:inline-flex;position:static;inset:auto;align-items:center;gap:var(--gramlot-toolbar-gap,4px);margin:0;padding:0;border:0;box-shadow:none;background:transparent;width:max-content;max-width:none;max-height:none;overflow:visible}
                 :host([data-menu-inline=vertical]){flex-direction:column}
                 :host([data-menu-inline]) ::slotted(*){flex-shrink:0}
-                :host([hidden]){display:none!important} slot{display:contents} .status{padding:.4em;color:var(--md-sys-color-on-surface-variant,CanvasText)}
+                :host([hidden]){display:none!important} slot{display:contents} .status{padding:.4em;color:var(--gramlot-color-text-secondary,CanvasText)}
                 .status:empty{display:none} button{font:inherit}`;
             this.#slot = doc.createElement('slot');
             this.#message = doc.createElement('span'); this.#message.className = 'status'; this.#message.setAttribute('role', 'status');
@@ -66,7 +67,9 @@ export function MenuContainer(HTMLElement) {
         get visibleItems() { return this.items.filter(item => labelboxPresentation(item).slot!=='suppressed' && !item.hidden && !item.closest('[hidden]') && item.getAttribute('role') !== 'separator'); }
         get usableItems() { return this.visibleItems.filter(item => !item.disabled); }
         get parentMenu() { return containingMenu(this); }
+        #updateStyle = () => {this.refreshItems();this.#overflow.schedule();};
         connectedCallback() {
+            this.ownerDocument.addEventListener('gramlot:icon-theme',this.#updateStyle);
             this.#observer = new this.ownerDocument.defaultView.MutationObserver(() => {this.refreshItems();this.#overflow.schedule();});
             this.#observer.observe(this, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden','disabled']});
             this.refreshItems();
@@ -74,7 +77,7 @@ export function MenuContainer(HTMLElement) {
             this.#overflow.connect();
             if (this.permanent) this.menuBinding?.load();
         }
-        disconnectedCallback() { this.#overflow.disconnect(); this.#observer?.disconnect(); this.#events?.abort(); this.#attachmentEvents?.abort(); this.#attachment=null; this.#opened = false; }
+        disconnectedCallback() { this.ownerDocument.removeEventListener('gramlot:icon-theme',this.#updateStyle); this.#overflow.disconnect(); this.#observer?.disconnect(); this.#events?.abort(); this.#attachmentEvents?.abort(); this.#attachment=null; this.#opened = false; }
         projectAttributes(attrs) {
             const rest = projectParameters(this, attrs);
             this.#modifierKeys();
@@ -254,35 +257,35 @@ export function menuLine(Base) {
             const style=doc.createElement('style');
             style.textContent=`:host{color:var(--gramlot-ink,CanvasText)} .control-box{height:100%} .control-box:has(.toolbar-button){color:inherit}
                 .menu-check:empty,.menu-arrow:empty{display:none}
-                button.menu-row{--_container-color:transparent;color:var(--md-comp-menu-list-item-label-text-color,var(--md-sys-color-on-surface,CanvasText));display:grid;grid-template-columns:var(--gramlot-menu-check-track,0px) var(--gramlot-menu-icon-track,0px) minmax(0,1fr) var(--gramlot-menu-arrow-track,0px);column-gap:0;
+                button.menu-row{--_container-color:transparent;color:var(--gramlot-comp-menu-list-item-label-text-color,var(--gramlot-color-text,CanvasText));display:grid;grid-template-columns:var(--gramlot-menu-check-track,0px) var(--gramlot-menu-icon-track,0px) minmax(0,1fr) var(--gramlot-menu-arrow-track,0px);column-gap:0;
                   align-items:center;width:100%;min-height:max(calc(var(--gramlot-button-height,20px) + 4px),var(--gramlot-touch-target,0px));padding:var(--gramlot-button-padding,2px 7px);
-                  line-height:1.3;text-align:left;border:0;border-radius:var(--md-sys-shape-corner-extra-small,4px);background:var(--_container-color);cursor:default}
+                  line-height:1.3;text-align:left;border:0;border-radius:var(--gramlot-sys-shape-corner-extra-small,4px);background:var(--_container-color);cursor:default}
                 .menu-row .menu-check,.menu-row .icon,.menu-row .menu-arrow{display:flex;align-items:center;justify-content:start;min-width:0}
                 .menu-row .menu-check{grid-column:1}.menu-row .icon{grid-column:2}
                 .menu-row .menu-caption{grid-column:3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
                 .menu-row .menu-arrow{grid-column:4;font-size:1.2em;line-height:1}
                 #control.menu-row:is([aria-checked=true],[aria-expanded=true]){
-                  --_container-color:var(--md-sys-color-secondary-container,Highlight);color:var(--md-sys-color-on-secondary-container,HighlightText)}
+                  --_container-color:var(--gramlot-color-secondary-bg,Highlight);color:var(--gramlot-color-secondary-bg-ink,HighlightText)}
                 #control:is(.menu-row,.toolbar-button):focus-visible:not(:hover,:active){
-                  background:color-mix(in srgb,currentColor calc(var(--md-sys-state-focus-state-layer-opacity,.10) * 100%),var(--_container-color))}
+                  background:color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-focus-state-layer-opacity,.10) * 100%),var(--_container-color))}
                 #control:is(.menu-row,.toolbar-button):focus-visible{
                   outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
                 #control:is(.menu-row,.toolbar-button):is([aria-checked=true],[aria-expanded=true]):focus-visible{
                   outline-color:var(--gramlot-focus-custom-color,currentColor)}
                 button.menu-row:disabled{cursor:default}
                 :host button.toolbar-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--gramlot-button-gap,6px);
-                  box-sizing:border-box;width:100%;height:100%;min-width:max(var(--gramlot-field-height,38px),var(--gramlot-touch-target,0px));min-height:max(var(--gramlot-field-height,38px),var(--gramlot-touch-target,0px));padding:var(--gramlot-button-padding,6px 5px);border:0;border-radius:var(--md-comp-button-small-container-shape-square,var(--gramlot-radius-sm,4px));
+                  box-sizing:border-box;width:100%;height:100%;min-width:max(var(--gramlot-field-height,38px),var(--gramlot-touch-target,0px));min-height:max(var(--gramlot-field-height,38px),var(--gramlot-touch-target,0px));padding:var(--gramlot-button-padding,6px 5px);border:0;border-radius:var(--gramlot-comp-button-small-container-shape-square,var(--gramlot-radius-sm,4px));
                   --_container-color:transparent;background:var(--_container-color);cursor:pointer;line-height:1.2;white-space:nowrap}
                 :host button.toolbar-button .icon{display:inline-flex;align-items:center;justify-content:center;
                   width:var(--gramlot-toolbar-icon-size,24px);height:var(--gramlot-toolbar-icon-size,24px);font-size:var(--gramlot-toolbar-icon-size,24px);line-height:1}
                 #control.toolbar-button.icon-only{justify-content:center;--gramlot-button-icon-size:var(--gramlot-toolbar-icon-size,24px);color:inherit;
-                  border-radius:var(--md-comp-icon-button-small-container-shape-square,var(--gramlot-radius-sm,4px))}
+                  border-radius:var(--gramlot-comp-icon-button-small-container-shape-square,var(--gramlot-radius-sm,4px))}
                 :host(:not([data-menu-group-rows])) #control.toolbar-button.icon-only{
                   min-height:max(var(--gramlot-field-height,0px),calc(var(--gramlot-toolbar-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,4px)),var(--gramlot-touch-target,0px));padding-block:var(--gramlot-button-icon-padding,3px)}
                 #control.toolbar-button:is([aria-checked=true],[aria-expanded=true]){
-                  --_container-color:var(--gramlot-comp-toolbar-selected-background,var(--gramlot-selected,var(--md-sys-color-secondary-container,Highlight)));
+                  --_container-color:var(--gramlot-comp-toolbar-selected-background,var(--gramlot-selected,var(--gramlot-color-secondary-bg,Highlight)));
                   color:var(--gramlot-comp-toolbar-selected-color,var(--gramlot-ink,HighlightText));
-                  border-radius:var(--gramlot-comp-toolbar-selected-shape,var(--md-comp-icon-button-small-container-shape-square,4px))}
+                  border-radius:var(--gramlot-comp-toolbar-selected-shape,var(--gramlot-comp-icon-button-small-container-shape-square,4px))}
                 @media(forced-colors:active){
                   #control.menu-row:is([aria-expanded=true],[aria-checked=true],:hover,:focus-visible){
                     forced-color-adjust:none;background:Highlight;color:HighlightText}
@@ -290,14 +293,14 @@ export function menuLine(Base) {
                 .icon{position:relative;color:var(--gramlot-toolbar-icon-color,inherit)}
                 .menu-caption{opacity:var(--gramlot-icon-opacity,1)}
                 .icon[data-badge]::after{content:attr(data-badge);position:absolute;inset-block-start:-.3em;inset-inline-end:-.6em;
-                  min-width:var(--md-comp-badge-large-size,16px);padding:0 .22em;box-sizing:border-box;border-radius:var(--md-comp-badge-large-shape,999px);text-align:center;
-                  font:var(--md-sys-typescale-label-small-weight,500) var(--md-sys-typescale-label-small-size,11px)/var(--md-comp-badge-large-size,16px) var(--md-sys-typescale-label-small-font,sans-serif);
-                  background:var(--gramlot-icon-badge-background,var(--gramlot-tab-badge-background,var(--md-comp-badge-large-color,Highlight)));
-                  color:var(--gramlot-tab-badge-color,var(--_badge-color,var(--md-comp-badge-large-label-text-color,HighlightText)));pointer-events:none}
+                  min-width:var(--gramlot-comp-badge-large-size,16px);padding:0 .22em;box-sizing:border-box;border-radius:var(--gramlot-comp-badge-large-shape,999px);text-align:center;
+                  font:var(--gramlot-sys-typescale-label-small-weight,500) var(--gramlot-sys-typescale-label-small-size,11px)/var(--gramlot-comp-badge-large-size,16px) var(--gramlot-sys-typescale-label-small-font,sans-serif);
+                  background:var(--gramlot-icon-badge-background,var(--gramlot-tab-badge-background,var(--gramlot-comp-badge-large-color,Highlight)));
+                  color:var(--gramlot-tab-badge-color,var(--_badge-color,var(--gramlot-comp-badge-large-label-text-color,HighlightText)));pointer-events:none}
                 :host button.toolbar-button .icon:empty{display:none}
                 :host button.toolbar-button:disabled{cursor:default}
                 :host button.toolbar-below{flex-direction:column;gap:3px;min-width:54px}
-                :host button.toolbar-below .menu-caption{font-size:var(--md-sys-typescale-label-small-size,11px);line-height:1.2}
+                :host button.toolbar-below .menu-caption{font-size:var(--gramlot-sys-typescale-label-small-size,11px);line-height:1.2}
                 :host button.toolbar-tooltip .menu-caption{display:none}
                 :host button.toolbar-button .menu-check{display:none}
                 :host button.toolbar-button .icon > .menu-arrow{position:absolute;right:0;bottom:1px;
@@ -310,8 +313,8 @@ export function menuLine(Base) {
                 .menu-group ::slotted(*){flex-shrink:0}
                 .menu-group[hidden]{display:none}
                 :host([data-menu-overflow]) .menu-group,:host([data-menu-group-rows]) .menu-group{flex-direction:column;align-items:stretch;padding:3px 0}
-                :host([data-menu-overflow][role=group]){border-block-end:var(--gramlot-border-width,1px) solid var(--gramlot-border,var(--md-sys-color-outline-variant,ButtonBorder));margin-block-end:4px}
-                :host([role=group][aria-disabled=true]) .menu-group{opacity:var(--md-sys-state-disabled-state-layer-opacity,.38);pointer-events:none}
+                :host([data-menu-overflow][role=group]){border-block-end:var(--gramlot-border-width,1px) solid var(--gramlot-border,var(--gramlot-color-border-secondary,ButtonBorder));margin-block-end:4px}
+                :host([role=group][aria-disabled=true]) .menu-group{opacity:var(--gramlot-sys-state-disabled-state-layer-opacity,.38);pointer-events:none}
                 :host([hidden]){display:none!important}`;
             this.caption.name='command-caption';
             this.#group=doc.createElement('div');this.#group.className='menu-group';
@@ -389,7 +392,14 @@ export function menuLine(Base) {
             const showTooltip = owner?.parameters.showTooltip ?? tooltipOwner?.parameters.showTooltip ?? true;
             this.control.title = showTooltip ? (this.parameters.tooltip ?? this.#registry?.tooltip ?? this.entryCaption) : '';
             const toolbar=Boolean(owner?.permanent && !popup);
-            const labelPosition=inherited('labelPosition');
+            const style = commandStyle(this.ownerDocument);
+            const omit = this.entryCaption && style?.icons[this.entryIcon] === null;
+            const icon = omit ? null : this.entryIcon;
+            if (Boolean(this.icon.querySelector('img')) !== Boolean(icon)) this.renderIcon(icon);
+            const position = style?.position ?? inherited('labelPosition');
+            const labelPosition = !icon ? 'beside' : position === 'auto'
+                ? (owner?.parameters.orientation === 'vertical' || owner?.overflow.labelsBelow ? 'below' : 'beside')
+                : position;
             const standardButton = toolbar && this.classList.contains('button--standard');
             this.control.classList.toggle('standard-button', standardButton);
             this.control.classList.toggle('toolbar-button',toolbar && !standardButton);
@@ -401,7 +411,7 @@ export function menuLine(Base) {
             this.toggleAttribute('data-menu-group-rows',Boolean(popup || owner?.parameters.orientation==='vertical'));
             this.control.classList.toggle('menu-row', popup);
             this.#arrow.textContent = this.submenu ? (popup ? '›' : '▾') : '';
-            const arrowParent = toolbar && this.submenu && (this.entryIcon || this.entryIconSrc) ? this.icon : this.control;
+            const arrowParent = toolbar && this.submenu && icon ? this.icon : this.control;
             if (this.#arrow.parentNode !== arrowParent) arrowParent.append(this.#arrow);
             const disabled=this.#authoredDisabled || this.getAttribute('role')==='separator'
                 || Boolean(this.parameters.command && !this.#registry)

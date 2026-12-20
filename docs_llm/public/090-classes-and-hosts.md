@@ -229,8 +229,7 @@ imports use that name (`import {Page as BasePage} from '@gramlot/gramlot/page';`
 
 ## 023 · Theme and logo files in the packages
 
-npm and PyPI carry the same files: `themes/` (complete `gramlot-base`; overlays `gramlot-compact`,
-`mimi`, `joanna`; `gramlot-index` for the index page); of `assets/branding/`, `gramlot-logo.svg`,
+npm and PyPI carry the same files: `themes/` (complete `gramlot-base`; `gramlot-index` for the index page); of `assets/branding/`, `gramlot-logo.svg`,
 `gramlot-logo-dark.svg`, `gramlot-mark.png`, `gramlot-mark-dark.png`, `app-icon.png` and the 24 SVG of
 `svg/`. Paths: npm `@gramlot/gramlot/themes/…`, `@gramlot/gramlot/assets/branding/…` (exports `./themes/*`,
 `./assets/branding/*`, e.g. `import.meta.resolve(...)`); wheel `files("gramlot") / "resources" / "themes" / …`
@@ -254,7 +253,7 @@ npm, including `./themes/*` and `./assets/branding/*` for packaged files:
 | `/runtime` | Bundled runtime served at the runtime URL | One ES module, exports of `@gramlot/gramlot` |
 | `/components` | Component authoring ([Components](105-components.md#gc-105-025)) | `defineComponent`, `defineCollection`, `ComponentCollection`, `NativeControl`, `ChoiceGroup`, `Labelbox`, `FieldState` |
 | `/components/inputs`, `/components/layout` | Collections ([Components](105-components.md#gc-105-035)) | Default export; `toDocument()` = grammar |
-| `/index-page-runtime` | `IndexPage` browser behavior alone ([Writing pages](095-writing-pages.md#gc-095-110)) | `IndexLogic` (export as `Logic`), `mountIndexPage(renderer, root, onSelection, prepareEntry, options)` → `{dispose()}` (`options.state`: Data path of the index state), `THEME_READY`/`THEME_SET` (theme message types index ↔ iframes), `THEMES` (`light`, `dark`), `APPEARANCES` (`base`, `compact`, `mimi`, `joanna`) |
+| `/index-page-runtime` | `IndexPage` browser behavior alone ([Writing pages](095-writing-pages.md#gc-095-110)) | `IndexLogic` (export as `Logic`), `mountIndexPage(renderer, root, onSelection, prepareEntry, options)` → `{dispose()}` (`options.state`: Data path of the index state), `THEME_READY`/`THEME_SET` (theme message types index ↔ iframes), `THEMES` (`light`, `dark`), `APPEARANCES` (`base`, `tonal`, `outlined`, `elevated`) |
 | `/tools/inspector` | Optional inspector palette: Data/Source trees, styles, property editor, path breakpoints | Defines `gramlot-tools-inspector` (`GramlotToolsInspector`); `InspectorConnection`, `attachInspectorAgent` |
 | `/tools/inspector-agent` | Page side of an inspector connection, no runtime or palette | `attachInspectorAgent(gramlot, port)` → `{dispose()}` |
 

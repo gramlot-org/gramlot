@@ -94,6 +94,12 @@ export class GramlotHtmlRenderer extends HtmlRenderer {
             return [tag, boundary];
         }
         const [rest, native] = splitNativeAttributes(tag, attrs);
+        // Choice predicates and their arguments are component inputs, never CSS filters.
+        if (node._getMeta('gramlot_component')?.parameters.filter?.dtype === 'T') {
+            for (const key of Object.keys(rest)) {
+                if (key === 'filter' || key.startsWith('filter_')) delete rest[key];
+            }
+        }
         if (Object.keys(native).length) this.#nativeAttributes.set(node, native);
         return [tag, rest];
     }

@@ -17,7 +17,7 @@ const CASES = {
         root.div('t', {style: 'color: red', color: 'blue'});
     },
     cssVariables(root) {
-        root.div({background_color: '--gramlot-error', shadow: '--md-shadow', id: '--x'});
+        root.div({background_color: '--gramlot-error', shadow: '--gramlot-shadow', id: '--x'});
         root.div({position_anchor: '--a', grid_area: '--g', transition_property: '--p', style_color: '--c'});
     },
     names(root) {
@@ -108,7 +108,7 @@ def shortcuts(root, data):
     root.div("t", style="color: red", color="blue")
 
 def cssVariables(root, data):
-    root.div(background_color="--gramlot-error", shadow="--md-shadow", id="--x")
+    root.div(background_color="--gramlot-error", shadow="--gramlot-shadow", id="--x")
     root.div(position_anchor="--a", grid_area="--g", transition_property="--p", style_color="--c")
 
 def names(root, data):
@@ -216,7 +216,7 @@ function mounted(authoring) {
 const EXPECTED = {
     shortcuts: '<div style="background-color: red; aspect-ratio: 16/9; border-top-left-radius: 10px; border-top-right-radius: 10px"></div>'
         + '<div style="color: blue">t</div>',
-    cssVariables: '<div id="--x" style="background-color: var(--gramlot-error); box-shadow: var(--md-shadow)"></div>'
+    cssVariables: '<div id="--x" style="background-color: var(--gramlot-error); box-shadow: var(--gramlot-shadow)"></div>'
         + '<div style="position-anchor: --a; grid-area: --g; color: --c; transition-property: --p"></div>',
     names: '<div data-role="x" aria-label="y" class="c" width="3"></div>'
         + `<svg xmlns:xlink="${XLINK}" data-kind="chart"><rect width="10" font-size="12" data-role="r" aria-label="q" /><g></g></svg>`,
