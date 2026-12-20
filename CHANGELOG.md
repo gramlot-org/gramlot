@@ -7,6 +7,30 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+### Added
+
+- Load `gramlot-embed.js` once to use horizontal sliders, vertical sliders
+  and text boxes directly in HTML. Mount reusable, trusted, same-origin
+  `.grmlt` blocks with `gramlot-grmlt` and give each copy its own Data path.
+- Drag SVG nodes and branches with their connectors. Use `canvasSvg` for
+  pan, zoom, grid spacing, snapping, Undo, Redo and layout restoration (#341).
+- Build settings with `OptionsPane` and the inherited `SettingsPane`.
+  Index pages add Appearance after application sections and keep Theme,
+  Style and Widgets together (#333).
+- Query application endpoints with `remoteSelect` without a database.
+  Show templates and progressive details, filter locally and apply
+  `maxResults` after filtering (#339, #340, #344).
+- Handle planned PageStore pauses with `onBeforeSuspend` and `onResume`
+  when the host supports cooperative recovery.
+
+### Changed
+
+- Shared appearance settings now use Ant Design colors and Phosphor icons.
+  Review custom styles that reference Material tokens or the retired
+  Compact, Joanna and Mimi theme paths.
+- Show search progress, timeouts and empty results. The clear control
+  resets nullable selections and restores the placeholder (#342, #343).
+
 ### Fixed
 
 - Keep the native axis controls hidden when disabling a two-axis slider
