@@ -1,5 +1,24 @@
 # 070 · Release and current development status
 
+<a id="gc-070-progressive-select"></a>
+
+### MeteoGram choice integration · 2026-12-20
+
+Giovanni authorized the develop push after tests for #340 and progressive
+remoteSelect (Master 01a27de4-b969-7ed2-ab96-a4fe6d0ca4d2). The integration
+keeps the existing #339 popup templates. Optional `enrich_method` requests
+details for the current search. The editor combines rows by ID and reapplies
+the latest local filter. Lookup by ID remains a single call. GC-095 §170
+documents the contract. Clear buttons, debounce changes and transport
+timeouts are outside this integration.
+
+Chromium at 390 and 1440 px verified pending fields, template updates,
+refiltering without additional searches and keyboard selection. The
+selector tests cover superseded and dismissed detail requests. Python
+passed 708 tests with 5 expected failures. All 2,552 JavaScript tests passed.
+Strict Sphinx and 39 public
+pages passed. This change does not ship SettingsPane or publish a release.
+
 <a id="gc-070-choice-filter"></a>
 
 ### Local choice filters · 2026-12-20

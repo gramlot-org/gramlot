@@ -21,6 +21,9 @@ and supplies the stack pageName. No new browser proxy or widget tag.
 `select_method` names the page endpoint. Keep `select_qs` and `select_id`
 for RPC lookups and the separate browser Logic contract for `callbackSelect`.
 
+The optional `enrich_method` names the second endpoint for progressive search.
+Use `select_progressive` on search requests and `detailKey` and `detailPending` on result records.
+
 <a id="gc-225-query-columns"></a>
 
 **Query result names, 2026-12-15 (#267).** GC-000 §11.165 reserves

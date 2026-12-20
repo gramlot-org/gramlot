@@ -515,6 +515,7 @@ export const RemoteSelect = defineComponent({
     parameters:{
         value:{dtype:['T','L'], nullable:true, binding:'twoWay'},
         select_method:{dtype:'T', binding:'read'},
+        enrich_method:{dtype:'T', binding:'read'},
         template:databaseParameters.template, templateNull:databaseParameters.templateNull,
         columns:databaseParameters.columns, auxColumns:databaseParameters.auxColumns,
         hiddenColumns:databaseParameters.hiddenColumns, order_by:databaseParameters.order_by,

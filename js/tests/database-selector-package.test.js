@@ -563,3 +563,64 @@ test('a caption_field change rejects a late lookup from the previous caption', a
     assert.equal(f.app.data.getItem('caption'),'zero@test');
     assert.equal(f.app.data.getItem('choice'),0);
 });
+
+test('remoteSelect fills missing cells by identity and keeps the active row', async t => {
+    let finish;
+    const f = fixture(t,r => r.remoteSelect({id:'town',value:'^place',select_method:'lookup',
+        auxColumns:'info',enrich_method:'details'}), (method,params) => {
+        if (method === 'details') return new Promise(resolve => {finish = resolve;});
+        assert.equal(params.select_progressive,true);
+        return {...reply(rows.map(row => ({...row,detailKey:row.id,detailPending:true,info:null}))),
+            columns:['name','info'],headers:['Name','Info']};
+    });
+    const host = f.host('town');
+    host.control.focus();
+    await host.search('a');
+    assert.match(host.choices.textContent,/…/);
+    f.key('town','ArrowDown');
+    finish({rows:[{id:2,info:'East'},{id:0,info:'West'}]});
+    await settle();
+    assert.match(host.choices.textContent,/Zero.*West.*Ada.*East/);
+    assert.match(host.choices.querySelector('[aria-selected=true]').textContent,/Ada/);
+});
+
+test('progressive templates refilter details locally and ignore superseded and dismissed replies', async t => {
+    class Logic {
+        matchesWeather(node, {record, weather}) { return record.detailPending || record.weather === weather; }
+    }
+    const calls = [], pending = [];
+    const f = fixture(t, r => r.remoteSelect({id:'town', value:'^place', select_method:'lookup',
+        enrich_method:'details', template:'<b>{name}</b><small>{weather}</small>', templateNull:'—',
+        filter:'matchesWeather', filter_weather:'^weather'}), (method,params,signal) => {
+        if (method === 'details') return new Promise(resolve => pending.push({params,signal,resolve}));
+        calls.push(params);
+        return reply(rows.map(row => ({...row,detailKey:[row.id,45],detailPending:true,weather:null})));
+    }, Logic);
+    f.app.data.setItem('weather','snow');
+    const host = f.host('town');
+    host.control.focus();
+    await host.search('a');
+    assert.equal(calls[0].select_progressive,true);
+    assert.ok(!('filter_weather' in calls[0]) && !('enrich_method' in calls[0]));
+    assert.deepEqual(JSON.parse(pending[0].params.keys),[[0,45],[2,45]]);
+    await host.search('ab');
+    assert.ok(pending[0].signal.aborted);
+    pending[0].resolve({rows:[{id:0,weather:'snow'}]});
+    await settle();
+    const cells = () => [...host.choices.querySelectorAll('small')].map(el => el.textContent);
+    assert.deepEqual(cells(),['—','—']);
+    pending[1].resolve({rows:[{id:2,weather:'sun'},{id:0,name:'Wrong',weather:'snow'}]});
+    await settle();
+    assert.deepEqual(cells(),['snow']);
+    assert.equal(host.choices.querySelector('b').textContent,'Zero');
+    f.app.data.setItem('weather','sun');
+    await settle();
+    assert.deepEqual(cells(),['sun']);
+    assert.equal(calls.length,2);
+    await host.search('abc');
+    f.key('town','Escape');
+    assert.ok(pending[2].signal.aborted);
+    pending[2].resolve({rows:[{id:2,weather:'sun'}]});
+    await settle();
+    assert.equal(host.control.getAttribute('aria-expanded'),'false');
+});

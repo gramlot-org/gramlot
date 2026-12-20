@@ -258,6 +258,7 @@ export function ChoiceEditor(HTMLElement) {
             this.#candidates = rows;
             this.#query = query;
             this.#renderChoices(navigation);
+            if (rows.length && this.parameters.enrich_method) this.#enrich(rows);
             const doc = this.ownerDocument;
             const view = doc.defaultView;
             const close = () => this.closeChoices();
@@ -269,6 +270,36 @@ export function ChoiceEditor(HTMLElement) {
                 doc.removeEventListener('pointerdown', outside, true); doc.removeEventListener('scroll', scroll, true);
                 view.removeEventListener('resize', close);
             };
+        }
+        async #enrich(rows) {
+            const controller = new AbortController();
+            this.#requestController = controller;
+            let details;
+            try {
+                const keys = rows.map(row => row.record.detailKey);
+                const reply = await this.pageContext.remote(this.parameters.enrich_method,
+                    {keys: JSON.stringify(keys)}, controller.signal);
+                details = new Map(reply.rows.map(row => [row.id, row]));
+            } catch {
+                if (controller.signal.aborted) return;
+                details = new Map();
+            }
+            if (controller.signal.aborted || this.#candidates !== rows || !this.#opened || !this.active) return;
+            this.#requestController = null;
+            const active = this.#rows[this.#active]?.id;
+            const scroll = this.choices.scrollTop;
+            this.#candidates = rows.map(row => {
+                const detail = details.get(row.id);
+                const record = {...row.record, detailPending:false};
+                for (const key of Object.keys(record)) {
+                    if (key !== row.captionField && key !== 'id' && key !== 'detailKey' &&
+                        record[key] == null) record[key] = detail?.[key] ?? null;
+                }
+                return {...row,record};
+            });
+            this.#renderChoices();
+            const index = this.#rows.findIndex(row => row.id === active);
+            if (index >= 0) { this.activate(index); this.choices.scrollTop = scroll; }
         }
         #renderChoices(navigation = 0) {
             const filter = this.parameters.filter;

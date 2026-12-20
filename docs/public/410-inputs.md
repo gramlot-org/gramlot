@@ -731,6 +731,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `select_method` | T | — | read | — |
+| `enrich_method` | T | — | read | — |
 | `template` | T | — | read | — |
 | `templateNull` | T | '' | read | — |
 | `columns` | T | — | read | — |

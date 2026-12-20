@@ -41705,6 +41705,17 @@
             "default": null
           },
           {
+            "name": "enrich_method",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "template",
             "kind": "keyword_only",
             "role": "attribute",
@@ -42391,6 +42402,10 @@
               "qualification": "intl_str"
             },
             "select_method": {
+              "dtype": "T",
+              "binding": "read"
+            },
+            "enrich_method": {
               "dtype": "T",
               "binding": "read"
             },

@@ -132,6 +132,22 @@ arrives or a combo store row changes. Only visible suggestions participate
 in keyboard navigation. Filtering leaves the selected value, caption,
 identity lookup, clear action and free-text editing intact.
 
+**Progressive details.** To show initial matches while weather data loads,
+add `enrich_method="placeWeather"` to the filtered `remoteSelect` above.
+The search endpoint receives `select_progressive=True` for `select_qs`
+only. Keep `select_id` lookups complete. Include a JSON-compatible
+`detailKey`, `detailPending=True` and a null value for each pending field
+in every search row. Keep pending rows visible with
+`return record.detailPending || !weather || weather === 'any' || record.weather === weather;`
+inside `matchesWeather`.
+
+The detail endpoint receives `keys` as a JSON string containing the list of
+detail keys. Validate the keys and their ownership on the server. Return
+`{"rows": [{"id": 3, "weather": "snow"}]}` using the original ID types.
+The editor matches by ID, fills only null fields, clears `detailPending`
+and reapplies the current filter and template. A new search or dismissal
+cancels the update. A missing detail leaves the field null.
+
 The provider receives no filter arguments. Use `condition_country="^.country"`
 to send `country` to an endpoint that accepts it. Enforce access and query
 constraints there. A local filter cannot recover rows beyond the provider's

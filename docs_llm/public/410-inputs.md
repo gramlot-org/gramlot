@@ -511,7 +511,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `filter, selectedCaption, selectedRecord, selectedCb` | `{"dtype":"T"}` |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
-| `select_method, template, columns, auxColumns, hiddenColumns, order_by` | `{"binding":"read","dtype":"T"}` |
+| `select_method, enrich_method, template, columns, auxColumns, hiddenColumns, order_by` | `{"binding":"read","dtype":"T"}` |
 | `templateNull` | `{"binding":"read","default":"","dtype":"T"}` |
 | `limit` | `{"binding":"read","default":10,"dtype":"L"}` |
 | `ignoreCase, hasDownArrow` | `{"binding":"read","default":true,"dtype":"B"}` |

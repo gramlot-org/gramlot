@@ -24,7 +24,7 @@ towns.forEach((row,i) => Object.freeze(Object.assign(row,{weather:i === 2 ? 'sno
 window.towns = Object.freeze(towns);
 app.src.logicRegistry.register(class Logic {
     matchesWeather(node, {record, weather}) {
-        return !weather || weather === 'any' || record.weather === weather;
+        return record.detailPending || !weather || weather === 'any' || record.weather === weather;
     }
 }, {resource:'test:weather'});
 app.rpc.call = async (kind, method, kw) => {
@@ -32,12 +32,21 @@ app.rpc.call = async (kind, method, kw) => {
         window.forecasts.push(kw.place_id);
         return 'Sunny in ' + towns.find(row => row.id === kw.place_id).name;
     }
+    if (method === 'placeWeather') {
+        window.detailKeys = JSON.parse(kw.keys);
+        await new Promise(resolve => window.finishWeather = resolve);
+        return {rows:towns.slice(1).reverse()};
+    }
     if (method !== 'searchPlaces') throw new Error(method);
     window.lookups.push(kw);
     if (kw.select_qs === 'Pine' || kw.select_qs === 'La') {
         await new Promise(resolve => window[kw.select_qs] = resolve);
     }
     const rows = towns.filter(row => 'select_id' in kw ? row.id === kw.select_id : row.name.includes(kw.select_qs));
+    if (kw.select_progressive) {
+        return {rows:rows.map(row => ({...row,weather:null,detailKey:row.id,detailPending:true})),
+            identifier:'id',caption:'name'};
+    }
     return {rows:Object.freeze(rows), identifier:'id', caption:'name', columns:['name','weather'], headers:['Town','Sky']};
 };
 pane.remoteSelect({value:'^.place', select_method:'searchPlaces', lbl:'Place', searchDelay:30, disabled:'^.locked',
@@ -47,6 +56,9 @@ pane.remoteSelect({value:'^.destination', select_method:'searchPlaces', lbl:'Des
     selectedCaption:'.caption'});
 pane.remoteSelect({value:'^.literal', select_method:'searchPlaces', lbl:'Literal', searchDelay:0,
     filter:'matchesWeather', filter_weather:'snow'});
+pane.remoteSelect({value:'^.progressive', select_method:'searchPlaces', lbl:'Progressive', searchDelay:0,
+    filter:'matchesWeather', filter_weather:'^.weather', enrich_method:'placeWeather',
+    template:'<b>{name}</b><small>{weather}</small>', templateNull:'—'});
 pane.dataRpc({method:'outlook', place_id:'^.place', result_path:'.forecast'});
 pane.span('^.forecast');
 app.src.startSource(builder.toTytx());
@@ -132,6 +144,22 @@ async function verifyPopup(width) {
     await page.getByRole('combobox',{name:'Literal'}).fill('Lake');
     await options.filter({hasText:'Lake Vale'}).waitFor();
     assert.deepEqual(await options.allTextContents(),['Clear selection','Lake Vale']);
+    const progressive = page.getByRole('combobox',{name:'Progressive'});
+    await progressive.fill('Lake');
+    await page.waitForFunction(() => window.finishWeather);
+    assert.deepEqual(await page.evaluate(() => window.detailKeys),[2,3]);
+    assert.deepEqual(await options.locator('small').allTextContents(),['—','—']);
+    const searches = await requests();
+    await page.evaluate(() => window.finishWeather());
+    await options.locator('small').filter({hasText:'snow'}).waitFor();
+    assert.deepEqual(await options.locator('b').allTextContents(),['Lake Vale']);
+    await set('weather','sun');
+    await options.locator('small').filter({hasText:'sun'}).waitFor();
+    assert.deepEqual(await options.locator('b').allTextContents(),['Lake Hill']);
+    assert.equal(await requests(),searches);
+    await progressive.press('ArrowDown');
+    await progressive.press('Enter');
+    assert.equal(await page.evaluate(() => window.app.data.getItem('weather.progressive')),2);
     assert.deepEqual(await page.evaluate(() => window.towns.map(row => row.weather)),['sun','sun','snow']);
     assert.deepEqual(errors, []);
     await page.close();

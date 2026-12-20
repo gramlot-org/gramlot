@@ -51,7 +51,7 @@ export function databaseChoices(Base) {
         textValue(text) { return text === '' ? null : text; }
         projectAttributes(attrs, adapt) {
             const configuration = Object.fromEntries(Object.entries(attrs).filter(([key]) =>
-                requestParameters.includes(key) || ['autoSelect','template','templateNull','emptyLabel','validate_notnull'].includes(key)
+                requestParameters.includes(key) || ['autoSelect','enrich_method','template','templateNull','emptyLabel','validate_notnull'].includes(key)
                 || key.startsWith('condition_') || key.startsWith('selected_')));
             const conditionKeys = new Set([...Object.keys(configuration), ...Object.keys(this.#configuration)]
                 .filter(key => key === 'condition' || key === 'weakCondition' || key.startsWith('condition_')));
@@ -121,6 +121,7 @@ export function databaseChoices(Base) {
             // ChoiceEditor also drives callbackSelect. RPC selectors use select_*.
             const {_id, _querystring, ...options} = keywords;
             const lookup = Object.hasOwn(keywords, '_id') ? {select_id:_id} : {select_qs:_querystring};
+            if (configuration.enrich_method && !Object.hasOwn(keywords, '_id')) lookup.select_progressive = true;
             const result = await context.remote(configuration.select_method, {...parameters, ...options, ...lookup}, signal);
             if (!result || !Array.isArray(result.rows) || typeof result.identifier !== 'string' || typeof result.caption !== 'string') {
                 throw new TypeError('Database selectors require {rows, identifier, caption}.');
@@ -185,7 +186,7 @@ export function databaseChoices(Base) {
                     label.textContent = row.headers[index];
                     label.style.display = 'block'; label.style.opacity = '.7';
                     const value = this.ownerDocument.createElement('span');
-                    value.textContent = row.record[name] ?? '';
+                    value.textContent = row.record[name] ?? (this.parameters.enrich_method ? (row.record.detailPending ? '…' : '—') : '');
                     cell.append(label, value); return cell;
                 }));
                 return;
