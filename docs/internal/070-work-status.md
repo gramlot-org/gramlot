@@ -11,6 +11,26 @@ they opt in. Local checks cover nested selection, two instances, draft retention
 keyboard navigation, light and dark schemes and the responsive settings window
 in Chromium and WebKit. Application adoption and release acceptance remain open.
 
+<a id="gc-070-remote-select"></a>
+
+### RPC choices for 0.6.3 · 2026-12-20
+
+Owner request [#339](https://github.com/gramlot-org/gramlot/issues/339),
+session 01a2837c-f7f0-7461-bea8-e07a0467068e (“e metti subito una sessione a
+farlo e metterlo in develop per emtrare nella 0.6.3”). The standard inputs
+collection now exposes [remoteSelect](../public/410-inputs.md#gc-410-remoteselect)
+in Python and JavaScript. As in GenroPy 6fa90fcf52
+(`genro_widgets.js`, RemoteBaseCombo and BaseSelect), RPC and database choices
+share the selector. Gramlot keeps the current `select_method` protocol.
+An exact caption on blur cannot commit a key by itself, as required by #339.
+
+Offline Chromium verified initial ID resolution, an unchanged key on Tab,
+one forecast call on keyboard selection and the disabled state. All 2,545
+JavaScript tests passed after rebuilding the runtime and grammar. The Python
+suite passed 706 tests and 503 subtests with five expected failures. The
+strict documentation build and public checks passed for 39 pages. This is
+development work for 0.6.3, with no release or deployment.
+
 <a id="gc-070-recovery-062"></a>
 
 ### Two-axis input and Worker upload test · 2026-12-15

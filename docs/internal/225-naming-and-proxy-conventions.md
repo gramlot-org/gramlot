@@ -7,6 +7,13 @@ Source composition class. `section(path, title)` returns a native contentPane.
 `.sections` stores the navigation Bag. `.selectedPath` follows the Tree name
 and supplies the stack pageName. No new browser proxy or widget tag.
 
+<a id="gc-225-remote-select"></a>
+
+**RPC choices (#339).** Python and JavaScript use `remoteSelect`, class
+`RemoteSelect`, tag `gramlot-remote-select`, following `dbSelect`. The required
+`select_method` names the page endpoint. Keep `select_qs` and `select_id`
+for RPC lookups and the separate browser Logic contract for `callbackSelect`.
+
 <a id="gc-225-query-columns"></a>
 
 **Query result names, 2026-12-15 (#267).** GC-000 §11.165 reserves

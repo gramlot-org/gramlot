@@ -107,6 +107,17 @@ Escape cancels the draft, and an arbitrary unmatched caption remains invalid.
 See [choice editing](105-components.md#gc-105-055) and
 [free text suggestions](105-components.md#gc-105-060).
 
+Use `pane.remoteSelect(value="^.place", select_method="searchPlaces", lbl="Place")`
+for [RPC choices without a database](095-writing-pages.md#gc-095-170).
+In JavaScript use `pane.remoteSelect({value:'^.place', select_method:'searchPlaces', lbl:'Place'})`.
+The required endpoint receives `limit` (10), `ignoreCase` (true) and exactly one
+of `select_qs` (filter text, empty to list choices) or `select_id` (initial or
+externally assigned key). Return `{"rows":[{"id":0,"name":"Pine Bay"}],"identifier":"id","caption":"name"}`.
+The last two fields name the key and text columns. Return an empty rows array
+for no matches. Keep keys unique and preserve their type, including zero.
+The default search delay is 300 ms. Click a result or press Enter on the
+highlighted row to commit. A matching draft alone cannot change the key.
+
 `dbSelect` and `dbComboBox` obtain remote suggestions through `select_method`,
 which defaults to `dbSelect` on a `DbPage`. `dbSelect` stores the selected key (text or integer),
 while `dbComboBox` accepts free text. `caption_field` controls display separately

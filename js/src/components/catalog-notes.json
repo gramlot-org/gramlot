@@ -37,6 +37,7 @@
     "filteringSelect": "Search a closed set of local choices; Data stores the selected code.",
     "callbackSelect": "Choices supplied by a page callback.",
     "comboBox": "Suggestions with free text allowed.",
+    "remoteSelect": "Search an application RPC and store the chosen key without a database.",
     "dbSelect": "Remote choices through an application method or the configured Asqueel integration; the component itself supplies no database adapter.",
     "dbComboBox": "Remote suggestions with free text; the application owns authorization and persistence.",
     "checkBoxText": "Multiple choices from text, a Bag, a remote list or the shared checkbox tree.",

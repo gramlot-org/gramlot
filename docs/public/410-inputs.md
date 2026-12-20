@@ -42,6 +42,17 @@ Escape cancels the draft, and an arbitrary unmatched caption remains invalid.
 See [choice editing](105-components.md#gc-105-055) and
 [free text suggestions](105-components.md#gc-105-060).
 
+Use `pane.remoteSelect(value="^.place", select_method="searchPlaces", lbl="Place")`
+for [RPC choices without a database](095-writing-pages.md#gc-095-170).
+In JavaScript use `pane.remoteSelect({value:'^.place', select_method:'searchPlaces', lbl:'Place'})`.
+The required endpoint receives `limit` (10), `ignoreCase` (true) and exactly one
+of `select_qs` (filter text, empty to list choices) or `select_id` (initial or
+externally assigned key). Return `{"rows":[{"id":0,"name":"Pine Bay"}],"identifier":"id","caption":"name"}`.
+The last two fields name the key and text columns. Return an empty rows array
+for no matches. Keep keys unique and preserve their type, including zero.
+The default search delay is 300 ms. Click a result or press Enter on the
+highlighted row to commit. A matching draft alone cannot change the key.
+
 `dbSelect` and `dbComboBox` obtain remote suggestions through `select_method`,
 which defaults to `dbSelect` on a `DbPage`. `dbSelect` stores the selected key (text or integer),
 while `dbComboBox` accepts free text. `caption_field` controls display separately
@@ -102,6 +113,7 @@ a record store nor a save implementation. See [editing sessions](340-components-
 - [`filteringSelect`](#gc-410-filteringselect): Search a closed set of local choices; Data stores the selected code.
 - [`callbackSelect`](#gc-410-callbackselect): Choices supplied by a page callback.
 - [`comboBox`](#gc-410-combobox): Suggestions with free text allowed.
+- [`remoteSelect`](#gc-410-remoteselect): Search an application RPC and store the chosen key without a database.
 - [`dbSelect`](#gc-410-dbselect): Remote choices through an application method or the configured Asqueel integration; the component itself supplies no database adapter.
 - [`dbComboBox`](#gc-410-dbcombobox): Remote suggestions with free text; the application owns authorization and persistence.
 - [`checkBoxText`](#gc-410-checkboxtext): Multiple choices from text, a Bag, a remote list or the shared checkbox tree.
@@ -124,7 +136,7 @@ Each widget below links only the shared contracts it supports. A shared name can
 
 The value type and writeback behavior depend on the control. Use a Data pointer for binding; see [Data binding](097-data-binding.md).
 
-Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
+Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [remoteSelect](#gc-410-remoteselect), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -137,7 +149,7 @@ Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButt
 | `value` | L / R / N or None | — | twoWay | — | [numberTextBox](#gc-410-numbertextbox) |
 | `value` | D or None | — | twoWay | — | [dateTextBox](#gc-410-datetextbox), [dateCalendar](#gc-410-datecalendar) |
 | `value` | H or None | — | twoWay | — | [timeTextBox](#gc-410-timetextbox) |
-| `value` | T / L or None | — | twoWay | — | [dbSelect](#gc-410-dbselect) |
+| `value` | T / L or None | — | twoWay | — | [remoteSelect](#gc-410-remoteselect), [dbSelect](#gc-410-dbselect) |
 
 <a id="gc-410-225"></a>
 <a id="gc-410-shared-state"></a>
@@ -145,13 +157,13 @@ Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButt
 
 Disabled prevents interaction; readonly preserves reading without accepting edits. live controls when edits reach Data. See [Field behavior](105-components.md#gc-105-040).
 
-Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [slider2d](#gc-410-slider2d), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
+Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [slider2d](#gc-410-slider2d), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [remoteSelect](#gc-410-remoteselect), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
 | `disabled` | B | False | read | — | All listed above |
 | `readonly` | B | False | read | — | All listed above |
-| `live` | B | False | read | — | [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [slider2d](#gc-410-slider2d), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox) |
+| `live` | B | False | read | — | [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [slider2d](#gc-410-slider2d), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [remoteSelect](#gc-410-remoteselect), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox) |
 
 <a id="gc-410-230"></a>
 <a id="gc-410-shared-labels"></a>
@@ -159,7 +171,7 @@ Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButt
 
 lbl supplies a field label; lbl_position places it. The lbl_* and box_* style families are described in [Themes and CSS](096-themes-and-css.md).
 
-Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [slider2d](#gc-410-slider2d), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
+Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [slider2d](#gc-410-slider2d), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [remoteSelect](#gc-410-remoteselect), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -172,7 +184,7 @@ Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButt
 
 Placeholder text is a hint, not a value or a replacement for a field label.
 
-Applies to: [textbox](#gc-410-textbox), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox).
+Applies to: [textbox](#gc-410-textbox), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [remoteSelect](#gc-410-remoteselect), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -184,7 +196,7 @@ Applies to: [textbox](#gc-410-textbox), [textBoxArea](#gc-410-textboxarea), [pas
 
 The validate_* family belongs to the shared validation contract, not to each widget. See [Validation rules, callbacks and messages](105-components.md#gc-105-076). Rule conditions and messages use the documented _if, _iswarning, _error and _warning suffixes. For example: root.textbox(value="^customer.email", lbl="Email", validate_email=True).
 
-Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
+Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButtonText](#gc-410-radiobuttontext), [textBoxArea](#gc-410-textboxarea), [passwordbox](#gc-410-passwordbox), [radioButton](#gc-410-radiobutton), [colorpicker](#gc-410-colorpicker), [horizontalSlider](#gc-410-horizontalslider), [verticalSlider](#gc-410-verticalslider), [knob](#gc-410-knob), [starRating](#gc-410-starrating), [numberTextBox](#gc-410-numbertextbox), [dateTextBox](#gc-410-datetextbox), [timeTextBox](#gc-410-timetextbox), [filteringSelect](#gc-410-filteringselect), [callbackSelect](#gc-410-callbackselect), [comboBox](#gc-410-combobox), [remoteSelect](#gc-410-remoteselect), [dbSelect](#gc-410-dbselect), [dbComboBox](#gc-410-dbcombobox), [checkBoxText](#gc-410-checkboxtext), [dateCalendar](#gc-410-datecalendar).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
@@ -672,6 +684,53 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `values` | T | '' | read | — |
 | `separator` | T | ',' | read | — |
 | `store` | X or None | None | read | — |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-410-705"></a>
+<a id="gc-410-remoteselect"></a>
+### `remoteSelect`
+
+Search an application RPC and store the chosen key without a database.
+
+Collection: **inputs**. Browser element: `gramlot-remote-select`.
+
+[Field behavior, typed values, choices and validation](105-components.md#gc-105-040).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-remoteselect).
+
+
+**Data contract.** A nullable safe integer or nonempty string key. The endpoint returns `{rows, identifier, caption}`. The latter two name the row fields for the unique key and text caption. Preserve key types. Return an empty array for no matches.
+
+
+**Interaction and events.** The required `select_method` receives `select_qs` or `select_id`, plus `limit` and `ignoreCase`. Optional column and ordering arguments follow `dbSelect`. Choosing commits the key and clearing writes null.
+
+
+**Composition.** The control builds its own popup. Declare choices through the provider, with no Source option children.
+
+
+**Limits and lifecycle.** An exact caption alone does not commit. The provider owns filtering and identity resolution.
+
+Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readonly and live updates](#gc-410-shared-state), [Labels and field presentation](#gc-410-shared-labels), [Placeholders](#gc-410-shared-placeholder), [Validation](#gc-410-shared-validation).
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `lbl_value` | T or None | — | twoWay | — |
+| `lbl_values` | T or None | — | read | — |
+| `select_method` | T | — | read | — |
+| `columns` | T | — | read | — |
+| `auxColumns` | T | — | read | — |
+| `hiddenColumns` | T | — | read | — |
+| `order_by` | T | — | read | — |
+| `limit` | L | 10 | read | — |
+| `ignoreCase` | B | True | read | — |
+| `searchDelay` | L | 300 | read | — |
+| `hasDownArrow` | B | True | read | — |
+| `emptyLabel` | T | 'Clear selection' | read | qualification="intl_str" |
+| `selectedCaption` | T | — | — | — |
+| `selectedRecord` | T | — | — | — |
+| `selectedCb` | T | — | — | — |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 

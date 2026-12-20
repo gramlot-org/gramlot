@@ -28,7 +28,7 @@ both languages and lookup is case-insensitive: `radioButtonText` and
 The inputs collection contains `textbox`, `checkbox`, `radioButtonText`, `textBoxArea`,
 `passwordbox`, `radioButton`, `colorpicker`, `horizontalSlider`, `verticalSlider`,
 `numberTextBox`, `dateTextBox`, `timeTextBox`, `filteringSelect`, `callbackSelect`,
-`comboBox`, `dbSelect`, `dbComboBox`, `checkBoxText` and `dateCalendar`.
+`comboBox`, `remoteSelect`, `dbSelect`, `dbComboBox`, `checkBoxText` and `dateCalendar`.
 It demonstrates a single native control and a composite group using the same
 labelbox and binding contract. Localization is prepared through `intl_str`
 metadata; text is not translated.
@@ -454,7 +454,12 @@ select* declares the component and a startup controller;
 shared browser Logic creates and searches the random records. There is no server
 request and repeated searches preserve the records. Cards and fields have bounded
 widths. Free-text comboBox and multiple selections follow in §§060–065.
-`filteringSelect` and `callbackSelect` do not provide a database query. `dbSelect` and `dbComboBox` use the separate remote-choice contract; database integration remains host-owned.
+
+For choices supplied by an application endpoint, use
+[`remoteSelect`](410-inputs.md#gc-410-remoteselect). It shares the RPC protocol
+with `dbSelect` and `dbComboBox`. An ordinary Page can resolve keys and search
+without a table. See the [weather example](095-writing-pages.md#gc-095-170).
+Database integration remains host-owned.
 
 
 <a id="gc-105-060"></a>

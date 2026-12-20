@@ -175,6 +175,12 @@ Shows suggestions alongside free text. Choice tests cover the Bag-backed provide
 
 - [05-combo_box](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/01-inputs/03-selection/05-combo_box.md)
 
+<a id="gc-465-remoteselect"></a>
+### `remoteSelect`
+
+The [offline weather example](095-writing-pages.md#gc-095-170) uses an ordinary Page and two endpoints.
+
+
 <a id="gc-465-dbselect"></a>
 ### `dbSelect`
 
