@@ -47,6 +47,10 @@ they are separate from the portable collection mechanism.
 
 ## 170 · Choosing the right component
 
+Use [OptionsPane](350-menus-toolbars-and-windows.md#gc-350-070) for a tree
+of settings with one retained editor per section. Place the Settings gear
+immediately before the right opener in the application toolbar.
+
 For a list supplied by an application RPC, use [remoteSelect](410-inputs.md#gc-410-remoteselect)
 on an ordinary Page. This offline example starts with Pine Bay. Type `Lake`,
 then choose Lake Vale to load its forecast. Typing even a complete name leaves

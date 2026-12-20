@@ -1,5 +1,16 @@
 # 070 · Release and current development status
 
+<a id="gc-070-options-pane"></a>
+
+### OptionsPane · 2026-12-17
+
+Owner “con albero e stack” and “ok procedi con l'implementazione della #333 per la 0.6.3”.
+Implemented the opt-in Python and JavaScript composition for #333. GC-350 §070
+includes the IndexPage example. Existing pages retain their settings unless
+they opt in. Local checks cover nested selection, two instances, draft retention,
+keyboard navigation, light and dark schemes and the responsive settings window
+in Chromium and WebKit. Application adoption and release acceptance remain open.
+
 <a id="gc-070-remote-select"></a>
 
 ### RPC choices for 0.6.3 · 2026-12-20
