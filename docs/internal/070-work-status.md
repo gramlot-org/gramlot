@@ -1,4 +1,19 @@
 # 070 · Release and current development status
+
+<a id="gc-070-export-boundaries"></a>
+
+### Application pages, blocks and widgets · 2026-12-20
+
+Owner clarification in Master 01a27de4-b969-7ed2-ab96-a4fe6d0ca4d2:
+“per le pagine appiative per ora dalla gallery” and “per i blocchetti
+embedded si usa studio”. Simple controls may be placed directly in HTML.
+See [GC-095](../public/095-writing-pages.md#gc-095-export-grmlt) and
+[GC-105](../public/105-components.md#gc-105-component-kinds).
+No new export UI or API in core. The existing document APIs preserved
+Source and Data across Python → JS → Python for a custom MultiFramePage
+and an OptionsPane fragment. The Python example in both editions passed
+with and without Data. The strict public build and 39-page check passed.
+
 <a id="gc-070-embedded"></a>
 
 ### Static HTML embedding · 2026-12-20

@@ -47,6 +47,11 @@ they are separate from the portable collection mechanism.
 
 ## 170 · Choosing the right component
 
+For a single widget, a container or a reusable composition, see
+[component kinds](105-components.md#gc-105-component-kinds). For a page,
+a block or a few controls in an existing HTML document, see
+[choosing an export](#gc-095-export-grmlt).
+
 Prefer Phosphor icons for recognizable toolbar actions. Keep a localized
 `caption` for the tooltip and accessible name and set `labelPosition="tooltip"`
 on the menu line. Keep the label visible when the icon alone is ambiguous.
@@ -448,6 +453,43 @@ a whole layout, not just a field. See [shared labels](105-components.md#gc-105-0
 Style keywords such as `color` and `padding` describe CSS independently from
 HTML attributes such as `type`, `name` and `disabled`.
 
+<a id="gc-095-export-grmlt"></a>
+
+### Choose a page, a block or a direct control
+
+For a recipe page that already contains the instructions, add just a
+slider in HTML. If several pages need the same calculator, compose it
+once as a block. To study a complete application page, start in the Gallery.
+
+| Goal | Where to start | Result |
+| --- | --- | --- |
+| Download an application page | In the Gallery, choose **Download .grmlt** on a page that offers it. | A page document containing Source and, optionally, a Data block. |
+| Reuse a group of controls in HTML | Compose and test the block in Gramlot Studio. | A trusted `.grmlt` document for `gramlot-grmlt` with a single `pageRoot`, relative bindings and inline defaults. |
+| Add one or two controls | Load the embed module once and write the supported tags directly in HTML. | Live controls without a separate document or a Studio project. |
+
+The document APIs are `write_grmlt` and `read_grmlt` in
+`gramlot.documents`, and `writeGrmlt` and `readGrmlt` in
+`@gramlot/gramlot/documents`. When a builder is already available, serialize its wire
+Source so that references and the configured authorization rules apply.
+Include only Data intended for the recipient.
+
+```python
+from gramlot.documents import read_grmlt, write_grmlt
+
+def export_page(builder, public_data=None):
+    return write_grmlt(builder.wire_source(), public_data)
+
+def read_page(text):
+    document = read_grmlt(text)
+    return document["source"], document["data"]
+```
+
+Omitting Data gives `None` on read in Python and `null` in JavaScript.
+A page with a separate Data block cannot be mounted by `gramlot-grmlt`.
+A saved document does not include server methods or create a standalone
+HTML application. A block invoking a server method still needs a host
+providing that method. Use local computation in the static example below.
+
 <a id="gc-095-embedded"></a>
 
 ### Static HTML with live Gramlot controls
@@ -466,7 +508,7 @@ spaces. Their dependencies are activated automatically (`inputs` brings `tree`).
 <gramlot-grmlt src="./pan.grmlt" datapath="pan"></gramlot-grmlt>
 ```
 
-The slider works on its own. The first direct controls are
+Remove the `gramlot-grmlt` line to use the slider on its own. The first direct controls are
 `gramlot-horizontal-slider`, `gramlot-vertical-slider` and `gramlot-textbox`.
 Use `lbl` to name the real control. The host element is preserved inside
 the renderer's field layout. Attributes are read on mount. A slider value

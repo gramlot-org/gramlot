@@ -19,7 +19,30 @@ For concise per-collection recipes and complete parameter contracts, start at th
 <a id="gc-105-005"></a>
 ## 005 · One definition, two authoring languages
 
-A component has one JavaScript definition: its parameters and browser behavior.
+<a id="gc-105-component-kinds"></a>
+
+### What creates the Source?
+
+A slider and an options panel can both look like one control. Inspect the
+Source to see the difference. A slider has one node. An options panel
+creates a layout, a navigation tree and a set of editors.
+
+| Kind | Where it runs | What appears in Source |
+| --- | --- | --- |
+| Gramlot component | The browser implements the widget or container. | One node for the component itself. A container such as `borderContainer` can have authored children. |
+| Server component | An imported helper runs in the server language while composing the page. | The nodes emitted by the helper. For example, `OptionsPane` and its subclass `SettingsPane` compose several nodes in Python and JavaScript. |
+| Client component | An application imports a JavaScript helper in the browser. | The fragment it builds with the Gramlot builder. Importing the helper does not register a new tag. |
+
+Treat structure and server access as separate questions. A leaf such as
+`horizontalSlider` handles local values. Another leaf, `remoteSelect`,
+needs a search endpoint. A container can hold either one. A server helper
+can build a completely local panel without adding an endpoint.
+
+A [saved fragment](095-writing-pages.md#gc-095-export-grmlt) carries the
+resulting Source. The authoring helper and any required endpoint
+implementations stay in their respective applications.
+
+A Gramlot component has one JavaScript definition for its parameters and browser behavior.
 Python reads the generated JSON grammar; it does not run JavaScript and does not
 need a handwritten Python class for each widget. Widget names are identical in
 both languages and lookup is case-insensitive: `radioButtonText` and

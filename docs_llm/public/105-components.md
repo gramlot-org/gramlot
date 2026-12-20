@@ -19,7 +19,26 @@ For concise per-collection recipes and complete parameter contracts, start at th
 <a id="gc-105-005"></a>
 ## 005 · One definition, two authoring languages
 
-A component has one JavaScript definition: its parameters and browser behavior.
+<a id="gc-105-component-kinds"></a>
+
+### What creates the Source?
+
+- **Gramlot component** — one Source node per declared widget or container.
+  Authored children are separate nodes. Browser implementation details do
+  not determine the Source node count.
+- **Server component** — imported server-language helper emitting a Source
+  fragment. Python and JS `OptionsPane` and `SettingsPane` are compositions.
+- **Client component** — application JS helper imported in the browser to
+  build a fragment. This term implies no custom tag or registration API.
+- Classify leaf versus container independently of endpoint needs.
+  `horizontalSlider` is local, `remoteSelect` needs a search endpoint,
+  and a `borderContainer` may hold both.
+
+A [saved fragment](095-writing-pages.md#gc-095-export-grmlt) carries the
+resulting Source. The authoring helper and any required endpoint
+implementations stay in their respective applications.
+
+A Gramlot component has one JavaScript definition for its parameters and browser behavior.
 Python reads the generated JSON grammar; it does not run JavaScript and does not
 need a handwritten Python class for each widget. Widget names are identical in
 both languages and lookup is case-insensitive: `radioButtonText` and
