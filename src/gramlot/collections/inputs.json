@@ -27802,6 +27802,47 @@
             "default": null
           },
           {
+            "name": "spinner",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "B"
+            },
+            "has_default": true,
+            "default": false
+          },
+          {
+            "name": "step",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "R"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": 1
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -28277,6 +28318,15 @@
             "max": {
               "dtype": "R",
               "nullable": true,
+              "binding": "read"
+            },
+            "spinner": {
+              "dtype": "B",
+              "default": false
+            },
+            "step": {
+              "dtype": "R",
+              "default": 1,
               "binding": "read"
             }
           },

@@ -945,6 +945,7 @@
     "--gramlot-color-error",
     "--gramlot-color-error-bg",
     "--gramlot-color-error-bg-ink",
+    "--gramlot-color-fill-secondary",
     "--gramlot-color-primary",
     "--gramlot-color-text",
     "--gramlot-color-warning",

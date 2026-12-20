@@ -1,4 +1,16 @@
 # 070 · Release and current development status
+<a id="gc-070-number-spinner"></a>
+
+### Optional number spinner (#345) · 2026-12-20
+
+Giovanni confirmed “va bene numberTextBox con spinner=True” through Master
+0.6.3. The local implementation on develop 5199d285 adds the opt-in arrows
+and keyboard stepping with a default step of 1. It uses TypedEditor for
+localized drafts and typed writes. See GC-105 §045 and GC-410.
+The JS build, 119 targeted JS tests, 39 Python tests with 8 subtests,
+generated references and public Sphinx checks passed. Chromium and WebKit
+passed the form and compact toolbar checks in light and dark themes.
+Integration and release remain with Master.
 
 <a id="gc-070-tab-strip-ant"></a>
 

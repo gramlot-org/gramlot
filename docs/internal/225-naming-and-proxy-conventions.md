@@ -1,4 +1,11 @@
 # 225 · Naming and proxy conventions
+
+<a id="gc-225-number-spinner"></a>
+
+**Number editor (#345, 2026-12-20).** Giovanni confirmed “va bene numberTextBox con spinner=True”
+through Master 0.6.3. The boolean `spinner` enables arrows on `numberTextBox`.
+The existing numeric `step` convention supplies the increment, default 1.
+
 <a id="gc-225-embedded"></a>
 
 **Embedded HTML · 2026-12-20.** Owner “per la 0.6.3 vorrei entrambe le modalità. procedi coordinandoti con master 0.6.3 e gramlot studio” and “sì collections”.

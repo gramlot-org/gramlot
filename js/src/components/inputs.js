@@ -395,7 +395,8 @@ export const NumberTextBox = defineComponent({
     name: 'numberTextBox', tag: 'gramlot-number-text-box', base: TypedEditor, mixins: [Labelbox, FieldState],
     parameters: {value: {dtype: ['L', 'R', 'N'], nullable: true, binding: 'twoWay'},
         dtype: {dtype: 'T', default: 'R'}, min: {dtype: 'R', nullable: true, binding: 'read'},
-        max: {dtype: 'R', nullable: true, binding: 'read'}}, implementation: numberEditor
+        max: {dtype: 'R', nullable: true, binding: 'read'},
+        spinner: {dtype: 'B', default: false}, step: {dtype: 'R', default: 1, binding: 'read'}}, implementation: numberEditor
 });
 export const DateTextBox = defineComponent({
     examples:[{

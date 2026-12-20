@@ -142,6 +142,93 @@ TypedEditor.parameters = {...NativeControl.parameters,
     format: {dtype: 'T', nullable: true, binding: 'read'}};
 
 export const numberEditor = Base => class extends Base {
+    #buttons;
+    #installSpinner() {
+        const doc = this.ownerDocument;
+        const style = doc.createElement('style');
+        style.textContent = `
+            .number-entry{position:relative;min-width:0}
+            .number-entry #control{display:block;padding-inline-end:calc(1.6em + 4px)}
+            .number-steps{position:absolute;inset-block:1px;inset-inline-end:1px;width:1.6em;display:grid;grid-template-rows:repeat(2,minmax(0,1fr))}
+            .number-steps button{font:inherit;font-size:.7em;line-height:1;min-height:0;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+            .number-steps button:enabled:hover{background:var(--gramlot-color-fill-secondary,ButtonFace)}
+            .number-steps button:disabled{opacity:var(--gramlot-sys-state-disabled-state-layer-opacity,.38);cursor:default}`;
+        this.shadowRoot.append(style);
+        const entry = doc.createElement('div');
+        entry.className = 'number-entry';
+        this.control.parentElement.replaceWith(entry);
+        this.#buttons = doc.createElement('div');
+        this.#buttons.className = 'number-steps';
+        entry.append(this.control, this.#buttons);
+        this.control.setAttribute('role', 'spinbutton');
+        for (const [direction, caption, label] of [[1,'▲','Increase'],[-1,'▼','Decrease']]) {
+            const button = doc.createElement('button');
+            button.type = 'button';
+            button.tabIndex = -1;
+            button.textContent = caption;
+            button.setAttribute('aria-label', label);
+            button.setAttribute('aria-controls', 'control');
+            button.addEventListener('mousedown', event => event.preventDefault());
+            button.addEventListener('click', () => this.#step(direction));
+            this.#buttons.append(button);
+        }
+        this.control.addEventListener('keydown', event => {
+            if (event.isComposing || event.defaultPrevented || this.control.disabled || this.control.readOnly) return;
+            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+            event.preventDefault();
+            this.#step(event.key === 'ArrowUp' ? 1 : -1);
+        });
+    }
+    #step(direction) {
+        if (this.control.disabled || this.control.readOnly || !this.pageContext.isActive()) return;
+        this.control.focus();
+        const {step, dtype} = this.parameters;
+        let current;
+        try { current = this.readDraftValue() ?? 0; }
+        catch { return; } // Leave incomplete or invalid drafts available for correction.
+        const exact = dtype === 'N' || this.pageContext.isDecimal(current);
+        const delta = direction * step;
+        // Add decimal digits before converting a real result back to Number.
+        let next;
+        if (this.pageContext.getDecimalLibrary() === 'number') {
+            if (exact) throw new Error('A Decimal backend is required.');
+            next = current + delta;
+        } else {
+            const sum = this.pageContext.createDecimal(String(current)).plus(String(delta));
+            next = exact ? sum : Number(sum);
+        }
+        if (!exact && !Number.isFinite(next)) return;
+        if (dtype === 'L' && !Number.isSafeInteger(next)) return;
+        if (this.#violatedBound(next, exact)) return;
+        this.selectControlValue(next);
+    }
+    acceptDraft(value) {
+        if (this.#buttons) this.#syncValue(value);
+    }
+    #syncValue(value) {
+        if (value == null) this.control.removeAttribute('aria-valuenow');
+        else this.control.setAttribute('aria-valuenow', String(value));
+    }
+    display() {
+        super.display();
+        if (this.#buttons) this.#syncValue(this.readControlValue());
+    }
+    projectAttributes(attrs, adapt) {
+        const rest = super.projectAttributes(attrs, adapt);
+        const {spinner, step, dtype, min, max} = this.parameters;
+        if (!spinner) return rest;
+        if (!Number.isFinite(step) || step <= 0 || (dtype === 'L' && !Number.isSafeInteger(step))) {
+            throw new RangeError('Expected a positive step and a safe integer step for dtype L.');
+        }
+        if (!this.#buttons) this.#installSpinner();
+        for (const button of this.#buttons.children) button.disabled = this.control.disabled || this.control.readOnly;
+        for (const [name, value] of [['aria-valuemin',min],['aria-valuemax',max]]) {
+            if (value == null) this.control.removeAttribute(name);
+            else this.control.setAttribute(name, String(value));
+        }
+        this.#syncValue(this.readControlValue());
+        return rest;
+    }
     createControl() { const control = super.createControl(); control.inputMode = 'decimal'; return control; }
     static validationValueCheck(context) {
         const isDecimal = context.isDecimal;
@@ -164,11 +251,15 @@ export const numberEditor = Base => class extends Base {
         const value = exact ? this.pageContext.createDecimal(draft) : Number(draft);
         this.checkValue(value);
         if (context.dtype === 'L' && !Number.isSafeInteger(value)) throw new Error('Enter a safe integer.');
+        const key = this.#violatedBound(value, exact);
+        if (key) throw new Error(`${key}: ${this.parameters[key]}`);
+        return value;
+    }
+    #violatedBound(value, exact) {
         for (const [key, sign] of [['min', -1], ['max', 1]]) {
             const bound = this.parameters[key];
-            if (bound != null && (exact ? value.cmp(bound) : Math.sign(value - bound)) === sign) throw new Error(`${key}: ${bound}`);
+            if (bound != null && (exact ? value.cmp(bound) : Math.sign(value - bound)) === sign) return key;
         }
-        return value;
     }
 };
 

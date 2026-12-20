@@ -363,6 +363,25 @@ pane.dataSetter(".departure", time(9, 30))
 | `dateTextBox` | civil `D` | Existing date parser: locale date or supported words such as `oggi`/`domani`; one complete date, not a period. Without `workdate`, relative words use the browser's current local day at each edit, not the current field value. `workdate` explicitly overrides that reference day. |
 | `timeTextBox` | civil `H` | 24-hour `H:mm`/`HH:mm`, optional `:ss` and `.fff`; no timezone shift. |
 
+For an editable quantity with two arrows, enable `spinner`. The same field fits
+a form or a toolbar. These Python and JavaScript declarations use a relative
+binding inside a pane with its own datapath.
+
+```python
+pane.numberTextBox(value="^.quantity", lbl="Quantity", spinner=True, step=0.25, min=0, max=12)
+```
+
+```javascript
+pane.numberTextBox({value:"^.quantity", lbl:"Quantity", spinner:true, step:0.25, min:0, max:12});
+```
+
+Click an arrow or press ↑ or ↓ to add or subtract one step from the current
+draft. An empty field starts from zero. A step outside the bounds leaves the
+field unchanged. Correct invalid text before stepping. The default step is 1.
+Use a positive step and a safe integer step for `dtype="L"`. Direct entry
+accepts values between steps. Read-only and disabled fields cannot step.
+Without `spinner`, the field keeps its normal text editing behavior.
+
 Focus shows editable text; leaving shows Gramlot formatting. The component's
 `format` is the formatter's `pattern`; `locale` overrides the page locale.
 Numbers default to `0.####################`, times to `short`. Dates default to
