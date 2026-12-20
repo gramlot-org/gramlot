@@ -7,6 +7,8 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+## [0.6.3] — 2026-12-20
+
 ### Added
 
 - Enable `numberTextBox(spinner=True)` to adjust a localized number with
