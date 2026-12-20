@@ -15,6 +15,8 @@ For typed fields, incomplete text belongs to Source editing state; Data retains 
 
 `dbSelect` and `dbComboBox` use `table` on a `DbPage`. The host supplies the database. Set `select_method` to name an application endpoint. Searches send `select_qs` and identity lookups send `select_id`. A Worker can supply its own values through a custom JavaScript endpoint.
 
+[Local choice filters](095-writing-pages.md#gc-095-choice-filter) use a synchronous Logic predicate in `filter`. Only the predicate receives stripped `filter_*` arguments. Reactive changes narrow the original query results without RPC or selection writes.
+
 [All collections](345-widget-reference.md) · [Shared labels and validation](105-components.md#gc-105-020) · [Bindings](097-data-binding.md)
 
 
@@ -404,6 +406,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 
 | Parameters | Contract |
 | --- | --- |
+| `filter` | `{"dtype":"T"}` |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `values` | `{"binding":"read","default":"","dtype":"T"}` |
@@ -438,9 +441,9 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 
 | Parameters | Contract |
 | --- | --- |
+| `filter, callback` | `{"dtype":"T"}` |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
-| `callback` | `{"dtype":"T"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -470,6 +473,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 
 | Parameters | Contract |
 | --- | --- |
+| `filter` | `{"dtype":"T"}` |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `values` | `{"binding":"read","default":"","dtype":"T"}` |
@@ -504,6 +508,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 
 | Parameters | Contract |
 | --- | --- |
+| `filter, selectedCaption, selectedRecord, selectedCb` | `{"dtype":"T"}` |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `select_method, template, columns, auxColumns, hiddenColumns, order_by` | `{"binding":"read","dtype":"T"}` |
@@ -512,7 +517,6 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `ignoreCase, hasDownArrow` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `searchDelay` | `{"binding":"read","default":300,"dtype":"L"}` |
 | `emptyLabel` | `{"binding":"read","default":"Clear selection","dtype":"T","qualification":"intl_str"}` |
-| `selectedCaption, selectedRecord, selectedCb` | `{"dtype":"T"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -542,6 +546,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 
 | Parameters | Contract |
 | --- | --- |
+| `filter, selectedCaption, selectedRecord, selectedCb` | `{"dtype":"T"}` |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `table, caption_field, condition, columns, hiddenColumns, auxColumns, template, order_by` | `{"binding":"read","dtype":"T"}` |
@@ -552,7 +557,6 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `searchDelay` | `{"binding":"read","default":300,"dtype":"L"}` |
 | `ignoreCase, hasDownArrow` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `emptyLabel` | `{"binding":"read","default":"Clear selection","dtype":"T","qualification":"intl_str"}` |
-| `selectedCaption, selectedRecord, selectedCb` | `{"dtype":"T"}` |
 | `autoSelect` | `{"binding":"read","default":false,"dtype":"B"}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -583,6 +587,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 
 | Parameters | Contract |
 | --- | --- |
+| `filter, selectedCaption, selectedRecord, selectedCb` | `{"dtype":"T"}` |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `table, caption_field, condition, columns, hiddenColumns, auxColumns, template, order_by` | `{"binding":"read","dtype":"T"}` |
@@ -593,7 +598,6 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `searchDelay` | `{"binding":"read","default":300,"dtype":"L"}` |
 | `ignoreCase, hasDownArrow` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `emptyLabel` | `{"binding":"read","default":"Clear selection","dtype":"T","qualification":"intl_str"}` |
-| `selectedCaption, selectedRecord, selectedCb` | `{"dtype":"T"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 

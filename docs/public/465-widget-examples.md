@@ -42,6 +42,8 @@ For typed fields, incomplete text belongs to Source editing state; Data retains 
 
 `dbSelect` and `dbComboBox` use `table` on a `DbPage`. The host supplies the database. Set `select_method` to name an application endpoint. Searches send `select_qs` and identity lookups send `select_id`. A Worker can supply its own values through a custom JavaScript endpoint.
 
+[Local choice filters](095-writing-pages.md#gc-095-choice-filter) use a synchronous Logic predicate in `filter`. Only the predicate receives stripped `filter_*` arguments. Reactive changes narrow the original query results without RPC or selection writes.
+
 
 <a id="gc-465-editingstatus"></a>
 ### `editingStatus`

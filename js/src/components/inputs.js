@@ -496,6 +496,7 @@ export const ComboBox = defineComponent({
                 || changedPath.startsWith(`${path}.`) || path.startsWith(`${changedPath}.`)) this.#storeSource = {path};
             return super.projectAttributes(attrs, adapt);
         }
+        get hasChoiceStore() { return this.#storeSource !== null; }
         get choiceSource() { return this.#storeSource ?? super.choiceSource; }
         loadChoices(keywords) {
             const store = this.#context.getStaticData(this.#context.attrDatapath('store'));

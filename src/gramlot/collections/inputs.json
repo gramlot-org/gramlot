@@ -33102,6 +33102,17 @@
             "default": null
           },
           {
+            "name": "filter",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "placeholder",
             "kind": "keyword_only",
             "role": "attribute",
@@ -34834,6 +34845,9 @@
               "nullable": true,
               "binding": "twoWay"
             },
+            "filter": {
+              "dtype": "T"
+            },
             "placeholder": {
               "dtype": "T",
               "qualification": "intl_str",
@@ -35401,6 +35415,17 @@
                   "dtype": "NN"
                 }
               ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "filter",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
             },
             "has_default": true,
             "default": null
@@ -37107,6 +37132,9 @@
               "nullable": true,
               "binding": "twoWay"
             },
+            "filter": {
+              "dtype": "T"
+            },
             "placeholder": {
               "dtype": "T",
               "qualification": "intl_str",
@@ -37653,6 +37681,17 @@
                   "dtype": "NN"
                 }
               ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "filter",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
             },
             "has_default": true,
             "default": null
@@ -39404,6 +39443,9 @@
               "nullable": true,
               "binding": "twoWay"
             },
+            "filter": {
+              "dtype": "T"
+            },
             "placeholder": {
               "dtype": "T",
               "qualification": "intl_str",
@@ -39982,6 +40024,17 @@
                   ]
                 }
               ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "filter",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
             },
             "has_default": true,
             "default": null
@@ -41921,6 +41974,9 @@
               "nullable": true,
               "binding": "twoWay"
             },
+            "filter": {
+              "dtype": "T"
+            },
             "placeholder": {
               "dtype": "T",
               "qualification": "intl_str",
@@ -42546,6 +42602,17 @@
                   ]
                 }
               ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "filter",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
             },
             "has_default": true,
             "default": null
@@ -44582,6 +44649,9 @@
               "nullable": true,
               "binding": "twoWay"
             },
+            "filter": {
+              "dtype": "T"
+            },
             "placeholder": {
               "dtype": "T",
               "qualification": "intl_str",
@@ -45215,6 +45285,17 @@
                   "dtype": "NN"
                 }
               ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "filter",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
             },
             "has_default": true,
             "default": null
@@ -47217,6 +47298,9 @@
               "dtype": "T",
               "nullable": true,
               "binding": "twoWay"
+            },
+            "filter": {
+              "dtype": "T"
             },
             "placeholder": {
               "dtype": "T",

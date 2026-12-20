@@ -15,6 +15,8 @@ For typed fields, incomplete text belongs to Source editing state; Data retains 
 
 `dbSelect` and `dbComboBox` use `table` on a `DbPage`. The host supplies the database. Set `select_method` to name an application endpoint. Searches send `select_qs` and identity lookups send `select_id`. A Worker can supply its own values through a custom JavaScript endpoint.
 
+[Local choice filters](095-writing-pages.md#gc-095-choice-filter) use a synchronous Logic predicate in `filter`. Only the predicate receives stripped `filter_*` arguments. Reactive changes narrow the original query results without RPC or selection writes.
+
 [All collections](345-widget-reference.md) · [Shared labels and validation](105-components.md#gc-105-020) · [Bindings](097-data-binding.md)
 
 ## Choose the value contract before the appearance
@@ -36,11 +38,17 @@ text. Local `values` uses `code:Caption` pairs. The constrained selectors store 
 code; `comboBox` stores the caption/text itself, including unlisted text. A query
 in a constrained field is an editing draft and never becomes Data merely because
 `live=True`. The callback receives `_querystring` or `_id` and returns
-`{rows, identifier, caption}`, synchronously or as a Promise. It owns filtering;
+`{rows, identifier, caption}`, synchronously or as a Promise. It matches the query;
 the control discards obsolete replies. Selection can use mouse or keyboard;
 Escape cancels the draft, and an arbitrary unmatched caption remains invalid.
 See [choice editing](105-components.md#gc-105-055) and
 [free text suggestions](105-components.md#gc-105-060).
+
+To narrow an open list without another lookup, use the
+[local choice filter](095-writing-pages.md#gc-095-choice-filter). For example,
+`filter="matchesWeather", filter_weather="^.weather"` passes each candidate
+and the current weather to a browser Logic method. Changing weather leaves
+the selected key and caption intact.
 
 Use `pane.remoteSelect(value="^.place", select_method="searchPlaces", lbl="Place")`
 for [RPC choices without a database](095-writing-pages.md#gc-095-170).
@@ -607,6 +615,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `filter` | T | — | — | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `values` | T | '' | read | — |
@@ -644,6 +653,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `filter` | T | — | — | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `callback` | T | — | — | — |
@@ -679,6 +689,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `filter` | T | — | — | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `values` | T | '' | read | — |
@@ -716,6 +727,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `filter` | T | — | — | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `select_method` | T | — | read | — |
@@ -765,6 +777,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `filter` | T | — | — | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `table` | T | — | read | — |
@@ -819,6 +832,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `filter` | T | — | — | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `table` | T | — | read | — |

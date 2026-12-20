@@ -101,11 +101,17 @@ text. Local `values` uses `code:Caption` pairs. The constrained selectors store 
 code; `comboBox` stores the caption/text itself, including unlisted text. A query
 in a constrained field is an editing draft and never becomes Data merely because
 `live=True`. The callback receives `_querystring` or `_id` and returns
-`{rows, identifier, caption}`, synchronously or as a Promise. It owns filtering;
+`{rows, identifier, caption}`, synchronously or as a Promise. It matches the query;
 the control discards obsolete replies. Selection can use mouse or keyboard;
 Escape cancels the draft, and an arbitrary unmatched caption remains invalid.
 See [choice editing](105-components.md#gc-105-055) and
 [free text suggestions](105-components.md#gc-105-060).
+
+To narrow an open list without another lookup, use the
+[local choice filter](095-writing-pages.md#gc-095-choice-filter). For example,
+`filter="matchesWeather", filter_weather="^.weather"` passes each candidate
+and the current weather to a browser Logic method. Changing weather leaves
+the selected key and caption intact.
 
 Use `pane.remoteSelect(value="^.place", select_method="searchPlaces", lbl="Place")`
 for [RPC choices without a database](095-writing-pages.md#gc-095-170).

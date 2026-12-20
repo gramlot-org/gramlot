@@ -97,6 +97,52 @@ class Page(BasePage):
         return "" if place_id is None else "Sunny in " + self.towns[place_id]["name"]
 ```
 
+<a id="gc-095-choice-filter"></a>
+
+**Filter the returned choices.** To show only snowy places, include a
+`weather` field in each row returned by `searchPlaces`. In the weather pane
+above, bind the preference to `.weather` and use this declaration:
+
+```python
+pane.remoteSelect(value="^.place", select_method="searchPlaces",
+                  filter="matchesWeather", filter_weather="^.weather")
+```
+
+The same declaration in JavaScript:
+
+```js
+pane.remoteSelect({value:'^.place', select_method:'searchPlaces',
+    filter:'matchesWeather', filter_weather:'^.weather'});
+```
+
+Both call this synchronous browser Logic method:
+
+```js
+export class Logic {
+    matchesWeather(node, {record, weather}) {
+        return !weather || weather === 'any' || record.weather === weather;
+    }
+}
+```
+
+Use `filter_weather="snow"` for a fixed choice. Each `filter_*` supplies
+the argument named after the prefix. Return a boolean and treat `record`
+as read-only. For `remoteSelect`, `callbackSelect`, `dbSelect` and
+`dbComboBox` it is the full provider row. For `filteringSelect` and
+`comboBox` with `values`, `a:Alpha` gives `{id:'a', caption:'Alpha'}`.
+A combo store supplies node attributes plus the node value as `id`.
+
+Changing sun to snow to any while the list is open reuses the original
+matches for the current query. The latest preference applies when a reply
+arrives or a combo store row changes. Only visible suggestions participate
+in keyboard navigation. Filtering leaves the selected value, caption,
+identity lookup, clear action and free-text editing intact.
+
+The provider receives no filter arguments. Use `condition_country="^.country"`
+to send `country` to an endpoint that accepts it. Enforce access and query
+constraints there. A local filter cannot recover rows beyond the provider's
+`limit`, so an empty list need not mean there are no matches in the database.
+
 For a database selector use `DbPage` from `gramlot.db` or `@gramlot/gramlot/db`.
 For example, `pane.dbSelect(value="^.customer", table="invc.customer")` stores a
 model key. The application supplies the database and controls access to its tables

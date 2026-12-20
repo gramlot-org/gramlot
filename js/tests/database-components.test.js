@@ -257,3 +257,27 @@ test('remoteSelect shares auxiliary columns and selected fields with dbSelect', 
     f.key('town','Enter');
     assert.equal(f.app.data.getItem('zone'),'N');
 });
+
+test('database choices filter returned fields without changing provider conditions', async t => {
+    class Logic { accept(node, {record, email}) { return record.email === email; } }
+    for (const tag of ['dbSelect','dbComboBox']) {
+        const calls = [];
+        const f = fixture(t, r => {
+            r[tag]({id:'choice',table:'customers',searchDelay:0,condition_country:'IT',
+                filter:'accept',filter_email:'^email'});
+            r.div({id:'styled',filter_blur:'2px'});
+        }, (method,kw) => { calls.push(kw); return lookup(method,kw); }, Logic);
+        f.app.data.setItem('email','zero@test');
+        f.type('choice',''); await settle();
+        const host = f.host('choice');
+        assert.equal(host.style.filter,'');
+        assert.equal(f.host('styled').style.filter,'blur(2px)');
+        assert.match(host.choices.textContent,/Zero$/);
+        f.app.data.setItem('email','ada@test');
+        assert.match(host.choices.textContent,/Ada$/);
+        assert.doesNotMatch(host.choices.textContent,/Zero/);
+        assert.equal(calls.length,1);
+        assert.equal(calls[0].country,'IT');
+        assert.ok(!('email' in calls[0]));
+    }
+});

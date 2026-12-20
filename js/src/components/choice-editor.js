@@ -10,6 +10,9 @@ export function ChoiceEditor(HTMLElement) {
     return class extends NativeControl(HTMLElement) {
         #value;
         #rows = [];
+        #candidates;
+        #query;
+        #filterArgs = {};
         #active = -1;
         #generation = 0;
         #opened = false;
@@ -94,6 +97,7 @@ export function ChoiceEditor(HTMLElement) {
         get autoHighlight() { return true; }
         get matchTypedChoice() { return true; }
         get emptyChoice() { return null; }
+        get hasChoiceStore() { return false; }
         get choiceSource() { return this.parameters.callback ?? this.parameters.values; }
         get searchDelay() { return 0; }
         textValue(text) { return text; }
@@ -110,15 +114,25 @@ export function ChoiceEditor(HTMLElement) {
         get active() { return this.isConnected && this.pageContext?.isActive(); }
         projectAttributes(attrs, adapt) {
             const rest = super.projectAttributes(attrs, adapt);
+            const filterArgs = {};
+            for (const key of Object.keys(attrs)) {
+                if (!key.startsWith('filter_')) continue;
+                filterArgs[key.slice(7)] = attrs[key];
+                delete rest[key];
+            }
+            this.#filterArgs = filterArgs;
             const source = this.choiceSource;
             const changed = source !== this.#source || this.parameters.separator !== this.#separator;
             this.#separator = this.parameters.separator;
             this.#source = source;
             this.toggle.disabled = this.locked;
+            const refreshStore = changed && this.#opened && this.parameters.filter && this.hasChoiceStore;
             if (changed && this.revalidateDraftOnSourceChange) this.#dirty = false;
             if (changed) { this.#rows = []; this.#picked = null; }
             if (changed || this.locked) this.closeChoices({cancelLookup: changed});
-            if (changed && this.active && !this.#dirty) this.resolveValue();
+            if (refreshStore) this.search(this.#query);
+            else if (changed && this.active && !this.#dirty) this.resolveValue();
+            else if (this.#opened && this.parameters.filter) this.#renderChoices();
             return rest;
         }
         setPageContext(context) { super.setPageContext(context); this.resolveValue(); }
@@ -241,24 +255,11 @@ export function ChoiceEditor(HTMLElement) {
             this.closeChoices(); this.#rows = [];
             const rows = await this.request({_querystring: query});
             if (!rows || this.locked || this.shadowRoot.activeElement !== this.control) return;
-            const emptyChoice = this.emptyChoice;
-            this.#rows = emptyChoice ? [emptyChoice, ...rows] : rows;
+            this.#candidates = rows;
+            this.#query = query;
+            this.#renderChoices(navigation);
             const doc = this.ownerDocument;
-            this.choices.replaceChildren(...this.#rows.map((row, index) => {
-                const item = doc.createElement('div'); item.id = `choice-${index}`;
-                item.className = 'choice'; item.setAttribute('role', 'option'); this.renderChoice(row, item);
-                item.addEventListener('click', () => this.choose(row)); return item;
-            }));
-            if (!this.#rows.length) this.choices.textContent = 'No results';
             const view = doc.defaultView;
-            this.choices.hidden = false; this.choices.showPopover(); this.#opened = true;
-            const inset = parseFloat(view.getComputedStyle(this).getPropertyValue('--gramlot-choice-popup-inset') || '2');
-            positionPopup(this.choices, this.control, {matchWidth: true, inset});
-            this.control.setAttribute('aria-expanded', 'true');
-            const reopening = this.constrained && !this.#dirty && query === '' && this.#value != null;
-            this.activate(reopening ? this.#rows.findIndex(row => row.id === this.#value)
-                : navigation < 0 ? this.#rows.length - 1 : navigation > 0 ? 0
-                : this.autoHighlight && rows.length ? (emptyChoice ? 1 : 0) : -1);
             const close = () => this.closeChoices();
             const outside = event => { if (!event.composedPath().includes(this)) close(); };
             const scroll = event => { if (!event.composedPath().includes(this.choices)) close(); };
@@ -269,9 +270,43 @@ export function ChoiceEditor(HTMLElement) {
                 view.removeEventListener('resize', close);
             };
         }
+        #renderChoices(navigation = 0) {
+            const filter = this.parameters.filter;
+            const rows = filter ? this.#candidates.filter(row => {
+                const keep = this.pageContext.callLogic(filter, {...this.#filterArgs, record: row.record ?? row});
+                if (typeof keep !== 'boolean') throw new TypeError('Choice filter must return a boolean.');
+                return keep;
+            }) : this.#candidates;
+            const emptyChoice = this.emptyChoice;
+            this.#rows = emptyChoice ? [emptyChoice, ...rows] : rows;
+            const doc = this.ownerDocument;
+            this.choices.replaceChildren(...this.#rows.map((row, index) => {
+                const item = doc.createElement('div'); item.id = `choice-${index}`;
+                item.className = 'choice'; item.setAttribute('role', 'option'); this.renderChoice(row, item);
+                item.addEventListener('click', () => this.choose(row)); return item;
+            }));
+            if (!this.#rows.length) this.choices.textContent = 'No results';
+            else if (filter && !rows.length) {
+                const status = doc.createElement('div');
+                status.setAttribute('role', 'status');
+                status.textContent = 'No results';
+                this.choices.append(status);
+            }
+            const view = doc.defaultView;
+            this.choices.hidden = false;
+            if (!this.#opened) this.choices.showPopover();
+            this.#opened = true;
+            const inset = parseFloat(view.getComputedStyle(this).getPropertyValue('--gramlot-choice-popup-inset') || '2');
+            positionPopup(this.choices, this.control, {matchWidth: true, inset});
+            this.control.setAttribute('aria-expanded', 'true');
+            const reopening = this.constrained && !this.#dirty && this.#query === '' && this.#value != null;
+            this.activate(reopening ? this.#rows.findIndex(row => row.id === this.#value)
+                : navigation < 0 ? this.#rows.length - 1 : navigation > 0 ? 0
+                : this.autoHighlight && rows.length ? (emptyChoice ? 1 : 0) : -1);
+        }
         activate(index) {
             this.#active = this.#rows.length && index >= 0 ? Math.min(index, this.#rows.length - 1) : -1;
-            for (const [i, item] of [...this.choices.children].entries()) {
+            for (const [i, item] of [...this.choices.querySelectorAll(':scope > [role="option"]')].entries()) {
                 item.setAttribute('aria-selected', String(i === this.#active));
                 if (i === this.#active) item.scrollIntoView({block: 'nearest'});
             }
@@ -287,6 +322,7 @@ export function ChoiceEditor(HTMLElement) {
                 this.#resolvingValue = false; ++this.#generation;
                 this.control.setAttribute('aria-busy', 'false');
             }
+            this.#candidates = null;
             this.#cleanup?.(); this.#cleanup = null;
             if (this.#opened) this.choices.hidePopover();
             this.#opened = false; this.choices.hidden = true;
@@ -299,6 +335,7 @@ export function ChoiceEditor(HTMLElement) {
 }
 ChoiceEditor.parameters = {...NativeControl.parameters,
     value: {dtype: 'T', nullable: true, binding: 'twoWay'},
+    filter: {dtype: 'T'},
     placeholder: {dtype: 'T', qualification: 'intl_str', default: '', target: 'control'}};
 
 export function localChoices(Base) {
@@ -314,7 +351,7 @@ export function localChoices(Base) {
                     const id = node.staticValue, caption = node.attr.caption;
                     if (typeof id !== 'string' || !id || typeof caption !== 'string' || ids.has(id)) throw new TypeError('Invalid or duplicate store choice');
                     ids.add(id);
-                    return {id, caption};
+                    return parameters.filter ? {id, caption, record: {...node.attr, id}} : {id, caption};
                 });
             } else rows = parseChoices(parameters.values ?? '', parameters.separator);
             return rows.filter(row => Object.hasOwn(keywords, '_id') ? row.id === keywords._id
@@ -334,7 +371,8 @@ export function callbackChoices(Base) {
             return result.rows.map(record => {
                 const id = record[result.identifier], caption = record[result.caption];
                 if (typeof id !== 'string' || !id || typeof caption !== 'string' || ids.has(id)) throw new TypeError('Invalid or duplicate choice code/caption');
-                ids.add(id); return {id, caption};
+                ids.add(id);
+                return parameters.filter ? {id, caption, record} : {id, caption};
             });
         }
     };

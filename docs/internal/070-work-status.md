@@ -1,5 +1,20 @@
 # 070 · Release and current development status
 
+<a id="gc-070-choice-filter"></a>
+
+### Local choice filters · 2026-12-20
+
+Owner “oltre a condition anche filter che agisce 'dopo'” and “crea issue , fai
+sessione per implementare e poi alla fine per riferire a master” (issue #340).
+Implemented for the four searchable selects and both combo variants. GC-095
+§170 shows the MeteoGram signature. Chromium verified delayed and stale
+responses, request counts, columns, keyboard selection, reset and clear.
+The general JS run reported 17 failures in 2,546 tests. All affected groups
+passed on rerun after environment setup and preserving unfiltered store row
+shape. Python selector and reference tests passed (43), as did the reference
+generator, strict Sphinx build and public link checks. Release lead integration
+and acceptance remain pending.
+
 <a id="gc-070-options-pane"></a>
 
 ### OptionsPane · 2026-12-17

@@ -1234,6 +1234,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `filter` | T | — | — | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `values` | T | '' | read | — |
@@ -1271,6 +1272,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `filter` | T | — | — | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `callback` | T | — | — | — |
@@ -1306,6 +1308,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `filter` | T | — | — | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `values` | T | '' | read | — |
@@ -1343,6 +1346,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `filter` | T | — | — | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `select_method` | T | — | read | — |
@@ -1392,6 +1396,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `filter` | T | — | — | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `table` | T | — | read | — |
@@ -1446,6 +1451,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `filter` | T | — | — | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `table` | T | — | read | — |

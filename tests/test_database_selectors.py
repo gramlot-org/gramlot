@@ -190,7 +190,10 @@ def test_remote_select_uses_an_application_endpoint_without_a_table():
     builder = GramlotBuilder(collections=[grammar])
     pane = builder.root.div(datapath='weather')
     for key in (0, '0', None, '^.place'):
-        node = pane.remoteSelect(value=key, select_method='searchPlaces', searchDelay=350, lbl='Place')
+        node = pane.remoteSelect(value=key, select_method='searchPlaces', searchDelay=350, lbl='Place',
+                                 filter='matchesWeather', filter_weather='^.weather')
+        assert node.attr['filter'] == 'matchesWeather'
+        assert node.attr['filter_weather'] == '^.weather'
         assert node.attr['_meta']['render_tag'] == 'gramlot-remote-select'
         assert node.attr.get('value') == key
         assert node.attr['select_method'] == 'searchPlaces'

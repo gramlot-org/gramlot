@@ -740,8 +740,13 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         const childParameters = node.parentNode?._getMeta('gramlot_component')?.childParameters;
         if (!component && !childParameters) return attrs;
         const resolved = this.#resolvedAttributes.get(node);
-        const parameters = Object.fromEntries([...new Set([...Object.keys(component?.parameters ?? {}), ...Object.keys(childParameters ?? {}), ...Object.keys(resolved).filter(name => name.startsWith('validate_'))])]
-            .filter(name => Object.hasOwn(resolved, name)).map(name => [name, resolved[name]]));
+        const names = new Set([...Object.keys(component?.parameters ?? {}), ...Object.keys(childParameters ?? {})]);
+        const choiceFilter = component?.parameters.filter?.dtype === 'T';
+        for (const name of Object.keys(resolved)) {
+            if (name.startsWith('validate_') || (choiceFilter && name.startsWith('filter_'))) names.add(name);
+        }
+        const parameters = Object.fromEntries([...names].filter(name => Object.hasOwn(resolved, name))
+            .map(name => [name, resolved[name]]));
         return {...attrs, ...parameters};
     }
 

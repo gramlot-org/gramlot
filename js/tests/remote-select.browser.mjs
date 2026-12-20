@@ -20,6 +20,13 @@ const towns = [
 ];
 window.forecasts = [];
 window.lookups = [];
+towns.forEach((row,i) => Object.freeze(Object.assign(row,{weather:i === 2 ? 'snow' : 'sun'})));
+window.towns = Object.freeze(towns);
+app.src.logicRegistry.register(class Logic {
+    matchesWeather(node, {record, weather}) {
+        return !weather || weather === 'any' || record.weather === weather;
+    }
+}, {resource:'test:weather'});
 app.rpc.call = async (kind, method, kw) => {
     if (method === 'outlook') {
         window.forecasts.push(kw.place_id);
@@ -27,11 +34,19 @@ app.rpc.call = async (kind, method, kw) => {
     }
     if (method !== 'searchPlaces') throw new Error(method);
     window.lookups.push(kw);
+    if (kw.select_qs === 'Pine' || kw.select_qs === 'La') {
+        await new Promise(resolve => window[kw.select_qs] = resolve);
+    }
     const rows = towns.filter(row => 'select_id' in kw ? row.id === kw.select_id : row.name.includes(kw.select_qs));
-    return {rows, identifier:'id', caption:'name'};
+    return {rows:Object.freeze(rows), identifier:'id', caption:'name', columns:['name','weather'], headers:['Town','Sky']};
 };
 pane.remoteSelect({value:'^.place', select_method:'searchPlaces', lbl:'Place', searchDelay:30, disabled:'^.locked',
     template:'<b>{name}</b><br><small>{region} · {country}</small>', templateNull:'—'});
+pane.remoteSelect({value:'^.destination', select_method:'searchPlaces', lbl:'Destination', searchDelay:0,
+    filter:'matchesWeather', filter_weather:'^.weather', condition_country:'IT', auxColumns:'name,weather',
+    selectedCaption:'.caption'});
+pane.remoteSelect({value:'^.literal', select_method:'searchPlaces', lbl:'Literal', searchDelay:0,
+    filter:'matchesWeather', filter_weather:'snow'});
 pane.dataRpc({method:'outlook', place_id:'^.place', result_path:'.forecast'});
 pane.span('^.forecast');
 app.src.startSource(builder.toTytx());
@@ -73,6 +88,51 @@ async function verifyPopup(width) {
     await page.evaluate(() => window.app.data.setItem('weather.locked', true));
     assert.equal(await input.isDisabled(), true);
     assert.deepEqual(await page.evaluate(() => window.forecasts), [3]);
+    const destination = page.getByRole('combobox', {name:'Destination'});
+    const set = (key, value) => page.evaluate(([key,value]) => window.app.data.setItem('weather.'+key,value), [key,value]);
+    const requests = () => page.evaluate(() => window.lookups.length);
+    const options = page.getByRole('option');
+    const before = await requests();
+    await set('weather','snow');
+    await set('destination',1);
+    await page.waitForFunction(() => window.app.data.getItem('weather.caption') === 'Pine Bay');
+    assert.equal(await destination.inputValue(),'Pine Bay');
+    await destination.fill('Pine');
+    await page.waitForFunction(() => window.Pine);
+    await destination.fill('La');
+    await page.waitForFunction(() => window.La);
+    await set('weather','sun');
+    await page.evaluate(() => window.La());
+    await options.filter({hasText:'Lake Hill'}).waitFor();
+    await page.evaluate(() => window.Pine());
+    assert.equal(await options.count(),2); // Clear selection and one matching record.
+    assert.match(await options.last().textContent(), /Sky.*sun/);
+    await set('weather','snow');
+    assert.match(await options.last().textContent(), /Lake Vale.*Sky.*snow/);
+    await set('weather','rain');
+    assert.deepEqual(await options.allTextContents(),['Clear selection']);
+    await page.getByText('No results').waitFor();
+    await set('weather','any');
+    assert.equal(await options.count(),3);
+    assert.equal(await requests(),before+3);
+    const args = await page.evaluate(() => window.lookups.at(-1));
+    assert.equal(args.country,'IT');
+    assert.equal(args.select_qs,'La');
+    for (const key of ['filter','filter_weather','weather']) assert.ok(!(key in args));
+    assert.deepEqual(await page.evaluate(() => ['destination','caption'].map(k => window.app.data.getItem('weather.'+k))),[1,'Pine Bay']);
+    assert.equal(await destination.inputValue(),'La');
+    assert.equal(await destination.evaluate(input => input.getRootNode().activeElement === input),true);
+    await set('weather','snow');
+    await destination.press('ArrowDown');
+    await destination.press('Enter');
+    assert.equal(await page.evaluate(() => window.app.data.getItem('weather.destination')),3);
+    await destination.press('ArrowDown');
+    await options.first().click();
+    assert.equal(await page.evaluate(() => window.app.data.getItem('weather.destination')),null);
+    await page.getByRole('combobox',{name:'Literal'}).fill('Lake');
+    await options.filter({hasText:'Lake Vale'}).waitFor();
+    assert.deepEqual(await options.allTextContents(),['Clear selection','Lake Vale']);
+    assert.deepEqual(await page.evaluate(() => window.towns.map(row => row.weather)),['sun','sun','snow']);
     assert.deepEqual(errors, []);
     await page.close();
 }

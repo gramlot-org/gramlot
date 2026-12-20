@@ -1,5 +1,12 @@
 # 225 · Naming and proxy conventions
 
+<a id="gc-225-choice-filter"></a>
+
+**ChoiceEditor (#340).** Owner request “oltre a condition anche filter che agisce 'dopo'”.
+Use the existing named Logic convention for `filter` and the prefix convention
+of `condition_*` for local `filter_*` arguments. The integration signature is
+`matchesWeather(node, {record, weather})`. No new proxy or tag.
+
 <a id="gc-225-options-pane"></a>
 
 **OptionsPane (#333, 2026-12-17).** Like ChatPane, a Python and JavaScript

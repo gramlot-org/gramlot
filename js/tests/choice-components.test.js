@@ -519,3 +519,40 @@ for (const live of [false,true]) test('textbox search clears through its normal 
         assert.equal(clear.disabled,false);
     }
 });
+
+test('local choices expose id and caption, callback choices retain provider fields', async t => {
+    class Logic {
+        search(node, args) {
+            assert.deepEqual(args, {_querystring:'A'});
+            return {rows:[{code:'a', name:'Alpha', weather:'snow'}, {code:'b', name:'Alba', weather:'sun'}],
+                identifier:'code', caption:'name'};
+        }
+        local(node, {record, code}) { return record.id === code && record.caption === 'Alpha'; }
+        matchesWeather(node, {record, weather}) { return record.weather === weather; }
+    }
+    const f = fixture(t, r => {
+        r.filteringSelect({id:'local', values:'a:Alpha,b:Alba', filter:'local', filter_code:'a'});
+        r.callbackSelect({id:'callback', callback:'search', filter:'matchesWeather', filter_weather:'snow'});
+    }, Logic);
+    for (const id of ['local','callback']) {
+        f.type(id,'A'); await settle();
+        assert.equal(f.host(id).choices.textContent, 'Alpha');
+    }
+});
+
+test('open filtered combo sees additional fields on reactive store rows', async t => {
+    const bag = new Bag();
+    bag.setItem('a','alpha',{caption:'Alpha'});
+    class Logic { matchesWeather(node, {record, weather}) { return record.weather === weather; } }
+    const f = fixture(t, (r,a) => {
+        a.data.setItem('recent',bag);
+        r.comboBox({id:'combo', store:'^recent', filter:'matchesWeather', filter_weather:'snow'});
+    }, Logic);
+    f.type('combo','Al'); await settle();
+    const host = f.host('combo');
+    assert.equal(host.choices.textContent, 'No results');
+    bag.setItem('a','alpha',{caption:'Alpha',weather:'snow'}); await settle();
+    assert.equal(host.choices.hidden, false);
+    assert.equal(host.choices.textContent, 'Alpha');
+    assert.equal(host.control.value,'Al');
+});
