@@ -1838,6 +1838,7 @@
     "--gramlot-border",
     "--gramlot-border-width",
     "--gramlot-color-bg-container",
+    "--gramlot-color-bg-layout",
     "--gramlot-color-primary",
     "--gramlot-color-text",
     "--gramlot-color-text-secondary",

@@ -282,7 +282,7 @@ export const TabContainer = defineComponent({
                 .panels{background:var(--gramlot-color-bg-container,Canvas)}
                 .tabs{display:var(--gramlot-tab-strip-display,flex);flex:none;align-items:stretch;gap:var(--gramlot-tab-gap,3px);min-width:0;min-height:0;
                     padding:var(--gramlot-tab-strip-padding,4px);overflow:auto;overscroll-behavior:contain;
-                    border-bottom:var(--gramlot-border-width,1px) solid var(--tab-border);background:var(--gramlot-tab-background,var(--gramlot-color-bg-container,Canvas))}
+                    border-bottom:var(--gramlot-border-width,1px) solid var(--tab-border);background:var(--gramlot-tab-background,var(--gramlot-color-bg-layout,Canvas))}
                 [data-align=center] .tabs{justify-content:safe center}
                 [data-align=end] .tabs{justify-content:safe flex-end}
                 .tab-entry[data-tab-align=end]{order:1}
@@ -299,7 +299,7 @@ export const TabContainer = defineComponent({
                 .icon.standard-icon{--gramlot-icon-original:hidden;--gramlot-icon-default-color:currentColor}
                 .icon,.badge{flex:none}.icon:empty{display:none}.caption{overflow:hidden;text-overflow:ellipsis}
                 @media(hover:hover){.tabs button:not(:disabled,:active):hover{
-                    background:var(--gramlot-tab-hover-background,color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-hover-state-layer-opacity,.08) * 100%),var(--gramlot-tab-background,var(--gramlot-color-bg-container,Canvas))))}}
+                    background:var(--gramlot-tab-hover-background,color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-hover-state-layer-opacity,.08) * 100%),var(--gramlot-tab-background,var(--gramlot-color-bg-layout,Canvas))))}}
                 .tabs button:not(:disabled):active{background:color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-pressed-state-layer-opacity,.10) * 100%),transparent)}
                 .tabs button:disabled{opacity:var(--gramlot-sys-state-disabled-state-layer-opacity,.38);cursor:default}
                 .tabs button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-3px)}

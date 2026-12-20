@@ -1,5 +1,16 @@
 # 070 · Release and current development status
 
+<a id="gc-070-tab-strip-ant"></a>
+
+### Base tab contrast · 2026-12-20
+
+The Ant migration mapped both the tab strip and the active panel to the
+same background. Use the existing layout surface for the strip and its
+hover calculation. The active tab and panel retain the container surface.
+The unchanged window and tab browser check passed in light and dark modes
+on Chromium and WebKit. Build, 66 targeted JS tests and reference freshness
+passed on the integrated candidate.
+
 <a id="gc-070-export-boundaries"></a>
 
 ### Application pages, blocks and widgets · 2026-12-20
