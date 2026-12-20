@@ -167,9 +167,9 @@ _ROWS = {
     "remoteSelect": (
         "A nullable safe integer or nonempty string key. The endpoint returns `{rows, identifier, caption}`. The latter two name the row fields for the unique key and text caption. Preserve key types. Return an empty array for no matches.",
         "The required `select_method` receives `select_qs` or `select_id`, plus `limit` and `ignoreCase`. Optional column and ordering arguments follow `dbSelect`. Choosing commits the key and clearing writes null.",
-        _OPTIONS,
+        "Use `template` for sanitized HTML with text placeholders such as `<b>{name}</b><br>{region}`. It takes precedence over `auxColumns`. Both search and key lookup request these fields through `hiddenColumns`. Return every field, including nulls. `templateNull` replaces null with literal text and defaults to empty text.",
         "An exact caption alone does not commit. The provider owns filtering and identity resolution.",
-        ["choice-editor", "database-choices"], ["database-components"], [],
+        ["choice-editor", "database-choices"], ["database-components", "database-selector-package"], [],
         "The [offline weather example](095-writing-pages.md#gc-095-170) uses an ordinary Page and two endpoints.",
     ),
     "dbSelect": (

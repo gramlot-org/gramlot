@@ -11,6 +11,18 @@ they opt in. Local checks cover nested selection, two instances, draft retention
 keyboard navigation, light and dark schemes and the responsive settings window
 in Chromium and WebKit. Application adoption and release acceptance remain open.
 
+<a id="gc-070-remote-select-template"></a>
+
+### RPC choice templates · 2026-12-20
+
+Owner confirmed “si” to exposing the existing `dbSelect` parameters
+`template` and `templateNull` on `remoteSelect` (#339, GC-000 §§11.96–98).
+The [weather example](../public/095-writing-pages.md#gc-095-170) shows
+the popup fields and the endpoint's `hiddenColumns` argument. Local checks
+passed for 95 JavaScript tests, 40 Python tests and 39 documentation pages.
+Offline Chromium at 390 and 1440 px verified two-line options, null replacement,
+a plain selected caption and one forecast request. No publication.
+
 <a id="gc-070-remote-select"></a>
 
 ### RPC choices for 0.6.3 · 2026-12-20

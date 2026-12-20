@@ -707,7 +707,7 @@ Collection: **inputs**. Browser element: `gramlot-remote-select`.
 **Interaction and events.** The required `select_method` receives `select_qs` or `select_id`, plus `limit` and `ignoreCase`. Optional column and ordering arguments follow `dbSelect`. Choosing commits the key and clearing writes null.
 
 
-**Composition.** The control builds its own popup. Declare choices through the provider, with no Source option children.
+**Composition.** Use `template` for sanitized HTML with text placeholders such as `<b>{name}</b><br>{region}`. It takes precedence over `auxColumns`. Both search and key lookup request these fields through `hiddenColumns`. Return every field, including nulls. `templateNull` replaces null with literal text and defaults to empty text.
 
 
 **Limits and lifecycle.** An exact caption alone does not commit. The provider owns filtering and identity resolution.
@@ -719,6 +719,8 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `select_method` | T | — | read | — |
+| `template` | T | — | read | — |
+| `templateNull` | T | '' | read | — |
 | `columns` | T | — | read | — |
 | `auxColumns` | T | — | read | — |
 | `hiddenColumns` | T | — | read | — |

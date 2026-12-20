@@ -41652,6 +41652,28 @@
             "default": null
           },
           {
+            "name": "template",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "templateNull",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": ""
+          },
+          {
             "name": "columns",
             "kind": "keyword_only",
             "role": "attribute",
@@ -42314,6 +42336,15 @@
             },
             "select_method": {
               "dtype": "T",
+              "binding": "read"
+            },
+            "template": {
+              "dtype": "T",
+              "binding": "read"
+            },
+            "templateNull": {
+              "dtype": "T",
+              "default": "",
               "binding": "read"
             },
             "columns": {

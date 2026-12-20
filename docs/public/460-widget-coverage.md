@@ -323,7 +323,7 @@ These links identify the owning code and test suites examined. Shared suites can
 
 **Implementation:** `js/src/components/inputs.js`, `js/src/components/choice-editor.js`, `js/src/components/database-choices.js`.
 
-**Tests inspected:** `js/tests/database-components.test.js`.
+**Tests inspected:** `js/tests/database-components.test.js`, `js/tests/database-selector-package.test.js`.
 
 [Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-remoteselect).
 

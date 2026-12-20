@@ -426,9 +426,9 @@ test('both database controls show native provider errors instead of empty result
 });
 
 
-test('templateNull preserves zero, false and empty text in both database controls', async t => {
-    for (const kind of ['dbSelect', 'dbComboBox']) {
-        const f = fixture(t, r => r[kind]({id:'choice', template:'<span>{amount}</span>',
+test('templateNull preserves zero, false and empty text in RPC selectors', async t => {
+    for (const kind of ['dbSelect', 'dbComboBox', 'remoteSelect']) {
+        const f = fixture(t, r => r[kind]({id:'choice', select_method:'amounts', template:'<span>{amount}</span>',
             templateNull:'—', searchDelay:0}),
             () => reply([null, 0, false, ''].map((amount, id) => ({id, name:String(id), amount}))));
         await settle(); f.host('choice').toggle.click(); await settle();

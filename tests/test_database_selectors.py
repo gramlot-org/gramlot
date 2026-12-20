@@ -30,9 +30,11 @@ def test_database_input_grammar_preserves_typed_keys_and_model_names():
 def test_selector_template_is_a_declared_read_bound_presentation_parameter():
     grammar = json.loads(files('gramlot').joinpath('collections/inputs.json').read_text())
     builder = GramlotBuilder(collections=[grammar])
-    for name in ('dbSelect', 'dbComboBox'):
+    for name in ('dbSelect', 'dbComboBox', 'remoteSelect'):
         for template in ('<b>{name}</b><br>{city}', '^.template'):
-            node = getattr(builder.root, name)(value='^.choice', template=template, hiddenColumns='city')
+            node = getattr(builder.root, name)(value='^.choice', template=template, templateNull='^.missing',
+                                               select_method='eligible', hiddenColumns='city')
+            assert node.attr['templateNull'] == '^.missing'
             assert node.attr['template'] == template
     assert builder.to_tytx()
 

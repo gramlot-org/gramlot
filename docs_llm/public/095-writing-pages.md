@@ -48,25 +48,33 @@ immediately before the right opener in the application toolbar.
 For a list supplied by an application RPC, use [remoteSelect](410-inputs.md#gc-410-remoteselect)
 on an ordinary Page. This offline example starts with Pine Bay. Type `Lake`,
 then choose Lake Vale to load its forecast. Typing even a complete name leaves
-the key unchanged. Clearing writes null.
+the key unchanged. Clearing writes null. The popup shows the region and
+country below the name. The field displays just the name after selection.
+The selector requests the template fields in `hiddenColumns` for both
+search and key lookup. This fixture always returns all its fields.
 
 ```python
 from gramlot import Page as BasePage, endpoint
 
 
 class Page(BasePage):
-    towns = {1: "Pine Bay", 2: "Lake Hill", 3: "Lake Vale"}
+    towns = {
+        1: {"name": "Pine Bay", "region": "East", "country": "Italy"},
+        2: {"name": "Lake Hill", "region": None, "country": "Italy"},
+        3: {"name": "Lake Vale", "region": "West", "country": "Italy"},
+    }
 
     def main(self, root):
         pane = root.div(datapath="weather")
         pane.dataSetter(".place", 1)
         pane.remoteSelect(value="^.place", select_method="searchPlaces",
-                          lbl="Place", searchDelay=350)
+                          lbl="Place", searchDelay=350, templateNull="—",
+                          template="<b>{name}</b><br><small>{region} · {country}</small>")
         pane.dataRpc("outlook", place_id="^.place", result_path=".forecast")
         pane.span("^.forecast")
 
     @endpoint
-    def searchPlaces(self, limit, ignoreCase, select_qs=None, select_id=None):
+    def searchPlaces(self, limit, ignoreCase, hiddenColumns, select_qs=None, select_id=None):
         def matches(key, name):
             if select_id is not None:
                 return key == select_id
@@ -74,13 +82,13 @@ class Page(BasePage):
                 return select_qs.casefold() in name.casefold()
             return select_qs in name
 
-        rows = [{"id": key, "name": name} for key, name in self.towns.items()
-                if matches(key, name)]
+        rows = [{"id": key, **town} for key, town in self.towns.items()
+                if matches(key, town["name"])]
         return {"rows": rows[:limit], "identifier": "id", "caption": "name"}
 
     @endpoint
     def outlook(self, place_id):
-        return "" if place_id is None else "Sunny in " + self.towns[place_id]
+        return "" if place_id is None else "Sunny in " + self.towns[place_id]["name"]
 ```
 
 For a database selector use `DbPage` from `gramlot.db` or `@gramlot/gramlot/db`.

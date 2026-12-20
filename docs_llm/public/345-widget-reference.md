@@ -1055,7 +1055,7 @@ Collection: inputs. Search an application RPC and store the chosen key without a
 **Interaction and events.** The required `select_method` receives `select_qs` or `select_id`, plus `limit` and `ignoreCase`. Optional column and ordering arguments follow `dbSelect`. Choosing commits the key and clearing writes null.
 
 
-**Composition.** The control builds its own popup. Declare choices through the provider, with no Source option children.
+**Composition.** Use `template` for sanitized HTML with text placeholders such as `<b>{name}</b><br>{region}`. It takes precedence over `auxColumns`. Both search and key lookup request these fields through `hiddenColumns`. Return every field, including nulls. `templateNull` replaces null with literal text and defaults to empty text.
 
 
 **Limits and lifecycle.** An exact caption alone does not commit. The provider owns filtering and identity resolution.
@@ -1067,7 +1067,8 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | --- | --- |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
-| `select_method, columns, auxColumns, hiddenColumns, order_by` | `{"binding":"read","dtype":"T"}` |
+| `select_method, template, columns, auxColumns, hiddenColumns, order_by` | `{"binding":"read","dtype":"T"}` |
+| `templateNull` | `{"binding":"read","default":"","dtype":"T"}` |
 | `limit` | `{"binding":"read","default":10,"dtype":"L"}` |
 | `ignoreCase, hasDownArrow` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `searchDelay` | `{"binding":"read","default":300,"dtype":"L"}` |
