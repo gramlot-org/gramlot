@@ -11,6 +11,11 @@ The unchanged window and tab browser check passed in light and dark modes
 on Chromium and WebKit. Build, 66 targeted JS tests and reference freshness
 passed on the integrated candidate.
 
+The startup hold test now checks the Ant base surface in each mode
+(white in light mode, #141414 in dark mode). It still rejects any white
+frame in dark mode. All 16 combinations of Chromium/WebKit, Python/JS,
+standard/strict styles and light/dark mode passed locally.
+
 <a id="gc-070-export-boundaries"></a>
 
 ### Application pages, blocks and widgets · 2026-12-20
