@@ -10,6 +10,7 @@ import {callLogic, invokeHook} from '../binding/hooks.js';
 import {Bag} from '@genrojs/bag';
 import {BuilderBase, SourceBag, sourceTarget} from '@genrojs/builders';
 import {variantAttributes} from '../components/parameters.js';
+import {SvgMovement} from '../view/svg-movement.js';
 import {HtmlElement} from '../view/html.js';
 import {ControlAdapter, RadioControl, RadioGroups, SelectControl} from '../view/controls.js';
 import {ButtonBinding} from '../view/button.js';
@@ -298,7 +299,26 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
             child.container = record.element;
             record.children.add(child.node);
         }
+        if (tag === 'svg') this.#projectSvg(record);
         return record.presentation;
+    }
+
+    /** A root can acquire its first movable group through a live Source insertion. */
+    #projectSvg(record) {
+        const {element,node,resolved} = record;
+        if (record.movement) record.movement.project();
+        else if (node.parentNode?.nodeTag === 'canvasSvg' || resolved.movable || node.getAttr('moveOffsets') != null || node.getAttr('zoom') != null ||
+            [...element.querySelectorAll('g')].some(group => group.ownerSVGElement === element &&
+                this.elements.get(group)?.resolved.movable)) {
+            record.movement = new SvgMovement(this, record);
+        }
+    }
+
+    #svgChanged(record) {
+        const root = this.elements.get(record.element?.ownerSVGElement);
+        if (!root) return;
+        if (root.movement) root.movement.refreshGeometry();
+        else if (record.resolved.movable || record.element.querySelector('g')) this.#projectSvg(root);
     }
 
     /**
@@ -565,6 +585,7 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         record.parent = parent;
         this.assignContainer(record, container);
         parent?.children.add(node);
+        this.#svgChanged(record);
         this.#optionsChanged(parent);
         this.binding.branchBuilt(node);
         return record;
@@ -691,6 +712,8 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
             else attrs = withoutFrameContent(attrs);
         }
         this.html.update(record, node, attrs, branch ? attrs._text : text, resolved.visible ?? null, change);
+        if (node.nodeTag === 'svg') this.#projectSvg(record);
+        else this.#svgChanged(record);
         if (replaceControl && Control) {
             record.control = new Control(record.binding, record);
             record.control.attach();
@@ -896,6 +919,11 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         const record = this.records.get(node);
         if (!record) return;
         const errors = [];
+        // Detach the diagram once before recursive removal, not once per SVG child.
+        if (record.movement) {
+            record.movement.dispose();
+            record.movement = null;
+        }
         for (const child of [...record.children]) {
             try { this.remove(child); } catch (error) { errors.push(error); }
         }
@@ -905,7 +933,10 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
         this.references?.remove(node);
         if (record.element) this.elements.delete(record.element);
         if (record.presentation) this.elements.delete(record.presentation);
+        const movement = this.elements.get(record.element?.ownerSVGElement)?.movement;
+        movement?.cancel();
         record.presentation?.remove();
+        movement?.refreshGeometry();
         record.start?.remove();
         record.end?.remove();
         record.parent?.children.delete(node);

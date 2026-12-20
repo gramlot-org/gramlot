@@ -1,5 +1,78 @@
 # 070 · Release and current development status
 
+<a id="gc-070-svg-movable"></a>
+
+### Standard SVG movement · 2026-12-20
+
+Implemented #341 in isolation from origin/develop 625c1602. See the
+[owner decision](../00-constitution.md#gc-000-svg-movable) and the
+[authoring example](../public/095-writing-pages.md#gc-095-svg-movable).
+The live renderer handles logical subtree movement, line and single cubic
+connections, pan, pinch and optional offset and zoom bindings. The example
+uses sibling groups and edges in one coordinate system. Checked the Python
+lesson through TYTX, selection, Data reset and dynamic replacement. Chromium
+passed mouse and emulated touch, 30/100/200% zoom, pinch midpoint, isolation
+and removal during drag. The targeted JS run passed 58 checks. Python passed
+99 tests with 177 subtests. The strict Sphinx build passed.
+WebKit passed the desktop checks. The full JS run passed 2,545 of 2,550
+checks. The remaining bundle comparison and its four children passed on
+rerun after rebuilding the runtime (6/6 in runtime-bundle.test.js).
+Follow-up in the same session, “il pinch in non va troppo bene e il pinck
+out nemmeno” and “il pannello svg resizable”. Trackpad zoom now handles
+Ctrl-wheel and WebKit gesture events. Touch zoom uses the initial midpoint
+anchor throughout the gesture. The lesson has a two-axis resize handle.
+The follow-up build, 64 targeted tests and Chromium gesture checks passed.
+
+[Canvas toolbar](../00-constitution.md#gc-000-canvas-svg) follow-up.
+The standard drawing collection provides `canvasSvg`. Its independent
+workspace switches display a 10-unit grid and snap the dragged origin.
+Verified branch spacing, a non-unit viewBox, zoom, links, two canvases and
+free movement after switching snap off in Chromium. The local Python
+example passed resizing, toolbar and placement checks in Chromium and
+WebKit. Build, generated reference check, strict Sphinx build, 92 targeted
+JS tests and 43 Python tests with 58 subtests passed. The full JS run
+above predates this component.
+Toolbar follow-up, owner “metterei nella toolbar anche lo zoom con + e -
+e il ripristino del layout”. The canvas toolbar now shows zoom out, scale,
+zoom in and restore layout. The lesson no longer needs its own zoom input
+or restore action. Verified bound and private state, view preservation and
+isolation in Chromium, and the lesson controls in WebKit. Build, 92 targeted
+JS tests, generated references and strict Sphinx passed.
+
+Owner follow-up in the same session: “Sì, campo numerico e gridStep” and
+“Sì, aggiungi grid”. The base icon `grid` uses Phosphor `grid-nine` in all
+five weights/styles. The numeric field and two-way `gridStep` share one
+positive spacing for grid and snap (10 SVG units by default). The grid
+background covers the scrollable viewport even outside the SVG. Chromium
+pixel checks passed at 40% and after scrolling. The local example showed
+step 20 at 64% in Chromium and WebKit. Build, reference check, strict
+Sphinx, 47 targeted JS tests and 43 Python tests with 58 subtests passed.
+
+Base theme follow-up from the Gallery report. A 600 × 280 SVG zoomed to
+125% was capped at the viewport width of 640 px. The base reset now exempts
+only direct SVG children of `gramlot-canvas-svg` from that limit. The theme
+copies for npm and Python match the canonical CSS. Without inline overrides,
+`js/tests/canvas-svg-theme.browser.mjs` passed in Chromium and WebKit:
+750 px width, horizontal pan, grid, snap, restore, 80% zoom and an ordinary
+SVG still constrained to its 300 px parent. All 54 targeted JS checks passed.
+Gallery confirmed offline checks without the CSS override in Chromium and
+WebKit on `6a703dae`.
+Owner follow-up “intanto metti uno slider sottile col valore visibile”,
+“Sul passo della griglia, al posto del 10”. The thin Gramlot horizontalSlider
+replaces the numeric field. Its adjacent value remains visible after blur.
+The chosen native range is 1–100 whole SVG units, with 10 as the default.
+The local preview loads the packaged base CSS. Checked light and dark
+layouts and overflow, keyboard edits, pan and snap in Chromium and WebKit.
+Build, references, strict Sphinx, 101 targeted JS tests and 43 Python tests
+with 58 subtests passed. Spinner request #345 was sent to the coordinator.
+Owner “ok procedi e fai mettere da 0.6.3 tra i rilasciaabili” confirmed
+standard node event bindings and requested release candidacy from Master.
+Master registered #341 as a 0.6.3 candidate and in the draft changelog.
+Integration is still pending.
+The lesson now displays selection, current hover and last double click.
+The seven SVG tests, strict Sphinx build and Chromium and WebKit checks
+passed, including drag without changing selection. No Workbench changes.
+
 <a id="gc-070-select-feedback"></a>
 
 ### Choice feedback and visible results · 2026-12-20

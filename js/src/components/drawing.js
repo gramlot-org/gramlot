@@ -7,6 +7,7 @@ import {defineCollection, defineComponent} from './registry.js';
 import {Container} from './container.js';
 import {randomId} from '../random-id.js';
 
+import {CanvasSvg} from './canvas-svg.js';
 import {QrCode} from './qr-code.js';
 import {SVG_NS} from '../renderer/attributes.js';
 
@@ -294,4 +295,4 @@ export const DrawingPane = defineComponent({
     }
 });
 export default defineCollection({name:'drawing',dependencies:[inputs,layout],
-    assets: {leanQrLicense: new URL('./licenses/lean-qr.txt', import.meta.url)}, components:[DrawingPane, QrCode]});
+    assets: {leanQrLicense: new URL('./licenses/lean-qr.txt', import.meta.url)}, components:[DrawingPane, QrCode, CanvasSvg]});

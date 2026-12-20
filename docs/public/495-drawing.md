@@ -5,7 +5,7 @@ Document ID: **GC-495**.
 <a id="gc-495-start"></a>
 ## Start here
 
-Use `pane.qrCode(value="^.url", size=200)` for a QR image. Lean QR encodes the text locally. For linear symbols see [barcodes](510-barcodes.md). Use drawingPane to annotate an image or an empty surface. Annotation records stay in the supplied Data Bag.
+Use `pane.qrCode(value="^.url", size=200)` for a QR image. Lean QR encodes the text locally. For linear symbols see [barcodes](510-barcodes.md). Use [canvasSvg](095-writing-pages.md#gc-095-svg-movable) for a movable diagram with grid and snap controls. Use drawingPane to annotate an image or an empty surface. Annotation records stay in the supplied Data Bag.
 
 The environment Page base supplies the collections used below. [Configure them once](340-components-and-collections-guide.md#gc-340-050). [Setup examples are in the appendix](465-widget-examples.md#gc-465-setup-drawing).
 
@@ -28,6 +28,7 @@ application's own persistence contract; the drawing component does not perform a
 
 - [`drawingPane`](#gc-495-drawingpane): SVG annotation editing over an original Data Bag.
 - [`qrCode`](#gc-495-qrcode): Show text or a URL as a QR code on the page.
+- [`canvasSvg`](#gc-495-canvassvg): Move SVG groups with an optional fine grid and snapping toolbar.
 
 
 <a id="gc-495-005"></a>
@@ -124,5 +125,36 @@ Collection: **drawing**. Browser element: `gramlot-drawing-pane`.
 | `annotations` | X | — | read | — |
 | `aspectRatio` | R or None | None | read | — |
 | `toolbar` | B | True | read | — |
+
+Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-495-710"></a>
+<a id="gc-495-canvassvg"></a>
+### `canvasSvg`
+
+Move SVG groups with an optional fine grid and snapping toolbar.
+
+Collection: **drawing**. Browser element: `gramlot-canvas-svg`.
+
+[QR images and annotation tools](495-drawing.md#gc-495-start).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-canvassvg).
+
+
+**Data contract.** Grid visibility and snapping are independent flags in the component workspace. Both start off. The child SVG owns zoom and moveOffsets.
+
+
+**Interaction and events.** Use Show grid and Snap to grid in the toolbar. Zoom out and Zoom in flank the scale readout. Restore layout clears manual offsets and keeps the view. Dragging a branch snaps its leading group and preserves the relative positions of all descendants.
+
+
+**Composition.** Give the canvas a height and add one standard svg child with movable=True. The viewport scrolls independently of its toolbar.
+
+
+**Limits and lifecycle.** The thin toolbar slider shows and edits gridStep in whole SVG units (1–100, default 10). The grid fills the viewport through zoom and pan. The origin of the dragged group snaps to the nearest grid intersection. Removing the canvas releases its Data and size observers.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `gridStep` | R | 10 | twoWay | — |
 
 Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.

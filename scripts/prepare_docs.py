@@ -94,6 +94,8 @@ def llm_downloads(root):
 
 
 PUBLIC_ASSETS = (
+    "docs/public/examples/svg/movement.py",
+    "docs/public/examples/svg/movement.js",
     "docs/public/examples/inside/name.py",
     "docs/public/examples/inside/triangle.py",
     "docs/public/examples/inside/many_triangles.py",

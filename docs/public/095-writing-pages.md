@@ -551,6 +551,80 @@ SVG presentation attributes (`fill`, `stroke`, `stroke-width`, `opacity`,
 value removes the attribute
 ([Data binding and controllers](097-data-binding.md#gc-095-070)).
 
+<a id="gc-095-svg-movable"></a>
+
+### Move a node or branch
+
+Drag B in the example to move just B. Shift-drag B to move C with it.
+On touch, hold for half a second before dragging a branch. Click or tap a
+group to select it through its ordinary `connect_onclick` handler. A drag
+starts at five screen pixels and suppresses that click. A cancelled node
+drag discards its preview. A second touch cancels the preview and starts
+a pinch around the midpoint of the two fingers. On a trackpad, pinch over
+the drawing to zoom around the pointer. The browser reports this through
+Ctrl-wheel or native gesture events. Ordinary wheel input remains available
+for scrolling. Drag the lower right corner of the example panel to resize
+it horizontally and vertically.
+
+Declare standard event bindings on the SVG group. In the example,
+`connect_onmouseenter` and `connect_onmouseleave` track the pointer across
+the whole node, including its label. `connect_onclick` selects the node
+and `connect_ondblclick` records the last double click. The browser sends
+two clicks before a double click. Each method receives the declaring
+Source node and the event, even when the target is a child shape.
+
+For a toolbar, place the SVG inside `panel.canvasSvg(height="300px")`.
+**Show grid** covers the viewport, including the space beyond the SVG
+when zooming out. The thin horizontal slider sets `gridStep` from 1 to 100 SVG units
+(default 10, in increments of 1). The value stays visible beside the slider. Set `gridStep=20` for a different starting value or bind
+`gridStep="^.step"` to share it with Data. Zoom changes the apparent
+spacing and pan keeps the grid aligned to the drawing. Neither changes
+the step. **Snap to grid**
+aligns the dragged group's origin to the nearest intersection even when the
+grid is hidden. Both controls start off and belong to this canvas alone.
+Only the dragged group snaps. Its logical descendants travel the same
+distance when dragging a branch, keeping their spacing. Neither switch
+moves any nodes by itself. A plain SVG still works without the toolbar.
+
+**Zoom in** and **Zoom out** change the scale around the viewport center
+by a factor of 1.25 and its inverse. The percentage tracks the buttons,
+pinch and Data changes. **Restore layout** clears manual offsets, keeping
+zoom, scrolling, selection and both grid settings. These controls also
+work without external bindings.
+
+Set `movable=True` on the live `svg` to enable pinch and background pan,
+even for a drawing without movable groups. Give it a scrollable container.
+The background moves only where the drawing overflows. `zoom` is a
+percentage (100 initially). Bind it to a positive number with `^.zoom` to
+synchronize pinch and a control without rebuilding the diagram.
+
+Set `movable=True` on each draggable `g`. Use a unique `moveId` per drawing
+(letters, digits and underscores). Use `moveParent` for the logical parent.
+Keep the groups and their edges in the same SVG coordinate system as
+siblings. Connecting two groups does not make one the parent of the other.
+
+On a `line` with numeric endpoints or a `path` with one absolute cubic
+(`M x y C x1 y1 x2 y2 x y`), set `moveFrom` and `moveTo` to the group IDs.
+Each endpoint keeps its original position relative to its group. Each
+cubic control follows the adjacent endpoint. The original Source geometry
+stays intact.
+
+By default offsets belong to the live SVG instance. Use
+`moveOffsets="^.offsets"` to share them with the page. A completed drag
+writes a Bag keyed by group ID, with numeric `dx` and `dy` in SVG units in
+each child Bag. Replace the binding value with an empty Bag or null to
+restore the current automatic layout without resetting zoom or requesting
+a new diagram. Keep the Bag outside a rebuilt branch to retain offsets for
+the same diagram. Clear it when changing to unrelated data.
+
+```{literalinclude} examples/svg/movement.py
+:language: python
+```
+
+```{literalinclude} examples/svg/movement.js
+:language: javascript
+```
+
 <a id="gc-095-030"></a>
 
 ## 030 · Freeze a rendered branch

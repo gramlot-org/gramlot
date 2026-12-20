@@ -5,7 +5,7 @@ Document ID: **GC-460**.
 <a id="gc-460-005"></a>
 ## Scope and evidence
 
-This audit covers all **101 component declarations in 16 packaged collections**. The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob, star rating, multiValueEditor, QR and linear barcode entries document the local development preview. The inventory comes from packaged grammars; the behavior paragraphs were reviewed against implementation and test assertions on 2026-11-04. The reference documents purpose, parameters/defaults, Data, interaction/events, composition and limits for each declaration. An explicitly absent callback or unsupported behavior is part of the contract, not a missing implementation to invent.
+This audit covers all **102 component declarations in 16 packaged collections**. The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob, star rating, multiValueEditor, QR and linear barcode entries document the local development preview. The inventory comes from packaged grammars; the behavior paragraphs were reviewed against implementation and test assertions on 2026-11-04. The reference documents purpose, parameters/defaults, Data, interaction/events, composition and limits for each declaration. An explicitly absent callback or unsupported behavior is part of the contract, not a missing implementation to invent.
 
 Parameter coverage is checked mechanically against metadata. Behavioral coverage is a source review, not proof that every possible interaction, failure, accessibility requirement or host/browser combination has been tested. Test files below are inspected evidence: their presence is not a new test-run result or a maturity rating. A statement that no callback is declared concerns component-specific callback parameters; ordinary Source event handling remains available. Example links are confined to the appendix and are teaching evidence, not a substitute for behavioral qualification.
 
@@ -115,6 +115,7 @@ Dedicated catalogue lessons now cover `transformPane` and `rowActions`; their ex
 | `audioAnalyser` | [Reference](490-audio.md#gc-490-audioanalyser) | [Reviewed](490-audio.md#gc-490-audioanalyser) | [Reviewed](490-audio.md#gc-490-audioanalyser) |
 | `drawingPane` | [Reference](495-drawing.md#gc-495-drawingpane) | [Reviewed](495-drawing.md#gc-495-drawingpane) | [Reviewed](495-drawing.md#gc-495-drawingpane) |
 | `qrCode` | [Reference](495-drawing.md#gc-495-qrcode) | [Reviewed](495-drawing.md#gc-495-qrcode) | [Reviewed](495-drawing.md#gc-495-qrcode) |
+| `canvasSvg` | [Reference](495-drawing.md#gc-495-canvassvg) | [Reviewed](495-drawing.md#gc-495-canvassvg) | [Reviewed](495-drawing.md#gc-495-canvassvg) |
 | `gramlotCatalog` | [Reference](500-catalog.md#gc-500-gramlotcatalog) | [Reviewed](500-catalog.md#gc-500-gramlotcatalog) | [Reviewed](500-catalog.md#gc-500-gramlotcatalog) |
 | `multiValueEditor` | [Reference](505-systools.md#gc-505-multivalueeditor) | [Reviewed](505-systools.md#gc-505-multivalueeditor) | [Reviewed](505-systools.md#gc-505-multivalueeditor) |
 | `bagNodeEditor` | [Reference](505-systools.md#gc-505-bagnodeeditor) | [Reviewed](505-systools.md#gc-505-bagnodeeditor) | [Reviewed](505-systools.md#gc-505-bagnodeeditor) |
@@ -1076,6 +1077,16 @@ These links identify the owning code and test suites examined. Shared suites can
 **Tests inspected:** `js/tests/code-image.test.js`, `scripts/verify_codes_browser.mjs`, `tests/test_gramlot_server.py`.
 
 [Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-qrcode).
+
+
+<a id="gc-460-canvassvg"></a>
+### `canvasSvg`
+
+**Implementation:** `js/src/components/canvas-svg.js`, `js/src/view/svg-movement.js`.
+
+**Tests inspected:** `js/tests/svg.test.js`, `js/tests/svg-movement.browser.mjs`.
+
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-canvassvg).
 
 
 <a id="gc-460-gramlotcatalog"></a>

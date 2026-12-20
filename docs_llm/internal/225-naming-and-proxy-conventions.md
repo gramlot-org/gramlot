@@ -1,5 +1,24 @@
 # 225 · Naming and proxy conventions
 
+<a id="gc-225-svg-movable"></a>
+
+**Movable SVG (#341).** Native SVG keeps its element names. The boolean
+`movable` applies to the viewport on `svg` and to dragging on `g`. The
+lower-camel Source attributes `moveId`, `moveParent`, `moveFrom`, `moveTo`,
+`moveOffsets` and `zoom` belong to Gramlot. The internal view class
+`SvgMovement` in `svg-movement.js` follows the view naming convention.
+No new proxy or public tag for standard SVG movement.
+
+The subsequent owner request for `canvasSvg` follows the drawing collection
+convention (`CanvasSvg`, `gramlot-canvas-svg`, `canvas-svg.js`). Its toolbar
+uses the existing menu and the component workspace, without a new proxy.
+Owner #341 confirmed “Sì, campo numerico e gridStep” and “Sì, aggiungi grid”
+in session 01a29382-0d37-7b81-b9d4-a58d0f40c774. The lower-camel
+The later request “Sul passo della griglia, al posto del 10” replaces the field
+with a thin `horizontalSlider` and a visible value, retaining the parameter.
+`gridStep` is the canvas grid spacing in SVG units. The base name `grid`
+maps to Phosphor `grid-nine` in the data group, distinct from `table`.
+
 <a id="gc-225-settings-pane"></a>
 
 Giovanni's Gallery request for #333 replaces the Appearance tabs with
@@ -2822,7 +2841,7 @@ The issue proposed `new-chat`. The name `chat-new` follows the order of the
 existing names: object first, then the modifier (`folder-new`, `user-add`,
 `filter-clear`, `notification-off`). The names are base names, not sector names,
 because ChatPane is a core component and a page without a theme root also needs
-them. The base inventory has 130 names.
+them. The base inventory had 130 names before the addition of `grid` (#341).
 
 
 <a id="gc-225-device-database"></a>

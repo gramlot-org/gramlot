@@ -9,6 +9,7 @@
     "audioAnalyser": "Live microphone waveform and spectrum arrays written into Data.",
     "qrCode": "Show text or a URL as a QR code on the page.",
     "barCode": "Show a text identifier as a linear barcode in a selected format.",
+    "canvasSvg": "Move SVG groups with an optional fine grid and snapping toolbar.",
     "drawingPane": "SVG annotation editing over an original Data Bag.",
     "grid": "Virtualized Bag rows with a declarative column structure; database access belongs to the store/provider.",
     "searchBox": "Search control connected to the enclosing grid Source context.",
@@ -133,7 +134,7 @@
       "example": "pane = root.div(datapath=\"audio\")\npane.checkbox(value=\"^.running\", lbl=\"Microphone\")\npane.audioAnalyser(running=\"^.running\", waveform=\"^.waveform\", spectrum=\"^.spectrum\",\n                   sampleRate=\"^.sampleRate\", status=\"^.status\", error=\"^.error\")"
     },
     "drawing": {
-      "description": "Use `pane.qrCode(value=\"^.url\", size=200)` for a QR image. Lean QR encodes the text locally. For linear symbols see [barcodes](510-barcodes.md). Use drawingPane to annotate an image or an empty surface. Annotation records stay in the supplied Data Bag.",
+      "description": "Use `pane.qrCode(value=\"^.url\", size=200)` for a QR image. Lean QR encodes the text locally. For linear symbols see [barcodes](510-barcodes.md). Use [canvasSvg](095-writing-pages.md#gc-095-svg-movable) for a movable diagram with grid and snap controls. Use drawingPane to annotate an image or an empty surface. Annotation records stay in the supplied Data Bag.",
       "example": "from genro_bag import Bag\npane = root.div(datapath=\"drawing\")\npane.dataSetter(\".annotations\", Bag())\npane.drawingPane(annotations=\"^.annotations\", height=\"360px\")"
     },
     "barcodes": {

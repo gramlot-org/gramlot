@@ -201,6 +201,13 @@ COVERAGE['audioAnalyser'] = _record(
     'js/src/components/audio.js js/src/components/audio-analysis-session.js',
     'js/tests/audio-component.test.mjs js/tests/audio-analysis-session.test.mjs', '',
     'Microphone analysis is an optional live gallery example.')
+COVERAGE['canvasSvg'] = _record(
+    'Grid visibility and snapping are independent flags in the component workspace. Both start off. The child SVG owns zoom and moveOffsets.',
+    'Use Show grid and Snap to grid in the toolbar. Zoom out and Zoom in flank the scale readout. Restore layout clears manual offsets and keeps the view. Dragging a branch snaps its leading group and preserves the relative positions of all descendants.',
+    'Give the canvas a height and add one standard svg child with movable=True. The viewport scrolls independently of its toolbar.',
+    'The thin toolbar slider shows and edits gridStep in whole SVG units (1–100, default 10). The grid fills the viewport through zoom and pan. The origin of the dragged group snaps to the nearest grid intersection. Removing the canvas releases its Data and size observers.',
+    'js/src/components/canvas-svg.js js/src/view/svg-movement.js', 'js/tests/svg.test.js js/tests/svg-movement.browser.mjs',
+    '', 'See the [movable SVG lesson](095-writing-pages.md#gc-095-svg-movable).')
 COVERAGE['drawingPane'] = _record(
     'annotations reads and mutates the Data Bag at its pointer address; image reads an optional background URL.',
     'Shared toolbar actions select, draw, edit text and delete shapes. Bag changes redraw the surface.',

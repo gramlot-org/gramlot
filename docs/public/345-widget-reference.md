@@ -2,7 +2,7 @@
 
 Document ID: **GC-345**.
 
-This reference covers all **101 component declarations** in the 16 packaged
+This reference covers all **102 component declarations** in the 16 packaged
 component collections covered here. It is regenerated from their effective
 metadata. Widgets are grouped by purpose; inherited and shared parameters are
 documented once and linked from each applicable widget. Use the manual matching your installed packages when comparing available features.
@@ -63,7 +63,7 @@ connects these controls to runnable lessons and screenshots.
 | [grouplets](455-grouplets.md) | [grouplet](#gc-345-grouplet), [groupletCard](#gc-345-groupletcard) |
 | [charts](480-charts.md) | [chartPane](#gc-345-chartpane), [chartView](#gc-345-chartview), [chartFields](#gc-345-chartfields), [chartGeoJSON](#gc-345-chartgeojson), [chartTimeline](#gc-345-charttimeline), [gauge](#gc-345-gauge), [chartBar](#gc-345-chartbar), [chartLine](#gc-345-chartline), [chartArea](#gc-345-chartarea), [chartStackedBar](#gc-345-chartstackedbar), [chartStackedArea](#gc-345-chartstackedarea), [chartHorizontalBar](#gc-345-charthorizontalbar), [chartPie](#gc-345-chartpie), [chartDonut](#gc-345-chartdonut), [chartScatter](#gc-345-chartscatter), [chartBar3D](#gc-345-chartbar3d), [chartLine3D](#gc-345-chartline3d), [chartScatter3D](#gc-345-chartscatter3d), [chartSurface](#gc-345-chartsurface), [chartMap](#gc-345-chartmap), [chartMapBar3D](#gc-345-chartmapbar3d), [chartMap3D](#gc-345-chartmap3d), [chartLines3D](#gc-345-chartlines3d), [chartPolygons3D](#gc-345-chartpolygons3d), [chartFunnel](#gc-345-chartfunnel), [chartRadar](#gc-345-chartradar), [chartParallel](#gc-345-chartparallel), [chartHeatmap](#gc-345-chartheatmap), [chartSankey](#gc-345-chartsankey), [chartCandlestick](#gc-345-chartcandlestick), [chartBoxplot](#gc-345-chartboxplot), [chartTreemap](#gc-345-charttreemap), [chartSunburst](#gc-345-chartsunburst) |
 | [audio](490-audio.md) | [audioAnalyser](#gc-345-audioanalyser) |
-| [drawing](495-drawing.md) | [drawingPane](#gc-345-drawingpane), [qrCode](#gc-345-qrcode) |
+| [drawing](495-drawing.md) | [drawingPane](#gc-345-drawingpane), [qrCode](#gc-345-qrcode), [canvasSvg](#gc-345-canvassvg) |
 | [catalog](500-catalog.md) | [gramlotCatalog](#gc-345-gramlotcatalog) |
 | [systools](505-systools.md) | [multiValueEditor](#gc-345-multivalueeditor), [bagNodeEditor](#gc-345-bagnodeeditor), [bagEditor](#gc-345-bageditor), [cssVariableEditor](#gc-345-cssvariableeditor) |
 | [barcodes](510-barcodes.md) | [barCode](#gc-345-barcode) |
@@ -447,6 +447,37 @@ Collection: **drawing**. Browser element: `gramlot-drawing-pane`.
 | `annotations` | X | — | read | — |
 | `aspectRatio` | R or None | None | read | — |
 | `toolbar` | B | True | read | — |
+
+Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-345-710"></a>
+<a id="gc-345-canvassvg"></a>
+### `canvasSvg`
+
+Move SVG groups with an optional fine grid and snapping toolbar.
+
+Collection: **drawing**. Browser element: `gramlot-canvas-svg`.
+
+[QR images and annotation tools](495-drawing.md#gc-495-start).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-canvassvg).
+
+
+**Data contract.** Grid visibility and snapping are independent flags in the component workspace. Both start off. The child SVG owns zoom and moveOffsets.
+
+
+**Interaction and events.** Use Show grid and Snap to grid in the toolbar. Zoom out and Zoom in flank the scale readout. Restore layout clears manual offsets and keeps the view. Dragging a branch snaps its leading group and preserves the relative positions of all descendants.
+
+
+**Composition.** Give the canvas a height and add one standard svg child with movable=True. The viewport scrolls independently of its toolbar.
+
+
+**Limits and lifecycle.** The thin toolbar slider shows and edits gridStep in whole SVG units (1–100, default 10). The grid fills the viewport through zoom and pan. The origin of the dragged group snaps to the nearest grid intersection. Removing the canvas releases its Data and size observers.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `gridStep` | R | 10 | twoWay | — |
 
 Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -2833,7 +2864,7 @@ Collection: **catalog**. Browser element: `gramlot-catalog`.
 **Interaction and events.** Select HTML, SVG or Gramlot directly in the tab strip. Search text persists across roots. The active root determines components.store and is reported in components.root. Expand a collection or search across unopened branches. Changing the selection through Data also displays the corresponding detail. A variant selector updates the existing live sample and the snippet. Default removes the variant override. Variants share one tree entry. Set draggable=True to offer component tags to a drop target.
 
 
-**Composition.** Reference groups description, preview, properties and CSS variables into independent disclosures. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 130 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.
+**Composition.** Reference groups description, preview, properties and CSS variables into independent disclosures. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 131 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.
 
 
 **Limits and lifecycle.** The Examples tab before Test runs the selected descriptor recipe in its own Data scope and shows its JavaScript source. Each standard Gramlot name has a Phosphor Regular and a Phosphor Fill preview. Page-registered images appear in the Original column. Preview controls apply inside this icon grid.

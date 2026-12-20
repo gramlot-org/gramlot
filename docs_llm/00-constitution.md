@@ -7006,3 +7006,28 @@ and JavaScript frames. General holds application settings. Style offers the
 Ant themes without Mimi or Joanna. Widgets keeps label and card preferences
 with compact controls and a live preview. The hosted rollout covers Python
 and JavaScript galleries only.
+
+<a id="gc-000-svg-movable"></a>
+
+### Standard SVG movement · 2026-12-20
+
+Owner decision in session 01a29382-0d37-7b81-b9d4-a58d0f40c774 (#341),
+“deve essere una capacità dello svg standard”, “se muovo con shift muove
+ianche i figi”, “mettici anche la gesture pinch in e pinch out”. The owner
+confirmed each proposal with “ok” and root activation with “si”. Extend
+standard live SVG with opt-in background pan and midpoint pinch zoom,
+group drag, Shift or touch hold for logical descendants, local identifiers
+and explicit edge endpoints. A second touch cancels node drag. Initial
+anchors and adjacent cubic controls follow their respective nodes. A private
+offset Bag and percentage zoom allow optional two-way bindings. See
+[GC-095](public/095-writing-pages.md#gc-095-svg-movable).
+This extends SVG interaction only and supersedes no previous decision.
+
+<a id="gc-000-canvas-svg"></a>
+
+### SVG canvas toolbar · 2026-12-20
+
+Owner in session 01a29382-0d37-7b81-b9d4-a58d0f40c774 (#341):
+“aggiungi una griglia sottilissima opzionale con snap to grid. questo signifiva creare un webcomponent canvasSvg con una toolbar”.
+Add the optional grid and snapping toolbar in the standard drawing collection
+as `canvasSvg`. The standard SVG movement decision above remains in force.

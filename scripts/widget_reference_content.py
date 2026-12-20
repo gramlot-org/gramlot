@@ -273,6 +273,7 @@ COLLECTION_GUIDES.update({
     'drawing': ('QR codes, drawing and annotations',
         'Use `pane.qrCode(value="^.url", size=200)` for a QR image. Lean QR encodes the text locally. '
         'For linear symbols see [barcodes](510-barcodes.md). '
+        'Use [canvasSvg](095-writing-pages.md#gc-095-svg-movable) for a movable diagram with grid and snap controls. '
         'Use drawingPane to annotate an image or an empty surface. '
         'Annotation records stay in the supplied Data Bag.',
         'from genro_bag import Bag\n'

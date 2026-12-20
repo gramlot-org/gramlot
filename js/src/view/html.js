@@ -275,6 +275,10 @@ export class HtmlElement {
         if (this.hasLabelbox(node) && !record.labelbox)
             throw new TypeError('Declare lbl or box_* when creating an experimental HTML labelbox');
         const isHtml = element.namespaceURI === XHTML_NS;
+        if (element.namespaceURI === SVG_NS) {
+            const {movable, moveId, moveParent, moveFrom, moveTo, moveOffsets, zoom, ...native} = attrs;
+            attrs = native;
+        }
         const renderAttributes = this.definition(node).meta.render_attributes ?? {};
         const previous = record.attrs ?? {};
         const adapt = values => {

@@ -58,6 +58,7 @@
   "first": {"source": "caret-line-left"},
   "folder": {"source": "folder"},
   "folder-new": {"source": "folder-plus"},
+  "grid": {"source": "grid-nine"},
   "group": {"source": "folder-user"},
   "heartbeat": {"source": "heartbeat", "sectors": ["health"]},
   "help": {"source": "question"},

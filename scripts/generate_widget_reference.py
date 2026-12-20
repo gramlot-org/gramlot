@@ -28,6 +28,7 @@ DESCRIPTIONS = {
  'audioAnalyser': 'Live microphone waveform and spectrum arrays written into Data.',
  'qrCode': 'Show text or a URL as a QR code on the page.',
  'barCode': 'Show a text identifier as a linear barcode in a selected format.',
+ 'canvasSvg': 'Move SVG groups with an optional fine grid and snapping toolbar.',
  'drawingPane': 'SVG annotation editing over an original Data Bag.',
 
  'grid': 'Virtualized Bag rows with a declarative column structure; database access belongs to the store/provider.',
@@ -136,7 +137,7 @@ def type_name(spec):
 
 FAMILIES = {
     'QR codes and linear barcodes': ('qrCode', 'barCode'),
-    'Audio and drawing': ('audioAnalyser', 'drawingPane'),
+    'Audio and drawing': ('audioAnalyser', 'drawingPane', 'canvasSvg'),
     'Charts': ('chartPane', 'chartView', 'chartFields', 'chartGeoJSON', 'chartTimeline', 'gauge'),
     'Grids and search': ('grid', 'searchBox'),
     'Conversations': ('chatMessages',),
@@ -294,7 +295,7 @@ connects these controls to runnable lessons and screenshots.
     stable.update(grid='gc-345-365', searchBox='gc-345-370', chatMessages='gc-345-375',
                   grouplet='gc-345-380', groupletCard='gc-345-385')
     stable.update(qrCode='gc-345-685', barCode='gc-345-690')
-    stable.update(slider2d='gc-345-700', remoteSelect='gc-345-705')
+    stable.update(slider2d='gc-345-700', remoteSelect='gc-345-705', canvasSvg='gc-345-710')
     stable.update(knob='gc-345-645', starRating='gc-345-650')
     stable['multiValueEditor'] = 'gc-345-660'
     stable.update(bagNodeEditor='gc-345-665', bagEditor='gc-345-670')

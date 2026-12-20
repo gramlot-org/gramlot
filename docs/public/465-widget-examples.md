@@ -1137,6 +1137,12 @@ Bind pane.qrCode(value="^.url", size=200) to a URL and replace the URL in Data.
 No dedicated lesson identified in the reviewed catalogue.
 
 
+<a id="gc-465-canvassvg"></a>
+### `canvasSvg`
+
+See the [movable SVG lesson](095-writing-pages.md#gc-095-svg-movable).
+
+
 <a id="gc-465-setup-catalog"></a>
 ## Component and icon catalog: setup
 

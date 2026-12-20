@@ -3540,6 +3540,18 @@
     "--gramlot-sys-elevation-shadow-2"
   ],
   "gramlot-qr-code": [],
+  "gramlot-canvas-svg": [
+    "--gramlot-border",
+    "--gramlot-focus-custom-offset",
+    "--gramlot-focus-outline",
+    "--gramlot-ink",
+    "--gramlot-surface-subtle",
+    "--line",
+    "--origin-x",
+    "--origin-y",
+    "--step-x",
+    "--step-y"
+  ],
   "gramlot-uploader": [
     "--gramlot-action",
     "--gramlot-border",
