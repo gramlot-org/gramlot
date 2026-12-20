@@ -1,4 +1,12 @@
 # 225 · Naming and proxy conventions
+<a id="gc-225-embedded"></a>
+
+**Embedded HTML · 2026-12-20.** Owner “per la 0.6.3 vorrei entrambe le modalità. procedi coordinandoti con master 0.6.3 e gramlot studio” and “sì collections”.
+Use the registered component tags (first horizontalSlider, verticalSlider and textbox)
+and the document tag `gramlot-grmlt` with `src` and `datapath`.
+The browser entry `gramlot-embed.js` reads `collections` on its module script.
+Use the existing `openInspector` name and standard load/error events.
+The embedded page option preserves host viewport ownership. No new proxy or template syntax.
 
 <a id="gc-225-svg-movable"></a>
 

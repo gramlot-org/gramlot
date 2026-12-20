@@ -115,11 +115,11 @@ export class HtmlElement {
         }
     }
 
-    create(node, document, tag = null, attrs = node.attr, visible = null) {
+    create(node, document, tag = null, attrs = node.attr, visible = null, existing = null) {
         const {tag: defaultTag, namespace, meta} = this.definition(node);
         tag ??= defaultTag;
-        const element = namespace === XHTML_NS
-            ? document.createElement(tag) : document.createElementNS(namespace, tag);
+        const element = existing ?? (namespace === XHTML_NS
+            ? document.createElement(tag) : document.createElementNS(namespace, tag));
         bindIcons(element, this.icons);
         if (meta.gramlot_component && element.constructor.gramlotComponent?.tag !== tag) {
             throw new Error(`Component collection must be activated before rendering ${tag}`);

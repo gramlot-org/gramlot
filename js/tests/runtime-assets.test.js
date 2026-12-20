@@ -6,6 +6,10 @@ import {basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gramlotDev, runtimeAsset} from '../src/server/index.js';
 
+test('the static HTML entry is a packaged runtime asset', async () => {
+    assert.match(await readFile(runtimeAsset('gramlot-embed.js'), 'utf8'), /gramlot-grmlt/);
+});
+
 /** Run `body` with GRAMLOT_DEV set to `value` (unset for undefined), then restore it. */
 function withDev(value, body) {
     const saved = process.env.GRAMLOT_DEV;

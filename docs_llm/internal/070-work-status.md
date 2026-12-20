@@ -1,4 +1,30 @@
 # 070 · Release and current development status
+<a id="gc-070-embedded"></a>
+
+### Static HTML embedding · 2026-12-20
+
+Owner “per la 0.6.3 vorrei entrambe le modalità. procedi coordinandoti con master 0.6.3 e gramlot studio”.
+Integrated on the development base de099db5. See GC-095 §005 and GC-225 Embedded HTML.
+One browser module mounts direct horizontal/vertical sliders and textbox
+through the renderer and trusted same-origin Source-only v1 documents through
+`gramlot-grmlt`. Host Data persists across unmounts. No dependency on a
+gallery, editor or server. The optional Inspector uses an import map.
+
+Targeted checks passed on develop baseline 4029f5eb with this work
+(103 JS, 7 Python). A separate candidate copy at 4011ba87 including
+4d5461b0 passed 42 checks covering embedding, distribution, drawing,
+Ant and SettingsPane. Chrome at 1200 and 390 CSS pixels with local fixtures
+verified bidirectional pan sizing, two independent calculators sharing
+one request, and demand-loaded Inspector on both builds. Studio separately
+confirmed HTML preview and LAN interaction.
+
+After integration, 140 targeted JS tests and 119 Python tests with 246
+subtests passed, including frame messaging, PageStore, rendering and
+asset checks. Chromium and WebKit at 390 and 1200 CSS pixels verified
+bidirectional updates, independent scopes and one same-origin request.
+Local wheel and npm archives contained identical browser runtimes.
+The 39-page strict manual and link checks passed. The full suite totals
+below precede the Embedded change. No packages were published.
 
 <a id="gc-070-consolidation-063"></a>
 

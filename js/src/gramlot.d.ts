@@ -36,6 +36,8 @@ export interface SiteIcons {
 }
 
 export interface GramlotOptions {
+    /** Leave the host document's viewport configuration intact. */
+    embedded?: boolean;
     siteIcons?: SiteIcons;
     siteIconPresets?: Record<string, SiteIconPreset>;
     /** Experimental shared family WebSocket for PageStore synchronization and asynchronous RPC. */

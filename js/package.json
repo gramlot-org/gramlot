@@ -80,6 +80,7 @@
   "exports": {
     ".": "./src/index.js",
     "./server": "./src/server/index.js",
+    "./embed": "./dist/gramlot-embed.js",
     "./runtime": "./dist/gramlot.js",
     "./build-plugins": "./src/build-plugins.js",
     "./markdown": "./src/markdown.js",

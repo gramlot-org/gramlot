@@ -1,4 +1,4 @@
-/** Canonical build options for both shipped browser runtime variants. */
+/** Canonical build options for the shipped browser runtime variants. */
 import {fileURLToPath} from 'node:url';
 import {bundleBanner} from './bundle-banner.mjs';
 import {absentPackagePlugin, libraryPlugin} from '../src/build-plugins.js';
@@ -13,5 +13,6 @@ const options = {
 
 export const runtimeOptions = {
     'gramlot.js': {...options, legalComments: 'inline', metafile: true},
+    'gramlot-embed.js': {...options, entryPoints:['src/embed.js'], minify:true, legalComments:'eof'},
     'gramlot.min.js': {...options, minify: true, legalComments: 'eof'},
 };

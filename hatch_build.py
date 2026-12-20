@@ -5,7 +5,7 @@ from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
 
 class RuntimeAssetsBuildHook(BuildHookInterface):
-    REQUIRED = ("gramlot.js", "gramlot.min.js", "runtime-notices.json")
+    REQUIRED = ("gramlot.js", "gramlot.min.js", "gramlot-embed.js", "runtime-notices.json")
 
     def initialize(self, version, build_data):
         resources = Path(self.root) / "src" / "gramlot" / "resources"

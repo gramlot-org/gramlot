@@ -448,6 +448,70 @@ a whole layout, not just a field. See [shared labels](105-components.md#gc-105-0
 Style keywords such as `color` and `padding` describe CSS independently from
 HTML attributes such as `type`, `name` and `disabled`.
 
+<a id="gc-095-embedded"></a>
+
+### Static HTML with live Gramlot controls
+
+Serve `gramlot-embed.js` as a JavaScript module from your site. Copy it from
+`js/dist` after the core build, or use the packaged asset
+`runtime_asset("gramlot-embed.js")` in Python or `runtimeAsset("gramlot-embed.js")`
+in JavaScript. Load it once per document. It includes the browser runtime.
+List the standard collections used by the page on the script, separated by
+spaces. Their dependencies are activated automatically (`inputs` brings `tree`).
+
+```html
+<script type="module" src="./gramlot-embed.js" collections="inputs"></script>
+<gramlot-horizontal-slider datapath="pan" value="^.width" default="30"
+    min="10" max="70" step="1" live="true" lbl="Width in cm"></gramlot-horizontal-slider>
+<gramlot-grmlt src="./pan.grmlt" datapath="pan"></gramlot-grmlt>
+```
+
+The slider works on its own. The first direct controls are
+`gramlot-horizontal-slider`, `gramlot-vertical-slider` and `gramlot-textbox`.
+Use `lbl` to name the real control. The host element is preserved inside
+the renderer's field layout. Attributes are read on mount. A slider value
+can be numeric or bound. Use `default` for the initial value of a binding.
+Use the normal native input and change events on the host page.
+
+The second tag takes a trusted, same-origin HTTP(S) `.grmlt` v1 file with
+one GramlotBuilderBag Source rooted at `pageRoot`, inline defaults and no
+Data block. Redirects fail. Use a simple instance name for `datapath`.
+Author blocks with relative paths. For example, a control bound to
+`^.width` in this block and the external slider share `pan.width`.
+Use a different path for an independent copy. Each instance gets fresh
+Source nodes. Concurrent instances share the document download.
+Removing the tag releases its Source and bindings. Data remains in the
+page. Changing `src` or `datapath` loads a replacement. Listen on the
+element for `load` or `error` (message in `event.detail`).
+An unsuccessful fetch or decode leaves the previous view intact.
+Optional fallback HTML elements inside the tag remain visible until a
+successful mount. Keep recipe text and other permanent content outside.
+
+Use the site's own stylesheet, scoped to the block. The module leaves
+the host viewport in place. A Data path provides no security boundary.
+Source can run code with the page's privileges and use absolute paths.
+Only embed documents you control. Inline actions and formulas require a
+compatible CSP. No backend is needed for local computation. Server calls,
+companion Logic, stylesheets and third-party engines are outside this
+single-file example. A standalone HTML export is a separate operation.
+
+To inspect the shared page, call `openInspector()` on a document element
+or import the named function from the same module URL. In development
+place this import map **before** the module script. Serve the optional
+Inspector from `js/tools` and the two prepared collection modules from
+`js/dist/components` using the paths below.
+
+```html
+<script type="importmap">
+{"imports":{
+  "@gramlot/gramlot":"./gramlot-embed.js",
+  "@gramlot/gramlot/tools/inspector":"./gramlot-tools-inspector.js",
+  "@gramlot/collections/layout":"./components/layout/assets/collection.js",
+  "@gramlot/collections/tree":"./components/tree/assets/collection.js"
+}}
+</script>
+```
+
 <a id="gc-095-010"></a>
 
 ## 010 · From a page to the browser

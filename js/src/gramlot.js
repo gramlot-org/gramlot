@@ -39,7 +39,7 @@ export class Gramlot {
     // The names of the proxies that addProxy created.
     #proxies = new Set();
     constructor({pageId, uploadUrl = null, rpcUrl = '/gramlot/rpc', closeUrl = '/gramlot/close', rootId = 'gramlot-root', capabilities = [],
-                 element = null, document = element?.ownerDocument ?? globalThis.document, transport = null, collections = [],
+                 embedded = false, element = null, document = element?.ownerDocument ?? globalThis.document, transport = null, collections = [],
                  locale = null, timeZone = null, serverAdapter = new ServerAdapter(), nameSyntax = null,
                  websocketUrl = null, siteIcons, siteIconPresets} = {}) {
         this.#collections = [buttons, ...collections.filter(collection => collection instanceof ComponentCollection)];
@@ -60,7 +60,7 @@ export class Gramlot {
         this.serverAdapter = serverAdapter;
         this.src = new SourceHandler(this, {collections, destination: element ?? document.getElementById(rootId),
             subscriptions: this._subscriptions, nameSyntax: nameSyntax === null ? NAME_SYNTAX : NameSyntax.fromJSON(nameSyntax)});
-        this.#mobileEnvironment = MobileEnvironment.install({document,root:this.src.renderer.destination});
+        if (!embedded) this.#mobileEnvironment = MobileEnvironment.install({document,root:this.src.renderer.destination});
         this.data = this.src.builder.data;
         this.abort = new AbortController();
         this.abort.signal.addEventListener('abort', () => this._iconPresets.style?.remove(), {once:true});
@@ -69,7 +69,7 @@ export class Gramlot {
         this.utl = new UtilitiesHandler(this, document);
         this.dev = new DevHandler(this, document, element ?? document);
         this.state = 'ready';
-        Object.defineProperty(this, '_frames', {value: new FrameMessages(this, document)});
+        Object.defineProperty(this, '_frames', {value: new FrameMessages(this, document, embedded)});
         if (websocketUrl !== null) this._pageStore = new PageStoreConnection(this, websocketUrl, document, new ServiceNotice(this));
         this.rpc = new RpcHandler(this, {rpcUrl, closeUrl, document, transport});
         this._frames.connect();
@@ -185,7 +185,7 @@ export class Gramlot {
         if (this.state === 'disposed') return;
         this.state = 'disposed';
         this.dvc.dispose();
-        this.#mobileEnvironment.dispose();
+        this.#mobileEnvironment?.dispose();
         this._subscriptions.dispose();
         if (this.pagehide) this.window.removeEventListener('pagehide', this.pagehide);
         // Every call in flight is aborted: RpcHandler.call follows this signal.

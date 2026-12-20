@@ -245,7 +245,7 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
             children: new Set(),
             cleanup: [],
             resolved,
-            ...this.html.create(node, document, tag, attrs, resolved.visible ?? null),
+            ...this.html.create(node, document, tag, attrs, resolved.visible ?? null, this.#hosts.get(node)),
         };
         this.html.compose(record, text, children);
         if (deferred) this.#waitForFrame(record);
@@ -554,6 +554,25 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
      * already built with its ancestor while its own event waited in the queue. A data-element has no
      * DOM: its build is the report alone.
      */
+    #destinations = new WeakMap();
+    #hosts = new WeakMap();
+
+    /** Route a prepared fragment's first insertion to its host, keeping normal Source ownership. */
+    embedFragment(branches, label, source, destination, host = null) {
+        this.#destinations.set(source, {destination, before:host?.nextSibling ?? null});
+        const root = source.getNodes()[0];
+        if (host) this.#hosts.set(root, host);
+        try {
+            branches.setItem(label, source);
+        } catch (error) {
+            if (branches.getNode(label)) branches.popNode(label);
+            throw error;
+        } finally {
+            this.#destinations.delete(source);
+            this.#hosts.delete(root);
+        }
+    }
+
     insert(node) {
         if (!this.attached(node) || this.records.has(node)) return;
         for (let current = node; current; current = current.parentNode) if (this.#unmounted.has(current)) return;
@@ -564,6 +583,11 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
             return;
         }
         const parent = this.records.get(node.parentBag?.parentNode);
+        const mount = this.#destinations.get(node.staticValue);
+        if (mount) {
+            this.buildNode(node, mount.destination, mount.before, parent);
+            return;
+        }
         const container = parent?.element ?? parent?.container ?? this.destination;
         const siblings = node.parentBag.getNodes();
         let before = parent?.end ?? null;
