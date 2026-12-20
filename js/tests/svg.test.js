@@ -165,7 +165,7 @@ print(to_tytx(builder.source))
     for (const [index,label] of [[5,'Undo'],[6,'Redo']]) {
         assert.equal(tools[index].control.getAttribute('aria-label'),label);
         assert.equal(tools[index].parameters.tooltip,label);
-        assert.equal(tools[index].control.disabled,true);
+        assert.equal(tools[index].hidden,true);
     }
     assert.equal(svg.hasAttribute('moveOffsets'),false);
     assert.equal(svg.querySelector('g').hasAttribute('moveId'),false);

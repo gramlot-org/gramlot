@@ -57,6 +57,7 @@ for (const engine of [chromium,webkit]) {
         await input.press('Tab');
         assert.equal(await page.locator('gramlot-menu').innerText().then(text => text.split(/\s+/)[0]),'11');
         await input.press('ArrowLeft');
+        assert.ok(await tools.nth(5).isHidden() && await tools.nth(6).isHidden());
         await tools.first().click();
         await tools.nth(1).click();
         await tools.nth(4).click();
@@ -77,15 +78,15 @@ for (const engine of [chromium,webkit]) {
         const redo = tools.nth(6).locator('button');
         assert.equal(await undo.getAttribute('aria-label'),'Undo');
         assert.equal(await redo.getAttribute('aria-label'),'Redo');
-        assert.ok(await undo.isEnabled() && await redo.isDisabled());
+        assert.ok(await undo.isVisible() && await redo.isHidden());
         await undo.click();
         assert.equal(await group.getAttribute('transform'),'translate(260 80)');
-        assert.ok(await undo.isDisabled() && await redo.isEnabled());
+        assert.ok(await undo.isHidden() && await redo.isVisible());
         await redo.click();
         assert.equal(await group.getAttribute('transform'),'translate(30 20) translate(260 80)');
-        assert.ok(await undo.isEnabled() && await redo.isDisabled());
+        assert.ok(await undo.isVisible() && await redo.isHidden());
         await tools.nth(7).click();
-        assert.ok(await undo.isDisabled() && await redo.isDisabled());
+        assert.ok(await undo.isHidden() && await redo.isHidden());
         assert.equal(await group.getAttribute('transform'),'translate(260 80)');
         assert.equal(await scroll(),before+30);
         assert.equal(await width(svg),750);

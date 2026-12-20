@@ -98,7 +98,7 @@ export const CanvasSvg = defineComponent({
             const node = this.#node, path = node.workspaceDatapath;
             const builder = node.rootBuilder;
             if (!node.data.getItem(path)) node.data.setItem(path,new Bag({grid:false,snap:false,
-                gridStep:this.parameters.gridStep,undoDisabled:true,redoDisabled:true}));
+                gridStep:this.parameters.gridStep,undoHidden:true,redoHidden:true}));
             if (!node.value?.getNode('bar')) {
                 const logic = toolbarLogic(builder.binding);
                 const bar = builder.wrapSource(node).menu({node_label:'bar',slot:'toolbar',datapath:path,
@@ -114,8 +114,8 @@ export const CanvasSvg = defineComponent({
                 bar.contentPane({width:'68px'}).div('^.zoom',{text_align:'center',aria_label:'Zoom'});
                 bar.menuline({caption:'Zoom in',tooltip:'Zoom in',icon:'zoom-in',action:`${logic}.zoomIn`});
                 bar.spacer({flex:1});
-                bar.menuline({caption:'Undo',tooltip:'Undo',icon:'undo',disabled:'^.undoDisabled',action:`${logic}.undo`});
-                bar.menuline({caption:'Redo',tooltip:'Redo',icon:'redo',disabled:'^.redoDisabled',action:`${logic}.redo`});
+                bar.menuline({caption:'Undo',tooltip:'Undo',icon:'undo',hidden:'^.undoHidden',action:`${logic}.undo`});
+                bar.menuline({caption:'Redo',tooltip:'Redo',icon:'redo',hidden:'^.redoHidden',action:`${logic}.redo`});
                 bar.menuline({caption:'Restore layout',tooltip:'Restore layout',icon:'refresh',action:`${logic}.restoreLayout`});
             }
             this.#registration = builder.binding.router.register({path,subtree:true,
@@ -139,8 +139,8 @@ export const CanvasSvg = defineComponent({
 
         showHistory(canUndo,canRedo) {
             const state = this.#state;
-            if (state.getItem('undoDisabled') !== !canUndo) state.setItem('undoDisabled',!canUndo);
-            if (state.getItem('redoDisabled') !== !canRedo) state.setItem('redoDisabled',!canRedo);
+            if (state.getItem('undoHidden') !== !canUndo) state.setItem('undoHidden',!canUndo);
+            if (state.getItem('redoHidden') !== !canRedo) state.setItem('redoHidden',!canRedo);
         }
 
         showZoom(percent) {

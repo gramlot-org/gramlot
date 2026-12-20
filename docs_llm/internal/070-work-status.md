@@ -99,6 +99,15 @@ adapter. A retained session does not survive process replacement.
 
 ### Standard SVG movement · 2026-12-20
 
+Visibility follow-up on develop 5199d285, session 01a29382-0d37-7b81-b9d4-a58d0f40c774.
+Owner “undo. deve essee nascosto se non posso andiare indietro e redo non deve essere presente se non abbiamo da andare avanti”.
+This supersedes the disabled presentation below. Native menu visibility
+bindings omit unavailable commands from the bar and overflow menu.
+Build and 189 targeted JS tests passed. Chromium and WebKit verified
+all four combinations of available actions, including after Restore.
+Master verified this update on 77cd70dc with 64 targeted JS tests,
+SVG and spinner browser checks, reference generation and strict Sphinx.
+
 Implemented #341 in isolation from origin/develop 625c1602. See the
 [owner decision](../00-constitution.md#gc-000-svg-movable) and the
 [authoring example](../public/095-writing-pages.md#gc-095-svg-movable).
