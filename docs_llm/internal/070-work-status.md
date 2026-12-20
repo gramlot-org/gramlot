@@ -58,6 +58,21 @@ shape. Python selector and reference tests passed (43), as did the reference
 generator, strict Sphinx build and public link checks. Release lead integration
 and acceptance remain pending.
 
+<a id="gc-070-disabled-slider2d"></a>
+
+### Disabled two-axis controls · 2026-12-20
+
+Owner confirmation “ok” in CMaster 01a27507-b11f-7592-9524-44a3694dfd9b
+covers the component-only fix for 0.6.3 (a20a13fe). The native ranges
+of slider2d and joystick stay transparent when disabled. Shared input
+styles and native keyboard controls are unchanged. Chromium reproduced
+opacity 0.38 on all four disabled axes before the fix. Chromium and WebKit
+passed enabled, disabled and re-enabled checks with
+`node js/tests/slider2d.browser.mjs`. Build and 19 component tests passed.
+Integrated in the isolated local candidate based on develop 4029f5eb.
+Build, 19 component tests and both browser checks passed on that base.
+Shared integration is pending.
+
 <a id="gc-070-options-pane"></a>
 
 ### OptionsPane · 2026-12-17

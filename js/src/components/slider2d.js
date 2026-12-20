@@ -41,7 +41,7 @@ export const Slider2d = defineComponent({
         .plane::after{inset:50% 0 auto;border-top-width:1px}
         .point{position:absolute;width:12px;height:12px;transform:translate(-50%,50%);
             border-radius:50%;background:var(--gramlot-color-primary,Highlight);box-shadow:0 0 0 1px var(--gramlot-surface,Canvas)}
-        input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}`,
+        #control > input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}`,
     implementation:Base=>class extends Base {
         #axes; #plane; #point; #context; #pointer; #animation; #frame; #tap; #bounds;
         createControl() { return this.ownerDocument.createElement('span'); }

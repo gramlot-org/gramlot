@@ -7,6 +7,11 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep the native axis controls hidden when disabling a two-axis slider
+  or joystick so no extra thumb appears in the upper left corner.
+
 ## [0.6.2] — 2026-12-15
 
 ### Added
