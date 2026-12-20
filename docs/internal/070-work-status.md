@@ -23,7 +23,10 @@ subtests passed, including frame messaging, PageStore, rendering and
 asset checks. Chromium and WebKit at 390 and 1200 CSS pixels verified
 bidirectional updates, independent scopes and one same-origin request.
 Local wheel and npm archives contained identical browser runtimes.
-The 39-page strict manual and link checks passed. The full suite totals
+The 39-page strict manual and link checks passed.
+The Inspector browser fixture now distinguishes the Ant action token
+from the independent link color. Chromium and WebKit verified editing,
+reset, CSS export, compact density and reconnection. The full suite totals
 below precede the Embedded change. No packages were published.
 
 <a id="gc-070-consolidation-063"></a>

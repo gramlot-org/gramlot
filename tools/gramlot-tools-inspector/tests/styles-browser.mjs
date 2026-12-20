@@ -23,6 +23,7 @@ const card = pane.section({class: 'card stack'});
 card.h2('A shared theme'); card.p('These controls use the real Gramlot Base stylesheet.');
 card.html_label('Project name'); card.input({value: '^name', placeholder: 'Your project'});
 card.html_button('Primary action', {type: 'button'}); card.a('A themed link', {href: '#preview'});
+card.span('Action color', {id:'action-sample',style:'color:var(--gramlot-action)'});
 pane.pre('Change --gramlot-action or --gramlot-radius-lg, then reset.');
 app.data.setItem('name', 'Gramlot'); app.src.startSource(builder.source);
 const inspector = document.createElement('gramlot-tools-inspector');
@@ -117,32 +118,33 @@ if (process.argv.includes('--serve')) {
                 }
                 // The system role feeds the page action until that scoped hook is overridden.
                 await field('--gramlot-color-primary').fill('#236745'); await field('--gramlot-color-primary').press('Enter');
-                await page.waitForFunction(() => getComputedStyle(document.querySelector('main a')).color === 'rgb(35, 103, 69)');
+                await page.waitForFunction(() => getComputedStyle(document.querySelector('#action-sample')).color === 'rgb(35, 103, 69)');
                 await until(() => field('--gramlot-action').inputValue(), '#236745');
+                assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('main a')).color), 'rgb(0, 89, 179)');
                 await tool.getByLabel('Reset --gramlot-color-primary', {exact: true}).click();
-                await until(() => field('--gramlot-color-primary').inputValue(), '#005fac');
-                assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('main a')).color), 'rgb(0, 95, 172)');
+                await until(() => field('--gramlot-color-primary').inputValue(), '#0090ff');
+                assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#action-sample')).color), 'rgb(0, 144, 255)');
                 await field('--gramlot-action').fill('#cc2244'); await field('--gramlot-action').press('Enter');
-                await page.waitForFunction(() => getComputedStyle(document.querySelector('main a')).color === 'rgb(204, 34, 68)');
+                await page.waitForFunction(() => getComputedStyle(document.querySelector('#action-sample')).color === 'rgb(204, 34, 68)');
                 assert.equal(await field('--gramlot-action').inputValue(), '#cc2244');
                 await page.screenshot({path: join(tmpdir(), `gramlot-inspector-styles-${engine.name()}.png`)});
                 await tool.getByLabel('--gramlot-action color', {exact: true}).fill('#228866');
-                await page.waitForFunction(() => getComputedStyle(document.querySelector('main a')).color === 'rgb(34, 136, 102)');
+                await page.waitForFunction(() => getComputedStyle(document.querySelector('#action-sample')).color === 'rgb(34, 136, 102)');
                 await field('--gramlot-space-4').fill('2rem'); await field('--gramlot-space-4').press('Enter');
                 await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--gramlot-space-4').trim() === '2rem');
                 await tool.getByLabel('Reset --gramlot-action', {exact: true}).click();
-                await page.waitForFunction(() => getComputedStyle(document.querySelector('main a')).color === 'rgb(0, 95, 172)');
+                await page.waitForFunction(() => getComputedStyle(document.querySelector('#action-sample')).color === 'rgb(0, 144, 255)');
                 assert.equal(await field('--gramlot-space-4').inputValue(), '2rem');
                 await field('--gramlot-action').fill('red; color: red'); await field('--gramlot-action').press('Enter');
                 await tool.locator('.styles-status').getByText('Enter a valid CSS variable value').waitFor();
-                assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('main a')).color), 'rgb(0, 95, 172)');
+                assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#action-sample')).color), 'rgb(0, 144, 255)');
                 await field('--gramlot-action').press('Escape');
-                await until(() => field('--gramlot-action').inputValue(), '#005fac');
+                await until(() => field('--gramlot-action').inputValue(), '#0090ff');
                 await field('--gramlot-action').fill('var(--missing-color)'); await field('--gramlot-action').press('Enter');
                 await tool.getByLabel('Reset --gramlot-action', {exact: true}).click();
-                await until(() => field('--gramlot-action').inputValue(), '#005fac');
+                await until(() => field('--gramlot-action').inputValue(), '#0090ff');
                 await field('--gramlot-action').fill('var(--gramlot-brand-yellow)'); await field('--gramlot-action').press('Enter');
-                await page.waitForFunction(() => getComputedStyle(document.querySelector('main a')).color === 'rgb(255, 196, 0)');
+                await page.waitForFunction(() => getComputedStyle(document.querySelector('#action-sample')).color === 'rgb(255, 196, 0)');
                 assert.equal(await field('--gramlot-action').inputValue(), 'var(--gramlot-brand-yellow)');
                 await settled();
                 const downloaded = page.waitForEvent('download');
@@ -154,7 +156,7 @@ if (process.argv.includes('--serve')) {
                 const restored = await browser.newPage({colorScheme: 'light'});
                 await restored.goto(url); await restored.waitForFunction(() => window.ready);
                 await restored.addStyleTag({content: exportedCss});
-                await restored.waitForFunction(() => getComputedStyle(document.querySelector('main a')).color === 'rgb(255, 196, 0)');
+                await restored.waitForFunction(() => getComputedStyle(document.querySelector('#action-sample')).color === 'rgb(255, 196, 0)');
                 assert.equal(await restored.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--gramlot-space-4').trim()), '2rem');
                 await restored.close();
                 await tool.getByRole('button', {name: 'Reset all', exact: true}).click();
@@ -163,11 +165,11 @@ if (process.argv.includes('--serve')) {
                 await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
                 await tool.getByRole('button', {name: 'Refresh', exact: true}).click();
                 await settled();
-                assert.equal(await field('--gramlot-action').inputValue(), '#a4c9ff');
+                assert.equal(await field('--gramlot-action').inputValue(), '#037ddc');
                 await field('--gramlot-action').fill('#112233'); await field('--gramlot-action').press('Enter');
                 await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
                 await tool.getByLabel('Reset --gramlot-action', {exact: true}).click();
-                await until(() => field('--gramlot-action').inputValue(), '#005fac');
+                await until(() => field('--gramlot-action').inputValue(), '#0090ff');
                 await page.evaluate(() => new Promise(resolve => {
                     const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = '/compact.css'; link.onload = resolve; document.head.append(link);
                 }));
@@ -185,7 +187,7 @@ if (process.argv.includes('--serve')) {
                     const first = new InspectorStyles(document), second = new InspectorStyles(document);
                     first.set('--gramlot-action', '#111111'); second.set('--gramlot-action', '#222222'); first.dispose(); second.dispose();
                 });
-                await until(() => field('--gramlot-action').inputValue(), '#3c6090');
+                await until(() => field('--gramlot-action').inputValue(), '#0090ff');
                 await tool.getByRole('button', {name: 'Close window', exact: true}).click();
                 assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--gramlot-space-4').trim()), '8px');
                 await page.evaluate(() => document.body.append(inspector));
@@ -197,7 +199,7 @@ if (process.argv.includes('--serve')) {
                 assert.match(await tool.locator('.styles-empty').textContent(), /Gramlot or Material/);
                 assert.equal(await tool.locator('.style-row').count(), 0);
                 assert.deepEqual(errors, []);
-                console.log(`${engine.name()}: PASS — Material groups, role and application reset, Base/Compact, color/text previews, invalid CSS, variable references, CSS download and reapplication, reset/current cascade, Source preservation, independent sheets, close/reconnect, empty state`);
+                console.log(`${engine.name()}: PASS — Ant groups, role and application reset, Base/Compact, color/text previews, invalid CSS, variable references, CSS download and reapplication, reset/current cascade, Source preservation, independent sheets, close/reconnect, empty state`);
             } finally {await browser.close();}
         }
     } finally {await new Promise(resolve => server.close(resolve));}
