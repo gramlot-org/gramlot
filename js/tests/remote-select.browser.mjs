@@ -32,6 +32,12 @@ app.rpc.call = async (kind, method, kw) => {
         window.forecasts.push(kw.place_id);
         return 'Sunny in ' + towns.find(row => row.id === kw.place_id).name;
     }
+    if (method === 'cities') {
+        window.cityQueries = (window.cityQueries || 0) + 1;
+        await new Promise(resolve => window.finishCities = resolve);
+        return {rows:Array.from({length:kw.limit},(_,i) =>
+            ({id:i+1,name:'City '+(i+1),weather:i<6?'sun':'rain'})),identifier:'id',caption:'name'};
+    }
     if (method === 'placeWeather') {
         window.detailKeys = JSON.parse(kw.keys);
         await new Promise(resolve => window.finishWeather = resolve);
@@ -59,6 +65,9 @@ pane.remoteSelect({value:'^.literal', select_method:'searchPlaces', lbl:'Literal
 pane.remoteSelect({value:'^.progressive', select_method:'searchPlaces', lbl:'Progressive', searchDelay:0,
     filter:'matchesWeather', filter_weather:'^.weather', enrich_method:'placeWeather',
     template:'<b>{name}</b><small>{weather}</small>', templateNull:'—'});
+pane.dataSetter({destination_path:'.cap',value:3});
+pane.remoteSelect({value:'^.city',select_method:'cities',lbl:'City',placeholder:'Find a city',
+    filter:'matchesWeather',filter_weather:'^.weather',limit:12,maxResults:'^.cap'});
 pane.dataRpc({method:'outlook', place_id:'^.place', result_path:'.forecast'});
 pane.span('^.forecast');
 app.src.startSource(builder.toTytx());
@@ -66,7 +75,7 @@ window.app = app;
 `}});
 const browser = await chromium.launch();
 async function verifyPopup(width) {
-    const page = await browser.newPage({viewport:{width, height:800}});
+    const page = await browser.newPage({colorScheme:'dark', viewport:{width, height:800}});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.setDefaultTimeout(5000);
@@ -123,7 +132,7 @@ async function verifyPopup(width) {
     assert.match(await options.last().textContent(), /Lake Vale.*Sky.*snow/);
     await set('weather','rain');
     assert.deepEqual(await options.allTextContents(),['Clear selection']);
-    await page.getByText('No results').waitFor();
+    await page.getByRole('status').filter({hasText:'No matches for this filter'}).waitFor();
     await set('weather','any');
     assert.equal(await options.count(),3);
     assert.equal(await requests(),before+3);
@@ -160,6 +169,38 @@ async function verifyPopup(width) {
     await progressive.press('ArrowDown');
     await progressive.press('Enter');
     assert.equal(await page.evaluate(() => window.app.data.getItem('weather.progressive')),2);
+    await set('weather','rain');
+    const city = page.getByRole('combobox',{name:'City'});
+    await city.fill('City');
+    await page.getByRole('status').filter({hasText:'Searching…'}).waitFor();
+    assert.equal(await options.count(),0);
+    await page.evaluate(() => window.finishCities());
+    await options.filter({hasText:'City 9'}).waitFor();
+    assert.deepEqual(await options.allTextContents(),['Clear selection','City 7','City 8','City 9']);
+    await set('cap',1);
+    assert.deepEqual(await options.allTextContents(),['Clear selection','City 7']);
+    await set('weather','snow');
+    await page.getByRole('status').filter({hasText:'No matches for this filter'}).waitFor();
+    assert.deepEqual(await options.allTextContents(),['Clear selection']);
+    await set('cap',3);
+    await set('weather','rain');
+    assert.equal(await page.evaluate(() => window.cityQueries),1);
+    assert.equal(await page.getByRole('option',{selected:true}).textContent(),'City 7');
+    await city.press('ArrowDown');
+    await city.press('Enter');
+    assert.equal(await page.evaluate(() => window.app.data.getItem('weather.city')),8);
+    const clear = page.locator('gramlot-remote-select').filter({has:city}).locator('.choice-clear');
+    const icon = clear.locator('svg');
+    const style = () => icon.evaluate(el => [getComputedStyle(el).backgroundColor,getComputedStyle(el).stroke]);
+    const colors = await style();
+    assert.deepEqual(colors,['rgb(226, 229, 231)','rgb(80, 89, 96)']);
+    await clear.hover();
+    assert.deepEqual(await style(),colors);
+    await clear.click();
+    assert.equal(await city.inputValue(),'');
+    assert.equal(await city.getAttribute('placeholder'),'Find a city');
+    assert.equal(await page.evaluate(() => window.app.data.getItem('weather.city')),null);
+    await clear.waitFor({state:'hidden'});
     assert.deepEqual(await page.evaluate(() => window.towns.map(row => row.weather)),['sun','sun','snow']);
     assert.deepEqual(errors, []);
     await page.close();

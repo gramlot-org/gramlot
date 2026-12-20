@@ -624,3 +624,99 @@ test('progressive templates refilter details locally and ignore superseded and d
     await settle();
     assert.equal(host.control.getAttribute('aria-expanded'),'false');
 });
+
+for (const tag of ['remoteSelect','dbSelect','dbComboBox']) {
+    test(tag + ' shows pending status and clears through the shared command', async t => {
+        let finish;
+        const f = fixture(t,r => r[tag]({id:'town',value:'^place',select_method:'lookup'}),
+            () => new Promise(resolve => {finish = resolve;}));
+        const host = f.host('town');
+        assert.equal(host.searchDelay,200);
+        host.control.focus();
+        const pending = host.search('A');
+        assert.equal(host.choices.textContent,'Searching…');
+        assert.equal(host.control.getAttribute('aria-expanded'),'true');
+        finish(reply([rows[1]]));
+        await pending;
+        host.choices.querySelectorAll('.choice')[host.emptyChoice ? 1 : 0].click();
+        await settle();
+        assert.notEqual(f.app.data.getItem('place'),null);
+        host.clearChoice.click();
+        await settle();
+        assert.equal(f.app.data.getItem('place'),null);
+        assert.equal(host.control.value,'');
+    });
+}
+
+test('maxResults caps matches after enrichment without another candidate lookup', async t => {
+    class Logic {
+        keep(node,{record,weather}) { return record.detailPending || record.weather === weather; }
+    }
+    const calls = [];
+    let finish;
+    const records = Array.from({length:12}, (_,id) => Object.freeze({
+        id, name:'Town '+id, detailKey:id, detailPending:true, weather:null
+    }));
+    const f = fixture(t,(r,app) => {
+        app.data.setItem('cap',3);
+        app.data.setItem('weather','rain');
+        r.remoteSelect({id:'town', value:'^place', select_method:'lookup', limit:12,
+            enrich_method:'details', maxResults:'^cap', filter:'keep', filter_weather:'^weather'});
+    }, (method,params) => {
+        calls.push([method,params]);
+        if (method === 'details') return new Promise(resolve => {finish=resolve;});
+        return reply(records);
+    },Logic);
+    const host = f.host('town');
+    const visible = () => [...host.choices.querySelectorAll('[role=option]')].map(e=>e.textContent).slice(1);
+    host.control.focus();
+    await host.search('Town');
+    assert.equal(calls[0][1].limit,12);
+    assert.ok(!('maxResults' in calls[0][1]));
+    assert.equal(JSON.parse(calls[1][1].keys).length,12);
+    assert.deepEqual(visible(),['Town 0','Town 1','Town 2']);
+    finish({rows:records.map(({id})=>({id,weather:id<6?'sun':'rain'}))});
+    await settle();
+    assert.deepEqual(visible(),['Town 6','Town 7','Town 8']);
+    f.app.data.setItem('cap',1);await settle();
+    assert.deepEqual(visible(),['Town 6']);
+    f.app.data.setItem('weather','sun');await settle();
+    assert.deepEqual(visible(),['Town 0']);
+    f.app.data.setItem('cap',null);await settle();
+    assert.equal(visible().length,6);
+    assert.equal(calls.length,2);
+});
+
+test('RPC search waits 200 ms, times out after 12 s and retries without accepting stale data', async t => {
+    const calls = [];
+    const f = fixture(t,r => r.remoteSelect({id:'town',value:'^place',select_method:'lookup'}),
+        (method,params,signal) => new Promise(resolve => calls.push({params,signal,resolve})));
+    const host = f.host('town');
+    t.mock.timers.enable({apis:['setTimeout']});
+    f.type('town','A');
+    t.mock.timers.tick(199);
+    assert.equal(calls.length,0);
+    f.type('town','Ad');
+    t.mock.timers.tick(199);
+    assert.equal(calls.length,0);
+    t.mock.timers.tick(1);
+    assert.equal(calls.length,1);
+    assert.equal(calls[0].params.select_qs,'Ad');
+    assert.equal(host.choices.querySelector('[role=status]').textContent,'Searching…');
+    t.mock.timers.tick(11999);
+    assert.equal(calls[0].signal.aborted,false);
+    t.mock.timers.tick(1);
+    t.mock.timers.reset();
+    await settle();
+    assert.equal(calls[0].signal.aborted,true);
+    assert.equal(host.control.getAttribute('aria-busy'),'false');
+    assert.match(host.message.textContent,/timed out/);
+    const retry = host.search('Zero');
+    calls[1].resolve(reply([rows[0]]));
+    await retry;
+    calls[0].resolve(reply([rows[1]]));
+    await settle();
+    assert.equal(host.control.getAttribute('aria-invalid'),'false');
+    assert.match(host.choices.textContent,/Zero/);
+    assert.doesNotMatch(host.choices.textContent,/Ada/);
+});

@@ -48,7 +48,12 @@ To narrow an open list without another lookup, use the
 [local choice filter](095-writing-pages.md#gc-095-choice-filter). For example,
 `filter="matchesWeather", filter_weather="^.weather"` passes each candidate
 and the current weather to a browser Logic method. Changing weather leaves
-the selected key and caption intact.
+the selected key and caption intact. Set `maxResults="^.maxResults"` to show
+only the first matching records, independently of the provider's `limit`.
+The clear action does not count toward the cap. A filter with no matches
+shows a message. The clear button on editable nullable fields resets Data
+to null. Remote suggestions show a pending status and time out after 12
+seconds. Type again to retry.
 
 Use `pane.remoteSelect(value="^.place", select_method="searchPlaces", lbl="Place")`
 for [RPC choices without a database](095-writing-pages.md#gc-095-170).
@@ -58,7 +63,7 @@ of `select_qs` (filter text, empty to list choices) or `select_id` (initial or
 externally assigned key). Return `{"rows":[{"id":0,"name":"Pine Bay"}],"identifier":"id","caption":"name"}`.
 The last two fields name the key and text columns. Return an empty rows array
 for no matches. Keep keys unique and preserve their type, including zero.
-The default search delay is 300 ms. Click a result or press Enter on the
+The default search delay is 200 ms. Click a result or press Enter on the
 highlighted row to commit. A matching draft alone cannot change the key.
 
 `dbSelect` and `dbComboBox` obtain remote suggestions through `select_method`,
@@ -616,6 +621,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `filter` | T | — | — | — |
+| `maxResults` | L or None | — | read | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `values` | T | '' | read | — |
@@ -654,6 +660,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `filter` | T | — | — | — |
+| `maxResults` | L or None | — | read | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `callback` | T | — | — | — |
@@ -690,6 +697,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `filter` | T | — | — | — |
+| `maxResults` | L or None | — | read | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `values` | T | '' | read | — |
@@ -728,6 +736,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `filter` | T | — | — | — |
+| `maxResults` | L or None | — | read | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `select_method` | T | — | read | — |
@@ -740,7 +749,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `order_by` | T | — | read | — |
 | `limit` | L | 10 | read | — |
 | `ignoreCase` | B | True | read | — |
-| `searchDelay` | L | 300 | read | — |
+| `searchDelay` | L | 200 | read | — |
 | `hasDownArrow` | B | True | read | — |
 | `emptyLabel` | T | 'Clear selection' | read | qualification="intl_str" |
 | `selectedCaption` | T | — | — | — |
@@ -779,6 +788,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `filter` | T | — | — | — |
+| `maxResults` | L or None | — | read | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `table` | T | — | read | — |
@@ -793,7 +803,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `templateNull` | T | '' | read | — |
 | `order_by` | T | — | read | — |
 | `limit` | L | 10 | read | — |
-| `searchDelay` | L | 300 | read | — |
+| `searchDelay` | L | 200 | read | — |
 | `ignoreCase` | B | True | read | — |
 | `hasDownArrow` | B | True | read | — |
 | `emptyLabel` | T | 'Clear selection' | read | qualification="intl_str" |
@@ -834,6 +844,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `filter` | T | — | — | — |
+| `maxResults` | L or None | — | read | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `table` | T | — | read | — |
@@ -848,7 +859,7 @@ Shared contracts: [Values and bindings](#gc-410-shared-value), [Disabled, readon
 | `templateNull` | T | '' | read | — |
 | `order_by` | T | — | read | — |
 | `limit` | L | 10 | read | — |
-| `searchDelay` | L | 300 | read | — |
+| `searchDelay` | L | 200 | read | — |
 | `ignoreCase` | B | True | read | — |
 | `hasDownArrow` | B | True | read | — |
 | `emptyLabel` | T | 'Clear selection' | read | qualification="intl_str" |

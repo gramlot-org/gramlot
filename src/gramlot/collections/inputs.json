@@ -33113,6 +33113,40 @@
             "default": null
           },
           {
+            "name": "maxResults",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "L"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "placeholder",
             "kind": "keyword_only",
             "role": "attribute",
@@ -34848,6 +34882,11 @@
             "filter": {
               "dtype": "T"
             },
+            "maxResults": {
+              "dtype": "L",
+              "binding": "read",
+              "nullable": true
+            },
             "placeholder": {
               "dtype": "T",
               "qualification": "intl_str",
@@ -35426,6 +35465,40 @@
             "annotation": {
               "kind": "dtype",
               "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "maxResults",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "L"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
             },
             "has_default": true,
             "default": null
@@ -37135,6 +37208,11 @@
             "filter": {
               "dtype": "T"
             },
+            "maxResults": {
+              "dtype": "L",
+              "binding": "read",
+              "nullable": true
+            },
             "placeholder": {
               "dtype": "T",
               "qualification": "intl_str",
@@ -37692,6 +37770,40 @@
             "annotation": {
               "kind": "dtype",
               "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "maxResults",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "L"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
             },
             "has_default": true,
             "default": null
@@ -39446,6 +39558,11 @@
             "filter": {
               "dtype": "T"
             },
+            "maxResults": {
+              "dtype": "L",
+              "binding": "read",
+              "nullable": true
+            },
             "placeholder": {
               "dtype": "T",
               "qualification": "intl_str",
@@ -40035,6 +40152,40 @@
             "annotation": {
               "kind": "dtype",
               "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "maxResults",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "L"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
             },
             "has_default": true,
             "default": null
@@ -41869,7 +42020,7 @@
               ]
             },
             "has_default": true,
-            "default": 300
+            "default": 200
           },
           {
             "name": "hasDownArrow",
@@ -41987,6 +42138,11 @@
             },
             "filter": {
               "dtype": "T"
+            },
+            "maxResults": {
+              "dtype": "L",
+              "binding": "read",
+              "nullable": true
             },
             "placeholder": {
               "dtype": "T",
@@ -42446,7 +42602,7 @@
             },
             "searchDelay": {
               "dtype": "L",
-              "default": 300,
+              "default": 200,
               "binding": "read"
             },
             "hasDownArrow": {
@@ -42633,6 +42789,40 @@
             "default": null
           },
           {
+            "name": "maxResults",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "L"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "placeholder",
             "kind": "keyword_only",
             "role": "attribute",
@@ -44488,7 +44678,7 @@
               ]
             },
             "has_default": true,
-            "default": 300
+            "default": 200
           },
           {
             "name": "ignoreCase",
@@ -44667,6 +44857,11 @@
             "filter": {
               "dtype": "T"
             },
+            "maxResults": {
+              "dtype": "L",
+              "binding": "read",
+              "nullable": true
+            },
             "placeholder": {
               "dtype": "T",
               "qualification": "intl_str",
@@ -45137,7 +45332,7 @@
             },
             "searchDelay": {
               "dtype": "L",
-              "default": 300,
+              "default": 200,
               "binding": "read"
             },
             "ignoreCase": {
@@ -45311,6 +45506,40 @@
             "annotation": {
               "kind": "dtype",
               "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "maxResults",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "L"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
             },
             "has_default": true,
             "default": null
@@ -47171,7 +47400,7 @@
               ]
             },
             "has_default": true,
-            "default": 300
+            "default": 200
           },
           {
             "name": "ignoreCase",
@@ -47316,6 +47545,11 @@
             },
             "filter": {
               "dtype": "T"
+            },
+            "maxResults": {
+              "dtype": "L",
+              "binding": "read",
+              "nullable": true
             },
             "placeholder": {
               "dtype": "T",
@@ -47787,7 +48021,7 @@
             },
             "searchDelay": {
               "dtype": "L",
-              "default": 300,
+              "default": 200,
               "binding": "read"
             },
             "ignoreCase": {

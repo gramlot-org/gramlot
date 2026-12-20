@@ -7,6 +7,10 @@ Use the existing named Logic convention for `filter` and the prefix convention
 of `condition_*` for local `filter_*` arguments. The integration signature is
 `matchesWeather(node, {record, weather})`. No new proxy or tag.
 
+Use `maxResults` (#344) for the reactive local result cap in both languages,
+following the `searchDelay` naming convention. Keep `limit` for the provider.
+The local cap is a choice parameter, not a `filter_*` argument.
+
 <a id="gc-225-options-pane"></a>
 
 **OptionsPane (#333, 2026-12-17).** Like ChatPane, a Python and JavaScript

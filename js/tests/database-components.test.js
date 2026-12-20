@@ -198,7 +198,8 @@ test('remoteSelect resolves typed keys and commits only explicit choices or clea
     assert.equal(f.app.data.getItem('place'),'0');
     f.type('town','missing');
     await settle();
-    assert.equal(town.choices.textContent,'Clear selection');
+    assert.equal(town.choices.querySelector('[role=option]').textContent,'Clear selection');
+    assert.equal(town.choices.querySelector('[role=status]').textContent,'No results');
     f.type('town','error');
     await settle();
     assert.match(town.message.textContent,/Unavailable/);

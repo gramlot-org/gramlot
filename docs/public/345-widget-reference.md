@@ -1235,6 +1235,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `filter` | T | — | — | — |
+| `maxResults` | L or None | — | read | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `values` | T | '' | read | — |
@@ -1273,6 +1274,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `filter` | T | — | — | — |
+| `maxResults` | L or None | — | read | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `callback` | T | — | — | — |
@@ -1309,6 +1311,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `filter` | T | — | — | — |
+| `maxResults` | L or None | — | read | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `values` | T | '' | read | — |
@@ -1347,6 +1350,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `filter` | T | — | — | — |
+| `maxResults` | L or None | — | read | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `select_method` | T | — | read | — |
@@ -1359,7 +1363,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `order_by` | T | — | read | — |
 | `limit` | L | 10 | read | — |
 | `ignoreCase` | B | True | read | — |
-| `searchDelay` | L | 300 | read | — |
+| `searchDelay` | L | 200 | read | — |
 | `hasDownArrow` | B | True | read | — |
 | `emptyLabel` | T | 'Clear selection' | read | qualification="intl_str" |
 | `selectedCaption` | T | — | — | — |
@@ -1398,6 +1402,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `filter` | T | — | — | — |
+| `maxResults` | L or None | — | read | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `table` | T | — | read | — |
@@ -1412,7 +1417,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `templateNull` | T | '' | read | — |
 | `order_by` | T | — | read | — |
 | `limit` | L | 10 | read | — |
-| `searchDelay` | L | 300 | read | — |
+| `searchDelay` | L | 200 | read | — |
 | `ignoreCase` | B | True | read | — |
 | `hasDownArrow` | B | True | read | — |
 | `emptyLabel` | T | 'Clear selection' | read | qualification="intl_str" |
@@ -1453,6 +1458,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
 | `filter` | T | — | — | — |
+| `maxResults` | L or None | — | read | — |
 | `lbl_value` | T or None | — | twoWay | — |
 | `lbl_values` | T or None | — | read | — |
 | `table` | T | — | read | — |
@@ -1467,7 +1473,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `templateNull` | T | '' | read | — |
 | `order_by` | T | — | read | — |
 | `limit` | L | 10 | read | — |
-| `searchDelay` | L | 300 | read | — |
+| `searchDelay` | L | 200 | read | — |
 | `ignoreCase` | B | True | read | — |
 | `hasDownArrow` | B | True | read | — |
 | `emptyLabel` | T | 'Clear selection' | read | qualification="intl_str" |

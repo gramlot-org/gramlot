@@ -1,5 +1,29 @@
 # 070 · Release and current development status
 
+<a id="gc-070-select-feedback"></a>
+
+### Choice feedback and visible results · 2026-12-20
+
+Giovanni authorized the four select fixes for 0.6.3 and the GitHub workflow
+after tests (Master 01a27de4-b969-7ed2-ab96-a4fe6d0ca4d2, Ask Sage
+01a2837c-f7f0-7461-bea8-e07a0467068e). Editable nullable choices now
+clear to null (#342). Remote suggestion searches use a 200 ms default delay,
+show pending feedback and allow retry after a 12-second timeout (#343).
+The popup distinguishes empty results from an empty filtered view (#340).
+The reactive maxResults cap applies after filtering and enrichment (#344).
+The provider limit is unchanged. See GC-095 §170 and GC-410.
+
+Chromium and WebKit in dark mode at 390 and 1440 px verified matches
+seven through nine out of twelve, cap and filter changes without refetch,
+keyboard selection, clear and placeholder restoration. The full JavaScript run
+passed 2,560 tests. The 98-test targeted run included an additional RPC
+timer check covering timeout, retry and stale replies.
+Python passed 708 tests with 5 expected failures. Strict Sphinx and all
+39 public pages passed. Ask Sage verified MeteoGram against the separate
+SettingsPane build with 28 Python tests and a dark Chromium fixture. Of 100
+candidates, rain matched positions 7, 42, 87 and 100. A persisted cap of three
+showed 7, 42 and 87 without client ranking fields. No release or deployment.
+
 <a id="gc-070-progressive-select"></a>
 
 ### MeteoGram choice integration · 2026-12-20

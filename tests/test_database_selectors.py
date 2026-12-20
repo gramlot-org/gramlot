@@ -191,11 +191,12 @@ def test_remote_select_uses_an_application_endpoint_without_a_table():
     pane = builder.root.div(datapath='weather')
     for key in (0, '0', None, '^.place'):
         node = pane.remoteSelect(value=key, select_method='searchPlaces', searchDelay=350, lbl='Place',
-                                 enrich_method='placeWeather', template='{name}', templateNull='—',
+                                 enrich_method='placeWeather', maxResults='^.maxResults', template='{name}', templateNull='—',
                                  filter='matchesWeather', filter_weather='^.weather')
         assert node.attr['filter'] == 'matchesWeather'
         assert node.attr['filter_weather'] == '^.weather'
         assert node.attr['enrich_method'] == 'placeWeather'
+        assert node.attr['maxResults'] == '^.maxResults'
         assert node.attr['templateNull'] == '—'
         assert node.attr['_meta']['render_tag'] == 'gramlot-remote-select'
         assert node.attr.get('value') == key

@@ -14,7 +14,7 @@ export const databaseParameters = {
     templateNull: {dtype:'T', default:'', binding:'read'},
     order_by: {dtype:'T', binding:'read'},
     limit: {dtype:'L', default:10, binding:'read'},
-    searchDelay: {dtype:'L', default:300, binding:'read'},
+    searchDelay: {dtype:'L', default:200, binding:'read'},
     ignoreCase: {dtype:'B', default:true, binding:'read'},
     hasDownArrow: {dtype:'B', default:true, binding:'read'},
     emptyLabel: {dtype:'T', qualification:'intl_str', default:'Clear selection', binding:'read'},
@@ -90,7 +90,6 @@ export function databaseChoices(Base) {
             if (!Number.isInteger(limit) || limit < 1) throw new TypeError('limit must be a positive integer.');
             if (!Number.isInteger(searchDelay) || searchDelay < 0) throw new TypeError('searchDelay must be a non-negative integer.');
             this.toggle.hidden = !hasDownArrow;
-            this.control.style.paddingRight = hasDownArrow ? '' : 'var(--gramlot-field-padding, .25em)';
             for (const key of Object.keys(rest)) if (key.startsWith('condition_') || key.startsWith('selected_')) delete rest[key];
             return rest;
         }

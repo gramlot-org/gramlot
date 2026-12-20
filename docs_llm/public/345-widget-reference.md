@@ -966,6 +966,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Parameters | Contract |
 | --- | --- |
 | `filter` | `{"dtype":"T"}` |
+| `maxResults` | `{"binding":"read","dtype":"L","nullable":true}` |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `values` | `{"binding":"read","default":"","dtype":"T"}` |
@@ -1001,6 +1002,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Parameters | Contract |
 | --- | --- |
 | `filter, callback` | `{"dtype":"T"}` |
+| `maxResults` | `{"binding":"read","dtype":"L","nullable":true}` |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 
@@ -1033,6 +1035,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Parameters | Contract |
 | --- | --- |
 | `filter` | `{"dtype":"T"}` |
+| `maxResults` | `{"binding":"read","dtype":"L","nullable":true}` |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `values` | `{"binding":"read","default":"","dtype":"T"}` |
@@ -1068,13 +1071,14 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Parameters | Contract |
 | --- | --- |
 | `filter, selectedCaption, selectedRecord, selectedCb` | `{"dtype":"T"}` |
+| `maxResults` | `{"binding":"read","dtype":"L","nullable":true}` |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `select_method, enrich_method, template, columns, auxColumns, hiddenColumns, order_by` | `{"binding":"read","dtype":"T"}` |
 | `templateNull` | `{"binding":"read","default":"","dtype":"T"}` |
 | `limit` | `{"binding":"read","default":10,"dtype":"L"}` |
 | `ignoreCase, hasDownArrow` | `{"binding":"read","default":true,"dtype":"B"}` |
-| `searchDelay` | `{"binding":"read","default":300,"dtype":"L"}` |
+| `searchDelay` | `{"binding":"read","default":200,"dtype":"L"}` |
 | `emptyLabel` | `{"binding":"read","default":"Clear selection","dtype":"T","qualification":"intl_str"}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -1106,6 +1110,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Parameters | Contract |
 | --- | --- |
 | `filter, selectedCaption, selectedRecord, selectedCb` | `{"dtype":"T"}` |
+| `maxResults` | `{"binding":"read","dtype":"L","nullable":true}` |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `table, caption_field, condition, columns, hiddenColumns, auxColumns, template, order_by` | `{"binding":"read","dtype":"T"}` |
@@ -1113,7 +1118,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `select_method` | `{"binding":"read","default":"dbSelect","dtype":"T"}` |
 | `templateNull` | `{"binding":"read","default":"","dtype":"T"}` |
 | `limit` | `{"binding":"read","default":10,"dtype":"L"}` |
-| `searchDelay` | `{"binding":"read","default":300,"dtype":"L"}` |
+| `searchDelay` | `{"binding":"read","default":200,"dtype":"L"}` |
 | `ignoreCase, hasDownArrow` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `emptyLabel` | `{"binding":"read","default":"Clear selection","dtype":"T","qualification":"intl_str"}` |
 | `autoSelect` | `{"binding":"read","default":false,"dtype":"B"}` |
@@ -1147,6 +1152,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | Parameters | Contract |
 | --- | --- |
 | `filter, selectedCaption, selectedRecord, selectedCb` | `{"dtype":"T"}` |
+| `maxResults` | `{"binding":"read","dtype":"L","nullable":true}` |
 | `lbl_value` | `{"binding":"twoWay","dtype":"T","nullable":true}` |
 | `lbl_values` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `table, caption_field, condition, columns, hiddenColumns, auxColumns, template, order_by` | `{"binding":"read","dtype":"T"}` |
@@ -1154,7 +1160,7 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Disabled, readon
 | `select_method` | `{"binding":"read","default":"dbSelect","dtype":"T"}` |
 | `templateNull` | `{"binding":"read","default":"","dtype":"T"}` |
 | `limit` | `{"binding":"read","default":10,"dtype":"L"}` |
-| `searchDelay` | `{"binding":"read","default":300,"dtype":"L"}` |
+| `searchDelay` | `{"binding":"read","default":200,"dtype":"L"}` |
 | `ignoreCase, hasDownArrow` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `emptyLabel` | `{"binding":"read","default":"Clear selection","dtype":"T","qualification":"intl_str"}` |
 

@@ -132,6 +132,35 @@ arrives or a combo store row changes. Only visible suggestions participate
 in keyboard navigation. Filtering leaves the selected value, caption,
 identity lookup, clear action and free-text editing intact.
 
+**Limit the displayed matches.** Keep the provider's candidate count
+separate from the number of suggestions shown. For example, request 12
+places and bind the display cap to a positive integer in Data.
+
+```python
+pane.dataSetter(".maxResults", 3)
+pane.remoteSelect(value="^.place", select_method="searchPlaces", limit=12,
+                  filter="matchesWeather", filter_weather="^.weather",
+                  maxResults="^.maxResults")
+```
+
+```js
+pane.dataSetter({destination_path:'.maxResults', value:3});
+pane.remoteSelect({value:'^.place', select_method:'searchPlaces', limit:12,
+    filter:'matchesWeather', filter_weather:'^.weather', maxResults:'^.maxResults'});
+```
+
+If the first six places are sunny, a rain filter can still show matches
+seven through nine. The clear command does not use a result slot. Changing
+the filter or cap reuses all candidates, including enriched fields. Omit
+`maxResults` or set it to null to display all matches. A local filter that
+excludes every candidate shows a separate status from an empty search.
+
+Use the circled × to reset an editable nullable choice to null and restore
+its placeholder. RPC suggestion searches debounce typing for 200 ms by
+default. Set `searchDelay` to change this interval. When the request starts,
+the popup shows a non-selectable searching status. Escape cancels the draft.
+After a 12-second search timeout, type again to retry.
+
 **Progressive details.** To show initial matches while weather data loads,
 add `enrich_method="placeWeather"` to the filtered `remoteSelect` above.
 The search endpoint receives `select_progressive=True` for `select_qs`

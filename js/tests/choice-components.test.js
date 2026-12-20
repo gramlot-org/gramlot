@@ -550,9 +550,83 @@ test('open filtered combo sees additional fields on reactive store rows', async 
     }, Logic);
     f.type('combo','Al'); await settle();
     const host = f.host('combo');
-    assert.equal(host.choices.textContent, 'No results');
+    assert.match(host.choices.textContent, /No matches for this filter/);
     bag.setItem('a','alpha',{caption:'Alpha',weather:'snow'}); await settle();
     assert.equal(host.choices.hidden, false);
     assert.equal(host.choices.textContent, 'Alpha');
     assert.equal(host.control.value,'Al');
+});
+
+test('shared clear command writes null and respects read-only fields', async t => {
+    const f = fixture(t, (r,a) => {
+        a.data.setItem('city','a');
+        r.filteringSelect({id:'town',value:'^city',values:'a:Alpha',readonly:'^locked'});
+    });
+    await settle();
+    const host = f.host('town');
+    f.app.data.setItem('locked',true);
+    await settle();
+    host.clearChoice.click();
+    assert.equal(f.app.data.getItem('city'),'a');
+    f.app.data.setItem('locked',false);
+    await settle();
+    host.clearChoice.click();
+    await settle();
+    assert.equal(f.app.data.getItem('city'),null);
+    assert.equal(host.control.value,'');
+});
+
+test('callbackSelect reports pending search and ignores late replies after Escape', async t => {
+    let finish;
+    const f = fixture(t, r => r.callbackSelect({id:'cities',value:'^place',callback:'lookup'}),
+        class {lookup(){return new Promise(resolve => {finish = resolve;});}});
+    const host = f.host('cities');
+    f.type('cities','co');
+    await settle();
+    assert.equal(host.choices.textContent,'Searching…');
+    assert.equal(host.choices.querySelectorAll('[role=option]').length,0);
+    f.key('cities','Escape');
+    finish({rows:[{id:'a',name:'Cortina'}],identifier:'id',caption:'name'});
+    await settle();
+    assert.equal(host.choices.hidden,true);
+    assert.equal(host.control.getAttribute('aria-busy'),'false');
+});
+
+test('comboBox clears an edited draft and callbackSelect clears an identity', async t => {
+    const f = fixture(t,(r,a) => {
+        a.data.setItem('city','a');
+        r.comboBox({id:'free',value:'^text',values:'a:Alpha'});
+        r.callbackSelect({id:'cb',value:'^city',callback:'lookup'});
+    }, class {lookup(){return {identifier:'id',caption:'name',rows:[{id:'a',name:'Alpha'}]};}});
+    await settle();
+    f.type('free','Draft');
+    f.host('free').clearChoice.click();
+    f.host('cb').clearChoice.click();
+    await settle();
+    assert.equal(f.app.data.getItem('text'),null);
+    assert.equal(f.app.data.getItem('city'),null);
+    assert.equal(f.host('free').control.value,'');
+});
+
+test('a stalled choice lookup expires and a late response cannot replace the retry', async t => {
+    let finish;
+    const result = name => ({rows:[{id:'a',name}],identifier:'id',caption:'name'});
+    const f = fixture(t, r => r.callbackSelect({id:'cities',value:'^place',callback:'lookup'}),
+        class {lookup(){return finish ? result('Merano') : new Promise(resolve => {finish = resolve;});}});
+    const host = f.host('cities');
+    host.control.focus();
+    t.mock.timers.enable({apis:['setTimeout']});
+    const pending = host.search('cort');
+    assert.equal(host.choices.textContent,'Searching…');
+    t.mock.timers.tick(12000);
+    await pending;
+    assert.equal(host.choices.hidden,true);
+    assert.equal(host.control.getAttribute('aria-busy'),'false');
+    assert.equal(host.control.getAttribute('aria-invalid'),'true');
+    await host.search('mer');
+    finish(result('Cortina'));
+    t.mock.timers.reset();
+    await settle();
+    assert.equal(host.choices.textContent,'Merano');
+    assert.equal(host.choices.hidden,false);
 });
