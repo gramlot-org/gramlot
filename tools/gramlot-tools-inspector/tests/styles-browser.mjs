@@ -39,7 +39,7 @@ const files = new Map([
     ['/inspector.js', ['text/javascript', await readFile(new URL('../dist/gramlot-tools-inspector.js', import.meta.url))]],
     ['/inspector-styles.js', ['text/javascript', await readFile(new URL('../src/inspector-styles.js', import.meta.url))]],
     ['/theme.css', ['text/css', await readFile(new URL('../../../themes/gramlot-base/theme.css', import.meta.url))]],
-    ['/compact.css', ['text/css', await readFile(new URL('../../../themes/gramlot-compact/theme.css', import.meta.url))]]
+    ['/compact.css', ['text/css', await readFile(new URL('../../../themes/densities/compact.css', import.meta.url))]]
 ]);
 const server = createServer(async (request, response) => {
     if (request.url.startsWith('/layout/') || request.url.startsWith('/tree/')) {
@@ -108,19 +108,19 @@ if (process.argv.includes('--serve')) {
                 assert.equal(await tool.locator('gramlot-border-container').isVisible(), false);
                 assert.equal(await tool.getByRole('heading', {name: 'Spacing', exact: true}).count(), 1);
                 for (const [group, token] of [
-                    ['Colors', '--md-sys-color-primary'], ['Typography', '--md-sys-typescale-body-medium-size'],
-                    ['Shape', '--md-sys-shape-corner-small'], ['Motion', '--md-sys-motion-duration-short3'],
-                    ['Elevation', '--md-sys-elevation-level3'], ['State', '--md-sys-state-hover-state-layer-opacity']
+                    ['Colors', '--gramlot-color-primary'], ['Typography', '--gramlot-sys-typescale-body-medium-size'],
+                    ['Shape', '--gramlot-sys-shape-corner-small'], ['Motion', '--gramlot-sys-motion-duration-short3'],
+                    ['Elevation', '--gramlot-sys-elevation-level3'], ['State', '--gramlot-sys-state-hover-state-layer-opacity']
                 ]) {
                     const section = tool.locator('.styles-group').filter({has: page.getByRole('heading', {name: group, exact: true})});
                     assert.equal(await section.getByLabel(token + ' value', {exact: true}).count(), 1, token);
                 }
                 // The system role feeds the page action until that scoped hook is overridden.
-                await field('--md-sys-color-primary').fill('#236745'); await field('--md-sys-color-primary').press('Enter');
+                await field('--gramlot-color-primary').fill('#236745'); await field('--gramlot-color-primary').press('Enter');
                 await page.waitForFunction(() => getComputedStyle(document.querySelector('main a')).color === 'rgb(35, 103, 69)');
                 await until(() => field('--gramlot-action').inputValue(), '#236745');
-                await tool.getByLabel('Reset --md-sys-color-primary', {exact: true}).click();
-                await until(() => field('--md-sys-color-primary').inputValue(), '#005fac');
+                await tool.getByLabel('Reset --gramlot-color-primary', {exact: true}).click();
+                await until(() => field('--gramlot-color-primary').inputValue(), '#005fac');
                 assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('main a')).color), 'rgb(0, 95, 172)');
                 await field('--gramlot-action').fill('#cc2244'); await field('--gramlot-action').press('Enter');
                 await page.waitForFunction(() => getComputedStyle(document.querySelector('main a')).color === 'rgb(204, 34, 68)');

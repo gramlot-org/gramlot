@@ -8,8 +8,10 @@ import {densityStyles} from '../js/src/density.js';
 import {build} from '../js/node_modules/esbuild/lib/main.js';
 const playwright = await import(pathToFileURL(process.argv[2]));
 const root = fileURLToPath(new URL('../', import.meta.url));
-const themes = {};
-for (const name of ['gramlot-base','gramlot-compact','mimi','joanna']) themes[name] = await readFile(new URL(`../themes/${name}/theme.css`, import.meta.url),'utf8');
+const themes = {'gramlot-base':await readFile(new URL('../themes/gramlot-base/theme.css',import.meta.url),'utf8')};
+for (const name of ['green','indigo','purple','teal']) {
+    themes[name] = await readFile(new URL(`../themes/palettes/${name}.css`,import.meta.url),'utf8');
+}
 const indexCss = await readFile(new URL('../themes/gramlot-index/theme.css', import.meta.url),'utf8');
 const palettes = [''];
 for (const name of ['indigo','purple','green','teal','orange','red','neutral']) {
@@ -131,12 +133,7 @@ async function checkPresentation(page, theme, css) {
                 assert.deepEqual(style.styled,name==='null'?result.quiet:expected,label+' authored class '+name);
                 assert.deepEqual(style.arrow,['rgba(0, 0, 0, 0)','0px',expected[1]],label+' chevron '+name);
             }
-            const [fill,,width,edge]=result.ordinary;
-            if(['gramlot-compact','joanna','mimi'].includes(theme)) {
-                assert.equal(width,'1px',label);
-                assert.notEqual(edge,result.surface,label);
-                assert.notEqual(edge,'rgba(0, 0, 0, 0)',label);
-            } else assert.notEqual(fill,result.surface,label);
+            assert.notEqual(result.ordinary[0],result.surface,label);
             assert.notEqual(result.primary[0],result.surface,label);
             assert.notEqual(result.secondary[0],result.surface,label);
             for(const id of ['quiet','tool']) {
@@ -149,8 +146,8 @@ async function checkPresentation(page, theme, css) {
         // The same local pair must reach native buttons and shadow controls.
         const pair = await page.evaluate(() => {
             const sample = document.getElementById('samples');
-            const container = '--md-comp-button-filled-container-color';
-            const label = '--md-comp-button-filled-label-text-color';
+            const container = '--gramlot-comp-button-filled-container-color';
+            const label = '--gramlot-comp-button-filled-label-text-color';
             const read = () => ['primary', 'native-primary'].map(id => {
                 const host = document.getElementById(id);
                 const style = getComputedStyle(host.shadowRoot?.querySelector('#control') ?? host);
@@ -292,8 +289,7 @@ try {
                 }
             }
             for(const theme of Object.keys(themes)) {
-                const css=themes['gramlot-base']+(theme==='gramlot-base'?'':themes['gramlot-compact'])+
-                    (['mimi','joanna'].includes(theme)?themes[theme]:'');
+                const css=themes['gramlot-base']+(theme==='gramlot-base'?'':themes[theme]);
                 await checkPresentation(page,theme,css);
                 for(const touch of ['off','on']) {
                     await page.evaluate(mode=>gramlot.dom.setTouchMode(mode),touch);

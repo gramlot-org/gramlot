@@ -30,43 +30,48 @@ function Command(HTMLElement) {
             this.controlBox.append(this.control);
             const style = doc.createElement('style');
             style.textContent = `:host{vertical-align:middle} :host([hidden]){display:none} .control-box{display:flex;align-items:stretch;
-                    --_container-color:var(--gramlot-button-background,var(--md-sys-color-surface-container-high,ButtonFace));
+                    --_container-color:var(--gramlot-button-background,var(--gramlot-color-bg-elevated,ButtonFace));
                     color:var(--gramlot-button-color,var(--gramlot-ink,CanvasText))}
                 button{display:inline-flex;align-items:center;justify-content:center;gap:var(--gramlot-button-gap,.35em);font:inherit;box-sizing:border-box;
-                    font-size:var(--md-sys-typescale-label-large-size,inherit);font-weight:var(--md-sys-typescale-label-large-weight,inherit);
-                    line-height:min(var(--md-sys-typescale-label-large-line-height,1.25em),calc(var(--gramlot-button-height,24px) - 2px));
+                    font-size:var(--gramlot-sys-typescale-label-large-size,inherit);font-weight:var(--gramlot-sys-typescale-label-large-weight,inherit);
+                    line-height:min(var(--gramlot-sys-typescale-label-large-line-height,1.25em),calc(var(--gramlot-button-height,24px) - 2px));
                     color:inherit;background:var(--_container-color);
-                    border:var(--gramlot-button-border,0);border-radius:var(--md-comp-button-small-container-shape-square,var(--gramlot-radius-sm,4px));
+                    border:var(--gramlot-button-border,0);border-radius:var(--gramlot-comp-button-small-container-shape-square,var(--gramlot-radius-sm,4px));
                     min-block-size:max(var(--gramlot-button-height,24px),var(--gramlot-touch-target,0px));min-inline-size:var(--gramlot-touch-target,0px);
-                    padding:var(--gramlot-button-padding,2px 8px);cursor:pointer}
+                    padding:var(--gramlot-button-padding,2px 8px);cursor:pointer;position:relative}
+                #control:not(.menu-row,.toolbar-button,:disabled,[aria-disabled=true])::after{
+                    content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+                    box-shadow:var(--gramlot-button-bevel,none)}
+                #control:not(.menu-row,.toolbar-button,:disabled,[aria-disabled=true]):active::after{
+                    box-shadow:var(--gramlot-button-pressed-bevel,none)}
                 .control-box[data-variant=primary]{
-                    --_container-color:var(--md-comp-button-filled-container-color,var(--gramlot-action,var(--md-sys-color-primary,Highlight)));
-                    color:var(--md-comp-button-filled-label-text-color,var(--md-sys-color-on-primary,HighlightText))}
+                    --_container-color:var(--gramlot-comp-button-filled-container-color,var(--gramlot-action,var(--gramlot-color-primary,Highlight)));
+                    color:var(--gramlot-comp-button-filled-label-text-color,var(--gramlot-color-primary-ink,HighlightText))}
                 :host(.button--secondary) .control-box:not([data-variant]),.control-box[data-variant=secondary]{
-                    --_container-color:var(--md-comp-button-tonal-container-color,var(--md-sys-color-secondary-container,Highlight));
-                    color:var(--md-comp-button-tonal-label-text-color,var(--md-sys-color-on-secondary-container,HighlightText))}
+                    --_container-color:var(--gramlot-comp-button-tonal-container-color,var(--gramlot-color-secondary-bg,Highlight));
+                    color:var(--gramlot-comp-button-tonal-label-text-color,var(--gramlot-color-secondary-bg-ink,HighlightText))}
                 :host(.button--quiet) .control-box:not([data-variant]),.control-box[data-variant=quiet]{
-                    --_container-color:transparent;color:var(--gramlot-action,var(--md-sys-color-primary,CanvasText))}
+                    --_container-color:transparent;color:var(--gramlot-color-link,CanvasText)}
                 :host(.button--quiet) .control-box:not([data-variant]) #control,[data-variant=quiet] #control{border:0}
                 :host(.button--secondary) .control-box:not([data-variant]) #control,
                 :is([data-variant=secondary],[data-variant=primary]) #control{border-color:transparent}
                 #control:hover:not(:active,:disabled,[aria-disabled=true]){
-                    background:color-mix(in srgb,currentColor calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%),var(--_container-color))}
+                    background:color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-hover-state-layer-opacity,.08) * 100%),var(--_container-color))}
                 :is(:host(:not(.button--quiet,.button--secondary)) .control-box:not([data-variant]),.control-box[data-variant=standard])
                     #control:where(:not(.icon-only,.menu-row,.toolbar-button)):hover:not(:active,:disabled,[aria-disabled=true]){
-                    background:var(--gramlot-button-hover,color-mix(in srgb,currentColor calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%),var(--_container-color)))}
+                    background:var(--gramlot-button-hover,color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-hover-state-layer-opacity,.08) * 100%),var(--_container-color)))}
                 #control:active:not(:disabled,[aria-disabled=true]){
-                    background:color-mix(in srgb,currentColor calc(var(--md-sys-state-pressed-state-layer-opacity,.10) * 100%),var(--_container-color));
-                    border-radius:var(--md-comp-button-small-pressed-container-shape,var(--gramlot-radius-sm,4px))}
+                    background:color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-pressed-state-layer-opacity,.10) * 100%),var(--_container-color));
+                    border-radius:var(--gramlot-comp-button-small-pressed-container-shape,var(--gramlot-radius-sm,4px))}
                 :is(.control-box[data-variant=standard],:host(:not(.button--quiet,.button--secondary)) .control-box:not([data-variant]))
                     #control:not(:active,:disabled,[aria-disabled=true],.icon-only,.menu-row,.toolbar-button){
                     box-shadow:var(--gramlot-comp-button-shadow,none)}
                 @media(prefers-contrast:more){button{border:2px solid currentColor}}
                 button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,1px)}
                 #control:is(:disabled,[aria-disabled=true]){cursor:not-allowed;
-                    color:color-mix(in srgb,var(--md-sys-color-on-surface,GrayText) calc(var(--md-sys-state-disabled-state-layer-opacity,.38) * 100%),transparent)}
+                    color:color-mix(in srgb,var(--gramlot-color-text,GrayText) calc(var(--gramlot-sys-state-disabled-state-layer-opacity,.38) * 100%),transparent)}
                 #control:is(:disabled,[aria-disabled=true]):not(.icon-only,.menu-row,.toolbar-button){
-                    background:color-mix(in srgb,var(--md-sys-color-on-surface,GrayText) 12%,transparent)}
+                    background:color-mix(in srgb,var(--gramlot-color-text,GrayText) 12%,transparent)}
                 .icon.standard-icon{--gramlot-icon-original:hidden;color:var(--gramlot-icon-color,var(--_gramlot-active-icon-color,var(--gramlot-site-icon-color,var(--gramlot-toolbar-icon-color,inherit))))}
                 .icon.standard-icon>span{--gramlot-icon-color:currentColor}
                 :host(.button--quiet) .control-box:not([data-variant]) #control:is(:disabled,[aria-disabled=true]),
@@ -77,8 +82,8 @@ function Command(HTMLElement) {
                 .arrow{border-start-start-radius:0;border-end-start-radius:0;border-inline-start:0}
                 .popup{position:fixed;inset:auto;margin:0;padding:var(--gramlot-popup-padding,4px);overflow:auto;
                     max-width:var(--gramlot-popup-available-width);max-height:var(--gramlot-popup-available-height);
-                    border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,ButtonBorder);border-radius:var(--md-sys-shape-corner-extra-small,4px);
-                    color:var(--md-sys-color-on-surface,CanvasText);background:var(--md-sys-color-surface-container,Canvas);box-shadow:var(--gramlot-sys-elevation-shadow-2)}
+                    border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,ButtonBorder);border-radius:var(--gramlot-sys-shape-corner-extra-small,4px);
+                    color:var(--gramlot-color-text,CanvasText);background:var(--gramlot-color-bg-container,Canvas);box-shadow:var(--gramlot-sys-elevation-shadow-2)}
                 :host(:is([role=menuitem],[role=menuitemcheckbox])){display:block} :host(:is([role=menuitem],[role=menuitemcheckbox])) button:not(.standard-button){width:100%;justify-content:start;border:0;background:var(--_container-color)}
                 :host([role=separator]){display:block;border-top:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,ButtonBorder);margin:.25em}
                 :host([role=separator]) button{display:none}
@@ -88,15 +93,15 @@ function Command(HTMLElement) {
                     min-width:max(var(--gramlot-button-height,0px),calc(var(--gramlot-button-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,6px)),var(--gramlot-touch-target,0px));
                     min-height:max(var(--gramlot-button-height,0px),calc(var(--gramlot-button-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,6px)),var(--gramlot-touch-target,0px));
                     --_container-color:transparent;background:var(--_container-color);color:var(--gramlot-ink,CanvasText);border:0;line-height:1;
-                    border-radius:var(--md-comp-icon-button-small-container-shape-square,var(--gramlot-radius-sm,4px))}
+                    border-radius:var(--gramlot-comp-icon-button-small-container-shape-square,var(--gramlot-radius-sm,4px))}
                 #control.icon-only .icon{display:inline-flex;align-items:center;justify-content:center;flex:none;
                     width:var(--gramlot-button-icon-size,24px);height:var(--gramlot-button-icon-size,24px);
                     font-size:var(--gramlot-button-icon-size,24px);line-height:1}
                 #control.icon-only:is([aria-pressed=true],[aria-checked=true],[aria-expanded=true]){
-                    --_container-color:var(--md-comp-button-tonal-container-color,var(--md-sys-color-secondary-container,Highlight));
-                    color:var(--md-comp-button-tonal-label-text-color,var(--md-sys-color-on-secondary-container,HighlightText))}
+                    --_container-color:var(--gramlot-comp-button-tonal-container-color,var(--gramlot-color-secondary-bg,Highlight));
+                    color:var(--gramlot-comp-button-tonal-label-text-color,var(--gramlot-color-secondary-bg-ink,HighlightText))}
                 #control.icon-only:active:not(:disabled,[aria-disabled=true]){
-                    border-radius:var(--md-comp-icon-button-small-pressed-container-shape,var(--gramlot-radius-sm,4px))}
+                    border-radius:var(--gramlot-comp-icon-button-small-pressed-container-shape,var(--gramlot-radius-sm,4px))}
                 #control.icon-only .led{display:none}
                 @media(forced-colors:active){
                     #control:not(.menu-row){background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important}

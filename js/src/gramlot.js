@@ -10,6 +10,7 @@ import {MetaformatRegistry} from './boolean-format.js';
 import {MobileEnvironment} from './mobile-environment.js';
 import {CommandRegistry} from './commands.js';
 import {ServerAdapter} from './server-adapter.js';
+import {ServiceNotice} from './binding/service-notice.js';
 import {PageStoreConnection} from './page-store-connection.js';
 import {FrameMessages} from './frame-messages.js';
 import {NAME_SYNTAX, NameSyntax} from './builder/name-syntax.js';
@@ -69,7 +70,7 @@ export class Gramlot {
         this.dev = new DevHandler(this, document, element ?? document);
         this.state = 'ready';
         Object.defineProperty(this, '_frames', {value: new FrameMessages(this, document)});
-        if (websocketUrl !== null) this._pageStore = new PageStoreConnection(this, websocketUrl, document);
+        if (websocketUrl !== null) this._pageStore = new PageStoreConnection(this, websocketUrl, document, new ServiceNotice(this));
         this.rpc = new RpcHandler(this, {rpcUrl, closeUrl, document, transport});
         this._frames.connect();
         // A page with a transport closes its server page when the browser leaves it (a beacon over HTTP).

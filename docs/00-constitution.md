@@ -5708,6 +5708,18 @@ currently authorized snapshot. Offline edits and in-flight calls are not
 replayed. A shared family continues to use the primary page’s physical socket.
 This extends the earlier bounded PageStore PoC for hosts that opt in.
 
+<a id="gc-000-cooperative-suspension"></a>
+### Cooperative suspension of retained pages — 2026-12-17
+
+Owner asked “prima del soft tramite websocket avvisiamo tutte le pagine ?”
+and answered “si” to the bounded handshake, frame acknowledgements and
+onBeforeSuspend/onResume events. For a planned pause, notify the connected
+family before closing its channel. Block new PageStore operations and allow
+pending calls to finish within a shared deadline. The root confirms for its
+family. Resume after authorized state returns. This extends retained-page
+reconnection. Unexpected loss still uses the existing recovery path.
+No worker restart or cross-process persistence is implied.
+
 <a id="gc-000-tab-bar-detach-gesture"></a>
 ### Dragging a detachable tabBar title — 2026-11-26
 
@@ -7215,3 +7227,72 @@ position. The joystick returns on release with speed in units per second
 and a configurable easing curve.
 
 The owner also confirmed “deve essere un parametro dello slider 2 d e per ora mettiamo 30 quad”. The position curve is independent of return easing. This extends the inputs collection and supersedes no existing input.
+
+<a id="gc-000-amendment-11-167"></a>
+
+### Amendment 11.167 — Ant Design and Phosphor — 2026-12-13
+
+In the Theme Designer review the owner chose “ok andiamo su ant che ha
+una licenza piu libera” and clarified “togliamo del tutto material”.
+
+This supersedes §11.155's Material 3 reference, its 46 color roles and
+its Material naming requirements. Ant Design is the sole reference for
+color generation and semantic colors in Gramlot and Theme Designer.
+Use Phosphor for icons. Gramlot owns the widgets, their layout, state
+behavior and theme application. Remove Material dependencies and names
+without a compatibility layer. This decision does not authorize deleting
+saved themes, publishing packages or deploying the application.
+
+
+<a id="gc-000-application-style"></a>
+
+### Application Style preferences — 2026-12-14
+
+Owner, gallery review: “se scelgo il tema le variazioni si settano allo standard per il tema”,
+“ovviamente il concetto ddi variante cromatica non appare nei temi brandizzati”,
+“si e dovrei vedere immediatamente l'effetto su tutto” and “segue anche il touch7no touch, largo stretto e dimensioni del device”.
+
+This supersedes §11.152 and the preservation of independent choices in §11.155
+for application Style. Theme selection and Reset restore the selected theme's
+defaults. Offer only the permitted Ant palettes on unbranded themes, bounded
+rounding, density and font size, and a motion switch. The shared frame must
+respect system scheme, input type, available width and device dimensions.
+Retain §11.154's minimum touch size and the owned-frame boundary. Application
+controls such as gallery tabs remain application settings.
+
+Owner: “il salvataggio lo farei sempre nello storage del browser e se l'applicativolo prevede un salvataggio sulle pre utente”.
+The owner accepted passing local preferences to the application at login
+(“perfetto riesci a farmi tutto ?”). Store selection and user adjustments
+in the browser. The application owns resolving local, user and organizational
+preferences and optionally saving to a user account. Core remains independent
+of authentication and database technology.
+
+Owner: “Sì, temi standard più quelli aggiunti dallo sviluppatore”.
+The application provides its additional themes alongside the standard themes.
+A public gallery of themes on the Gramlot website is a future possibility.
+Theme icons can vary by semantic name, including omission. Keep §11.167's
+Phosphor requirement. Owner: “icone diverse a parita di significato semantico”.
+
+Owner, 2026-12-14: “si” to the six semantic surface roles on regions,
+containers and bars. The theme determines their rendering. An unspecified
+region shows its container's base color. The top has no special treatment.
+“le toolbar devono sempre essere riconoscibili e i comandi devono sempre stare in toolbar”
+includes confirmation and cancellation actions. Commands always have captions.
+“Quattro opzioni. Automatica, a fianco, sotto, solo icone.” Automatic layout
+uses captions below icons on vertical bars. On horizontal bars try beside,
+then below if space is tight. Keep the caption visible without an icon.
+
+The density control uses the standard two-axis input (§11.166), centered on
+the selected theme with quadratic adjustments of ±50% and 44px touch targets.
+
+Owner amendment, 2026-12-17, “±50% su entrambi gli assi”. This supersedes
+the ±30% limit for shared Settings spacing. Moving right increases horizontal
+spacing and moving down increases vertical spacing. Keep the selected theme
+at the center and retain saved offsets.
+
+Owner, 2026-12-16, “sì procedi per tutte le applicazioni e poi aggiorna le gallery su gpkube”.
+This replaces the legacy theme selector and Styling panel in the shared Python
+and JavaScript frames. General holds application settings. Style offers the
+Ant themes without Mimi or Joanna. Widgets keeps label and card preferences
+with compact controls and a live preview. The hosted rollout covers Python
+and JavaScript galleries only.

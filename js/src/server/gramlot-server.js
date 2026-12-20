@@ -401,8 +401,10 @@ export class GramlotServer {
 
     /** The capabilities announced in the bootstrap; none in the base server. */
     get capabilities() {
-        if (!this.uploads) return [];
-        return this.websocketUrl ? ['upload', 'pageStoreReconnect'] : ['upload'];
+        const capabilities = [];
+        if (this.uploads) capabilities.push('upload');
+        if (this.websocketUrl) capabilities.push('pageStoreReconnect');
+        return capabilities;
     }
 
     /** The NameSyntax of the method names a request may carry, announced in the bootstrap

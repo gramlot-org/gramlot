@@ -9,17 +9,17 @@ const ICONS = {error:'warning', info:'info'};
 
 /** Shadow-root styles of the notice; colours follow the `--gramlot-*` theme variables. */
 export const CHART_NOTICE_STYLE = `
-.chart-notice{display:flex;align-items:flex-start;gap:10px;padding:16px 20px;font:var(--md-sys-typescale-body-medium-size,13px)/1.45 var(--gramlot-font-ui,system-ui,sans-serif);color:var(--gramlot-ink,#243449)}
+.chart-notice{display:flex;align-items:flex-start;gap:10px;padding:16px 20px;font:var(--gramlot-sys-typescale-body-medium-size,13px)/1.45 var(--gramlot-font-ui,system-ui,sans-serif);color:var(--gramlot-ink,#243449)}
 .chart-notice[hidden]{display:none}
 .chart-notice-icon{flex:none;inline-size:20px;block-size:20px;mask:center/contain no-repeat;background:var(--gramlot-action,Highlight)}
-.chart-notice[data-kind=error] .chart-notice-icon{background:var(--md-sys-color-error,CanvasText)}
+.chart-notice[data-kind=error] .chart-notice-icon{background:var(--gramlot-color-error,CanvasText)}
 @media(forced-colors:active){.chart-notice .chart-notice-icon{forced-color-adjust:none;background:CanvasText}}
 .chart-notice-text{flex:1;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
 ${buttonStyle('.chart-notice button,.chart-notice-dialog button')}
-.chart-notice-dialog{max-inline-size:min(640px,calc(100vw - 32px));border:var(--gramlot-border-width,1px) solid var(--gramlot-border,#d5dce5);border-radius:var(--md-sys-shape-corner-extra-large,28px);padding:20px 24px;background:var(--md-sys-color-surface-container-high,Canvas);box-shadow:var(--gramlot-sys-elevation-shadow-3,none);color:var(--gramlot-ink,#243449);font:var(--md-sys-typescale-body-medium-size,13px)/1.5 var(--gramlot-font-ui,system-ui,sans-serif)}
-.chart-notice-dialog::backdrop{background:color-mix(in srgb,var(--md-sys-color-scrim,black) 42%,transparent)}
-.chart-notice-dialog h2{margin:0 0 12px;font-size:var(--md-sys-typescale-title-medium-size,16px)}
-.chart-notice-dialog h3{margin:14px 0 4px;font-size:var(--md-sys-typescale-title-small-size,14px)}
+.chart-notice-dialog{max-inline-size:min(640px,calc(100vw - 32px));border:var(--gramlot-border-width,1px) solid var(--gramlot-border,#d5dce5);border-radius:var(--gramlot-sys-shape-corner-extra-large,28px);padding:20px 24px;background:var(--gramlot-color-bg-elevated,Canvas);box-shadow:var(--gramlot-sys-elevation-shadow-3,none);color:var(--gramlot-ink,#243449);font:var(--gramlot-sys-typescale-body-medium-size,13px)/1.5 var(--gramlot-font-ui,system-ui,sans-serif)}
+.chart-notice-dialog::backdrop{background:color-mix(in srgb,var(--gramlot-color-bg-mask,black) 42%,transparent)}
+.chart-notice-dialog h2{margin:0 0 12px;font-size:var(--gramlot-sys-typescale-title-medium-size,16px)}
+.chart-notice-dialog h3{margin:14px 0 4px;font-size:var(--gramlot-sys-typescale-title-small-size,14px)}
 .chart-notice-dialog p{margin:0 0 6px}
 .chart-notice-dialog table{border-collapse:collapse;inline-size:100%}
 .chart-notice-dialog th,.chart-notice-dialog td{border-block-end:var(--gramlot-border-width,1px) solid var(--gramlot-border,#d5dce5);padding:4px 6px;text-align:start;vertical-align:top}

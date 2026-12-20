@@ -182,6 +182,7 @@ def main():
     example = root / "docs/public/examples/toolbars"
     with ZipFile(destination / "downloads/options-pane.zip", "w", ZIP_DEFLATED) as archive:
         archive.write(example / "options_pane.py", "index.py")
+        archive.write(example / "index.js", "index.js")
     with ZipFile(destination / "downloads/toolbar-example.zip", "w", ZIP_DEFLATED) as archive:
         for filename in ("index.py", "index.js", "catalogue.py", "catalogue_data.tytx"):
             archive.write(example / filename, filename)

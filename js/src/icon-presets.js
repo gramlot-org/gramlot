@@ -1,10 +1,12 @@
 import {themeDirectory} from './theme.js';
 import contract from '../themes/gramlot-index/phosphor/preset.json' with {type:'json'};
 
+const commandStyles = new WeakMap();
+export const commandStyle = document => commandStyles.get(document);
 export const iconPresetContract = contract;
 export const iconStateGroups = {normal:['icon','box'],hover:['iconHover','boxHover'],
     selected:['iconSelected','boxSelected'],checked:['iconChecked','boxChecked']};
-export const themeInk = role => 'var(--md-sys-color-' + role + ')';
+export const themeInk = role => 'var(--gramlot-color-' + role + ')';
 export function validateIconPreset(theme, preset) {
     const sameFields = (value, fields) => value && typeof value === 'object' &&
         Object.keys(value).length === Object.keys(fields).length && Object.keys(fields).every(k => Object.hasOwn(value,k));
@@ -23,8 +25,18 @@ export function validateIconPreset(theme, preset) {
 
 export function iconPresetVariables(icon, box) {
     return {color:themeInk(icon.color), opacity:String(icon.opacity/100),
-        background:themeInk(box.background), outline:box.border ? '1px solid '+themeInk(box.outline) : 'none',
-        radius:box.radius+'px', padding:box.padding+'px'};
+        background:themeInk(box.background), outline:box.border ? '1px solid '+themeInk(box.outline) : 'none'};
+}
+
+export function iconPresetDeclarations(preset) {
+    const declarations = ['--gramlot-site-icon-original:hidden','--gramlot-site-icon-size:'+preset.icon.size+'px',
+        '--gramlot-site-icon-radius:'+preset.box.radius+'px','--gramlot-site-icon-padding:'+preset.box.padding+'px'];
+    for (const [state,[icon,box]] of Object.entries(iconStateGroups)) {
+        const prefix = state === 'normal' ? '--gramlot-site-icon-' : '--gramlot-site-icon-'+state+'-';
+        for (const [key,value] of Object.entries(iconPresetVariables(preset[icon],preset[box])))
+            declarations.push(prefix+key+':'+value);
+    }
+    return declarations.join(';')+';';
 }
 
 /** Each document inherits the active profile through PageTheme, including pages inside an index. */
@@ -41,6 +53,13 @@ export class SiteIconPresets {
             this.theme = contract.themes.find(name => name !== 'base' && sheets.has(new URL(name+'/theme.css',root).href)) ?? 'base';
         }
         this.apply();
+    }
+    commands(position,icons) {
+        const previous = commandStyles.get(this.document);
+        if (previous?.position === position && previous.icons === icons) return;
+        if (position === null) commandStyles.delete(this.document);
+        else commandStyles.set(this.document,{position,icons});
+        this.document.dispatchEvent(new this.document.defaultView.Event('gramlot:icon-theme'));
     }
     select(theme) {
         if (this.theme === theme) return;
@@ -61,13 +80,7 @@ export class SiteIconPresets {
         }
         let css = '';
         if (preset) {
-            const declarations = ['--gramlot-site-icon-original:hidden','--gramlot-site-icon-size:'+preset.icon.size+'px'];
-            for (const [state,[icon,box]] of Object.entries(iconStateGroups)) {
-                const prefix = state === 'normal' ? '--gramlot-site-icon-' : '--gramlot-site-icon-'+state+'-';
-                for (const [key,value] of Object.entries(iconPresetVariables(preset[icon],preset[box])))
-                    declarations.push(prefix+key+':'+value);
-            }
-            css = ':root{'+declarations.join(';')+'}';
+            css = ':root{'+iconPresetDeclarations(preset)+'}';
         }
         this.style.textContent = css;
     }

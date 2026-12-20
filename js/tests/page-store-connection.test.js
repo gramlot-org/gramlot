@@ -30,7 +30,10 @@ function fixture(t, parent = null, canReconnect = false) {
         src: {binding: {bindingFor: () => ({track(fn) { disposers.push(fn); return () => {}; }}),
             reportError(error, title) { reported.push({error, title}); }}}};
     const family = app._frames = new FrameMessages(app, document);
-    const connection = new PageStoreConnection(app, '/py/gramlot/store', document);
+    const notices = [];
+    const connection = new PageStoreConnection(app, '/py/gramlot/store', document, {
+        show(waiting) { notices.push(waiting); }, clear() {}
+    });
     app.dispose = () => { app.state = 'disposed'; connection.close(); family.dispose(); };
     family.connect();
     function child() {
@@ -56,7 +59,7 @@ function fixture(t, parent = null, canReconnect = false) {
         receive(peer, {kind: 'message', channel: 'server', wire: toTytx(payload), ...extra});
     }
     t.after(() => app.dispose());
-    return {connection, family, window, windows, child, receive, hello, up, disposers, reported};
+    return {notices, connection, family, window, windows, child, receive, hello, up, disposers, reported};
 }
 
 test('children wait for primary readiness and forward page identities and typed responses', t => {
@@ -436,4 +439,106 @@ test('failed reconnect handshakes back off with one timer and stop on disposal',
     assert.deepEqual(delays, [250, 500, 1000, 2000, 4000, 8000, 10000, 10000, 10000]);
     f.connection.close();
     assert.equal(pending, undefined);
+});
+
+test('a soft pause blocks until fresh snapshots and the returning child are ready', t => {
+    const f = fixture(t,null,true);
+    let retry;
+    f.window.setTimeout = fn => { retry = fn; return 1; };
+    f.window.clearTimeout = () => {};
+    const child = f.child();
+    f.windows[0].dispatchEvent(new Event('open'));
+    f.hello(child);
+    f.up(child,{op:'attach',pageId:'child'});
+    f.connection.register({id:'local',serverPath:'record',suspend(){},apply(){}});
+    const close = index => f.windows[index].dispatchEvent(Object.assign(new Event('close'),{code:1013}));
+    close(0);
+    retry();
+    close(1);
+    retry();
+    f.windows[2].dispatchEvent(new Event('open'));
+    assert.deepEqual(f.notices,[true]);
+    f.connection.deliver(toTytx({op:'snapshot',binderId:'local',pageId:'primary'}));
+    assert.deepEqual(f.notices,[true]);
+    f.up(child,{op:'attach',pageId:'child'});
+    f.receive(child,{kind:'ready',pageId:'child'});
+    assert.deepEqual(f.notices,[true,false]);
+});
+
+test('planned pause waits for RPC and descendant acknowledgements and resumes once', async t => {
+    const f = fixture(t, null, true);
+    const topics = [];
+    f.connection.gramlot.publish = topic => topics.push(topic);
+    let retry;
+    f.window.setTimeout = fn => { retry = fn; return 1; };
+    const child = f.child();
+    const socket = f.windows[0];
+    socket.dispatchEvent(new Event('open'));
+    f.hello(child);
+    for (const pageId of ['branch','leaf']) f.up(child, {op:'attach', pageId});
+    const pending = f.connection.call(request('busy'));
+    const prepare = toTytx({op:'prepare_suspend', pageId:'primary'});
+    f.connection.deliver(prepare);
+    f.connection.deliver(prepare);
+    assert.deepEqual(topics, ['onBeforeSuspend']);
+    assert.deepEqual(f.notices, [true]);
+    assert.deepEqual(child.messages.slice(-2).map(m => fromTytx(fromTytx(m.message.wire)).pageId), ['branch','leaf']);
+    await assert.rejects(f.connection.call(request('blocked')), /suspending/);
+    const ack = {op:'ready_to_suspend', pageId:'branch'};
+    f.up(child, ack);
+    f.up(child, ack);
+    f.connection.deliver(answerText({id:'busy',pageId:'primary',value:1}));
+    await pending;
+    await Promise.resolve();
+    assert.equal(socket.messages.at(-1).id, 'busy');
+    f.up(child, {...ack,pageId:'leaf'});
+    assert.deepEqual(socket.messages.at(-1), {...ack,pageId:'primary'});
+    socket.dispatchEvent(Object.assign(new Event('close'), {code:1013}));
+    retry();
+    f.windows[1].dispatchEvent(new Event('open'));
+    assert.deepEqual(f.windows[1].messages, [{op:'resume',pageId:'primary'}]);
+    assert.equal(f.connection.ready, false);
+    f.windows[1].dispatchEvent(Object.assign(new Event('close'), {code:1008}));
+    retry();
+    f.windows[2].dispatchEvent(new Event('open'));
+    assert.equal(f.connection.ready, false);
+    f.windows[2].dispatchEvent(Object.assign(new Event('message'), {
+        data:toTytx({op:'resumed',pageId:'primary'})
+    }));
+    assert.equal(f.connection.ready, true);
+    assert.deepEqual(topics, ['onBeforeSuspend']);
+    f.up(child, {op:'attach',pageId:'branch'});
+    f.receive(child,{kind:'ready',pageId:'branch'});
+    assert.deepEqual(topics, ['onBeforeSuspend','onResume']);
+    assert.deepEqual(f.notices, [true,false]);
+});
+
+test('a pending RPC holds the acknowledgement until its answer and paused changes stay local', async t => {
+    const f = fixture(t, null, true);
+    f.connection.gramlot.publish = () => {};
+    const socket = f.windows[0];
+    socket.dispatchEvent(new Event('open'));
+    const pending = f.connection.call(request('last'));
+    f.connection.deliver(toTytx({op:'prepare_suspend', pageId:'primary'}));
+    assert.throws(() => f.connection.send({op:'change'}), /suspending/);
+    assert.deepEqual(socket.messages.map(m => m.id), ['last']);
+    f.connection.deliver(answerText({id:'last',pageId:'primary',value:1}));
+    await pending;
+    await Promise.resolve();
+    assert.deepEqual(socket.messages.slice(1), [{op:'ready_to_suspend',pageId:'primary'}]);
+});
+
+test('a departing frame releases its preparation slot and a failed hook never confirms', t => {
+    for (const failed of [false, true]) {
+        const f = fixture(t, null, true);
+        f.connection.gramlot.publish = () => { if (failed) throw new Error('not ready'); };
+        const child = f.child();
+        const socket = f.windows[0];
+        socket.dispatchEvent(new Event('open'));
+        f.hello(child);
+        f.up(child, {op:'attach',pageId:'child'});
+        f.connection.deliver(toTytx({op:'prepare_suspend',pageId:'primary'}));
+        f.connection.forget(child);
+        assert.equal(socket.messages.at(-1).op, failed ? 'detach' : 'ready_to_suspend');
+    }
 });

@@ -70,24 +70,29 @@ def test_persistent_icon_settings_through_page_rpc(tmp_path):
 
     selection = {"sets": ["sport"], "names": ["bus"], "assets": {}}
     preset = json.loads((ASSETS / "preset.json").read_text())["defaults"]
-    preset["boxHover"]["radius"] = 0
-    preset["boxChecked"]["padding"] = 12
+    preset["icon"]["size"] = 10
+    preset["box"]["radius"] = 0
+    preset["box"]["padding"] = 12
     assert rpc("canSaveSiteIcons")["value"] is False
     assert rpc("canSaveSiteIcons", identity="administrator")["value"] is True
     assert rpc("saveSiteIcons", {"selection":selection})["error"]["code"] == "not_authenticated"
-    assert rpc("saveThemeIconPreset", {"theme":"mimi", "preset":preset}, "viewer")["error"]["code"] == "not_authorized"
+    assert rpc("saveThemeIconPreset", {"theme":"base", "preset":preset}, "viewer")["error"]["code"] == "not_authorized"
     assert not list(tmp_path.iterdir())
     assert "error" not in rpc("saveSiteIcons", {"selection":selection}, "administrator")
-    assert "error" not in rpc("saveThemeIconPreset", {"theme":"mimi", "preset":preset}, "administrator")
+    assert "error" not in rpc("saveThemeIconPreset", {"theme":"base", "preset":preset}, "administrator")
+    invalid = {**preset, "icon": {**preset["icon"], "size": 9}}
+    assert "error" in rpc("saveThemeIconPreset", {"theme":"base", "preset":invalid}, "administrator")
+    invalid = {**preset, "boxHover": {**preset["boxHover"], "radius": 4}}
+    assert "error" in rpc("saveThemeIconPreset", {"theme":"base", "preset":invalid}, "administrator")
     invalid = {**preset, "icon": {**preset["icon"], "color":"#fff"}}
-    assert "error" in rpc("saveThemeIconPreset", {"theme":"mimi", "preset":invalid}, "administrator")
+    assert "error" in rpc("saveThemeIconPreset", {"theme":"base", "preset":invalid}, "administrator")
     new = Site(PAGES, site_icon_directory=tmp_path)
     import asyncio
     import re
     html = asyncio.run(new.open_page("/", owner="other", prefix="/mounted")).html
     config = json.loads(re.search(r"new PageBootstrap\((.+?)\)\.run\(", html, re.S)[1])["config"]
     assert config["siteIcons"] == selection
-    assert config["siteIconPresets"] == {"mimi":preset}
+    assert config["siteIconPresets"] == {"base":preset}
 
 
 def test_previous_theme_preset_keeps_its_colors_and_uses_zero_padding(tmp_path):
@@ -97,13 +102,18 @@ def test_previous_theme_preset_keeps_its_colors_and_uses_zero_padding(tmp_path):
     settings = SiteIconSettings(tmp_path)
     preset = json.loads(json.dumps(settings.contract["defaults"]))
     preset["icon"]["color"] = "primary"
-    boxes = ("box", "boxHover", "boxSelected", "boxChecked")
+    boxes = ("boxHover", "boxSelected", "boxChecked")
+    del preset["box"]["padding"]
+    preset["box"]["radius"] = 14
     for key in boxes:
-        del preset[key]["padding"]
+        preset[key]["radius"] = 3
+    preset["boxSelected"]["padding"] = 7
     (tmp_path / "base.json").write_text(json.dumps(preset))
     restored = settings.bootstrap({})["siteIconPresets"]["base"]
     assert restored["icon"]["color"] == "primary"
-    assert all(restored[key]["padding"] == 0 for key in boxes)
+    assert restored["box"]["padding"] == 0
+    assert restored["box"]["radius"] == 14
+    assert all(restored[key] == settings.contract["defaults"][key] for key in boxes)
 
 
 class MetaformatsTest(unittest.TestCase):

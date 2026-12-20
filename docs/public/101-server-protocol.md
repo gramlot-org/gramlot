@@ -671,9 +671,15 @@ message and answers each with the JSONL answer of §020, as one whole text messa
 Responses may arrive in any order; `id` pairs them. A server message whose line 1 is
 an `__envelope` object is an answer; the browser reads only that line to route it,
 and passes the same text to a descendant frame. `source` calls go on HTTP (§120). A message without `id` from the server is a push (`push`
-capability). The close message is `{pageId}` without `id`; closing the socket also
-closes the page. No current adapter offers this capability, and the base runtime has
-no WebSocket transport.
+capability). The close message is `{pageId}` without `id`; socket loss closes a page unless the host retains it.
+
+With `pageStoreReconnect`, a dropped primary socket suspends the family.
+The browser blocks interaction, rejects pending calls and reconnects using
+the same page IDs. Each page subscribes again. The confirmation appears
+after fresh snapshots and reattachment of the retained child frames.
+An explicit close still ends the logical page. No operation is replayed.
+A server process exit can lose in-memory pages. An HTTP 503 alone gives
+no evidence that the page was retained.
 
 <a id="gc-101-325"></a>
 

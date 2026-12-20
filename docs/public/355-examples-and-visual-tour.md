@@ -17,9 +17,7 @@ startup; see [Try Gramlot](025-try.md). The selected lessons below name their
 place in the tree of the gallery. Use matching core, examples and host packages
 when running them locally.
 
-Choose **Theme**, **Density**, **Palette** and **Mode** in Gallery Settings.
-Try Compact and drag Density from −4 to +4. The controls grow while text size,
-shapes and colors stay the same. Double-click the slider to return to 0.
+Open **Settings → Style** and choose **Serra**. Move the Density point left or right for horizontal spacing and up or down for vertical spacing. Double-click to return to the center.
 
 <a id="gc-355-010"></a>
 ## 010 · Forms, regions and panels

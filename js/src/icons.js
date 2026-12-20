@@ -139,7 +139,7 @@ export function iconSource(element, value) {
     return (contexts.get(element) ?? defaults).resolve(value, root, element.ownerDocument);
 }
 const styledRoots = new WeakSet();
-const stateProperties = ['opacity','color','background','outline','radius','padding'];
+const stateProperties = ['opacity','color','background','outline'];
 function styleIconSlot(element) {
     const tree = element.getRootNode();
     const root = element.shadowRoot ?? (tree.host ? tree : element.ownerDocument);
@@ -166,11 +166,12 @@ export function renderIcon(element, target, value) {
     const standard = (contexts.get(element) ?? defaults).isStandard(value, element.ownerDocument.documentElement.getAttribute('data-gramlot-theme-root'));
     target.classList.toggle('standard-icon', standard);
     for (const name of ['size','color','opacity','original']) target.style.removeProperty(`--gramlot-icon-${name}`);
-    target.style.setProperty('--_gramlot-box-padding','var(--gramlot-icon-box-padding,var(--_gramlot-active-icon-padding,var(--gramlot-site-icon-padding,0px)))');
+    target.style.setProperty('--_gramlot-box-padding','var(--gramlot-icon-box-padding,var(--gramlot-site-icon-padding,0px))');
     Object.assign(target.style, {position:'relative', boxSizing:'content-box', padding:'var(--_gramlot-box-padding)', display:'inline-block', flex:'none', verticalAlign:'middle',
         width:'var(--gramlot-icon-size,var(--gramlot-site-icon-size,var(--gramlot-toolbar-icon-size,1em)))',
         height:'var(--gramlot-icon-size,var(--gramlot-site-icon-size,var(--gramlot-toolbar-icon-size,1em)))'});
-    for (const [property, key] of [['backgroundColor','background'], ['outline','outline'], ['borderRadius','radius']])
+    target.style.borderRadius = 'var(--gramlot-icon-box-radius,var(--gramlot-site-icon-radius))';
+    for (const [property, key] of [['backgroundColor','background'], ['outline','outline']])
         target.style[property] = 'var(--gramlot-icon-box-'+key+',var(--_gramlot-active-icon-'+key+',var(--gramlot-site-icon-'+key+')))';
     if (!asset) { target.replaceChildren(); target.style.display = 'none'; return; }
     let image = target.querySelector('img');

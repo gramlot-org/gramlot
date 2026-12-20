@@ -1,11 +1,10 @@
-import {renderIcon} from '../icons.js';
+import {iconSource, renderIcon} from '../icons.js';
 /** Parent-owned regions. Layout changes never move or recreate slotted content. */
 import {labelboxContent} from '../view/labelbox.js';
 import {toolbarIconParameters, projectToolbarIconStyle} from './toolbar-icon-style.js';
 import {defineComponent} from './registry.js';
 import {Container} from './container.js';
 import {WindowSurface} from './window-surface.js';
-import {SVG_NS} from '../renderer/attributes.js';
 import createDOMPurify from 'dompurify';
 
 const SIDES = ['top', 'bottom', 'left', 'right'];
@@ -152,6 +151,7 @@ export const BorderContainer = defineComponent({
         constructor() {
             super();
             this.control.replaceChildren();
+            this.control.setAttribute('part', 'layout');
             const doc = this.ownerDocument;
             this.#sanitizer = createDOMPurify(doc.defaultView);
             this.#contentObserver = new doc.defaultView.ResizeObserver(entries => {
@@ -164,8 +164,8 @@ export const BorderContainer = defineComponent({
             const style = doc.createElement('style');
             style.textContent = `:host{min-height:0;overflow:hidden}
                 .control-box{height:100%;min-height:0;display:grid;
-                    --_duration:var(--gramlot-drawer-duration,var(--md-sys-motion-duration-medium1,250ms));
-                    --_easing:var(--gramlot-drawer-easing,var(--md-sys-motion-easing-standard,ease-out));
+                    --_duration:var(--gramlot-drawer-duration,var(--gramlot-sys-motion-duration-medium1,250ms));
+                    --_easing:var(--gramlot-drawer-easing,var(--gramlot-sys-motion-easing-standard,ease-out));
                     grid-template-columns:minmax(0,var(--left,0px)) minmax(0,1fr) minmax(0,var(--right,0px));
                     grid-template-rows:var(--top,0px) minmax(0,1fr) var(--bottom,0px);
                     grid-template-areas:'top top top' 'left center right' 'bottom bottom bottom'}
@@ -182,26 +182,27 @@ export const BorderContainer = defineComponent({
                 .viewport.has-tools:not([hidden]){display:flex}
                 .viewport.has-tools>slot{display:block;flex:1;min-height:0;overflow:auto}
                 .region-tools{display:flex;flex:none;align-items:center;gap:6px;padding:var(--gramlot-region-header-padding,3px 7px);
-                    border-bottom:var(--gramlot-border-width,1px) solid var(--gramlot-region-header-border,var(--gramlot-border,var(--md-sys-color-outline-variant,ButtonBorder)));background:var(--gramlot-region-header-background,var(--gramlot-surface-subtle,var(--md-sys-color-surface-container,Canvas)))}
+                    border-bottom:var(--gramlot-border-width,1px) solid var(--gramlot-region-header-border,var(--gramlot-border,var(--gramlot-color-border-secondary,ButtonBorder)));background:var(--gramlot-region-header-background,var(--gramlot-surface-subtle,var(--gramlot-color-bg-container,Canvas)))}
                 .region-tools[hidden]{display:none}
-                .region-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--gramlot-region-title-size,var(--md-sys-typescale-label-medium-size,12px));font-weight:var(--md-sys-typescale-emphasized-label-medium-weight,600)}
+                .region-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--gramlot-region-title-size,var(--gramlot-sys-typescale-label-medium-size,12px));font-weight:var(--gramlot-sys-typescale-emphasized-label-medium-weight,600)}
                 .detach{display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;
-                    color:inherit;background:transparent;border:0;border-radius:var(--md-comp-icon-button-small-container-shape-square,4px);padding:3px;min-width:max(24px,var(--gramlot-touch-target,0px));min-height:max(24px,var(--gramlot-touch-target,0px))}
-                .detach:hover:not(:active){background:color-mix(in srgb,currentColor calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%),transparent)}
-                .detach:active{background:color-mix(in srgb,currentColor calc(var(--md-sys-state-pressed-state-layer-opacity,.10) * 100%),transparent);
-                    border-radius:var(--md-comp-icon-button-small-pressed-container-shape,4px)}
+                    color:inherit;background:transparent;border:0;border-radius:var(--gramlot-comp-icon-button-small-container-shape-square,4px);padding:3px;min-width:max(24px,var(--gramlot-touch-target,0px));min-height:max(24px,var(--gramlot-touch-target,0px))}
+                .detach:hover:not(:active){background:color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-hover-state-layer-opacity,.08) * 100%),transparent)}
+                .detach:active{background:color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-pressed-state-layer-opacity,.10) * 100%),transparent);
+                    border-radius:var(--gramlot-comp-icon-button-small-pressed-container-shape,4px)}
                 .detach:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
-                .detach svg{width:16px;height:16px;pointer-events:none}
+                .detach::before{content:'';display:block;width:16px;height:16px;pointer-events:none;background:currentColor;
+                    mask:url("${iconSource(this,'detach')}") center/contain no-repeat}
                 .control-box[data-drawer-motion] .viewport{transition:opacity var(--_duration) var(--_easing);opacity:1;visibility:visible}
                 .control-box[data-drawer-motion] .viewport[hidden]{display:block;opacity:0;visibility:hidden;
                     transition:opacity var(--_duration) var(--_easing),visibility 0s var(--_duration)}::slotted(*){min-height:0}
-                .separator{position:absolute;z-index:2;touch-action:none;user-select:none;background:var(--gramlot-splitter-background,var(--md-sys-color-outline-variant,ButtonBorder))}
+                .separator{position:absolute;z-index:2;touch-action:none;user-select:none;background:var(--gramlot-splitter-background,var(--gramlot-color-border-secondary,ButtonBorder))}
                 .separator[data-axis=x]{top:0;bottom:0;width:var(--gramlot-splitter-size,1px);cursor:col-resize}
                 .separator[data-axis=y]{left:0;right:0;height:var(--gramlot-splitter-size,1px);cursor:row-resize}
                 .separator[data-side=left]{right:0}.separator[data-side=right]{left:0}
                 .separator[data-side=top]{bottom:0}.separator[data-side=bottom]{top:0}
-                .separator:hover{background:var(--gramlot-splitter-hover,var(--md-sys-color-outline,CanvasText))}
-                .separator:active{background:var(--md-sys-color-primary,Highlight)}
+                .separator:hover{background:var(--gramlot-splitter-hover,var(--gramlot-color-border,CanvasText))}
+                .separator:active{background:var(--gramlot-color-primary,Highlight)}
                 @media(forced-colors:active){
                     .separator:not([data-draggable=false]){forced-color-adjust:none;background:CanvasText}
                     .separator:not([data-draggable=false]):is(:hover,:active){background:Highlight}
@@ -215,9 +216,9 @@ export const BorderContainer = defineComponent({
                 .separator[data-axis=y][data-draggable=false]{height:0!important}
                 .separator:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,1px)}
                 .drawer{position:absolute;z-index:3;cursor:pointer;appearance:none;font:inherit;
-                    font-size:var(--gramlot-drawer-font-size,var(--md-sys-typescale-label-small-size,11px));line-height:1.2;white-space:nowrap;
-                    --drawer-background:var(--gramlot-drawer-background,var(--md-sys-color-on-surface-variant,CanvasText));
-                    color:var(--gramlot-drawer-color,var(--md-sys-color-surface,Canvas));
+                    font-size:var(--gramlot-drawer-font-size,var(--gramlot-sys-typescale-label-small-size,11px));line-height:1.2;white-space:nowrap;
+                    --drawer-background:var(--gramlot-drawer-background,var(--gramlot-color-text-secondary,CanvasText));
+                    color:var(--gramlot-drawer-color,var(--gramlot-color-bg-container,Canvas));
                     background:var(--drawer-background);outline:none;
                     border:0;border-radius:0;box-shadow:none;
                     min-width:0;min-height:0;padding:0;
@@ -255,6 +256,8 @@ export const BorderContainer = defineComponent({
                     padding:var(--gramlot-drawer-padding,2px 8px);overflow:hidden;pointer-events:none;
                     min-width:0;min-height:0}
                 .drawer-icon{display:block;flex:none;font-size:var(--gramlot-drawer-icon-size,1em);line-height:1}
+                .drawer-icon.standard-icon{--gramlot-icon-original:hidden;--gramlot-icon-default-color:currentColor}
+                @media (forced-colors:active){.drawer-icon.standard-icon>span{forced-color-adjust:none}}
                 .drawer-icon[hidden],.drawer-label:empty{display:none}
                 .drawer-label{display:block;flex:none;pointer-events:none}
                 .drawer-rotated .drawer-content{flex-direction:column;padding:var(--gramlot-drawer-padding,8px 2px)}
@@ -287,11 +290,6 @@ export const BorderContainer = defineComponent({
                 const tools = doc.createElement('div'), title = doc.createElement('span'), detach = doc.createElement('button');
                 tools.className = 'region-tools'; tools.hidden = true; title.className = 'region-title';
                 detach.type = 'button'; detach.className = 'detach';
-                const svg = doc.createElementNS(SVG_NS,'svg'), path = doc.createElementNS(SVG_NS,'path');
-                svg.setAttribute('viewBox','0 0 20 20'); svg.setAttribute('aria-hidden','true');
-                path.setAttribute('d','M11 3h6v6M17 3l-8 8M8 4H4v12h12v-4');
-                path.setAttribute('fill','none'); path.setAttribute('stroke','currentColor'); path.setAttribute('stroke-width','1.8');
-                path.setAttribute('stroke-linecap','round'); path.setAttribute('stroke-linejoin','round'); svg.append(path); detach.append(svg);
                 tools.append(title,detach); viewport.prepend(tools); Object.assign(state,{tools,title,detach});
                 let gesture = null, dragged = false;
                 detach.addEventListener('pointerdown', event => {
@@ -310,6 +308,7 @@ export const BorderContainer = defineComponent({
                 detach.addEventListener('click', () => {if (!dragged) this.detachRegion(side); dragged=false;});
                 if (side !== 'center') {
                     const separator = doc.createElement('div'); separator.className = 'separator';
+                    separator.setAttribute('part', 'splitter');
                     separator.dataset.side = side; separator.dataset.axis = horizontal(side) ? 'y' : 'x';
                     separator.setAttribute('role', 'separator'); separator.setAttribute('aria-label', `Resize ${side} region`);
                     separator.setAttribute('aria-orientation', horizontal(side) ? 'horizontal' : 'vertical');

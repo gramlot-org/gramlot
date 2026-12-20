@@ -165,9 +165,9 @@ jobs:
         run: node scripts/verify_messaging_browser.mjs "$PLAYWRIGHT_ENTRY" chromium
       - name: Browser check of the page theme in owned frames over HTTP and file URLs
         run: node scripts/verify_theme_frames_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
-      - name: Material themes, controls, navigation and touch in Chromium and WebKit
+      - name: Ant themes, controls, navigation and touch in Chromium and WebKit
         run: |
-          node scripts/verify_material_theme_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
+          node scripts/verify_ant_theme_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
           node scripts/verify_button_components_browser.mjs "$PLAYWRIGHT_ENTRY"
           node scripts/verify_selector_appearance_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
           node scripts/verify_formlet_labels_browser.mjs python "$PLAYWRIGHT_ENTRY" chromium webkit

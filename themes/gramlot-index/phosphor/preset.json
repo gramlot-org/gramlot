@@ -1,60 +1,48 @@
 {
   "themes": [
-    "base",
-    "mimi",
-    "joanna"
+    "base"
   ],
   "colors": [
+    "bg-base",
+    "bg-container",
+    "bg-elevated",
+    "bg-layout",
+    "bg-mask",
+    "bg-spotlight",
+    "border",
+    "border-secondary",
     "error",
-    "error-container",
-    "inverse-on-surface",
-    "inverse-primary",
-    "inverse-surface",
-    "on-error",
-    "on-error-container",
-    "on-primary",
-    "on-primary-container",
-    "on-primary-fixed",
-    "on-primary-fixed-variant",
-    "on-secondary",
-    "on-secondary-container",
-    "on-secondary-fixed",
-    "on-secondary-fixed-variant",
-    "on-surface",
-    "on-surface-variant",
-    "on-tertiary",
-    "on-tertiary-container",
-    "on-tertiary-fixed",
-    "on-tertiary-fixed-variant",
-    "outline",
-    "outline-variant",
+    "error-bg",
+    "error-bg-ink",
+    "error-ink",
+    "fill-secondary",
     "primary",
-    "primary-container",
-    "primary-fixed",
-    "primary-fixed-dim",
-    "scrim",
+    "primary-bg",
+    "primary-bg-hover",
+    "primary-bg-ink",
+    "primary-hover",
+    "primary-ink",
+    "primary-text",
     "secondary",
-    "secondary-container",
-    "secondary-fixed",
-    "secondary-fixed-dim",
+    "secondary-bg",
+    "secondary-bg-hover",
+    "secondary-bg-ink",
+    "secondary-ink",
+    "secondary-text",
     "shadow",
-    "surface",
-    "surface-bright",
-    "surface-container",
-    "surface-container-high",
-    "surface-container-highest",
-    "surface-container-low",
-    "surface-container-lowest",
-    "surface-dim",
-    "surface-variant",
     "tertiary",
-    "tertiary-container",
-    "tertiary-fixed",
-    "tertiary-fixed-dim"
+    "tertiary-bg",
+    "tertiary-bg-hover",
+    "tertiary-bg-ink",
+    "tertiary-ink",
+    "tertiary-text",
+    "text",
+    "text-light-solid",
+    "text-secondary"
   ],
   "limits": {
     "size": [
-      16,
+      10,
       48
     ],
     "opacity": [
@@ -72,49 +60,43 @@
   },
   "defaults": {
     "icon": {
-      "color": "on-surface",
+      "color": "text",
       "size": 32,
       "opacity": 100
     },
     "iconHover": {
-      "color": "on-primary-container",
+      "color": "primary-bg-ink",
       "opacity": 100
     },
     "box": {
-      "background": "surface-container",
+      "background": "bg-container",
       "border": false,
-      "outline": "outline",
+      "outline": "border",
       "radius": 8,
       "padding": 5
     },
     "boxHover": {
-      "background": "primary-container",
+      "background": "primary-bg",
       "border": false,
-      "outline": "outline",
-      "radius": 8,
-      "padding": 5
+      "outline": "border"
     },
     "iconSelected": {
-      "color": "on-secondary-container",
+      "color": "secondary-bg-ink",
       "opacity": 100
     },
     "boxSelected": {
-      "background": "secondary-container",
+      "background": "secondary-bg",
       "border": false,
-      "outline": "outline",
-      "radius": 8,
-      "padding": 5
+      "outline": "border"
     },
     "iconChecked": {
-      "color": "on-tertiary-container",
+      "color": "tertiary-bg-ink",
       "opacity": 100
     },
     "boxChecked": {
-      "background": "tertiary-container",
+      "background": "tertiary-bg",
       "border": false,
-      "outline": "outline",
-      "radius": 8,
-      "padding": 5
+      "outline": "border"
     }
   }
 }

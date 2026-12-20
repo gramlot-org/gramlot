@@ -146,12 +146,12 @@ class ThemeTests(Folder):
         self.assertEqual(self.links(server, "/plain"), ["/themes/gramlot-base/theme.css", *collection_styles(), "/local.css"])
 
     def test_the_page_replaces_the_theme_or_loads_none(self):
-        self.page("mimi.py", theme="mimi")
+        self.page("fixture-theme.py", theme="fixture-theme")
         self.page("none.py", css=["/local.css"], theme=False)
         server = GramlotFileServer(self.root)
-        self.assertEqual(self.links(server, "/mimi"), ["/themes/mimi/theme.css", *collection_styles()])
+        self.assertEqual(self.links(server, "/fixture-theme"), ["/themes/fixture-theme/theme.css", *collection_styles()])
         self.assertEqual(self.links(server, "/none"), [*collection_styles(), "/local.css"])
-        self.assertEqual(self.links(GramlotFileServer(self.root, css_theme="joanna"), "/none"), [*collection_styles(), "/local.css"])
+        self.assertEqual(self.links(GramlotFileServer(self.root, css_theme="project"), "/none"), [*collection_styles(), "/local.css"])
 
     def test_the_theme_link_of_the_bootstrap_of_a_custom_server_is_a_file_it_serves(self):
         server = memory_server(Home)
@@ -161,8 +161,8 @@ class ThemeTests(Folder):
 
     def test_the_server_option_chooses_the_base_theme(self):
         self.page("index.py")
-        self.assertEqual(self.links(GramlotFileServer(self.root, css_theme="gramlot-compact")),
-                         ["/themes/gramlot-compact/theme.css", *collection_styles()])
+        self.assertEqual(self.links(GramlotFileServer(self.root, css_theme="project")),
+                         ["/themes/project/theme.css", *collection_styles()])
         self.assertEqual(self.links(GramlotFileServer(self.root, css_theme=False)), collection_styles())
 
     def test_a_theme_that_is_not_a_name_is_refused(self):

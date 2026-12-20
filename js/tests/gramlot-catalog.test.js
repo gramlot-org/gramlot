@@ -164,7 +164,7 @@ test('icon grid uses registered names and both Phosphor styles with independent 
     assert.equal(host.querySelector('gramlot-search-box').parameters.searchOn,'Name:path');
     const before = window.document.documentElement.getAttribute('style');
     const size = host.querySelector('gramlot-menu-line gramlot-horizontal-slider');
-    assert.equal(size.parameters.min,16);
+    assert.equal(size.parameters.min,10);
     assert.equal(size.parameters.max,48);
     assert.equal(size.parameters.step,1);
     Object.defineProperty(grid.shadowRoot.querySelector('.body-viewport'), 'clientHeight', {value:640});
@@ -187,22 +187,21 @@ test('icon grid uses registered names and both Phosphor styles with independent 
     app.data.setItem('a.icons.scheme','dark');
     app.data.setItem('a.icons.icon.size',47);
     app.data.setItem('a.icons.icon.opacity',0);
-    app.data.setItem('a.icons.box.radius',0);
     app.data.setItem('a.icons.iconHover.color','primary');
     app.data.setItem('a.icons.iconHover.opacity',40);
     app.data.setItem('a.icons.boxHover.border',true);
-    app.data.setItem('a.icons.boxHover.outline','outline-variant');
-    app.data.setItem('a.icons.boxHover.radius',17);
+    app.data.setItem('a.icons.boxHover.outline','border-secondary');
+    app.data.setItem('a.icons.box.radius',17);
     app.data.setItem('a.icons.previewState','hover');
     await settle();
     const preview = name => grid.style.getPropertyValue('--catalog-preview-'+name);
     assert.equal(grid.closest('.gramlot-catalog-preview').getAttribute('data-preview-scheme'),'dark');
     assert.deepEqual(['ink','size','opacity','surface','outline','radius'].map(preview),
-        ['var(--md-sys-color-primary)','47px','0.4','var(--md-sys-color-primary-container)','var(--md-sys-color-outline-variant)','17px']);
+        ['var(--gramlot-color-primary)','47px','0.4','var(--gramlot-color-primary-bg)','var(--gramlot-color-border-secondary)','17px']);
     app.data.setItem('a.icons.previewState','normal');
     await settle();
     assert.deepEqual(['ink','size','opacity','surface','outline','radius'].map(preview),
-        ['var(--md-sys-color-on-surface)','47px','0','var(--md-sys-color-surface-container)','transparent','0px']);
+        ['var(--gramlot-color-text)','47px','0','var(--gramlot-color-bg-container)','transparent','17px']);
     assert.equal(app.data.getItem('b.icons.icon.opacity'),100);
     assert.equal(window.document.documentElement.getAttribute('style'),before);
     assert.equal(app.data.getItem('b.icons.scheme'),'light');

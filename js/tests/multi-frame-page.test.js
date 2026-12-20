@@ -145,22 +145,24 @@ test('MultiFramePage: the settings panel, the theme fields and the tabs field', 
     toggle();
     assert.equal(read('settingsOpen'), false);
     // The fields that every page has, then the field of the tabs.
-    for (const name of ['appearance', 'density', 'palette', 'theme', 'showTabs']) assert.ok(document.getElementById(`multiframe-${name}`), name);
+    for (const name of ['baseTheme', 'density', 'palette', 'labelPosition', 'showTabs']) assert.ok(document.getElementById(`multiframe-${name}`), name);
     // mount connected the theme: the Data has the values and a change reaches the document.
     // The fixture uses a phone screen.
     assert.deepEqual([read('theme'), read('appearance'), read('density'), read('palette')], ['auto', 'tonal', 0, 'default']);
     const slider = document.getElementById('multiframe-density').control;
-    const selected = () => document.querySelector('.gramlot-styling .gramlot-slider-value').textContent;
-    assert.equal(selected(), '50%');
-    slider.value = '3';
-    slider.dispatchEvent(new window.Event('input', {bubbles:true}));
+    const selected = () => [...slider.querySelectorAll('input')].map(input=>input.valueAsNumber);
+    assert.deepEqual(selected(),[0,0]);
+    slider.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
     await settle();
-    assert.equal(read('density'), 3);
-    assert.equal(selected(), '87.5%');
-    slider.dispatchEvent(new window.MouseEvent('dblclick', {bubbles:true, composed:true}));
+    assert.equal(read('style.spacing.x'),0.1);
+    assert.deepEqual(selected(),[0.1,0]);
+    slider.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
     await settle();
-    assert.equal(read('density'), 0);
-    assert.equal(selected(), '50%');
+    assert.deepEqual(selected(),[0.1,-0.1]);
+    assert.equal(read('spacingY'),0.1);
+    app.data.setItem('multiframe.style.reset',true);
+    await settle();
+    assert.deepEqual(selected(),[0,0]);
     app.data.setItem('multiframe.theme', 'dark');
     await settle();
     assert.equal(document.documentElement.getAttribute('data-theme'), 'dark');

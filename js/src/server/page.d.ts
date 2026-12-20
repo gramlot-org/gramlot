@@ -99,6 +99,7 @@ export class Page extends Exposed {
     main(root: unknown): void | Promise<void>;
 }
 
+export {SettingsPane} from './settings-pane.js';
 export {IndexPage} from "./index-page.js";
 export {MultiFramePage} from "./multi-frame-page.js";
 export {IndexLogic, mountIndexPage} from "../index-page-runtime.js";

@@ -1,6 +1,6 @@
 # Writing pages
 
-Use the native widget and its bindings for each interaction. A field declares its own `lbl`; related fields share a formlet. Prefer the built-in menu, toolbar and layout containers to HTML wrappers and custom event handling. Reserve `dataSetter` for an assignment the binding cannot express. Use `icon="copy"` for a shared icon and bind `icon_size`, `icon_color` or `icon_opacity` to Data. Python and JavaScript support page-local names via `addIcon`. Rust supports standard names and asset URLs. [Toolbar and icon contract](350-menus-toolbars-and-windows.md#icons-one-name-or-asset-one-presentation-namespace)
+Use the native widget and its bindings for each interaction. A field declares its own `lbl`; related fields share a formlet. Prefer the built-in menu, toolbar and layout containers to HTML wrappers and custom event handling. Reserve `dataSetter` for an assignment the binding cannot express. For contextual help, use the shared Phosphor `icon="help"` with an accessible name and tooltip, as requested by the owner on 2026-12-14. Use `icon="copy"` for a shared icon and bind `icon_size`, `icon_color` or `icon_opacity` to Data. Python and JavaScript support page-local names via `addIcon`. Rust supports standard names and asset URLs. [Toolbar and icon contract](350-menus-toolbars-and-windows.md#icons-one-name-or-asset-one-presentation-namespace)
 
 **Self-contained examples:** each example page contains its application-specific
 Page, PageStore, endpoints and helper code. Extract a shared module only when it
@@ -47,9 +47,17 @@ they are separate from the portable collection mechanism.
 
 ## 170 · Choosing the right component
 
-Use [OptionsPane](350-menus-toolbars-and-windows.md#gc-350-070) for a tree
-of settings with one retained editor per section. Place the Settings gear
-immediately before the right opener in the application toolbar.
+Prefer Phosphor icons for recognizable toolbar actions. Keep a localized
+`caption` for the tooltip and accessible name and set `labelPosition="tooltip"`
+on the menu line. Keep the label visible when the icon alone is ambiguous.
+
+Use one [SettingsPane](350-menus-toolbars-and-windows.md#gc-350-070) for
+application settings. Declare only application branches in `settings(options)`.
+The framework supplies Appearance last, with Theme, Style and Widgets
+as child sections. SettingsPane includes tree search and a title bar for
+each section. Pass `tools` to `section` for its own commands. Place the Settings gear
+immediately before the right panel opener in the application toolbar.
+When there is no right panel, place Settings last.
 
 For a list supplied by an application RPC, use [remoteSelect](410-inputs.md#gc-410-remoteselect)
 on an ordinary Page. This offline example starts with Pine Bay. Type `Lake`,
@@ -329,6 +337,11 @@ For an adjustable level, place a knob and a slider in a formlet and bind both to
 
 Choose button emphasis through `variant`, for example `pane.button("Save", variant="primary")`. See [command buttons](105-components.md#gc-105-095). Keep the component tag unchanged when its variant changes.
 
+Put commands, including Confirm and Cancel, in a native `menu(presentation="bar")`.
+Give each `menuline` a caption even if the current theme shows only icons.
+Keep the command group recognizable through placement and spacing on a
+transparent surface. See [surface roles and toolbar labels](096-themes-and-css.md#gc-096-060).
+
 Display toolbar icons as commands in a native toolbar. A grid of individually bordered form buttons is prohibited for these commands and their catalogue. Use a compact silhouette and a distinct fill or visible edge for a push button. In an icon toolbar, keep the resting command transparent and highlight it on hover, selection or while its popup is open. Reserve shadows for surfaces that need elevation. Preserve the touch target and visible keyboard focus. For placement, grouping, overflow and shared SVG names, use the [toolbar recipe](350-menus-toolbars-and-windows.md#gc-350-050).
 
 Use the Gramlot container, widget, collection or binding whenever it provides
@@ -472,10 +485,10 @@ gaps, card padding and form controls; load it after Base with `Page.css`:
 
 ```python
 class Page(BasePage):
-    css = ("/themes/gramlot-compact/theme.css",)
+    css = ("/themes/palettes/teal.css",)
 ```
 
-In JavaScript, write `static css = ['/themes/gramlot-compact/theme.css']`. Put the
+In JavaScript, write `static css = ['/themes/palettes/teal.css']`. Put the
 list on a shared application Page base class to avoid repeating it in every page.
 HTML elements and classes in `main` stay the same. Application CSS can override
 theme rules. Color mode is separate: `data-theme="light"` or `data-theme="dark"` on
@@ -770,12 +783,12 @@ application and its host. Opening a known URL remains local.
 
 ### Build a site with the gallery's structure
 
-Call the base `settings(pane)` to keep Theme, Density, Palette and Mode.
+IndexPage and MultiFramePage provide SettingsPane automatically.
 For a project default, set `.density` to an integer from −4 to +4 in the
 shell's Data. Leave individual dimensions unset in a catalog example so the
 same control follows each choice. [Appearance settings](096-themes-and-css.md#gc-096-065)
 
-The shared index builds a Navigation rail, title header and Settings panel from standard Gramlot components. Set `title`, `logo_url` (JavaScript `logoUrl`) and a navigation Bag. Set `navigation_selection` (JS `navigationSelection`) to a navigation path to open that page on startup. Set `index_url` (JS `indexUrl`) to the URL of the page that fills the center while no page is open. Each subclass can add tools with `toolbar(rail)`, header content with `header(pane)`, and settings with `settings(pane)`. Call the superclass hooks to preserve their content. The header hook returns its header; settings returns the formlet, ready for more fields. Set `theme_group` (JS `themeGroup`) to the same string on separate index pages to share the preference across browser tabs on the same origin. With no group, each pathname has its own preference. The standard settings IDs use the shell ID as their prefix. A project can set `settings_id` (JS `settingsId`) to choose a distinct prefix. The standard Navigation action writes the local `.navigationOpen`; the Settings action writes `.settingsOpen`. A click on the drawer handle updates the same navigation field. [Shared themes and retained tabs](096-themes-and-css.md#gc-096-045)
+The shared index builds a Navigation rail, title header and Settings panel from standard Gramlot components. Set `title`, `logo_url` (JavaScript `logoUrl`) and a navigation Bag. Set `navigation_selection` (JS `navigationSelection`) to a navigation path to open that page on startup. Set `index_url` (JS `indexUrl`) to the URL of the page that fills the center while no page is open. Each subclass can add tools with `toolbar(rail)`, header content with `header(pane)`, and application sections with `settings(options)`. The header hook returns its header. Each `options.section(path, title)` returns a content pane. The settings hook has no return value. Set `theme_group` (JS `themeGroup`) to the same string on separate index pages to share the preference across browser tabs on the same origin. With no group, each pathname has its own preference. The standard settings IDs use the shell ID as their prefix. A project can set `settings_id` (JS `settingsId`) to choose a distinct prefix. The standard Navigation action writes the local `.navigationOpen`; the Settings action writes `.settingsOpen`. A click on the drawer handle updates the same navigation field. [Shared themes and retained tabs](096-themes-and-css.md#gc-096-045)
 
 Use `IndexPage` for a navigation tree plus retained iframe tabs. Use `FramePage`
 when the center is your own layout and you do not need that navigation/tab
@@ -788,7 +801,7 @@ application and are the extension points.
 | `left(pane)` | Navigation width, logo, drawer presentation | Call `super().left(pane)` for the tree |
 | `center(pane)` | Tab presentation | Call `super().center(pane)` for the retained tabs |
 | `right(pane)` | Tools, details or a Code panel | No prescribed contents or automatic source viewer |
-| `bottom(pane)` | Settings drawer or status | No prescribed contents |
+| `bottom(pane)` | Output drawer or status | No prescribed contents |
 
 Put the root Page above the pages it navigates to. A concrete numbered layout is:
 
@@ -879,8 +892,8 @@ Add these hooks to the root Page to refine its navigation and bottom drawer:
 
     def bottom(self, pane):
         pane.set_attr({"height": "140px", "drawer": "close",
-                       "drawer_label": "Settings", "padding": "12px"})
-        pane.p("Put application settings here.")
+                       "drawer_label": "Output", "padding": "12px"})
+        pane.p("Build output appears here.")
 ```
 
 Leave `center` inherited unless you need to customize it. If you override it,

@@ -3,8 +3,11 @@ import {generate} from '@gramlot/builder/generate';
 import {mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import './material-theme.mjs';
-import {materialPalettes} from './material-colors.mjs';
+import './ant-theme.mjs';
+import {generate as generateColors} from '@ant-design/colors';
+import {showcaseThemes} from '../src/showcase-themes.js';
+import {buttonOpacity,stateSheet} from '../src/theme-states.js';
+import {antColors, paletteStylesheet, surfaceVariables, antPalettes} from '../src/ant-palette.js';
 import {typstInputs} from './build-typst.mjs';
 import {build} from 'esbuild';
 import {mkdir, copyFile, cp, readFile, readdir, writeFile, rm} from 'node:fs/promises';
@@ -36,24 +39,25 @@ for (const name of ['tonal', 'outlined', 'elevated']) {
     appearanceStyles[name] = await readFile(path(`../themes/appearances/${name}.css`), 'utf8');
 }
 const paletteStyles = {default:''};
-for (const name of Object.keys(materialPalettes)) {
+for (const name of Object.keys(antPalettes)) {
     if (name === 'default') continue;
     paletteStyles[name] = await readFile(path(`../themes/palettes/${name}.css`), 'utf8');
 }
-// Keep the full named stylesheets available to both hosted and offline pages.
-const compact = await readFile(path('../themes/gramlot-compact/theme.css'), 'utf8');
-const themeProfiles = {base:{css:'', variants:Object.keys(appearanceStyles)}};
-for (const name of ['mimi', 'joanna']) {
-    const sheet = await readFile(path(`../themes/${name}/theme.css`), 'utf8');
-    const palette = await readFile(path(`../themes/palettes/${name}.css`), 'utf8');
-    themeProfiles[name] = {css:compact + '\n' + sheet, variants:['base'], palette};
+const showcaseStyles = {};
+for (const [name,{palette,states}] of Object.entries(showcaseThemes)) {
+    const light = antColors(generateColors,palette,false,palette.light,buttonOpacity(states));
+    const dark = antColors(generateColors,palette,true,palette.dark,buttonOpacity(states));
+    Object.assign(light,surfaceVariables(light,palette,'light'));
+    Object.assign(dark,surfaceVariables(dark,palette,'dark'));
+    showcaseStyles[name] = paletteStylesheet(light,dark) + stateSheet(states);
 }
-await writeFile(path('src/index-page-styles.js'), '// Generated from canonical themes; edit themes/, not this file.\nexport const themeTokens = ' + JSON.stringify(themeTokens) + ';\nexport const appearanceStyles = ' + JSON.stringify(appearanceStyles) + ';\nexport const paletteStyles = ' + JSON.stringify(paletteStyles) + ';\nexport const themeProfiles = ' + JSON.stringify(themeProfiles) + ';\n');
+const themeProfiles = {base:{css:'', variants:Object.keys(appearanceStyles)}};
+await writeFile(path('src/index-page-styles.js'), '// Generated from canonical themes; edit themes/, not this file.\nexport const themeTokens = ' + JSON.stringify(themeTokens) + ';\nexport const appearanceStyles = ' + JSON.stringify(appearanceStyles) + ';\nexport const paletteStyles = ' + JSON.stringify(paletteStyles) + ';\nexport const showcaseStyles = ' + JSON.stringify(showcaseStyles) + ';\nexport const themeProfiles = ' + JSON.stringify(themeProfiles) + ';\n');
 // The starting HTML of a page declares the theme mode and the theme background (issue #126): the surface colour
 // of the light block and of the forced dark block of each core theme. A theme without them gets no style.
 const surface = (sheet, block) => {
     const start = sheet.indexOf(block);
-    return start < 0 ? null : /--md-sys-color-surface:\s*([^;]+);/.exec(sheet.slice(start))?.[1] ?? null;
+    return start < 0 ? null : /--gramlot-color-bg-container:\s*([^;]+);/.exec(sheet.slice(start))?.[1] ?? null;
 };
 const themeBackgroundStyles = {};
 for (const name of (await readdir(path('../themes/'))).sort()) {

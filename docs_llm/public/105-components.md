@@ -656,8 +656,7 @@ long draft. HTML controls outside the inputs collection keep their behavior.
 Try the gallery lesson *Required values and length* for the basics. The complete field engine is described in §076; form and save handling is not provided.
 
 Component shadow roots inherit semantic theme variables for fields, labelbox,
-choices, calendar and errors. Base, Compact, mimi and joanna are
-available in light/dark mode; see [theme profiles](096-themes-and-css.md).
+choices, calendar and errors. The Style themes support light and dark modes. See [theme profiles](096-themes-and-css.md).
 
 Text editors request `autocomplete="off"`, `autocorrect="off"`, `autocapitalize="off"`, `spellcheck="false"` and `writingsuggestions="false"` on the actual internal input/textarea. These hints reduce unrelated browser/OS suggestions; they cannot force external password managers or OS services to comply. Filtering/callback selection keeps its own accessible list suggestions.
 
@@ -1264,7 +1263,7 @@ tabs.contentPane(pageName="help", title="Help", tab_align="end",
                  caption_color="var(--gramlot-success)")
 ```
 
-Changing mode, position, alignment, icons, badge values or caption colours never rebuilds panels or emits selection notifications. CSS owns layout and theme presentation. Existing --gramlot-tab-* tokens cover density, shape, palette and indicator/badge styling; mimi and joanna use their own compact defaults. Touch retains larger interaction targets and scrollable strips.
+Changing mode, position, alignment, icons, badge values or caption colours never rebuilds panels or emits selection notifications. CSS owns layout and theme presentation. Existing --gramlot-tab-* tokens cover density, shape, palette and indicator/badge styling. Touch retains larger interaction targets and scrollable strips.
 
 
 <a id="gc-105-120"></a>
@@ -1307,7 +1306,12 @@ Class callbacks return a CSS class string. `getLabelClass` replaces the node's l
 
 A branch with the Bag node attribute `section=True` shows its caption and disclosure arrow without a folder icon. Its arrow and keyboard controls follow normal expansion, including `autoCollapse`. Selecting the caption selects the branch.
 
-`navigation=True` makes a navigation tree. A branch row opens and closes its branch and never selects it. A branch has no disclosure arrow and a semibold caption. Opening a branch closes its siblings, as `autoCollapse` does. A leaf row selects its leaf.
+A single branch with the Bag node attribute `navigation=True` toggles on
+click, Enter or Space and keeps the selected editor. It retains its disclosure
+arrow and the tree's existing sibling expansion policy. SettingsPane uses
+this for Appearance beside selectable application sections.
+
+`navigation=True` on the tree makes a navigation tree. A branch row opens and closes its branch and never selects it. A branch has no disclosure arrow and a semibold caption. Opening a branch closes its siblings, as `autoCollapse` does. A leaf row selects its leaf.
 
 Structural parts include tree, group, node, branch, leaf, row, caption, icon, expander, spacer, value-node, value-row and value. Default icon parts distinguish branch-icon, leaf-icon, opened-icon and closed-icon. Named callbacks and live Bag attribute changes refresh the presentation. Callback results must satisfy their contract; asynchronous results and legacy string label callbacks are unsupported.
 

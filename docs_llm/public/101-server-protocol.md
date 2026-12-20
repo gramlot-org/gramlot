@@ -345,7 +345,15 @@ Block ID: **GC-101-305**.
 `websocket` capability: one text message per request envelope, one whole JSONL answer per response, any
 order, paired by `id`; routing reads only line 1 (`__envelope`) and passes the same text to a descendant
 frame; `source` calls go on HTTP;
-server messages without `id` = push (`push`); close `{pageId}` without `id`; closing the socket closes the page.
+server messages without `id` = push (`push`); close `{pageId}` without `id`; socket loss closes a page unless the host retains it.
+
+With `pageStoreReconnect`, a dropped primary socket suspends the family.
+The browser blocks interaction, rejects pending calls and reconnects using
+the same page IDs. Each page subscribes again. The confirmation appears
+after fresh snapshots and reattachment of the retained child frames.
+An explicit close still ends the logical page. No operation is replayed.
+A server process exit can lose in-memory pages. An HTTP 503 alone gives
+no evidence that the page was retained.
 No current adapter offers it; the base runtime has no WebSocket transport.
 
 <a id="gc-101-325"></a>

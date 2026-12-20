@@ -1,6 +1,7 @@
 /* @ts-self-types="./index-page.d.ts" */
 /** Bag navigation and retained page tabs on the reusable five-region frame. */
 import {Bag} from '@genrojs/bag';
+import {SettingsPane} from './settings-pane.js';
 import {FramePage} from './frame-page.js';
 import {searchField} from '../search-field.js';
 
@@ -38,19 +39,20 @@ export class IndexPage extends FramePage {
             '.navigation':navigation, '.navigationSelection':navigationSelection,
             '.active':null, '.opened':new Bag(), '.navigationOpen':true,
             '.settingsOpen':false, '.themeGroup':themeGroup,
+            '.styleThemes':this.constructor.styleThemes,
         })) frame.dataSetter({datapath,destination_path,value});
         this.commandBar(frame);
         super.main(frame.center);
         const settings = frame.center.floatingPane({id:`${shellId}-settings`, title:this._texts().settings, datapath,
-            open:'^.settingsOpen', width:'var(--gramlot-comp-settings-width, 390px)', height:'var(--gramlot-comp-settings-height, 478px)'});
+            open:'^.settingsOpen', width:'var(--gramlot-comp-settings-width, 44rem)', height:'var(--gramlot-comp-settings-height, 478px)'});
         settings.frame.center.setAttr({padding:'12px', overflow:'auto'});
-        this.settings(settings.frame.center);
+        new SettingsPane(settings.frame.center, {page:this});
     }
     commandBar(frame) {
         const {shellId, datapath, sidebarTools} = this.constructor;
         if (!sidebarTools.length) return;
         const region = frame.left;
-        region.setAttr({id:`${shellId}-rail-region`, width:'calc(max(36px, var(--gramlot-touch-target, 0px)) + 6px)', class:'gramlot-index-rail-region', datapath});
+        region.setAttr({id:`${shellId}-rail-region`, width:'calc(var(--gramlot-rail-width, max(36px, var(--gramlot-touch-target, 0px))) + 6px)', class:'gramlot-index-rail-region', datapath});
         const rail = region.menu({id:`${shellId}-rail`, class:'gramlot-index-rail',
             presentation:'bar', orientation:'vertical', labelPosition:'tooltip', icon_size:24,
             width:'100%', height:'100%', aria_label:this._texts().tools});
@@ -108,7 +110,7 @@ export class IndexPage extends FramePage {
             // The page of `indexUrl` has no tab. It gives its place to the tabs when a page opens.
             pane.dataFormula({result_path: '.indexHidden', func: 'gramlot_index.indexHidden', active: '^.active', _init: true});
             pane.dataFormula({result_path: '.tabsHidden', func: 'gramlot_index.indexTabsHidden', active: '^.active', _init: true});
-            this.openframe(pane, {caption: title, url: indexUrl, id: `${shellId}-index`, hidden: '^.indexHidden'});
+            this.openframe(pane, {caption: title, url: indexUrl, id: `${shellId}-index`, display: 'block', hidden: '^.indexHidden'});
             tabs.hidden = '^.tabsHidden';
         }
         pane.tabContainer({node_label: 'tabs', tabMode: 'tabBar', height: '100%', selectedPage: '^.active', ...tabs});

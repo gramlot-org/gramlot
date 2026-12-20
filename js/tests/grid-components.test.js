@@ -86,11 +86,11 @@ for (const mode of ['values','attributes']) test(`${mode}: row invalidations coa
 
 test('Grid separates selected rows, active indication and hover without resizing the editor', () => {
     const selected = /tbody tr\[aria-selected=true\] \{([^}]+)\}/.exec(gridStyles)[1];
-    assert.match(selected, /--gramlot-grid-selected-background, .*--md-sys-color-surface-container-highest/);
-    assert.match(selected, /--gramlot-grid-color, .*--md-sys-color-on-surface/);
+    assert.match(selected, /--gramlot-grid-selected-background, .*--gramlot-color-fill-secondary/);
+    assert.match(selected, /--gramlot-grid-color, .*--gramlot-color-text/);
     assert.doesNotMatch(selected, /outline/);
-    assert.match(gridStyles, /:host\(:focus-within\) tbody tr\[aria-selected=true\] \{[^}]*--md-sys-color-primary/);
-    assert.match(gridStyles, /tbody tr:hover:not\(\[aria-selected=true\]\) \{[^}]*--gramlot-grid-row-hover-background[^}]*--md-sys-state-hover-state-layer-opacity/);
+    assert.match(gridStyles, /:host\(:focus-within\) tbody tr\[aria-selected=true\] \{[^}]*--gramlot-color-primary/);
+    assert.match(gridStyles, /tbody tr:hover:not\(\[aria-selected=true\]\) \{[^}]*--gramlot-grid-row-hover-background[^}]*--gramlot-sys-state-hover-state-layer-opacity/);
     assert.match(gridStyles, /@media \(forced-colors: active\)[^}]*background: Highlight; color: HighlightText/);
     const editor = /\.cell-editor\{([^}]+)\}/.exec(gridStyles)[1];
     assert.match(editor, /--gramlot-field-radius:0px/);

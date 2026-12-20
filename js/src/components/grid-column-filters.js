@@ -60,11 +60,11 @@ export class GridColumnFilters {
         owner.setRelativeData(this.#path,new Bag({rows:new Bag(),checked:'',title:'',summary:'',from:null,to:null,hideRange:true,rangeError:''}));
         const container=builder.wrapSource(owner).div({node_label:`column_filter_${randomId()}`,childname:'columnFilter',slot:'column-filter',
             display:'flex',flex_direction:'column',gap:'8px',padding:'10px',
-            style:'font-size:var(--md-sys-typescale-label-medium-size,12px);--gramlot-grid-row-height:max(28px,var(--gramlot-touch-target,0px));--gramlot-grid-font-size:var(--md-sys-typescale-label-medium-size,12px);--gramlot-grid-cell-padding:4px 7px;--gramlot-menu-item-padding:4px 7px'});
+            style:'font-size:var(--gramlot-sys-typescale-label-medium-size,12px);--gramlot-grid-row-height:max(28px,var(--gramlot-touch-target,0px));--gramlot-grid-font-size:var(--gramlot-sys-typescale-label-medium-size,12px);--gramlot-grid-cell-padding:4px 7px;--gramlot-menu-item-padding:4px 7px'});
         sourceTarget(container).setAttr({datapath:this.#path});
         const fragment=new builder.source.constructor(null,builder);
         const pane=builder.wrapSource(fragment);
-        pane.div('^.title',{font_weight:'var(--md-sys-typescale-emphasized-label-medium-weight,600)',padding:'0 2px'});
+        pane.div('^.title',{font_weight:'var(--gramlot-sys-typescale-emphasized-label-medium-weight,600)',padding:'0 2px'});
         const dates=pane.div({display:'flex',gap:'8px',hidden:'^.hideRange'});
         dates.dateTextBox({value:'^.from',period_to:'.to',lbl:'From',width:'136px',childname:'from'});
         dates.dateTextBox({value:'^.to',lbl:'To',width:'136px',childname:'to'});
@@ -83,7 +83,7 @@ export class GridColumnFilters {
         for(const [caption,method] of [['All','selectAll'],['None','selectNone'],['Reset','reset']]) {
             bar.menuline({caption,action:`${columnFilterLogic(builder.binding)}.${method}`});
         }
-        pane.div('^.summary',{color:'var(--gramlot-text-secondary)',font_size:'var(--md-sys-typescale-label-small-size,11px)',padding:'0 2px'});
+        pane.div('^.summary',{color:'var(--gramlot-text-secondary)',font_size:'var(--gramlot-sys-typescale-label-small-size,11px)',padding:'0 2px'});
         const prepared=builder.binding.gramlot.src.prepareSource(fragment);
         builder.binding.renderer.validateCandidate(prepared);
         sourceTarget(container).setValue(prepared);

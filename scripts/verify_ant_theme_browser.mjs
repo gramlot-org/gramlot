@@ -23,7 +23,7 @@ for (const engine of engines) {
                 document.body.append(strip);
                 const token = (node, name) => getComputedStyle(node).getPropertyValue(name).trim();
                 const values = ['--gramlot-choice-background', '--gramlot-field-background',
-                    '--gramlot-button-color', '--md-sys-color-on-primary-container'].map(name => token(strip, name));
+                    '--gramlot-button-color', '--gramlot-color-primary-bg-ink'].map(name => token(strip, name));
                 strip.remove();
                 return [...values, token(document.body, '--gramlot-button-color')];
             }, selector);
@@ -35,13 +35,13 @@ for (const engine of engines) {
             const root = document.documentElement;
             const sheet = document.head.appendChild(document.createElement('style'));
             const heading = document.querySelector('h2');
-            heading.style.setProperty('--md-sys-typescale-title-medium-size', '23px');
-            heading.style.setProperty('--md-sys-typescale-title-medium-tracking', '2px');
+            heading.style.setProperty('--gramlot-sys-typescale-title-medium-size', '23px');
+            heading.style.setProperty('--gramlot-sys-typescale-title-medium-tracking', '2px');
             const probe = document.querySelector('div');
             const shadows = [];
             for (let level = 1; level <= 5; level++) {
                 probe.style.boxShadow = 'var(--gramlot-sys-elevation-shadow-' + level + ')';
-                const key = '--md-sys-elevation-level' + level;
+                const key = '--gramlot-sys-elevation-level' + level;
                 const values = () => getComputedStyle(probe).boxShadow.match(/[\d.]+px/g)?.map(parseFloat);
                 const normal = values();
                 root.style.setProperty(key, '0px');

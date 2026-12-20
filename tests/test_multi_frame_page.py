@@ -111,17 +111,24 @@ def test_start_values_settings_and_controllers():
     ids = by_id(builder)
     assert ids["multiframe-settings-button"].attr["action"] == "gramlot.frameManager.toggleSettings"
     # The fields of FramePage, then the field of the tabs.
-    for name in ("appearance", "density", "palette", "theme", "showTabs"):
+    for name in ("baseTheme", "density", "palette", "labelPosition", "showTabs"):
         assert f"multiframe-{name}" in ids
-    assert ids["multiframe-density"].node_tag == "horizontalSlider"
-    assert ids["multiframe-density"].attr["value"] == "^.density"
+    assert ids["multiframe-theme"].attr["value"] == "^.theme"
+    assert ids["multiframe-theme"].attr["values"] == "auto:System,light:Light,dark:Dark"
+    pad = ids["multiframe-density"].attr
+    assert (pad["min"], pad["max"], pad["step"], pad["curve"]) == (-50, 50, 0.1, "quadratic")
+    assert ids["multiframe-density"].node_tag == "slider2d"
+    assert ids["multiframe-density"].attr["point"] == "^.spacing"
     assert ids["multiframe-showTabs"].attr["value"] == "^.showTabs"
     panels = [node for node in every if node.attr.get("pageName")]
+    assert [p.attr["pageName"] for p in panels] == ["frame_0", "frame_1", "tabs", "appearance.theme", "appearance.style", "appearance.widgets"]
+    panels = panels[:2]
     assert [(panel.attr["pageName"], panel.attr["title"], panel.attr["detachable"]) for panel in panels] == [
         ("frame_0", "One", True), ("frame_1", "Two", True)]
     funcs = {node.attr["func"] for node in every if node.attr.get("func")}
     assert funcs == {"gramlot.frameManager.mount", "gramlot.frameManager.frameSelected",
-                     "gramlot.frameManager.framesClass"}
+                     "gramlot.frameManager.framesClass", "gramlot_index.indexWidgetStep",
+                     "gramlot_index.indexWidgetStepLabel", "gramlot_index.indexSetWidgetStep"}
 
 
 def test_show_tabs_of_the_class_is_the_start_value():

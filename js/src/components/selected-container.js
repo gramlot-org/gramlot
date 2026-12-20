@@ -278,30 +278,30 @@ export const TabContainer = defineComponent({
             const style = doc.createElement('style');
             style.textContent = `
                 .selection{min-width:0;--tab-border:var(--gramlot-tab-border,var(--gramlot-border,ButtonBorder));
-                    --tab-radius:var(--gramlot-tab-radius,var(--md-sys-shape-corner-extra-small,4px));--tab-indicator:var(--gramlot-tab-indicator-color,var(--md-sys-color-primary,Highlight))}
-                .panels{background:var(--md-sys-color-surface,Canvas)}
+                    --tab-radius:var(--gramlot-tab-radius,var(--gramlot-sys-shape-corner-extra-small,4px));--tab-indicator:var(--gramlot-tab-indicator-color,var(--gramlot-color-primary,Highlight))}
+                .panels{background:var(--gramlot-color-bg-container,Canvas)}
                 .tabs{display:var(--gramlot-tab-strip-display,flex);flex:none;align-items:stretch;gap:var(--gramlot-tab-gap,3px);min-width:0;min-height:0;
                     padding:var(--gramlot-tab-strip-padding,4px);overflow:auto;overscroll-behavior:contain;
-                    border-bottom:var(--gramlot-border-width,1px) solid var(--tab-border);background:var(--gramlot-tab-background,var(--md-sys-color-surface-container,Canvas))}
+                    border-bottom:var(--gramlot-border-width,1px) solid var(--tab-border);background:var(--gramlot-tab-background,var(--gramlot-color-bg-container,Canvas))}
                 [data-align=center] .tabs{justify-content:safe center}
                 [data-align=end] .tabs{justify-content:safe flex-end}
                 .tab-entry[data-tab-align=end]{order:1}
                 .tab-entry:nth-child(1 of [data-tab-align=end]:not([hidden]):not([data-overflow])){margin-inline-start:auto}
                 :is([data-position=left],[data-position=right]) .tab-entry:nth-child(1 of [data-tab-align=end]:not([hidden]):not([data-overflow])){margin-inline-start:0;margin-block-start:auto}
                 .tab-entry{position:relative;display:flex;flex:none;align-items:stretch;border:var(--gramlot-border-width,1px) solid transparent;border-bottom:0;
-                    border-radius:var(--tab-radius) var(--tab-radius) 0 0;color:var(--gramlot-tab-color,var(--md-sys-color-on-surface-variant,CanvasText))}
-                .tab-entry:has([aria-selected=true]){border-color:var(--tab-border);color:var(--gramlot-tab-selected-color,var(--md-sys-color-on-surface,CanvasText));
-                    background:var(--gramlot-tab-selected-background,var(--md-sys-color-surface,Canvas))}
+                    border-radius:var(--tab-radius) var(--tab-radius) 0 0;color:var(--gramlot-tab-color,var(--gramlot-color-text-secondary,CanvasText))}
+                .tab-entry:has([aria-selected=true]){border-color:var(--tab-border);color:var(--gramlot-tab-selected-color,var(--gramlot-color-text,CanvasText));
+                    background:var(--gramlot-tab-selected-background,var(--gramlot-color-bg-container,Canvas))}
                 .tabs button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:var(--gramlot-tab-content-gap,.4em);
                     font:inherit;line-height:1.2;color:inherit;border:0;background:transparent;cursor:pointer;white-space:nowrap;min-width:0;
                     padding:var(--gramlot-tab-padding,4px 10px);min-height:max(var(--gramlot-touch-target,0px),var(--gramlot-tab-height,28px));border-radius:inherit}
-                .tabs button[aria-selected=true]{font-weight:var(--md-sys-typescale-emphasized-label-large-weight,600)}
+                .tabs button[aria-selected=true]{font-weight:var(--gramlot-sys-typescale-emphasized-label-large-weight,600)}
                 .icon.standard-icon{--gramlot-icon-original:hidden;--gramlot-icon-default-color:currentColor}
                 .icon,.badge{flex:none}.icon:empty{display:none}.caption{overflow:hidden;text-overflow:ellipsis}
                 @media(hover:hover){.tabs button:not(:disabled,:active):hover{
-                    background:var(--gramlot-tab-hover-background,color-mix(in srgb,currentColor calc(var(--md-sys-state-hover-state-layer-opacity,.08) * 100%),var(--gramlot-tab-background,var(--md-sys-color-surface-container,Canvas))))}}
-                .tabs button:not(:disabled):active{background:color-mix(in srgb,currentColor calc(var(--md-sys-state-pressed-state-layer-opacity,.10) * 100%),transparent)}
-                .tabs button:disabled{opacity:var(--md-sys-state-disabled-state-layer-opacity,.38);cursor:default}
+                    background:var(--gramlot-tab-hover-background,color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-hover-state-layer-opacity,.08) * 100%),var(--gramlot-tab-background,var(--gramlot-color-bg-container,Canvas))))}}
+                .tabs button:not(:disabled):active{background:color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-pressed-state-layer-opacity,.10) * 100%),transparent)}
+                .tabs button:disabled{opacity:var(--gramlot-sys-state-disabled-state-layer-opacity,.38);cursor:default}
                 .tabs button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-3px)}
                 .tab-entry[data-detachable] [role=tab]{touch-action:none;user-select:none;cursor:grab}
                 .close{align-self:center;flex:none;min-height:var(--gramlot-touch-target,20px);min-width:var(--gramlot-touch-target,20px);
@@ -321,9 +321,9 @@ export const TabContainer = defineComponent({
                 .tab-entry:has([aria-selected=true]){border-color:var(--tab-border)}
                 [data-mode=underline] .tabs{background:transparent}
                 [data-mode=underline] .tab-entry{border:0;border-radius:0;background:transparent}
-                [data-mode=underline] .tab-entry:has([aria-selected=true]){color:var(--md-sys-color-primary,Highlight)}
+                [data-mode=underline] .tab-entry:has([aria-selected=true]){color:var(--gramlot-color-primary,Highlight)}
                 .tab-entry:has([aria-selected=true])::after{content:'';position:absolute;pointer-events:none;
-                    border-radius:var(--md-sys-shape-corner-full,999px);background:var(--tab-indicator);height:var(--gramlot-tab-indicator-size,2px);bottom:0;left:0;right:0}
+                    border-radius:var(--gramlot-sys-shape-corner-full,999px);background:var(--tab-indicator);height:var(--gramlot-tab-indicator-size,2px);bottom:0;left:0;right:0}
                 [data-position=bottom] .tab-entry::after{top:0;bottom:auto}
                 :is([data-position=left],[data-position=right]) .tab-entry::after{height:auto;width:var(--gramlot-tab-indicator-size,2px);top:0;bottom:0}
                 [data-position=left] .tab-entry::after{left:auto;right:0}

@@ -1,31 +1,41 @@
 /** Desktop spacing relative to Base. The touch layer retains its minimum targets. */
-function densityStyle(n) {
-    if (n === 0) return '';
+export function densityStyle(n, x=0, y=0) {
+    if (n === 0 && !x && !y) return '';
+    const horizontal = value => Math.round(value*(100+x)*10)/1000;
+    const vertical = value => Math.round(value*(100+y)*10)/1000;
+    // Scale free space, never glyphs. Preserve room for the line of text.
+    const height = base => Math.round((base + n + 2*(vertical(pad)-pad))*1000)/1000;
     const pad = 2 + Math.ceil(n / 2);
     const gap = 4.5 + n / 2;
     return `@layer gramlot.tokens {
   :root {
-    --gramlot-field-height: ${23 + n}px;
-    --gramlot-field-padding: ${pad}px ${9 + n}px;
-    --gramlot-button-height: ${23 + n}px;
-    --gramlot-button-padding: ${pad}px ${10 + n}px;
-    --gramlot-button-gap: ${5.5 + n / 2}px;
+    --gramlot-field-height: ${height(23)}px;
+    --gramlot-field-padding: ${vertical(pad)}px ${horizontal(9 + n)}px;
+    --gramlot-button-height: ${height(23)}px;
+    --gramlot-button-padding: ${vertical(pad)}px ${horizontal(10 + n)}px;
+    --gramlot-button-gap: ${horizontal(5.5 + n / 2)}px;
     --gramlot-button-icon-padding: ${gap}px;
-    --gramlot-toolbar-gap: ${gap}px;
-    --gramlot-tab-height: ${25 + n}px;
-    --gramlot-tab-padding: ${pad}px ${10 + n}px;
-    --gramlot-tab-strip-padding: ${3.5 + n / 2}px ${gap}px;
-    --gramlot-tab-gap: ${3.5 + n / 2}px;
-    --gramlot-search-height: ${25 + n}px;
-    --gramlot-tree-row-height: ${26 + n}px;
-    --gramlot-grid-row-height: ${25 + n}px;
-    --gramlot-grid-header-height: ${27 + n}px;
-    --gramlot-grid-group-height: ${24 + n}px;
-    --gramlot-grid-cell-padding: ${3.5 + n / 2}px ${9 + n}px;
-    --gramlot-label-gap: ${gap}px;
+    --gramlot-toolbar-gap: ${horizontal(gap)}px;
+    --gramlot-tab-height: ${height(25)}px;
+    --gramlot-tab-padding: ${vertical(pad)}px ${horizontal(10 + n)}px;
+    --gramlot-tab-strip-padding: ${vertical(3.5 + n / 2)}px ${horizontal(gap)}px;
+    --gramlot-tab-gap: ${horizontal(3.5 + n / 2)}px;
+    --gramlot-search-height: ${height(25)}px;
+    --gramlot-tree-row-height: ${height(26)}px;
+    --gramlot-grid-row-height: ${height(25)}px;
+    --gramlot-grid-header-height: ${height(27)}px;
+    --gramlot-grid-group-height: ${height(24)}px;
+    --gramlot-grid-cell-padding: ${vertical(3.5 + n / 2)}px ${horizontal(9 + n)}px;
+    --gramlot-label-gap: ${horizontal(gap)}px;
 ${[1,2,3,4,6,8,12].map(size => `    --gramlot-space-${size}: ${size * (3.75 + n / 4)}px;`).join('\n')}
   }
-}`;
+}${x || y ? `
+@layer gramlot.touch {
+  :root[data-gramlot-touch="on"] {--gramlot-field-padding:${vertical(8)}px ${horizontal(10)}px}
+  @media (pointer:coarse) {
+    :root:not([data-gramlot-touch="off"]) {--gramlot-field-padding:${vertical(8)}px ${horizontal(10)}px}
+  }
+}` : ''}`;
 }
 
 export const densityStyles = Object.fromEntries(Array.from({length:9}, (_, i) => [i - 4, densityStyle(i - 4)]));

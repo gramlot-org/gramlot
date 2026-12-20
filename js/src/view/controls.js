@@ -624,6 +624,7 @@ function componentContext(adapter) {
         reportError:(error, title) => { if (!binding.closed) binding.runtime.reportError(error, title); },
         callLogic:(name, keywords) => callLogic(binding.runtime, node, name, keywords),
         format:(value, options) => app.format(value, options),
+        choiceColors:node._internal.choiceColors,
         ...validationContext(binding),
         selectionDisplay:(caption, value) => {
             if (binding.closed) return;

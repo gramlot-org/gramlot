@@ -18,6 +18,21 @@ test('OptionsPane validates paths before adding a panel', () => {
     }
 });
 
+test('OptionsPane accepts only a boolean toolbar and rejects tools on a bare pane', () => {
+    const b = new GramlotBuilder(null, {collections});
+    const config = {datapath:'one', title:'Settings'};
+    assert.throws(() => new OptionsPane(b.root, {...config, toolbar:'false'}), /boolean/);
+    const bare = new OptionsPane(b.root, {...config, toolbar:false});
+    assert.throws(() => bare.section('general','General',{tools:bar => bar.spacer({flex:1})}), /toolbar/);
+    const enabled = new OptionsPane(b.root, {...config, datapath:'two', toolbar:true});
+    let calls = 0;
+    enabled.section('general','General',{tools:bar => {
+        calls++;
+        bar.menuline({caption:'Clear', action:"this.SET('.draft', '')"});
+    }});
+    assert.equal(calls, 1);
+});
+
 test('OptionsPane keeps nested paths, editors and selection local to each instance', async t => {
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
     layoutWindow(window);

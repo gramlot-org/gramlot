@@ -3,7 +3,7 @@ import inputs from '../src/components/inputs.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {Gramlot, GramlotBuilder, Bag, FramePage, IndexPage, IndexLogic, mountIndexPage} from '../src/index.js';
+import {Gramlot, GramlotBuilder, Bag, FramePage, SettingsPane, IndexPage, IndexLogic, mountIndexPage} from '../src/index.js';
 import layout from '../src/components/layout.js';
 import tree from '../src/components/tree.js';
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -32,21 +32,34 @@ test('openframe adds the frame of a page with the settings', () => {
 });
 
 test('FramePage writes the fields of the settings that every page has', () => {
-    class App extends FramePage { static settingsId = 'app'; static locale = 'it-IT'; }
-    const b = new GramlotBuilder(null, {collections: [layout, inputs]});
-    new App().settings(b.root);
-    const names = ['appearance', 'density', 'palette', 'theme', 'focusRing'];
-    const fields = names.map(name => b.source.getNodeByAttr('id', `app-${name}`));
-    assert.deepEqual(fields.map(node => node.nodeTag), names.map(name => name === 'density' ? 'horizontalSlider' : 'filteringSelect'));
-    assert.deepEqual(fields.map(node => node.getAttr('lbl')), ['Variante', 'Spaziatura', 'Palette', 'Schema', 'Contorno focus']);
-    assert.deepEqual(fields.map(node => node.getAttr('value')), names.map(name => '^.' + name));
-    const borders = b.source.getNodeByAttr('id', 'app-borders');
-    assert.deepEqual(['lbl','min','max','value'].map(key => borders.getAttr(key)), ['Bordi',0,4,'^.styling.borders']);
-    const density = fields[1];
-    assert.deepEqual(['min','max','step','live'].map(key => density.getAttr(key)), [-4,4,1,true]);
-    assert.equal(density.getAttr('connect_ondblclick'), 'gramlot_index.indexResetSlider');
-    assert.equal(density.parentNode.getAttr('class'), 'gramlot-styling');
-    assert.equal(fields[2].getAttr('values'), 'default:Del tema,indigo:Indaco,purple:Viola,green:Verde,teal:Petrolio,orange:Arancio,red:Rosso,neutral:Neutro');
+    class App extends FramePage { static datapath = 'app'; static settingsId = 'app'; static locale = 'it-IT'; }
+    const b = new GramlotBuilder(null, {collections: [layout, inputs, tree]});
+    new SettingsPane(b.root, {page:new App()});
+    const variant = b.source.getNodeByAttr('id','app-widget-variant');
+    assert.equal(variant.nodeTag,'radioButtonText');
+    assert.equal(variant.getAttr('value'),'^.widgets.variant');
+    for (const key of ['radius','shadow']) {
+        const node = b.source.getNodeByAttr('id', 'app-widget-' + key);
+        assert.equal(node.nodeTag, 'horizontalSlider');
+        assert.equal(node.getAttr('thin'),true);
+        assert.equal(node.getAttr('value'), '^.' + key + 'Step');
+    }
+    assert.equal(b.source.getNodeByAttr('id', 'app-widget-preview').getAttr('lbl'), 'Nome');
+    for (const key of ['baseTheme','palette','labelPosition']) {
+        assert.equal(b.source.getNodeByAttr('id','app-'+key).getAttr('width'),'min(100%, 12rem)');
+    }
+    const fields = {baseTheme:'name', palette:'palette',roundness:'roundness',fontSize:'fontSize',motion:'motion'};
+    for (const [field,path] of Object.entries(fields)) {
+        const node = b.source.getNodeByAttr('id','app-'+field);
+        assert.equal(node.getAttr('value'),'^.'+path);
+        if (field !== 'baseTheme') assert.equal(node.getAttr('hidden'),'^.locked.'+field);
+        if (['roundness','fontSize'].includes(field)) {
+            assert.equal(node.nodeTag,'horizontalSlider');
+            assert.equal(node.getAttr('width'),'min(100%, 10rem)');
+            assert.equal(node.parentNode.getAttr('lbl_position'),'L');
+            assert.deepEqual(['min','max','step','live'].map(key=>node.getAttr(key)),['^.min.'+field,'^.max.'+field,1,true]);
+        }
+    }
     for (const [name,tag] of Object.entries({width:'numberTextBox',style:'filteringSelect',color:'colorpicker',offset:'numberTextBox'})) {
         const node = b.source.getNodeByAttr('id', 'app-outline-' + name);
         assert.equal(node.nodeTag, tag);

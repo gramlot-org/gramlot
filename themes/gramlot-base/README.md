@@ -10,12 +10,9 @@ The adapters of `gramlot-py-server` and `gramlot-js-server` serve the themes pac
 
 ## Available themes
 
-Base is the original theme. [Compact](../gramlot-compact/README.md) is its denser
-alternative, with smaller headings, gaps, card padding and form controls. Both
-support light and dark mode. A Gramlot server loads Base on every page as its base
-theme (option `css_theme`, GC-090 §030); a page adds `/themes/gramlot-compact/theme.css`
-with `Page.css` for Compact. The `Page.css` list can be declared once on a shared
-application Page base class.
+The server loads Base. Choose an application theme in **Settings → Style**.
+Standalone pages can add `/themes/palettes/teal.css` with `Page.css`.
+Both light and dark mode use the same semantic names.
 
 ## Tokens and extension
 
@@ -37,9 +34,3 @@ Modern evergreen browsers are the intended target. Cascade layers, `clamp()`, CS
 Syntax highlighting uses `.hljs-*` token classes mapped to the same semantic colors in light and dark mode. Python and JavaScript detection belongs to the runtime; the theme only styles the resulting code spans.
 
 The base text size is 14px with compact headings and spacing. Navigation surfaces use the tokens `--gramlot-navigation` and `--gramlot-navigation-text`, the approved navy surface; a selected item uses the blue and the brand accent the yellow of the existing palette, not new colors.
-
-
-For additional compact palettes, load `mimi/theme.css` or
-`joanna/theme.css` after Base and Compact. Both inherit the same semantic
-variables and style input components as well as ordinary HTML. See
-[theme profiles](../../docs/public/096-themes-and-css.md#gc-096-017).

@@ -79,8 +79,8 @@ class CallTests(unittest.TestCase):
                       'data-gramlot-loading="hidden"><head><meta charset="utf-8"/>'
                       '<meta name="viewport" content="width=device-width,initial-scale=1"/>'
                       f'<style>{PAGE_LOADING_STYLE}</style>'
-                      '<style>:root[data-gramlot-loading]{color-scheme:light dark;background:#f8f9ff;}'
-                      '@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#0e141c;}}</style>'
+                      '<style>:root[data-gramlot-loading]{color-scheme:light dark;background:#ffffff;}'
+                      '@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#141414;}}</style>'
                       '<title>', opened.html)
         for theme in (False, "gramlot-index"):
             page_class = type("ThemePage", (Page,), {"css_theme": theme, "main": lambda self, root: None})

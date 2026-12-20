@@ -9,12 +9,12 @@ export const searchFieldStyles = `
     box-sizing:border-box;inline-size:100%;min-inline-size:0;min-height:0;
     height:max(var(--gramlot-search-height,26px),var(--gramlot-touch-target,0px));
     font:inherit;line-height:1.2;padding:0 28px;padding-inline-end:calc(max(24px,var(--gramlot-touch-target,0px)) + 2px);
-    border:var(--gramlot-border-width,1px) solid var(--gramlot-border,GrayText);border-radius:var(--md-comp-search-bar-container-shape,var(--md-sys-shape-corner-full,999px));
-    transition:border-color var(--md-sys-motion-duration-short3,150ms) var(--md-sys-motion-easing-standard,ease)}
+    border:var(--gramlot-border-width,1px) solid var(--gramlot-border,GrayText);border-radius:var(--gramlot-comp-search-bar-container-shape,var(--gramlot-sys-shape-corner-full,999px));
+    transition:border-color var(--gramlot-sys-motion-duration-short3,150ms) var(--gramlot-sys-motion-easing-standard,ease)}
 .search-entry>input:is(#control,[role=searchbox]):not([aria-invalid=true]){
     background:var(--gramlot-field-background,Canvas);color:inherit}
 .search-entry>input:is(#control,[role=searchbox]):hover{border-color:var(--gramlot-border-control,GrayText)}
-.search-entry>input:is(#control,[role=searchbox]):focus{border-color:var(--md-sys-color-primary,Highlight)}
+.search-entry>input:is(#control,[role=searchbox]):focus{border-color:var(--gramlot-color-primary,Highlight)}
 .search-entry>input:is(#control,[role=searchbox])[aria-invalid=true]{border-color:var(--gramlot-error,Mark)}
 .search-entry>input::placeholder{color:var(--gramlot-text-secondary,GrayText);opacity:1}
 .search-lens{position:absolute;inset-inline-start:8px;pointer-events:none;color:var(--gramlot-text-secondary,GrayText)}

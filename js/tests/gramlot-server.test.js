@@ -237,8 +237,8 @@ test('#126: the starting HTML holds the page with the theme mode and background'
         'data-gramlot-loading="hidden"><head><meta charset="utf-8"/>' +
         '<meta name="viewport" content="width=device-width,initial-scale=1"/>' +
         `<style>${pageLoadingStyle}</style>` +
-        '<style>:root[data-gramlot-loading]{color-scheme:light dark;background:#f8f9ff;}' +
-        '@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#0e141c;}}</style>' +
+        '<style>:root[data-gramlot-loading]{color-scheme:light dark;background:#ffffff;}' +
+        '@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#141414;}}</style>' +
         '<title>'), html.slice(0, 400));
     for (const theme of [false, 'gramlot-index']) {
         ThemePage.css_theme = theme;

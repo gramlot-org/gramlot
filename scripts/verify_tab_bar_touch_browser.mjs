@@ -63,7 +63,7 @@ for (const name of engines.length ? engines : ['chromium','webkit']) {
                 assert.ok((await visible.first().locator('.caption').boundingBox()).x >= bounds.x + bounds.width);
             }
         }
-        for (const [title,ink] of [['Light','rgb(0, 0, 0)'],['Dark','rgb(255, 255, 255)'],['Default','rgb(255, 255, 255)']]) {
+        for (const [title,ink] of [['Light','rgb(0, 0, 0)'],['Dark','rgb(255, 255, 255)'],['Default','rgb(0, 0, 0)']]) {
             const badge = page.locator('#notices').getByRole('tab',{name:title+' 3'}).locator('.badge');
             const icon = page.locator('#save'+title+' .icon[data-badge]').first();
             for (const [element,pseudo] of [[badge,null],[icon,'::after']]) {
@@ -80,7 +80,7 @@ for (const name of engines.length ? engines : ['chromium','webkit']) {
         await documents.getByRole('button',{name:'Close Alpha'}).click();
         await documents.locator('.closing').waitFor({state:'detached'});
         await page.emulateMedia({reducedMotion:'no-preference'});
-        await page.addStyleTag({content:':root { --md-sys-motion-duration-short4: 350ms; }'});
+        await page.addStyleTag({content:':root { --gramlot-sys-motion-duration-short4: 350ms; }'});
         assert.ok((await duration()).split(',').every(value => value.trim() === '0.35s'));
         await documents.getByRole('button',{name:'Close Beta'}).click();
         await documents.locator('.closing').waitFor({state:'attached'});

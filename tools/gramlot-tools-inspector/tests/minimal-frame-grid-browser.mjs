@@ -31,9 +31,10 @@ for (const name of ['grid', 'layout', 'inputs', 'tree']) {
     for (const file of await readdir(folder, {recursive:true})) if (file.endsWith('.js')) assets.set(`/collections/${name}/${file}`, await readFile(`${folder}/${file}`, 'utf8'));
 }
 const base = await readFile(`${repo}/themes/gramlot-base/theme.css`, 'utf8');
-const compact = await readFile(`${repo}/themes/gramlot-compact/theme.css`, 'utf8');
-const themes = {base:'', compact};
-for (const name of ['mimi','joanna']) themes[name] = compact + '\n' + await readFile(`${repo}/themes/${name}/theme.css`, 'utf8');
+const themes = {base:''};
+for (const file of ['densities/compact','densities/wide','palettes/teal','palettes/purple']) {
+    themes[file.split('/')[1]] = await readFile(`${repo}/themes/${file}.css`, 'utf8');
+}
 const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if (assets.has(url.pathname)) {res.writeHead(200, {'Content-Type':'text/javascript'}); res.end(assets.get(url.pathname));}
@@ -86,7 +87,7 @@ try {
                     if(link.getAttribute('href')!==href)await new Promise((resolve,reject)=>{link.onload=resolve;link.onerror=reject;link.href=href;});
                 },{theme,mode});
                 await settle(); aligned(await geometry()); assert.ok(await row.evaluate(node=>node.isConnected));
-                if(theme==='compact'&&mode==='light'||theme==='joanna'&&mode==='dark')await page.screenshot({path:`/private/tmp/frame-grid-${theme}-${mode}-${name}.png`,fullPage:true});
+                if(theme==='compact'&&mode==='light'||theme==='teal'&&mode==='dark')await page.screenshot({path:`/private/tmp/frame-grid-${theme}-${mode}-${name}.png`,fullPage:true});
             }
             for (const mode of ['values','attributes']) {
                 const grid = page.locator(`#grid-${mode}`), rows = grid.locator('tbody tr');

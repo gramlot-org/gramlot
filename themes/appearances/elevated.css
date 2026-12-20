@@ -1,21 +1,21 @@
 @layer gramlot.tokens {
   :root {
-    --gramlot-button-background: var(--md-sys-color-surface-container-low);
-    --gramlot-button-color: var(--md-sys-color-primary);
-    --gramlot-header-background: var(--md-sys-color-surface-container-lowest);
-    --gramlot-header-color: var(--md-sys-color-primary);
-    --gramlot-comp-tab-bar-selected-background: var(--md-sys-color-surface-container-lowest);
-    --gramlot-comp-tab-bar-selected-color: var(--md-sys-color-primary);
-    --gramlot-grid-header-background: var(--md-sys-color-surface-container);
-    --gramlot-grid-header-color: var(--md-sys-color-on-surface);
-    --gramlot-comp-tab-bar-track: var(--md-sys-color-surface-container-high);
-    --gramlot-tab-selected-background: var(--md-sys-color-surface-container-lowest);
-    --gramlot-field-background: var(--md-sys-color-surface-container-lowest);
-    --gramlot-grid-group-background: var(--md-sys-color-surface-container-high);
-    --gramlot-comp-tab-bar-shape: var(--md-sys-shape-corner-small);
+    --gramlot-button-background: var(--gramlot-color-bg-layout);
+    --gramlot-button-color: var(--gramlot-color-link);
+    --gramlot-header-background: var(--gramlot-color-bg-base);
+    --gramlot-header-color: var(--gramlot-color-link);
+    --gramlot-comp-tab-bar-selected-background: var(--gramlot-color-bg-base);
+    --gramlot-comp-tab-bar-selected-color: var(--gramlot-color-link);
+    --gramlot-grid-header-background: var(--gramlot-color-bg-container);
+    --gramlot-grid-header-color: var(--gramlot-color-text);
+    --gramlot-comp-tab-bar-track: var(--gramlot-color-bg-elevated);
+    --gramlot-tab-selected-background: var(--gramlot-color-bg-base);
+    --gramlot-field-background: var(--gramlot-color-bg-base);
+    --gramlot-grid-group-background: var(--gramlot-color-bg-elevated);
+    --gramlot-comp-tab-bar-shape: var(--gramlot-sys-shape-corner-small);
     --gramlot-comp-button-shadow: var(--gramlot-sys-elevation-shadow-1);
     --gramlot-comp-header-shadow: var(--gramlot-sys-elevation-shadow-2);
     --gramlot-comp-tab-bar-shadow: var(--gramlot-sys-elevation-shadow-1);
-    --gramlot-comp-tree-shape: var(--md-sys-shape-corner-small);
+    --gramlot-comp-tree-shape: var(--gramlot-sys-shape-corner-small);
   }
 }

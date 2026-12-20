@@ -1,15 +1,15 @@
 /* Local grid layout for the property names and their native Gramlot editors. */
 gramlot-multi-value-editor {
-    --_multi-label-bg: var(--gramlot-multi-value-label-background, var(--md-sys-color-surface-dim, Canvas));
+    --_multi-label-bg: var(--gramlot-multi-value-label-background, var(--gramlot-color-fill-secondary, Canvas));
     --_multi-label-color: var(--gramlot-multi-value-label-color, var(--gramlot-ink, CanvasText));
-    --_multi-value-bg: var(--gramlot-multi-value-field-background, var(--md-sys-color-surface-bright, Field));
+    --_multi-value-bg: var(--gramlot-multi-value-field-background, var(--gramlot-color-bg-container, Field));
     --_multi-value-color: var(--gramlot-multi-value-field-color, var(--gramlot-ink, FieldText));
 }
 .multi-value-sheet {
     border: 1px solid var(--gramlot-border, ButtonBorder);
     background: var(--gramlot-surface, Canvas);
     color: var(--gramlot-ink, CanvasText);
-    font-size: var(--md-sys-typescale-label-small-size, 11px);
+    font-size: var(--gramlot-sys-typescale-label-small-size, 11px);
     --gramlot-button-height: 20px;
 }
 .multi-value-heading {
@@ -87,12 +87,12 @@ gramlot-multi-value-editor {
     border-right: 1px solid var(--gramlot-border, ButtonBorder);
 }
 .multi-value-badge {
-    border-radius: var(--md-comp-badge-large-shape, 999px);
-    min-width: var(--md-comp-badge-large-size, 16px);
+    border-radius: var(--gramlot-comp-badge-large-shape, 999px);
+    min-width: var(--gramlot-comp-badge-large-size, 16px);
     text-align: center;
-    background: var(--gramlot-tree-badge-background, var(--md-comp-badge-large-color, Highlight));
-    color: var(--gramlot-tree-badge-color, var(--md-comp-badge-large-label-text-color, HighlightText));
-    font-weight: var(--md-sys-typescale-label-small-weight, 500);
+    background: var(--gramlot-tree-badge-background, var(--gramlot-comp-badge-large-color, Highlight));
+    color: var(--gramlot-tree-badge-color, var(--gramlot-comp-badge-large-label-text-color, HighlightText));
+    font-weight: var(--gramlot-sys-typescale-label-small-weight, 500);
 }
 .multi-value-type:focus-within { outline: 2px solid var(--gramlot-action, Highlight); outline-offset: -2px; }
 .multi-value-picker { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }

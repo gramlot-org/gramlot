@@ -167,6 +167,10 @@ belong to the live frame.
 <a id="gc-350-025"></a>
 ## 025 · Groups, spacers and ordered overflow
 
+Prefer a `slots` string for toolbar layout. It keeps command order, gaps and
+dividers together so you can rearrange the toolbar without rewriting the
+methods that build its commands.
+
 Use `slots` to compose a menu from methods of the current Page. Each method
 adds children directly to the menu. A subclass can override a method or use
 one inherited from its base page. This example uses the previously registered
@@ -488,7 +492,7 @@ In Catalog → Icons, **Nel sito** edits a draft initialized from the current si
 
 To enable shared editing, configure the same private `site_icon_directory` on all file-server mounts of the site (`siteIconDirectory` in JavaScript). **Salva set del sito** saves the checked optional names, sectors and asset URLs there. New pages read that selection before rendering. Configure different directories for independent sites. The Gallery accepts an explicit `GRAMLOT_SITE_ICON_DIRECTORY` and defaults to `$XDG_STATE_HOME/gramlot/newgallery/icons` (or `~/.local/state/gramlot/newgallery/icons`).
 
-Use the **Icon size (px)** slider in the Icons toolbar to set one size for every preview state (16–48 px). Drag the Options divider to resize the drawer. Each box state has a Padding control (0–16 px per side) independent of glyph size. In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` `--gramlot-icon-box-radius` and `--gramlot-icon-box-padding`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
+Use the **Icon size (px)** slider in the Icons toolbar to set one size for every preview state (10–48 px, default 32 px). **Options** opens by default. Drag the divider to resize it. Under **All states**, set Radius (0–32 px) and Padding (0–16 px per side) once for all four states. The glyph and box keep their dimensions when the state changes. In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. The list shows a swatch beside each color name. The field also shows the selected swatch when the list is closed. Both use the preview’s Light or Dark scheme. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` `--gramlot-icon-box-radius` and `--gramlot-icon-box-padding`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
 
 The machine-readable inventory is `themes/gramlot-index/phosphor/base-groups.json`. Its keys are task group names, and its values are lists of unique public Gramlot names. `names.json` records upstream sources and sector memberships.
 
@@ -571,67 +575,155 @@ A widget does not implement a separate name resolver or copy the icon catalogue.
 `iconSrc`, `iconSize`, `iconColor` and `iconOpacity` are replaced by this contract.
 
 <a id="gc-350-070"></a>
-## 070 · Browse settings with OptionsPane
+## 070 · Application settings with SettingsPane
 
-Open Settings, type a display name, expand Connections with Right Arrow
-and select Proxy with Enter. Return to General. Your draft is still there.
-The native tree selects a page in a stack. The other editors stay mounted.
+Use one SettingsPane per application. IndexPage and MultiFramePage build it
+inside their settings window. A plain index with no application sections
+opens **Appearance → Theme**. Activate **Appearance** to expand or
+collapse the group without changing the current editor. Its three children
+are **Theme**, **Style** and **Widgets**. Their selection paths are
+`appearance.theme`, `appearance.style` and `appearance.widgets`. MultiFramePage adds **Tabs** before Appearance to control
+the frame strip.
 
-In a Python page, give the component a bounded parent and its own Data context.
+Here is a minimal Python index with only the inherited settings.
 
 ```python
-from gramlot import OptionsPane
+from genro_bag import Bag
+from gramlot import IndexPage
 
-def preferences(pane):
-    options = OptionsPane(pane, datapath=".preferences", title="Settings")
-    options.section("general", "General").formlet().textbox(
-        lbl="Display name", value="^.displayName", live=True)
-    options.section("connections", "Connections").formlet().textbox(
-        lbl="Server", value="^.server")
-    options.section("connections.proxy", "Proxy").formlet().textbox(
-        lbl="Proxy host", value="^.proxy")
+class Page(IndexPage):
+    navigation = Bag()
 ```
 
-JavaScript uses the same section paths and returns the same native content panes.
+The JavaScript equivalent uses a static navigation Bag.
 
 ```javascript
-import {OptionsPane} from '@gramlot/gramlot';
+import {Bag, IndexPage} from '@gramlot/gramlot';
 
-function preferences(pane) {
-    const options = new OptionsPane(pane, {datapath:'.preferences', title:'Settings'});
-    options.section('general', 'General').formlet().textbox({
-        lbl:'Display name', value:'^.displayName', live:true});
-    options.section('connections', 'Connections').formlet().textbox({
-        lbl:'Server', value:'^.server'});
-    options.section('connections.proxy', 'Proxy').formlet().textbox({
-        lbl:'Proxy host', value:'^.proxy'});
+export class Page extends IndexPage {
+    static navigation = new Bag();
 }
 ```
 
-Declare each parent before its children. Each dotted segment starts with an
-ASCII letter and continues with letters, digits or underscores. Use stable,
-unique paths and localize the titles. The first section opens initially.
-The component owns `.sections` and `.selectedPath`. The latter binds both
-`tree.selectedPath` and `stackContainer.selectedPage`. Set it to a declared
-path to change pages. Give two instances distinct datapaths. Each editor
-inherits the instance context, including editors on nested pages.
+As for any IndexPage, supply the browser companion (`index.js` for a Python
+`index.py`, or `index_aux.js` for a JavaScript `index.js`).
 
-For an IndexPage or MultiFramePage, override `settings` and mount one
-OptionsPane at the shell datapath (`self.datapath` or `this.constructor.datapath`).
-Pass the Appearance section to `super().settings(...)` in Python or
-`super.settings(...)` in JavaScript to reuse the host theme and style controls.
-These controls deliberately affect the whole application. Add General,
-Connections, LLM and any application sections such as Repository with
-`section(path, title)`. The application supplies the fields, decides when
-to save and handles credentials. Keep secrets out of Source and shared Data.
+```javascript
+export {IndexLogic as Logic} from '@gramlot/gramlot/page';
+```
 
-Place the Settings gear immediately before the right opener in the top bar.
-IndexPage uses `gramlot_index.indexToggleSettings`. MultiFramePage provides
-`opensettings(bar)`. Both use the shell's `^.settingsOpen` binding.
-The existing settings window defaults to 390px. Set
-`--gramlot-comp-settings-width` on the frame to give the editors more room.
-OptionsPane fills its parent by default or accepts an explicit CSS `height`.
-With the Base theme, at 32rem or less of available pane width, navigation
-moves above the editor.
+### Add application sections
 
-Runnable Python source in the core repository at `docs/public/examples/toolbars/options_pane.py`.
+Add this method to the Python class. Enter a name, expand Connections with
+Right Arrow and select Proxy with Enter. Return to General to see the draft.
+
+```python
+    def settings(self, options):
+        options.section("general", "General").formlet().textbox(
+            lbl="Display name", value="^.displayName", live=True)
+        options.section("connections", "Connections").formlet().textbox(
+            lbl="Server", value="^.server")
+        options.section("connections.proxy", "Proxy").formlet().textbox(
+            lbl="Proxy host", value="^.proxy")
+```
+
+Use the same paths in the JavaScript class.
+
+```javascript
+    settings(options) {
+        options.section('general', 'General').formlet().textbox({
+            lbl:'Display name', value:'^.displayName', live:true});
+        options.section('connections', 'Connections').formlet().textbox({
+            lbl:'Server', value:'^.server'});
+        options.section('connections.proxy', 'Proxy').formlet().textbox({
+            lbl:'Proxy host', value:'^.proxy'});
+    }
+```
+
+Declare parents first. Each path segment starts with an ASCII letter followed
+by letters, digits or underscores. Use unique paths and translate titles.
+Each section returns a native contentPane. The first section opens initially.
+The component owns `.sections` and `.selectedPath` in the shell Data.
+The tree writes the path and the stack shows the matching page, keeping
+other editors mounted. Closing and reopening the window retains selection
+and drafts. The standard controls keep their existing theme storage and
+shared widget paths. Applications own their fields, persistence and secrets.
+
+### Migrate a settings panel
+
+Replace manual OptionsPane construction and calls to the base settings
+method with the hook above. Move application fields into sections.
+Do not register Appearance or any of its descendants. The framework appends
+it exactly once after the application hook and the applicable common sections.
+The hook returns nothing. MultiFramePage reserves `tabs` for frame visibility.
+
+For a custom FramePage with its own settings surface, set a nonempty shell
+datapath and create `SettingsPane(parent, page=self)` or
+`new SettingsPane(parent, {page:this})` once in that surface. Use the same
+shell Data context for the theme controller. IndexPage and MultiFramePage
+already provide both the surface and controller.
+
+IndexPage places Settings last on its default rail. If you replace that rail
+with a top bar in `command_bar(self, frame)` or `commandBar(frame)`, keep
+one Settings gear immediately before the right panel opener, or last if
+there is no right panel. Bind its checked state to `^.settingsOpen` in the
+shell context and use `gramlot_index.indexToggleSettings`. Give the right
+panel its own state. On MultiFramePage use the `settings` slot or call
+`opensettings(bar)` once in a programmatic menu.
+
+Check the gear with Enter and a pointer at 1280 and 390 CSS pixels.
+Opening or closing Settings must preserve the state of the side panels.
+The default settings window width is 44rem,
+adjustable with `--gramlot-comp-settings-width`. At 32rem or less of pane
+width, navigation moves above the editor. On wider panes, drag the
+divider or focus it and use Left and Right to resize the navigation area.
+The shaded navigation surface and the editor use the current theme.
+The same layout applies to an independent OptionsPane.
+
+### Other tree-based editors
+
+Use the generic OptionsPane for an independent editor outside application
+settings. Construct `OptionsPane(pane, datapath=".personal", title="Personal")`
+or `new OptionsPane(pane, {datapath:'.personal', title:'Personal'})`.
+It uses the same section API without inherited branches. Give a second
+instance a different datapath such as `.team`. The same relative field
+bindings then edit separate drafts. Both require a bounded parent or an
+explicit CSS height.
+
+### Search and section commands
+
+SettingsPane always shows both toolbars. Type part of a caption to filter the
+tree. Clear the query with Escape or the clear button. Filtering keeps the
+current editor and its draft. The right bar starts with the section title.
+Style and Widgets use Phosphor `undo` icons with **Reset style** and
+**Reset widgets** as tooltips and accessible names. Theme keeps the same
+header height with no reset command.
+
+For an independent OptionsPane the boolean `toolbar` defaults to false.
+Enable it to use `tools`. The callback receives the section's native menu
+after the title and flexible spacer. Add menu lines or groups directly.
+Each callback runs once at construction. Switching sections shows only the
+current commands, and `section` still returns the contentPane for the fields.
+
+```python
+def proxy_tools(bar):
+    bar.menuline(caption="Clear proxy", action="this.SET('.proxy', '')")
+
+options = OptionsPane(pane, datapath=".personal", title="Personal", toolbar=True)
+options.section("network", "Network").p("Network preferences")
+options.section("network.proxy", "Proxy", tools=proxy_tools).textbox(value="^.proxy")
+```
+
+```javascript
+const options = new OptionsPane(pane, {datapath:'.personal', title:'Personal', toolbar:true});
+options.section('network', 'Network').p('Network preferences');
+options.section('network.proxy', 'Proxy', {
+    tools:bar => bar.menuline({caption:'Clear proxy', action:"this.SET('.proxy', '')"})
+}).textbox({value:'^.proxy'});
+```
+
+The filter uses `.sectionSearch` in the pane context. For a translated
+OptionsPane, pass `search_label` and `clear_label` in Python or `searchLabel`
+and `clearLabel` in JavaScript. SettingsPane takes both labels from the frame.
+
+Runnable Python source in `docs/public/examples/toolbars/options_pane.py` with `index.js` beside it.

@@ -1,6 +1,6 @@
 """Open Settings, edit a draft and visit Connections → Proxy."""
 from genro_bag import Bag
-from gramlot import IndexPage, OptionsPane
+from gramlot import IndexPage
 
 
 class Page(IndexPage):
@@ -8,7 +8,6 @@ class Page(IndexPage):
     navigation = Bag()
 
     def command_bar(self, frame):
-        frame.set_attr({"style": "--gramlot-comp-settings-width: 44rem"})
         frame.dataSetter(".details", False, datapath=self.datapath)
         frame.top.menu(presentation="bar", slots="*,settings,details", datapath=self.datapath,
                        labelPosition="tooltip", aria_label="Workspace")
@@ -26,13 +25,7 @@ class Page(IndexPage):
         pane.p("Open Settings to edit the display name.")
         pane.div("^.displayName", lbl="Display name")
 
-    def settings(self, pane):
-        options = OptionsPane(pane, datapath=self.datapath, title="Settings")
-        self.editors(options)
-        super().settings(options.section("appearance", "Appearance"))
-
-    @staticmethod
-    def editors(options):
+    def settings(self, options):
         general = options.section("general", "General")
         general.formlet(columns=1).textbox(lbl="Display name", value="^.displayName", live=True)
         connections = options.section("connections", "Connections")

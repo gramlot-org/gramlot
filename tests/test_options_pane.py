@@ -35,11 +35,21 @@ def test_paths():
             options.section(path, "Invalid")
 
 
+def test_toolbar_contract():
+    root = builder().root
+    with pytest.raises(TypeError, match="boolean"):
+        OptionsPane(root, datapath="one", title="Settings", toolbar="false")
+    options = OptionsPane(root, datapath="one", title="Settings", toolbar=False)
+    with pytest.raises(ValueError, match="toolbar"):
+        options.section("general", "General", tools=lambda bar: bar.spacer(flex=1))
+
+
 if __name__ == "__main__":
     b = builder()
     if "shell" in sys.argv:
         Page().main(b.root)
     else:
         for name in ("one", "two"):
-            Page.editors(OptionsPane(b.root, datapath=name, title=name, height="340px"))
+            Page().settings(OptionsPane(b.root, datapath=name, title=name, height="340px",
+                                        toolbar="toolbar" in sys.argv))
     print(to_tytx(b.source))

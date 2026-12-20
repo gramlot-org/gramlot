@@ -136,8 +136,8 @@ test('IndexPage texts follow the language of the page locale', async t => {
     assert.equal(attr('index-rail').aria_label, "Strumenti dell'applicazione");
     assert.equal(attr('index-settings').title, 'Impostazioni');
     assert.equal(attr('index-density').lbl, 'Spaziatura');
-    assert.equal(attr('index-theme').lbl, 'Schema');
-    assert.equal(attr('index-theme').values, 'auto:Sistema,light:Chiaro,dark:Scuro');
+    assert.equal(attr('index-baseTheme').lbl, 'Tema base');
+    assert.equal(attr('index-baseTheme').values, '^.names');
     f.select('one');f.requests[0].resolve();await settle();
     f.select('two');f.requests[1].reject(Error('Load failed'));await settle();
     assert.deepEqual(f.errors.map(({title}) => title),

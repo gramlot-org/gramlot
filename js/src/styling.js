@@ -23,7 +23,7 @@ function saturate(hex, step) {
 function accents(palette, step, themeName = 'base') {
     // Preserve the generated light, system and explicit dark selectors, projecting only accent roles.
     return (paletteStyles[palette] || themeProfiles[themeName].palette || themeTokens).replace(/--[\w-]+:[^;]+;/g, declaration =>
-        declaration.match(/^--md-sys-color-(?:on-|inverse-)?(?:primary|secondary|tertiary)\b/)
+        declaration.match(/^--gramlot-color-(?:on-|inverse-)?(?:primary|secondary|tertiary)\b/)
             ? declaration.replace(/#([\da-f]{6})/i, (_, hex) => saturate(hex, step)) : '')
         .replace(/color-scheme: (?:light|dark);/g, '').replace(/\s+\n/g,'\n');
 }
@@ -45,38 +45,38 @@ export function stylingStyles(values, themeRoot, document = null) {
     const contrast = values['styling.contrast'], saturation = values['styling.saturation'];
     const rules = [];
     if (weight) {
-        for (const [,role,initial] of themeTokens.matchAll(/(--md-sys-typescale-[\w-]+-weight): (\d+);/g)) {
+        for (const [,role,initial] of themeTokens.matchAll(/(--gramlot-sys-typescale-[\w-]+-weight): (\d+);/g)) {
             rules.push(role + ':' + Math.min(900, Number(initial) + weight * 50) + ';');
         }
     }
     const iconWeight = values['styling.iconWeight'];
     if (iconWeight) rules.push(symbols(iconWeight, themeRoot, document));
     if (corners) {
-        for (const [,role,initial] of themeTokens.matchAll(/(--md-sys-shape-corner-[\w-]+): (\d+)px;/g)) {
+        for (const [,role,initial] of themeTokens.matchAll(/(--gramlot-sys-shape-corner-[\w-]+): (\d+)px;/g)) {
             if (initial !== '0' && !role.endsWith('-full')) {
                 const radius = Math.min(24, Number(initial) * (1 + corners / 4) ** 2);
                 rules.push(role + ':' + radius + 'px;');
             }
         }
         if (corners < 0) for (const component of ['tree','tab-bar']) {
-            rules.push('--gramlot-comp-' + component + '-shape:var(--md-sys-shape-corner-medium);');
+            rules.push('--gramlot-comp-' + component + '-shape:var(--gramlot-sys-shape-corner-medium);');
         }
     }
     if (depth) {
-        for (const [,role,initial] of themeTokens.matchAll(/(--md-sys-elevation-level\d): (\d+)px;/g)) {
+        for (const [,role,initial] of themeTokens.matchAll(/(--gramlot-sys-elevation-level\d): (\d+)px;/g)) {
             rules.push(role + ':' + Number(initial) * (1 + depth / 4) + 'px;');
         }
         if (depth > 0) rules.push('--gramlot-comp-button-shadow:var(--gramlot-sys-elevation-shadow-1);',
             '--gramlot-comp-header-shadow:var(--gramlot-sys-elevation-shadow-2);');
     }
     if (transparency) {
-        rules.push('--gramlot-window-backdrop:color-mix(in srgb,var(--md-sys-color-scrim) ' + (32 - transparency * 6) + '%,transparent);');
-        for (const [component,surface] of [['dialog','surface-container-high'],['menu','surface-container']]) {
-            rules.push('--md-comp-' + component + '-container-color:color-mix(in srgb,var(--md-sys-color-' +
+        rules.push('--gramlot-window-backdrop:color-mix(in srgb,var(--gramlot-color-bg-mask) ' + (32 - transparency * 6) + '%,transparent);');
+        for (const [component,surface] of [['dialog','bg-elevated'],['menu','bg-container']]) {
+            rules.push('--gramlot-comp-' + component + '-container-color:color-mix(in srgb,var(--gramlot-color-' +
                 surface + ') ' + (100 - Math.max(0,transparency) * 4) + '%,transparent);');
         }
     }
-    const mix = strength => 'color-mix(in srgb,var(--md-sys-color-on-surface) ' + strength + '%,var(--md-sys-color-surface))';
+    const mix = strength => 'color-mix(in srgb,var(--gramlot-color-text) ' + strength + '%,var(--gramlot-color-bg-container))';
     if (contrast) {
         rules.push('--gramlot-border:' + mix(24 + contrast * 5) + ';',
             '--gramlot-border-control:' + mix(66 + contrast * 3) + ';',
@@ -87,8 +87,8 @@ export function stylingStyles(values, themeRoot, document = null) {
         rules.push('--gramlot-border-width:' + [0, .5, 1, 2, 3][borders] + 'px;');
         // Some engines round a half pixel up even at 2x. Keep this step visually distinct.
         if (borders === 1) {
-            const line = contrast ? mix(24 + contrast * 5) : 'var(--md-sys-color-outline-variant)';
-            const control = contrast ? mix(66 + contrast * 3) : 'var(--md-sys-color-outline)';
+            const line = contrast ? mix(24 + contrast * 5) : 'var(--gramlot-color-border-secondary)';
+            const control = contrast ? mix(66 + contrast * 3) : 'var(--gramlot-color-border)';
             rules.push('--gramlot-border:color-mix(in srgb,' + line + ' 55%,transparent);',
                 '--gramlot-border-control:color-mix(in srgb,' + control + ' 55%,transparent);');
         }

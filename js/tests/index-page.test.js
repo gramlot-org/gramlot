@@ -21,7 +21,7 @@ test('index chrome loads after the host theme', async () => {
     const indexCss = '/themes/gramlot-index/theme.css';
     assert.deepEqual(IndexPage.css, [indexCss]);
     assert.deepEqual(await links(new Listing()), ['/themes/gramlot-base/theme.css', ...collectionStyles(), indexCss]);
-    assert.deepEqual(await links(new Listing({cssTheme:'mimi'})), ['/themes/mimi/theme.css', ...collectionStyles(), indexCss]);
+    assert.deepEqual(await links(new Listing({cssTheme:'fixture-theme'})), ['/themes/fixture-theme/theme.css', ...collectionStyles(), indexCss]);
     assert.deepEqual(await links(new Listing({cssTheme:false})), [...collectionStyles(), indexCss]);
 });
 test('root manifest has mount-scoped URLs, no session; child does not advertise it', async () => {
@@ -227,7 +227,11 @@ test('the index coordinator reads its state at the Data path and keeps no Bag or
         'focusRing', 'outline.width', 'outline.style', 'outline.color', 'outline.offset',
         'styling.weight', 'styling.iconWeight', 'styling.roundness', 'styling.elevation', 'styling.transparency',
         'styling.contrast', 'styling.saturation', 'styling.borders',
-        'preset.selected', 'preset.edit', 'preset.cancel', 'preset.save'
+        'baseTheme', 'fontSize', 'labelPosition', 'motion', 'spacingX', 'spacingY',
+        'bevel','iconSize','iconBoxPadding','iconBoxRadius',
+        'style.bevel','style.iconSize','style.iconBoxPadding','style.iconBoxRadius',
+        'style.name', 'style.reset', 'style.roundness', 'style.density', 'style.fontSize',
+        'style.labelPosition', 'style.motion', 'style.palette', 'style.spacing'
     ].map(key => `index.${key}`);
     paths.push('_gramlot.settings.lbl_position', '_gramlot.settings.widgets');
     assert.deepEqual(register.mock.calls.map(call => call.arguments[0].path).sort(), paths.sort());

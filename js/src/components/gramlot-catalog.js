@@ -332,7 +332,7 @@ function catalogLogic(binding) {
                 const stroke = values[box+'_border'] ? themeInk(values[box+'_outline']) : 'transparent';
                 return prefix+'ink:'+themeInk(values[icon+'_color'])+';'+prefix+'opacity:'+values[icon+'_opacity']/100+';'+
                     prefix+'surface:'+themeInk(values[box+'_background'])+';'+prefix+'outline:'+stroke+';'+
-                    prefix+'radius:'+values[box+'_radius']+'px;'+prefix+'padding:'+values[box+'_padding']+'px;';
+                    prefix+'radius:'+values.box_radius+'px;'+prefix+'padding:'+values.box_padding+'px;';
             }
             const state = values.state ?? 'normal';
             return '--gramlot-icon-original:hidden;--catalog-preview-size:'+values.icon_size+'px;'+
