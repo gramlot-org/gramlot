@@ -1,5 +1,26 @@
 # 070 · Release and current development status
 
+<a id="gc-070-consolidation-063"></a>
+
+### Development consolidation · 2026-12-20
+
+Owner request in Master 01a27de4-b969-7ed2-ab96-a4fe6d0ca4d2:
+“ok procedi a consolidare su develop tutto quello che è pronto”.
+The candidate on 4029f5eb combines the disabled-axis correction, Ant
+themes, base pages and SettingsPane, cooperative recovery, and #341
+including branch Undo and Redo. The choice APIs remain those of develop.
+Embedded and #345 are separate. No package release is implied.
+
+Runtime candidate 4011ba87 passed 2,572 JS tests on Node 22.23.2,
+716 Python tests with five expected failures and 503 subtests, 40
+Inspector checks and the strict 39-page manual check. The contrast
+fixtures now check the live focus ring and the selected tree row's
+neutral role, including replacement and restoration. Chromium completed
+144 scans without reported violations or errors. The 102 incomplete
+observations concern non-text symbols. Chromium and WebKit checked the
+settings and SVG toolbars. Kajenn recovery requires the matching Python
+adapter. A retained session does not survive process replacement.
+
 <a id="gc-070-svg-movable"></a>
 
 ### Standard SVG movement · 2026-12-20
