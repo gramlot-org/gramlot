@@ -12,6 +12,8 @@ import {standardCollections} from '../dist/standard-collections.js';
 // languages must give the same records, and every step checks its own outcome.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -179,8 +181,10 @@ async function runStory(t, server) {
         while (document.documentElement.hasAttribute('data-gramlot-loading')) await new Promise(done => setTimeout(done, 25));
         assert.equal(window.gramlot, app);
         // Page.css then the same-name stylesheet, both with the mount prefix; 09_end_to_end_aux.js gives the Logic.
+        const aux = `${PAGES}/09_end_to_end_aux.js`;
+        const version = createHash('sha256').update(readFileSync(aux)).digest('hex').slice(0, 16);
         assert.deepEqual(args.resources, {collections:standardCollections.map(({name,module,buildId})=>({name,url:PAGES+module,buildId})),css: [...collectionStyles(PAGES), `${PAGES}/themes/gramlot-base/theme.css`, `${PAGES}/09_end_to_end.css`],
-            js: [{url: `${PAGES}/09_end_to_end_aux.js`, group: null}]});
+            js: [{url: `${aux}?v=${version}`, group: null}]});
         assert.deepEqual([...document.head.querySelectorAll('link[rel="stylesheet"]')].map(link => link.getAttribute('href')),
             args.resources.css);
         assert.equal(typeof app.logic.press, 'function');
