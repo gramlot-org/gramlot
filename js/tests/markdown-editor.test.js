@@ -50,6 +50,18 @@ test('supported Markdown keeps its document structure and complex blocks retain 
     assert.equal(codec.parse('```html\n<div>x</div>\n```').firstChild.type.name,'code_block');
     const nested=codec.parse('> | A | B |\n> | - | - |\n> | 1 | 2 |');assert.equal(nested.firstChild.type.name,'source_block');
 });
+test('inline HTML is an html_inline node in its text block; HTML blocks stay source blocks',()=>{
+    const names=doc=>{const found=[];doc.descendants(node=>{found.push(node.type.name);});return found;};
+    for(const [source,expected] of [['a <b>x</b> b',['paragraph','text','html_inline','text','html_inline','text']],
+        ['## T <kbd>K</kbd>',['heading','text','html_inline','text','html_inline']],
+        ['> q <!-- note -->',['blockquote','paragraph','text','html_inline']],
+        ['<div>HTML</div>',['source_block']]]) {
+        const doc=codec.parse(source);
+        assert.deepEqual(names(doc),expected,source);
+        assert.equal(codec.serialize(doc),source,source);
+    }
+    assert.equal(codec.parse('a <b>x</b> b').firstChild.child(1).attrs.value,'<b>');
+});
 test('a source block in a list item or a quote gets the container prefix on each line',()=>{
     const {nodes}=codec.schema,table='| A |\n|---|\n| 1 |';
     const blocks=()=>[nodes.paragraph.create(null,codec.schema.text('item')),nodes.source_block.create({source:table})];
@@ -376,5 +388,17 @@ test('pasted Markdown text becomes rich content; inside a code block it stays te
     select(view,view.state.doc.content.size-1);
     paste(view,'## kept');
     assert.equal(source(),'```\ncode## kept\n```');
+    f.stop();
+});
+test('pasted inline HTML stays in the paragraph and the next key types after it (#348)',async()=>{
+    const f=fixture('');await f.host.ready;
+    const view=viewOf(f.host), source=()=>f.app.data.getItem('source');
+    select(view,1);
+    paste(view,'<b>x</b>');
+    assert.equal(source(),'<b>x</b>');
+    assert.equal(view.state.selection.empty,true,'the cursor is a text cursor after the pasted text');
+    assert.equal(view.state.selection.from,view.state.doc.content.size-1);
+    type(view,'!');
+    assert.equal(source(),'<b>x</b>!');
     f.stop();
 });
