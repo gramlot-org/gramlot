@@ -578,6 +578,10 @@ class GramlotServer:
                 response["error"]["details"] = traceback.format_exc()
         return write_answer(response, []), dispatch
 
+    def _bootstrap_js(self, entries):
+        """Keep application-defined module URLs intact on non-file servers."""
+        return entries
+
     def resolve_resources(self, path, cls):
         """Return ``{"css": [url], "js": [{"url": url, "group": str | None}]}``, in load
         order and without mount prefix, or raise ``PageNotFound``."""
@@ -732,6 +736,7 @@ class GramlotServer:
         resolved = self.resolve_resources(path, cls)
         collection_css = [self.collection_url(c, path) for c in selected for path in c.css]
         resources = load_order({**resolved, "css": [*self.theme_css(cls), *collection_css, *resolved["css"]]})
+        resources["js"] = self._bootstrap_js(resources["js"])
         collection_records = [{"name": c.name, "url": _prefixed(prefix, self.collection_url(c, c.module)),
                                "buildId": c.build_id} for c in selected]
         declared = {c.name for c in declared_collections()}

@@ -1,6 +1,7 @@
 // The JavaScript MultiFramePage (src/server/multi-frame-page.js): the bar of icons, one panel for each
 // frame, the settings and the files of the class. Mirror of tests/test_multi_frame_page.py.
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {mkdtemp, rm, writeFile} from 'node:fs/promises';
@@ -155,7 +156,8 @@ export class Page extends MultiFramePage {
         const {html} = await server.openPage('/');
         const resources = JSON.parse(html.match(/"resources":(\{.*?\})\}\)/s)[1]);
         const folder = '/gramlot/requires/MultiFramePage';
-        assert.deepEqual(resources.js, [{url: `${folder}/multi_frame_page.js`, group: 'multi_frame_page'}]);
+        const version = createHash('sha256').update(readFileSync(new URL('../src/server/multi_frame_page.js', import.meta.url))).digest('hex').slice(0, 16);
+        assert.deepEqual(resources.js, [{url: `${folder}/multi_frame_page.js?v=${version}`, group: 'multi_frame_page'}]);
         assert.equal(resources.css.at(-1), `${folder}/multi_frame_page.css`);
         for (const suffix of ['js', 'css']) {
             const served = await server.companionFile(`${folder}/multi_frame_page.${suffix}`);
