@@ -552,6 +552,12 @@ Block ID: **GC-101-145**.
   its source, `auth` rules included, is readable; its `main` still runs on the
   server. The bootstrap names it only when the page class names it in
   `js_auto_requires`. Python page modules are never served.
+- In Python and JavaScript, `GramlotFileServer` appends `?v=<digest>` to local
+  `js_requires` and `js_auto_requires` URLs in the page bootstrap. The digest is
+  the first 16 lowercase hexadecimal digits of SHA-256 over the file bytes.
+  Preload and import use the same URL. Reloading the page picks up edits without
+  changing the URL of an unchanged file. Resource lookup still uses the original
+  path. CSS, external URLs and URLs with a query or fragment are unchanged.
 - Every root-relative URL of the bootstrap `resources` answers **200** with
   `text/css` (CSS) or `text/javascript` (JavaScript).
 

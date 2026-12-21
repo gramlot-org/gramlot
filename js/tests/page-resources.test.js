@@ -238,7 +238,7 @@ test('file server: the page class names its automatic JavaScript file', () => fo
         error.message === 'Page.js_auto_requires must be a string');
     assert.equal(server.pages.size, 0);
     const opened = await server.openPage('/single', {prefix: '/app'});
-    assert.deepEqual(bootstrapArguments(opened.html).resources.js, [{url: '/app/single_aux.js', group: null}]);
+    assert.deepEqual(bootstrapArguments(opened.html).resources.js, [{url: '/app/single_aux.js?v=3970b1893a7b2123', group: null}]);
 }));
 
 test('bootstrap: the import map shares one runtime for page and component imports, with the mount prefix and the nonce', async () => {
@@ -370,7 +370,7 @@ export class Page extends BasePage { main(root) { root.div('ok'); } }
             }
             const opened = await server.openPage('/child', {prefix: '/app'});
             assert.deepEqual(bootstrapArguments(opened.html).resources.js[0],
-                {url: '/app/gramlot/requires/BasePage/base_tools.js', group: 'base_tools'});
+                {url: '/app/gramlot/requires/BasePage/base_tools.js?v=8070cda3c6e3af76', group: 'base_tools'});
             await assert.rejects(server.openPage('/twin'), error => error instanceof InvalidResourceName &&
                 error.message === 'BasePage.js_requires: two classes named BasePage declare requires');
         });
@@ -533,3 +533,20 @@ print(json.dumps([opened.html, opened.page_id, opened.nonce]))
     assert.equal(neutral([opened.html, opened.pageId, opened.nonce]), neutral(python));
     assert.ok(opened.html.includes('"tema-é.css"'));
 });
+
+test('bootstrap versions each declared and automatic JS file by content', () => folder(async root => {
+    await write(root, 'index.js', jsPage({jsRequires:'shared'}));
+    const shared = await write(root, 'shared.js', 'A');
+    const auto = await write(root, 'index_aux.js', 'B');
+    const server = new GramlotFileServer(root);
+    const urls = async () => bootstrapArguments((await server.openPage('/index', {prefix:'/app'})).html)
+        .resources.js.map(item => item.url);
+    const initial = await urls();
+    assert.deepEqual(initial, ['/app/shared.js?v=559aead08264d579', '/app/index_aux.js?v=df7e70e5021544f4']);
+    await writeFile(shared, 'A');
+    assert.deepEqual(await urls(), initial);
+    await writeFile(shared, 'B');
+    assert.deepEqual(await urls(), ['/app/shared.js?v=df7e70e5021544f4', initial[1]]);
+    await writeFile(auto, 'A');
+    assert.equal((await urls())[1], '/app/index_aux.js?v=559aead08264d579');
+}));

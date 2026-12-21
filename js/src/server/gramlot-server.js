@@ -274,6 +274,9 @@ export class GramlotServer {
     /** {css: [url], js: [{url, group}]} in load order and without mount prefix, or PageNotFound. */
     async resolveResources(path, PageClass) { throw new PageNotFound(`Page resources not found: ${path}`); }
 
+    // Only file servers have local module bytes to version.
+    async _bootstrapJs(entries) { return entries; }
+
     resolvePageStore(PageClass, path) { return PageStore; }
 
     createPageStore(StoreClass, {pageId, owner}) { return new StoreClass(); }
@@ -513,6 +516,7 @@ export class GramlotServer {
         const selected = this.pageCollections(PageClass);
         const resolved = await this.resolveResources(path, PageClass);
         const resources = loadOrder({...resolved, css: [...this.themeCss(PageClass), ...selected.flatMap(collection=>collection.css ?? []), ...resolved.css]});
+        resources.js = await this._bootstrapJs(resources.js);
         resources.collections = selected.map(({name,module,buildId}) => {
             if (typeof name!=='string' || !name || typeof module!=='string' || !/^sha256:[0-9a-f]{64}$/.test(buildId)) throw new TypeError('Invalid prepared collection identity');
             return {name,url:module,buildId};
