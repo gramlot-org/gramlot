@@ -37,6 +37,12 @@ Returned static Bag groups may contain deferred store resolvers; the store binds
 those resolvers recursively without loading them, preserving their current
 store-relative path for a later expansion.
 
+Within a TreeStore response every deferred branch belongs to the store
+endpoint. A hosted RPC can return an opaque server resolver in that position
+(GC-230 §015). The store installs its own branch loader without evaluating or
+inspecting the token. Ordinary Data outside the returned level retains normal
+server resolver behavior.
+
 Mouse and keyboard expansion and external selection load marked loops without a
 confirmation. The endpoint decides whether to mark a node. External selection
 loads missing ancestors one at a time; a failed load or changed selection stops
