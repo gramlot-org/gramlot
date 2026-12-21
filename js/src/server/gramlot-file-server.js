@@ -6,7 +6,7 @@
  */
 import {createHash} from 'node:crypto';
 import {realpathSync} from 'node:fs';
-import {readdir, realpath, stat} from 'node:fs/promises';
+import {readdir, readFile, realpath, stat} from 'node:fs/promises';
 import {basename, dirname, extname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {SiteIconSettings} from './site-icon-settings.js';
@@ -176,6 +176,18 @@ export class GramlotFileServer extends GramlotServer {
             if (await realFile(companionJs)) js.push({url: await this.url(companionJs), group: null});
         }
         return {css, js};
+    }
+
+    // Keep canonical paths for lookup and load order. Only bootstrap URLs change.
+    async _bootstrapJs(entries) {
+        return Promise.all(entries.map(async entry => {
+            const {url} = entry;
+            if (!url.startsWith('/') || url.startsWith('//') || /[?#]/.test(url)) return entry;
+            const filename = await this.companionFile(decodeURIComponent(url));
+            if (filename === null) return entry;
+            const version = createHash('sha256').update(await readFile(filename)).digest('hex').slice(0, 16);
+            return {...entry, url: `${url}?v=${version}`};
+        }));
     }
 
     /** The folder of the file of the class `owner`, or null. The file is in the own `module_url` of the class:

@@ -1,5 +1,6 @@
 """MultiFramePage: the bar of icons, one panel for each frame, the settings and the files of the class."""
 import asyncio
+import hashlib
 import json
 import re
 from importlib.resources import files
@@ -154,7 +155,8 @@ def test_the_files_of_the_class_are_beside_it_and_the_server_serves_them(tmp_pat
     html = asyncio.run(server.open_page("/")).html
     resources = json.loads(re.search(r'"resources":(\{.*?\})\}\)', html).group(1))
     folder = "/gramlot/requires/gramlot.page.multi_frame_page"
-    assert resources["js"] == [{"url": f"{folder}/multi_frame_page.js", "group": "multi_frame_page"}]
+    version = hashlib.sha256(files("gramlot.page").joinpath("multi_frame_page.js").read_bytes()).hexdigest()[:16]
+    assert resources["js"] == [{"url": f"{folder}/multi_frame_page.js?v={version}", "group": "multi_frame_page"}]
     assert resources["css"][-1] == f"{folder}/multi_frame_page.css"
     beside = files("gramlot.page")
     for suffix in ("js", "css"):

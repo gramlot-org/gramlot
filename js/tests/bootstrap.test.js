@@ -9,6 +9,8 @@ import './fixtures/standard-collection-imports.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {mkdtemp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -116,6 +118,10 @@ export class Page extends Base {
 }
 `;
 
+function versioned(path) {
+    return path + '?v=' + createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16);
+}
+
 test('D9: PageBootstrap writes each CSS link once, in received order; the server HTML has none', () => folder(async root => {
     await write(root, 'index.js', jsPage(['/index.css', '/themes/a.css', '/themes/b.css', '/themes/a.css', 'theme.css']));
     await write(root, 'index.css');
@@ -132,7 +138,7 @@ test('D9: PageBootstrap writes each CSS link once, in received order; the server
     assert.equal(window.document.head.querySelectorAll('link[rel="stylesheet"]').length, 5 + collectionStyles().length);
     // The JS files are fetched early and run later, in order.
     assert.deepEqual([...window.document.head.querySelectorAll('link[rel="modulepreload"]')].map(link => link.getAttribute('href')),
-        [`${root}/index_aux.js`]);
+        [versioned(`${root}/index_aux.js`)]);
     assert.equal(app.state, 'started');
     assert.equal(window.gramlot, app);
     assert.equal(window.document.getElementById('ok').textContent, 'ok');
@@ -408,8 +414,8 @@ test('a Source written in Python: every func resolves through the real bootstrap
     const opened = JSON.parse(execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c', PYTHON_HOST, LOGIC],
         {encoding: 'utf8'}));
     assert.deepEqual(bootstrapArguments(opened.html).resources.js.map(({url, group}) => [url, group]), [
-        [`${LOGIC}/business.js`, 'business'], [`${LOGIC}/gui.js`, 'gui'],
-        [`${LOGIC}/gnrcomponents/settingmanager.js`, 'gnrcomponents/settingmanager'], [`${LOGIC}/calcolo_aux.js`, null]]);
+        [versioned(`${LOGIC}/business.js`), 'business'], [versioned(`${LOGIC}/gui.js`), 'gui'],
+        [versioned(`${LOGIC}/gnrcomponents/settingmanager.js`), 'gnrcomponents/settingmanager'], [versioned(`${LOGIC}/calcolo_aux.js`), null]]);
     await resolveEveryFunc(opened);
 });
 

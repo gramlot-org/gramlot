@@ -5,9 +5,10 @@ import './fixtures/standard-collection-imports.mjs';
 // The server gives the URL `/gramlot/requires/gramlot.page.multi_frame_page/multi_frame_page.js` to the file
 // beside the Python class. The test uses a folder as the mount prefix and copies the file to that path there.
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {copyFile, mkdtemp, mkdir, rm, writeFile} from 'node:fs/promises';
+import {readFile, copyFile, mkdtemp, mkdir, rm, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -64,7 +65,8 @@ async function mounted(run) {
         const {html, wire} = JSON.parse(execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3',
             ['-c', PYTHON_HOST, root], {encoding: 'utf8'}));
         const resources = bootstrapArguments(html).resources;
-        assert.deepEqual(resources.js, [{url: `${root}/${REQUIRES}/multi_frame_page.js`, group: 'multi_frame_page'}]);
+        const version = createHash('sha256').update(await readFile(join(PAGE_FOLDER, 'multi_frame_page.js'))).digest('hex').slice(0, 16);
+        assert.deepEqual(resources.js, [{url: `${root}/${REQUIRES}/multi_frame_page.js?v=${version}`, group: 'multi_frame_page'}]);
         assert.equal(resources.css.at(-1), `${root}/${REQUIRES}/multi_frame_page.css`);
         const {window} = new JSDOM(html, {url: pathToFileURL(`${root}/`).href});
         Object.defineProperty(window.screen, 'width', {value:375});
