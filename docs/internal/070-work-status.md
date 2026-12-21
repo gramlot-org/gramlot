@@ -1,4 +1,16 @@
 # 070 · Release and current development status
+
+<a id="gc-070-hosted-tree-store"></a>
+
+### Hosted TreeStore branches · 2026-12-21
+
+Giovanni approved a dedicated core fix and tests on develop in Master 0.6.3
+(“Sì, correggi il core con PR e test dedicati”). GC-400 store branches use
+their owning endpoint after a hosted RPC. No changes to Bag, server resolver
+validation or published artifacts. Local checks passed for 124 tree tests,
+eight Python and Node browser cases with the rebuilt bundle and the ordinary
+server resolver checks in Chromium and WebKit. Integration pending.
+
 <a id="gc-070-number-spinner"></a>
 
 ### Optional number spinner (#345) · 2026-12-20

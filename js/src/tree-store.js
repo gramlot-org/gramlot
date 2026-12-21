@@ -1,4 +1,4 @@
-import {Bag, BagResolver, registerResolver} from '@genrojs/bag';
+import {Bag, BagResolver, ServerSideResolver, registerResolver} from '@genrojs/bag';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {GramlotBuilder} from './builder/gramlot-builder.js';
 import {randomId} from './random-id.js';
@@ -79,6 +79,9 @@ export class TreeStore {
         const bind = (bag, prefix) => {
             for (const node of bag.getNodes()) {
                 const nodePath = prefix ? `${prefix}.${node.label}` : node.label;
+                // GC-400: every deferred branch in this level uses the store endpoint.
+                // A signed RPC response exposes only an opaque resolver here.
+                if (node.resolver instanceof ServerSideResolver) node.resolver = new TreeStoreResolver();
                 if (node.resolver instanceof TreeStoreResolver) node.resolver.bind(this, nodePath);
                 if (node.staticValue instanceof Bag) bind(node.staticValue, nodePath);
             }

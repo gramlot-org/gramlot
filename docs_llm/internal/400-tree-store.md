@@ -27,6 +27,12 @@ Mouse/keyboard expansion and external selection load marked loops without a
 prompt. Selection loads missing ancestors sequentially; failed loads or changed
 selection stop traversal, though an already started load may finish.
 
+Within a TreeStore response every deferred branch belongs to the store
+endpoint. A hosted RPC can return an opaque server resolver in that position
+(GC-230 §015). The store installs its own branch loader without evaluating or
+inspecting the token. Ordinary Data outside the returned level retains normal
+server resolver behavior.
+
 Search stops at `loop` nodes. With `checkChildren`, checkbox state passes to
 descendants as they load; `checkedPaths` holds unresolved checked branch paths
 until replaced by descendant paths. Marked resolvers load without a prompt;

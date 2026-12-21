@@ -258,3 +258,51 @@ test('moving an unresolved branch changes the path sent to the loader', async ()
     assert.deepEqual(paths, ['', 'folder.moved']);
     store.dispose();
 });
+
+for (const host of ['Python', 'JavaScript']) {
+    test(host + ' RPC branches load through their owning TreeStore after transport', async () => {
+        const {ServerSideResolver} = await import('@genrojs/bag');
+        const {readAnswer, writeAnswer} = await import('../src/documents.js');
+        const {execFileSync} = await import('node:child_process');
+        const wire = () => {
+            if (host === 'Python') return execFileSync('python3', ['-c', `
+from genro_bag import Bag
+from gramlot.documents import write_answer
+from gramlot.tree_store import TreeStoreResolver
+group = Bag()
+group.set_item('branch', TreeStoreResolver(), caption='Child')
+root = Bag()
+root.set_item('group', group)
+print(write_answer({'id': 'root'}, [root], sign_key='x' * 32), end='')
+`], {encoding:'utf8'});
+            const root = new Bag(), group = new Bag();
+            group.setItem('branch', new TreeStoreResolver(), {caption:'Child'});
+            root.setItem('group', group);
+            return writeAnswer({id:'root'}, [root], new Uint8Array(32).fill(120));
+        };
+        const [, [root]] = readAnswer(wire());
+        const branch = root.getNode('group.branch');
+        assert.ok(branch.resolver instanceof ServerSideResolver);
+        const requests = [];
+        const gramlot = {rpc:{call:async (kind, method, params) => {
+            requests.push({kind, method, ...params});
+            if (!params.path) return root;
+            const children = new Bag();
+            children.setItem('leaf', 'loaded');
+            return children;
+        }}};
+        const store = new TreeStore({gramlot, method:'children', params:{scope:'demo'}});
+        try {
+            await store.load();
+            assert.equal(requests.length, 1);
+            assert.ok(branch.resolver instanceof TreeStoreResolver);
+            assert.equal((await branch.getValue()).getItem('leaf'), 'loaded');
+            assert.equal((await branch.getValue()).getItem('leaf'), 'loaded');
+            assert.deepEqual(requests[1], {kind:'data', method:'children', scope:'demo',
+                path:'group.branch', label:'branch', attributes:{caption:'Child'}});
+            assert.equal(requests.length, 2);
+            const [, [ordinary]] = readAnswer(wire());
+            assert.ok(ordinary.getNode('group.branch').resolver instanceof ServerSideResolver);
+        } finally { store.dispose(); }
+    });
+}
