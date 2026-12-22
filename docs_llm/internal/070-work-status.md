@@ -1,5 +1,13 @@
 # 070 · Release and current development status
 
+<a id="gc-070-rtl-regions"></a>
+### RTL layout qualification · 2026-12-22
+
+Owner “sì farei l’inversione automatica di left e right. proviamo sulla gallery araba”.
+The page supplies HTML direction. Regions, tree navigation, menus and popup
+placement follow it. Checked splitter placement in Chromium and WebKit in
+both directions. See GC-420 shared regions. No target-language inference.
+
 <a id="gc-070-markdown-preview"></a>
 ### Markdown preview and split view (#353) · 2026-12-22
 

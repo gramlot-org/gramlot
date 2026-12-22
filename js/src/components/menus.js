@@ -120,7 +120,7 @@ export function MenuContainer(HTMLElement) {
                 event.preventDefault(); event.stopPropagation();
                 const keyboard=event.type==='keydown';
                 const rect=keyboard ? owner.getBoundingClientRect() : null;
-                this.open(owner,false,keyboard ? {x:rect.left+8,y:rect.top+8} : {x:event.clientX,y:event.clientY});
+                this.open(owner,false,keyboard ? {x:this.matches(':dir(rtl)') ? rect.right-8 : rect.left+8,y:rect.top+8} : {x:event.clientX,y:event.clientY});
             };
             owner.addEventListener('click',open,options);
             owner.addEventListener('contextmenu',open,options);
@@ -216,17 +216,21 @@ export function MenuContainer(HTMLElement) {
             if (!item && event.target !== this && (event.key !== 'Escape' || this.permanent)) return;
             const inOverflow=item && this.isOverflowed(item);
             const items=this.usableItems.filter(entry=>this.isOverflowed(entry)===Boolean(inOverflow)), index=items.indexOf(item);
-            const nextKey=this.permanent && !inOverflow && this.parameters.orientation==='horizontal' ? 'ArrowRight':'ArrowDown';
-            const prevKey=this.permanent && !inOverflow && this.parameters.orientation==='horizontal' ? 'ArrowLeft':'ArrowUp';
+            const rtl = this.matches(':dir(rtl)');
+            const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+            const back = rtl ? 'ArrowRight' : 'ArrowLeft';
+            const horizontal = this.permanent && !inOverflow && this.parameters.orientation === 'horizontal';
+            const nextKey = horizontal ? forward : 'ArrowDown';
+            const prevKey = horizontal ? back : 'ArrowUp';
             let next;
             if (event.key===nextKey) next=Math.min(items.length-1,index+1);
             if (event.key===prevKey) next=Math.max(0,index-1);
             if (event.key==='Home') next=0;
             if (event.key==='End') next=items.length-1;
             if (next!==undefined) { event.preventDefault(); event.stopPropagation(); items[next]?.focus(); return; }
-            if ((!this.permanent || inOverflow) && event.key==='ArrowRight' && item?.submenu) {
+            if ((!this.permanent || inOverflow) && event.key===forward && item?.submenu) {
                 event.preventDefault(); event.stopPropagation(); item.openSubmenu();
-            } else if ((event.key==='Escape' && (!this.permanent || this.overflow.opened || this.items.some(entry=>entry.submenu?.opened))) || (!this.permanent && event.key==='ArrowLeft' && this.parentMenu)) {
+            } else if ((event.key==='Escape' && (!this.permanent || this.overflow.opened || this.items.some(entry=>entry.submenu?.opened))) || (!this.permanent && event.key===back && this.parentMenu)) {
                 event.preventDefault(); event.stopPropagation(); this.close();
             } else if (event.key==='Tab') this.closeChain(false);
         }
@@ -250,7 +254,7 @@ export function menuLine(Base) {
                 .menu-check:empty,.menu-arrow:empty{display:none}
                 button.menu-row{--_container-color:transparent;color:var(--gramlot-comp-menu-list-item-label-text-color,var(--gramlot-color-text,CanvasText));display:grid;grid-template-columns:var(--gramlot-menu-check-track,0px) var(--gramlot-menu-icon-track,0px) minmax(0,1fr) var(--gramlot-menu-arrow-track,0px);column-gap:0;
                   align-items:center;width:100%;min-height:max(calc(var(--gramlot-button-height,20px) + 4px),var(--gramlot-touch-target,0px));padding:var(--gramlot-button-padding,2px 7px);
-                  line-height:1.3;text-align:left;border:0;border-radius:var(--gramlot-sys-shape-corner-extra-small,4px);background:var(--_container-color);cursor:default}
+                  line-height:1.3;text-align:start;border:0;border-radius:var(--gramlot-sys-shape-corner-extra-small,4px);background:var(--_container-color);cursor:default}
                 .menu-row .menu-check,.menu-row .icon,.menu-row .menu-arrow{display:flex;align-items:center;justify-content:start;min-width:0}
                 .menu-row .menu-check{grid-column:1}.menu-row .icon{grid-column:2}
                 .menu-row .menu-caption{grid-column:3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -294,7 +298,7 @@ export function menuLine(Base) {
                 :host button.toolbar-below .menu-caption{font-size:var(--gramlot-sys-typescale-label-small-size,11px);line-height:1.2}
                 :host button.toolbar-tooltip .menu-caption{display:none}
                 :host button.toolbar-button .menu-check{display:none}
-                :host button.toolbar-button .icon > .menu-arrow{position:absolute;right:0;bottom:1px;
+                :host button.toolbar-button .icon > .menu-arrow{position:absolute;inset-inline-end:0;bottom:1px;
                   width:0;height:0;border-inline:4px solid transparent;border-top:5px solid currentColor;
                   font-size:0;pointer-events:none}`;
             style.textContent+=`

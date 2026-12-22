@@ -167,6 +167,12 @@ Applies to: [dialog](#gc-420-dialog), [floatingPane](#gc-420-floatingpane).
 <a id="gc-420-shared-regions"></a>
 ## Border and frame regions
 
+With inherited HTML `dir="rtl"`, `left` starts on the right and `right`
+starts on the left. Keep the same authored region names and saved sizes.
+Drawers, splitter drag and arrow keys follow the visible edges. Top and
+bottom keep their orientation. Tree and menu navigation follows the same
+direction. A submenu prefers the left edge when it has room.
+
 BorderContainer and framePane share region arrangement and persistence. Child region parameters stay with each parent below. See [Containers](105-components.md#gc-105-085).
 
 Applies to: [framePane](#gc-420-framepane), [borderContainer](#gc-420-bordercontainer).

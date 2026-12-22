@@ -175,7 +175,8 @@ SHARED = {
     'windows': ('Window behavior and geometry', 'Dialog and floatingPane share controls, geometry and state. '
                 'Their movement, resize and collapse defaults differ as shown below. Dialog remains modal, '
                 'including when collapsed or maximized. See [Windows](350-menus-toolbars-and-windows.md).'),
-    'regions': ('Border and frame regions', 'BorderContainer and framePane share region arrangement and persistence. '
+    'regions': ('Border and frame regions', 'With inherited HTML `dir="rtl"`, `left` starts on the right and `right`\nstarts on the left. Keep the same authored region names and saved sizes.\nDrawers, splitter drag and arrow keys follow the visible edges. Top and\nbottom keep their orientation. Tree and menu navigation follows the same\ndirection. A submenu prefers the left edge when it has room.\n\n'
+                'BorderContainer and framePane share region arrangement and persistence. '
                 'Child region parameters stay with each parent below. See [Containers](105-components.md#gc-105-085).'),
     'selection': ('Panel selection', 'StackContainer and tabContainer select one child panel; selectedPage uses '
                   'its page name and selected its index. See [Containers](105-components.md#gc-105-085).'),
