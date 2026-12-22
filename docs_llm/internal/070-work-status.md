@@ -23,8 +23,11 @@ verified rejection and rollback for a missing selection member. The local
 Kajenn DB candidate passed 33 page and async checks, including standard
 writes with Asqueel 0.11.1, SQLAlchemy and Django. The separate Asqueel
 #144 candidate passed 61 checks with SQLite, and its Kajenn async view
-passed 14 focused checks. PostgreSQL, integration and release acceptance
-remain open. The record handler does not send clusters.
+passed 14 focused checks. [Asqueel CI](https://github.com/asqueel-org/asqueel/actions/runs/51081818487)
+passed 55 cluster tests including 27 on PostgreSQL.
+[Kajenn DB CI](https://github.com/kajenn-org/kajenn-db/actions/runs/51082416914)
+passed 77 tests with three sync-only skips, including successful PostgreSQL
+writes and rollback. Integration and release acceptance remain open. The record handler does not send clusters.
 
 Earlier pilot evidence follows. PORT-0031 is in local review. Memory and XML collection operations passed
 focused tests. Python Source rendered in JSDOM with a direct TYTX bridge

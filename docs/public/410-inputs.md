@@ -107,48 +107,7 @@ a record store nor a save implementation. See [editing sessions](340-components-
 
 ## Choose a component
 
-- [`editingStatus`](#gc-410-editingstatus): Use `pane.frameForm(frameCode="customer", datapath=".customer", store="memory")`
-for a standalone record. The working Bag is `.record` and the memory
-location defaults to `.data` inside the frame. Use `store_locationpath`
-to choose the backing Bag. A child scope such as
-`form.record.div(form=True, datapath=".address")` edits a sub-Bag directly.
-The parent validates its children before saving and reports their field errors.
-Restoring the parent resets the children. A missing child Bag starts empty.
-
-For an embedded detail panel pass `formRoot=panel` and
-`loadEvent="onSelected"` to `grid.linkedForm`. Use a selectable Grid.
-The optional `locker` toolbar slot toggles the editing lock. Unlocking
-cannot override record protection. The lock controls user interaction and
-store commands. The server still enforces permissions.
-
-For a single database row use
-`pane.frameForm(frameCode="notes", datapath=".notes", store="record", table="note", store_startKey=0)`.
-Omit `store_startKey` for an insert. The server returns the saved key,
-including zero. A linked record Form reloads the Grid via `.reload`.
-`deleteSelection(labels)` on its collection store maps selected Grid row
-labels to explicit keys. Call it only after confirming the selection.
-A missing key aborts the transaction.
-
-An application subclass of `DbPage` must explicitly declare and authorize
-the endpoints it offers. The base helpers are not remotely callable.
-A page checks the operation, table, row access and allowed fields on each
-request, including **every** key of a selection. Use the existing endpoint
-authorization rules and declare the corresponding `base.save_record`,
-`base.delete_record` and `base.delete_selection` requirements on that page.
-Use one dedicated request per write. A standard save has no version check.
-
-| Application endpoint | Helper after authorization | Result |
-|---|---|---|
-| `getRecord` | `_getRecord(table=table, pkey=pkey, columns=["name"])` | Bag of editable fields chosen by the server |
-| `saveRecord` | `_saveRecord(table=table, pkey=pkey, data=data)` | `{pkey: saved_key}` |
-| `deleteRecord` | `_deleteRecord(table=table, pkey=pkey)` | `{deleted: 1}` |
-| `deleteSelection` | `_deleteSelection(table=table, pkeys=pkeys)` | `{deleted: count}` |
-
-Keep keys separate from fields. A flat Bag is the only record payload.
-The base operations cover one row or deletion by explicit keys. Related
-records and optimistic merge belong to Asqueel #144.
-
-Changes and validation feedback from the nearest Source form state.
+- [`editingStatus`](#gc-410-editingstatus): Changes and validation feedback from the nearest Source form state.
 - [`textbox`](#gc-410-textbox): Single-line text with label, validation and optional live updates.
 - [`checkbox`](#gc-410-checkbox): Boolean value, displayed as a checkbox or a switch.
 - [`radioButtonText`](#gc-410-radiobuttontext): A group of local radio choices storing one option code.
@@ -263,6 +222,7 @@ Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButt
 | `validate_max` | T / L / N / R / B / D / H / DH / DHZ or None | — | read | — | All listed above |
 | `validate_email` | B or None | — | read | — | All listed above |
 | `validate_regex` | T or None | — | read | — | All listed above |
+| `validate_gridnodup` | T / B or None | — | read | — | All listed above |
 | `validate_call` | T or None | — | — | — | All listed above |
 | `validate_remote` | T or None | — | read | — | All listed above |
 | `validate_onAccept` | T or None | — | — | — | All listed above |
@@ -305,6 +265,10 @@ Applies to: [textbox](#gc-410-textbox), [checkbox](#gc-410-checkbox), [radioButt
 | `validate_regex_iswarning` | B or None | — | read | — | All listed above |
 | `validate_regex_error` | T or None | — | read | qualification="intl_str" | All listed above |
 | `validate_regex_warning` | T or None | — | read | qualification="intl_str" | All listed above |
+| `validate_gridnodup_if` | T / B or None | — | — | — | All listed above |
+| `validate_gridnodup_iswarning` | B or None | — | read | — | All listed above |
+| `validate_gridnodup_error` | T or None | — | read | qualification="intl_str" | All listed above |
+| `validate_gridnodup_warning` | T or None | — | read | qualification="intl_str" | All listed above |
 | `validate_call_if` | T / B or None | — | — | — | All listed above |
 | `validate_call_iswarning` | B or None | — | read | — | All listed above |
 | `validate_call_error` | T or None | — | read | qualification="intl_str" | All listed above |
@@ -1278,18 +1242,6 @@ Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source childr
 <a id="gc-410-355"></a>
 <a id="gc-410-editingstatus"></a>
 ### `editingStatus`
-
-The status light opens the current report. Green indicates no outstanding
-edits, amber indicates changes, red indicates validation errors and blue
-indicates pending input or validation. A linked form also distinguishes
-read-only and empty records. The light has an accessible status label.
-Standalone reports retain separate error and change counters. In a
-`linkedForm` toolbar, the `semaphore` slot shows only the light. Select
-the red light to list invalid fields and their messages, then select an
-entry to focus its field. The amber light lists outstanding changes.
-The linked form uses standard named icons with accessible titles. Allow
-SettingsPane to control icon size, weight and padding. Use the dialog's
-close button to leave the form.
 
 Changes and validation feedback from the nearest Source form state.
 

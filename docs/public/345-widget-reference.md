@@ -159,6 +159,7 @@ Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButt
 | `validate_max` | T / L / N / R / B / D / H / DH / DHZ or None | — | read | — | All listed above |
 | `validate_email` | B or None | — | read | — | All listed above |
 | `validate_regex` | T or None | — | read | — | All listed above |
+| `validate_gridnodup` | T / B or None | — | read | — | All listed above |
 | `validate_call` | T or None | — | — | — | All listed above |
 | `validate_remote` | T or None | — | read | — | All listed above |
 | `validate_onAccept` | T or None | — | — | — | All listed above |
@@ -201,6 +202,10 @@ Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButt
 | `validate_regex_iswarning` | B or None | — | read | — | All listed above |
 | `validate_regex_error` | T or None | — | read | qualification="intl_str" | All listed above |
 | `validate_regex_warning` | T or None | — | read | qualification="intl_str" | All listed above |
+| `validate_gridnodup_if` | T / B or None | — | — | — | All listed above |
+| `validate_gridnodup_iswarning` | B or None | — | read | — | All listed above |
+| `validate_gridnodup_error` | T or None | — | read | qualification="intl_str" | All listed above |
+| `validate_gridnodup_warning` | T or None | — | read | qualification="intl_str" | All listed above |
 | `validate_call_if` | T / B or None | — | — | — | All listed above |
 | `validate_call_iswarning` | B or None | — | read | — | All listed above |
 | `validate_call_error` | T or None | — | read | qualification="intl_str" | All listed above |
