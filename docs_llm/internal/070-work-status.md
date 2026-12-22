@@ -15,10 +15,23 @@ bar chart 1,129,268 in seven. ECharts was deferred. Preserve the loading policy.
 Investigate hosted icon weights and embedded fonts separately; #209 remains independent.
 
 [Adapter qualification](https://github.com/gramlot-org/gramlot/actions/runs/51175264252/job/158055285536)
-confirmed the PostgreSQL dependency fix with Asqueel 0.11.1. The released Kajenn DB
-0.11.1 lacks flat writes, which are present in its develop PR #29. Do not equate
-a passing protocol test with a release of that dependency.
+confirmed the PostgreSQL dependency fix with Asqueel 0.11.1. The initial core job
+passed 86 Python tests and 186 JS tests before timing out during browser setup.
+The upstream annotated-regex case remains an expected failure. The separate XL
+cache trial requires its own prepared database and was not exercised.
 
+[Browser qualification](https://github.com/gramlot-org/gramlot/actions/runs/51184178384)
+verified the original wheels on Chromium and WebKit, including the four XML
+documents, Shift navigation and Save & New, conflict retention, Wizard, RTL and
+Markdown paste (#348). Two Chromium reconnection checks passed.
+[PostgreSQL 18](https://github.com/gramlot-org/gramlot/actions/runs/51185720224)
+passed insert, read, update, rollback on a missing key and single and multiple
+deletes through DbPage with the released Kajenn DB 0.11.2. The core and adapter
+wheels are qualification builds with pre-release-cycle metadata, not PyPI releases.
+
+The two catalogs use genro-bag 0.34.0. The catalog-dev bundle from 81118925
+includes Wizard and Source localization. Both hosts passed the search smoke test.
+The stable channel retains its own main-only application code.
 
 <a id="gc-070-stack-wizard"></a>
 ### Wizard (#352) · 2026-12-22
