@@ -322,10 +322,11 @@ function TabBar(HTMLElement) {
             const tabs = [...this.querySelectorAll('.tab-entry:not([hidden]):not(.closing)')];
             const horizontal = this.dataset.position === 'horizontal';
             const width = this.#slot.clientWidth + this.#more.offsetWidth;
-            // A touch close button needs its own target beside the title. All entries share the available width.
-            const touchClose = horizontal && width > 0 && this.ownerDocument.defaultView.matchMedia('(pointer:coarse)').matches
-                && tabs.some(tab => tab.querySelector('.close:not([hidden])'));
-            const minimum = minimumTabWidth + (touchClose ? touchCloseWidth : 0);
+            // Reserve a distinct touch target for each action on the widest tab.
+            const actions = horizontal && width > 0 && this.ownerDocument.defaultView.matchMedia('(pointer:coarse)').matches
+                ? tabs.reduce((count, tab) => Math.max(count, tab.querySelectorAll('.close:not([hidden]),.reload:not([hidden])').length), 0)
+                : 0;
+            const minimum = minimumTabWidth + actions * touchCloseWidth;
             const overflow = horizontal && width > 0 && tabs.length > 1 && tabs.length * minimum > width;
             this.#more.hidden = !overflow;
             const capacity = overflow ? Math.max(0, Math.floor((width-this.#more.offsetWidth)/minimum)) : tabs.length;
@@ -396,13 +397,17 @@ export const tabBarStyles = `
     gramlot-tab-bar .tabs .tab-entry [aria-selected=true]{color:inherit;font-weight:var(--gramlot-sys-typescale-emphasized-label-large-weight,600)}
     gramlot-tab-bar .tabs .tab-entry .close{position:absolute;inset-inline-start:0;top:0;height:100%;
         margin:0;padding:0;width:20px;min-width:0;font:var(--gramlot-sys-typescale-title-small-size,14px) var(--gramlot-font-ui,sans-serif);opacity:0}
+    gramlot-tab-bar .tabs .tab-entry .reload{position:absolute;inset-inline-start:0;top:0;height:100%;
+        margin:0;padding:0;width:20px;min-width:0;z-index:1}
+    gramlot-tab-bar .tabs .tab-entry:has(.reload:not([hidden])) .close{inset-inline-start:auto;inset-inline-end:0}
     gramlot-tab-bar .tabs .tab-entry:is(:hover,:focus-within) .close{opacity:1}
     @media(hover:hover){gramlot-tab-bar .tabs .tab-entry button:hover:not(:active,:disabled){
         background:color-mix(in srgb,currentColor calc(var(--gramlot-sys-state-hover-state-layer-opacity,.08) * 100%),transparent)}}
     @media(pointer:coarse){gramlot-tab-bar .tabs .tab-entry{height:max(44px,var(--gramlot-touch-target,0px))}
-        gramlot-tab-bar .tabs .tab-entry .close{opacity:1;width:${touchCloseWidth}px}
+        gramlot-tab-bar .tabs .tab-entry :is(.close,.reload){opacity:1;width:${touchCloseWidth}px}
         gramlot-tab-bar .tabs .tab-entry [role=tab]{padding-inline:8px}
-        gramlot-tab-bar .tabs .tab-entry:has(.close:not([hidden])) [role=tab]{padding-inline-start:${touchCloseWidth}px}}
+        gramlot-tab-bar .tabs .tab-entry:has(:is(.close,.reload):not([hidden])) [role=tab]{padding-inline-start:${touchCloseWidth}px}
+        gramlot-tab-bar .tabs .tab-entry:has(.reload:not([hidden])):has(.close:not([hidden])) [role=tab]{padding-inline-end:${touchCloseWidth}px}}
     gramlot-tab-bar[data-position=vertical] .tabs.tabs{height:100%;max-width:none;width:100%}
     gramlot-tab-bar[data-position=vertical] .tabs .tab-entry{min-height:24px}
     gramlot-tab-bar .tabs .closing{animation:tab-bar-close var(--gramlot-sys-motion-duration-short4,200ms) var(--gramlot-sys-motion-easing-standard,ease-out) forwards;pointer-events:none}

@@ -3559,6 +3559,11 @@
               "default": false,
               "binding": "read"
             },
+            "reloadable": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
             "icon": {
               "dtype": "T",
               "default": "",

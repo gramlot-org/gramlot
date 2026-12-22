@@ -2415,6 +2415,7 @@ Parameters projected by this parent from its children:
 | `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `detachable` | `{"dtype": "B"}` |
 | `closable` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `reloadable` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `icon` | `{"binding": "read", "default": "", "dtype": "T"}` |
 | `icon_size` | `{"binding": "read", "dtype": "R", "nullable": true}` |
 | `icon_color` | `{"binding": "read", "dtype": "T", "nullable": true}` |

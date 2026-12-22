@@ -3,6 +3,22 @@
 <a id="gc-070-form-stores"></a>
 ### Form stores · 2026-12-22
 
+Giovanni approved brief success messages (“ok”) and limited the proposed
+iframe reload control to tabs (“Per ora solo nelle Tab”). Giovanni authorized integration
+into develop for 0.6.4 (“metti in develop tutto quello che è pronto”). Chromium and WebKit checks covered
+insert, update, delete, reload without changing the selected tab, touch
+controls and cancelling browser unload with a dirty ticket. The Italian
+preview supplies the three messages from its test catalog. This does
+not verify automatic translation across applications.
+
+
+Giovanni approved “Shift su tutti i pulsanti di navigazione” and identified
+the insert action as “save & new”. Local checks passed for all four moves,
+ordinary cancel, validation, revision conflicts, duplicate document names
+and consecutive entry using Shift-click Save. The isolated document page
+ran in Chromium and WebKit. The focused JS suite passed 99 tests including
+retention of edits during a pending save. Shift navigation and Save & New are included in the same integration.
+
 Giovanni approved the Form scope with “ok per le cose da 0.6.4”.
 PORT-0031 now includes standalone memory frameForm, sub-Bag Forms with
 shared change reporting, nested errors and asynchronous validation, linkedForm
@@ -11,8 +27,7 @@ The focused core run passed 224 JS and 30 Python tests. Chromium and WebKit
 on local HTTPS verified a nested field error, locking, saving in memory,
 panel selection and the XML dialog regression. The async test exposed a
 duplicate child registration when creating a missing sub-Bag. Publishing
-the session before writing Data fixed it. Release acceptance and the fourth
-XML date remain open. Wizard is separate work.
+the session before writing Data fixed it. Release acceptance remains open. Wizard is separate work.
 
 Giovanni approved a minimal standard record save, then “e anche delete record
 e delete selection” (GC-000 §11.168). The record handler and authorized
@@ -29,6 +44,12 @@ passed 55 cluster tests including 27 on PostgreSQL.
 passed 77 tests with three sync-only skips, including successful PostgreSQL
 writes and rollback. Integration and release acceptance remain open. The record handler does not send clusters.
 
+Giovanni requested fresh records (“rifalli nuovi”). The local pilot uses
+TK-001 through TK-004 with one ISO date per record. Chromium and WebKit
+opened all four and verified date edits, Grid refresh, save and reopen on
+TK-004 over HTTPS. The original XML files remain historical evidence.
+This does not certify arbitrary legacy input.
+
 Earlier pilot evidence follows. PORT-0031 is in local review. Memory and XML collection operations passed
 focused tests. Python Source rendered in JSDOM with a direct TYTX bridge
 to an isolated adapter on three XML copies. A multiline date in tyrion.xml
@@ -40,7 +61,7 @@ A separate Uvicorn 0.58.0 HTTPS pilot with the local core candidate and
 adapter passed in Chromium and WebKit. It exercised the registered
 document_path logic group, navigation, create/delete, editing, reopening
 after refresh and retained selection. The pilot used three disposable XML
-copies. The fourth date and release acceptance remain open.
+copies. That pilot excluded the fourth legacy date.
 
 Giovanni requested an icon toolbar with only the semaphore in linkedForm.
 On the HTTPS pilot Chromium and WebKit showed the invalid Code field in

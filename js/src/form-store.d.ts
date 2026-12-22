@@ -11,6 +11,7 @@ export declare const STORE_TYPES: readonly ['Item', 'Collection'];
 
 export interface FormStoreOptions {
     handler: 'memory' | 'document' | 'record';
+    messages?: {inserted: string; saved: string; deleted: string};
     table?: string;
     startKey?: string | number;
     parentStore?: string | null;
@@ -31,8 +32,9 @@ export class FormStore {
     readonly locked: boolean;
     setLocked(value: boolean | 'toggle'): boolean;
     isDisabled(): boolean;
+    readonly saveError: string | null;
     readonly status: 'ok' | 'pending' | 'error' | 'changed' | 'noItem' | 'readOnly';
-    requestLoad(destPkey: string | number, closingWindow?: boolean): Promise<boolean>;
+    requestLoad(destPkey: string | number, closingWindow?: boolean, saveBeforeMove?: boolean): Promise<boolean>;
     getCurrentPkey(): string | number | null;
     getControllerData(path: string): unknown;
     isNewRecord(): boolean;
@@ -61,16 +63,16 @@ export class CollectionFormStore extends FormStore {
 export function formStoreOf(node: SourceBagNode): FormStore;
 /** Named Logic of the form store. */
 export class FormStoreLogic {
-    formStoreMount(node: SourceBagNode, options: FormStoreOptions & {storeType: 'Item' | 'Collection'}): Promise<boolean>;
+    formStoreMount(node: SourceBagNode, options: Omit<FormStoreOptions, 'messages'> & {storeType: 'Item' | 'Collection'; insertedMessage: string; savedMessage: string; deletedMessage: string}): Promise<boolean>;
     formStoreEditRow(node: SourceBagNode, event: Event): Promise<boolean> | null;
     formStoreLock(node: SourceBagNode): boolean;
     formStoreSelected(node: SourceBagNode, payload: {selectedId: string | null}): Promise<boolean | undefined>;
     formStoreBeforeClose(node: SourceBagNode): Promise<boolean>;
-    formStoreSave(node: SourceBagNode): Promise<boolean>;
+    formStoreSave(node: SourceBagNode, options?: {button_shift?: boolean}): Promise<boolean>;
     formStoreDelete(node: SourceBagNode): Promise<boolean>;
     formStoreAdd(node: SourceBagNode): Promise<boolean>;
     formStoreRevert(node: SourceBagNode): Promise<boolean>;
     formStoreDiscard(node: SourceBagNode): Promise<boolean>;
     formStoreDismiss(node: SourceBagNode): Promise<boolean>;
-    formStoreNavigation(node: SourceBagNode, options: {command: 'first' | 'prev' | 'next' | 'last' | 'dismiss'}): Promise<boolean> | false;
+    formStoreNavigation(node: SourceBagNode, options: {command: 'first' | 'prev' | 'next' | 'last' | 'dismiss'; button_shift?: boolean}): Promise<boolean> | false;
 }

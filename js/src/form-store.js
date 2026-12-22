@@ -29,20 +29,22 @@ const recordAttributes = attr => Object.fromEntries(RECORD_ATTRIBUTES.filter(nam
 
 /** Legacy `gnr.formstores.Base`: the form lifecycle over one handler; subclasses give the storeType. */
 export class FormStore {
+    #messages;
     #nodePath;
     get node() { return this.gramlot.src.source.getNode(this.#nodePath); }
     #request = null;
     #revision = null;
     #answer = null;
     /** One attempt at a time. Never reuse an answer for another destination. */
-    async requestLoad(destPkey, closingWindow = false) {
+    async requestLoad(destPkey, closingWindow = false, saveBeforeMove = false) {
         if (this.disposed || this.opStatus || this.#answer || (this.locked && destPkey === NEWRECORD)) return false;
         if (destPkey === this.getCurrentPkey() && destPkey !== NEWRECORD) return this.goToRecord(destPkey);
         if (!this.session.hasUnsavedChanges) return closingWindow ? this.doDismiss(false) : this.load({destPkey});
         this.setControllerData('pendingChanges', destPkey);
         const binding = this.gramlot.src.binding;
         try {
-            this.#answer = binding.askDialog.pendingChanges(binding.bindingFor(this.node));
+            this.#answer = saveBeforeMove ? Promise.resolve('save')
+                : binding.askDialog.pendingChanges(binding.bindingFor(this.node));
             const command = await this.#answer;
             if (this.disposed) return false;
             if (command === 'cancel') {
@@ -76,15 +78,21 @@ export class FormStore {
         this.node.publish('onLockChange',{locked});
         return true;
     }
+    get saveError() {
+        return this.getControllerData('save_failed') === 'error' && this.session.hasUnsavedChanges
+            ? this.getControllerData('error') : null;
+    }
     get status() {
         if (this.getCurrentPkey() == null) return 'noItem';
         if (this.isDisabled()) return 'readOnly';
+        if (this.saveError) return 'error';
         const {status:state} = this.session.status;
         return state === 'ok' && this.isNewRecord() ? 'changed' : state;
     }
-    constructor(gramlot, node, {handler, parentStore = null, locationpath = null, identifier = '_pkey', newPath = null, table = null, startKey = null} = {}) {
+    constructor(gramlot, node, {handler, messages, parentStore = null, locationpath = null, identifier = '_pkey', newPath = null, table = null, startKey = null} = {}) {
         if (!HANDLERS.includes(handler)) throw new TypeError(`formStore handler must be one of ${HANDLERS.join(', ')}: ${handler}`);
         this.gramlot = gramlot;
+        this.#messages = messages;
         this.#nodePath = node.fullpath.slice("_root_.".length);
         if (handler === 'record' && (typeof table !== 'string' || !table)) throw new TypeError('A record store requires table');
         this.table = table;
@@ -170,6 +178,7 @@ export class FormStore {
     /** Legacy loaded: the record becomes the session baseline and the working Data. */
     loaded(pkey, {value, attr, revision = null}) {
         if (!(value instanceof Bag)) throw new TypeError('A form store record must be a Bag');
+        this.setControllerData('save_failed', null);
         this.session.load(value);
         this.#revision = revision;
         this.setCurrentPkey(pkey === NORECORD ? null : pkey);
@@ -207,7 +216,11 @@ export class FormStore {
             let result;
             try { result = await this[`save_${this.handler}`]({pkey, data}); }
             catch (error) {
-                if (!this.disposed) { this.setControllerData('error', error.message); this.setControllerData('save_failed', 'error'); }
+                if (!this.disposed) {
+                    this.setControllerData('error', error.message);
+                    this.setControllerData('save_failed', 'error');
+                    session.notify();
+                }
                 return false;
             }
             if (this.disposed) return false;
@@ -221,7 +234,8 @@ export class FormStore {
     saved({savedPkey, revision = null}, data) {
         this.#revision = revision;
         this.setControllerData('error', null);
-        if (this.isNewRecord()) this.setControllerData('protect_delete', false);
+        const inserted = this.isNewRecord();
+        if (inserted) this.setControllerData('protect_delete', false);
         this.setCurrentPkey(savedPkey);
         this.applyDisabledStatus();
         this.session.acknowledge(data);
@@ -230,6 +244,7 @@ export class FormStore {
         this.reloadParent();
         this.setNavigationStatus(savedPkey);
         this.node.publish('onSaved', {pkey:savedPkey});
+        if (this.#messages) this.gramlot.toast(inserted ? this.#messages.inserted : this.#messages.saved);
     }
 
     /** Legacy deleteItem without the confirmation dialog: the host decides; a failure keeps the record. */
@@ -252,6 +267,7 @@ export class FormStore {
         this.reloadParent();
         this.doDismiss();
         this.node.publish('onDeleted', {});
+        if (this.#messages) this.gramlot.toast(this.#messages.deleted);
     }
 
     /** Legacy dismiss: refused with changes (pendingChanges is `*dismiss*`); else close and forget the key. */
@@ -528,11 +544,12 @@ export function formStoreOf(node) {
 
 /** Named Logic of the form store; the stores live on their Source nodes, never on the Logic group. */
 export class FormStoreLogic {
-    formStoreMount(node, {handler, storeType, parentStore = null, locationpath = null, identifier = '_pkey', newPath = null, table = null, startKey = null}) {
+    formStoreMount(node, {handler, storeType, insertedMessage, savedMessage, deletedMessage, parentStore = null, locationpath = null, identifier = '_pkey', newPath = null, table = null, startKey = null}) {
         const StoreClass = STORE_CLASSES[storeType];
         if (!StoreClass) throw new TypeError(`formStore storeType must be one of ${STORE_TYPES.join(', ')}: ${storeType}`);
         const root = node.parentNode;
-        const store = new StoreClass(this.page, root, {handler, parentStore, locationpath, identifier, newPath, table, startKey});
+        const messages = {inserted:insertedMessage, saved:savedMessage, deleted:deletedMessage};
+        const store = new StoreClass(this.page, root, {handler, messages, parentStore, locationpath, identifier, newPath, table, startKey});
         root._internal.formStore = store;
         this.page.src.renderer.onDispose(root, () => store.dispose());
         if (storeType === 'Collection') {
@@ -564,7 +581,14 @@ export class FormStoreLogic {
     formStoreBeforeClose(node) {
         return sourceTarget(node.frame)._internal.formStore.requestLoad(DISMISS, true);
     }
-    formStoreSave(node) { return formStoreOf(node).save(); }
+    async formStoreSave(node, {button_shift} = {}) {
+        const store = formStoreOf(node);
+        const saveAndNew = button_shift && store.isNewRecord();
+        if (!await store.save()) return false;
+        if (!saveAndNew) return true;
+        if (store.disposed || store.session.hasUnsavedChanges) return false;
+        return store.newrecord();
+    }
     formStoreDelete(node) { return formStoreOf(node).deleteItem(); }
     formStoreAdd(node) { return formStoreOf(node).requestLoad(NEWRECORD); }
     formStoreRevert(node) { return formStoreOf(node).reload(); }
@@ -574,13 +598,14 @@ export class FormStoreLogic {
         const binding = this.page.src.binding;
         const confirmed = await binding.askDialog.show(binding.bindingFor(node), 'Discard changes?', {});
         if (!confirmed || store.disposed) return false;
+        store.setControllerData('save_failed', null);
         store.session.restore();
         return true;
     }
     formStoreDismiss(node) { return formStoreOf(node).requestLoad(DISMISS); }
-    formStoreNavigation(node, {command}) {
+    formStoreNavigation(node, {command, button_shift}) {
         const store = formStoreOf(node);
         const key = command === 'dismiss' ? DISMISS : store.getNavigationPkey(command, store.getCurrentPkey());
-        return key == null ? false : store.requestLoad(key);
+        return key == null ? false : store.requestLoad(key, false, button_shift && command !== 'dismiss');
     }
 }

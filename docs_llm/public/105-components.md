@@ -849,6 +849,23 @@ to choose the backing Bag. A child scope such as
 The parent validates its children before saving and reports their field errors.
 Restoring the parent resets the children. A missing child Bag starts empty.
 
+With unsaved edits, click First, Previous, Next or Last to choose whether
+to save, discard or cancel. Shift-click any of these buttons to save before
+moving without the prompt. A clean record moves without a write.
+When inserting, Shift-click Save for **Save & New**. The next blank record
+opens only after a successful save. On existing records Shift-click Save
+keeps the saved record open. Failed validation, a failed write or edits made
+during the request keep the current record open. Select the red status light
+to see invalid fields or the save error.
+
+Mounted Form stores show a short confirmation after a successful insert,
+update or delete, including saves triggered by Shift navigation or Save
+& New. The controller takes the display text from `insertedMessage`,
+`savedMessage` and `deletedMessage` in Source. For another confirmed
+operation, call `gramlot.toast("Saved")` in the browser. The status shows
+plain text without moving focus. A new message replaces the previous
+one and disappears after 1.5 seconds.
+
 For an embedded detail panel pass `formRoot=panel` and
 `loadEvent="onSelected"` to `grid.linkedForm`. Use a selectable Grid.
 The optional `locker` toolbar slot toggles the editing lock. Unlocking
@@ -1341,6 +1358,22 @@ For A → B, container-local publications use the existing nodeId prefix:
 | selected | After the same update, once for B | {page, index, selected: true, change: "B_show"} |
 
 `page` is pageName when supplied, otherwise the numeric index; change uses that identity plus _show/_hide. Initial selection publishes only selected:true once, after Source construction so controller subscriptions exist. No publications for no-op selection, resize or ancestor drawer toggling. Source/Data projections are coalesced within the current turn before resolving selection. The same notifications follow clicks, keyboard and Data-driven requests. ArrowLeft/ArrowRight and Home/End select and focus tabs, scrolling only the strip as necessary; Delete requests closing of the focused closable tab.
+
+On a `tabContainer` child, set `reloadable=True` (JavaScript
+`reloadable: true`) to put a reload button before the title.
+
+```python
+tickets = tabs.contentPane(pageName="tickets", title="Tickets",
+                           closable=True, reloadable=True)
+tickets.iframe(src="/formdocumentstore", title="Tickets")
+```
+
+The action is off by default and independent of the close button.
+It requires exactly one iframe with a source in the panel. A lazy panel
+must first render its iframe. Reload reapplies the iframe's `srcdoc` or
+`src`, so it can return to the original URL after internal navigation.
+The selected tab stays selected. The browser controls any unload prompt.
+A plain Stack has no such button.
 
 `closable=True` offers a close button on a tab. The shared closing operation calls the panel's activated `onClose` code first, if supplied. It must return a synchronous boolean; false vetoes without notifications. It is not a DOM event handler, is allowed only on direct tab/stack panels, and never becomes a DOM attribute. As with other inline code, later unactivated Source replacement cannot execute it.
 

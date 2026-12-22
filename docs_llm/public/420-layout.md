@@ -351,7 +351,7 @@ Child parameters projected by the parent:
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
 | `title` | `{"default":"","dtype":"T","qualification":"intl_str","required":true}` |
 | `onClose` | `{"inline":[]}` |
-| `hidden, disabled, closable` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `hidden, disabled, closable, reloadable` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `detachable` | `{"dtype":"B"}` |
 | `icon, badge_color` | `{"binding":"read","default":"","dtype":"T"}` |
 | `icon_size, icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |

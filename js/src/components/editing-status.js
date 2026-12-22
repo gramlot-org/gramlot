@@ -96,18 +96,21 @@ export const EditingStatus = defineComponent({
             const open = this.#popup.matches(':popover-open');
             for (const [kind,{button}] of this.#buttons) button.setAttribute('aria-expanded',String(open && kind === this.#kind));
         }
-        get #status() {
+        get #store() {
             const session = this.#session;
             for (let owner = session.node.parentNode; owner; owner = owner.parentNode) {
                 const store = owner._internal?.formStore;
-                if (store && store.session === session) return store.status;
+                if (store && store.session === session) return store;
             }
-            return session.status.status;
+        }
+        get #status() { return this.#store?.status ?? this.#session.status.status; }
+        get #label() {
+            return this.#store?.saveError ? 'Save failed' : labels[this.#status];
         }
         #refresh() {
             const {button} = this.#buttons.get('semaphore');
             button.dataset.status = this.#status;
-            button.title = labels[this.#status];
+            button.title = this.#label;
             button.setAttribute('aria-label', button.title);
             this.#buttons.get('errors').count.textContent = String(this.#session.errorEntries.length);
             this.#buttons.get('changes').count.textContent = String(this.#session.changeEntries.length);
@@ -125,9 +128,9 @@ export const EditingStatus = defineComponent({
             const semaphore = this.#kind === 'semaphore';
             const errors = this.#kind === 'errors' || (semaphore && this.#status === 'error');
             const entries = errors ? this.#session.errorEntries : this.#session.changeEntries;
-            this.#title.textContent = semaphore ? labels[this.#status] : errors ? 'Validation errors' : 'Unsaved changes';
+            this.#title.textContent = semaphore ? this.#label : errors ? 'Validation errors' : 'Unsaved changes';
             this.#notice.textContent = entries.length ? 'Select an entry to return to its field.' : (errors ? 'No validation errors.' : 'No changes since the accepted snapshot.');
-            if (semaphore && !entries.length) this.#notice.textContent = '';
+            if (semaphore && !entries.length) this.#notice.textContent = this.#store?.saveError ?? '';
             // Preserve list focus when asynchronous validation updates another entry.
             const focusedPath = this.shadowRoot.activeElement?.dataset.path;
             this.#list.replaceChildren();

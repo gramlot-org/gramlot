@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+import {Gramlot, GramlotBuilder} from '../src/index.js';
+
+test('toast is literal, replaces the previous confirmation and never steals focus', t => {
+    t.mock.timers.enable({apis:['setTimeout']});
+    const {window} = new JSDOM('<main id="gramlot-root"></main>');
+    const doc = window.document;
+    window.HTMLElement.prototype.showPopover = function() {};
+    const app = new Gramlot({document:doc, transport:false});
+    t.after(() => {app.dispose();window.close();});
+    const b = new GramlotBuilder();
+    b.root.html_button('Keep focus',{id:'target'});
+    app.src.startSource(b.toTytx());
+    const target = doc.getElementById('target');
+    target.focus();
+    const notice = () => doc.querySelector('.gramlot-toast');
+    app.toast('^literal <b>text</b>');
+    assert.equal(notice().textContent, '^literal <b>text</b>');
+    assert.equal(notice().querySelector('b'), null);
+    assert.equal(notice().getAttribute('role'), 'status');
+    assert.ok(notice().querySelector('[iconslot]'));
+    assert.equal(doc.activeElement, target);
+    t.mock.timers.tick(1000);
+    app.toast('Modifiche salvate');
+    assert.equal(doc.querySelectorAll('.gramlot-toast').length,1);
+    t.mock.timers.tick(1499);
+    assert.equal(notice().textContent,'Modifiche salvate');
+    t.mock.timers.tick(1);
+    assert.equal(notice(),null);
+    assert.equal(doc.activeElement,target);
+    app.toast('Done');
+    app.dispose();
+    t.mock.timers.tick(1500);
+    assert.equal(notice(), null);
+});

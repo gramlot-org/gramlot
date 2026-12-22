@@ -301,7 +301,8 @@ export class GramlotBuilder extends HtmlBuilder {
         if (storeType === 'Item' && handler === 'memory' && !locationpath) throw new TypeError('An Item memory formStore requires locationpath');
         const options = Object.fromEntries(Object.entries({handler, storeType, parentStore, locationpath, identifier, newPath, table, startKey})
             .filter(([, value]) => value !== null));
-        return parent.dataController({func:'gramlot_form.formStoreMount', _onBuilt:true, node_label:'formStore', ...options});
+        return parent.dataController({func:'gramlot_form.formStoreMount', _onBuilt:true, node_label:'formStore',
+            insertedMessage:'Record created', savedMessage:'Changes saved', deletedMessage:'Record deleted', ...options});
     }
 
     /**
