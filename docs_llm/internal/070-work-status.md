@@ -1,5 +1,15 @@
 # 070 · Release and current development status
 
+<a id="gc-070-catalog-channels"></a>
+### Catalog channels · 2026-12-22
+
+Giovanni approved “catalog.tools.gramlot.org segue main e catalog-dev.tools.gramlot.org segue develop”.
+This supersedes the December 10 public catalog mapping. Each push qualifies
+the source commit before publishing a branch-prefixed bundle. Flux must
+select the latest successful run separately for each host. Pull requests
+only qualify candidates. This workflow does not release core packages.
+
+
 <a id="gc-070-hosted-tree-store"></a>
 
 ### Hosted TreeStore branches · 2026-12-21
