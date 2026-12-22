@@ -222,8 +222,9 @@ Shared contracts: [Disabled, readonly and live updates](#gc-415-shared-state), [
 | Parameters | Contract |
 | --- | --- |
 | `action, command, code` | `{"dtype":"T","nullable":true}` |
-| `caption, tooltip, icon_color, badge_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `caption, tooltip` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` |
 | `checked` | `{"binding":"read","dtype":"B","nullable":true}` |
+| `icon_color, badge_color` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
 | `badge` | `{"binding":"read","dtype":["T","L","R"],"nullable":true}` |
 | `expandInBar` | `{"dtype":"R","nullable":true}` |

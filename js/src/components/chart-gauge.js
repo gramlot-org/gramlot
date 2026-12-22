@@ -32,7 +32,7 @@ export const Gauge = defineComponent({
     parameters: {
         min: {dtype: 'R', default: 0, binding: 'read'}, max: {dtype: 'R', default: 100, binding: 'read'},
         mask: {dtype: 'T', default: '{}', binding: 'read'}, thresholds: {dtype: 'T', default: '', nullable: true, binding: 'read'},
-        presentation: {dtype: 'T', default: 'needle', binding: 'read'}, caption: {dtype: 'T', default: '', nullable: true, binding: 'read'}
+        presentation: {dtype: 'T', default: 'needle', binding: 'read'}, caption: {dtype: 'T', qualification: 'intl_str', default: '', nullable: true, binding: 'read'}
     },
     implementation: Base => class extends Base {
         #chart; #surface; #notice; #resize; #text; #releaseTheme; #active = false;

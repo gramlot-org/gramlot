@@ -354,6 +354,7 @@
             },
             "caption": {
               "dtype": "T",
+              "qualification": "intl_str",
               "nullable": true,
               "default": null,
               "binding": "read"
@@ -364,6 +365,10 @@
               "default": null,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -631,6 +636,10 @@
               "default": null
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Pick and crop an image",
@@ -867,6 +876,10 @@
               "default": null,
               "binding": "twoWay"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {

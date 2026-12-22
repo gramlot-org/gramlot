@@ -505,8 +505,8 @@ color stylesheet for both modes. Load it after the theme to override its
 colors. Drafts belong to the open Catalog page. Download a draft before
 reloading the page.
 
-In **Icons**, **Copia site_icons** copies the site selection of icon sets,
-names and assets. On a site with admin editing enabled, **Salva preset tema**
+In **Icons**, **Copy site_icons** copies the site selection of icon sets,
+names and assets. On a site with admin editing enabled, **Save theme preset**
 stores the icon styling for the active theme profile. The preset stores color
 roles such as `primary`, so its colors resolve through the palette applied to
 that theme. Radius and padding are shared across Normal, Hover, Selected

@@ -1560,7 +1560,7 @@ Otherwise 1-3 `;` segments (true;false;null; more = error; empty/missing shows n
 `icon`/`icon_size`/`icon_color`/`icon_opacity`, `title`, `tag` = `span` (default) | `div` |
 `img` | `false` (attributes on the host); other tag = error; `--name` = `var(--name)`.
 Unparsable `{...}` stays text; well-formed markup with `<`/`>` is sanitized HTML, malformed
-stays text. A segment without text has a localized name (true / false / not assigned), also
+stays text. A segment without text has an English accessible name (true / false / not assigned), also
 used by footer, column filter and `_F`. No mask. Standard metaformats `#semaphore`, `#tick`;
 pages add names with `addMetaformat(name, format)` (Python and JS; no replacement, page-local).
 

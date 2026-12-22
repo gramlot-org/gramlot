@@ -68,7 +68,7 @@ test('metaformats: standard, page names, unknown names and duplicates', () => {
     assert.throws(() => registry.receive({onoff:'x'}), /Duplicate metaformat/);
 });
 
-test('rendering: elements with style shortcuts and --name, icons, markup, localized name, tag:false', () => {
+test('rendering: elements with style shortcuts and --name, icons, markup, accessible name, tag:false', () => {
     const {window} = new JSDOM('<div id="host"></div>');
     const host = window.document.getElementById('host');
     renderFormatted(B(true, "{background_color:'--gramlot-success', title:'ok'}Attivo"), host);
@@ -78,7 +78,7 @@ test('rendering: elements with style shortcuts and --name, icons, markup, locali
     assert.equal(host.textContent, 'Attivo');
     renderFormatted(B(true, "{icon:'confirm', icon_color:'--gramlot-success'}"), host);
     const named = host.querySelector('[role=img]');
-    assert.equal(named.getAttribute('aria-label'), 'vero');
+    assert.equal(named.getAttribute('aria-label'), 'true');
     assert.ok(named.querySelector('[iconslot] img'));
     assert.equal(named.querySelector('[iconslot]').style.getPropertyValue('--gramlot-icon-color'), 'var(--gramlot-success)');
     renderFormatted(B(false, "x;<b>No</b> {tag:'div'}"), host);
@@ -96,11 +96,12 @@ test('rendering: elements with style shortcuts and --name, icons, markup, locali
     window.close();
 });
 
-test('text-only consumers read the segment text, else the localized name', () => {
+test('text-only consumers read the segment text, else the accessible name', () => {
     const {window} = new JSDOM('');
     assert.equal(displayText(B(true, "{icon:'confirm'}Attivo"), window.document), 'Attivo');
     assert.equal(displayText(B(true, '<b>Sì</b>'), window.document), 'Sì');
-    assert.equal(displayText(B(null, "a;b;{icon:'circle'}"), window.document), 'non assegnato');
+    assert.equal(displayText(B(false, "a;{icon:'cancel'}"), window.document), 'false');
+    assert.equal(displayText(B(null, "a;b;{icon:'circle'}"), window.document), 'not assigned');
     assert.equal(displayText('x', window.document), 'x');
     window.close();
 });

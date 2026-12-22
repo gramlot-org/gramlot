@@ -322,9 +322,7 @@ def format_boolean(value, options, context):
             raise ValueError(f"Unsupported format option: {key}")
     if options.get("pattern") is None:
         return "" if value is None else ("true" if value else "false")
-    return boolean_display(value, options["pattern"],
-                           locale=options.get("locale") if options.get("locale") is not None else context.get("locale"),
-                           metaformats=context.get("metaformats"))
+    return boolean_display(value, options["pattern"], metaformats=context.get("metaformats"))
 
 
 def format_text(value, options):

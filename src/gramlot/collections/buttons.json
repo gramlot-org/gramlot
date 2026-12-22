@@ -146,6 +146,14 @@
               ]
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
+          "_text": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Count button presses",
@@ -377,6 +385,14 @@
               ]
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
+          "_text": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Toggle a preference",
@@ -552,6 +568,14 @@
                 "quiet"
               ]
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
+          "_text": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -931,6 +955,10 @@
               "dtype": "B",
               "default": false
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -1399,6 +1427,7 @@
             },
             "caption": {
               "dtype": "T",
+              "qualification": "intl_str",
               "nullable": true,
               "binding": "read"
             },
@@ -1413,6 +1442,7 @@
             },
             "tooltip": {
               "dtype": "T",
+              "qualification": "intl_str",
               "nullable": true,
               "binding": "read"
             },
@@ -1475,6 +1505,10 @@
               "dtype": "B",
               "default": false
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -1563,6 +1597,10 @@
               "dtype": "R",
               "nullable": true
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {

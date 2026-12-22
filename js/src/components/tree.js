@@ -92,7 +92,7 @@ export const Tree = defineComponent({
         searchEager: {dtype: 'B', default: true, binding: 'read'},
         searchAttributes: {dtype: 'T', default: '', binding: 'read'},
         favorites: {dtype: 'X', nullable: true, default: null, binding: 'read'},
-        favoritesLabel: {dtype: 'T', default: 'Favorites', binding: 'read'},
+        favoritesLabel: {dtype: 'T', qualification: 'intl_str', default: 'Favorites', binding: 'read'},
         autoCollapse: {dtype: 'B', default: false, binding: 'read'},
         navigation: {dtype: 'B', default: false, binding: 'read'},
         resolveLazy: {dtype: 'B', default: true, binding: 'read'},

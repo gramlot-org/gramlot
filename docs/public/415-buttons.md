@@ -298,10 +298,10 @@ Shared contracts: [Disabled, readonly and live updates](#gc-415-shared-state), [
 | --- | --- | --- | --- | --- |
 | `action` | T or None | — | — | — |
 | `command` | T or None | — | — | — |
-| `caption` | T or None | — | read | — |
+| `caption` | T or None | — | read | qualification="intl_str" |
 | `code` | T or None | — | — | — |
 | `checked` | B or None | — | read | — |
-| `tooltip` | T or None | — | read | — |
+| `tooltip` | T or None | — | read | qualification="intl_str" |
 | `icon_color` | T or None | — | read | — |
 | `icon_opacity` | R or None | — | read | — |
 | `badge` | T / L / R or None | — | read | — |

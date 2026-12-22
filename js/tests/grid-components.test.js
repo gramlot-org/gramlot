@@ -46,7 +46,7 @@ function fixture(t, {mode = 'attributes', inline = false, two = false, empty = f
         if (inline) {
             const s = g.struct();
             s.column({field: 'code', name: 'Code', ...(hierarchical ? {hierarchical} : {})});
-            s.colgroup({code: 'numbers', name: 'Numbers'}).column({field: 'amount', name: 'Amount', dtype: 'N', format: '0.00', width: '120px'});
+            s.colgroup({code: 'numbers', name: 'Numbers'}).column({field: 'amount', name: 'Amount', title: 'Total amount', dtype: 'N', format: '0.00', width: '120px'});
         }
     };
     add('first'); if (two) add('second');
@@ -255,8 +255,34 @@ for (const mode of ['values', 'attributes']) test(`${mode}: read-only Bag cells 
     assert.equal(f.host.shadowRoot.querySelector('input,[contenteditable]'), null);
 });
 
+test('sorting preserves accessible column titles and restores them when criteria change', t => {
+    const f = fixture(t, {inline:true, rowHeaders:true, attrs:{columnFilters:true}});
+    const header = field => f.host.shadowRoot.querySelector(`th[data-field="${field}"]`);
+    const labels = () => ['code', 'amount'].map(field => header(field).getAttribute('aria-label'));
+    const sort = (field, shiftKey = false) => {
+        header(field).dispatchEvent(new f.window.MouseEvent('click', {bubbles:true, shiftKey}));
+        f.flush();
+    };
+    assert.deepEqual(labels(), ['Code', 'Total amount']);
+    sort('amount');
+    assert.deepEqual(labels(), ['Code', 'Total amount, sort 1, ascending']);
+    sort('amount');
+    assert.deepEqual(labels(), ['Code', 'Total amount, sort 1, descending']);
+    sort('code');
+    assert.deepEqual(labels(), ['Code, sort 1, ascending', 'Total amount']);
+    sort('amount', true);
+    assert.deepEqual(labels(), ['Code, sort 1, ascending', 'Total amount, sort 2, ascending']);
+    assert.equal(header('code').getAttribute('aria-sort'), 'ascending');
+    assert.equal(header('amount').getAttribute('aria-sort'), null);
+    assert.equal(header('amount').querySelector('.column-caption').textContent, 'Amount');
+});
+
 test('nested struct is installed as ordinary Data before the component renders', t => {
-    const f = fixture(t, {inline: true, two: true});
+    const f = fixture(t, {inline: true, two: true, attrs:{columnFilters:true}});
+    const header = f.host.shadowRoot.querySelector('th[data-field="amount"]');
+    assert.equal(header.querySelector('.column-caption').textContent, 'Amount');
+    assert.equal(header.querySelector('.column-filter').getAttribute('aria-label'), 'Filter Total amount');
+    assert.equal(f.host.shadowRoot.querySelector('th[scope="colgroup"]').textContent, 'Numbers');
     assert.deepEqual(f.cells(), ['A', '12.50']);
     const path = f.source.getAttr('structpath');
     const second = f.app.src.source.getNode('main.pane.second').getAttr('structpath');
@@ -532,20 +558,20 @@ test('moving across a columnset preserves membership and splits/joins contiguous
 });
 
 
-test('built-in texts follow the page locale and emptyText replaces the empty text', t => {
+test('built-in texts stay English with it-IT and emptyText replaces the empty text', t => {
     const f = fixture(t, {empty:true, locale:'it-IT', rowHeaders:true, rowResize:true});
     const root = f.host.shadowRoot;
-    assert.deepEqual(f.cells(), ['Nessuna riga']);
-    assert.match(root.querySelector('th[data-field=code]').title, /^Clic: crescente \/ decrescente/);
-    assert.equal(root.querySelector('th[data-field=code] .column-resize').title, 'Trascina per ridimensionare · Le frecce regolano la larghezza');
-    assert.equal(root.querySelector('.row-heading .column-resize').title, 'Trascina per ridimensionare · Le frecce regolano la larghezza');
+    assert.deepEqual(f.cells(), ['No rows']);
+    assert.match(root.querySelector('th[data-field=code]').title, /^Click: ascending \/ descending/);
+    assert.equal(root.querySelector('th[data-field=code] .column-resize').title, 'Drag to resize · Arrow keys adjust width');
+    assert.equal(root.querySelector('.row-heading .column-resize').title, 'Drag to resize · Arrow keys adjust width');
     f.rows.setItem('r1', null, {code:'A', amount:1}); f.flush();
-    assert.equal(root.querySelector('tbody .row-height-handle').title, 'Trascina per ridimensionare la riga · Doppio clic o Home ripristina · Le frecce regolano l\u2019altezza');
+    assert.equal(root.querySelector('tbody .row-height-handle').title, 'Drag to resize row · Double-click or Home resets · Arrow keys adjust height');
     f.source.setAttr({emptyText:'Nessuna anomalia'}); f.rows.clear(); f.flush();
     assert.deepEqual(f.cells(), ['Nessuna anomalia']);
 });
 
-test('a language without texts uses English; emptyText applies in any locale', t => {
+test('emptyText overrides the English default with fr-FR', t => {
     const f = fixture(t, {empty:true, locale:'fr-FR', attrs:{emptyText:'Aucune ligne'}});
     assert.deepEqual(f.cells(), ['Aucune ligne']);
     f.source.setAttr({emptyText:null}); f.flush();

@@ -135,7 +135,7 @@ Shared contracts: [Icons and label presentation](#gc-425-shared-icons).
 | `searchEager` | B | True | read | — |
 | `searchAttributes` | T | '' | read | — |
 | `favorites` | X or None | None | read | — |
-| `favoritesLabel` | T | 'Favorites' | read | — |
+| `favoritesLabel` | T | 'Favorites' | read | qualification="intl_str" |
 | `autoCollapse` | B | False | read | — |
 | `navigation` | B | False | read | — |
 | `resolveLazy` | B | True | read | — |

@@ -39,6 +39,137 @@ validation or published artifacts. Local checks passed for 124 tree tests,
 eight Python and Node browser cases with the rebuilt bundle and the ordinary
 server resolver checks in Chromium and WebKit. Integration pending.
 
+<a id="gc-070-064-integration"></a>
+
+### Development integration scope · 2026-12-22
+
+Owner request in 01a2998d-0365-7d42-b21a-8cb9410235a2 covers ready work on
+develop. This candidate combines the approved background preferences,
+English UI defaults, accessible Grid sort titles and grammar qualifications.
+The Builder inventory, marking and Source projection described below are
+isolated experiments only. The temporary copy-based translation path is
+excluded. Shipping translation requires the final iterator design and
+package metadata. The separate Gallery catalogs and RTL preview do not
+activate localization in core. No package release is requested.
+The combined focused checks passed for 115 Python tests (one expected
+failure), 294 JavaScript tests, the widget reference comparison and the
+appearance checks on Chromium and WebKit. Local tests used existing
+auxiliary resources. Hosted checks on freshly built assets are pending.
+
+<a id="gc-070-intl-icon-english"></a>
+
+### English icon catalog and translation preview · 2026-12-22
+
+Owner requested English originals for residual Italian UI text in
+01a2998d-0365-7d42-b21a-8cb9410235a2. Icon selection, access, save and copy
+messages now use English. The isolated check included the separately approved
+frame and SettingsPane changes. 107 Python and 122 JavaScript tests passed
+with one additional expected Python failure. Existing auxiliary resources
+were used. The offline preview combines core and Examples 6a33af9.
+Both catalog readers resolved 2,950 English keys for eight target languages.
+The preview is not a release artifact. Language review, full RTL testing,
+runtime integration and hosted qualification remain open.
+
+<a id="gc-070-intl-builder-inventory"></a>
+
+### Prototype only · Per-Builder localization inventory · 2026-12-22
+
+Owner confirmed the Builder as the collection point in
+01a2998d-0365-7d42-b21a-8cb9410235a2. Each Builder records distinct marked
+literals at insertion, including text from denied branches, with no external
+service. The inventory replaces the previous presence flag and stays off
+the wire. Binding expressions and nested Data Bags are excluded. This is
+a construction-time inventory, not a live index of later Source edits.
+Focused checks passed for 85 Python tests (one additional expected failure)
+and 59 JS tests. Batch preparation and external translation remain pending.
+
+<a id="gc-070-intl-provisional"></a>
+
+### Prototype only · Provisional Source localization · 2026-12-22
+
+Owner in 01a2998d-0365-7d42-b21a-8cb9410235a2 authorized a temporary
+qualification path only, to be replaced before release. Python and JS use
+the existing authorized Source copy to look up marked literals. Missing
+entries retain the plain text. Ordinary Data Bags remain unchanged.
+Focused checks on af25c53f with existing auxiliary assets passed for
+84 Python tests (one further expected failure) and 58 JS tests.
+Claude Code implemented the optional flattener predicate in isolated Bag
+checkouts (Python #86, JS #23). Local targeted tests passed, 276 and 359.
+The predicate prunes a branch before encoding. It does not transform rows.
+Still open: package metadata lookup, delivery of the request localizer,
+reference handling, iterator-based transformation before TYTX quoting,
+hosted qualification and integration. No package or release was published.
+
+<a id="gc-070-intl-package-language"></a>
+
+### Prototype only · Source language marking · 2026-12-22
+
+Owner in 01a2998d-0365-7d42-b21a-8cb9410235a2 confirmed “Sì, sourceLanguage
+del package autore”. Python and JS Builders mark qualified literals when
+given that metadata value. No implicit English or target locale. Explicit
+suffixes, bindings, expressions and technical identifiers are preserved.
+Local focused checks passed for 72 Python tests (one additional expected
+failure) and 45 JS tests using existing auxiliary collection assets.
+An in-memory Python experiment filtered a denied branch and translated
+marked Source text through TYTX and TYTXL. No serializer change shipped.
+Package discovery, mixed-package provenance within a build, public delivery
+and runtime translation remain pending.
+
+<a id="gc-070-manual-ui-language"></a>
+
+### English built-in UI text · 2026-12-22
+
+Owner confirmation in 01a2998d-0365-7d42-b21a-8cb9410235a2 removes the remaining
+manual language switches outside the separate frame and settings work.
+Grid commands and controls, menu states, uploads, reconnect notices and
+boolean accessible names use English. Application captions and boolean
+segments retain their supplied text. File sizes use the page locale.
+No translation service or changes to date and currency rules.
+
+Local checks on the isolated work based on af25c53f used existing auxiliary
+assets. 400 JS tests passed. One date parity test also fails on unmodified
+af25c53f for bg-BG (Babel 2.19.0 emits U+202F, Node 26.15.1 with ICU 78.3
+emits U+0020 before the year suffix). 93 Python tests passed with one existing
+expected failure. Generated references match. Hosted build, complete
+qualification and integration with the frame work are pending.
+
+<a id="gc-070-intl-grid-headers"></a>
+
+### Grid headers · 2026-12-22
+
+Owner confirmation in 01a2998d-0365-7d42-b21a-8cb9410235a2 extends the
+localization pass to Grid headers. The structural grammar marks column name
+and title and column group name as `intl_str` with Builder's annotated text
+descriptor. Field and group identifiers retain their validation.
+Targeted Grid and metadata checks passed (227 JS, 68 Python, one existing
+expected failure). The generated widget reference check passed.
+The owner also approved the accessible title fix in the same thread.
+On af25c53f the sort projection removed the accessible name when unsorted
+and used the visible caption when sorted. Grid now uses the column title
+or, when absent, its name. Priority and direction apply only while sorted.
+The regression failed before the fix and passed afterward, including
+multiple sort keys, grouped columns and row headers. All 228 targeted JS
+tests and the generated reference check passed. Hosted regeneration and
+integration are pending.
+
+<a id="gc-070-intl-positional"></a>
+
+### Positional captions and accessible names · 2026-12-22
+
+Owner confirmation in 01a2998d-0365-7d42-b21a-8cb9410235a2 covers all components
+with translatable positional text (GC-225 §045). The three caption-bearing
+button components declare `_text` as `intl_str` in their grammar metadata.
+The scalar and mixed-content forms share this declaration. The menu command
+and gauge measurement stay unqualified. No translation engine is activated.
+Isolated work based on af25c53f includes the display parameter pass and focused
+JSON exports. In the same thread Giovanni approved aria-label qualification.
+The 102 component declarations in 16 JSON grammars qualify the DOM name,
+leaving ID references and bindings intact. Targeted checks covered both
+spellings, dynamic updates and generated metadata.
+114 distinct JS tests passed, 14 Python tests passed with one existing
+expected failure. Checks used previously prepared ancillary assets. Full
+collection regeneration, hosted validation and integration remain pending.
+
 <a id="gc-070-number-spinner"></a>
 
 ### Optional number spinner (#345) · 2026-12-20

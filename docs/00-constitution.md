@@ -2186,6 +2186,13 @@ language-switch policy or port. No publication is authorized. GC-240 contains th
 owner evidence, unresolved annotation-payload question and implementation boundaries;
 GC-225 §045 records owner-supplied names before future implementation.
 
+11.78 clarification — 2026-12-22, owner “Sì, sourceLanguage del package autore”.
+This resolves the open source-language key and ownership question above.
+The authoring package supplies `sourceLanguage` to the Builder. Mark literal
+`intl_str` text once with `::[language]`, preserving explicit markers including
+context, bindings and expressions. Do not infer English or use the target locale.
+Metadata storage and discovery remain open.
+
 11.78 follow-up — 2026-10-16: owner confirms "ok aggiorna il documento con queste
 decisioni e fai un piano per introdurre intl_str nei builder, nelle routes, nei
 componenti e nei messaggi", explicitly "non è preioritario o bloccante". Record the

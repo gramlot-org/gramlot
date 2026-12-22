@@ -105,7 +105,7 @@ function iconsPage(tabs, node, app, group) {
     columns.column({field:'regular', name:'Regular', title:'Phosphor Regular', format:'icon', align:'center', width:'110px'});
     columns.column({field:'fill', name:'Fill', title:'Phosphor Fill', format:'icon', align:'center', width:'110px'});
     if (Object.keys(custom).length) columns.column({field:'original', name:'Original', format:'icon', align:'center', width:'100px'});
-    columns.column({field:'membership',name:'Nel sito',align:'center',width:'75px',check:'multiple',
+    columns.column({field:'membership',name:'On site',align:'center',width:'75px',check:'multiple',
         checked:'^.checked',checkedField:'member',checkStateField:'checkState'});
     frame.dataController({func:group+'.chooseIcons',checked:'^.checked'});
     const toolbar = frame.toolbar;
@@ -117,11 +117,11 @@ function iconsPage(tabs, node, app, group) {
     if (app._iconPresets.enabled) {
         node.setRelativeData('.icons.saveDisabled',true);
         frame.dataController({func:group+'.checkIconAccess',_onBuilt:true});
-        toolbar.menuline({caption:'Salva set del sito',icon:'save',action:group+'.saveSiteIcons',disabled:'^.saveDisabled'});
+        toolbar.menuline({caption:'Save site icon set',icon:'save',action:group+'.saveSiteIcons',disabled:'^.saveDisabled'});
         options.div('^.theme',{aria_label:'Current theme'});
-        options.button('Salva preset tema',{action:group+'.saveThemePreset',disabled:'^.saveDisabled'});
+        options.button('Save theme preset',{action:group+'.saveThemePreset',disabled:'^.saveDisabled'});
     }
-    toolbar.menuline({caption:'Copia site_icons',icon:'copy',action:group+'.copySiteIcons'});
+    toolbar.menuline({caption:'Copy site_icons',icon:'copy',action:group+'.copySiteIcons'});
     toolbar.menuline({group:true}).span('^.copyStatus', {role:'status'});
     toolbar.setAttr({flex_wrap:'wrap'});
     toolbar.menuline({group:true}).radioButtonText({value:'^.scheme', default:'light',
@@ -292,7 +292,7 @@ function catalogLogic(binding) {
             try {
                 const allowed = await binding.gramlot.rpc.call('data','canSaveSiteIcons');
                 node.setRelativeData('.saveDisabled',!allowed);
-                if (!allowed) node.setRelativeData('.copyStatus','Sola lettura · accesso admin richiesto');
+                if (!allowed) node.setRelativeData('.copyStatus','Read-only · Admin access required');
             } catch (error) { node.setRelativeData('.copyStatus',error.message); }
         }
         async saveSiteIcons(node) {
@@ -301,8 +301,8 @@ function catalogLogic(binding) {
             try {
                 await app.rpc.call('data','saveSiteIcons',{selection});
                 app._icons.applySiteConfiguration(selection,doc);
-                node.setRelativeData('.copyStatus','Set del sito salvato');
-            } catch (error) { node.setRelativeData('.copyStatus','Salvataggio non riuscito: '+error.message); }
+                node.setRelativeData('.copyStatus','Site icon set saved');
+            } catch (error) { node.setRelativeData('.copyStatus','Save failed: '+error.message); }
         }
         async saveThemePreset(node) {
             const app = binding.gramlot, theme = node.getRelativeData('.theme');
@@ -313,17 +313,17 @@ function catalogLogic(binding) {
                 validateIconPreset(theme,preset);
                 await app.rpc.call('data','saveThemeIconPreset',{theme,preset});
                 app._iconPresets.saved(theme,preset);
-                node.setRelativeData('.copyStatus','Preset salvato per '+theme);
-            } catch (error) { node.setRelativeData('.copyStatus','Salvataggio non riuscito: '+error.message); }
+                node.setRelativeData('.copyStatus','Preset saved for '+theme);
+            } catch (error) { node.setRelativeData('.copyStatus','Save failed: '+error.message); }
         }
         async copySiteIcons(node) {
             const app = binding.gramlot;
             const text = iconDraftText(node.getRelativeData('.draft'),app._icons,app.src.renderer.destination.ownerDocument);
             try {
                 await app.utl.inout.copyText(text);
-                node.setRelativeData('.copyStatus','Copiato');
+                node.setRelativeData('.copyStatus','Copied');
             } catch {
-                node.setRelativeData('.copyStatus','Copia non riuscita');
+                node.setRelativeData('.copyStatus','Copy failed');
             }
         }
         iconStyle(values) {

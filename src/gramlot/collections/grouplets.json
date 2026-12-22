@@ -64,6 +64,10 @@
               "binding": "read"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Compose a local detail block",
@@ -349,6 +353,10 @@
               "default": "",
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {

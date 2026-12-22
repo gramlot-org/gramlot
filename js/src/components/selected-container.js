@@ -218,7 +218,7 @@ SelectedContainer.parameters = {
 
 const selectionChildParameters = {
     pageName: {dtype:'T', nullable:true, unique:true},
-    title: {dtype:'T', default:''},
+    title: {dtype:'T', qualification:'intl_str', default:''},
     onClose: {inline: []},
     hidden: {dtype:'B', default:false, binding:'read'},
     disabled: {dtype:'B', default:false, binding:'read'},

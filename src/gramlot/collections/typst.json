@@ -71,6 +71,10 @@
               "binding": "read"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Typeset a heading",

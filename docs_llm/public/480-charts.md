@@ -231,8 +231,9 @@ Collection: charts. One value of the node on a needle dial, a progress ring or a
 | `min` | `{"binding":"read","default":0,"dtype":"R"}` |
 | `max` | `{"binding":"read","default":100,"dtype":"R"}` |
 | `mask` | `{"binding":"read","default":"{}","dtype":"T"}` |
-| `thresholds, caption` | `{"binding":"read","default":"","dtype":"T","nullable":true}` |
+| `thresholds` | `{"binding":"read","default":"","dtype":"T","nullable":true}` |
 | `presentation` | `{"binding":"read","default":"needle","dtype":"T"}` |
+| `caption` | `{"binding":"read","default":"","dtype":"T","nullable":true,"qualification":"intl_str"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 

@@ -1735,9 +1735,9 @@ grid.struct().column(field="active", dtype="B", format="#semaphore")
 - A `{...}` that does not parse as a dict stays text.
 - Text that contains `<` or `>` and is well-formed markup is sanitized HTML.
   Malformed markup stays text.
-- A segment without text is read by its localized name: true, false or not
-  assigned. The grid footer, the column filter and `_F` show the segment text or
-  the same localized name.
+- A segment without text has an English accessible name (`true`, `false` or
+  `not assigned`). The grid footer, column filter and `_F` use the segment
+  text when supplied, otherwise the accessible name.
 - A boolean format has no mask.
 
 The standard metaformats are `#semaphore` (a green, red or grey circle) and

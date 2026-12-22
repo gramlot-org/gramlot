@@ -43,6 +43,27 @@ class ComponentTests(unittest.TestCase):
         self.pane.radioButtonText(cols='^.columns')
         self.assertNotIn('textbox', GramlotBuilder()._schema_tag_names)
 
+    def test_display_text_parameters_ship_intl_str_qualification(self):
+        for collection, element, group, names in [
+            ('buttons', 'menuline', 'parameters', ('caption', 'tooltip')),
+            ('charts', 'gauge', 'parameters', ('caption',)),
+            ('grid', 'grid', 'parameters', ('delrow_label', 'emptyText')),
+            ('layout', 'borderContainer', 'childParameters', ('title', 'drawer_label')),
+            ('layout', 'framePane', 'childParameters', ('title', 'drawer_label')),
+            ('layout', 'stackContainer', 'childParameters', ('title',)),
+            ('layout', 'tabContainer', 'childParameters', ('title',)),
+            ('layout', 'dialog', 'parameters', ('title',)),
+            ('layout', 'floatingPane', 'parameters', ('title',)),
+            ('tree', 'tree', 'parameters', ('favoritesLabel',)),
+            ('uploads', 'uploader', 'parameters', ('caption',)),
+        ]:
+            grammar = json.loads(files('gramlot').joinpath(f'collections/{collection}.json').read_text())
+            meta = grammar['elements'][element]['_meta']['gramlot_component'][group]
+            for name in names:
+                with self.subTest(element=element, name=name):
+                    self.assertEqual(meta[name]['dtype'], 'T')
+                    self.assertEqual(meta[name]['qualification'], 'intl_str')
+
     def test_literal_types_and_value_suffix_rejection(self):
         for name, attrs in [('textbox', {'value': '^name:{}px'})]:
             with self.subTest(name=name), self.assertRaises((TypeError, ValueError)):
@@ -136,6 +157,39 @@ class ButtonComponentTests(unittest.TestCase):
                     command('Save', variant='unknown')
                 with self.assertRaises(AttributeError):
                     getattr(pane, name + 'Primary')
+
+    def test_accessible_name_is_qualified_without_consuming_dom_attributes(self):
+        for spelling in ('aria_label', 'aria-label'):
+            with self.subTest(spelling=spelling):
+                builder = GramlotBuilder()
+                node = builder.root.button(**{spelling: 'Settings', 'aria_labelledby': 'heading'})
+                meta = node.attr['_meta']['gramlot_component']
+                self.assertEqual(meta['aria-label'], {'dtype': 'T', 'qualification': 'intl_str'})
+                self.assertNotIn('aria-labelledby', meta)
+                self.assertNotIn('aria-describedby', meta)
+                self.assertNotIn(spelling, meta['parameters'])
+                self.assertEqual(node.attr[spelling], 'Settings')
+                markup = builder.render()
+                self.assertIn('aria-label="Settings"', markup)
+                self.assertIn('aria-labelledby="heading"', markup)
+
+    def test_positional_caption_qualification(self):
+        builder = GramlotBuilder()
+        spec = {'dtype': 'T', 'qualification': 'intl_str'}
+        for tag in ('button', 'toggleButton', 'dropDownButton'):
+            with self.subTest(tag=tag):
+                button = getattr(builder.root, tag)
+                node = button('Open')
+                self.assertEqual(node.attr['_meta']['gramlot_component']['_text'], spec)
+                self.assertEqual(node.value, 'Open')
+                self.assertNotIn('_text', node.attr)
+                node.span('…')
+                self.assertEqual(node.attr['_text'], 'Open')
+                self.assertEqual(node.attr['_meta']['gramlot_component']['_text'], spec)
+                self.assertEqual(button('^.caption').value, '^.caption')
+        line = builder.root.dropDownButton('Export').menu().menuline('export:csv')
+        self.assertNotIn('_text', line.attr['_meta']['gramlot_component'])
+        self.assertEqual(line.attr['command'], 'export:csv')
 
     def test_builtin_family_without_opt_in_collections(self):
         builder = GramlotBuilder()

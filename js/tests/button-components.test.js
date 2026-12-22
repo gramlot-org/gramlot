@@ -178,6 +178,25 @@ test('storage failure does not prevent selecting and executing the in-memory def
     app.dispose();
 });
 
+test('accessible names remain DOM attributes for literals and bindings', async () => {
+    const {app, element, window} = fixture(root => {
+        root.button({id:'named', icon:'settings', aria_label:'Settings', aria_labelledby:'settings-title'});
+        root.button({id:'bound', icon:'settings', 'aria-label':'^caption'});
+    });
+    try {
+        assert.equal(element('named').control.getAttribute('aria-label'), 'Settings');
+        assert.equal(element('named').getAttribute('aria-labelledby'), 'settings-title');
+        for (const caption of ['Open', 'Close']) {
+            app.data.setItem('caption', caption);
+            await new Promise(resolve => window.setTimeout(resolve, 0));
+            assert.equal(element('bound').control.getAttribute('aria-label'), caption);
+        }
+    } finally {
+        app.dispose();
+        window.close();
+    }
+});
+
 test('icon-only defaults follow glyphs, images and reactive caption content', async () => {
     const {app, element, window} = fixture(root => {
         root.button({id:'glyph',icon:'^glyph',aria_label:'Settings'});
