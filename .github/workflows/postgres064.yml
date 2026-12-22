@@ -1,0 +1,67 @@
+name: Frozen core with published Kajenn DB
+on:
+  push:
+    branches: [codex/postgres-gate-064]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 4s --health-retries 10
+    env:
+      GNR_TEST_PG_HOST: 127.0.0.1
+      GNR_TEST_PG_PORT: '5432'
+      GNR_TEST_PG_USER: postgres
+      GNR_TEST_PG_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: kajenn-org/kajenn-db
+          ref: v0.11.2
+          path: db
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51175264252
+          github-token: ${{ github.token }}
+          name: adapter-check
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51175264252
+          github-token: ${{ github.token }}
+          name: integration-check
+          path: results
+      - name: Verify the two original wheels
+        run: |
+          sha256sum -c evidence/SHA256SUMS
+          sha256sum -c results/SHA256SUMS
+          for i in {1..10}; do
+            python -m pip download --only-binary=:all: --no-deps --no-cache-dir -d released kajenn-db
+            if echo '68fc87d9d345523ce06edce324b6cfcefb58a1e035384fde172420046181e602  released/kajenn_db-0.11.2-py3-none-any.whl' | sha256sum -c; then break; fi
+            sleep 20
+          done
+          python -m pip install results/*.whl "$(echo evidence/*.whl)[document-store,postgresql,kajenn-asqueel,test]" "released/kajenn_db-0.11.2-py3-none-any.whl[asqueel,django,sqlalchemy]"
+          python -m pip check
+          python -m pip freeze | grep -E '^(gramlot|kajenn|genro-bag|asqueel)'
+          python -c "from importlib.metadata import version; assert version('kajenn-db')=='0.11.2'"
+      - name: Save, read, roll back and delete through the frozen Page
+        run: |
+          cp scripts/qualification_postgres064.py db/tests/contract/test_frozen_core.py
+          cd db
+          python -m pytest -v -rs tests/contract/test_frozen_core.py --junitxml=integration.xml
+          grep -q 'skipped="0"' integration.xml
