@@ -2,14 +2,16 @@
 
 <a id="gc-225-markdown-split"></a>
 
-**Markdown editor (#353, 2026-12-22).** Giovanni chose an option on
-`markdownEditor` and one view (“una sola scheda con drawer a sinistra”).
-`split` is a boolean, false by default. In split mode the open left drawer
-starts at 50%. The `code_` prefix routes to the source editor, following
-the `canvas_` convention. The latter still targets the rich editor on the
-right. Both use the same value. IdePage keeps the existing code and rich
-editor IDs and selects history by focus. The Code toolbar provides settings
-and aligns with the formatting toolbar on the right.
+**Markdown split view (#353, 2026-12-22).** Giovanni: “no lo vedrei come una
+opxzione del markdown editor”. Boolean `split` of `markdownEditor` (Python, JS),
+as `toolbar` and `spinner`; default `False`; no public component, no alias.
+`split=True`: center `borderContainer`; left region with splitter holds
+`codeMirror` `language="markdown"` (node `canvas`, `frameTarget`, gets `canvas_`
+and editor parameters); center holds `markdownPreview` (node `preview`, same
+`value`). `preview_` routes to the preview, as `chart_` for `frameGrid`, and
+requires `split`. No toolbar in split; a toolbar list is an error. IdePage view
+`split` (tab `Split`), node ID `<prefix>_split_editor_<key>`, `editorView`
+`split`; Code, Preview and Rich text remain.
 
 **Tab actions and Form feedback · 2026-12-22.** The opt-in tab child
 boolean `reloadable` follows `closable`. Giovanni confirmed “Per ora solo
@@ -1570,8 +1572,6 @@ Typst recipe entry point — owner 2026-10-21: “ok” confirms `class Recipe(T
 
 Recipe integration names apply the existing conventions: new-document choice typstRecipe selects Python with .typ.py, not a new CodeMirror language. Document Data typstSource, previewHidden, rendering, renderStatus and renderDisabled belong to the derived-output lifecycle; no second source model is introduced. The Python host collaborator typst_recipe.py implements the existing snake_case module convention. The optional dependency extra typst uses the existing library name.
 
-
-The single Markdown document view of 2026-12-22 supersedes the earlier IDE Preview tab and its checkbox. The standalone preview contract remains unchanged.
 
 Embedded HTML in Markdown — owner 2026-10-21: “ok” confirms optional allowHtml=False, sanitized preview when enabled and preserved HTML source in the rich-editing flow. Apply the existing camelCase Boolean component parameter convention to markdownPreview.allowHtml, with live read binding and default false. IDE document Data allowHtml controls its preview independently of source/history; the Markdown preview panel exposes a checkbox. Existing HTML source blocks remain opaque to rich formatting and editable in Code. Markdown-it HTML mode is instance-specific; HTML-enabled output is sanitized with the existing DOMPurify dependency before entering the sandboxed preview. No scripts/event handlers, global parser toggle or change to htmlPreview is introduced.
 

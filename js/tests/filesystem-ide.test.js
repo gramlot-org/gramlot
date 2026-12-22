@@ -279,18 +279,25 @@ print(b.to_tytx())
     assert.equal(app.data.getItem('ide.active'),newKey);
     await app.logic.ideOpenDocument(ideSource,'/workspace','note.md');
     const mdKey=app.data.getItem('ide.active'),mdDoc=app.data.getItem(`ide.documents.${mdKey}`);
-    const rich=app.logic.ideEditor(ideSource,mdKey);
-    await rich.ready;
-    assert.equal(mdDoc.getItem('view'),'rich');
+    const htmlOption=window.document.querySelector('.gramlot-ide-allow-html').control;
+    const mdPreview=window.document.querySelector('gramlot-markdown-preview');
+    await mdPreview.ready;assert.equal(htmlOption.checked,false);assert.match(mdPreview.frame.srcdoc,/&lt;div/);
+    htmlOption.click();await new Promise(resolve=>setTimeout(resolve,0));
+    assert.equal(mdDoc.getItem('allowHtml'),true);
+    assert.match(mdPreview.frame.srcdoc,/<div><strong>HTML<\/strong><\/div>/);
     assert.equal(mdDoc.getItem('content'),'<div><strong>HTML</strong></div>');
-    mdDoc.setItem('view','code');
-    const drawerSource=app.logic.ideEditor(ideSource,mdKey);
-    await drawerSource.ready;
-    assert.equal(drawerSource.parameters.language,'markdown');
-    drawerSource.editor.view.dispatch({changes:{from:0,to:0,insert:'# Split\n\n'}});
+    assert.equal(mdDoc.getItem('saveDisabled'),true);
+    // The Split view edits the same document beside its live preview; Undo follows its source editor (#353).
+    assert.equal(mdDoc.getItem('view'),'code','Code remains the initial view');
+    mdDoc.setItem('view','split');
+    const splitSource=app.logic.ideEditor(ideSource,mdKey);await splitSource.ready;
+    assert.equal(splitSource.parameters.language,'markdown');
+    const previews=[...window.document.querySelectorAll('gramlot-markdown-preview')];
+    assert.equal(previews.length,2);
+    splitSource.editor.view.dispatch({changes:{from:0,to:0,insert:'# Split\n\n'}});
     await new Promise(resolve=>setTimeout(resolve,0));
     assert.equal(mdDoc.getItem('content'),'# Split\n\n<div><strong>HTML</strong></div>');
-
+    for (const preview of previews) assert.match(preview.frame.srcdoc,/<h1>Split<\/h1>/);
     assert.equal(mdDoc.getItem('undoDisabled'),false);assert.equal(mdDoc.getItem('saveDisabled'),false);
     app.logic.ideUndo(ideSource,{documentKey:mdKey});await new Promise(resolve=>setTimeout(resolve,0));
     assert.equal(mdDoc.getItem('content'),'<div><strong>HTML</strong></div>');

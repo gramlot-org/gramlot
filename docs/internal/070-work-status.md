@@ -1,26 +1,30 @@
 # 070 · Release and current development status
 
 <a id="gc-070-markdown-preview"></a>
-### Markdown editor (#353) · 2026-12-22
+### Markdown preview and split view (#353) · 2026-12-22
 
-Giovanni chose an option on the existing editor, then specified “una sola
-scheda con drawer a sinistra” and “il codemittr con la sua toolbar”.
-`markdownEditor(split=True)` in Python and `split:true` in JavaScript compose
-one editable document. IdePage uses it for Markdown. The open left drawer
-starts at 50% with CodeMirror settings. The right side has the rich editor
-and formatting toolbar. The settings button previously exceeded its
-row by four pixels. Both toolbars now reserve the icon button height.
-Chromium and WebKit checks cover the button bounds. Visual acceptance
-is pending. This replaces the earlier separate Split tab proposal.
-See GC-225 and GC-105 §140.
+Giovanni approved issue #353 for 0.6.4. markdownPreview now shows a fixed
+message in place of an empty frame when its renderer cannot load. GC-430 states
+the embedding requirement: the host must allow the sandboxed frame to load
+`about:srcdoc`.
 
-Chromium and WebKit checks cover resizing, cursor retention, toolbar output,
-undo/redo, save and reopen against a fixture transport and a hidden standalone
-preview. Standalone markdownPreview reports renderer load failures. Native
-macOS WKWebView rendered sandboxed Markdown with about:srcdoc allowed. The
-reporting Tauri host's policy was not verified. Core resolves a single
-@codemirror/view 6.44.4 (#357). Giovanni authorized integration into develop
-after qualification (“se è tutto a posto mettilo in develop”).
+Giovanni decided “no lo vedrei come una opxzione del markdown editor”.
+`markdownEditor(split=True)` (GC-225 §markdown-split) shows a Markdown
+`codeMirror` beside a live `markdownPreview` in Python and JavaScript. IdePage
+adds a Split view for Markdown documents; Code stays the initial view. GC-105
+§140 has the example `docs/public/examples/editors/markdown_split.py`.
+
+Local checks passed for 47 JavaScript tests covering Markdown, filesystem IDE
+and ownership, 25 Python editor frame and reference tests, and generated
+widget references. Chromium and WebKit verified Code, Split, Preview, Rich
+text, live resizing, undo/redo, save and reopen against a fixture transport,
+and the initially hidden dialog. Native macOS WKWebView displayed sandboxed
+Markdown and updates with about:srcdoc allowed. The reporting Tauri host's
+policy was not tested. Split omits rich text commands. The core dependency
+tree resolves one @codemirror/view 6.44.4 (#357).
+
+Giovanni authorized merging into develop after WebKit qualification
+(“se è tutto a posto mettilo in develop”).
 
 <a id="gc-070-form-stores"></a>
 ### Form stores · 2026-12-22

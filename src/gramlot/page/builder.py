@@ -16,7 +16,6 @@ from genro_builders.builder.pointers import pointer_transform
 
 # Loading the Gramlot Source classes adds GramlotBuilderBag to the TYTX subtype
 # dictionary of X, so every GramlotBuilder user can encode and decode it.
-from .editor_options import EDITOR_TOOLBAR_HEIGHT, _compose_code_mirror
 from .name_syntax import NAME_SYNTAX, NameSyntax
 from .source import FRAME_DATA_ATTRIBUTES, SYMBOLIC_ATTRIBUTES, GramlotBuilderBag
 
@@ -360,34 +359,38 @@ class GramlotBuilder(HtmlBuilder):
     def markdownEditor(self, parent, *, toolbar=True, split=False, **attrs):
         """A framePane with the markdownEditorCanvas in its center and the markdownEditor toolbar in top.bar. ``toolbar`` is True
         (the standard toolbar), False (no toolbar) or the list of toolbar entries: group names, command names and "-".
-        Split mode adds an open Markdown source drawer to the left of the editable rich text."""
+        ``split`` True puts a Markdown codeMirror (node ``canvas``) at the left and a markdownPreview (node ``preview``) of
+        the same value at the right, with a splitter between them. A split frame has no toolbar; ``preview_`` routes an
+        attribute to the preview (GC-225 #353). Translation of the JavaScript markdownEditor (the reference)."""
         if type(split) is not bool:
             raise ValueError("markdownEditor split requires a boolean")
-        code = object_extract(attrs, "code_*")
-        if not split and code:
-            raise ValueError("code_* options require split")
-        compose = self._editor_toolbar_option("markdownEditor", toolbar, markdown_editor_toolbar)
+        preview_attrs = object_extract(attrs, "preview_*")
         if not split:
-            return self._editor_frame(parent, "markdownEditor", "markdownEditorCanvas", compose, attrs)
-        frame_attrs, rich = self._frame_route(attrs, owner="markdownEditor", tag="markdownEditorCanvas",
-                                              prefix="canvas_", composed=EDITOR_FRAME_COMPOSED)
-        if "value" not in rich:
+            if preview_attrs:
+                raise ValueError("preview_* options require split")
+            return self._editor_frame(parent, "markdownEditor", "markdownEditorCanvas", self._editor_toolbar_option("markdownEditor", toolbar, markdown_editor_toolbar), attrs)
+        if isinstance(toolbar, list):
+            raise ValueError("markdownEditor split has no toolbar")
+        self._editor_toolbar_option("markdownEditor", toolbar, markdown_editor_toolbar)
+        for tag in ("framePane", "borderContainer", "codeMirror", "markdownPreview"):
+            if self.schema_tag(tag) is None:
+                raise ValueError(f"markdownEditor requires the {tag} collection")
+        for name in ("value", "node_label"):
+            if name in preview_attrs:
+                raise ValueError(f"markdownEditor: 'preview_{name}' is composed by markdownEditor")
+        frame_attrs, routed = self._frame_route(attrs, owner="markdownEditor", tag="codeMirror", prefix="canvas_",
+                                                composed=EDITOR_FRAME_COMPOSED | {"language"})
+        if "value" not in routed:
             raise ValueError("markdownEditor split requires value")
-        for name in ("value", "language", "datapath", "height", "readonly", "disabled", "toolbar"):
-            if name in code:
-                raise ValueError(f"markdownEditor: 'code_{name}' is composed by markdownEditor")
-        for name in ("readonly", "disabled"):
-            if name in rich:
-                code[name] = rich[name]
+        canvas_attrs = {**routed, "language": "markdown", "node_label": "canvas", "frameTarget": True, "height": "100%",
+                        "box_height": "100%"}
+        preview_node_attrs = {**preview_attrs, "value": routed["value"], "node_label": "preview", "height": "100%"}
+        self._validate_call_args(self._get_schema_info("codeMirror"), None, canvas_attrs, "codeMirror")
+        self._validate_call_args(self._get_schema_info("markdownPreview"), None, preview_node_attrs, "markdownPreview")
         frame = parent.framePane(**{"height": "400px", **frame_attrs})
         panes = frame.center.borderContainer(height="100%")
-        left = panes.contentPane(region="left", drawer=True, drawer_label="Code", splitter=True, width="50%", min_width=0)
-        _compose_code_mirror(left, {}, value=rich["value"], language="markdown", height="100%", **code)
-        right = panes.contentPane(region="center", min_width=0)
-        formatted = self._editor_frame(right, "markdownEditor", "markdownEditorCanvas", compose,
-                                       {"height": "100%", **{"canvas_" + name: value for name, value in rich.items()}})
-        if compose is not None:
-            formatted.toolbar.set_attr(min_height=EDITOR_TOOLBAR_HEIGHT)
+        panes.contentPane(region="left", splitter=True, width="50%", min_width=0).codeMirror(**canvas_attrs)
+        panes.contentPane(region="center", min_width=0).markdownPreview(**preview_node_attrs)
         return frame
 
     def _editor_toolbar_option(self, owner, toolbar, compose):
