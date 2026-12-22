@@ -21,7 +21,7 @@ export class Wizard {
                 padding:.45em .7em;border-radius:.4em;cursor:pointer;white-space:nowrap}
             .steps button:disabled,.actions button:disabled{opacity:.55;cursor:default}
             .steps button[aria-current=step],.actions button:last-child{
-                background:var(--gramlot-color-primary,Highlight);color:var(--gramlot-color-on-primary,HighlightText);opacity:1}
+                background:var(--gramlot-color-primary,Highlight);color:var(--gramlot-color-primary-ink,HighlightText);opacity:1}
             .actions button:first-child{margin-inline-end:auto}
             .actions button:hover:enabled,.steps button:hover:enabled{box-shadow:inset 0 0 0 1px currentColor}
             .steps button[aria-current=step]{font-weight:600}
