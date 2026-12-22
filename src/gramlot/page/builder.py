@@ -1,8 +1,8 @@
 """Python authoring for the Gramlot Source dialect."""
 
 import re
-from itertools import chain
 from functools import partial
+from itertools import chain
 from uuid import uuid4
 
 from genro_bag import Bag
@@ -264,6 +264,12 @@ def data_element_error(tag, attrs):
     if inline_name is not None and attrs.get("_if") is not None and attrs.get("func") is not None:
         return "'_if' is inline and cannot be declared with 'func': write the condition in the method"
     return None
+
+
+def _intl_parameters(info):
+    """Names qualified through the declaration signature, including structural Grid nodes."""
+    return {p["name"] for p in (info.get("attributes") or {}).get("parameters", ())
+            if {"kind": "value", "value": "intl_str"} in (p.get("annotation") or {}).get("metadata", ())}
 
 
 def _mark_literal(value, language):
@@ -832,9 +838,7 @@ class GramlotBuilder(HtmlBuilder):
             owner = parent._get_meta("gramlot_component") if parent is not None else None
             child_params = (owner or {}).get("childParameters", {})
             params = component.get("parameters", {})
-            annotated = {p["name"] for p in (info.get("attributes") or {}).get("parameters", ())
-                         if {"kind": "value", "value": "intl_str"} in
-                         (p.get("annotation") or {}).get("metadata", ())}
+            annotated = _intl_parameters(info)
             if component.get("_text", {}).get("qualification") == "intl_str":
                 node_value = _mark_literal(node_value, self._source_language)
             for name, value in attr.items():

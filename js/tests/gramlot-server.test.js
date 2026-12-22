@@ -1125,3 +1125,31 @@ test('qrCode is standard, barCode and its local library belong to the declared b
     const result = await main(server, pageId);
     assert.deepEqual(result.value.getNodes().map(node => node.nodeTag), ['qrCode', 'barCode']);
 });
+
+test('Source RPC localizes button and prepared Grid signatures', async () => {
+    class TranslatedBuilder extends GramlotBuilder {
+        constructor(name, options) { super(name, {...options, sourceLanguage:'en'}); }
+        wireSource() {
+            const translations = {'Save::[en]':'Salva','Price::[en]':'Prezzo','Cost::[en]':'Costo','Unit::[en]':'Unità'};
+            return super.wireSource(key => translations[key]);
+        }
+    }
+    class TranslatedPage extends Page {
+        static sourceBuilder = TranslatedBuilder;
+        main(root) {
+            root.button('Save', {aria_label:'Save'});
+            const group = root.grid({storepath:'rows', rowMode:'values'}).struct().colgroup({code:'cost',name:'Cost'});
+            group.column({field:'price',name:'Price',title:'Unit'});
+        }
+    }
+    const server = memoryServer(TranslatedPage);
+    const result = await main(server, (await server.openPage('/')).pageId);
+    assert.equal(result.error, undefined);
+    const [button, grid] = result.value.nodes;
+    assert.equal(button.value, 'Salva');
+    assert.equal(button.getAttr('aria_label'), 'Salva');
+    const group = grid.value.nodes[0].value.nodes[0];
+    assert.equal(group.getAttr('name'), 'Costo');
+    const column = group.value.nodes[0];
+    assert.deepEqual(['field','name','title'].map(key => column.getAttr(key)), ['price','Prezzo','Unità']);
+});

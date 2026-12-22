@@ -575,3 +575,32 @@ def test_qr_is_standard_and_linear_barcodes_require_the_page_declaration():
         assert ("@gramlot/collections/barcodes" in imports) == (page is Both)
         result = call(server, opened.page_id, "source", "main")
         assert [node.node_tag for node in result["value"].nodes] == expected
+
+
+def test_source_rpc_localizes_button_and_prepared_grid_signatures():
+    from gramlot import GramlotBuilder
+
+    class TranslatedBuilder(GramlotBuilder):
+        _decorated_elements = False
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, sourceLanguage='en', **kwargs)
+
+        def wire_source(self, localizer=None):
+            return super().wire_source({'Save::[en]': 'Salva', 'Price::[en]': 'Prezzo',
+                                        'Cost::[en]': 'Costo', 'Unit::[en]': 'Unità'}.get)
+
+    class TestPage(Page):
+        source_builder = TranslatedBuilder
+
+        def main(self, root):
+            root.button('Save', aria_label='Save')
+            group = root.grid(storepath='rows', rowMode='values').struct().colgroup('cost', name='Cost')
+            group.column('price', name='Price', title='Unit')
+
+    button, grid = call(*server_and_page(memory_server(TestPage)), 'source', 'main')['value'].nodes
+    assert button.value == button.attr['aria_label'] == 'Salva'
+    group = grid.value.nodes[0].value.nodes[0]
+    assert group.attr['name'] == 'Costo'
+    column = group.value.nodes[0]
+    assert [column.attr[key] for key in ('field', 'name', 'title')] == ['price', 'Prezzo', 'Unità']
