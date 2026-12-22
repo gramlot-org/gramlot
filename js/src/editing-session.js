@@ -3,6 +3,7 @@ import {Bag} from '@genrojs/bag';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {ValidationRun} from './validation-run.js';
 import {objectExtract} from './object-extract.js';
+import {resolvePointerAttribute} from './binding/pointer.js';
 import {validationContext} from './binding/validation-context.js';
 
 // TYTX is the existing typed snapshot format (dates, Decimal and nested Bags included).
@@ -29,6 +30,7 @@ export class EditingSession {
         this.path = path;
         this.retainedFields = new Map();
         this.listeners = new Set();
+        this.children = new Set();
         this.navigators = new Set();
         this.validationSources = new Set();
         this.validationDependencies = new Map();
@@ -37,11 +39,27 @@ export class EditingSession {
         this.fullValidation = null;
         this.derived = new Set(); // predicates of derived paths, never changes
 
-        if (!(this.data instanceof Bag)) throw new TypeError('A form requires a Bag at its datapath.');
-        this.registers.setItem('baseline', copy(this.data));
+        const parent = node.parentNode?.formState;
+        const nested = parent && this.path.startsWith(parent.path + '.');
+        const initial = nested && this.data == null ? new Bag() : this.data;
+        if (!(initial instanceof Bag)) throw new TypeError('A form requires a Bag at its datapath.');
+        this.registers.setItem('baseline', copy(initial));
         for (const name of ['changes', 'errors', 'pending', 'drafts']) this.registers.setItem(name, new Bag());
+        if (nested) {
+            this.parent = parent;
+            parent.children.add(this);
+            parent.invalidateValidation();
+            parent.notify();
+        }
         this.subscription = runtime.router.register({path:this.path, recipient:this, subtree:true});
         runtime.bindingFor(node).track(() => this.dispose());
+    }
+    initializeSubBag() {
+        // Publish only after the Source owns the session. A Data write can synchronously re-enter formState.
+        if (!this.parent || this.data != null) return;
+        const relative = this.path.slice(this.parent.path.length + 1);
+        this.parent.registers.getItem('baseline').setItem(relative,new Bag());
+        this.parent.data.setItem(relative,new Bag());
     }
     rebind() {
         const path = this.node.absDatapath('.');
@@ -101,7 +119,7 @@ export class EditingSession {
         return this.registers.getItem('errors').getNodes().map(node => ({
             path:decodeURIComponent(node.label),
             message:node.value.getNodes().map(part => part.value).join('\n')
-        }));
+        })).concat([...this.children].flatMap(child => child.errorEntries));
     }
     get changeEntries() {
         const entries = [];
@@ -127,6 +145,14 @@ export class EditingSession {
         this.navigators.add(navigator);
         return () => this.navigators.delete(navigator);
     }
+    fieldLabel(path) {
+        for (const child of this.children) if (path.startsWith(child.path + '.')) return child.fieldLabel(path);
+        for (const fullpath of this.fields.keys()) {
+            const node = this.fieldNode(fullpath);
+            if (fieldPath(node) === path && node.getAttr('lbl') != null) return resolvePointerAttribute(node, 'lbl');
+        }
+        return null;
+    }
     focusField(path) {
         if (this.disposed) return false;
         for (const [fullpath,adapter] of this.fields) {
@@ -135,6 +161,7 @@ export class EditingSession {
                 return true;
             }
         }
+        for (const child of this.children) if (child.focusField(path)) return true;
         for (const navigate of this.navigators) if (navigate(path)) return true;
         return false;
     }
@@ -156,11 +183,34 @@ export class EditingSession {
             pending:this.registers.getItem('pending').getItem(label),
             draft:this.registers.getItem('drafts').getItem(label)};
     }
+    get hasUnsavedChanges() {
+        return [...this.children].some(child => child.hasUnsavedChanges) || this.registers.getItem('changes').length > 0 || this.registers.getItem('drafts').length > 0;
+    }
+    #warn = event => {
+        if (!this.disposed && this.hasUnsavedChanges) {
+            event.preventDefault();
+            event.returnValue = true;
+        }
+    };
+    #warningWindow = null;
+    #syncWarning() {
+        if (this.parent) return;
+        if (this.node.getAttr('form') !== true && this.node.getAttr('formId') == null) return;
+        if (!this.disposed && this.hasUnsavedChanges) {
+            if (this.#warningWindow) return;
+            this.#warningWindow = this.runtime.renderer.destination.ownerDocument.defaultView;
+            this.#warningWindow.addEventListener('beforeunload', this.#warn);
+        } else if (this.#warningWindow) {
+            this.#warningWindow.removeEventListener('beforeunload', this.#warn);
+            this.#warningWindow = null;
+        }
+    }
     get status() {
+        const nested = [...this.children].map(child => child.status);
         const dirty = this.registers.getItem('changes').length > 0;
-        const pending = this.fullValidation !== null || this.registers.getItem('pending').length > 0;
-        const invalid = this.registers.getItem('errors').length > 0;
-        const incomplete = this.registers.getItem('drafts').length > 0;
+        const pending = nested.some(state => state.pending) || this.fullValidation !== null || this.registers.getItem('pending').length > 0;
+        const invalid = nested.some(state => state.status === 'error') || this.registers.getItem('errors').length > 0;
+        const incomplete = nested.some(state => !state.valid) || this.registers.getItem('drafts').length > 0;
         return {dirty, pending, valid:!invalid && !incomplete, canSave:dirty && !invalid && !incomplete && !pending,
             status:invalid ? 'error' : pending || incomplete ? 'pending' : dirty ? 'changed' : 'ok'};
     }
@@ -225,10 +275,14 @@ export class EditingSession {
         this.validationDependencies.clear();
     }
     /** Validate the complete declared scope. Bounded work keeps remote checks and UI responsive. */
+    flushDrafts() {
+        for (const child of this.children) child.flushDrafts();
+        for (const [fullpath,adapter] of this.fields) if (Object.hasOwn(this.fieldNode(fullpath)._internal,'formDraft')) adapter.commit();
+    }
     validate() {
         if (this.disposed) return Promise.resolve(false);
         if (this.fullValidation) return this.fullValidation.promise;
-        for (const [fullpath,adapter] of this.fields) if (Object.hasOwn(this.fieldNode(fullpath)._internal,'formDraft')) adapter.commit();
+        this.flushDrafts();
         this.clearValidationDependencies();
         const pass = {revision:this.validationRevision,promise:null,active:new Set(),failed:false,complete:true};
         this.fullValidation = pass;
@@ -256,11 +310,12 @@ export class EditingSession {
             }
         };
         pass.promise = Promise.resolve().then(async () => {
-            const outcomes = await Promise.allSettled(Array.from({length:8},() => worker().catch(error => {
+            const outcomes = await Promise.allSettled([...Array.from({length:8},() => worker().catch(error => {
                 pass.failed = true;
                 this.cancelActive(pass);
                 throw error;
-            })));
+            })), ...Array.from(this.children, child => child.validate())]);
+            if (outcomes.some(result => result.value === false)) pass.complete = false;
             const failure = outcomes.find(outcome => outcome.status === 'rejected');
             if (failure) throw failure.reason;
             if (!current()) return false;
@@ -498,6 +553,8 @@ export class EditingSession {
         this.notify();
     }
     notify() {
+        this.parent?.notify();
+        this.#syncWarning();
         if (this.disposed || this.scheduled) return;
         this.scheduled = true;
         this.schedule(() => { this.scheduled = false; const status = this.status;
@@ -517,23 +574,52 @@ export class EditingSession {
     /** Flush active drafts. Refuse errors/pending checks; accept only a valid local snapshot. */
     accept() {
         if (this.disposed) return false;
-        for (const [fullpath,adapter] of this.fields) {
-            if (Object.hasOwn(this.fieldNode(fullpath)._internal,'formDraft')) adapter.commit();
-        }
-        if (!this.status.valid || this.status.pending) return false;
-        if (this.validationSources.size && this.validatedRevision !== this.validationRevision) return false;
-        this.registers.setItem('baseline',copy(this.data));
-        this.updateChanges();
+        this.flushDrafts();
+        if (!this.canAccept()) return false;
+        this.acknowledge(this.data);
         return true;
+    }
+    canAccept() {
+        return this.status.valid && !this.status.pending &&
+            (!this.validationSources.size || this.validatedRevision === this.validationRevision) &&
+            [...this.children].every(child => child.canAccept());
+    }
+    childSnapshot(child,snapshot) {
+        return snapshot.getItem(child.path.slice(this.path.length + 1)) ?? new Bag();
+    }
+    /**
+     * Accept `snapshot`, the Data submitted to a successful save, as the baseline (GC-380 §045).
+     * Data is not written: edits made after the snapshot remain changes.
+     */
+    acknowledge(snapshot) {
+        if (!(snapshot instanceof Bag)) throw new TypeError('Editing acknowledge requires a Bag.');
+        if (this.disposed) return;
+        for (const child of this.children) child.acknowledge(this.childSnapshot(child,snapshot));
+        this.registers.setItem('baseline',copy(snapshot));
+        this.updateChanges();
     }
     load(data) {
         if (!(data instanceof Bag)) throw new TypeError('Editing load requires a Bag.');
         if (this.disposed) return;
-        this.registers.setItem('baseline',copy(data));
+        const baseline = copy(data);
+        this.prepareChildren(baseline);
+        this.registers.setItem('baseline',baseline);
         this.restore();
+    }
+    prepareChildren(baseline) {
+        for (const child of this.children) {
+            const path = child.path.slice(this.path.length + 1);
+            if (baseline.getItem(path) == null) baseline.setItem(path,new Bag());
+            const data = baseline.getItem(path);
+            if (!(data instanceof Bag)) throw new TypeError('A child Form requires a sub-Bag at ' + path);
+            child.prepareChildren(data);
+        }
     }
     restore() {
         if (this.disposed) return;
+        this.restoreFields(true);
+    }
+    restoreFields(writeData) {
         this.invalidateValidation();
         for (const fullpath of this.validations.keys()) this.cancelValidation(this.fieldNode(fullpath));
         for (const [fullpath,adapter] of this.fields) {
@@ -543,7 +629,12 @@ export class EditingSession {
             adapter.element.restoreFormValue(this.registers.getItem('baseline').getItem(
                 node.absDatapath(node.getAttr('value')).slice(this.path ? this.path.length + 1 : 0)));
         }
-        this.runtime.gramlot.data.setItem(this.path,copy(this.registers.getItem('baseline')));
+        const baseline = this.registers.getItem('baseline');
+        if (writeData) this.runtime.gramlot.data.setItem(this.path,copy(baseline));
+        for (const child of this.children) {
+            child.registers.setItem('baseline',copy(this.childSnapshot(child,baseline)));
+            child.restoreFields(false);
+        }
         for (const name of ['errors','pending','drafts']) this.registers.setItem(name,new Bag());
         this.updateChanges();
         for (const fullpath of this.validations.keys()) this.scheduleField(this.fieldNode(fullpath));
@@ -551,6 +642,13 @@ export class EditingSession {
     dispose() {
         if (this.disposed) return;
         this.disposed = true;
+        if (this.parent) {
+            this.parent.children.delete(this);
+            this.parent.invalidateValidation();
+            this.parent.notify();
+            this.parent = null;
+        }
+        this.#syncWarning();
         this.subscription.close();
         for (const fullpath of this.validations.keys()) this.forgetField(fullpath);
         this.fields.clear();

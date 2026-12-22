@@ -203,3 +203,43 @@ def test_remote_select_uses_an_application_endpoint_without_a_table():
         assert node.attr['select_method'] == 'searchPlaces'
         assert 'table' not in node.attr
     assert builder.to_tytx()
+
+
+def test_record_access_requires_explicit_page_endpoints():
+    from genro_bag import Bag
+
+    assert not set(endpoint_methods(DbPage)) & {"getRecord", "saveRecord", "deleteRecord", "deleteSelection"}
+
+    class Writer(Database):
+        def save_record(self, table, pkey, data):
+            assert (table, pkey, data) == ("invc.customer", 0, {"name": "Rome"})
+            return pkey
+
+        def delete_record(self, table, pkey):
+            return int(pkey == 0)
+
+        def delete_selection(self, table, pkeys):
+            return len(pkeys)
+
+    page = DbPage()
+    page.application = type("App", (), {"db": Writer()})()
+    args = dict(table="invc.customer", pkey=0)
+    data = page._getRecord(**args, columns=["name"])
+    assert page._saveRecord(**args, data=data) == {"pkey": 0}
+    data.set_item("children", Bag())
+    with pytest.raises(ValueError, match="flat"):
+        page._saveRecord(**args, data=data)
+    assert page._deleteRecord(**args) == {"deleted": 1}
+    assert page._deleteSelection(table="invc.customer", pkeys=[0, 1]) == {"deleted": 2}
+
+
+def test_python_frame_form_record_uses_typed_start_key():
+    builder = GramlotBuilder(collections=[
+        json.loads(files("gramlot").joinpath(f"collections/{name}.json").read_text())
+        for name in ("inputs", "layout", "grid")
+    ])
+    form = builder.root.div(datapath="demo").frameForm(
+        frameCode="customer", datapath=".customer", store="record", table="app.customer", store_startKey=0)
+    form.record.textbox(value="^.name")
+    options = form.value.get_node("formStore").attr
+    assert (options["handler"], options["table"], options["startKey"]) == ("record", "app.customer", 0)

@@ -1,7 +1,7 @@
 """Public service capabilities and the page's view of its hosting application (GC-000 §11.157)."""
 
 _DB = (
-    ("pkey", "caption_field", "query"),
+    ("pkey", "caption_field", "query", "save_record", "delete_record", "delete_selection"),
     ("table", "migration_plan", "migrate"),
 )
 _STORAGE = (
@@ -42,6 +42,7 @@ class UnsupportedDb:
     def _unsupported(self, *args, **kwargs):
         raise RuntimeError("Database access unsupported by this host")
 
+    save_record = delete_record = delete_selection = _unsupported
     pkey = caption_field = query = table = migration_plan = migrate = _unsupported
 
 

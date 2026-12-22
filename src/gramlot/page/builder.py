@@ -45,6 +45,26 @@ FRAME_GRID_COMPOSED = frozenset({"node_label", "frameTarget", "nodeId"})
 FRAME_GRID_PARAMETERS = frozenset({"storepath", "rowMode", "structpath"})
 # An editor frame composes these canvas attributes itself.
 EDITOR_FRAME_COMPOSED = frozenset({"node_label", "frameTarget"})
+# formStore (PORT-0031): legacy handlers and store types; js/src/form-store.js is the runtime.
+FORM_STORE_HANDLERS = ("memory", "document", "record")
+FORM_STORE_TYPES = ("Item", "Collection")
+# linkedForm toolbar: the legacy formhandler slots it supports, in the default order.
+LINKED_FORM_TOOLBAR = "navigation,*,delete,add,revert,save,semaphore"
+LINKED_FORM_ICONS = {"locker": "^.controller.lockIcon", "dismiss": "cancel", "first": "first", "prev": "previous", "next": "next", "last": "last",
+                     "delete": "delete", "add": "new", "discard": "undo", "revert": "undo", "save": "save"}
+LINKED_FORM_COMMANDS = {
+    "locker": {"caption": "Toggle edit lock", "func": "gramlot_form.formStoreLock", "disabled": "^.controller.protect_write"},
+    "delete": {"caption": "Delete", "func": "gramlot_form.formStoreDelete", "disabled": "^.controller.deleteDisabled"},
+    "add": {"caption": "Add", "func": "gramlot_form.formStoreAdd", "disabled": "^.controller.locked"},
+    "revert": {"caption": "Revert", "func": "gramlot_form.formStoreRevert", "disabled": None},
+    "discard": {"caption": "Discard changes", "func": "gramlot_form.formStoreDiscard", "disabled": None},
+    "save": {"caption": "Save", "func": "gramlot_form.formStoreSave", "disabled": "^.controller.disabled"},
+}
+# The dialog owns dismissal and its unsaved changes guard.
+LINKED_FORM_NAVIGATION = (("first", "First", "^.controller.navigation.first"),
+                          ("prev", "Previous", "^.controller.navigation.first"),
+                          ("next", "Next", "^.controller.navigation.last"),
+                          ("last", "Last", "^.controller.navigation.last"))
 # Translation of js/src/components/html-editor-commands.js (the reference): same constants, same names.
 # Commands of the htmlEditor namespace, delivered by publication to the frame's htmlEditorCanvas.
 HTML_EDITOR_COMMANDS = {
@@ -473,6 +493,138 @@ class GramlotBuilder(HtmlBuilder):
         if unknown is not None:
             raise ValueError(f"frameGrid export format '{unknown}' is not one of {', '.join(EXPORT_FORMATS)}")
         return formats
+
+    @container
+    def formStore(self, parent, *, handler, storeType, parentStore=None, locationpath=None, identifier="_pkey",
+                  newPath=None, table=None, startKey=None):
+        """Legacy formStore: the store of the form root ``parent`` (PORT-0031). It composes one dataController that
+        mounts the FormStoreLogic store at build; the record pane (childname ``record``, form=True) holds the record."""
+        if handler not in FORM_STORE_HANDLERS:
+            raise ValueError(f"formStore handler must be one of {', '.join(FORM_STORE_HANDLERS)}")
+        if handler == "record" and (not isinstance(table, str) or not table):
+            raise ValueError("A record store requires table")
+        if storeType not in FORM_STORE_TYPES:
+            raise ValueError(f"formStore storeType must be one of {', '.join(FORM_STORE_TYPES)}")
+        if storeType == "Collection" and not parentStore:
+            raise ValueError("A Collection formStore requires parentStore")
+        if storeType == "Item" and handler == "memory" and not locationpath:
+            raise ValueError("An Item memory formStore requires locationpath")
+        options = {name: value for name, value in dict(handler=handler, storeType=storeType, parentStore=parentStore,
+                                                       locationpath=locationpath, identifier=identifier,
+                                                       newPath=newPath, table=table, startKey=startKey).items() if value is not None}
+        return parent.dataController(func="gramlot_form.formStoreMount", _onBuilt=True, node_label="formStore", **options)
+
+    @container
+    def fsStore(self, parent, *, folders, include="*.xml", columns=None, childname="store", **attrs):
+        """Legacy fsStore on a grid: the rows come from the host method ``getFileSystemSelection``, written at the grid
+        storepath. The grid must use rowMode attributes. Firing ``.reload`` of the grid lists the folders again."""
+        if parent.node_tag != "grid":
+            raise ValueError("fsStore requires a grid")
+        if parent.attr.get("rowMode") != "attributes":
+            raise ValueError("fsStore requires a grid with rowMode attributes")
+        if not isinstance(folders, str) or not folders:
+            raise ValueError("fsStore requires folders")
+        parent.parent_node.dataSetter(destination_path=parent.attr["storepath"], value=Bag())
+        return parent.parent_node.dataRpc("getFileSystemSelection", result_path=parent.attr["storepath"], node_label=childname,
+                              folders=folders, include=include, **({} if columns is None else {"columns": columns}),
+                              reload="^.reload", **attrs)
+
+    @container
+    def frameForm(self, parent, *, frameCode, datapath, store, table=None, store_startKey=None, store_locationpath=".data",
+                  toolbar="*,locker,discard,save,semaphore", **attrs):
+        """Standalone memory or single-record Form."""
+        if not frameCode or not datapath or store not in ("memory", "record"):
+            raise ValueError("frameForm requires frameCode, datapath and a memory or record store")
+        form = parent.framePane(datapath=datapath, nodeId=f"{frameCode}_form", **attrs)
+        self._prepare_form(form, toolbar)
+        self.formStore(form, handler=store, storeType="Item", table=table, startKey=store_startKey,
+                       locationpath=store_locationpath if store == "memory" else None)
+        return form
+
+    def _prepare_form(self, form, toolbar):
+        form.dataSetter(".record", Bag())
+        form.dataSetter(".controller", Bag(dict(open=False, disabled=True, locked=False, lockIcon="unlock")))
+        form.dataSetter(".pkey", None)
+        form.center.div(inert="^.controller.disabled").div(form=True, datapath=".record", childname="record")
+        self._linked_form_toolbar(form, toolbar)
+
+    @container
+    def linkedForm(self, parent, *, frameCode, datapath, store, table=None, attachTo=None, formRoot=None, loadEvent="onRowDblClick",
+                   handlerType="dialog", childname=None, toolbar=LINKED_FORM_TOOLBAR, identifier="_pkey",
+                   newPath=None, **attrs):
+        """Legacy linkedForm on a grid, in a dialog or formRoot panel (PORT-0031). The form root is the frame (nodeId
+        ``<frameCode>_form``, Data at ``datapath``); ``store`` is the handler of its Collection store over the grid.
+        A double click on a row opens it. Returns the form frame; ``form.record`` is the record pane."""
+        if parent.node_tag != "grid":
+            raise ValueError("linkedForm requires a grid")
+        if not isinstance(frameCode, str) or not frameCode:
+            raise ValueError("linkedForm requires frameCode")
+        if not isinstance(datapath, str) or not datapath:
+            raise ValueError("linkedForm requires datapath")
+        if handlerType != "dialog":
+            raise ValueError("linkedForm supports handlerType dialog")
+        if loadEvent not in ("onRowDblClick", "onSelected"):
+            raise ValueError("Invalid linkedForm loadEvent")
+        selected = loadEvent == "onSelected"
+        event = "selfsubscribe_onSelectedRow" if selected else "connect_ondblclick"
+        if parent.attr.get(event) is not None:
+            raise ValueError(f"linkedForm requires a grid without {event}")
+        if formRoot is not None and (attachTo is not None or attrs):
+            raise ValueError("formRoot excludes dialog options")
+        dialog_attrs = object_extract(attrs, "dialog_*")
+        if attrs:
+            raise ValueError(f"linkedForm: unknown attribute '{next(iter(attrs))}'")
+        if "beforeClose" in dialog_attrs:
+            raise ValueError("linkedForm owns dialog_beforeClose")
+        form_id = f"{frameCode}_form"
+        grid_id = parent.attr.get("nodeId")
+        if grid_id is None:
+            grid_id = f"{form_id}_grid"
+            parent.set_attr(dict(nodeId=grid_id))
+        parent.set_attr({event: "gramlot_form.formStoreSelected" if selected else "gramlot_form.formStoreEditRow"})
+        if formRoot is not None:
+            form = formRoot.framePane(datapath=datapath)
+        else:
+            form = (attachTo if attachTo is not None else parent.parent_node).dialog(
+                **dialog_attrs, datapath=datapath, open="^.controller.open",
+                beforeClose="gramlot_form.formStoreBeforeClose").frame
+        form.set_attr(dict(nodeId=form_id, **({} if childname is None else {"childname": childname})))
+        self._prepare_form(form, toolbar)
+        self.formStore(form, handler=store, storeType="Collection", parentStore=grid_id, identifier=identifier,
+                       newPath=newPath, table=table)
+        return form
+
+    def _linked_form_toolbar(self, form, toolbar):
+        """The linkedForm toolbar shares the editing session of the record pane."""
+        if not isinstance(toolbar, str):
+            raise ValueError("linkedForm toolbar requires a comma-separated list")
+        entries = [entry.strip() for entry in toolbar.split(",") if entry.strip()]
+        if not entries:
+            return
+        bar = form.top.menu(presentation="bar", node_label="bar", aria_label="Form toolbar")
+        for index, entry in enumerate(entries):
+            if entry == "*":
+                bar.spacer(flex=1)
+            elif entry == "navigation":
+                group = bar.menuline(group=True, node_label="navigation")
+                for command, caption, disabled in LINKED_FORM_NAVIGATION:
+                    group.button(icon=LINKED_FORM_ICONS[command], title=caption, aria_label=caption,
+                                 class_="button--quiet", node_label=command,
+                                 **({} if disabled is None else {"disabled": disabled})
+                                 ).dataController(func="gramlot_form.formStoreNavigation", command=command)
+            elif entry == "semaphore":
+                if self.schema_tag("editingStatus") is None:
+                    raise ValueError("linkedForm semaphore requires the editingStatus collection")
+                bar.menuline(group=True, node_label="semaphore").editingStatus(childname="semaphore")
+            elif entry in LINKED_FORM_COMMANDS:
+                spec = LINKED_FORM_COMMANDS[entry]
+                bar.menuline(group=True, node_label=entry).button(
+                    icon=LINKED_FORM_ICONS[entry], title=spec["caption"], aria_label=spec["caption"],
+                    class_="button--quiet", node_label="button",
+                    **({} if spec["disabled"] is None else {"disabled": spec["disabled"]})).dataController(
+                        func=spec["func"], **({"_ask": "Delete this record?"} if entry == "delete" else {}))
+            else:
+                raise ValueError(f"linkedForm toolbar: unknown entry '{entry}' at {index}")
 
     def _frame_grid_route(self, attrs):
         """Split frameGrid keywords: unprefixed grid parameters go to the grid, ``grid_``/``frame_`` force any attribute."""

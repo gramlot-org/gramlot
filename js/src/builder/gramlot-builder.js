@@ -51,6 +51,25 @@ const FRAME_GRID_COMPOSED = new Set(['node_label', 'frameTarget', 'nodeId']);
 const FRAME_GRID_PARAMETERS = new Set(['storepath', 'rowMode', 'structpath']);
 // An editor frame composes these canvas attributes itself.
 const EDITOR_FRAME_COMPOSED = new Set(['node_label', 'frameTarget']);
+// formStore (PORT-0031): legacy handlers and store types; js/src/form-store.js is the runtime.
+const FORM_STORE_HANDLERS = ['memory', 'document', 'record'];
+const FORM_STORE_TYPES = ['Item', 'Collection'];
+// linkedForm toolbar: the legacy formhandler slots it supports, in the default order.
+const LINKED_FORM_TOOLBAR = 'navigation,*,delete,add,revert,save,semaphore';
+const LINKED_FORM_ICONS = {dismiss:'cancel', first:'first', prev:'previous', next:'next', last:'last',
+    locker:'^.controller.lockIcon', delete:'delete', add:'new', discard:'undo', revert:'undo', save:'save'};
+const LINKED_FORM_COMMANDS = {
+    locker: {caption:'Toggle edit lock', func:'gramlot_form.formStoreLock', disabled:'^.controller.protect_write'},
+    delete: {caption:'Delete', func:'gramlot_form.formStoreDelete', disabled:'^.controller.deleteDisabled'},
+    add: {caption:'Add', func:'gramlot_form.formStoreAdd', disabled:'^.controller.locked'},
+    revert: {caption:'Revert', func:'gramlot_form.formStoreRevert'},
+    discard: {caption:'Discard changes', func:'gramlot_form.formStoreDiscard'},
+    save: {caption:'Save', func:'gramlot_form.formStoreSave', disabled:'^.controller.disabled'},
+};
+// The dialog owns dismissal and its unsaved changes guard.
+const LINKED_FORM_NAVIGATION = [['first', 'First', '^.controller.navigation.first'],
+    ['prev', 'Previous', '^.controller.navigation.first'], ['next', 'Next', '^.controller.navigation.last'],
+    ['last', 'Last', '^.controller.navigation.last']];
 
 /**
  * An element whose `_meta.keywordPattern` is set accepts, besides its declared attributes, only the
@@ -142,7 +161,8 @@ function menuSlotParameters(slots, attributes) {
 /** Gramlot vocabulary and inert authoring on the shared builder grammar. */
 export class GramlotBuilder extends HtmlBuilder {
     static _name = 'gramlot';
-    static containers = ['frameGrid', 'codeMirrorWithOptions', 'VisualEditor', 'htmlEditor', 'markdownEditor'];
+    static containers = ['frameGrid', 'codeMirrorWithOptions', 'VisualEditor', 'htmlEditor', 'markdownEditor',
+        'formStore', 'fsStore', 'frameForm', 'linkedForm'];
     static _sourceClass = GramlotBuilderBag;
     // Composed on the inherited HtmlBuilder grammar; its data-elements replace Builder's.
     static { this.defineGrammar(BINDING); }
@@ -267,6 +287,115 @@ export class GramlotBuilder extends HtmlBuilder {
                 configDefaults:new Bag(chartOptions),height:'100%'});
         }
         return frame;
+    }
+
+    /**
+     * Legacy formStore: the store of the form root `parent` (PORT-0031). It composes one dataController that
+     * mounts the FormStoreLogic store at build; the record pane (childname `record`, form=true) holds the record.
+     */
+    formStore(parent, {handler, storeType, parentStore = null, locationpath = null, identifier = '_pkey', newPath = null, table = null, startKey = null} = {}) {
+        if (!FORM_STORE_HANDLERS.includes(handler)) throw new TypeError(`formStore handler must be one of ${FORM_STORE_HANDLERS.join(', ')}`);
+        if (handler === 'record' && (typeof table !== 'string' || !table)) throw new TypeError('A record store requires table');
+        if (!FORM_STORE_TYPES.includes(storeType)) throw new TypeError(`formStore storeType must be one of ${FORM_STORE_TYPES.join(', ')}`);
+        if (storeType === 'Collection' && !parentStore) throw new TypeError('A Collection formStore requires parentStore');
+        if (storeType === 'Item' && handler === 'memory' && !locationpath) throw new TypeError('An Item memory formStore requires locationpath');
+        const options = Object.fromEntries(Object.entries({handler, storeType, parentStore, locationpath, identifier, newPath, table, startKey})
+            .filter(([, value]) => value !== null));
+        return parent.dataController({func:'gramlot_form.formStoreMount', _onBuilt:true, node_label:'formStore', ...options});
+    }
+
+    /**
+     * Legacy fsStore on a grid: the rows come from the host method `getFileSystemSelection`, written at the grid
+     * storepath. The grid must use rowMode attributes. Firing `.reload` of the grid lists the folders again.
+     */
+    fsStore(parent, {folders, include = '*.xml', columns = null, childname = 'store', ...attrs} = {}) {
+        const grid = sourceTarget(parent);
+        if (grid.nodeTag !== 'grid') throw new TypeError('fsStore requires a grid');
+        if (grid.getAttr('rowMode') !== 'attributes') throw new TypeError('fsStore requires a grid with rowMode attributes');
+        if (typeof folders !== 'string' || !folders) throw new TypeError('fsStore requires folders');
+        this.wrapSource(grid.parentNode).dataSetter({destination_path:grid.getAttr('storepath'), value:new Bag()});
+        return this.wrapSource(grid.parentNode).dataRpc({method:'getFileSystemSelection', result_path:grid.getAttr('storepath'), node_label:childname,
+            folders, include, ...(columns === null ? {} : {columns}), reload:'^.reload', ...attrs});
+    }
+
+    frameForm(parent, {frameCode, datapath, store, table = null, store_startKey = null, store_locationpath = '.data', toolbar = '*,locker,discard,save,semaphore', ...attrs} = {}) {
+        if (!frameCode || !datapath || !['memory','record'].includes(store)) throw new TypeError('frameForm requires frameCode, datapath and a memory or record store');
+        const form = parent.framePane({...attrs, datapath, nodeId:frameCode + '_form'});
+        this.prepareForm(form,toolbar);
+        this.formStore(form,{handler:store,storeType:'Item',table,startKey:store_startKey,locationpath:store === 'memory' ? store_locationpath : null});
+        return form;
+    }
+
+    prepareForm(form,toolbar) {
+        form.dataSetter({destination_path:'.record', value:new Bag()});
+        form.dataSetter({destination_path:'.controller', value:new Bag({open:false,disabled:true,locked:false,lockIcon:'unlock'})});
+        form.dataSetter({destination_path:'.pkey', value:null});
+        form.center.div({inert:'^.controller.disabled'}).div({form:true, datapath:'.record', childname:'record'});
+        this.linkedFormToolbar(form,toolbar);
+    }
+
+    /**
+     * Legacy linkedForm on a grid, in a dialog or formRoot panel (PORT-0031). The form root is the frame (nodeId
+     * `<frameCode>_form`, Data at `datapath`); `store` is the handler of its Collection store over the grid.
+     * A double click on a row opens it. Returns the form frame; `form.record` is the record pane.
+     */
+    linkedForm(parent, {frameCode, datapath, store, table = null, attachTo = null, formRoot = null, loadEvent = 'onRowDblClick', handlerType = 'dialog',
+        childname = null, toolbar = LINKED_FORM_TOOLBAR, identifier = '_pkey', newPath = null, ...attrs} = {}) {
+        const grid = sourceTarget(parent);
+        if (grid.nodeTag !== 'grid') throw new TypeError('linkedForm requires a grid');
+        if (typeof frameCode !== 'string' || !frameCode) throw new TypeError('linkedForm requires frameCode');
+        if (typeof datapath !== 'string' || !datapath) throw new TypeError('linkedForm requires datapath');
+        if (handlerType !== 'dialog') throw new TypeError('linkedForm supports handlerType dialog');
+        if (!['onRowDblClick','onSelected'].includes(loadEvent)) throw new TypeError('Invalid linkedForm loadEvent');
+        const selected = loadEvent === 'onSelected';
+        const event = selected ? 'selfsubscribe_onSelectedRow' : 'connect_ondblclick';
+        if (grid.getAttr(event) != null) throw new TypeError('linkedForm requires a grid without ' + event);
+        if (formRoot && (attachTo || Object.keys(attrs).length)) throw new TypeError('formRoot excludes dialog options');
+        const dialogAttrs = objectExtract(attrs, 'dialog_*');
+        const unknown = Object.keys(attrs)[0];
+        if (unknown !== undefined) throw new TypeError(`linkedForm: unknown attribute '${unknown}'`);
+        if ('beforeClose' in dialogAttrs) throw new TypeError('linkedForm owns dialog_beforeClose');
+        const formId = `${frameCode}_form`;
+        let gridId = grid.getAttr('nodeId');
+        if (gridId == null) {
+            gridId = `${formId}_grid`;
+            grid.setAttr({nodeId:gridId});
+        }
+        grid.setAttr({[event]:selected ? 'gramlot_form.formStoreSelected' : 'gramlot_form.formStoreEditRow'});
+        const form = formRoot ? formRoot.framePane({datapath}) :
+            (attachTo ?? this.wrapSource(grid.parentNode)).dialog({...dialogAttrs, datapath, open:'^.controller.open', beforeClose:'gramlot_form.formStoreBeforeClose'}).frame;
+        form.setAttr({nodeId:formId, ...(childname === null ? {} : {childname})});
+        this.prepareForm(form,toolbar);
+        this.formStore(form, {handler:store, storeType:'Collection', parentStore:gridId, identifier, newPath, table});
+        return form;
+    }
+
+    /** The linkedForm toolbar shares the editing session of the record pane. */
+    linkedFormToolbar(form, toolbar) {
+        if (typeof toolbar !== 'string') throw new TypeError('linkedForm toolbar requires a comma-separated list');
+        const entries = toolbar.split(',').map(entry => entry.trim()).filter(Boolean);
+        if (!entries.length) return;
+        const bar = form.top.menu({presentation:'bar', node_label:'bar', aria_label:'Form toolbar'});
+        entries.forEach((entry, index) => {
+            if (entry === '*') bar.spacer({flex:1});
+            else if (entry === 'navigation') {
+                const group = bar.menuline({group:true, node_label:'navigation'});
+                for (const [command, caption, disabled] of LINKED_FORM_NAVIGATION) {
+                    group.button({icon:LINKED_FORM_ICONS[command], title:caption, aria_label:caption,
+                        class:'button--quiet', node_label:command, ...(disabled ? {disabled} : {})})
+                        .dataController({func:'gramlot_form.formStoreNavigation', command});
+                }
+            } else if (entry === 'semaphore') {
+                if (!this.schemaTag('editingStatus')) throw new TypeError('linkedForm semaphore requires the editingStatus collection');
+                bar.menuline({group:true, node_label:'semaphore'}).editingStatus({childname:'semaphore'});
+            } else if (Object.hasOwn(LINKED_FORM_COMMANDS, entry)) {
+                const {caption, func, disabled} = LINKED_FORM_COMMANDS[entry];
+                bar.menuline({group:true, node_label:entry}).button({
+                    icon:LINKED_FORM_ICONS[entry], title:caption, aria_label:caption,
+                    class:'button--quiet', node_label:'button', ...(disabled ? {disabled} : {})})
+                    .dataController({func, ...(entry === 'delete' ? {_ask:'Delete this record?'} : {})});
+            } else throw new TypeError(`linkedForm toolbar: unknown entry '${entry}' at ${index}`);
+        });
     }
 
     /** Split frameGrid keywords: unprefixed grid parameters go to the grid, `grid_`/`frame_` force any attribute. */

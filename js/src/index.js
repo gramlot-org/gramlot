@@ -45,6 +45,7 @@ export {getUuid, parseDateExpression} from '@genrojs/toolbox';
 export {objectExtract} from './object-extract.js';
 
 export {fileSystemTree, FileSystemLogic, FileSystemController, DirectoryResolver} from "./filesystem.js";
+export {FormStore, ItemFormStore, CollectionFormStore, FormStoreLogic, formStoreOf} from "./form-store.js";
 export {IdeLogic} from "./ide-runtime.js";
 
 export {CommandRegistry} from './commands.js';

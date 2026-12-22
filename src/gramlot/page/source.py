@@ -273,6 +273,12 @@ class GramlotBuilderBagNode(SourceBagNode):
             if bar is None or bar.node_tag != "menu":
                 raise AttributeError("This frame has no toolbar")
             return bar
+        if self.node_tag == "framePane" and name == "record":
+            # The form=True record pane of a linkedForm frame (legacy ``form.record``).
+            record = self.get_child("record")
+            if record is None or record.attr.get("form") is not True:
+                raise AttributeError("This frame has no form record")
+            return record
         if self.node_tag == "framePane" and name == "grid":
             grid = self.static_value.get_node("center.grid") if isinstance(self.static_value, SourceBag) else None
             if grid is None or grid.node_tag != "grid":

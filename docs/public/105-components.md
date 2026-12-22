@@ -833,9 +833,11 @@ warning tooltips use a distinct severity without aria-invalid or native custom
 validity. Both use the existing floating, fading message presentation.
 
 The engine does not validate initial values or filter application Data writes,
-and does not introduce a form-wide save API. `validate_nodup`, `validate_exist`
-and `validate_gridnodup` are explicit unsupported-configuration errors: they need
-database and grid integrations, which are not provided. Try the gallery lessons
+and does not introduce a form-wide save API. `validate_nodup` and `validate_exist`
+require database integration and remain unsupported. In a Grid column, use
+`edit=dict(validate_gridnodup=True)` to check nonempty values against the
+other resident rows, including unmounted rows. A string specifies the
+column to compare. The rule requires a Grid editor. Try the gallery lessons
 *Validation rules and callbacks* and *Required values and length*.
 
 A literal regular expression starting with `^` must be enclosed, for example `(?:^[A-Z]+$)`, because a leading `^` is a Data pointer in Source. This is ordinary regex grouping, not another validation syntax; `validate_regex="^.pattern"` deliberately reads a pattern from Data.

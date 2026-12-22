@@ -1,6 +1,6 @@
 /** Service capabilities use the same declaration keys as Python (GC-000 §11.157). */
 const DB = [
-    ['pkey','caption_field','query'],
+    ['pkey','caption_field','query','save_record','delete_record','delete_selection'],
     ['table','migration_plan','migrate']
 ];
 const STORAGE = [
@@ -35,6 +35,9 @@ export class UnsupportedDb {
     pkey() { unsupported(); }
     captionField() { unsupported(); }
     query() { unsupported(); }
+    saveRecord() { unsupported(); }
+    deleteRecord() { unsupported(); }
+    deleteSelection() { unsupported(); }
     table() { unsupported(); }
     migrationPlan() { unsupported(); }
     migrate() { unsupported(); }

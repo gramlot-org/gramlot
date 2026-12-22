@@ -33,6 +33,17 @@ export class GramlotBuilder extends HtmlBuilder {
     frameGrid(parent: SourceBag | SourceBagNode, options: SourceAttributes & {
         storepath: string; rowMode: 'values' | 'attributes'; structpath?: string; searchOn?: boolean | string; searchHelp?: boolean; addrow?: boolean; addrow_label?: string; delrow?: boolean | 'row'; delrow_label?: string; chart?: boolean | string;
     }): SourceBagNode;
+    /** Legacy formStore on a form root (PORT-0031): one dataController mounting FormStoreLogic. */
+    formStore(parent: SourceBag | SourceBagNode, options: {handler: 'memory' | 'document' | 'record'; table?: string; startKey?: string | number; storeType: 'Item' | 'Collection';
+        parentStore?: string | null; locationpath?: string | null; identifier?: string; newPath?: string | null}): SourceBagNode;
+    /** Legacy fsStore on a grid with rowMode attributes: a dataRpc to the host method getFileSystemSelection. */
+    fsStore(parent: SourceBagNode, options: SourceAttributes & {folders: string; include?: string; columns?: string | null; childname?: string}): SourceBagNode;
+    frameForm(parent: SourceBag | SourceBagNode, options: SourceAttributes & {frameCode: string; datapath: string;
+        store: 'memory' | 'record'; table?: string; store_startKey?: string | number; store_locationpath?: string; toolbar?: string}): SourceBagNode;
+    /** Legacy linkedForm on a grid, in a dialog or panel; returns the form frame (`form.record` is the record pane). */
+    linkedForm(parent: SourceBagNode, options: SourceAttributes & {frameCode: string; datapath: string; store: 'memory' | 'document' | 'record'; table?: string;
+        attachTo?: SourceBag | SourceBagNode | null; formRoot?: SourceBagNode; loadEvent?: 'onRowDblClick' | 'onSelected'; handlerType?: 'dialog'; childname?: string | null;
+        toolbar?: string; identifier?: string; newPath?: string | null}): SourceBagNode;
     /** Tag prefixes of the parent dialects, from the names of the classes above `GramlotBuilder`. */
     static get dialectPrefixes(): string[];
     /** Create a builder; `collections` are grammar documents loaded into it; `auth` evaluates the `auth` rules of the elements when the Source is serialised; `nameSyntax` checks the method names of `remote` (default `NAME_SYNTAX`). */

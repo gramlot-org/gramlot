@@ -133,3 +133,23 @@ test('unbound pages and stores declare their services unsupported', () => {
         assert.throws(() => page.storage.node('root:sample'), /unsupported/);
     }
 });
+
+test('record helpers forward only flat values and preserve zero as a record key',async()=>{
+    const {Bag}=await import('@genrojs/bag');
+    const page=new DbPage(), db=new Database();
+    page.application={db};
+    const table='invc.customer';
+    const data=await page._getRecord({table,pkey:0,columns:['name']});
+    assert.equal(data.getItem('name'),'Rome');
+    db.saveRecord=async (name,key,fields)=>{
+        assert.deepEqual([name,key,fields],[table,0,{name:'Rome'}]);
+        return key;
+    };
+    db.deleteRecord=(name,key)=>Number(name===table && key===0);
+    db.deleteSelection=(name,keys)=>keys.length;
+    assert.deepEqual(await page._saveRecord({table,pkey:0,data}),{pkey:0});
+    data.setItem('children',new Bag());
+    await assert.rejects(page._saveRecord({table,pkey:0,data}),/flat/);
+    assert.deepEqual(await page._deleteRecord({table,pkey:0}),{deleted:1});
+    assert.deepEqual(await page._deleteSelection({table,pkeys:[0,1]}),{deleted:2});
+});

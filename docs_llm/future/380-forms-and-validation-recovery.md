@@ -2,7 +2,30 @@
 
 Document ID: **GC-380**. 2026-10-29. Recovery/comparison complete; §050 approves Source-owned registers and the save
 indicator. §055 confirms invalid current values in form Data and legacy behavioral parity.
-New form lifecycle implementation and concrete APIs remain pending.
+See PORT-0031 for the implemented local scope.
+
+Giovanni approved the Form scope with “ok per le cose da 0.6.4”.
+PORT-0031 now includes standalone memory frameForm, sub-Bag Forms with
+shared change reporting, nested errors and asynchronous validation, linkedForm
+in a panel, validate_gridnodup and a locker respecting record protection.
+The focused core run passed 224 JS and 30 Python tests. Chromium and WebKit
+on local HTTPS verified a nested field error, locking, saving in memory,
+panel selection and the XML dialog regression. The async test exposed a
+duplicate child registration when creating a missing sub-Bag. Publishing
+the session before writing Data fixed it. Release acceptance and the fourth
+XML date remain open. Wizard is separate work.
+
+Giovanni approved a minimal standard record save, then “e anche delete record
+e delete selection” (GC-000 §11.168). The record handler and authorized
+page helpers passed 51 JS and 51 Python focused checks. An isolated JSDOM
+frameForm sent typed Bags through TYTX to Python, Kajenn DB and SQLAlchemy
+on SQLite. Insert, update, reload and delete passed. A separate probe
+verified rejection and rollback for a missing selection member. The local
+Kajenn DB candidate passed 33 page and async checks, including standard
+writes with Asqueel 0.11.1, SQLAlchemy and Django. The separate Asqueel
+#144 candidate passed 61 checks with SQLite, and its Kajenn async view
+passed 14 focused checks. PostgreSQL, integration and release acceptance
+remain open. The record handler does not send clusters.
 
 <a id="gc-380-005"></a>
 ## 005 · Scope and evidence
@@ -46,7 +69,7 @@ separates implemented field/layout support, prototype-only behavior and gaps.
 
 Gramlot implements select, notnull, empty, case, len, min/max, email, regex, call,
 remote; conditions, messages, severity and callbacks; async cancellation/stale
-guards. DB/grid nodup/exist/gridnodup explicitly deferred. False/zero/whitespace
+guards. PORT-0031 covers gridnodup. DB checks remain deferred. False/zero/whitespace
 are present; optional empty values skipped where appropriate; numeric bounds
 retain types, no legacy coercion promise; email format defaults to warning.
 PoC inside forms writes typed invalid candidates into Data and blocks save.
@@ -313,6 +336,16 @@ fixture tests Chromium and WebKit with variable-height rows and bounded DOM rows
 
 <a id="gc-380-070"></a>
 ## 070 · Shared reports and field navigation — 2026-11-01
+
+**PORT-0031, 2026-12-22.** The owner requested the legacy semaphore and
+unsaved exit protection. A linked form owns the dialog beforeClose guard.
+Row activation, navigation, Add, Dismiss, Escape and the window close button
+route pending edits to Discard changes, Cancel or Save. Save continues only
+after successful validation and persistence with no later edits. Cancel keeps
+the record and draft. Discard grants permission for that attempt only.
+An explicit reload still restores the last saved record. A form with a
+draft or changed data requests the browser's native beforeunload warning.
+The browser determines when to display it and supplies the text and actions.
 
 Owner request: GC-000 editing-reports-20261101. `editingStatus` in the inputs
 collection reads the nearest Source `formState`. `errorEntries` projects one
