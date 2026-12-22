@@ -60,7 +60,8 @@ test('conditions and callback result contract, including a normalized warning',a
     assert.equal(result.value,'ABC');assert.equal(result.modified,true);assert.deepEqual(result.warnings,['Normalized']);
     assert.equal(calls.length,2);
     assert.throws(()=>validateInput('x',{validate_call:'bad'},{invoke:()=>42}),/validator returns/);
-    for(const rule of ['nodup','exist','gridnodup']) assert.throws(()=>validateInput('x',{['validate_'+rule]:true}),/DB\/grid/);
+    assert.throws(()=>validateInput('x',{validate_gridnodup:true}),/Grid cell editor/);
+    for(const rule of ['nodup','exist']) assert.throws(()=>validateInput('x',{['validate_'+rule]:true}),/DB\/grid/);
 });
 test('local normalized acceptance and hooks use the sole Data writer',t=>{
     const seen=[];

@@ -269,9 +269,12 @@ export class GramlotBuilderBagNode extends SourceBagNode {
         for (let owner = this; owner; owner = owner.parentNode) {
             if (owner.#formState && owner._getMeta('gramlot_component')?.parameters?.storepath) return owner.#formState;
             if (owner.getAttr('formId') != null || owner.getAttr('form') === true) {
-                const state = owner.#formState ??= new EditingSession(owner, this.rootBuilder.binding);
-                state.rebind();
-                return state;
+                if (!owner.#formState) {
+                    owner.#formState = new EditingSession(owner, this.rootBuilder.binding);
+                    owner.#formState.initializeSubBag();
+                }
+                owner.#formState.rebind();
+                return owner.#formState;
             }
         }
         return null;
@@ -299,6 +302,13 @@ export class GramlotBuilderBagNode extends SourceBagNode {
     requestClose(reason = 'application') {
         if (!['dialog','floatingPane'].includes(this.nodeTag)) throw new TypeError('requestClose requires a window');
         return this.rootBuilder.binding.gramlot.dom.getDomNode(this).requestClose(reason);
+    }
+    /** The `form=true` record pane of a linkedForm frame (legacy `form.record`). */
+    get record() {
+        if (this.nodeTag !== 'framePane') throw new TypeError('record accessor requires a form frame');
+        const record = this.getChild('record');
+        if (!record || record.getAttr('form') !== true) throw new TypeError('This frame has no form record');
+        return this.builder.wrapSource(record);
     }
     /** frameGrid returns an ordinary frame; its grid remains an ordinary Source node. */
     get grid() {

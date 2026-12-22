@@ -36,6 +36,7 @@ export class GridSelection {
     /** Click or keyboard selection of the row of key `label`: `toggle` (Ctrl/Cmd) and `range` (Shift) apply in multi mode. */
     select(label, {toggle = false, range = false} = {}) {
         if (this.mode === 'none') return;
+        if (label === null) return this.#apply(new Set(),null,null);
         const labels = this.#host.view().getRows().map(row => row.label);
         if (this.mode === 'multi' && range && this.#anchor !== null && labels.includes(this.#anchor)) {
             const [from, to] = [labels.indexOf(this.#anchor), labels.indexOf(label)].sort((a, b) => a - b);

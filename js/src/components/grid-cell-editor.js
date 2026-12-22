@@ -9,7 +9,7 @@ import {pointerTransform} from '@genrojs/builders';
  */
 export class GridCellEditor {
     /**
-     * `cellFor(label, field)` gives the rendered cell; `store()` gives `{labels(), window}`;
+     * `cellFor(label, field)` gives the rendered cell; `store()` gives `{getRows(), value(row,field), window}`;
      * `renderedRows()` the rendered rows by key; `navigate(label, field, step)` opens a neighbour editor.
      */
     constructor(grid, context, cellFor, store, renderedRows, navigate, focusField) {
@@ -157,7 +157,7 @@ export class GridCellEditor {
     *validationFields() {
         const owner = this.context.sourceNode;
         this.session.trackValidationDependency(owner.absDatapath(owner.getAttr('structpath')));
-        for (const row of this.store().labels()) for (const column of this.columns) {
+        for (const row of this.store().getRows().map(node => node.label)) for (const column of this.columns) {
             // A row deleted while the validation pass runs has no field to declare.
             const bag = this.collection();
             if (!(bag instanceof Bag) || !bag.getNode(row)) continue;
@@ -196,6 +196,16 @@ export class GridCellEditor {
             if (!mount) builder.binding.renderer.unmountView(sourceTarget(container));
             try {
                 const control = sourceTarget(container[tag]({...this.rowOptions(options,row), value:'^'+path, id, width:'100%', margin:'0'}));
+                control._internal.gridnodup = (param,value) => {
+                    const field = param === true ? column.field : param;
+                    const store = this.store();
+                    const typed = typeof value === 'object' ? toTytx(value) : null;
+                    return !store.getRows().some(other => {
+                        if (other.label === row) return false;
+                        const candidate = store.value(other,field);
+                        return typed === null ? candidate === value : candidate != null && toTytx(candidate) === typed;
+                    });
+                };
                 declaration = {id,tag,options,field:column.field};
                 const component = this.grid.ownerDocument.defaultView.customElements.get(control._getMeta('render_tag'));
                 this.session.registerField(control,component,mount);

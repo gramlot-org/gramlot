@@ -56,12 +56,15 @@ test('unparseable number/date drafts live on Source; typed invalid numbers live 
 test('pending validations block acceptance and late answers cannot replace newer edits',async t => {
     let answer;
     const f=fixture(t,(form,app) => {
+        form.editingStatus({id:'reports'});
         form.textbox({node_label:'remote',id:'remote',value:'^.remote',validate_remote:'check'});
         app.data.setItem('record.remote','ready');
         app.rpc.call=(_kind,_method,{value}) => value==='slow' ? new Promise(resolve => {answer=resolve;}) : Promise.resolve({value});
     }); await tick();
     f.edit('remote','slow'); assert.equal(f.app.data.getItem('record.remote'),'slow');
     assert.equal(f.state.status.pending,true); assert.equal(f.state.accept(),false);
+    await tick();
+    assert.equal(f.host('reports').shadowRoot.querySelector('[data-kind=semaphore]').dataset.status,'pending');
     f.edit('remote','new'); await tick(); answer({value:'STALE'}); await tick();
     assert.equal(f.app.data.getItem('record.remote'),'new'); assert.equal(f.state.status.pending,false);
     assert.equal(f.state.accept(),true);
@@ -295,4 +298,72 @@ test('a _dv_ caption written on load is derived; a user edit still makes the for
     assert.equal(f.app.data.getItem('record.tags?_dv_displayedValue'),'Alpha,Beta');
     assert.equal(f.state.status.status,'changed');
     assert.deepEqual(f.state.changeEntries.map(entry => entry.path),['record.tags']);
+});
+
+test('browser exit warning includes unparseable drafts and releases on restore and disposal', async t => {
+    const f = fixture(t); await tick();
+    const warned = () => !f.window.dispatchEvent(new f.window.Event('beforeunload', {cancelable:true}));
+    assert.equal(warned(), false);
+    f.edit('amount','-');
+    assert.equal(f.state.status.dirty, false);
+    assert.equal(warned(), true);
+    f.state.restore();
+    assert.equal(warned(), false);
+    f.edit('name','Anna');
+    assert.equal(warned(), true);
+    f.state.dispose();
+    assert.equal(warned(), false);
+});
+
+test('sub-Bag Form participates in validation, rollback, focus and snapshot acknowledgement',async t=>{
+    const f=fixture(t,(form,app)=>{
+        app.data.setItem('record.address',new Bag({city:'Rome'}));
+        form.div({form:true,node_label:'address',datapath:'.address'})
+            .textbox({value:'^.city',id:'city',lbl:'City',validate_notnull:true});
+    });
+    await tick();
+    const child=f.owner.value.getNode('address').formState;
+    f.edit('city','');
+    assert.equal(await f.state.validate(),false);
+    assert.equal(f.state.status.status,'error');
+    assert.equal(f.state.errorEntries[0].path,'record.address.city');
+    assert.equal(f.state.fieldLabel('record.address.city'),'City');
+    assert.equal(f.state.focusField('record.address.city'),true);
+    assert.equal(f.state.accept(),false);
+    f.state.restore(); await tick();
+    assert.equal(child.data.getItem('city'),'Rome');
+    assert.equal(child.hasUnsavedChanges,false);
+    f.edit('city','Milan');
+    assert.equal(await f.state.validate(),true);
+    assert.equal(f.state.status.canSave,true);
+    f.state.acknowledge(f.state.data);
+    assert.equal(child.hasUnsavedChanges,false);
+    f.edit('city','Paris');
+    child.restore();
+    assert.equal(f.state.hasUnsavedChanges,false);
+});
+
+test('parent waits for asynchronous child validation and reloads a missing sub-Bag cleanly',async t=>{
+    let answer;
+    const f=fixture(t,(form,app)=>{
+        app.rpc.call=(_kind,_method,{value})=>value==='slow'?new Promise(resolve=>{answer=resolve;}):Promise.resolve({value});
+        form.div({form:true,node_label:'address',datapath:'.address'})
+            .textbox({value:'^.city',id:'city',validate_remote:'check'});
+    });
+    await tick();
+    assert.equal(f.state.hasUnsavedChanges,false);
+    f.edit('city','slow');
+    assert.equal(f.state.children.size,1);
+    const checking=f.state.validate();
+    await tick();
+    assert.equal(f.state.status.pending,true);
+    assert.equal(f.state.accept(),false);
+    answer({errorcode:'invalid',message:'Unknown city'});
+    assert.equal(await checking,false);
+    assert.equal(f.state.status.valid,false);
+    f.state.load(new Bag({name:'Other'}));
+    await tick();
+    assert.equal(f.state.hasUnsavedChanges,false);
+    assert.equal(f.state.errorEntries.length,0);
+    assert.equal(f.state.data.getItem('address').length,0);
 });

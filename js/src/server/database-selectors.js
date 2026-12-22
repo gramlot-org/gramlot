@@ -1,3 +1,4 @@
+import {Bag} from '@genrojs/bag';
 import {Page} from './page-base.js';
 
 const FIELD = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -28,6 +29,36 @@ function conditions(expression, params, used) {
 /** Portable database page. The application authorizes access to its model tables. */
 export class DbPage extends Page {
     static requires = {db:['base.pkey','base.caption_field','base.query']};
+
+    // Only the application registers authorized record endpoints.
+    async _getRecord({table,pkey,columns}) {
+        const db = this.db;
+        const query = await db.query(table,columns,[[await db.pkey(table),'exact',pkey]],[],1);
+        const rows = await query.fetch();
+        if (!rows.length) throw new Error('Record not found');
+        return new Bag(rows[0]);
+    }
+
+    async _saveRecord({table,pkey,data}) {
+        if (!(data instanceof Bag)) throw new TypeError('Expected a record Bag');
+        const entries = new Map();
+        for (const node of data.getNodes()) {
+            const value = node.staticValue;
+            if (entries.has(node.label) || value instanceof Bag || Array.isArray(value) || value?.constructor === Object) {
+                throw new TypeError('Expected a flat record with unique fields');
+            }
+            entries.set(node.label,value);
+        }
+        return {pkey:await this.db.saveRecord(table,pkey,Object.fromEntries(entries))};
+    }
+
+    async _deleteRecord({table,pkey}) {
+        return {deleted:await this.db.deleteRecord(table,pkey)};
+    }
+
+    async _deleteSelection({table,pkeys}) {
+        return {deleted:await this.db.deleteSelection(table,pkeys)};
+    }
 
     async dbSelect({table, select_qs, select_id, columns, hiddenColumns, auxColumns, order_by,
         limit = 10, caption_field, ignoreCase = true, condition, weakCondition = false, ...params}) {

@@ -7052,3 +7052,18 @@ Owner follow-up in the same session, “si . pendso che per il canvas undo e red
 Each canvas keeps private Bag history for completed moves. One branch drag
 is one step. A new move clears redo. Restore clears both offsets and history.
 This extends the toolbar without changing the public offsets binding.
+
+<a id="gc-000-amendment-11-168"></a>
+### Amendment 11.168 — Single-record writes and explicit deletion — 2026-12-22
+
+Giovanni approved “Sì, estendiamo il contratto base e Kajenn DB” for
+`db.save_record(table, pkey, data)` on authorized pages, then added
+“e anche delete record e delete selection”. This extends §11.157 points
+14–19 and supersedes the initial save-only scope. The additional base
+capabilities are `save_record`, `delete_record` and `delete_selection`.
+JavaScript calls use camelCase. A host without support declares false.
+The application authorizes the operation, table, keys and writable fields
+before calling the service. Only a flat row is saved. The legacy
+`*newrecord*` requests insertion. Updates target the supplied key.
+Selection deletion takes explicit keys in one transaction. Cluster writes
+and optimistic merge remain specific to Asqueel.

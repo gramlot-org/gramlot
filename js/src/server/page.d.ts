@@ -133,6 +133,9 @@ export function storageCapabilities(options?: CapabilityOptions): ServiceCapabil
 export interface PageDb {
     capabilities: ServiceCapabilities;
     pkey(table: string): string | Promise<string>;
+    saveRecord(table: string, pkey: string | number, data: Record<string,unknown>): string | number | Promise<string | number>;
+    deleteRecord(table: string, pkey: string | number): number | Promise<number>;
+    deleteSelection(table: string, pkeys: (string | number)[]): number | Promise<number>;
     captionField(table: string): string | Promise<string>;
     query(table: string, columns: string[], where: [string,string,unknown][], orderBy: string[],
           limit: number | null): Record<string,unknown>[] | Promise<Record<string,unknown>[]>;

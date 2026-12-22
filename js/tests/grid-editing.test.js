@@ -634,3 +634,13 @@ test('colorpicker columns show a swatch and refresh it without replacing Data', 
     assert.equal(swatch.title,'#3ba272');
     assert.equal(f.rows.getItem('r0.name'),'#3ba272');
 });
+
+for(const mode of ['values','attributes']) test(mode+' gridnodup checks other rows, including unmounted cells',async t=>{
+    const f=await fixture(t,{mode,count:35,nameColumn:{edit:{validate_gridnodup:true}},nameValue:i=>i===34?'Item 0':'Item '+i});
+    const session=f.source.formState;
+    assert.equal(await session.validate(),false);
+    assert.equal(session.errorEntries.length,2);
+    if(mode==='values') f.rows.setItem('r34.name','Unique');
+    else f.rows.getNode('r34').setAttr({name:'Unique'});
+    assert.equal(await session.validate(),true);
+});

@@ -2,6 +2,8 @@
 
 import re
 
+from genro_bag import Bag
+
 from gramlot.page import Page, endpoint
 
 _MISSING = object()
@@ -37,6 +39,32 @@ class DbPage(Page):
     """Select from the model of the current application, using only the base database contract."""
 
     requires = {"db": ["base.pkey", "base.caption_field", "base.query"]}
+
+    # These helpers are deliberately not endpoints. The application's marked methods
+    # authorize the operation and identities and fix the projection before calling them.
+    def _getRecord(self, *, table, pkey, columns):
+        """Read a single row using the page's explicit projection of editable fields."""
+        db = self.db
+        rows = db.query(table, columns, [[db.pkey(table), "exact", pkey]], [], 1).fetch()
+        if not rows:
+            raise LookupError("Record not found")
+        return Bag(rows[0])
+
+    def _saveRecord(self, *, table, pkey, data):
+        if not isinstance(data, Bag):
+            raise TypeError("Expected a record Bag")
+        fields = {}
+        for node in data.nodes:
+            if node.label in fields or isinstance(node.value, (Bag, list, dict, tuple)):
+                raise ValueError("Expected a flat record with unique fields")
+            fields[node.label] = node.value
+        return dict(pkey=self.db.save_record(table, pkey, fields))
+
+    def _deleteRecord(self, *, table, pkey):
+        return dict(deleted=self.db.delete_record(table, pkey))
+
+    def _deleteSelection(self, *, table, pkeys):
+        return dict(deleted=self.db.delete_selection(table, pkeys))
 
     @endpoint
     def dbSelect(self, *, table, select_qs=_MISSING, select_id=_MISSING,

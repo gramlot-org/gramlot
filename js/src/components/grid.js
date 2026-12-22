@@ -478,7 +478,8 @@ export const Grid = defineComponent({
                 () => this.parameters.setFilter, () => this.#collectionView, () => this.#windowInfo() !== null);
             if (this.isConnected) this.#checkSets.connect();
             this.#cellEditor = new GridCellEditor(this, context, (row, field) => this.#rows.get(row)?.querySelector(`td[data-field="${field}"]`),
-                () => ({labels:() => this.#collectionStore().getRows().map(row => row.label), window:this.#windowInfo()}),
+                () => ({getRows:() => this.#collectionStore().getRows(),
+                    value:(row,field) => this.#collectionStore().value(row,field), window:this.#windowInfo()}),
                 () => this.#rows, (row,field,step) => this.#nextEditor(row,field,step), path => this.#focusField(path));
             const node = context.sourceNode;
             this.#rowLayout = node._internal.gridRowLayout ??= new GridRowLayout();
@@ -671,6 +672,13 @@ export const Grid = defineComponent({
             })) return true;
             const address = this.#context.sourceNode.rowField(path === '' ? base : `${base}.${path}`);
             return address !== null && this.#formulas.dataFields.has(address.field);
+        }
+        /** Keep the detail panel and the visible current row aligned, including after a cancelled move. */
+        selectRow(label) {
+            if (this.#selection.current === label) return;
+            if (label !== null && !this.#selectableRows().some(row => row.label === label)) return;
+            this.#selection.select(label);
+            this.#renderSelection();
         }
         #selectionMode() {
             const mode = this.parameters.selectionMode;

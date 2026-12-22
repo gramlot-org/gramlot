@@ -5,6 +5,11 @@ import {SVG_NS} from '../renderer/attributes.js';
 import {positionPopup} from './popup.js';
 import {editingStatusStyles} from './editing-status-styles.js';
 
+const labels = {
+    noItem:'No record loaded', readOnly:'Read only', ok:'No changes to save',
+    changed:'Unsaved changes', pending:'Editing or validating', error:'Validation errors'
+};
+
 /** Presentation of the nearest shared session. Registers and validation stay in EditingSession. */
 export const EditingStatus = defineComponent({
     examples:[{
@@ -27,17 +32,24 @@ export const EditingStatus = defineComponent({
             this.control.replaceChildren();
             this.control.setAttribute('role','group'); this.control.setAttribute('aria-label','Editing reports');
             for (const [kind,caption,path] of [
+                ['semaphore','Record status',null],
                 ['errors','Errors','M12 3L22 21H2ZM12 9V14M12 17V17.1'],
                 ['changes','Changes','M4 5H14M4 10H10M4 15H8M13 20L20 13L17 10L10 17L9 21Z']
             ]) {
                 const button = doc.createElement('button'); button.type = 'button'; button.dataset.kind = kind;
                 button.setAttribute('aria-haspopup','dialog'); button.setAttribute('aria-expanded','false'); button.setAttribute('aria-controls','editing-report');
-                const svg = doc.createElementNS(SVG_NS,'svg'); svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('aria-hidden','true');
-                const shape = doc.createElementNS(SVG_NS,'path'); shape.setAttribute('d',path); svg.append(shape);
-                const label = doc.createElement('span'); label.textContent = caption;
-                const count = doc.createElement('span'); count.className = 'count'; count.textContent = '0';
-                button.append(svg,label,count); this.control.append(button);
-                this.#buttons.set(kind,{button,count});
+                if (kind === 'semaphore') {
+                    button.setAttribute('aria-live','polite');
+                    this.control.append(button);
+                    this.#buttons.set(kind,{button});
+                } else {
+                    const svg = doc.createElementNS(SVG_NS,'svg'); svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('aria-hidden','true');
+                    const shape = doc.createElementNS(SVG_NS,'path'); shape.setAttribute('d',path); svg.append(shape);
+                    const label = doc.createElement('span'); label.textContent = caption;
+                    const count = doc.createElement('span'); count.className = 'count'; count.textContent = '0';
+                    button.append(svg,label,count); this.control.append(button);
+                    this.#buttons.set(kind,{button,count});
+                }
                 button.addEventListener('click',() => {
                     const open = this.#popup.matches(':popover-open');
                     if (open && this.#kind === kind) { this.#popup.hidePopover(); return; }
@@ -60,7 +72,14 @@ export const EditingStatus = defineComponent({
         }
         setSourceContext(context) {
             this.#release?.(); this.#release = null;
-            this.#session = context.sourceNode.formState;
+            const node = context.sourceNode;
+            const semaphore = node.getAttr('childname') === 'semaphore';
+            if (semaphore) {
+                let frame = node.parentNode;
+                while (frame && frame.nodeTag !== 'framePane') frame = frame.parentNode;
+                this.#session = frame.getChild('record').formState;
+            } else this.#session = node.formState;
+            this.control.toggleAttribute('data-semaphore-only', semaphore);
             if (!this.#session) throw new Error('editingStatus requires a shared editing session.');
             this.#connect();
         }
@@ -77,7 +96,19 @@ export const EditingStatus = defineComponent({
             const open = this.#popup.matches(':popover-open');
             for (const [kind,{button}] of this.#buttons) button.setAttribute('aria-expanded',String(open && kind === this.#kind));
         }
+        get #status() {
+            const session = this.#session;
+            for (let owner = session.node.parentNode; owner; owner = owner.parentNode) {
+                const store = owner._internal?.formStore;
+                if (store && store.session === session) return store.status;
+            }
+            return session.status.status;
+        }
         #refresh() {
+            const {button} = this.#buttons.get('semaphore');
+            button.dataset.status = this.#status;
+            button.title = labels[this.#status];
+            button.setAttribute('aria-label', button.title);
             this.#buttons.get('errors').count.textContent = String(this.#session.errorEntries.length);
             this.#buttons.get('changes').count.textContent = String(this.#session.changeEntries.length);
             this.#buttons.get('errors').button.classList.toggle('invalid',this.#session.errorEntries.length > 0);
@@ -91,10 +122,12 @@ export const EditingStatus = defineComponent({
             return String(value);
         }
         #renderList() {
-            const errors = this.#kind === 'errors';
+            const semaphore = this.#kind === 'semaphore';
+            const errors = this.#kind === 'errors' || (semaphore && this.#status === 'error');
             const entries = errors ? this.#session.errorEntries : this.#session.changeEntries;
-            this.#title.textContent = errors ? 'Validation errors' : 'Unsaved changes';
+            this.#title.textContent = semaphore ? labels[this.#status] : errors ? 'Validation errors' : 'Unsaved changes';
             this.#notice.textContent = entries.length ? 'Select an entry to return to its field.' : (errors ? 'No validation errors.' : 'No changes since the accepted snapshot.');
+            if (semaphore && !entries.length) this.#notice.textContent = '';
             // Preserve list focus when asynchronous validation updates another entry.
             const focusedPath = this.shadowRoot.activeElement?.dataset.path;
             this.#list.replaceChildren();
@@ -102,7 +135,7 @@ export const EditingStatus = defineComponent({
                 const doc = this.ownerDocument, item = doc.createElement('li'), button = doc.createElement('button');
                 button.type = 'button'; button.dataset.path = entry.path;
                 const field = doc.createElement('span'); field.className = 'field';
-                field.textContent = entry.path.slice(this.#session.path ? this.#session.path.length+1 : 0);
+                field.textContent = this.#session.fieldLabel(entry.path) || entry.path.slice(this.#session.path ? this.#session.path.length+1 : 0);
                 const detail = doc.createElement('span'); detail.className = 'detail';
                 if (errors) detail.textContent = entry.message;
                 else {

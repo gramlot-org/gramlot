@@ -1,5 +1,26 @@
 # 225 · Naming and proxy conventions
 
+<a id="gc-225-form-stores"></a>
+**Form stores · 2026-12-22.** Giovanni confirmed “manterrei i nomi del legacy”
+for PORT-0031. Giovanni confirmed “ok per le cose da 0.6.4” for
+standalone memory `frameForm` (`store_locationpath`), nested Forms on
+sub-Bags with aggregate errors, changes and validation, panel `formRoot`
+with `loadEvent="onSelected"`, `validate_gridnodup` and the `locker` slot
+with `setLocked` and `isDisabled`. The builders expose `formStore`, `fsStore` and `linkedForm`.
+Giovanni requested “una save record minimale per db standard” and reserved
+“record cluster e optimistic lock ad asqueel”. The legacy `record` handler
+uses `table`, `store_startKey`, `getRecord` and `saveRecord` for one row.
+GC-000 §11.168 adds `deleteRecord` and `deleteSelection`. The latter
+takes `pkeys`, a nonempty list of distinct record identities. Database
+service methods use snake_case in Python and camelCase in JavaScript.
+Application endpoints keep the legacy names. Their internal DbPage helpers
+use the leading underscore (`_getRecord`, `_saveRecord`, `_deleteRecord`,
+`_deleteSelection`) to keep the public names available to marked page methods.
+The store types are `Item` and `Collection`. The handlers are `memory` and
+`document`. The linked form uses `parentStore` to address the grid. The
+`gramlot_form` core logic group owns the named commands. The record pane
+is `form.record` and edits `.record` within the form context.
+
 <a id="gc-225-number-spinner"></a>
 
 **Number editor (#345, 2026-12-20).** Giovanni confirmed “va bene numberTextBox con spinner=True”
