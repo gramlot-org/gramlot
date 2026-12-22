@@ -1,5 +1,29 @@
 # 225 · Naming and proxy conventions
 
+<a id="gc-225-markdown-split"></a>
+
+**Markdown split view (#353, 2026-12-22).** Giovanni decided “no lo vedrei come
+una opxzione del markdown editor”. The release coordinator gave the form: a
+boolean option `split` of the existing `markdownEditor` builder, as `toolbar`
+and `spinner`. It adds no public component and no alias.
+
+- `split` is a boolean keyword of `markdownEditor` in Python and JavaScript.
+  The default is `False`. `split=True` puts the Markdown source at the left and
+  the live preview at the right of the frame center.
+- The frame center holds a `borderContainer`. Its left region has a splitter.
+- The source is a `codeMirror` with `language="markdown"`. It is the editing
+  area of the frame: node label `canvas` and `frameTarget`. The `canvas_`
+  prefix and the editor parameters go to it.
+- The preview is a `markdownPreview` with node label `preview`. It reads the
+  same `value` as the source.
+- `preview_` routes an attribute to the preview, as `chart_` does for
+  `frameGrid`. `preview_*` options require `split`.
+- The markdownEditor commands go to `markdownEditorCanvas`, so a split frame
+  has no toolbar. A toolbar list with `split=True` is an error.
+- IdePage adds the view `split` (tab title `Split`) for Markdown documents.
+  Its source editor has the node ID `<prefix>_split_editor_<key>` and
+  `editorView` `split`. The views Code, Preview and Rich text remain.
+
 **Tab actions and Form feedback · 2026-12-22.** The opt-in tab child
 boolean `reloadable` follows `closable`. Giovanni confirmed “Per ora solo
 nelle Tab”. The page method `gramlot.toast(message)` displays a transient

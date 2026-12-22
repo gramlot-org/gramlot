@@ -377,6 +377,8 @@ not execution previews for Python applications. See
 commands fills `top.bar`. Typed Markdown becomes headings, quotes, lists and code
 blocks; pasted Markdown text becomes rich content. See
 [Markdown behavior](105-components.md#gc-105-140) for the commands and their state.
+`split=True` shows the Markdown source in `codeMirror` beside a live
+`markdownPreview` of the same value, with a splitter and no toolbar.
 
 `markdownEditor` uses ProseMirror for the supported rich schema: paragraphs,
 headings, lists, quotes, fenced code, links/images and basic emphasis. Tables,
@@ -388,6 +390,13 @@ Markdown in a sandboxed iframe. `allowHtml=False` shows embedded HTML as text;
 True sanitizes rendered HTML before insertion, without rewriting original Markdown.
 External image requests remain blocked by preview policy. See
 [Markdown behavior](105-components.md#gc-105-140).
+
+Each rendering puts a new iframe with `sandbox=""` in the preview and gives it
+the document as `srcdoc`. The frame then loads `about:srcdoc` and sends no
+network request. A desktop host that filters frame navigation, for example
+through a WebView navigation policy, must allow `about:srcdoc`. If the renderer
+cannot load, the preview shows the error in place of the frame. The component
+does not detect a host that refuses `about:srcdoc`.
 
 ## Connect a terminal to a session of the PageStore
 

@@ -189,9 +189,17 @@ export class IdeLogic {
                         .codeMirror({value:`^.documents.${key}.typstSource`,language:'typst',readonly:true,height:'100%'});
                 }
                 if (rich) {
-                    const previewPane = views.contentPane({title:'Preview',pageName:'preview',height:'100%',display:'flex',flex_direction:'column'});
                     if (markdown) {
                         doc.setItem('allowHtml',false);
+                        // Source and live preview side by side; the single-pane views remain for narrow screens (GC-225 #353).
+                        views.contentPane({title:'Split',pageName:'split',height:'100%'}).markdownEditor({split:true,
+                            datapath:`.documents.${key}`,value:'^.content',readonly:'^.readonly',height:'100%',preview_allowHtml:'^.allowHtml',
+                            canvas_nodeId:`${context.editorPrefix}_split_editor_${key}`,canvas_editorView:'split',
+                            canvas_selfsubscribe_historyChanged:'ideHistoryChanged'});
+                        target.dataController({func:'ideSave',documentKey:key,[`subscribe_${context.editorPrefix}_split_editor_${key}_save`]:true});
+                    }
+                    const previewPane = views.contentPane({title:'Preview',pageName:'preview',height:'100%',display:'flex',flex_direction:'column'});
+                    if (markdown) {
                         previewPane.checkbox({value:`^.documents.${key}.allowHtml`,label:'Allow embedded HTML',class:'gramlot-ide-allow-html',padding:'8px 12px',flex_shrink:0});
                     }
                     previewPane[html ? 'htmlPreview' : 'markdownPreview']({value:`^.documents.${key}.content`,flex:'1',min_height:0,
@@ -261,8 +269,9 @@ export class IdeLogic {
     }
     ideEditor(node, documentKey) {
         const context = ideContext(node), {documents} = context;
-        const rich = documents.documents.getItem(documentKey).getItem('view') === 'rich';
-        const editor = this.page.src.binding.nodeIds.get(`${context.editorPrefix}_${rich ? 'rich_' : ''}editor_${documentKey}`);
+        const view = documents.documents.getItem(documentKey).getItem('view');
+        const prefix = {rich:'rich_',split:'split_'}[view] ?? '';
+        const editor = this.page.src.binding.nodeIds.get(`${context.editorPrefix}_${prefix}editor_${documentKey}`);
         return this.page.src.renderer.records.get(editor).element;
     }
     ideUndo(node, {documentKey}) { this.ideEditor(node,documentKey).undo(); }

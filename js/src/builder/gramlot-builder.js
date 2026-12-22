@@ -188,9 +188,37 @@ export class GramlotBuilder extends HtmlBuilder {
     /**
      * A framePane with the markdownEditorCanvas in its center and the markdownEditor toolbar in top.bar. `toolbar` is true
      * (the standard toolbar), false (no toolbar) or the list of toolbar entries: group names, command names and `-`.
+     * `split` true puts a Markdown codeMirror (node `canvas`) at the left and a markdownPreview (node `preview`) of
+     * the same value at the right, with a splitter between them. A split frame has no toolbar; `preview_` routes an
+     * attribute to the preview (GC-225 #353).
      */
-    markdownEditor(parent, {toolbar = true, ...attrs} = {}) {
-        return this.editorFrame(parent, 'markdownEditor', 'markdownEditorCanvas', this.editorToolbarOption('markdownEditor', toolbar, markdownEditorToolbar), attrs);
+    markdownEditor(parent, {toolbar = true, split = false, ...attrs} = {}) {
+        if (typeof split !== 'boolean') throw new TypeError('markdownEditor split requires a boolean');
+        const previewAttrs = objectExtract(attrs, 'preview_*');
+        if (!split) {
+            if (Object.keys(previewAttrs).length) throw new TypeError('preview_* options require split');
+            return this.editorFrame(parent, 'markdownEditor', 'markdownEditorCanvas', this.editorToolbarOption('markdownEditor', toolbar, markdownEditorToolbar), attrs);
+        }
+        if (Array.isArray(toolbar)) throw new TypeError('markdownEditor split has no toolbar');
+        this.editorToolbarOption('markdownEditor', toolbar, markdownEditorToolbar);
+        for (const tag of ['framePane', 'borderContainer', 'codeMirror', 'markdownPreview']) {
+            if (!this.schemaTag(tag)) throw new TypeError(`markdownEditor requires the ${tag} collection`);
+        }
+        for (const name of ['value', 'node_label']) {
+            if (Object.hasOwn(previewAttrs, name)) throw new TypeError(`markdownEditor: 'preview_${name}' is composed by markdownEditor`);
+        }
+        const [frameAttrs, routed] = this.frameRoute(attrs, {owner:'markdownEditor', tag:'codeMirror', prefix:'canvas_',
+            composed:new Set([...EDITOR_FRAME_COMPOSED, 'language'])});
+        if (routed.value === undefined) throw new TypeError('markdownEditor split requires value');
+        const canvasAttrs = {...routed, language:'markdown', node_label:'canvas', frameTarget:true, height:'100%', box_height:'100%'};
+        const previewNodeAttrs = {...previewAttrs, value:routed.value, node_label:'preview', height:'100%'};
+        this.validateNodeValues('codeMirror', null, canvasAttrs);
+        this.validateNodeValues('markdownPreview', null, previewNodeAttrs);
+        const frame = parent.framePane({height:'400px', ...frameAttrs});
+        const panes = frame.center.borderContainer({height:'100%'});
+        panes.contentPane({region:'left', splitter:true, width:'50%', min_width:0}).codeMirror(canvasAttrs);
+        panes.contentPane({region:'center', min_width:0}).markdownPreview(previewNodeAttrs);
+        return frame;
     }
 
     /** The toolbar composer of an editor frame for its `toolbar` option, or null for no toolbar. */

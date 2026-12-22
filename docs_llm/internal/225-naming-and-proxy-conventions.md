@@ -1,5 +1,18 @@
 # 225 · Naming and proxy conventions
 
+<a id="gc-225-markdown-split"></a>
+
+**Markdown split view (#353, 2026-12-22).** Giovanni: “no lo vedrei come una
+opxzione del markdown editor”. Boolean `split` of `markdownEditor` (Python, JS),
+as `toolbar` and `spinner`; default `False`; no public component, no alias.
+`split=True`: center `borderContainer`; left region with splitter holds
+`codeMirror` `language="markdown"` (node `canvas`, `frameTarget`, gets `canvas_`
+and editor parameters); center holds `markdownPreview` (node `preview`, same
+`value`). `preview_` routes to the preview, as `chart_` for `frameGrid`, and
+requires `split`. No toolbar in split; a toolbar list is an error. IdePage view
+`split` (tab `Split`), node ID `<prefix>_split_editor_<key>`, `editorView`
+`split`; Code, Preview and Rich text remain.
+
 **Tab actions and Form feedback · 2026-12-22.** The opt-in tab child
 boolean `reloadable` follows `closable`. Giovanni confirmed “Per ora solo
 nelle Tab”. The page method `gramlot.toast(message)` displays a transient

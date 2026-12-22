@@ -60,7 +60,7 @@ COVERAGE = {
         "Reads Markdown through value. Changing allowHtml alters rendering only. By default embedded HTML appears as text. With allowHtml enabled, rendered HTML is sanitized.",
         "Updates as read inputs change. It declares no save, edit or render-completion callback.",
         "Leaf control. Pair it with a Markdown editor through the same Data string.",
-        "The renderer loads on demand. The sandboxed preview policy blocks external image requests and rendering leaves the source intact.",
+        "The renderer loads on demand. A failed load shows its error in place of the frame. The sandboxed preview policy blocks external image requests and rendering leaves the source intact. The host must allow the frame to load about:srcdoc.",
         "js/src/components/html-preview.js js/src/components/markdown-document.js",
         "js/tests/markdown-editor.test.js", "pages/06-editors/04-markdown.md",
         "Preview of a shared Markdown draft.",

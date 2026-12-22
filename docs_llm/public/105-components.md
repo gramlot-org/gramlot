@@ -1756,6 +1756,14 @@ toolbar is `["history", "block", "marks", "lists", "insert"]`. For example,
 `pane.markdownEditor(value="^.content", toolbar=["history", "marks", "link"])`. Editor parameters (`value`, `readonly`,
 `disabled`, `live`, `lbl`, `validate_*`) go to the editing area.
 
+**Side by side.** `split=True` (default `False`, Python and JS): Markdown
+`codeMirror` source at the left, live `markdownPreview` of the same `value` at
+the right, splitter between. Editor parameters and `canvas_` go to the source;
+`preview_` goes to the preview (`preview_allowHtml`). Embedded HTML off by
+default. No toolbar; a toolbar list with `split=True` is an error. No browser
+history entry per edit (#183). Narrow screen: default editor or a separate
+`markdownPreview`. Example: [markdown_split.py](../../docs/public/examples/editors/markdown_split.py).
+
 The commands belong to the `markdownEditor` namespace. Use them in any bar or menu
 of the same frame. Each command goes to the editing area of its frame
 ([GC-350 §020](350-menus-toolbars-and-windows.md#gc-350-020)). The commands are the
@@ -1832,8 +1840,9 @@ The IDE Preview tab and gallery Markdown lesson expose an **Allow embedded HTML*
 checkbox, initially off and scoped to that document. The toolbar is a Gramlot menu and the canvas uses Gramlot theme tokens; preview
 retains a paper-style document canvas.
 
-Markdown IDE documents have Code, Preview and Rich text views sharing a Data draft,
-Save/Revert and active-editor history, like HTML documents. The Python gallery
+Markdown IDE documents have Code, Split, Preview and Rich text views sharing a Data draft,
+Save/Revert and active-editor history, like HTML documents. Code is the initial view;
+Split is `markdownEditor(split=True)` and Undo/Redo follow its source editor. The Python gallery
 example is Input components → Code editors → Markdown: code, preview and rich text.
 The opt-in Document IDE can open `.md` and `.markdown` files through the existing
 host filesystem provider. The components require no Markdown-specific server API.
