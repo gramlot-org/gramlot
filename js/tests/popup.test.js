@@ -34,3 +34,16 @@ test('ordinary popups still open below, or above when space requires it', t => {
     positionPopup(popup, anchor);
     assert.equal(popup.style.top, '387px');
 });
+test('RTL anchors start on the right and prefer the left for submenus when space permits', t => {
+    const {popup, anchor} = geometry(t, {left:320,right:460,top:120,bottom:148}, {width:200,height:160});
+    anchor.ownerDocument.documentElement.dir = 'rtl';
+    positionPopup(popup, anchor);
+    assert.equal(popup.style.left, '260px');
+    positionPopup(popup, anchor, {align:'end'});
+    assert.equal(popup.style.left, '320px');
+    positionPopup(popup, anchor, {placement:'side'});
+    assert.equal(popup.style.left, '117px');
+    anchor.getBoundingClientRect = () => ({left:20,right:160,top:120,bottom:148});
+    positionPopup(popup, anchor, {placement:'side'});
+    assert.equal(popup.style.left, '163px');
+});

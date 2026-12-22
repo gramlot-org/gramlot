@@ -17,6 +17,14 @@ Giovanni approved “Sì, pubblica entrambe le Bag dopo i controlli”.
 Python requires genro-bag >=0.34.0 and JavaScript requires @genrojs/bag
 >=0.15.0. The regular CI must use the registry packages. See GC-240 and GC-230.
 
+<a id="gc-070-rtl-regions"></a>
+### RTL layout qualification · 2026-12-22
+
+Owner “sì farei l’inversione automatica di left e right. proviamo sulla gallery araba”.
+The page supplies HTML direction. Regions, tree navigation, menus and popup
+placement follow it. Checked splitter placement in Chromium and WebKit in
+both directions. See GC-420 shared regions. No target-language inference.
+
 <a id="gc-070-markdown-preview"></a>
 ### Markdown preview and split view (#353) · 2026-12-22
 
