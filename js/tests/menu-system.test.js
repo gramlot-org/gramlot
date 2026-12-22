@@ -599,6 +599,10 @@ test('choice menus preserve codes, follow Data and reuse native menu navigation'
  assert.equal(bar.items[0].getAttribute('aria-checked'),'true');
  bar.items[0].control.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,composed:true}));
  assert.equal(window.document.activeElement,bar.items[1]);
+ window.document.documentElement.dir='rtl';
+ bar.items[1].control.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,composed:true}));
+ assert.equal(window.document.activeElement,bar.items[0]);
+ window.document.documentElement.dir='ltr';
  bar.items[1].control.click();
  assert.equal(app.data.getItem('form.code'),'02');
  assert.equal(popup.items[1].getAttribute('aria-checked'),'true');

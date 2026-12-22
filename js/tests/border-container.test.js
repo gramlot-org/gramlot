@@ -361,3 +361,22 @@ for (const tag of ['borderContainer', 'framePane']) test(`${tag} detach and dock
         assert.equal(element('draft'),null);
     } finally {app.dispose();window.close();}
 });
+
+test('RTL mirrors both side splitters and keeps vertical resizing unchanged', async () => {
+    const {app,window,element} = await fixture(root => {
+        const border = root.borderContainer({id:'border'});
+        for (const region of ['left','right','top']) {
+            border.contentPane({region,width:'100px',height:'100px',splitter:true});
+        }
+        border.contentPane({region:'center'});
+    });
+    try {
+        const border = element('border');
+        geometry(border);
+        window.document.documentElement.dir = 'rtl';
+        for (const [side,key] of [['left','ArrowLeft'],['right','ArrowRight'],['top','ArrowDown']]) {
+            separator(border,side).dispatchEvent(new window.KeyboardEvent('keydown',{key}));
+            assert.equal(border.control.style.getPropertyValue(`--${side}`),'101px');
+        }
+    } finally { app.dispose(); window.close(); }
+});

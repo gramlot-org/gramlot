@@ -871,6 +871,11 @@ test('keyboard focus traverses visible rows and Enter selects without expanding'
     assert.equal(f.app.data.getItem('model.selection'), 'folder.alpha');
     key(f.row('folder.alpha'), 'ArrowLeft');
     assert.equal(f.host.shadowRoot.activeElement, folder);
+    f.window.document.documentElement.dir = 'rtl';
+    key(folder, 'ArrowRight');
+    assert.equal(folder.getAttribute('aria-expanded'), 'false');
+    key(folder, 'ArrowLeft');
+    assert.equal(folder.getAttribute('aria-expanded'), 'true');
 });
 
 test('two trees isolate selection and closing Source releases store route', async t => {

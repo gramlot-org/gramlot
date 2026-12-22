@@ -179,6 +179,7 @@ export const Tree = defineComponent({
                 .expander{display:grid;place-items:center;flex:none}
                 .expander::before{content:"";width:18px;height:18px;background:currentColor;pointer-events:none;
                     mask:url("${iconSource(this, 'next')}") center/contain no-repeat}
+                :host(:dir(rtl)) [aria-expanded=false]>.row>.expander::before{transform:scaleX(-1)}
                 [aria-expanded=true]>.row>.expander::before{transform:rotate(90deg)}
                 .spacer{width:max(20px,var(--gramlot-touch-target,0px));flex:none}.caption{min-width:0;overflow-wrap:anywhere}
                 .navigation .branch>.row>.caption{font-weight:600}
@@ -497,7 +498,7 @@ export const Tree = defineComponent({
                             else if (event.key === 'ArrowDown') target = visible[index + 1];
                             else if (event.key === 'Home') target = visible[0];
                             else if (event.key === 'End') target = visible.at(-1);
-                            else if (event.key === 'ArrowLeft') target = entry;
+                            else if (event.key === this.#backKey) target = entry;
                             else if (event.key === 'Enter' || event.key === ' ') this.#select(path);
                             else return;
                             event.preventDefault(); event.stopPropagation();
@@ -598,9 +599,9 @@ export const Tree = defineComponent({
                         else if (event.key === 'ArrowUp') target = visible[index - 1];
                         else if (event.key === 'Home') target = visible[0];
                         else if (event.key === 'End') target = visible.at(-1);
-                        else if (event.key === 'ArrowRight' && branch) {
+                        else if (event.key === this.#forwardKey && branch) {
                             if (!this.#opened(path)) toggle(); else target = group.firstElementChild;
-                        } else if (event.key === 'ArrowLeft') {
+                        } else if (event.key === this.#backKey) {
                             if (branch && this.#opened(path)) toggle(); else target = parent;
                         } else if (event.key === ' ' && check) check.click();
                         else if (event.key === 'Enter' || event.key === ' ') activate();
@@ -675,8 +676,8 @@ export const Tree = defineComponent({
             group.addEventListener('focus', () => this.#rowActions()?.clearRowContext());
             group.addEventListener('keydown', event => {
                 if (event.target !== group) return;
-                if (event.key === 'ArrowRight') { if (!this.#favoritesOpen) toggle(); else children.firstElementChild?.focus(); }
-                else if (event.key === 'ArrowLeft') { if (this.#favoritesOpen) toggle(); }
+                if (event.key === this.#forwardKey) { if (!this.#favoritesOpen) toggle(); else children.firstElementChild?.focus(); }
+                else if (event.key === this.#backKey) { if (this.#favoritesOpen) toggle(); }
                 else if (event.key === 'Enter' || event.key === ' ') toggle();
                 else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                     const visible = this.#visible(), index = visible.indexOf(group);
@@ -707,7 +708,7 @@ export const Tree = defineComponent({
                 entry.addEventListener('keydown', event => {
                     if (event.target !== entry) return;
                     if (event.key === 'Enter' || event.key === ' ') this.#selectFavorite(path);
-                    else if (event.key === 'ArrowLeft') group.focus();
+                    else if (event.key === this.#backKey) group.focus();
                     else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                         const visible = this.#visible(), index = visible.indexOf(entry);
                         visible[index + (event.key === 'ArrowDown' ? 1 : -1)]?.focus();
@@ -974,8 +975,9 @@ export const Tree = defineComponent({
             bar.setRowContext(path, () => this.#rowItem(path, favorite));
             bar.style.position = 'absolute';
             bar.style.top = `${rowBox.top - hostBox.top}px`;
-            bar.style.left = bar.parameters.position === 'start' ? `${rowBox.left - hostBox.left}px` : 'auto';
-            bar.style.right = bar.parameters.position === 'end' ? `${hostBox.right - rowBox.right}px` : 'auto';
+            const startOnRight = this.matches(':dir(rtl)');
+            bar.style.left = bar.parameters.position === (startOnRight ? 'end' : 'start') ? `${rowBox.left - hostBox.left}px` : 'auto';
+            bar.style.right = bar.parameters.position === (startOnRight ? 'start' : 'end') ? `${hostBox.right - rowBox.right}px` : 'auto';
             bar.style.zIndex = '1';
             bar.hidden = false;
         }
@@ -1062,6 +1064,8 @@ export const Tree = defineComponent({
                 ? visible.find(row => row.dataset.path === path) ?? visible[0] : path;
             for (const row of this.control.querySelectorAll('[role=treeitem]')) row.tabIndex = row === target ? 0 : -1;
         }
+        get #forwardKey() { return this.matches(':dir(rtl)') ? 'ArrowLeft' : 'ArrowRight'; }
+        get #backKey() { return this.matches(':dir(rtl)') ? 'ArrowRight' : 'ArrowLeft'; }
         #select(path) {
             this.#selectedPath = path;
             for (const [key, row] of this.#rows) {
