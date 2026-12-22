@@ -512,7 +512,9 @@ class GramlotBuilder(HtmlBuilder):
         options = {name: value for name, value in dict(handler=handler, storeType=storeType, parentStore=parentStore,
                                                        locationpath=locationpath, identifier=identifier,
                                                        newPath=newPath, table=table, startKey=startKey).items() if value is not None}
-        return parent.dataController(func="gramlot_form.formStoreMount", _onBuilt=True, node_label="formStore", **options)
+        return parent.dataController(func="gramlot_form.formStoreMount", _onBuilt=True, node_label="formStore",
+                                     insertedMessage="Record created", savedMessage="Changes saved",
+                                     deletedMessage="Record deleted", **options)
 
     @container
     def fsStore(self, parent, *, folders, include="*.xml", columns=None, childname="store", **attrs):

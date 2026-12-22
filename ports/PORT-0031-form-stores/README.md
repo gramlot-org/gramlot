@@ -4,6 +4,14 @@ Local review on core 87600e2b. Acceptance pending. Giovanni confirmed
 “manterrei i nomi del legacy” and requested memory and filesystem stores
 with formdocumentstore.py as the first pilot on 2026-12-22.
 
+## Shift actions
+
+The document pilot verifies Shift-click on First, Previous, Next and Last
+and Save & New on insertion. Invalid edits and failed writes retain the
+draft. This deliberately differs from the legacy discard on invalid Shift
+navigation. Owner confirmation on 2026-12-22: “sì procedi con Shift su tutti
+i pulsanti di navigazione e proviamolo sulla formdocumentstore”.
+
 ## Evidence and scope
 
 GenroPy 6fa90fcf52, genro_frm.js, formhandler.py and
@@ -41,8 +49,7 @@ The focused core run passed 224 JS and 30 Python tests. Chromium and WebKit
 on local HTTPS verified a nested field error, locking, saving in memory,
 panel selection and the XML dialog regression. The async test exposed a
 duplicate child registration when creating a missing sub-Bag. Publishing
-the session before writing Data fixed it. Release acceptance and the fourth
-XML date remain open.
+the session before writing Data fixed it. Release acceptance remains open.
 
 ## Standard record store
 
@@ -106,4 +113,10 @@ originals after cleanup.
 
 The multiline date in tyrion.xml decodes as a pair under the legacy reader.
 Grid rejects this non-scalar field, preventing display of the full folder.
-Keep this evidence intact. Resolve the date case before four-document acceptance. No release approval.
+These originals are preserved in original-xml, outside the live docstore.
+
+Giovanni requested fresh records (“rifalli nuovi”). The local pilot uses
+TK-001 through TK-004 with one ISO date per record. Chromium and WebKit
+opened all four and verified date edits, Grid refresh, save and reopen on
+TK-004 over HTTPS. The original XML files remain historical evidence.
+This does not certify arbitrary legacy input.

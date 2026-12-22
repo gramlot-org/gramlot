@@ -10,6 +10,7 @@ import {MetaformatRegistry} from './boolean-format.js';
 import {MobileEnvironment} from './mobile-environment.js';
 import {CommandRegistry} from './commands.js';
 import {ServerAdapter} from './server-adapter.js';
+import {Toast} from './binding/toast.js';
 import {ServiceNotice} from './binding/service-notice.js';
 import {PageStoreConnection} from './page-store-connection.js';
 import {FrameMessages} from './frame-messages.js';
@@ -33,6 +34,7 @@ import {formatValue} from './format.js';
  * name syntax the server declared in the bootstrap, `{kind: 'regex', pattern, flags}`, null for the core default.
  */
 export class Gramlot {
+    #toast;
     #mobileEnvironment;
     #wrapper;
     #collections;
@@ -148,6 +150,11 @@ export class Gramlot {
     getCollection(name) { return this.#collections.find(collection => collection.name === name); }
     subscribe(topic, callback) { return this._subscriptions.subscribe(topic, callback); }
     unsubscribe(registration) { this._subscriptions.unsubscribe(registration); }
+    toast(message) {
+        if (typeof message !== 'string') throw new TypeError('A toast requires a text message');
+        this.#toast ??= new Toast(this);
+        this.#toast.show(message);
+    }
     format(value, options) { return formatValue(value, options, {locale: this.locale, timeZone: this.timeZone, metaformats: this._metaformats}); }
 
     start() {
@@ -183,6 +190,7 @@ export class Gramlot {
     }
     dispose() {
         if (this.state === 'disposed') return;
+        this.#toast?.clear();
         this.state = 'disposed';
         this.dvc.dispose();
         this.#mobileEnvironment?.dispose();

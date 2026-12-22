@@ -1,5 +1,11 @@
 # 225 · Naming and proxy conventions
 
+**Tab actions and Form feedback · 2026-12-22.** The opt-in tab child
+boolean `reloadable` follows `closable`. Giovanni confirmed “Per ora solo
+nelle Tab”. The page method `gramlot.toast(message)` displays a transient
+success message (Giovanni, “ok”). Form controller Source fields are
+`insertedMessage`, `savedMessage` and `deletedMessage`.
+
 <a id="gc-225-form-stores"></a>
 **Form stores · 2026-12-22.** Giovanni confirmed “manterrei i nomi del legacy”
 for PORT-0031. Giovanni confirmed “ok per le cose da 0.6.4” for

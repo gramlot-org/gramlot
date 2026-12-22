@@ -80,7 +80,7 @@ export function mountIndexPage(renderer, root, onSelection = () => {}, prepareEn
         let title = baseTitle;
         for (let suffix = 1; titles.has(title); suffix++) title = `${baseTitle} (${suffix})`;
         builder.wrapSource(tabs()).contentPane({node_label: paneLabel,
-            title, pageName: url, height: '100%', closable: true,
+            title, pageName: url, height: '100%', closable: true, reloadable: node.attr.reloadable ?? false,
             detachable: node.attr.detachable ?? true,
             badge: `^${state}.navigation.${path}?badge`, badge_color: `^${state}.navigation.${path}?badge_color`});
         const previous = read('active');
