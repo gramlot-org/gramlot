@@ -1,5 +1,25 @@
 # 070 · Release and current development status
 
+<a id="gc-070-core-064-freeze"></a>
+### Core 0.6.4 scope freeze · 2026-12-22
+
+Owner decision: “sì congeliamo il perimetro della 0.6.4 e procedi con il collaudo e le correzioni”.
+Qualify the integrated scope through Wizard PR #363 (2ce288fd), correcting defects only.
+Table Handler and Asqueel WhereBag remain deferred to 0.6.5. Generic RPC-backed
+collection and detail Forms are not a new commitment for this patch.
+
+[Cold-start measurements](https://github.com/gramlot-org/gramlot/actions/runs/51172341938)
+for #350 used Chromium with fresh contexts. The runtime alone measured 657,470 bytes
+at gzip level 6. The minimal page totaled 758,634 bytes in six requests, the two-series
+bar chart 1,129,268 in seven. ECharts was deferred. Preserve the loading policy.
+Investigate hosted icon weights and embedded fonts separately; #209 remains independent.
+
+[Adapter qualification](https://github.com/gramlot-org/gramlot/actions/runs/51175264252/job/158055285536)
+confirmed the PostgreSQL dependency fix with Asqueel 0.11.1. The released Kajenn DB
+0.11.1 lacks flat writes, which are present in its develop PR #29. Do not equate
+a passing protocol test with a release of that dependency.
+
+
 <a id="gc-070-stack-wizard"></a>
 ### Wizard (#352) · 2026-12-22
 
