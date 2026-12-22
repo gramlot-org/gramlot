@@ -2362,8 +2362,15 @@ Collection: **layout**. Browser element: `gramlot-stack-container`.
 
 Shared contracts: [Panel selection](#gc-345-shared-selection).
 
-No additional component-specific parameters. Use the shared contracts above and ordinary Source/CSS attributes.
-
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `backLabel` | T | 'Back' | — | qualification="intl_str" |
+| `cancelLabel` | T | 'Cancel' | — | qualification="intl_str" |
+| `finishLabel` | T | 'Finish' | — | qualification="intl_str" |
+| `nextLabel` | T | 'Next' | — | qualification="intl_str" |
+| `onCancel` | T or None | None | — | — |
+| `onFinish` | T or None | None | — | — |
+| `variant` | T or None | None | read | enum=['wizard'] |
 
 Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 

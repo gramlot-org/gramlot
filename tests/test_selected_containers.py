@@ -46,3 +46,18 @@ class SelectedContainersTests(unittest.TestCase):
         stack = LAYOUT["elements"]["stackContainer"]["_meta"]["gramlot_component"]["childParameters"]
         self.assertNotIn("tab_align", stack)
         self.assertIn("Logic", builder.render())
+
+    def test_wizard_callbacks_stay_out_of_html(self):
+        builder = GramlotBuilder(collections=[LAYOUT])
+        stack = builder.root.stackContainer(variant="wizard", form=True, datapath="record",
+                                            onFinish="createApp", onCancel="cancel", finishLabel="Create")
+        stack.contentPane(pageName="template", title="Template", datapath=".template").p("Choose")
+        html = builder.render()
+        self.assertIn("Choose", html)
+        self.assertNotIn("createApp", html)
+        self.assertNotIn("onCancel", html)
+        for name in ("onFinish", "onCancel"):
+            builder = GramlotBuilder()
+            builder.root.div(**{name: "createApp"})
+            with self.assertRaisesRegex(ValueError, "wizard Stack"):
+                builder.render()

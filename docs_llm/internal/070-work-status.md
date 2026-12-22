@@ -1,5 +1,15 @@
 # 070 · Release and current development status
 
+<a id="gc-070-stack-wizard"></a>
+### Wizard (#352) · 2026-12-22
+
+Giovanni confirmed the Stack variant and the GC-225 syntax (“Sì, variante dello Stack con questa sintassi”).
+The in-memory Form validates one nested Form on Next and the entire Bag on Finish.
+Completed steps remain reachable, Cancel restores the baseline and app logic owns creation.
+Local checks include asynchronous validation, retry, duplicate submission, late responses,
+HTML callback isolation and four steps in Chromium and WebKit at 340 and 960 px.
+The downstream IDE integration and its file operations are separate.
+
 <a id="gc-070-source-localization"></a>
 ### Source localization (#323) · 2026-12-22
 

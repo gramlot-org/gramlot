@@ -3284,6 +3284,110 @@
             "default": null
           },
           {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "T",
+                  "kind": "dtype"
+                },
+                {
+                  "dtype": "NN",
+                  "kind": "dtype"
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "onFinish",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "T",
+                  "kind": "dtype"
+                },
+                {
+                  "dtype": "NN",
+                  "kind": "dtype"
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "onCancel",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "dtype": "T",
+              "kind": "dtype"
+            },
+            "default": "Cancel",
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "cancelLabel",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "dtype": "T",
+              "kind": "dtype"
+            },
+            "default": "Back",
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "backLabel",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "dtype": "T",
+              "kind": "dtype"
+            },
+            "default": "Next",
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "nextLabel",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "dtype": "T",
+              "kind": "dtype"
+            },
+            "default": "Finish",
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "finishLabel",
+            "role": "attribute"
+          },
+          {
+            "annotation": {
+              "items": [
+                {
+                  "dtype": "T",
+                  "kind": "dtype"
+                },
+                {
+                  "dtype": "NN",
+                  "kind": "dtype"
+                }
+              ],
+              "kind": "union"
+            },
+            "default": null,
+            "has_default": true,
+            "kind": "keyword_only",
+            "name": "variant",
+            "role": "attribute"
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -3311,6 +3415,45 @@
               "default": null,
               "nullable": true,
               "binding": "twoWay"
+            },
+            "backLabel": {
+              "default": "Back",
+              "dtype": "T",
+              "qualification": "intl_str"
+            },
+            "cancelLabel": {
+              "default": "Cancel",
+              "dtype": "T",
+              "qualification": "intl_str"
+            },
+            "finishLabel": {
+              "default": "Finish",
+              "dtype": "T",
+              "qualification": "intl_str"
+            },
+            "nextLabel": {
+              "default": "Next",
+              "dtype": "T",
+              "qualification": "intl_str"
+            },
+            "onCancel": {
+              "default": null,
+              "dtype": "T",
+              "nullable": true
+            },
+            "onFinish": {
+              "default": null,
+              "dtype": "T",
+              "nullable": true
+            },
+            "variant": {
+              "binding": "read",
+              "default": null,
+              "dtype": "T",
+              "enum": [
+                "wizard"
+              ],
+              "nullable": true
             }
           },
           "aria-label": {
@@ -3351,7 +3494,12 @@
               "binding": "read"
             }
           },
-          "sourceContext": true
+          "sourceContext": true,
+          "variants": [
+            {
+              "name": "wizard"
+            }
+          ]
         }
       }
     },

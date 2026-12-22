@@ -1,5 +1,14 @@
 # 225 · Naming and proxy conventions
 
+<a id="gc-225-stack-wizard"></a>
+
+**Wizard (#352, 2026-12-22).** Giovanni confirmed “Sì, variante dello Stack con questa sintassi”.
+Use `stackContainer(variant='wizard', form=True, datapath='record', onFinish='createApp', onCancel='cancel')`.
+Each `contentPane` has a stable `pageName`, localized `title` and relative `datapath`.
+The two callbacks name page logic methods. Use the existing label suffix for
+`cancelLabel`, `backLabel`, `nextLabel` and `finishLabel` (international text).
+Keep `selectedPage` and `selected` as the selection bindings.
+
 <a id="gc-225-markdown-split"></a>
 
 **Markdown split view (#353, 2026-12-22).** Giovanni decided “no lo vedrei come

@@ -268,7 +268,9 @@ export class GramlotBuilderBagNode extends SourceBagNode {
     get formState() {
         for (let owner = this; owner; owner = owner.parentNode) {
             if (owner.#formState && owner._getMeta('gramlot_component')?.parameters?.storepath) return owner.#formState;
-            if (owner.getAttr('formId') != null || owner.getAttr('form') === true) {
+            const step = owner.nodeTag === 'contentPane' && owner.parentNode?.nodeTag === 'stackContainer' &&
+                owner.parentNode.getAttr('variant') === 'wizard';
+            if (step || owner.getAttr('formId') != null || owner.getAttr('form') === true) {
                 if (!owner.#formState) {
                     owner.#formState = new EditingSession(owner, this.rootBuilder.binding);
                     owner.#formState.initializeSubBag();

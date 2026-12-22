@@ -1957,8 +1957,15 @@ Collection: layout. One selected panel at a time, without a tab strip.
 
 Shared contracts: [Panel selection](#gc-345-shared-selection).
 
-No additional component-specific parameters.
 
+| Parameters | Contract |
+| --- | --- |
+| `backLabel` | `{"default":"Back","dtype":"T","qualification":"intl_str"}` |
+| `cancelLabel` | `{"default":"Cancel","dtype":"T","qualification":"intl_str"}` |
+| `finishLabel` | `{"default":"Finish","dtype":"T","qualification":"intl_str"}` |
+| `nextLabel` | `{"default":"Next","dtype":"T","qualification":"intl_str"}` |
+| `onCancel, onFinish` | `{"default":null,"dtype":"T","nullable":true}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["wizard"],"nullable":true}` |
 
 Child grammar: `*`; parent grammar: `None`.
 
