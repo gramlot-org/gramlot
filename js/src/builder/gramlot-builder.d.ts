@@ -47,7 +47,7 @@ export class GramlotBuilder extends HtmlBuilder {
     /** Tag prefixes of the parent dialects, from the names of the classes above `GramlotBuilder`. */
     static get dialectPrefixes(): string[];
     /** Create a builder; `collections` are grammar documents loaded into it; `auth` evaluates the `auth` rules of the elements when the Source is serialised; `nameSyntax` checks the method names of `remote` (default `NAME_SYNTAX`). */
-    constructor(name?: string | null, options?: {collections?: unknown[];
+    constructor(name?: string | null, options?: {collections?: unknown[]; sourceLanguage?: string | null;
         auth?: ((rule: string) => null | 'not_authenticated' | 'not_authorized') | null; nameSyntax?: NameSyntax; page?: Page | null});
     readonly page: Page | null;
     /** The `auth` evaluator, or null: without it every element is serialised. */
@@ -92,5 +92,6 @@ export class GramlotBuilder extends HtmlBuilder {
      * evaluator, without the elements whose `auth` rule it refuses. An RPC answer carries `wireSource` as a
      * `.tytxl` block, not this text.
      */
-    toTytx(): string;
+    toTytx(localizer?: ((marked: string) => string | null | undefined) | null): string;
+    wireSource(localizer?: ((marked: string) => string | null | undefined) | null): SourceBag;
 }

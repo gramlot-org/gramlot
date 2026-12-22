@@ -1000,10 +1000,11 @@ The per-Builder set is `_intl_strings` in Python and `_intlStrings` in JS.
 Collect marked Source literals during authoring, before authorization filtering.
 This set is internal and never a Source or Data attribute.
 
-Temporary qualification only (2026-12-22). The proposed `localizer` argument
-to Source preparation receives the marked literal including its source language
-and optional context. A missing result is None/null. Remove the provisional
-copy path before release. This is not a permanent public API decision.
+Source serialization (2026-12-22). The owner proposed “prepare_nodes” to
+combine filtering, references and localization. Internal iterators use
+`_prepare_nodes` and `_prepareNodes`. The per-call `localizer` receives
+the full marked string. None/null means missing. An empty string is valid.
+The Builder collects distinct literals before authorization, as requested.
 
 <a id="gc-225-050"></a>
 ## 050 · Shared labelbox presentation

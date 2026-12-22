@@ -341,14 +341,14 @@ Block ID: **GC-230-030**.
   client. The server builds the fragment with `page.source_builder(name, auth=…)`
   and `new PageClass.sourceBuilder(name, {auth})`, passing the evaluator of the
   owner (`gramlot_server.py:995-996`, `gramlot-server.js:722-723`). The fragment
-  goes out as `GramlotBuilder.wire_source()` and `wireSource()` (`builder.py:531-537`,
-  `gramlot-builder.js:521-524`) in the Source block of the answer (§020;
-  `gramlot_server.py:1008`, `gramlot-server.js:735`). These return
-  `GramlotBuilderBag.authorized_copy(auth)` and `authorizedCopy(auth)`
-  (`source.py:318-343`, `source.js:869-887`): a copy
-  without the refused elements and without the `auth` attribute of the accepted
-  ones (the rule belongs to the server), nested Source branches included. The live Source
-  of the builder is not changed. An `auth` value that is not a string is a
+  goes out through `wire_source()` / `wireSource()`. The returned Bag is
+  a serialization handle for TYTX and TYTXL. Inspect the authored tree through
+  the Builder's Source. During reference preparation, check each reachable
+  rule once and skip refused branches. Backward references require target
+  identifiers before the first row. The Bag flattener condition prunes the
+  same branches. With an evaluator, omit auth from accepted Source rows.
+  Translate marked text only on Source rows. Nested Data stays untouched.
+  The live text and authorization metadata remain unchanged. An `auth` value that is not a string is a
   `TypeError`, answered as `application_error`. A builder without evaluator (the
   browser, authoring alone) keeps every element. genro-builders is not changed
   ([gramlot-org/gramlot#34](https://github.com/gramlot-org/gramlot/issues/34)).

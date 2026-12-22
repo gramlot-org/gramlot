@@ -1,5 +1,15 @@
 # 070 · Release and current development status
 
+<a id="gc-070-source-localization"></a>
+### Source localization (#323) · 2026-12-22
+
+Owner request “sì procedi con l'integrazione nelle due bag e poi completiamo la localizzazione”.
+Both Bag implementations merged the flattener condition (genro-bag #87 and
+genro-bag-js #24). Source preparation uses it for TYTX and TYTXL. The local
+cross-language check passed with the updated libraries, including interleaved
+translations and refused branches. Release gates remain published dependencies,
+full CI and the application language and RTL check. See GC-240 and GC-230.
+
 <a id="gc-070-markdown-preview"></a>
 ### Markdown preview and split view (#353) · 2026-12-22
 

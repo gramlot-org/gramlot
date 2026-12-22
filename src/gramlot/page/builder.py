@@ -1,6 +1,8 @@
 """Python authoring for the Gramlot Source dialect."""
 
 import re
+from itertools import chain
+from functools import partial
 from uuid import uuid4
 
 from genro_bag import Bag
@@ -17,7 +19,7 @@ from genro_builders.builder.pointers import pointer_transform
 # Loading the Gramlot Source classes adds GramlotBuilderBag to the TYTX subtype
 # dictionary of X, so every GramlotBuilder user can encode and decode it.
 from .name_syntax import NAME_SYNTAX, NameSyntax
-from .source import FRAME_DATA_ATTRIBUTES, SYMBOLIC_ATTRIBUTES, GramlotBuilderBag
+from .source import FRAME_DATA_ATTRIBUTES, SYMBOLIC_ATTRIBUTES, GramlotBuilderBag, _SOURCE_MARKER
 
 # P19: `data` is ambiguous between the legacy data-element and the HTML5 element.
 DATA_FORBIDDEN = "data is forbidden: write dataSetter for a Data value or html_data for the HTML5 <data> element"
@@ -264,6 +266,13 @@ def data_element_error(tag, attrs):
     return None
 
 
+def _mark_literal(value, language):
+    if (not isinstance(value, str) or not value.strip() or value.startswith(("^", "="))
+            or _SOURCE_MARKER.search(value)):
+        return value
+    return f"{value}::[{language}]"
+
+
 class GramlotBuilder(HtmlBuilder):
     """Describe browser Source: authoring is inert, the static render is ``GramlotHtmlRenderer``."""
 
@@ -276,7 +285,7 @@ class GramlotBuilder(HtmlBuilder):
     # The composed collection of the class grammar; a prepared builder class of GramlotServer sets it (JS ``_classCollection``).
     _class_collection = None
 
-    def __init__(self, name=None, *, collections=(), auth=None, name_syntax=NAME_SYNTAX, page=None):
+    def __init__(self, name=None, *, collections=(), auth=None, name_syntax=NAME_SYNTAX, page=None, sourceLanguage=None):
         if not isinstance(name_syntax, NameSyntax):
             raise TypeError(f"name_syntax must be a NameSyntax, not {name_syntax!r}")
         super().__init__(name)
@@ -284,6 +293,8 @@ class GramlotBuilder(HtmlBuilder):
         self._collection = None
         self._base_schema = None
         self._auth = auth
+        self._source_language = sourceLanguage
+        self._intl_strings: set[str] = set()
         self._page = page
         self._name_syntax = name_syntax
         for collection in collections:
@@ -714,20 +725,18 @@ class GramlotBuilder(HtmlBuilder):
         builder (``GramlotServer.name_syntax``), the core default ``NAME_SYNTAX`` otherwise."""
         return self._name_syntax
 
-    def wire_source(self):
-        """The Source as it is sent, as the JS ``wireSource``. With an ``auth``
-        evaluator, the elements whose ``auth`` rule it refuses are left out
-        (``GramlotBuilderBag.authorized_copy``). A Source node given as an attribute
-        value is serialized as its reference (``GramlotBuilderBag.reference_attributes``)."""
-        self.source.reference_attributes()
-        return self.source if self.auth is None else self.source.authorized_copy(self.auth)
+    def wire_source(self, localizer=None):
+        """Serialization-only Source with a request-local iterator for both TYTX formats."""
+        wire = GramlotBuilderBag()
+        wire._node_flattener = partial(self.source._prepare_nodes, self.auth, localizer)
+        return wire
 
-    def to_tytx(self):
+    def to_tytx(self, localizer=None):
         """The Source of ``wire_source`` encoded as TYTX text, as the JS ``toTytx``.
 
         It embeds a Source for ``startSource``. The servers do not send this text:
         an RPC answer carries ``wire_source`` as a ``.tytxl`` block."""
-        return to_tytx(self.wire_source())
+        return to_tytx(self.wire_source(localizer))
 
     @property
     def root(self):
@@ -813,6 +822,34 @@ class GramlotBuilder(HtmlBuilder):
     def custom_require_sub_tag_validation(self, node):
         """Custom elements are outside the native HTML child catalogue, as components are."""
         return node.node_tag == "button" or (node.node_tag != "webcomponent" and not node._get_meta("gramlot_component"))
+
+    def set_child(self, build_where, node_tag, node_value=None, node_label=None, node_position=None, **attr):
+        """Mark qualified literals with the authoring package's sourceLanguage."""
+        if self._source_language:
+            info = self._get_schema_info(node_tag)
+            component = (info.get("_meta") or {}).get("gramlot_component", {})
+            parent = build_where.parent_node
+            owner = parent._get_meta("gramlot_component") if parent is not None else None
+            child_params = (owner or {}).get("childParameters", {})
+            params = component.get("parameters", {})
+            annotated = {p["name"] for p in (info.get("attributes") or {}).get("parameters", ())
+                         if {"kind": "value", "value": "intl_str"} in
+                         (p.get("annotation") or {}).get("metadata", ())}
+            if component.get("_text", {}).get("qualification") == "intl_str":
+                node_value = _mark_literal(node_value, self._source_language)
+            for name, value in attr.items():
+                key = "aria-label" if name == "aria_label" else name
+                spec = component.get(key) if key in ("aria-label", "_text") else params.get(key)
+                if (key in annotated or (spec or {}).get("qualification") == "intl_str"
+                        or child_params.get(key, {}).get("qualification") == "intl_str"):
+                    attr[name] = _mark_literal(value, self._source_language)
+        child = super().set_child(build_where, node_tag, node_value, node_label, node_position, **attr)
+        # Collect once per insertion, including branches later excluded by auth.
+        for text in chain((node_value,), attr.values()):
+            if (isinstance(text, str) and text.endswith("]") and not text.startswith(("^", "="))
+                    and _SOURCE_MARKER.search(text)):
+                self._intl_strings.add(text)
+        return child
 
     def _add_element(self, build_where, node_value=None, node_label=None, node_tag="", **attr):
         """Builder's element insertion; a dict ``value`` of ``dataSetter`` becomes ``Bag(value)`` (P25)."""

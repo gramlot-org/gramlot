@@ -433,7 +433,7 @@ test('call: a non-string auth attribute is application_error', async () => {
         {code: 'application_error', name: 'TypeError', message: "p 'p_0': 'auth' must be a string rule, not number"});
 });
 
-test('GramlotBuilder.toTytx leaves out the refused elements from a copy; without evaluator it keeps all', () => {
+test('GramlotBuilder.toTytx leaves out the refused elements during serialization; without evaluator it keeps all', () => {
     const authored = options => {
         const builder = new GramlotBuilder('main', options);
         builder.root.p('public');
