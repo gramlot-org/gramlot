@@ -1,0 +1,36 @@
+name: Runtime measurement 350
+on:
+  push:
+    branches: [codex/runtime-350]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: |
+          mkdir result
+          (while true; do df -B1 . | tail -1 | awk '{print $3}' >> result/disk; sleep 2; done) &
+          npm --prefix js ci --ignore-scripts
+          npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
+          python scripts/size350/build.py
+          npm --prefix js run build
+          python -m pip install .
+          pip freeze > result/python.txt
+          npm --prefix js ls --depth=0 > result/node.txt
+          js/node_modules/.bin/playwright install chromium
+          PYTHONPATH=src node scripts/size350/measure.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: measurements
+          path: result
+          retention-days: 7
