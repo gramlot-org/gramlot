@@ -54,7 +54,11 @@ activate localization in core. No package release is requested.
 The combined focused checks passed for 115 Python tests (one expected
 failure), 294 JavaScript tests, the widget reference comparison and the
 appearance checks on Chromium and WebKit. Local tests used existing
-auxiliary resources. Hosted checks on freshly built assets are pending.
+auxiliary resources. The first hosted run on PR #354 exposed a reference
+test that assumed every annotation was a regex. The test now compares
+the complete metadata of each parameter, including regexes and intl_str.
+All 21 reference tests passed locally after reproducing the failure.
+Track hosted verification in the [PR](https://github.com/gramlot-org/gramlot/pull/354).
 
 <a id="gc-070-intl-icon-english"></a>
 

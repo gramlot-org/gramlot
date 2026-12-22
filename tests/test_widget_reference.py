@@ -88,18 +88,19 @@ def test_shared_contract_scope_does_not_claim_another_widgets_default():
             assert json.loads(html.unescape(payload)) == spec
 
 
-def test_struct_signatures_preserve_required_args_and_regexes():
+def test_struct_signatures_preserve_parameters_and_annotation_metadata():
     grammar = packaged_collections()['grid']
     human, compact = reference.render(('grid',), 445)
-    for text in (compact,):
-        blocks = [json.loads(body) for body in re.findall(r'```json\n(.*?)\n```', text, re.S)]
-        for name in ('struct', 'column', 'colgroup'):
-            assert grammar['elements'][name]['attributes'] in blocks
-            for parameter in grammar['elements'][name]['attributes']['parameters']:
-                assert f'`{parameter["name"]}`' in human
-                assert parameter['kind'] in human
-                for constraint in parameter['annotation'].get('metadata', []):
-                    assert constraint['pattern'] in html.unescape(human)
+    blocks = [json.loads(body) for body in re.findall(r'```json\n(.*?)\n```', compact, re.S)]
+    for name in ('struct', 'column', 'colgroup'):
+        signature = grammar['elements'][name]['attributes']
+        assert signature in blocks
+        section = human.split(f'### `{name}`\n', 1)[1].split('\n### ', 1)[0]
+        for parameter in signature['parameters']:
+            prefix = f'| `{parameter["name"]}` | {parameter["kind"]} | '
+            row, = (line for line in section.splitlines() if line.startswith(prefix))
+            constraints = json.loads(html.unescape(row.split(' | ')[-1].removesuffix(' |')))
+            assert constraints == parameter['annotation'].get('metadata', [])
 
 
 def test_generated_documents_are_fresh_unique_and_paired():
