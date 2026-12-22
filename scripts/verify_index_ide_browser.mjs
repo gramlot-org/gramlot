@@ -23,7 +23,7 @@ for name in ('one', 'two'):
 index.main(b.root.div(node_label='indexHost', height='300px'))
 ide = IdePage()
 ide.main(b.root.div(node_label='ideHost', height='400px'))
-b.root.dialog(id="noteDialog", title="Note", open="^showNote", width="600px", height="300px").frame.center.markdownEditor(value="^noteBody", split=True, height="220px")
+b.root.dialog(id="noteDialog", title="Note", open="^showNote", width="600px", height="300px").frame.center.markdownPreview(value="^noteBody", height="220px")
 print(json.dumps({'wire': b.to_tytx()}))
 `], {cwd: root, encoding: 'utf8'}));
 const application = `
@@ -232,74 +232,72 @@ try {
             assert.equal(await title(), 'a.txt');
             assert.deepEqual(errors, []);
             console.log(`${engine}: PASS — IndexPage tabBar collapse, keyboard selection, drag order, iframe draft retained across detachment and redocking, overflow badge updates and middle-click closure; IDE workspace, document open and tab title after a documents replacement.`);
-            // #353: Markdown views share the same document. Verify the actual sandboxed output.
+            // #353: one document, a left source drawer and an editable preview.
             const openMarkdown = async () => {
                 await page.evaluate(() => gramlot.data.setItem('ide.browser.selectedPath', 'markdown'));
                 await page.locator('.gramlot-ide-document-path:visible').filter({hasText:'note.md'}).waitFor();
             };
-            const view = name => page.getByRole('tab', {name, exact:true}).click();
-            const rendered = async heading => {
-                const iframe = page.locator('gramlot-markdown-preview:visible iframe');
-                await iframe.waitFor();
-                assert.equal(await iframe.getAttribute('sandbox'), '');
-                const frame = iframe.contentFrame();
-                await frame.getByRole('heading', {name:heading, exact:true}).waitFor();
-                assert.equal(await frame.locator('em').innerText(), 'word');
-                assert.equal(await frame.locator('li').count(), 2);
-            };
             await openMarkdown();
             const source = page.locator('.cm-content:visible');
+            const rich = page.locator('.ProseMirror:visible');
+            const titleNode = rich.locator('h1');
+            await titleNode.waitFor();
+            await source.waitFor();
+            assert.equal(await page.getByRole('tab',{name:/^(Code|Preview|Split|Rich text)$/}).count(),0);
+            const left = await page.locator('gramlot-code-mirror:visible').boundingBox();
+            const right = await page.locator('gramlot-markdown-editor-canvas:visible').boundingBox();
+            assert(left.width > 80 && left.x < right.x && Math.abs(left.width-right.width) < 10);
+            assert(Math.abs(left.y-right.y) < 1);
+            await page.getByRole('button',{name:'Editor options'}).click();
+            await page.locator('gramlot-dialog dialog[open]').waitFor();
+            await page.keyboard.press('Escape');
             await source.locator('.cm-line').first().click();
             await source.press('End');
             await page.keyboard.insertText(' code');
-            await view('Preview');
-            await rendered('Title code');
-            await view('Split');
-            await rendered('Title code');
-            const cursor = () => page.locator('gramlot-code-mirror:visible').evaluate(el => el.editor.view.state.selection.main.head);
-            const left = await source.boundingBox();
-            const right = await page.locator('gramlot-markdown-preview:visible').boundingBox();
-            assert(left.width > 80 && left.x < right.x && right.width > 80);
-            await source.locator('.cm-line').first().click();
-            await source.press('End');
-            await page.keyboard.insertText(' split');
-            await rendered('Title code split');
+            await titleNode.filter({hasText:'Title code'}).waitFor();
             assert(await source.evaluate(el => el.matches(':focus')));
-            assert.equal(await cursor(), '# Title code split'.length);
-            const divider = await page.locator('.separator[data-side=left]:visible').last().boundingBox();
-            await page.mouse.move(divider.x+divider.width/2,divider.y+divider.height/2);
+            const cursor = () => page.locator('gramlot-code-mirror:visible').evaluate(el => el.editor.view.state.selection.main.head);
+            assert.equal(await cursor(), '# Title code'.length);
+            const separator = page.locator('.separator[data-side=left]:visible').last();
+            const divider = await separator.boundingBox();
+            await page.mouse.move(divider.x+divider.width/2,divider.y+divider.height/4);
             await page.mouse.down();
-            await page.mouse.move(divider.x+50,divider.y+divider.height/2,{steps:5});
+            await page.mouse.move(divider.x+50,divider.y+divider.height/4,{steps:5});
             await page.mouse.up();
-            assert((await source.boundingBox()).width > left.width + 20);
-            await view('Preview');
-            await rendered('Title code split');
-            await view('Split');
-            assert.equal(await cursor(), '# Title code split'.length);
+            assert((await page.locator('gramlot-code-mirror:visible').boundingBox()).width > left.width + 20);
+            const handle = await separator.locator('.drawer').elementHandle();
+            await handle.click();
+            await source.waitFor({state:'hidden'});
+            await handle.click();
+            await source.waitFor();
+            assert.equal(await cursor(), '# Title code'.length);
             await page.locator('.gramlot-ide-undo:visible').click();
-            await rendered('Title code');
+            await rich.getByRole('heading',{name:'Title',exact:true}).waitFor();
             await page.locator('.gramlot-ide-redo:visible').click();
-            await rendered('Title code split');
-            await view('Rich text');
-            const titleNode = page.locator('.ProseMirror:visible h1');
+            await titleNode.filter({hasText:'Title code'}).waitFor();
+            // The formatting command must appear as Markdown on the left.
+            await rich.locator('em').dblclick();
+            await page.getByRole('button',{name:'Bold',exact:true}).click();
+            await source.locator('.cm-line').filter({hasText:'***word***'}).waitFor();
             await titleNode.click();
             await page.keyboard.press('End');
             await page.keyboard.insertText(' rich');
-            await view('Preview');
-            await rendered('Title code split rich');
+            await source.locator('.cm-line').first().filter({hasText:'Title code rich'}).waitFor();
             await page.locator('.gramlot-ide-save:visible').click();
             await page.waitForFunction(() => gramlot.data.getItem('ide.status') === 'Saved.');
             await page.locator('[aria-label="Close note.md"]').click();
             await page.evaluate(() => gramlot.data.setItem('ide.browser.selectedPath', 'file'));
             await openMarkdown();
-            await view('Preview');
-            await rendered('Title code split rich');
+            await rich.getByRole('heading',{name:'Title code rich',exact:true}).waitFor();
+            await rich.locator('strong').filter({hasText:'word'}).waitFor();
+            assert.equal(await rich.locator('li').count(),2);
             assert.equal(await page.locator('#noteDialog gramlot-markdown-preview').isVisible(), false);
             await page.evaluate(() => gramlot.data.setItem('showNote', true));
-            await page.locator('#noteDialog gramlot-markdown-preview iframe').contentFrame()
-                .getByRole('heading', {name:'Hidden'}).waitFor();
+            const iframe = page.locator('#noteDialog gramlot-markdown-preview iframe');
+            await iframe.contentFrame().getByRole('heading', {name:'Hidden'}).waitFor();
+            assert.equal(await iframe.getAttribute('sandbox'), '');
             assert.deepEqual(errors, []);
-            console.log(engine + ': PASS Markdown Code, Split, Preview, Rich text, save, reopen and hidden dialog');
+            console.log(engine + ': PASS Markdown drawer, toolbar, rich edits, save, reopen and hidden preview');
         } finally { await browser.close(); }
     }
 } finally { server.close(); }

@@ -4,7 +4,7 @@
  *
  * @module
  */
-import {codeMirrorWithOptions} from '../components/editor-options.js';
+import {codeMirrorWithOptions, composeCodeMirror} from '../components/editor-options.js';
 import {htmlEditorToolbar} from '../components/html-editor-commands.js';
 import {markdownEditorToolbar} from '../components/markdown-editor-commands.js';
 import {VisualEditor} from '../server/visual-editor.js';
@@ -188,36 +188,28 @@ export class GramlotBuilder extends HtmlBuilder {
     /**
      * A framePane with the markdownEditorCanvas in its center and the markdownEditor toolbar in top.bar. `toolbar` is true
      * (the standard toolbar), false (no toolbar) or the list of toolbar entries: group names, command names and `-`.
-     * `split` true puts a Markdown codeMirror (node `canvas`) at the left and a markdownPreview (node `preview`) of
-     * the same value at the right, with a splitter between them. A split frame has no toolbar; `preview_` routes an
-     * attribute to the preview (GC-225 #353).
+     * Split mode adds an open Markdown source drawer to the left of the editable rich text.
      */
     markdownEditor(parent, {toolbar = true, split = false, ...attrs} = {}) {
         if (typeof split !== 'boolean') throw new TypeError('markdownEditor split requires a boolean');
-        const previewAttrs = objectExtract(attrs, 'preview_*');
-        if (!split) {
-            if (Object.keys(previewAttrs).length) throw new TypeError('preview_* options require split');
-            return this.editorFrame(parent, 'markdownEditor', 'markdownEditorCanvas', this.editorToolbarOption('markdownEditor', toolbar, markdownEditorToolbar), attrs);
+        const code = objectExtract(attrs, 'code_*');
+        if (!split && Object.keys(code).length) throw new TypeError('code_* options require split');
+        const compose = this.editorToolbarOption('markdownEditor', toolbar, markdownEditorToolbar);
+        if (!split) return this.editorFrame(parent, 'markdownEditor', 'markdownEditorCanvas', compose, attrs);
+        const [frameAttrs, rich] = this.frameRoute(attrs, {owner:'markdownEditor', tag:'markdownEditorCanvas',
+            prefix:'canvas_', composed:EDITOR_FRAME_COMPOSED});
+        if (rich.value === undefined) throw new TypeError('markdownEditor split requires value');
+        for (const name of ['value','language','datapath','height','readonly','disabled','toolbar']) {
+            if (Object.hasOwn(code,name)) throw new TypeError(`markdownEditor: 'code_${name}' is composed by markdownEditor`);
         }
-        if (Array.isArray(toolbar)) throw new TypeError('markdownEditor split has no toolbar');
-        this.editorToolbarOption('markdownEditor', toolbar, markdownEditorToolbar);
-        for (const tag of ['framePane', 'borderContainer', 'codeMirror', 'markdownPreview']) {
-            if (!this.schemaTag(tag)) throw new TypeError(`markdownEditor requires the ${tag} collection`);
-        }
-        for (const name of ['value', 'node_label']) {
-            if (Object.hasOwn(previewAttrs, name)) throw new TypeError(`markdownEditor: 'preview_${name}' is composed by markdownEditor`);
-        }
-        const [frameAttrs, routed] = this.frameRoute(attrs, {owner:'markdownEditor', tag:'codeMirror', prefix:'canvas_',
-            composed:new Set([...EDITOR_FRAME_COMPOSED, 'language'])});
-        if (routed.value === undefined) throw new TypeError('markdownEditor split requires value');
-        const canvasAttrs = {...routed, language:'markdown', node_label:'canvas', frameTarget:true, height:'100%', box_height:'100%'};
-        const previewNodeAttrs = {...previewAttrs, value:routed.value, node_label:'preview', height:'100%'};
-        this.validateNodeValues('codeMirror', null, canvasAttrs);
-        this.validateNodeValues('markdownPreview', null, previewNodeAttrs);
+        for (const name of ['readonly','disabled']) if (Object.hasOwn(rich,name)) code[name] = rich[name];
         const frame = parent.framePane({height:'400px', ...frameAttrs});
         const panes = frame.center.borderContainer({height:'100%'});
-        panes.contentPane({region:'left', splitter:true, width:'50%', min_width:0}).codeMirror(canvasAttrs);
-        panes.contentPane({region:'center', min_width:0}).markdownPreview(previewNodeAttrs);
+        const left = panes.contentPane({region:'left', drawer:true, drawer_label:'Code', splitter:true, width:'50%', min_width:0});
+        composeCodeMirror(left, {}, {...code, value:rich.value, language:'markdown', height:'100%'});
+        const right = panes.contentPane({region:'center', min_width:0});
+        this.editorFrame(right, 'markdownEditor', 'markdownEditorCanvas', compose, {height:'100%',
+            ...Object.fromEntries(Object.entries(rich).map(([name,value]) => ['canvas_'+name,value]))});
         return frame;
     }
 

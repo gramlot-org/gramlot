@@ -1,7 +1,11 @@
 /** Source composition; settings belong to the caller's scoped Data. */
-export function codeMirrorWithOptions(parent, {datapath, value, language = 'text', theme = null, height = '420px', toolbar, ...attributes}) {
+export function codeMirrorWithOptions(parent, {datapath, ...options}) {
     if (!datapath) throw new TypeError('codeMirrorWithOptions requires datapath');
-    const pane = parent.borderContainer({datapath, height, class:'gramlot-editor-options'});
+    return composeCodeMirror(parent, {datapath}, options);
+}
+
+export function composeCodeMirror(parent, scope, {value, language = 'text', theme = null, height = '420px', toolbar, ...attributes}) {
+    const pane = parent.borderContainer({...scope, height, class:'gramlot-editor-options'});
     const boundTheme = typeof theme === 'string' && theme.startsWith('^');
     const themePath = boundTheme ? theme : '^.settings.theme';
     if (!boundTheme && theme !== null) pane.dataSetter({destination_path:'.settings.theme', value:theme});
@@ -9,7 +13,7 @@ export function codeMirrorWithOptions(parent, {datapath, value, language = 'text
         folding:true, bracketMatching:true, autoCloseBrackets:true, autoIndent:true, autocompletion:true, highlightActiveLine:true, highlightSelectionMatches:true};
     for (const [name, setting] of Object.entries(defaults)) pane.dataSetter({destination_path:`.settings.${name}`, value:setting});
     pane.dataSetter({destination_path:'.optionsOpen', value:false});
-    const commands = toolbar ?? pane.contentPane({region:'top', height:'34px', display:'flex', justify_content:'end', role:'toolbar'});
+    const commands = toolbar ?? pane.contentPane({region:'top', height:'max(var(--gramlot-field-height,0px),calc(var(--gramlot-button-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,4px)),var(--gramlot-touch-target,0px))', display:'flex', justify_content:'end', role:'toolbar'});
     commands.toggleButton({icon:'settings', title:'Editor options', aria_label:'Editor options', class:'button--quiet gramlot-editor-options-button',
         value:'^.optionsOpen'});
     const center = pane.contentPane({region:'center', min_height:0});

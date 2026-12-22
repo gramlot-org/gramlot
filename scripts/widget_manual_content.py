@@ -377,8 +377,9 @@ not execution previews for Python applications. See
 commands fills `top.bar`. Typed Markdown becomes headings, quotes, lists and code
 blocks; pasted Markdown text becomes rich content. See
 [Markdown behavior](105-components.md#gc-105-140) for the commands and their state.
-`split=True` shows the Markdown source in `codeMirror` beside a live
-`markdownPreview` of the same value, with a splitter and no toolbar.
+`split=True` opens a resizable Code drawer at 50% on the left. Its settings
+toolbar sits beside the formatting toolbar of the editable rich text on
+the right. Both editors share the same Markdown value.
 
 `markdownEditor` uses ProseMirror for the supported rich schema: paragraphs,
 headings, lists, quotes, fenced code, links/images and basic emphasis. Tables,

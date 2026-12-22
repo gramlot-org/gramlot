@@ -1756,13 +1756,20 @@ toolbar is `["history", "block", "marks", "lists", "insert"]`. For example,
 `pane.markdownEditor(value="^.content", toolbar=["history", "marks", "link"])`. Editor parameters (`value`, `readonly`,
 `disabled`, `live`, `lbl`, `validate_*`) go to the editing area.
 
-**Side by side.** `split=True` (default `False`, Python and JS): Markdown
-`codeMirror` source at the left, live `markdownPreview` of the same `value` at
-the right, splitter between. Editor parameters and `canvas_` go to the source;
-`preview_` goes to the preview (`preview_allowHtml`). Embedded HTML off by
-default. No toolbar; a toolbar list with `split=True` is an error. No browser
-history entry per edit (#183). Narrow screen: default editor or a separate
-`markdownPreview`. Example: [markdown_split.py](../../docs/public/examples/editors/markdown_split.py).
+**Source and editable preview.** Set `split=True` in Python or `split:true`
+in JavaScript to open a resizable Code drawer on the left at half width.
+The right pane is the rich editor. Select a word and choose Bold to see
+`**word**` on the left. Edits in either pane update the same Markdown value.
+Close the drawer to give the rich editor the full width.
+
+[Python example](../../docs/public/examples/editors/markdown_split.py)
+
+Use a separate container datapath per split editor. As in
+`codeMirrorWithOptions`, `.settings` and `.optionsOpen` hold editor preferences.
+The left toolbar opens CodeMirror options. The `toolbar` argument configures
+the rich text toolbar. Route attributes with `code_` for CodeMirror and
+`canvas_` for rich text. Both follow `readonly` and `disabled`. The default
+`split=False` keeps the rich editor alone.
 
 The commands belong to the `markdownEditor` namespace. Use them in any bar or menu
 of the same frame. Each command goes to the editing area of its frame
@@ -1836,14 +1843,12 @@ requests remain blocked by the preview content policy. The original Markdown is
 never sanitized or rewritten: HTML source blocks remain preserved by the rich
 editor, with markup editable in Code. Switching allowHtml leaves undo history intact.
 For example: `pane.markdownPreview(value="^.content", allowHtml="^.allowHtml")`.
-The IDE Preview tab and gallery Markdown lesson expose an **Allow embedded HTML**
-checkbox, initially off and scoped to that document. The toolbar is a Gramlot menu and the canvas uses Gramlot theme tokens; preview
-retains a paper-style document canvas.
+The standalone `markdownPreview` is read-only. Its embedded HTML option is
+off by default. The desktop host must allow the sandboxed `about:srcdoc` frame.
 
-Markdown IDE documents have Code, Split, Preview and Rich text views sharing a Data draft,
-Save/Revert and active-editor history, like HTML documents. Code is the initial view;
-Split is `markdownEditor(split=True)` and Undo/Redo follow its source editor. The Python gallery
-example is Input components → Code editors → Markdown: code, preview and rich text.
+IdePage opens each Markdown file in one `markdownEditor(split=True)`. The
+two panes share Save and Revert. Undo and Redo follow the focused editor.
+There are no nested view tabs for Markdown files.
 The opt-in Document IDE can open `.md` and `.markdown` files through the existing
 host filesystem provider. The components require no Markdown-specific server API.
 

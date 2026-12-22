@@ -7,7 +7,7 @@ from gramlot import GramlotBuilder
 from gramlot.page.builder import MARKDOWN_EDITOR_TOOLBAR
 
 COLLECTIONS = [json.loads((Path(__file__).parents[1] / f'src/gramlot/collections/{name}.json').read_text())
-               for name in ('layout', 'editors')]
+               for name in ('layout', 'editors', 'inputs')]
 
 
 def toolbar_entries(frame):
@@ -47,24 +47,22 @@ def test_markdown_editor_without_toolbar_and_its_errors():
         builder.root.markdownEditor(value='^x', canvas_frameTarget=False)
 
 
-def test_markdown_editor_split_composes_source_and_preview_and_its_errors():
+def test_markdown_editor_split_composes_one_document_with_a_code_drawer():
     builder = GramlotBuilder(collections=COLLECTIONS)
-    frame = builder.root.markdownEditor(datapath='doc', value='^.text', split=True, preview_allowHtml='^.html')
+    frame = builder.root.markdownEditor(datapath='doc', value='^.text', split=True, toolbar=['bold'])
     panes = frame.center.value.get_nodes()[0]
-    assert panes.node_tag == 'borderContainer'
     left, center = panes.value.get_nodes()
-    canvas, preview = left.value.get_node('canvas'), center.value.get_node('preview')
-    assert (left.attr['region'], left.attr['splitter'], center.attr['region']) == ('left', True, 'center')
-    assert (canvas.node_tag, canvas.attr['language'], canvas.attr['value']) == ('codeMirror', 'markdown', '^.text')
-    assert (preview.node_tag, preview.attr['value'], preview.attr['allowHtml']) == ('markdownPreview', '^.text', '^.html')
-    with pytest.raises(AttributeError, match='no toolbar'):
-        frame.toolbar
+    assert (left.attr['region'], left.attr['width'], left.attr['drawer'], left.attr['splitter']) == ('left', '50%', True, True)
+    assert center.attr['region'] == 'center'
+    rich = center.value.get_nodes()[0]
+    assert rich.value.get_node('center.canvas').attr['value'] == '^.text'
+    assert toolbar_entries(rich) == ['markdownEditor:bold']
     with pytest.raises(ValueError, match='split requires a boolean'):
         builder.root.markdownEditor(value='^x', split='yes')
-    with pytest.raises(ValueError, match=r'preview_\* options require split'):
-        builder.root.markdownEditor(value='^x', preview_allowHtml=True)
-    with pytest.raises(ValueError, match='split has no toolbar'):
-        builder.root.markdownEditor(value='^x', split=True, toolbar=['bold'])
+    with pytest.raises(ValueError, match=r'code_\* options require split'):
+        builder.root.markdownEditor(value='^x', code_id='source')
+    with pytest.raises(ValueError, match='code_value'):
+        builder.root.markdownEditor(value='^x', split=True, code_value='^y')
     with pytest.raises(ValueError, match='split requires value'):
         builder.root.markdownEditor(split=True)
 
