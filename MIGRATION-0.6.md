@@ -293,9 +293,9 @@ use.
 
 ### 5.4 Dependencies
 
-- Python: `genro-toolbox>=0.21.0`, `genro-bag>=0.32.0`,
+- Python: `genro-toolbox>=0.21.0`, `genro-bag>=0.34.0`,
   `genro-builders>=0.32.0` and `babel>=2.19.0`.
-- JavaScript: `@genrojs/toolbox` 0.21.0, `@genrojs/bag` 0.14.0 and
+- JavaScript: `@genrojs/toolbox` 0.21.0, `@genrojs/bag` 0.15.0 and
   `@genrojs/builders` 0.8.0 or later.
 - genro-bag 0.32.0 and `@genrojs/bag` 0.14.0: `to_tytx` and `toTytx` have no
   compact mode. Remove the `compact` argument.

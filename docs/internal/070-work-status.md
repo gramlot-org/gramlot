@@ -9,9 +9,13 @@ genro-bag-js #24). Source preparation uses it for TYTX and TYTXL. The local
 cross-language check passed with the updated libraries, including interleaved
 translations and refused branches. The prepared Python schema retains signatures
 with intl_str parameters. Both servers now test column and group captions
-through RPC. A private smoke test compared eight labels and their accessible
-names in nine Gallery languages. Release gates remain published dependencies,
-full CI and the application language and RTL check. See GC-240 and GC-230.
+through RPC. The Gallery index trial covered 165 marked texts in eight
+target languages plus the original English. Five HTML literals needed
+explicit markers in the trial. The trial does not ship with core.
+
+Giovanni approved “Sì, pubblica entrambe le Bag dopo i controlli”.
+Python requires genro-bag >=0.34.0 and JavaScript requires @genrojs/bag
+>=0.15.0. The regular CI must use the registry packages. See GC-240 and GC-230.
 
 <a id="gc-070-markdown-preview"></a>
 ### Markdown preview and split view (#353) · 2026-12-22
