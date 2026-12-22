@@ -51,6 +51,8 @@ def test_one_settings_pane(page, prefix):
     assert [row["pageName"] for row in rows if "pageName" in row] == paths
     assert [row["value"] for row in rows if row.get("destination_path") == ".selectedPath"] == paths[:1]
     assert sum(row.get("destination_path") == ".sections" for row in rows) == 1
+    fields = ["^.theme", "^.brightness", "^.tint", "^.focusRing"]
+    assert [row["value"] for row in rows if row.get("value") in fields] == fields
     for name in ("theme", "density", "widget-position"):
         assert sum(row.get("id") == f"{app.shell_id}-{name}" for row in rows) == 1
     if page is Custom:

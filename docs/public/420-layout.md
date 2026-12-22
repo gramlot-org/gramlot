@@ -136,7 +136,7 @@ Applies to: [dialog](#gc-420-dialog), [floatingPane](#gc-420-floatingpane).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
-| `title` | T | '' | read | — | All listed above |
+| `title` | T | '' | read | qualification="intl_str" | All listed above |
 | `open` | B | False | twoWay | — | All listed above |
 | `collapsed` | B | False | twoWay | — | All listed above |
 | `closable` | B | True | read | — | All listed above |
@@ -327,7 +327,7 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `detachable` | `{"default": false, "dtype": "B"}` |
-| `title` | `{"default": "", "dtype": "T"}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str"}` |
 | `region` | `{"enum": ["top", "bottom", "left", "right", "center"], "required": true, "unique": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
@@ -336,7 +336,7 @@ Parameters projected by this parent from its children:
 | `drawer` | `{"binding": "read", "default": null, "dtype": ["B", "T"], "enum": [true, false, "close"], "nullable": true}` |
 | `minSize` | `{"binding": "read", "default": 0, "dtype": "N"}` |
 | `maxSize` | `{"binding": "read", "default": null, "dtype": "N", "nullable": true}` |
-| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true, "qualification": "intl_str"}` |
 | `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
 | `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
@@ -381,7 +381,7 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `detachable` | `{"default": false, "dtype": "B"}` |
-| `title` | `{"default": "", "dtype": "T"}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str"}` |
 | `region` | `{"binding": "read", "enum": ["top", "bottom", "left", "right", "center"], "required": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
@@ -390,7 +390,7 @@ Parameters projected by this parent from its children:
 | `drawer` | `{"binding": "read", "default": null, "dtype": ["B", "T"], "enum": [true, false, "close"], "nullable": true}` |
 | `minSize` | `{"binding": "read", "default": 0, "dtype": "N"}` |
 | `maxSize` | `{"binding": "read", "default": null, "dtype": "N", "nullable": true}` |
-| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true, "qualification": "intl_str"}` |
 | `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
 | `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
@@ -438,7 +438,7 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `pageName` | `{"dtype": "T", "nullable": true, "unique": true}` |
-| `title` | `{"default": "", "dtype": "T"}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str"}` |
 | `onClose` | `{"inline": []}` |
 | `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
@@ -482,7 +482,7 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `pageName` | `{"dtype": "T", "nullable": true, "unique": true}` |
-| `title` | `{"default": "", "dtype": "T", "required": true}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str", "required": true}` |
 | `onClose` | `{"inline": []}` |
 | `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |

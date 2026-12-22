@@ -69,7 +69,7 @@ Shared contracts: [Icons and label presentation](#gc-425-shared-icons).
 | `labelState, favorites` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
 | `selectedLabelClass, searchText, searchAttributes` | `{"binding":"read","default":"","dtype":"T"}` |
 | `searchEager, resolveLazy, checkChildren` | `{"binding":"read","default":true,"dtype":"B"}` |
-| `favoritesLabel` | `{"binding":"read","default":"Favorites","dtype":"T"}` |
+| `favoritesLabel` | `{"binding":"read","default":"Favorites","dtype":"T","qualification":"intl_str"}` |
 | `selectedPath, checkedPaths` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` |
 | `onChecked` | `{"default":null,"dtype":["B","T"],"nullable":true}` |
 | `checkedPaths_joiner` | `{"default":",","dtype":"T"}` |

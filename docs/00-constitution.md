@@ -2186,6 +2186,13 @@ language-switch policy or port. No publication is authorized. GC-240 contains th
 owner evidence, unresolved annotation-payload question and implementation boundaries;
 GC-225 §045 records owner-supplied names before future implementation.
 
+11.78 clarification — 2026-12-22, owner “Sì, sourceLanguage del package autore”.
+This resolves the open source-language key and ownership question above.
+The authoring package supplies `sourceLanguage` to the Builder. Mark literal
+`intl_str` text once with `::[language]`, preserving explicit markers including
+context, bindings and expressions. Do not infer English or use the target locale.
+Metadata storage and discovery remain open.
+
 11.78 follow-up — 2026-10-16: owner confirms "ok aggiorna il documento con queste
 decisioni e fai un piano per introdurre intl_str nei builder, nelle routes, nei
 componenti e nei messaggi", explicitly "non è preioritario o bloccante". Record the
@@ -7247,6 +7254,15 @@ saved themes, publishing packages or deploying the application.
 <a id="gc-000-application-style"></a>
 
 ### Application Style preferences — 2026-12-14
+
+**Background preferences — 2026-12-21.** The owner confirmed “No, consenti
+entrambi anche nei temi bloccati, solo per gli sfondi”. This supersedes
+the fixed-color restriction below only for background brightness and tint.
+Both controls remain available in branded themes. Their palette selection,
+semantic action colors and text colors remain locked. One slider follows
+the scheme, including System, with very light and very dark gray at its
+neutral midpoint. The owner chose “Sì, con un selettore di colore libero”
+for a shared tint in Light and Dark.
 
 Owner, gallery review: “se scelgo il tema le variazioni si settano allo standard per il tema”,
 “ovviamente il concetto ddi variante cromatica non appare nei temi brandizzati”,

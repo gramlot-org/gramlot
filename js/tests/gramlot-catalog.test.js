@@ -423,7 +423,7 @@ test('picking site icons updates custom rows, sector states and the copied confi
     let copied;
     app.utl.inout.copyText = async text => { copied = text; };
     const copyButton = [...host.querySelectorAll('gramlot-menu-line')].map(line => line.control)
-        .find(control => control.getAttribute('aria-label') === 'Copia site_icons');
+        .find(control => control.getAttribute('aria-label') === 'Copy site_icons');
     assert.ok(copyButton);
     copyButton.click();
     await settle();
@@ -431,7 +431,7 @@ test('picking site icons updates custom rows, sector states and the copied confi
     const config = JSON.parse(copied.slice('site_icons = '.length));
     assert.deepEqual(config.sets,[]);
     assert.ok(config.names.includes('bus') && !config.names.includes('train') && !config.names.includes('truck'));
-    assert.equal(app.data.getItem('a.icons.copyStatus'),'Copiato');
+    assert.equal(app.data.getItem('a.icons.copyStatus'),'Copied');
 });
 
 test('the icon draft preserves configured asset URLs and reports denied copy access', async t => {
@@ -449,7 +449,7 @@ test('the icon draft preserves configured asset URLs and reports denied copy acc
     await settle();
     app.utl.inout.copyText = async () => { throw new Error('Permission denied'); };
     [...host.querySelectorAll('gramlot-menu-line')].map(line => line.control)
-        .find(control => control.getAttribute('aria-label') === 'Copia site_icons').click();
+        .find(control => control.getAttribute('aria-label') === 'Copy site_icons').click();
     await settle();
-    assert.equal(app.data.getItem('a.icons.copyStatus'),'Copia non riuscita');
+    assert.equal(app.data.getItem('a.icons.copyStatus'),'Copy failed');
 });

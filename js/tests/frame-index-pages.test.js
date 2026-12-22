@@ -44,7 +44,7 @@ test('FramePage writes the fields of the settings that every page has', () => {
         assert.equal(node.getAttr('thin'),true);
         assert.equal(node.getAttr('value'), '^.' + key + 'Step');
     }
-    assert.equal(b.source.getNodeByAttr('id', 'app-widget-preview').getAttr('lbl'), 'Nome');
+    assert.equal(b.source.getNodeByAttr('id', 'app-widget-preview').getAttr('lbl'), 'Name');
     for (const key of ['baseTheme','palette','labelPosition']) {
         assert.equal(b.source.getNodeByAttr('id','app-'+key).getAttr('width'),'min(100%, 12rem)');
     }

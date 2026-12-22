@@ -152,6 +152,13 @@ the runtime maintains exclusivity and arrow navigation across their shadow roots
 <a id="gc-105-025"></a>
 ## 025 · Define and compose components
 
+For an icon-only control, supply an accessible name such as
+`pane.button(icon="settings", aria_label="Settings")`. Component grammars
+qualify the DOM attribute `aria-label` as `intl_str`. The usual attribute
+mapping applies to `aria_label`. A binding remains a binding, and
+`aria-labelledby` and `aria-describedby` still refer to element IDs.
+This metadata does not translate strings at runtime.
+
 Public component descriptors declare an ordered `examples` list. Give each example a title and a JavaScript `build(pane)` method that constructs Gramlot Source in the supplied pane. Use relative bindings so different instances can run independently. The catalog displays the method and mounts the selected example when the reader opens **Examples**. Examples that use a page service should identify that service before the action that needs it.
 
 ```javascript
@@ -195,6 +202,19 @@ can override an inherited declaration. The class factory runs only during browse
 activation. Importing definitions and calling `collection.toDocument()` require no
 DOM. JSON includes the effective parameters, including inherited label metadata.
 `intl_str` is exported as a string signature plus its retained qualification.
+
+When building Source for localization, pass the authoring package's
+`sourceLanguage` to `GramlotBuilder` in Python or its options in JavaScript.
+For example, with `sourceLanguage="it"`, a button caption `Salva` becomes
+`Salva::[it]` in Source. Explicit suffixes such as `Dare::[it/cont]`,
+bindings and expressions pass through unchanged. Without this option,
+literals remain unchanged. The Builder does not discover package metadata.
+The Builder collects distinct marked literals as elements are created,
+including those in branches that authorization will later hide. The
+inventory stays on that Builder. No translation request is sent by collection.
+The temporary Source serialization trial looks up marked literals and
+removes the suffix on a miss. Static HTML rendering still sees the authored
+Source. This trial is not a released translation service.
 
 Generate the built-in Python artifact with `node js/scripts/export-components.mjs`.
 The ordinary runtime build also runs this export, and tests compare the generated
@@ -987,6 +1007,12 @@ default. Rows have no stripe by default; set
 
 <a id="gc-105-095"></a>
 ## 095 · Command buttons, LED toggle and dropdown
+
+Pass a caption as the first argument of `button`, `toggleButton` or
+`dropDownButton`, for example `pane.button("Save")`. The grammar qualifies
+that text as `intl_str` even when the button gains children. The builder
+preserves the original value or binding. Do not pass `_text` as a keyword.
+The first argument of `menuline` is a command identifier or separator.
 
 These components are built in: no additional collection declaration is needed. Python and JavaScript use the same case-insensitive names.
 

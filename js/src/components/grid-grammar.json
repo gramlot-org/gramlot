@@ -53,8 +53,17 @@
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
-              "kind": "dtype",
-              "dtype": "T"
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "value",
+                  "value": "intl_str"
+                }
+              ]
             },
             "has_default": true,
             "default": null
@@ -256,8 +265,17 @@
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
-              "kind": "dtype",
-              "dtype": "T"
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "value",
+                  "value": "intl_str"
+                }
+              ]
             },
             "has_default": true,
             "default": null
@@ -390,8 +408,17 @@
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
-              "kind": "dtype",
-              "dtype": "T"
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "value",
+                  "value": "intl_str"
+                }
+              ]
             },
             "has_default": true,
             "default": null

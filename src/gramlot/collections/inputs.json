@@ -38,6 +38,10 @@
         "render_tag": "gramlot-editing-status",
         "gramlot_component": {
           "parameters": {},
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Track changes to a title",
@@ -2304,6 +2308,10 @@
                 "search"
               ]
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -4603,6 +4611,10 @@
               "target": "optionCaption"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Toggle a button",
@@ -6838,6 +6850,10 @@
               "default": 1,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -9149,6 +9165,10 @@
               "target": "control"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Edit meeting notes",
@@ -11421,6 +11441,10 @@
               "default": false,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -13695,6 +13719,10 @@
               "binding": "read"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Select a response",
@@ -15906,6 +15934,10 @@
               "default": "#000000",
               "binding": "twoWay"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -18315,6 +18347,10 @@
               "binding": "read",
               "target": "control"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -20726,6 +20762,10 @@
               "target": "control"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Adjust the volume",
@@ -21219,6 +21259,10 @@
                 "joystick"
               ]
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -23604,6 +23648,10 @@
               "binding": "read"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Adjust the gain",
@@ -25871,6 +25919,10 @@
               "binding": "read",
               "target": "control"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -28330,6 +28382,10 @@
               "binding": "read"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Edit a bounded quantity",
@@ -30716,6 +30772,10 @@
               "binding": "read"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Choose a date",
@@ -33017,6 +33077,10 @@
               "nullable": true,
               "binding": "twoWay"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -35370,6 +35434,10 @@
               ]
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Search the list of cities",
@@ -37679,6 +37747,10 @@
             "callback": {
               "dtype": "T"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -40042,6 +40114,10 @@
               "default": null,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -42675,6 +42751,10 @@
             "selectedCb": {
               "dtype": "T"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -45416,6 +45496,10 @@
               "binding": "read"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Search a table provided by the page",
@@ -48100,6 +48184,10 @@
               "dtype": "T"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Search a table provided by the page",
@@ -50608,6 +50696,10 @@
               "binding": "read"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Select channels",
@@ -52858,6 +52950,10 @@
               "binding": "read",
               "qualification": "intl_str"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {

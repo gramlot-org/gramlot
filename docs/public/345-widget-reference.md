@@ -250,7 +250,7 @@ Applies to: [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
-| `title` | T | '' | read | — | All listed above |
+| `title` | T | '' | read | qualification="intl_str" | All listed above |
 | `open` | B | False | twoWay | — | All listed above |
 | `collapsed` | B | False | twoWay | — | All listed above |
 | `closable` | B | True | read | — | All listed above |
@@ -720,7 +720,7 @@ Collection: **charts**. Browser element: `gramlot-gauge`.
 | `mask` | T | '{}' | read | — |
 | `thresholds` | T or None | '' | read | — |
 | `presentation` | T | 'needle' | read | — |
-| `caption` | T or None | '' | read | — |
+| `caption` | T or None | '' | read | qualification="intl_str" |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -766,8 +766,8 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `structpath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
 | `delrow` | T or None | None | — | — |
-| `delrow_label` | T or None | None | read | — |
-| `emptyText` | T or None | None | read | — |
+| `delrow_label` | T or None | None | read | qualification="intl_str" |
+| `emptyText` | T or None | None | read | qualification="intl_str" |
 | `autoHeight` | B | False | read | — |
 | `rowHeaders` | B | False | read | — |
 | `footer` | B / T | False | read | — |
@@ -2034,10 +2034,10 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state), [
 | --- | --- | --- | --- | --- |
 | `action` | T or None | — | — | — |
 | `command` | T or None | — | — | — |
-| `caption` | T or None | — | read | — |
+| `caption` | T or None | — | read | qualification="intl_str" |
 | `code` | T or None | — | — | — |
 | `checked` | B or None | — | read | — |
-| `tooltip` | T or None | — | read | — |
+| `tooltip` | T or None | — | read | qualification="intl_str" |
 | `icon_color` | T or None | — | read | — |
 | `icon_opacity` | R or None | — | read | — |
 | `badge` | T / L / R or None | — | read | — |
@@ -2249,7 +2249,7 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `detachable` | `{"default": false, "dtype": "B"}` |
-| `title` | `{"default": "", "dtype": "T"}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str"}` |
 | `region` | `{"enum": ["top", "bottom", "left", "right", "center"], "required": true, "unique": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
@@ -2258,7 +2258,7 @@ Parameters projected by this parent from its children:
 | `drawer` | `{"binding": "read", "default": null, "dtype": ["B", "T"], "enum": [true, false, "close"], "nullable": true}` |
 | `minSize` | `{"binding": "read", "default": 0, "dtype": "N"}` |
 | `maxSize` | `{"binding": "read", "default": null, "dtype": "N", "nullable": true}` |
-| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true, "qualification": "intl_str"}` |
 | `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
 | `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
@@ -2303,7 +2303,7 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `detachable` | `{"default": false, "dtype": "B"}` |
-| `title` | `{"default": "", "dtype": "T"}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str"}` |
 | `region` | `{"binding": "read", "enum": ["top", "bottom", "left", "right", "center"], "required": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
@@ -2312,7 +2312,7 @@ Parameters projected by this parent from its children:
 | `drawer` | `{"binding": "read", "default": null, "dtype": ["B", "T"], "enum": [true, false, "close"], "nullable": true}` |
 | `minSize` | `{"binding": "read", "default": 0, "dtype": "N"}` |
 | `maxSize` | `{"binding": "read", "default": null, "dtype": "N", "nullable": true}` |
-| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true, "qualification": "intl_str"}` |
 | `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
 | `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
@@ -2360,7 +2360,7 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `pageName` | `{"dtype": "T", "nullable": true, "unique": true}` |
-| `title` | `{"default": "", "dtype": "T"}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str"}` |
 | `onClose` | `{"inline": []}` |
 | `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
@@ -2404,7 +2404,7 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `pageName` | `{"dtype": "T", "nullable": true, "unique": true}` |
-| `title` | `{"default": "", "dtype": "T", "required": true}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str", "required": true}` |
 | `onClose` | `{"inline": []}` |
 | `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
@@ -2800,7 +2800,7 @@ Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
 | `searchEager` | B | True | read | — |
 | `searchAttributes` | T | '' | read | — |
 | `favorites` | X or None | None | read | — |
-| `favoritesLabel` | T | 'Favorites' | read | — |
+| `favoritesLabel` | T | 'Favorites' | read | qualification="intl_str" |
 | `autoCollapse` | B | False | read | — |
 | `navigation` | B | False | read | — |
 | `resolveLazy` | B | True | read | — |
@@ -2898,7 +2898,7 @@ Collection: **uploads**. Browser element: `gramlot-uploader`.
 **Data contract.** Initialize a Bag at storepath for queue rows and progress. selectedPath writes the queue-relative row label and clears when that row is removed. Files and temporary grants stay outside Data. Preparation snapshots row metadata fields and the optional contextPath Bag separately.
 
 
-**Interaction and events.** The file picker and drop zone use the page locale (English or Italian, with English as the default). Bind caption to customize the lead line and maxBytes to show and enforce a per-file limit before queueing. The server upload target enforces its own limit. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.
+**Interaction and events.** The upload controls use English. The page locale controls decimal formatting for file sizes. Bind caption to customize the lead line and maxBytes to show and enforce a per-file limit before queueing. The server upload target enforces its own limit. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.
 
 
 **Composition.** Leaf control. Place ordinary metadata controls beside it and bind them to the selected row's metadata Bag. Give them an empty scope when no row is selected.
@@ -2919,7 +2919,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state).
 | `manualUpload` | B | True | read | — |
 | `selectedPath` | T or None | None | twoWay | — |
 | `onComplete` | T or None | None | — | — |
-| `caption` | T or None | None | read | — |
+| `caption` | T or None | None | read | qualification="intl_str" |
 | `maxBytes` | L or None | None | read | — |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
@@ -4856,7 +4856,7 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | Parameter | Passing | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
 | `field` | positional_or_keyword | T | **required** | [{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}] |
-| `name` | keyword_only | T | None | [] |
+| `name` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
 | `dtype` | keyword_only | T | None | [{"kind":"regex","pattern":"^(T&#124;B&#124;L&#124;R&#124;N&#124;D&#124;H&#124;DHZ)$","flags":0}] |
 | `width` | keyword_only | T | None | [{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px&#124;em&#124;rem&#124;ch&#124;%)$","flags":0}] |
 | `max_height` | keyword_only | T | None | [{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px&#124;em&#124;rem)$","flags":0}] |
@@ -4869,7 +4869,7 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `hierarchical` | keyword_only | T | None | [] |
 | `checkedField` | keyword_only | T | None | [] |
 | `checkStateField` | keyword_only | T | None | [] |
-| `title` | keyword_only | T | None | [] |
+| `title` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
 | `formula` | keyword_only | T | None | [] |
 | `calculated` | keyword_only | B | None | [] |
 | `hidden` | keyword_only | B | None | [] |
@@ -4899,6 +4899,6 @@ Additional positional arguments: `False`; additional keyword arguments: `False`.
 | Parameter | Passing | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
 | `code` | positional_or_keyword | T | **required** | [{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}] |
-| `name` | keyword_only | T | None | [] |
+| `name` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
 | `background` | keyword_only | T | None | [] |
 | `color` | keyword_only | T | None | [] |

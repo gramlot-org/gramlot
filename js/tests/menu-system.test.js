@@ -89,8 +89,8 @@ test('popup resolver waits for opening and exposes error/retry and empty states'
  await f.element('menu').menuBinding.load(true);assert.equal(count,2);assert.equal(f.element('menu').status,'empty');
 });
 
-test('menu status texts follow the page locale with English fallback',async t=>{
- const check=async(locale,expected)=>{
+test('menu status texts stay English across locales',async t=>{
+ const check=async locale=>{
   const {window}=new JSDOM('<main id="gramlot-root"></main>',{url:'https://example.test/menu'});layoutWindow(window);
   window.opener=null;
   const matches=window.Element.prototype.matches;
@@ -106,14 +106,12 @@ test('menu status texts follow the page locale with English fallback',async t=>{
   const menu=window.document.getElementById('menu');
   window.document.getElementById('drop').openMenu();await settle();
   assert.equal(menu.status,'error');
-  assert.equal(menu.shadowRoot.querySelector('.status').textContent,expected.error);
-  assert.equal(menu.shadowRoot.querySelector('button').textContent,expected.retry);
-  menu.setStatus('loading');assert.equal(menu.shadowRoot.querySelector('.status').textContent,expected.loading);
-  menu.setStatus('empty');assert.equal(menu.shadowRoot.querySelector('.status').textContent,expected.empty);
+  assert.equal(menu.shadowRoot.querySelector('.status').textContent,'Could not load');
+  assert.equal(menu.shadowRoot.querySelector('button').textContent,'Retry');
+  menu.setStatus('loading');assert.equal(menu.shadowRoot.querySelector('.status').textContent,'Loading…');
+  menu.setStatus('empty');assert.equal(menu.shadowRoot.querySelector('.status').textContent,'No items');
  };
- await check('en',{loading:'Loading…',empty:'No items',error:'Could not load',retry:'Retry'});
- await check('it-IT',{loading:'Caricamento…',empty:'Nessuna voce',error:'Impossibile caricare',retry:'Riprova'});
- await check('fr',{loading:'Loading…',empty:'No items',error:'Could not load',retry:'Retry'});
+ for (const locale of ['en', 'it-IT', 'fr']) await check(locale);
 });
 
 test('camel-case registered topic and checked binding update both presentations',t=>{

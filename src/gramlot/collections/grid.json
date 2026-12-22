@@ -769,12 +769,14 @@
             },
             "delrow_label": {
               "dtype": "T",
+              "qualification": "intl_str",
               "nullable": true,
               "default": null,
               "binding": "read"
             },
             "emptyText": {
               "dtype": "T",
+              "qualification": "intl_str",
               "nullable": true,
               "default": null,
               "binding": "read"
@@ -869,6 +871,10 @@
               "default": null,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -1156,6 +1162,10 @@
               "binding": "write"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Filter inventory rows",
@@ -1223,8 +1233,17 @@
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
-              "kind": "dtype",
-              "dtype": "T"
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "value",
+                  "value": "intl_str"
+                }
+              ]
             },
             "has_default": true,
             "default": null
@@ -1426,8 +1445,17 @@
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
-              "kind": "dtype",
-              "dtype": "T"
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "value",
+                  "value": "intl_str"
+                }
+              ]
             },
             "has_default": true,
             "default": null
@@ -1560,8 +1588,17 @@
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
-              "kind": "dtype",
-              "dtype": "T"
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "value",
+                  "value": "intl_str"
+                }
+              ]
             },
             "has_default": true,
             "default": null

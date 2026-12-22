@@ -47,7 +47,7 @@ function WindowShell(HTMLElement) {
 }
 const bool=(value,binding='read')=>({dtype:'B',default:value,binding});
 WindowShell.parameters={
-    title:{dtype:'T',default:'',binding:'read'},open:bool(false,'twoWay'),collapsed:bool(false,'twoWay'),closable:bool(true),
+    title:{dtype:'T',qualification:'intl_str',default:'',binding:'read'},open:bool(false,'twoWay'),collapsed:bool(false,'twoWay'),closable:bool(true),
     movable:bool(false),resizable:bool(false),collapsible:bool(false),maximizable:bool(false),maximized:bool(false,'twoWay'),
     beforeClose:{dtype:'T',nullable:true},
     ...Object.fromEntries(['width','height','left','top'].map(name=>[name,{dtype:'T',nullable:true,binding:'twoWay'}])),

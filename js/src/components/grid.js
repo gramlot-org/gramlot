@@ -25,19 +25,8 @@ import {gridSearch} from './grid-search.js';
 import {SearchBox} from './grid-search-box.js';
 import structureGrammar from './grid-grammar.json' with {type: 'json'};
 
-// Built-in texts by language of the page locale; English when the language has none.
-const TEXTS = {
-    en: {empty:'No rows', reorder:'Drag to reorder',
-        sort:'Click: ascending / descending · Shift-click: add or reverse this column without changing the others · Numbers show sort priority · Drag to reorder',
-        resizeColumn:'Drag to resize · Arrow keys adjust width',
-        resizeRow:'Drag to resize row · Double-click or Home resets · Arrow keys adjust height', deleteRow:'Delete row',
-        checkAll:'Check or uncheck all rows'},
-    it: {empty:'Nessuna riga', reorder:'Trascina per riordinare',
-        sort:'Clic: crescente / decrescente · Maiusc-clic: aggiunge o inverte questa colonna senza cambiare le altre · I numeri indicano la priorità di ordinamento · Trascina per riordinare',
-        resizeColumn:'Trascina per ridimensionare · Le frecce regolano la larghezza',
-        resizeRow:'Trascina per ridimensionare la riga · Doppio clic o Home ripristina · Le frecce regolano l\u2019altezza', deleteRow:'Cancella riga',
-        checkAll:'Seleziona o deseleziona tutte le righe'},
-};
+const sortHint = 'Click: ascending / descending · Shift-click: add or reverse this column without changing the others · Numbers show sort priority · Drag to reorder';
+const resizeColumnHint = 'Drag to resize · Arrow keys adjust width';
 
 /** First grid: explicit Bag row representation and a separately observable Data struct. */
 export const Grid = defineComponent({
@@ -60,8 +49,8 @@ export const Grid = defineComponent({
         sortRequest: {dtype:'T', default:'', binding:'write'},
         storepath: {dtype: 'T'}, store_meta_path: {dtype:'T', nullable:true, default:null}, structpath: {dtype: 'T'}, rowMode: {dtype: 'T'},
         delrow: {dtype:'T', nullable:true, default:null},
-        delrow_label: {dtype:'T', nullable:true, default:null, binding:'read'},
-        emptyText: {dtype:'T', nullable:true, default:null, binding:'read'},
+        delrow_label: {dtype:'T', qualification:'intl_str', nullable:true, default:null, binding:'read'},
+        emptyText: {dtype:'T', qualification:'intl_str', nullable:true, default:null, binding:'read'},
         autoHeight: {dtype:'B', default:false, binding:'read'},
         rowHeaders: {dtype:'B', default:false, binding:'read'},
         footer: {dtype:['B','T'], default:false, binding:'read'},
@@ -753,17 +742,19 @@ export const Grid = defineComponent({
         #renderSort() {
             const criteria = this.#windowInfo() ? parseSort(this.#windowInfo().sortedBy) : this.#collectionView.criteria;
             this.#sizeRowHeader();
-            for (const header of this.#head.querySelectorAll('th[data-field]')) {
-                const index = criteria.findIndex(item => item.field === header.dataset.field);
+            for (const [position, header] of this.#head.querySelectorAll('th[data-field]').entries()) {
+                const column = this.#structure.columns[position];
+                const label = column.title ?? column.name;
+                const index = criteria.findIndex(item => item.field === column.field);
                 header.removeAttribute('aria-sort');
                 if (index < 0) {
                     delete header.dataset.sortDirection; delete header.dataset.sortPriority;
-                    header.removeAttribute('aria-label');
+                    header.setAttribute('aria-label', label);
                 } else {
                     const direction = criteria[index].direction === 'a' ? 'ascending' : 'descending';
                     header.dataset.sortDirection = direction; header.dataset.sortPriority = String(index + 1);
                     if (index === 0) header.setAttribute('aria-sort', direction);
-                    header.setAttribute('aria-label', `${header.textContent}, sort ${index + 1}, ${direction}`);
+                    header.setAttribute('aria-label', `${label}, sort ${index + 1}, ${direction}`);
                 }
             }
         }
@@ -789,11 +780,11 @@ export const Grid = defineComponent({
                     const caption = doc.createElement('span');
                     caption.className = 'column-caption'; caption.textContent = text; cell.replaceChildren(caption);
                     const column = model.columns[index];
-                    if (column.check === 'multiple') cell.prepend(this.#checkSets.headerInput(column, `${column.title ?? column.name}: ${this.#texts().checkAll}`));
+                    if (column.check === 'multiple') cell.prepend(this.#checkSets.headerInput(column, `${column.title ?? column.name}: Check or uncheck all rows`));
                     cell.dataset.field = column.field;
                     cell.draggable = true; cell.tabIndex = 0;
                     cell.setAttribute('aria-label', column.title ?? column.name);
-                    cell.title = column.check || this.#hierarchy ? `${column.title ?? column.name} · ${this.#texts().reorder}` : this.#texts().sort;
+                    cell.title = column.check || this.#hierarchy ? `${column.title ?? column.name} · Drag to reorder` : sortHint;
                     if (!this.#hierarchy) {
                         const indicator = doc.createElementNS(SVG_NS, 'svg');
                         indicator.classList.add('sort-indicator'); indicator.setAttribute('viewBox', '0 0 16 16');
@@ -808,7 +799,7 @@ export const Grid = defineComponent({
                     handle.setAttribute('aria-orientation', 'vertical');
                     handle.setAttribute('aria-valuemin', '40');
                     handle.setAttribute('aria-label', `Resize ${column.name}`);
-                    handle.title = this.#texts().resizeColumn;
+                    handle.title = resizeColumnHint;
                     cell.append(handle);
                 }
                 return cell;
@@ -827,7 +818,7 @@ export const Grid = defineComponent({
                 handle.className = 'column-resize'; handle.tabIndex = 0;
                 handle.setAttribute('role', 'separator'); handle.setAttribute('aria-orientation', 'vertical');
                 handle.setAttribute('aria-label', 'Resize row numbers');
-                handle.title = this.#texts().resizeColumn;
+                handle.title = resizeColumnHint;
                 corner.append(probe, handle); top.append(corner);
             }
             let index = 0;
@@ -890,11 +881,7 @@ export const Grid = defineComponent({
         }
 
         #deleteCaption() {
-            return this.parameters.delrow_label ?? this.#texts().deleteRow;
-        }
-        #texts() {
-            const language = this.#context.locale.split('-')[0].toLowerCase();
-            return TEXTS[language] ?? TEXTS.en;
+            return this.parameters.delrow_label ?? 'Delete row';
         }
 
         #renderRowAction(tr, label, columnCount) {
@@ -963,7 +950,7 @@ export const Grid = defineComponent({
                             handle.className = 'row-height-handle'; handle.tabIndex = 0;
                             handle.setAttribute('role', 'separator');
                             handle.setAttribute('aria-orientation', 'horizontal');
-                            handle.title = this.#texts().resizeRow;
+                            handle.title = 'Drag to resize row · Double-click or Home resets · Arrow keys adjust height';
                             heading.append(handle);
                         }
                         handle.setAttribute('aria-label', `Resize row ${start + keep.size + 1}`);
@@ -1015,7 +1002,7 @@ export const Grid = defineComponent({
                 td.className = 'empty'; td.colSpan = this.#columnCount(columns);
                 // The text box has the visible width and stays at the left edge, so the text is centred on what the user sees.
                 const text = this.ownerDocument.createElement('div');
-                text.className = 'empty-text'; text.textContent = this.parameters.emptyText ?? this.#texts().empty;
+                text.className = 'empty-text'; text.textContent = this.parameters.emptyText ?? 'No rows';
                 td.append(text); tr.append(td); this.#body.append(tr);
             }
         }

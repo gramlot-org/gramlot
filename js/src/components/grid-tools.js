@@ -35,13 +35,7 @@ const SELECTION_COMMANDS = new Set(['grid:duprow', 'grid:delrow']);
 /** Register the grid command group on one Gramlot page. */
 export function registerGridCommands(gramlot) {
     const group = gramlot.commands.registerGroup('grid', {description:'Grid toolbar tools'});
-    const italian = gramlot.locale?.split('-')[0].toLowerCase() === 'it';
-    const labels = italian ? {
-        addrow:{label:'Nuova riga', tooltip:'Aggiungi una riga'},
-        delrow:{label:'Cancella', tooltip:'Cancella le righe selezionate'},
-        duprow:{label:'Duplica', tooltip:'Duplica le righe selezionate'},
-    } : {};
-    for (const [name, definition] of Object.entries(GRID_COMMANDS)) group.register(name, {...definition, ...labels[name]});
+    for (const [name, definition] of Object.entries(GRID_COMMANDS)) group.register(name, definition);
 }
 
 /** Row scopes of export and print, in dialog order, with their captions. */

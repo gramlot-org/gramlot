@@ -21,7 +21,6 @@ export class ServiceNotice {
     show(waiting) {
         this.clear();
         const app = this.#app;
-        const it = app.locale.split('-')[0] === 'it';
         const builder = new GramlotBuilder();
         const id = this.#id;
         const style = 'box-sizing:border-box;max-width:calc(100vw - 32px);padding:18px 24px;' +
@@ -36,10 +35,10 @@ export class ServiceNotice {
             }
             const dialog = builder.root.html_dialog({nodeId:id,class:'gramlot-service-pause',style,
                 connect_oncancel:id+'.stay',role:'alertdialog','aria-labelledby':id+'_title','aria-describedby':id+'_detail'});
-            dialog.strong(it?'Server temporaneamente non disponibile':'Server temporarily unavailable',{id:id+'_title'});
-            dialog.p(it?'Attendi la riconnessione.':'Please wait while we reconnect.',{id:id+'_detail',style:'margin:6px 0 0'});
+            dialog.strong('Server temporarily unavailable',{id:id+'_title'});
+            dialog.p('Please wait while we reconnect.',{id:id+'_detail',style:'margin:6px 0 0'});
         } else {
-            builder.root.aside(it?'Puoi continuare.':'You can continue.',{nodeId:id,role:'status',popover:'manual',
+            builder.root.aside('You can continue.',{nodeId:id,role:'status',popover:'manual',
                 style:style+';position:fixed;inset:auto 0 max(20px,env(safe-area-inset-bottom));margin:auto;width:max-content'});
         }
         app.src.source.setItem(id, app.src.prepareSource(builder.source));

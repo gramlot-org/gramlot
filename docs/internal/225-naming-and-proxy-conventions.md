@@ -36,6 +36,12 @@ maps to Phosphor `grid-nine` in the data group, distinct from `table`.
 
 <a id="gc-225-settings-pane"></a>
 
+Within `appearance.theme`, the shared frame preferences `.brightness` (integer
+−4 through 4, initially 0) and `.tint` (six-digit hex color, initially
+`#808080`) follow `.theme`. The control IDs use the frame prefix followed
+by `-brightness` and `-tint`. Use the thin horizontal slider for brightness. Both values belong to the general preferences
+shared with owned frames, outside the named style adjustments.
+
 Giovanni's Gallery request for #333 replaces the Appearance tabs with
 `appearance.theme`, `appearance.style` and `appearance.widgets`. The internal
 `_group` helper marks a grouping branch with the Tree's `navigation` flag
@@ -48,7 +54,7 @@ from OptionsPane. The frame supplies `settings(options)` in both languages.
 Only the framework calls the frame hooks `_common_settings` / `_commonSettings`
 and `_appearance_settings` / `_appearanceSettings`. The branch names `tabs`
 (on MultiFramePage) and `appearance` are stable keys in the section Bag.
-Captions are localized. Existing preference paths, widget IDs and storage keys
+Built-in frame captions use English. Existing preference paths, widget IDs and storage keys
 remain unchanged. No browser proxy is added.
 
 <a id="gc-225-choice-filter"></a>
@@ -911,6 +917,28 @@ and `button_counter` retain their existing/legacy spelling. No new proxy or mark
 <a id="gc-225-045"></a>
 ## 045 · Localization type and shared page metadata
 
+On 2026-12-22 Giovanni confirmed Grid headers in thread
+01a2998d-0365-7d42-b21a-8cb9410235a2. In the structural grammar, use
+Builder's existing annotated text type with the metadata value `intl_str`
+for `column.name`, `column.title` and `colgroup.name`. Keep `field` and
+`code` as identifiers even when displayed in place of a missing caption.
+
+On 2026-12-22 Giovanni also approved `aria-label` for component localization
+(thread 01a2998d-0365-7d42-b21a-8cb9410235a2). Use the existing DOM spelling
+`gramlot_component['aria-label']` for the text qualification. The existing
+DOM name projection maps `aria_label` to this same name. Keep the attribute
+on the DOM path, outside component parameters. ID references such as
+`aria-labelledby` and `aria-describedby` are never text to translate.
+
+On 2026-12-22 Giovanni approved qualifying translatable positional text on
+all components (Gramlot core planning thread 01a2998d-0365-7d42-b21a-8cb9410235a2).
+The component grammar uses `gramlot_component._text` with `dtype: 'T'` and
+`qualification: 'intl_str'` for that content. It describes the scalar node
+value and the same text preserved in `_text` when children are added.
+Keep it separate from keyword parameters. This covers button, toggleButton
+and dropDownButton captions. Command identifiers, separators, numeric values,
+bindings and child structures are not translatable captions.
+
 Owner, 2026-10-16: proposes `intl_str` for localizable parameters in Builder/Routes
 signatures, distinguishes SQL `name: str` from `name_long`/`name_plural: intl_str`,
 and confirms that display `label` must be typed accordingly. The name denotes a
@@ -925,6 +953,23 @@ source language. Preserve `_metadata` as the chosen location/name direction; no
 extension, file format or specific source-language metadata key has been chosen.
 See [GC-240](../future/240-localization-decisions.md) and constitution 11.78.
 These names are recorded for design; no API implementation is claimed.
+
+2026-12-22 · The owner chose `sourceLanguage` for the authoring package
+metadata and Builder option in both languages (constitution 11.78).
+The suffix `::[language]` on a qualified literal is text, including when a
+context is explicitly supplied as `::[language/context]`. It is not a TYTX type.
+The package metadata file format remains open.
+
+2026-12-22 · The owner confirmed “ma a questo punto non sarebbe più semplice
+mettere _intl_strings direttamente sul builder ?” followed by “ok”.
+The per-Builder set is `_intl_strings` in Python and `_intlStrings` in JS.
+Collect marked Source literals during authoring, before authorization filtering.
+This set is internal and never a Source or Data attribute.
+
+Temporary qualification only (2026-12-22). The proposed `localizer` argument
+to Source preparation receives the marked literal including its source language
+and optional context. A missing result is None/null. Remove the provisional
+copy path before release. This is not a permanent public API decision.
 
 <a id="gc-225-050"></a>
 ## 050 · Shared labelbox presentation

@@ -726,6 +726,7 @@
             },
             "favoritesLabel": {
               "dtype": "T",
+              "qualification": "intl_str",
               "default": "Favorites",
               "binding": "read"
             },
@@ -778,6 +779,10 @@
               "default": true,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -900,6 +905,10 @@
               "default": null,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {

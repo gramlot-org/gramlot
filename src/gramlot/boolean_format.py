@@ -246,17 +246,9 @@ def segment_parts(segment):
     return parts
 
 
-# The accessible name of a segment without text, by language (decision 7 of #221).
-BOOLEAN_TEXTS = MappingProxyType({
-    "en": {"true": "true", "false": "false", "null": "not assigned"},
-    "it": {"true": "vero", "false": "falso", "null": "non assegnato"},
-})
-
-
-def boolean_text(value, locale):
-    """The localized word of a boolean value: true, false or not assigned."""
-    texts = BOOLEAN_TEXTS.get(str(locale if locale is not None else "en").split("-")[0].lower(), BOOLEAN_TEXTS["en"])
-    return texts["null" if value is None else ("true" if value else "false")]
+def boolean_text(value):
+    """Accessible name for a boolean segment without text."""
+    return "not assigned" if value is None else ("true" if value else "false")
 
 
 class FormattedContent:
@@ -266,7 +258,7 @@ class FormattedContent:
 
     def __init__(self, parts, name):
         object.__setattr__(self, "parts", parts)
-        # The localized word read when the segment has no text.
+        # The accessible name read when the segment has no text.
         object.__setattr__(self, "name", name)
 
     def __setattr__(self, name, value):
@@ -274,7 +266,7 @@ class FormattedContent:
         raise AttributeError("FormattedContent is frozen")
 
 
-def boolean_display(value, format, *, locale=None, metaformats=None):
+def boolean_display(value, format, *, metaformats=None):
     """The display of a boolean ``value`` (true, false or None) with ``format``: a string when the
     chosen segment is plain text, otherwise a FormattedContent.
     """
@@ -290,4 +282,4 @@ def boolean_display(value, format, *, locale=None, metaformats=None):
     parts = segment_parts(segment)
     if all(part["kind"] == "text" and not re.search(r"[<>]", part["text"]) for part in parts):
         return "".join(part["text"] for part in parts)
-    return FormattedContent(parts, boolean_text(value, locale))
+    return FormattedContent(parts, boolean_text(value))

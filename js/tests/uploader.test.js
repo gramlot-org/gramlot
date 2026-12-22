@@ -331,19 +331,19 @@ test('the queue is reached by address: a replacement at storepath receives the n
     assert.equal(replacement.getNodes()[0].value.getItem('status'), 'completed');
 });
 
-test('texts follow the page language and the page may set the caption', async t => {
+test('built-in texts stay English and the page may set the caption', async t => {
     const f = setup(t, false, {locale:'it-IT', accept:'.xlsx,.xlsm'});
-    assert.equal(f.host.leadText.textContent, 'Trascina qui il file oppure');
-    assert.equal(f.host.chooseButton.textContent, 'sceglilo dal computer');
-    assert.equal(f.host.hint.textContent, 'Formati accettati: .xlsx, .xlsm');
+    assert.equal(f.host.leadText.textContent, 'Drag a file here or');
+    assert.equal(f.host.chooseButton.textContent, 'choose it from your computer');
+    assert.equal(f.host.hint.textContent, 'Accepted: .xlsx, .xlsm');
     f.host.input.dispatchEvent(new f.window.Event('change'));
-    assert.match(f.host.message.textContent, /formato non accettato/);
+    assert.match(f.host.message.textContent, /file type is not accepted/);
     const g = setup(t, false, {locale:'it-IT', caption:'Trascina qui il foglio dei costi oppure'});
     assert.equal(g.host.leadText.textContent, 'Trascina qui il foglio dei costi oppure');
     g.host.input.dispatchEvent(new g.window.Event('change'));
     const row = g.host.list.querySelector('li');
-    assert.equal(row.querySelector('.meta').textContent, '5 byte · in coda');
-    assert.ok([...row.querySelectorAll('button')].some(button => button.textContent === 'Rimuovi'));
+    assert.equal(row.querySelector('.meta').textContent, '5 bytes · queued');
+    assert.ok([...row.querySelectorAll('button')].some(button => button.textContent === 'Remove'));
 });
 
 test('the choose button opens the file picker', async t => {
@@ -356,16 +356,18 @@ test('the choose button opens the file picker', async t => {
 
 test('declared file limit is shown, bound and checked before enqueueing', t => {
     const f = setup(t, false, {locale:'it-IT', accept:'.grmlt', maxBytes:'^.limit'});
+    f.app.data.setItem('form.limit', 1536);
+    assert.equal(f.host.hint.textContent, 'Accepted: .grmlt · Per file: 1,5 kB');
     f.app.data.setItem('form.limit', 4);
-    assert.equal(f.host.hint.textContent, 'Formati accettati: .grmlt · Limite per file: 4 byte');
+    assert.equal(f.host.hint.textContent, 'Accepted: .grmlt · Per file: 4 bytes');
     f.host.input.dispatchEvent(new f.window.Event('change'));
     assert.equal(f.store.getNodes().length, 0);
-    assert.match(f.host.message.textContent, /file.grmlt: supera il limite di 4 byte/);
+    assert.match(f.host.message.textContent, /file.grmlt: exceeds the 4 bytes limit/);
     f.app.data.setItem('form.limit', 5);
     f.host.input.dispatchEvent(new f.window.Event('change'));
     assert.equal(f.host.list.querySelector('progress').max, 5);
     assert.equal(f.host.list.querySelector('progress').value, 0);
-    assert.equal(f.host.preview.getAttribute('aria-label'), 'Anteprima file');
+    assert.equal(f.host.preview.getAttribute('aria-label'), 'File preview');
 });
 
 test('only a file drag highlights the drop target and dropping clears it', t => {

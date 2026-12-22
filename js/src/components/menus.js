@@ -6,11 +6,7 @@ import {positionPopup} from './popup.js';
 import {commandStyle} from '../icon-presets.js';
 import {ToolbarOverflow} from './toolbar-overflow.js';
 
-// Built-in status texts by language of the page locale; English when the language has none.
-const TEXTS = {
-    en: {loading:'Loading…', empty:'No items', error:'Could not load', retry:'Retry'},
-    it: {loading:'Caricamento…', empty:'Nessuna voce', error:'Impossibile caricare', retry:'Riprova'},
-};
+const statusText = {loading:'Loading…', empty:'No items', error:'Could not load'};
 
 // Keyboard navigation and presentation follow the visible bar. Command binding
 // and Source ownership continue to follow the original menu hierarchy.
@@ -132,15 +128,10 @@ export function MenuContainer(HTMLElement) {
                 if (event.key==='ContextMenu' || event.key==='F10' && event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) open(event);
             },options);
         }
-        #texts() {
-            const language = this.menuBinding.node.rootBuilder.binding.gramlot.locale.split('-')[0].toLowerCase();
-            return TEXTS[language] ?? TEXTS.en;
-        }
         setStatus(status) {
             this.status = status;
-            const texts = this.#texts();
-            this.#message.textContent = texts[status] ?? '';
-            this.#retry.textContent = texts.retry;
+            this.#message.textContent = statusText[status] ?? '';
+            this.#retry.textContent = 'Retry';
             this.#retry.hidden = status !== 'error';
             this.setAttribute('aria-busy', String(status === 'loading'));
             for (const item of this.items) item.refreshAvailability();

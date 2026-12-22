@@ -54,6 +54,10 @@
               "default": false
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Browse a second catalog",

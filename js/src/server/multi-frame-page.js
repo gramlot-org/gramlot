@@ -55,7 +55,7 @@ export class MultiFramePage extends FramePage {
             '.styleThemes':this.constructor.styleThemes,
         })) frame.dataSetter({datapath,destination_path,value});
         super.main(frame.center);
-        const settings = frame.center.floatingPane({id:`${shellId}-settings`, title:this._texts().settings, datapath,
+        const settings = frame.center.floatingPane({id:`${shellId}-settings`, title:'Settings', datapath,
             open:'^.settingsOpen', width:'var(--gramlot-comp-settings-width, 44rem)', height:'var(--gramlot-comp-settings-height, 478px)'});
         settings.frame.center.setAttr({padding:'12px', overflow:'auto'});
         new SettingsPane(settings.frame.center, {page:this});
@@ -67,7 +67,7 @@ export class MultiFramePage extends FramePage {
         region.setAttr({id:`${shellId}-menubar-region`, width:'calc(var(--gramlot-rail-width, max(36px, var(--gramlot-touch-target, 0px))) + 6px)', class:'gramlot-index-rail-region', datapath});
         const bar = region.menu({slots:menubar, id:`${shellId}-menubar`, class:'gramlot-index-rail',
             presentation:'bar', orientation:'vertical', labelPosition:'tooltip', icon_size:24,
-            width:'100%', height:'100%', aria_label:this._texts().tools});
+            width:'100%', height:'100%', aria_label:'Application tools'});
         if (menubar === null) this.menubar(bar);
     }
 
@@ -92,15 +92,15 @@ export class MultiFramePage extends FramePage {
 
     /** Add to `bar` the icon that opens and closes the panel of the settings; return the menuline. */
     opensettings(bar, kwargs = {}) {
-        return bar.menuline({id:`${this.constructor.shellId}-settings-button`, caption:this._texts().settings,
+        return bar.menuline({id:`${this.constructor.shellId}-settings-button`, caption:'Settings',
             icon:'settings', checked:'^.settingsOpen',
             action:'gramlot.frameManager.toggleSettings', ...kwargs});
     }
 
     _commonSettings(options) {
-        const fields = options.section('tabs', this._texts().tabs).formlet({columns:1});
+        const fields = options.section('tabs', 'Tabs').formlet({columns:1});
         fields.checkbox({id:`${this.constructor.settingsId ?? this.constructor.shellId}-showTabs`,
-            lbl:this._texts().tabs, value:'^.showTabs', mode:'switch'});
+            lbl:'Tabs', value:'^.showTabs', mode:'switch'});
     }
 
     center(pane) {

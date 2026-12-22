@@ -6,10 +6,9 @@ export class SettingsPane extends OptionsPane {
     #complete = false;
 
     constructor(parent, {page}) {
-        const texts = page._texts();
-        super(parent, {datapath:page.constructor.datapath, title:texts.settings, toolbar:true,
-            searchLabel:texts.search, clearLabel:texts.clearSearch});
-        this.#appearanceTitle = texts.appearanceSection;
+        super(parent, {datapath:page.constructor.datapath, title:'Settings', toolbar:true,
+            searchLabel:'Search', clearLabel:'Clear search'});
+        this.#appearanceTitle = 'Appearance';
         page.settings(this);
         page._commonSettings(this);
         this._group('appearance', this.#appearanceTitle);

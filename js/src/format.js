@@ -233,7 +233,7 @@ function formatBoolean(value, options, context) {
         if (!['pattern', 'locale', 'mask', 'dtype', 'timeZone', 'currency'].includes(key)) throw new RangeError(`Unsupported format option: ${key}`);
     }
     if (options.pattern == null) return value === null ? '' : String(value);
-    return booleanDisplay(value, options.pattern, {locale: options.locale ?? context.locale, metaformats: context.metaformats});
+    return booleanDisplay(value, options.pattern, {metaformats: context.metaformats});
 }
 
 /** A text value through a named text format: the colour formats (#245). Null shows nothing. */

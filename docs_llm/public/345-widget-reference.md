@@ -125,7 +125,7 @@ Dialog and floatingPane share controls, geometry and state. Their movement, resi
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `title` | `{"binding":"read","default":"","dtype":"T"}` | dialog, floatingPane |
+| `title` | `{"binding":"read","default":"","dtype":"T","qualification":"intl_str"}` | dialog, floatingPane |
 | `open, collapsed, maximized` | `{"binding":"twoWay","default":false,"dtype":"B"}` | dialog, floatingPane |
 | `closable` | `{"binding":"read","default":true,"dtype":"B"}` | dialog, floatingPane |
 | `movable, resizable, collapsible` | `{"binding":"read","default":false,"dtype":"B"}` | dialog |
@@ -516,8 +516,9 @@ Collection: charts. One value of the node on a needle dial, a progress ring or a
 | `min` | `{"binding":"read","default":0,"dtype":"R"}` |
 | `max` | `{"binding":"read","default":100,"dtype":"R"}` |
 | `mask` | `{"binding":"read","default":"{}","dtype":"T"}` |
-| `thresholds, caption` | `{"binding":"read","default":"","dtype":"T","nullable":true}` |
+| `thresholds` | `{"binding":"read","default":"","dtype":"T","nullable":true}` |
 | `presentation` | `{"binding":"read","default":"needle","dtype":"T"}` |
+| `caption` | `{"binding":"read","default":"","dtype":"T","nullable":true,"qualification":"intl_str"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -556,7 +557,7 @@ Collection: grid. Virtualized Bag rows with a declarative column structure; data
 | `sortRequest` | `{"binding":"write","default":"","dtype":"T"}` |
 | `storepath, structpath, rowMode` | `{"dtype":"T"}` |
 | `store_meta_path, delrow` | `{"default":null,"dtype":"T","nullable":true}` |
-| `delrow_label, emptyText` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `delrow_label, emptyText` | `{"binding":"read","default":null,"dtype":"T","nullable":true,"qualification":"intl_str"}` |
 | `footer` | `{"binding":"read","default":false,"dtype":["B","T"]}` |
 | `selectionMode` | `{"binding":"read","default":"multi","dtype":"T"}` |
 | `selectedId, selectedLabel, selectedRowidx` | `{"binding":"write","default":null,"dtype":"T","nullable":true}` |
@@ -1666,8 +1667,9 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state), [
 | Parameters | Contract |
 | --- | --- |
 | `action, command, code` | `{"dtype":"T","nullable":true}` |
-| `caption, tooltip, icon_color, badge_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `caption, tooltip` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` |
 | `checked` | `{"binding":"read","dtype":"B","nullable":true}` |
+| `icon_color, badge_color` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
 | `badge` | `{"binding":"read","dtype":["T","L","R"],"nullable":true}` |
 | `expandInBar` | `{"dtype":"R","nullable":true}` |
@@ -1855,14 +1857,15 @@ Child parameters projected by the parent:
 | Parameters | Contract |
 | --- | --- |
 | `detachable` | `{"default":false,"dtype":"B"}` |
-| `title` | `{"default":"","dtype":"T"}` |
+| `title` | `{"default":"","dtype":"T","qualification":"intl_str"}` |
 | `region` | `{"enum":["top","bottom","left","right","center"],"required":true,"unique":true}` |
 | `width, height` | `{}` |
 | `hidden, splitter` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `drawer` | `{"binding":"read","default":null,"dtype":["B","T"],"enum":[true,false,"close"],"nullable":true}` |
 | `minSize` | `{"binding":"read","default":0,"dtype":"N"}` |
 | `maxSize` | `{"binding":"read","default":null,"dtype":"N","nullable":true}` |
-| `drawer_label, drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `drawer_label` | `{"binding":"read","default":null,"dtype":"T","nullable":true,"qualification":"intl_str"}` |
+| `drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 | `drawer_minimize` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `drawer_onclick` | `{"inline":["evt","show"]}` |
 
@@ -1904,14 +1907,15 @@ Child parameters projected by the parent:
 | Parameters | Contract |
 | --- | --- |
 | `detachable` | `{"default":false,"dtype":"B"}` |
-| `title` | `{"default":"","dtype":"T"}` |
+| `title` | `{"default":"","dtype":"T","qualification":"intl_str"}` |
 | `region` | `{"binding":"read","enum":["top","bottom","left","right","center"],"required":true}` |
 | `width, height` | `{}` |
 | `hidden, splitter` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `drawer` | `{"binding":"read","default":null,"dtype":["B","T"],"enum":[true,false,"close"],"nullable":true}` |
 | `minSize` | `{"binding":"read","default":0,"dtype":"N"}` |
 | `maxSize` | `{"binding":"read","default":null,"dtype":"N","nullable":true}` |
-| `drawer_label, drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `drawer_label` | `{"binding":"read","default":null,"dtype":"T","nullable":true,"qualification":"intl_str"}` |
+| `drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 | `drawer_minimize` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `drawer_onclick` | `{"inline":["evt","show"]}` |
 
@@ -1956,7 +1960,7 @@ Child parameters projected by the parent:
 | Parameters | Contract |
 | --- | --- |
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
-| `title` | `{"default":"","dtype":"T"}` |
+| `title` | `{"default":"","dtype":"T","qualification":"intl_str"}` |
 | `onClose` | `{"inline":[]}` |
 | `hidden, disabled` | `{"binding":"read","default":false,"dtype":"B"}` |
 
@@ -1997,7 +2001,7 @@ Child parameters projected by the parent:
 | Parameters | Contract |
 | --- | --- |
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
-| `title` | `{"default":"","dtype":"T","required":true}` |
+| `title` | `{"default":"","dtype":"T","qualification":"intl_str","required":true}` |
 | `onClose` | `{"inline":[]}` |
 | `hidden, disabled, closable` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `detachable` | `{"dtype":"B"}` |
@@ -2341,7 +2345,7 @@ Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
 | `labelState, favorites` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
 | `selectedLabelClass, searchText, searchAttributes` | `{"binding":"read","default":"","dtype":"T"}` |
 | `searchEager, resolveLazy, checkChildren` | `{"binding":"read","default":true,"dtype":"B"}` |
-| `favoritesLabel` | `{"binding":"read","default":"Favorites","dtype":"T"}` |
+| `favoritesLabel` | `{"binding":"read","default":"Favorites","dtype":"T","qualification":"intl_str"}` |
 | `selectedPath, checkedPaths` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` |
 | `onChecked` | `{"default":null,"dtype":["B","T"],"nullable":true}` |
 | `checkedPaths_joiner` | `{"default":",","dtype":"T"}` |
@@ -2423,7 +2427,7 @@ Collection: uploads. Shared file queue with progress, preview, selected-file met
 **Data contract.** Initialize a Bag at storepath for queue rows and progress. selectedPath writes the queue-relative row label and clears when that row is removed. Files and temporary grants stay outside Data. Preparation snapshots row metadata fields and the optional contextPath Bag separately.
 
 
-**Interaction and events.** The file picker and drop zone use the page locale (English or Italian, with English as the default). Bind caption to customize the lead line and maxBytes to show and enforce a per-file limit before queueing. The server upload target enforces its own limit. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.
+**Interaction and events.** The upload controls use English. The page locale controls decimal formatting for file sizes. Bind caption to customize the lead line and maxBytes to show and enforce a per-file limit before queueing. The server upload target enforces its own limit. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.
 
 
 **Composition.** Leaf control. Place ordinary metadata controls beside it and bind them to the selected row's metadata Bag. Give them an empty scope when no row is selected.
@@ -2442,7 +2446,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state).
 | `multiple` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `autoUpload, manualUpload` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `selectedPath` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` |
-| `caption` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `caption` | `{"binding":"read","default":null,"dtype":"T","nullable":true,"qualification":"intl_str"}` |
 | `maxBytes` | `{"binding":"read","default":null,"dtype":"L","nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -3944,7 +3948,7 @@ Children: `''`. Parents: `struct,colgroup`.
 **Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
 
 ```json
-{"parameters":[{"name":"field","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"dtype","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(T|B|L|R|N|D|H|DHZ)$","flags":0}]},"has_default":true,"default":null},{"name":"width","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$","flags":0}]},"has_default":true,"default":null},{"name":"max_height","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem)$","flags":0}]},"has_default":true,"default":null},{"name":"align","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(start|center|end)$","flags":0}]},"has_default":true,"default":null},{"name":"format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"white_space","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(normal|nowrap|pre-wrap)$","flags":0}]},"has_default":true,"default":null},{"name":"edit","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"type","module":"builtins","name":"dict"}]},"has_default":true,"default":false},{"name":"check","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checked","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"hierarchical","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkedField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkStateField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"title","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"formula","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"calculated","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"hidden","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"totalize","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":null},{"name":"footer_value","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"footer_format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"attr","kind":"var_keyword","role":"attribute","annotation":{"kind":"any"},"has_default":false}],"accepts_var_keyword":true,"accepts_var_positional":false}
+{"parameters":[{"name":"field","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"dtype","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(T|B|L|R|N|D|H|DHZ)$","flags":0}]},"has_default":true,"default":null},{"name":"width","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$","flags":0}]},"has_default":true,"default":null},{"name":"max_height","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem)$","flags":0}]},"has_default":true,"default":null},{"name":"align","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(start|center|end)$","flags":0}]},"has_default":true,"default":null},{"name":"format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"white_space","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(normal|nowrap|pre-wrap)$","flags":0}]},"has_default":true,"default":null},{"name":"edit","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"type","module":"builtins","name":"dict"}]},"has_default":true,"default":false},{"name":"check","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checked","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"hierarchical","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkedField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkStateField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"title","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"formula","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"calculated","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"hidden","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"totalize","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":null},{"name":"footer_value","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"footer_format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"attr","kind":"var_keyword","role":"attribute","annotation":{"kind":"any"},"has_default":false}],"accepts_var_keyword":true,"accepts_var_positional":false}
 ```
 
 ### `colgroup`
@@ -3964,5 +3968,5 @@ Children: `column`. Parents: `struct`.
 **Limits and lifecycle.** Groups cannot nest. Each member column still identifies its own row field.
 
 ```json
-{"parameters":[{"name":"code","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"background","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"color","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null}],"accepts_var_keyword":false,"accepts_var_positional":false}
+{"parameters":[{"name":"code","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"background","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"color","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null}],"accepts_var_keyword":false,"accepts_var_positional":false}
 ```

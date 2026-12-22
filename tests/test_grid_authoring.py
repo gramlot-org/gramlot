@@ -107,3 +107,20 @@ def test_selection_mode_and_publication_paths_are_declared():
                             selectedIndex="^.index", selectedPkeys="^.pkeys", selectedNodes="^.nodes")
     assert g.attr["selectionMode"] == "multi"
     assert g.attr["selectedNodes"] == "^.nodes"
+
+
+def test_grid_header_text_qualifications_preserve_field_and_group_ids():
+    b = builder()
+    for tag, expected in [('column', ['name', 'title']), ('colgroup', ['name'])]:
+        params = b._get_schema_info(tag)['attributes']['parameters']
+        marked = [p for p in params if {'kind': 'value', 'value': 'intl_str'}
+                  in p['annotation'].get('metadata', [])]
+        assert [p['name'] for p in marked] == expected
+        assert all(p['annotation']['base'] == {'kind': 'dtype', 'dtype': 'T'} for p in marked)
+    struct = b.root.grid(storepath='rows', rowMode='values').struct()
+    group = struct.colgroup('amounts', name='Amounts')
+    column = group.column('price', name='Price', title='Unit price')
+    assert (group.attr['code'], group.attr['name']) == ('amounts', 'Amounts')
+    assert (column.attr['field'], column.attr['name'], column.attr['title']) == ('price', 'Price', 'Unit price')
+    with pytest.raises(ValueError, match='name'):
+        group.column('weight', name=17)

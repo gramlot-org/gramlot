@@ -6,25 +6,6 @@ import {Container} from './container.js';
 import {iconSource} from '../icons.js';
 import {UploadEngine, readUploadContext} from './upload-engine.js';
 
-// Built-in texts by language of the page locale; English when the language has none.
-const TEXTS = {
-    en: {drop:['Drag a file here or', 'Drag files here or'], choose:['choose it from your computer', 'choose them from your computer'],
-        accepted:'Accepted', limit:'Per file', tooLarge:(name, limit) => `${name}: exceeds the ${limit} limit`,
-        summary:'Upload summary', filePreview:'File preview', upload:'Upload', remove:'Remove', preview:'Preview', cancel:'Cancel', retry:'Retry',
-        check:'Check status', one:'Select one file', notAccepted:name => `${name}: file type is not accepted`,
-        files:count => `${count} file${count === 1 ? '' : 's'}`, select:name => `Select ${name}`,
-        noPreview:'No preview available', previewFailed:message => `Preview failed: ${message}`,
-        status:{queued:'queued', preparing:'preparing', uploading:'uploading', completed:'completed', failed:'failed',
-            cancelled:'cancelled', uncertain:'uncertain'}},
-    it: {drop:['Trascina qui il file oppure', 'Trascina qui i file oppure'], choose:['sceglilo dal computer', 'sceglili dal computer'],
-        accepted:'Formati accettati', limit:'Limite per file', tooLarge:(name, limit) => `${name}: supera il limite di ${limit}`,
-        summary:'Riepilogo caricamenti', filePreview:'Anteprima file', upload:'Carica', remove:'Rimuovi', preview:'Anteprima', cancel:'Annulla', retry:'Riprova',
-        check:'Verifica', one:'Scegli un solo file', notAccepted:name => `${name}: formato non accettato`,
-        files:count => `${count} file`, select:name => `Scegli ${name}`,
-        noPreview:'Anteprima non disponibile', previewFailed:message => `Anteprima non riuscita: ${message}`,
-        status:{queued:'in coda', preparing:'in preparazione', uploading:'in caricamento', completed:'caricato',
-            failed:'non riuscito', cancelled:'annullato', uncertain:'da verificare'}},
-};
 const uploaderStyle = uploadIcon => `
 :host{display:block}
 button,input{font:inherit}
@@ -59,12 +40,12 @@ progress{grid-column:1/-1;inline-size:100%;block-size:.3rem;accent-color:var(--g
 .error{grid-column:1/-1;font-size:var(--gramlot-sys-typescale-body-small-size,12px)}
 .start{justify-self:start}
 .preview{margin-block-start:.5rem}`;
-function sizeText(bytes, language) {
+function sizeText(bytes, locale) {
     const units = [[1048576, 'MB'], [1024, 'kB']];
     for (const [factor, unit] of units) {
-        if (bytes >= factor) return `${(bytes / factor).toLocaleString(language, {maximumFractionDigits:1})} ${unit}`;
+        if (bytes >= factor) return `${(bytes / factor).toLocaleString(locale, {maximumFractionDigits:1})} ${unit}`;
     }
-    return `${bytes} ${language === 'it' ? 'byte' : 'bytes'}`;
+    return `${bytes} bytes`;
 }
 
 export const Uploader = defineComponent({
@@ -82,7 +63,7 @@ export const Uploader = defineComponent({
         manualUpload:{dtype:'B', default:true, binding:'read'},
         disabled:{dtype:'B', default:false, binding:'read'},
         selectedPath:{dtype:'T', nullable:true, default:null, binding:'twoWay'}, onComplete:{dtype:'T', nullable:true, default:null},
-        caption:{dtype:'T', nullable:true, default:null, binding:'read'},
+        caption:{dtype:'T', qualification:'intl_str', nullable:true, default:null, binding:'read'},
         maxBytes:{dtype:'L', nullable:true, default:null, binding:'read'}},
     implementation: Base => class extends Base {
         #context; #engine; #draining = false; #previewUrl = null; #previewId = null;
@@ -155,22 +136,22 @@ export const Uploader = defineComponent({
             this.input.disabled = Boolean(this.parameters.disabled);
             this.startButton.disabled = Boolean(this.parameters.disabled);
             this.startButton.hidden = Boolean(this.parameters.autoUpload || !this.parameters.manualUpload);
-            const texts = this.#texts(), many = this.parameters.multiple ? 1 : 0;
-            this.leadText.textContent = this.parameters.caption || texts.drop[many];
-            this.chooseButton.textContent = texts.choose[many];
+            const {multiple, caption} = this.parameters;
+            this.leadText.textContent = caption || (multiple ? 'Drag files here or' : 'Drag a file here or');
+            this.chooseButton.textContent = multiple ? 'choose them from your computer' : 'choose it from your computer';
             this.chooseButton.disabled = Boolean(this.parameters.disabled);
             this.drop.setAttribute('aria-disabled', String(Boolean(this.parameters.disabled)));
             const {accept, maxBytes, disabled} = this.parameters;
             if (maxBytes !== null && (!Number.isSafeInteger(maxBytes) || maxBytes < 0))
                 throw new TypeError('maxBytes must be a nonnegative safe integer');
             const hints = [];
-            if (accept) hints.push(`${texts.accepted}: ${accept.split(',').map(value => value.trim()).join(', ')}`);
-            if (maxBytes !== null) hints.push(`${texts.limit}: ${sizeText(maxBytes, this.#language())}`);
+            if (accept) hints.push(`Accepted: ${accept.split(',').map(value => value.trim()).join(', ')}`);
+            if (maxBytes !== null) hints.push(`Per file: ${sizeText(maxBytes, this.#context.locale)}`);
             this.hint.textContent = hints.join(' · ');
-            this.summary.setAttribute('aria-label', texts.summary);
-            this.preview.setAttribute('aria-label', texts.filePreview);
+            this.summary.setAttribute('aria-label', 'Upload summary');
+            this.preview.setAttribute('aria-label', 'File preview');
             if (disabled) this.drop.removeAttribute('data-over');
-            this.startButton.textContent = texts.upload;
+            this.startButton.textContent = 'Upload';
             if (this.parameters.selectedPath !== this.#requestedPath) {
                 this.#requestedPath = this.parameters.selectedPath;
                 this.#selectedPath = this.parameters.selectedPath;
@@ -185,11 +166,6 @@ export const Uploader = defineComponent({
             }
             return rest;
         }
-        #language() {
-            const language = this.#context.locale.split('-')[0].toLowerCase();
-            return TEXTS[language] ? language : 'en';
-        }
-        #texts() { return TEXTS[this.#language()]; }
         #ensureEngine() {
             if (!this.#engine && this.#context && this.parameters) {
                 const {gramlot, window} = this.#context.upload();
@@ -211,16 +187,16 @@ export const Uploader = defineComponent({
             if (!this.#engine || this.parameters.disabled) return;
             const selected = [...files];
             this.message.textContent = '';
-            if (!this.parameters.multiple && selected.length > 1) { this.message.textContent = this.#texts().one; return; }
+            if (!this.parameters.multiple && selected.length > 1) { this.message.textContent = 'Select one file'; return; }
             const accepted = (this.parameters.accept || '').split(',').map(value => value.trim().toLowerCase()).filter(Boolean);
             for (const file of selected) {
                 const filename = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
                 if (accepted.length && !accepted.some(rule => rule.startsWith('.') ? filename.endsWith(rule) :
                     rule.endsWith('/*') ? type.startsWith(rule.slice(0, -1)) : type === rule)) {
-                    this.message.textContent = this.#texts().notAccepted(file.name); continue;
+                    this.message.textContent = `${file.name}: file type is not accepted`; continue;
                 }
                 if (this.parameters.maxBytes !== null && file.size > this.parameters.maxBytes) {
-                    this.message.textContent = this.#texts().tooLarge(file.name, sizeText(this.parameters.maxBytes, this.#language()));
+                    this.message.textContent = `${file.name}: exceeds the ${sizeText(this.parameters.maxBytes, this.#context.locale)} limit`;
                     continue;
                 }
                 this.#engine.add(file);
@@ -265,14 +241,14 @@ export const Uploader = defineComponent({
                     if (this.#previewId !== id || !this.isConnected) return;
                     const pre = this.ownerDocument.createElement('pre'); pre.textContent = text;
                     pre.style.maxHeight = '200px'; pre.style.overflow = 'auto'; this.preview.append(pre);
-                } catch (error) { if (this.#previewId === id) this.preview.textContent = this.#texts().previewFailed(error.message); }
+                } catch (error) { if (this.#previewId === id) this.preview.textContent = `Preview failed: ${error.message}`; }
                 return;
             }
-            this.preview.textContent = this.#texts().noPreview;
+            this.preview.textContent = 'No preview available';
         }
         #render() {
             if (!this.list || !this.#context) return;
-            const nodes = this.#storeBag().getNodes(), texts = this.#texts(), language = this.#language();
+            const nodes = this.#storeBag().getNodes(), locale = this.#context.locale;
             const doc = this.ownerDocument;
             this.list.replaceChildren();
             const counts = new Map();
@@ -282,8 +258,8 @@ export const Uploader = defineComponent({
                 counts.set(state, (counts.get(state) ?? 0) + 1);
                 loaded += row.getItem('loaded'); size += row.getItem('size');
             }
-            this.summary.textContent = nodes.length < 2 ? '' : `${texts.files(nodes.length)} — ${sizeText(loaded, language)} / ${sizeText(size, language)}` +
-                [...counts].map(([state, count]) => ` · ${count} ${texts.status[state] ?? state}`).join('');
+            this.summary.textContent = nodes.length < 2 ? '' : `${nodes.length} files — ${sizeText(loaded, locale)} / ${sizeText(size, locale)}` +
+                [...counts].map(([state, count]) => ` · ${count} ${state}`).join('');
             const action = (caption, handler, disabled = false) => {
                 const button = doc.createElement('button'); button.type = 'button'; button.textContent = caption;
                 button.disabled = disabled; button.addEventListener('click', handler); return button;
@@ -298,27 +274,27 @@ export const Uploader = defineComponent({
                 select.type = 'button'; select.className = 'name'; select.textContent = row.getItem('name');
                 select.disabled = Boolean(this.parameters.disabled);
                 select.setAttribute('aria-pressed', String(label === this.#selectedPath));
-                select.setAttribute('aria-label', texts.select(row.getItem('name')));
+                select.setAttribute('aria-label', `Select ${row.getItem('name')}`);
                 select.addEventListener('click', () => {
                     this.#select(label);
                     const index = this.#storeBag().getNodes().findIndex(entry => entry.label === label);
                     if (index >= 0) this.list.children[index].querySelector('.name').focus();
                 });
                 const meta = doc.createElement('span'); meta.className = 'meta';
-                meta.textContent = `${sizeText(row.getItem('size'), language)} · ${texts.status[state] ?? state}`;
+                meta.textContent = `${sizeText(row.getItem('size'), locale)} · ${state}`;
                 file.append(select, meta);
                 const actions = doc.createElement('div'); actions.className = 'actions';
                 if (['preparing','uploading'].includes(state)) {
-                    actions.append(action(texts.cancel, () => this.#engine.cancel(label)));
+                    actions.append(action('Cancel', () => this.#engine.cancel(label)));
                 } else if (['failed','cancelled'].includes(state)) {
-                    actions.append(action(texts.retry, () => { this.#engine.retry(label); if (this.parameters.autoUpload) void this.#startAll(); },
+                    actions.append(action('Retry', () => { this.#engine.retry(label); if (this.parameters.autoUpload) void this.#startAll(); },
                         Boolean(this.parameters.disabled)));
                 }
-                if (state === 'uncertain') actions.append(action(texts.check, () => void this.#engine.reconcile(label)));
+                if (state === 'uncertain') actions.append(action('Check status', () => void this.#engine.reconcile(label)));
                 if (['queued','completed','failed','cancelled'].includes(state)) {
                     const local = this.#engine?.localFile(label);
-                    if (local) actions.append(action(texts.preview, () => void this.#showPreview(label, local)));
-                    actions.append(action(texts.remove, () => {
+                    if (local) actions.append(action('Preview', () => void this.#showPreview(label, local)));
+                    actions.append(action('Remove', () => {
                         if (this.#engine.remove(label)) {
                             if (this.#previewId === label) this.#clearPreview();
                             if (this.#selectedPath === label) this.#select(null);

@@ -92,6 +92,13 @@ class BooleanAndColorTests(unittest.TestCase):
         self.assertEqual(tick.parts, [{"kind": "element", "tag": "span", "attrs": {"icon": "confirm"}}])
         self.assertEqual(tick.name, "true")
 
+    def test_boolean_accessible_names_are_independent_of_locale(self):
+        pattern = "{icon:'confirm'};{icon:'cancel'};{icon:'circle'}"
+        for locale in ('it-IT', 'en-US', 'fr-FR'):
+            names = [formatted(value, {'dtype': 'B', 'pattern': pattern}, {'locale': locale}).name
+                     for value in (True, False, None)]
+            self.assertEqual(names, ['true', 'false', 'not assigned'])
+
     def test_color_formats(self):
         swatch = formatted("red", "color-text")
         self.assertEqual(swatch.parts, [{"kind": "color", "value": "red", "text": True, "named": False}])
