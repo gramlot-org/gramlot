@@ -870,6 +870,28 @@ operation, call `gramlot.toast("Saved")` in the browser. The status shows
 plain text without moving focus. A new message replaces the previous
 one and disappears after 1.5 seconds.
 
+For a summary list and a separate detail endpoint, use a Collection RPC store.
+Bind the list to the grid's reload event so successful writes refresh the rows.
+
+```python
+pane.dataSetter(".rows", Bag())
+pane.dataRpc("record_list", result_path=".rows", _onStart=True, reload="^.reload")
+frame = pane.frameGrid(storepath=".rows", rowMode="values")
+frame.grid.struct().column("name")
+form = frame.grid.linkedForm(
+    frameCode="record", datapath=".form", store="rpc",
+    loadMethod="record_values", saveMethod="save_record", deleteMethod="delete_record",
+)
+form.record.textbox(value="^.name")
+```
+
+Rows carry a unique `_pkey` attribute. For keys stored as Bag labels pass
+`identifier="nodelabel"`. The page authorizes each operation. Load takes `pkey`
+and returns a Bag. Save receives `pkey` (`*newrecord*` for insert) and the detail
+Bag `data`, and returns a mapping with the saved `pkey`. Delete takes `pkey` and
+returns `{"deleted": 1}` after success. All three methods are required.
+A preview alone must never acknowledge a write.
+
 For an embedded detail panel pass `formRoot=panel` and
 `loadEvent="onSelected"` to `grid.linkedForm`. Use a selectable Grid.
 The optional `locker` toolbar slot toggles the editing lock. Unlocking

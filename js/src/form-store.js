@@ -1,7 +1,7 @@
 /* @ts-self-types="./form-store.d.ts" */
 /**
  * Form stores (PORT-0031): port of the legacy `gnr.formstores` of GenroPy genro_frm.js (Base, Item,
- * Collection) with the `memory`, `record` and `document` handlers. The legacy names are kept (owner, 2026-12-22).
+ * Collection) with the `memory`, `record`, `rpc` and `document` handlers. The legacy names are kept (owner, 2026-12-22).
  *
  * The form Data scope follows legacy frameForm: relative to the form root node, `.record` holds the
  * edited record, `.controller` the controller values and `.pkey` the current key. The record node has
@@ -10,6 +10,7 @@
  * The host owns every file access: the `document` handler calls the legacy host methods
  * `getSiteDocument`, `saveSiteDocument` and `deleteFileRows` through the page RPC.
  */
+import {validateStoreMethods} from './form-store-methods.js';
 import {Bag} from '@genrojs/bag';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {sourceTarget} from '@genrojs/builders';
@@ -19,7 +20,7 @@ export const NEWRECORD = '*newrecord*';
 export const NORECORD = '*norecord*';
 export const LOADITEM = '*loaditem*';
 export const DISMISS = '*dismiss*';
-export const HANDLERS = Object.freeze(['memory', 'document', 'record']);
+export const HANDLERS = Object.freeze(['memory', 'document', 'record', 'rpc']);
 export const STORE_TYPES = Object.freeze(['Item', 'Collection']);
 // Legacy getRecordCopy / load_memory: the record attributes read from the source node.
 const RECORD_ATTRIBUTES = ['lastTS', 'caption', '_protect_delete', '_protect_write', '_pkey'];
@@ -89,7 +90,7 @@ export class FormStore {
         const {status:state} = this.session.status;
         return state === 'ok' && this.isNewRecord() ? 'changed' : state;
     }
-    constructor(gramlot, node, {handler, messages, parentStore = null, locationpath = null, identifier = '_pkey', newPath = null, table = null, startKey = null} = {}) {
+    constructor(gramlot, node, {handler, messages, parentStore = null, locationpath = null, identifier = '_pkey', newPath = null, table = null, startKey = null, loadMethod = null, saveMethod = null, deleteMethod = null} = {}) {
         if (!HANDLERS.includes(handler)) throw new TypeError(`formStore handler must be one of ${HANDLERS.join(', ')}: ${handler}`);
         this.gramlot = gramlot;
         this.#messages = messages;
@@ -97,6 +98,8 @@ export class FormStore {
         if (handler === 'record' && (typeof table !== 'string' || !table)) throw new TypeError('A record store requires table');
         this.table = table;
         this.startKey = startKey;
+        validateStoreMethods(handler, this instanceof CollectionFormStore ? 'Collection' : 'Item', table, loadMethod, saveMethod, deleteMethod);
+        if (handler === 'rpc') Object.assign(this, {loadMethod, saveMethod, deleteMethod});
         this.handler = handler;
         this.parentStore = parentStore;
         this.locationpath = locationpath;
@@ -316,9 +319,13 @@ export class FormStore {
             if (field.staticValue instanceof Bag || field.label.startsWith('@')) throw new TypeError('saveRecord requires a flat record');
         }
         const result = await this.gramlot.rpc.call('data','saveRecord',{table:this.table,pkey,data});
+        return this.savedKey(result, 'saveRecord');
+    }
+
+    savedKey(result, method) {
         const key = result?.pkey;
         if (!(Number.isSafeInteger(key) || (typeof key === 'string' && key && ![NEWRECORD,NORECORD,DISMISS,LOADITEM].includes(key)))) {
-            throw new TypeError('saveRecord must return the saved pkey');
+            throw new TypeError(`${method} must return the saved pkey`);
         }
         return {savedPkey:key};
     }
@@ -452,8 +459,23 @@ export class CollectionFormStore extends FormStore {
         const row = this.rowBagNodeByIdentifier(pkey);
         return row ? recordAttributes(row.attr) : {};
     }
-    /** The record or document parent Grid reloads its selection through the page binding. */
-    reloadParent() { if (this.handler === 'document' || this.handler === 'record') this.grid.FIRE('.reload'); }
+    /** The page supplies a detail Bag independently of the summary row. */
+    async load_rpc({destPkey, signal}) {
+        if (destPkey === NEWRECORD) return {value:new Bag(), attr:{}};
+        const value = await this.gramlot.rpc.call('data', this.loadMethod, {pkey:destPkey}, {signal});
+        if (!(value instanceof Bag)) throw new TypeError(`${this.loadMethod} must return a Bag`);
+        return {value, attr:this.recordAttributes(destPkey)};
+    }
+    async save_rpc({pkey, data}) {
+        const result = await this.gramlot.rpc.call('data', this.saveMethod, {pkey, data});
+        return this.savedKey(result, this.saveMethod);
+    }
+    async del_rpc(pkey) {
+        const result = await this.gramlot.rpc.call('data', this.deleteMethod, {pkey});
+        if (result?.deleted !== 1) throw new Error('Record deletion was not confirmed');
+    }
+    /** The remote parent Grid reloads its selection through the page binding. */
+    reloadParent() { if (this.handler !== 'memory') this.grid.FIRE('.reload'); }
 
     /** Grid selection contains row labels. Resolve all of them before sending the authorized keys. */
     async deleteSelection(labels) {
@@ -544,12 +566,12 @@ export function formStoreOf(node) {
 
 /** Named Logic of the form store; the stores live on their Source nodes, never on the Logic group. */
 export class FormStoreLogic {
-    formStoreMount(node, {handler, storeType, insertedMessage, savedMessage, deletedMessage, parentStore = null, locationpath = null, identifier = '_pkey', newPath = null, table = null, startKey = null}) {
+    formStoreMount(node, {handler, storeType, insertedMessage, savedMessage, deletedMessage, parentStore = null, locationpath = null, identifier = '_pkey', newPath = null, table = null, startKey = null, loadMethod = null, saveMethod = null, deleteMethod = null}) {
         const StoreClass = STORE_CLASSES[storeType];
         if (!StoreClass) throw new TypeError(`formStore storeType must be one of ${STORE_TYPES.join(', ')}: ${storeType}`);
         const root = node.parentNode;
         const messages = {inserted:insertedMessage, saved:savedMessage, deleted:deletedMessage};
-        const store = new StoreClass(this.page, root, {handler, messages, parentStore, locationpath, identifier, newPath, table, startKey});
+        const store = new StoreClass(this.page, root, {handler, messages, parentStore, locationpath, identifier, newPath, table, startKey, loadMethod, saveMethod, deleteMethod});
         root._internal.formStore = store;
         this.page.src.renderer.onDispose(root, () => store.dispose());
         if (storeType === 'Collection') {

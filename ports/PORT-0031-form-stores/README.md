@@ -120,3 +120,11 @@ TK-001 through TK-004 with one ISO date per record. Chromium and WebKit
 opened all four and verified date edits, Grid refresh, save and reopen on
 TK-004 over HTTPS. The original XML files remain historical evidence.
 This does not certify arbitrary legacy input.
+
+## RPC collection · 2026-12-22
+
+Giovanni approved the linked Form method names in GC-225 (“sì procedi con questa sintassi”).
+The grid owns the summary Bag and uses the existing reload binding. The Form loads a
+separate detail Bag by key. Only confirmed writes refresh the list. The isolated pilot
+used row labels, previewed changes and checked provider confirmation before returning
+success. No provider credentials or application logic belong in core.

@@ -29,6 +29,12 @@ success message (Giovanni, “ok”). Form controller Source fields are
 `insertedMessage`, `savedMessage` and `deletedMessage`.
 
 <a id="gc-225-form-stores"></a>
+**RPC collection · 2026-12-22.** Giovanni confirmed “sì procedi con questa sintassi”.
+The grid uses `dataRpc` for its rows. Its `linkedForm(store="rpc")` passes the page endpoint names
+`loadMethod`, `saveMethod`, `deleteMethod` through the Collection formStore. The page owns access
+and context. The handler uses the existing record operations without a table or flat-row constraint.
+
+
 **Form stores · 2026-12-22.** Giovanni confirmed “manterrei i nomi del legacy”
 for PORT-0031. Giovanni confirmed “ok per le cose da 0.6.4” for
 standalone memory `frameForm` (`store_locationpath`), nested Forms on
@@ -44,8 +50,7 @@ service methods use snake_case in Python and camelCase in JavaScript.
 Application endpoints keep the legacy names. Their internal DbPage helpers
 use the leading underscore (`_getRecord`, `_saveRecord`, `_deleteRecord`,
 `_deleteSelection`) to keep the public names available to marked page methods.
-The store types are `Item` and `Collection`. The handlers are `memory` and
-`document`. The linked form uses `parentStore` to address the grid. The
+The store types are `Item` and `Collection`. Collection handlers are `memory`, `document`, `record` and `rpc`. The linked form uses `parentStore` to address the grid. The
 `gramlot_form` core logic group owns the named commands. The record pane
 is `form.record` and edits `.record` within the form context.
 

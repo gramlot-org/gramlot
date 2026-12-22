@@ -5,8 +5,11 @@
 
 Owner decision: “sì congeliamo il perimetro della 0.6.4 e procedi con il collaudo e le correzioni”.
 Qualify the integrated scope through Wizard PR #363 (2ce288fd), correcting defects only.
-Table Handler and Asqueel WhereBag remain deferred to 0.6.5. Generic RPC-backed
-collection and detail Forms are not a new commitment for this patch.
+Table Handler and Asqueel WhereBag remain deferred to 0.6.5. The sole scope addition approved
+after freeze is the RPC collection and linked Form (“sì procedi con questa sintassi”).
+Verified with an isolated downstream fixture using the JS RPC client and the Python ASGI adapter.
+The summary list refreshed after update, delete and insert. External provider calls were stubbed.
+This exercise covers the linked Form contract, not deployment of the downstream application.
 
 [Cold-start measurements](https://github.com/gramlot-org/gramlot/actions/runs/51172341938)
 for #350 used Chromium with fresh contexts. The runtime alone measured 657,470 bytes
