@@ -17,7 +17,7 @@ import {META_ATTRIBUTES} from '../renderer/attributes.js';
 import {toTytx} from '@genrojs/tytx';
 // Loading the Gramlot Source classes adds GramlotBuilderBag to the TYTX subtype
 // dictionary of X, so every GramlotBuilder user can encode and decode it.
-import {FRAME_DATA_ATTRIBUTES, GramlotBuilderBag} from './source.js';
+import {FRAME_DATA_ATTRIBUTES, GramlotBuilderBag, SOURCE_MARKER} from './source.js';
 import {NAME_SYNTAX, NameSyntax} from './name-syntax.js';
 import {GramlotHtmlRenderer} from '../renderer/gramlot-html-renderer.js';
 // Byte copy of src/gramlot/collections/binding.json: the JS package ships js/ only.
@@ -469,11 +469,13 @@ export class GramlotBuilder extends HtmlBuilder {
         return prefixes;
     }
 
-    constructor(name = null, {collections = [], auth = null, nameSyntax = NAME_SYNTAX, page = null} = {}) {
+    constructor(name = null, {collections = [], auth = null, nameSyntax = NAME_SYNTAX, page = null, sourceLanguage = null} = {}) {
         if (!(nameSyntax instanceof NameSyntax)) throw new TypeError(`nameSyntax must be a NameSyntax, not ${nameSyntax}`);
         super(name);
         this._binding = null;
         this._auth = auth;
+        this._sourceLanguage = sourceLanguage;
+        this._intlStrings = new Set();
         this._page = page;
         this._nameSyntax = nameSyntax;
         for (const collection of collections) this.loadCollection(collection);
@@ -630,8 +632,31 @@ export class GramlotBuilder extends HtmlBuilder {
     setChild(bag, tag, value, attrs, parentOverride = null) {
         const plain = tag === 'dataSetter' && attrs?.value !== null && typeof attrs?.value === 'object'
             && Object.getPrototypeOf(attrs.value) === Object.prototype;
-        const actual = plain ? {...attrs, value: new Bag(attrs.value)} : attrs;
-        return super.setChild(bag, tag, value, actual, parentOverride);
+        let actual = plain ? {...attrs, value: new Bag(attrs.value)} : attrs;
+        if (this._sourceLanguage) {
+            const info = this.schema[tag];
+            const component = info?._meta?.gramlot_component;
+            const parent = parentOverride ?? bag.parentNode;
+            const childParams = parent?._getMeta('gramlot_component')?.childParameters;
+            const annotated = new Set(info?.attributes?.parameters?.filter(p =>
+                p.annotation?.metadata?.some(m => m.kind === 'value' && m.value === 'intl_str')).map(p => p.name));
+            if (component?._text?.qualification === 'intl_str') value = markLiteral(value, this._sourceLanguage);
+            actual = {...actual};
+            for (const [name, text] of Object.entries(actual)) {
+                const key = name === 'aria_label' ? 'aria-label' : name;
+                const spec = key === 'aria-label' || key === '_text' ? component?.[key] : component?.parameters?.[key];
+                if (annotated.has(key) || spec?.qualification === 'intl_str' || childParams?.[key]?.qualification === 'intl_str') {
+                    actual[name] = markLiteral(text, this._sourceLanguage);
+                }
+            }
+        }
+        const child = super.setChild(bag, tag, value, actual, parentOverride);
+        // Keep the catalog independent of the current user's authorization.
+        if (isMarkedLiteral(value)) this._intlStrings.add(value);
+        for (const key in actual) {
+            if (Object.hasOwn(actual, key) && isMarkedLiteral(actual[key])) this._intlStrings.add(actual[key]);
+        }
+        return child;
     }
 
     /** The schema tag of a `schemaTag` result; `data` is forbidden (P19). */
@@ -674,17 +699,25 @@ export class GramlotBuilder extends HtmlBuilder {
         return {$gramlotRef: id, kind: 'node'};
     }
 
-    /** The Source as it is sent, as the Python `wire_source`. With an `auth` evaluator, the elements
-     * whose `auth` rule it refuses are left out (GramlotBuilderBag.authorizedCopy). A Source node given as
-     * an attribute value is serialized as its reference (GramlotBuilderBag.referenceAttributes). */
-    wireSource() {
-        this.source.referenceAttributes();
-        return this.auth === null ? this.source : this.source.authorizedCopy(this.auth);
+    /** Serialization-only Source with a request-local iterator for both TYTX formats. */
+    wireSource(localizer = null) {
+        const wire = new GramlotBuilderBag();
+        wire._nodeFlattener = this.source._prepareNodes.bind(this.source, this.auth, localizer);
+        return wire;
     }
 
     /** The Source of `wireSource` encoded as TYTX text, as the Python `to_tytx`. It embeds a Source for
      * `startSource`. The servers do not send this text: an RPC answer carries `wireSource` as a `.tytxl` block. */
-    toTytx() {
-        return toTytx(this.wireSource());
+    toTytx(localizer = null) {
+        return toTytx(this.wireSource(localizer));
     }
+}
+
+function markLiteral(value, language) {
+    if (typeof value !== 'string' || !value.trim() || /^[=^]/.test(value) || SOURCE_MARKER.test(value)) return value;
+    return value + '::[' + language + ']';
+}
+
+function isMarkedLiteral(value) {
+    return typeof value === 'string' && value.endsWith(']') && !/^[=^]/.test(value) && SOURCE_MARKER.test(value);
 }

@@ -420,6 +420,14 @@ The document APIs are `write_grmlt` and `read_grmlt` in
 Source so that references and the configured authorization rules apply.
 Include only Data intended for the recipient.
 
+Pass the authoring package's `sourceLanguage` to the Builder. A qualified
+literal such as a button caption then carries the package language. Explicit
+`Salva::[it/action]` keeps its own language and context. Bindings stay intact.
+For example, `builder.wire_source(translations.get)` looks up complete
+marked strings while writing a document. A missing translation displays the
+original text without the marker. In JS use `builder.wireSource(key => translations.get(key))`.
+Read nodes on `builder.source`. The wire handle is for serialization only.
+
 ```python
 from gramlot.documents import read_grmlt, write_grmlt
 

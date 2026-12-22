@@ -3,10 +3,13 @@
 **2026-12-22 update to §020.** The owner chose the authoring package's
 `sourceLanguage` as the Builder input. This supersedes the open key and origin
 questions in the historical plan below. Explicit `::[it/cont]` takes precedence.
-Metadata discovery, runtime translation and catalog management remain separate.
+The Builder collects distinct marked strings for batch lookup before
+serialization, including literals in restricted branches. Keep this inventory
+on the server. Only accepted Source rows reach the translation callback.
+Metadata discovery and catalog management remain separate.
 
 Document ID: **GC-240**. Decision record: **2026-10-16**.
-Status: **decisions recorded; deferred, non-priority, non-blocking implementation plan**.
+Status: **Source serialization in qualification. Historical plan follows**.
 [Full record](../../docs/future/240-localization-decisions.md).
 [Evidence](235-localization.md) · [Naming](../internal/225-naming-and-proxy-conventions.md#gc-225-045) ·
 [Status](../internal/070-work-status.md#gc-070-995).

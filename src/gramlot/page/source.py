@@ -303,6 +303,24 @@ class GramlotBuilderBagNode(SourceBagNode):
         return super().__getattr__(name)
 
 
+_SOURCE_MARKER = re.compile(r"::\[[a-zA-Z]+(?:-[a-zA-Z0-9]+)*(?:/[^\[\]\r\n]+)?\]\Z")
+
+
+def _localize(value, localizer):
+    """Translate a Source literal. Preserve empty translations and bindings."""
+    if not isinstance(value, str) or value.startswith(("^", "=")):
+        return value
+    marker = _SOURCE_MARKER.search(value)
+    if not marker:
+        return value
+    translated = localizer(value) if localizer is not None else None
+    if translated is None:
+        return value[:marker.start()]
+    if not isinstance(translated, str):
+        raise TypeError("localizer must return a string or None")
+    return translated
+
+
 class GramlotBuilderBag(SourceBag):
     """Source Bag whose nodes are GramlotBuilderBagNode."""
 
@@ -313,40 +331,52 @@ class GramlotBuilderBag(SourceBag):
         """Use the same document Builder as the nodes in this Bag."""
         return self.root._builder
 
-    def reference_attributes(self):
-        """Apply ``GramlotBuilderBagNode.reference_attributes`` to every node, nested Source branches included; return this Bag."""
+    def reference_attributes(self, condition=None):
+        """Assign target IDs before the first row, including backward references."""
         for node in self:
+            if condition is not None and not condition(node):
+                continue
             node.reference_attributes()
             if isinstance(node.static_value, GramlotBuilderBag):
-                node.static_value.reference_attributes()
+                node.static_value.reference_attributes(condition)
         return self
 
-    def authorized_copy(self, auth):
-        """A copy of this Source without the elements whose ``auth`` rule ``auth`` refuses.
+    def _prepare_nodes(self, auth, localizer, sign_key=None, expires_in=None):
+        """Stream authorized Source rows. Nested Data keeps its native Bag encoding."""
+        excluded = set()
 
-        ``auth`` is a callable ``rule -> None | "not_authenticated" | "not_authorized"``.
-        An element whose ``auth`` attribute ``auth`` answers with a code is left out
-        with its subtree; an accepted element is copied without its ``auth`` attribute
-        (the rule belongs to the server); nested Source branches are copied the same
-        way. This Bag is not changed. A non-string ``auth`` attribute is a ``TypeError``.
-        """
-        result = self.__class__()
-        for node in self:
+        def allowed(node):
             rule = node.attr.get("auth")
-            if rule is not None:
-                if not isinstance(rule, str):
-                    raise TypeError(f"{node.node_tag} '{node.label}': 'auth' must be a string rule, "
-                                    f"not {type(rule).__name__}")
-                if auth(rule) is not None:
-                    continue
-            value = node.static_value
-            if isinstance(value, GramlotBuilderBag):
-                value = value.authorized_copy(auth)
-            attributes = {name: attr for name, attr in node.attr.items() if name != "auth"}
-            copied = result.set_item(node.label, value, _attributes=attributes,
-                                     _remove_null_attributes=False, node_tag=node.node_tag)
-            copied.xml_tag = node.xml_tag
-        return result
+            if rule is None:
+                return True
+            if not isinstance(rule, str):
+                raise TypeError(f"{node.node_tag} '{node.label}': 'auth' must be a string rule, "
+                                f"not {type(rule).__name__}")
+            if auth(rule) is None:
+                return True
+            excluded.add(id(node))
+            return False
+
+        self.reference_attributes(allowed if auth is not None else None)
+        current = None
+
+        def include(node):
+            nonlocal current
+            current = node
+            return id(node) not in excluded
+
+        def translated(raw, encoded):
+            text = _localize(raw, localizer)
+            return encoded if text is raw else self._wire_value(text)
+
+        for parent, label, tag, value, attr in self._node_flattener(sign_key, expires_in, condition=include):
+            if isinstance(current, GramlotBuilderBagNode):
+                if auth is not None:
+                    attr.pop("auth", None)
+                value = translated(current.static_value, value)
+                for key in attr:
+                    attr[key] = translated(current.attr.get(key), attr[key])
+            yield parent, label, tag, value, attr
 
     def __getattribute__(self, name: str) -> Any:
         """Builder's grammar-first lookup; a GramlotBuilder resolves the name with ``schema_tag``."""

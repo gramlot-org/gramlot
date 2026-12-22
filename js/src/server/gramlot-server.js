@@ -68,8 +68,7 @@ function wrappedMain(page, {wrapper, ...params}) {
 }
 
 // Declaration keys that the JS builder does not read: the documentation and the catalog examples.
-// The JS builder reads `attributes` at build time; the Python `_strip_prepared_schema` also removes it,
-// because the Python builder reads its compiled form (`call_args_validations`).
+// JS reads `attributes` at build time. Python keeps signatures carrying intl_str.
 const UNREAD_DECLARATION_KEYS = ['doc'];
 
 /** Remove from a prepared schema the declaration data that the builder does not read. */

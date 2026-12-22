@@ -433,7 +433,7 @@ test('call: a non-string auth attribute is application_error', async () => {
         {code: 'application_error', name: 'TypeError', message: "p 'p_0': 'auth' must be a string rule, not number"});
 });
 
-test('GramlotBuilder.toTytx leaves out the refused elements from a copy; without evaluator it keeps all', () => {
+test('GramlotBuilder.toTytx leaves out the refused elements during serialization; without evaluator it keeps all', () => {
     const authored = options => {
         const builder = new GramlotBuilder('main', options);
         builder.root.p('public');
@@ -1124,4 +1124,32 @@ test('qrCode is standard, barCode and its local library belong to the declared b
     assert.equal(imports['@gramlot/gramlot/collections/barcodes'], barcodes.module);
     const result = await main(server, pageId);
     assert.deepEqual(result.value.getNodes().map(node => node.nodeTag), ['qrCode', 'barCode']);
+});
+
+test('Source RPC localizes button and prepared Grid signatures', async () => {
+    class TranslatedBuilder extends GramlotBuilder {
+        constructor(name, options) { super(name, {...options, sourceLanguage:'en'}); }
+        wireSource() {
+            const translations = {'Save::[en]':'Salva','Price::[en]':'Prezzo','Cost::[en]':'Costo','Unit::[en]':'Unità'};
+            return super.wireSource(key => translations[key]);
+        }
+    }
+    class TranslatedPage extends Page {
+        static sourceBuilder = TranslatedBuilder;
+        main(root) {
+            root.button('Save', {aria_label:'Save'});
+            const group = root.grid({storepath:'rows', rowMode:'values'}).struct().colgroup({code:'cost',name:'Cost'});
+            group.column({field:'price',name:'Price',title:'Unit'});
+        }
+    }
+    const server = memoryServer(TranslatedPage);
+    const result = await main(server, (await server.openPage('/')).pageId);
+    assert.equal(result.error, undefined);
+    const [button, grid] = result.value.nodes;
+    assert.equal(button.value, 'Salva');
+    assert.equal(button.getAttr('aria_label'), 'Salva');
+    const group = grid.value.nodes[0].value.nodes[0];
+    assert.equal(group.getAttr('name'), 'Costo');
+    const column = group.value.nodes[0];
+    assert.deepEqual(['field','name','title'].map(key => column.getAttr(key)), ['price','Prezzo','Unità']);
 });

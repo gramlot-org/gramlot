@@ -25,7 +25,7 @@ from genro_tytx import from_tytx, to_tytx
 from ..documents import is_block_value, write_answer
 from ..page.databases import supports_page
 from ..page.base import MARKERS, Page, resolve_declared
-from ..page.builder import GramlotBuilder
+from ..page.builder import GramlotBuilder, _intl_parameters
 from ..page.page_store import PageStore
 from ..page.name_syntax import NAME_SYNTAX
 from .assets import gramlot_dev
@@ -37,18 +37,14 @@ from .terminal import TerminalSession
 
 logger = logging.getLogger(__name__)
 
-# Declaration keys that the Python builder does not read after compilation: the raw signature
-# (compiled into ``call_args_validations``), the documentation and the catalog examples.
-# The JS builder reads ``attributes`` at build time; ``stripPreparedSchema`` keeps it.
-UNREAD_DECLARATION_KEYS = ("attributes", "documentation")
-
-
 def _strip_prepared_schema(schema):
     """Remove from a prepared schema the declaration data that the builder does not read."""
     for bag in (schema, schema["_abstracts"]):
         for node in bag:
-            for key in UNREAD_DECLARATION_KEYS:
-                node.attr.pop(key, None)
+            node.attr.pop("documentation", None)
+            # Compiled validations omit the translation role of structural parameters.
+            if not _intl_parameters(node.attr):
+                node.attr.pop("attributes", None)
             meta = node.attr.get("_meta")
             component = (meta or {}).get("gramlot_component")
             if component and "examples" in component:
