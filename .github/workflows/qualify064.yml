@@ -1,0 +1,118 @@
+name: Frozen core qualification
+on:
+  push:
+    branches: [codex/qualification-064]
+permissions:
+  contents: read
+jobs:
+  adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 4s --health-retries 10
+    env:
+      GNR_TEST_PG_HOST: 127.0.0.1
+      GNR_TEST_PG_PORT: '5432'
+      GNR_TEST_PG_USER: postgres
+      GNR_TEST_PG_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: gramlot-org/gramlot-py-server
+          ref: 2371cdb93c85fe5e2c62fbcb55e31eb4dbd58a37
+          path: server
+      - uses: actions/checkout@v4
+        with:
+          repository: kajenn-org/kajenn-db
+          ref: 16b68759ab43d4bd1edd605e90666d045176969b
+          path: db
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build candidate wheel once
+        run: |
+          mkdir evidence
+          (while true; do df -B1 . | tail -1 | awk '{print $3}' >> evidence/disk; sleep 3; done) &
+          sed -i 's/asqueel\[postgresql\]>=0.10.2,<0.11/asqueel[postgresql]/' server/pyproject.toml
+          git -C server diff > evidence/adapter.patch
+          python -m pip wheel --no-deps server/ -w evidence
+          sha256sum evidence/*.whl | tee evidence/SHA256SUMS
+          unzip -p evidence/*.whl '*/METADATA' | grep -i asqueel
+          python -m venv clean
+          clean/bin/pip install "$(echo evidence/*.whl)[document-store,system-monitor,uvicorn,fastapi,flask,django,kajenn,kajennspa,kajenn-asqueel,postgresql,gallery,test,docs]" "kajenn-db[asqueel,sqlalchemy,django]" asqueel
+          clean/bin/pip check
+          clean/bin/pip freeze > evidence/python.txt
+          grep -Ei '^(gramlot|kajenn|asqueel|genro-bag)' evidence/python.txt
+      - name: PostgreSQL with published packages
+        working-directory: db
+        run: |
+          ../clean/bin/python -m pytest -q -rs tests/contract/test_page.py -k postgres --junitxml=../evidence/pg.xml
+          grep -q 'skipped="0"' ../evidence/pg.xml
+      - name: All adapter extras against published core
+        if: always()
+        working-directory: server
+        run: ../clean/bin/python -m pytest -q --junitxml=../evidence/adapter.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adapter-check
+          path: evidence
+          retention-days: 7
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: gramlot-org/gramlot-py-server
+          ref: 2371cdb93c85fe5e2c62fbcb55e31eb4dbd58a37
+          path: adapter
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build frozen core
+        run: |
+          mkdir results
+          (while true; do df -B1 . | tail -1 | awk '{print $3}' >> results/disk; sleep 2; done) &
+          npm --prefix js ci --ignore-scripts
+          npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
+          npm --prefix js run build
+          sha256sum js/dist/gramlot.min.js | tee results/runtime
+          python -m pip wheel --no-deps . -w results
+          sha256sum results/*.whl | tee results/SHA256SUMS
+          python -m pip install results/*.whl "./adapter[uvicorn,kajenn,document-store,test]" "kajenn-db[asqueel,sqlalchemy,django]"
+          python -m pip check
+          python -m pip freeze > results/python.txt
+          npm --prefix js ls --depth=0 > results/node.txt
+      - name: Frozen core and XML, RPC, DB
+        run: |
+          python -m pytest -q -o addopts= tests/test_database_access.py tests/test_database_selectors.py tests/test_components.py tests/test_gramlot_server.py --junitxml=results/core.xml
+          cd adapter
+          python -m pytest -q tests/test_document_store.py tests/kajenn/test_kajenn_databases.py --junitxml=../results/stores.xml
+      - name: Forms, Wizard, Tabs, i18n and Markdown
+        run: |
+          export GRAMLOT_TEST_PYTHON=$(which python)
+          node --test js/tests/{wizard,selected-container,form-state,form-stores,database-components,markdown-editor,intl-str-qualification,gramlot-server}.test.js
+      - name: Chromium and WebKit
+        run: |
+          js/node_modules/.bin/playwright install --with-deps chromium webkit
+          node js/tests/markdown-paste.browser.mjs
+          node scripts/verify_markdown_editor_browser.mjs "$PWD/js/node_modules/playwright/index.mjs" chromium webkit
+          node js/scripts/qualification064/rtl-browser.cjs
+          node js/scripts/qualification064/w-browser.cjs 340
+          node js/scripts/qualification064/w-browser.cjs 960
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-check
+          path: results
+          retention-days: 7
