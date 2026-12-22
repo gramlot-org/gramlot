@@ -6958,6 +6958,15 @@ saved themes, publishing packages or deploying the application.
 
 ### Application Style preferences — 2026-12-14
 
+**Background preferences — 2026-12-21.** The owner confirmed “No, consenti
+entrambi anche nei temi bloccati, solo per gli sfondi”. This supersedes
+the fixed-color restriction below only for background brightness and tint.
+Both controls remain available in branded themes. Their palette selection,
+semantic action colors and text colors remain locked. One slider follows
+the scheme, including System, with very light and very dark gray at its
+neutral midpoint. The owner chose “Sì, con un selettore di colore libero”
+for a shared tint in Light and Dark.
+
 Owner, gallery review: “se scelgo il tema le variazioni si settano allo standard per il tema”,
 “ovviamente il concetto ddi variante cromatica non appare nei temi brandizzati”,
 “si e dovrei vedere immediatamente l'effetto su tutto” and “segue anche il touch7no touch, largo stretto e dimensioni del device”.

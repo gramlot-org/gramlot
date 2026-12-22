@@ -203,7 +203,7 @@ def test_page_locale_and_time_zone_are_optional_text():
     assert hints["time_zone"] == str | None
 
 
-def test_index_texts_follow_the_language_of_the_page_locale():
+def test_index_texts_stay_in_english_regardless_of_page_locale():
     collections = [json.loads(files('gramlot').joinpath(f'collections/{name}.json').read_text())
                    for name in ('layout', 'tree', 'inputs', 'buttons')]
 
@@ -215,19 +215,22 @@ def test_index_texts_follow_the_language_of_the_page_locale():
     class Italian(Root):
         locale = "it-IT"
     attr = attributes(Italian)
-    assert attr("index-navigation-button")["caption"] == "Navigazione"
-    assert attr("index-settings-button")["caption"] == "Impostazioni"
-    assert attr("index-navigation-search")["placeholder"] == "Cerca"
-    assert attr("index-rail")["aria_label"] == "Strumenti dell'applicazione"
-    assert attr("index-settings")["title"] == "Impostazioni"
+    assert attr("index-brightness")["thin"] is True
+    assert attr("index-brightness")["lbl"] == "Brightness"
+    assert attr("index-tint")["lbl"] == "Tint"
+    assert attr("index-navigation-button")["caption"] == "Navigation"
+    assert attr("index-settings-button")["caption"] == "Settings"
+    assert attr("index-navigation-search")["placeholder"] == "Search"
+    assert attr("index-rail")["aria_label"] == "Application tools"
+    assert attr("index-settings")["title"] == "Settings"
     for field in ("baseTheme", "palette", "labelPosition"):
         assert attr(f"index-{field}")["width"] == "min(100%, 12rem)"
-    assert attr("index-widget-preview")["lbl"] == "Nome"
+    assert attr("index-widget-preview")["lbl"] == "Name"
     assert attr("index-widget-variant")["value"] == "^.widgets.variant"
     for field in ("radius", "shadow"):
         assert attr(f"index-widget-{field}")["value"] == f"^.{field}Step"
         assert attr(f"index-widget-{field}")["thin"] is True
-    assert attr("index-baseTheme")["lbl"] == "Tema base"
+    assert attr("index-baseTheme")["lbl"] == "Base theme"
     assert attr("index-baseTheme")["value"] == "^.name"
     assert attr("index-palette")["hidden"] == "^.locked.palette"
     assert [attr("index-density")[key] for key in ("point", "min", "max", "curve")] == [
@@ -238,9 +241,9 @@ def test_index_texts_follow_the_language_of_the_page_locale():
         assert [slider[key] for key in ("min", "max", "step", "live")] == [
             f"^.min.{field}", f"^.max.{field}", 1, True]
     assert attr("index-motion")["mode"] == "switch"
-    assert attr("index-focusRing")["lbl"] == "Contorno focus"
+    assert attr("index-focusRing")["lbl"] == "Focus ring"
     assert attr("index-focusRing")["value"] == "^.focusRing"
-    assert attr("index-focusRing")["values"] == "none:Nessuno,thin:Sottile,dashed:Tratteggiato,standard:Standard,custom:Personalizzato"
+    assert attr("index-focusRing")["values"] == "none:None,thin:Thin,dashed:Dashed,standard:Standard,custom:Custom"
     for name in ("width", "style", "color", "offset"):
         assert attr(f"index-outline-{name}")["value"] == f"^.{name}"
 

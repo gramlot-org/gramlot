@@ -36,6 +36,12 @@ maps to Phosphor `grid-nine` in the data group, distinct from `table`.
 
 <a id="gc-225-settings-pane"></a>
 
+Within `appearance.theme`, the shared frame preferences `.brightness` (integer
+−4 through 4, initially 0) and `.tint` (six-digit hex color, initially
+`#808080`) follow `.theme`. The control IDs use the frame prefix followed
+by `-brightness` and `-tint`. Use the thin horizontal slider for brightness. Both values belong to the general preferences
+shared with owned frames, outside the named style adjustments.
+
 Giovanni's Gallery request for #333 replaces the Appearance tabs with
 `appearance.theme`, `appearance.style` and `appearance.widgets`. The internal
 `_group` helper marks a grouping branch with the Tree's `navigation` flag
@@ -48,7 +54,7 @@ from OptionsPane. The frame supplies `settings(options)` in both languages.
 Only the framework calls the frame hooks `_common_settings` / `_commonSettings`
 and `_appearance_settings` / `_appearanceSettings`. The branch names `tabs`
 (on MultiFramePage) and `appearance` are stable keys in the section Bag.
-Captions are localized. Existing preference paths, widget IDs and storage keys
+Built-in frame captions use English. Existing preference paths, widget IDs and storage keys
 remain unchanged. No browser proxy is added.
 
 <a id="gc-225-choice-filter"></a>

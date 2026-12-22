@@ -33,6 +33,8 @@ for (const [Page, prefix] of [[Plain,[]], [Frames,['tabs']], [Custom,['network',
         assert.deepEqual(rows.filter(r => r.pageName).map(r => r.pageName), paths);
         assert.deepEqual(rows.filter(r => r.destination_path === '.selectedPath').map(r => r.value), [paths[0]]);
         assert.equal(rows.filter(r => r.destination_path === '.sections').length, 1);
+        const fields = rows.map(r => r.value).filter(value => ['^.theme','^.brightness','^.tint','^.focusRing'].includes(value));
+        assert.deepEqual(fields,['^.theme','^.brightness','^.tint','^.focusRing']);
         for (const name of ['theme','density','widget-position']) {
             assert.equal(rows.filter(r => r.id === Page.shellId + '-' + name).length, 1);
         }

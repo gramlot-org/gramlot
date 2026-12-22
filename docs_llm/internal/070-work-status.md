@@ -1,5 +1,33 @@
 # 070 · Release and current development status
 
+<a id="gc-070-background-preferences"></a>
+
+### Background brightness and tint · 2026-12-21
+
+Giovanni confirmed one slider below Scheme, centered on very light gray
+in Light and very dark gray in Dark, and a shared free color picker.
+See [the branded theme decision](../00-constitution.md#gc-000-application-style).
+Python and JavaScript SettingsPane use live inputs. The frame saves
+both preferences with the scheme and shares them with owned frames.
+A neutral tint gives #f5f5f5 and #141414 in the middle. White in Light
+and black in Dark remain available at the respective ends.
+
+Giovanni requested removal of the manual translations ahead of localization
+(“sta tcosa va tolta”) and a thin brightness slider (“li slide luminosita va sottile”).
+The shared frame, index, settings and index load errors now use English
+regardless of locale. Date and number formatting retain locale. The release
+coordinator was notified about remaining component dictionaries, including
+Grid, menus and uploader. No new localization system was added here.
+
+After this change 40 Python tests with five subtests and 91 JS tests passed.
+Desktop and mobile previews showed the thin slider and English labels with
+an Italian locale. Chromium and
+WebKit verified System changes, tint, endpoints, reload and Portolano's
+locked palette and primary color. The earlier full JS run passed 2,583 of 2,585.
+The Bulgarian date pattern space mismatch also reproduces on the unmodified
+sources at daf876fc. The Markdown toolbar undo assertion failed in the
+parallel run and passed in isolation. Integration and owner review pending.
+
 <a id="gc-070-hosted-tree-store"></a>
 
 ### Hosted TreeStore branches · 2026-12-21

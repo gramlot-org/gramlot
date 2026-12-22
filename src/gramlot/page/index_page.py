@@ -2,7 +2,7 @@
 
 from genro_bag import Bag
 from .settings_pane import SettingsPane
-from .frame_page import TEXTS, FramePage
+from .frame_page import FramePage
 from .search_field import _search_field
 
 class IndexPage(FramePage):
@@ -42,7 +42,7 @@ class IndexPage(FramePage):
             frame.dataSetter(path, value, datapath=self.datapath)
         self.command_bar(frame)
         super().main(frame.center)
-        settings = frame.center.floatingPane(id=f"{self.shell_id}-settings", title=self._texts()["settings"],
+        settings = frame.center.floatingPane(id=f"{self.shell_id}-settings", title="Settings",
                                              datapath=self.datapath, open="^.settingsOpen", width="var(--gramlot-comp-settings-width, 44rem)", height="var(--gramlot-comp-settings-height, 478px)")
         settings.frame.center.set_attr({"padding": "12px", "overflow": "auto"})
         SettingsPane(settings.frame.center, page=self)
@@ -56,18 +56,18 @@ class IndexPage(FramePage):
                          "class": "gramlot-index-rail-region", "datapath": self.datapath})
         rail = region.menu(id=f"{self.shell_id}-rail", class_="gramlot-index-rail",
                                presentation="bar", orientation="vertical",
-                               labelPosition="tooltip", icon_size=24, width="100%", height="100%", aria_label=self._texts()["tools"])
+                               labelPosition="tooltip", icon_size=24, width="100%", height="100%", aria_label="Application tools")
         for tool in self.sidebar_tools:
             if isinstance(tool, dict):
                 rail.menuline(**tool)
             elif tool == "toolbar":
                 self.toolbar(rail)
             elif tool == "navigation":
-                rail.menuline(id=f"{self.shell_id}-navigation-button", caption=self._texts()["navigation"],
+                rail.menuline(id=f"{self.shell_id}-navigation-button", caption="Navigation",
                               icon="navigation", checked="^.navigationOpen",
                               action="gramlot_index.indexToggleNavigation")
             elif tool == "settings":
-                rail.menuline(id=f"{self.shell_id}-settings-button", caption=self._texts()["settings"],
+                rail.menuline(id=f"{self.shell_id}-settings-button", caption="Settings",
                               icon="settings", checked="^.settingsOpen",
                               action="gramlot_index.indexToggleSettings")
             else:
@@ -91,15 +91,14 @@ class IndexPage(FramePage):
     def left(self, pane):
         pane.set_attr({"width": "240px", "splitter": True, "nodeId": f"{self.shell_id}Navigation"})
         if self.navigation_drawer:
-            pane.set_attr({"drawer": "^.navigationDrawer", "drawer_label": self._texts()["navigation"]})
+            pane.set_attr({"drawer": "^.navigationDrawer", "drawer_label": "Navigation"})
             pane.dataFormula(".navigationDrawer", func="gramlot_index.indexNavigationDrawer", open="^.navigationOpen", _init=True)
             pane.dataController(func="gramlot_index.indexNavigationChange", **{f"subscribe_{self.shell_id}Navigation_closable_change": True})
         else:
             pane.set_attr({"hidden": "^.navigationHidden"})
             pane.dataFormula(".navigationHidden", func="gramlot_index.indexNavigationHidden", open="^.navigationOpen", _init=True)
         # The search field above the tree, as the ``searchOn`` bar of the GenroPy legacy menu.
-        texts = self._texts()
-        _search_field(pane, "^.navigationSearch", texts["search"], clear_label=texts["clearSearch"],
+        _search_field(pane, "^.navigationSearch", "Search", clear_label="Clear search",
                       field_class="gramlot-index-search-field", id=f"{self.shell_id}-navigation-search",
                       class_="gramlot-index-search")
         pane.tree(node_label="tree", storepath=".navigation",

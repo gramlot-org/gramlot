@@ -585,6 +585,17 @@ are **Theme**, **Style** and **Widgets**. Their selection paths are
 `appearance.theme`, `appearance.style` and `appearance.widgets`. MultiFramePage adds **Tabs** before Appearance to control
 the frame strip.
 
+Under **Appearance → Theme**, choose **System**, **Light** or **Dark**.
+**Brightness** starts in the middle. With a neutral tint, the main background
+is very light gray (`#f5f5f5`) in Light and very dark gray (`#141414`) in Dark.
+Move left for lighter surfaces or right for darker ones. The far left gives
+pure white in Light and the far right gives pure black in Dark.
+
+Use **Tint** to give both schemes the same subtle hue. For example, orange
+makes the light background ivory and the dark one warm brown. Pick any gray
+to remove the tint. System follows the device and keeps both preferences.
+Both controls adjust backgrounds even when the theme locks the palette.
+
 Here is a minimal Python index with only the inherited settings.
 
 ```python

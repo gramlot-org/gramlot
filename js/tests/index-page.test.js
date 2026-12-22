@@ -223,7 +223,7 @@ test('the index coordinator reads its state at the Data path and keeps no Bag or
         app.src.builder.wrapSource(pane).div('content');
     }});
     const paths = [
-        'navigationSelection', 'active', 'themeName', 'theme', 'appearance', 'density', 'palette',
+        'navigationSelection', 'active', 'themeName', 'theme', 'brightness', 'tint', 'appearance', 'density', 'palette',
         'focusRing', 'outline.width', 'outline.style', 'outline.color', 'outline.offset',
         'styling.weight', 'styling.iconWeight', 'styling.roundness', 'styling.elevation', 'styling.transparency',
         'styling.contrast', 'styling.saturation', 'styling.borders',

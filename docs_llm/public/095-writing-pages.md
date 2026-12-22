@@ -745,10 +745,9 @@ The browser creates the iframe locally. Its title comes from the navigation
 node's `title` or its label. Selecting the URL requires no Source RPC to the
 index. The destination still loads its own page and may call a server.
 
-The index rail, the navigation drawer, the settings pane and the error titles of
-`mountIndexPage` use the language of the page `locale`. English and Italian are
-built in; other languages get English. A page without `locale` shows the rail,
-drawer and settings texts in English. Its error titles follow the browser locale.
+The index rail, navigation drawer, settings pane and page load error titles
+use English captions. The page `locale` still controls date and number
+formatting. Application sections supply their own captions.
 
 `IndexPage.left` declares the tree and `IndexPage.center` its tabContainer. The tree uses `navigation=True`: a tap on a folder opens or closes it and opens no page. A `url` on a folder node is not opened from the tree. Put the introduction of a folder in a child page, for example an Overview entry.
 Call the corresponding superclass hook when adding content to either region.
