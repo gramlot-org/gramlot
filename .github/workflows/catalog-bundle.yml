@@ -1,7 +1,7 @@
 name: Publish catalog bundle
 on:
   push:
-    branches: [develop]
+    branches: [main, develop]
   # A change to this workflow is qualified on its pull request. That run
   # builds and verifies the bundle, but does not publish it.
   pull_request:
@@ -58,7 +58,7 @@ jobs:
       - name: Publish the qualified commit
         if: github.event_name == 'push'
         run: |
-          tag="ghcr.io/gramlot-org/gramlot-catalog-bundle:develop-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:12}"
+          tag="ghcr.io/gramlot-org/gramlot-catalog-bundle:${GITHUB_REF_NAME}-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:12}"
           docker tag "gramlot-catalog-bundle:$GITHUB_SHA" "$tag"
           docker push "$tag"
           echo "Published \`$tag\`" >> "$GITHUB_STEP_SUMMARY"
