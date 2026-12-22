@@ -3284,6 +3284,110 @@
             "default": null
           },
           {
+            "name": "onFinish",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "onCancel",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cancelLabel",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": "Cancel"
+          },
+          {
+            "name": "backLabel",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": "Back"
+          },
+          {
+            "name": "nextLabel",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": "Next"
+          },
+          {
+            "name": "finishLabel",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": "Finish"
+          },
+          {
+            "name": "variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -3311,6 +3415,45 @@
               "default": null,
               "nullable": true,
               "binding": "twoWay"
+            },
+            "onFinish": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null
+            },
+            "onCancel": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null
+            },
+            "cancelLabel": {
+              "dtype": "T",
+              "qualification": "intl_str",
+              "default": "Cancel"
+            },
+            "backLabel": {
+              "dtype": "T",
+              "qualification": "intl_str",
+              "default": "Back"
+            },
+            "nextLabel": {
+              "dtype": "T",
+              "qualification": "intl_str",
+              "default": "Next"
+            },
+            "finishLabel": {
+              "dtype": "T",
+              "qualification": "intl_str",
+              "default": "Finish"
+            },
+            "variant": {
+              "dtype": "T",
+              "binding": "read",
+              "nullable": true,
+              "default": null,
+              "enum": [
+                "wizard"
+              ]
             }
           },
           "aria-label": {
@@ -3321,6 +3464,11 @@
             {
               "title": "Switch between two pages",
               "source": "build(pane) {\n            pane.filteringSelect({value:'^.page',default:'notes',values:'notes:Notes,preview:Preview',lbl:'Page'});\n            const pages = pane.stackContainer({selectedPage:'^.page',default_selectedPage:'notes',height:'10rem'});\n            pages.contentPane({pageName:'notes',title:'Notes'}).textBoxArea({value:'^.notes', default:'Review chapter one', lbl:'Notes'});\n            pages.contentPane({pageName:'preview',title:'Preview'}).p('^.notes');\n        }"
+            }
+          ],
+          "variants": [
+            {
+              "name": "wizard"
             }
           ],
           "presentationDefaults": [],

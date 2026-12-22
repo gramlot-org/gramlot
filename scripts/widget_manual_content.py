@@ -241,6 +241,27 @@ Choose `stackContainer` to show one panel without a tab strip, or `tabContainer`
 to expose the selection as tabs. Bind `selectedPage` to a child's unique
 `pageName`, or `selected` to its index. Normal selection preserves Source, editor
 instances and Data. Tabs add titles, `tabPosition`, `tabAlign` and `tabMode`.
+For a guided in-memory Form, declare the steps in Source order:
+
+```python
+wizard = pane.stackContainer(variant="wizard", form=True, datapath="record",
+                             selectedPage="^currentStep", onFinish="createApp",
+                             onCancel="cancel", finishLabel="Create")
+for key, title in [("template", "Template"), ("general", "General"),
+                   ("images", "Images"), ("readme", "README")]:
+    step = wizard.contentPane(pageName=key, title=title, datapath="." + key)
+    step.textbox(value="^.name", lbl=title, validate_notnull=key == "general")
+```
+
+Initialize `record` as a Bag with a sub-Bag per step. Keep selection outside
+that record. Next validates the current step, including asynchronous rules.
+Back preserves edits. Only completed steps are selectable in the header.
+Finish validates the whole record and calls page logic `createApp(source, {data})`
+once with a typed snapshot. Return false to keep editing. Cancel restores the
+initial values before invoking `cancel(source, {})`. The app owns persistence
+and dismissal. Use `cancelLabel`, `backLabel`, `nextLabel` and `finishLabel`
+for localized actions.
+
 A tab panel can set `caption_color` for its caption and `tab_align="end"` to put its tab at
 the end of the strip; keys and selection keep the Source order.
 Selection publications use the same contract for clicks, keyboard and Data-driven

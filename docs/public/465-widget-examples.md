@@ -290,6 +290,22 @@ This example also uses the inputs collection. Distinct relative datapaths isolat
 
 Use the shared Labelbox (`lbl`, `lbl_*`, `box_*`) around HTML or components. A `trayPane` owns card geometry and selection through its `storepath` Bag; moving/resizing its DOM must retain content and bindings. [Tray workspaces](105-components.md#gc-105-970). `transformPane` metadata declares read bindings, but user gestures write simple reactive `^` pointers during interaction; `onEnd` receives final values. [Form state and editingStatus](340-components-and-collections-guide.md#gc-340-110) track local changes/errors/pending validation; accepting a local baseline is not a server save.
 
+Choose `stackContainer` to show one panel without a tab strip, or `tabContainer`
+to expose the selection as tabs. Bind `selectedPage` to a child's unique
+`pageName`, or `selected` to its index. Normal selection preserves Source, editor
+instances and Data. Tabs add titles, `tabPosition`, `tabAlign` and `tabMode`.
+For a guided in-memory Form, declare the steps in Source order:
+```python
+wizard = pane.stackContainer(variant="wizard", form=True, datapath="record",
+                             selectedPage="^currentStep", onFinish="createApp",
+                             onCancel="cancel", finishLabel="Create")
+for key, title in [("template", "Template"), ("general", "General"),
+                   ("images", "Images"), ("readme", "README")]:
+    step = wizard.contentPane(pageName=key, title=title, datapath="." + key)
+    step.textbox(value="^.name", lbl=title, validate_notnull=key == "general")
+```
+
+
 
 <a id="gc-465-transformpane"></a>
 ### `transformPane`

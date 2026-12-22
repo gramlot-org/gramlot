@@ -1,3 +1,4 @@
+import {Wizard} from './wizard.js';
 import {renderIcon, projectIconAttributes} from '../icons.js';
 /** Shared selection keeps panel Source and light DOM mounted until explicit closing. */
 import {defineComponent} from './registry.js';
@@ -106,7 +107,7 @@ function SelectedContainer(HTMLElement) {
             if (!this.#initialized || nameChanged || indexChanged) {
                 const requested = (nameChanged || !this.#initialized && selectedPage != null)
                     ? records.find(record => record.config.pageName === selectedPage) : records[selected];
-                if (available(requested)) target = requested;
+                if (available(requested) && this.allowSelection(requested)) target = requested;
             }
             if (!records.includes(target) || !available(target)) {
                 target = records.slice(previousIndex).find(available) ?? records.slice(0, previousIndex).reverse().find(available) ?? null;
@@ -114,6 +115,7 @@ function SelectedContainer(HTMLElement) {
             this.renderTabs(records, target);
             if (records.length || this.#initialized) this.#select(target);
         }
+        allowSelection() { return true; }
         renderTabs() {}
         selectPanel(record) {
             if (record.config.hidden || record.config.disabled) return;
@@ -250,7 +252,37 @@ export const StackContainer = defineComponent({
     }],
     name:'stackContainer', tag:'gramlot-stack-container', base:SelectedContainer, subTags:'*',
     sourceContext: true, childParameters: selectionChildParameters,
-    implementation: Base => class extends Base {},
+    variants: [{name:'wizard'}],
+    parameters: {
+        onFinish:{dtype:'T', nullable:true, default:null},
+        onCancel:{dtype:'T', nullable:true, default:null},
+        cancelLabel:{dtype:'T', qualification:'intl_str', default:'Cancel'},
+        backLabel:{dtype:'T', qualification:'intl_str', default:'Back'},
+        nextLabel:{dtype:'T', qualification:'intl_str', default:'Next'},
+        finishLabel:{dtype:'T', qualification:'intl_str', default:'Finish'},
+    },
+    implementation: Base => class extends Base {
+        #wizard;
+        #context;
+        setSourceContext(context) { super.setSourceContext(context); this.#context = context; }
+        allowSelection(record) {
+            return this.parameters.variant !== 'wizard' || this.#wizard?.canVisit(record);
+        }
+        renderTabs(records, target) {
+            if (this.parameters.variant === 'wizard' && target) {
+                this.#wizard ??= new Wizard(this, this.#context);
+                this.#wizard.update(records, target);
+            } else {
+                this.#wizard?.dispose();
+                this.#wizard = null;
+            }
+        }
+        disconnectedCallback() {
+            this.#wizard?.dispose();
+            this.#wizard = null;
+            super.disconnectedCallback();
+        }
+    },
 });
 
 // A lazy frame receives its source on first display. Never guess between multiple frames.

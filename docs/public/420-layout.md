@@ -45,6 +45,19 @@ Choose `stackContainer` to show one panel without a tab strip, or `tabContainer`
 to expose the selection as tabs. Bind `selectedPage` to a child's unique
 `pageName`, or `selected` to its index. Normal selection preserves Source, editor
 instances and Data. Tabs add titles, `tabPosition`, `tabAlign` and `tabMode`.
+For a guided in-memory Form, declare the steps in Source order:
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-layout).
+
+Initialize `record` as a Bag with a sub-Bag per step. Keep selection outside
+that record. Next validates the current step, including asynchronous rules.
+Back preserves edits. Only completed steps are selectable in the header.
+Finish validates the whole record and calls page logic `createApp(source, {data})`
+once with a typed snapshot. Return false to keep editing. Cancel restores the
+initial values before invoking `cancel(source, {})`. The app owns persistence
+and dismissal. Use `cancelLabel`, `backLabel`, `nextLabel` and `finishLabel`
+for localized actions.
+
 A tab panel can set `caption_color` for its caption and `tab_align="end"` to put its tab at
 the end of the strip; keys and selection keep the Source order.
 Selection publications use the same contract for clicks, keyboard and Data-driven
@@ -435,8 +448,15 @@ Collection: **layout**. Browser element: `gramlot-stack-container`.
 
 Shared contracts: [Panel selection](#gc-420-shared-selection).
 
-No additional component-specific parameters. Use the shared contracts above and ordinary Source/CSS attributes.
-
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `onFinish` | T or None | None | — | — |
+| `onCancel` | T or None | None | — | — |
+| `cancelLabel` | T | 'Cancel' | — | qualification="intl_str" |
+| `backLabel` | T | 'Back' | — | qualification="intl_str" |
+| `nextLabel` | T | 'Next' | — | qualification="intl_str" |
+| `finishLabel` | T | 'Finish' | — | qualification="intl_str" |
+| `variant` | T or None | None | read | enum=['wizard'] |
 
 Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 

@@ -20,7 +20,7 @@ export const META_ATTRIBUTES = new Set(['_meta', 'datapath', 'nodeId', 'ns', 'fo
 const BINDING_ATTRIBUTES = new Set([
     'default', 'default_value', 'live', 'group', 'visible', 'action', 'fire', 'ask', '_ask', '_ask_if', '_ask_title', '_ask_onCancel',
     'if', 'else', '_init', '_onStart', '_onBuilt', '_delay', '_timing', '_userChanges',
-    'remote', '_cachedRemote', '_onRemote', '_onCalling', '_waitingMessage', 'onComplete', 'onClose', 'onEnd', 'onChecked', 'onDrag', 'onDrop', 'dropTargetCb', 'onDragEnd',
+    'remote', '_cachedRemote', '_onRemote', '_onCalling', '_waitingMessage', 'onComplete', 'onFinish', 'onCancel', 'onClose', 'onEnd', 'onChecked', 'onDrag', 'onDrop', 'dropTargetCb', 'onDragEnd',
     'dropTarget', 'dropTypes', 'dragTags', 'dropTags', 'effectAllowed', 'dropEffect', 'dragClass',
 ]);
 const BINDING_ATTRIBUTE_PREFIXES = ['default_', 'attr_', 'fire_', 'connect_on', 'subscribe_', 'selfsubscribe_', 'formsubscribe_', 'remote_'];
@@ -82,6 +82,10 @@ export function requireNoScriptAttributes(node, attrs, prefixes = []) {
     }
     if (attrs.onComplete != null && !['uploader', 'imageUploader'].includes(node.nodeTag)) {
         throw new Error('onComplete is only supported on an uploader or imageUploader');
+    }
+    if ((attrs.onFinish != null || attrs.onCancel != null) &&
+        (node.nodeTag !== 'stackContainer' || attrs.variant !== 'wizard' || !node._getMeta('gramlot_component')?.parameters?.onFinish)) {
+        throw new Error('onFinish and onCancel require a wizard Stack');
     }
     if (attrs.onClose != null && !node.parentNode?._getMeta('gramlot_component')?.childParameters?.onClose) {
         throw new Error('onClose is only supported on a tab/stack panel');
