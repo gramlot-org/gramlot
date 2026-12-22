@@ -1960,11 +1960,11 @@ Shared contracts: [Panel selection](#gc-345-shared-selection).
 
 | Parameters | Contract |
 | --- | --- |
-| `backLabel` | `{"default":"Back","dtype":"T","qualification":"intl_str"}` |
+| `onFinish, onCancel` | `{"default":null,"dtype":"T","nullable":true}` |
 | `cancelLabel` | `{"default":"Cancel","dtype":"T","qualification":"intl_str"}` |
-| `finishLabel` | `{"default":"Finish","dtype":"T","qualification":"intl_str"}` |
+| `backLabel` | `{"default":"Back","dtype":"T","qualification":"intl_str"}` |
 | `nextLabel` | `{"default":"Next","dtype":"T","qualification":"intl_str"}` |
-| `onCancel, onFinish` | `{"default":null,"dtype":"T","nullable":true}` |
+| `finishLabel` | `{"default":"Finish","dtype":"T","qualification":"intl_str"}` |
 | `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["wizard"],"nullable":true}` |
 
 Child grammar: `*`; parent grammar: `None`.
