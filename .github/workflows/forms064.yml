@@ -1,0 +1,73 @@
+name: XML form on frozen wheels
+on:
+  push:
+    branches: [codex/forms-gate-064]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  documents:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: gramlot-org/gramlot-py-server
+          ref: 436ae38092b9934fda3e3214d4ea015820d05d51
+          path: adapter
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51175264252
+          github-token: ${{ github.token }}
+          name: adapter-check
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51175264252
+          github-token: ${{ github.token }}
+          name: integration-check
+          path: results
+      - name: Verify the two original wheels
+        run: |
+          sha256sum -c evidence/SHA256SUMS
+          sha256sum -c results/SHA256SUMS
+          python -m pip install results/*.whl "$(echo evidence/*.whl)[document-store,uvicorn,test,kajennspa]" playwright
+          python -m pip check
+          npm --prefix js ci --ignore-scripts
+          js/node_modules/.bin/playwright install --with-deps chromium webkit
+      - name: Test shipped Wizard and RTL
+        working-directory: js/scripts/forms064
+        run: |
+          python -c "from gramlot.server import runtime_asset; from shutil import copyfile; copyfile(runtime_asset(), 'runtime.js')"
+          echo "$(cut -d' ' -f1 ../../../results/runtime)  runtime.js" | sha256sum -c
+          node rtl-browser.cjs
+          node w-browser.cjs 340
+          node w-browser.cjs 960
+      - name: Serve the four XML documents on loopback
+        if: always()
+        working-directory: js/scripts/forms064
+        run: |
+          mkdir docstore
+          cp ../../tests/fixtures/form-stores/document_path.js pages/
+          python records.py
+          PYTHONPATH="$PWD/../../tests/fixtures/form-stores" python -m uvicorn app:application --host 127.0.0.1 --port 8898 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8898/formdocumentstore -o /dev/null
+          failed=0
+          for probe in four shift insert paste; do node "$probe.cjs" || failed=1; done
+          exit "$failed"
+
+      - name: Two tabs after authentication and connection loss
+        if: always()
+        run: |
+          export GRAMLOT_CHROMIUM=$(node -p "require('./js/node_modules/playwright').chromium.executablePath()")
+          cd adapter
+          python -m pytest -q -rs tests/kajenn/test_kajennspa_browser.py
