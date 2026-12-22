@@ -48,8 +48,9 @@ try {
         const coverage=await page.coverage.stopJSCoverage();
         await Promise.all(pending);
         for(const entry of coverage){
-            const item=requests.find(r=>r.hash===sha(entry.text));
-            if(item) item.used=entry.ranges.reduce((n,r)=>n+Buffer.byteLength(entry.text.slice(r.start,r.end)),0);
+            if(!entry.source)continue;
+            const item=requests.find(r=>r.hash===sha(entry.source));
+            if(item) item.functions=[entry.functions.filter(f=>f.ranges[0].count>0).length,entry.functions.length];
         }
         const status={ready,chart,errors,requests};
         save(name,status);
@@ -59,3 +60,37 @@ try {
         if(!ready||!chart||errors.length||requests.filter(r=>r.group==='runtime').length!==1)process.exitCode=1;
     }
 } finally {server.kill();await browser?.close();}
+
+const {standardGrammar}=await import('../../js/dist/standard-grammar.js');
+const styles=await import('../../js/src/index-page-styles.js');
+const read=p=>JSON.parse(readFileSync('js/'+p));
+const inventory=read('src/components/catalog-widget-styles.json');
+const weights=read('src/phosphor-icon-weights.json');
+const icons=read('themes/gramlot-index/icons.json');
+const compact=obj=>sizes(JSON.stringify(obj));
+const leaves=obj=>typeof obj==='string'?[obj]:obj&&typeof obj==='object'?Object.values(obj).flatMap(leaves):[];
+const dry=obj=>{
+    const strings=[...new Set(leaves(obj).filter(x=>x.length>40))].sort((a,b)=>b.length-a.length);
+    let s=runtime.toString(), hits=0;
+    for(const text of strings){
+        const encoded=JSON.stringify(text).slice(1,-1).replaceAll('\\"','"');
+        const found=[text,encoded,JSON.stringify(text).slice(1,-1)].find(x=>s.includes(x));
+        if(found){hits++;s=s.replace(found,'');}
+    }
+    const after=sizes(s);
+    return {hits,total:strings.length,raw:runtime.length-after.raw,gz:sizes(runtime).gz-after.gz};
+};
+const strip=(obj,key)=>JSON.stringify(obj,(k,v)=>k===key?undefined:v);
+const meta={};
+for(const key of ['_meta','gramlot_component','parameters','attributes','doc','examples']){
+    meta[key]=sizes(strip(standardGrammar,key));
+}
+const stylesCount=Object.values(inventory).flat();
+const optimized=Object.values(inventory).map(names=>names.map(name=>[...new Set(stylesCount)].indexOf(name)));
+const keys=[...new Set(stylesCount)];
+save('analysis',{grammar:compact(standardGrammar),fields:Object.keys(standardGrammar),meta,
+    inventory:compact(inventory),inventoryIndexed:compact([keys,Object.keys(inventory),optimized]),
+    weights:compact(weights),icons:compact(icons),weightsDry:dry(weights),iconsDry:dry(icons),
+    styles:compact(styles),stylesDry:dry(styles),stylesUnique:compact([...new Set(leaves(styles))]),
+    sharedIcons:leaves(icons).filter(s=>leaves(weights).includes(s)).length,
+    styleGroups:Object.fromEntries(Object.entries(styles).map(([k,v])=>[k,compact(v)]))});
