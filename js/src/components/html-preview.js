@@ -52,7 +52,16 @@ export const MarkdownPreview=defineComponent({examples:[{
     name:'markdownPreview',tag:'gramlot-markdown-preview',base:PreviewElement,
     parameters:{value:{dtype:'T',default:'',binding:'read'},allowHtml:{dtype:'B',default:false,binding:'read'}},implementation:Base=>class extends Base {
         #renderDocument;
-        constructor(){super();this.frame.title='Markdown preview';}
+        constructor(){
+            super();
+            this.frame.title='Markdown preview';
+            const style=this.ownerDocument.createElement('style');
+            style.textContent='.markdown-preview-status{padding:8px 12px;color:var(--gramlot-text-secondary,GrayText)}.markdown-preview-status:empty{display:none}iframe[hidden]{display:none}';
+            this.status=this.ownerDocument.createElement('div');
+            this.status.className='markdown-preview-status';
+            this.shadowRoot.append(style);
+            this.frame.before(this.status);
+        }
         connectedCallback(){this.render();}
         render() {
             if (this.#renderDocument) {super.render();return;}
@@ -60,6 +69,12 @@ export const MarkdownPreview=defineComponent({examples:[{
             this.ready=loadLibrary('markdownIt',this.ownerDocument,()=>import('./markdown-document.js')).then(module=>{
                 this.#renderDocument=module.renderMarkdownDocument;
                 if(this.isConnected) this.render();
+            },error=>{
+                // A failed renderer load is shown in the pane instead of an empty frame; the details go to the console.
+                this.status.textContent='The Markdown preview could not load.';
+                this.status.setAttribute('role','alert');
+                this.frame.hidden=true;
+                throw error;
             });
             this.ready.catch(error=>console.error(error));
         }

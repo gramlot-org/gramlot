@@ -1,5 +1,24 @@
 # 070 · Release and current development status
 
+<a id="gc-070-markdown-preview"></a>
+### Markdown preview and split view (#353) · 2026-12-22
+
+Issue #353 approved for 0.6.4. markdownPreview shows a fixed message when its
+renderer cannot load. GC-430: the host must allow `about:srcdoc`. Giovanni: “no
+lo vedrei come una opxzione del markdown editor” → `markdownEditor(split=True)`
+(GC-225), Python and JS; IdePage Split view, Code initial; example in GC-105 §140.
+Local checks passed for 47 JavaScript tests covering Markdown, filesystem IDE
+and ownership, 25 Python editor frame and reference tests, and generated
+widget references. Chromium and WebKit verified Code, Split, Preview, Rich
+text, live resizing, undo/redo, save and reopen against a fixture transport,
+and the initially hidden dialog. Native macOS WKWebView displayed sandboxed
+Markdown and updates with about:srcdoc allowed. The reporting Tauri host's
+policy was not tested. Split omits rich text commands. The core dependency
+tree resolves one @codemirror/view 6.44.4 (#357).
+
+Giovanni authorized merging into develop after WebKit qualification
+(“se è tutto a posto mettilo in develop”).
+
 <a id="gc-070-form-stores"></a>
 ### Form stores · 2026-12-22
 

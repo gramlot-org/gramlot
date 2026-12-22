@@ -1,5 +1,31 @@
 # 070 · Release and current development status
 
+<a id="gc-070-markdown-preview"></a>
+### Markdown preview and split view (#353) · 2026-12-22
+
+Giovanni approved issue #353 for 0.6.4. markdownPreview now shows a fixed
+message in place of an empty frame when its renderer cannot load. GC-430 states
+the embedding requirement: the host must allow the sandboxed frame to load
+`about:srcdoc`.
+
+Giovanni decided “no lo vedrei come una opxzione del markdown editor”.
+`markdownEditor(split=True)` (GC-225 §markdown-split) shows a Markdown
+`codeMirror` beside a live `markdownPreview` in Python and JavaScript. IdePage
+adds a Split view for Markdown documents; Code stays the initial view. GC-105
+§140 has the example `docs/public/examples/editors/markdown_split.py`.
+
+Local checks passed for 47 JavaScript tests covering Markdown, filesystem IDE
+and ownership, 25 Python editor frame and reference tests, and generated
+widget references. Chromium and WebKit verified Code, Split, Preview, Rich
+text, live resizing, undo/redo, save and reopen against a fixture transport,
+and the initially hidden dialog. Native macOS WKWebView displayed sandboxed
+Markdown and updates with about:srcdoc allowed. The reporting Tauri host's
+policy was not tested. Split omits rich text commands. The core dependency
+tree resolves one @codemirror/view 6.44.4 (#357).
+
+Giovanni authorized merging into develop after WebKit qualification
+(“se è tutto a posto mettilo in develop”).
+
 <a id="gc-070-form-stores"></a>
 ### Form stores · 2026-12-22
 

@@ -3187,7 +3187,7 @@ Collection: **editors**. Browser element: `gramlot-markdown-preview`.
 **Composition.** Leaf control. Pair it with a Markdown editor through the same Data string.
 
 
-**Limits and lifecycle.** The renderer loads on demand. The sandboxed preview policy blocks external image requests and rendering leaves the source intact.
+**Limits and lifecycle.** The renderer loads on demand. A failed load shows its error in place of the frame. The sandboxed preview policy blocks external image requests and rendering leaves the source intact. The host must allow the frame to load about:srcdoc.
 
 Shared contracts: [Values and bindings](#gc-345-shared-value).
 

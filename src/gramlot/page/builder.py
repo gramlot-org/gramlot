@@ -356,10 +356,42 @@ class GramlotBuilder(HtmlBuilder):
         return self._editor_frame(parent, "htmlEditor", "htmlEditorCanvas", self._editor_toolbar_option("htmlEditor", toolbar, html_editor_toolbar), attrs)
 
     @container
-    def markdownEditor(self, parent, *, toolbar=True, **attrs):
+    def markdownEditor(self, parent, *, toolbar=True, split=False, **attrs):
         """A framePane with the markdownEditorCanvas in its center and the markdownEditor toolbar in top.bar. ``toolbar`` is True
-        (the standard toolbar), False (no toolbar) or the list of toolbar entries: group names, command names and "-"."""
-        return self._editor_frame(parent, "markdownEditor", "markdownEditorCanvas", self._editor_toolbar_option("markdownEditor", toolbar, markdown_editor_toolbar), attrs)
+        (the standard toolbar), False (no toolbar) or the list of toolbar entries: group names, command names and "-".
+        ``split`` True puts a Markdown codeMirror (node ``canvas``) at the left and a markdownPreview (node ``preview``) of
+        the same value at the right, with a splitter between them. A split frame has no toolbar; ``preview_`` routes an
+        attribute to the preview (GC-225 #353). Translation of the JavaScript markdownEditor (the reference)."""
+        if type(split) is not bool:
+            raise ValueError("markdownEditor split requires a boolean")
+        preview_attrs = object_extract(attrs, "preview_*")
+        if not split:
+            if preview_attrs:
+                raise ValueError("preview_* options require split")
+            return self._editor_frame(parent, "markdownEditor", "markdownEditorCanvas", self._editor_toolbar_option("markdownEditor", toolbar, markdown_editor_toolbar), attrs)
+        if isinstance(toolbar, list):
+            raise ValueError("markdownEditor split has no toolbar")
+        self._editor_toolbar_option("markdownEditor", toolbar, markdown_editor_toolbar)
+        for tag in ("framePane", "borderContainer", "codeMirror", "markdownPreview"):
+            if self.schema_tag(tag) is None:
+                raise ValueError(f"markdownEditor requires the {tag} collection")
+        for name in ("value", "node_label"):
+            if name in preview_attrs:
+                raise ValueError(f"markdownEditor: 'preview_{name}' is composed by markdownEditor")
+        frame_attrs, routed = self._frame_route(attrs, owner="markdownEditor", tag="codeMirror", prefix="canvas_",
+                                                composed=EDITOR_FRAME_COMPOSED | {"language"})
+        if "value" not in routed:
+            raise ValueError("markdownEditor split requires value")
+        canvas_attrs = {**routed, "language": "markdown", "node_label": "canvas", "frameTarget": True, "height": "100%",
+                        "box_height": "100%"}
+        preview_node_attrs = {**preview_attrs, "value": routed["value"], "node_label": "preview", "height": "100%"}
+        self._validate_call_args(self._get_schema_info("codeMirror"), None, canvas_attrs, "codeMirror")
+        self._validate_call_args(self._get_schema_info("markdownPreview"), None, preview_node_attrs, "markdownPreview")
+        frame = parent.framePane(**{"height": "400px", **frame_attrs})
+        panes = frame.center.borderContainer(height="100%")
+        panes.contentPane(region="left", splitter=True, width="50%", min_width=0).codeMirror(**canvas_attrs)
+        panes.contentPane(region="center", min_width=0).markdownPreview(**preview_node_attrs)
+        return frame
 
     def _editor_toolbar_option(self, owner, toolbar, compose):
         """The toolbar composer of an editor frame for its ``toolbar`` option, or None for no toolbar."""
