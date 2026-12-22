@@ -4,7 +4,7 @@ import {createInterface} from 'node:readline';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {gzipSync,brotliCompressSync,constants} from 'node:zlib';
 import {createHash} from 'node:crypto';
-import assert from 'node:assert/strict';
+
 
 const sha = b=>createHash('sha256').update(b).digest('hex');
 const sizes = b=>({raw:Buffer.byteLength(b),gz:gzipSync(b,{level:6}).length,
@@ -31,7 +31,13 @@ try {
             const group=hash===digest?'runtime':path.endsWith('.css')?'css':
                 path.includes('/libraries/')?'engine':path.includes('/collections/')?'collection':
                 r.request().method()==='POST'?'data':r.request().resourceType()==='document'?'html':'other';
-            const item={path,group,hash,...sizes(b)};
+            const item={path,origin:new URL(r.url()).hostname,group,hash,...sizes(b)};
+            if(path.endsWith('/theme.css')){
+                const uris=[...b.toString().matchAll(/data:[^'"()\s]+/g)].map(m=>m[0]);
+                const common=uris.filter(u=>runtime.includes(u));
+                const clean=arr=>sizes(arr.reduce((s,u)=>s.replace(u,''),b.toString()));
+                item.inline={count:uris.length,shared:common.length,withoutAll:clean(uris),withoutShared:clean(common)};
+            }
             if(group==='data'||group==='html'||group==='runtime'||group==='collection'){
                 const s=b.toString();
                 item.markers=Object.fromEntries(['gramlot_component','render_tag','childParameters','qualification'].map(k=>[k,s.split(k).length-1]));
@@ -42,7 +48,7 @@ try {
         await page.coverage.startJSCoverage({resetOnNavigation:false});
         await page.goto(url+'/'+name);
         const ready=await page.locator('#ready').waitFor({timeout:15000}).then(()=>true,()=>false);
-        const chart=name==='minimal'||await page.locator('canvas, gramlot-chart-bar svg').first().waitFor({timeout:12000}).then(()=>true,()=>false);
+        const chart=name==='minimal'||await page.locator('#bars canvas, #bars svg').first().waitFor({timeout:12000}).then(()=>true,()=>false);
         await page.waitForLoadState('networkidle');
         await page.waitForTimeout(1000);
         const coverage=await page.coverage.stopJSCoverage();
@@ -52,7 +58,8 @@ try {
             const item=requests.find(r=>r.hash===sha(entry.source));
             if(item) item.functions=[entry.functions.filter(f=>f.ranges[0].count>0).length,entry.functions.length];
         }
-        const status={ready,chart,errors,requests};
+        const details=await page.locator('#bars').evaluateAll(nodes=>nodes.map(el=>[el.localName,el.shadowRoot.innerHTML.slice(-1500)]));
+        const status={ready,chart,errors,requests,details};
         save(name,status);
         console.log(name,ready,chart,errors.slice(0,3),requests.length,requests.reduce((n,r)=>n+r.gz,0));
         if(!ready||!chart)console.log((await page.locator('body').innerText()).slice(0,500));
