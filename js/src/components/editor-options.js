@@ -1,3 +1,5 @@
+export const editorToolbarHeight = 'max(var(--gramlot-button-height,0px),var(--gramlot-field-height,0px),calc(var(--gramlot-button-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,6px)),var(--gramlot-touch-target,0px))';
+
 /** Source composition; settings belong to the caller's scoped Data. */
 export function codeMirrorWithOptions(parent, {datapath, ...options}) {
     if (!datapath) throw new TypeError('codeMirrorWithOptions requires datapath');
@@ -13,7 +15,7 @@ export function composeCodeMirror(parent, scope, {value, language = 'text', them
         folding:true, bracketMatching:true, autoCloseBrackets:true, autoIndent:true, autocompletion:true, highlightActiveLine:true, highlightSelectionMatches:true};
     for (const [name, setting] of Object.entries(defaults)) pane.dataSetter({destination_path:`.settings.${name}`, value:setting});
     pane.dataSetter({destination_path:'.optionsOpen', value:false});
-    const commands = toolbar ?? pane.contentPane({region:'top', height:'max(var(--gramlot-field-height,0px),calc(var(--gramlot-button-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,4px)),var(--gramlot-touch-target,0px))', display:'flex', justify_content:'end', role:'toolbar'});
+    const commands = toolbar ?? pane.contentPane({region:'top', height:editorToolbarHeight, display:'flex', justify_content:'end', role:'toolbar'});
     commands.toggleButton({icon:'settings', title:'Editor options', aria_label:'Editor options', class:'button--quiet gramlot-editor-options-button',
         value:'^.optionsOpen'});
     const center = pane.contentPane({region:'center', min_height:0});

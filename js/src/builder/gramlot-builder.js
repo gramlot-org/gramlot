@@ -4,7 +4,7 @@
  *
  * @module
  */
-import {codeMirrorWithOptions, composeCodeMirror} from '../components/editor-options.js';
+import {codeMirrorWithOptions, composeCodeMirror, editorToolbarHeight} from '../components/editor-options.js';
 import {htmlEditorToolbar} from '../components/html-editor-commands.js';
 import {markdownEditorToolbar} from '../components/markdown-editor-commands.js';
 import {VisualEditor} from '../server/visual-editor.js';
@@ -208,8 +208,9 @@ export class GramlotBuilder extends HtmlBuilder {
         const left = panes.contentPane({region:'left', drawer:true, drawer_label:'Code', splitter:true, width:'50%', min_width:0});
         composeCodeMirror(left, {}, {...code, value:rich.value, language:'markdown', height:'100%'});
         const right = panes.contentPane({region:'center', min_width:0});
-        this.editorFrame(right, 'markdownEditor', 'markdownEditorCanvas', compose, {height:'100%',
+        const formatted = this.editorFrame(right, 'markdownEditor', 'markdownEditorCanvas', compose, {height:'100%',
             ...Object.fromEntries(Object.entries(rich).map(([name,value]) => ['canvas_'+name,value]))});
+        if (compose) formatted.toolbar.setAttr({min_height:editorToolbarHeight});
         return frame;
     }
 

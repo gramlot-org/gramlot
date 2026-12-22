@@ -1,6 +1,9 @@
 """Reusable Source composition with per-instance editor settings in Data."""
 
 
+EDITOR_TOOLBAR_HEIGHT = "max(var(--gramlot-button-height,0px),var(--gramlot-field-height,0px),calc(var(--gramlot-button-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,6px)),var(--gramlot-touch-target,0px))"
+
+
 def code_mirror_with_options(parent, *, datapath, value, language="text", theme=None, height="420px", **attributes):
     """Build an editor and options dialog; value resolves inside datapath."""
     if not datapath:
@@ -21,7 +24,7 @@ def _compose_code_mirror(parent, scope, *, value, language, height, theme=None, 
     for name, setting in defaults.items():
         pane.dataSetter(f".settings.{name}", setting)
     pane.dataSetter(".optionsOpen", False)
-    commands = pane.contentPane(region="top", height="max(var(--gramlot-field-height,0px),calc(var(--gramlot-button-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,4px)),var(--gramlot-touch-target,0px))", display="flex", justify_content="end", role="toolbar")
+    commands = pane.contentPane(region="top", height=EDITOR_TOOLBAR_HEIGHT, display="flex", justify_content="end", role="toolbar")
     commands.toggleButton(icon="settings", title="Editor options", aria_label="Editor options",
                     **{"class": "button--quiet gramlot-editor-options-button"}, value="^.optionsOpen")
     center = pane.contentPane(region="center", min_height=0)

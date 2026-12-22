@@ -248,7 +248,14 @@ try {
             const right = await page.locator('gramlot-markdown-editor-canvas:visible').boundingBox();
             assert(left.width > 80 && left.x < right.x && Math.abs(left.width-right.width) < 10);
             assert(Math.abs(left.y-right.y) < 1);
-            await page.getByRole('button',{name:'Editor options'}).click();
+            const optionsButton = page.getByRole('button',{name:'Editor options'});
+            assert(await optionsButton.evaluate(button => {
+                const toolbar = button.getRootNode().host.closest('[role="toolbar"]');
+                const bounds = toolbar.getBoundingClientRect();
+                const icon = button.getBoundingClientRect();
+                return toolbar.scrollHeight === toolbar.clientHeight && icon.top >= bounds.top && icon.bottom <= bounds.bottom;
+            }), 'The Code toolbar fits the settings button without a scrollbar');
+            await optionsButton.click();
             await page.locator('gramlot-dialog dialog[open]').waitFor();
             await page.keyboard.press('Escape');
             await source.locator('.cm-line').first().click();

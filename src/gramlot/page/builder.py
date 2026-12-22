@@ -16,7 +16,7 @@ from genro_builders.builder.pointers import pointer_transform
 
 # Loading the Gramlot Source classes adds GramlotBuilderBag to the TYTX subtype
 # dictionary of X, so every GramlotBuilder user can encode and decode it.
-from .editor_options import _compose_code_mirror
+from .editor_options import EDITOR_TOOLBAR_HEIGHT, _compose_code_mirror
 from .name_syntax import NAME_SYNTAX, NameSyntax
 from .source import FRAME_DATA_ATTRIBUTES, SYMBOLIC_ATTRIBUTES, GramlotBuilderBag
 
@@ -384,8 +384,10 @@ class GramlotBuilder(HtmlBuilder):
         left = panes.contentPane(region="left", drawer=True, drawer_label="Code", splitter=True, width="50%", min_width=0)
         _compose_code_mirror(left, {}, value=rich["value"], language="markdown", height="100%", **code)
         right = panes.contentPane(region="center", min_width=0)
-        self._editor_frame(right, "markdownEditor", "markdownEditorCanvas", compose,
-                           {"height": "100%", **{"canvas_" + name: value for name, value in rich.items()}})
+        formatted = self._editor_frame(right, "markdownEditor", "markdownEditorCanvas", compose,
+                                       {"height": "100%", **{"canvas_" + name: value for name, value in rich.items()}})
+        if compose is not None:
+            formatted.toolbar.set_attr(min_height=EDITOR_TOOLBAR_HEIGHT)
         return frame
 
     def _editor_toolbar_option(self, owner, toolbar, compose):

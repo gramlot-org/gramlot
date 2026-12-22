@@ -8,7 +8,10 @@ scheda con drawer a sinistra” and “il codemittr con la sua toolbar”.
 `markdownEditor(split=True)` in Python and `split:true` in JavaScript compose
 one editable document. IdePage uses it for Markdown. The open left drawer
 starts at 50% with CodeMirror settings. The right side has the rich editor
-and formatting toolbar. This replaces the earlier separate Split tab proposal.
+and formatting toolbar. The settings button previously exceeded its
+row by four pixels. Both toolbars now reserve the icon button height.
+Chromium and WebKit checks cover the button bounds. Visual acceptance
+is pending. This replaces the earlier separate Split tab proposal.
 See GC-225 and GC-105 §140.
 
 Chromium and WebKit checks cover resizing, cursor retention, toolbar output,
