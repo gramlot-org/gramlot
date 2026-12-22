@@ -40,7 +40,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Load the versioned catalog recipe
         env:
-          RECIPE: ghcr.io/gramlot-org/gramlot-catalog-recipe@sha256:f660a754d7e6d96ee9b73c50804bdd1488be8c0196d7556649af96178b362f93
+          RECIPE: ghcr.io/gramlot-org/gramlot-catalog-recipe@sha256:ffe652ed9b8125504b6ad7b12a4003c1f727170b923d43e29fd38a21bc29db75
         run: |
           docker pull "$RECIPE"
           container=$(docker create "$RECIPE" /unused)
