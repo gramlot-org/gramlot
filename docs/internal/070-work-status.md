@@ -1,5 +1,27 @@
 # 070 · Release and current development status
 
+<a id="gc-070-language-selector"></a>
+### Language selector · 2026-12-23
+
+Owner requested a standard menu slot before Settings in the Gallery.
+The inherited Page slot and standalone container use the same menu.
+The host supplies the author package's `sourceLanguage` and a localizer
+factory. Only localized Source requests send the UI language. The
+formatting locale and example Data remain separate. Tested on the
+Python and Node hosts, Chromium and WebKit. Release remains pending.
+
+<a id="gc-070-candidate-checks"></a>
+### Candidate qualification · 2026-12-23
+
+Giovanni requested parallel fixes for memory row collisions, iframe reload
+with a fragment and the Markdown dependency mismatch. [Qualification](https://github.com/gramlot-org/gramlot/actions/runs/51322449972)
+passed on the installed packages (185 Python, one expected failure, 635 JS)
+and in Chromium and WebKit. Recreating the iframe browsing context on fragment
+reload can discard unsaved changes without a prompt. The core owns its JSONL catalog
+in both distributions. Gallery translations belong to Examples and adapter
+translations to their respective servers. Distribution does not activate a
+request language. Publication remains pending.
+
 <a id="gc-070-asqueel-order"></a>
 ### Release order and Form clusters · 2026-12-23
 

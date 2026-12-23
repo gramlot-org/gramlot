@@ -1153,3 +1153,25 @@ test('Source RPC localizes button and prepared Grid signatures', async () => {
     const column = group.value.nodes[0];
     assert.deepEqual(['field','name','title'].map(key => column.getAttr(key)), ['price','Prezzo','Unità']);
 });
+
+test('languageSelector is inherited and each Source request has its own language', async () => {
+    class Owner extends Page {
+        main(root) {
+            root.menu({slots:'languageSelector', languageSelector_languages:'it,ar'});
+            root.button('Save');
+        }
+    }
+    const server = memoryServer(Owner);
+    server.constructor.sourceLanguage = 'en';
+    server.constructor.localizer = language => marked => marked === 'Save::[en]' ? {it:'Salva', ar:'حفظ'}[language] : null;
+    const {pageId} = await server.openPage('/');
+    await Promise.all(['it','ar'].map(async language => {
+        const {value} = decodeAnswer(await server.call(toTytx({id:language, pageId, contentType:'source', name:'main', params:{}, language})));
+        const [bar, button] = value.getNodes();
+        const [line] = bar.value.getNodes();
+        assert.equal(line.attr.icon, 'globe');
+        const choices = line.value.getNodes()[0].value.getNodes();
+        assert.deepEqual(choices.filter(node => node.nodeTag === 'menuline').map(node => node.attr.caption), ['Italiano','العربية']);
+        assert.equal(button.value, language === 'it' ? 'Salva' : 'حفظ');
+    }));
+});

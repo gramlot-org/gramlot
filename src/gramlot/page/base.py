@@ -131,6 +131,7 @@ class Page(_PageServices):
 
     gramlots = ()
     title = "Gramlot"
+    language: str | None = None
     locale: str | None = None
     time_zone: str | None = None
     installable = False
@@ -184,6 +185,10 @@ class Page(_PageServices):
     # file. ``{page}`` is the name of the page file without its extension; ``""`` loads no such file.
     js_auto_requires = "{page}"
     source_builder = GramlotBuilder
+
+    def slot_languageSelector(self, bar, **options):
+        """Standard language menu, inherited by every page."""
+        return bar.languageSelector(**options)
 
     def main(self, root):
         """Populate a Source; implementations may be synchronous or async."""

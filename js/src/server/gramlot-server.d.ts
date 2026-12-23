@@ -117,6 +117,8 @@ export interface OpenedPage {
  * searches files: override `resolvePage` and `resolveResources` in concrete integrations.
  */
 export class GramlotServer {
+    static sourceLanguage: string | null;
+    static localizer: ((language: string) => (marked: string) => string | null) | null;
     /** URL of the runtime bundle. */
     runtimeUrl: string;
     /** Shared optional Markdown module, alongside the runtime. */

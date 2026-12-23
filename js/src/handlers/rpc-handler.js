@@ -25,6 +25,13 @@ export class RpcError extends Error {
 
 /** The exchange with the server. */
 export class RpcHandler extends Handler {
+    #request(id, contentType, name, params) {
+        const request = {id, pageId: this.gramlot.pageId, contentType, name, params};
+        if (contentType === 'source' && this.gramlot.languageSelector.sourceLanguage !== null)
+            request.language = this.gramlot.languageSelector.current;
+        return toTytx(request);
+    }
+
     constructor(gramlot, {rpcUrl, closeUrl, document, transport}) {
         super(gramlot);
         // The transport given in the options of the page, none for `false`, else the one of the server adapter.
@@ -74,7 +81,7 @@ export class RpcHandler extends Handler {
         assertTransportData(params);
         if (this.gramlot.abort.signal.aborted) throw this.gramlot.abort.signal.reason;
         const id = randomId();
-        const text = this.transport.callSync(toTytx({id, pageId: this.gramlot.pageId, contentType, name, params}));
+        const text = this.transport.callSync(this.#request(id, contentType, name, params));
         return this.readResponse(contentType, id, text).value;
     }
 
@@ -111,7 +118,7 @@ export class RpcHandler extends Handler {
         if (!this.transport?.call) throw new Error(`rpc '${name}' is unavailable without a server transport`);
         assertTransportData(params);
         const id = randomId();
-        const text = toTytx({id, pageId: this.gramlot.pageId, contentType, name, params});
+        const text = this.#request(id, contentType, name, params);
         const sources = signal ? [this.gramlot.abort.signal, signal] : [this.gramlot.abort.signal];
         const before = sources.find(source => source.aborted);
         if (before) throw before.reason;

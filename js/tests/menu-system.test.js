@@ -694,3 +694,23 @@ test('automatic toolbar captions adapt before overflow and omitted icons retain 
  assert.ok(item.icon.querySelector('img'));
  assert.equal(item.control.classList.contains('toolbar-tooltip'),true);
 });
+
+test('languageSelector uses the standard choice menu inside a bar and by itself', async t => {
+ const {app,window,element}=fixture(t,(root,app)=>{
+  root.menu({presentation:'bar'}).languageSelector({id:'lang'});
+  app.data.setItem('form.language','it');
+  root.div({datapath:'form'}).languageSelector({id:'custom',value:'^.language',languages:'it,ar'});
+ });
+ await settle();
+ const lang=element('lang'),custom=element('custom');
+ assert.equal(lang.parameters.icon,'globe');
+ assert.equal(lang.parameters.caption,'en');
+ assert.equal(lang.submenu.items.length,9);
+ assert.equal(lang.submenu.items[0].getAttribute('aria-checked'),'true');
+ assert.deepEqual(custom.submenu.items.map(item=>item.parameters.caption),['Italiano','العربية']);
+ custom.submenu.items[1].control.click();
+ assert.equal(app.data.getItem('form.language'),'ar');
+ assert.equal(window.localStorage.getItem('gramlot.language'),null);
+ lang.submenu.items[1].control.click();
+ assert.equal(window.localStorage.getItem('gramlot.language'),'it');
+});

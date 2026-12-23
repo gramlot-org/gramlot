@@ -1394,7 +1394,10 @@ The action is off by default and independent of the close button.
 It requires exactly one iframe with a source in the panel. A lazy panel
 must first render its iframe. Reload reapplies the iframe's `srcdoc` or
 `src`, so it can return to the original URL after internal navigation.
-The selected tab stays selected. The browser controls any unload prompt.
+A `src` with a fragment (`/page#part`) also loads the page again: the same
+iframe element is inserted again, with its URL unchanged.
+The selected tab stays selected. The browser controls any unload prompt;
+it shows none when the `src` has a fragment.
 A plain Stack has no such button.
 
 `closable=True` offers a close button on a tab. The shared closing operation calls the panel's activated `onClose` code first, if supplied. It must return a synchronous boolean; false vetoes without notifications. It is not a DOM event handler, is allowed only on direct tab/stack panels, and never becomes a DOM attribute. As with other inline code, later unactivated Source replacement cannot execute it.

@@ -42,6 +42,8 @@ export interface GramlotOptions {
     siteIconPresets?: Record<string, SiteIconPreset>;
     /** Experimental shared family WebSocket for PageStore synchronization and asynchronous RPC. */
     websocketUrl?: string | null;
+    /** Language of the package authoring localized Source. */
+    sourceLanguage?: string | null;
     /** Formatting locale of this page; null/omitted uses the browser locale. */
     locale?: string | null;
     /** Timezone for instants; null/omitted uses the browser timezone. */

@@ -171,6 +171,22 @@ Prefer a `slots` string for toolbar layout. It keeps command order, gaps and
 dividers together so you can rearrange the toolbar without rewriting the
 methods that build its commands.
 
+<a id="gc-350-language-selector"></a>
+**Language selection.** Every Page inherits `slot_languageSelector`.
+For example, on a MultiFramePage with its standard Settings slot:
+
+```python
+root.menu(presentation="bar", slots="*,languageSelector,settings")
+```
+
+A popup can also declare `slots="languageSelector"`. Outside a menu, use
+`pane.languageSelector()`. A selection reloads the document with `lang` in
+the URL, keeping the other query parameters and fragment. The URL takes
+precedence over the saved origin preference, then browser languages.
+The formatting locale remains independent. To edit a record field instead,
+use `pane.languageSelector(value="^.language", languages="it,en,ar")`.
+That form updates the binding without changing the page language.
+
 Use `slots` to compose a menu from methods of the current Page. Each method
 adds children directly to the menu. A subclass can override a method or use
 one inherited from its base page. This example uses the previously registered
@@ -458,7 +474,7 @@ For zoom, bind the magnifier's caption to the percentage (for example, `caption=
 
 ## 055 · Toolbar icon contract
 
-Gramlot icons are Phosphor icons. Every page uses Phosphor for the 131 base Gramlot icon names. A page without a theme root, for example a standalone bundle or a page of another server, uses the drawings embedded in the runtime. Write `bar.menuline(caption="Save", icon="save")` to use the Phosphor floppy disk. Use `grid` for a drawing grid (Phosphor `grid-nine`) and `table` for tabular data. Use `align-left` for text alignment. Gramlot maps it to Phosphor’s `text-align-left`. Keep using the Gramlot name in bindings and commands.
+Gramlot icons are Phosphor icons. Every page uses Phosphor for the 132 base Gramlot icon names. A page without a theme root, for example a standalone bundle or a page of another server, uses the drawings embedded in the runtime. Write `bar.menuline(caption="Save", icon="save")` to use the Phosphor floppy disk. Use `grid` for a drawing grid (Phosphor `grid-nine`) and `table` for tabular data. Use `align-left` for text alignment. Gramlot maps it to Phosphor’s `text-align-left`. Keep using the Gramlot name in bindings and commands.
 
 The host serves the drawings with the installed themes, including on mounted pages and in frames. Under that theme root, `gramlot-index/phosphor/save.svg` is Regular and `gramlot-index/phosphor/save-fill.svg` is Fill. A page may pass an explicit image URL when it needs a fixed drawing or register its own name with `addIcon`. Use the page's actual theme root for those URLs. The mapping to upstream names is distributed in `gramlot-index/phosphor/names.json`, with the Phosphor MIT license beside it. To refresh the shipped drawings from the repository, run `python scripts/prepare_phosphor_icons.py phosphor-icons-core-2.1.1.tgz` with the official npm archive. The script verifies its checksum before generating the SVG files.
 
@@ -471,7 +487,7 @@ setHostedIconAssets(document, {save: {regular: 'data:image/svg+xml;base64,…', 
 
 ### Base, sector and custom icons
 
-Every hosted page can use any of the 131 base names. The Icons tab organizes them into 11 task groups directly under **base**. Open a group to see its drawings, for example `base>formatting>align-left`. Sector branches can display the same drawing again. For example, `truck` belongs to `base>business>truck` and also appears under transport and logistics. Choose `confirm` for the action and `success` for its outcome, `users` for people and `group` for a shared folder. A chat page uses `model` to choose a model, `agent` for an agent, `prompt` to edit the instructions and `chat-new` to start a new conversation.
+Every hosted page can use any of the 132 base names. The Icons tab organizes them into 11 task groups directly under **base**. Open a group to see its drawings, for example `base>formatting>align-left`. Sector branches can display the same drawing again. For example, `truck` belongs to `base>business>truck` and also appears under transport and logistics. Choose `confirm` for the action and `success` for its outcome, `users` for people and `group` for a shared folder. A chat page uses `model` to choose a model, `agent` for an agent, `prompt` to edit the instructions and `chat-new` to start a new conversation.
 
 A site can enable whole sets (`transport`, `sport`, `logistics`, `commerce`, `health`), pick individual names, and supply local artwork. Configure the server serving its pages once. A mounted application with its own server takes its own selection. Here a club uses all sport icons, the bus drawing and its crest. The bus keeps its public name and a page can use `root.button("Team bus", icon="bus")`.
 

@@ -164,6 +164,33 @@ test('Collection memory: a new record becomes the row r_<count>; delete removes 
     assert.equal(f.ctrl('open'), false);
 });
 
+test('Collection memory: inserting after a delete takes the next free label and keeps the existing rows', async t => {
+    const rows = new Bag();
+    for (const [label, name] of [['r_0', 'Ada'], ['r_1', 'Bea'], ['r_2', 'Cleo']]) rows.setItem(label, new Bag({name}));
+    const f = await fixture(t, {rows});
+    const store = f.make(CollectionFormStore, {handler:'memory', parentStore:'g1', identifier:'nodelabel'});
+    const stored = () => f.app.data.getItem('list.rows').getNodes().map(row => [row.label, row.staticValue.getItem('name')]);
+    const remove = async key => {
+        assert.equal(await store.goToRecord(key), true);
+        assert.equal(await store.deleteItem(), true);
+    };
+    const insert = async name => {
+        assert.equal(await store.newrecord(), true);
+        f.app.data.setItem('frm.record.name', name); await tick();
+        assert.equal(await store.save(), true);
+        assert.equal(f.ctrl('error'), null);
+        return store.getCurrentPkey();
+    };
+    // Two rows left: r_2 is taken.
+    await remove('r_0');
+    assert.equal(await insert('Dora'), 'r_3');
+    assert.deepEqual(stored(), [['r_1', 'Bea'], ['r_2', 'Cleo'], ['r_3', 'Dora']]);
+    // Two rows left again: r_2 and r_3 are both taken.
+    await remove('r_1');
+    assert.equal(await insert('Eva'), 'r_4');
+    assert.deepEqual(stored(), [['r_2', 'Cleo'], ['r_3', 'Dora'], ['r_4', 'Eva']]);
+});
+
 test('Collection memory: protected rows refuse save and delete; a missing row is a load error', async t => {
     const f = await fixture(t, {rows:memoryRows()});
     const store = f.make(CollectionFormStore, {handler:'memory', parentStore:'g1', identifier:'nodelabel'});
