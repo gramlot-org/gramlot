@@ -113,6 +113,7 @@ tray for multi-card arrangement; neither implies automatic durable persistence.
 - [`contentPane`](#gc-420-contentpane): A content area or a child region/panel of a layout container.
 - [`borderContainer`](#gc-420-bordercontainer): Five regions with optional splitters, drawers and nested layouts.
 - [`stackContainer`](#gc-420-stackcontainer): One selected panel at a time, without a tab strip.
+- [`stackButtons`](#gc-420-stackbuttons): External page buttons for one Stack, with shared selection and close controls.
 - [`tabContainer`](#gc-420-tabcontainer): Selected panels with shaped or underlined tabs on any side.
 
 
@@ -468,6 +469,42 @@ Parameters projected by this parent from its children:
 | `onClose` | `{"inline": []}` |
 | `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `closable` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `iconTitle` | `{"binding": "read", "default": "", "dtype": "T"}` |
+
+The parent also reads the child attributes whose names match `^stackbutton_[A-Za-z_][A-Za-z0-9_]*$`.
+
+<a id="gc-420-715"></a>
+<a id="gc-420-stackbuttons"></a>
+### `stackButtons`
+
+External page buttons for one Stack, with shared selection and close controls.
+
+Collection: **layout**. Browser element: `gramlot-stack-buttons`.
+
+[Forms, borders, panels and tabs](105-components.md#gc-105-085).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-stackbuttons).
+
+
+**Data contract.** Selection belongs to the target stackContainer. Its titled panels supply the buttons.
+
+
+**Interaction and events.** Selecting a button selects its panel. A close request uses the Stack close guard.
+
+
+**Composition.** Put fixed actions in adjacent menu slots. Place the panels on the Stack.
+
+
+**Limits and lifecycle.** Pass stack or stackNodeId when the frame cannot identify one central Stack.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `stack` | Any or None | None | — | annotation={"kind": "any"} |
+| `stackNodeId` | T or None | None | read | — |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-420-180"></a>
 <a id="gc-420-tabcontainer"></a>

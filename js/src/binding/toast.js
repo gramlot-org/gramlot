@@ -11,7 +11,7 @@ export class Toast {
 
     constructor(app) { this.#app = app; }
 
-    show(message) {
+    show(message, warning = false) {
         const app = this.#app, id = this.#id;
         if (app.state === 'disposed') return;
         this.clear();
@@ -24,14 +24,15 @@ export class Toast {
                 'color:var(--gramlot-ink,CanvasText);background:var(--gramlot-surface,Canvas);' +
                 'font:inherit;box-shadow:0 4px 18px #0002;'});
         const line = panel.div({style:'display:flex;align-items:center;gap:.6rem;'});
-        line.span({nodeId:id+'_icon', style:'--gramlot-icon-original:hidden;--gramlot-icon-default-color:var(--gramlot-success,#198754)'});
+        line.span({nodeId:id+'_icon', style:'--gramlot-icon-original:hidden;--gramlot-icon-default-color:' +
+            (warning ? 'var(--gramlot-warning,#ba6900)' : 'var(--gramlot-success,#198754)')});
         line.span('^.message', {dir:'auto', style:'overflow-wrap:anywhere;'});
         app.data.setItem(id, new Bag({message}));
         app.src.source.setItem(id, app.src.prepareSource(builder.source));
         const element = app.dom.getDomNode(app.src.binding.nodeIds.get(id));
-        renderIcon(element, app.dom.getDomNode(app.src.binding.nodeIds.get(id+'_icon')), 'success');
+        renderIcon(element, app.dom.getDomNode(app.src.binding.nodeIds.get(id+'_icon')), warning ? 'warning' : 'success');
         element.showPopover();
-        this.#timer = setTimeout(() => this.clear(), 1500);
+        this.#timer = setTimeout(() => this.clear(), warning ? 5500 : 1500);
     }
 
     clear() {

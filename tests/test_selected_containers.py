@@ -61,3 +61,21 @@ class SelectedContainersTests(unittest.TestCase):
             builder.root.div(**{name: "createApp"})
             with self.assertRaisesRegex(ValueError, "wizard Stack"):
                 builder.render()
+
+    def test_stack_buttons_reference_and_contextual_slots(self):
+        from gramlot import Page
+        builder = GramlotBuilder(page=Page(), collections=[LAYOUT])
+        frame = builder.root.framePane()
+        frame.top.menu(presentation="bar", slots="stackButtons")
+        stack = frame.center.stackContainer(nodeId="chapters")
+        pane = stack.contentPane(title="Notes", pageName="notes", stackbutton_color="red",
+                                 iconTitle="settings", closable=True, onClose='return "Close?"')
+        pane.menu(presentation="bar", slots="parentStackButtons")
+        frame.bottom.menu(presentation="bar", slots="stackButtons", stackButtons_stackNode=stack)
+        frame.bottom.stackButtons(stackNodeId="chapters")
+        wire = builder.to_tytx()
+        self.assertIn("stackButtons", wire)
+        self.assertIn("$gramlotRef", wire)
+        self.assertNotIn("Close?", builder.render())
+        with self.assertRaisesRegex(ValueError, "ancestor stackContainer"):
+            frame.bottom.menu(presentation="bar", slots="parentStackButtons")

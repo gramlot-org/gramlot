@@ -843,3 +843,57 @@ test('RPC collection requires confirmed writes, preserves drafts and accepts key
     assert.equal(await store.reload(), false);
     assert.equal(f.record().getItem('name'), 'draft');
 });
+
+test('Page Form slots compose commands, respect overrides and reject another frame', async () => {
+    const {Page} = await import('../src/server/page-base.js');
+    const {default:layout} = await import('../src/components/layout.js');
+    class Owner extends Page {
+        slot_save(bar) { bar.button('Custom save', {node_label:'custom'}); }
+    }
+    const builder = new GramlotBuilder(null, {page:new Owner(), collections:[inputs, grid, layout]});
+    const pane = builder.root.div({datapath:'demo'});
+    const frame = pane.frameGrid({storepath:'.rows', rowMode:'values'});
+    const form = frame.grid.linkedForm({frameCode:'ticket', datapath:'.form', store:'memory',
+        toolbar:'navigation,*,semaphore,|,formcommands,locker'});
+    const bar = form.toolbar.value;
+    const members = name => bar.getNode(name).value.getNodes().map(n => n.label);
+    assert.deepEqual(members('navigation'), ['first','prev','next','last']);
+    assert.deepEqual(members('formcommands'), ['delete','add','revert','custom']);
+    assert.equal(bar.getNode('formcommands.delete').value.getNodes()[0].attr._ask, 'Delete this record?');
+    const other = form.bottom.menu({presentation:'bar', slots:'dismiss,first,prev,10,next,last,discard'});
+    assert.equal(other.value.getNode('dismiss.button').value.getNodes()[0].attr.func, 'gramlot_form.formStoreDismiss');
+    assert.equal(other.value.getNode('prev.button').value.getNodes()[0].attr.command, 'prev');
+    assert.throws(() => frame.bottom.menu({presentation:'bar', slots:'navigation'}), /requires a Form/);
+    const item = pane.frameForm({frameCode:'item', datapath:'.item', store:'memory', toolbar:''});
+    item.top.menu({presentation:'bar', slots:'locker,*,semaphore,discard,revert'});
+    assert.throws(() => item.bottom.menu({presentation:'bar', slots:'next'}), /collection Form/);
+    assert.throws(() => item.bottom.menu({presentation:'bar', slots:'delete'}), /store with deletion/);
+});
+
+test('Page Form slots dispatch to their own store when two Forms share a Page', async t => {
+    const {Page} = await import('../src/server/page-base.js');
+    const {default:layout} = await import('../src/components/layout.js');
+    const {sourceTarget} = await import('@genrojs/builders');
+    const {window} = new JSDOM('<main id="gramlot-root"></main>');
+    const frames = layoutWindow(window);
+    for (const name of ['showPopover','hidePopover','scrollIntoView']) window.HTMLElement.prototype[name] = function() {};
+    const collections = [inputs, grid, layout];
+    const app = new Gramlot({document:window.document, transport:false, collections});
+    t.after(() => { app.dispose(); window.close(); });
+    const builder = new GramlotBuilder(null, {page:new Page(), collections});
+    const pane = builder.root.div({datapath:'demo'});
+    for (const id of ['left','right']) {
+        const form = pane.frameForm({frameCode:id, datapath:'.' + id, store:'memory', toolbar:'locker,*,save'});
+        form.record.textbox({value:'^.name'});
+    }
+    app.src.startSource(builder.toTytx());
+    const settle = async () => { await tick(); frames.flush(); await tick(); };
+    await settle();
+    const frame = id => sourceTarget(app.src.builder.nodeById(id + '_form'));
+    const left = frame('left'), right = frame('right');
+    const lock = app.dom.getDomNode(right.value.getNode('top.bar.locker.button'));
+    lock.click();
+    await settle();
+    assert.equal(right._internal.formStore.locked, true);
+    assert.equal(left._internal.formStore.locked, false);
+});

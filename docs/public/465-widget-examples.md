@@ -389,6 +389,13 @@ Shows selection driven outside a tab strip.
 
 - [03-stack](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/05-containers/03-stack.md)
 
+<a id="gc-465-stackbuttons"></a>
+### `stackButtons`
+
+Compare a frame slot, a parent slot and a standalone control on one Stack.
+
+- [10-stack_buttons](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/05-containers/10-stack_buttons.md)
+
 <a id="gc-465-tabcontainer"></a>
 ### `tabContainer`
 
@@ -626,10 +633,47 @@ struct.column("share", dtype="N", formula="%=total", footer_format="0.00")
 ```
 
 
+Use `editDisabled` to prevent editing specific cells. For example, a column
+configurator can disable the total checkbox for text fields:
+```python
+columns.column("totalize", dtype="B", edit=True, editDisabled="^#ROW.locked")
+```
+
+
+For a standalone resident Grid, declare the page endpoint and the Save slot:
+```python
+frame = pane.frameGrid(datapath="order", storepath=".rows", rowMode="values",
+                       saveMethod="saveLines",
+                       toolbar="addrow,delrow,*,gridsemaphore,saveChangedRows")
+frame.grid.struct().column("quantity", dtype="L", edit=dict(validate_min=1))
+```
+
+
 `frameGrid(...)` routes its keywords by list. An unprefixed keyword that the grid declares as a parameter (`footer`, `rowHeaders`, `rowResize`, `selfDragRows`, `sortedBy`, `filter`, `columnFilters`, `selectionMode`, …) or as a parameter family (`selected_<field>`) goes to the grid; `storepath`, `rowMode` and `structpath` also go to the grid. Every other keyword (`datapath`, `node_label`, `id`, `height`, style attributes, …) goes to the frame, as does a name that the frame also accepts. `grid_<name>` forces any attribute onto the grid (for example `grid_datapath`, `grid_height`, `grid_class` or a style attribute) and `frame_<name>` onto the frame; the prefix is removed. Giving the same name twice (`footer` and `grid_footer`, `storepath` and `grid_storepath`) is an error. `grid_node_label`, `grid_frameTarget` and `grid_nodeId` are errors because frameGrid composes those grid attributes. The list follows the grid's declared parameters, so a new grid parameter is routed without changing `frameGrid`.
 ```python
 frame = pane.frameGrid(storepath=".rows", rowMode="values", datapath="orders",
                        footer=True, rowHeaders=True, grid_class="compact", frame_height="300px")
+```
+
+
+`toolbar` lists the entries of the existing top bar in display order.
+Omit it to keep the order provided by the individual frameGrid options.
+An application Page can include its own `slot_<name>` methods alongside
+the standard entries. Use `*` for flexible space, `|` for a separator
+and a number for a fixed gap.
+```python
+orders = pane.frameGrid(
+    datapath=".orders", storepath=".rows", rowMode="values", selectionMode="multi",
+    toolbar="addrow,duprow,delrow,|,gridsemaphore,*,configurable,searchOn",
+    addrow_label="Add product",
+    addrow_defaults=[
+        ("Single unit", {"quantity": 1}),
+        ("Box of twelve", {"quantity": 12}),
+    ],
+)
+columns = orders.grid.struct()
+columns.column(field="name", name="Product", edit=True)
+columns.column(field="quantity", name="Quantity", dtype="L", edit=True)
 ```
 
 
@@ -669,6 +713,14 @@ Basic resident grid, independent shared-store views, virtualization and local ed
 FrameGrid search and filter syntax.
 
 - [07_search](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/05-grid/07_search.md)
+
+<a id="gc-465-windowselection"></a>
+### `windowSelection`
+
+Virtual selection with server search and ordering.
+
+No dedicated lesson identified in the reviewed catalogue.
+
 
 <a id="gc-465-setup-chat"></a>
 ## Chat: setup

@@ -4733,6 +4733,18 @@ loads cannot replace the last successful selection. Search timing is an optional
 binding on the existing searchBox, measuring applyFilter only (no debounce/paint).
 No dependency source changes, publication or final protocol acceptance are implied.
 
+<a id="gc-000-virtual-selection-20261223"></a>
+### Virtual selection ownership · 2026-12-23
+
+Owner instruction: “sposta tutta la logica dalla gallery nella grid e negli adapter asqueel dei tre server”
+and “con la grouped view sulla stessa cache”. This supersedes the 2026-10-29
+experiment's allocation of the lifecycle to the example and of windowSelection
+to an experimental collection. The standard Grid collection owns the generic
+viewport coordinator. Each server adapter owns materialization, requests,
+search, ordering, grouping and cleanup. Examples declare their selection
+and present its results. Primary and grouped reads share a page-owned
+selection. No database or host dependency enters the core.
+
 <a id="gc-000-cached-selection-20261029"></a>
 ### Bounded Asqueel cached-selection experiment — owner, 2026-10-29
 
@@ -7080,3 +7092,12 @@ metadata and the Form's conflict policy. Asqueel supplies the model,
 row locks, keys, transactions and ordinary writes independently of Gramlot.
 The application authorizes the full change set and owns commit and rollback.
 The portable database contract stays limited to flat records.
+
+<a id="gc-000-amendment-11-170"></a>
+### Amendment 11.170 — Stack panel close confirmation — 2026-12-23
+
+Owner, “Sì, testo di conferma sullo Stack e booleano come oggi”.
+For stackContainer panels only, this extends the 2026-10-18 Tab/stack
+decision. A synchronous onClose result may also be text asking the user
+to confirm before removing the panel. Cancellation preserves Source and
+Data. The Boolean veto remains. TabContainer still requires a Boolean.

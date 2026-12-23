@@ -88,6 +88,50 @@ Set grid `footer=True`, or a caption text, to display a footer row. A column `to
 
 Enable local editing with `column(..., edit=True)` or an editor-options dictionary. Cells use ordinary Source controls and share the enclosing form session; a standalone editable grid owns its session. Double-click or Enter/F2 opens a cell; Enter confirms, Tab/Shift+Tab moves and Escape discards unfinished text. Scrolling can release editor DOM while preserving drafts, validation errors and pending checks in the session. Local `load`, `accept` and `restore` do not save database records. This remains a development-preview contract: remote-window editing, autosave, undo/redo and DB writes are not supplied by this local editing slice. See [forms and grids editing](340-components-and-collections-guide.md#gc-340-110).
 
+Use `editDisabled` to prevent editing specific cells. For example, a column
+configurator can disable the total checkbox for text fields:
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
+
+Set `locked` to a Boolean on every row. Only an explicit false unlocks a
+pointer-controlled cell. A literal true disables the editor for the entire
+column. Tab and Shift+Tab skip locked cells. Vertical editor navigation
+stays in the column. A newly locked cell closes its editor. Normal validation
+and draft tracking still apply to the underlying data.
+
+
+#### Saving edited rows
+
+For a standalone resident Grid, declare the page endpoint and the Save slot:
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
+
+The `grid:saveChangedRows` command calls `saveChangedRows()` on the Grid
+Source. It flushes drafts and validates before sending a single RPC to
+`saveLines(self, changeset)`. Invalid drafts and empty changes produce no
+request. Inside a Form with a store, omit the Grid's `saveMethod`. Saving
+then uses the Form store for the entire record, including its lines.
+
+Use `getChangeset()` on the Grid Source to inspect a detached Bag of committed
+edits across the resident store, including rows hidden by filters. Empty groups
+are omitted. Each row keeps its local label as `rowId`.
+
+| Group | Row payload |
+| --- | --- |
+| `inserted` | All stored fields of the new row. |
+| `updated` | Changed fields with their previous values in `_loadedValue`. |
+| `deleted` | Null value with the original key on the row. |
+
+Existing rows use the original `_pkey`, or their label when no key was supplied.
+The application endpoint authorizes and validates writes and chooses persistence.
+Return one Bag with two child Bags, even when empty. In `insertedRecords`, map
+each new row label to its assigned key. In `wrongUpdates`, use the original
+primary key of each conflicting update as its label.
+
+Successful rows advance to the submitted values. Conflicts and edits made while
+saving remain pending. A retry sends only the remaining changes. A rejected
+request leaves all pending edits intact.
+
 ### `searchBox` and `frameGrid`
 
 Use `searchBox` for the grid's filtering UI. It requires a FrameGrid target resolved through Source context; it is not a free-standing text field with a `value` binding. The Python `frameGrid(...)` composition exposes `.grid`, `.top`, `.bottom`, `.left` and `.right`; put the search control in its toolbar. `frameGrid` is a helper, not another widget tag.
@@ -114,6 +158,67 @@ The toolbar is always composed, so `frame.toolbar` can receive items. With no se
 
 `addrow`, `duprow`, `delrow` and `gridsemaphore` require at least one editable column; `duprow` and toolbar deletion also require a selection mode. Otherwise the grid reports an error when it configures. Batch assignment is not available.
 
+<a id="gc-445-toolbar-slots"></a>
+### Order the toolbar and offer row presets
+
+`toolbar` lists the entries of the existing top bar in display order.
+Omit it to keep the order provided by the individual frameGrid options.
+An application Page can include its own `slot_<name>` methods alongside
+the standard entries. Use `*` for flexible space, `|` for a separator
+and a number for a fixed gap.
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
+
+| Purpose | Slots | Behavior |
+| --- | --- | --- |
+| Edit rows | `addrow`, `duprow`, `delrow` | Append a row, duplicate the selection or remove it. Use an editable column. Choose either the delete slot or `delrow="row"`. |
+| Configure the Grid | `configuratorPalette` | Edit a private draft of columns, column sets and advanced attributes. |
+| Choose columns | `configurable` | Select visible declared columns or restore the original layout. |
+| Find rows | `searchOn` | Search across columns, or narrow the choices with e.g. `searchOn="Product:name,Quantity:quantity"`. |
+| Save edits | `saveChangedRows` | Validate and save the Grid or its containing Form. |
+| Track edits | `gridsemaphore` | Display the editing session in the frame's own datapath. |
+| Output | `export`, `printRows` | Open the existing dialogs. Use e.g. `export="csv,json"` to restrict the formats. |
+| Tools | `advancedTools`, `chart` | Show line numbers and enabled output commands in a submenu, or open a chart. Chart requires a frame datapath and the chart collection. |
+
+With no defaults, `addrow` inserts an empty row. With one mapping, e.g.
+`addrow_defaults={"quantity": 1}`, it inserts directly. With a nonempty
+list of caption and mapping pairs the button opens a menu. Only the chosen
+entry issues `grid:addrow` to the central Grid. Both `values` and `attributes`
+row modes work. JavaScript uses arrays of pairs, for example
+`addrow_defaults: [['Unit', {quantity: 1}], ['Box', {quantity: 12}]]`.
+The presets are static. A legacy menu path or a Bag of menu choices is
+outside this interface.
+
+Use `frameGrid(configurable=True)` for the default Columns button or place
+`configurable` in an explicit toolbar. The dialog lists declared columns with
+their group labels. Restore resets visibility, order and widths for the shared
+structure. Finish editing and clear affected filters before hiding columns.
+Visibility is a display preference. Never send restricted data to hide it here.
+This control neither fetches related fields nor saves user views.
+
+#### Configure a Grid
+
+Use `frameGrid(configuratorPalette=True)` or include `configuratorPalette`
+in the toolbar. Both slots can coexist. Each command targets the central
+Grid of its own frame. Keep the primary and grouped Grid on separate
+`structpath` addresses so applying changes to one leaves the other intact.
+
+* **Columns** edits visibility, position, heading, width, column set and
+  numeric totals. Lower positions come first. Use a width such as `12em`.
+* **Column sets** defines a code, heading and optional background and
+  text colors. Assign the code to adjacent columns to share a heading.
+* **Advanced** edits formatting, alignment (`start`, `center`, `end`),
+  white space, maximum height and arithmetic formulas on declared
+  calculated columns. On flat resident data, use sort priority 1 for
+  ascending or -1 for descending, then 2 or -2 for a second key. Zero
+  clears a key.
+
+Apply validates the draft before replacing the structure. Cancel discards
+it. A grid with pending edits or a filter can refuse to hide an affected
+field. The core owns the current layout. A page handling the Grid's
+`selfsubscribe_configuratorPalette` command supplies its own editor for
+server-side grouping and persistence.
+
 ### Row selection
 
 `selectionMode` is `none`, `single` or `multi` (default). In `single` mode a click selects a row and Up/Down move the current row. In `multi` mode Ctrl/Cmd+click toggles a row, Shift+click selects the range from the anchor row, Shift+Up/Down extend it and Ctrl/Cmd+A selects every visible row. Double-click, Enter and F2 still open a cell editor; while an editor is open the arrow keys move between editors and do not change the selection. Selected rows carry `aria-selected="true"` and the `selected-row` part; a `multi` grid has `aria-multiselectable`.
@@ -138,8 +243,14 @@ levels and shows the value of the same record in the second column.
 
 The Grid orders its resident collection view by the complete path, ascending, on load. This fixed order also applies to replacement records and overrides `sortedBy`. Header clicks, keyboard sort and manual row dragging cannot change it. Other Grids sharing the same Bag keep their own order. Keep presentation metadata in separate fields from the path.
 
-A path segment with children has a disclosure button. Expand it with a click,
-Enter or Space. Ancestors missing from the records appear as unselectable group
+A path segment with children has a disclosure button. Click its arrow or
+press Enter or Space to toggle it. Clicking a real row caption selects the row
+when selection is enabled. Set `hasChildren=True` in the path metadata to
+display the arrow before children arrive. Subscribe to `onToggleBranch` for
+`path` and `opened`. When a path opens, the host can load its direct children
+and update the rows and metadata at the same address. Keep paths stable within
+a result and invalidate old paths when the query changes.
+ Ancestors missing from the records appear as unselectable group
 rows. Expansion belongs to each Grid and survives replacement of the rows Bag
 at the same address. It never writes group rows into Data. Both row modes work.
 A windowed provider cannot supply a complete hierarchy.
@@ -148,6 +259,7 @@ A windowed provider cannot supply a complete hierarchy.
 
 - [`grid`](#gc-445-grid): Virtualized Bag rows with a declarative column structure; database access belongs to the store/provider.
 - [`searchBox`](#gc-445-searchbox): Search control connected to the enclosing grid Source context.
+- [`windowSelection`](#gc-445-windowselection): Coordinates Grid viewport requests and accepts only the latest server response.
 
 
 <a id="gc-445-hierarchical"></a>
@@ -258,9 +370,11 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `draggable` | B | False | read | — |
 | `columnFilters` | B | False | read | — |
 | `setFilter` | T | '' | read | — |
 | `windowInfo` | X or None | None | read | — |
+| `saveMethod` | T or None | None | — | — |
 | `loading` | B | False | read | — |
 | `viewport` | X or None | None | write | — |
 | `sortRequest` | T | '' | write | — |
@@ -327,6 +441,46 @@ Shared contracts: [Labels and field presentation](#gc-445-shared-labels).
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
+<a id="gc-445-720"></a>
+<a id="gc-445-windowselection"></a>
+### `windowSelection`
+
+Coordinates Grid viewport requests and accepts only the latest server response.
+
+Collection: **grid**. Browser element: `gramlot-window-selection`.
+
+[Bag rows, column structure and selection stores](445-grid.md#gc-445-start).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-windowselection).
+
+
+**Data contract.** Bind ready and inbox to the PageStore. Bind result.rows to the Grid store and result.window to windowInfo. The full row count drives the scrollbar.
+
+
+**Interaction and events.** Share viewport and sortedBy with Grid viewport and sortRequest. A change to seed starts a 200 ms debounce. Each request carries an identifier so an older reply cannot overwrite the current window.
+
+
+**Composition.** Use one coordinator with its Grid in the same Data context. The PageStore owns the selection and the provider owns its cache.
+
+
+**Limits and lifecycle.** The browser receives a window or a small resident selection. Changing the limit or reload reopens it. Removal cancels pending timers. A failed request retains the previous rows.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `ready` | B | False | read | — |
+| `inbox` | X or None | None | read | — |
+| `limit` | T | — | read | — |
+| `seed` | T | '' | read | — |
+| `sortedBy` | T | '' | read | — |
+| `viewport` | X or None | None | read | — |
+| `reload` | L | 0 | read | — |
+| `result` | X or None | None | write | — |
+| `metrics` | X or None | None | write | — |
+| `status` | T | '' | write | — |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
 <a id="gc-445-390"></a>
 ## Grid structure declarations
 
@@ -358,7 +512,7 @@ No parameters.
 Children: `''`. Parents: `struct,colgroup`.
 
 
-**Data contract.** The required field identifies a row field under the chosen rowMode. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.
+**Data contract.** The required field identifies a row field under the chosen rowMode. For a relation, field retains the key and field_getter names the separate row field to display. A null caption renders blank. Project both fields on the server. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.
 
 
 **Interaction and events.** The grid handles header and cell interactions. The column supplies configuration for the projected header, cells and optional editor.
@@ -374,6 +528,7 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | Parameter | Passing | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
 | `field` | positional_or_keyword | T | **required** | [{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}] |
+| `field_getter` | keyword_only | T | None | [{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}] |
 | `name` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
 | `dtype` | keyword_only | T | None | [{"kind":"regex","pattern":"^(T&#124;B&#124;L&#124;R&#124;N&#124;D&#124;H&#124;DHZ)$","flags":0}] |
 | `width` | keyword_only | T | None | [{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px&#124;em&#124;rem&#124;ch&#124;%)$","flags":0}] |
@@ -382,6 +537,7 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `format` | keyword_only | T | None | [] |
 | `white_space` | keyword_only | T | None | [{"kind":"regex","pattern":"^(normal&#124;nowrap&#124;pre-wrap)$","flags":0}] |
 | `edit` | keyword_only | B / dict | False | [] |
+| `editDisabled` | keyword_only | B / T | False | [] |
 | `check` | keyword_only | T | None | [] |
 | `checked` | keyword_only | T | None | [] |
 | `hierarchical` | keyword_only | T | None | [] |

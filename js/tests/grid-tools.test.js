@@ -7,6 +7,7 @@ import {strFromU8, unzipSync} from 'fflate';
 import {SourceBag} from '@genrojs/builders';
 import {Bag, Gramlot, GramlotBuilder} from '../src/index.js';
 import grid from '../src/components/grid.js';
+import {Page} from '../src/server/page-base.js';
 import {exportFileName} from '../src/components/grid-tools.js';
 import inputs from '../src/components/inputs.js';
 import layout from '../src/components/layout.js';
@@ -21,7 +22,7 @@ function valueRows(records) {
     return rows;
 }
 
-async function mount(t, {tools, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
+async function mount(t, {tools, page = null, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
     const printed = [];
     const virtualConsole = new VirtualConsole();
     virtualConsole.on('jsdomError', error => printed.push(error.message));
@@ -38,7 +39,7 @@ async function mount(t, {tools, editable = true, mode = 'values', hierarchical =
     const rows = mode === 'values' ? valueRows(records) : new Bag();
     if (mode === 'attributes') records.forEach((record, index) => rows.setItem(`r${index + 1}`, null, record));
     app.data.setItem('model', new Bag({rows}));
-    const builder = new GramlotBuilder(null, {collections});
+    const builder = new GramlotBuilder(null, {collections, page});
     const frame = builder.root.frameGrid({node_label:'orders', datapath:'model', storepath:'.rows', rowMode:mode, ...tools});
     const struct = frame.grid.struct();
     struct.column({field:'name', name:'Name', ...(editable ? {edit:true} : {}), ...(hierarchical ? {hierarchical} : {})});
@@ -312,18 +313,22 @@ test('frameGrid tool switches are checked during authoring', () => {
 const TOOLS = {node_label:'orders', datapath:'model', storepath:'.rows', rowMode:'values', searchOn:true, export:true, printRows:true,
     advancedTools:true, addrow:true, addrow_defaults:{quantity:1}, gridsemaphore:true};
 
-test('Python and JS frameGrid compose the same toolbar tools', () => {
+for (const [kind, options] of [
+    ['standard', TOOLS],
+    ['preset', {...TOOLS, toolbar:'addrow,duprow,delrow,|,*,searchOn,export,printRows,advancedTools,gridsemaphore',
+        addrow_defaults:[['One',{quantity:1}], ['Box',{quantity:12}]]}]
+]) test(`Python and JS frameGrid compose the same ${kind} toolbar tools`, () => {
     const root = new URL('../../', import.meta.url).pathname;
     const wire = execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? `${root}.venv/bin/python`, ['-c', `
 from gramlot import GramlotBuilder
 from importlib.resources import files
 import json
 b=GramlotBuilder(collections=[json.loads(files('gramlot').joinpath('collections/'+name+'.json').read_text()) for name in ['inputs','layout','grid']])
-b.root.frameGrid(**json.loads(${JSON.stringify(JSON.stringify(TOOLS))}))
+b.root.frameGrid(**json.loads(${JSON.stringify(JSON.stringify(options))}))
 print(b.to_tytx())
 `], {encoding:'utf8'}).trim();
     const b = new GramlotBuilder(null, {collections});
-    b.root.frameGrid({...TOOLS});
+    b.root.frameGrid({...options});
     const shape = bag => bag.getNodes().map(node => ({label:node.label, tag:node.nodeTag,
         attrs:node.getAttr(), children:node.staticValue instanceof SourceBag ? shape(node.staticValue) : node.staticValue}));
     assert.deepEqual(shape(fromTytx(wire)), shape(b.source));
@@ -359,4 +364,139 @@ for (const mode of ['values', 'attributes']) test(`${mode}: formula results and 
     assert.equal(f.app.data.getItem('model.totalize.total'), 15, 'the total recomputes');
     assert.deepEqual(changePaths(session), []);
     assert.equal(session.status.dirty, false);
+});
+
+for (const mode of ['values','attributes']) test(`${mode}: opening presets inserts nothing and choosing adds one row`, async t => {
+    const f = await mount(t, {mode, page:new Page(), tools:{toolbar:'addrow,duprow,delrow,*,searchOn',
+        addrow_defaults:[['Standard',{name:'One',quantity:1,price:3}], ['Bulk',{name:'Pack',quantity:10,price:2}]]}});
+    const size = () => f.rows.getNodes().length;
+    await f.click('addrow');
+    assert.equal(size(), 3);
+    await f.click('preset1');
+    assert.equal(size(), 4);
+    const last = field => {
+        const node = f.rows.getNodes().at(-1);
+        return mode === 'values' ? node.value.getItem(field) : node.getAttr(field);
+    };
+    assert.equal(last('name'), 'Pack');
+    assert.equal(last('quantity'), 10);
+    assert.equal(last('total'), 20);
+    await f.click('addrow');
+    await f.click('preset0');
+    assert.equal(size(), 5);
+    assert.equal(last('name'), 'One');
+    assert.deepEqual(f.errors, []);
+});
+
+test('Grid rejects malformed presets before constructing the frame', () => {
+    const b = new GramlotBuilder(null, {collections});
+    for (const bad of [[], [['Missing']], [[' ',{}]], [['Wrong',3]], 'x']) {
+        assert.throws(() => b.root.frameGrid({storepath:'rows', rowMode:'values', toolbar:'addrow',
+            addrow_defaults:bad}), /addrow_defaults/);
+    }
+    assert.equal(b.root.getNodes().length, 0);
+});
+
+test('Grid slots require a central grid and unambiguous commands', () => {
+    const b = new GramlotBuilder(null, {collections, page:new Page()});
+    assert.throws(() => b.root.framePane().top.menu({presentation:'bar', slots:'addrow'}), /requires a Grid toolbar/);
+    const options = {storepath:'rows', rowMode:'values'};
+    assert.throws(() => b.root.frameGrid({...options, toolbar:'addrow,*,addrow'}), /Duplicate/);
+    assert.throws(() => b.root.frameGrid({...options, toolbar:'delrow', delrow:'row'}), /row deletion/);
+});
+
+for (const options of [{configurable:true}, {toolbar:'*,configurable'}]) {
+    test('configurable shows, hides and restores columns ' + JSON.stringify(options), async t => {
+        const f = await mount(t, {tools:options, page:new Page()});
+        const fields = () => [...f.element.shadowRoot.querySelectorAll('th[data-field]')].map(th => th.dataset.field);
+        assert.deepEqual(fields(), ['name','quantity','price','total']);
+        await f.click('configurable');
+        assert.equal(f.dialog().querySelectorAll('input[type=checkbox]').length, 5);
+        await f.answer({column_2:false});
+        assert.deepEqual(fields(), ['name','quantity','total']);
+        await f.click('configurable');
+        await f.answer({column_2:true}, {cancel:true});
+        assert.deepEqual(fields(), ['name','quantity','total']);
+        await f.click('configurable');
+        await f.answer({column_2:true});
+        assert.deepEqual(fields(), ['name','quantity','price','total']);
+        await f.click('configurable');
+        await f.answer({column_0:false, column_1:false, column_2:false, column_3:false});
+        assert.equal(fields().length, 4);
+        await f.click('configurable');
+        await f.answer({column_0:false});
+        await f.click('configurable');
+        await f.answer({reset:true});
+        assert.deepEqual(fields(), ['name','quantity','price','total']);
+        assert.deepEqual(f.errors, []);
+    });
+}
+
+test('configurable refuses a filtered column and leaves the other choices untouched', async t => {
+    const f = await mount(t, {tools:{configurable:true}});
+    f.view.applyColumnFilter('price', [3]);
+    await tick();
+    await f.click('configurable');
+    await f.answer({column_0:false, column_2:false});
+    assert.ok(f.element.shadowRoot.querySelector('th[data-field="name"]'));
+    assert.ok(f.element.shadowRoot.querySelector('th[data-field="price"]'));
+    assert.deepEqual(f.view.columnFilter('price'), [3]);
+    assert.deepEqual(f.errors, []);
+});
+
+test('configurable keeps an editable column when row tools require one', async t => {
+    const f = await mount(t, {tools:{toolbar:'addrow,*,configurable'}});
+    await f.click('configurable');
+    await f.answer({column_0:false, column_1:false});
+    assert.ok(f.element.shadowRoot.querySelector('th[data-field="name"]'));
+    assert.ok(f.element.shadowRoot.querySelector('th[data-field="quantity"]'));
+    assert.deepEqual(f.errors, []);
+});
+
+test('configuratorPalette isolates draft edits and applies validated columns',async t=>{
+    const f=await mount(t,{tools:{toolbar:'configuratorPalette,configurable'}});
+    const path=f.gridNode.getAttr('structpath');
+    const original=f.app.data.getItem(path);
+    await f.click('configuratorPalette');
+    assert.deepEqual(f.errors,[]);
+    const dialog=f.window.document.querySelector('dialog.gramlot-grid-configurator');
+    assert.ok(dialog);
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    const row=f.app.data.getItem(id+'.rows').getNodes()[0].staticValue;
+    row.setItem('name','Product');
+    row.setItem('width','oops');
+    const apply=()=>[...dialog.querySelectorAll('button')].find(b=>b.textContent==='Apply').click();
+    apply();await tick();
+    assert.equal(f.app.data.getItem(path),original);
+    assert.match(f.app.data.getItem(id+'.error'),/width/);
+    row.setItem('width','15em');
+    row.setItem('sort',-1);
+    apply();await tick();
+    assert.equal(f.app.data.getItem(path+'.view_0.rows_0').getNodes()[0].getAttr('name'),'Product');
+    assert.equal(f.app.data.getNode(id),null);
+    assert.equal(f.view.sortedBy,'name:d');
+    assert.deepEqual(f.errors,[]);
+});
+
+test('configuratorPalette cancels drafts and guards filtered columns',async t=>{
+    const f=await mount(t,{tools:{configuratorPalette:true}});
+    f.view.applyColumnFilter('quantity',[1,2]);
+    const path=f.gridNode.getAttr('structpath');
+    const original=f.app.data.getItem(path);
+    await f.click('configuratorPalette');
+    const dialog=f.window.document.querySelector('dialog.gramlot-grid-configurator');
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    const rows=f.app.data.getItem(id+'.rows').getNodes();
+    rows[1].staticValue.setItem('visible',false);
+    const press=label=>[...dialog.querySelectorAll('button')].find(b=>b.textContent===label).click();
+    press('Apply');await tick();
+    assert.match(f.app.data.getItem(id+'.error'),/filter/);
+    rows[1].staticValue.setItem('visible',true);
+    rows[3].staticValue.setItem('formula','quantity()');
+    press('Apply');await tick();
+    assert.ok(f.app.data.getItem(id+'.error'));
+    press('Cancel');await tick();
+    assert.equal(f.app.data.getItem(path),original);
+    assert.equal(f.app.data.getNode(id),null);
+    assert.deepEqual(f.errors,[]);
 });

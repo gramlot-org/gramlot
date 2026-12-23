@@ -7,7 +7,7 @@ import test from 'node:test';
 
 const tick = () => new Promise(resolve => setTimeout(resolve,5));
 
-async function setup(t) {
+async function setup(t, withButtons = false) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
     for (const name of ['showPopover','hidePopover','scrollIntoView']) window.HTMLElement.prototype[name] = function() {};
     const collections = [inputs,layout];
@@ -31,6 +31,7 @@ async function setup(t) {
         const pane = stack.contentPane({pageName:name,title:name,datapath:'.'+name});
         pane.textbox({id:name,value:'^.value',...name==='General'?{validate_notnull:true,validate_remote:'check'}:{}});
     }
+    if (withButtons) b.root.stackButtons({stack});
     app.src.startSource(b.toTytx());
     await tick();
     const shadow = window.document.getElementById('wizard').shadowRoot;
@@ -42,7 +43,7 @@ async function setup(t) {
         await tick();
     };
     const [cancel,back,next] = shadow.querySelectorAll('.actions button');
-    return {app,calls,field,change,finish:value=>finish(value),check:value=>check({value}),
+    return {app,calls,field,change,buttons:window.document.querySelector("gramlot-stack-buttons"),finish:value=>finish(value),check:value=>check({value}),
         current:()=>app.data.getItem('currentStep'),steps:shadow.querySelectorAll('.steps button'),
         cancel,back,next,click:async button=>{button.click();await tick();}};
 }
@@ -117,4 +118,18 @@ test('Finish revisits invalid earlier steps and allows retry after a refused sub
     assert.equal(w.calls.length,2);
     w.finish(true);
     await tick();
+});
+
+test('External Stack buttons can only revisit completed Wizard steps', async t => {
+    const w = await setup(t,true);
+    const buttons = w.buttons.shadowRoot.querySelectorAll('button[aria-pressed]');
+    assert.equal(buttons.length,4);
+    assert.ok(buttons[2].disabled);
+    await w.click(buttons[2]);
+    assert.equal(w.current(),'Template');
+    await w.click(w.next);
+    assert.equal(w.current(),'General');
+    assert.equal(buttons[0].disabled,false);
+    await w.click(buttons[0]);
+    assert.equal(w.current(),'Template');
 });

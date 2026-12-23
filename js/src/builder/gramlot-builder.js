@@ -61,6 +61,7 @@ const LINKED_FORM_TOOLBAR = 'navigation,*,delete,add,revert,save,semaphore';
 const LINKED_FORM_ICONS = {dismiss:'cancel', first:'first', prev:'previous', next:'next', last:'last',
     locker:'^.controller.lockIcon', delete:'delete', add:'new', discard:'undo', revert:'undo', save:'save'};
 const LINKED_FORM_COMMANDS = {
+    dismiss: {caption:'Dismiss', func:'gramlot_form.formStoreDismiss'},
     locker: {caption:'Toggle edit lock', func:'gramlot_form.formStoreLock', disabled:'^.controller.protect_write'},
     delete: {caption:'Delete', func:'gramlot_form.formStoreDelete', disabled:'^.controller.deleteDisabled'},
     add: {caption:'Add', func:'gramlot_form.formStoreAdd', disabled:'^.controller.locked'},
@@ -68,10 +69,102 @@ const LINKED_FORM_COMMANDS = {
     discard: {caption:'Discard changes', func:'gramlot_form.formStoreDiscard'},
     save: {caption:'Save', func:'gramlot_form.formStoreSave', disabled:'^.controller.disabled'},
 };
-// The dialog owns dismissal and its unsaved changes guard.
+// Dismiss is explicit: the dialog already has a close button.
 const LINKED_FORM_NAVIGATION = [['first', 'First', '^.controller.navigation.first'],
     ['prev', 'Previous', '^.controller.navigation.first'], ['next', 'Next', '^.controller.navigation.last'],
     ['last', 'Last', '^.controller.navigation.last']];
+
+function validateRowDefaults(defaults) {
+    const mapping = value => value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+    if (mapping(defaults)) return;
+    if (!Array.isArray(defaults) || !defaults.length || !defaults.every(pair =>
+        Array.isArray(pair) && pair.length === 2 && typeof pair[0] === 'string' && pair[0].trim() && mapping(pair[1]))) {
+        throw new TypeError('addrow_defaults requires a mapping or a nonempty list of (caption, mapping) pairs');
+    }
+}
+
+export function gridSlot(bar, name, {defaults = null, label = null, searchOn = true, searchHelp = false,
+    formats = null, printRows = false} = {}) {
+    const frame = bar.parentNode?.parentNode;
+    const grid = frame?.nodeTag === 'framePane' ? frame.value.getNode('center.grid') : null;
+    if (grid?.nodeTag !== 'grid' || grid.getAttr('frameTarget') !== true) {
+        throw new TypeError(`Slot '${name}' requires a Grid toolbar`);
+    }
+    const exportLine = parent => parent.menuline({command:'grid:export', labelPosition:'tooltip',
+        node_label:'export', parameters:{formats:formats ?? [...EXPORT_FORMATS]}});
+    if (name === 'searchOn') {
+        bar.menuline({group:true, node_label:'search', class:'gramlot-grid-search'}).searchBox({searchOn, searchHelp});
+    } else if (name === 'addrow') {
+        if (defaults !== null) validateRowDefaults(defaults);
+        if (Array.isArray(defaults)) {
+            const menu = bar.menuline({caption:label ?? 'New row', icon:'new', node_label:'addrow', class:'button--standard'}).menu();
+            defaults.forEach(([caption, values], index) => menu.menuline({command:'grid:addrow',
+                caption, node_label:`preset${index}`, parameters:{defaults:values}}));
+        } else {
+            bar.menuline({command:'grid:addrow', node_label:'addrow', class:'button--standard',
+                ...(label === null ? {} : {caption:label}), ...(defaults === null ? {} : {parameters:{defaults}})});
+        }
+    } else if (name === 'duprow') bar.menuline({command:'grid:duprow', node_label:'duprow'});
+    else if (name === 'delrow') bar.menuline({command:'grid:delrow', node_label:'delrow', disabled:true,
+        class:'button--standard', ...(label === null ? {} : {caption:label})});
+    else if (name === 'export') exportLine(bar);
+    else if (name === 'printRows') bar.menuline({command:'grid:printRows', node_label:'printRows'});
+    else if (name === 'advancedTools') {
+        const tools = bar.menuline({caption:'Advanced tools', icon:'list', labelPosition:'tooltip', node_label:'advancedTools'}).menu();
+        tools.menuline({command:'grid:lineNumbers', node_label:'lineNumbers'});
+        if (formats?.length) exportLine(tools);
+        if (printRows) tools.menuline({command:'grid:printRows', node_label:'printRows'});
+    } else if (name === 'gridsemaphore') bar.menuline({group:true, node_label:'semaphore'}).editingStatus();
+    else if (name === 'saveChangedRows') bar.menuline({command:'grid:saveChangedRows', node_label:'saveChangedRows'});
+    else if (name === 'configuratorPalette') bar.menuline({command:'grid:configuratorPalette', node_label:'configuratorPalette'});
+    else if (name === 'configurable') bar.menuline({command:'grid:configurable', labelPosition:'tooltip', node_label:'configurable'});
+    else if (name === 'chart') bar.menuline({command:'grid:chart', labelPosition:'tooltip', node_label:'chart'});
+    else throw new TypeError(`Unknown frameGrid toolbar slot '${name}'`);
+}
+
+export function formSlot(bar, name) {
+    let frame = bar.parentNode;
+    while (frame && frame.nodeTag !== 'framePane') frame = frame.parentNode;
+    const store = frame?.value.getNode('formStore');
+    if (store?.getAttr('func') !== 'gramlot_form.formStoreMount') throw new TypeError(`Slot '${name}' requires a Form toolbar`);
+    if (store.getAttr('storeType') !== 'Collection' && ['navigation','first','prev','next','last'].includes(name)) {
+        throw new TypeError(`Slot '${name}' requires a collection Form`);
+    }
+    if (store.getAttr('storeType') === 'Item' && store.getAttr('handler') === 'memory' && ['delete','formcommands'].includes(name)) {
+        throw new TypeError(`Slot '${name}' requires a store with deletion`);
+    }
+    if (name === 'navigation' || name === 'formcommands') {
+        const group = bar.menuline({group:true, node_label:name});
+        const members = name === 'navigation' ? LINKED_FORM_NAVIGATION.map(([cmd]) => cmd) : ['delete','add','revert','save'];
+        const page = bar.rootBuilder.page;
+        for (const member of members) {
+            if (page == null) formSlot(group, member);
+            else page[`slot_${member}`](group);
+        }
+        return;
+    }
+    if (name === 'semaphore') {
+        if (!bar.rootBuilder.schemaTag('editingStatus')) throw new TypeError('linkedForm semaphore requires the editingStatus collection');
+        bar.menuline({group:true, node_label:name}).editingStatus({childname:'semaphore'});
+        return;
+    }
+    let caption, disabled, controller;
+    if (Object.hasOwn(LINKED_FORM_COMMANDS, name)) {
+        const spec = LINKED_FORM_COMMANDS[name];
+        ({caption, disabled} = spec);
+        controller = {func:spec.func, ...(name === 'delete' ? {_ask:'Delete this record?'} : {})};
+    } else {
+        const nav = LINKED_FORM_NAVIGATION.find(([cmd]) => cmd === name);
+        if (!nav) throw new TypeError(`linkedForm toolbar: unknown entry '${name}'`);
+        [, caption, disabled] = nav;
+        controller = {func:'gramlot_form.formStoreNavigation', command:name};
+    }
+    const grouped = bar.nodeTag === 'menuline';
+    const group = grouped ? bar : bar.menuline({group:true, node_label:name});
+    group.button({icon:LINKED_FORM_ICONS[name], title:caption, aria_label:caption,
+        class:'button--quiet', node_label:grouped ? name : 'button', ...(disabled ? {disabled} : {})})
+        .dataController(controller);
+}
 
 /**
  * An element whose `_meta.keywordPattern` is set accepts, besides its declared attributes, only the
@@ -266,12 +359,51 @@ export class GramlotBuilder extends HtmlBuilder {
         return frame;
     }
 
+    #fieldsTree(right, table, tag) {
+        right.setAttr({width:'248px', splitter:true, hidden:'^._fieldsTree.open:=!{}'});
+        const pane = right.div({datapath:'._fieldsTree', display:'flex', height:'100%', flex_direction:'column',
+            padding:'6px', gap:'4px', box_sizing:'border-box'});
+        for (const [key,value] of Object.entries({open:false,hideTrash:true,'model.search':''})) {
+            pane.dataSetter({destination_path:'.'+key,value});
+        }
+        const bar = pane.menu({presentation:'bar'});
+        bar.menuline({group:true}).span('Columns',{font_size:'12px',font_weight:500});
+        bar.spacer({flex:1});
+        bar.menuline({command:'grid:configuratorPalette',labelPosition:'tooltip'});
+        pane.textbox({value:'^.model.search',live:true,variant:'search',placeholder:'Search fields',aria_label:'Search fields',font_size:'12px'});
+        const area = pane.div({position:'relative',flex:1,min_height:0,display:'flex',flex_direction:'column'});
+        this.page.fieldsTree(area, {datapath:'.model', table, treeAttributes:{
+            draggable:true,dragTags:tag,effectAllowed:'copy',onDrag:'gridFields.field',
+            flex:1,min_height:0,overflow:'auto',class:'gramlot-fields-tree',searchText:'^.search',searchEager:false}});
+        const trash = area.div({hidden:'^.hideTrash',position:'absolute',left:'0',right:'0',top:'0',bottom:'0',
+            z_index:2,display:'flex',align_items:'center',justify_content:'center',
+            background:'color-mix(in srgb, var(--gramlot-surface, Canvas) 76%, transparent)',
+            dropTarget:true,dropTypes:'gridcolumn',dropTags:tag,dropEffect:'move',
+            onDrop:'gridFields.remove',aria_label:'Remove column',class:'gramlot-fields-trash'});
+        trash.div({width:'54px',pointer_events:'none'}).menu({presentation:'bar',icon_size:44}).menuline({
+            caption:'Remove column',icon:'delete',labelPosition:'tooltip',showTooltip:false});
+    }
+
     /** Compose real Source nodes; frame/grid/menu retain their existing runtime owners. */
     frameGrid(parent, {storepath, rowMode, structpath, searchOn = false, searchHelp = false, chart = false,
         export: exportRows = false, printRows = false, advancedTools = false, addrow = false, addrow_defaults = null, addrow_label = null,
-        duprow = false, delrow = false, delrow_label = null, gridsemaphore = false, ...attrs} = {}) {
+        duprow = false, delrow = false, delrow_label = null, gridsemaphore = false, table = null, configurable = false, configuratorPalette = false, toolbar = null, ...attrs} = {}) {
         for (const tag of ['framePane', 'grid']) {
             if (!this.schemaTag(tag)) throw new TypeError(`frameGrid requires the ${tag} collection`);
+        }
+        let slots;
+        if (toolbar !== null) {
+            if (typeof toolbar !== 'string') throw new TypeError('frameGrid toolbar requires a comma-separated list');
+            slots = toolbar.split(',').map(value => value.trim()).filter(Boolean);
+            const names = slots.filter(name => !/^(?:[|*]|[0-9]+)$/.test(name));
+            if (new Set(names).size !== names.length) throw new TypeError('Duplicate frameGrid toolbar slot');
+            if (names.includes('delrow') && delrow === 'row') throw new TypeError('Choose toolbar delrow or row deletion');
+            if (names.includes('searchOn') && searchOn === false) searchOn = true;
+            if (names.includes('chart') && chart === false) chart = true;
+            if (names.includes('export') && exportRows === false) exportRows = true;
+            if (names.includes('addrow') && addrow === false) addrow = true;
+            if (names.includes('gridsemaphore') && gridsemaphore === false) gridsemaphore = true;
+            if (names.includes('printRows') && printRows === false) printRows = true;
         }
         const chartOptions = objectExtract(attrs, 'chart_*');
         const [frameAttrs, routed] = this.frameGridRoute(attrs);
@@ -284,12 +416,13 @@ export class GramlotBuilder extends HtmlBuilder {
             if (typeof chart === 'string') chartOptions.chartType = chart;
         } else if (Object.keys(chartOptions).length) throw new TypeError('chart_* options require chart');
         const exportFormats = frameGridExportFormats(exportRows);
-        for (const [name, value] of Object.entries({printRows, advancedTools, addrow, duprow, gridsemaphore})) {
+        for (const [name, value] of Object.entries({printRows, advancedTools, addrow, duprow, gridsemaphore, configuratorPalette, configurable})) {
             if (typeof value !== 'boolean') throw new TypeError(`frameGrid ${name} requires a boolean`);
         }
         if (typeof delrow !== 'boolean' && delrow !== 'row') throw new TypeError('frameGrid delrow requires a boolean or row');
-        if (addrow_defaults !== null && (!addrow || typeof addrow_defaults !== 'object' || Array.isArray(addrow_defaults))) {
-            throw new TypeError('addrow_defaults requires addrow and a mapping');
+        if (addrow_defaults !== null) {
+            if (!addrow) throw new TypeError('addrow_defaults requires addrow');
+            validateRowDefaults(addrow_defaults);
         }
         if (gridsemaphore) {
             if (!frameAttrs.datapath) throw new TypeError('A gridsemaphore frameGrid requires its own datapath');
@@ -305,30 +438,36 @@ export class GramlotBuilder extends HtmlBuilder {
             if (delrow_label !== null) gridAttrs.delrow_label = delrow_label;
         }
         if (chart !== false) gridAttrs.nodeId = randomId();
+        const catalog = table !== null && (toolbar === null ? configurable : slots.includes('configurable'));
+        if (catalog && (typeof table !== 'string' || !table.trim())) throw new TypeError('frameGrid requires a table name');
+        if (catalog) {
+            const tag = 'columns_' + randomId();
+            Object.assign(gridAttrs, {draggable:true, dragTags:tag, effectAllowed:'copyMove',
+                onDrag:'gridFields.header', onDragEnd:'gridFields.end', dropTarget:true, dropTypes:'nodeattr',
+                dropTags:tag, dropEffect:'copy', onDrop:'gridFields.place'});
+        }
         this.validateNodeValues('grid', null, gridAttrs);
         if (searchOn !== false) this.validateNodeValues('searchBox', null, {searchOn, searchHelp});
         const frame = parent.framePane(frameAttrs);
         frame.center.grid(gridAttrs);
         const bar = frame.top.menu({presentation:'bar', node_label:'bar', aria_label:'Grid toolbar', class:'gramlot-grid-toolbar'});
-        if (searchOn !== false) bar.menuline({group:true, node_label:'search', class:'gramlot-grid-search'}).searchBox({searchOn, searchHelp});
-        if (addrow) bar.menuline({command:'grid:addrow', node_label:'addrow', class:'button--standard',
-            ...(addrow_label === null ? {} : {caption:addrow_label}), ...(addrow_defaults === null ? {} : {parameters:{defaults:addrow_defaults}})});
-        if (duprow) bar.menuline({command:'grid:duprow', node_label:'duprow'});
-        if (delrow === true) bar.menuline({command:'grid:delrow', node_label:'delrow', disabled:true, class:'button--standard',
-            ...(delrow_label === null ? {} : {caption:delrow_label})});
-        // One Export command: its dialog lists the formats (legacy export slot with ask).
-        const exportLine = parent => parent.menuline({command:'grid:export', labelPosition:'tooltip', node_label:'export', parameters:{formats:exportFormats}});
-        if (exportFormats.length) exportLine(bar);
-        if (printRows) bar.menuline({command:'grid:printRows', node_label:'printRows'});
-        if (advancedTools) {
-            const tools = bar.menuline({caption:'Advanced tools', icon:'list', labelPosition:'tooltip', node_label:'advancedTools'}).menu();
-            tools.menuline({command:'grid:lineNumbers', node_label:'lineNumbers'});
-            if (exportFormats.length) exportLine(tools);
-            if (printRows) tools.menuline({command:'grid:printRows', node_label:'printRows'});
+        if (toolbar === null) {
+            const enabled = {searchOn:searchOn !== false, addrow, duprow, delrow:delrow === true,
+                export:exportFormats.length, printRows, advancedTools, gridsemaphore, configuratorPalette, configurable, chart};
+            slots = Object.keys(enabled).filter(key => enabled[key]);
         }
-        if (gridsemaphore) bar.menuline({group:true, node_label:'semaphore'}).editingStatus();
+        const parameters = {
+            searchOn:{searchOn, searchHelp},
+            addrow:{...(addrow_defaults === null ? {} : {defaults:addrow_defaults}), ...(addrow_label === null ? {} : {label:addrow_label})},
+            delrow:delrow_label === null ? {} : {label:delrow_label},
+            export:{formats:exportFormats}, advancedTools:{formats:exportFormats, printRows}
+        };
+        if (slots.length) this.#menuSlots(bar, slots.join(','), parameters, gridSlot);
+        if (catalog) {
+            bar.value.getNode('configurable').setAttr({icon:'panel-right', labelPosition:'tooltip', checked:'^._fieldsTree.open'});
+            this.#fieldsTree(frame.right, table, gridAttrs.dragTags);
+        }
         if (chart !== false) {
-            bar.menuline({command:'grid:chart', labelPosition:'tooltip', node_label:'chart'});
             const window = frame.center.floatingPane({title:'Chart', open:'^._chart.open', width:'820px', height:'560px',
                 movable:true, resizable:true, maximizable:true, node_label:'chartWindow'});
             window.frame.center.chartPane({storepath,rowMode,gridId:gridAttrs.nodeId,configpath:'._chart',
@@ -371,17 +510,17 @@ export class GramlotBuilder extends HtmlBuilder {
     frameForm(parent, {frameCode, datapath, store, table = null, store_startKey = null, store_locationpath = '.data', toolbar = '*,locker,discard,save,semaphore', ...attrs} = {}) {
         if (!frameCode || !datapath || !['memory','record'].includes(store)) throw new TypeError('frameForm requires frameCode, datapath and a memory or record store');
         const form = parent.framePane({...attrs, datapath, nodeId:frameCode + '_form'});
-        this.prepareForm(form,toolbar);
+        this.prepareForm(form);
         this.formStore(form,{handler:store,storeType:'Item',table,startKey:store_startKey,locationpath:store === 'memory' ? store_locationpath : null});
+        this.linkedFormToolbar(form,toolbar);
         return form;
     }
 
-    prepareForm(form,toolbar) {
+    prepareForm(form) {
         form.dataSetter({destination_path:'.record', value:new Bag()});
         form.dataSetter({destination_path:'.controller', value:new Bag({open:false,disabled:true,locked:false,lockIcon:'unlock'})});
         form.dataSetter({destination_path:'.pkey', value:null});
         form.center.div({inert:'^.controller.disabled'}).div({form:true, datapath:'.record', childname:'record'});
-        this.linkedFormToolbar(form,toolbar);
     }
 
     /**
@@ -415,8 +554,9 @@ export class GramlotBuilder extends HtmlBuilder {
         const form = formRoot ? formRoot.framePane({datapath}) :
             (attachTo ?? this.wrapSource(grid.parentNode)).dialog({...dialogAttrs, datapath, open:'^.controller.open', beforeClose:'gramlot_form.formStoreBeforeClose'}).frame;
         form.setAttr({nodeId:formId, ...(childname === null ? {} : {childname})});
-        this.prepareForm(form,toolbar);
+        this.prepareForm(form);
         this.formStore(form, {handler:store, storeType:'Collection', parentStore:gridId, identifier, newPath, table, loadMethod, saveMethod, deleteMethod});
+        this.linkedFormToolbar(form,toolbar);
         return form;
     }
 
@@ -426,26 +566,7 @@ export class GramlotBuilder extends HtmlBuilder {
         const entries = toolbar.split(',').map(entry => entry.trim()).filter(Boolean);
         if (!entries.length) return;
         const bar = form.top.menu({presentation:'bar', node_label:'bar', aria_label:'Form toolbar'});
-        entries.forEach((entry, index) => {
-            if (entry === '*') bar.spacer({flex:1});
-            else if (entry === 'navigation') {
-                const group = bar.menuline({group:true, node_label:'navigation'});
-                for (const [command, caption, disabled] of LINKED_FORM_NAVIGATION) {
-                    group.button({icon:LINKED_FORM_ICONS[command], title:caption, aria_label:caption,
-                        class:'button--quiet', node_label:command, ...(disabled ? {disabled} : {})})
-                        .dataController({func:'gramlot_form.formStoreNavigation', command});
-                }
-            } else if (entry === 'semaphore') {
-                if (!this.schemaTag('editingStatus')) throw new TypeError('linkedForm semaphore requires the editingStatus collection');
-                bar.menuline({group:true, node_label:'semaphore'}).editingStatus({childname:'semaphore'});
-            } else if (Object.hasOwn(LINKED_FORM_COMMANDS, entry)) {
-                const {caption, func, disabled} = LINKED_FORM_COMMANDS[entry];
-                bar.menuline({group:true, node_label:entry}).button({
-                    icon:LINKED_FORM_ICONS[entry], title:caption, aria_label:caption,
-                    class:'button--quiet', node_label:'button', ...(disabled ? {disabled} : {})})
-                    .dataController({func, ...(entry === 'delete' ? {_ask:'Delete this record?'} : {})});
-            } else throw new TypeError(`linkedForm toolbar: unknown entry '${entry}' at ${index}`);
-        });
+        this.#menuSlots(bar, entries.join(','), {}, formSlot);
     }
 
     /** Split frameGrid keywords: unprefixed grid parameters go to the grid, `grid_`/`frame_` force any attribute. */
@@ -593,7 +714,7 @@ export class GramlotBuilder extends HtmlBuilder {
     }
 
     /** Expand the menu declaration into ordinary Source children in author order. */
-    #menuSlots(bar, slots, parameters) {
+    #menuSlots(bar, slots, parameters, standalone = null) {
         for (const entry of slots.split(',')) {
             const token = entry.trim();
             if (token === '*') bar.spacer({flex: 1});
@@ -602,6 +723,10 @@ export class GramlotBuilder extends HtmlBuilder {
             else {
                 if (!/^[A-Za-z][A-Za-z0-9]*$/.test(token)) throw new TypeError(`Invalid menu slot: '${token}'`);
                 const page = bar.rootBuilder.page;
+                if (page == null && standalone) {
+                    standalone(bar, token, parameters[token]);
+                    continue;
+                }
                 if (page == null) throw new TypeError(`Menu slot '${token}' requires a Page`);
                 const method = `slot_${token}`;
                 if (typeof page[method] !== 'function') throw new TypeError(`Missing Page method: ${method}`);

@@ -216,3 +216,104 @@ def test_row_delete_mode_and_overrides():
     assert frame.grid.attr['delrow_label'] == 'Delete plan'
     with pytest.raises(ValueError, match='delrow requires'):
         b.root.frameGrid(storepath='rows', rowMode='values', delrow='each')
+
+
+def test_grid_slots_with_presets_and_page_command():
+    from gramlot import Page
+
+    class Owner(Page):
+        def slot_note(self, bar):
+            bar.menuline(caption="Note", node_label="note")
+
+    builder = GramlotBuilder(page=Owner(), collections=COLLECTIONS)
+    frame = builder.root.frameGrid(storepath=".rows", rowMode="values", datapath="orders",
+                                   toolbar="note,addrow,duprow,delrow,*,searchOn",
+                                   addrow_defaults=[("Standard", {"qty": 1}), ("Bulk", {"qty": 10})])
+    bar = frame.toolbar.value
+    assert [n.label for n in bar.nodes if n.node_tag == "menuline"] == ["note", "addrow", "duprow", "delrow", "search"]
+    root = bar.get_node("addrow")
+    assert not root.attr.get("command")
+    lines = root.value.nodes[0].value.nodes
+    assert [(n.attr["caption"], n.attr["command"], n.attr["parameters"]["defaults"]) for n in lines] == [
+        ("Standard", "grid:addrow", {"qty": 1}), ("Bulk", "grid:addrow", {"qty": 10})]
+    assert bar.get_node("search").value.nodes[0].attr["searchOn"] is True
+
+
+@pytest.mark.parametrize("bad", [[], [("Missing",)], [(" ", {})], [["Wrong", 3]], "x"])
+def test_grid_preset_validation_before_mount(bad):
+    builder = GramlotBuilder(collections=COLLECTIONS)
+    with pytest.raises(ValueError, match="addrow_defaults"):
+        builder.root.frameGrid(storepath="rows", rowMode="values", toolbar="addrow", addrow_defaults=bad)
+    assert not builder.root.nodes
+
+
+def test_grid_slots_require_a_central_grid_and_unambiguous_commands():
+    from gramlot import Page
+    b = GramlotBuilder(page=Page(), collections=COLLECTIONS)
+    with pytest.raises(ValueError, match="requires a Grid toolbar"):
+        b.root.framePane().top.menu(presentation="bar", slots="addrow")
+    with pytest.raises(ValueError, match="Duplicate"):
+        b.root.frameGrid(storepath="rows", rowMode="values", toolbar="addrow,*,addrow")
+    with pytest.raises(ValueError, match="row deletion"):
+        b.root.frameGrid(storepath="rows", rowMode="values", toolbar="delrow", delrow="row")
+
+
+@pytest.mark.parametrize('options', [dict(configurable=True), dict(toolbar='*,configurable')])
+def test_configurable_toolbar_switch_and_slot(options):
+    from gramlot import Page
+    for page in (None, Page()):
+        b = GramlotBuilder(page=page, collections=COLLECTIONS)
+        frame = b.root.frameGrid(storepath='.rows', rowMode='values', **options)
+        frame.grid.struct().column('name')
+        item = frame.top.value.get_node('bar').value.get_node('configurable')
+        assert item.attr['command'] == 'grid:configurable'
+        assert item.attr['labelPosition'] == 'tooltip'
+        assert 'grid:configurable' in b.to_tytx()
+        assert 'configurable' not in frame.attr
+
+
+def test_configurable_requires_boolean():
+    b = GramlotBuilder(collections=COLLECTIONS)
+    with pytest.raises(ValueError, match='configurable'):
+        b.root.frameGrid(storepath='.rows', rowMode='values', configurable='yes')
+
+
+def test_grid_save_slot_targets_the_grid_rpc():
+    b = GramlotBuilder(collections=COLLECTIONS)
+    frame = b.root.frameGrid(storepath='rows', rowMode='attributes', toolbar='saveChangedRows',
+                            saveMethod='saveLines')
+    assert frame.grid.attr['saveMethod'] == 'saveLines'
+    assert frame.toolbar.value.get_node('saveChangedRows').attr['command'] == 'grid:saveChangedRows'
+    assert 'grid:saveChangedRows' in b.to_tytx()
+
+
+def test_complete_and_quick_configurators_are_independent_slots():
+    b = GramlotBuilder(collections=COLLECTIONS)
+    frame = b.root.frameGrid(storepath='rows', rowMode='attributes', toolbar='configuratorPalette,configurable')
+    for slot in ('configuratorPalette', 'configurable'):
+        assert frame.toolbar.value.get_node(slot).attr['command'] == 'grid:' + slot
+
+
+def test_table_fields_tree_is_separate_from_view():
+    tree = json.loads((Path(__file__).parents[1] / 'src/gramlot/collections/tree.json').read_text())
+    inputs = json.loads((Path(__file__).parents[1] / 'src/gramlot/collections/inputs.json').read_text())
+    from gramlot import Page
+
+    class ModelPage(Page):
+        def fieldsTree(self, parent, *, table, datapath, tree_attributes):
+            assert table == 'shop.order'
+            assert tree_attributes['onDrag'] == 'gridFields.field'
+            return parent.div(datapath=datapath).tree(storepath='.store', **tree_attributes)
+
+    b = GramlotBuilder(page=ModelPage(), collections=[*COLLECTIONS, tree, inputs])
+    tags = set()
+    for name in ('orders', 'returns'):
+        frame = b.root.frameGrid(datapath=name, storepath='.rows', rowMode='attributes',
+                                 table='shop.order', configurable=True, structpath='.view')
+        tags.add(frame.grid.attr['dragTags'])
+        assert frame.grid.attr['onDrop'] == 'gridFields.place'
+        assert frame.grid.attr['dropTags'] == frame.grid.attr['dragTags']
+        assert frame.toolbar.value.get_node('configurable').attr['icon'] == 'panel-right'
+        assert frame.toolbar.value.get_node('configurable').attr['labelPosition'] == 'tooltip'
+    assert len(tags) == 2
+    assert 'fieldsTree.shop.order' not in b.to_tytx()

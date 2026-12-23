@@ -2,7 +2,7 @@
 
 Document ID: **GC-345**.
 
-This reference covers all **102 component declarations** in the 16 packaged
+This reference covers all **104 component declarations** in the 16 packaged
 component collections covered here. It is regenerated from their effective
 metadata. Widgets are grouped by purpose; inherited and shared parameters are
 documented once and linked from each applicable widget. Use the manual matching your installed packages when comparing available features.
@@ -53,12 +53,12 @@ connects these controls to runnable lessons and screenshots.
 | --- | --- |
 | [inputs](410-inputs.md) | [editingStatus](#gc-345-editingstatus), [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [slider2d](#gc-345-slider2d), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [remoteSelect](#gc-345-remoteselect), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar) |
 | [buttons](415-buttons.md) | [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menu](#gc-345-menu), [menuline](#gc-345-menuline), [spacer](#gc-345-spacer) |
-| [layout](420-layout.md) | [transformPane](#gc-345-transformpane), [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane), [framePane](#gc-345-framepane), [trayPane](#gc-345-traypane), [formTrayPane](#gc-345-formtraypane), [formlet](#gc-345-formlet), [groupBox](#gc-345-groupbox), [contentPane](#gc-345-contentpane), [borderContainer](#gc-345-bordercontainer), [stackContainer](#gc-345-stackcontainer), [tabContainer](#gc-345-tabcontainer) |
+| [layout](420-layout.md) | [transformPane](#gc-345-transformpane), [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane), [framePane](#gc-345-framepane), [trayPane](#gc-345-traypane), [formTrayPane](#gc-345-formtraypane), [formlet](#gc-345-formlet), [groupBox](#gc-345-groupbox), [contentPane](#gc-345-contentpane), [borderContainer](#gc-345-bordercontainer), [stackContainer](#gc-345-stackcontainer), [stackButtons](#gc-345-stackbuttons), [tabContainer](#gc-345-tabcontainer) |
 | [tree](425-tree.md) | [tree](#gc-345-tree), [rowActions](#gc-345-rowactions) |
 | [editors](430-editors.md) | [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [htmlPreview](#gc-345-htmlpreview), [markdownEditorCanvas](#gc-345-markdowneditorcanvas), [markdownPreview](#gc-345-markdownpreview), [terminal](#gc-345-terminal) |
 | [typst](435-typst.md) | [typstPreview](#gc-345-typstpreview) |
 | [uploads](440-uploads.md) | [uploader](#gc-345-uploader), [imageUploader](#gc-345-imageuploader), [attachmentManager](#gc-345-attachmentmanager) |
-| [grid](445-grid.md) | [grid](#gc-345-grid), [searchBox](#gc-345-searchbox) |
+| [grid](445-grid.md) | [grid](#gc-345-grid), [searchBox](#gc-345-searchbox), [windowSelection](#gc-345-windowselection) |
 | [chat](450-chat.md) | [chatMessages](#gc-345-chatmessages) |
 | [grouplets](455-grouplets.md) | [grouplet](#gc-345-grouplet), [groupletCard](#gc-345-groupletcard) |
 | [charts](480-charts.md) | [chartPane](#gc-345-chartpane), [chartView](#gc-345-chartview), [chartFields](#gc-345-chartfields), [chartGeoJSON](#gc-345-chartgeojson), [chartTimeline](#gc-345-charttimeline), [gauge](#gc-345-gauge), [chartBar](#gc-345-chartbar), [chartLine](#gc-345-chartline), [chartArea](#gc-345-chartarea), [chartStackedBar](#gc-345-chartstackedbar), [chartStackedArea](#gc-345-chartstackedarea), [chartHorizontalBar](#gc-345-charthorizontalbar), [chartPie](#gc-345-chartpie), [chartDonut](#gc-345-chartdonut), [chartScatter](#gc-345-chartscatter), [chartBar3D](#gc-345-chartbar3d), [chartLine3D](#gc-345-chartline3d), [chartScatter3D](#gc-345-chartscatter3d), [chartSurface](#gc-345-chartsurface), [chartMap](#gc-345-chartmap), [chartMapBar3D](#gc-345-chartmapbar3d), [chartMap3D](#gc-345-chartmap3d), [chartLines3D](#gc-345-chartlines3d), [chartPolygons3D](#gc-345-chartpolygons3d), [chartFunnel](#gc-345-chartfunnel), [chartRadar](#gc-345-chartradar), [chartParallel](#gc-345-chartparallel), [chartHeatmap](#gc-345-chartheatmap), [chartSankey](#gc-345-chartsankey), [chartCandlestick](#gc-345-chartcandlestick), [chartBoxplot](#gc-345-chartboxplot), [chartTreemap](#gc-345-charttreemap), [chartSunburst](#gc-345-chartsunburst) |
@@ -766,9 +766,11 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `draggable` | B | False | read | — |
 | `columnFilters` | B | False | read | — |
 | `setFilter` | T | '' | read | — |
 | `windowInfo` | X or None | None | read | — |
+| `saveMethod` | T or None | None | — | — |
 | `loading` | B | False | read | — |
 | `viewport` | X or None | None | write | — |
 | `sortRequest` | T | '' | write | — |
@@ -832,6 +834,46 @@ Shared contracts: [Labels and field presentation](#gc-345-shared-labels).
 | `searchHelp` | B | False | read | — |
 | `searchOn` | B / T | True | read | — |
 | `searchTime` | R or None | None | write | — |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-345-720"></a>
+<a id="gc-345-windowselection"></a>
+### `windowSelection`
+
+Coordinates Grid viewport requests and accepts only the latest server response.
+
+Collection: **grid**. Browser element: `gramlot-window-selection`.
+
+[Bag rows, column structure and selection stores](445-grid.md#gc-445-start).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-windowselection).
+
+
+**Data contract.** Bind ready and inbox to the PageStore. Bind result.rows to the Grid store and result.window to windowInfo. The full row count drives the scrollbar.
+
+
+**Interaction and events.** Share viewport and sortedBy with Grid viewport and sortRequest. A change to seed starts a 200 ms debounce. Each request carries an identifier so an older reply cannot overwrite the current window.
+
+
+**Composition.** Use one coordinator with its Grid in the same Data context. The PageStore owns the selection and the provider owns its cache.
+
+
+**Limits and lifecycle.** The browser receives a window or a small resident selection. Changing the limit or reload reopens it. Removal cancels pending timers. A failed request retains the previous rows.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `ready` | B | False | read | — |
+| `inbox` | X or None | None | read | — |
+| `limit` | T | — | read | — |
+| `seed` | T | '' | read | — |
+| `sortedBy` | T | '' | read | — |
+| `viewport` | X or None | None | read | — |
+| `reload` | L | 0 | read | — |
+| `result` | X or None | None | write | — |
+| `metrics` | X or None | None | write | — |
+| `status` | T | '' | write | — |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -2382,6 +2424,42 @@ Parameters projected by this parent from its children:
 | `onClose` | `{"inline": []}` |
 | `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `closable` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `iconTitle` | `{"binding": "read", "default": "", "dtype": "T"}` |
+
+The parent also reads the child attributes whose names match `^stackbutton_[A-Za-z_][A-Za-z0-9_]*$`.
+
+<a id="gc-345-715"></a>
+<a id="gc-345-stackbuttons"></a>
+### `stackButtons`
+
+External page buttons for one Stack, with shared selection and close controls.
+
+Collection: **layout**. Browser element: `gramlot-stack-buttons`.
+
+[Forms, borders, panels and tabs](105-components.md#gc-105-085).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-stackbuttons).
+
+
+**Data contract.** Selection belongs to the target stackContainer. Its titled panels supply the buttons.
+
+
+**Interaction and events.** Selecting a button selects its panel. A close request uses the Stack close guard.
+
+
+**Composition.** Put fixed actions in adjacent menu slots. Place the panels on the Stack.
+
+
+**Limits and lifecycle.** Pass stack or stackNodeId when the frame cannot identify one central Stack.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `stack` | Any or None | None | — | annotation={"kind": "any"} |
+| `stackNodeId` | T or None | None | read | — |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-345-180"></a>
 <a id="gc-345-tabcontainer"></a>
@@ -4859,7 +4937,7 @@ No parameters.
 Children: `''`. Parents: `struct,colgroup`.
 
 
-**Data contract.** The required field identifies a row field under the chosen rowMode. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.
+**Data contract.** The required field identifies a row field under the chosen rowMode. For a relation, field retains the key and field_getter names the separate row field to display. A null caption renders blank. Project both fields on the server. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.
 
 
 **Interaction and events.** The grid handles header and cell interactions. The column supplies configuration for the projected header, cells and optional editor.
@@ -4875,6 +4953,7 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | Parameter | Passing | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
 | `field` | positional_or_keyword | T | **required** | [{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}] |
+| `field_getter` | keyword_only | T | None | [{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}] |
 | `name` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
 | `dtype` | keyword_only | T | None | [{"kind":"regex","pattern":"^(T&#124;B&#124;L&#124;R&#124;N&#124;D&#124;H&#124;DHZ)$","flags":0}] |
 | `width` | keyword_only | T | None | [{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px&#124;em&#124;rem&#124;ch&#124;%)$","flags":0}] |
@@ -4883,6 +4962,7 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `format` | keyword_only | T | None | [] |
 | `white_space` | keyword_only | T | None | [{"kind":"regex","pattern":"^(normal&#124;nowrap&#124;pre-wrap)$","flags":0}] |
 | `edit` | keyword_only | B / dict | False | [] |
+| `editDisabled` | keyword_only | B / T | False | [] |
 | `check` | keyword_only | T | None | [] |
 | `checked` | keyword_only | T | None | [] |
 | `hierarchical` | keyword_only | T | None | [] |

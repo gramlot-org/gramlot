@@ -253,6 +253,102 @@ chevron identifies overflow. A filled downward triangle inside the lower-right c
 a toolbar popup on every side. Nested popup rows use a rightward arrow. Selection uses the toolbar's highlighted
 background; popup checked entries retain their check indication.
 
+
+<a id="gc-350-stack-buttons"></a>
+### Stack navigation slots
+
+Use `frame.top.menu(presentation="bar", slots="stackButtons")` for one
+central Stack. Supply `stackButtons_stackNode=pages` to point to a Source
+node or `stackButtons_stackNodeId="chapters"` for a Stack declared with
+`nodeId="chapters"`. Inside a page of the Stack use
+`pane.menu(presentation="bar", slots="parentStackButtons")`.
+Both slots create the [same component](105-components.md#gc-105-stack-buttons).
+The Stack owns the selection, so the controls need no separate binding.
+
+#### When should I use Stack buttons?
+
+Choose a Tab when the page titles and the panels always travel together.
+Choose Stack buttons when the navigation shares a toolbar with commands,
+lives inside one panel, or appears in several places. A plain Stack works
+when a slider or a Data binding chooses the panel. For ordered steps with
+validation use the Wizard variant.
+
+For example, the Gallery lesson **One Stack, three controls** keeps Home
+on the left and the selected page name on the right. Only the middle
+group changes when the user closes a panel.
+
+```python
+# In Page.main, inside a container with its own datapath
+frame = pane.framePane(height="18rem")
+frame.top.menu(presentation="bar", slots="home,|,stackButtons,*,current")
+pages = frame.center.stackContainer(selectedPage="^.page")
+pages.contentPane(pageName="notes", title="Notes").p("Write a note")
+pages.contentPane(pageName="draft", title="Draft", closable=True).p("Draft")
+```
+
+Define the two fixed slots on the same Page.
+
+```python
+def slot_home(self, bar):
+    bar.menuline(group=True).button("Home", action="this.SET('.page', 'notes')")
+
+def slot_current(self, bar):
+    bar.menuline(group=True).span("^.page")
+```
+
+In GenroPy the source viewer added a custom plus menu as a child of
+StackButtons. The legacy code counted those children when inserting page
+buttons. Gramlot generates the contents of the control from the panels.
+Place custom controls in neighboring slots so their order stays explicit.
+
+<a id="gc-350-form-slots"></a>
+### Form toolbar slots
+
+Use the existing toolbar of the detail Form. For example, on a Page with a
+memory grid named `grid`:
+
+```python
+form = grid.linkedForm(frameCode="ticket", datapath=".ticket", store="memory",
+                       toolbar="navigation,*,semaphore,|,formcommands,locker")
+form.record.textbox(value="^.description")
+```
+
+| Group | Slot | Effect |
+| --- | --- | --- |
+| Browse | `navigation` | `first,prev,next,last` in collection order. Shift saves before moving. |
+| Browse | `dismiss` | Explicit dismissal through the pending-changes guard. Omit it when the dialog already has a close button. |
+| Edit | `formcommands` | `delete,add,revert,save` in that order. |
+| Edit | `delete`, `add` | Ask before deleting the row or begin a new record. |
+| Edit | `revert`, `discard` | Reload from the store or confirm restoration of the local snapshot. |
+| Edit | `save` | Save the record. Shift on an insert starts another record after success. |
+| State | `locker`, `semaphore` | Toggle the edit lock or show the status light. Select the red light for invalid fields. |
+
+Each group member can be used alone. To place the commands yourself, set
+`toolbar=""` and use a bar directly in the Form frame:
+
+```python
+form.top.menu(presentation="bar", slots="first,prev,*,semaphore,save,next,last")
+```
+
+A single-item memory Form uses `locker,discard,save,semaphore`. It has no row
+navigation or deletion. Use collection navigation on a linked Form. The same
+names work in JavaScript. An application Page can override `slot_save`, for
+example. The composite passes its group to each member method, so the override
+also applies inside `formcommands`. Put buttons in the group. A Page override
+with required options must be called individually with those options.
+
+**Target.** In GenroPy, `formButton` called `this.form.publish(topic, kw)`.
+The Form built `form_<formId>_<topic>` with a command and keyboard modifiers.
+Gramlot resolves the Page slot when constructing Source. At activation the
+existing `gramlot_form` controller finds the nearest Form store. No global
+subscription or application-supplied target is needed. Use the Form frame's
+data context for controller bindings.
+
+**Grid controls.** Compose [Grid toolbar slots and row presets](445-grid.md#gc-445-toolbar-slots)
+on `frameGrid`. The legacy JavaScript `searchOn` slot used the frame or
+search code. Gramlot uses the existing SearchBox in the Grid frame.
+A preset menu sends `grid:addrow` only after a choice.
+
 <a id="gc-350-030"></a>
 ## 030 · Load a submenu directly from a resolver
 

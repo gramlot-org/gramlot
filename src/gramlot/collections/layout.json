@@ -3497,8 +3497,116 @@
               "dtype": "B",
               "default": false,
               "binding": "read"
+            },
+            "closable": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "iconTitle": {
+              "dtype": "T",
+              "default": "",
+              "binding": "read"
             }
           },
+          "childParameterPattern": "^stackbutton_[A-Za-z_][A-Za-z0-9_]*$",
+          "sourceContext": true
+        }
+      }
+    },
+    "stackButtons": {
+      "doc": null,
+      "sub_tags": "",
+      "parent_tags": null,
+      "inherits_from": null,
+      "ns": null,
+      "node_label": null,
+      "collection_key": null,
+      "attributes": {
+        "parameters": [
+          {
+            "name": "stack",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "any"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "stackNodeId",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "attr",
+            "kind": "var_keyword",
+            "role": "attribute",
+            "annotation": {
+              "kind": "any"
+            },
+            "has_default": false
+          }
+        ],
+        "accepts_var_keyword": true,
+        "accepts_var_positional": false
+      },
+      "_meta": {
+        "render_tag": "gramlot-stack-buttons",
+        "gramlot_component": {
+          "parameters": {
+            "stack": {
+              "annotation": {
+                "kind": "any"
+              },
+              "nullable": true,
+              "default": null
+            },
+            "stackNodeId": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
+          "examples": [
+            {
+              "title": "Switch pages from outside a Stack",
+              "source": "build(pane) {\n            const pages = pane.stackContainer({height:'8rem'});\n            pages.contentPane({title:'Summary',pageName:'summary'}).p('Summary');\n            pages.contentPane({title:'Notes',pageName:'notes'}).p('Notes');\n            pane.stackButtons({stack:pages});\n        }"
+            }
+          ],
+          "presentationDefaults": [],
+          "dataScope": false,
+          "command": false,
           "sourceContext": true
         }
       }

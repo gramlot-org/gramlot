@@ -92,13 +92,18 @@ export class TreeStore {
     dispose() { this.controller.abort(); }
 }
 
+const heart = filled => 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke="#b1677e" stroke-width="2" fill="' +
+    (filled ? '#b1677e' : 'none') + '" d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg>');
+const addHeart = heart(false), savedHeart = heart(true);
+
 /** Source lifecycle for the Python tree_store composition. */
 export class TreeStoreLogic {
     treeFavoriteActionState(node, {item, state}) {
         const hidden = item.resolver !== null || item.staticValue instanceof Bag;
-        if (item.getAttr('favoriteEntry') === true) return {hidden: false, icon: 'cancel', title: 'Remove favorite'};
+        if (item.getAttr('favoriteEntry') === true) return {hidden: false, icon: 'delete', title: 'Remove favorite'};
         const saved = !hidden && state.getNodes().some(favorite => favorite.getAttr('fieldpath') === item.getAttr('fieldpath'));
-        return {hidden, icon: saved ? 'bookmark' : 'bookmark', title: saved ? 'Remove favorite' : 'Add favorite'};
+        return {hidden, icon: saved ? savedHeart : addHeart, title: saved ? 'Remove favorite' : 'Add favorite'};
     }
 
     treeFavoritesMount(node, {favoriteKey}) {

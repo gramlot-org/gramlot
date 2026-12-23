@@ -8,6 +8,7 @@ import {Bag, Gramlot, GramlotBuilder} from '../src/index.js';
 import {SourceBag, sourceTarget} from '@genrojs/builders';
 import grid from '../src/components/grid.js';
 import layout from '../src/components/layout.js';
+import {Page} from '../src/server/page-base.js';
 import {layoutWindow} from './helpers/layout-window.js';
 import {commandFrame, frameRecipient} from '../src/view/menu-command.js';
 
@@ -105,7 +106,7 @@ print(b.to_tytx())
 });
 
 
-function searchFixture(t, {mode='attributes',searchOn=true}={}) {
+function searchFixture(t, {mode='attributes',searchOn=true, toolbar=null}={}) {
     t.mock.timers.enable({apis:['setTimeout']});
     const {window}=new JSDOM('<main id="gramlot-root"></main>'); layoutWindow(window);
     const app=new Gramlot({document:window.document,transport:false,collections,locale:'it-IT'});
@@ -113,8 +114,8 @@ function searchFixture(t, {mode='attributes',searchOn=true}={}) {
     const records=[{name:'Alpha',qty:3},{name:'Beta',qty:9},{name:'Alpine',qty:1}], rows=new Bag();
     records.forEach((row,i)=>rows.setItem('r'+i,mode==='values'?new Bag(row):null,mode==='attributes'?row:{}));
     app.data.setItem('demo.rows',rows);
-    const b=new GramlotBuilder(null,{collections});
-    const frame=b.root.frameGrid({datapath:'demo',storepath:'.rows',rowMode:mode,searchOn});
+    const b=new GramlotBuilder(null,{collections, page:new Page()});
+    const frame=b.root.frameGrid({datapath:'demo',storepath:'.rows',rowMode:mode,searchOn,toolbar});
     frame.grid.setAttr({id:'search-grid',rowResize:true,selfDragRows:true});
     const struct=frame.grid.struct();
     struct.column({field:'name',name:'Name'});
@@ -359,4 +360,35 @@ test('frameGrid routes the declared selected_<field> family to the grid', () => 
     assert.equal(frame.grid.getAttr('selected_name'), '^.names');
     assert.equal(Object.hasOwn(frame.getAttr(), 'selected_kind'), false);
     assert.equal(b.schema.grid._meta.parameterPattern, '^selected_[A-Za-z_][A-Za-z0-9_]*$');
+});
+
+test('searchOn named slot activates the central grid search without a separate flag', t => {
+    const f = searchFixture(t, {toolbar:'*,searchOn', searchOn:false});
+    f.type('^Al');
+    f.flush();
+    assert.deepEqual(f.labels(), ['r0','r2']);
+    assert.equal(f.window.document.querySelectorAll('gramlot-search-box').length, 1);
+});
+
+test('table configurator isolates field and column drags by frame', async () => {
+    const {default:tree} = await import('../src/components/tree.js');
+    const {default:inputs} = await import('../src/components/inputs.js');
+    const page = new Page();
+    page.fieldsTree = (parent,{table,datapath,treeAttributes}) => {
+        assert.equal(table,'shop.order');
+        assert.equal(treeAttributes.onDrag,'gridFields.field');
+        return parent.div({datapath}).tree({storepath:'.store',...treeAttributes});
+    };
+    const b = new GramlotBuilder(null, {page,collections:[...collections,tree,inputs]});
+    const tags = new Set();
+    for (const name of ['orders','returns']) {
+        const frame = b.root.frameGrid({datapath:name,storepath:'.rows',rowMode:'attributes',
+            table:'shop.order',configurable:true,structpath:'.view'});
+        tags.add(frame.grid.getAttr('dragTags'));
+        assert.equal(frame.grid.getAttr('onDrop'),'gridFields.place');
+        assert.equal(frame.grid.getAttr('dropTags'),frame.grid.getAttr('dragTags'));
+        assert.equal(frame.toolbar.value.getNode('configurable').getAttr('icon'),'panel-right');
+        assert.equal(frame.toolbar.value.getNode('configurable').getAttr('labelPosition'),'tooltip');
+    }
+    assert.equal(tags.size,2);
 });

@@ -33,7 +33,10 @@ export class GramlotBuilder extends HtmlBuilder {
     VisualEditor(parent: SourceBag | SourceBagNode, options: ConstructorParameters<typeof import('../server/visual-editor.js').VisualEditor>[1]): void;
     /** Build an ordinary framePane containing center.grid; requires layout and grid. */
     frameGrid(parent: SourceBag | SourceBagNode, options: SourceAttributes & {
-        storepath: string; rowMode: 'values' | 'attributes'; structpath?: string; searchOn?: boolean | string; searchHelp?: boolean; addrow?: boolean; addrow_label?: string; delrow?: boolean | 'row'; delrow_label?: string; chart?: boolean | string;
+        storepath: string; rowMode: 'values' | 'attributes'; structpath?: string; searchOn?: boolean | string; searchHelp?: boolean; toolbar?: string;
+        addrow?: boolean; addrow_defaults?: Record<string, unknown> | Array<[string, Record<string, unknown>]>;
+        duprow?: boolean; gridsemaphore?: boolean; table?: string; configurable?: boolean; export?: boolean | string; printRows?: boolean; advancedTools?: boolean;
+        addrow_label?: string; delrow?: boolean | 'row'; delrow_label?: string; chart?: boolean | string;
     }): SourceBagNode;
     /** Legacy formStore on a form root (PORT-0031): one dataController mounting FormStoreLogic. */
     formStore(parent: SourceBag | SourceBagNode, options: ({handler: 'memory' | 'document' | 'record'} |

@@ -188,6 +188,14 @@ COVERAGE = {
         _BORDER, ('menu-system', 'frame-grid'), (_MENUS + '06_frame_pane',),
         'Shows frame regions as both layout and command boundaries.',
     ),
+    'stackButtons': _record(
+        'Selection belongs to the target stackContainer. Its titled panels supply the buttons.',
+        'Selecting a button selects its panel. A close request uses the Stack close guard.',
+        'Put fixed actions in adjacent menu slots. Place the panels on the Stack.',
+        'Pass stack or stackNodeId when the frame cannot identify one central Stack.',
+        (_JS + 'stack-buttons.js', *_SELECTION), ('stack-buttons',), (_CONTAINERS + '10-stack_buttons',),
+        'Compare a frame slot, a parent slot and a standalone control on one Stack.',
+    ),
     'stackContainer': _record(
         _SELECTION_DATA, _SELECTION_EVENTS,
         'Direct Source children are panels. Give panels stable pageName values when selecting by name. '

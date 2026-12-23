@@ -72,12 +72,15 @@ export class GridHeaderInteraction {
         const target = this.#dropTarget(event);
         for (const cell of this.#head.querySelectorAll('[data-drop]')) cell.removeAttribute('data-drop');
         if (!target) return;
+        // A valid internal move belongs to this Grid even inside a drop target.
+        event.stopPropagation();
         event.preventDefault(); event.dataTransfer.dropEffect = 'move';
         target.header.dataset.drop = target.after ? 'after' : 'before';
     };
     #drop = event => {
         const target = this.#dropTarget(event);
         if (!target) return;
+        event.stopPropagation();
         event.preventDefault();
         const field = this.#drag.field;
         this.#clearDrag();

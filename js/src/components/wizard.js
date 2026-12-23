@@ -116,7 +116,10 @@ export class Wizard {
             if (!this.disposed) this.context.reportError(error, 'Wizard');
         } finally {
             this.busy = false;
-            if (!this.disposed) this.draw();
+            if (!this.disposed) {
+                this.draw();
+                this.stack.scheduleSelection();
+            }
         }
     }
 

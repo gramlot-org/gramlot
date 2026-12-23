@@ -6,6 +6,16 @@ import createDOMPurify from 'dompurify';
 import {defineComponent, defineCollection} from './registry.js';
 import {Container} from './container.js';
 
+// Monochrome field hints from the PoC storetree. Python logo: Python Software Foundation, python.org/community/logos/.
+const fieldHints = {
+    "subquery": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 14\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10C3 3 13 2 14 9L14 10Z M6 10l1-4h3l2 4M7 6 6 4M10 6l1-2M3 9 1 8M5 10l-1 2M11 10l1 2M14 8l2-2c3-1 4 3 1 3h-3\"/></svg>",
+    "python": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 125 125\" aria-hidden=\"true\"><path fill=\"none\" d=\"M 60.510156,6.3979729 C 55.926503,6.4192712 51.549217,6.8101906 47.697656,7.4917229 C 36.35144,9.4962267 34.291407,13.691825 34.291406,21.429223 L 34.291406,31.647973 L 61.103906,31.647973 L 61.103906,35.054223 L 34.291406,35.054223 L 24.228906,35.054223 C 16.436447,35.054223 9.6131468,39.73794 7.4789058,48.647973 C 5.0170858,58.860939 4.9078907,65.233996 7.4789058,75.897973 C 9.3848341,83.835825 13.936449,89.491721 21.728906,89.491723 L 30.947656,89.491723 L 30.947656,77.241723 C 30.947656,68.391821 38.6048,60.585475 47.697656,60.585473 L 74.478906,60.585473 C 81.933857,60.585473 87.885159,54.447309 87.885156,46.960473 L 87.885156,21.429223 C 87.885156,14.162884 81.755176,8.7044455 74.478906,7.4917229 C 69.872919,6.7249976 65.093809,6.3766746 60.510156,6.3979729 z M 46.010156,14.616723 C 48.779703,14.616723 51.041406,16.915369 51.041406,19.741723 C 51.041404,22.558059 48.779703,24.835473 46.010156,24.835473 C 43.23068,24.835472 40.978906,22.558058 40.978906,19.741723 C 40.978905,16.91537 43.23068,14.616723 46.010156,14.616723 z \"/><path fill=\"none\" d=\"M 91.228906,35.054223 L 91.228906,46.960473 C 91.228906,56.191228 83.403011,63.960472 74.478906,63.960473 L 47.697656,63.960473 C 40.361823,63.960473 34.291407,70.238956 34.291406,77.585473 L 34.291406,103.11672 C 34.291406,110.38306 40.609994,114.65704 47.697656,116.74172 C 56.184987,119.23733 64.323893,119.68835 74.478906,116.74172 C 81.229061,114.78733 87.885159,110.85411 87.885156,103.11672 L 87.885156,92.897973 L 61.103906,92.897973 L 61.103906,89.491723 L 87.885156,89.491723 L 101.29141,89.491723 C 109.08387,89.491723 111.98766,84.056315 114.69765,75.897973 C 117.49698,67.499087 117.37787,59.422197 114.69765,48.647973 C 112.77187,40.890532 109.09378,35.054223 101.29141,35.054223 L 91.228906,35.054223 z M 76.166406,99.710473 C 78.945884,99.710476 81.197656,101.98789 81.197656,104.80422 C 81.197654,107.63057 78.945881,109.92922 76.166406,109.92922 C 73.396856,109.92922 71.135156,107.63057 71.135156,104.80422 C 71.135158,101.98789 73.396853,99.710473 76.166406,99.710473 z \"/></svg>",
+    "composite": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 14\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-linecap=\"round\"><path d=\"M8 9 6 11a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0M12 5l2-2a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0M7 8l6-3\"/></svg>"
+};
+const fieldTypes = {A:'Text', C:'Character', T:'Text', I:'Integer', L:'Integer', R:'Float', F:'Float',
+    N:'Decimal', M:'Money', B:'Boolean', D:'Date', H:'Time', HZ:'Time with timezone', DH:'Datetime',
+    DHZ:'Datetime with timezone', X:'Bag', JS:'JSON', O:'Object', RO:'To one', RM:'To many'};
+
 export const RowActions = defineComponent({
     examples:[{
         title: "Run an action on a topic",
@@ -143,8 +153,41 @@ export const Tree = defineComponent({
         #searching = false;
         #resolutions = new Map();
 
+        #fieldCaption(caption, node, saved) {
+            const row = caption.parentElement;
+            const direction = node.getAttr('relation_direction');
+            const kind = node.getAttr('column_kind');
+            row.classList.toggle('field-group', node.getAttr('node_kind') === 'group');
+            row.classList.toggle('saved-field', saved);
+            row.dataset.direction = direction ?? '';
+            caption.classList.toggle('virtual-column', Boolean(kind));
+            caption.classList.toggle('formula', kind === 'formula');
+            if (direction && !caption.textContent.startsWith('@')) caption.prepend('@');
+            const paths = node.getAttr('subquery_paths');
+            const hint = (name, title) => {
+                const mark = this.ownerDocument.createElement('span');
+                mark.className = 'field-hint';
+                mark.style.mask = 'url("data:image/svg+xml,' + encodeURIComponent(fieldHints[name]) + '") center/contain no-repeat';
+                mark.title = title;
+                mark.setAttribute('role','img');
+                mark.setAttribute('aria-label',title);
+                caption.append(mark);
+            };
+            if (paths?.length || kind === 'subquery') hint('subquery', 'Potential subquery cost' + (Array.isArray(paths) ? ': ' + paths.join('; ') : ''));
+            if (kind === 'python' || kind === 'composite') hint(kind, kind === 'python' ? 'Python column' : 'Composite column');
+        }
+
         // Resolve contrast in the same scope as the fill, which can be a CSS variable.
-        #setBadgeColor(badge, color) {
+        #setBadgeColor(badge, color, node) {
+            const field = Boolean(node.getAttr('fieldpath'));
+            badge.classList.toggle('field-badge', field);
+            if (field) {
+                const type = badge.textContent, direction = node.getAttr('relation_direction');
+                badge.title = type + (Object.hasOwn(fieldTypes, type) ? ' — ' + fieldTypes[type] : '') +
+                    (direction ? ' · ' + direction + ' relation' : '');
+                badge.setAttribute('aria-label', badge.title);
+            }
+            badge.classList.toggle('virtual-type', field && Boolean(node.getAttr('column_kind')));
             badge.style.backgroundColor = color ?? '';
             badge.style.color = color ?
                 `var(--gramlot-tree-colored-badge-color,var(--gramlot-tree-badge-color,contrast-color(${color})))` : '';
@@ -190,6 +233,28 @@ export const Tree = defineComponent({
                     line-height:var(--gramlot-sys-typescale-label-small-line-height,16px);font-variant-numeric:tabular-nums;
                     background:var(--gramlot-tree-badge-background,var(--gramlot-comp-badge-large-color,var(--gramlot-color-error,Highlight)));
                     color:var(--gramlot-tree-badge-color,var(--gramlot-comp-badge-large-label-text-color,var(--gramlot-color-error-ink,HighlightText)))}
+                .field-tree{--gramlot-tree-row-height:19px;font-size:12px;font-weight:400;color:light-dark(#39434c,#d2d6dc)}
+                ::slotted(.field-actions){background:var(--gramlot-surface,Canvas);border-radius:3px;
+                    --gramlot-button-height:20px;--gramlot-button-icon-padding:2px;--gramlot-button-icon-size:14px}
+                .field-tree .row{padding-inline-end:calc(2 * max(20px,var(--gramlot-touch-target,0px)) + 3px);gap:4px;line-height:16px}
+                .field-tree .row>:is(.expander,.spacer){width:max(14px,var(--gramlot-touch-target,0px))}
+                .field-tree .row>.caption{font-weight:400}
+                .field-tree [data-favorite-path]>.row>:is(.icon,.spacer){display:none}
+                .field-tree .expander::before{width:12px;height:12px}
+                .field-tree ul{padding-inline-start:12px}
+                .field-tree .field-group~ul{padding-inline-start:0}
+                .field-tree .field-group,.field-tree [data-favorites-group]>.row,.field-root{color:light-dark(#66717d,#a7afb9);font-weight:400}
+                .field-tree .field-group>.badge{display:none}
+                .field-root{padding-inline-start:2px;line-height:22px}
+                .badge.field-badge{flex:0 0 17px;min-width:17px;min-height:12px;height:12px;padding:0;border-radius:2px;
+                    font-size:9px;line-height:1;font-weight:500;background:light-dark(#daeffc,#223e51);color:light-dark(#235d80,#aad8f5)}
+                .badge.virtual-type{background:light-dark(#edf0f3,#30343b);color:light-dark(#53606d,#b8c0cb)}
+                .field-tree .row:is([data-direction=ascending],[data-direction=descending])>.caption{color:light-dark(#227041,#83cba0);font-weight:500}
+                .field-tree .row:is([data-direction=ascending],[data-direction=descending])>.badge{opacity:.82}
+                .field-tree [aria-selected=true]>.row>.caption{color:inherit}
+                .field-tree .virtual-column{font-style:italic}
+                .field-hint{display:inline-block;width:14px;height:11px;margin-inline-start:4px;background:light-dark(#68717b,#abb4bd)}
+                .saved-field::after{content:'♥';color:light-dark(#995366,#e19aaa);font-size:12px}
                 .icon{width:var(--gramlot-icon-size,16px);height:var(--gramlot-icon-size,16px);flex:none;background:var(--gramlot-icon-color,currentColor);opacity:var(--gramlot-icon-opacity,1);mask:center/contain no-repeat;
                     mask-image:url("${iconSource(this, 'document')}")}
                 .icon:has(img){background:transparent;opacity:1}
@@ -399,6 +464,8 @@ export const Tree = defineComponent({
             this.#dragRows = new WeakMap();
             this.#presentations.clear();
             const branchSync = new Map();
+            const favorites = this.#favorites();
+            const saved = new Set(favorites?.getNodes().map(node => node.getAttr('fieldpath')));
             const build = (bag, prefix, parent) => {
                 const list = this.ownerDocument.createElement('ul');
                 list.className = 'group'; list.setAttribute('part', 'group');
@@ -515,7 +582,7 @@ export const Tree = defineComponent({
                         if (color != null && typeof color !== 'string') throw new TypeError('tree badge_color must be text');
                         badge.textContent = value == null ? '' : String(value);
                         badge.hidden = value == null || value === '';
-                        this.#setBadgeColor(badge, color);
+                        this.#setBadgeColor(badge, color, node);
                         // labelState is read at its address for the callbacks of this draw; the tree keeps only the path.
                         const keywords = {item: node, path, opened, selected, state: this.#context.getStaticData(this.#context.attrDatapath('labelState'))};
                         const attribute = this.parameters.labelAttribute;
@@ -531,6 +598,7 @@ export const Tree = defineComponent({
                         const labelClasses = [...this.#classes(labelClass), ...(selected ? this.#classes(this.parameters.selectedLabelClass) : [])];
                         caption.className = ['caption', ...labelClasses].join(' ');
                         caption.setAttribute('part', ['caption', ...labelClasses].join(' '));
+                        if (node.attr.fieldpath || node.attr.node_kind === 'group') this.#fieldCaption(caption, node, saved.has(node.attr.fieldpath));
                         const nodeClasses = this.#classes(node.attr.node_class ?? '');
                         entry.className = ['node', branch ? 'branch' : 'leaf', ...nodeClasses,
                             ...(selected ? ['selected'] : []), ...(branch ? [opened ? 'opened' : 'closed'] : []),
@@ -615,7 +683,15 @@ export const Tree = defineComponent({
                 return list;
             };
             const root = build(store, '', null);
-            const favorites = this.#favorites();
+            const model = store.getNodes().find(node => node.getAttr('root_table_caption'));
+            root.classList.toggle('field-tree', Boolean(model));
+            if (model) {
+                const heading = this.ownerDocument.createElement('li');
+                heading.className = 'field-root';
+                heading.setAttribute('role','presentation');
+                heading.textContent = model.getAttr('root_table_caption');
+                root.prepend(heading);
+            }
             if (favorites?.length) root.prepend(this.#buildFavorites(favorites, selected));
             this.control.replaceChildren(root);
             this.control.setAttribute('aria-busy', String(this.#searching));
@@ -696,7 +772,7 @@ export const Tree = defineComponent({
                 const badge = document.createElement('span'); badge.className = 'badge'; badge.setAttribute('part', 'badge');
                 const badgeValue = node.getAttr('badge'); badge.textContent = badgeValue == null ? '' : String(badgeValue);
                 badge.hidden = badgeValue == null || badgeValue === '';
-                this.#setBadgeColor(badge, node.getAttr('badge_color'));
+                this.#setBadgeColor(badge, node.getAttr('badge_color'), node);
                 const caption = document.createElement('span'); caption.className = 'caption';
                 caption.textContent = node.getAttr(this.parameters.internalNames ? 'fieldpath' : 'fullcaption');
                 favoriteRow.title = node.getAttr('fieldpath');
@@ -715,7 +791,9 @@ export const Tree = defineComponent({
                     } else return;
                     event.preventDefault(); event.stopPropagation();
                 });
-                favoriteRow.append(spacer, icon, badge, caption); entry.append(favoriteRow); children.append(entry);
+                favoriteRow.append(spacer, icon, badge, caption);
+                this.#fieldCaption(caption, node, false);
+                entry.append(favoriteRow); children.append(entry);
                 this.#favoriteRows.set(path, entry);
             }
             sync();
@@ -971,10 +1049,12 @@ export const Tree = defineComponent({
         #showRowActions(row, path, favorite) {
             const bar = this.#rowActions();
             if (!bar || bar.contains(this.ownerDocument.activeElement)) return;
+            if (row.classList.contains('field-group')) { bar.clearRowContext(); return; }
             const hostBox = this.getBoundingClientRect(), rowBox = row.getBoundingClientRect();
             bar.setRowContext(path, () => this.#rowItem(path, favorite));
+            bar.classList.toggle('field-actions', Boolean(row.closest('.field-tree')));
             bar.style.position = 'absolute';
-            bar.style.top = `${rowBox.top - hostBox.top}px`;
+            bar.style.top = `${rowBox.top - hostBox.top + this.scrollTop - this.clientTop}px`;
             const startOnRight = this.matches(':dir(rtl)');
             bar.style.left = bar.parameters.position === (startOnRight ? 'end' : 'start') ? `${rowBox.left - hostBox.left}px` : 'auto';
             bar.style.right = bar.parameters.position === (startOnRight ? 'start' : 'end') ? `${hostBox.right - rowBox.right}px` : 'auto';

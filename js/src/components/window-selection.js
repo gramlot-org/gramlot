@@ -1,7 +1,7 @@
-/** Experimental coordinator for bounded windows delivered by a PageStore. */
+/** Grid coordinator for bounded windows delivered by a PageStore. */
 import {Bag} from '@genrojs/bag';
-import {defineComponent} from '../components/registry.js';
-import {Container} from '../components/container.js';
+import {defineComponent} from './registry.js';
+import {Container} from './container.js';
 
 export const WindowSelection = defineComponent({
     name: 'windowSelection', tag: 'gramlot-window-selection', base: Container, sourceContext: true,

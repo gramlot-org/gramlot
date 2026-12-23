@@ -1,5 +1,211 @@
 # 070 · Release and current development status
 
+<a id="gc-070-primary-trash"></a>
+### Table-backed primary Grid configurator
+
+
+The owner also requested an invoice header Grid. The separate local
+`/invoices` pilot uses `invc.invoice` and the standard tree. Both browsers
+kept 60,179 headers after summing line VAT. Invoice A22/000001 matched
+its stored VAT (5770.84). Chromium also joined product descriptions
+and WebKit sorted the aggregate. This is a local Python preview.
+
+Owner requested an aggregate chooser and a descriptive header on
+to-many field drops and confirmed text Join with “ok”. Python Asqueel
+and the standard Grid now support inner-to-outer choices. Chromium verified
+VAT sum and description Join. WebKit verified cancellation and a custom
+separator. Both retained 410,429 rows. The nested chooser was checked
+through cancellation and PostgreSQL executed an average of invoice sums.
+26 Python and 281 JavaScript checks passed. Asqueel 0.12.0 requires Join
+as a standalone projection. JS and Rust server support remains open.
+
+Owner decision: rerun query and fetch only when adding fields missing
+from the cache. This supersedes supplemental visible-key reads, which have
+been removed. The Python adapter extends the projection under the same
+destination. The invoice pilot reloads the grouping on that cache and
+retains branches by grouping tuple and detail rows by primary key.
+PostgreSQL catalog timestamps on 410,429 rows showed 28, 29 and 30
+columns including technical fields. Only Pricing Analysis and Product
+Code replaced the cache. Customer Name, removal, restoration and dragging
+the same column left it intact. Chromium and WebKit verified global sort
+on Pricing Analysis across a 5,819-row branch. Flat selection also survived
+a new projection. 25 targeted Python tests passed. This check covers the
+Python adapter only.
+
+Owner refinement after comparing screenshots: lighter, smaller field labels,
+subtle blue physical types, neutral virtual types, green relations. The
+248 px configurator reserves room for actions. Chromium measured 12 px
+regular captions and 19 px rows. 279 JS and 46 Python checks passed.
+This supersedes the earlier lilac types and orange formula captions.
+
+The owner requested the relation_tree look from gramlot-poc with light blue
+physical fields. The bounded port follows the final rendering in the PoC
+relation-tree-rpc note and storetree.js (dffdfd1). It keeps the adapters'
+RO/RM type codes, separate disclosure arrows and the native TreeStore.
+Row actions account for scrolling in the host. Chromium and WebKit showed
+the same invoice customer branch in light and dark themes. Adding and
+removing a favorite and dragging Customer Account Code into the primary
+Grid succeeded. The 126 focused Tree tests cover hints and scroll placement.
+
+Owner confirmation 694e2190 permits removing the last primary column.
+The Python store publishes empty rows_0 and the table configurator accepts
+it. Viewport measurement skips missing cells. The local chooser retains its
+last-column guard. Field badges are compact rectangles, blue for stored
+fields and lilac for computed fields, including favorites. Explicit colors
+take precedence. All 278 targeted JavaScript and 8 Python checks passed.
+Chromium and WebKit removed all nine headers in opposite orders, then
+dropped Product Code onto the empty Grid and read EPO0017 without a
+viewport error on the 410,429-row invoice selection.
+
+Owner confirmed the legacy separation (7d0390fb). Python and JavaScript
+builders compose the right opener, field search, tree and drag overlay.
+Grid display cells reject native text selection even without a column drag.
+The editor layer retains native selection. Chromium and WebKit verified
+cell drags in both directions and selecting text in a live cell editor.
+Checked panel openers stay icon-only in toolbar caption presets. Targeted
+tests passed (178 Grid/drag JS, 68 menu/frame JS and 38 Python).
+The owner requested the existing relation tree and the full invoice model.
+Python and JavaScript frame builders delegate the tree to the adapter's
+`fieldsTree` method. The native relation explorer owns discovery, type badges,
+favorites and inspection. The previous manual tree and its field catalog
+binding have been removed. The local invoice pilot uses Asqueel's full
+`test_invoice_pg` recipe against `test_invoice_pg_xl` with PyPI Asqueel 0.12.0.
+The model is from the matching release commit 5628ca349f6beda606897cbaa628d0fa31b374da.
+The macOS arm64 wheel SHA-256 matched the registry
+(`88edeae9bfb91d04b0bf2835ff27f79df61fcdab2e1e63174d193bc7514b6c38`).
+Eight Python adapter tests and browser checks on both hostnames passed again
+with the published wheel. No schema migration was run.
+
+The Python store resolves to-one paths against the model and reads the
+visible window on the original cache. Chromium and WebKit exercised the
+410,429-row pilot. Product code, customer code, invoice total and product
+type matched a direct ordered query. The keys were retained. Chromium also
+verified state, suburb, category, and a favorite after page reload.
+46 Python and 252 JavaScript checks passed, including adapter composition.
+The JavaScript server did not run the end-to-end drop test. Rust integration
+is pending. The advanced dialog, saved views and grouping remain pilot code.
+A bare to-many relation requires a field and an aggregate.
+
+<a id="gc-070-fieldcell"></a>
+### Virtual primary Grid and fieldcell · 2026-12-23
+
+Owner scope and names are in GC-225. Grid owns windowSelection and the
+drop position. VirtualSelectionStore owns the page selection. The Python,
+JS and Rust Asqueel adapters resolve fieldcell on declared to-one paths.
+The key is retained and field_getter supplies the caption.
+The original pilot used development sources with predeclared paths.
+The current pilot uses the published package and native resolver as described above.
+On 410,429 PostgreSQL invoice rows, Chromium and WebKit accepted invoice,
+customer and product drops. Chromium verified distinct keys and captions
+in the Data Bag. WebKit exercised customer sorting. JS and Rust had adapter
+tests only for fieldcell. Local checks passed (219 core JS, one JS adapter,
+68 Python, widget reference). The flat pilot retains the aggregate on the
+server. Full release qualification, integration and publication remain open.
+
+[Rust CI](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51431205581)
+passed both targeted tests on 59971e3 with Asqueel 0.12.0, genro-bag 0.2.1
+and gramlot-tree 0.7.0. About 75 seconds to test completion, peak disk
+growth 1,464,024 KiB. Test binary SHA-256
+`2a966ba86c189ac6a4975726c5eab3a487eec6fdea0e810dfdec31c260d0ff7b`.
+
+<a id="gc-070-grid-configurator"></a>
+### Grid configuration · 2026-12-23
+
+Owner confirmed the two slots in GC-225. The core configurator uses
+a disposable Source and Data draft. It validates the structure and selection
+before applying changes. The quick selector remains separate. See GC-445.
+Local targeted checks passed (291 JS, 66 Python and 16 adapter tests).
+The independent invoice pilot uses the command on both frames, server-side
+grouping, per-Grid browser presets, and separate primary and report structures.
+The browser pilot is outside the distribution. No general user-object storage,
+raw arbitrary attribute editor or release is claimed.
+
+<a id="gc-070-grid-editor"></a>
+### Grid editor · 2026-12-23
+
+Owner confirmed the legacy column name `editDisabled` (GC-225). The resident
+Grid now checks the row flag for direct editing, focus and keyboard navigation.
+The form session already records initial/current row presence and attributes.
+Tests cover deletion, cancelling a new row and restore in both row modes.
+The approved resident Grid save contract (GC-225) is implemented locally.
+Standalone saves submit one changeset. A Form store owns the entire record.
+Tests cover both row modes, drafts, conflicts, invalid acknowledgements,
+edits during a request and delegation. Targeted checks passed (289 JS,
+65 Python). A separate in-memory order pilot verified concurrent updates,
+insertion, retry without duplication and deletion on Chromium and WebKit.
+The Python endpoint received only the conflicting update on retry.
+No database write or release was needed for this pilot.
+
+Previous checks passed (246 JS and 29 Python). Chromium and WebKit verified
+a grouped invoice column editor pilot with title changes, locked dimensions,
+measure totals, cancel and apply. This pilot is separate from the core.
+Bulk edits and remote dependencies are pending. Remote windows stay read-only.
+
+<a id="gc-070-asqueel-groups"></a>
+### Asqueel group panel · 2026-12-23
+
+Owner requested a left opener in the grid toolbar instead of a drawer handle.
+The local PostgreSQL pilot verified header drag, a four-level tree and
+branch selection on 410,429 invoice lines. Chromium and WebKit opened
+branches with `hasChildren` and `onToggleBranch` (GC-225). The adapter
+retains a typed predicate per branch (GP-910). The owner requested that dragging Flat columns change the hierarchy.
+An internal header move takes precedence over a surrounding drop target.
+The pilot verified product before category, the 228 matching lines,
+and a separate external header drop in Chromium and WebKit.
+The Grid tests passed (85). This is a local pilot. Integration and release qualification are pending.
+
+<a id="gc-070-configurable-columns"></a>
+### Grid column visibility · 2026-12-23
+
+Owner confirmation “Sì, configurable e albero locale per iniziare”, clarified
+by “l'albero laterale è solo per kajen asquel”. The local implementation
+provides a checklist of declared columns with group labels and original
+layout restore through frameGrid(configurable=True) or the configurable
+slot (GC-445). The field tree is reserved for Kajenn with Asqueel.
+Grouped views are Asqueel-only, starting from primary view columns.
+The separate adapter pilot above groups a cached selection. Shared user view persistence remains pending.
+Local checks passed (203 JavaScript, 59 Python, Chromium and WebKit
+dialog checks, generated widget reference). Integration remains pending.
+
+<a id="gc-070-stack-buttons"></a>
+### External Stack controls · 2026-12-23
+
+Owner approved the standalone component and both legacy slots. GC-000 §11.170
+extends Stack closing. GenroPy 452ebdd3d6 genro_components.js StackButtons
+and its two SlotBar factories informed the implementation. Gramlot keeps
+selection and disposal on the Stack, uses Source references and the icon
+registry, and keeps Tab closure Boolean. Tested locally with Python Source
+in Chromium and WebKit at 390 and 1280 px, including cancellation and approval.
+Targeted tests cover multiple bars, independent Stacks, Data updates,
+panel mutation and Wizard access. Integration pending.
+
+Gallery preview (Python and JavaScript). “One Stack, three controls” and
+“Named slots for a packing list” exercise the standalone component, frame
+and parent slots, fixed actions, Grid presets and search, and a linked
+memory Form. Chromium and WebKit exercised both Source producers.
+Rust recipes reject Page slots in source.rs. The guide limits both lessons
+to Python and JavaScript until the Rust Builder supports those slots.
+
+
+<a id="gc-070-form-slots"></a>
+### Contextual Form slots · 2026-12-23
+
+Owner requested legacy Form names and composite slots (GC-225).
+Implemented locally in both Page builders. Refer to
+[Form toolbar slots](../public/350-menus-toolbars-and-windows.md#gc-350-form-slots).
+Targeted checks passed (81 Python tests with 69 subtests, 170 JavaScript
+tests, strict TypeScript). A two-Form DOM test verifies lock isolation.
+Browser qualification and integration pending. Grid slot follow-up below.
+
+<a id="gc-070-grid-slots"></a>
+### Grid toolbar slots · 2026-12-23
+
+Owner approved the named Grid slots and row preset menu. Implemented
+locally in Python and JavaScript. See [Grid slots](../public/445-grid.md#gc-445-toolbar-slots).
+Targeted checks passed (113 Python tests, 69 subtests, 232 JavaScript tests,
+strict TypeScript). Includes matching Source, filtering and one insertion
+per choice in both row modes. Browser qualification and integration pending.
+
 <a id="gc-070-language-selector"></a>
 ### Language selector · 2026-12-23
 

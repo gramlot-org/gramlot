@@ -8,7 +8,7 @@ export class GridRows {
     }
     read(columns, nodes = this.store.getRows()) {
         return nodes.map(node => ({node, cells:columns.map(column =>
-            column.check ? '' : cellText(this.store.value(node, column.field), column, this.format))}));
+            column.check ? '' : cellText(this.store.value(node, column.field_getter ?? column.field), column, this.format))}));
     }
 }
 

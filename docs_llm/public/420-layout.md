@@ -323,7 +323,39 @@ Child parameters projected by the parent:
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
 | `title` | `{"default":"","dtype":"T","qualification":"intl_str"}` |
 | `onClose` | `{"inline":[]}` |
-| `hidden, disabled` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `hidden, disabled, closable` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `iconTitle` | `{"binding":"read","default":"","dtype":"T"}` |
+
+Child parameter pattern: `^stackbutton_[A-Za-z_][A-Za-z0-9_]*$`.
+
+<a id="gc-420-715"></a>
+<a id="gc-420-stackbuttons"></a>
+### `stackButtons`
+
+Collection: layout. External page buttons for one Stack, with shared selection and close controls.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-stackbuttons).
+
+
+**Data contract.** Selection belongs to the target stackContainer. Its titled panels supply the buttons.
+
+
+**Interaction and events.** Selecting a button selects its panel. A close request uses the Stack close guard.
+
+
+**Composition.** Put fixed actions in adjacent menu slots. Place the panels on the Stack.
+
+
+**Limits and lifecycle.** Pass stack or stackNodeId when the frame cannot identify one central Stack.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `stack` | `{"annotation":{"kind":"any"},"default":null,"nullable":true}` |
+| `stackNodeId` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+
+Child grammar: `''`; parent grammar: `None`.
 
 <a id="gc-420-180"></a>
 <a id="gc-420-tabcontainer"></a>

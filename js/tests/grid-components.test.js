@@ -84,6 +84,16 @@ for (const mode of ['values','attributes']) test(`${mode}: row invalidations coa
     release();
 });
 
+test('cell values and padding reject native text selection outside the editing layer', t => {
+    const {host, window} = fixture(t);
+    const start = node => node.dispatchEvent(new window.Event('selectstart', {bubbles:true, cancelable:true}));
+    const cell = host.shadowRoot.querySelector('tbody td');
+    assert.equal(start(cell), false);
+    assert.equal(start(cell.querySelector('.cell-text').firstChild), false);
+    assert.equal(start(host.shadowRoot.querySelector('.cell-editor')), true);
+    assert.doesNotMatch(gridStyles, /user-select:[^;}]*text/);
+});
+
 test('Grid separates selected rows, active indication and hover without resizing the editor', () => {
     const selected = /tbody tr\[aria-selected=true\] \{([^}]+)\}/.exec(gridStyles)[1];
     assert.match(selected, /--gramlot-grid-selected-background, .*--gramlot-color-fill-secondary/);
@@ -1661,4 +1671,77 @@ test('hierarchical grids keep a fixed path order for loaded and replaced stores 
     cell.setAttr({hierarchical:null});
     f.flush();
     assert.equal(view.sortedBy,'amount:d');
+});
+
+test('declared branch opens before rows arrive and publishes both transitions', t => {
+    const f = fixture(t, {inline:true, empty:true, hierarchical:'/',
+        attrs:{selfsubscribe_onToggleBranch:"this.SET('toggle',p_0.path+':'+p_0.opened)"}});
+    f.rows.setItem('first', null, {code:'p', amount:1});
+    f.app.data.setItem('model.rows_meta', new Bag({p:{hasChildren:true}}));
+    f.flush();
+    const tree = () => [...f.host.shadowRoot.querySelectorAll('.tree-cell')];
+    tree()[0].click();
+    f.flush();
+    assert.equal(f.app.data.getItem('toggle'), 'p:true');
+    f.rows.setItem('second', null, {code:'p/q', amount:1});
+    f.flush();
+    assert.deepEqual(tree().map(item => item.textContent), ['p','q']);
+    tree()[0].click();
+    f.flush();
+    assert.equal(f.app.data.getItem('toggle'), 'p:false');
+    assert.equal(tree().length, 1);
+});
+
+test('field_getter displays the caption and keeps the key, including a null caption', t => {
+    const {host, rows, flush, app} = fixture(t);
+    const cells = app.data.getItem('model.structure.view_0.rows_0');
+    cells.getNodes().find(n=>n.attr.field==='code').setAttr({field_getter:'customer_name'});
+    const row=rows.getNode('r1');
+    row.setAttr({code:'C001', customer_name:'Jane'});
+    flush();
+    const text=()=>host.shadowRoot.querySelector('tbody td[data-field="code"]').textContent;
+    assert.equal(text(),'Jane');
+    assert.equal(row.attr.code,'C001');
+    row.setAttr({customer_name:null});
+    flush();
+    assert.equal(text(),'');
+    assert.equal(row.attr.code,'C001');
+});
+
+test('Grid accepts a column on a data cell without making the cell a drag source', t => {
+    const {host}=fixture(t);
+    const cell=host.shadowRoot.querySelector('tbody td[data-field="code"]');
+    const event={type:'drop',clientX:1,composedPath:()=>[cell,host]};
+    t.mock.method(cell,'getBoundingClientRect',()=>({left:0,width:80}));
+    assert.equal(host.getDragContext(event).path,'code');
+    assert.equal(host.getDragContext(event).placement,'before');
+    assert.equal(host.getDragContext({...event,clientX:75}).placement,'after');
+    assert.equal(host.getDragContext({...event,type:'dragstart'}),null);
+});
+
+test('the fields tree can remove the last column and repopulate the same Grid', t => {
+    const f = fixture(t, {attrs:{onDrag:'gridFields.header', draggable:true}});
+    const errors = [];
+    t.mock.method(f.app.src.binding, 'reportError', error => errors.push(error));
+    f.app.data.setItem('model.structure', emptyStruct());
+    f.flush(); f.layout.flush();
+    assert.deepEqual(f.cells(), []);
+    assert.deepEqual(errors, []);
+    f.app.data.setItem('model.structure', struct());
+    f.flush(); f.layout.flush();
+    assert.deepEqual(f.cells(), ['A','12.50']);
+    assert.deepEqual(errors, []);
+});
+
+test('a rejected column shows a temporary warning and keeps the selected structure', t => {
+    const f = fixture(t, {attrs:{onDrag:'gridFields.header', draggable:true}});
+    f.window.HTMLElement.prototype.showPopover = function() {};
+    const before = f.cells();
+    f.app.publish('selection_column_error', {field:'Invoice.Customer',reason:'Several values per row.'});
+    f.flush();
+    const warning = () => f.window.document.querySelector('.gramlot-toast');
+    assert.equal(warning().textContent, 'Invoice.Customer — Several values per row.');
+    assert.deepEqual(f.cells(), before);
+    t.mock.timers.tick(5500);
+    assert.equal(warning(), null);
 });
