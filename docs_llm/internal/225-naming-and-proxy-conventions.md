@@ -28,6 +28,14 @@ nelle Tab”. The page method `gramlot.toast(message)` displays a transient
 success message (Giovanni, “ok”). Form controller Source fields are
 `insertedMessage`, `savedMessage` and `deletedMessage`.
 
+<a id="gc-225-record-cluster-options"></a>
+**Python adapter · 2026-12-23.** Giovanni confirmed “sì procedi con AsqueelPage.recordClusterOptions
+e completa il collaudo con Asqueel”. Under GC-000 §11.169 the server-only
+`AsqueelPage.writeRecordCluster` reads `recordClusterOptions` by package and
+qualified table name. Table entries override package defaults for the same key.
+Resolve the options again for each related table. Keep the legacy spellings
+`invalidFields`, `noChangeMerge` and `noTestForMerge` out of the database grammar.
+
 <a id="gc-225-form-stores"></a>
 **RPC collection · 2026-12-22.** Giovanni confirmed “sì procedi con questa sintassi”.
 The grid uses `dataRpc` for its rows. Its `linkedForm(store="rpc")` passes the page endpoint names
