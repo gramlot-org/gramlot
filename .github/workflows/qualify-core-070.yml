@@ -127,6 +127,9 @@ jobs:
           cd "$QUAL"
           npm init -y >/dev/null
           npm install --ignore-scripts --no-audit --no-fund "$(ls "$GITHUB_WORKSPACE"/dist/*.tgz)"
+          cmp "$GITHUB_WORKSPACE/src/gramlot/resources/localization/localization.jsonl" "$(venv/bin/python -I -c 'import gramlot,pathlib; print(pathlib.Path(gramlot.__file__).parent)')/resources/localization/localization.jsonl"
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; import assert from "node:assert/strict"; assert.deepEqual(readFileSync(new URL(import.meta.resolve("@gramlot/gramlot/resources/localization/localization.jsonl"))),readFileSync(process.env.GITHUB_WORKSPACE+"/src/gramlot/resources/localization/localization.jsonl"))'
+          test "$(find node_modules -path '*/prosemirror-model/package.json' | wc -l)" = 1
           npm ls --depth=1 | tee "$RECORDS/npm-packages"
           cat > check-package.mjs <<'JAVASCRIPT'
           import assert from 'node:assert/strict';
@@ -183,6 +186,7 @@ jobs:
       - name: Test the installed npm package and its Python interoperability
         if: ${{ !cancelled() }}
         run: |
+          source "$QUAL/venv/bin/activate"
           cd "$QUAL/js"
           export GRAMLOT_TEST_PYTHON="$QUAL/venv/bin/python"
           files=()
@@ -221,6 +225,7 @@ jobs:
         run: |
           source "$QUAL/venv/bin/activate"
           bash .github/qualification-070.sh
+          node scripts/verify_tab_reload_browser.mjs "$PWD/js/node_modules/playwright/index.mjs" chromium webkit
       - name: Record versions, hashes, duration and peak disk use
         if: always()
         run: |

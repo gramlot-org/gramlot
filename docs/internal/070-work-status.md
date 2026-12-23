@@ -1,5 +1,15 @@
 # 070 · Release and current development status
 
+<a id="gc-070-candidate-checks"></a>
+### Candidate qualification · 2026-12-23
+
+Giovanni requested parallel fixes for memory row collisions, iframe reload
+with a fragment and the Markdown dependency mismatch. Candidate changes
+await installed-package and browser checks. The core owns its JSONL catalog
+in both distributions. Gallery translations belong to Examples and adapter
+translations to their respective servers. Distribution does not activate a
+request language. Publication remains pending.
+
 <a id="gc-070-asqueel-order"></a>
 ### Release order and Form clusters · 2026-12-23
 

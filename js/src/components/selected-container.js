@@ -537,7 +537,14 @@ export const TabContainer = defineComponent({
                         const frame = reloadTarget(record.child);
                         if (!frame) return;
                         const attr = frame.hasAttribute('srcdoc') ? 'srcdoc' : 'src';
-                        frame.setAttribute(attr, frame.getAttribute(attr));
+                        const content = frame.getAttribute(attr);
+                        if (attr === 'src' && content.includes('#')) {
+                            // Reapplying a URL with a fragment only scrolls the current document. Inserting
+                            // the same element again loads it, also when the page is cross-origin.
+                            const {parentNode, nextSibling} = frame;
+                            frame.remove();
+                            parentNode.insertBefore(frame, nextSibling);
+                        } else frame.setAttribute(attr, content);
                     });
                     entry.root.prepend(reload);
                     entry.reload = reload;

@@ -515,14 +515,15 @@ export class CollectionFormStore extends FormStore {
         if (!(row.staticValue instanceof Bag)) throw new TypeError(`The row ${row.label} must contain a Bag`);
         return {value:copy(row.staticValue), attr:recordAttributes(row.attr)};
     }
-    /** Legacy Collection save_memory: a new row takes the label `r_<count>`; an existing label is an error. */
+    /** Legacy Collection save_memory: a new row takes the first free label from `r_<count>` upwards. */
     save_memory({pkey, data}) {
         const rows = this.rows;
         let row;
         if (pkey === NEWRECORD) {
             if (this.identifier !== 'nodelabel') throw new TypeError('A new memory row requires the nodelabel identifier');
-            const label = `r_${rows.length}`;
-            if (rows.getNode(label)) throw new Error(`The parent store already has a row ${label}`);
+            let index = rows.length;
+            while (rows.getNode(`r_${index}`)) index += 1;
+            const label = `r_${index}`;
             rows.setItem(label, new Bag());
             row = rows.getNode(label);
         } else {
