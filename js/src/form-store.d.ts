@@ -6,11 +6,17 @@ export declare const NEWRECORD: '*newrecord*';
 export declare const NORECORD: '*norecord*';
 export declare const LOADITEM: '*loaditem*';
 export declare const DISMISS: '*dismiss*';
-export declare const HANDLERS: readonly ['memory', 'document', 'record'];
+export declare const HANDLERS: readonly ['memory', 'document', 'record', 'rpc'];
 export declare const STORE_TYPES: readonly ['Item', 'Collection'];
 
-export interface FormStoreOptions {
-    handler: 'memory' | 'document' | 'record';
+export interface RpcStoreMethods {
+    loadMethod: string;
+    saveMethod: string;
+    deleteMethod: string;
+}
+
+export type FormStoreOptions = ({handler: 'memory' | 'document' | 'record'} |
+    ({handler: 'rpc'; table?: never; parentStore: string} & RpcStoreMethods)) & {
     messages?: {inserted: string; saved: string; deleted: string};
     table?: string;
     startKey?: string | number;
@@ -18,14 +24,14 @@ export interface FormStoreOptions {
     locationpath?: string | null;
     identifier?: string;
     newPath?: string | null;
-}
+};
 export interface FormStoreRecord { value: Bag; attr: Record<string, unknown>; }
 
 /** Legacy gnr.formstores.Base: the form lifecycle over one handler. */
 export class FormStore {
     constructor(gramlot: unknown, node: SourceBagNode, options: FormStoreOptions);
     readonly node: SourceBagNode;
-    readonly handler: 'memory' | 'document' | 'record';
+    readonly handler: 'memory' | 'document' | 'record' | 'rpc';
     opStatus: null | 'saving' | 'deleting';
     readonly disposed: boolean;
     readonly session: EditingSession;

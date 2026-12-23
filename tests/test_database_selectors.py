@@ -243,3 +243,25 @@ def test_python_frame_form_record_uses_typed_start_key():
     form.record.textbox(value="^.name")
     options = form.value.get_node("formStore").attr
     assert (options["handler"], options["table"], options["startKey"]) == ("record", "app.customer", 0)
+
+
+def test_rpc_collection_methods_on_linked_form():
+    builder = GramlotBuilder(collections=[
+        json.loads(files("gramlot").joinpath(f"collections/{name}.json").read_text())
+        for name in ("inputs", "layout", "grid")
+    ])
+    pane = builder.root.div(datapath="demo")
+    pane.dataRpc("record_list", result_path=".rows", reload="^.reload")
+    frame = pane.frameGrid(storepath=".rows", rowMode="values")
+    frame.grid.struct().column("name")
+    methods = dict(loadMethod="record_values", saveMethod="save_record", deleteMethod="delete_record")
+    form = frame.grid.linkedForm(frameCode="record", datapath=".form", store="rpc", **methods)
+    form.record.textbox(value="^.name")
+    options = form.value.get_node("formStore").attr
+    assert (options["handler"], options["storeType"]) == ("rpc", "Collection")
+    assert methods.items() <= options.items()
+    for bad in (dict(loadMethod=None), dict(saveMethod="^.method"), dict(deleteMethod=""), dict(table="notes")):
+        with pytest.raises(ValueError, match="rpc store"):
+            form.formStore(handler="rpc", storeType="Collection", parentStore="g", **(methods | bad))
+    with pytest.raises(ValueError, match="rpc store"):
+        form.formStore(handler="memory", storeType="Collection", parentStore="g", **methods)

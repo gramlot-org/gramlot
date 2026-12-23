@@ -48,7 +48,7 @@ FRAME_GRID_PARAMETERS = frozenset({"storepath", "rowMode", "structpath"})
 # An editor frame composes these canvas attributes itself.
 EDITOR_FRAME_COMPOSED = frozenset({"node_label", "frameTarget"})
 # formStore (PORT-0031): legacy handlers and store types; js/src/form-store.js is the runtime.
-FORM_STORE_HANDLERS = ("memory", "document", "record")
+FORM_STORE_HANDLERS = ("memory", "document", "record", "rpc")
 FORM_STORE_TYPES = ("Item", "Collection")
 # linkedForm toolbar: the legacy formhandler slots it supports, in the default order.
 LINKED_FORM_TOOLBAR = "navigation,*,delete,add,revert,save,semaphore"
@@ -545,11 +545,19 @@ class GramlotBuilder(HtmlBuilder):
 
     @container
     def formStore(self, parent, *, handler, storeType, parentStore=None, locationpath=None, identifier="_pkey",
-                  newPath=None, table=None, startKey=None):
+                  newPath=None, table=None, startKey=None, loadMethod=None, saveMethod=None, deleteMethod=None):
         """Legacy formStore: the store of the form root ``parent`` (PORT-0031). It composes one dataController that
         mounts the FormStoreLogic store at build; the record pane (childname ``record``, form=True) holds the record."""
         if handler not in FORM_STORE_HANDLERS:
             raise ValueError(f"formStore handler must be one of {', '.join(FORM_STORE_HANDLERS)}")
+        methods = (loadMethod, saveMethod, deleteMethod)
+        if handler == "rpc":
+            if storeType != "Collection" or table is not None:
+                raise ValueError("An rpc store requires a Collection without table")
+            if not all(isinstance(m, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", m) for m in methods):
+                raise ValueError("An rpc store requires loadMethod, saveMethod and deleteMethod")
+        elif any(m is not None for m in methods):
+            raise ValueError("RPC methods require an rpc store")
         if handler == "record" and (not isinstance(table, str) or not table):
             raise ValueError("A record store requires table")
         if storeType not in FORM_STORE_TYPES:
@@ -560,7 +568,9 @@ class GramlotBuilder(HtmlBuilder):
             raise ValueError("An Item memory formStore requires locationpath")
         options = {name: value for name, value in dict(handler=handler, storeType=storeType, parentStore=parentStore,
                                                        locationpath=locationpath, identifier=identifier,
-                                                       newPath=newPath, table=table, startKey=startKey).items() if value is not None}
+                                                       newPath=newPath, table=table, startKey=startKey,
+                                                       loadMethod=loadMethod, saveMethod=saveMethod,
+                                                       deleteMethod=deleteMethod).items() if value is not None}
         return parent.dataController(func="gramlot_form.formStoreMount", _onBuilt=True, node_label="formStore",
                                      insertedMessage="Record created", savedMessage="Changes saved",
                                      deletedMessage="Record deleted", **options)
@@ -602,7 +612,7 @@ class GramlotBuilder(HtmlBuilder):
     @container
     def linkedForm(self, parent, *, frameCode, datapath, store, table=None, attachTo=None, formRoot=None, loadEvent="onRowDblClick",
                    handlerType="dialog", childname=None, toolbar=LINKED_FORM_TOOLBAR, identifier="_pkey",
-                   newPath=None, **attrs):
+                   newPath=None, loadMethod=None, saveMethod=None, deleteMethod=None, **attrs):
         """Legacy linkedForm on a grid, in a dialog or formRoot panel (PORT-0031). The form root is the frame (nodeId
         ``<frameCode>_form``, Data at ``datapath``); ``store`` is the handler of its Collection store over the grid.
         A double click on a row opens it. Returns the form frame; ``form.record`` is the record pane."""
@@ -642,7 +652,8 @@ class GramlotBuilder(HtmlBuilder):
         form.set_attr(dict(nodeId=form_id, **({} if childname is None else {"childname": childname})))
         self._prepare_form(form, toolbar)
         self.formStore(form, handler=store, storeType="Collection", parentStore=grid_id, identifier=identifier,
-                       newPath=newPath, table=table)
+                       newPath=newPath, table=table, loadMethod=loadMethod, saveMethod=saveMethod,
+                       deleteMethod=deleteMethod)
         return form
 
     def _linked_form_toolbar(self, form, toolbar):

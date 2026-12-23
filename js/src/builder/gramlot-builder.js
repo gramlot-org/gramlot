@@ -11,6 +11,7 @@ import {VisualEditor} from '../server/visual-editor.js';
 import buttons from '../components/buttons.js';
 import {ComponentCollection} from '../components/registry.js';
 import {objectExtract} from '../object-extract.js';
+import {validateStoreMethods} from '../form-store-methods.js';
 import {Bag} from '@genrojs/bag';
 import {HtmlBuilder, SourceBagNode, sourceTarget} from '@genrojs/builders';
 import {META_ATTRIBUTES} from '../renderer/attributes.js';
@@ -52,7 +53,7 @@ const FRAME_GRID_PARAMETERS = new Set(['storepath', 'rowMode', 'structpath']);
 // An editor frame composes these canvas attributes itself.
 const EDITOR_FRAME_COMPOSED = new Set(['node_label', 'frameTarget']);
 // formStore (PORT-0031): legacy handlers and store types; js/src/form-store.js is the runtime.
-const FORM_STORE_HANDLERS = ['memory', 'document', 'record'];
+const FORM_STORE_HANDLERS = ['memory', 'document', 'record', 'rpc'];
 const FORM_STORE_TYPES = ['Item', 'Collection'];
 // linkedForm toolbar: the legacy formhandler slots it supports, in the default order.
 const LINKED_FORM_TOOLBAR = 'navigation,*,delete,add,revert,save,semaphore';
@@ -321,13 +322,14 @@ export class GramlotBuilder extends HtmlBuilder {
      * Legacy formStore: the store of the form root `parent` (PORT-0031). It composes one dataController that
      * mounts the FormStoreLogic store at build; the record pane (childname `record`, form=true) holds the record.
      */
-    formStore(parent, {handler, storeType, parentStore = null, locationpath = null, identifier = '_pkey', newPath = null, table = null, startKey = null} = {}) {
+    formStore(parent, {handler, storeType, parentStore = null, locationpath = null, identifier = '_pkey', newPath = null, table = null, startKey = null, loadMethod = null, saveMethod = null, deleteMethod = null} = {}) {
         if (!FORM_STORE_HANDLERS.includes(handler)) throw new TypeError(`formStore handler must be one of ${FORM_STORE_HANDLERS.join(', ')}`);
+        validateStoreMethods(handler, storeType, table, loadMethod, saveMethod, deleteMethod);
         if (handler === 'record' && (typeof table !== 'string' || !table)) throw new TypeError('A record store requires table');
         if (!FORM_STORE_TYPES.includes(storeType)) throw new TypeError(`formStore storeType must be one of ${FORM_STORE_TYPES.join(', ')}`);
         if (storeType === 'Collection' && !parentStore) throw new TypeError('A Collection formStore requires parentStore');
         if (storeType === 'Item' && handler === 'memory' && !locationpath) throw new TypeError('An Item memory formStore requires locationpath');
-        const options = Object.fromEntries(Object.entries({handler, storeType, parentStore, locationpath, identifier, newPath, table, startKey})
+        const options = Object.fromEntries(Object.entries({handler, storeType, parentStore, locationpath, identifier, newPath, table, startKey, loadMethod, saveMethod, deleteMethod})
             .filter(([, value]) => value !== null));
         return parent.dataController({func:'gramlot_form.formStoreMount', _onBuilt:true, node_label:'formStore',
             insertedMessage:'Record created', savedMessage:'Changes saved', deletedMessage:'Record deleted', ...options});
@@ -369,7 +371,7 @@ export class GramlotBuilder extends HtmlBuilder {
      * A double click on a row opens it. Returns the form frame; `form.record` is the record pane.
      */
     linkedForm(parent, {frameCode, datapath, store, table = null, attachTo = null, formRoot = null, loadEvent = 'onRowDblClick', handlerType = 'dialog',
-        childname = null, toolbar = LINKED_FORM_TOOLBAR, identifier = '_pkey', newPath = null, ...attrs} = {}) {
+        childname = null, toolbar = LINKED_FORM_TOOLBAR, identifier = '_pkey', newPath = null, loadMethod = null, saveMethod = null, deleteMethod = null, ...attrs} = {}) {
         const grid = sourceTarget(parent);
         if (grid.nodeTag !== 'grid') throw new TypeError('linkedForm requires a grid');
         if (typeof frameCode !== 'string' || !frameCode) throw new TypeError('linkedForm requires frameCode');
@@ -395,7 +397,7 @@ export class GramlotBuilder extends HtmlBuilder {
             (attachTo ?? this.wrapSource(grid.parentNode)).dialog({...dialogAttrs, datapath, open:'^.controller.open', beforeClose:'gramlot_form.formStoreBeforeClose'}).frame;
         form.setAttr({nodeId:formId, ...(childname === null ? {} : {childname})});
         this.prepareForm(form,toolbar);
-        this.formStore(form, {handler:store, storeType:'Collection', parentStore:gridId, identifier, newPath, table});
+        this.formStore(form, {handler:store, storeType:'Collection', parentStore:gridId, identifier, newPath, table, loadMethod, saveMethod, deleteMethod});
         return form;
     }
 

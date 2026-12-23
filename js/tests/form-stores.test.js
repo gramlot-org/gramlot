@@ -754,3 +754,65 @@ test('Shift Save opens another blank record only when inserting', async t => {
     assert.equal(store.getCurrentPkey(), 'r_4');
     assert.equal(f.app.data.getItem('list.rows.r_4.name'), 'Edited');
 });
+
+const rpcMethods = {loadMethod:'record_values', saveMethod:'save_record', deleteMethod:'delete_record'};
+
+test('linked RPC form edits a detail Bag independently of the summary and refreshes the list', async t => {
+    const f = await frameFixture(t, (pane, app) => {
+        app.data.setItem('pilot.view.rows', new Bag({r1:new Bag({name:'summary'})}));
+        const frame = pane.frameGrid({datapath:'.view', storepath:'.rows', rowMode:'values'});
+        frame.grid.struct().column({field:'name'});
+        frame.grid.linkedForm({frameCode:'test', datapath:'.frm', store:'rpc', identifier:'nodelabel',
+            formRoot:pane.div(), loadEvent:'onSelected', ...rpcMethods}).record.textbox({value:'^.name'});
+    });
+    const {store, app} = f;
+    const calls = [];
+    app.rpc.call = async (kind, method, params, options) => {
+        calls.push(method);
+        assert.equal(kind, 'data');
+        assert.equal(params.pkey, 'r1');
+        assert.ok(!('table' in params));
+        if (method === 'record_values') {
+            assert.ok(options.signal);
+            return new Bag({name:'detail', nested:new Bag({ttl:300})});
+        }
+        if (method === 'save_record') {
+            assert.equal(params.data.getItem('nested.ttl'), 600);
+            return {pkey:'r1'};
+        }
+        return {deleted:1};
+    };
+    const reload = t.mock.method(store.grid, 'FIRE');
+    f.byId('test_form_grid').publish('onSelectedRow', {selectedId:'r1'});
+    await f.settle();
+    assert.equal(store.session.data.getItem('name'), 'detail');
+    store.session.data.setItem('nested.ttl', 600);
+    assert.equal(await store.save(), true);
+    assert.equal(await store.deleteItem(), true);
+    assert.deepEqual(calls, ['record_values', 'save_record', 'delete_record']);
+    assert.deepEqual(reload.mock.calls.map(c=>c.arguments[0]), ['.reload', '.reload']);
+});
+
+test('RPC collection requires confirmed writes, preserves drafts and accepts key zero', async t => {
+    const f = await fixture(t, {rows:memoryRows()});
+    const options = {handler:'rpc', parentStore:'g1', ...rpcMethods};
+    assert.throws(()=>f.make(CollectionFormStore, {...options, loadMethod:''}), /loadMethod/);
+    const store = f.make(CollectionFormStore, options);
+    await store.newrecord();
+    f.app.data.setItem('frm.record.name','draft');
+    f.answers.save_record = () => ({});
+    assert.equal(await store.save(), false);
+    assert.equal(f.record().getItem('name'), 'draft');
+    f.answers.save_record = ({pkey}) => {
+        assert.equal(pkey, NEWRECORD);
+        return {pkey:0};
+    };
+    assert.equal(await store.save(), true);
+    assert.equal(store.getCurrentPkey(), 0);
+    f.answers.delete_record = () => ({deleted:0});
+    assert.equal(await store.deleteItem(), false);
+    assert.equal(store.getCurrentPkey(), 0);
+    f.answers.record_values = () => ({name:'wrong type'});
+    assert.equal(await store.reload(), false);
+    assert.equal(f.record().getItem('name'), 'draft');
+});
