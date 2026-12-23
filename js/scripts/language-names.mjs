@@ -16,5 +16,5 @@ for (const code of codes) {
     names[code] = name[0].toLocaleUpperCase(code) + name.slice(1);
 }
 const manifest = JSON.stringify(names, null, 2) + '\n';
-await writeFile(new URL('languages.json', resources), manifest);
+await writeFile(new URL('../../src/gramlot/page/languages.json', import.meta.url), manifest);
 await writeFile(new URL('../src/languages.json', import.meta.url), manifest);
