@@ -7,6 +7,23 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+## [0.7.0] — In preparation
+
+### Added
+
+- Edit records with linked Forms backed by memory, documents, a database or page RPCs.
+  Inspect validation errors from the status light and keep drafts when navigation or saving fails.
+- Use the Wizard variant of a Stack to validate each step and keep a shared in-memory record.
+- Localize Source captions and accessible names. Set the page direction to mirror regions,
+  tree navigation and menus for right-to-left layouts.
+- Compare Markdown with a live preview in Split mode. Reload an iframe from its tab.
+- Adjust background brightness and tint in the appearance settings.
+
+### Fixed
+
+- Preserve inline HTML on Markdown paste, resolve hosted TreeStore branches through
+  their owning endpoint and refresh versioned JavaScript resources.
+
 ## [0.6.3] — 2026-12-20
 
 ### Added

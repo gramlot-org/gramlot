@@ -1,0 +1,246 @@
+name: Qualify core 0.7.0 packages
+
+# Isolated qualification of the gramlot core packages (Python wheel and npm tarball).
+# Destination: .github/workflows/qualify-core-070.yml, on branch ci/qualify-core-070 only.
+# It uses no configured secret and never publishes, deploys, tags or creates a release.
+# Out of scope: databases, gramlot-examples, server adapters and browser regressions.
+
+on:
+  push:
+    branches: [ci/qualify-core-070]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualify-core-070
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  packages:
+    if: github.repository == 'gramlot-org/gramlot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPECTED_VERSION: "0.7.0"
+    steps:
+      - name: Start the clock and the disk sampler
+        run: |
+          qual="$RUNNER_TEMP/qualification"
+          records="$RUNNER_TEMP/records"
+          mkdir -p "$qual" "$records"
+          echo "QUAL=$qual" >> "$GITHUB_ENV"
+          echo "RECORDS=$records" >> "$GITHUB_ENV"
+          date +%s > "$records/started"
+          df -B1 --output=used "$RUNNER_TEMP" | tail -n 1 | tr -d ' ' > "$records/disk-used"
+          nohup setsid bash -c 'while sleep 2; do df -B1 --output=used "$1" | tail -n 1 | tr -d " " >> "$2"; done' \
+            sampler "$RUNNER_TEMP" "$records/disk-used" >/dev/null 2>&1 &
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Record the revision and require matching versions
+        run: |
+          git show --stat --format='revision %H%nparents  %P%ntree     %T%nsubject  %s' HEAD
+          python - <<'PYTHON'
+          import json, os, tomllib
+          from pathlib import Path
+          expected = os.environ['EXPECTED_VERSION']
+          assert tomllib.loads(Path('pyproject.toml').read_text())['project']['version'] == expected
+          assert json.loads(Path('js/package.json').read_text())['version'] == expected
+          assert json.loads(Path('js/package-lock.json').read_text())['version'] == expected
+          assert f'\n## [{expected}]' in Path('CHANGELOG.md').read_text(), 'Missing CHANGELOG.md section'
+          PYTHON
+
+      # Same commands as the build job of publish.yml.
+      - name: Build the browser runtime from js/src
+        run: |
+          npm --prefix js ci --ignore-scripts
+          npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
+          # The generator has a "*" peer on @gramlot/gramlot: record which version npm put there.
+          npm --prefix tools/gramlot-builder ls @gramlot/gramlot || true
+          npm --prefix js run build
+          changed=$(git status --short --untracked-files=no)
+          if [ -n "$changed" ]; then
+            echo "::warning::The build changed tracked files; see the log of this step"
+            echo "$changed"
+          fi
+
+      # --ignore-scripts skips prepack, which would run the build above a second time.
+      - name: Build the Python distributions and the npm package once
+        run: |
+          python -m pip install build
+          python -m build --outdir dist
+          npm pack ./js --pack-destination dist --ignore-scripts
+          test "$(ls dist/*.whl | wc -l)" -eq 1
+          test "$(ls dist/*.tar.gz | wc -l)" -eq 1
+          test "$(ls dist/*.tgz | wc -l)" -eq 1
+          (cd dist && sha256sum -- *) | tee "$RECORDS/SHA256SUMS"
+
+      - name: Check that the packaged runtime is the fresh build (C07)
+        run: |
+          fresh=$(sha256sum js/dist/gramlot.js | cut -d' ' -f1)
+          wheel=$(unzip -p dist/*.whl gramlot/resources/gramlot.js | sha256sum | cut -d' ' -f1)
+          npm=$(tar -xzOf dist/*.tgz package/dist/gramlot.js | sha256sum | cut -d' ' -f1)
+          test "$fresh" = "$wheel"
+          test "$fresh" = "$npm"
+          unzip -l dist/*.whl gramlot/py.typed >/dev/null
+          for name in themes/gramlot-base/theme.css assets/branding/svg/gramlot-logo-primary.svg; do
+            unzip -l dist/*.whl "gramlot/resources/$name" >/dev/null
+            tar -tzf dist/*.tgz "package/$name" >/dev/null
+          done
+
+      - name: Install the wheel outside the checkout
+        run: |
+          cd "$QUAL"
+          python -m venv venv
+          wheel=$(ls "$GITHUB_WORKSPACE"/dist/*.whl)
+          venv/bin/python -m pip install "gramlot[test] @ file://$wheel"
+          venv/bin/python -m pip check
+          venv/bin/python -m pip freeze | tee "$RECORDS/python-packages"
+          venv/bin/python -I - <<'PYTHON'
+          import os, sys
+          from importlib.metadata import entry_points, version
+          from pathlib import Path
+          import gramlot
+          import gramlot.server
+          assert version('gramlot') == os.environ['EXPECTED_VERSION']
+          assert Path(gramlot.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()), gramlot.__file__
+          (command,) = entry_points(group='console_scripts', name='gramlot-builder')
+          assert callable(command.load())
+          PYTHON
+
+      - name: Install the npm package outside the checkout
+        run: |
+          cd "$QUAL"
+          npm init -y >/dev/null
+          npm install --ignore-scripts --no-audit --no-fund "$(ls "$GITHUB_WORKSPACE"/dist/*.tgz)"
+          npm ls --depth=1 | tee "$RECORDS/npm-packages"
+          cat > check-package.mjs <<'JAVASCRIPT'
+          import assert from 'node:assert/strict';
+          import {existsSync, readFileSync, realpathSync} from 'node:fs';
+          import {fileURLToPath} from 'node:url';
+          const root = realpathSync('node_modules/@gramlot/gramlot');
+          const manifest = JSON.parse(readFileSync(`${root}/package.json`, 'utf8'));
+          assert.equal(manifest.version, process.env.EXPECTED_VERSION);
+          for (const name of Object.keys(manifest.exports).filter(key => !key.includes('*'))) {
+              const file = fileURLToPath(import.meta.resolve('@gramlot/gramlot' + name.slice(1)));
+              assert.ok(existsSync(file), `${name} is exported but missing: ${file}`);
+              assert.ok(realpathSync(file).startsWith(root), `${name} resolves outside the package: ${file}`);
+          }
+          await import('@gramlot/gramlot/server');
+          await import('@gramlot/gramlot/gramlot-server');
+          JAVASCRIPT
+          node check-package.mjs
+
+      # The tests use repository-relative paths (../src, ../../src/gramlot). Only test files and the
+      # icon artwork come from the checkout; every source path is a link to an installed package.
+      - name: Lay out the repository tests over the installed packages
+        run: |
+          cd "$QUAL"
+          tools=$(node -p "const d = JSON.parse(require('fs').readFileSync(process.env.GITHUB_WORKSPACE + '/js/package.json')).devDependencies; ['jsdom', 'esbuild'].map(name => name + '@' + d[name]).join(' ')")
+          npm install --save-dev --save-exact --ignore-scripts --no-audit --no-fund $tools
+          installed=$(venv/bin/python -I -c 'import gramlot, pathlib; print(pathlib.Path(gramlot.__file__).resolve().parent)')
+          mkdir -p src js
+          ln -s "$installed" src/gramlot
+          for name in src dist themes assets tools; do
+            ln -s "$QUAL/node_modules/@gramlot/gramlot/$name" "js/$name"
+          done
+          cp node_modules/@gramlot/gramlot/package.json js/package.json
+          cp -R "$GITHUB_WORKSPACE/js/tests" js/tests
+          cp -R "$GITHUB_WORKSPACE/tests" tests
+          cp -R "$GITHUB_WORKSPACE/themes" themes
+
+      - name: Test the installed wheel
+        run: |
+          cd "$QUAL"
+          venv/bin/python -m pytest -q -ra -p no:cacheprovider \
+            tests/test_components.py \
+            tests/test_editor_frames.py \
+            tests/test_format.py \
+            tests/test_gramlot_server.py \
+            tests/test_grid_authoring.py \
+            tests/test_installable_index.py \
+            tests/test_multi_frame_page.py \
+            tests/test_page_resources.py \
+            tests/test_python_builder.py \
+            tests/test_selected_containers.py \
+            tests/test_settings_pane.py \
+            tests/test_tree_store_authoring.py
+
+      - name: Test the installed npm package and its Python interoperability
+        if: ${{ !cancelled() }}
+        run: |
+          cd "$QUAL/js"
+          export GRAMLOT_TEST_PYTHON="$QUAL/venv/bin/python"
+          files=()
+          for name in \
+            form-stores form-state validation-engine wizard toast service-notice \
+            tree-store tree-components uploader markdown-editor \
+            grid-components grid-editing grid-selection \
+            selected-container border-container button-components popup menu-system \
+            boolean-format intl-str-qualification \
+            index-theme frame-index-pages multi-frame-page page-resources gramlot-server; do
+            test -f "tests/$name.test.js"
+            files+=("tests/$name.test.js")
+          done
+          node --test --test-concurrency=2 "${files[@]}"
+
+      - name: Check that the tested candidates are unchanged
+        run: cd dist && sha256sum --check "$RECORDS/SHA256SUMS"
+
+      - name: Keep only the candidates, for two days
+        uses: actions/upload-artifact@v4
+        with:
+          name: gramlot-core-0.7.0-candidates
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/*.tgz
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+
+      - name: Install Chromium and WebKit
+        if: ${{ !cancelled() }}
+        run: js/node_modules/.bin/playwright install --with-deps chromium webkit
+      - name: Qualify browser interactions on the same revision
+        if: ${{ !cancelled() }}
+        run: |
+          source "$QUAL/venv/bin/activate"
+          bash .github/qualification-070.sh
+      - name: Record versions, hashes, duration and peak disk use
+        if: always()
+        run: |
+          base=$(head -n 1 "$RECORDS/disk-used")
+          peak=$(sort -n "$RECORDS/disk-used" | tail -n 1)
+          {
+            echo "## Core $EXPECTED_VERSION package qualification: ${{ job.status }}"
+            echo
+            echo "- Revision: \`$GITHUB_SHA\`"
+            echo "- Duration: $(( $(date +%s) - $(cat "$RECORDS/started") )) s"
+            echo "- Peak disk use above the start: $(( (peak - base) / 1048576 )) MiB (sampled every 2 s)"
+            echo "- Runner image: ${ImageOS:-unknown} ${ImageVersion:-unknown}"
+            echo "- Python: $(python --version 2>&1); Node: $(node --version); npm: $(npm --version)"
+            for record in SHA256SUMS python-packages npm-packages; do
+              if [ -f "$RECORDS/$record" ]; then
+                echo
+                echo "### $record"
+                echo '```'
+                cat "$RECORDS/$record"
+                echo '```'
+              fi
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"

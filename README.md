@@ -29,7 +29,7 @@ independent of server and database technology.
 > [GitHub release v0.6.3](https://github.com/gramlot-org/gramlot/releases/tag/v0.6.3).
 > JavaScript releases are distributed through npm; JSR publication is suspended.
 
-Read [What's new in 0.6.3](WHATS_NEW.md) for embedded controls, SVG editing and application settings, or start with the [Gramlot authoring guide for LLMs](skills/gramlot-authoring/SKILL.md).
+Read [What's new in 0.7.0](WHATS_NEW.md) for linked Forms, the Wizard and localization, or start with the [Gramlot authoring guide for LLMs](skills/gramlot-authoring/SKILL.md).
 
 ## What a page contains
 
