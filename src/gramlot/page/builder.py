@@ -52,7 +52,7 @@ EDITOR_FRAME_COMPOSED = frozenset({"node_label", "frameTarget"})
 # formStore (PORT-0031): legacy handlers and store types; js/src/form-store.js is the runtime.
 FORM_STORE_HANDLERS = ("memory", "document", "record", "rpc")
 FORM_STORE_TYPES = ("Item", "Collection")
-_LANGUAGE_NAMES = json.loads(files("gramlot").joinpath("resources/localization/languages.json").read_text(encoding="utf-8"))
+_LANGUAGE_NAMES = json.loads(files("gramlot.page").joinpath("languages.json").read_text(encoding="utf-8"))
 
 
 # linkedForm toolbar: the legacy formhandler slots it supports, in the default order.
