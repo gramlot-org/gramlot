@@ -1405,7 +1405,7 @@ A plain Stack has no such button.
 If allowed, the container publishes closing {pageName, index, wasSelected}, removes the panel Source node, resolves selection and its normal notifications, then publishes closed with the same pre-removal identity. Closing an inactive panel has no selection notifications. Application Data is not cleared; rejected local drafts disappear with the deleted widget. Direct application Source removal also resolves selection, but is not a close-button request and does not run onClose or emit closing/closed. Ordinary switching never deletes Source. `onClose` restores the useful Dojo veto; the inspected Genropy close-button patch bypassed it. closing/closed are explicit Gramlot additions. Legacy per-binding duplicate selected publications are intentionally not reproduced.
 
 <a id="gc-105-stack-buttons"></a>
-#### Stack buttons outside the panels
+### Stack buttons outside the panels
 
 ```python
 frame = pane.framePane(height="24rem")
