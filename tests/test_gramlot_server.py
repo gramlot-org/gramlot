@@ -604,3 +604,24 @@ def test_source_rpc_localizes_button_and_prepared_grid_signatures():
     assert group.attr['name'] == 'Costo'
     column = group.value.nodes[0]
     assert [column.attr[key] for key in ('field', 'name', 'title')] == ['price', 'Prezzo', 'Unità']
+
+
+def test_language_selector_inherited_slot_and_source_language_per_request():
+    class Owner(Page):
+        def main(self, root):
+            root.menu(presentation="bar", slots="languageSelector", languageSelector_languages="it,ar")
+            root.button("Save")
+
+    server = memory_server(Owner)
+    server.sourceLanguage = "en"
+    server.localizer = lambda lang: lambda marked: {"it": "Salva", "ar": "حفظ"}[lang] if marked == "Save::[en]" else None
+    page_id = open_page(server)
+    for code, label in (("it", "Salva"), ("ar", "حفظ")):
+        message = to_tytx({"id": "language", "pageId": page_id, "contentType": "source",
+                           "name": "main", "params": {}, "language": code})
+        bar, button = decode_answer(asyncio.run(server.call(message)))["value"].nodes
+        line, = bar.value.nodes
+        assert line.attr["icon"] == "globe"
+        choices, = line.value.nodes
+        assert [node.attr["caption"] for node in choices.value.nodes if node.node_tag == "menuline"] == ["Italiano", "العربية"]
+        assert button.value == label

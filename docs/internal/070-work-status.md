@@ -1,5 +1,15 @@
 # 070 · Release and current development status
 
+<a id="gc-070-language-selector"></a>
+### Language selector · 2026-12-23
+
+Owner requested a standard menu slot before Settings in the Gallery.
+The inherited Page slot and standalone container use the same menu.
+The host supplies the author package's `sourceLanguage` and a localizer
+factory. Only localized Source requests send the UI language. The
+formatting locale and example Data remain separate. Tested on the
+Python and Node hosts, Chromium and WebKit. Release remains pending.
+
 <a id="gc-070-candidate-checks"></a>
 ### Candidate qualification · 2026-12-23
 

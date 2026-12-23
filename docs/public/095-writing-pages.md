@@ -47,6 +47,10 @@ they are separate from the portable collection mechanism.
 
 ## 170 · Choosing the right component
 
+Use the inherited `languageSelector` slot in a menu or toolbar. No
+application slot method is needed. Use `pane.languageSelector()` elsewhere.
+See [language selection](350-menus-toolbars-and-windows.md#gc-350-language-selector).
+
 For a single widget, a container or a reusable composition, see
 [component kinds](105-components.md#gc-105-component-kinds). For a page,
 a block or a few controls in an existing HTML document, see

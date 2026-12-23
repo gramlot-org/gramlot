@@ -4,6 +4,7 @@
  *
  * @module
  */
+import {languageNames} from '../language-selector.js';
 import {codeMirrorWithOptions} from '../components/editor-options.js';
 import {htmlEditorToolbar} from '../components/html-editor-commands.js';
 import {markdownEditorToolbar} from '../components/markdown-editor-commands.js';
@@ -162,13 +163,31 @@ function menuSlotParameters(slots, attributes) {
 /** Gramlot vocabulary and inert authoring on the shared builder grammar. */
 export class GramlotBuilder extends HtmlBuilder {
     static _name = 'gramlot';
-    static containers = ['frameGrid', 'codeMirrorWithOptions', 'VisualEditor', 'htmlEditor', 'markdownEditor',
+    static containers = ['languageSelector', 'frameGrid', 'codeMirrorWithOptions', 'VisualEditor', 'htmlEditor', 'markdownEditor',
         'formStore', 'fsStore', 'frameForm', 'linkedForm'];
     static _sourceClass = GramlotBuilderBag;
     // Composed on the inherited HtmlBuilder grammar; its data-elements replace Builder's.
     static { this.defineGrammar(BINDING); }
     static { this.defineGrammar(WEBCOMPONENT); }
     static { this.defineGrammar(buttons.toDocument()); }
+
+    languageSelector(parent, {value = null, languages = null, ...attrs} = {}) {
+        const names = languageNames;
+        const codes = languages === null ? Object.keys(names) : languages.split(',').map(code => code.trim());
+        if (new Set(codes).size !== codes.length || codes.some(code => !Object.hasOwn(names, code)))
+            throw new TypeError('languageSelector requires distinct supported languages');
+        const target = sourceTarget(parent);
+        const bar = target instanceof SourceBagNode && target.nodeTag === 'menu' ? parent : parent.menu({presentation:'bar'});
+        const path = value ?? '^_gramlot.language';
+        const line = bar.menuline({icon:'globe', caption:path, aria_label:'Language', labelPosition:'beside', ...attrs});
+        if (value === null) {
+            const choices = line.menu();
+            choices.dataController({func:'gramlot.languageSelector.mount', _onBuilt:true});
+            for (const code of codes) choices.menuline({caption:names[code], checked:path + ":={}=='" + code + "'",
+                action:'gramlot.languageSelector.choose', parameters:{code}});
+        } else line.menu({value:path, values:codes.map(code => code + ':' + names[code]).join(',')});
+        return line;
+    }
 
     codeMirrorWithOptions(parent, options) {
         codeMirrorWithOptions(parent, options);

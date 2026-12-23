@@ -188,6 +188,8 @@ export class Page extends withPageServices(Exposed) {
     static js_auto_requires = '{page}_aux';
     static sourceBuilder = GramlotBuilder;
 
+    slot_languageSelector(bar, options) { return bar.languageSelector(options); }
+
     main(root) {
         throw new Error('Page.main(root) must be implemented');
     }

@@ -4,6 +4,7 @@ import {mkdtemp} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import './ant-theme.mjs';
+import './language-names.mjs';
 import {generate as generateColors} from '@ant-design/colors';
 import {showcaseThemes} from '../src/showcase-themes.js';
 import {buttonOpacity,stateSheet} from '../src/theme-states.js';

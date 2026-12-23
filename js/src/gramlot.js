@@ -1,3 +1,4 @@
+import {languageSelector} from './language-selector.js';
 import {SiteIconPresets} from './icon-presets.js';
 import {IconRegistry} from './icons.js';
 import {MetaformatRegistry} from './boolean-format.js';
@@ -42,7 +43,7 @@ export class Gramlot {
     #proxies = new Set();
     constructor({pageId, uploadUrl = null, rpcUrl = '/gramlot/rpc', closeUrl = '/gramlot/close', rootId = 'gramlot-root', capabilities = [],
                  embedded = false, element = null, document = element?.ownerDocument ?? globalThis.document, transport = null, collections = [],
-                 locale = null, timeZone = null, serverAdapter = new ServerAdapter(), nameSyntax = null,
+                 sourceLanguage = null, locale = null, timeZone = null, serverAdapter = new ServerAdapter(), nameSyntax = null,
                  websocketUrl = null, siteIcons, siteIconPresets} = {}) {
         this.#collections = [buttons, ...collections.filter(collection => collection instanceof ComponentCollection)];
         this.registerDocument(document);
@@ -74,6 +75,8 @@ export class Gramlot {
         Object.defineProperty(this, '_frames', {value: new FrameMessages(this, document, embedded)});
         if (websocketUrl !== null) this._pageStore = new PageStoreConnection(this, websocketUrl, document, new ServiceNotice(this));
         this.rpc = new RpcHandler(this, {rpcUrl, closeUrl, document, transport});
+        this.addProxy('languageSelector', languageSelector(this, document.defaultView, sourceLanguage));
+        if (sourceLanguage !== null) this.languageSelector.mount();
         this._frames.connect();
         // A page with a transport closes its server page when the browser leaves it (a beacon over HTTP).
         if (this.rpc.transport) {

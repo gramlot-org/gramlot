@@ -73,6 +73,7 @@ export class Page extends Exposed {
     static title: string;
     /** Class-local prepared collections; inherited declarations accumulate. */
     static gramlots: PreparedCollection[];
+    language?: string;
     static locale: string | null;
     static timeZone: string | null;
     static installable: boolean;
@@ -93,6 +94,7 @@ export class Page extends Exposed {
     static js_auto_requires: string;
     /** The builder class that authors the Source of the page. */
     static sourceBuilder: typeof GramlotBuilder;
+    slot_languageSelector(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): import('../builder/gramlot-builder.js').GramlotSourceNode;
     /** The id of the page, set by the server. */
     pageId?: string;
     /** Populate the `main` Source in `root`; subclasses must implement it. */

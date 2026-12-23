@@ -4092,3 +4092,11 @@ Owner correction “qrCode e poi anche barCode”, followed by “ok” for stan
 and `gramlot-bar-code`. The standard drawing collection owns `qrCode`.
 `value`, `size` and `format` follow the existing read parameter conventions.
 The library manifest keys are `leanQr` and `jsBarcode`. No new proxy is involved.
+
+<a id="gc-225-language-selector"></a>
+### Standard language slot · 2026-12-23
+
+Owner, “sì procedi con languageSelector come componente standard del core”.
+The container is `languageSelector` in both builders. The inherited Page method
+`slot_languageSelector` follows §11.151. The browser proxy uses the same component
+name. The UI language is distinct from the formatting locale.
