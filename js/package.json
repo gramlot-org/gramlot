@@ -74,8 +74,8 @@
     "c8": "12.0.0",
     "esbuild": "0.28.2",
     "jsdom": "31.3.0",
-    "playwright": "1.66.0",
-    "typescript": "7.0.2"
+    "playwright": "1.66.1",
+    "typescript": "7.1.2"
   },
   "exports": {
     "./resources/localization/localization.jsonl": "./dist/resources/localization/localization.jsonl",
