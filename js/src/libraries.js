@@ -67,7 +67,7 @@ export const libraries = Object.freeze({
         local: './components/code-mirror-engine.js', url: null, integrity: null, format: 'module'}),
     prosemirror: Object.freeze({packages: {
         'prosemirror-commands': '1.7.2', 'prosemirror-history': '1.5.3', 'prosemirror-inputrules': '1.7.0', 'prosemirror-keymap': '1.2.3',
-        'prosemirror-markdown': '1.14.2', 'prosemirror-model': '1.25.13', 'prosemirror-schema-list': '1.6.1', 'prosemirror-state': '1.4.4',
+        'prosemirror-markdown': '1.14.2', 'prosemirror-model': '1.26.0', 'prosemirror-schema-list': '1.6.1', 'prosemirror-state': '1.4.4',
         'prosemirror-view': '1.44.4'},
         local: './components/prose-mirror-engine.js', url: null, integrity: null, format: 'module'}),
     // The Markdown renderer of Gramlot; markdown-it itself is the runtime file gramlot-markdown.js.
