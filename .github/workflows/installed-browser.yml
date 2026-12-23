@@ -1,0 +1,54 @@
+name: Verify installed core with current browser and TypeScript tools
+on:
+  push:
+    branches: [ci/verify-installed-browser-070]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51340595153
+          name: gramlot-core-0.7.0-candidates
+          path: candidate
+      - name: Install tested artifacts and development tools
+        run: |
+          echo "revision $GITHUB_SHA"
+          date +%s > "$RUNNER_TEMP/start"
+          df -B1 --output=used . | tail -1 > "$RUNNER_TEMP/used"
+          nohup setsid bash -c 'while sleep 2;do df -B1 --output=used . | tail -1 >> "$RUNNER_TEMP/used"; done' >/dev/null 2>&1 &
+          sha256sum candidate/*
+          python -m pip install candidate/*.whl
+          npm --prefix js ci --ignore-scripts --no-fund --no-audit
+          npm --prefix js ls playwright typescript
+          mkdir -p "$RUNNER_TEMP/runtime"
+          tar xzf candidate/*.tgz -C "$RUNNER_TEMP/runtime"
+          cp -R "$RUNNER_TEMP/runtime/package/." js/
+          cp -R "$(python -I -c 'import gramlot,pathlib;print(pathlib.Path(gramlot.__file__).parent)')/." src/gramlot/
+          node --test js/tests/declarations.test.js
+      - name: Install browsers
+        if: ${{ !cancelled() }}
+        run: js/node_modules/.bin/playwright install --with-deps chromium webkit
+      - name: Check packaged browser runtime in Chromium and WebKit
+        if: ${{ !cancelled() }}
+        run: |
+          bash .github/qualification-070.sh
+          node scripts/verify_tab_reload_browser.mjs "$PWD/js/node_modules/playwright/index.mjs" chromium webkit
+      - if: always()
+        run: |
+          echo "Duration $(( $(date +%s) - $(cat "$RUNNER_TEMP/start") )) s"
+          echo "Peak increase $(( ( $(sort -n "$RUNNER_TEMP/used"|tail -1) - $(head -1 "$RUNNER_TEMP/used") ) /1048576 )) MiB"
