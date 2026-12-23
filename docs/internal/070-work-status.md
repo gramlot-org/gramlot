@@ -1,5 +1,13 @@
 # 070 · Release and current development status
 
+<a id="gc-070-asqueel-order"></a>
+### Release order and Form clusters · 2026-12-23
+
+Owner decision (GC-000 §11.169). Transfer the unreleased Form conventions
+from Asqueel PR 145 to the Python adapter. Check both projects together.
+Wait for the published Asqueel 0.12.0 before consolidating or tagging
+Gramlot 0.6.4, then repeat database qualification against that release.
+
 <a id="gc-070-core-064-freeze"></a>
 ### Core 0.6.4 scope freeze · 2026-12-22
 

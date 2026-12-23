@@ -7067,3 +7067,16 @@ before calling the service. Only a flat row is saved. The legacy
 `*newrecord*` requests insertion. Updates target the supplied key.
 Selection deletion takes explicit keys in one transaction. Cluster writes
 and optimistic merge remain specific to Asqueel.
+
+<a id="gc-000-amendment-11-169"></a>
+### Amendment 11.169 — Form cluster ownership — 2026-12-23
+
+Giovanni confirmed “asqueel non deve sapere nulla delle convenzioni”
+and “spettano al nostro adapter” in the 0.6.4 release session, and asked
+to move the work from Asqueel PR 145. This supersedes the last sentence
+of §11.168 on ownership. The Python adapter for Asqueel interprets Gramlot
+Form clusters, including relation markers, change tracking, validation
+metadata and the Form's conflict policy. Asqueel supplies the model,
+row locks, keys, transactions and ordinary writes independently of Gramlot.
+The application authorizes the full change set and owns commit and rollback.
+The portable database contract stays limited to flat records.
