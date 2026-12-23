@@ -49,6 +49,7 @@ include = [
     "/src/gramlot/collections/**/assets/**",
     "/src/gramlot/resources/*.json",
     "/src/gramlot/resources/localization/localization.jsonl",
+    "/src/gramlot/resources/localization/languages.json",
     "/src/gramlot/resources/*.js",
     "/src/gramlot/resources/components/*.js",
     "/src/gramlot/resources/themes/*/*",

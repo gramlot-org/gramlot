@@ -185,6 +185,10 @@ class GramlotServer:
         """The URL of the optional inspector, beside the runtime: ``gramlot.dev.openInspector`` loads it."""
         return self.runtime_url[:self.runtime_url.rfind("/") + 1] + "gramlot-tools-inspector.js"
 
+    # The host of an authoring package opts in to localization of Source responses.
+    sourceLanguage = None
+    localizer = None
+
     def __init__(self, *, runtime_url="/assets/gramlot.js",
                  rpc_url="/gramlot/rpc", close_url="/gramlot/close",
                  root_id="gramlot-root",
@@ -775,6 +779,7 @@ class GramlotServer:
                            **({"uploadUrl": _prefixed(prefix, "/gramlot/upload")} if self._uploads is not None else {}),
                            **(self._site_icon_settings.bootstrap(self.site_icons) if self._site_icon_settings else
                               {"siteIcons": self.site_icons} if self.site_icons is not None else {}),
+                           **({"sourceLanguage": self.sourceLanguage} if self.localizer is not None else {}),
                            **({"locale": cls.locale} if cls.locale is not None else {}),
                            **({"timeZone": cls.time_zone} if cls.time_zone is not None else {})},
                 "resources": {"collections": collection_records,
@@ -997,8 +1002,18 @@ class GramlotServer:
             selection = params.pop("wrapper")
             function = self._wrapped_main(page, selection, params)
             params = {}
-        builder = self._page_builder(page.source_builder, self.page_collections(type(page)), name, page=page, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
-                                name_syntax=self.name_syntax)
+        translate = None
+        if self.localizer is not None:
+            language = request.get("language", self.sourceLanguage)
+            if not isinstance(language, str) or not re.fullmatch(r"[a-z]{2,3}", language):
+                raise InvalidRequest("Invalid Source language")
+            page.language = language
+            translate = self.localizer(language)
+        builder = self._page_builder(
+            page.source_builder, self.page_collections(type(page)), name, page=page,
+            auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
+            name_syntax=self.name_syntax,
+            **({"sourceLanguage": self.sourceLanguage} if self.localizer is not None else {}))
         # remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
         # node of the fragment inherits them, as the root_wrapper of legacy makeRoot.
         if inherited is not None:
@@ -1010,7 +1025,7 @@ class GramlotServer:
             response["icons"] = dict(page._icons)
         if page.__dict__.get("_metaformats"):
             response["metaformats"] = dict(page._metaformats)
-        return builder.wire_source()
+        return builder.wire_source(translate)
 
     def _upload_operation(self, page, name, owner, identity):
         from ..page.chat import ChatPageStore

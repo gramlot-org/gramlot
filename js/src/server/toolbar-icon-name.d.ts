@@ -52,6 +52,7 @@ export type ToolbarIconName =
     | 'first'
     | 'folder'
     | 'folder-new'
+    | 'globe'
     | 'grid'
     | 'group'
     | 'help'

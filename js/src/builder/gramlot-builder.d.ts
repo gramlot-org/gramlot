@@ -28,6 +28,7 @@ export class GramlotBuilder extends HtmlBuilder {
     /** The dialect name, `'gramlot'`. */
     static _name: string;
     static containers: string[];
+    languageSelector(parent: SourceBag | SourceBagNode, options?: SourceAttributes & {languages?: string, value?: string}): GramlotSourceNode;
     codeMirrorWithOptions(parent: SourceBag | SourceBagNode, options: Parameters<typeof import('../components/editor-options.js').codeMirrorWithOptions>[1]): void;
     VisualEditor(parent: SourceBag | SourceBagNode, options: ConstructorParameters<typeof import('../server/visual-editor.js').VisualEditor>[1]): void;
     /** Build an ordinary framePane containing center.grid; requires layout and grid. */

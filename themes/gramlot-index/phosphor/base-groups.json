@@ -1,7 +1,7 @@
 {
   "access": ["key", "lock", "login", "logout", "unlock", "user", "user-add", "users"],
   "business": ["bank", "calendar", "clock", "credit-card", "package", "receipt", "truck"],
-  "communication": ["agent", "chat", "chat-new", "email", "location", "model", "notification", "notification-off", "phone", "prompt", "send", "share"],
+  "communication": ["globe", "agent", "chat", "chat-new", "email", "location", "model", "notification", "notification-off", "phone", "prompt", "send", "share"],
   "data": ["chart", "database", "filter", "filter-clear", "grid", "list", "refresh", "search", "sort-ascending", "sort-descending", "table", "tag", "tree"],
   "edit": ["copy", "cut", "duplicate", "history", "link", "paste", "redo", "select-all", "undo", "unlink"],
   "files": ["archive", "attachment", "document", "download", "export", "folder", "folder-new", "group", "import", "new", "open", "print", "save", "upload"],

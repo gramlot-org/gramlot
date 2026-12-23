@@ -1,6 +1,8 @@
 """Python authoring for the Gramlot Source dialect."""
 
+import json
 import re
+from importlib.resources import files
 from functools import partial
 from itertools import chain
 from uuid import uuid4
@@ -50,6 +52,9 @@ EDITOR_FRAME_COMPOSED = frozenset({"node_label", "frameTarget"})
 # formStore (PORT-0031): legacy handlers and store types; js/src/form-store.js is the runtime.
 FORM_STORE_HANDLERS = ("memory", "document", "record", "rpc")
 FORM_STORE_TYPES = ("Item", "Collection")
+_LANGUAGE_NAMES = json.loads(files("gramlot").joinpath("resources/localization/languages.json").read_text(encoding="utf-8"))
+
+
 # linkedForm toolbar: the legacy formhandler slots it supports, in the default order.
 LINKED_FORM_TOOLBAR = "navigation,*,delete,add,revert,save,semaphore"
 LINKED_FORM_ICONS = {"locker": "^.controller.lockIcon", "dismiss": "cancel", "first": "first", "prev": "previous", "next": "next", "last": "last",
@@ -365,6 +370,27 @@ class GramlotBuilder(HtmlBuilder):
                 return self._bag_call(target, actual)(*args, **attrs)
             return self._command_on_node(target, actual, *args, **attrs)
         return call
+
+    @container
+    def languageSelector(self, parent, *, value=None, languages=None, **attrs):
+        """A language menu, standalone or inside a toolbar or popup."""
+        names = _LANGUAGE_NAMES
+        codes = list(names) if languages is None else [code.strip() for code in languages.split(",")]
+        if len(set(codes)) != len(codes) or any(code not in names for code in codes):
+            raise ValueError("languageSelector requires distinct supported languages")
+        bar = parent if isinstance(parent, SourceBagNode) and parent.node_tag == "menu" else parent.menu(presentation="bar")
+        path = "^_gramlot.language" if value is None else value
+        line = bar.menuline(**{"icon": "globe", "caption": path, "aria_label": "Language",
+                               "labelPosition": "beside", **attrs})
+        if value is None:
+            choices = line.menu()
+            choices.dataController(func="gramlot.languageSelector.mount", _onBuilt=True)
+            for code in codes:
+                choices.menuline(caption=names[code], checked=path + ":={}=='" + code + "'",
+                                 action="gramlot.languageSelector.choose", parameters={"code": code})
+        else:
+            line.menu(value=path, values=",".join(f"{code}:{names[code]}" for code in codes))
+        return line
 
     @container
     def htmlEditor(self, parent, *, toolbar=True, **attrs):
