@@ -51,7 +51,7 @@ export const StackButtons = defineComponent({
                 .control-box{display:flex;align-items:center;overflow:auto;gap:.2em;padding:2px}
                 .entry{display:inline-flex;align-items:stretch;border-radius:var(--gramlot-sys-shape-corner-full,2em)}
                 .entry[hidden],[hidden]{display:none}
-                .entry:has([aria-pressed=true]){background:var(--gramlot-color-primary,Highlight);color:var(--gramlot-color-on-primary,HighlightText)}
+                .entry:has([aria-pressed=true]){background:var(--gramlot-color-primary,Highlight);color:var(--gramlot-color-primary-button-ink,HighlightText)}
                 button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:0;
                     padding:.34em .8em;white-space:nowrap;display:inline-flex;gap:.35em;align-items:center;border-radius:inherit}
                 button:disabled{opacity:.5;cursor:default}

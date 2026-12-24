@@ -84,8 +84,7 @@ function validateRowDefaults(defaults) {
 }
 
 export function gridSlot(bar, name, {defaults = null, label = null, searchOn = true, searchHelp = false,
-    formats = null, printRows = false} = {}) {
-    const frame = bar.parentNode?.parentNode;
+    formats = null, printRows = false} = {}, frame = bar.parentNode?.parentNode) {
     const grid = frame?.nodeTag === 'framePane' ? frame.value.getNode('center.grid') : null;
     if (grid?.nodeTag !== 'grid' || grid.getAttr('frameTarget') !== true) {
         throw new TypeError(`Slot '${name}' requires a Grid toolbar`);
@@ -462,7 +461,7 @@ export class GramlotBuilder extends HtmlBuilder {
             delrow:delrow_label === null ? {} : {label:delrow_label},
             export:{formats:exportFormats}, advancedTools:{formats:exportFormats, printRows}
         };
-        if (slots.length) this.#menuSlots(bar, slots.join(','), parameters, gridSlot);
+        if (slots.length) this.#menuSlots(bar, slots.join(','), parameters, (bar, token, options) => gridSlot(bar, token, options, frame));
         if (catalog) {
             bar.value.getNode('configurable').setAttr({icon:'panel-right', labelPosition:'tooltip', checked:'^._fieldsTree.open'});
             this.#fieldsTree(frame.right, table, gridAttrs.dragTags);

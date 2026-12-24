@@ -1566,6 +1566,12 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
+          "examples": [
+            {
+              "title": "Prepare a virtual window for a selection",
+              "source": "build(pane) {\n            pane.windowSelection({ready:false, limit:'500000', viewport:'^.viewport',\n                inbox:'^.inbox', result:'^.result', status:'^.status'});\n            pane.p('Waiting for the server selection.');\n        }"
+            }
+          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,

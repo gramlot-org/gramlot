@@ -1,6 +1,7 @@
 import {Bag, BagResolver, ServerSideResolver, registerResolver} from '@genrojs/bag';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {GramlotBuilder} from './builder/gramlot-builder.js';
+import {SVG_NS} from './renderer/attributes.js';
 import {randomId} from './random-id.js';
 
 /** Compose the native tree and its lazy root loader in one Data scope. */
@@ -93,7 +94,7 @@ export class TreeStore {
 }
 
 const heart = filled => 'data:image/svg+xml,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path stroke="#b1677e" stroke-width="2" fill="' +
+    '<svg xmlns="' + SVG_NS + '" viewBox="0 0 24 24"><path stroke="#b1677e" stroke-width="2" fill="' +
     (filled ? '#b1677e' : 'none') + '" d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/></svg>');
 const addHeart = heart(false), savedHeart = heart(true);
 

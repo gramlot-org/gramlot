@@ -5,6 +5,14 @@ import {Container} from './container.js';
 
 export const WindowSelection = defineComponent({
     name: 'windowSelection', tag: 'gramlot-window-selection', base: Container, sourceContext: true,
+    examples:[{
+        title:'Prepare a virtual window for a selection',
+        build(pane) {
+            pane.windowSelection({ready:false, limit:'500000', viewport:'^.viewport',
+                inbox:'^.inbox', result:'^.result', status:'^.status'});
+            pane.p('Waiting for the server selection.');
+        }
+    }],
     parameters: {
         ready: {dtype: 'B', default: false, binding: 'read'},
         inbox: {dtype: 'X', nullable: true, default: null, binding: 'read'},
