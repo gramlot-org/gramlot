@@ -53,11 +53,18 @@ the two Gallery lessons. The Rust lesson uses explicit menu children.
 The [Gallery browser check](https://github.com/gramlot-org/gramlot-examples/actions/runs/51516695771)
 passed in Chromium. These checks do not establish three-server parity.
 
-Remaining work includes moving the grouped controls from the private pilot
-to the standard Grid, checking the same selection for flat groups, tree
-branches and detail rows, and verifying separate saved views, to-many
-aggregates and projection changes across adapters. The Gallery must only
-demonstrate the standard behavior.
+The grouped controls now belong to frameGrid on the integration branches.
+The three adapters resolve branches against their own named cached selection.
+A branch carries grouping predicates, including date expressions and nulls.
+Flat scrolling slices the grouped result. Tree expansion queries the next level.
+The browser stores the plan, mode, count preference and editable layout per page and Grid.
+Python and JS agreed on 410,429 invoice lines, 24,297 month/suburb groups
+and 8,648 detail rows for January 2022. Chromium and WebKit exercised the
+Python pilot, including a drop during reorder and local view restoration.
+[Native Rust PostgreSQL](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51566309630)
+passed at d98dd27550de2142d2ad62b851907eff7570606e on a generated fixture.
+Cross-server browser checks on the packaged Gallery, projection changes,
+and to-many aggregates remain open. These checks are independent of Kajenn DB issue 31.
 
 Rust validation revision `bbab5a5d72804fdc6b935f1494716542a95738eb`
 used Asqueel 0.12.0 and genro-bag 0.2.1, ran for 81 s and measured

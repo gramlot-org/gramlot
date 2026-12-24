@@ -41,6 +41,20 @@ server with them.
 
 ## 170 · Choosing the right component
 
+For a large Asqueel selection, declare
+`frameGrid(table=…, datapath=…, configurable=True, groupable=True, …)`
+(owner confirmation 60bd74b9, GC-225). The left control opens the grouped
+view. The right control opens the primary field configurator. Bind the
+primary Grid through `windowSelection` and declare the initial `group_by`
+field in the Python selection store. Use a field projected by the selection.
+The grouped Grid takes fields from the primary headers. Drag a header onto
+the flat view, choose a grouping level or aggregate, then reorder the levels
+and switch to Hierarchical. Expand a branch to load children. Select it to
+filter the primary Grid. Closing the panel clears the branch filter.
+Each Grid has its own view menu. Grouped views retain their plan, presentation
+mode, editable layout and count preference in the current browser. Interactive grouping
+requires a cached selection. Small resident selections show a count summary.
+
 For the table-backed Grid, use the existing Asqueel relation explorer.
 The page declares the allowed root in `AsqueelRelations.relation_roots` and
 supplies `TreeStoreLogic` in its JavaScript companion. Use the Tree, Inputs,

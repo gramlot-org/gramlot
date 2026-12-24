@@ -44,8 +44,106 @@ function registerFieldsTree(runtime) {
         }
         publish(change);
     }
+    const dimensions = new Set(['break','join','date','year','month','day']);
+    function configure(node, changes) {
+        const state = node.GET('.state');
+        if (!state) return warn('Grouped view','The selection is not ready.');
+        const {plan,tree,counter,revision} = state.asDict();
+        runtime.gramlot.publish({topic:'selection_branch',server:true},{tree,counter,revision,...changes,plan:changes.plan ? JSON.stringify(changes.plan) : plan});
+    }
+    function aliases(plan) {
+        let d=0,m=0;
+        return new Map(plan.map(item=>[dimensions.has(item.mode)?'d'+d++:'m'+m++,item]));
+    }
+    function orderedPlan(node, byAlias) {
+        const cells=node.GET('.structure.view_0.rows_0');
+        if (!cells || node.GET('.state.tree')) return;
+        const keys=cells.keys().filter(key=>byAlias.has(key));
+        if (keys.length!==byAlias.size) return;
+        const levels=keys.filter(key=>key.startsWith('d'));
+        const measures=keys.filter(key=>key.startsWith('m'));
+        if (levels.some((key,i)=>key!=='d'+i) || measures.some((key,i)=>key!=='m'+i))
+            return keys.map(key=>byAlias.get(key));
+    }
     class Logic {
-        header(node,{dragValues,path}) {
+        flat(node) { configure(node,{tree:false}); }
+        tree(node) { configure(node,{tree:true}); }
+        counter(node) { configure(node,{counter:!node.GET('.state.counter')}); }
+        reorder(node) {
+            const state=node.GET('.state');
+            if (!state) return;
+            const plan=JSON.parse(state.getItem('plan'));
+            const pending=node.GET('.pendingDrop');
+            if (pending) {
+                const {revision,expected,next}=JSON.parse(pending);
+                if (state.getItem('revision')!==revision) {
+                    node.SET('.pendingDrop',null);
+                    if (expected===JSON.stringify(plan)) configure(node,{plan:next});
+                    else warn('Grouped view','The view changed. Drop the column again.');
+                    return;
+                }
+            }
+            const ordered=orderedPlan(node,aliases(plan));
+            if (!ordered) return;
+            const first=ordered.find(item=>dimensions.has(item.mode));
+            if (first?.mode==='join' || first?.noBreak) {
+                node.SET('.pendingDrop',null);
+                warn(first.caption,'A joined field needs a preceding grouping level.');
+                return;
+            }
+            configure(node,{plan:ordered});
+        }
+        async group(node,{dropValues,path,placement}) {
+            const {field,caption,dtype} = dropValues.groupfield;
+            const state=node.GET('.state');
+            if (!state) return warn(caption,'The selection is not ready.');
+            if (node.GET('.pendingDrop')) return warn(caption,'Wait for the previous column.');
+            const original=JSON.parse(state.getItem('plan'));
+            const byAlias=aliases(original);
+            const ordered=orderedPlan(node,byAlias);
+            const plan=ordered || original;
+            const first=plan.find(item=>dimensions.has(item.mode));
+            if (first?.mode==='join' || first?.noBreak)
+                return warn(caption,'Move a grouping level before the joined field.');
+            const expected=JSON.stringify(plan);
+            const revision=state.getItem('revision');
+            const numeric=['I','L','N','R'].includes(dtype), date=['D','DH','DHZ'].includes(dtype);
+            const choices={
+                ...(numeric?{sum:'Sum',avg:'Average',min:'Minimum',max:'Maximum'}:{}),
+                ...(date?{date:'Date format'}:{}),
+                break:'Group by',join:'Same level',distinct:'Count distinct'
+            };
+            const fields=[{name:'caption',lbl:'Caption',required:true},
+                {name:'mode',lbl:'Aggregation',tag:'select',values:choiceValues(choices)}];
+            if (date) fields.push({name:'pattern',lbl:'Date format',tag:'select',
+                values:choiceValues({'YYYY-MM':'Year / month',YYYY:'Year',YY:'Short year','YYYY-Q':'Year / quarter',Q:'Quarter',MM:'Month number',TMMonth:'Month',TMMon:'Short month','YYYY-MM-DD':'Date',DD:'Day',TMDay:'Weekday',TMDy:'Short weekday',D:'Weekday (Sunday first)',ID:'ISO weekday',W:'Week of month',WW:'Week of year',IW:'ISO week'})});
+            if (date) fields.push({name:'noBreak',lbl:'Same level',tag:'select',values:'no:No,yes:Yes'});
+            if (numeric) fields.push({name:'totalize',lbl:'Subtotals',tag:'select',values:'yes:Yes,no:No'},
+                {name:'nonzero',lbl:'Exclude zero',tag:'select',values:'no:No,yes:Yes'},
+                {name:'minimum',lbl:'Minimum'},{name:'maximum',lbl:'Maximum'});
+            fields.push({name:'empty',lbl:'Empty value'});
+            const answer=await runtime.askDialog.show(runtime.bindingFor(node),{title:'Add column',fields},
+                {caption,mode:Object.keys(choices)[0],pattern:'YYYY-MM',noBreak:'no',totalize:'yes',nonzero:'no'});
+            if (!answer) return;
+            const current=node.GET('.state');
+            if (!current || (current.getItem('revision')!==revision &&
+                    JSON.stringify(JSON.parse(current.getItem('plan')))!==expected))
+                return warn(caption,'The view changed. Drop the column again.');
+            const item={field,...answer,noBreak:answer.mode==='date' && answer.noBreak==='yes',totalize:answer.totalize!=='no',nonzero:answer.nonzero==='yes'};
+            const target=byAlias.get(path);
+            const index=target ? plan.indexOf(target)+Number(placement==='after') : plan.length;
+            if ((item.mode==='join' || item.noBreak) && !plan.slice(0,index).some(c=>dimensions.has(c.mode)))
+                return warn(caption,'Choose a parent level first.');
+            plan.splice(index,0,item);
+            // The visual order can precede the server acknowledgement of a move.
+            if (ordered && current.getItem('revision')===revision) {
+                node.SET('.pendingDrop',JSON.stringify({revision,expected,next:plan}));
+                return;
+            }
+            configure(node,{plan});
+        }
+        header(node,{dragValues,path,item}) {
+            dragValues.groupfield = {field:item.field_getter || path,caption:item.name,dtype:item.dtype};
             dragValues.gridcolumn = path;
             node.SET('._fieldsTree.hideTrash',false);
         }
@@ -163,7 +261,7 @@ export class GridTools {
 
     connect() {
         if (this.#handles.length) return;
-        if (this.source.getAttr('onDrag') === 'gridFields.header') registerFieldsTree(this.runtime);
+        if (this.source.getAttr('onDrag') === 'gridFields.header' || this.source.getAttr('onDrop') === 'gridFields.group') registerFieldsTree(this.runtime);
         const subscriptions = this.runtime.subscriptions;
         const handlers = {export:message => this.exportCommand(message), printRows:message => this.printCommand(message),
             lineNumbers:() => this.toggleLineNumbers(), addrow:message => this.addRow(message.parameters.defaults ?? {}),

@@ -669,11 +669,13 @@ class GramlotBuilder(HtmlBuilder):
         catalog = table is not None and (configurable if toolbar is None else "configurable" in slots)
         if groupable and (not isinstance(table, str) or not table.strip() or not attrs.get("datapath")):
             raise ValueError("A groupable frameGrid requires table and datapath")
-        if catalog:
+        if catalog or groupable:
             if not isinstance(table, str) or not table.strip():
                 raise ValueError("frameGrid requires a table name")
-            tag = "columns_" + uuid4().hex
-            grid_attrs.update(draggable=True, dragTags=tag, effectAllowed="copyMove",
+            tag = "columns_" + (uuid4().hex if catalog else attrs["datapath"])
+            grid_attrs.update(draggable=True, dragTags=tag, effectAllowed="copyMove", onDrag="gridFields.header")
+        if catalog:
+            grid_attrs.update(
                               onDrag="gridFields.header", onDragEnd="gridFields.end",
                               dropTarget=True, dropTypes="nodeattr", dropTags=tag,
                               dropEffect="copy", onDrop="gridFields.place")
@@ -700,10 +702,18 @@ class GramlotBuilder(HtmlBuilder):
             pane.dataBinder(".rows", "selection_groups")
             grouped = pane.frameGrid(storepath=".rows", structpath=".structure", rowMode="attributes",
                                      height="100%", width="100%", configuratorPalette=True)
-            grouped.grid.set_attr(dict(selectedPkeys="^.keys", selfsubscribe_onToggleBranch=
-                "if(p_0.opened) gramlot.publish({topic:'selection_branch',server:true},{path:p_0.path})"))
-            pane.dataController("if(active) gramlot.publish({topic:'selection_branch',server:true},{keys:opened && keys || []})",
-                                keys="^.keys", opened="^.open", active="^.rows_meta", _delay=100)
+            pane.dataBinder(".state", "selection_group_state")
+            pane.dataBinder(".error", "selection_group_error")
+            pane.dataController("if(reason) gramlot.toast('Grouped view: check fields and aggregation.')", reason="^.error")
+            pane.dataBinder(".window", "selection_group_window")
+            grouped.toolbar.menuline(caption='Flat', action='gridFields.flat', checked='^.state.tree:=!{}')
+            grouped.toolbar.menuline(caption='Hierarchical', action='gridFields.tree', checked='^.state.tree')
+            grouped.toolbar.menuline(caption='Count', action='gridFields.counter', checked='^.state.counter')
+            grouped.toolbar.value.move(0, len(grouped.toolbar.value)-1)
+            grouped.grid.set_attr(dict(dropTags=tag, selectedPkeys='^.keys', selectionMode='multi', windowInfo='^.window', viewport='^.viewport', dropTarget=True, dropTypes='groupfield', dropEffect='copy', onDrop='gridFields.group', selfsubscribe_onToggleBranch="if(p_0.opened) gramlot.publish({topic:'selection_branch',server:true},{path:p_0.path})"))
+            pane.dataController("if(active) gramlot.publish({topic:'selection_branch',server:true},{keys:opened && keys || []})", keys='^.keys', opened='^.open', active='^.rows_meta', _delay=100)
+            pane.dataController("if(v && win) gramlot.publish({topic:'selection_branch',server:true},{start:v.start,count:v.count,revision:win.getItem('revision')})", v='^.viewport', win='=.window', _delay=35)
+            pane.dataController(func="gridFields.reorder", cells='^.structure.view_0.rows_0', state='=.state', _delay=80)
         if toolbar is None:
             slots = [key for key, enabled in (
                 ("searchOn", searchOn is not False), ("addrow", addrow), ("duprow", duprow),

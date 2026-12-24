@@ -234,6 +234,44 @@ function content(dialog, group, id) {
     dialog.div('^.error',{role:'alert',style:'min-height:1.5em;color:var(--gramlot-danger,#bc3434)'});
 }
 
+// The adapter owns the result schema. Restore only presentation properties
+// after the new grouping plan and its corresponding structure have arrived.
+function loadGroupedView(app, source, path, palette, saved, id, revision) {
+    const {plan,tree,counter,layout}=saved;
+    const previous=app.data.getItem(path);
+    const stop=()=>{
+        clearTimeout(timeout);
+        app.data.unsubscribe(id,{any:true});
+    };
+    const timeout=setTimeout(()=>{
+        stop();
+        app.toast('Grouped view did not finish loading.');
+    },30000);
+    function refresh() {
+        const state=source.getRelativeData('.state');
+        if (!state || state.getItem('revision')===revision || app.data.getItem(path)===previous) return;
+        stop();
+        if (state.getItem('tree')!==tree || state.getItem('counter')!==counter ||
+            JSON.stringify(JSON.parse(state.getItem('plan')))!==JSON.stringify(JSON.parse(plan))) {
+            app.toast('The grouping changed. Reopen the view menu.');
+            return;
+        }
+        const structure=app.data.getItem(path);
+        setTimeout(()=>{
+            if (app.data.getItem(path)!==structure) return;
+            try {
+                const data=draft(structure,new GridStructure(structure),source._internal.gridCollectionView,source.getAttr('windowInfo'));
+                restoreView(data,layout);
+                app.data.setItem(path,configured(structure,data,palette).next);
+            } catch (error) {
+                app.toast(error.message);
+            }
+        },0);
+    }
+    app.data.subscribe(id,{any:refresh});
+    app.publish({topic:'selection_branch',server:true},{tree,counter,plan,revision});
+}
+
 /** A transient Source subtree. The active structure is replaced only after validation. */
 export async function openConfigurator(runtime, source, path, palette, action='edit') {
     const model = palette.structure;
@@ -257,8 +295,15 @@ export async function openConfigurator(runtime, source, path, palette, action='e
         const name=answer.view?.trim();
         if (!name || /[:,\n]/.test(name)) throw new Error('Enter a view name without commas or colons.');
         if (app.data.getItem(path)!==struct) throw new Error('Grid changed. Reopen the view menu.');
-        if (saving) views.set(name,viewDescriptor(draft(struct,model,view,source.getAttr('windowInfo'))));
+        const report=source.getAttr('onDrop')==='gridFields.group' && source.getRelativeData('.state');
+        if (saving && report) {
+            const {tree,counter,plan}=report.asDict();
+            views.set(name,{tree,counter,plan,layout:viewDescriptor(draft(struct,model,view,source.getAttr('windowInfo')))});
+        } else if (saving) views.set(name,viewDescriptor(draft(struct,model,view,source.getAttr('windowInfo'))));
         else if (action==='delete') views.delete(name);
+        else if (report) {
+            loadGroupedView(app,source,path,palette,views.get(name),id,report.getItem('revision'));
+        }
         else {
             const base=declarations.get(struct) ?? struct;
             const data=draft(base,model,view,source.getAttr('windowInfo'));
@@ -342,6 +387,23 @@ export async function openConfigurator(runtime, source, path, palette, action='e
         const key=data.getItem('selected'), rows=data.getItem('rows');
         if (!key || !rows.getNode(key)) {data.setItem('error','Select a column first.');return;}
         try {
+            const report = source.getAttr('onDrop')==='gridFields.group' && source.getRelativeData('.state');
+            if (report && !key.startsWith('calc_')) {
+                if (app.data.getItem(path)!==current) throw new Error('Columns changed. Reopen the configurator.');
+                if (key==='path') throw new Error('Switch to Flat to remove a grouping level.');
+                const {tree,counter,revision,plan}=report.asDict();
+                let d=0,m=0;
+                const next=JSON.parse(plan).filter(item=>{
+                    const dimension=['break','join','date','year','month','day'].includes(item.mode);
+                    return (dimension?'d'+d++:'m'+m++)!==key;
+                });
+                const first=next.find(item=>['break','join','date','year','month','day'].includes(item.mode));
+                if (!first || first.mode==='join' || first.noBreak) throw new Error('Keep a grouping level.');
+                app.publish({topic:'selection_branch',server:true},
+                    {plan:JSON.stringify(next),tree,counter:counter && key!=='nrows',revision});
+                close();
+                return;
+            }
             const copy=data.deepcopy();
             copy.getItem('rows').popNode(key);
             configured(struct,copy,palette);

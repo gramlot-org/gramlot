@@ -448,8 +448,12 @@ export class GramlotBuilder extends HtmlBuilder {
         if (groupable && (typeof table !== 'string' || !table.trim() || !frameAttrs.datapath))
             throw new TypeError('A groupable frameGrid requires table and datapath');
         if (catalog && (typeof table !== 'string' || !table.trim())) throw new TypeError('frameGrid requires a table name');
+        if (catalog || groupable) {
+            const tag = 'columns_' + (catalog ? randomId() : frameAttrs.datapath);
+            Object.assign(gridAttrs,{draggable:true, dragTags:tag, effectAllowed:'copyMove', onDrag:'gridFields.header'});
+        }
         if (catalog) {
-            const tag = 'columns_' + randomId();
+            const tag = gridAttrs.dragTags;
             Object.assign(gridAttrs, {draggable:true, dragTags:tag, effectAllowed:'copyMove',
                 onDrag:'gridFields.header', onDragEnd:'gridFields.end', dropTarget:true, dropTypes:'nodeattr',
                 dropTags:tag, dropEffect:'copy', onDrop:'gridFields.place'});
@@ -474,10 +478,18 @@ export class GramlotBuilder extends HtmlBuilder {
             pane.dataBinder({destination_path:'.rows',server_path:'selection_groups'});
             const grouped=pane.frameGrid({storepath:'.rows',structpath:'.structure',rowMode:'attributes',
                 height:'100%',width:'100%',configuratorPalette:true});
-            grouped.grid.setAttr({selectedPkeys:'^.keys',selfsubscribe_onToggleBranch:
-                "if(p_0.opened) gramlot.publish({topic:'selection_branch',server:true},{path:p_0.path})"});
-            pane.dataController({script:"if(active) gramlot.publish({topic:'selection_branch',server:true},{keys:opened && keys || []})",
-                keys:'^.keys',opened:'^.open',active:'^.rows_meta',_delay:100});
+            pane.dataBinder({destination_path:'.state',server_path:'selection_group_state'});
+            pane.dataBinder({destination_path:'.error',server_path:'selection_group_error'});
+            pane.dataController({script:"if(reason) gramlot.toast('Grouped view: check fields and aggregation.')",reason:'^.error'});
+            pane.dataBinder({destination_path:'.window',server_path:'selection_group_window'});
+            grouped.toolbar.menuline({"caption": "Flat", "action": "gridFields.flat", "checked": "^.state.tree:=!{}"});
+            grouped.toolbar.menuline({"caption": "Hierarchical", "action": "gridFields.tree", "checked": "^.state.tree"});
+            grouped.toolbar.menuline({"caption": "Count", "action": "gridFields.counter", "checked": "^.state.counter"});
+            grouped.toolbar.value.move(0, grouped.toolbar.value.length-1);
+            grouped.grid.setAttr({dropTags:gridAttrs.dragTags, ...{"selectedPkeys": "^.keys", "selectionMode": "multi", "windowInfo": "^.window", "viewport": "^.viewport", "dropTarget": true, "dropTypes": "groupfield", "dropEffect": "copy", "onDrop": "gridFields.group", "selfsubscribe_onToggleBranch": "if(p_0.opened) gramlot.publish({topic:'selection_branch',server:true},{path:p_0.path})"}});
+            pane.dataController({"script": "if(active) gramlot.publish({topic:'selection_branch',server:true},{keys:opened && keys || []})", "keys": "^.keys", "opened": "^.open", "active": "^.rows_meta", "_delay": 100});
+            pane.dataController({"script": "if(v && win) gramlot.publish({topic:'selection_branch',server:true},{start:v.start,count:v.count,revision:win.getItem('revision')})", "v": "^.viewport", "win": "=.window", "_delay": 35});
+            pane.dataController({"func": "gridFields.reorder", "cells": "^.structure.view_0.rows_0", "state": "=.state", "_delay": 80});
         }
         if (toolbar === null) {
             const enabled = {searchOn:searchOn !== false, addrow, duprow, delrow:delrow === true,
