@@ -74,7 +74,7 @@ Shared contracts: [Icons and label presentation](#gc-425-shared-icons).
 | `onChecked` | `{"default":null,"dtype":["B","T"],"nullable":true}` |
 | `checkedPaths_joiner` | `{"default":",","dtype":"T"}` |
 
-Child grammar: `rowActions[:1]`; parent grammar: `None`.
+Child grammar: `rowActions[:1],menu`; parent grammar: `None`.
 
 <a id="gc-425-360"></a>
 <a id="gc-425-rowactions"></a>

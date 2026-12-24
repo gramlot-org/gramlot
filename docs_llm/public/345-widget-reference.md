@@ -571,7 +571,7 @@ Collection: grid. Virtualized Bag rows with a declarative column structure; data
 | `selectedIndex` | `{"binding":"write","default":null,"dtype":"L","nullable":true}` |
 | `filter` | `{"annotation":{"kind":"type","module":"builtins","name":"dict"},"binding":"read","default":null,"nullable":true}` |
 
-Child grammar: `struct,div`; parent grammar: `None`.
+Child grammar: `struct,div,menu`; parent grammar: `None`.
 
 <a id="gc-345-370"></a>
 <a id="gc-345-searchbox"></a>
@@ -1675,7 +1675,8 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Icons and label 
 | `showTooltip` | `{"binding":"read","dtype":"B","nullable":true}` |
 | `presentation` | `{"default":"popup","dtype":"T","enum":["popup","bar"]}` |
 | `orientation` | `{"default":"horizontal","dtype":"T","enum":["horizontal","vertical"]}` |
-| `modifiers, resolver` | `{"dtype":"T","nullable":true}` |
+| `modifiers, action, onOpeningMenu, selected, resolver` | `{"dtype":"T","nullable":true}` |
+| `storepath` | `{"dtype":"T"}` |
 | `cacheTime` | `{"default":-1,"dtype":"R"}` |
 | `sync` | `{"default":false,"dtype":"B"}` |
 
@@ -2430,7 +2431,7 @@ Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
 | `onChecked` | `{"default":null,"dtype":["B","T"],"nullable":true}` |
 | `checkedPaths_joiner` | `{"default":",","dtype":"T"}` |
 
-Child grammar: `rowActions[:1]`; parent grammar: `None`.
+Child grammar: `rowActions[:1],menu`; parent grammar: `None`.
 
 <a id="gc-345-360"></a>
 <a id="gc-345-rowactions"></a>

@@ -277,7 +277,7 @@ Collection: grid. Virtualized Bag rows with a declarative column structure; data
 | `selectedIndex` | `{"binding":"write","default":null,"dtype":"L","nullable":true}` |
 | `filter` | `{"annotation":{"kind":"type","module":"builtins","name":"dict"},"binding":"read","default":null,"nullable":true}` |
 
-Child grammar: `struct,div`; parent grammar: `None`.
+Child grammar: `struct,div,menu`; parent grammar: `None`.
 
 <a id="gc-445-370"></a>
 <a id="gc-445-searchbox"></a>

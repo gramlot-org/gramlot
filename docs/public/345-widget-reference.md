@@ -797,7 +797,7 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `sortedBy` | T | '' | read | — |
 | `filter` | dict or None | None | read | annotation={"kind": "type", "module": "builtins", "name": "dict"} |
 
-Child grammar: `struct,div`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+Child grammar: `struct,div,menu`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-345-370"></a>
 <a id="gc-345-searchbox"></a>
@@ -2050,6 +2050,10 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Icons and label 
 | `presentation` | T | 'popup' | — | enum=['popup', 'bar'] |
 | `orientation` | T | 'horizontal' | — | enum=['horizontal', 'vertical'] |
 | `modifiers` | T or None | — | — | — |
+| `action` | T or None | — | — | — |
+| `onOpeningMenu` | T or None | — | — | — |
+| `selected` | T or None | — | — | — |
+| `storepath` | T | — | — | — |
 | `resolver` | T or None | — | — | — |
 | `cacheTime` | R | -1 | — | — |
 | `sync` | B | False | — | — |
@@ -2908,7 +2912,7 @@ Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
 | `eagerCheck` | B | False | read | — |
 | `checkChildren` | B | True | read | — |
 
-Child grammar: `rowActions[:1]`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+Child grammar: `rowActions[:1],menu`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-345-360"></a>
 <a id="gc-345-rowactions"></a>
