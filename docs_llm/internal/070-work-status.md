@@ -1,4 +1,45 @@
 # 070 · Release and current development status
+
+<a id="gc-070-final-candidate"></a>
+### 0.7.0 candidate qualification · 2026-12-24
+
+The owner moved #335 to 0.7.1 and requested localization closure,
+dependency updates and final testing. #323 covers Source localization.
+The core and Gallery catalogs contain 732 and 2,596 entries respectively.
+All eight target languages are populated. Shared keys agree. With the
+candidate wheel and npm package, 20 Python and four Node Gallery
+localization tests passed. A language change reloads the document.
+Applications own unsaved state, external service translations and data
+time zones. See [language selection](../public/350-menus-toolbars-and-windows.md#gc-350-language-selector).
+
+[Installed candidate](https://github.com/gramlot-org/gramlot/actions/runs/51628027668)
+`0c4fe6f38d41d1ea6749968d0b1f0d1ce1ba83f3` passed 190 Python tests
+(one expected failure), 669 JavaScript tests and Chromium/WebKit checks.
+Duration 276 s, peak disk increase 3,535 MiB. SHA-256 verified after download.
+
+- Wheel `eec8278b0f422eba9a96a9c9c3ad48782e5b38503a63bd79250958a9af49facc`
+- Source `6832e1f6b3e86ab44183564fe9eace544e4f378eec83e6b98358442d7f613742`
+- npm `a699d78a79696e7f1bb369bfdc82521493c4cd905b7e93d80601eda957bd28c4`
+
+[Full core checks](https://github.com/gramlot-org/gramlot/actions/runs/51628016622)
+passed at `26c5c9644f4bdb068d11c1677512f790cc562d6d`.
+The first package candidate is superseded. The full suite identified
+a stale CodeMirror view version in the runtime manifest. All 45 manifest
+versions now match the lockfile. The replacement uses @codemirror/view
+6.44.5, genro-bag 0.34.0 and @genrojs/bag 0.15.0. Gallery uses
+systeminformation 6.3.2. Checks for [Gallery](https://github.com/gramlot-org/gramlot-examples/actions/runs/51625535318),
+[Python](https://github.com/gramlot-org/gramlot-py-server/actions/runs/51626262493)
+and [Node](https://github.com/gramlot-org/gramlot-js-server/actions/runs/51626262515)
+passed. The adapter checks started before the manifest correction.
+The [Rust run](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51621458818)
+covers the unchanged adapter.
+
+[Kajenn DB #32](https://github.com/kajenn-org/kajenn-db/pull/32)
+passed [77 tests](https://github.com/kajenn-org/kajenn-db/actions/runs/51625893430)
+with Asqueel 0.12.0 and asqueel-migration 0.7.2, including seven PostgreSQL
+tests. Three tests skipped. [Gallery images](https://github.com/gramlot-org/gramlot-examples/actions/runs/51629154811) still require a compatible
+published Kajenn DB. No package publication or deployment.
+
 <a id="gc-070-selection-projection-070"></a>
 ### Virtual selection projection and totals
 
