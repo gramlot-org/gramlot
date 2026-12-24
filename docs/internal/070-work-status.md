@@ -1,4 +1,71 @@
 # 070 · Release and current development status
+<a id="gc-070-configurator-formula"></a>
+### Formula in the column list
+
+The owner reported the missing Formula column. It follows Heading and
+uses the existing row lock for ordinary fields. All 56 focused tests
+passed. Chromium and WebKit verified adding a calculated invoice field
+and changing its expression inline, including the updated numeric result.
+
+<a id="gc-070-sub-bag-cell"></a>
+### Declarative subBagCell
+
+Owner decision 2fc36238 approved the nested controls documented in
+[GC-445](../public/445-grid.md#gc-445-sub-bag-cell). The Grid mounts
+the editor on demand at the clicked row field. The configurator uses
+it for column, range, set heading and set cell styles. Saved descriptors
+retain their flat presentation attributes. This covers resident values
+rows. Remote selection windows remain read-only.
+
+235 focused JavaScript and 33 Python checks passed including a regular
+Grid with two distinct addresses, a missing address, Python authoring
+and collection integrity after refreshing the stale selection trial.
+Chromium and WebKit exercised the invoice dialog with keyboard input and
+checked set styles, range precedence and virtual scrolling on lines.
+Owner review and physical phone testing are pending.
+
+<a id="gc-070-grid-cell-ranges"></a>
+### Grid cell ranges and shared style editing
+
+The owner approved legacy cell ranges and subBagCell style editing for
+columns and column sets in the invoice trial. Named declarations and
+palette edits share the condition parser and ordered style compilation.
+The internal subBagCell opens a popup bound to the current row Bag.
+Conditional rules affect cell color and typography, never width.
+See [GC-445](../public/445-grid.md#gc-445-cell-ranges).
+
+All 233 focused JavaScript and 31 Python tests passed. Chromium and WebKit
+showed server-supplied low and high rules on invoices. On 410,429 invoice
+lines, both exercised set and column styling, overlapping rules, reopening
+and virtual scrolling with zero observed mismatches. Picker events were
+automated. Physical phone testing and owner acceptance remain open.
+
+<a id="gc-070-grid-set-picker"></a>
+### Column set editing
+
+The owner requested standard add and remove controls, a popup for set
+assignment and color pickers for text and cell backgrounds. The legacy
+reference is th_viewconfigurator.js, _columnsetsGrid. The right-hand minus
+and plus remove a set or ask for its fixed code and editable heading.
+The inline editor and column form share the available codes. Removing a set
+clears assignments and keeps the columns. Set header and cell colors are
+independent. Individual column colors override set cell defaults.
+All 207 focused tests passed. Chromium and WebKit exercised creation,
+inline selection, the four set colors, an individual background and removal
+on invoice lines. The browser checks used the picker control events.
+<a id="gc-070-grid-live-layout"></a>
+### Live Grid configurator layout
+
+The owner requested live pixel widths and matching header and palette row
+order in both directions (“se sposto le colonne nella grid mi aspetto che
+cambi anche l'ordine delle righe nel configuratore e viceversa”).
+Header resize previews update the open palette without committing the
+structure. Cancellation restores the stored width. Header moves update
+palette positions and row moves update the Grid on the same structure.
+All 133 focused tests passed. On invoice lines Chromium and WebKit showed
+85px changing to 127px during drag and retained 127px after moving a
+header and reversing the move from the palette. External structure
+replacement still requires reopening the configurator.
 
 <a id="gc-070-grid-easy-range"></a>
 ### Easy column ranges
@@ -13,8 +80,23 @@ free CSS editor remain deferred to 0.7.1. No release acceptance yet.
 <a id="gc-070-configurator-linked-form"></a>
 ### Grid configuration trial
 
+The owner clarified that the right opener must reveal the initially closed
+field panel and that the editor should be movable. The invoice pilot now
+positions the opener by slot name. The owner clarified “dovrei poter
+selezionare anche la grid sotto” and requested inline editing plus a pencil
+for each row. Both Grids now use a movable non-modal floatingPane for the
+list. Visible and Total edit the draft directly. Double-click edits the
+heading, width, format or column set. The pencil opens the individual
+record in a modal linkedForm. Ordinary fields hide formula controls.
+Chromium and WebKit covered background selection, toggling visibility,
+inline heading edits and opening the column form.
+
+The separate linkedForm palette option follows GC-225. Python, JS and
+[native Rust](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51571361984)
+exercise the handler and the store-owned close guard. The default stays modal.
+
 The owner requested “linkedForm con store in memoria per il configuratore di entrambe le grid”.
-Primary and grouped column records now open on double-click. Saving updates the
+Primary and grouped column records open with the pencil. Saving updates the
 active structure, and selfDragRows updates order immediately. Named views remain
 browser-local. The owner clarified “l’editor edita la corrente”. The view
 menu on the toolbar now owns Edit, Save view, Load view and Delete view.
@@ -53,11 +135,18 @@ the two Gallery lessons. The Rust lesson uses explicit menu children.
 The [Gallery browser check](https://github.com/gramlot-org/gramlot-examples/actions/runs/51516695771)
 passed in Chromium. These checks do not establish three-server parity.
 
-Remaining work includes moving the grouped controls from the private pilot
-to the standard Grid, checking the same selection for flat groups, tree
-branches and detail rows, and verifying separate saved views, to-many
-aggregates and projection changes across adapters. The Gallery must only
-demonstrate the standard behavior.
+The grouped controls now belong to frameGrid on the integration branches.
+The three adapters resolve branches against their own named cached selection.
+A branch carries grouping predicates, including date expressions and nulls.
+Flat scrolling slices the grouped result. Tree expansion queries the next level.
+The browser stores the plan, mode, count preference and editable layout per page and Grid.
+Python and JS agreed on 410,429 invoice lines, 24,297 month/suburb groups
+and 8,648 detail rows for January 2022. Chromium and WebKit exercised the
+Python pilot, including a drop during reorder and local view restoration.
+[Native Rust PostgreSQL](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51566309630)
+passed at d98dd27550de2142d2ad62b851907eff7570606e on a generated fixture.
+Cross-server browser checks on the packaged Gallery, projection changes,
+and to-many aggregates remain open. These checks are independent of Kajenn DB issue 31.
 
 Rust validation revision `bbab5a5d72804fdc6b935f1494716542a95738eb`
 used Asqueel 0.12.0 and genro-bag 0.2.1, ran for 81 s and measured

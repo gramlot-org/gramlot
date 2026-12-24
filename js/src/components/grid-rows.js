@@ -1,15 +1,28 @@
+import {Bag} from '@genrojs/bag';
 import {isDecimal} from '@genrojs/tytx';
 
 /** Formatting projection only; collection membership and ordering belong to the store. */
 export class GridRows {
-    constructor(store, format) {
+    constructor(store, format, subBagCells) {
         this.store = store;
         this.format = format;
+        this.subBagCells = subBagCells;
     }
     read(columns, nodes = this.store.getRows()) {
-        return nodes.map(node => ({node, cells:columns.map(column =>
-            column.check ? '' : cellText(this.store.value(node, column.field_getter ?? column.field), column, this.format))}));
+        return nodes.map(node => ({node, cells:columns.map(column => {
+            if (column.check) return '';
+            const value=this.store.value(node,column.field_getter ?? column.field);
+            const editor=this.subBagCells?.get(column.field);
+            return editor ? bagSummary(value,editor) : cellText(value,column,this.format);
+        })}));
     }
+}
+
+function bagSummary(bag,{field,labels}) {
+    if (bag==null) return '';
+    if (!(bag instanceof Bag)) throw new TypeError('Expected a Bag in '+field);
+    return bag.getNodes().filter(n=>n.staticValue!=null && n.staticValue!=='')
+        .map(n=>(labels.get(n.label) ?? n.label)+': '+(n.staticValue instanceof Bag ? bagSummary(n.staticValue,{field:n.label,labels:new Map()}) : n.staticValue)).join(' · ');
 }
 
 export function cellText(value, column, format) {

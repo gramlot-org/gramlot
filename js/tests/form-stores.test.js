@@ -897,3 +897,28 @@ test('Page Form slots dispatch to their own store when two Forms share a Page', 
     assert.equal(right._internal.formStore.locked, true);
     assert.equal(left._internal.formStore.locked, false);
 });
+
+test('linkedForm palette loads a collection record and dismisses through the store',async t=>{
+    const f=await frameFixture(t,(pane,app)=>{
+        app.data.setItem('pilot.view.rows',new Bag({r1:new Bag({name:'Ada'})}));
+        const frame=pane.frameGrid({datapath:'.view',storepath:'.rows',rowMode:'values'});
+        frame.grid.struct().column({field:'name'});
+        const options={frameCode:'test',datapath:'.frm',store:'memory',identifier:'nodelabel',
+            attachTo:pane,handlerType:'palette',toolbar:''};
+        assert.throws(()=>frame.grid.linkedForm({...options,dialog_title:'wrong'}),/dialog_title/);
+        assert.throws(()=>frame.grid.linkedForm({...options,palette_open:true}),/palette_open/);
+        frame.grid.linkedForm({...options,palette_title:'Edit row'}).record.textbox({value:'^.name'});
+    });
+    const proto=f.window.HTMLDialogElement.prototype;
+    proto.show=function(){this.open=true;};
+    proto.close=function(){this.open=false;};
+    const palette=f.app.dom.getDomNode(f.byId('test_form').parentNode);
+    assert.equal(palette.localName,'gramlot-floating-pane');
+    await f.store.requestLoad('r1');
+    await f.settle();
+    assert.equal(palette.shell.open,true);
+    assert.equal(f.store.session.data.getItem('name'),'Ada');
+    await palette.requestClose();
+    await f.settle();
+    assert.equal(palette.shell.open,false);
+});

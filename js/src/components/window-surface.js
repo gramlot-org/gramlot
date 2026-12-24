@@ -134,7 +134,11 @@ export class WindowSurface {
             this.maximizeButton.addEventListener('click',()=>this.#setMaximized(!this.#maximized,true));
             this.shell.addEventListener('cancel',event=>{event.preventDefault();this.requestClose('escape');});
             this.shell.addEventListener('keydown',event=>{
-                if(!this.modal && event.key==='Escape' && !event.defaultPrevented){event.preventDefault();this.requestClose('escape');}
+                if (!this.modal && event.key==='Escape' && !event.defaultPrevented &&
+                    event.composedPath().find(node=>node.localName==='dialog')===this.shell) {
+                    event.preventDefault();
+                    this.requestClose('escape');
+                }
             });
             this.shell.addEventListener('focusin',()=>this.#raise());
             this.shell.addEventListener('pointerdown',()=>this.#raise());

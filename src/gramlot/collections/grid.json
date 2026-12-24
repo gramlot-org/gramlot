@@ -1581,7 +1581,7 @@
     },
     "struct": {
       "doc": null,
-      "sub_tags": "column,colgroup",
+      "sub_tags": "column,colgroup,subBagCell",
       "parent_tags": "grid",
       "inherits_from": null,
       "ns": null,
@@ -1976,6 +1976,83 @@
             "default": null
           },
           {
+            "name": "font_size",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_weight",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_style",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_family",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "color",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "background",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -1990,12 +2067,12 @@
       },
       "_meta": {
         "data_element": true,
-        "keywordPattern": "^formula_[A-Za-z_$][A-Za-z0-9_$]*$"
+        "keywordPattern": "^(?:formula_[A-Za-z_$][A-Za-z0-9_$]*|range_[A-Za-z0-9_]+)$"
       }
     },
     "colgroup": {
       "doc": null,
-      "sub_tags": "column",
+      "sub_tags": "column,subBagCell",
       "parent_tags": "struct",
       "inherits_from": null,
       "ns": null,
@@ -2061,6 +2138,270 @@
             "annotation": {
               "kind": "dtype",
               "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_size",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_weight",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_style",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_family",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "border",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_font_size",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_font_weight",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_font_style",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_font_family",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_font_variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_color",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_background",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_width",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          }
+        ],
+        "accepts_var_keyword": false,
+        "accepts_var_positional": false
+      },
+      "_meta": {
+        "data_element": true
+      }
+    },
+    "subBagCell": {
+      "doc": null,
+      "sub_tags": null,
+      "parent_tags": "struct,colgroup",
+      "inherits_from": null,
+      "ns": null,
+      "node_label": null,
+      "collection_key": null,
+      "attributes": {
+        "parameters": [
+          {
+            "name": "field",
+            "kind": "positional_or_keyword",
+            "role": "attribute",
+            "annotation": {
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "regex",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "flags": 0
+                }
+              ]
+            },
+            "has_default": false
+          },
+          {
+            "name": "name",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "value",
+                  "value": "intl_str"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "width",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "regex",
+                  "pattern": "^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$",
+                  "flags": 0
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "title",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "value",
+                  "value": "intl_str"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "hidden",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "B"
             },
             "has_default": true,
             "default": null

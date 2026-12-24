@@ -1,11 +1,12 @@
 import {Bag} from '@genrojs/bag';
-import {formulaDefinitions, rangeCondition} from './grid-formulas.js';
+import {compileRanges,cellStyles,setStyles} from './grid-presentation.js';
+import {formulaDefinitions} from './grid-formulas.js';
 
 const TYPES = new Set(['T', 'B', 'L', 'R', 'N', 'D', 'H', 'DHZ']);
 const COLUMN_KEYS = new Set(['tag', 'field', 'field_getter', 'name', 'title', 'dtype', 'width', 'align', 'format', 'columnset', 'white_space', 'max_height', 'edit', 'editDisabled', 'check', 'checked', 'checkedField', 'checkStateField', 'hierarchical',
-    'formula', 'calculated', 'hidden', 'totalize', 'footer_value', 'footer_format']);
-const FORMULA_PARAMETER = /^formula_[A-Za-z_$][\w$]*$/;
-const GROUP_KEYS = new Set(['tag', 'code', 'name', 'background', 'color']);
+    'formula', 'calculated', 'hidden', 'totalize', 'footer_value', 'footer_format', ...cellStyles]);
+const COLUMN_PARAMETER = /^(?:formula_[A-Za-z_$][\w$]*|range_[A-Za-z0-9_]+)$/;
+const GROUP_KEYS = new Set(['tag', 'code', 'name', ...setStyles]);
 
 /**
  * A Bag among the editor options of `edit` is used as is only when it is independent: a Bag with a parent
@@ -50,21 +51,25 @@ export class GridStructure {
             }
             if (groups.has(attrs.code)) throw new TypeError(`Duplicate grid colgroup: ${attrs.code}`);
             if (attrs.name != null && typeof attrs.name !== 'string') throw new TypeError('grid group name must be text');
-            for (const key of ['background','color']) if (attrs[key] != null && typeof attrs[key] !== 'string') throw new TypeError(`grid ${key} must be text`);
+            for (const key of setStyles) if (attrs[key] != null && typeof attrs[key] !== 'string') throw new TypeError(`grid ${key} must be text`);
             groups.set(attrs.code, {...attrs, name:attrs.name ?? attrs.code});
         }
         this.columns = [];
         this.groups = [];
         const declared = [];
         for (const node of cells.getNodes()) {
-            const attrs = node.getAttr();
-            requireKeys(attrs, COLUMN_KEYS, FORMULA_PARAMETER);
+            const attrs = {...node.getAttr()};
+            requireKeys(attrs, COLUMN_KEYS, COLUMN_PARAMETER);
             if (attrs.tag !== 'cell' || node.staticValue != null || node.resolver) throw new TypeError('grid cell must be a scalar declaration');
             requireIdentity(attrs.field, 'field');
             if (attrs.field_getter != null) requireIdentity(attrs.field_getter, 'field_getter');
             if (fields.has(attrs.field)) throw new TypeError(`Duplicate grid field: ${attrs.field}`);
             fields.add(attrs.field); this.#labels.set(attrs.field, node.label);
             if (attrs.columnset != null && !groups.has(attrs.columnset)) throw new TypeError(`Unknown grid columnset: ${attrs.columnset}`);
+            if (attrs.columnset != null) {
+                const defaults=groups.get(attrs.columnset);
+                for (const key of cellStyles) if (defaults['cells_'+key]!=null) attrs[key] ??= defaults['cells_'+key];
+            }
             if (attrs.dtype != null && !TYPES.has(attrs.dtype)) throw new TypeError(`Unsupported grid dtype: ${attrs.dtype}`);
             if (attrs.align != null && !['start', 'center', 'end'].includes(attrs.align)) throw new TypeError('grid align requires start, center or end');
             if (attrs.width != null && (typeof attrs.width !== 'string' || !/^(?:\d+(?:\.\d+)?)(?:px|em|rem|ch|%)$/.test(attrs.width))) {
@@ -113,28 +118,7 @@ export class GridStructure {
             run.columns.push(column);
         }
         if (!this.columns.length && !(allowEmpty && !declared.length)) throw new TypeError('grid struct requires at least one column');
-        this.ranges=[];
-        const ranges=info.getItem('ranges');
-        if (ranges) for (const column of declared) {
-            const rules=ranges.getItem(column.field);
-            if (!rules) continue;
-            for (const rule of rules.getNodes()) {
-                const values=rule.staticValue;
-                const matches=rangeCondition(values.getItem('condition'),fields,column.field);
-                const styles=[];
-                for (const key of ['color','background']) {
-                    const value=values.getItem(key);
-                    if (!value) continue;
-                    if (!/^#[a-f0-9]{6}$/i.test(value)) throw new TypeError('Choose a valid range color');
-                    styles.push(key+':'+value);
-                }
-                if (values.getItem('bold')) styles.push('font-weight:bold');
-                if (values.getItem('italic')) styles.push('font-style:italic');
-                const name='range_easy_'+this.ranges.length;
-                const css='tbody tr.'+name+' td[data-field="'+column.field+'"]{'+styles.join(';')+'}';
-                this.ranges.push({name,matches,css});
-            }
-        }
+        this.ranges=compileRanges(info.getItem('ranges'),declared,fields);
         this.fields = Object.freeze([...fields]);
         this.#declared = Object.freeze(declared);
         this.#definitions = groups;
@@ -264,7 +248,7 @@ function requireFormulaAttributes(attrs) {
     if (attrs.totalize != null && typeof attrs.totalize !== 'boolean' && (typeof attrs.totalize !== 'string' || !attrs.totalize)) {
         throw new TypeError('grid totalize requires a boolean or a Data path');
     }
-    for (const key of ['footer_value', 'footer_format']) if (attrs[key] != null && typeof attrs[key] !== 'string') throw new TypeError(`grid ${key} must be text`);
+    for (const key of ['footer_value', 'footer_format', 'color', 'background']) if (attrs[key] != null && typeof attrs[key] !== 'string') throw new TypeError(`grid ${key} must be text`);
 }
 function requireIdentity(value, label) {
     if (typeof value !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(value)) throw new TypeError(`grid ${label} requires a simple field identifier`);

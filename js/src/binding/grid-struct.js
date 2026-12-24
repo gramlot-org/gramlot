@@ -1,9 +1,10 @@
+import {textStyles,setStyles} from '../components/grid-presentation.js';
 import {Bag} from '@genrojs/bag';
 import {SourceBag} from '@genrojs/builders';
 import {GridStructure} from '../components/grid-structure.js';
 
 /** Convert declarative Source into the one ordinary-Data structure schema. */
-function structureData(source) {
+function structureData(source, editors) {
     const data = new Bag(), cells = new Bag(), groups = new Bag();
     data.setItem('view_0', new Bag(), {tag:'view'});
     data.getItem('view_0').setItem('rows_0', cells, {tag:'rows'});
@@ -11,11 +12,23 @@ function structureData(source) {
     data.getItem('info').setItem('columnsets', groups);
     const addColumn = (node, group = null) => {
         node.builder.validateNode(node);
-        if (node.nodeTag !== 'column' || node.staticValue != null) throw new TypeError('grid column must be a scalar declaration');
+        if (node.nodeTag === 'subBagCell') {
+            if (!(node.staticValue instanceof SourceBag)) throw new TypeError('subBagCell requires editor controls');
+            const field=node.getAttr('field');
+            if (source.parentNode.parentNode.getAttr('rowMode') !== 'values') throw new TypeError('subBagCell requires rowMode values');
+            if (editors) {
+                const labels=new Map();
+                for (const control of node.staticValue.traverse()) {
+                    const value=control.getAttr('value'), label=control.getAttr('lbl');
+                    if (label && typeof value==='string' && value.startsWith('^.')) labels.set(value.slice(2),label);
+                }
+                editors.set(field,{field,labels,title:node.getAttr('name') ?? field,template:node.staticValue.toTytx()});
+            }
+        } else if (node.nodeTag !== 'column' || node.staticValue != null) throw new TypeError('grid column must be a scalar declaration');
         const attrs = {tag:'cell'};
-        const keys = ['field', 'field_getter', 'name', 'title', 'dtype', 'width', 'align', 'format', 'white_space', 'max_height', 'edit', 'editDisabled', 'check', 'checked', 'checkedField', 'checkStateField', 'hierarchical',
+        const keys = [...textStyles,'field', 'field_getter', 'name', 'title', 'dtype', 'width', 'align', 'format', 'white_space', 'max_height', 'edit', 'editDisabled', 'check', 'checked', 'checkedField', 'checkStateField', 'hierarchical',
             'formula', 'calculated', 'hidden', 'totalize', 'footer_value', 'footer_format',
-            ...Object.keys(node.getAttr()).filter(key => key.startsWith('formula_'))];
+            ...Object.keys(node.getAttr()).filter(key => key.startsWith('formula_') || key.startsWith('range_'))];
         for (const key of keys) {
             if (node.getAttr(key) != null) attrs[key] = node.getAttr(key);
         }
@@ -25,17 +38,17 @@ function structureData(source) {
         cells.setItem(label, null, attrs);
     };
     for (const node of source.getNodes()) {
-        if (node.nodeTag === 'column') addColumn(node);
+        if (node.nodeTag === 'column' || node.nodeTag === 'subBagCell') addColumn(node);
         else if (node.nodeTag === 'colgroup') {
             node.builder.validateNode(node);
             if (!(node.staticValue instanceof SourceBag)) throw new TypeError('grid colgroup requires column declarations');
             const code = node.getAttr('code');
             if (groups.getNode(code)) throw new TypeError(`Duplicate grid colgroup: ${code}`);
             const attrs = {tag:'columnset', code, name:node.getAttr('name') ?? code};
-            for (const key of ['background','color']) if (node.getAttr(key) != null) attrs[key] = node.getAttr(key);
+            for (const key of setStyles) if (node.getAttr(key) != null) attrs[key] = node.getAttr(key);
             groups.setItem(code, null, attrs);
             for (const column of node.staticValue.getNodes()) addColumn(column, code);
-        } else throw new TypeError('grid struct accepts column and colgroup only');
+        } else throw new TypeError('grid struct accepts column, subBagCell and colgroup only');
     }
     return data;
 }
@@ -60,7 +73,9 @@ export function validateGridDeclaration(node) {
  * the private area of its grid, `<workspaceDatapath>.struct`, whose name derives from the grid node.
  */
 export function installGridStruct(node, data) {
-    const value = structureData(node.staticValue);
+    const editors=new Map();
+    const value = structureData(node.staticValue,editors);
+    if (editors.size) node.parentNode._internal.subBagCells=editors;
     new GridStructure(value);
     const path = `${node.parentNode.workspaceDatapath}.struct`;
     data.setItem(path, value, null, '>', false, true, node);

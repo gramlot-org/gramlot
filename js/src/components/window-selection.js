@@ -33,6 +33,7 @@ export const WindowSelection = defineComponent({
         #timer;
         #changingSelection = false;
         #metrics = {};
+        #branchRevision;
 
         setSourceContext(context) { this.#context = context; }
         projectAttributes(attrs, adapt) {
@@ -45,6 +46,7 @@ export const WindowSelection = defineComponent({
             clearTimeout(this.#timer);
             this.#request = null;
             this.#key = null;
+            this.#branchRevision = undefined;
             this.#changingSelection = false;
         }
         #refresh() {
@@ -73,9 +75,19 @@ export const WindowSelection = defineComponent({
                 }
             }
             // The reply is read at the inbox address; its request_id, not the Bag, marks its arrival.
+            const frame = this.#context.getStaticData(this.#context.attrDatapath('inbox'));
+            const branch = frame?.getItem('branch_revision');
+            if (Number.isSafeInteger(branch) && branch !== this.#branchRevision) {
+                this.#branchRevision = branch;
+                if (!this.#changingSelection) {
+                    clearTimeout(this.#timer);
+                    this.#changingSelection = true;
+                    this.#send(0, 200, 'branch', performance.now());
+                }
+                return;
+            }
             const request = this.#request;
             if (!request) return;
-            const frame = this.#context.getStaticData(this.#context.attrDatapath('inbox'));
             if (!frame || frame.getItem('request_id') !== request.id) return;
             this.#request = null;
             this.#changingSelection = false;

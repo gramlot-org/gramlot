@@ -135,9 +135,9 @@ and **Delete view**. Edit opens the current layout. Closing the editor leaves
 the changes in place. Save view explicitly writes a named snapshot. Deleting
 a snapshot leaves the current layout in place.
 
-* **Columns** uses a linked Form with a memory collection. Double-click a
-  row to edit its heading, visibility, width (such as `12em`), column set,
-  formatting, alignment, white space, maximum height and numeric totals.
+* **Columns** supports inline edits and clickable checkboxes. Use the
+  pencil for the linked Form with a memory collection. Open **Cell styles**
+  for text, background and typography. Edit width (such as `12em`) inline.
   On flat resident data, use sort priority 1 for ascending or -1 for
   descending, then 2 or -2 for a second key. Zero clears a key.
 * The column dialog has **General**, **Appearance** and **Range** tabs.
@@ -150,14 +150,62 @@ a snapshot leaves the current layout in place.
   Matching rules combine in order, with later styles overriding the same
   property. Save the column to update the Grid, then save the view to
   retain these rules in this browser.
+* **Formula** follows **Heading**. Double-click a calculated expression
+  to edit it inline or use the pencil to open the form. Ordinary fields
+  have no inline formula editor.
 * Use **+** for a calculated field. Enter a unique field, heading, numeric
   type and formula such as `gross_total - vat_total`. User expressions are
   parsed as data. The JavaScript authoring path is reserved for trusted Source.
 * **Save** updates this Grid immediately. Drag a row to change column order
   or use **−** to remove the selected column. Closing retains current changes.
   **Save view** persists a named layout in this browser for this page and Grid.
-* **Column sets** defines a code, heading and optional background and
-  text colors. Assign the code to adjacent columns to share a heading.
+* **Column sets** defines a code and heading. Assign the code to adjacent
+  columns using the inline selector. **Styles** controls the shared heading.
+  **Cell styles** sets defaults for the member cells. A column's own styles
+  override those defaults. Click the style summary or **…** to edit.
+  Use the color picker or enter a value such as `rgba(255,107,107,0.3)`.
+
+<a id="gc-445-sub-bag-cell"></a>
+#### Edit a nested Bag in a cell
+
+Use `subBagCell` inside a Grid's inline `struct` or `colgroup` for a field
+whose value is a Bag. A regular Grid or a frameGrid with resident
+`rowMode="values"` rows can use it independently of the configurator.
+
+```python
+grid = pane.grid(storepath=".people", rowMode="values")
+columns = grid.struct()
+columns.column("name", name="Name")
+address = columns.subBagCell("address", name="Address", width="18em")
+address.textbox(value="^.city", lbl="City")
+address.textbox(value="^.postcode", lbl="Postcode")
+```
+
+The cell summarizes populated values. Click the summary or the ellipsis
+to open the controls. Their relative paths start at the selected row's
+`address` Bag. For example, editing City in row `p1` writes to
+`.people.p1.address.city`. Escape closes the popup. Committed changes
+remain in Data. The popup does not save to a server. It belongs to its
+Grid, including inside a linked Form. The Grid configurator uses this
+same declaration for column styles, both column set styles and range styles.
+
+<a id="gc-445-cell-ranges"></a>
+#### Conditional cell styles
+
+Declare named rules on the column. The same rules appear in **Range**.
+
+```python
+columns = grid.struct()
+columns.column("total", range_low="value<1000", range_low_color="red",
+               range_high="value>10000", range_high_color="green")
+```
+
+Use `range_<name>_condition` for names containing underscores, for example
+`range_large_order_condition="value > 10000 && quantity > 20"` with
+`range_large_order_font_weight="bold"`. Rules use the expression parser
+described above. Each matching rule overrides only its own properties.
+Supported suffixes are `color`, `background`, `font_size`, `font_style`,
+`font_weight`, `font_variant` and `font_family`. Range width is ignored.
 
 A grid with pending edits or a filter can refuse to hide an affected
 field. The core owns the current layout. A page handling the Grid's
@@ -354,7 +402,7 @@ These are Source declarations, not additional browser components. Parameters bel
 
 ### `struct`
 
-Children: `column,colgroup`. Parents: `grid`.
+Children: `column,colgroup,subBagCell`. Parents: `grid`.
 
 
 **Data contract.** An inline declaration projects to a structure Bag before rendering. Use structpath to read a separately maintained structure instead.
@@ -386,7 +434,7 @@ Children: `''`. Parents: `struct,colgroup`.
 **Composition.** Leaf declaration inside struct or colgroup, without a separate browser element.
 
 
-**Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
+**Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Named `range_*` attributes define conditional cell styles. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
 
 ```json
 {"parameters":[{"name":"field","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"field_getter","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":true,"default":null},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"dtype","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(T|B|L|R|N|D|H|DHZ)$","flags":0}]},"has_default":true,"default":null},{"name":"width","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$","flags":0}]},"has_default":true,"default":null},{"name":"max_height","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem)$","flags":0}]},"has_default":true,"default":null},{"name":"align","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(start|center|end)$","flags":0}]},"has_default":true,"default":null},{"name":"format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"white_space","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(normal|nowrap|pre-wrap)$","flags":0}]},"has_default":true,"default":null},{"name":"edit","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"type","module":"builtins","name":"dict"}]},"has_default":true,"default":false},{"name":"editDisabled","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":false},{"name":"check","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checked","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"hierarchical","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkedField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkStateField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"title","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"formula","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"calculated","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"hidden","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"totalize","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":null},{"name":"footer_value","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"footer_format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"attr","kind":"var_keyword","role":"attribute","annotation":{"kind":"any"},"has_default":false}],"accepts_var_keyword":true,"accepts_var_positional":false}
@@ -394,7 +442,7 @@ Children: `''`. Parents: `struct,colgroup`.
 
 ### `colgroup`
 
-Children: `column`. Parents: `struct`.
+Children: `column,subBagCell`. Parents: `struct`.
 
 
 **Data contract.** Supplies identity, caption and optional colors for a header band. Column membership belongs to the structure Bag.

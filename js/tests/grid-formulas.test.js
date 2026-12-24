@@ -298,7 +298,7 @@ test('sorting, column-filtering or searching a view value is an explicit error',
     assert.match(errors.at(-1), /grid cannot search the view value 'running'/);
 });
 
-test('a column accepts its declared attributes and formula_<name> only, in JS authoring too', () => {
+test('a column rejects unsupported keywords in JS authoring', () => {
     const s = new GramlotBuilder(null, {collections:[inputs, grid]}).root.grid({storepath:'rows', rowMode:'values'}).struct();
     assert.equal(s.column({field:'total', formula:'a * rate', formula_rate:2}).getAttr('formula_rate'), 2);
     for (const attrs of [{sum:true}, {'formula-rate':1}, {formulas_rate:1}, {formula_:1}]) {

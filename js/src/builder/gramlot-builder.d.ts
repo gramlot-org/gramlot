@@ -46,10 +46,10 @@ export class GramlotBuilder extends HtmlBuilder {
     fsStore(parent: SourceBagNode, options: SourceAttributes & {folders: string; include?: string; columns?: string | null; childname?: string}): SourceBagNode;
     frameForm(parent: SourceBag | SourceBagNode, options: SourceAttributes & {frameCode: string; datapath: string;
         store: 'memory' | 'record'; table?: string; store_startKey?: string | number; store_locationpath?: string; toolbar?: string}): SourceBagNode;
-    /** Legacy linkedForm on a grid, in a dialog or panel; returns the form frame (`form.record` is the record pane). */
+    /** Legacy linkedForm on a grid, in a dialog, palette or panel; returns the form frame (`form.record` is the record pane). */
     linkedForm(parent: SourceBagNode, options: SourceAttributes & ({store: 'memory' | 'document' | 'record'} |
         ({store: 'rpc'; table?: never} & RpcStoreMethods)) & {frameCode: string; datapath: string; table?: string;
-        attachTo?: SourceBag | SourceBagNode | null; formRoot?: SourceBagNode; loadEvent?: 'onRowDblClick' | 'onSelected'; handlerType?: 'dialog'; childname?: string | null;
+        attachTo?: SourceBag | SourceBagNode | null; formRoot?: SourceBagNode; loadEvent?: 'onRowDblClick' | 'onSelected'; handlerType?: 'dialog' | 'palette'; childname?: string | null;
         toolbar?: string; identifier?: string; newPath?: string | null}): SourceBagNode;
     /** Tag prefixes of the parent dialects, from the names of the classes above `GramlotBuilder`. */
     static get dialectPrefixes(): string[];
