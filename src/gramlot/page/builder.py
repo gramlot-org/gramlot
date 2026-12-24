@@ -584,7 +584,7 @@ class GramlotBuilder(HtmlBuilder):
     @container
     def frameGrid(self, parent, *, storepath, rowMode, structpath=None, searchOn=False, searchHelp=False, chart=False,
                   export=False, printRows=False, advancedTools=False, addrow=False, addrow_defaults=None, addrow_label=None,
-                  duprow=False, delrow=False, delrow_label=None, gridsemaphore=False, table=None, configurable=False, configuratorPalette=False, toolbar=None, **attrs):
+                  duprow=False, delrow=False, delrow_label=None, gridsemaphore=False, table=None, groupable=False, configurable=False, configuratorPalette=False, toolbar=None, **attrs):
         """Compose a real framePane with one central, command-target grid."""
         for tag in ("framePane", "grid"):
             if self.schema_tag(tag) is None:
@@ -630,7 +630,7 @@ class GramlotBuilder(HtmlBuilder):
         export_formats = self._frame_grid_export_formats(export)
         for name, value in (("printRows", printRows), ("advancedTools", advancedTools),
                             ("addrow", addrow), ("duprow", duprow), ("gridsemaphore", gridsemaphore),
-                            ("configurable", configurable), ("configuratorPalette", configuratorPalette)):
+                            ("groupable", groupable), ("configurable", configurable), ("configuratorPalette", configuratorPalette)):
             if type(value) is not bool:
                 raise ValueError(f"frameGrid {name} requires a boolean")
         if type(delrow) is not bool and delrow != "row":
@@ -658,6 +658,8 @@ class GramlotBuilder(HtmlBuilder):
         if structpath is not None:
             grid_attrs["structpath"] = structpath
         catalog = table is not None and (configurable if toolbar is None else "configurable" in slots)
+        if groupable and (not isinstance(table, str) or not table.strip() or not attrs.get("datapath")):
+            raise ValueError("A groupable frameGrid requires table and datapath")
         if catalog:
             if not isinstance(table, str) or not table.strip():
                 raise ValueError("frameGrid requires a table name")
@@ -673,6 +675,16 @@ class GramlotBuilder(HtmlBuilder):
         frame.center.grid(**grid_attrs)
         bar = frame.top.menu(presentation="bar", node_label="bar", aria_label="Grid toolbar",
                              **{"class": "gramlot-grid-toolbar"})
+        if groupable:
+            bar.menuline(node_label="groupable", icon="panel-left", caption="Grouped view",
+                         labelPosition="tooltip", checked="^._groups.open",
+                         action="this.SET('._groups.open', !this.GET('._groups.open'))")
+            frame.left.set_attr(dict(width="min(590px, 48vw)", splitter=True, hidden="^._groups.open:=!{}"))
+            pane = frame.left.div(datapath="._groups", height="100%", min_height=0)
+            pane.dataBinder(".rows", "selection_groups")
+            grouped = pane.grid(storepath=".rows", rowMode="attributes", height="100%", width="100%").struct()
+            grouped.column("dimension", name="Group", width="70%")
+            grouped.column("nrows", name="Count", dtype="L", width="30%")
         if toolbar is None:
             slots = [key for key, enabled in (
                 ("searchOn", searchOn is not False), ("addrow", addrow), ("duprow", duprow),

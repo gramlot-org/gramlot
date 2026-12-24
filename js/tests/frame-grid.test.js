@@ -106,6 +106,25 @@ print(b.to_tytx())
 });
 
 
+test('Python and JS frameGrid produce the same grouped Source', () => {
+    const wire = execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3', ['-c', `
+from gramlot import GramlotBuilder
+from importlib.resources import files
+import json
+b=GramlotBuilder(collections=[json.loads(files('gramlot').joinpath('collections/'+name+'.json').read_text()) for name in ['layout','grid']])
+f=b.root.frameGrid(node_label='demo',groupable=True,datapath='sales',table='shop.order',storepath='rows',rowMode='attributes',structpath='columns',searchOn=True,height='300px')
+f.toolbar.menuline('gridDemo:refresh')
+print(b.to_tytx())
+`], {encoding: 'utf8'}).trim();
+    const b = new GramlotBuilder(null, {collections});
+    const f = b.root.frameGrid({node_label: 'demo',groupable:true,datapath:'sales',table:'shop.order', storepath: 'rows', rowMode: 'attributes', structpath: 'columns', searchOn:true, height: '300px'});
+    f.toolbar.menuline('gridDemo:refresh');
+    const shape = bag => bag.getNodes().map(node => ({label: node.label, tag: node.nodeTag,
+        attrs: node.getAttr(), children: node.staticValue instanceof SourceBag ? shape(node.staticValue) : node.staticValue}));
+    assert.deepEqual(shape(fromTytx(wire)), shape(b.source));
+});
+
+
 function searchFixture(t, {mode='attributes',searchOn=true, toolbar=null}={}) {
     t.mock.timers.enable({apis:['setTimeout']});
     const {window}=new JSDOM('<main id="gramlot-root"></main>'); layoutWindow(window);
@@ -383,7 +402,9 @@ test('table configurator isolates field and column drags by frame', async () => 
     const tags = new Set();
     for (const name of ['orders','returns']) {
         const frame = b.root.frameGrid({datapath:name,storepath:'.rows',rowMode:'attributes',
-            table:'shop.order',configurable:true,structpath:'.view'});
+            table:'shop.order',configurable:true,groupable:true,structpath:'.view'});
+        assert.equal(frame.toolbar.value.getNode('groupable').getAttr('icon'),'panel-left');
+        assert.equal(frame.left.getAttr('hidden'),'^._groups.open:=!{}');
         tags.add(frame.grid.getAttr('dragTags'));
         assert.equal(frame.grid.getAttr('onDrop'),'gridFields.place');
         assert.equal(frame.grid.getAttr('dropTags'),frame.grid.getAttr('dragTags'));

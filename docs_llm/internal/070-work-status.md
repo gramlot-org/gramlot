@@ -1,5 +1,43 @@
 # 070 · Release and current development status
 
+<a id="gc-070-grid-integration"></a>
+### Grid integration · 2026-12-24
+
+The owner included the complete grouped view (“sì includiamo la grouped
+view completa nella 0.7.0”) and the full Grid work (“mettiamo anche
+tuttomil lavoro sulla grid, configurazione ec”). Only polish moves to
+0.7.1. This is a scope decision, not release acceptance.
+
+The Python adapter is integrated ([GP #72](https://github.com/gramlot-org/gramlot-py-server/pull/72)).
+The [native Rust check](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51517691180)
+passed fieldcell, PostgreSQL virtual selection and Source construction for
+the two Gallery lessons. The Rust lesson uses explicit menu children.
+The [Gallery browser check](https://github.com/gramlot-org/gramlot-examples/actions/runs/51516695771)
+passed in Chromium. These checks do not establish three-server parity.
+
+Remaining work includes moving the grouped controls from the private pilot
+to the standard Grid, checking the same selection for flat groups, tree
+branches and detail rows, and verifying separate saved views, to-many
+aggregates and projection changes across adapters. The Gallery must only
+demonstrate the standard behavior.
+
+Rust validation revision `bbab5a5d72804fdc6b935f1494716542a95738eb`
+used Asqueel 0.12.0 and genro-bag 0.2.1, ran for 81 s and measured
+1,464,488 KiB peak filesystem growth. Test executable SHA-256
+`588778e660e8bba502ab90a500931ac944e992bf3d3b2f0b67a27bd84321a9be`.
+No release artifacts were produced by this test.
+
+The owner confirmed the legacy `groupable=True` option in GC-225. The
+first implementation binds the left drawer to `selection_groups` from
+VirtualSelectionStore. It displays the declared grouping dimension and
+count. The right configurator remains independent. 39 Python and 22 JS
+frame tests passed, including Source parity. The [native Rust test](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51519055947)
+checked the same binding and reran PostgreSQL selection tests on
+`ec73024e2593e5cfaa344c852b8c8024b6c0d44a` with Asqueel 0.12.0 and
+genro-bag 0.2.1 (75 s, 1,466,916 KiB peak filesystem growth, test binary
+SHA-256 `98087b13a7d44afcc9ad3b91e6563a7eb19d3bc5395baf29170a8310d58ba48a`).
+This does not test interactive field drops or hierarchical filtering.
+
 <a id="gc-070-primary-trash"></a>
 ### Table-backed primary Grid configurator
 

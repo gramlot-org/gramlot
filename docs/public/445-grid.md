@@ -189,6 +189,13 @@ row modes work. JavaScript uses arrays of pairs, for example
 The presets are static. A legacy menu path or a Bag of menu choices is
 outside this interface.
 
+<a id="gc-445-groupable"></a>
+For an Asqueel virtual selection with a declared grouping field, set
+`groupable=True` on a frameGrid with its own `datapath` and `table`.
+The left toolbar button opens the group and count columns. The frame
+binds to the store's `selection_groups` automatically. Do not bind a
+second copy in the page. The right field tree uses `configurable=True`.
+
 Use `frameGrid(configurable=True)` for the default Columns button or place
 `configurable` in an explicit toolbar. The dialog lists declared columns with
 their group labels. Restore resets visibility, order and widths for the shared

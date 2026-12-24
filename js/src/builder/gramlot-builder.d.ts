@@ -35,7 +35,7 @@ export class GramlotBuilder extends HtmlBuilder {
     frameGrid(parent: SourceBag | SourceBagNode, options: SourceAttributes & {
         storepath: string; rowMode: 'values' | 'attributes'; structpath?: string; searchOn?: boolean | string; searchHelp?: boolean; toolbar?: string;
         addrow?: boolean; addrow_defaults?: Record<string, unknown> | Array<[string, Record<string, unknown>]>;
-        duprow?: boolean; gridsemaphore?: boolean; table?: string; configurable?: boolean; export?: boolean | string; printRows?: boolean; advancedTools?: boolean;
+        duprow?: boolean; gridsemaphore?: boolean; table?: string; groupable?: boolean; configurable?: boolean; export?: boolean | string; printRows?: boolean; advancedTools?: boolean;
         addrow_label?: string; delrow?: boolean | 'row'; delrow_label?: string; chart?: boolean | string;
     }): SourceBagNode;
     /** Legacy formStore on a form root (PORT-0031): one dataController mounting FormStoreLogic. */
