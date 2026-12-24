@@ -1,4 +1,23 @@
 # 070 · Release and current development status
+<a id="gc-070-grid-develop-checks"></a>
+### Grid integration checks
+
+The owner requested integration into develop followed by three-server
+checks. Core #376, Python #74, JS #54, Rust #17 and Examples #83 merged.
+Core qualification found missing structural reference coverage for
+subBagCell. The generator and both manuals now include it. All 21
+reference tests passed locally.
+
+Python and Node on Invoice XL agreed on 410,429 lines, 24,297 flat groups,
+8,648 January 2022 rows and 100,627,008.29 for that month. On the equivalent
+deterministic PostgreSQL case, the two adapters matched the [native Rust
+checks](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51608713325)
+for 100 resident rows, 410,429 cached rows, two states, 205,215 selected
+rows, 68,405 null-date children in that branch and 205,214 WA rows.
+This does not establish browser parity of packaged Gallery servers,
+projection changes or to-many drops. Kajenn DB #31 is separate.
+No release or deployment is authorized by these checks.
+
 <a id="gc-070-configurator-formula"></a>
 ### Formula in the column list
 

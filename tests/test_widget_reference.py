@@ -92,7 +92,7 @@ def test_struct_signatures_preserve_parameters_and_annotation_metadata():
     grammar = packaged_collections()['grid']
     human, compact = reference.render(('grid',), 445)
     blocks = [json.loads(body) for body in re.findall(r'```json\n(.*?)\n```', compact, re.S)]
-    for name in ('struct', 'column', 'colgroup'):
+    for name in ('struct', 'column', 'colgroup', 'subBagCell'):
         signature = grammar['elements'][name]['attributes']
         assert signature in blocks
         section = human.split(f'### `{name}`\n', 1)[1].split('\n### ', 1)[0]
@@ -133,7 +133,7 @@ def test_reviewed_behavior_covers_the_packaged_inventory_and_stays_out_of_exampl
                 for name, element in grammar['elements'].items()
                 if element.get('_meta', {}).get('gramlot_component') is not None}
     assert set(COVERAGE) == expected
-    assert set(STRUCTURAL) == {'struct', 'column', 'colgroup'}
+    assert set(STRUCTURAL) == {'struct', 'column', 'colgroup', 'subBagCell'}
     for collection in reference.COLLECTIONS:
         for text in reference.render((collection,), reference.COLLECTION_IDS[collection]):
             assert not re.search(r'^```(?:python|javascript)', text, re.M)
