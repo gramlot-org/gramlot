@@ -1,3 +1,5 @@
+import {sourceTarget} from '@genrojs/builders';
+import {renderIcon} from '../icons.js';
 import {NEWRECORD, DISMISS} from '../form-store.js';
 import {Bag} from '@genrojs/bag';
 import {randomId} from '../random-id.js';
@@ -166,7 +168,43 @@ function registry(runtime) {
     return sessions.get(runtime);
 }
 
-function content(dialog, group, id) {
+// These controls edit the configurator draft, never the application's row data.
+function columnControl(store, data) {
+    return (grid, content, field, label) => {
+        if (!['edit','visible','totalize'].includes(field)) return false;
+        const row = () => data.getItem('rows').getNode(label).staticValue;
+        const item = row();
+        let control = content.firstElementChild;
+        if (field === 'edit') {
+            if (!control) {
+                control = grid.ownerDocument.createElement('button');
+                control.type = 'button';
+                control.className = 'column-edit';
+                const icon = grid.ownerDocument.createElement('span');
+                renderIcon(grid, icon, 'edit');
+                control.append(icon);
+                control.addEventListener('click', () => store().requestLoad(label));
+                content.append(control);
+            }
+            control.title = 'Edit '+item.getItem('name');
+            control.setAttribute('aria-label',control.title);
+        } else {
+            if (!control) {
+                control = grid.ownerDocument.createElement('input');
+                control.type = 'checkbox';
+                control.className = 'column-check';
+                control.addEventListener('change', () => row().setItem(field,control.checked));
+                content.append(control);
+            }
+            control.checked = item.getItem(field);
+            control.disabled = field==='totalize' && item.getItem('totalLocked');
+            control.setAttribute('aria-label',(field==='visible'?'Visible':'Total')+' '+item.getItem('name'));
+        }
+        return true;
+    };
+}
+
+function content(dialog, group, id, store, data) {
     const tool = (bar,caption,icon,method) => bar.menuline({caption,icon,request:id,
         labelPosition:'beside',action:group+'.'+method});
     dialog = dialog.div({height:'100%',display:'flex',flex_direction:'column',min_height:0});
@@ -179,28 +217,39 @@ function content(dialog, group, id) {
     for (const [caption,icon,method] of [['Add column','new','create'],['Remove column','horizontal-rule','remove']])
         bar.menuline({caption,icon,request:id,labelPosition:'tooltip',action:group+'.'+method});
     const cells = columns.grid.struct();
-    for (const [field,name,width,dtype='T'] of [
-        ['field','Field',175],['dtype','Type',60],['name','Heading',165],['formula','Formula',205],
-        ['visible','Visible',75,'B'],['totalize','Total',70,'B'],['width','Width',85],
-        ['format','Format',110],['columnset','Column set',112],['sort','Sort',64,'L'],
-        ['align','Alignment',100],['white_space','White space',110],['max_height','Max height',100]])
-        cells.column({field,name,width:width+'px',dtype});
+    cells.column({field:'edit',name:'',title:'Edit column',width:'44px',align:'center'});
+    cells.column({field:'name',name:'Heading',width:'165px',edit:true});
+    for (const [field,name,width] of [['visible','Visible',68],['totalize','Total',58]])
+        cells.column({field,name,width:width+'px',dtype:'B',align:'center'});
+    cells.column({field:'width',name:'Width',width:'80px',edit:true});
+    cells.column({field:'format',name:'Format',width:'95px',edit:true});
+    cells.column({field:'columnset',name:'Column set',width:'110px',edit:true});
+    cells.column({field:'field',name:'Field',width:'170px'});
+    cells.column({field:'dtype',name:'Type',width:'55px',align:'center'});
     const form = columns.grid.linkedForm({frameCode:id,datapath:'.column',attachTo:dialog,
-        store:'memory',identifier:'nodelabel',toolbar:'',dialog_title:'Column',dialog_width:'680px',dialog_height:'530px'});
+        store:'memory',identifier:'nodelabel',toolbar:'',dialog_title:'Column',dialog_width:'540px',dialog_height:"^.record.fixed:={}?'292px':'365px'",dialog_movable:true});
+    // Reserve double-click for the Grid's inline editor.
+    columns.grid.setAttr({connect_ondblclick:null});
+    sourceTarget(columns.grid)._internal.columnControl=columnControl(store,data);
+    sourceTarget(form.record).parentNode.setAttr({height:'100%'});
+    form.record.setAttr({height:'100%'});
     const pages=form.record.tabContainer({height:'100%'});
     const section=title=>pages.contentPane({title}).div({padding:'16px',display:'grid',
-        grid_template_columns:'repeat(2,minmax(0,1fr))',gap:'14px'});
+        grid_template_columns:'repeat(2,minmax(0,1fr))',gap:'10px 14px',align_items:'end'});
     const general=section('General'), appearance=section('Appearance');
     const field = (parent,key,lbl,options={})=>parent.textbox({value:'^.'+key,lbl,width:'100%',live:true,...options});
-    field(general,'field','Field',{disabled:'^.existing'});
     field(general,'name','Heading');
-    field(general,'dtype','Type',{disabled:'^.existing'});
     field(general,'columnset','Column set');
-    field(general.div({grid_column:'1 / -1'}),'formula','Formula',{disabled:'^.fixed',placeholder:'a * b'});
-    general.numberTextBox({value:'^.sort',lbl:'Sort ± rank',disabled:'^.unsortable',width:'100%'});
-    const flags=general.div({display:'flex',gap:'12px',align_items:'center'});
+    const identity=general.div({grid_column:'1 / -1',display:'flex',gap:'12px',hidden:'^.existing:=!{}',align_items:'center',padding:'4px 0'});
+    identity.span('^.field',{mask:'Field: {}',font_family:'monospace',color:'var(--gramlot-text-secondary)'});
+    identity.span('^.dtype',{mask:'Type: {}',color:'var(--gramlot-text-secondary)'});
+    field(general.div({hidden:'^.existing'}),'field','Field');
+    field(general.div({hidden:'^.existing'}),'dtype','Type');
+    field(general.div({grid_column:'1 / -1',hidden:'^.fixed'}),'formula','Formula',{placeholder:'a * b'});
+    general.div({hidden:'^.unsortable'}).numberTextBox({value:'^.sort',lbl:'Sort ± rank',width:'100%'});
+    const flags=general.div({display:'flex',gap:'16px',align_items:'center'});
     flags.checkbox({value:'^.visible',label:'Visible'});
-    flags.checkbox({value:'^.totalize',label:'Total',disabled:'^.totalLocked'});
+    flags.div({hidden:'^.totalLocked'}).checkbox({value:'^.totalize',label:'Total'});
     field(appearance,'width','Width');
     field(appearance,'format','Format');
     appearance.filteringSelect({value:'^.align',lbl:'Alignment',values:'start,center,end'});
@@ -218,7 +267,7 @@ function content(dialog, group, id) {
         rules.column({field,name,width:'62px',dtype:'B',edit:{tag:'checkbox'}});
     ranges.bottom.div('Example: value < 1000',{padding:'8px'});
     form.bottom.div('^.controller.error',{role:'alert',padding:'0 16px'});
-    const commands=form.bottom.menu({presentation:'bar'});
+    const commands=form.bottom.menu({presentation:'bar',padding:'4px 10px',border_top:'1px solid var(--gramlot-border)'});
     commands.spacer({flex:1});
     tool(commands,'Save','save','commit');
     const headers = tabs.contentPane({title:'Column sets'});
@@ -412,11 +461,11 @@ export async function openConfigurator(runtime, source, path, palette, action='e
         data.setItem('open',true);
         app.data.setItem(id,data);
         const builder = app.src.createPageBuilder();
-        const dialog = builder.root.dialog({nodeId:id,datapath:id,class:'gramlot-grid-configurator',
+        const dialog = builder.root.floatingPane({nodeId:id,datapath:id,class:'gramlot-grid-configurator',
             title:'Grid configurator',open:'^.open',movable:true,resizable:true,
-            width:'min(1180px,94vw)',height:'min(630px,88vh)'});
-        dialog.frame.center.setAttr({padding:'16px',overflow:'auto'});
-        content(dialog.frame.center,group,id);
+            collapsible:false,width:'min(900px,94vw)',height:'min(440px,70vh)'});
+        dialog.frame.center.setAttr({padding:'4px 8px 8px',overflow:'auto'});
+        content(dialog.frame.center,group,id,store,data);
         app.src.source.setItem(id,app.src.prepareSource(builder.source));
         const off=columnView().subscribe(refresh);
         data.subscribe(id,{any:refresh});

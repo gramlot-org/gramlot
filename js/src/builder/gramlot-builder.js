@@ -574,16 +574,18 @@ export class GramlotBuilder extends HtmlBuilder {
         if (grid.nodeTag !== 'grid') throw new TypeError('linkedForm requires a grid');
         if (typeof frameCode !== 'string' || !frameCode) throw new TypeError('linkedForm requires frameCode');
         if (typeof datapath !== 'string' || !datapath) throw new TypeError('linkedForm requires datapath');
-        if (handlerType !== 'dialog') throw new TypeError('linkedForm supports handlerType dialog');
+        if (!['dialog','palette'].includes(handlerType)) throw new TypeError('linkedForm supports handlerType dialog or palette');
         if (!['onRowDblClick','onSelected'].includes(loadEvent)) throw new TypeError('Invalid linkedForm loadEvent');
         const selected = loadEvent === 'onSelected';
         const event = selected ? 'selfsubscribe_onSelectedRow' : 'connect_ondblclick';
         if (grid.getAttr(event) != null) throw new TypeError('linkedForm requires a grid without ' + event);
-        if (formRoot && (attachTo || Object.keys(attrs).length)) throw new TypeError('formRoot excludes dialog options');
-        const dialogAttrs = objectExtract(attrs, 'dialog_*');
+        if (formRoot && (handlerType==='palette' || attachTo || Object.keys(attrs).length)) throw new TypeError('formRoot excludes dialog options');
+        const windowAttrs = objectExtract(attrs, handlerType+'_*');
         const unknown = Object.keys(attrs)[0];
         if (unknown !== undefined) throw new TypeError(`linkedForm: unknown attribute '${unknown}'`);
-        if ('beforeClose' in dialogAttrs) throw new TypeError('linkedForm owns dialog_beforeClose');
+        for (const key of ['beforeClose','datapath','open']) {
+            if (key in windowAttrs) throw new TypeError('linkedForm owns '+handlerType+'_'+key);
+        }
         const formId = `${frameCode}_form`;
         let gridId = grid.getAttr('nodeId');
         if (gridId == null) {
@@ -591,8 +593,9 @@ export class GramlotBuilder extends HtmlBuilder {
             grid.setAttr({nodeId:gridId});
         }
         grid.setAttr({[event]:selected ? 'gramlot_form.formStoreSelected' : 'gramlot_form.formStoreEditRow'});
+        const tag = handlerType === 'palette' ? 'floatingPane' : 'dialog';
         const form = formRoot ? formRoot.framePane({datapath}) :
-            (attachTo ?? this.wrapSource(grid.parentNode)).dialog({...dialogAttrs, datapath, open:'^.controller.open', beforeClose:'gramlot_form.formStoreBeforeClose'}).frame;
+            (attachTo ?? this.wrapSource(grid.parentNode))[tag]({...windowAttrs, datapath, open:'^.controller.open', beforeClose:'gramlot_form.formStoreBeforeClose'}).frame;
         form.setAttr({nodeId:formId, ...(childname === null ? {} : {childname})});
         this.prepareForm(form);
         this.formStore(form, {handler:store, storeType:'Collection', parentStore:gridId, identifier, newPath, table, loadMethod, saveMethod, deleteMethod});

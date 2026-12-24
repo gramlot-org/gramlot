@@ -10,10 +10,10 @@ button.tree-cell{border:0;background:transparent;padding:0;cursor:pointer}
 button.tree-cell::before{width:.43em;height:.43em;border:solid currentColor;border-width:0 .12em .12em 0;transform:rotate(-45deg)}
 button.tree-cell[aria-expanded=true]::before{transform:rotate(45deg)}
 .row-delete{text-align:center}
-.row-delete button{display:inline-grid;place-items:center;padding:.15em .3em;border:0;border-radius:var(--gramlot-radius-sm,4px);background:transparent;color:inherit;cursor:pointer}
-.row-delete button:hover{background:color-mix(in srgb,currentColor calc(100% * var(--gramlot-sys-state-hover-state-layer-opacity,.08)),transparent)}
-.row-delete button:focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
-.row-delete img{width:1em;height:1em}
+:is(.row-delete button, .column-edit){display:inline-grid;place-items:center;padding:.15em .3em;border:0;border-radius:var(--gramlot-radius-sm,4px);background:transparent;color:inherit;cursor:pointer}
+:is(.row-delete button, .column-edit):hover{background:color-mix(in srgb,currentColor calc(100% * var(--gramlot-sys-state-hover-state-layer-opacity,.08)),transparent)}
+:is(.row-delete button, .column-edit):focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
+.column-edit [iconslot], .row-delete img{width:1em;height:1em}
 .column-filter{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:inherit;cursor:pointer;padding:2px;margin-inline-start:4px;vertical-align:middle;line-height:0}
 th:has(.column-filter){padding-inline-end:28px}
 .column-filter svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5}
@@ -188,7 +188,10 @@ th:has(.column-filter){padding-inline-end:28px}
         min-block-size: calc(var(--gramlot-grid-row-height, 2rem) - 1px);
         text-overflow: clip;
     }
-    .grid-set-check { margin: 0; flex: none; }
+    td[data-field="edit"]:has(.column-edit) { padding-inline: 0; }
+    .column-check { accent-color:var(--gramlot-primary, Highlight); vertical-align:middle; cursor:pointer; }
+    .column-check:disabled { cursor:default; opacity:.5; }
+    .column-check, .grid-set-check { margin: 0; flex: none; }
     .cell-scroll { overflow: auto; overscroll-behavior: contain; }
     .cell-scroll:focus-visible { outline: var(--gramlot-focus-thin-outline,none); outline-offset: var(--gramlot-focus-custom-offset,-1px); }
     tbody tr {

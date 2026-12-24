@@ -1118,6 +1118,7 @@ export const Grid = defineComponent({
                 row.classList.toggle(rule.name,Boolean(node) && rule.matches(field=>this.#formulas.value(node,field)));
             }
             const offset = Number(this.#rowHeaders);
+            const columnControl=this.#context.sourceNode._internal.columnControl;
             cells.forEach((text, index) => {
                 const content = row.cells[index + offset].firstElementChild;
                 const column = this.#structure.columns[index];
@@ -1127,6 +1128,7 @@ export const Grid = defineComponent({
                     return;
                 }
                 if (!node) { content.replaceChildren(); return; }
+                if (columnControl && columnControl(this,content,column.field,row.dataset.row)) return;
                 if (column.check) {
                     this.#checkSets.project(content,node,column);
                     return;

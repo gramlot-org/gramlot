@@ -849,7 +849,7 @@ class GramlotBuilder(HtmlBuilder):
     def linkedForm(self, parent, *, frameCode, datapath, store, table=None, attachTo=None, formRoot=None, loadEvent="onRowDblClick",
                    handlerType="dialog", childname=None, toolbar=LINKED_FORM_TOOLBAR, identifier="_pkey",
                    newPath=None, loadMethod=None, saveMethod=None, deleteMethod=None, **attrs):
-        """Legacy linkedForm on a grid, in a dialog or formRoot panel (PORT-0031). The form root is the frame (nodeId
+        """Legacy linkedForm on a grid, in a dialog, palette or formRoot panel (PORT-0031). The form root is the frame (nodeId
         ``<frameCode>_form``, Data at ``datapath``); ``store`` is the handler of its Collection store over the grid.
         A double click on a row opens it. Returns the form frame; ``form.record`` is the record pane."""
         if parent.node_tag != "grid":
@@ -858,21 +858,22 @@ class GramlotBuilder(HtmlBuilder):
             raise ValueError("linkedForm requires frameCode")
         if not isinstance(datapath, str) or not datapath:
             raise ValueError("linkedForm requires datapath")
-        if handlerType != "dialog":
-            raise ValueError("linkedForm supports handlerType dialog")
+        if handlerType not in ("dialog", "palette"):
+            raise ValueError("linkedForm supports handlerType dialog or palette")
         if loadEvent not in ("onRowDblClick", "onSelected"):
             raise ValueError("Invalid linkedForm loadEvent")
         selected = loadEvent == "onSelected"
         event = "selfsubscribe_onSelectedRow" if selected else "connect_ondblclick"
         if parent.attr.get(event) is not None:
             raise ValueError(f"linkedForm requires a grid without {event}")
-        if formRoot is not None and (attachTo is not None or attrs):
+        if formRoot is not None and (handlerType == "palette" or attachTo is not None or attrs):
             raise ValueError("formRoot excludes dialog options")
-        dialog_attrs = object_extract(attrs, "dialog_*")
+        window_attrs = object_extract(attrs, f"{handlerType}_*")
         if attrs:
             raise ValueError(f"linkedForm: unknown attribute '{next(iter(attrs))}'")
-        if "beforeClose" in dialog_attrs:
-            raise ValueError("linkedForm owns dialog_beforeClose")
+        for key in ("beforeClose", "datapath", "open"):
+            if key in window_attrs:
+                raise ValueError(f"linkedForm owns {handlerType}_{key}")
         form_id = f"{frameCode}_form"
         grid_id = parent.attr.get("nodeId")
         if grid_id is None:
@@ -882,9 +883,10 @@ class GramlotBuilder(HtmlBuilder):
         if formRoot is not None:
             form = formRoot.framePane(datapath=datapath)
         else:
-            form = (attachTo if attachTo is not None else parent.parent_node).dialog(
-                **dialog_attrs, datapath=datapath, open="^.controller.open",
-                beforeClose="gramlot_form.formStoreBeforeClose").frame
+            target = attachTo if attachTo is not None else parent.parent_node
+            window = target.floatingPane if handlerType == "palette" else target.dialog
+            form = window(**window_attrs, datapath=datapath, open="^.controller.open",
+                          beforeClose="gramlot_form.formStoreBeforeClose").frame
         form.set_attr(dict(nodeId=form_id, **({} if childname is None else {"childname": childname})))
         self._prepare_form(form)
         self.formStore(form, handler=store, storeType="Collection", parentStore=grid_id, identifier=identifier,

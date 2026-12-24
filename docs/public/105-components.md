@@ -892,6 +892,24 @@ Bag `data`, and returns a mapping with the saved `pkey`. Delete takes `pkey` and
 returns `{"deleted": 1}` after success. All three methods are required.
 A preview alone must never acknowledge a write.
 
+To keep the underlying Grid interactive, use a movable linked form.
+The store owns opening and closing, including the unsaved-changes guard.
+
+```python
+form = frame.grid.linkedForm(
+    frameCode="customer", datapath=".customer", store="memory",
+    identifier="nodelabel", handlerType="palette",
+    palette_title="Customer", palette_width="460px", palette_height="320px",
+)
+form.record.textbox(value="^.name", lbl="Name")
+```
+
+Use `palette_*` for floating window options. The default modal handler
+uses `dialog_*`. Both handlers use the same Collection store. The Grid
+configurator itself uses a non-modal list. Double-click a heading, width,
+format or column set to edit it in place. The pencil opens a modal detail
+form. Only calculated fields have an editable formula.
+
 For an embedded detail panel pass `formRoot=panel` and
 `loadEvent="onSelected"` to `grid.linkedForm`. Use a selectable Grid.
 The optional `locker` toolbar slot toggles the editing lock. Unlocking

@@ -295,3 +295,24 @@ def test_contextual_form_slots_and_page_override():
         item.bottom.menu(presentation="bar", slots="next")
     with pytest.raises(ValueError, match="store with deletion"):
         item.bottom.menu(presentation="bar", slots="delete")
+
+
+def test_linked_form_palette():
+    builder = GramlotBuilder(page=Page(), collections=[
+        json.loads(files("gramlot").joinpath(f"collections/{name}.json").read_text())
+        for name in ("inputs", "layout", "grid")
+    ])
+    pane = builder.root.div(datapath="demo")
+    grid = pane.frameGrid(storepath=".rows", rowMode="values").grid
+    options = dict(frameCode="ticket", datapath=".form", store="memory",
+                   handlerType="palette", attachTo=pane, toolbar="")
+    with pytest.raises(ValueError, match="palette_beforeClose"):
+        grid.linkedForm(**options, palette_beforeClose="override")
+    with pytest.raises(ValueError, match="dialog_title"):
+        grid.linkedForm(**options, dialog_title="Edit row")
+    form = grid.linkedForm(**options, palette_title="Edit row")
+    window = form.parent_node
+    assert window.node_tag == "floatingPane"
+    assert window.attr["title"] == "Edit row"
+    assert window.attr["open"] == "^.controller.open"
+    assert window.attr["beforeClose"] == "gramlot_form.formStoreBeforeClose"

@@ -31,6 +31,7 @@ async function mount(t, {tools, page = null, editable = true, mode = 'values', h
     for (const name of ['showPopover', 'hidePopover', 'scrollIntoView']) window.HTMLElement.prototype[name] = function() {};
     // jsdom lacks native dialog presentation; browser qualification exercises showModal itself.
     window.HTMLDialogElement.prototype.showModal = function() { this.open = true; };
+    window.HTMLDialogElement.prototype.show = function() { this.open = true; };
     window.HTMLDialogElement.prototype.close = function() { this.open = false; };
     const app = new Gramlot({document:window.document, transport:false, collections, locale:'en-US'});
     grid.registerCommands(app);
@@ -461,7 +462,7 @@ test('configuratorPalette updates validated columns immediately',async t=>{
     await f.click('configuratorPalette');
     await f.click('edit');
     assert.deepEqual(f.errors,[]);
-    const dialog=f.window.document.querySelector('gramlot-dialog.gramlot-grid-configurator');
+    const dialog=f.window.document.querySelector('gramlot-floating-pane.gramlot-grid-configurator');
     assert.equal(dialog.parameters.movable,true); assert.equal(dialog.parameters.resizable,true);
     const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
     const row=f.app.data.getItem(id+'.rows').getNodes()[0].staticValue;
@@ -486,7 +487,7 @@ test('configuratorPalette guards filtered columns',async t=>{
     const original=f.app.data.getItem(path);
     await f.click('configuratorPalette');
     await f.click('edit');
-    const dialog=f.window.document.querySelector('gramlot-dialog.gramlot-grid-configurator');
+    const dialog=f.window.document.querySelector('gramlot-floating-pane.gramlot-grid-configurator');
     const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
     const rows=f.app.data.getItem(id+'.rows').getNodes();
     rows[1].staticValue.setItem('visible',false);
@@ -500,5 +501,28 @@ test('configuratorPalette guards filtered columns',async t=>{
     await tick();
     assert.equal(f.app.data.getItem(path),original);
     assert.equal(f.app.data.getNode(id),null);
+    assert.deepEqual(f.errors,[]);
+});
+
+test('configurator palette uses row controls and reserves double click for inline edits',async t=>{
+    const f=await mount(t,{tools:{configuratorPalette:true}});
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    const palette=f.window.document.querySelector('gramlot-floating-pane.gramlot-grid-configurator');
+    const grid=palette.querySelector('gramlot-grid');
+    const row=grid.shadowRoot.querySelector('tbody tr[data-row]');
+    assert.ok(row.querySelector('button.column-edit'));
+    assert.equal(row.querySelector('[data-field=totalize] input').disabled,true);
+    const check=row.querySelector('[data-field=visible] input');
+    assert.equal(check.checked,true);
+    const hidden=()=>f.app.data.getItem(f.gridNode.getAttr('structpath')+'.view_0.rows_0').getNodes()[0].getAttr('hidden');
+    check.click();await tick();
+    assert.equal(hidden(),true);
+    check.click();await tick();
+    assert.equal(hidden(),false);
+    row.querySelector('[data-field=name]').dispatchEvent(new f.window.MouseEvent('dblclick',{bubbles:true,composed:true}));
+    await tick();
+    assert.ok(grid.querySelector('gramlot-textbox'));
+    assert.equal(palette.querySelector('gramlot-dialog').shell.open,false);
     assert.deepEqual(f.errors,[]);
 });

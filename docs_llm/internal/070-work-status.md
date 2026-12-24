@@ -15,12 +15,21 @@ free CSS editor remain deferred to 0.7.1. No release acceptance yet.
 
 The owner clarified that the right opener must reveal the initially closed
 field panel and that the editor should be movable. The invoice pilot now
-positions the opener by slot name. The editor uses the standard movable,
-resizable Gramlot dialog. Chromium and WebKit checks covered the closed
-initial state, click to open, title drag, Escape and click to collapse.
+positions the opener by slot name. The owner clarified “dovrei poter
+selezionare anche la grid sotto” and requested inline editing plus a pencil
+for each row. Both Grids now use a movable non-modal floatingPane for the
+list. Visible and Total edit the draft directly. Double-click edits the
+heading, width, format or column set. The pencil opens the individual
+record in a modal linkedForm. Ordinary fields hide formula controls.
+Chromium and WebKit covered background selection, toggling visibility,
+inline heading edits and opening the column form.
+
+The separate linkedForm palette option follows GC-225. Python, JS and
+[native Rust](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51571361984)
+exercise the handler and the store-owned close guard. The default stays modal.
 
 The owner requested “linkedForm con store in memoria per il configuratore di entrambe le grid”.
-Primary and grouped column records now open on double-click. Saving updates the
+Primary and grouped column records open with the pencil. Saving updates the
 active structure, and selfDragRows updates order immediately. Named views remain
 browser-local. The owner clarified “l’editor edita la corrente”. The view
 menu on the toolbar now owns Edit, Save view, Load view and Delete view.
