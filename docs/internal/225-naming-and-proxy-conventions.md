@@ -1,4 +1,10 @@
 # 225 · Naming and proxy conventions
+<a id="gc-225-selection-source"></a>
+**Rust virtual selection.** The owner confirmed “Sì, usa source e table”
+(decision 14b57bb4) for `VirtualSelectionStore`. The `source` callback returns
+the model Bag used by the relation tree. The qualified `table` name selects
+the root for both field validation and query compilation.
+
 <a id="gc-225-sub-bag-cell"></a>
 **Grid sub-Bag editor.** The owner confirmed the public declaration
 `pane = struct.subBagCell('address', name='Address')` with child widgets

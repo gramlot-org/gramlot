@@ -1,4 +1,40 @@
 # 070 · Release and current development status
+<a id="gc-070-selection-projection-070"></a>
+### Virtual selection projection and totals
+
+The owner requested Python behavior on Node and Rust while waiting for
+Kajenn DB. Both adapters handle `selection_column` and `selection_totals`.
+The relation tree reports each inverse step in `many_path`. The store
+validates each step against the model, builds aggregates inside out and
+binds the join separator. An uncached expression replaces the projection.
+Hidden fields remain available. The arithmetic plan for totals uses
+numeric aliases and bound literals within the current selection and branch.
+A stale revision receives an error. The Rust declaration uses source
+and table as confirmed in GC-225. Examples #84 supplies the invoice model.
+
+With Asqueel 0.12.0, Python and Node on 1,000 Invoice XL rows both returned
+25,651 for quantity and 38,476.5 for quantity times 1.5. The same 119-row
+branch returned 2,853 and 4,279.5 before and after extending the Node
+projection. The Node check covered all seven aggregate choices, global
+sorting, and a nested sum followed by an average. The 19 focused Node
+checks included a numeric foreign key with a text caption.
+[Node qualification](https://github.com/gramlot-org/gramlot-js-server/actions/runs/51621271601)
+tested b11c5f57 in 14m 11s. The workflow does not measure peak disk use.
+
+[Rust qualification](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51621458818)
+tested b616e690 in 1m 32s. Disposable PostgreSQL tests covered a 500-row
+projection with a 250-row branch, a sum, text join, formula totals,
+and cache reuse after dropping the source table on the 410,429-row fixture.
+The grouped and native jobs peaked at 63,445,788 and 62,515,244 KiB.
+The native test package gramlot-tree-0.7.0.crate had SHA-256
+`439978dca95a93f99b4364c52a56cdf47bfaa6ba3aad37b435a162b645324f9f`.
+
+The [three Gallery images](https://github.com/gramlot-org/gramlot-examples/actions/runs/51621471037)
+remain unverified. Dependency resolution stopped before building images
+because kajenn-db 0.11.2 requires Asqueel below 0.12
+([Kajenn DB #31](https://github.com/kajenn-org/kajenn-db/issues/31)).
+These checks did not release packages or deploy applications.
+
 <a id="gc-070-grid-develop-checks"></a>
 ### Grid integration checks
 
@@ -40,9 +76,7 @@ Other workflows did not report comparable disk peaks.
 
 The [Gallery image build](https://github.com/gramlot-org/gramlot-examples/actions/runs/51608137260)
 remains blocked by [Kajenn DB #31](https://github.com/kajenn-org/kajenn-db/issues/31).
-Packaged browser parity is open. Python handles `selection_column` and
-`selection_totals`. JS and Rust still lack these handlers for dynamic
-projection changes, to-many drops and selection totals.
+The adapter results above supersede the earlier projection gap.
 No release or deployment is authorized by these checks.
 
 <a id="gc-070-configurator-formula"></a>
@@ -191,8 +225,8 @@ and 8,648 detail rows for January 2022. Chromium and WebKit exercised the
 Python pilot, including a drop during reorder and local view restoration.
 [Native Rust PostgreSQL](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51566309630)
 passed at d98dd27550de2142d2ad62b851907eff7570606e on a generated fixture.
-Cross-server browser checks on the packaged Gallery, projection changes,
-and to-many aggregates remain open. These checks are independent of Kajenn DB issue 31.
+Cross-server browser checks on the packaged Gallery remain open.
+See the virtual selection qualification above for adapter checks.
 
 Rust validation revision `bbab5a5d72804fdc6b935f1494716542a95738eb`
 used Asqueel 0.12.0 and genro-bag 0.2.1, ran for 81 s and measured
@@ -228,7 +262,7 @@ VAT sum and description Join. WebKit verified cancellation and a custom
 separator. Both retained 410,429 rows. The nested chooser was checked
 through cancellation and PostgreSQL executed an average of invoice sums.
 26 Python and 281 JavaScript checks passed. Asqueel 0.12.0 requires Join
-as a standalone projection. JS and Rust server support remains open.
+as a standalone projection. Node and Rust now use the same aggregate syntax.
 
 Owner decision: rerun query and fetch only when adding fields missing
 from the cache. This supersedes supplemental visible-key reads, which have
