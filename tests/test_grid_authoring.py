@@ -84,6 +84,8 @@ def test_legacy_style_names_remain_explicit_in_source():
 def test_local_editors_use_boolean_or_dictionary_options():
     s = builder().root.grid(storepath='rows', rowMode='values').struct()
     assert s.column('name', edit=True).attr['edit'] is True
+    assert s.column('totalize', dtype='B', edit=True, editDisabled='^#ROW.locked').attr['editDisabled'] == '^#ROW.locked'
+    assert s.column('fixed', edit=True, editDisabled=True).attr['editDisabled'] is True
     assert s.column('amount', dtype='L', edit=dict(validate_min=0)).attr['edit'] == {'validate_min': 0}
     with pytest.raises((TypeError, ValueError)):
         s.column('bad', edit='yes')
@@ -124,3 +126,12 @@ def test_grid_header_text_qualifications_preserve_field_and_group_ids():
     assert (column.attr['field'], column.attr['name'], column.attr['title']) == ('price', 'Price', 'Unit price')
     with pytest.raises(ValueError, match='name'):
         group.column('weight', name=17)
+
+
+def test_relation_column_retains_key_and_caption_field():
+    b = builder()
+    column = b.root.grid(storepath='rows', rowMode='attributes').struct().column(
+        'customer_id', field_getter='_customer_id_account_name', dtype='T')
+    assert column.attr['field'] == 'customer_id'
+    assert column.attr['field_getter'] == '_customer_id_account_name'
+    assert 'field_getter' in b.to_tytx()

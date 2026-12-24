@@ -21,9 +21,22 @@ function SelectedContainer(HTMLElement) {
             if (typeof detachable !== 'boolean') throw new TypeError('detachable must be a boolean');
             if (caption_color != null && typeof caption_color !== 'string') throw new TypeError('caption_color must be text');
             if (!['start','end'].includes(tab_align)) throw new TypeError('Invalid tab_align');
+            const buttonAttrs = {};
+            if (this.gramlotComponent.name === 'stackContainer') {
+                for (const key of Object.keys(rest)) {
+                    if (!key.startsWith('stackbutton_')) continue;
+                    buttonAttrs[key.slice(12)] = rest[key];
+                    delete rest[key];
+                }
+                if (rest.iconTitle) buttonAttrs.iconTitle = rest.iconTitle;
+                delete rest.iconTitle;
+            }
+            const {iconTitle, disabled:buttonDisabled, ...captionAttrs} = buttonAttrs;
             const panels = SelectedContainer.#selectionPanels;
             const slot = panels.get(element)?.slot ?? `panel-${++SelectedContainer.#panelSequence}`;
-            panels.set(element, {pageName, title, icon, icon_size, icon_color, icon_opacity, badge, badge_color, caption_color, tab_align, closable, reloadable, detachable, hidden, disabled, slot,
+            panels.set(element, {pageName, title, iconTitle, buttonDisabled,
+                buttonAttrs:Object.keys(captionAttrs).length ? actions.adapt(captionAttrs) : {},
+                icon, icon_size, icon_color, icon_opacity, badge, badge_color, caption_color, tab_align, closable, reloadable, detachable, hidden, disabled, slot,
                 remove: actions.remove, allowClose: () => onClose == null ? true : actions.invoke('onClose', onClose, {})});
             rest.slot = slot;
             if (element.parentElement) element.parentElement.scheduleSelection();
@@ -70,7 +83,7 @@ function SelectedContainer(HTMLElement) {
             this.scheduleSelection();
             return rest;
         }
-        #sync() {
+        #sync(preferPrevious = false) {
             const records = [], names = new Set();
             for (const child of this.children) {
                 const config = SelectedContainer.#selectionPanels.get(child);
@@ -110,7 +123,9 @@ function SelectedContainer(HTMLElement) {
                 if (available(requested) && this.allowSelection(requested)) target = requested;
             }
             if (!records.includes(target) || !available(target)) {
-                target = records.slice(previousIndex).find(available) ?? records.slice(0, previousIndex).reverse().find(available) ?? null;
+                const next = records.slice(previousIndex).find(available);
+                const previous = records.slice(0, previousIndex).reverse().find(available);
+                target = (preferPrevious ? previous ?? next : next ?? previous) ?? null;
             }
             this.renderTabs(records, target);
             if (records.length || this.#initialized) this.#select(target);
@@ -206,10 +221,13 @@ function SelectedContainer(HTMLElement) {
             const allowed = record.config.allowClose();
             if (typeof allowed !== 'boolean') throw new TypeError('onClose must return a synchronous boolean');
             if (!allowed) return;
+            this.removePanel(record);
+        }
+        removePanel(record, preferPrevious = false) {
             const payload = {pageName:record.config.pageName, index:record.index, wasSelected:record === this.#selected};
             this.#context.publish('closing', payload);
             record.config.remove();
-            this.#sync();
+            this.#sync(preferPrevious);
             this.#context.publish('closed', payload);
         }
     };
@@ -251,7 +269,9 @@ export const StackContainer = defineComponent({
         }
     }],
     name:'stackContainer', tag:'gramlot-stack-container', base:SelectedContainer, subTags:'*',
-    sourceContext: true, childParameters: selectionChildParameters,
+    sourceContext: true, childParameterPattern:'^stackbutton_[A-Za-z_][A-Za-z0-9_]*$',
+    childParameters: {...selectionChildParameters, closable:tabChildParameters.closable,
+        iconTitle:{dtype:'T', default:'', binding:'read'}},
     variants: [{name:'wizard'}],
     parameters: {
         onFinish:{dtype:'T', nullable:true, default:null},
@@ -262,6 +282,28 @@ export const StackContainer = defineComponent({
         finishLabel:{dtype:'T', qualification:'intl_str', default:'Finish'},
     },
     implementation: Base => class extends Base {
+        #controls = new Set();
+        #confirming = new Set();
+        attachButtons(control) {
+            this.#controls.add(control);
+            this.scheduleSelection();
+        }
+        detachButtons(control) { this.#controls.delete(control); }
+        async closePanel(record) {
+            if (!record.config.closable || record.config.disabled || this.#confirming.has(record)) return;
+            const answer = record.config.allowClose();
+            if (typeof answer === 'string') {
+                const node = this.#context.sourceNode, runtime = node.rootBuilder.binding;
+                this.#confirming.add(record);
+                try {
+                    const ok = await runtime.askDialog.show(runtime.bindingFor(node), answer, {}, record.config.title);
+                    if (!ok || !this.isConnected || record.child.parentElement !== this ||
+                        !record.config.closable || record.config.disabled) return;
+                } finally { this.#confirming.delete(record); }
+            } else if (typeof answer !== 'boolean') throw new TypeError('Stack onClose must return a boolean or text');
+            else if (!answer) return;
+            this.removePanel(record, true);
+        }
         #wizard;
         #context;
         setSourceContext(context) { super.setSourceContext(context); this.#context = context; }
@@ -276,8 +318,10 @@ export const StackContainer = defineComponent({
                 this.#wizard?.dispose();
                 this.#wizard = null;
             }
+            for (const control of this.#controls) control.renderButtons(records, target);
         }
         disconnectedCallback() {
+            for (const control of this.#controls) control.stackDisconnected();
             this.#wizard?.dispose();
             this.#wizard = null;
             super.disconnectedCallback();

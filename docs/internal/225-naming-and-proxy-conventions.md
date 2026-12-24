@@ -1,5 +1,48 @@
 # 225 · Naming and proxy conventions
 
+<a id="gc-225-fields-tree"></a>
+**Table configurator.** Owner confirmed “Sì, come nel legacy” for `frameGrid(table=…, configurable=True)` with a separate Asqueel `fieldsTree` (decision 7d0390fb). The catalog belongs to the authorized store, outside the saved view. Keep the existing local chooser for grids without a table.
+
+<a id="gc-225-fieldcell"></a>
+**Relation columns (2026-12-23).** Owner: “sì procedi con fieldcell negli adapter Asqueel dei tre server e collaudiamolo sulla grid primaria trascinando le relazioni dall’albero”. Preserve legacy fieldcell metadata spelling. The server resolves the declared field and caption_field. Grid uses field_getter for display and field for the stored key. Only the server builds the projection.
+
+<a id="gc-225-virtual-selection"></a>
+**Virtual selection (2026-12-23).** Owner: “non asqueeo ma virtualSelectionstore
+oppure guarda il legacy che nomi aveva”. Legacy virtualSelectionStore delegates
+to selectionStore. The server type is `VirtualSelectionStore` in Python,
+JavaScript and Rust. The browser component keeps the confirmed `windowSelection`
+name and moves to Grid. Existing selection_request, request_id, windowInfo,
+sortRequest and viewport names stay unchanged. No provider-specific alias.
+
+<a id="gc-225-grid-configurator"></a>
+**Grid configuration (2026-12-23).** Owner: “Sì, mantieni configuratorPalette e configurable”.
+The legacy toolbar slot `configuratorPalette` publishes `grid:configuratorPalette`
+to its own Grid. Each Grid has its own draft. `configurable` keeps the quick
+visibility selector. Database grouping options belong to the adapter.
+
+<a id="gc-225-grid-save"></a>
+**Resident Grid (2026-12-23).** Owner: “Sì, usa questo contratto” for
+`saveMethod`, `saveChangedRows` and `getChangeset()`. A standalone Grid
+submits one changeset Bag with inserted, updated and deleted rows to the
+page method. The `grid:saveChangedRows` command publishes to its Grid.
+A Form saves the rows with its record. Persistence belongs to the host.
+Owner confirmed “Sì, conferma le righe riuscite”. The result has
+`insertedRecords` keyed by row label and `wrongUpdates` keyed by original
+primary key. Only successful rows advance their baseline.
+
+<a id="gc-225-grid-edit-disabled"></a>
+
+**Grid editing (2026-12-23).** Owner: “Sì, usa editDisabled come nel legacy”.
+Use `editDisabled` on a column for a Boolean or a row Boolean pointer
+such as `^#ROW.locked`. The control definition remains in `edit`.
+
+<a id="gc-225-grid-branch"></a>
+
+**Grid branches (2026-12-23).** Giovanni confirmed “si: per ogni ramo mi devon salvare come rileggere”
+in the grouped view review. A true `hasChildren` in row path metadata enables
+the expander before children arrive. The Grid publishes `onToggleBranch` with
+`path` and boolean `opened`. The host retains the grouped expressions and values.
+
 <a id="gc-225-stack-wizard"></a>
 
 **Wizard (#352, 2026-12-22).** Giovanni confirmed “Sì, variante dello Stack con questa sintassi”.
@@ -4158,3 +4201,42 @@ Owner, “sì procedi con languageSelector come componente standard del core”.
 The container is `languageSelector` in both builders. The inherited Page method
 `slot_languageSelector` follows §11.151. The browser proxy uses the same component
 name. The UI language is distinct from the formatting locale.
+
+<a id="gc-225-form-slots"></a>
+### Contextual Form slots · 2026-12-23
+
+Owner, “sì procedi con gli slot contestuali e compositi partendo dalle form e mantenendo i nomi del legacy”.
+GC-000 §11.151 applies. Inherit Page methods named `slot_<name>` in both languages.
+Use the legacy `navigation` and `formcommands` groups, `first`, `prev`, `next`,
+`last`, `dismiss`, `delete`, `add`, `revert`, `save`, `locker` and `semaphore`.
+Keep Gramlot's existing `discard`. The Form owns the target. No new JS marker.
+
+<a id="gc-225-grid-slots"></a>
+### Grid toolbar slots · 2026-12-23
+
+Owner, “sì procedi con gli slot delle Grid includendo anche searchOn e le varianti di addrow con il menu dei valori predefiniti”.
+Use `frameGrid(toolbar="addrow,duprow,delrow,*,searchOn")` and the existing
+`slot_<name>` convention. Use `addrow_defaults` for one mapping or an ordered
+list of (caption, mapping) pairs. Keep `export`, `printRows`, `advancedTools`,
+`gridsemaphore` and `chart` as spelled on frameGrid. No new runtime marker.
+
+<a id="gc-225-stack-buttons"></a>
+### Stack buttons · 2026-12-23
+
+Owner, “sì procedi con StackButtons come componente autonomo e con i due slot stackButtons e parentStackButtons come nel legacy”.
+The layout component StackButtons uses stackButtons and gramlot-stack-buttons.
+Use stack for a Source reference and stackNodeId for an explicit ID. The
+stackButtons slot accepts stackNode or stackNodeId. parentStackButtons
+uses the nearest ancestor Stack. Use page slot methods slot_stackButtons
+and slot_parentStackButtons. Panel iconTitle uses the icon registry.
+stackbutton_* styles its caption. onClose follows GC-000 §11.170.
+
+<a id="gc-225-grid-configurable"></a>
+### Grid configuration · 2026-12-23
+
+Owner confirmed “Sì, configurable e albero locale per iniziare”, then
+clarified “l'albero laterale è solo per kajen asquel”. The frameGrid
+Boolean switch and toolbar slot are both named `configurable`. Follow
+the Grid command convention with `grid:configurable`, topic `configurable`
+and Page method `slot_configurable`. Core lists declared columns. The
+relational sidebar belongs to the Kajenn and Asqueel integration.

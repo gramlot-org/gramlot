@@ -11,6 +11,7 @@ export class DragDrop {
     #feedback = null;
     #style = null;
     #hide;
+    #preventSelection = event => event.preventDefault();
 
     constructor(renderer) {
         this.#renderer = renderer;
@@ -71,6 +72,7 @@ export class DragDrop {
             for (const [type, wire] of wires) event.dataTransfer.setData(type, wire);
             event.dataTransfer.effectAllowed = effectAllowed;
             this.#style = this.#document.createElement('style');
+            this.#document.addEventListener('selectstart', this.#preventSelection, true);
             this.#style.textContent = '.canBeDropped{outline:2px solid var(--gramlot-brand-blue,#3766b5);outline-offset:-2px}'
                 + '.cannotBeDropped{outline:2px dashed currentColor;outline-offset:-2px}.draggedItem{opacity:.75}';
             this.#document.head.append(this.#style);
@@ -193,6 +195,7 @@ export class DragDrop {
         this.#clearPayload();
         this.#session = null;
         session?.release?.();
+        this.#document.removeEventListener('selectstart', this.#preventSelection, true);
         this.#style?.remove();
         this.#style = null;
         return session;

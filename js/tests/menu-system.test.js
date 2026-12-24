@@ -714,3 +714,21 @@ test('languageSelector uses the standard choice menu inside a bar and by itself'
  lang.submenu.items[1].control.click();
  assert.equal(window.localStorage.getItem('gramlot.language'),'it');
 });
+
+test('left and right panel toggles stay icon-only in toolbar caption presets', t => {
+    const f = fixture(t, root => {
+        const bar = frame(root).top.menu({presentation:'bar'});
+        for (const [side,checked] of [['left',true],['right',false]]) {
+            bar.menuline({id:side,caption:side,icon:'panel-'+side,checked});
+        }
+    });
+    for (const position of ['beside','below','auto','tooltip']) {
+        f.app._iconPresets.commands(position,{'panel-left':null,'panel-right':null});
+        for (const side of ['left','right']) {
+            const item = f.element(side);
+            assert.ok(item.control.classList.contains('toolbar-tooltip'));
+            assert.equal(item.control.getAttribute('aria-label'),side);
+            assert.ok(item.icon.querySelector('img'));
+        }
+    }
+});

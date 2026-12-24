@@ -2,9 +2,8 @@
  * A JS stylesheet module keeps the same source usable in Node and browser builds.
  */
 export const gridStyles = `
-/* Row navigation and empty cell space are interaction surfaces; only value text starts a selection. */
+/* The display viewports own row gestures. The editing layer is a sibling and keeps text selection. */
 :where(.header-viewport,.body-viewport,.header-viewport *,.body-viewport *){-webkit-user-select:none;user-select:none}
-.cell-text,span.tree-cell>span:last-child{-webkit-user-select:text;user-select:text}
 .tree-cell{display:inline-flex;align-items:center;font:inherit;color:inherit;gap:.3em}
 button.tree-cell{border:0;background:transparent;padding:0;cursor:pointer}
 .tree-cell::before{content:"";width:.55em;flex:none}

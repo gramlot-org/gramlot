@@ -62,7 +62,13 @@ test('drag target and async drop failures notify without blocking a later gestur
         Object.defineProperty(event,'dataTransfer',{value:transfer});window.document.getElementById(id).dispatchEvent(event);
     };
     const settle=()=>new Promise(resolve=>setImmediate(resolve));
-    fire('source','dragstart');fire('target','dragover');await settle();fire('source','dragend');
+    const selectable = () => window.document.getElementById('target').dispatchEvent(
+        new window.Event('selectstart',{bubbles:true,cancelable:true}));
+    assert.equal(selectable(),true);
+    fire('source','dragstart');
+    assert.equal(selectable(),false);
+    fire('target','dragover');await settle();fire('source','dragend');
+    assert.equal(selectable(),true);
     mode='drop';fire('source','dragstart');fire('target','drop');await settle();fire('source','dragend');
     assert.match(window.document.querySelector('.gramlot-error-notifications').textContent,/Target failed/);
     assert.match(window.document.querySelector('.gramlot-error-notifications').textContent,/Drop failed/);

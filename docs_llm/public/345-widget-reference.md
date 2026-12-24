@@ -557,13 +557,13 @@ Collection: grid. Virtualized Bag rows with a declarative column structure; data
 
 | Parameters | Contract |
 | --- | --- |
-| `columnFilters, loading, autoHeight, rowHeaders, rowResize, selfDragRows` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `draggable, columnFilters, loading, autoHeight, rowHeaders, rowResize, selfDragRows` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `setFilter, sortedBy` | `{"binding":"read","default":"","dtype":"T"}` |
 | `windowInfo` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
+| `saveMethod, store_meta_path, delrow` | `{"default":null,"dtype":"T","nullable":true}` |
 | `viewport, selectedPkeys, selectedNodes, selectedRowData` | `{"binding":"write","default":null,"dtype":"X","nullable":true}` |
 | `sortRequest` | `{"binding":"write","default":"","dtype":"T"}` |
 | `storepath, structpath, rowMode` | `{"dtype":"T"}` |
-| `store_meta_path, delrow` | `{"default":null,"dtype":"T","nullable":true}` |
 | `delrow_label, emptyText` | `{"binding":"read","default":null,"dtype":"T","nullable":true,"qualification":"intl_str"}` |
 | `footer` | `{"binding":"read","default":false,"dtype":["B","T"]}` |
 | `selectionMode` | `{"binding":"read","default":"multi","dtype":"T"}` |
@@ -604,6 +604,40 @@ Shared contracts: [Labels and field presentation](#gc-345-shared-labels).
 | `searchLiteral, searchHelp` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `searchOn` | `{"binding":"read","default":true,"dtype":["B","T"]}` |
 | `searchTime` | `{"binding":"write","default":null,"dtype":"R","nullable":true}` |
+
+Child grammar: `''`; parent grammar: `None`.
+
+<a id="gc-345-720"></a>
+<a id="gc-345-windowselection"></a>
+### `windowSelection`
+
+Collection: grid. Coordinates Grid viewport requests and accepts only the latest server response.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-windowselection).
+
+
+**Data contract.** Bind ready and inbox to the PageStore. Bind result.rows to the Grid store and result.window to windowInfo. The full row count drives the scrollbar.
+
+
+**Interaction and events.** Share viewport and sortedBy with Grid viewport and sortRequest. A change to seed starts a 200 ms debounce. Each request carries an identifier so an older reply cannot overwrite the current window.
+
+
+**Composition.** Use one coordinator with its Grid in the same Data context. The PageStore owns the selection and the provider owns its cache.
+
+
+**Limits and lifecycle.** The browser receives a window or a small resident selection. Changing the limit or reload reopens it. Removal cancels pending timers. A failed request retains the previous rows.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `ready` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `inbox, viewport` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
+| `limit` | `{"binding":"read","dtype":"T"}` |
+| `seed, sortedBy` | `{"binding":"read","default":"","dtype":"T"}` |
+| `reload` | `{"binding":"read","default":0,"dtype":"L"}` |
+| `result, metrics` | `{"binding":"write","default":null,"dtype":"X","nullable":true}` |
+| `status` | `{"binding":"write","default":"","dtype":"T"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -1976,7 +2010,39 @@ Child parameters projected by the parent:
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
 | `title` | `{"default":"","dtype":"T","qualification":"intl_str"}` |
 | `onClose` | `{"inline":[]}` |
-| `hidden, disabled` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `hidden, disabled, closable` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `iconTitle` | `{"binding":"read","default":"","dtype":"T"}` |
+
+Child parameter pattern: `^stackbutton_[A-Za-z_][A-Za-z0-9_]*$`.
+
+<a id="gc-345-715"></a>
+<a id="gc-345-stackbuttons"></a>
+### `stackButtons`
+
+Collection: layout. External page buttons for one Stack, with shared selection and close controls.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-stackbuttons).
+
+
+**Data contract.** Selection belongs to the target stackContainer. Its titled panels supply the buttons.
+
+
+**Interaction and events.** Selecting a button selects its panel. A close request uses the Stack close guard.
+
+
+**Composition.** Put fixed actions in adjacent menu slots. Place the panels on the Stack.
+
+
+**Limits and lifecycle.** Pass stack or stackNodeId when the frame cannot identify one central Stack.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `stack` | `{"annotation":{"kind":"any"},"default":null,"nullable":true}` |
+| `stackNodeId` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+
+Child grammar: `''`; parent grammar: `None`.
 
 <a id="gc-345-180"></a>
 <a id="gc-345-tabcontainer"></a>
@@ -3950,7 +4016,7 @@ Children: `column,colgroup`. Parents: `grid`.
 Children: `''`. Parents: `struct,colgroup`.
 
 
-**Data contract.** The required field identifies a row field under the chosen rowMode. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.
+**Data contract.** The required field identifies a row field under the chosen rowMode. For a relation, field retains the key and field_getter names the separate row field to display. A null caption renders blank. Project both fields on the server. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.
 
 
 **Interaction and events.** The grid handles header and cell interactions. The column supplies configuration for the projected header, cells and optional editor.
@@ -3962,7 +4028,7 @@ Children: `''`. Parents: `struct,colgroup`.
 **Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
 
 ```json
-{"parameters":[{"name":"field","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"dtype","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(T|B|L|R|N|D|H|DHZ)$","flags":0}]},"has_default":true,"default":null},{"name":"width","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$","flags":0}]},"has_default":true,"default":null},{"name":"max_height","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem)$","flags":0}]},"has_default":true,"default":null},{"name":"align","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(start|center|end)$","flags":0}]},"has_default":true,"default":null},{"name":"format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"white_space","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(normal|nowrap|pre-wrap)$","flags":0}]},"has_default":true,"default":null},{"name":"edit","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"type","module":"builtins","name":"dict"}]},"has_default":true,"default":false},{"name":"check","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checked","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"hierarchical","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkedField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkStateField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"title","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"formula","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"calculated","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"hidden","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"totalize","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":null},{"name":"footer_value","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"footer_format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"attr","kind":"var_keyword","role":"attribute","annotation":{"kind":"any"},"has_default":false}],"accepts_var_keyword":true,"accepts_var_positional":false}
+{"parameters":[{"name":"field","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"field_getter","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":true,"default":null},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"dtype","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(T|B|L|R|N|D|H|DHZ)$","flags":0}]},"has_default":true,"default":null},{"name":"width","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$","flags":0}]},"has_default":true,"default":null},{"name":"max_height","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem)$","flags":0}]},"has_default":true,"default":null},{"name":"align","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(start|center|end)$","flags":0}]},"has_default":true,"default":null},{"name":"format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"white_space","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(normal|nowrap|pre-wrap)$","flags":0}]},"has_default":true,"default":null},{"name":"edit","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"type","module":"builtins","name":"dict"}]},"has_default":true,"default":false},{"name":"editDisabled","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":false},{"name":"check","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checked","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"hierarchical","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkedField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkStateField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"title","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"formula","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"calculated","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"hidden","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"totalize","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":null},{"name":"footer_value","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"footer_format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"attr","kind":"var_keyword","role":"attribute","annotation":{"kind":"any"},"has_default":false}],"accepts_var_keyword":true,"accepts_var_positional":false}
 ```
 
 ### `colgroup`

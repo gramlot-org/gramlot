@@ -2,17 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {Bag, Gramlot, GramlotBuilder} from '../src/index.js';
-import selection from '../src/experiments/selection-trial.js';
+import grid from '../src/components/grid.js';
+import inputs from '../src/components/inputs.js';
 
 function fixture(t) {
     t.mock.timers.enable({apis:['setTimeout']});
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
-    const app = new Gramlot({document:window.document,transport:false,collections:[selection]});
+    const app = new Gramlot({document:window.document,transport:false,collections:[inputs,grid]});
     t.after(() => {app.dispose(); window.close();});
     const requests = [];
     t.mock.method(app, 'publish', (topic, payload) => requests.push({topic, ...payload}));
     app.data.setItem('ready', true);
-    const b = new GramlotBuilder(null, {collections:[selection]});
+    const b = new GramlotBuilder(null, {collections:[inputs,grid]});
     b.root.windowSelection({node_label:'trial',ready:'^ready',limit:'100000',seed:'^seed',
         sortedBy:'^sort',viewport:'^viewport',inbox:'^inbox',result:'^result',metrics:'^metrics',status:'^status'});
     app.src.startSource(b.toTytx());

@@ -1,3 +1,4 @@
+import {gridChangeset, saveGridRows} from '../grid-changeset.js';
 import {EditingSession} from '../editing-session.js';
 import {BagCbResolver} from '@genrojs/bag';
 import {SourceBag, SourceBagNode, sourceAttributeItems, sourceTarget, wrapSource} from '@genrojs/builders';
@@ -281,6 +282,10 @@ export class GramlotBuilderBagNode extends SourceBagNode {
         }
         return null;
     }
+
+    saveChangedRows() { return saveGridRows(this); }
+
+    getChangeset() { return gridChangeset(this); }
 
     editCollection(path) {
         const parent = this.parentNode?.formState;

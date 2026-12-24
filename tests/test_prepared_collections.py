@@ -259,7 +259,10 @@ def test_selection_trial_is_a_verified_installable_core_collection():
 
     files = mygramlot.verify()
     grammar = grammar_document(files['grammar.jsonl'])
-    assert {'selectionTrial', 'windowSelection'} <= grammar['elements'].keys()
+    from gramlot.collections.grid import mygramlot as grid
+    assert 'selectionTrial' in grammar['elements']
+    assert 'windowSelection' not in grammar['elements']
+    assert 'windowSelection' in grammar_document(grid.verify()['grammar.jsonl'])['elements']
     builder = GramlotServer()._page_builder(GramlotBuilder, (mygramlot,))
     builder.root.selectionTrial(url='/gramlot/selection-trial', method='records',
                                 limit='100', result='^.selection')

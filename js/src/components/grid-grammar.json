@@ -49,6 +49,27 @@
             "has_default": false
           },
           {
+            "name": "field_getter",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "regex",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "flags": 0
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "name",
             "kind": "keyword_only",
             "role": "attribute",
@@ -199,6 +220,26 @@
                   "kind": "type",
                   "module": "builtins",
                   "name": "dict"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": false
+          },
+          {
+            "name": "editDisabled",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
                 }
               ]
             },

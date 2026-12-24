@@ -94,6 +94,32 @@ export class Page extends Exposed {
     static js_auto_requires: string;
     /** The builder class that authors the Source of the page. */
     static sourceBuilder: typeof GramlotBuilder;
+    slot_searchOn(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_addrow(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_duprow(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_delrow(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_export(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_printRows(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_advancedTools(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_configurable(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_gridsemaphore(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_chart(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_navigation(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_first(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_prev(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_next(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_last(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_dismiss(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_formcommands(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_delete(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_add(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_revert(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_discard(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_save(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_locker(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_semaphore(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_stackButtons(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): import('../builder/gramlot-builder.js').GramlotSourceNode;
+    slot_parentStackButtons(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): import('../builder/gramlot-builder.js').GramlotSourceNode;
     slot_languageSelector(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): import('../builder/gramlot-builder.js').GramlotSourceNode;
     /** The id of the page, set by the server. */
     pageId?: string;

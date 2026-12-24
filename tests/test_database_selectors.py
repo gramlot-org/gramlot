@@ -265,3 +265,33 @@ def test_rpc_collection_methods_on_linked_form():
             form.formStore(handler="rpc", storeType="Collection", parentStore="g", **(methods | bad))
     with pytest.raises(ValueError, match="rpc store"):
         form.formStore(handler="memory", storeType="Collection", parentStore="g", **methods)
+
+
+def test_contextual_form_slots_and_page_override():
+    class Owner(Page):
+        def slot_save(self, bar):
+            bar.button("Custom save", node_label="custom")
+
+    builder = GramlotBuilder(page=Owner(), collections=[
+        json.loads(files("gramlot").joinpath(f"collections/{name}.json").read_text())
+        for name in ("inputs", "layout", "grid")
+    ])
+    pane = builder.root.div(datapath="demo")
+    frame = pane.frameGrid(storepath=".rows", rowMode="values")
+    form = frame.grid.linkedForm(frameCode="ticket", datapath=".form", store="memory",
+                                 toolbar="navigation,*,semaphore,|,formcommands,locker")
+    bar = form.toolbar.value
+    assert [n.label for n in bar.get_node("navigation").value.nodes] == ["first", "prev", "next", "last"]
+    assert [n.label for n in bar.get_node("formcommands").value.nodes] == ["delete", "add", "revert", "custom"]
+    assert bar.get_node("formcommands.delete").value.nodes[0].attr["_ask"] == "Delete this record?"
+    other = form.bottom.menu(presentation="bar", slots="dismiss,first,prev,10,next,last,discard")
+    assert other.value.get_node("dismiss.button").value.nodes[0].attr["func"] == "gramlot_form.formStoreDismiss"
+    assert other.value.get_node("prev.button").value.nodes[0].attr["command"] == "prev"
+    with pytest.raises(ValueError, match="requires a Form"):
+        frame.bottom.menu(presentation="bar", slots="navigation")
+    item = pane.frameForm(frameCode="item", datapath=".item", store="memory", toolbar="")
+    item.top.menu(presentation="bar", slots="locker,*,semaphore,discard,revert")
+    with pytest.raises(ValueError, match="collection Form"):
+        item.bottom.menu(presentation="bar", slots="next")
+    with pytest.raises(ValueError, match="store with deletion"):
+        item.bottom.menu(presentation="bar", slots="delete")

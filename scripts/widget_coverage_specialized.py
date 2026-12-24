@@ -111,6 +111,15 @@ COVERAGE = {
         "pages/05-grid/01_basic.md pages/05-grid/05_shared_store.md pages/05-grid/08_virtual_scroll.md pages/05-grid_editable/10_editing.md",
         "Basic resident grid, independent shared-store views, virtualization and local editing.",
     ),
+    "windowSelection": _record(
+        "Bind ready and inbox to the PageStore. Bind result.rows to the Grid store and result.window to windowInfo. The full row count drives the scrollbar.",
+        "Share viewport and sortedBy with Grid viewport and sortRequest. A change to seed starts a 200 ms debounce. Each request carries an identifier so an older reply cannot overwrite the current window.",
+        "Use one coordinator with its Grid in the same Data context. The PageStore owns the selection and the provider owns its cache.",
+        "The browser receives a window or a small resident selection. Changing the limit or reload reopens it. Removal cancels pending timers. A failed request retains the previous rows.",
+        "js/src/components/window-selection.js",
+        "js/tests/window-selection.test.js", "",
+        "Virtual selection with server search and ordering.",
+    ),
     "searchBox": _record(
         "searchOn chooses eligible columns. searchLiteral=True uses literal case-insensitive text matching; the default retains regular expressions. Accepted queries update only the target view's search contribution, in AND with its base filter and setFilter; clearing search preserves both. Bind searchTime to record elapsed filter evaluation time. The input draft stays local until it can be applied.",
         "Typing starts a short debounce and Enter applies immediately. Changing columns, Escape or Clear removes the filter. Invalid or incomplete expressions retain the last accepted filter.",
@@ -131,7 +140,7 @@ COVERAGE = {
         "Ordinary and grouped structures.",
     ),
     "column": _record(
-        "The required field identifies a row field under the chosen rowMode. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.",
+        "The required field identifies a row field under the chosen rowMode. For a relation, field retains the key and field_getter names the separate row field to display. A null caption renders blank. Project both fields on the server. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.",
         "The grid handles header and cell interactions. The column supplies configuration for the projected header, cells and optional editor.",
         "Leaf declaration inside struct or colgroup, without a separate browser element.",
         "Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.",

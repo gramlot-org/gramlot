@@ -2,7 +2,6 @@
 import {Bag} from '@genrojs/bag';
 import {defineComponent, ComponentCollection} from '../components/registry.js';
 import {Container} from '../components/container.js';
-import {WindowSelection} from './window-selection.js';
 import {loadSelectionTrial} from './selection-transfer.js';
 
 const SelectionTrial = defineComponent({
@@ -61,4 +60,4 @@ const SelectionTrial = defineComponent({
         }
     }
 });
-export default new ComponentCollection({name:'selection_trial',components:[SelectionTrial,WindowSelection]});
+export default new ComponentCollection({name:'selection_trial',components:[SelectionTrial]});

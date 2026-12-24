@@ -1404,9 +1404,48 @@ The selected tab stays selected. The browser controls any unload prompt;
 it shows none when the `src` has a fragment.
 A plain Stack has no such button.
 
-`closable=True` offers a close button on a tab. The shared closing operation calls the panel's activated `onClose` code first, if supplied. It must return a synchronous boolean; false vetoes without notifications. It is not a DOM event handler, is allowed only on direct tab/stack panels, and never becomes a DOM attribute. As with other inline code, later unactivated Source replacement cannot execute it.
+`closable=True` offers a close button on a tab. The shared closing operation calls the panel's activated `onClose` code first, if supplied. On a Tab it must return a synchronous boolean. A Stack also accepts a synchronous confirmation string. False vetoes without notifications. It is not a DOM event handler, is allowed only on direct tab/stack panels, and never becomes a DOM attribute. As with other inline code, later unactivated Source replacement cannot execute it.
 
 If allowed, the container publishes closing {pageName, index, wasSelected}, removes the panel Source node, resolves selection and its normal notifications, then publishes closed with the same pre-removal identity. Closing an inactive panel has no selection notifications. Application Data is not cleared; rejected local drafts disappear with the deleted widget. Direct application Source removal also resolves selection, but is not a close-button request and does not run onClose or emit closing/closed. Ordinary switching never deletes Source. `onClose` restores the useful Dojo veto; the inspected Genropy close-button patch bypassed it. closing/closed are explicit Gramlot additions. Legacy per-binding duplicate selected publications are intentionally not reproduced.
+
+<a id="gc-105-stack-buttons"></a>
+### Stack buttons outside the panels
+
+```python
+frame = pane.framePane(height="24rem")
+frame.top.menu(presentation="bar", slots="stackButtons")
+pages = frame.center.stackContainer(selectedPage="^.page")
+first = pages.contentPane(pageName="summary", title="Summary")
+first.p("Summary")
+notes = pages.contentPane(pageName="notes", title="Notes", closable=True,
+                          onClose='return "Close the notes panel?"')
+notes.textbox(value="^.notes")
+frame.bottom.stackButtons(stack=pages)
+```
+
+The two controls share one Stack. The top slot resolves the single central
+Stack in the nearest frame. The standalone component takes a Source node
+as `stack` or an explicit `stackNodeId` matching the Stack's `nodeId`.
+When several Stacks share a center, specify the target. For a menu inside a
+panel use `slots="parentStackButtons"` to control the nearest enclosing Stack.
+See [slot arguments](350-menus-toolbars-and-windows.md#gc-350-stack-buttons).
+
+Buttons follow the order of the panels. Only titled panels create buttons.
+A page without a title still participates in bound selection. A hidden panel
+hides its button. A disabled panel cannot be selected. A change to a bound
+title updates each control. Use `iconTitle="settings"` for a registered
+icon with the title as accessible name and tooltip. Caption attributes
+use the `stackbutton_` prefix, e.g. `stackbutton_color="red"`.
+Pages are identified by their mounted panel, so identical captions work.
+Wizard navigation still requires a completed step.
+
+The close control calls the panel's `onClose` once. Return true to close,
+false to veto or a string to request confirmation. Cancellation leaves
+the panel mounted. Closing the active panel through Stack buttons prefers
+the previous available page. Closing an inactive page preserves selection.
+Business Data survives. The Tab callback still requires a Boolean.
+Use a Gramlot icon name instead of a Dojo CSS class and the existing
+`onClose` instead of GenroPy's `onClosingCb`.
 
 ```python
 tabs = pane.tabContainer(nodeId="editor", selectedPage="^.page",

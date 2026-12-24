@@ -1,8 +1,81 @@
+import {openConfigurator} from './grid-configurator.js';
+import {gridColumnPalette} from './grid-column-palette.js';
 import {displayText} from '../formatted-content.js';
 import {Bag} from '@genrojs/bag';
 import {loadLibrary} from '../libraries.js';
 import {isDecimal} from '@genrojs/tytx';
+import {Toast} from '../binding/toast.js';
 import {GridRows} from './grid-rows.js';
+
+const fieldBindings = new WeakSet();
+
+function registerFieldsTree(runtime) {
+    if (fieldBindings.has(runtime)) return;
+    const notice = new Toast(runtime.gramlot);
+    const warn = (field, reason) => notice.show(field + ' — ' + reason, true);
+    runtime.gramlot.subscribe('selection_column_error', ({field, reason}) => warn(field, reason));
+    const publish = change => runtime.gramlot.publish({topic:'selection_column',server:true},change);
+    async function add(node, attr, position) {
+        const change = {field:attr.fieldpath, caption:attr.fullcaption, ...position};
+        if (attr.many_path) {
+            let dtype = attr.dtype;
+            const operations = [];
+            const levels = attr.many_path.split('.').reverse();
+            for (const [index, level] of levels.entries()) {
+                const numeric = ['I','L','N','R'].includes(dtype);
+                const text = ['A','C','T'].includes(dtype);
+                const join = text && index === levels.length - 1;
+                const choices = {
+                    ...(numeric ? {sum:'Sum',avg:'Average'} : {}),
+                    ...(join ? {join:'Join'} : {}),
+                    count:'Count', distinct:'Count distinct',
+                    ...(numeric || text || ['D','H','DHZ'].includes(dtype) ? {min:'Minimum',max:'Maximum'} : {})
+                };
+                const fields = [{name:'operation', lbl:level, tag:'select', values:choiceValues(choices)}];
+                if (join) fields.push({name:'separator', lbl:'Join separator'});
+                const answer = await runtime.askDialog.show(runtime.bindingFor(node),
+                    {title:attr.fullcaption, fields}, {operation:Object.keys(choices)[0], separator:change.separator ?? ', '});
+                if (answer === null) return;
+                operations.push(answer.operation);
+                if (answer.operation === 'join') change.separator = answer.separator ?? '';
+                if (['count','distinct','avg','sum'].includes(answer.operation)) dtype = 'N';
+            }
+            change.operations = operations.join(',');
+        }
+        publish(change);
+    }
+    class Logic {
+        header(node,{dragValues,path}) {
+            dragValues.gridcolumn = path;
+            node.SET('._fieldsTree.hideTrash',false);
+        }
+        end(node) { node.SET('._fieldsTree.hideTrash',true); }
+        field(node,{dragValues,item}) {
+            const {fieldpath, node_kind, relation_direction} = item.attr;
+            if (!fieldpath || node_kind === 'group') return false;
+            if (relation_direction === 'descending') {
+                warn(item.attr.fullcaption, 'Expand this relation and drag a field to aggregate.');
+                return false;
+            }
+            dragValues['text/plain'] = fieldpath;
+        }
+        pick(node) {
+            const path = node.GET('.selection');
+            if (!path) return;
+            const item = node.GET('.store').getNode(path);
+            if (item?.attr.node_kind === 'column') {
+                add(node, item.attr, {placement:'toggle'});
+                node.SET('.selection',null);
+            }
+        }
+        place(node,{dropValues,path,placement}) {
+            return add(node, dropValues.nodeattr, {target:path ?? null, placement});
+        }
+        remove(node,{dropValues}) { publish({field:dropValues.gridcolumn,placement:'remove'}); }
+    }
+    runtime.logicRegistry.register(Logic,{group:'gridFields',resource:'gramlot:grid'});
+    fieldBindings.add(runtime);
+}
 
 /** Export formats of `grid:export`, by `format` parameter: caption, file extension and media type. */
 export const EXPORT_FORMATS = Object.freeze({
@@ -24,11 +97,14 @@ export const GRID_COMMANDS = Object.freeze({
     addrow: {label:'New row', publish:'addrow', tooltip:'Add a row'},
     duprow: {label:'Duplicate', publish:'duprow', icon:'duplicate', tooltip:'Duplicate the selected rows'},
     delrow: {label:'Delete', publish:'delrow', tooltip:'Delete the selected rows'},
+    saveChangedRows: {label:'Save', publish:'saveChangedRows', icon:'save', tooltip:'Save changed rows'},
+    configuratorPalette: {label:'Grid configurator',publish:'configuratorPalette',icon:'settings',tooltip:'Configure grid'},
+    configurable: {label:'Columns', publish:'configurable', icon:'settings', tooltip:'Choose visible columns'},
     chart: {label:'Chart', publish:'chart', icon:'chart', tooltip:'Show the rows in a chart'},
 });
 
 // Commands that change rows: they require at least one editable column.
-const EDIT_COMMANDS = new Set(['grid:addrow', 'grid:duprow', 'grid:delrow']);
+const EDIT_COMMANDS = new Set(['grid:saveChangedRows', 'grid:addrow', 'grid:duprow', 'grid:delrow']);
 // Commands that act on the selected rows: they require a selection mode.
 const SELECTION_COMMANDS = new Set(['grid:duprow', 'grid:delrow']);
 
@@ -87,10 +163,18 @@ export class GridTools {
 
     connect() {
         if (this.#handles.length) return;
+        if (this.source.getAttr('onDrag') === 'gridFields.header') registerFieldsTree(this.runtime);
         const subscriptions = this.runtime.subscriptions;
         const handlers = {export:message => this.exportCommand(message), printRows:message => this.printCommand(message),
             lineNumbers:() => this.toggleLineNumbers(), addrow:message => this.addRow(message.parameters.defaults ?? {}),
-            duprow:() => this.duplicateRows(), delrow:() => this.deleteRows(), chart:() => this.openChart()};
+            duprow:() => this.duplicateRows(), delrow:() => this.deleteRows(), chart:() => this.openChart(),
+            saveChangedRows:() => this.source.saveChangedRows(),
+            configuratorPalette:() => {
+                if (!this.source.getAttr('selfsubscribe_configuratorPalette')) {
+                    openConfigurator(this.runtime,this.source,this.#context.attrDatapath('structpath'),gridColumnPalette(this.source));
+                }
+            },
+            configurable:() => this.configureColumns()};
         for (const [topic, handler] of Object.entries(handlers)) {
             this.#handles.push(subscriptions.subscribe(subscriptions.topicFor(this.source, topic), async message => {
                 try { await handler(message); } catch (error) { this.#context.reportError(error, 'Grid tool'); }
@@ -101,6 +185,42 @@ export class GridTools {
     disconnect() {
         for (const handle of this.#handles) this.runtime.subscriptions.unsubscribe(handle);
         this.#handles = [];
+    }
+
+    /** Edit the current Grid projection. The application still owns the column declarations and the rows. */
+    async configureColumns() {
+        if (this.source.getAttr('onDrag') === 'gridFields.header') {
+            this.source.setRelativeData('._fieldsTree.open', !this.source.getRelativeData('._fieldsTree.open'));
+            return;
+        }
+        const palette = gridColumnPalette(this.source);
+        const structure = palette.structure;
+        if (!structure) return;
+        const columns = palette.tree.flatMap(entry => entry.columns
+            ? entry.columns.map(column => ({...column, name:entry.name + ' · ' + column.name}))
+            : [entry]);
+        const fields = columns.map(({name, hidden}, i) =>
+            ({name:'column_' + i, lbl:name, type:'checkbox', default_value:!hidden}));
+        fields.push({name:'reset', lbl:'Restore original columns, order and widths', type:'checkbox'});
+        const values = await this.runtime.askDialog.show(this.runtime.bindingFor(this.source),
+            {title:'Visible columns', fields}, {});
+        if (!values || !palette.structure) return;
+        const warn = message => this.runtime.gramlot.toast(message);
+        if (palette.structure !== structure) return warn('Columns changed. Open the list again.');
+        const hidden = new Map(columns.map(({field}, i) => [field, !values['column_' + i]]));
+        const layout = values.reset ? palette.originalLayout() : structure.columnLayout().map(entry =>
+            hidden.has(entry.field) ? {...entry, hidden:hidden.get(entry.field)} : entry);
+        try { palette.restoreColumns(layout); }
+        catch (error) {
+            if (!(error instanceof TypeError)) throw error;
+            warn(error.message);
+        }
+    }
+
+    checkColumnSelection(editable) {
+        if (editable.length) return;
+        if (this.#host.parameters().delrow === 'row') throw new TypeError('Keep an editable column visible.');
+        this.requireEditableTools(editable);
     }
 
     /** Open the chart window that frameGrid composes beside the grid, at `._chart.open`. */

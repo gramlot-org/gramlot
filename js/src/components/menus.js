@@ -388,10 +388,13 @@ export function menuLine(Base) {
             this.control.title = showTooltip ? (this.parameters.tooltip ?? this.#registry?.tooltip ?? this.entryCaption) : '';
             const toolbar=Boolean(owner?.permanent && !popup);
             const style = commandStyle(this.ownerDocument);
-            const omit = this.entryCaption && style?.icons[this.entryIcon] === null;
+            // Checked panel openers stay compact even when Settings shows command captions.
+            const opener = toolbar && this.parameters.checked != null &&
+                (this.entryIcon === 'panel-left' || this.entryIcon === 'panel-right');
+            const omit = !opener && this.entryCaption && style?.icons[this.entryIcon] === null;
             const icon = omit ? null : this.entryIcon;
             if (Boolean(this.icon.querySelector('img')) !== Boolean(icon)) this.renderIcon(icon);
-            const position = style?.position ?? inherited('labelPosition');
+            const position = opener ? 'tooltip' : style?.position ?? inherited('labelPosition');
             const labelPosition = !icon ? 'beside' : position === 'auto'
                 ? (owner?.parameters.orientation === 'vertical' || owner?.overflow.labelsBelow ? 'below' : 'beside')
                 : position;

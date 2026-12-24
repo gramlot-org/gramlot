@@ -128,3 +128,15 @@ The grid owns the summary Bag and uses the existing reload binding. The Form loa
 separate detail Bag by key. Only confirmed writes refresh the list. The isolated pilot
 used row labels, previewed changes and checked provider confirmation before returning
 success. No provider credentials or application logic belong in core.
+
+## Contextual slots · 2026-12-23
+
+Owner requested legacy names and composites. GenroPy 452ebdd3d6,
+`resources/common/gnrcomponents/formhandler.py` (formButton) and
+`gnrjs/gnr_d11/js/genro_frm.js` (publish, subscribe) route commands by Form ID.
+Gramlot uses the existing nearest Form store and Page slots. Keep dismiss
+explicit to avoid a second close button in dialogs. A nested grid test
+caught a false match on a descendant record. Only the frame's direct
+formStore mount qualifies. The lock test checks two independent Forms.
+The legacy duplicate, archive, logical deletion, selector, title and
+vertical navigation variants have no corresponding standard slot yet.

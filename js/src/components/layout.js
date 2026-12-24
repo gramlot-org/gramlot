@@ -6,7 +6,8 @@ import {randomId} from '../random-id.js';
 import {BorderContainer, ContentPane, FramePane} from './border-container.js';
 export {BorderContainer, ContentPane, FramePane};
 import {StackContainer, TabContainer} from './selected-container.js';
-export {StackContainer, TabContainer};
+import {StackButtons} from './stack-buttons.js';
+export {StackContainer, StackButtons, TabContainer};
 import {positionPopup} from './popup.js';
 import {FormletLabels} from './formlet-labels.js';
 import {Dialog, FloatingPane} from './windows.js';
@@ -205,4 +206,4 @@ export const GroupBox = defineComponent({
         }
     }
 });
-export default defineCollection({name: 'layout', components: [TransformPane, Dialog, FloatingPane, FramePane, TrayPane, FormTrayPane, Formlet, GroupBox, ContentPane, BorderContainer, StackContainer, TabContainer]});
+export default defineCollection({name: 'layout', components: [TransformPane, Dialog, FloatingPane, FramePane, TrayPane, FormTrayPane, Formlet, GroupBox, ContentPane, BorderContainer, StackContainer, StackButtons, TabContainer]});

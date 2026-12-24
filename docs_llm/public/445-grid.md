@@ -78,6 +78,119 @@ rows. Expansion belongs to each Grid and survives replacement of the rows Bag
 at the same address. It never writes group rows into Data. Both row modes work.
 A windowed provider cannot supply a complete hierarchy.
 
+<a id="gc-445-toolbar-slots"></a>
+### Order the toolbar and offer row presets
+
+`toolbar` lists the entries of the existing top bar in display order.
+Omit it to keep the order provided by the individual frameGrid options.
+An application Page can include its own `slot_<name>` methods alongside
+the standard entries. Use `*` for flexible space, `|` for a separator
+and a number for a fixed gap.
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
+
+| Purpose | Slots | Behavior |
+| --- | --- | --- |
+| Edit rows | `addrow`, `duprow`, `delrow` | Append a row, duplicate the selection or remove it. Use an editable column. Choose either the delete slot or `delrow="row"`. |
+| Configure the Grid | `configuratorPalette` | Edit a private draft of columns, column sets and advanced attributes. |
+| Choose columns | `configurable` | Select visible declared columns or restore the original layout. |
+| Find rows | `searchOn` | Search across columns, or narrow the choices with e.g. `searchOn="Product:name,Quantity:quantity"`. |
+| Save edits | `saveChangedRows` | Validate and save the Grid or its containing Form. |
+| Track edits | `gridsemaphore` | Display the editing session in the frame's own datapath. |
+| Output | `export`, `printRows` | Open the existing dialogs. Use e.g. `export="csv,json"` to restrict the formats. |
+| Tools | `advancedTools`, `chart` | Show line numbers and enabled output commands in a submenu, or open a chart. Chart requires a frame datapath and the chart collection. |
+
+With no defaults, `addrow` inserts an empty row. With one mapping, e.g.
+`addrow_defaults={"quantity": 1}`, it inserts directly. With a nonempty
+list of caption and mapping pairs the button opens a menu. Only the chosen
+entry issues `grid:addrow` to the central Grid. Both `values` and `attributes`
+row modes work. JavaScript uses arrays of pairs, for example
+`addrow_defaults: [['Unit', {quantity: 1}], ['Box', {quantity: 12}]]`.
+The presets are static. A legacy menu path or a Bag of menu choices is
+outside this interface.
+
+Use `frameGrid(configurable=True)` for the default Columns button or place
+`configurable` in an explicit toolbar. The dialog lists declared columns with
+their group labels. Restore resets visibility, order and widths for the shared
+structure. Finish editing and clear affected filters before hiding columns.
+Visibility is a display preference. Never send restricted data to hide it here.
+This control neither fetches related fields nor saves user views.
+
+#### Configure a Grid
+
+Use `frameGrid(configuratorPalette=True)` or include `configuratorPalette`
+in the toolbar. Both slots can coexist. Each command targets the central
+Grid of its own frame. Keep the primary and grouped Grid on separate
+`structpath` addresses so applying changes to one leaves the other intact.
+
+* **Columns** edits visibility, position, heading, width, column set and
+  numeric totals. Lower positions come first. Use a width such as `12em`.
+* **Column sets** defines a code, heading and optional background and
+  text colors. Assign the code to adjacent columns to share a heading.
+* **Advanced** edits formatting, alignment (`start`, `center`, `end`),
+  white space, maximum height and arithmetic formulas on declared
+  calculated columns. On flat resident data, use sort priority 1 for
+  ascending or -1 for descending, then 2 or -2 for a second key. Zero
+  clears a key.
+
+Apply validates the draft before replacing the structure. Cancel discards
+it. A grid with pending edits or a filter can refuse to hide an affected
+field. The core owns the current layout. A page handling the Grid's
+`selfsubscribe_configuratorPalette` command supplies its own editor for
+server-side grouping and persistence.
+
+
+### Viewport outputs and editing events
+
+`rowHeaders`, `rowResize` and `selfDragRows` enable their respective row affordances. `sortedBy` and `filter` are read inputs. For a windowed store, `windowInfo` and `loading` describe provider state, while bound `viewport` writes requested `{start, count}` and `sortRequest` writes an ordering request. Wire these outputs to the intended store/provider rather than loading every record in response to scrolling. A resident Bag, a cached remote selection and an authorized database query have different capabilities. Neither the grid nor an ordinary endpoint implies SQL or Asqueel access.
+
+Enable local editing with `column(..., edit=True)` or an editor-options dictionary. Cells use ordinary Source controls and share the enclosing form session; a standalone editable grid owns its session. Double-click or Enter/F2 opens a cell; Enter confirms, Tab/Shift+Tab moves and Escape discards unfinished text. Scrolling can release editor DOM while preserving drafts, validation errors and pending checks in the session. Local `load`, `accept` and `restore` do not save database records. This remains a development-preview contract: remote-window editing, autosave, undo/redo and DB writes are not supplied by this local editing slice. See [forms and grids editing](340-components-and-collections-guide.md#gc-340-110).
+
+Use `editDisabled` to prevent editing specific cells. For example, a column
+configurator can disable the total checkbox for text fields:
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
+
+Set `locked` to a Boolean on every row. Only an explicit false unlocks a
+pointer-controlled cell. A literal true disables the editor for the entire
+column. Tab and Shift+Tab skip locked cells. Vertical editor navigation
+stays in the column. A newly locked cell closes its editor. Normal validation
+and draft tracking still apply to the underlying data.
+
+
+#### Saving edited rows
+
+For a standalone resident Grid, declare the page endpoint and the Save slot:
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
+
+The `grid:saveChangedRows` command calls `saveChangedRows()` on the Grid
+Source. It flushes drafts and validates before sending a single RPC to
+`saveLines(self, changeset)`. Invalid drafts and empty changes produce no
+request. Inside a Form with a store, omit the Grid's `saveMethod`. Saving
+then uses the Form store for the entire record, including its lines.
+
+Use `getChangeset()` on the Grid Source to inspect a detached Bag of committed
+edits across the resident store, including rows hidden by filters. Empty groups
+are omitted. Each row keeps its local label as `rowId`.
+
+| Group | Row payload |
+| --- | --- |
+| `inserted` | All stored fields of the new row. |
+| `updated` | Changed fields with their previous values in `_loadedValue`. |
+| `deleted` | Null value with the original key on the row. |
+
+Existing rows use the original `_pkey`, or their label when no key was supplied.
+The application endpoint authorizes and validates writes and chooses persistence.
+Return one Bag with two child Bags, even when empty. In `insertedRecords`, map
+each new row label to its assigned key. In `wrongUpdates`, use the original
+primary key of each conflicting update as its label.
+
+Successful rows advance to the submitted values. Conflicts and edits made while
+saving remain pending. A retry sends only the remaining changes. A rejected
+request leaves all pending edits intact.
+
+
 <a id="gc-445-005"></a>
 <a id="gc-445-010"></a>
 
@@ -125,13 +238,13 @@ Collection: grid. Virtualized Bag rows with a declarative column structure; data
 
 | Parameters | Contract |
 | --- | --- |
-| `columnFilters, loading, autoHeight, rowHeaders, rowResize, selfDragRows` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `draggable, columnFilters, loading, autoHeight, rowHeaders, rowResize, selfDragRows` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `setFilter, sortedBy` | `{"binding":"read","default":"","dtype":"T"}` |
 | `windowInfo` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
+| `saveMethod, store_meta_path, delrow` | `{"default":null,"dtype":"T","nullable":true}` |
 | `viewport, selectedPkeys, selectedNodes, selectedRowData` | `{"binding":"write","default":null,"dtype":"X","nullable":true}` |
 | `sortRequest` | `{"binding":"write","default":"","dtype":"T"}` |
 | `storepath, structpath, rowMode` | `{"dtype":"T"}` |
-| `store_meta_path, delrow` | `{"default":null,"dtype":"T","nullable":true}` |
 | `delrow_label, emptyText` | `{"binding":"read","default":null,"dtype":"T","nullable":true,"qualification":"intl_str"}` |
 | `footer` | `{"binding":"read","default":false,"dtype":["B","T"]}` |
 | `selectionMode` | `{"binding":"read","default":"multi","dtype":"T"}` |
@@ -175,6 +288,40 @@ Shared contracts: [Labels and field presentation](#gc-445-shared-labels).
 
 Child grammar: `''`; parent grammar: `None`.
 
+<a id="gc-445-720"></a>
+<a id="gc-445-windowselection"></a>
+### `windowSelection`
+
+Collection: grid. Coordinates Grid viewport requests and accepts only the latest server response.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-windowselection).
+
+
+**Data contract.** Bind ready and inbox to the PageStore. Bind result.rows to the Grid store and result.window to windowInfo. The full row count drives the scrollbar.
+
+
+**Interaction and events.** Share viewport and sortedBy with Grid viewport and sortRequest. A change to seed starts a 200 ms debounce. Each request carries an identifier so an older reply cannot overwrite the current window.
+
+
+**Composition.** Use one coordinator with its Grid in the same Data context. The PageStore owns the selection and the provider owns its cache.
+
+
+**Limits and lifecycle.** The browser receives a window or a small resident selection. Changing the limit or reload reopens it. Removal cancels pending timers. A failed request retains the previous rows.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `ready` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `inbox, viewport` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
+| `limit` | `{"binding":"read","dtype":"T"}` |
+| `seed, sortedBy` | `{"binding":"read","default":"","dtype":"T"}` |
+| `reload` | `{"binding":"read","default":0,"dtype":"L"}` |
+| `result, metrics` | `{"binding":"write","default":null,"dtype":"X","nullable":true}` |
+| `status` | `{"binding":"write","default":"","dtype":"T"}` |
+
+Child grammar: `''`; parent grammar: `None`.
+
 <a id="gc-445-390"></a>
 ## Grid structure declarations
 
@@ -205,7 +352,7 @@ Children: `column,colgroup`. Parents: `grid`.
 Children: `''`. Parents: `struct,colgroup`.
 
 
-**Data contract.** The required field identifies a row field under the chosen rowMode. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.
+**Data contract.** The required field identifies a row field under the chosen rowMode. For a relation, field retains the key and field_getter names the separate row field to display. A null caption renders blank. Project both fields on the server. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.
 
 
 **Interaction and events.** The grid handles header and cell interactions. The column supplies configuration for the projected header, cells and optional editor.
@@ -217,7 +364,7 @@ Children: `''`. Parents: `struct,colgroup`.
 **Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
 
 ```json
-{"parameters":[{"name":"field","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"dtype","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(T|B|L|R|N|D|H|DHZ)$","flags":0}]},"has_default":true,"default":null},{"name":"width","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$","flags":0}]},"has_default":true,"default":null},{"name":"max_height","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem)$","flags":0}]},"has_default":true,"default":null},{"name":"align","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(start|center|end)$","flags":0}]},"has_default":true,"default":null},{"name":"format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"white_space","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(normal|nowrap|pre-wrap)$","flags":0}]},"has_default":true,"default":null},{"name":"edit","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"type","module":"builtins","name":"dict"}]},"has_default":true,"default":false},{"name":"check","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checked","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"hierarchical","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkedField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkStateField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"title","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"formula","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"calculated","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"hidden","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"totalize","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":null},{"name":"footer_value","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"footer_format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"attr","kind":"var_keyword","role":"attribute","annotation":{"kind":"any"},"has_default":false}],"accepts_var_keyword":true,"accepts_var_positional":false}
+{"parameters":[{"name":"field","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"field_getter","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":true,"default":null},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"dtype","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(T|B|L|R|N|D|H|DHZ)$","flags":0}]},"has_default":true,"default":null},{"name":"width","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$","flags":0}]},"has_default":true,"default":null},{"name":"max_height","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem)$","flags":0}]},"has_default":true,"default":null},{"name":"align","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(start|center|end)$","flags":0}]},"has_default":true,"default":null},{"name":"format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"white_space","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(normal|nowrap|pre-wrap)$","flags":0}]},"has_default":true,"default":null},{"name":"edit","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"type","module":"builtins","name":"dict"}]},"has_default":true,"default":false},{"name":"editDisabled","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":false},{"name":"check","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checked","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"hierarchical","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkedField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkStateField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"title","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"formula","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"calculated","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"hidden","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"totalize","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":null},{"name":"footer_value","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"footer_format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"attr","kind":"var_keyword","role":"attribute","annotation":{"kind":"any"},"has_default":false}],"accepts_var_keyword":true,"accepts_var_positional":false}
 ```
 
 ### `colgroup`
