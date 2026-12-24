@@ -1,3 +1,36 @@
+# What's new in Gramlot 0.7.0
+
+## Configure and group a grid
+
+- Configure Grid columns and column sets, edit rows, add formulas and show totals and conditional styles.
+- Explore grouped selections in flat and hierarchical views. Use context menus with a pointer or touch.
+
+## Edit a record from a grid
+
+Use a linked Form with a memory, document, database or RPC store. A list can
+contain just the summary fields. Load a separate detail Bag on demand and
+refresh the list after a confirmed write. Select the red status light to
+inspect invalid fields. Shift-click a navigation button to save before moving,
+or Shift-click Save on a new record to start another.
+
+## Guide users through a form
+
+Use a Stack with `variant="wizard"` for a multi-step Form. Each step edits
+its own sub-Bag. Next validates the current step. Finish validates the entire
+record before invoking the application callback.
+
+## Localize the interface
+
+Set the authoring package's `sourceLanguage` for Source text. Set the HTML
+direction for right-to-left pages. The language alone does not set direction.
+
+## Work with editors and tabs
+
+Markdown offers Code, Split, Preview and Rich Text modes. In Split, resize
+the source and preview panes side by side. Tabs with an iframe can offer
+a reload action. The appearance panel adjusts brightness and tint on backgrounds.
+
+See the [changelog](CHANGELOG.md) for previous releases.
 # What's new in Gramlot 0.6.3
 
 ## Use Gramlot in an HTML page
