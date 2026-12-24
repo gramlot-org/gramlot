@@ -7,6 +7,12 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+## [0.7.0] — Candidate
+
+- Configure Grid columns and column sets, edit rows and formulas, and display totals and conditional styles.
+- Explore grouped selections in flat and hierarchical views. Use context menus with a pointer or touch.
+- Select the interface language independently of the formatting locale. Python and JavaScript packages include the core translation catalog.
+
 ## [0.6.3] — 2026-12-20
 
 ### Added
