@@ -13,6 +13,12 @@ free CSS editor remain deferred to 0.7.1. No release acceptance yet.
 <a id="gc-070-configurator-linked-form"></a>
 ### Grid configuration trial
 
+The owner clarified that the right opener must reveal the initially closed
+field panel and that the editor should be movable. The invoice pilot now
+positions the opener by slot name. The editor uses the standard movable,
+resizable Gramlot dialog. Chromium and WebKit checks covered the closed
+initial state, click to open, title drag, Escape and click to collapse.
+
 The owner requested “linkedForm con store in memoria per il configuratore di entrambe le grid”.
 Primary and grouped column records now open on double-click. Saving updates the
 active structure, and selfDragRows updates order immediately. Named views remain

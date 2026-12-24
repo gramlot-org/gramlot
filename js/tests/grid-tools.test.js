@@ -31,6 +31,7 @@ async function mount(t, {tools, page = null, editable = true, mode = 'values', h
     for (const name of ['showPopover', 'hidePopover', 'scrollIntoView']) window.HTMLElement.prototype[name] = function() {};
     // jsdom lacks native dialog presentation; browser qualification exercises showModal itself.
     window.HTMLDialogElement.prototype.showModal = function() { this.open = true; };
+    window.HTMLDialogElement.prototype.close = function() { this.open = false; };
     const app = new Gramlot({document:window.document, transport:false, collections, locale:'en-US'});
     grid.registerCommands(app);
     const errors = [];
@@ -460,8 +461,8 @@ test('configuratorPalette updates validated columns immediately',async t=>{
     await f.click('configuratorPalette');
     await f.click('edit');
     assert.deepEqual(f.errors,[]);
-    const dialog=f.window.document.querySelector('dialog.gramlot-grid-configurator');
-    assert.ok(dialog);
+    const dialog=f.window.document.querySelector('gramlot-dialog.gramlot-grid-configurator');
+    assert.equal(dialog.parameters.movable,true); assert.equal(dialog.parameters.resizable,true);
     const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
     const row=f.app.data.getItem(id+'.rows').getNodes()[0].staticValue;
     row.setItem('name','Product');
@@ -485,7 +486,7 @@ test('configuratorPalette guards filtered columns',async t=>{
     const original=f.app.data.getItem(path);
     await f.click('configuratorPalette');
     await f.click('edit');
-    const dialog=f.window.document.querySelector('dialog.gramlot-grid-configurator');
+    const dialog=f.window.document.querySelector('gramlot-dialog.gramlot-grid-configurator');
     const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
     const rows=f.app.data.getItem(id+'.rows').getNodes();
     rows[1].staticValue.setItem('visible',false);
@@ -495,7 +496,7 @@ test('configuratorPalette guards filtered columns',async t=>{
     rows[3].staticValue.setItem('formula','quantity()');
     await tick();
     assert.ok(f.app.data.getItem(id+'.error'));
-    dialog.dispatchEvent(new f.window.Event('cancel'));
+    await dialog.requestClose();
     await tick();
     assert.equal(f.app.data.getItem(path),original);
     assert.equal(f.app.data.getNode(id),null);

@@ -159,7 +159,6 @@ function registry(runtime) {
             create(node) { return requests.get(node.getAttr('request')).create(); }
             remove(node) { requests.get(node.getAttr('request')).remove(); }
             commit(node) { return requests.get(node.getAttr('request')).commit(); }
-            cancel(node) { requests.get(node.getAttr('request'))?.close(); }
         }
         runtime.logicRegistry.register(Logic,{group,resource:'gramlot:grid'});
         sessions.set(runtime,{group,requests});
@@ -171,10 +170,6 @@ function content(dialog, group, id) {
     const tool = (bar,caption,icon,method) => bar.menuline({caption,icon,request:id,
         labelPosition:'beside',action:group+'.'+method});
     dialog = dialog.div({height:'100%',display:'flex',flex_direction:'column',min_height:0});
-    const title = dialog.menu({presentation:'bar',aria_label:'View actions'});
-    title.menuline({group:true}).span('Grid configurator',{id:id+'_title',font_weight:600});
-    title.spacer({flex:1});
-    title.menuline({caption:'Close',icon:'cancel',request:id,labelPosition:'tooltip',action:group+'.cancel'});
     const tabs = dialog.tabContainer({height:'100%',flex:1,min_height:0});
     const columns = tabs.contentPane({title:'Columns'}).frameGrid({
         storepath:'.rows',rowMode:'values',height:'100%',selectedLabel:'^.selected',selfDragRows:true});
@@ -335,6 +330,7 @@ export async function openConfigurator(runtime, source, path, palette, action='e
         queueMicrotask(()=>{
             pending=false;
             if (!requests.has(id)) return;
+            if (!data.getItem('open')) return close();
             try {
                 columnView().getRows(false).forEach((n,i)=>{
                     if (n.staticValue.getItem('position')!==i+1) n.staticValue.setItem('position',i+1);
@@ -413,14 +409,15 @@ export async function openConfigurator(runtime, source, path, palette, action='e
     }
     requests.set(id,{close,create,remove,commit});
     try {
+        data.setItem('open',true);
         app.data.setItem(id,data);
         const builder = app.src.createPageBuilder();
-        const dialog = builder.root.html_dialog({nodeId:id,datapath:id,request:id,class:'gramlot-grid-configurator',
-            connect_oncancel:group+'.cancel',connect_onclose:group+'.cancel','aria-labelledby':id+'_title',
-            style:'width:min(1180px,94vw);max-width:96vw;height:min(630px,88vh);max-height:94vh;resize:both;overflow:auto;box-sizing:border-box;border:1px solid var(--gramlot-border);border-radius:8px;padding:16px;font:inherit;'});
-        content(dialog,group,id);
+        const dialog = builder.root.dialog({nodeId:id,datapath:id,class:'gramlot-grid-configurator',
+            title:'Grid configurator',open:'^.open',movable:true,resizable:true,
+            width:'min(1180px,94vw)',height:'min(630px,88vh)'});
+        dialog.frame.center.setAttr({padding:'16px',overflow:'auto'});
+        content(dialog.frame.center,group,id);
         app.src.source.setItem(id,app.src.prepareSource(builder.source));
-        app.dom.getDomNode(runtime.nodeIds.get(id)).showModal();
         const off=columnView().subscribe(refresh);
         data.subscribe(id,{any:refresh});
         unsubscribe=()=>{off();data.unsubscribe(id,{any:true});};
