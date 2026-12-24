@@ -290,8 +290,9 @@ def test_grid_save_slot_targets_the_grid_rpc():
 def test_complete_and_quick_configurators_are_independent_slots():
     b = GramlotBuilder(collections=COLLECTIONS)
     frame = b.root.frameGrid(storepath='rows', rowMode='attributes', toolbar='configuratorPalette,configurable')
-    for slot in ('configuratorPalette', 'configurable'):
-        assert frame.toolbar.value.get_node(slot).attr['command'] == 'grid:' + slot
+    assert frame.toolbar.value.get_node('configurable').attr['command'] == 'grid:configurable'
+    menu = frame.toolbar.value.get_node('configuratorPalette').value.get_nodes()[0].value
+    assert [n.attr['parameters']['action'] for n in menu.get_nodes()] == ['edit', 'save', 'load', 'delete']
 
 
 def test_table_fields_tree_is_separate_from_view():
@@ -309,7 +310,10 @@ def test_table_fields_tree_is_separate_from_view():
     tags = set()
     for name in ('orders', 'returns'):
         frame = b.root.frameGrid(datapath=name, storepath='.rows', rowMode='attributes',
-                                 table='shop.order', configurable=True, structpath='.view')
+                                 table='shop.order', configurable=True, groupable=True, structpath='.view')
+        assert frame.toolbar.value.get_node('groupable').attr['icon'] == 'panel-left'
+        assert frame.left.attr['hidden'] == '^._groups.open:=!{}'
+        assert 'selection_groups' in b.to_tytx()
         tags.add(frame.grid.attr['dragTags'])
         assert frame.grid.attr['onDrop'] == 'gridFields.place'
         assert frame.grid.attr['dropTags'] == frame.grid.attr['dragTags']
@@ -317,3 +321,11 @@ def test_table_fields_tree_is_separate_from_view():
         assert frame.toolbar.value.get_node('configurable').attr['labelPosition'] == 'tooltip'
     assert len(tags) == 2
     assert 'fieldsTree.shop.order' not in b.to_tytx()
+
+
+def test_groupable_requires_the_table_and_frame_context_before_insertion():
+    b = GramlotBuilder(collections=COLLECTIONS)
+    for options in (dict(table="shop.order"), dict(datapath="orders")):
+        with pytest.raises(ValueError, match="table and datapath"):
+            b.root.frameGrid(storepath=".rows", rowMode="attributes", groupable=True, **options)
+    assert not b.source.get_nodes()

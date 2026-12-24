@@ -784,6 +784,77 @@
             "default": null
           },
           {
+            "name": "action",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "onOpeningMenu",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "selected",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "storepath",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "labelPosition",
             "kind": "keyword_only",
             "role": "attribute",
@@ -927,6 +998,21 @@
             "modifiers": {
               "dtype": "T",
               "nullable": true
+            },
+            "action": {
+              "dtype": "T",
+              "nullable": true
+            },
+            "onOpeningMenu": {
+              "dtype": "T",
+              "nullable": true
+            },
+            "selected": {
+              "dtype": "T",
+              "nullable": true
+            },
+            "storepath": {
+              "dtype": "T"
             },
             "labelPosition": {
               "dtype": "T",

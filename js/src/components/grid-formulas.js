@@ -66,21 +66,25 @@ export function formulaDefinitions(columns) {
 }
 
 /** Bounded arithmetic grammar: numbers, names, + - * / % ** and parentheses. */
-export function parseArithmetic(code) {
-    const tokens = tokenize(code);
+export function parseArithmetic(code, condition=false, bounded=condition) {
+    if (typeof code !== 'string' || (bounded && code.length > 2048)) throw new SyntaxError('Invalid or too long expression');
+    const tokens = tokenize(code,condition);
+    if (bounded && tokens.length > 256) throw new SyntaxError('Expression too complex');
     let position = 0;
     const peek = () => tokens[position];
     const take = value => {
         if (peek().value !== value) throw new SyntaxError(`expected '${value}' in arithmetic formula`);
         return tokens[position++];
     };
-    const precedence = {'+':1, '-':1, '*':2, '/':2, '%':2, '**':3};
+    const precedence = {'||':1,'&&':2,'==':3,'!=':3,'===':3,'!==':3,'<':4,'>':4,'<=':4,'>=':4,
+        '+':5,'-':5,'*':6,'/':6,'%':6,'**':7};
     const primary = () => {
         const token = peek();
+        if (token.type === 'string') { position++; return token; }
         if (token.type === 'number') { position++; return {kind:'number', value:token.value}; }
         if (token.type === 'name') { position++; return {kind:'name', value:token.value}; }
         if (token.value === '(') { position++; const node = expression(0); take(')'); return node; }
-        if (token.value === '+' || token.value === '-') { position++; return {kind:'unary', operator:token.value, child:primary()}; }
+        if (token.value === '!' || token.value === '+' || token.value === '-') { position++; return {kind:'unary', operator:token.value, child:primary()}; }
         throw new SyntaxError(`unexpected '${token.value || 'end'}' in arithmetic formula`);
     };
     const expression = minimum => {
@@ -97,13 +101,19 @@ export function parseArithmetic(code) {
     return tree;
 }
 
-function tokenize(code) {
+function tokenize(code,condition) {
     const result = [];
     let offset = 0;
     while (offset < code.length) {
         const rest = code.slice(offset);
         const whitespace = /^\s+/.exec(rest);
         if (whitespace) { offset += whitespace[0].length; continue; }
+        if (condition) {
+            const op = /^(?:!==|===|==|!=|<=|>=|&&|\|\||[<>!])/.exec(rest);
+            if (op) { result.push({type:'operator',value:op[0]}); offset+=op[0].length; continue; }
+            const str = /^(?:'[^'\n]*'|"[^"\n]*")/.exec(rest);
+            if (str) { result.push({type:'string',value:str[0].slice(1,-1)}); offset+=str[0].length; continue; }
+        }
         const number = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(rest);
         if (number) { result.push({type:'number', value:number[0]}); offset += number[0].length; continue; }
         const name = /^[A-Za-z_$][\w$]*/.exec(rest);
@@ -114,6 +124,61 @@ function tokenize(code) {
     }
     result.push({type:'eof', value:''});
     return result;
+}
+
+// Conditions share the formula grammar but never enter the inline compiler.
+export function rangeCondition(text, fields, field) {
+    const tree=parseArithmetic(text,true);
+    const compile=node=>{
+        if (node.type==='string') return ()=>node.value;
+        if (node.kind==='number') return ()=>Number(node.value);
+        if (node.kind==='name') {
+            const name=node.value==='value'?field:node.value;
+            if (!fields.has(name)) throw new TypeError('Unknown range field: '+name);
+            return read=>read(name);
+        }
+        const op=node.operator;
+        if (node.kind==='unary') {
+            const child=compile(node.child);
+            return read=>{
+                const v=child(read);
+                if (v==null) return null;
+                if (op==='!') return !v;
+                if (isDecimal(v)) return op==='-'?v.neg():v;
+                return op==='-'?-v:+v;
+            };
+        }
+        const left=compile(node.left),right=compile(node.right);
+        return read=>{
+            const a=left(read);
+            if (op==='&&') return Boolean(a) && Boolean(right(read));
+            if (op==='||') return Boolean(a) || Boolean(right(read));
+            const b=right(read);
+            if (a==null || b==null) return null;
+            const decimal=isDecimal(a)?a:isDecimal(b)?b:null;
+            if (Object.hasOwn(OPERATORS,op)) {
+                if (!decimal) return OPERATORS[op](a,b);
+                return decimalOperation(op,decimalValue(a,decimal.constructor),decimalValue(b,decimal.constructor));
+            }
+            const equal=decimal ? decimalValue(a,decimal.constructor).eq(b) : a===b;
+            if (op==='==' || op==='===') return equal;
+            if (op==='!=' || op==='!==') return !equal;
+            if (decimal) {
+                const x=decimalValue(a,decimal.constructor);
+                return x[{'<':'lt','>':'gt','<=':'lte','>=':'gte'}[op]](b);
+            }
+            return op==='<'?a<b:op==='>'?a>b:op==='<='?a<=b:a>=b;
+        };
+    };
+    const evaluate=compile(tree);
+    return read=>{
+        try { return Boolean(evaluate(read)); }
+        catch (error) {
+            // Missing or incompatible numeric operands cannot match a row.
+            if (error instanceof RangeError || error instanceof TypeError || error.message.startsWith('[DecimalError]')) return false;
+            throw error;
+        }
+    };
 }
 
 function requireDecimalBackend() {
@@ -154,9 +219,13 @@ function evaluateDecimal(node, scope, Decimal) {
     }
     const left = evaluateDecimal(node.left, scope, Decimal);
     const right = evaluateDecimal(node.right, scope, Decimal);
+    return decimalOperation(node.operator,left,right);
+}
+
+function decimalOperation(operator,left,right) {
     if (left == null || right == null) return null;
-    if (node.operator === '**') return left.pow(Number(right.toString()));
-    const method = ({'+':'plus', '-':'minus', '*':'times', '/':'div', '%':'mod'})[node.operator];
+    if (operator === '**') return left.pow(Number(right.toString()));
+    const method = ({'+':'plus', '-':'minus', '*':'times', '/':'div', '%':'mod'})[operator];
     return left[method](right);
 }
 

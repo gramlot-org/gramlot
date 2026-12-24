@@ -4,6 +4,7 @@ import {projectToolbarIconStyle} from './toolbar-icon-style.js';
 import {projectParameters} from './parameters.js';
 import {positionPopup} from './popup.js';
 import {commandStyle} from '../icon-presets.js';
+import {attachMenuTouch} from './menu-touch.js';
 import {ToolbarOverflow} from './toolbar-overflow.js';
 
 const statusText = {loading:'Loading…', empty:'No items', error:'Could not load'};
@@ -62,7 +63,33 @@ export function MenuContainer(HTMLElement) {
         isOverflowed(item) { return this.#overflow.contains(item); }
         get visibleItems() { return this.items.filter(item => labelboxPresentation(item).slot!=='suppressed' && !item.hidden && !item.closest('[hidden]') && item.getAttribute('role') !== 'separator'); }
         get usableItems() { return this.visibleItems.filter(item => !item.disabled); }
-        get parentMenu() { return containingMenu(this); }
+        #alternateParent = null;
+        #alternates = [];
+        get parentMenu() { return this.#alternateParent ?? containingMenu(this); }
+        #clearAlternates() {
+            for (const line of this.#alternates) {
+                line.submenu.close(false);
+                line.submenu.#alternateParent=null;
+                line.remove();
+            }
+            this.#alternates=[];
+        }
+        #touchAlternates(owner) {
+            this.#clearAlternates();
+            for (const other of owner.children) {
+                if (other.localName!=='gramlot-menu' || other.hidden || other.permanent ||
+                    other.parameters.modifiers==null || other.parameters.modifiers==='*') continue;
+                if (!other.visibleItems.length && !other.parameters.resolver && !other.parameters.storepath) continue;
+                const line=this.ownerDocument.createElement('gramlot-menu-line');
+                line.alternate=other;
+                line.projectAttributes({caption:other.menuBinding.node.getAttr('title') || other.parameters.modifiers});
+                line.addEventListener('click',event=>line.prepareCommand(event));
+                this.append(line);
+                this.#alternates.push(line);
+                other.#alternateParent=this;
+                line.attachCommand();
+            }
+        }
         #updateStyle = () => {this.refreshItems();this.#overflow.schedule();};
         connectedCallback() {
             this.ownerDocument.addEventListener('gramlot:icon-theme',this.#updateStyle);
@@ -73,7 +100,7 @@ export function MenuContainer(HTMLElement) {
             this.#overflow.connect();
             if (this.permanent) this.menuBinding?.load();
         }
-        disconnectedCallback() { this.ownerDocument.removeEventListener('gramlot:icon-theme',this.#updateStyle); this.#overflow.disconnect(); this.#observer?.disconnect(); this.#events?.abort(); this.#attachmentEvents?.abort(); this.#attachment=null; this.#opened = false; }
+        disconnectedCallback() { this.#clearAlternates(); this.ownerDocument.removeEventListener('gramlot:icon-theme',this.#updateStyle); this.#overflow.disconnect(); this.#observer?.disconnect(); this.#events?.abort(); this.#attachmentEvents?.abort(); this.#attachment=null; this.#opened = false; }
         projectAttributes(attrs) {
             const rest = projectParameters(this, attrs);
             this.#modifierKeys();
@@ -109,20 +136,24 @@ export function MenuContainer(HTMLElement) {
             this.#attachment=owner;
             this.#attachmentEvents=new this.ownerDocument.defaultView.AbortController();
             const options={signal:this.#attachmentEvents.signal};
-            const outsideMenus=event=>!event.composedPath().some(node=>node.localName==='gramlot-menu');
-            const open=event=>{
-                if (this.hidden || this.permanent || !outsideMenus(event)) return;
-                if (event.composedPath().some(node=>node instanceof this.ownerDocument.defaultView.Element && (node.disabled===true || node.getAttribute('aria-disabled')==='true'))) return;
+            const open=(event,path=event.composedPath())=>{
+                if (this.hidden || this.permanent || path.some(node=>node.localName==='gramlot-menu')) return;
+                if (path.some(node=>node instanceof this.ownerDocument.defaultView.Element && (node.disabled===true || node.getAttribute('aria-disabled')==='true'))) return;
                 const keys=this.#modifierKeys();
                 if (event.type==='click') {
                     if (keys===null || event.button!==0 || ['shift','ctrl','alt','meta'].some(key=>Boolean(event[key+'Key'])!==keys.includes(key))) return;
                 } else if (keys!==null) return;
-                event.preventDefault(); event.stopPropagation();
+                if (event.type!=='pointerdown') { event.preventDefault(); event.stopPropagation(); }
+                const context=this.menuBinding.contextFor(event,path);
+                if (!this.menuBinding.prepare(context)) return;
+                this.#clearAlternates();
+                if (event.pointerType==='touch') this.#touchAlternates(owner);
                 const keyboard=event.type==='keydown';
                 const rect=keyboard ? owner.getBoundingClientRect() : null;
                 this.open(owner,false,keyboard ? {x:this.matches(':dir(rtl)') ? rect.right-8 : rect.left+8,y:rect.top+8} : {x:event.clientX,y:event.clientY});
             };
-            owner.addEventListener('click',open,options);
+            if (this.parameters.modifiers==null) attachMenuTouch(owner,this,open,options.signal);
+            owner.addEventListener('click',open,{...options,capture:this.parameters.modifiers!=null});
             owner.addEventListener('contextmenu',open,options);
             owner.addEventListener('keydown',event=>{
                 if (event.key==='ContextMenu' || event.key==='F10' && event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) open(event);
@@ -180,7 +211,7 @@ export function MenuContainer(HTMLElement) {
                 if (this.ownerDocument.visibilityState==='hidden') this.closeChain(false);
             },options);
             this.ownerDocument.addEventListener('pointerdown',event => {
-                if (!event.composedPath().includes(this) && (opener===this.#attachment || !event.composedPath().includes(opener))) this.closeChain(false);
+                if (!event.composedPath().includes(this) && !this.#alternates.some(line=>event.composedPath().includes(line.submenu)) && (opener===this.#attachment || !event.composedPath().includes(opener))) this.closeChain(false);
             },options);
             this.menuBinding?.load().then(() => {
                 if (this.#opened && (this.ownerDocument.activeElement === this || !this.contains(this.ownerDocument.activeElement))) this.focusEntry(last);
@@ -198,6 +229,8 @@ export function MenuContainer(HTMLElement) {
             for (const child of this.querySelectorAll('gramlot-menu')) if (!child.permanent) child.close(false);
             if (this.permanent) {this.#overflow.close(restore);return;}
             if (!this.#opened) return;
+            this.#clearAlternates();
+            if(this.menuBinding) this.menuBinding.context=null;
             this.hidePopover(); this.#opened = false; this.#events?.abort();
             this.#opener?.setAttribute('aria-expanded','false');
             if (restore && this.#opener?.isConnected) this.#opener.focus();
@@ -330,7 +363,7 @@ export function menuLine(Base) {
             this.addEventListener('pointerleave',()=>clearTimeout(this.#hover));
         }
         get menuOwner() { return containingMenu(this); }
-        get submenu() { return [...this.children].map(labelboxContent).find(child=>child?.localName==='gramlot-menu') ?? null; }
+        get submenu() { return this.alternate ?? [...this.children].map(labelboxContent).find(child=>child?.localName==='gramlot-menu') ?? null; }
         get entryCaption() { return this.parameters.caption ?? this.#registry?.label ?? ''; }
         get entryIcon() { return this.parameters.icon || this.#registry?.icon; }
         get occurrence() { return this.parameters.code ?? this.sourceLabel; }
@@ -447,6 +480,8 @@ export function menuLine(Base) {
         openSubmenu() {
             if (this.disabled || !this.submenu) return;
             for (const sibling of this.menuOwner.items) if (sibling!==this) sibling.submenu?.close(false);
+            const context=this.menuOwner.menuBinding?.context;
+            if (context && !this.submenu.menuBinding.prepare(context)) return;
             this.submenu.open(this.control);
         }
         prepareCommand(event) {

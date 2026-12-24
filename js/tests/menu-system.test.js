@@ -732,3 +732,56 @@ test('left and right panel toggles stay icon-only in toolbar caption presets', t
         }
     }
 });
+
+test('context action inherits the clicked Source, including a leaf in a submenu',t=>{
+ const f=fixture(t,root=>{
+    const area=root.div({id:'area'});area.span('Here',{id:'child',node_label:'chosen'});
+    const menu=area.menu({id:'context',action:"this.SET('result',ctxTargetSourceNode.label + '/' + code)"});
+    menu.menuline({caption:'More',id:'more'}).menu().menuline({id:'leaf',code:'inspect',caption:'Inspect'});
+ });
+ f.element('child').dispatchEvent(new f.window.MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
+ f.click('more'); f.click('leaf');
+ assert.equal(f.app.data.getItem('result'),'chosen/inspect');
+});
+
+test('context choices and nested Bag menus write selection at the invoked node',t=>{
+ const f=fixture(t,root=>{
+   const owner=root.div({id:'owner',datapath:'invoice'});
+   owner.menu({values:'open:Open,close:Close',selected_code:'.chosen',id:'choices'});
+   owner.menu({storepath:'.entries',modifiers:'Shift',selected:'.entry',id:'bagMenu'});
+ });
+ const children=new Bag();children.setItem('csv','CSV');
+ const bag=new Bag();bag.setItem('export',children,{caption:'Export'});
+ f.app.data.setItem('invoice.entries',bag);
+ const area=f.element('owner');
+ area.dispatchEvent(new f.window.MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
+ f.element('choices').items[0].control.click();
+ assert.equal(f.app.data.getItem('invoice.chosen'),'open');
+ area.dispatchEvent(new f.window.MouseEvent('click',{bubbles:true,shiftKey:true}));
+ const sub=f.element('bagMenu').items[0];sub.control.click();sub.submenu.items[0].control.click();
+ assert.equal(f.app.data.getItem('invoice.entry'),'export.csv');
+});
+
+test('touch exposes only live alternative menus and a scroll cancels opening',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const f=fixture(t,root=>{
+    const area=root.div({id:'owner'});
+    area.menu({id:'ordinary'}).menuline({caption:'Details'});
+    area.menu({id:'more',title:'Tools',modifiers:'Shift'}).menuline({caption:'Info'});
+    area.menu({title:'No access',modifiers:'Alt'});
+ });
+ const area=f.element('owner'),menu=f.element('ordinary');
+ function pointer(type,x=12){
+    const e=new f.window.MouseEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:20});
+    Object.assign(e,{pointerType:'touch',pointerId:8,isPrimary:true});area.dispatchEvent(e);
+ }
+ pointer('pointerdown');pointer('pointermove',60);pointer('pointerup');t.mock.timers.tick(600);
+ assert.equal(menu.opened,false);
+ pointer('pointerdown');t.mock.timers.tick(550);pointer('pointerup');
+ assert.deepEqual(menu.items.map(i=>i.entryCaption),['Details','Tools']);
+ menu.items[1].control.click();
+ assert.equal(f.element('more').opened,true);
+ menu.close(false);
+ assert.equal(f.element('more').opened,false);
+ assert.equal(menu.items.length,1);
+});

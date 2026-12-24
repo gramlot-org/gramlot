@@ -83,6 +83,12 @@ function validateRowDefaults(defaults) {
     }
 }
 
+function gridViewMenu(bar) {
+    const menu=bar.menuline({caption:'Grid configurator',icon:'settings',labelPosition:'tooltip',node_label:'configuratorPalette'}).menu();
+    for (const [action,caption,icon] of [['edit','Edit','edit'],['save','Save view','save'],['load','Load view','folder'],['delete','Delete view','delete']])
+        menu.menuline({command:'grid:configuratorPalette',caption,icon,node_label:action,parameters:{action}});
+}
+
 export function gridSlot(bar, name, {defaults = null, label = null, searchOn = true, searchHelp = false,
     formats = null, printRows = false} = {}, frame = bar.parentNode?.parentNode) {
     const grid = frame?.nodeTag === 'framePane' ? frame.value.getNode('center.grid') : null;
@@ -115,7 +121,7 @@ export function gridSlot(bar, name, {defaults = null, label = null, searchOn = t
         if (printRows) tools.menuline({command:'grid:printRows', node_label:'printRows'});
     } else if (name === 'gridsemaphore') bar.menuline({group:true, node_label:'semaphore'}).editingStatus();
     else if (name === 'saveChangedRows') bar.menuline({command:'grid:saveChangedRows', node_label:'saveChangedRows'});
-    else if (name === 'configuratorPalette') bar.menuline({command:'grid:configuratorPalette', node_label:'configuratorPalette'});
+    else if (name === 'configuratorPalette') gridViewMenu(bar);
     else if (name === 'configurable') bar.menuline({command:'grid:configurable', labelPosition:'tooltip', node_label:'configurable'});
     else if (name === 'chart') bar.menuline({command:'grid:chart', labelPosition:'tooltip', node_label:'chart'});
     else throw new TypeError(`Unknown frameGrid toolbar slot '${name}'`);
@@ -366,9 +372,10 @@ export class GramlotBuilder extends HtmlBuilder {
             pane.dataSetter({destination_path:'.'+key,value});
         }
         const bar = pane.menu({presentation:'bar'});
-        bar.menuline({group:true}).span('Columns',{font_size:'12px',font_weight:500});
+        pane.dataSetter({destination_path:'.viewName',value:'Base view'});
+        bar.menuline({group:true}).span('^.viewName',{font_size:'12px',font_weight:500});
         bar.spacer({flex:1});
-        bar.menuline({command:'grid:configuratorPalette',labelPosition:'tooltip'});
+        gridViewMenu(bar);
         pane.textbox({value:'^.model.search',live:true,variant:'search',placeholder:'Search fields',aria_label:'Search fields',font_size:'12px'});
         const area = pane.div({position:'relative',flex:1,min_height:0,display:'flex',flex_direction:'column'});
         this.page.fieldsTree(area, {datapath:'.model', table, treeAttributes:{
@@ -386,7 +393,7 @@ export class GramlotBuilder extends HtmlBuilder {
     /** Compose real Source nodes; frame/grid/menu retain their existing runtime owners. */
     frameGrid(parent, {storepath, rowMode, structpath, searchOn = false, searchHelp = false, chart = false,
         export: exportRows = false, printRows = false, advancedTools = false, addrow = false, addrow_defaults = null, addrow_label = null,
-        duprow = false, delrow = false, delrow_label = null, gridsemaphore = false, table = null, configurable = false, configuratorPalette = false, toolbar = null, ...attrs} = {}) {
+        duprow = false, delrow = false, delrow_label = null, gridsemaphore = false, table = null, groupable = false, configurable = false, configuratorPalette = false, toolbar = null, ...attrs} = {}) {
         for (const tag of ['framePane', 'grid']) {
             if (!this.schemaTag(tag)) throw new TypeError(`frameGrid requires the ${tag} collection`);
         }
@@ -415,7 +422,7 @@ export class GramlotBuilder extends HtmlBuilder {
             if (typeof chart === 'string') chartOptions.chartType = chart;
         } else if (Object.keys(chartOptions).length) throw new TypeError('chart_* options require chart');
         const exportFormats = frameGridExportFormats(exportRows);
-        for (const [name, value] of Object.entries({printRows, advancedTools, addrow, duprow, gridsemaphore, configuratorPalette, configurable})) {
+        for (const [name, value] of Object.entries({printRows, advancedTools, addrow, duprow, gridsemaphore, groupable, configuratorPalette, configurable})) {
             if (typeof value !== 'boolean') throw new TypeError(`frameGrid ${name} requires a boolean`);
         }
         if (typeof delrow !== 'boolean' && delrow !== 'row') throw new TypeError('frameGrid delrow requires a boolean or row');
@@ -438,6 +445,8 @@ export class GramlotBuilder extends HtmlBuilder {
         }
         if (chart !== false) gridAttrs.nodeId = randomId();
         const catalog = table !== null && (toolbar === null ? configurable : slots.includes('configurable'));
+        if (groupable && (typeof table !== 'string' || !table.trim() || !frameAttrs.datapath))
+            throw new TypeError('A groupable frameGrid requires table and datapath');
         if (catalog && (typeof table !== 'string' || !table.trim())) throw new TypeError('frameGrid requires a table name');
         if (catalog) {
             const tag = 'columns_' + randomId();
@@ -450,6 +459,26 @@ export class GramlotBuilder extends HtmlBuilder {
         const frame = parent.framePane(frameAttrs);
         frame.center.grid(gridAttrs);
         const bar = frame.top.menu({presentation:'bar', node_label:'bar', aria_label:'Grid toolbar', class:'gramlot-grid-toolbar'});
+        if (groupable) {
+            bar.menuline({node_label:'groupable',icon:'panel-left',caption:'Grouped view',
+                labelPosition:'tooltip',checked:'^._groups.open',action:"this.SET('._groups.open', !this.GET('._groups.open'))"});
+            frame.left.setAttr({width:'min(590px, 48vw)',splitter:true,hidden:'^._groups.open:=!{}'});
+            const pane = frame.left.div({datapath:'._groups',height:'100%',min_height:0});
+            const cells = new Bag();
+            cells.setItem('dimension',null,{tag:'cell',field:'dimension',name:'Group',width:'70%'});
+            cells.setItem('nrows',null,{tag:'cell',field:'nrows',name:'Count',dtype:'L',width:'30%'});
+            pane.dataSetter({destination_path:'.structure',value:new Bag({view_0:new Bag({rows_0:cells}),info:new Bag({columnsets:new Bag()})})});
+            pane.dataSetter({destination_path:'.rows',value:new Bag()});
+            pane.dataBinder({destination_path:'.structure',server_path:'selection_group_structure'});
+            pane.dataBinder({destination_path:'.rows_meta',server_path:'selection_group_metadata'});
+            pane.dataBinder({destination_path:'.rows',server_path:'selection_groups'});
+            const grouped=pane.frameGrid({storepath:'.rows',structpath:'.structure',rowMode:'attributes',
+                height:'100%',width:'100%',configuratorPalette:true});
+            grouped.grid.setAttr({selectedPkeys:'^.keys',selfsubscribe_onToggleBranch:
+                "if(p_0.opened) gramlot.publish({topic:'selection_branch',server:true},{path:p_0.path})"});
+            pane.dataController({script:"if(active) gramlot.publish({topic:'selection_branch',server:true},{keys:opened && keys || []})",
+                keys:'^.keys',opened:'^.open',active:'^.rows_meta',_delay:100});
+        }
         if (toolbar === null) {
             const enabled = {searchOn:searchOn !== false, addrow, duprow, delrow:delrow === true,
                 export:exportFormats.length, printRows, advancedTools, gridsemaphore, configuratorPalette, configurable, chart};

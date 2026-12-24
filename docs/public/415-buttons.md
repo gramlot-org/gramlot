@@ -261,6 +261,10 @@ Shared contracts: [Values and bindings](#gc-415-shared-value), [Icons and label 
 | `presentation` | T | 'popup' | — | enum=['popup', 'bar'] |
 | `orientation` | T | 'horizontal' | — | enum=['horizontal', 'vertical'] |
 | `modifiers` | T or None | — | — | — |
+| `action` | T or None | — | — | — |
+| `onOpeningMenu` | T or None | — | — | — |
+| `selected` | T or None | — | — | — |
+| `storepath` | T | — | — | — |
 | `resolver` | T or None | — | — | — |
 | `cacheTime` | R | -1 | — | — |
 | `sync` | B | False | — | — |

@@ -43,7 +43,7 @@ function structureData(source) {
 /** Validate before DataInstaller writes any setters in the incoming branch. */
 export function validateGridDeclaration(node) {
     if (node._getMeta('gramlot_component')?.parameters?.structpath) {
-        const children = node.staticValue instanceof SourceBag ? node.staticValue.getNodes() : [];
+        const children = node.staticValue instanceof SourceBag ? node.staticValue.getNodes().filter(child => child.nodeTag !== 'menu') : [];
         if (children.some(child => !child._getMeta('gridStruct')) || children.length > 1) throw new TypeError('grid accepts one struct declaration');
         if (children.length && node.getAttr('structpath') != null) throw new TypeError('grid requires structpath or nested struct, not both');
         if (!children.length && !node.getAttr('structpath')) throw new TypeError('grid requires structpath or nested struct');

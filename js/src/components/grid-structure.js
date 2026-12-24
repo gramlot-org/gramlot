@@ -1,5 +1,5 @@
 import {Bag} from '@genrojs/bag';
-import {formulaDefinitions} from './grid-formulas.js';
+import {formulaDefinitions, rangeCondition} from './grid-formulas.js';
 
 const TYPES = new Set(['T', 'B', 'L', 'R', 'N', 'D', 'H', 'DHZ']);
 const COLUMN_KEYS = new Set(['tag', 'field', 'field_getter', 'name', 'title', 'dtype', 'width', 'align', 'format', 'columnset', 'white_space', 'max_height', 'edit', 'editDisabled', 'check', 'checked', 'checkedField', 'checkStateField', 'hierarchical',
@@ -113,6 +113,28 @@ export class GridStructure {
             run.columns.push(column);
         }
         if (!this.columns.length && !(allowEmpty && !declared.length)) throw new TypeError('grid struct requires at least one column');
+        this.ranges=[];
+        const ranges=info.getItem('ranges');
+        if (ranges) for (const column of declared) {
+            const rules=ranges.getItem(column.field);
+            if (!rules) continue;
+            for (const rule of rules.getNodes()) {
+                const values=rule.staticValue;
+                const matches=rangeCondition(values.getItem('condition'),fields,column.field);
+                const styles=[];
+                for (const key of ['color','background']) {
+                    const value=values.getItem(key);
+                    if (!value) continue;
+                    if (!/^#[a-f0-9]{6}$/i.test(value)) throw new TypeError('Choose a valid range color');
+                    styles.push(key+':'+value);
+                }
+                if (values.getItem('bold')) styles.push('font-weight:bold');
+                if (values.getItem('italic')) styles.push('font-style:italic');
+                const name='range_easy_'+this.ranges.length;
+                const css='tbody tr.'+name+' td[data-field="'+column.field+'"]{'+styles.join(';')+'}';
+                this.ranges.push({name,matches,css});
+            }
+        }
         this.fields = Object.freeze([...fields]);
         this.#declared = Object.freeze(declared);
         this.#definitions = groups;

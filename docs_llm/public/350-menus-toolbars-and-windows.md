@@ -349,6 +349,34 @@ on `frameGrid`. The legacy JavaScript `searchOn` slot used the frame or
 search code. Gramlot uses the existing SearchBox in the Grid frame.
 A preset menu sends `grid:addrow` only after a choice.
 
+<a id="gc-350-context-targets"></a>
+### Context menus on a Grid or Tree
+
+Attach the menu to the widget that owns the command. Use the same handler
+for multiple entries and distinguish them by their code.
+
+```python
+menu = owner.menu(action='showContext')
+menu.menuline(caption='Details', code='info')
+tools = owner.menu(modifiers='Shift', title='Tools', auth='developer',
+                   action='showContext')
+tools.menuline(caption='Internal name', code='name')
+```
+
+Here `owner` is the Grid or Tree Source node. The page supplies
+`showContext(node, {code, ctxTargetSourceNode, field, row, item, path})`.
+A header supplies the field. A cell also supplies the row label. A Tree
+entry supplies the item and path. Use `onOpeningMenu` to inspect the target
+before display. Returning false vetoes opening. Use `selected_code` to
+write the chosen entry code relative to the target.
+
+Right-click opens the default menu. Shift-click opens Tools. Modifiers
+match exactly (`Shift`, `Ctrl`, `Alt`, `Meta`, separated by spaces).
+`*` selects a plain click. On touch, hold still for the default menu and
+its authorized alternatives as submenus. Moving a draggable field after
+the hold starts dragging. An early swipe scrolls. Filter the submenu
+with `auth` and independently authorize the operation on the server.
+
 <a id="gc-350-030"></a>
 ## 030 · Load a submenu directly from a resolver
 

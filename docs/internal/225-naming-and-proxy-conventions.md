@@ -1,5 +1,11 @@
 # 225 · Naming and proxy conventions
 
+<a id="gc-225-context-menu"></a>
+**Context menus.** Owner requested “menu contestuali come nel legacy, modifiers e auth, e su touch i menu alternativi come sottomenu” and the Apple press-to-drag interaction. Keep menu, menuline, modifiers, title, action, values, storepath, selected, selected_*, onOpeningMenu and ctxTargetSourceNode (GC-180). The regular action hook receives the original context and the chosen line. A registered command keeps its frame recipient. Only authorized Source branches participate in presentation.
+
+<a id="gc-225-groupable"></a>
+**Grouped Grid (2026-12-24).** Owner confirmation “Sì, mantieni groupable=True come nel legacy” (60bd74b9). In the Asqueel environment, `frameGrid(table=…, configurable=True, groupable=True)` opens the grouped view on the left and the independent field configurator on the right. Both use the same virtual selection. The option follows the legacy frameGrid spelling.
+
 <a id="gc-225-fields-tree"></a>
 **Table configurator.** Owner confirmed “Sì, come nel legacy” for `frameGrid(table=…, configurable=True)` with a separate Asqueel `fieldsTree` (decision 7d0390fb). The catalog belongs to the authorized store, outside the saved view. Keep the existing local chooser for grids without a table.
 

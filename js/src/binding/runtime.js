@@ -672,6 +672,7 @@ export class NodeBinding {
         // address reach the node through one subtree registration.
         for (const attribute of ['storepath', 'structpath']) {
             if (!component?.parameters?.[attribute]) continue;
+            if (node.nodeTag === 'menu' && attribute === 'storepath' && !node.hasAttr(attribute)) continue;
             const store = attribute === 'storepath';
             const value = node.getAttr(attribute);
             if (typeof value !== 'string' || !value || /^[\^=]/.test(value) || value.includes('?')) {

@@ -165,6 +165,15 @@ def _validate_row_defaults(defaults):
         raise ValueError("addrow_defaults requires a mapping or a nonempty list of (caption, mapping) pairs")
 
 
+def _grid_view_menu(bar):
+    menu = bar.menuline(caption="Grid configurator", icon="settings", labelPosition="tooltip",
+                        node_label="configuratorPalette").menu()
+    for action, caption, icon in (("edit", "Edit", "edit"), ("save", "Save view", "save"),
+                                  ("load", "Load view", "folder"), ("delete", "Delete view", "delete")):
+        menu.menuline(command="grid:configuratorPalette", caption=caption, icon=icon,
+                      node_label=action, parameters={"action": action})
+
+
 def grid_slot(bar, name, *, defaults=None, label=None, searchOn=True, searchHelp=False, formats=None, printRows=False):
     """Expand a toolbar entry into the existing commands of the central grid."""
     frame = bar.parent_node.parent_node if bar.parent_node is not None else None
@@ -211,7 +220,7 @@ def grid_slot(bar, name, *, defaults=None, label=None, searchOn=True, searchHelp
     elif name == "saveChangedRows":
         bar.menuline(command="grid:saveChangedRows", node_label="saveChangedRows")
     elif name == "configuratorPalette":
-        bar.menuline(command="grid:configuratorPalette", node_label="configuratorPalette")
+        _grid_view_menu(bar)
 
     elif name == "configurable":
         bar.menuline(command="grid:configurable", labelPosition="tooltip", node_label="configurable")
@@ -584,7 +593,7 @@ class GramlotBuilder(HtmlBuilder):
     @container
     def frameGrid(self, parent, *, storepath, rowMode, structpath=None, searchOn=False, searchHelp=False, chart=False,
                   export=False, printRows=False, advancedTools=False, addrow=False, addrow_defaults=None, addrow_label=None,
-                  duprow=False, delrow=False, delrow_label=None, gridsemaphore=False, table=None, configurable=False, configuratorPalette=False, toolbar=None, **attrs):
+                  duprow=False, delrow=False, delrow_label=None, gridsemaphore=False, table=None, groupable=False, configurable=False, configuratorPalette=False, toolbar=None, **attrs):
         """Compose a real framePane with one central, command-target grid."""
         for tag in ("framePane", "grid"):
             if self.schema_tag(tag) is None:
@@ -630,7 +639,7 @@ class GramlotBuilder(HtmlBuilder):
         export_formats = self._frame_grid_export_formats(export)
         for name, value in (("printRows", printRows), ("advancedTools", advancedTools),
                             ("addrow", addrow), ("duprow", duprow), ("gridsemaphore", gridsemaphore),
-                            ("configurable", configurable), ("configuratorPalette", configuratorPalette)):
+                            ("groupable", groupable), ("configurable", configurable), ("configuratorPalette", configuratorPalette)):
             if type(value) is not bool:
                 raise ValueError(f"frameGrid {name} requires a boolean")
         if type(delrow) is not bool and delrow != "row":
@@ -658,6 +667,8 @@ class GramlotBuilder(HtmlBuilder):
         if structpath is not None:
             grid_attrs["structpath"] = structpath
         catalog = table is not None and (configurable if toolbar is None else "configurable" in slots)
+        if groupable and (not isinstance(table, str) or not table.strip() or not attrs.get("datapath")):
+            raise ValueError("A groupable frameGrid requires table and datapath")
         if catalog:
             if not isinstance(table, str) or not table.strip():
                 raise ValueError("frameGrid requires a table name")
@@ -673,6 +684,26 @@ class GramlotBuilder(HtmlBuilder):
         frame.center.grid(**grid_attrs)
         bar = frame.top.menu(presentation="bar", node_label="bar", aria_label="Grid toolbar",
                              **{"class": "gramlot-grid-toolbar"})
+        if groupable:
+            bar.menuline(node_label="groupable", icon="panel-left", caption="Grouped view",
+                         labelPosition="tooltip", checked="^._groups.open",
+                         action="this.SET('._groups.open', !this.GET('._groups.open'))")
+            frame.left.set_attr(dict(width="min(590px, 48vw)", splitter=True, hidden="^._groups.open:=!{}"))
+            pane = frame.left.div(datapath="._groups", height="100%", min_height=0)
+            cells = Bag()
+            cells.set_item("dimension", None, tag="cell", field="dimension", name="Group", width="70%")
+            cells.set_item("nrows", None, tag="cell", field="nrows", name="Count", dtype="L", width="30%")
+            pane.dataSetter(".structure", Bag(dict(view_0=Bag(dict(rows_0=cells)), info=Bag(dict(columnsets=Bag())))))
+            pane.dataSetter(".rows", Bag())
+            pane.dataBinder(".structure", "selection_group_structure")
+            pane.dataBinder(".rows_meta", "selection_group_metadata")
+            pane.dataBinder(".rows", "selection_groups")
+            grouped = pane.frameGrid(storepath=".rows", structpath=".structure", rowMode="attributes",
+                                     height="100%", width="100%", configuratorPalette=True)
+            grouped.grid.set_attr(dict(selectedPkeys="^.keys", selfsubscribe_onToggleBranch=
+                "if(p_0.opened) gramlot.publish({topic:'selection_branch',server:true},{path:p_0.path})"))
+            pane.dataController("if(active) gramlot.publish({topic:'selection_branch',server:true},{keys:opened && keys || []})",
+                                keys="^.keys", opened="^.open", active="^.rows_meta", _delay=100)
         if toolbar is None:
             slots = [key for key, enabled in (
                 ("searchOn", searchOn is not False), ("addrow", addrow), ("duprow", duprow),
@@ -707,9 +738,10 @@ class GramlotBuilder(HtmlBuilder):
         pane.dataSetter(".hideTrash", True)
         pane.dataSetter(".model.search", "")
         bar = pane.menu(presentation="bar")
-        bar.menuline(group=True).span("Columns", font_size="12px", font_weight=500)
+        pane.dataSetter(".viewName", "Base view")
+        bar.menuline(group=True).span("^.viewName", font_size="12px", font_weight=500)
         bar.spacer(flex=1)
-        bar.menuline(command="grid:configuratorPalette", labelPosition="tooltip")
+        _grid_view_menu(bar)
         pane.textbox(value="^.model.search", live=True, variant="search", placeholder="Search fields", aria_label="Search fields", font_size="12px")
         area = pane.div(position="relative", flex=1, min_height=0, display="flex", flex_direction="column")
         self.page.fieldsTree(area, table=table, datapath=".model", tree_attributes={

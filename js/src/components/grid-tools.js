@@ -169,9 +169,9 @@ export class GridTools {
             lineNumbers:() => this.toggleLineNumbers(), addrow:message => this.addRow(message.parameters.defaults ?? {}),
             duprow:() => this.duplicateRows(), delrow:() => this.deleteRows(), chart:() => this.openChart(),
             saveChangedRows:() => this.source.saveChangedRows(),
-            configuratorPalette:() => {
+            configuratorPalette:message => {
                 if (!this.source.getAttr('selfsubscribe_configuratorPalette')) {
-                    openConfigurator(this.runtime,this.source,this.#context.attrDatapath('structpath'),gridColumnPalette(this.source));
+                    return openConfigurator(this.runtime,this.source,this.#context.attrDatapath('structpath'),gridColumnPalette(this.source),message.parameters.action);
                 }
             },
             configurable:() => this.configureColumns()};

@@ -189,7 +189,8 @@ Shared contracts: [Values and bindings](#gc-415-shared-value), [Icons and label 
 | `showTooltip` | `{"binding":"read","dtype":"B","nullable":true}` |
 | `presentation` | `{"default":"popup","dtype":"T","enum":["popup","bar"]}` |
 | `orientation` | `{"default":"horizontal","dtype":"T","enum":["horizontal","vertical"]}` |
-| `modifiers, resolver` | `{"dtype":"T","nullable":true}` |
+| `modifiers, action, onOpeningMenu, selected, resolver` | `{"dtype":"T","nullable":true}` |
+| `storepath` | `{"dtype":"T"}` |
 | `cacheTime` | `{"default":-1,"dtype":"R"}` |
 | `sync` | `{"default":false,"dtype":"B"}` |
 

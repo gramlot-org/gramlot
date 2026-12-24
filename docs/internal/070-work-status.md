@@ -1,5 +1,81 @@
 # 070 · Release and current development status
 
+<a id="gc-070-grid-easy-range"></a>
+### Easy column ranges
+
+Owner agreement (“concordo”) covers General, Appearance and Range in the
+column Form. Easy conditions use the arithmetic parser with comparisons
+and logic. Per-Grid CSS targets a single column through generated range
+classes. Invoice checks in Chromium and WebKit covered color, saved views
+and virtual scrolling. WebKit also verified bold. Named row ranges and a
+free CSS editor remain deferred to 0.7.1. No release acceptance yet.
+
+<a id="gc-070-configurator-linked-form"></a>
+### Grid configuration trial
+
+The owner requested “linkedForm con store in memoria per il configuratore di entrambe le grid”.
+Primary and grouped column records now open on double-click. Saving updates the
+active structure, and selfDragRows updates order immediately. Named views remain
+browser-local. The owner clarified “l’editor edita la corrente”. The view
+menu on the toolbar now owns Edit, Save view, Load view and Delete view.
+The invoice trial exercised adding and editing calculated columns
+in both grids on Chromium. Owner acceptance and release qualification are pending.
+
+
+<a id="gc-070-context-menu-trial"></a>
+### Context menu trial
+
+The owner requested “modifiers e auth, e su touch i menu alternativi come
+sottomenu” on Grid headers, cells and the fields Tree. The isolated invoice
+trial passed 351 focused JS and 50 Python tests. Chromium and WebKit
+exercised menu opening and drag interactions with simulated touch.
+Physical device validation and release acceptance remain open.
+The test database lacks invoice_time. The Invoice Month drop worked.
+
+The owner deferred the formula parameter dialog on drop (`ask`) and
+per-column `formulaVariant` bindings to the next version (“allora rimandiamo
+prossima versione”). Neither blocks 0.7.0. Asqueel 0.12.0 lacks formula
+variants. Recheck support before implementing the Grid interaction.
+
+<a id="gc-070-grid-integration"></a>
+### Grid integration · 2026-12-24
+
+The owner included the complete grouped view (“sì includiamo la grouped
+view completa nella 0.7.0”) and the full Grid work (“mettiamo anche
+tuttomil lavoro sulla grid, configurazione ec”). Only polish moves to
+0.7.1. This is a scope decision, not release acceptance.
+
+Develop includes core #373, JS server #53, Rust server #15 and Examples #82.
+The Python adapter is integrated ([GP #72](https://github.com/gramlot-org/gramlot-py-server/pull/72)).
+The [native Rust check](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51517691180)
+passed fieldcell, PostgreSQL virtual selection and Source construction for
+the two Gallery lessons. The Rust lesson uses explicit menu children.
+The [Gallery browser check](https://github.com/gramlot-org/gramlot-examples/actions/runs/51516695771)
+passed in Chromium. These checks do not establish three-server parity.
+
+Remaining work includes moving the grouped controls from the private pilot
+to the standard Grid, checking the same selection for flat groups, tree
+branches and detail rows, and verifying separate saved views, to-many
+aggregates and projection changes across adapters. The Gallery must only
+demonstrate the standard behavior.
+
+Rust validation revision `bbab5a5d72804fdc6b935f1494716542a95738eb`
+used Asqueel 0.12.0 and genro-bag 0.2.1, ran for 81 s and measured
+1,464,488 KiB peak filesystem growth. Test executable SHA-256
+`588778e660e8bba502ab90a500931ac944e992bf3d3b2f0b67a27bd84321a9be`.
+No release artifacts were produced by this test.
+
+The owner confirmed the legacy `groupable=True` option in GC-225. The
+first implementation binds the left drawer to `selection_groups` from
+VirtualSelectionStore. It displays the declared grouping dimension and
+count. The right configurator remains independent. 39 Python and 22 JS
+frame tests passed, including Source parity. The [native Rust test](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51519055947)
+checked the same binding and reran PostgreSQL selection tests on
+`ec73024e2593e5cfaa344c852b8c8024b6c0d44a` with Asqueel 0.12.0 and
+genro-bag 0.2.1 (75 s, 1,466,916 KiB peak filesystem growth, test binary
+SHA-256 `98087b13a7d44afcc9ad3b91e6563a7eb19d3bc5395baf29170a8310d58ba48a`).
+This does not test interactive field drops or hierarchical filtering.
+
 <a id="gc-070-primary-trash"></a>
 ### Table-backed primary Grid configurator
 
