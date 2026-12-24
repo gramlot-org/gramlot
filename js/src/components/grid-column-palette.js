@@ -9,6 +9,14 @@ const layouts = new WeakMap();
  */
 export class GridColumnPalette {
     #listeners = new Set();
+    #previews = new Set();
+    subscribeWidth(listener) {
+        this.#previews.add(listener);
+        return () => this.#previews.delete(listener);
+    }
+    previewWidth(field, width) {
+        for (const listener of this.#previews) listener(field, width);
+    }
     #layout = null;
     #original = null;
     structure = null;

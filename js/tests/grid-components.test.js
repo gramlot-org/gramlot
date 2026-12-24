@@ -28,7 +28,7 @@ function struct() {
     return bag;
 }
 
-function fixture(t, {mode = 'attributes', inline = false, two = false, empty = false, hierarchical, rowHeaders = false, rowResize = false, selfDragRows = false, locale = 'en-US', attrs = {}} = {}) {
+function fixture(t, {mode = 'attributes', inline = false, address=false, amountAttrs = {}, two = false, empty = false, hierarchical, rowHeaders = false, rowResize = false, selfDragRows = false, locale = 'en-US', attrs = {}} = {}) {
     t.mock.timers.enable({apis:['setTimeout']});
     const flush = () => t.mock.timers.tick(0);
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
@@ -36,7 +36,7 @@ function fixture(t, {mode = 'attributes', inline = false, two = false, empty = f
     const app = new Gramlot({document: window.document, transport: false, collections: [inputs, layoutComponents, grid], locale});
     t.after(() => {app.dispose(); window.close();});
     const rows = new Bag();
-    if (!empty) rows.setItem('r1', mode === 'values' ? new Bag({code: 'A', amount: 12.5}) : null,
+    if (!empty) rows.setItem('r1', mode === 'values' ? new Bag({code: address ? {city:'Rome'} : 'A', amount: 12.5}) : null,
         mode === 'attributes' ? {code: 'A', amount: 12.5} : {});
     app.data.setItem('model.rows', rows); app.data.setItem('model.structure', struct());
     const b = new GramlotBuilder(null, {collections: [inputs, layoutComponents, grid]});
@@ -45,8 +45,9 @@ function fixture(t, {mode = 'attributes', inline = false, two = false, empty = f
         const g = pane.grid({id, node_label: id, storepath: '.rows', rowMode: mode, rowHeaders, rowResize, selfDragRows, ...attrs, ...(inline ? {} : {structpath: '.structure'})});
         if (inline) {
             const s = g.struct();
-            s.column({field: 'code', name: 'Code', ...(hierarchical ? {hierarchical} : {})});
-            s.colgroup({code: 'numbers', name: 'Numbers'}).column({field: 'amount', name: 'Amount', title: 'Total amount', dtype: 'N', format: '0.00', width: '120px'});
+            if (address) s.subBagCell({field:'code',name:'Address'}).textbox({value:'^.city',lbl:'City'});
+            else s.column({field: 'code', name: 'Code', ...(hierarchical ? {hierarchical} : {})});
+            s.colgroup({code: 'numbers', name: 'Numbers'}).column({field: 'amount', name: 'Amount', title: 'Total amount', dtype: 'N', format: '0.00', width: '120px', ...amountAttrs});
         }
     };
     add('first'); if (two) add('second');
@@ -1744,4 +1745,58 @@ test('a rejected column shows a temporary warning and keeps the selected structu
     assert.deepEqual(f.cells(), before);
     t.mock.timers.tick(5500);
     assert.equal(warning(), null);
+});
+
+test('declarative ranges compile in order and follow only their own field', t=>{
+    const f=fixture(t,{inline:true,amountAttrs:{
+        range_low:'value<1000',range_low_color:'red',range_low_width:'25px',
+        range_sale_item_condition:"value > 0 && code == 'A'",range_sale_item_font_weight:'bold',
+        range_sale_item_color:'green'
+    }});
+    const model=f.source._internal.gridColumnPalette.structure;
+    assert.equal(model.ranges.length,2);
+    assert.equal(model.ranges[0].css,'tbody tr.range_easy_0 td[data-field="amount"]{color:red}');
+    assert.match(model.ranges[1].css,/color:green;font-weight:bold/);
+    const tr=f.host.shadowRoot.querySelector('tbody tr');
+    assert.ok(tr.classList.contains('range_easy_1'));
+    f.rows.getNodes()[0].setAttr({code:'B'});f.flush();
+    assert.ok(!tr.classList.contains('range_easy_1'));
+    assert.ok(tr.classList.contains('range_easy_0'));
+});
+
+test('a standard Grid opens the clicked row sub-Bag and refreshes its summary',t=>{
+    const f=fixture(t,{mode:'values',inline:true,address:true});
+    f.window.HTMLElement.prototype.showPopover=function(){};
+    f.window.HTMLElement.prototype.hidePopover=function(){};
+    f.rows.setItem('r2',new Bag({code:{city:'Milan'},amount:31}));
+    f.flush();
+    const buttons=()=>[...f.host.shadowRoot.querySelectorAll('.sub-bag-summary')];
+    assert.deepEqual(buttons().map(b=>b.textContent),['City: Rome','City: Milan']);
+    buttons()[1].click();f.flush();
+    const input=f.host.querySelector('gramlot-textbox').control;
+    assert.equal(input.value,'Milan');
+    input.value='Genoa';
+    input.dispatchEvent(new f.window.Event('input',{bubbles:true}));
+    input.dispatchEvent(new f.window.Event('change',{bubbles:true}));
+    f.flush();
+    assert.equal(f.rows.getItem('r2.code.city'),'Genoa');
+    assert.deepEqual(buttons().map(b=>b.textContent),['City: Rome','City: Genoa']);
+});
+
+test('subBagCell opens a missing field without writing to other rows or the root',t=>{
+    const f=fixture(t,{mode:'values',inline:true,address:true,empty:true});
+    f.window.HTMLElement.prototype.showPopover=function(){};
+    f.rows.setItem('new',new Bag({amount:1}));
+    f.flush();
+    const button=f.host.shadowRoot.querySelector('.sub-bag-summary');
+    assert.equal(button.textContent,'…');
+    button.click();f.flush();
+    const input=f.host.querySelector('gramlot-textbox').control;
+    input.value='Sydney';
+    input.dispatchEvent(new f.window.Event('input',{bubbles:true}));
+    input.dispatchEvent(new f.window.Event('change',{bubbles:true}));
+    f.flush();
+    assert.equal(f.rows.getItem('new.code.city'),'Sydney');
+    assert.equal(f.app.data.getNode('city'),null);
+    assert.equal(button.textContent,'City: Sydney');
 });

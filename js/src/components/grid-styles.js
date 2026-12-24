@@ -13,6 +13,8 @@ button.tree-cell[aria-expanded=true]::before{transform:rotate(45deg)}
 :is(.row-delete button, .column-edit){display:inline-grid;place-items:center;padding:.15em .3em;border:0;border-radius:var(--gramlot-radius-sm,4px);background:transparent;color:inherit;cursor:pointer}
 :is(.row-delete button, .column-edit):hover{background:color-mix(in srgb,currentColor calc(100% * var(--gramlot-sys-state-hover-state-layer-opacity,.08)),transparent)}
 :is(.row-delete button, .column-edit):focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}
+.sub-bag-summary{display:block;width:100%;text-align:start;font:inherit;color:inherit;background:transparent;border:0;padding:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub-bag-summary:hover{text-decoration:underline}
 .column-edit [iconslot], .row-delete img{width:1em;height:1em}
 .column-filter{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:inherit;cursor:pointer;padding:2px;margin-inline-start:4px;vertical-align:middle;line-height:0}
 th:has(.column-filter){padding-inline-end:28px}
@@ -173,6 +175,17 @@ th:has(.column-filter){padding-inline-end:28px}
         border:var(--gramlot-border-width,1px) solid var(--gramlot-border-control,var(--gramlot-color-border,ButtonBorder));border-radius:var(--gramlot-radius-sm,var(--gramlot-sys-shape-corner-extra-small,4px)); }
     .cell-color-swatch[hidden] { display:none; }
     td[data-field] { padding: 0; }
+    tbody td[data-field] {
+        font-size:var(--grid-cell-font-size,inherit);
+        font-weight:var(--grid-cell-font-weight,inherit);
+        font-family:var(--grid-cell-font-family,inherit);
+        font-style:var(--grid-cell-font-style,inherit);
+        font-variant:var(--grid-cell-font-variant,inherit);
+    }
+    tbody tr:not([aria-selected=true]) td {
+        color:var(--grid-cell-color, inherit);
+        background-color:var(--grid-cell-background, transparent);
+    }
     .cell-content {
         padding: var(--gramlot-grid-cell-padding, .3rem .6rem);
         overflow: hidden;

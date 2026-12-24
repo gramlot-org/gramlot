@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createDecimal} from '@genrojs/tytx';
 import {Bag} from '@genrojs/bag';
 import {rangeCondition,parseArithmetic} from '../src/components/grid-formulas.js';
+import {declaredRanges} from '../src/components/grid-presentation.js';
 import {GridStructure} from '../src/components/grid-structure.js';
 
 const fields=new Set(['qty','category','price']);
@@ -37,4 +38,17 @@ test('Generated styles are scoped to one column and limited to Easy values',()=>
     assert.equal(model.ranges[0].css,'tbody tr.range_easy_0 td[data-field="qty"]{color:#123456;font-weight:bold}');
     rule.setItem('color','red;display:none');
     assert.throws(()=>new GridStructure(struct),/color/);
+});
+
+test('named rules match whole names, preserve RGBA and reject malformed declarations',()=>{
+    const rules=declaredRanges({
+        range_low_color:'red',range_low:'value<1',
+        range_low_stock_condition:'qty<5',range_low_stock_background:'rgba(255,107,107,0.3)'
+    });
+    assert.deepEqual(rules.keys(),['low','low_stock']);
+    assert.equal(rules.getItem('low.color'),'red');
+    assert.equal(rules.getItem('low_stock.background'),'rgba(255,107,107,0.3)');
+    assert.throws(()=>declaredRanges({range_low:'value<1',range_low_condition:'value<2'}),/Duplicate/);
+    assert.throws(()=>declaredRanges({range_low_stock:'value<1'}),/Unknown/);
+    assert.throws(()=>declaredRanges({range_low:'value<1',range_low_handler:'run()'}),/Unknown/);
 });

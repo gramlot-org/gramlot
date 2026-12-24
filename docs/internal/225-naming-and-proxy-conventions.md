@@ -1,4 +1,10 @@
 # 225 · Naming and proxy conventions
+<a id="gc-225-sub-bag-cell"></a>
+**Grid sub-Bag editor.** The owner confirmed the public declaration
+`pane = struct.subBagCell('address', name='Address')` with child widgets
+bound to the field Bag, e.g. `pane.textbox(value='^.city', lbl='City')`
+(decision 2fc36238). The spelling follows the legacy helper.
+
 
 <a id="gc-225-linked-form-palette"></a>
 **Linked Form palette.** Owner confirmed “ok” in response to

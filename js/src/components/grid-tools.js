@@ -327,7 +327,7 @@ export class GridTools {
     /** The row nodes as text cells of the displayed columns, as shown by the grid. */
     #table(nodes) {
         const columns = this.#host.columns().filter(column => !column.check);
-        const rows = new GridRows(this.#host.reader(), this.#context.format).read(columns, nodes);
+        const rows = new GridRows(this.#host.reader(), this.#context.format, this.source._internal.subBagCells).read(columns, nodes);
         return {captions:columns.map(column => column.name), cells:rows.map(row => row.cells.map(cell => displayText(cell, this.#host.document)))};
     }
 

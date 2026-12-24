@@ -1,3 +1,5 @@
+import {cellRanges,textStyles,cellStyles,headerStyles,setStyles,ruleKeys} from './grid-presentation.js';
+import {styleCell} from './grid-style-editor.js';
 import {sourceTarget} from '@genrojs/builders';
 import {renderIcon} from '../icons.js';
 import {NEWRECORD, DISMISS} from '../form-store.js';
@@ -31,7 +33,23 @@ function validateExpression(cell, fields, windowed) {
 const sessions = new WeakMap();
 // Keep trusted declarations across local edits only. A server replacement starts a new lineage.
 const declarations = new WeakMap();
-const styles = ['width','format','columnset','align','white_space','max_height'];
+const styles = [...cellStyles,'format','columnset','align','white_space','max_height'];
+
+// Only the editor uses nested Bags. Grid attributes and saved layouts stay flat.
+const cellPath = key => textStyles.includes(key) ? 'styles_cells.'+key : key;
+const setPath = key => key.startsWith('cells_') ? 'styles_cells.'+key.slice(6)
+    : headerStyles.includes(key) ? 'styles_columnset.'+key : key;
+const take = (row,keys,path=cellPath) => Object.fromEntries(keys.map(k=>[k,row.getItem(path(k))]));
+function setDraft(attrs) {
+    const row=new Bag({code:attrs.code,name:attrs.name ?? attrs.code});
+    for (const key of setStyles) row.setItem(setPath(key),attrs[key] ?? '');
+    return row;
+}
+function ruleDraft(rule) {
+    const row=new Bag();
+    for (const key of ruleKeys) row.setItem(cellPath(key),rule[key] ?? '');
+    return row;
+}
 
 function draft(struct, model, view, windowed) {
     const sortable = !windowed && !model.columns.some(c => c.hierarchical);
@@ -44,13 +62,15 @@ function draft(struct, model, view, windowed) {
             key:cell.label, position:rows.length+1, formula:a.formula ?? '',
             existing:true,totalLocked:typeof a.totalize==='string'||!['N','L','R','B'].includes(a.dtype),fixed:a.calculated !== true, visible:!a.hidden, totalize:Boolean(a.totalize),
             locked:typeof a.totalize === 'string' ? 'fixed' : !['N','L','R','B'].includes(a.dtype) ? 'hidden' : null});
-        row.setItem('ranges',struct.getItem('info.ranges.'+a.field)?.deepcopy() ?? new Bag());
-        for (const key of styles) row.setItem(key,a[key] ?? null);
+        const rules=new Bag();
+        for (const r of cellRanges(a,struct.getItem('info.ranges'))?.getNodes() ?? [])
+            rules.setItem(r.label,ruleDraft(r.staticValue.asDict()));
+        row.setItem('ranges',rules);
+        for (const key of styles) row.setItem(cellPath(key),a[key] ?? (textStyles.includes(key) ? '' : null));
         rows.setItem(cell.label,row);
     }
     for (const set of struct.getItem('info.columnsets').getNodes()) {
-        const {code,name,color,background} = set.getAttr();
-        sets.setItem(set.label,new Bag({code,name:name ?? code,color:color ?? '',background:background ?? ''}));
+        sets.setItem(set.label,setDraft(set.getAttr()));
     }
     return new Bag({rows, headers:new Bag({sets}), error:'',
         selected:null, windowed:Boolean(windowed)});
@@ -59,21 +79,19 @@ function draft(struct, model, view, windowed) {
 function configured(struct, data, palette) {
     const next = struct.deepcopy(), ranges=new Bag(), sets = new Bag(), cells = new Bag();
     for (const node of data.getItem('headers.sets').getNodes()) {
-        const get = key => node.staticValue.getItem(key);
+        const get = key => node.staticValue.getItem(setPath(key));
         const code = get('code');
         if (!code || !/^[a-zA-Z][\w-]*$/.test(code) || sets.getNode(code)) throw new TypeError('Use a unique column set code.');
         const attrs = {tag:'columnset',code,name:get('name') || code};
-        for (const key of ['background','color']) if (get(key)) attrs[key] = get(key);
+        for (const key of setStyles) if (get(key)) attrs[key] = get(key);
         sets.setItem(code,null,attrs);
     }
     const rows = [...data.getItem('rows').getNodes()];
     const sorting = new Map();
-
-
     const fields = new Set(rows.map(n=>n.staticValue.getItem('field')));
     rows.sort((a,b) => a.staticValue.getItem('position') - b.staticValue.getItem('position'));
     for (const node of rows) {
-        const get = key => node.staticValue.getItem(key);
+        const get = key => node.staticValue.getItem(cellPath(key));
         const original = struct.getNode('view_0.rows_0.'+node.label);
         const attrs = original ? {...original.getAttr()} :
             {tag:'cell',field:get('field'),name:get('name'),dtype:get('dtype'),calculated:true};
@@ -102,7 +120,12 @@ function configured(struct, data, palette) {
                     throw new Error(attrs.field+' requires '+f);
             }
         }
-        if (get('ranges').length) ranges.setItem(attrs.field,get('ranges').deepcopy());
+        for (const key of Object.keys(attrs)) if (key.startsWith('range_')) delete attrs[key];
+        if (get('ranges').length) {
+            const rules=new Bag();
+            for (const r of get('ranges').getNodes()) rules.setItem(r.label,new Bag(take(r.staticValue,ruleKeys)));
+            ranges.setItem(attrs.field,rules);
+        }
         cells.setItem(node.label,null,attrs);
     }
     next.setItem('info.ranges',ranges);
@@ -118,22 +141,21 @@ function configured(struct, data, palette) {
 // Persist only editable presentation values. Never deserialize Source attributes,
 // event handlers, bindings or server expressions from browser storage.
 const properties = ['field','name','dtype','formula','position','sort',...styles];
-const rangeKeys=['condition','color','background','bold','italic'];
-const setKeys = ['code','name','background','color'];
-const take = (row,keys) => Object.fromEntries(keys.map(k=>[k,row.getItem(k)]));
+const setKeys = ['code','name',...setStyles];
+
 function viewDescriptor(data) {
     return {
         cells:data.getItem('rows').getNodes().map(n=>({...take(n.staticValue,properties),
-            ranges:n.staticValue.getItem('ranges').getNodes().map(r=>take(r.staticValue,rangeKeys)),
+            ranges:n.staticValue.getItem('ranges').getNodes().map(r=>take(r.staticValue,ruleKeys)),
             visible:n.staticValue.getItem('visible'),totalize:n.staticValue.getItem('totalize')})),
-        sets:data.getItem('headers.sets').getNodes().map(n=>take(n.staticValue,setKeys))
+        sets:data.getItem('headers.sets').getNodes().map(n=>take(n.staticValue,setKeys,setPath))
     };
 }
 function restoreView(data,record) {
     const rows=data.getItem('rows'), sets=new Bag();
     const existing=new Map(rows.getNodes().map(n=>[n.staticValue.getItem('field'),n]));
     for (const [i,item] of record.sets.entries())
-        sets.setItem('set_'+i,new Bag(Object.fromEntries(setKeys.map(k=>[k,item[k]]))));
+        sets.setItem('set_'+i,setDraft(item));
     for (const item of record.cells) {
         const {field,formula,dtype}=item;
         const prior=existing.get(field);
@@ -141,11 +163,11 @@ function restoreView(data,record) {
             throw new Error('Missing source column: '+field);
         const key=prior ? prior.label : 'calc_'+randomId();
         const row=prior ? prior.staticValue : new Bag({key,field,dtype,existing:true,fixed:false,locked:null,unsortable:data.getItem('windowed')});
-        for (const k of ['name','position','sort','visible','totalize',...styles]) row.setItem(k,item[k]);
+        for (const k of ['name','position','sort','visible','totalize',...styles]) row.setItem(cellPath(k),item[k]);
         if (!row.getItem('fixed')) row.setItem('formula',formula);
         const ranges=new Bag();
         for (const [i,rule] of (item.ranges ?? []).entries())
-            ranges.setItem('r_'+i,new Bag(Object.fromEntries(rangeKeys.map(k=>[k,rule[k]]))));
+            ranges.setItem('r_'+i,ruleDraft(rule));
         row.setItem('ranges',ranges);
         if (!prior) rows.setItem(key,row);
     }
@@ -158,6 +180,7 @@ function registry(runtime) {
     if (!sessions.has(runtime)) {
         const group = 'configurator_' + randomId(), requests = new Map();
         class Logic {
+            addSet(node) { return requests.get(node.getAttr('request')).addSet(); }
             create(node) { return requests.get(node.getAttr('request')).create(); }
             remove(node) { requests.get(node.getAttr('request')).remove(); }
             commit(node) { return requests.get(node.getAttr('request')).commit(); }
@@ -214,16 +237,19 @@ function content(dialog, group, id, store, data) {
     columns.grid.setAttr({nodeId:id+'_cells'});
     const bar = columns.toolbar;
     bar.spacer({flex:1});
-    for (const [caption,icon,method] of [['Add column','new','create'],['Remove column','horizontal-rule','remove']])
+    for (const [caption,icon,method] of [['Remove column','horizontal-rule','remove'],['Add column','new','create']])
         bar.menuline({caption,icon,request:id,labelPosition:'tooltip',action:group+'.'+method});
     const cells = columns.grid.struct();
     cells.column({field:'edit',name:'',title:'Edit column',width:'44px',align:'center'});
     cells.column({field:'name',name:'Heading',width:'165px',edit:true});
+    cells.column({field:'formula',name:'Formula',width:'185px',edit:true,editDisabled:'^#ROW.fixed'});
     for (const [field,name,width] of [['visible','Visible',68],['totalize','Total',58]])
         cells.column({field,name,width:width+'px',dtype:'B',align:'center'});
     cells.column({field:'width',name:'Width',width:'80px',edit:true});
     cells.column({field:'format',name:'Format',width:'95px',edit:true});
-    cells.column({field:'columnset',name:'Column set',width:'110px',edit:true});
+    const choices='^'+id+'.headers.choices';
+    cells.column({field:'columnset',name:'Column set',width:'115px',edit:{tag:'filteringSelect',values:choices,validate_select:true}});
+    styleCell(cells,'styles_cells','Cell styles','190px',textStyles);
     cells.column({field:'field',name:'Field',width:'170px'});
     cells.column({field:'dtype',name:'Type',width:'55px',align:'center'});
     const form = columns.grid.linkedForm({frameCode:id,datapath:'.column',attachTo:dialog,
@@ -239,7 +265,7 @@ function content(dialog, group, id, store, data) {
     const general=section('General'), appearance=section('Appearance');
     const field = (parent,key,lbl,options={})=>parent.textbox({value:'^.'+key,lbl,width:'100%',live:true,...options});
     field(general,'name','Heading');
-    field(general,'columnset','Column set');
+    general.filteringSelect({value:'^.columnset',lbl:'Column set',values:choices,validate_select:true,width:'100%'});
     const identity=general.div({grid_column:'1 / -1',display:'flex',gap:'12px',hidden:'^.existing:=!{}',align_items:'center',padding:'4px 0'});
     identity.span('^.field',{mask:'Field: {}',font_family:'monospace',color:'var(--gramlot-text-secondary)'});
     identity.span('^.dtype',{mask:'Type: {}',color:'var(--gramlot-text-secondary)'});
@@ -254,27 +280,35 @@ function content(dialog, group, id, store, data) {
     field(appearance,'format','Format');
     appearance.filteringSelect({value:'^.align',lbl:'Alignment',values:'start,center,end'});
     appearance.filteringSelect({value:'^.white_space',lbl:'White space',values:'normal,nowrap,pre-wrap'});
+    appearance.colorpicker({value:'^.styles_cells.color',lbl:'Text color'});
+    appearance.colorpicker({value:'^.styles_cells.background',lbl:'Background'});
     field(appearance,'max_height','Max height');
     // Keep selection metadata outside the ordered collection of rules.
     const ruleForm=pages.contentPane({title:'Range'}).div({form:true,nodeId:id+'_rules',datapath:'.ranges',height:'100%'});
     const ranges=ruleForm.frameGrid({datapath:'#'+id+'_form.controller.rangeEditor',storepath:'#'+id+'_rules',rowMode:'values',
-        height:'100%',toolbar:'addrow,delrow',addrow_defaults:{condition:'',color:'',background:'',bold:false,italic:false}});
+        height:'100%',toolbar:'*,delrow,addrow',addrow_defaults:{code:'',condition:'',styles_cells:{color:'',background:''}}});
+    for (const [name,icon] of [['delrow','horizontal-rule'],['addrow','new']])
+        ranges.toolbar.value.getNode(name).setAttr({icon,labelPosition:'tooltip'});
     const rules=ranges.grid.struct();
-    rules.column({field:'condition',name:'Condition',width:'230px',edit:true});
-    for (const [field,name] of [['color','Text'],['background','Background']])
-        rules.column({field,name,width:'104px',edit:{tag:'colorpicker'}});
-    for (const [field,name] of [['bold','Bold'],['italic','Italic']])
-        rules.column({field,name,width:'62px',dtype:'B',edit:{tag:'checkbox'}});
+    rules.column({field:'code',name:'Name',width:'92px',edit:true});
+    rules.column({field:'condition',name:'Condition',width:'220px',edit:true});
+    styleCell(rules,'styles_cells','Cell styles','166px',textStyles);
     ranges.bottom.div('Example: value < 1000',{padding:'8px'});
     form.bottom.div('^.controller.error',{role:'alert',padding:'0 16px'});
     const commands=form.bottom.menu({presentation:'bar',padding:'4px 10px',border_top:'1px solid var(--gramlot-border)'});
     commands.spacer({flex:1});
     tool(commands,'Save','save','commit');
     const headers = tabs.contentPane({title:'Column sets'});
-    const sets=headers.frameGrid({datapath:'.headers',storepath:'.sets',rowMode:'values',height:'100%',
-        toolbar:'addrow,delrow',addrow_defaults:{code:'',name:'',background:'',color:''}}).grid.struct();
-    for (const [field,name] of [['code','Code'],['name','Heading'],['background','Background'],['color','Text color']])
-        sets.column({field,name,width:'200px',edit:true});
+    const frame=headers.frameGrid({datapath:'.headers',storepath:'.sets',rowMode:'values',height:'100%',
+        toolbar:'*,delrow',delrow_label:'Remove column set'});
+    frame.toolbar.value.getNode('delrow').setAttr({icon:'horizontal-rule',labelPosition:'tooltip'});
+    frame.toolbar.menuline({caption:'Add column set',icon:'new',class:'button--standard',
+        request:id,labelPosition:'tooltip',action:group+'.addSet'});
+    const sets=frame.grid.struct();
+    sets.column({field:'code',name:'Code',width:'110px'});
+    sets.column({field:'name',name:'Heading',width:'200px',edit:true});
+    styleCell(sets,'styles_columnset','Styles','240px',headerStyles);
+    styleCell(sets,'styles_cells','Cell styles','240px',cellStyles);
     dialog.div('^.error',{role:'alert',style:'min-height:1.5em;color:var(--gramlot-danger,#bc3434)'});
 }
 
@@ -373,14 +407,68 @@ export async function openConfigurator(runtime, source, path, palette, action='e
     const store = () => runtime.nodeIds.get(id+'_form')._internal.formStore;
     const columnView = () => runtime.nodeIds.get(id+'_cells')._internal.gridCollectionView;
     let unsubscribe = () => {}, pending=false, current=struct, last=JSON.stringify(viewDescriptor(data));
+    // A header gesture already owns the layout. Never echo it back as a new struct.
+    let reflecting=false;
+    function reflect(update) {
+        reflecting=true;
+        try { update(); }
+        finally { reflecting=false; }
+    }
+    function previewWidth(field,width) {
+        const node=data.getItem('rows').getNodes().find(n=>n.staticValue.getItem('field')===field);
+        if (!node) return;
+        const value=width ?? current.getNode('view_0.rows_0.'+node.label)?.getAttr('width') ?? null;
+        if (node.staticValue.getItem('width')!==value) reflect(()=>node.staticValue.setItem('width',value));
+    }
+    function syncLayout() {
+        if (!palette.structure || app.data.getItem(path)!==current) return;
+        const cells=current.getItem('view_0.rows_0').getNodes();
+        const rows=columnView().getRows(false);
+        if (cells.length!==rows.length) return;
+        const byLabel=new Map(rows.map(n=>[n.label,n.staticValue]));
+        if (cells.some(c=>!byLabel.has(c.label))) return;
+        reflect(()=>{
+            let moved=false;
+            cells.forEach((cell,i)=>{
+                const row=byLabel.get(cell.label), width=cell.getAttr('width') ?? null;
+                if (row.getItem('width')!==width) row.setItem('width',width);
+                if (row.getItem('position')!==i+1) row.setItem('position',i+1);
+                if (rows[i].label!==cell.label) moved=true;
+            });
+            if (moved) columnView().sort('position:a');
+            last=JSON.stringify(viewDescriptor(data));
+        });
+    }
+    function syncSets() {
+        const codes=data.getItem('headers.sets').getNodes().map(n=>n.staticValue.getItem('code'));
+        const choices=codes.join(',');
+        if (choices===data.getItem('headers.choices')) return;
+        data.setItem('headers.choices',choices);
+        for (const node of data.getItem('rows').getNodes()) {
+            const row=node.staticValue, code=row.getItem('columnset');
+            if (code && !codes.includes(code)) row.setItem('columnset',null);
+        }
+    }
+    async function addSet() {
+        const answer=await runtime.askDialog.show(runtime.bindingFor(source),{title:'New column set',
+            fields:[{name:'code',lbl:'Code'},{name:'name',lbl:'Heading'}]},{code:'',name:''});
+        if (!answer || !requests.has(id)) return;
+        const code=answer.code?.trim() ?? '', sets=data.getItem('headers.sets');
+        if (!/^[a-zA-Z][\w-]*$/.test(code) || sets.getNodes().some(n=>n.staticValue.getItem('code')===code)) {
+            data.setItem('error','Use a unique column set code.');
+            return;
+        }
+        sets.setItem(code,setDraft({code,name:answer.name?.trim() || code}));
+    }
     function refresh() {
-        if (pending) return;
+        if (reflecting || pending) return;
         pending=true;
         queueMicrotask(()=>{
             pending=false;
             if (!requests.has(id)) return;
             if (!data.getItem('open')) return close();
             try {
+                syncSets();
                 columnView().getRows(false).forEach((n,i)=>{
                     if (n.staticValue.getItem('position')!==i+1) n.staticValue.setItem('position',i+1);
                 });
@@ -400,8 +488,8 @@ export async function openConfigurator(runtime, source, path, palette, action='e
         const form=store();
         if (!await form.requestLoad(NEWRECORD)) return;
         const row=form.session.data;
-        for (const [key,value] of Object.entries({dtype:'N',width:'130px',sort:0,visible:true,totalize:false,
-            position:data.getItem('rows').length+1,fixed:false,unsortable:data.getItem('windowed')})) row.setItem(key,value);
+        for (const [key,value] of Object.entries({dtype:'N',width:'130px',color:'',background:'',sort:0,visible:true,totalize:false,
+            position:data.getItem('rows').length+1,fixed:false,unsortable:data.getItem('windowed')})) row.setItem(cellPath(key),value);
     }
     async function commit() {
         const form=store(), row=form.session.data, key=form.getCurrentPkey();
@@ -456,7 +544,8 @@ export async function openConfigurator(runtime, source, path, palette, action='e
             data.setItem('selected',null);
         } catch(error) {data.setItem('error',error.message);}
     }
-    requests.set(id,{close,create,remove,commit});
+    syncSets();
+    requests.set(id,{close,create,remove,commit,addSet});
     try {
         data.setItem('open',true);
         app.data.setItem(id,data);
@@ -469,7 +558,8 @@ export async function openConfigurator(runtime, source, path, palette, action='e
         app.src.source.setItem(id,app.src.prepareSource(builder.source));
         const off=columnView().subscribe(refresh);
         data.subscribe(id,{any:refresh});
-        unsubscribe=()=>{off();data.unsubscribe(id,{any:true});};
+        const offLayout=palette.subscribe(syncLayout), offWidth=palette.subscribeWidth(previewWidth);
+        unsubscribe=()=>{offLayout();offWidth();off();data.unsubscribe(id,{any:true});};
     } catch (error) {
         close();
         throw error;

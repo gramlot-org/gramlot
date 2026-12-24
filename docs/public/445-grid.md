@@ -27,7 +27,7 @@ Columns are described below, including nested column groups and validation const
 
 `grid` renders a Bag through a virtualized viewport. Choose it for tabular rows requiring declarative columns, ordering, filtering or local cell editing. It does not load database records by itself. Initialize `storepath` with the appropriate Bag and explicitly select `rowMode="values"` for nested row Bags or `rowMode="attributes"` for fields stored on row-node attributes. The representation is required and is not inferred.
 
-Columns come from one inline `struct` or a structure Bag addressed by `structpath`; do not declare both. `struct`, `column` and `colgroup` are Source declarations, not additional browser widgets. A `column` requires its `field`; `name` is its caption and `dtype` describes field type. Widths, alignment and formatting configure presentation. A `colgroup` groups columns beneath a named header and may set group colors. The grammar marks the visible captions (`column.name` and `colgroup.name`) and the accessible column title (`column.title`) as `intl_str`. The header and filter use `title` when supplied, otherwise `name`. Sorting adds the priority and direction to the accessible header name. Removing the sort restores the original accessible name and leaves the visible caption unchanged. The identifiers `field` and `code` stay unchanged, even when displayed in place of missing captions. The [structure reference](445-grid.md#gc-445-390) lists the exact permitted names and value formats.
+Columns come from one inline `struct` or a structure Bag addressed by `structpath`; do not declare both. `struct`, `column`, `subBagCell` and `colgroup` are Source declarations, not additional browser widgets. A `column` requires its `field`; `name` is its caption and `dtype` describes field type. Widths, alignment and formatting configure presentation. A `colgroup` groups columns beneath a named header and may set group colors. The grammar marks the visible captions (`column.name` and `colgroup.name`) and the accessible column title (`column.title`) as `intl_str`. The header and filter use `title` when supplied, otherwise `name`. Sorting adds the priority and direction to the accessible header name. Removing the sort restores the original accessible name and leaves the visible caption unchanged. The identifiers `field` and `code` stay unchanged, even when displayed in place of missing captions. The [structure reference](445-grid.md#gc-445-390) lists the exact permitted names and value formats.
 
 [Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
 
@@ -215,9 +215,9 @@ and **Delete view**. Edit opens the current layout. Closing the editor leaves
 the changes in place. Save view explicitly writes a named snapshot. Deleting
 a snapshot leaves the current layout in place.
 
-* **Columns** uses a linked Form with a memory collection. Double-click a
-  row to edit its heading, visibility, width (such as `12em`), column set,
-  formatting, alignment, white space, maximum height and numeric totals.
+* **Columns** supports inline edits and clickable checkboxes. Use the
+  pencil for the linked Form with a memory collection. Open **Cell styles**
+  for text, background and typography. Edit width (such as `12em`) inline.
   On flat resident data, use sort priority 1 for ascending or -1 for
   descending, then 2 or -2 for a second key. Zero clears a key.
 * The column dialog has **General**, **Appearance** and **Range** tabs.
@@ -230,14 +230,62 @@ a snapshot leaves the current layout in place.
   Matching rules combine in order, with later styles overriding the same
   property. Save the column to update the Grid, then save the view to
   retain these rules in this browser.
+* **Formula** follows **Heading**. Double-click a calculated expression
+  to edit it inline or use the pencil to open the form. Ordinary fields
+  have no inline formula editor.
 * Use **+** for a calculated field. Enter a unique field, heading, numeric
   type and formula such as `gross_total - vat_total`. User expressions are
   parsed as data. The JavaScript authoring path is reserved for trusted Source.
 * **Save** updates this Grid immediately. Drag a row to change column order
   or use **−** to remove the selected column. Closing retains current changes.
   **Save view** persists a named layout in this browser for this page and Grid.
-* **Column sets** defines a code, heading and optional background and
-  text colors. Assign the code to adjacent columns to share a heading.
+* **Column sets** defines a code and heading. Assign the code to adjacent
+  columns using the inline selector. **Styles** controls the shared heading.
+  **Cell styles** sets defaults for the member cells. A column's own styles
+  override those defaults. Click the style summary or **…** to edit.
+  Use the color picker or enter a value such as `rgba(255,107,107,0.3)`.
+
+<a id="gc-445-sub-bag-cell"></a>
+#### Edit a nested Bag in a cell
+
+Use `subBagCell` inside a Grid's inline `struct` or `colgroup` for a field
+whose value is a Bag. A regular Grid or a frameGrid with resident
+`rowMode="values"` rows can use it independently of the configurator.
+
+```python
+grid = pane.grid(storepath=".people", rowMode="values")
+columns = grid.struct()
+columns.column("name", name="Name")
+address = columns.subBagCell("address", name="Address", width="18em")
+address.textbox(value="^.city", lbl="City")
+address.textbox(value="^.postcode", lbl="Postcode")
+```
+
+The cell summarizes populated values. Click the summary or the ellipsis
+to open the controls. Their relative paths start at the selected row's
+`address` Bag. For example, editing City in row `p1` writes to
+`.people.p1.address.city`. Escape closes the popup. Committed changes
+remain in Data. The popup does not save to a server. It belongs to its
+Grid, including inside a linked Form. The Grid configurator uses this
+same declaration for column styles, both column set styles and range styles.
+
+<a id="gc-445-cell-ranges"></a>
+#### Conditional cell styles
+
+Declare named rules on the column. The same rules appear in **Range**.
+
+```python
+columns = grid.struct()
+columns.column("total", range_low="value<1000", range_low_color="red",
+               range_high="value>10000", range_high_color="green")
+```
+
+Use `range_<name>_condition` for names containing underscores, for example
+`range_large_order_condition="value > 10000 && quantity > 20"` with
+`range_large_order_font_weight="bold"`. Rules use the expression parser
+described above. Each matching rule overrides only its own properties.
+Supported suffixes are `color`, `background`, `font_size`, `font_style`,
+`font_weight`, `font_variant` and `font_family`. Range width is ignored.
 
 A grid with pending edits or a filter can refuse to hide an affected
 field. The core owns the current layout. A page handling the Grid's
@@ -513,7 +561,7 @@ These are Source declarations, not additional browser components. Parameters bel
 
 ### `struct`
 
-Children: `column,colgroup`. Parents: `grid`.
+Children: `column,colgroup,subBagCell`. Parents: `grid`.
 
 
 **Data contract.** An inline declaration projects to a structure Bag before rendering. Use structpath to read a separately maintained structure instead.
@@ -546,7 +594,7 @@ Children: `''`. Parents: `struct,colgroup`.
 **Composition.** Leaf declaration inside struct or colgroup, without a separate browser element.
 
 
-**Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
+**Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Named `range_*` attributes define conditional cell styles. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
 
 Additional positional arguments: `False`; additional keyword arguments: `True`.
 
@@ -579,7 +627,7 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 
 ### `colgroup`
 
-Children: `column`. Parents: `struct`.
+Children: `column,subBagCell`. Parents: `struct`.
 
 
 **Data contract.** Supplies identity, caption and optional colors for a header band. Column membership belongs to the structure Bag.

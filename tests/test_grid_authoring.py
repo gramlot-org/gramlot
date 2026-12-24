@@ -50,7 +50,7 @@ def test_formula_and_totals_are_declared_as_in_javascript():
 
 
 @pytest.mark.parametrize("attrs", [{"sum": True}, {"formula-rate": 1}, {"formulas_rate": 1}, {"formula_": 1}])
-def test_column_rejects_unknown_attributes_except_formula_parameters(attrs):
+def test_column_rejects_unknown_attributes(attrs):
     s = builder().root.grid(storepath="rows", rowMode="values").struct()
     assert s.column("total", formula="a * rate", formula_rate=2).attr["formula_rate"] == 2
     with pytest.raises((TypeError, ValueError), match="unknown attribute"):
@@ -135,3 +135,24 @@ def test_relation_column_retains_key_and_caption_field():
     assert column.attr['field'] == 'customer_id'
     assert column.attr['field_getter'] == '_customer_id_account_name'
     assert 'field_getter' in b.to_tytx()
+
+
+def test_named_cell_ranges_and_columnset_styles():
+    s = builder().root.grid(storepath="rows", rowMode="values").struct()
+    group = s.colgroup(code="tot", name="Totals", cells_background="rgba(255,107,107,0.3)")
+    total = group.column("total", range_low="value<1000", range_low_color="red",
+                         range_very_high_condition="value>10000 && customer_id",
+                         range_very_high_font_weight="bold")
+    assert group.attr['cells_background'] == "rgba(255,107,107,0.3)"
+    assert total.attr["range_low_color"] == "red"
+    assert total.attr["range_very_high_condition"] == "value>10000 && customer_id"
+
+
+def test_sub_bag_cell_accepts_relative_controls():
+    inputs = json.loads((Path(__file__).parents[1] / "src/gramlot/collections/inputs.json").read_text())
+    b = GramlotBuilder(collections=[COLLECTION, inputs])
+    struct = b.root.grid(storepath="rows", rowMode="values").struct()
+    pane = struct.subBagCell("address", name="Address")
+    city = pane.textbox(value="^.city", lbl="City")
+    assert pane.attr["field"] == "address"
+    assert city.attr["value"] == "^.city"
