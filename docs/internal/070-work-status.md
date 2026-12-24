@@ -14,8 +14,35 @@ deterministic PostgreSQL case, the two adapters matched the [native Rust
 checks](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51608713325)
 for 100 resident rows, 410,429 cached rows, two states, 205,215 selected
 rows, 68,405 null-date children in that branch and 205,214 WA rows.
-This does not establish browser parity of packaged Gallery servers,
-projection changes or to-many drops. Kajenn DB #31 is separate.
+
+After core #377 the following develop checks passed. Times include job scheduling.
+
+| Run | Revision | Jobs passed | Elapsed |
+| --- | --- | ---: | ---: |
+| [Core](https://github.com/gramlot-org/gramlot/actions/runs/51609378532) | `5ea8a513` | 3 | 19m 34s |
+| [Python](https://github.com/gramlot-org/gramlot-py-server/actions/runs/51608795168) | `18f5b5a2` | 19 | 5m 07s |
+| [Node](https://github.com/gramlot-org/gramlot-js-server/actions/runs/51608180062) | `04d7dfb0` | 3 | 13m 46s |
+| [Rust](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51608713325) | `b5f65ce1` | 3 | 1m 35s |
+| [Examples](https://github.com/gramlot-org/gramlot-examples/actions/runs/51608180105) | `d095d575` | 8 | 19m 48s |
+
+The owner approved only the test cache catalog update. Asqueel 0.12.0
+added the `projection` text column to `_asql_cached_fetch` in the `_asql_`
+schema of `gramlot_base_asqueel`. A second plan was empty. All 35 targeted
+Python tests passed with the database enabled. In the Python preview,
+Chromium and WebKit selected the same 119 of 1,000 trial rows. Both
+recalculated the edited invoice formula to 63,479.29.
+
+All three comparison runs used Asqueel 0.12.0. Rust reported peak disk use
+of 63,391,956 KiB for grouped PostgreSQL and 62,514,148 KiB for native tests.
+The test package gramlot-tree-0.7.0.crate had SHA-256
+`729a26c6152c1a5731bc71ef366fa4f77447948dbe74e1880086717718d178a0`.
+Other workflows did not report comparable disk peaks.
+
+The [Gallery image build](https://github.com/gramlot-org/gramlot-examples/actions/runs/51608137260)
+remains blocked by [Kajenn DB #31](https://github.com/kajenn-org/kajenn-db/issues/31).
+Packaged browser parity is open. Python handles `selection_column` and
+`selection_totals`. JS and Rust still lack these handlers for dynamic
+projection changes, to-many drops and selection totals.
 No release or deployment is authorized by these checks.
 
 <a id="gc-070-configurator-formula"></a>
