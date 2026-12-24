@@ -1,5 +1,36 @@
 # 070 · Release and current development status
 
+<a id="gc-070-release-070"></a>
+### 0.7.0 release verification · 2026-12-24
+
+The owner authorized publication after the Gallery image checks passed
+(“se è tutto a posto rilasciamo la 0.7.0” in the release request, conditional on successful checks).
+This entry supersedes the earlier candidate blockers.
+[Kajenn DB 0.12.0](https://github.com/kajenn-org/kajenn-db/releases/tag/v0.12.0)
+and Asqueel 0.12.0 were used for qualification. The five 0.7.0 tags
+match the source trees recorded in the
+[image run](https://github.com/gramlot-org/gramlot-examples/actions/runs/51642201681).
+The run took 44 min 8 s. The peak sampled disk increase was 35,334 MiB.
+Chromium covered desktop and mobile layouts with PostgreSQL.
+The [promotion](https://github.com/gramlot-org/gramlot-examples/actions/runs/51659717902)
+took 5 min 4 s and verified the three remote manifests without rebuilding.
+No application deployment was requested or initiated by this release task.
+
+- [gramlot](https://github.com/gramlot-org/gramlot/releases/tag/v0.7.0) at `21b134012c50a9ed0e9cb9f7c81e21344267ac6d`
+- [gramlot-js-server](https://github.com/gramlot-org/gramlot-js-server/releases/tag/v0.7.0) at `5a9cccabe385a38b1d9c18e22dec86685869b754`
+- [gramlot-py-server](https://github.com/gramlot-org/gramlot-py-server/releases/tag/v0.7.0) at `9170a65ddab64c54aea2daa5a09741975d01df59`
+- [gramlot-rust-server](https://github.com/gramlot-org/gramlot-rust-server/releases/tag/v0.7.0) at `3958d93f2191cb44c8b0c02f6c59d0c76b240498`
+- [gramlot-examples](https://github.com/gramlot-org/gramlot-examples/releases/tag/v0.7.0) at `a2283ece2da593ef8630a96d2e33b6bfcceea418`
+
+PyPI and npm distribution hashes matched the GitHub release assets.
+The crates.io index confirmed both Rust crates at 0.7.0.
+
+```text
+ghcr.io/gramlot-org/gramlot-gallery-python@sha256:3326ff55c3b1043c877c5b29f6431870ed0f2e2303a95c03f5b912b1010ec786
+ghcr.io/gramlot-org/gramlot-gallery-node@sha256:4bc85b1599a92690c814e52f39f71fed532be5f1460269308285bf8b81d228d9
+ghcr.io/gramlot-org/gramlot-gallery-rust@sha256:eed79c3bc341b36455e784398c3eb1df4dbf3442b44d6b9acf1e96f26d44bf2b
+```
+
 <a id="gc-070-final-candidate"></a>
 ### 0.7.0 candidate qualification · 2026-12-24
 
