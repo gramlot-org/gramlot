@@ -4917,7 +4917,7 @@ These are Source declarations, not additional browser components. Parameters bel
 
 ### `struct`
 
-Children: `column,colgroup`. Parents: `grid`.
+Children: `column,colgroup,subBagCell`. Parents: `grid`.
 
 
 **Data contract.** An inline declaration projects to a structure Bag before rendering. Use structpath to read a separately maintained structure instead.
@@ -4950,7 +4950,7 @@ Children: `''`. Parents: `struct,colgroup`.
 **Composition.** Leaf declaration inside struct or colgroup, without a separate browser element.
 
 
-**Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
+**Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Named `range_*` attributes define conditional cell styles. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
 
 Additional positional arguments: `False`; additional keyword arguments: `True`.
 
@@ -4979,11 +4979,18 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `totalize` | keyword_only | B / T | None | [] |
 | `footer_value` | keyword_only | T | None | [] |
 | `footer_format` | keyword_only | T | None | [] |
+| `font_size` | keyword_only | T | None | [] |
+| `font_weight` | keyword_only | T | None | [] |
+| `font_style` | keyword_only | T | None | [] |
+| `font_family` | keyword_only | T | None | [] |
+| `font_variant` | keyword_only | T | None | [] |
+| `color` | keyword_only | T | None | [] |
+| `background` | keyword_only | T | None | [] |
 | `attr` | var_keyword | {"kind":"any"} | **required** | [] |
 
 ### `colgroup`
 
-Children: `column`. Parents: `struct`.
+Children: `column,subBagCell`. Parents: `struct`.
 
 
 **Data contract.** Supplies identity, caption and optional colors for a header band. Column membership belongs to the structure Bag.
@@ -5005,3 +5012,43 @@ Additional positional arguments: `False`; additional keyword arguments: `False`.
 | `name` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
 | `background` | keyword_only | T | None | [] |
 | `color` | keyword_only | T | None | [] |
+| `font_size` | keyword_only | T | None | [] |
+| `font_weight` | keyword_only | T | None | [] |
+| `font_style` | keyword_only | T | None | [] |
+| `font_family` | keyword_only | T | None | [] |
+| `font_variant` | keyword_only | T | None | [] |
+| `border` | keyword_only | T | None | [] |
+| `cells_font_size` | keyword_only | T | None | [] |
+| `cells_font_weight` | keyword_only | T | None | [] |
+| `cells_font_style` | keyword_only | T | None | [] |
+| `cells_font_family` | keyword_only | T | None | [] |
+| `cells_font_variant` | keyword_only | T | None | [] |
+| `cells_color` | keyword_only | T | None | [] |
+| `cells_background` | keyword_only | T | None | [] |
+| `cells_width` | keyword_only | T | None | [] |
+
+### `subBagCell`
+
+Children: `None`. Parents: `struct,colgroup`.
+
+
+**Data contract.** The field names a nested Bag in a resident values row. The cell summarizes nonempty values using control labels.
+
+
+**Interaction and events.** Activate the summary to edit the clicked row. Escape closes the popup. Committed values remain in Data.
+
+
+**Composition.** Declare inside struct or colgroup. Bind child controls with relative paths such as ^.city.
+
+
+**Limits and lifecycle.** Requires rowMode values. The controls mount on demand. Saving to a server belongs to the enclosing application.
+
+Additional positional arguments: `False`; additional keyword arguments: `False`.
+
+| Parameter | Passing | Type | Default | Constraints |
+| --- | --- | --- | --- | --- |
+| `field` | positional_or_keyword | T | **required** | [{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}] |
+| `name` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
+| `width` | keyword_only | T | None | [{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px&#124;em&#124;rem&#124;ch&#124;%)$","flags":0}] |
+| `title` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
+| `hidden` | keyword_only | B | None | [] |

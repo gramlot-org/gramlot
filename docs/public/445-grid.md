@@ -252,14 +252,7 @@ Use `subBagCell` inside a Grid's inline `struct` or `colgroup` for a field
 whose value is a Bag. A regular Grid or a frameGrid with resident
 `rowMode="values"` rows can use it independently of the configurator.
 
-```python
-grid = pane.grid(storepath=".people", rowMode="values")
-columns = grid.struct()
-columns.column("name", name="Name")
-address = columns.subBagCell("address", name="Address", width="18em")
-address.textbox(value="^.city", lbl="City")
-address.textbox(value="^.postcode", lbl="Postcode")
-```
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
 
 The cell summarizes populated values. Click the summary or the ellipsis
 to open the controls. Their relative paths start at the selected row's
@@ -274,11 +267,7 @@ same declaration for column styles, both column set styles and range styles.
 
 Declare named rules on the column. The same rules appear in **Range**.
 
-```python
-columns = grid.struct()
-columns.column("total", range_low="value<1000", range_low_color="red",
-               range_high="value>10000", range_high_color="green")
-```
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
 
 Use `range_<name>_condition` for names containing underscores, for example
 `range_large_order_condition="value > 10000 && quantity > 20"` with
@@ -623,6 +612,13 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `totalize` | keyword_only | B / T | None | [] |
 | `footer_value` | keyword_only | T | None | [] |
 | `footer_format` | keyword_only | T | None | [] |
+| `font_size` | keyword_only | T | None | [] |
+| `font_weight` | keyword_only | T | None | [] |
+| `font_style` | keyword_only | T | None | [] |
+| `font_family` | keyword_only | T | None | [] |
+| `font_variant` | keyword_only | T | None | [] |
+| `color` | keyword_only | T | None | [] |
+| `background` | keyword_only | T | None | [] |
 | `attr` | var_keyword | {"kind":"any"} | **required** | [] |
 
 ### `colgroup`
@@ -649,3 +645,43 @@ Additional positional arguments: `False`; additional keyword arguments: `False`.
 | `name` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
 | `background` | keyword_only | T | None | [] |
 | `color` | keyword_only | T | None | [] |
+| `font_size` | keyword_only | T | None | [] |
+| `font_weight` | keyword_only | T | None | [] |
+| `font_style` | keyword_only | T | None | [] |
+| `font_family` | keyword_only | T | None | [] |
+| `font_variant` | keyword_only | T | None | [] |
+| `border` | keyword_only | T | None | [] |
+| `cells_font_size` | keyword_only | T | None | [] |
+| `cells_font_weight` | keyword_only | T | None | [] |
+| `cells_font_style` | keyword_only | T | None | [] |
+| `cells_font_family` | keyword_only | T | None | [] |
+| `cells_font_variant` | keyword_only | T | None | [] |
+| `cells_color` | keyword_only | T | None | [] |
+| `cells_background` | keyword_only | T | None | [] |
+| `cells_width` | keyword_only | T | None | [] |
+
+### `subBagCell`
+
+Children: `None`. Parents: `struct,colgroup`.
+
+
+**Data contract.** The field names a nested Bag in a resident values row. The cell summarizes nonempty values using control labels.
+
+
+**Interaction and events.** Activate the summary to edit the clicked row. Escape closes the popup. Committed values remain in Data.
+
+
+**Composition.** Declare inside struct or colgroup. Bind child controls with relative paths such as ^.city.
+
+
+**Limits and lifecycle.** Requires rowMode values. The controls mount on demand. Saving to a server belongs to the enclosing application.
+
+Additional positional arguments: `False`; additional keyword arguments: `False`.
+
+| Parameter | Passing | Type | Default | Constraints |
+| --- | --- | --- | --- | --- |
+| `field` | positional_or_keyword | T | **required** | [{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}] |
+| `name` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
+| `width` | keyword_only | T | None | [{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px&#124;em&#124;rem&#124;ch&#124;%)$","flags":0}] |
+| `title` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
+| `hidden` | keyword_only | B | None | [] |

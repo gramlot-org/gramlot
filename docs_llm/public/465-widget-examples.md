@@ -605,7 +605,7 @@ Set `autoHeight=True` to give the grid the height of its rows, for a short list 
 
 Columns are described below, including nested column groups and validation constraints. Column editing uses the shared field/form contract; see [local editing](340-components-and-collections-guide.md#gc-340-110). A resident Bag, server-backed cached selection and database query are different store capabilities. Generic endpoints remain application-owned; Asqueel-only query options require the Asqueel host and its authorization policy. No DB access is implied by `grid`. Viewport output is for the configured store/provider, not an instruction to fetch every row.
 
-Columns come from one inline `struct` or a structure Bag addressed by `structpath`; do not declare both. `struct`, `column` and `colgroup` are Source declarations, not additional browser widgets. A `column` requires its `field`; `name` is its caption and `dtype` describes field type. Widths, alignment and formatting configure presentation. A `colgroup` groups columns beneath a named header and may set group colors. The grammar marks the visible captions (`column.name` and `colgroup.name`) and the accessible column title (`column.title`) as `intl_str`. The header and filter use `title` when supplied, otherwise `name`. Sorting adds the priority and direction to the accessible header name. Removing the sort restores the original accessible name and leaves the visible caption unchanged. The identifiers `field` and `code` stay unchanged, even when displayed in place of missing captions. The [structure reference](445-grid.md#gc-445-390) lists the exact permitted names and value formats.
+Columns come from one inline `struct` or a structure Bag addressed by `structpath`; do not declare both. `struct`, `column`, `subBagCell` and `colgroup` are Source declarations, not additional browser widgets. A `column` requires its `field`; `name` is its caption and `dtype` describes field type. Widths, alignment and formatting configure presentation. A `colgroup` groups columns beneath a named header and may set group colors. The grammar marks the visible captions (`column.name` and `colgroup.name`) and the accessible column title (`column.title`) as `intl_str`. The header and filter use `title` when supplied, otherwise `name`. Sorting adds the priority and direction to the accessible header name. Removing the sort restores the original accessible name and leaves the visible caption unchanged. The identifiers `field` and `code` stay unchanged, even when displayed in place of missing captions. The [structure reference](445-grid.md#gc-445-390) lists the exact permitted names and value formats.
 ```python
 grid = pane.grid(storepath=".customers", rowMode="values", height="280px")
 struct = grid.struct()
@@ -674,6 +674,27 @@ orders = pane.frameGrid(
 columns = orders.grid.struct()
 columns.column(field="name", name="Product", edit=True)
 columns.column(field="quantity", name="Quantity", dtype="L", edit=True)
+```
+
+
+Use `subBagCell` inside a Grid's inline `struct` or `colgroup` for a field
+whose value is a Bag. A regular Grid or a frameGrid with resident
+`rowMode="values"` rows can use it independently of the configurator.
+```python
+grid = pane.grid(storepath=".people", rowMode="values")
+columns = grid.struct()
+columns.column("name", name="Name")
+address = columns.subBagCell("address", name="Address", width="18em")
+address.textbox(value="^.city", lbl="City")
+address.textbox(value="^.postcode", lbl="Postcode")
+```
+
+
+Declare named rules on the column. The same rules appear in **Range**.
+```python
+columns = grid.struct()
+columns.column("total", range_low="value<1000", range_low_color="red",
+               range_high="value>10000", range_high_color="green")
 ```
 
 
