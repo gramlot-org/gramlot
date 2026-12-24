@@ -1,4 +1,145 @@
 # 225 · Naming and proxy conventions
+<a id="gc-225-selection-source"></a>
+**Rust virtual selection.** The owner confirmed “Sì, usa source e table”
+(decision 14b57bb4) for `VirtualSelectionStore`. The `source` callback returns
+the model Bag used by the relation tree. The qualified `table` name selects
+the root for both field validation and query compilation.
+
+<a id="gc-225-sub-bag-cell"></a>
+**Grid sub-Bag editor.** The owner confirmed the public declaration
+`pane = struct.subBagCell('address', name='Address')` with child widgets
+bound to the field Bag, e.g. `pane.textbox(value='^.city', lbl='City')`
+(decision 2fc36238). The spelling follows the legacy helper.
+
+
+<a id="gc-225-linked-form-palette"></a>
+**Linked Form palette.** Owner confirmed “ok” in response to
+`linkedForm(handlerType='palette')` after requesting a non-modal editor.
+Use the legacy `handlerType` discriminator and `palette_*` window options
+from Genropy formhandler.py. The default stays `dialog` with `dialog_*`.
+The form store owns the data path, open state and close guard.
+
+<a id="gc-225-context-menu"></a>
+**Context menus.** Owner requested “menu contestuali come nel legacy, modifiers e auth, e su touch i menu alternativi come sottomenu” and the Apple press-to-drag interaction. Keep menu, menuline, modifiers, title, action, values, storepath, selected, selected_*, onOpeningMenu and ctxTargetSourceNode (GC-180). The regular action hook receives the original context and the chosen line. A registered command keeps its frame recipient. Only authorized Source branches participate in presentation.
+
+<a id="gc-225-groupable"></a>
+**Grouped Grid (2026-12-24).** Owner confirmation “Sì, mantieni groupable=True come nel legacy” (60bd74b9). In the Asqueel environment, `frameGrid(table=…, configurable=True, groupable=True)` opens the grouped view on the left and the independent field configurator on the right. Both use the same virtual selection. The option follows the legacy frameGrid spelling.
+
+<a id="gc-225-fields-tree"></a>
+**Table configurator.** Owner confirmed “Sì, come nel legacy” for `frameGrid(table=…, configurable=True)` with a separate Asqueel `fieldsTree` (decision 7d0390fb). The catalog belongs to the authorized store, outside the saved view. Keep the existing local chooser for grids without a table.
+
+<a id="gc-225-fieldcell"></a>
+**Relation columns (2026-12-23).** Owner: “sì procedi con fieldcell negli adapter Asqueel dei tre server e collaudiamolo sulla grid primaria trascinando le relazioni dall’albero”. Preserve legacy fieldcell metadata spelling. The server resolves the declared field and caption_field. Grid uses field_getter for display and field for the stored key. Only the server builds the projection.
+
+<a id="gc-225-virtual-selection"></a>
+**Virtual selection (2026-12-23).** Owner: “non asqueeo ma virtualSelectionstore
+oppure guarda il legacy che nomi aveva”. Legacy virtualSelectionStore delegates
+to selectionStore. The server type is `VirtualSelectionStore` in Python,
+JavaScript and Rust. The browser component keeps the confirmed `windowSelection`
+name and moves to Grid. Existing selection_request, request_id, windowInfo,
+sortRequest and viewport names stay unchanged. No provider-specific alias.
+
+<a id="gc-225-grid-configurator"></a>
+**Grid configuration (2026-12-23).** Owner: “Sì, mantieni configuratorPalette e configurable”.
+The legacy toolbar slot `configuratorPalette` publishes `grid:configuratorPalette`
+to its own Grid. Each Grid has its own draft. `configurable` keeps the quick
+visibility selector. Database grouping options belong to the adapter.
+
+<a id="gc-225-grid-save"></a>
+**Resident Grid (2026-12-23).** Owner: “Sì, usa questo contratto” for
+`saveMethod`, `saveChangedRows` and `getChangeset()`. A standalone Grid
+submits one changeset Bag with inserted, updated and deleted rows to the
+page method. The `grid:saveChangedRows` command publishes to its Grid.
+A Form saves the rows with its record. Persistence belongs to the host.
+Owner confirmed “Sì, conferma le righe riuscite”. The result has
+`insertedRecords` keyed by row label and `wrongUpdates` keyed by original
+primary key. Only successful rows advance their baseline.
+
+<a id="gc-225-grid-edit-disabled"></a>
+
+**Grid editing (2026-12-23).** Owner: “Sì, usa editDisabled come nel legacy”.
+Use `editDisabled` on a column for a Boolean or a row Boolean pointer
+such as `^#ROW.locked`. The control definition remains in `edit`.
+
+<a id="gc-225-grid-branch"></a>
+
+**Grid branches (2026-12-23).** Giovanni confirmed “si: per ogni ramo mi devon salvare come rileggere”
+in the grouped view review. A true `hasChildren` in row path metadata enables
+the expander before children arrive. The Grid publishes `onToggleBranch` with
+`path` and boolean `opened`. The host retains the grouped expressions and values.
+
+<a id="gc-225-stack-wizard"></a>
+
+**Wizard (#352, 2026-12-22).** Giovanni confirmed “Sì, variante dello Stack con questa sintassi”.
+Use `stackContainer(variant='wizard', form=True, datapath='record', onFinish='createApp', onCancel='cancel')`.
+Each `contentPane` has a stable `pageName`, localized `title` and relative `datapath`.
+The two callbacks name page logic methods. Use the existing label suffix for
+`cancelLabel`, `backLabel`, `nextLabel` and `finishLabel` (international text).
+Keep `selectedPage` and `selected` as the selection bindings.
+
+<a id="gc-225-markdown-split"></a>
+
+**Markdown split view (#353, 2026-12-22).** Giovanni decided “no lo vedrei come
+una opxzione del markdown editor”. The release coordinator gave the form: a
+boolean option `split` of the existing `markdownEditor` builder, as `toolbar`
+and `spinner`. It adds no public component and no alias.
+
+- `split` is a boolean keyword of `markdownEditor` in Python and JavaScript.
+  The default is `False`. `split=True` puts the Markdown source at the left and
+  the live preview at the right of the frame center.
+- The frame center holds a `borderContainer`. Its left region has a splitter.
+- The source is a `codeMirror` with `language="markdown"`. It is the editing
+  area of the frame: node label `canvas` and `frameTarget`. The `canvas_`
+  prefix and the editor parameters go to it.
+- The preview is a `markdownPreview` with node label `preview`. It reads the
+  same `value` as the source.
+- `preview_` routes an attribute to the preview, as `chart_` does for
+  `frameGrid`. `preview_*` options require `split`.
+- The markdownEditor commands go to `markdownEditorCanvas`, so a split frame
+  has no toolbar. A toolbar list with `split=True` is an error.
+- IdePage adds the view `split` (tab title `Split`) for Markdown documents.
+  Its source editor has the node ID `<prefix>_split_editor_<key>` and
+  `editorView` `split`. The views Code, Preview and Rich text remain.
+
+**Tab actions and Form feedback · 2026-12-22.** The opt-in tab child
+boolean `reloadable` follows `closable`. Giovanni confirmed “Per ora solo
+nelle Tab”. The page method `gramlot.toast(message)` displays a transient
+success message (Giovanni, “ok”). Form controller Source fields are
+`insertedMessage`, `savedMessage` and `deletedMessage`.
+
+<a id="gc-225-record-cluster-options"></a>
+**Python adapter · 2026-12-23.** Giovanni confirmed “sì procedi con AsqueelPage.recordClusterOptions
+e completa il collaudo con Asqueel”. Under GC-000 §11.169 the server-only
+`AsqueelPage.writeRecordCluster` reads `recordClusterOptions` by package and
+qualified table name. Table entries override package defaults for the same key.
+Resolve the options again for each related table. Keep the legacy spellings
+`invalidFields`, `noChangeMerge` and `noTestForMerge` out of the database grammar.
+
+<a id="gc-225-form-stores"></a>
+**RPC collection · 2026-12-22.** Giovanni confirmed “sì procedi con questa sintassi”.
+The grid uses `dataRpc` for its rows. Its `linkedForm(store="rpc")` passes the page endpoint names
+`loadMethod`, `saveMethod`, `deleteMethod` through the Collection formStore. The page owns access
+and context. The handler uses the existing record operations without a table or flat-row constraint.
+
+
+**Form stores · 2026-12-22.** Giovanni confirmed “manterrei i nomi del legacy”
+for PORT-0031. Giovanni confirmed “ok per le cose da 0.6.4” for
+standalone memory `frameForm` (`store_locationpath`), nested Forms on
+sub-Bags with aggregate errors, changes and validation, panel `formRoot`
+with `loadEvent="onSelected"`, `validate_gridnodup` and the `locker` slot
+with `setLocked` and `isDisabled`. The builders expose `formStore`, `fsStore` and `linkedForm`.
+Giovanni requested “una save record minimale per db standard” and reserved
+“record cluster e optimistic lock ad asqueel”. The legacy `record` handler
+uses `table`, `store_startKey`, `getRecord` and `saveRecord` for one row.
+GC-000 §11.168 adds `deleteRecord` and `deleteSelection`. The latter
+takes `pkeys`, a nonempty list of distinct record identities. Database
+service methods use snake_case in Python and camelCase in JavaScript.
+Application endpoints keep the legacy names. Their internal DbPage helpers
+use the leading underscore (`_getRecord`, `_saveRecord`, `_deleteRecord`,
+`_deleteSelection`) to keep the public names available to marked page methods.
+The store types are `Item` and `Collection`. Collection handlers are `memory`, `document`, `record` and `rpc`. The linked form uses `parentStore` to address the grid. The
+`gramlot_form` core logic group owns the named commands. The record pane
+is `form.record` and edits `.record` within the form context.
 
 <a id="gc-225-number-spinner"></a>
 
@@ -36,6 +177,12 @@ maps to Phosphor `grid-nine` in the data group, distinct from `table`.
 
 <a id="gc-225-settings-pane"></a>
 
+Within `appearance.theme`, the shared frame preferences `.brightness` (integer
+−4 through 4, initially 0) and `.tint` (six-digit hex color, initially
+`#808080`) follow `.theme`. The control IDs use the frame prefix followed
+by `-brightness` and `-tint`. Use the thin horizontal slider for brightness. Both values belong to the general preferences
+shared with owned frames, outside the named style adjustments.
+
 Giovanni's Gallery request for #333 replaces the Appearance tabs with
 `appearance.theme`, `appearance.style` and `appearance.widgets`. The internal
 `_group` helper marks a grouping branch with the Tree's `navigation` flag
@@ -48,7 +195,7 @@ from OptionsPane. The frame supplies `settings(options)` in both languages.
 Only the framework calls the frame hooks `_common_settings` / `_commonSettings`
 and `_appearance_settings` / `_appearanceSettings`. The branch names `tabs`
 (on MultiFramePage) and `appearance` are stable keys in the section Bag.
-Captions are localized. Existing preference paths, widget IDs and storage keys
+Built-in frame captions use English. Existing preference paths, widget IDs and storage keys
 remain unchanged. No browser proxy is added.
 
 <a id="gc-225-choice-filter"></a>
@@ -911,6 +1058,28 @@ and `button_counter` retain their existing/legacy spelling. No new proxy or mark
 <a id="gc-225-045"></a>
 ## 045 · Localization type and shared page metadata
 
+On 2026-12-22 Giovanni confirmed Grid headers in thread
+01a2998d-0365-7d42-b21a-8cb9410235a2. In the structural grammar, use
+Builder's existing annotated text type with the metadata value `intl_str`
+for `column.name`, `column.title` and `colgroup.name`. Keep `field` and
+`code` as identifiers even when displayed in place of a missing caption.
+
+On 2026-12-22 Giovanni also approved `aria-label` for component localization
+(thread 01a2998d-0365-7d42-b21a-8cb9410235a2). Use the existing DOM spelling
+`gramlot_component['aria-label']` for the text qualification. The existing
+DOM name projection maps `aria_label` to this same name. Keep the attribute
+on the DOM path, outside component parameters. ID references such as
+`aria-labelledby` and `aria-describedby` are never text to translate.
+
+On 2026-12-22 Giovanni approved qualifying translatable positional text on
+all components (Gramlot core planning thread 01a2998d-0365-7d42-b21a-8cb9410235a2).
+The component grammar uses `gramlot_component._text` with `dtype: 'T'` and
+`qualification: 'intl_str'` for that content. It describes the scalar node
+value and the same text preserved in `_text` when children are added.
+Keep it separate from keyword parameters. This covers button, toggleButton
+and dropDownButton captions. Command identifiers, separators, numeric values,
+bindings and child structures are not translatable captions.
+
 Owner, 2026-10-16: proposes `intl_str` for localizable parameters in Builder/Routes
 signatures, distinguishes SQL `name: str` from `name_long`/`name_plural: intl_str`,
 and confirms that display `label` must be typed accordingly. The name denotes a
@@ -925,6 +1094,24 @@ source language. Preserve `_metadata` as the chosen location/name direction; no
 extension, file format or specific source-language metadata key has been chosen.
 See [GC-240](../future/240-localization-decisions.md) and constitution 11.78.
 These names are recorded for design; no API implementation is claimed.
+
+2026-12-22 · The owner chose `sourceLanguage` for the authoring package
+metadata and Builder option in both languages (constitution 11.78).
+The suffix `::[language]` on a qualified literal is text, including when a
+context is explicitly supplied as `::[language/context]`. It is not a TYTX type.
+The package metadata file format remains open.
+
+2026-12-22 · The owner confirmed “ma a questo punto non sarebbe più semplice
+mettere _intl_strings direttamente sul builder ?” followed by “ok”.
+The per-Builder set is `_intl_strings` in Python and `_intlStrings` in JS.
+Collect marked Source literals during authoring, before authorization filtering.
+This set is internal and never a Source or Data attribute.
+
+Source serialization (2026-12-22). The owner proposed “prepare_nodes” to
+combine filtering, references and localization. Internal iterators use
+`_prepare_nodes` and `_prepareNodes`. The per-call `localizer` receives
+the full marked string. None/null means missing. An empty string is valid.
+The Builder collects distinct literals before authorization, as requested.
 
 <a id="gc-225-050"></a>
 ## 050 · Shared labelbox presentation
@@ -4031,3 +4218,50 @@ Owner correction “qrCode e poi anche barCode”, followed by “ok” for stan
 and `gramlot-bar-code`. The standard drawing collection owns `qrCode`.
 `value`, `size` and `format` follow the existing read parameter conventions.
 The library manifest keys are `leanQr` and `jsBarcode`. No new proxy is involved.
+
+<a id="gc-225-language-selector"></a>
+### Standard language slot · 2026-12-23
+
+Owner, “sì procedi con languageSelector come componente standard del core”.
+The container is `languageSelector` in both builders. The inherited Page method
+`slot_languageSelector` follows §11.151. The browser proxy uses the same component
+name. The UI language is distinct from the formatting locale.
+
+<a id="gc-225-form-slots"></a>
+### Contextual Form slots · 2026-12-23
+
+Owner, “sì procedi con gli slot contestuali e compositi partendo dalle form e mantenendo i nomi del legacy”.
+GC-000 §11.151 applies. Inherit Page methods named `slot_<name>` in both languages.
+Use the legacy `navigation` and `formcommands` groups, `first`, `prev`, `next`,
+`last`, `dismiss`, `delete`, `add`, `revert`, `save`, `locker` and `semaphore`.
+Keep Gramlot's existing `discard`. The Form owns the target. No new JS marker.
+
+<a id="gc-225-grid-slots"></a>
+### Grid toolbar slots · 2026-12-23
+
+Owner, “sì procedi con gli slot delle Grid includendo anche searchOn e le varianti di addrow con il menu dei valori predefiniti”.
+Use `frameGrid(toolbar="addrow,duprow,delrow,*,searchOn")` and the existing
+`slot_<name>` convention. Use `addrow_defaults` for one mapping or an ordered
+list of (caption, mapping) pairs. Keep `export`, `printRows`, `advancedTools`,
+`gridsemaphore` and `chart` as spelled on frameGrid. No new runtime marker.
+
+<a id="gc-225-stack-buttons"></a>
+### Stack buttons · 2026-12-23
+
+Owner, “sì procedi con StackButtons come componente autonomo e con i due slot stackButtons e parentStackButtons come nel legacy”.
+The layout component StackButtons uses stackButtons and gramlot-stack-buttons.
+Use stack for a Source reference and stackNodeId for an explicit ID. The
+stackButtons slot accepts stackNode or stackNodeId. parentStackButtons
+uses the nearest ancestor Stack. Use page slot methods slot_stackButtons
+and slot_parentStackButtons. Panel iconTitle uses the icon registry.
+stackbutton_* styles its caption. onClose follows GC-000 §11.170.
+
+<a id="gc-225-grid-configurable"></a>
+### Grid configuration · 2026-12-23
+
+Owner confirmed “Sì, configurable e albero locale per iniziare”, then
+clarified “l'albero laterale è solo per kajen asquel”. The frameGrid
+Boolean switch and toolbar slot are both named `configurable`. Follow
+the Grid command convention with `grid:configurable`, topic `configurable`
+and Page method `slot_configurable`. Core lists declared columns. The
+relational sidebar belongs to the Kajenn and Asqueel integration.

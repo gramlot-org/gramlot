@@ -51,7 +51,7 @@ class MultiFramePage(FramePage):
         }.items():
             frame.dataSetter(path, value, datapath=self.datapath)
         super().main(frame.center)
-        settings = frame.center.floatingPane(id=f"{self.shell_id}-settings", title=self._texts()["settings"],
+        settings = frame.center.floatingPane(id=f"{self.shell_id}-settings", title="Settings",
                                              datapath=self.datapath, open="^.settingsOpen", width="var(--gramlot-comp-settings-width, 44rem)", height="var(--gramlot-comp-settings-height, 480px)")
         settings.frame.center.set_attr({"padding": "12px", "overflow": "auto"})
         SettingsPane(settings.frame.center, page=self)
@@ -66,7 +66,7 @@ class MultiFramePage(FramePage):
         bar = region.menu(slots=slots, id=f"{self.shell_id}-menubar", class_="gramlot-index-rail",
                           presentation="bar", orientation="vertical",
                           labelPosition="tooltip", icon_size=24, width="100%", height="100%",
-                          aria_label=self._texts()["tools"])
+                          aria_label="Application tools")
         if slots is None:
             menubar(bar)
 
@@ -92,13 +92,13 @@ class MultiFramePage(FramePage):
 
     def opensettings(self, bar, **kwargs):
         """Add to ``bar`` the icon that opens and closes the panel of the settings; return the menuline."""
-        return bar.menuline(id=f"{self.shell_id}-settings-button", caption=self._texts()["settings"],
+        return bar.menuline(id=f"{self.shell_id}-settings-button", caption="Settings",
                             icon="settings", checked="^.settingsOpen",
                             action="gramlot.frameManager.toggleSettings", **kwargs)
 
     def _common_settings(self, options):
-        fields = options.section("tabs", self._texts()["tabs"]).formlet(columns=1)
-        fields.checkbox(id=f"{self.settings_id or self.shell_id}-showTabs", lbl=self._texts()["tabs"],
+        fields = options.section("tabs", "Tabs").formlet(columns=1)
+        fields.checkbox(id=f"{self.settings_id or self.shell_id}-showTabs", lbl="Tabs",
                         value="^.showTabs", mode="switch")
 
     def center(self, pane):

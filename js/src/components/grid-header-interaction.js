@@ -6,10 +6,12 @@ export class GridHeaderInteraction {
     #sort;
     #rowLayout;
     #layoutChanged;
+    #previewWidth;
     #suppressClick = false;
     #gesture = null;
     #drag = null;
-    constructor(head, control, structure, sort, rowLayout, layoutChanged) {
+    constructor(head, control, structure, sort, rowLayout, layoutChanged, previewWidth) {
+        this.#previewWidth = previewWidth;
         this.#head = head;
         this.#control = control;
         this.#structure = structure;
@@ -72,12 +74,15 @@ export class GridHeaderInteraction {
         const target = this.#dropTarget(event);
         for (const cell of this.#head.querySelectorAll('[data-drop]')) cell.removeAttribute('data-drop');
         if (!target) return;
+        // A valid internal move belongs to this Grid even inside a drop target.
+        event.stopPropagation();
         event.preventDefault(); event.dataTransfer.dropEffect = 'move';
         target.header.dataset.drop = target.after ? 'after' : 'before';
     };
     #drop = event => {
         const target = this.#dropTarget(event);
         if (!target) return;
+        event.stopPropagation();
         event.preventDefault();
         const field = this.#drag.field;
         this.#clearDrag();
@@ -130,6 +135,7 @@ export class GridHeaderInteraction {
         const gesture = this.#gesture;
         if (!gesture || gesture.pointerId !== event.pointerId) return;
         gesture.width = Math.max(this.#minimum(gesture.header), Math.round(gesture.widths[gesture.index] + event.clientX - gesture.x));
+        if (gesture.field !== undefined) this.#previewWidth(gesture.field, gesture.width + 'px');
         const widths = gesture.widths.map((width, index) => index === gesture.index ? gesture.width : width);
         for (const {table, columns} of gesture.tables) {
             table.style.width = `${widths.reduce((sum, width) => sum + width, 0)}px`;
@@ -186,6 +192,7 @@ export class GridHeaderInteraction {
         const gesture = this.#gesture;
         if (!gesture) return;
         this.#gesture = null;
+        if (gesture.field !== undefined) this.#previewWidth(gesture.field, null);
         for (const {table, width, columns} of gesture.tables) {
             table.style.width = width;
             for (const {col, width} of columns) col.style.width = width;

@@ -9,7 +9,7 @@ import {pointerTransform} from '@genrojs/builders';
  */
 export class GridCellEditor {
     /**
-     * `cellFor(label, field)` gives the rendered cell; `store()` gives `{labels(), window}`;
+     * `cellFor(label, field)` gives the rendered cell; `store()` gives `{getRows(), value(row,field), window}`;
      * `renderedRows()` the rendered rows by key; `navigate(label, field, step)` opens a neighbour editor.
      */
     constructor(grid, context, cellFor, store, renderedRows, navigate, focusField) {
@@ -95,7 +95,7 @@ export class GridCellEditor {
             const owner = this.context.sourceNode;
             this.session = owner.editCollection(owner.absDatapath(owner.getAttr('storepath')));
         }
-        const signature = toTytx(editable.map(({field,dtype,edit}) => ({field,dtype,edit})));
+        const signature = toTytx(editable.map(({field,dtype,edit,editDisabled=false}) => ({field,dtype,edit,editDisabled})));
         if (signature === this.validationSignature) return;
         this.validationSignature = signature;
         this.columns = editable;
@@ -114,6 +114,10 @@ export class GridCellEditor {
                     declaration.options = options;
                 }
             }
+        }
+        if (this.active) {
+            this.active.column = editable.find(c => c.field === this.active.column.field);
+            if (!this.canEdit(this.active.row, this.active.column)) this.close();
         }
         if (!editable.length) {
             this.releaseValidation?.(); this.releaseValidation = null;
@@ -157,7 +161,7 @@ export class GridCellEditor {
     *validationFields() {
         const owner = this.context.sourceNode;
         this.session.trackValidationDependency(owner.absDatapath(owner.getAttr('structpath')));
-        for (const row of this.store().labels()) for (const column of this.columns) {
+        for (const row of this.store().getRows().map(node => node.label)) for (const column of this.columns) {
             // A row deleted while the validation pass runs has no field to declare.
             const bag = this.collection();
             if (!(bag instanceof Bag) || !bag.getNode(row)) continue;
@@ -172,7 +176,15 @@ export class GridCellEditor {
             } catch (error) { this.checking.delete(path); this.releaseCleanField(path); throw error; }
         }
     }
+    canEdit(row, column) {
+        if (!column.edit) return false;
+        const rule = column.editDisabled;
+        if (typeof rule !== 'string') return !rule;
+        const path = this.context.sourceNode.absDatapath(rule, {row});
+        return this.context.getStaticData(path) === false;
+    }
     open(row, column, cell) {
+        if (!this.canEdit(row, column)) return;
         if (this.store().window !== null) throw new Error('Editing requires a fully resident Bag; remote windows are read-only.');
         if (this.active?.row === row && this.active.column.field === column.field) { this.active.element.control.focus(); return; }
         this.close();
@@ -196,6 +208,16 @@ export class GridCellEditor {
             if (!mount) builder.binding.renderer.unmountView(sourceTarget(container));
             try {
                 const control = sourceTarget(container[tag]({...this.rowOptions(options,row), value:'^'+path, id, width:'100%', margin:'0'}));
+                control._internal.gridnodup = (param,value) => {
+                    const field = param === true ? column.field : param;
+                    const store = this.store();
+                    const typed = typeof value === 'object' ? toTytx(value) : null;
+                    return !store.getRows().some(other => {
+                        if (other.label === row) return false;
+                        const candidate = store.value(other,field);
+                        return typed === null ? candidate === value : candidate != null && toTytx(candidate) === typed;
+                    });
+                };
                 declaration = {id,tag,options,field:column.field};
                 const component = this.grid.ownerDocument.defaultView.customElements.get(control._getMeta('render_tag'));
                 this.session.registerField(control,component,mount);
@@ -227,6 +249,17 @@ export class GridCellEditor {
             this.context.sourceNode.rootBuilder.binding.renderer.unmountView(this.container(active));
             this.releaseCleanField(active.path);
         }
+    }
+    /** True while `field` has the open editor, or a row of it holds a draft, an error or a pending check in the session. */
+    holdsField(field) {
+        if (this.active?.column.field === field) return true;
+        if (!this.session) return false;
+        for (const [path, row] of this.retained) {
+            if (path !== this.path(row, field)) continue;
+            const state = this.session.fieldStatus(path);
+            if (this.checking.has(path) || state.error !== null || state.pending !== null || state.draft !== null) return true;
+        }
+        return false;
     }
     releaseCleanField(path) {
         if (this.checking.has(path)) return;
@@ -279,6 +312,7 @@ export class GridCellEditor {
      * fields of the keys still present survive a replacement of the Bag at the store path.
      */
     refresh() {
+        if (this.active && !this.canEdit(this.active.row, this.active.column)) this.close();
         const bag = this.collection();
         const rows = new Set(bag instanceof Bag ? bag.keys() : []);
         for (const [path,label] of this.retained) if (!rows.has(label)) {

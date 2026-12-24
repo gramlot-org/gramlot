@@ -81,15 +81,16 @@ The validate_* family belongs to the shared validation contract, not to each wid
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `validate_select, validate_email, validate_select_iswarning, validate_notnull_iswarning, validate_empty_iswarning, validate_case_iswarning, validate_len_iswarning, validate_min_iswarning, validate_max_iswarning, validate_email_iswarning, validate_regex_iswarning, validate_call_iswarning, validate_remote_iswarning` | `{"binding":"read","dtype":"B","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, remoteSelect, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditorCanvas |
+| `validate_select, validate_email, validate_select_iswarning, validate_notnull_iswarning, validate_empty_iswarning, validate_case_iswarning, validate_len_iswarning, validate_min_iswarning, validate_max_iswarning, validate_email_iswarning, validate_regex_iswarning, validate_gridnodup_iswarning, validate_call_iswarning, validate_remote_iswarning` | `{"binding":"read","dtype":"B","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, remoteSelect, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditorCanvas |
 | `validate_notnull` | `{"binding":"read","default":false,"dtype":"B","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, remoteSelect, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditorCanvas |
 | `validate_empty, validate_min, validate_max` | `{"binding":"read","dtype":["T","L","N","R","B","D","H","DH","DHZ"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, remoteSelect, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditorCanvas |
 | `validate_case` | `{"binding":"read","dtype":"T","enum":["upper","lower","title","capitalize","u","l","t","c"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, remoteSelect, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditorCanvas |
 | `validate_len, validate_regex, validate_remote` | `{"binding":"read","dtype":"T","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, remoteSelect, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditorCanvas |
+| `validate_gridnodup` | `{"binding":"read","dtype":["T","B"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, remoteSelect, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditorCanvas |
 | `validate_call, validate_onAccept, validate_onReject, validate__onResult` | `{"dtype":"T","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, remoteSelect, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditorCanvas |
 | `validate_timeout` | `{"binding":"read","dtype":"L","nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, remoteSelect, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditorCanvas |
-| `validate_select_if, validate_notnull_if, validate_empty_if, validate_case_if, validate_len_if, validate_min_if, validate_max_if, validate_email_if, validate_regex_if, validate_call_if, validate_remote_if` | `{"dtype":["T","B"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, remoteSelect, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditorCanvas |
-| `validate_select_error, validate_select_warning, validate_notnull_error, validate_notnull_warning, validate_empty_error, validate_empty_warning, validate_case_error, validate_case_warning, validate_len_error, validate_len_warning, validate_min_error, validate_min_warning, validate_max_error, validate_max_warning, validate_email_error, validate_email_warning, validate_regex_error, validate_regex_warning, validate_call_error, validate_call_warning, validate_remote_error, validate_remote_warning` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, remoteSelect, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditorCanvas |
+| `validate_select_if, validate_notnull_if, validate_empty_if, validate_case_if, validate_len_if, validate_min_if, validate_max_if, validate_email_if, validate_regex_if, validate_gridnodup_if, validate_call_if, validate_remote_if` | `{"dtype":["T","B"],"nullable":true}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, remoteSelect, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditorCanvas |
+| `validate_select_error, validate_select_warning, validate_notnull_error, validate_notnull_warning, validate_empty_error, validate_empty_warning, validate_case_error, validate_case_warning, validate_len_error, validate_len_warning, validate_min_error, validate_min_warning, validate_max_error, validate_max_warning, validate_email_error, validate_email_warning, validate_regex_error, validate_regex_warning, validate_gridnodup_error, validate_gridnodup_warning, validate_call_error, validate_call_warning, validate_remote_error, validate_remote_warning` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` | textbox, checkbox, radioButtonText, textBoxArea, passwordbox, radioButton, colorpicker, horizontalSlider, verticalSlider, knob, starRating, numberTextBox, dateTextBox, timeTextBox, filteringSelect, callbackSelect, comboBox, remoteSelect, dbSelect, dbComboBox, checkBoxText, dateCalendar, codeMirror, htmlEditorCanvas, markdownEditorCanvas |
 
 <a id="gc-345-245"></a>
 <a id="gc-345-shared-icons"></a>
@@ -125,7 +126,7 @@ Dialog and floatingPane share controls, geometry and state. Their movement, resi
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `title` | `{"binding":"read","default":"","dtype":"T"}` | dialog, floatingPane |
+| `title` | `{"binding":"read","default":"","dtype":"T","qualification":"intl_str"}` | dialog, floatingPane |
 | `open, collapsed, maximized` | `{"binding":"twoWay","default":false,"dtype":"B"}` | dialog, floatingPane |
 | `closable` | `{"binding":"read","default":true,"dtype":"B"}` | dialog, floatingPane |
 | `movable, resizable, collapsible` | `{"binding":"read","default":false,"dtype":"B"}` | dialog |
@@ -143,6 +144,12 @@ Dialog and floatingPane share controls, geometry and state. Their movement, resi
 <a id="gc-345-260"></a>
 <a id="gc-345-shared-regions"></a>
 ## Border and frame regions
+
+With inherited HTML `dir="rtl"`, `left` starts on the right and `right`
+starts on the left. Keep the same authored region names and saved sizes.
+Drawers, splitter drag and arrow keys follow the visible edges. Top and
+bottom keep their orientation. Tree and menu navigation follows the same
+direction. A submenu prefers the left edge when it has room.
 
 BorderContainer and framePane share region arrangement and persistence. Child region parameters stay with each parent below. See [Containers](105-components.md#gc-105-085).
 
@@ -516,8 +523,9 @@ Collection: charts. One value of the node on a needle dial, a progress ring or a
 | `min` | `{"binding":"read","default":0,"dtype":"R"}` |
 | `max` | `{"binding":"read","default":100,"dtype":"R"}` |
 | `mask` | `{"binding":"read","default":"{}","dtype":"T"}` |
-| `thresholds, caption` | `{"binding":"read","default":"","dtype":"T","nullable":true}` |
+| `thresholds` | `{"binding":"read","default":"","dtype":"T","nullable":true}` |
 | `presentation` | `{"binding":"read","default":"needle","dtype":"T"}` |
+| `caption` | `{"binding":"read","default":"","dtype":"T","nullable":true,"qualification":"intl_str"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -549,21 +557,21 @@ Collection: grid. Virtualized Bag rows with a declarative column structure; data
 
 | Parameters | Contract |
 | --- | --- |
-| `columnFilters, loading, autoHeight, rowHeaders, rowResize, selfDragRows` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `draggable, columnFilters, loading, autoHeight, rowHeaders, rowResize, selfDragRows` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `setFilter, sortedBy` | `{"binding":"read","default":"","dtype":"T"}` |
 | `windowInfo` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
+| `saveMethod, store_meta_path, delrow` | `{"default":null,"dtype":"T","nullable":true}` |
 | `viewport, selectedPkeys, selectedNodes, selectedRowData` | `{"binding":"write","default":null,"dtype":"X","nullable":true}` |
 | `sortRequest` | `{"binding":"write","default":"","dtype":"T"}` |
 | `storepath, structpath, rowMode` | `{"dtype":"T"}` |
-| `store_meta_path, delrow` | `{"default":null,"dtype":"T","nullable":true}` |
-| `delrow_label, emptyText` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `delrow_label, emptyText` | `{"binding":"read","default":null,"dtype":"T","nullable":true,"qualification":"intl_str"}` |
 | `footer` | `{"binding":"read","default":false,"dtype":["B","T"]}` |
 | `selectionMode` | `{"binding":"read","default":"multi","dtype":"T"}` |
 | `selectedId, selectedLabel, selectedRowidx` | `{"binding":"write","default":null,"dtype":"T","nullable":true}` |
 | `selectedIndex` | `{"binding":"write","default":null,"dtype":"L","nullable":true}` |
 | `filter` | `{"annotation":{"kind":"type","module":"builtins","name":"dict"},"binding":"read","default":null,"nullable":true}` |
 
-Child grammar: `struct,div`; parent grammar: `None`.
+Child grammar: `struct,div,menu`; parent grammar: `None`.
 
 <a id="gc-345-370"></a>
 <a id="gc-345-searchbox"></a>
@@ -596,6 +604,40 @@ Shared contracts: [Labels and field presentation](#gc-345-shared-labels).
 | `searchLiteral, searchHelp` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `searchOn` | `{"binding":"read","default":true,"dtype":["B","T"]}` |
 | `searchTime` | `{"binding":"write","default":null,"dtype":"R","nullable":true}` |
+
+Child grammar: `''`; parent grammar: `None`.
+
+<a id="gc-345-720"></a>
+<a id="gc-345-windowselection"></a>
+### `windowSelection`
+
+Collection: grid. Coordinates Grid viewport requests and accepts only the latest server response.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-windowselection).
+
+
+**Data contract.** Bind ready and inbox to the PageStore. Bind result.rows to the Grid store and result.window to windowInfo. The full row count drives the scrollbar.
+
+
+**Interaction and events.** Share viewport and sortedBy with Grid viewport and sortRequest. A change to seed starts a 200 ms debounce. Each request carries an identifier so an older reply cannot overwrite the current window.
+
+
+**Composition.** Use one coordinator with its Grid in the same Data context. The PageStore owns the selection and the provider owns its cache.
+
+
+**Limits and lifecycle.** The browser receives a window or a small resident selection. Changing the limit or reload reopens it. Removal cancels pending timers. A failed request retains the previous rows.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `ready` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `inbox, viewport` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
+| `limit` | `{"binding":"read","dtype":"T"}` |
+| `seed, sortedBy` | `{"binding":"read","default":"","dtype":"T"}` |
+| `reload` | `{"binding":"read","default":0,"dtype":"L"}` |
+| `result, metrics` | `{"binding":"write","default":null,"dtype":"X","nullable":true}` |
+| `status` | `{"binding":"write","default":"","dtype":"T"}` |
 
 Child grammar: `''`; parent grammar: `None`.
 
@@ -1633,7 +1675,8 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Icons and label 
 | `showTooltip` | `{"binding":"read","dtype":"B","nullable":true}` |
 | `presentation` | `{"default":"popup","dtype":"T","enum":["popup","bar"]}` |
 | `orientation` | `{"default":"horizontal","dtype":"T","enum":["horizontal","vertical"]}` |
-| `modifiers, resolver` | `{"dtype":"T","nullable":true}` |
+| `modifiers, action, onOpeningMenu, selected, resolver` | `{"dtype":"T","nullable":true}` |
+| `storepath` | `{"dtype":"T"}` |
 | `cacheTime` | `{"default":-1,"dtype":"R"}` |
 | `sync` | `{"default":false,"dtype":"B"}` |
 
@@ -1666,8 +1709,9 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state), [
 | Parameters | Contract |
 | --- | --- |
 | `action, command, code` | `{"dtype":"T","nullable":true}` |
-| `caption, tooltip, icon_color, badge_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `caption, tooltip` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` |
 | `checked` | `{"binding":"read","dtype":"B","nullable":true}` |
+| `icon_color, badge_color` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
 | `badge` | `{"binding":"read","dtype":["T","L","R"],"nullable":true}` |
 | `expandInBar` | `{"dtype":"R","nullable":true}` |
@@ -1855,14 +1899,15 @@ Child parameters projected by the parent:
 | Parameters | Contract |
 | --- | --- |
 | `detachable` | `{"default":false,"dtype":"B"}` |
-| `title` | `{"default":"","dtype":"T"}` |
+| `title` | `{"default":"","dtype":"T","qualification":"intl_str"}` |
 | `region` | `{"enum":["top","bottom","left","right","center"],"required":true,"unique":true}` |
 | `width, height` | `{}` |
 | `hidden, splitter` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `drawer` | `{"binding":"read","default":null,"dtype":["B","T"],"enum":[true,false,"close"],"nullable":true}` |
 | `minSize` | `{"binding":"read","default":0,"dtype":"N"}` |
 | `maxSize` | `{"binding":"read","default":null,"dtype":"N","nullable":true}` |
-| `drawer_label, drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `drawer_label` | `{"binding":"read","default":null,"dtype":"T","nullable":true,"qualification":"intl_str"}` |
+| `drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 | `drawer_minimize` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `drawer_onclick` | `{"inline":["evt","show"]}` |
 
@@ -1904,14 +1949,15 @@ Child parameters projected by the parent:
 | Parameters | Contract |
 | --- | --- |
 | `detachable` | `{"default":false,"dtype":"B"}` |
-| `title` | `{"default":"","dtype":"T"}` |
+| `title` | `{"default":"","dtype":"T","qualification":"intl_str"}` |
 | `region` | `{"binding":"read","enum":["top","bottom","left","right","center"],"required":true}` |
 | `width, height` | `{}` |
 | `hidden, splitter` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `drawer` | `{"binding":"read","default":null,"dtype":["B","T"],"enum":[true,false,"close"],"nullable":true}` |
 | `minSize` | `{"binding":"read","default":0,"dtype":"N"}` |
 | `maxSize` | `{"binding":"read","default":null,"dtype":"N","nullable":true}` |
-| `drawer_label, drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `drawer_label` | `{"binding":"read","default":null,"dtype":"T","nullable":true,"qualification":"intl_str"}` |
+| `drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 | `drawer_minimize` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `drawer_onclick` | `{"inline":["evt","show"]}` |
 
@@ -1946,8 +1992,15 @@ Collection: layout. One selected panel at a time, without a tab strip.
 
 Shared contracts: [Panel selection](#gc-345-shared-selection).
 
-No additional component-specific parameters.
 
+| Parameters | Contract |
+| --- | --- |
+| `onFinish, onCancel` | `{"default":null,"dtype":"T","nullable":true}` |
+| `cancelLabel` | `{"default":"Cancel","dtype":"T","qualification":"intl_str"}` |
+| `backLabel` | `{"default":"Back","dtype":"T","qualification":"intl_str"}` |
+| `nextLabel` | `{"default":"Next","dtype":"T","qualification":"intl_str"}` |
+| `finishLabel` | `{"default":"Finish","dtype":"T","qualification":"intl_str"}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["wizard"],"nullable":true}` |
 
 Child grammar: `*`; parent grammar: `None`.
 
@@ -1956,9 +2009,41 @@ Child parameters projected by the parent:
 | Parameters | Contract |
 | --- | --- |
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
-| `title` | `{"default":"","dtype":"T"}` |
+| `title` | `{"default":"","dtype":"T","qualification":"intl_str"}` |
 | `onClose` | `{"inline":[]}` |
-| `hidden, disabled` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `hidden, disabled, closable` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `iconTitle` | `{"binding":"read","default":"","dtype":"T"}` |
+
+Child parameter pattern: `^stackbutton_[A-Za-z_][A-Za-z0-9_]*$`.
+
+<a id="gc-345-715"></a>
+<a id="gc-345-stackbuttons"></a>
+### `stackButtons`
+
+Collection: layout. External page buttons for one Stack, with shared selection and close controls.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-stackbuttons).
+
+
+**Data contract.** Selection belongs to the target stackContainer. Its titled panels supply the buttons.
+
+
+**Interaction and events.** Selecting a button selects its panel. A close request uses the Stack close guard.
+
+
+**Composition.** Put fixed actions in adjacent menu slots. Place the panels on the Stack.
+
+
+**Limits and lifecycle.** Pass stack or stackNodeId when the frame cannot identify one central Stack.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `stack` | `{"annotation":{"kind":"any"},"default":null,"nullable":true}` |
+| `stackNodeId` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+
+Child grammar: `''`; parent grammar: `None`.
 
 <a id="gc-345-180"></a>
 <a id="gc-345-tabcontainer"></a>
@@ -1997,9 +2082,9 @@ Child parameters projected by the parent:
 | Parameters | Contract |
 | --- | --- |
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
-| `title` | `{"default":"","dtype":"T","required":true}` |
+| `title` | `{"default":"","dtype":"T","qualification":"intl_str","required":true}` |
 | `onClose` | `{"inline":[]}` |
-| `hidden, disabled, closable` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `hidden, disabled, closable, reloadable` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `detachable` | `{"dtype":"B"}` |
 | `icon, badge_color` | `{"binding":"read","default":"","dtype":"T"}` |
 | `icon_size, icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
@@ -2341,12 +2426,12 @@ Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
 | `labelState, favorites` | `{"binding":"read","default":null,"dtype":"X","nullable":true}` |
 | `selectedLabelClass, searchText, searchAttributes` | `{"binding":"read","default":"","dtype":"T"}` |
 | `searchEager, resolveLazy, checkChildren` | `{"binding":"read","default":true,"dtype":"B"}` |
-| `favoritesLabel` | `{"binding":"read","default":"Favorites","dtype":"T"}` |
+| `favoritesLabel` | `{"binding":"read","default":"Favorites","dtype":"T","qualification":"intl_str"}` |
 | `selectedPath, checkedPaths` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` |
 | `onChecked` | `{"default":null,"dtype":["B","T"],"nullable":true}` |
 | `checkedPaths_joiner` | `{"default":",","dtype":"T"}` |
 
-Child grammar: `rowActions[:1]`; parent grammar: `None`.
+Child grammar: `rowActions[:1],menu`; parent grammar: `None`.
 
 <a id="gc-345-360"></a>
 <a id="gc-345-rowactions"></a>
@@ -2423,7 +2508,7 @@ Collection: uploads. Shared file queue with progress, preview, selected-file met
 **Data contract.** Initialize a Bag at storepath for queue rows and progress. selectedPath writes the queue-relative row label and clears when that row is removed. Files and temporary grants stay outside Data. Preparation snapshots row metadata fields and the optional contextPath Bag separately.
 
 
-**Interaction and events.** The file picker and drop zone use the page locale (English or Italian, with English as the default). Bind caption to customize the lead line and maxBytes to show and enforce a per-file limit before queueing. The server upload target enforces its own limit. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.
+**Interaction and events.** The upload controls use English. The page locale controls decimal formatting for file sizes. Bind caption to customize the lead line and maxBytes to show and enforce a per-file limit before queueing. The server upload target enforces its own limit. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.
 
 
 **Composition.** Leaf control. Place ordinary metadata controls beside it and bind them to the selected row's metadata Bag. Give them an empty scope when no row is selected.
@@ -2442,7 +2527,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state).
 | `multiple` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `autoUpload, manualUpload` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `selectedPath` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` |
-| `caption` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `caption` | `{"binding":"read","default":null,"dtype":"T","nullable":true,"qualification":"intl_str"}` |
 | `maxBytes` | `{"binding":"read","default":null,"dtype":"L","nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
@@ -2664,7 +2749,7 @@ Collection: editors. Rendered Markdown preview.
 **Composition.** Leaf control. Pair it with a Markdown editor through the same Data string.
 
 
-**Limits and lifecycle.** The renderer loads on demand. The sandboxed preview policy blocks external image requests and rendering leaves the source intact.
+**Limits and lifecycle.** The renderer loads on demand. A failed load shows its error in place of the frame. The sandboxed preview policy blocks external image requests and rendering leaves the source intact. The host must allow the frame to load about:srcdoc.
 
 Shared contracts: [Values and bindings](#gc-345-shared-value).
 
@@ -3909,7 +3994,7 @@ These are Source declarations, not additional browser components. Parameters bel
 
 ### `struct`
 
-Children: `column,colgroup`. Parents: `grid`.
+Children: `column,colgroup,subBagCell`. Parents: `grid`.
 
 
 **Data contract.** An inline declaration projects to a structure Bag before rendering. Use structpath to read a separately maintained structure instead.
@@ -3932,7 +4017,7 @@ Children: `column,colgroup`. Parents: `grid`.
 Children: `''`. Parents: `struct,colgroup`.
 
 
-**Data contract.** The required field identifies a row field under the chosen rowMode. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.
+**Data contract.** The required field identifies a row field under the chosen rowMode. For a relation, field retains the key and field_getter names the separate row field to display. A null caption renders blank. Project both fields on the server. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.
 
 
 **Interaction and events.** The grid handles header and cell interactions. The column supplies configuration for the projected header, cells and optional editor.
@@ -3941,15 +4026,15 @@ Children: `''`. Parents: `struct,colgroup`.
 **Composition.** Leaf declaration inside struct or colgroup, without a separate browser element.
 
 
-**Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
+**Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Named `range_*` attributes define conditional cell styles. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
 
 ```json
-{"parameters":[{"name":"field","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"dtype","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(T|B|L|R|N|D|H|DHZ)$","flags":0}]},"has_default":true,"default":null},{"name":"width","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$","flags":0}]},"has_default":true,"default":null},{"name":"max_height","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem)$","flags":0}]},"has_default":true,"default":null},{"name":"align","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(start|center|end)$","flags":0}]},"has_default":true,"default":null},{"name":"format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"white_space","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(normal|nowrap|pre-wrap)$","flags":0}]},"has_default":true,"default":null},{"name":"edit","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"type","module":"builtins","name":"dict"}]},"has_default":true,"default":false},{"name":"check","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checked","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"hierarchical","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkedField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkStateField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"title","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"formula","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"calculated","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"hidden","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"totalize","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":null},{"name":"footer_value","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"footer_format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"attr","kind":"var_keyword","role":"attribute","annotation":{"kind":"any"},"has_default":false}],"accepts_var_keyword":true,"accepts_var_positional":false}
+{"parameters":[{"name":"field","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"field_getter","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":true,"default":null},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"dtype","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(T|B|L|R|N|D|H|DHZ)$","flags":0}]},"has_default":true,"default":null},{"name":"width","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$","flags":0}]},"has_default":true,"default":null},{"name":"max_height","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem)$","flags":0}]},"has_default":true,"default":null},{"name":"align","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(start|center|end)$","flags":0}]},"has_default":true,"default":null},{"name":"format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"white_space","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^(normal|nowrap|pre-wrap)$","flags":0}]},"has_default":true,"default":null},{"name":"edit","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"type","module":"builtins","name":"dict"}]},"has_default":true,"default":false},{"name":"editDisabled","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":false},{"name":"check","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checked","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"hierarchical","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkedField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"checkStateField","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"title","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"formula","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"calculated","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"hidden","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null},{"name":"totalize","kind":"keyword_only","role":"attribute","annotation":{"kind":"union","items":[{"kind":"dtype","dtype":"B"},{"kind":"dtype","dtype":"T"}]},"has_default":true,"default":null},{"name":"footer_value","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"footer_format","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"font_size","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"font_weight","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"font_style","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"font_family","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"font_variant","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"color","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"background","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"attr","kind":"var_keyword","role":"attribute","annotation":{"kind":"any"},"has_default":false}],"accepts_var_keyword":true,"accepts_var_positional":false}
 ```
 
 ### `colgroup`
 
-Children: `column`. Parents: `struct`.
+Children: `column,subBagCell`. Parents: `struct`.
 
 
 **Data contract.** Supplies identity, caption and optional colors for a header band. Column membership belongs to the structure Bag.
@@ -3964,5 +4049,25 @@ Children: `column`. Parents: `struct`.
 **Limits and lifecycle.** Groups cannot nest. Each member column still identifies its own row field.
 
 ```json
-{"parameters":[{"name":"code","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"background","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"color","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null}],"accepts_var_keyword":false,"accepts_var_positional":false}
+{"parameters":[{"name":"code","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"background","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"color","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"font_size","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"font_weight","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"font_style","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"font_family","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"font_variant","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"border","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"cells_font_size","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"cells_font_weight","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"cells_font_style","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"cells_font_family","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"cells_font_variant","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"cells_color","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"cells_background","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null},{"name":"cells_width","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null}],"accepts_var_keyword":false,"accepts_var_positional":false}
+```
+
+### `subBagCell`
+
+Children: `None`. Parents: `struct,colgroup`.
+
+
+**Data contract.** The field names a nested Bag in a resident values row. The cell summarizes nonempty values using control labels.
+
+
+**Interaction and events.** Activate the summary to edit the clicked row. Escape closes the popup. Committed values remain in Data.
+
+
+**Composition.** Declare inside struct or colgroup. Bind child controls with relative paths such as ^.city.
+
+
+**Limits and lifecycle.** Requires rowMode values. The controls mount on demand. Saving to a server belongs to the enclosing application.
+
+```json
+{"parameters":[{"name":"field","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"width","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$","flags":0}]},"has_default":true,"default":null},{"name":"title","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"hidden","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null}],"accepts_var_keyword":false,"accepts_var_positional":false}
 ```

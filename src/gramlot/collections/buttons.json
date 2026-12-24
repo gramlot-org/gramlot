@@ -146,6 +146,14 @@
               ]
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
+          "_text": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Count button presses",
@@ -377,6 +385,14 @@
               ]
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
+          "_text": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Toggle a preference",
@@ -552,6 +568,14 @@
                 "quiet"
               ]
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
+          "_text": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -760,6 +784,77 @@
             "default": null
           },
           {
+            "name": "action",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "onOpeningMenu",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "selected",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "storepath",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "labelPosition",
             "kind": "keyword_only",
             "role": "attribute",
@@ -904,6 +999,21 @@
               "dtype": "T",
               "nullable": true
             },
+            "action": {
+              "dtype": "T",
+              "nullable": true
+            },
+            "onOpeningMenu": {
+              "dtype": "T",
+              "nullable": true
+            },
+            "selected": {
+              "dtype": "T",
+              "nullable": true
+            },
+            "storepath": {
+              "dtype": "T"
+            },
             "labelPosition": {
               "dtype": "T",
               "binding": "read",
@@ -931,6 +1041,10 @@
               "dtype": "B",
               "default": false
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -1399,6 +1513,7 @@
             },
             "caption": {
               "dtype": "T",
+              "qualification": "intl_str",
               "nullable": true,
               "binding": "read"
             },
@@ -1413,6 +1528,7 @@
             },
             "tooltip": {
               "dtype": "T",
+              "qualification": "intl_str",
               "nullable": true,
               "binding": "read"
             },
@@ -1475,6 +1591,10 @@
               "dtype": "B",
               "default": false
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -1563,6 +1683,10 @@
               "dtype": "R",
               "nullable": true
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {

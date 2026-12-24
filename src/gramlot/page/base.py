@@ -5,7 +5,7 @@ import json
 from importlib.resources import files
 from inspect import isfunction
 
-from .builder import GramlotBuilder
+from .builder import GramlotBuilder, form_slot, grid_slot
 from .databases import _PageServices
 from .name_syntax import NAME_SYNTAX
 
@@ -131,6 +131,7 @@ class Page(_PageServices):
 
     gramlots = ()
     title = "Gramlot"
+    language: str | None = None
     locale: str | None = None
     time_zone: str | None = None
     installable = False
@@ -184,6 +185,101 @@ class Page(_PageServices):
     # file. ``{page}`` is the name of the page file without its extension; ``""`` loads no such file.
     js_auto_requires = "{page}"
     source_builder = GramlotBuilder
+
+    def slot_searchOn(self, bar, **options):
+        grid_slot(bar, "searchOn", **options)
+
+    def slot_addrow(self, bar, **options):
+        grid_slot(bar, "addrow", **options)
+
+    def slot_duprow(self, bar, **options):
+        grid_slot(bar, "duprow", **options)
+
+    def slot_delrow(self, bar, **options):
+        grid_slot(bar, "delrow", **options)
+
+    def slot_export(self, bar, **options):
+        grid_slot(bar, "export", **options)
+
+    def slot_printRows(self, bar, **options):
+        grid_slot(bar, "printRows", **options)
+
+    def slot_advancedTools(self, bar, **options):
+        grid_slot(bar, "advancedTools", **options)
+
+    def slot_configuratorPalette(self, bar, **options):
+        grid_slot(bar, "configuratorPalette", **options)
+
+    def slot_configurable(self, bar, **options):
+        grid_slot(bar, "configurable", **options)
+
+    def slot_saveChangedRows(self, bar, **options):
+        grid_slot(bar, "saveChangedRows", **options)
+
+    def slot_gridsemaphore(self, bar, **options):
+        grid_slot(bar, "gridsemaphore", **options)
+
+    def slot_chart(self, bar, **options):
+        grid_slot(bar, "chart", **options)
+
+    def slot_navigation(self, bar):
+        form_slot(bar, "navigation")
+
+    def slot_first(self, bar):
+        form_slot(bar, "first")
+
+    def slot_prev(self, bar):
+        form_slot(bar, "prev")
+
+    def slot_next(self, bar):
+        form_slot(bar, "next")
+
+    def slot_last(self, bar):
+        form_slot(bar, "last")
+
+    def slot_dismiss(self, bar):
+        form_slot(bar, "dismiss")
+
+    def slot_formcommands(self, bar):
+        form_slot(bar, "formcommands")
+
+    def slot_delete(self, bar):
+        form_slot(bar, "delete")
+
+    def slot_add(self, bar):
+        form_slot(bar, "add")
+
+    def slot_revert(self, bar):
+        form_slot(bar, "revert")
+
+    def slot_discard(self, bar):
+        form_slot(bar, "discard")
+
+    def slot_save(self, bar):
+        form_slot(bar, "save")
+
+    def slot_locker(self, bar):
+        form_slot(bar, "locker")
+
+    def slot_semaphore(self, bar):
+        form_slot(bar, "semaphore")
+
+    def slot_stackButtons(self, bar, *, stackNode=None, **options):
+        if stackNode is not None:
+            options["stack"] = stackNode
+        return bar.menuline(group=True).stackButtons(**options)
+
+    def slot_parentStackButtons(self, bar, **options):
+        stack = bar.parent_node
+        while stack is not None and stack.node_tag != "stackContainer":
+            stack = stack.parent_node
+        if stack is None:
+            raise ValueError("parentStackButtons requires an ancestor stackContainer")
+        return bar.menuline(group=True).stackButtons(stack=stack, **options)
+
+    def slot_languageSelector(self, bar, **options):
+        """Standard language menu, inherited by every page."""
+        return bar.languageSelector(**options)
 
     def main(self, root):
         """Populate a Source; implementations may be synchronous or async."""

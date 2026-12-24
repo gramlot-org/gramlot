@@ -88,7 +88,7 @@ function colorNodes(part, document) {
 /**
  * Replace the children of `host` with the parts of `content`. `iconContext` is the element whose icon
  * registry resolves icon names. A `tag:false` element sets its attributes on `host`. A segment without
- * text is read by its localized name.
+ * text is read by its accessible name.
  */
 export function renderFormatted(content, host, iconContext = host) {
     const document = host.ownerDocument;

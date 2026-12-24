@@ -54,7 +54,7 @@ export class GridHierarchy {
         }
         const entries = new Map();
         const visit = item => {
-            const branch = item.children.size > 0;
+            const branch = item.children.size > 0 || presentation.get(item.path)?.getItem('hasChildren') === true;
             const opened = branch && isOpen(item.path);
             const virtual = !item.labels.length;
             if (virtual) {

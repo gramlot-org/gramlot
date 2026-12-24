@@ -89,8 +89,8 @@ test('popup resolver waits for opening and exposes error/retry and empty states'
  await f.element('menu').menuBinding.load(true);assert.equal(count,2);assert.equal(f.element('menu').status,'empty');
 });
 
-test('menu status texts follow the page locale with English fallback',async t=>{
- const check=async(locale,expected)=>{
+test('menu status texts stay English across locales',async t=>{
+ const check=async locale=>{
   const {window}=new JSDOM('<main id="gramlot-root"></main>',{url:'https://example.test/menu'});layoutWindow(window);
   window.opener=null;
   const matches=window.Element.prototype.matches;
@@ -106,14 +106,12 @@ test('menu status texts follow the page locale with English fallback',async t=>{
   const menu=window.document.getElementById('menu');
   window.document.getElementById('drop').openMenu();await settle();
   assert.equal(menu.status,'error');
-  assert.equal(menu.shadowRoot.querySelector('.status').textContent,expected.error);
-  assert.equal(menu.shadowRoot.querySelector('button').textContent,expected.retry);
-  menu.setStatus('loading');assert.equal(menu.shadowRoot.querySelector('.status').textContent,expected.loading);
-  menu.setStatus('empty');assert.equal(menu.shadowRoot.querySelector('.status').textContent,expected.empty);
+  assert.equal(menu.shadowRoot.querySelector('.status').textContent,'Could not load');
+  assert.equal(menu.shadowRoot.querySelector('button').textContent,'Retry');
+  menu.setStatus('loading');assert.equal(menu.shadowRoot.querySelector('.status').textContent,'Loading…');
+  menu.setStatus('empty');assert.equal(menu.shadowRoot.querySelector('.status').textContent,'No items');
  };
- await check('en',{loading:'Loading…',empty:'No items',error:'Could not load',retry:'Retry'});
- await check('it-IT',{loading:'Caricamento…',empty:'Nessuna voce',error:'Impossibile caricare',retry:'Riprova'});
- await check('fr',{loading:'Loading…',empty:'No items',error:'Could not load',retry:'Retry'});
+ for (const locale of ['en', 'it-IT', 'fr']) await check(locale);
 });
 
 test('camel-case registered topic and checked binding update both presentations',t=>{
@@ -601,6 +599,10 @@ test('choice menus preserve codes, follow Data and reuse native menu navigation'
  assert.equal(bar.items[0].getAttribute('aria-checked'),'true');
  bar.items[0].control.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,composed:true}));
  assert.equal(window.document.activeElement,bar.items[1]);
+ window.document.documentElement.dir='rtl';
+ bar.items[1].control.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,composed:true}));
+ assert.equal(window.document.activeElement,bar.items[0]);
+ window.document.documentElement.dir='ltr';
  bar.items[1].control.click();
  assert.equal(app.data.getItem('form.code'),'02');
  assert.equal(popup.items[1].getAttribute('aria-checked'),'true');
@@ -691,4 +693,95 @@ test('automatic toolbar captions adapt before overflow and omitted icons retain 
  f.app._iconPresets.commands('tooltip',{});
  assert.ok(item.icon.querySelector('img'));
  assert.equal(item.control.classList.contains('toolbar-tooltip'),true);
+});
+
+test('languageSelector uses the standard choice menu inside a bar and by itself', async t => {
+ const {app,window,element}=fixture(t,(root,app)=>{
+  root.menu({presentation:'bar'}).languageSelector({id:'lang'});
+  app.data.setItem('form.language','it');
+  root.div({datapath:'form'}).languageSelector({id:'custom',value:'^.language',languages:'it,ar'});
+ });
+ await settle();
+ const lang=element('lang'),custom=element('custom');
+ assert.equal(lang.parameters.icon,'globe');
+ assert.equal(lang.parameters.caption,'en');
+ assert.equal(lang.submenu.items.length,9);
+ assert.equal(lang.submenu.items[0].getAttribute('aria-checked'),'true');
+ assert.deepEqual(custom.submenu.items.map(item=>item.parameters.caption),['Italiano','العربية']);
+ custom.submenu.items[1].control.click();
+ assert.equal(app.data.getItem('form.language'),'ar');
+ assert.equal(window.localStorage.getItem('gramlot.language'),null);
+ lang.submenu.items[1].control.click();
+ assert.equal(window.localStorage.getItem('gramlot.language'),'it');
+});
+
+test('left and right panel toggles stay icon-only in toolbar caption presets', t => {
+    const f = fixture(t, root => {
+        const bar = frame(root).top.menu({presentation:'bar'});
+        for (const [side,checked] of [['left',true],['right',false]]) {
+            bar.menuline({id:side,caption:side,icon:'panel-'+side,checked});
+        }
+    });
+    for (const position of ['beside','below','auto','tooltip']) {
+        f.app._iconPresets.commands(position,{'panel-left':null,'panel-right':null});
+        for (const side of ['left','right']) {
+            const item = f.element(side);
+            assert.ok(item.control.classList.contains('toolbar-tooltip'));
+            assert.equal(item.control.getAttribute('aria-label'),side);
+            assert.ok(item.icon.querySelector('img'));
+        }
+    }
+});
+
+test('context action inherits the clicked Source, including a leaf in a submenu',t=>{
+ const f=fixture(t,root=>{
+    const area=root.div({id:'area'});area.span('Here',{id:'child',node_label:'chosen'});
+    const menu=area.menu({id:'context',action:"this.SET('result',ctxTargetSourceNode.label + '/' + code)"});
+    menu.menuline({caption:'More',id:'more'}).menu().menuline({id:'leaf',code:'inspect',caption:'Inspect'});
+ });
+ f.element('child').dispatchEvent(new f.window.MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
+ f.click('more'); f.click('leaf');
+ assert.equal(f.app.data.getItem('result'),'chosen/inspect');
+});
+
+test('context choices and nested Bag menus write selection at the invoked node',t=>{
+ const f=fixture(t,root=>{
+   const owner=root.div({id:'owner',datapath:'invoice'});
+   owner.menu({values:'open:Open,close:Close',selected_code:'.chosen',id:'choices'});
+   owner.menu({storepath:'.entries',modifiers:'Shift',selected:'.entry',id:'bagMenu'});
+ });
+ const children=new Bag();children.setItem('csv','CSV');
+ const bag=new Bag();bag.setItem('export',children,{caption:'Export'});
+ f.app.data.setItem('invoice.entries',bag);
+ const area=f.element('owner');
+ area.dispatchEvent(new f.window.MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
+ f.element('choices').items[0].control.click();
+ assert.equal(f.app.data.getItem('invoice.chosen'),'open');
+ area.dispatchEvent(new f.window.MouseEvent('click',{bubbles:true,shiftKey:true}));
+ const sub=f.element('bagMenu').items[0];sub.control.click();sub.submenu.items[0].control.click();
+ assert.equal(f.app.data.getItem('invoice.entry'),'export.csv');
+});
+
+test('touch exposes only live alternative menus and a scroll cancels opening',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const f=fixture(t,root=>{
+    const area=root.div({id:'owner'});
+    area.menu({id:'ordinary'}).menuline({caption:'Details'});
+    area.menu({id:'more',title:'Tools',modifiers:'Shift'}).menuline({caption:'Info'});
+    area.menu({title:'No access',modifiers:'Alt'});
+ });
+ const area=f.element('owner'),menu=f.element('ordinary');
+ function pointer(type,x=12){
+    const e=new f.window.MouseEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:20});
+    Object.assign(e,{pointerType:'touch',pointerId:8,isPrimary:true});area.dispatchEvent(e);
+ }
+ pointer('pointerdown');pointer('pointermove',60);pointer('pointerup');t.mock.timers.tick(600);
+ assert.equal(menu.opened,false);
+ pointer('pointerdown');t.mock.timers.tick(550);pointer('pointerup');
+ assert.deepEqual(menu.items.map(i=>i.entryCaption),['Details','Tools']);
+ menu.items[1].control.click();
+ assert.equal(f.element('more').opened,true);
+ menu.close(false);
+ assert.equal(f.element('more').opened,false);
+ assert.equal(menu.items.length,1);
 });

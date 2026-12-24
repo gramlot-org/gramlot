@@ -43,7 +43,7 @@ Dialog and floatingPane share controls, geometry and state. Their movement, resi
 
 | Parameters | Contract | Applies to |
 | --- | --- | --- |
-| `title` | `{"binding":"read","default":"","dtype":"T"}` | dialog, floatingPane |
+| `title` | `{"binding":"read","default":"","dtype":"T","qualification":"intl_str"}` | dialog, floatingPane |
 | `open, collapsed, maximized` | `{"binding":"twoWay","default":false,"dtype":"B"}` | dialog, floatingPane |
 | `closable` | `{"binding":"read","default":true,"dtype":"B"}` | dialog, floatingPane |
 | `movable, resizable, collapsible` | `{"binding":"read","default":false,"dtype":"B"}` | dialog |
@@ -61,6 +61,12 @@ Dialog and floatingPane share controls, geometry and state. Their movement, resi
 <a id="gc-420-260"></a>
 <a id="gc-420-shared-regions"></a>
 ## Border and frame regions
+
+With inherited HTML `dir="rtl"`, `left` starts on the right and `right`
+starts on the left. Keep the same authored region names and saved sizes.
+Drawers, splitter drag and arrow keys follow the visible edges. Top and
+bottom keep their orientation. Tree and menu navigation follows the same
+direction. A submenu prefers the left edge when it has room.
 
 BorderContainer and framePane share region arrangement and persistence. Child region parameters stay with each parent below. See [Containers](105-components.md#gc-105-085).
 
@@ -205,14 +211,15 @@ Child parameters projected by the parent:
 | Parameters | Contract |
 | --- | --- |
 | `detachable` | `{"default":false,"dtype":"B"}` |
-| `title` | `{"default":"","dtype":"T"}` |
+| `title` | `{"default":"","dtype":"T","qualification":"intl_str"}` |
 | `region` | `{"enum":["top","bottom","left","right","center"],"required":true,"unique":true}` |
 | `width, height` | `{}` |
 | `hidden, splitter` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `drawer` | `{"binding":"read","default":null,"dtype":["B","T"],"enum":[true,false,"close"],"nullable":true}` |
 | `minSize` | `{"binding":"read","default":0,"dtype":"N"}` |
 | `maxSize` | `{"binding":"read","default":null,"dtype":"N","nullable":true}` |
-| `drawer_label, drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `drawer_label` | `{"binding":"read","default":null,"dtype":"T","nullable":true,"qualification":"intl_str"}` |
+| `drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 | `drawer_minimize` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `drawer_onclick` | `{"inline":["evt","show"]}` |
 
@@ -254,14 +261,15 @@ Child parameters projected by the parent:
 | Parameters | Contract |
 | --- | --- |
 | `detachable` | `{"default":false,"dtype":"B"}` |
-| `title` | `{"default":"","dtype":"T"}` |
+| `title` | `{"default":"","dtype":"T","qualification":"intl_str"}` |
 | `region` | `{"binding":"read","enum":["top","bottom","left","right","center"],"required":true}` |
 | `width, height` | `{}` |
 | `hidden, splitter` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `drawer` | `{"binding":"read","default":null,"dtype":["B","T"],"enum":[true,false,"close"],"nullable":true}` |
 | `minSize` | `{"binding":"read","default":0,"dtype":"N"}` |
 | `maxSize` | `{"binding":"read","default":null,"dtype":"N","nullable":true}` |
-| `drawer_label, drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+| `drawer_label` | `{"binding":"read","default":null,"dtype":"T","nullable":true,"qualification":"intl_str"}` |
+| `drawer_icon` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
 | `drawer_minimize` | `{"binding":"read","default":true,"dtype":"B"}` |
 | `drawer_onclick` | `{"inline":["evt","show"]}` |
 
@@ -296,8 +304,15 @@ Collection: layout. One selected panel at a time, without a tab strip.
 
 Shared contracts: [Panel selection](#gc-420-shared-selection).
 
-No additional component-specific parameters.
 
+| Parameters | Contract |
+| --- | --- |
+| `onFinish, onCancel` | `{"default":null,"dtype":"T","nullable":true}` |
+| `cancelLabel` | `{"default":"Cancel","dtype":"T","qualification":"intl_str"}` |
+| `backLabel` | `{"default":"Back","dtype":"T","qualification":"intl_str"}` |
+| `nextLabel` | `{"default":"Next","dtype":"T","qualification":"intl_str"}` |
+| `finishLabel` | `{"default":"Finish","dtype":"T","qualification":"intl_str"}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["wizard"],"nullable":true}` |
 
 Child grammar: `*`; parent grammar: `None`.
 
@@ -306,9 +321,41 @@ Child parameters projected by the parent:
 | Parameters | Contract |
 | --- | --- |
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
-| `title` | `{"default":"","dtype":"T"}` |
+| `title` | `{"default":"","dtype":"T","qualification":"intl_str"}` |
 | `onClose` | `{"inline":[]}` |
-| `hidden, disabled` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `hidden, disabled, closable` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `iconTitle` | `{"binding":"read","default":"","dtype":"T"}` |
+
+Child parameter pattern: `^stackbutton_[A-Za-z_][A-Za-z0-9_]*$`.
+
+<a id="gc-420-715"></a>
+<a id="gc-420-stackbuttons"></a>
+### `stackButtons`
+
+Collection: layout. External page buttons for one Stack, with shared selection and close controls.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-stackbuttons).
+
+
+**Data contract.** Selection belongs to the target stackContainer. Its titled panels supply the buttons.
+
+
+**Interaction and events.** Selecting a button selects its panel. A close request uses the Stack close guard.
+
+
+**Composition.** Put fixed actions in adjacent menu slots. Place the panels on the Stack.
+
+
+**Limits and lifecycle.** Pass stack or stackNodeId when the frame cannot identify one central Stack.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `stack` | `{"annotation":{"kind":"any"},"default":null,"nullable":true}` |
+| `stackNodeId` | `{"binding":"read","default":null,"dtype":"T","nullable":true}` |
+
+Child grammar: `''`; parent grammar: `None`.
 
 <a id="gc-420-180"></a>
 <a id="gc-420-tabcontainer"></a>
@@ -347,9 +394,9 @@ Child parameters projected by the parent:
 | Parameters | Contract |
 | --- | --- |
 | `pageName` | `{"dtype":"T","nullable":true,"unique":true}` |
-| `title` | `{"default":"","dtype":"T","required":true}` |
+| `title` | `{"default":"","dtype":"T","qualification":"intl_str","required":true}` |
 | `onClose` | `{"inline":[]}` |
-| `hidden, disabled, closable` | `{"binding":"read","default":false,"dtype":"B"}` |
+| `hidden, disabled, closable, reloadable` | `{"binding":"read","default":false,"dtype":"B"}` |
 | `detachable` | `{"dtype":"B"}` |
 | `icon, badge_color` | `{"binding":"read","default":"","dtype":"T"}` |
 | `icon_size, icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |

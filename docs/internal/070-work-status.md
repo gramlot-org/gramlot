@@ -1,5 +1,700 @@
 # 070 · Release and current development status
 
+<a id="gc-070-final-candidate"></a>
+### 0.7.0 candidate qualification · 2026-12-24
+
+The owner moved #335 to 0.7.1 and requested localization closure,
+dependency updates and final testing. #323 covers Source localization.
+The core and Gallery catalogs contain 732 and 2,596 entries respectively.
+All eight target languages are populated. Shared keys agree. With the
+candidate wheel and npm package, 20 Python and four Node Gallery
+localization tests passed. A language change reloads the document.
+Applications own unsaved state, external service translations and data
+time zones. See [language selection](../public/350-menus-toolbars-and-windows.md#gc-350-language-selector).
+
+[Installed candidate](https://github.com/gramlot-org/gramlot/actions/runs/51628027668)
+`0c4fe6f38d41d1ea6749968d0b1f0d1ce1ba83f3` passed 190 Python tests
+(one expected failure), 669 JavaScript tests and Chromium/WebKit checks.
+Duration 276 s, peak disk increase 3,535 MiB. SHA-256 verified after download.
+
+- Wheel `eec8278b0f422eba9a96a9c9c3ad48782e5b38503a63bd79250958a9af49facc`
+- Source `6832e1f6b3e86ab44183564fe9eace544e4f378eec83e6b98358442d7f613742`
+- npm `a699d78a79696e7f1bb369bfdc82521493c4cd905b7e93d80601eda957bd28c4`
+
+[Full core checks](https://github.com/gramlot-org/gramlot/actions/runs/51628016622)
+passed at `26c5c9644f4bdb068d11c1677512f790cc562d6d`.
+The first package candidate is superseded. The full suite identified
+a stale CodeMirror view version in the runtime manifest. All 45 manifest
+versions now match the lockfile. The replacement uses @codemirror/view
+6.44.5, genro-bag 0.34.0 and @genrojs/bag 0.15.0. Gallery uses
+systeminformation 6.3.2. Checks for [Gallery](https://github.com/gramlot-org/gramlot-examples/actions/runs/51625535318),
+[Python](https://github.com/gramlot-org/gramlot-py-server/actions/runs/51626262493)
+and [Node](https://github.com/gramlot-org/gramlot-js-server/actions/runs/51626262515)
+passed. The adapter checks started before the manifest correction.
+The [Rust run](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51621458818)
+covers the unchanged adapter.
+
+[Kajenn DB #32](https://github.com/kajenn-org/kajenn-db/pull/32)
+passed [77 tests](https://github.com/kajenn-org/kajenn-db/actions/runs/51625893430)
+with Asqueel 0.12.0 and asqueel-migration 0.7.2, including seven PostgreSQL
+tests. Three tests skipped. [Gallery images](https://github.com/gramlot-org/gramlot-examples/actions/runs/51629154811) still require a compatible
+published Kajenn DB. No package publication or deployment.
+
+<a id="gc-070-selection-projection-070"></a>
+### Virtual selection projection and totals
+
+The owner requested Python behavior on Node and Rust while waiting for
+Kajenn DB. Both adapters handle `selection_column` and `selection_totals`.
+The relation tree reports each inverse step in `many_path`. The store
+validates each step against the model, builds aggregates inside out and
+binds the join separator. An uncached expression replaces the projection.
+Hidden fields remain available. The arithmetic plan for totals uses
+numeric aliases and bound literals within the current selection and branch.
+A stale revision receives an error. The Rust declaration uses source
+and table as confirmed in GC-225. Examples #84 supplies the invoice model.
+
+With Asqueel 0.12.0, Python and Node on 1,000 Invoice XL rows both returned
+25,651 for quantity and 38,476.5 for quantity times 1.5. The same 119-row
+branch returned 2,853 and 4,279.5 before and after extending the Node
+projection. The Node check covered all seven aggregate choices, global
+sorting, and a nested sum followed by an average. The 19 focused Node
+checks included a numeric foreign key with a text caption.
+[Node qualification](https://github.com/gramlot-org/gramlot-js-server/actions/runs/51621271601)
+tested b11c5f57 in 14m 11s. The workflow does not measure peak disk use.
+
+[Rust qualification](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51621458818)
+tested b616e690 in 1m 32s. Disposable PostgreSQL tests covered a 500-row
+projection with a 250-row branch, a sum, text join, formula totals,
+and cache reuse after dropping the source table on the 410,429-row fixture.
+The grouped and native jobs peaked at 63,445,788 and 62,515,244 KiB.
+The native test package gramlot-tree-0.7.0.crate had SHA-256
+`439978dca95a93f99b4364c52a56cdf47bfaa6ba3aad37b435a162b645324f9f`.
+
+The [three Gallery images](https://github.com/gramlot-org/gramlot-examples/actions/runs/51621471037)
+remain unverified. Dependency resolution stopped before building images
+because kajenn-db 0.11.2 requires Asqueel below 0.12
+([Kajenn DB #31](https://github.com/kajenn-org/kajenn-db/issues/31)).
+These checks did not release packages or deploy applications.
+
+<a id="gc-070-grid-develop-checks"></a>
+### Grid integration checks
+
+The owner requested integration into develop followed by three-server
+checks. Core #376, Python #74, JS #54, Rust #17 and Examples #83 merged.
+Core qualification found missing structural reference coverage for
+subBagCell. The generator and both manuals now include it. All 21
+reference tests passed locally.
+
+Python and Node on Invoice XL agreed on 410,429 lines, 24,297 flat groups,
+8,648 January 2022 rows and 100,627,008.29 for that month. On the equivalent
+deterministic PostgreSQL case, the two adapters matched the [native Rust
+checks](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51608713325)
+for 100 resident rows, 410,429 cached rows, two states, 205,215 selected
+rows, 68,405 null-date children in that branch and 205,214 WA rows.
+
+After core #377 the following develop checks passed. Times include job scheduling.
+
+| Run | Revision | Jobs passed | Elapsed |
+| --- | --- | ---: | ---: |
+| [Core](https://github.com/gramlot-org/gramlot/actions/runs/51609378532) | `5ea8a513` | 3 | 19m 34s |
+| [Python](https://github.com/gramlot-org/gramlot-py-server/actions/runs/51608795168) | `18f5b5a2` | 19 | 5m 07s |
+| [Node](https://github.com/gramlot-org/gramlot-js-server/actions/runs/51608180062) | `04d7dfb0` | 3 | 13m 46s |
+| [Rust](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51608713325) | `b5f65ce1` | 3 | 1m 35s |
+| [Examples](https://github.com/gramlot-org/gramlot-examples/actions/runs/51608180105) | `d095d575` | 8 | 19m 48s |
+
+The owner approved only the test cache catalog update. Asqueel 0.12.0
+added the `projection` text column to `_asql_cached_fetch` in the `_asql_`
+schema of `gramlot_base_asqueel`. A second plan was empty. All 35 targeted
+Python tests passed with the database enabled. In the Python preview,
+Chromium and WebKit selected the same 119 of 1,000 trial rows. Both
+recalculated the edited invoice formula to 63,479.29.
+
+All three comparison runs used Asqueel 0.12.0. Rust reported peak disk use
+of 63,391,956 KiB for grouped PostgreSQL and 62,514,148 KiB for native tests.
+The test package gramlot-tree-0.7.0.crate had SHA-256
+`729a26c6152c1a5731bc71ef366fa4f77447948dbe74e1880086717718d178a0`.
+Other workflows did not report comparable disk peaks.
+
+The [Gallery image build](https://github.com/gramlot-org/gramlot-examples/actions/runs/51608137260)
+remains blocked by [Kajenn DB #31](https://github.com/kajenn-org/kajenn-db/issues/31).
+The adapter results above supersede the earlier projection gap.
+No release or deployment is authorized by these checks.
+
+<a id="gc-070-configurator-formula"></a>
+### Formula in the column list
+
+The owner reported the missing Formula column. It follows Heading and
+uses the existing row lock for ordinary fields. All 56 focused tests
+passed. Chromium and WebKit verified adding a calculated invoice field
+and changing its expression inline, including the updated numeric result.
+
+<a id="gc-070-sub-bag-cell"></a>
+### Declarative subBagCell
+
+Owner decision 2fc36238 approved the nested controls documented in
+[GC-445](../public/445-grid.md#gc-445-sub-bag-cell). The Grid mounts
+the editor on demand at the clicked row field. The configurator uses
+it for column, range, set heading and set cell styles. Saved descriptors
+retain their flat presentation attributes. This covers resident values
+rows. Remote selection windows remain read-only.
+
+235 focused JavaScript and 33 Python checks passed including a regular
+Grid with two distinct addresses, a missing address, Python authoring
+and collection integrity after refreshing the stale selection trial.
+Chromium and WebKit exercised the invoice dialog with keyboard input and
+checked set styles, range precedence and virtual scrolling on lines.
+Owner review and physical phone testing are pending.
+
+<a id="gc-070-grid-cell-ranges"></a>
+### Grid cell ranges and shared style editing
+
+The owner approved legacy cell ranges and subBagCell style editing for
+columns and column sets in the invoice trial. Named declarations and
+palette edits share the condition parser and ordered style compilation.
+The internal subBagCell opens a popup bound to the current row Bag.
+Conditional rules affect cell color and typography, never width.
+See [GC-445](../public/445-grid.md#gc-445-cell-ranges).
+
+All 233 focused JavaScript and 31 Python tests passed. Chromium and WebKit
+showed server-supplied low and high rules on invoices. On 410,429 invoice
+lines, both exercised set and column styling, overlapping rules, reopening
+and virtual scrolling with zero observed mismatches. Picker events were
+automated. Physical phone testing and owner acceptance remain open.
+
+<a id="gc-070-grid-set-picker"></a>
+### Column set editing
+
+The owner requested standard add and remove controls, a popup for set
+assignment and color pickers for text and cell backgrounds. The legacy
+reference is th_viewconfigurator.js, _columnsetsGrid. The right-hand minus
+and plus remove a set or ask for its fixed code and editable heading.
+The inline editor and column form share the available codes. Removing a set
+clears assignments and keeps the columns. Set header and cell colors are
+independent. Individual column colors override set cell defaults.
+All 207 focused tests passed. Chromium and WebKit exercised creation,
+inline selection, the four set colors, an individual background and removal
+on invoice lines. The browser checks used the picker control events.
+<a id="gc-070-grid-live-layout"></a>
+### Live Grid configurator layout
+
+The owner requested live pixel widths and matching header and palette row
+order in both directions (“se sposto le colonne nella grid mi aspetto che
+cambi anche l'ordine delle righe nel configuratore e viceversa”).
+Header resize previews update the open palette without committing the
+structure. Cancellation restores the stored width. Header moves update
+palette positions and row moves update the Grid on the same structure.
+All 133 focused tests passed. On invoice lines Chromium and WebKit showed
+85px changing to 127px during drag and retained 127px after moving a
+header and reversing the move from the palette. External structure
+replacement still requires reopening the configurator.
+
+<a id="gc-070-grid-easy-range"></a>
+### Easy column ranges
+
+Owner agreement (“concordo”) covers General, Appearance and Range in the
+column Form. Easy conditions use the arithmetic parser with comparisons
+and logic. Per-Grid CSS targets a single column through generated range
+classes. Invoice checks in Chromium and WebKit covered color, saved views
+and virtual scrolling. WebKit also verified bold. Named row ranges and a
+free CSS editor remain deferred to 0.7.1. No release acceptance yet.
+
+<a id="gc-070-configurator-linked-form"></a>
+### Grid configuration trial
+
+The owner clarified that the right opener must reveal the initially closed
+field panel and that the editor should be movable. The invoice pilot now
+positions the opener by slot name. The owner clarified “dovrei poter
+selezionare anche la grid sotto” and requested inline editing plus a pencil
+for each row. Both Grids now use a movable non-modal floatingPane for the
+list. Visible and Total edit the draft directly. Double-click edits the
+heading, width, format or column set. The pencil opens the individual
+record in a modal linkedForm. Ordinary fields hide formula controls.
+Chromium and WebKit covered background selection, toggling visibility,
+inline heading edits and opening the column form.
+
+The separate linkedForm palette option follows GC-225. Python, JS and
+[native Rust](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51571361984)
+exercise the handler and the store-owned close guard. The default stays modal.
+
+The owner requested “linkedForm con store in memoria per il configuratore di entrambe le grid”.
+Primary and grouped column records open with the pencil. Saving updates the
+active structure, and selfDragRows updates order immediately. Named views remain
+browser-local. The owner clarified “l’editor edita la corrente”. The view
+menu on the toolbar now owns Edit, Save view, Load view and Delete view.
+The invoice trial exercised adding and editing calculated columns
+in both grids on Chromium. Owner acceptance and release qualification are pending.
+
+
+<a id="gc-070-context-menu-trial"></a>
+### Context menu trial
+
+The owner requested “modifiers e auth, e su touch i menu alternativi come
+sottomenu” on Grid headers, cells and the fields Tree. The isolated invoice
+trial passed 351 focused JS and 50 Python tests. Chromium and WebKit
+exercised menu opening and drag interactions with simulated touch.
+Physical device validation and release acceptance remain open.
+The test database lacks invoice_time. The Invoice Month drop worked.
+
+The owner deferred the formula parameter dialog on drop (`ask`) and
+per-column `formulaVariant` bindings to the next version (“allora rimandiamo
+prossima versione”). Neither blocks 0.7.0. Asqueel 0.12.0 lacks formula
+variants. Recheck support before implementing the Grid interaction.
+
+<a id="gc-070-grid-integration"></a>
+### Grid integration · 2026-12-24
+
+The owner included the complete grouped view (“sì includiamo la grouped
+view completa nella 0.7.0”) and the full Grid work (“mettiamo anche
+tuttomil lavoro sulla grid, configurazione ec”). Only polish moves to
+0.7.1. This is a scope decision, not release acceptance.
+
+Develop includes core #373, JS server #53, Rust server #15 and Examples #82.
+The Python adapter is integrated ([GP #72](https://github.com/gramlot-org/gramlot-py-server/pull/72)).
+The [native Rust check](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51517691180)
+passed fieldcell, PostgreSQL virtual selection and Source construction for
+the two Gallery lessons. The Rust lesson uses explicit menu children.
+The [Gallery browser check](https://github.com/gramlot-org/gramlot-examples/actions/runs/51516695771)
+passed in Chromium. These checks do not establish three-server parity.
+
+The grouped controls now belong to frameGrid on the integration branches.
+The three adapters resolve branches against their own named cached selection.
+A branch carries grouping predicates, including date expressions and nulls.
+Flat scrolling slices the grouped result. Tree expansion queries the next level.
+The browser stores the plan, mode, count preference and editable layout per page and Grid.
+Python and JS agreed on 410,429 invoice lines, 24,297 month/suburb groups
+and 8,648 detail rows for January 2022. Chromium and WebKit exercised the
+Python pilot, including a drop during reorder and local view restoration.
+[Native Rust PostgreSQL](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51566309630)
+passed at d98dd27550de2142d2ad62b851907eff7570606e on a generated fixture.
+Cross-server browser checks on the packaged Gallery remain open.
+See the virtual selection qualification above for adapter checks.
+
+Rust validation revision `bbab5a5d72804fdc6b935f1494716542a95738eb`
+used Asqueel 0.12.0 and genro-bag 0.2.1, ran for 81 s and measured
+1,464,488 KiB peak filesystem growth. Test executable SHA-256
+`588778e660e8bba502ab90a500931ac944e992bf3d3b2f0b67a27bd84321a9be`.
+No release artifacts were produced by this test.
+
+The owner confirmed the legacy `groupable=True` option in GC-225. The
+first implementation binds the left drawer to `selection_groups` from
+VirtualSelectionStore. It displays the declared grouping dimension and
+count. The right configurator remains independent. 39 Python and 22 JS
+frame tests passed, including Source parity. The [native Rust test](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51519055947)
+checked the same binding and reran PostgreSQL selection tests on
+`ec73024e2593e5cfaa344c852b8c8024b6c0d44a` with Asqueel 0.12.0 and
+genro-bag 0.2.1 (75 s, 1,466,916 KiB peak filesystem growth, test binary
+SHA-256 `98087b13a7d44afcc9ad3b91e6563a7eb19d3bc5395baf29170a8310d58ba48a`).
+This does not test interactive field drops or hierarchical filtering.
+
+<a id="gc-070-primary-trash"></a>
+### Table-backed primary Grid configurator
+
+
+The owner also requested an invoice header Grid. The separate local
+`/invoices` pilot uses `invc.invoice` and the standard tree. Both browsers
+kept 60,179 headers after summing line VAT. Invoice A22/000001 matched
+its stored VAT (5770.84). Chromium also joined product descriptions
+and WebKit sorted the aggregate. This is a local Python preview.
+
+Owner requested an aggregate chooser and a descriptive header on
+to-many field drops and confirmed text Join with “ok”. Python Asqueel
+and the standard Grid now support inner-to-outer choices. Chromium verified
+VAT sum and description Join. WebKit verified cancellation and a custom
+separator. Both retained 410,429 rows. The nested chooser was checked
+through cancellation and PostgreSQL executed an average of invoice sums.
+26 Python and 281 JavaScript checks passed. Asqueel 0.12.0 requires Join
+as a standalone projection. Node and Rust now use the same aggregate syntax.
+
+Owner decision: rerun query and fetch only when adding fields missing
+from the cache. This supersedes supplemental visible-key reads, which have
+been removed. The Python adapter extends the projection under the same
+destination. The invoice pilot reloads the grouping on that cache and
+retains branches by grouping tuple and detail rows by primary key.
+PostgreSQL catalog timestamps on 410,429 rows showed 28, 29 and 30
+columns including technical fields. Only Pricing Analysis and Product
+Code replaced the cache. Customer Name, removal, restoration and dragging
+the same column left it intact. Chromium and WebKit verified global sort
+on Pricing Analysis across a 5,819-row branch. Flat selection also survived
+a new projection. 25 targeted Python tests passed. This check covers the
+Python adapter only.
+
+Owner refinement after comparing screenshots: lighter, smaller field labels,
+subtle blue physical types, neutral virtual types, green relations. The
+248 px configurator reserves room for actions. Chromium measured 12 px
+regular captions and 19 px rows. 279 JS and 46 Python checks passed.
+This supersedes the earlier lilac types and orange formula captions.
+
+The owner requested the relation_tree look from gramlot-poc with light blue
+physical fields. The bounded port follows the final rendering in the PoC
+relation-tree-rpc note and storetree.js (dffdfd1). It keeps the adapters'
+RO/RM type codes, separate disclosure arrows and the native TreeStore.
+Row actions account for scrolling in the host. Chromium and WebKit showed
+the same invoice customer branch in light and dark themes. Adding and
+removing a favorite and dragging Customer Account Code into the primary
+Grid succeeded. The 126 focused Tree tests cover hints and scroll placement.
+
+Owner confirmation 694e2190 permits removing the last primary column.
+The Python store publishes empty rows_0 and the table configurator accepts
+it. Viewport measurement skips missing cells. The local chooser retains its
+last-column guard. Field badges are compact rectangles, blue for stored
+fields and lilac for computed fields, including favorites. Explicit colors
+take precedence. All 278 targeted JavaScript and 8 Python checks passed.
+Chromium and WebKit removed all nine headers in opposite orders, then
+dropped Product Code onto the empty Grid and read EPO0017 without a
+viewport error on the 410,429-row invoice selection.
+
+Owner confirmed the legacy separation (7d0390fb). Python and JavaScript
+builders compose the right opener, field search, tree and drag overlay.
+Grid display cells reject native text selection even without a column drag.
+The editor layer retains native selection. Chromium and WebKit verified
+cell drags in both directions and selecting text in a live cell editor.
+Checked panel openers stay icon-only in toolbar caption presets. Targeted
+tests passed (178 Grid/drag JS, 68 menu/frame JS and 38 Python).
+The owner requested the existing relation tree and the full invoice model.
+Python and JavaScript frame builders delegate the tree to the adapter's
+`fieldsTree` method. The native relation explorer owns discovery, type badges,
+favorites and inspection. The previous manual tree and its field catalog
+binding have been removed. The local invoice pilot uses Asqueel's full
+`test_invoice_pg` recipe against `test_invoice_pg_xl` with PyPI Asqueel 0.12.0.
+The model is from the matching release commit 5628ca349f6beda606897cbaa628d0fa31b374da.
+The macOS arm64 wheel SHA-256 matched the registry
+(`88edeae9bfb91d04b0bf2835ff27f79df61fcdab2e1e63174d193bc7514b6c38`).
+Eight Python adapter tests and browser checks on both hostnames passed again
+with the published wheel. No schema migration was run.
+
+The Python store resolves to-one paths against the model and reads the
+visible window on the original cache. Chromium and WebKit exercised the
+410,429-row pilot. Product code, customer code, invoice total and product
+type matched a direct ordered query. The keys were retained. Chromium also
+verified state, suburb, category, and a favorite after page reload.
+46 Python and 252 JavaScript checks passed, including adapter composition.
+The JavaScript server did not run the end-to-end drop test. Rust integration
+is pending. The advanced dialog, saved views and grouping remain pilot code.
+A bare to-many relation requires a field and an aggregate.
+
+<a id="gc-070-fieldcell"></a>
+### Virtual primary Grid and fieldcell · 2026-12-23
+
+Owner scope and names are in GC-225. Grid owns windowSelection and the
+drop position. VirtualSelectionStore owns the page selection. The Python,
+JS and Rust Asqueel adapters resolve fieldcell on declared to-one paths.
+The key is retained and field_getter supplies the caption.
+The original pilot used development sources with predeclared paths.
+The current pilot uses the published package and native resolver as described above.
+On 410,429 PostgreSQL invoice rows, Chromium and WebKit accepted invoice,
+customer and product drops. Chromium verified distinct keys and captions
+in the Data Bag. WebKit exercised customer sorting. JS and Rust had adapter
+tests only for fieldcell. Local checks passed (219 core JS, one JS adapter,
+68 Python, widget reference). The flat pilot retains the aggregate on the
+server. Full release qualification, integration and publication remain open.
+
+[Rust CI](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51431205581)
+passed both targeted tests on 59971e3 with Asqueel 0.12.0, genro-bag 0.2.1
+and gramlot-tree 0.7.0. About 75 seconds to test completion, peak disk
+growth 1,464,024 KiB. Test binary SHA-256
+`2a966ba86c189ac6a4975726c5eab3a487eec6fdea0e810dfdec31c260d0ff7b`.
+
+<a id="gc-070-grid-configurator"></a>
+### Grid configuration · 2026-12-23
+
+Owner confirmed the two slots in GC-225. The core configurator uses
+a disposable Source and Data draft. It validates the structure and selection
+before applying changes. The quick selector remains separate. See GC-445.
+Local targeted checks passed (291 JS, 66 Python and 16 adapter tests).
+The independent invoice pilot uses the command on both frames, server-side
+grouping, per-Grid browser presets, and separate primary and report structures.
+The browser pilot is outside the distribution. No general user-object storage,
+raw arbitrary attribute editor or release is claimed.
+
+<a id="gc-070-grid-editor"></a>
+### Grid editor · 2026-12-23
+
+Owner confirmed the legacy column name `editDisabled` (GC-225). The resident
+Grid now checks the row flag for direct editing, focus and keyboard navigation.
+The form session already records initial/current row presence and attributes.
+Tests cover deletion, cancelling a new row and restore in both row modes.
+The approved resident Grid save contract (GC-225) is implemented locally.
+Standalone saves submit one changeset. A Form store owns the entire record.
+Tests cover both row modes, drafts, conflicts, invalid acknowledgements,
+edits during a request and delegation. Targeted checks passed (289 JS,
+65 Python). A separate in-memory order pilot verified concurrent updates,
+insertion, retry without duplication and deletion on Chromium and WebKit.
+The Python endpoint received only the conflicting update on retry.
+No database write or release was needed for this pilot.
+
+Previous checks passed (246 JS and 29 Python). Chromium and WebKit verified
+a grouped invoice column editor pilot with title changes, locked dimensions,
+measure totals, cancel and apply. This pilot is separate from the core.
+Bulk edits and remote dependencies are pending. Remote windows stay read-only.
+
+<a id="gc-070-asqueel-groups"></a>
+### Asqueel group panel · 2026-12-23
+
+Owner requested a left opener in the grid toolbar instead of a drawer handle.
+The local PostgreSQL pilot verified header drag, a four-level tree and
+branch selection on 410,429 invoice lines. Chromium and WebKit opened
+branches with `hasChildren` and `onToggleBranch` (GC-225). The adapter
+retains a typed predicate per branch (GP-910). The owner requested that dragging Flat columns change the hierarchy.
+An internal header move takes precedence over a surrounding drop target.
+The pilot verified product before category, the 228 matching lines,
+and a separate external header drop in Chromium and WebKit.
+The Grid tests passed (85). This is a local pilot. Integration and release qualification are pending.
+
+<a id="gc-070-configurable-columns"></a>
+### Grid column visibility · 2026-12-23
+
+Owner confirmation “Sì, configurable e albero locale per iniziare”, clarified
+by “l'albero laterale è solo per kajen asquel”. The local implementation
+provides a checklist of declared columns with group labels and original
+layout restore through frameGrid(configurable=True) or the configurable
+slot (GC-445). The field tree is reserved for Kajenn with Asqueel.
+Grouped views are Asqueel-only, starting from primary view columns.
+The separate adapter pilot above groups a cached selection. Shared user view persistence remains pending.
+Local checks passed (203 JavaScript, 59 Python, Chromium and WebKit
+dialog checks, generated widget reference). Integration remains pending.
+
+<a id="gc-070-stack-buttons"></a>
+### External Stack controls · 2026-12-23
+
+Owner approved the standalone component and both legacy slots. GC-000 §11.170
+extends Stack closing. GenroPy 452ebdd3d6 genro_components.js StackButtons
+and its two SlotBar factories informed the implementation. Gramlot keeps
+selection and disposal on the Stack, uses Source references and the icon
+registry, and keeps Tab closure Boolean. Tested locally with Python Source
+in Chromium and WebKit at 390 and 1280 px, including cancellation and approval.
+Targeted tests cover multiple bars, independent Stacks, Data updates,
+panel mutation and Wizard access. Integration pending.
+
+Gallery preview (Python and JavaScript). “One Stack, three controls” and
+“Named slots for a packing list” exercise the standalone component, frame
+and parent slots, fixed actions, Grid presets and search, and a linked
+memory Form. Chromium and WebKit exercised both Source producers.
+Rust recipes reject Page slots in source.rs. The guide limits both lessons
+to Python and JavaScript until the Rust Builder supports those slots.
+
+
+<a id="gc-070-form-slots"></a>
+### Contextual Form slots · 2026-12-23
+
+Owner requested legacy Form names and composite slots (GC-225).
+Implemented locally in both Page builders. Refer to
+[Form toolbar slots](../public/350-menus-toolbars-and-windows.md#gc-350-form-slots).
+Targeted checks passed (81 Python tests with 69 subtests, 170 JavaScript
+tests, strict TypeScript). A two-Form DOM test verifies lock isolation.
+Browser qualification and integration pending. Grid slot follow-up below.
+
+<a id="gc-070-grid-slots"></a>
+### Grid toolbar slots · 2026-12-23
+
+Owner approved the named Grid slots and row preset menu. Implemented
+locally in Python and JavaScript. See [Grid slots](../public/445-grid.md#gc-445-toolbar-slots).
+Targeted checks passed (113 Python tests, 69 subtests, 232 JavaScript tests,
+strict TypeScript). Includes matching Source, filtering and one insertion
+per choice in both row modes. Browser qualification and integration pending.
+
+<a id="gc-070-language-selector"></a>
+### Language selector · 2026-12-23
+
+Owner requested a standard menu slot before Settings in the Gallery.
+The inherited Page slot and standalone container use the same menu.
+The host supplies the author package's `sourceLanguage` and a localizer
+factory. Only localized Source requests send the UI language. The
+formatting locale and example Data remain separate. Tested on the
+Python and Node hosts, Chromium and WebKit. Release remains pending.
+
+<a id="gc-070-candidate-checks"></a>
+### Candidate qualification · 2026-12-23
+
+Giovanni requested parallel fixes for memory row collisions, iframe reload
+with a fragment and the Markdown dependency mismatch. [Qualification](https://github.com/gramlot-org/gramlot/actions/runs/51322449972)
+passed on the installed packages (185 Python, one expected failure, 635 JS)
+and in Chromium and WebKit. Recreating the iframe browsing context on fragment
+reload can discard unsaved changes without a prompt. The core owns its JSONL catalog
+in both distributions. Gallery translations belong to Examples and adapter
+translations to their respective servers. Distribution does not activate a
+request language. Publication remains pending.
+
+<a id="gc-070-asqueel-order"></a>
+### Release order and Form clusters · 2026-12-23
+
+Owner decision (GC-000 §11.169). Transfer the unreleased Form conventions
+from Asqueel PR 145 to the Python adapter. Check both projects together.
+Wait for the published Asqueel 0.12.0 before consolidating or tagging
+Gramlot 0.6.4, then repeat database qualification against that release.
+
+<a id="gc-070-core-064-freeze"></a>
+### Core 0.6.4 scope freeze · 2026-12-22
+
+Owner decision: “sì congeliamo il perimetro della 0.6.4 e procedi con il collaudo e le correzioni”.
+Qualify the integrated scope through Wizard PR #363 (2ce288fd), correcting defects only.
+Table Handler and Asqueel WhereBag remain deferred to 0.6.5. The sole scope addition approved
+after freeze is the RPC collection and linked Form (“sì procedi con questa sintassi”).
+Verified with an isolated downstream fixture using the JS RPC client and the Python ASGI adapter.
+The summary list refreshed after update, delete and insert. External provider calls were stubbed.
+This exercise covers the linked Form contract, not deployment of the downstream application.
+
+[Cold-start measurements](https://github.com/gramlot-org/gramlot/actions/runs/51172341938)
+for #350 used Chromium with fresh contexts. The runtime alone measured 657,470 bytes
+at gzip level 6. The minimal page totaled 758,634 bytes in six requests, the two-series
+bar chart 1,129,268 in seven. ECharts was deferred. Preserve the loading policy.
+Investigate hosted icon weights and embedded fonts separately; #209 remains independent.
+
+[Adapter qualification](https://github.com/gramlot-org/gramlot/actions/runs/51175264252/job/158055285536)
+confirmed the PostgreSQL dependency fix with Asqueel 0.11.1. The initial core job
+passed 86 Python tests and 186 JS tests before timing out during browser setup.
+The upstream annotated-regex case remains an expected failure. The separate XL
+cache trial requires its own prepared database and was not exercised.
+
+[Browser qualification](https://github.com/gramlot-org/gramlot/actions/runs/51184178384)
+verified the original wheels on Chromium and WebKit, including the four XML
+documents, Shift navigation and Save & New, conflict retention, Wizard, RTL and
+Markdown paste (#348). Two Chromium reconnection checks passed.
+[PostgreSQL 18](https://github.com/gramlot-org/gramlot/actions/runs/51185720224)
+passed insert, read, update, rollback on a missing key and single and multiple
+deletes through DbPage with the released Kajenn DB 0.11.2. The core and adapter
+wheels are qualification builds with pre-release-cycle metadata, not PyPI releases.
+
+The two catalogs use genro-bag 0.34.0. The catalog-dev bundle from 81118925
+includes Wizard and Source localization. Both hosts passed the search smoke test.
+The stable channel retains its own main-only application code.
+
+<a id="gc-070-stack-wizard"></a>
+### Wizard (#352) · 2026-12-22
+
+Giovanni confirmed the Stack variant and the GC-225 syntax (“Sì, variante dello Stack con questa sintassi”).
+The in-memory Form validates one nested Form on Next and the entire Bag on Finish.
+Completed steps remain reachable, Cancel restores the baseline and app logic owns creation.
+Local checks include asynchronous validation, retry, duplicate submission, late responses,
+HTML callback isolation and four steps in Chromium and WebKit at 340 and 960 px.
+The downstream IDE integration and its file operations are separate.
+
+<a id="gc-070-source-localization"></a>
+### Source localization (#323) · 2026-12-22
+
+Owner request “sì procedi con l'integrazione nelle due bag e poi completiamo la localizzazione”.
+Both Bag implementations merged the flattener condition (genro-bag #87 and
+genro-bag-js #24). Source preparation uses it for TYTX and TYTXL. The local
+cross-language check passed with the updated libraries, including interleaved
+translations and refused branches. The prepared Python schema retains signatures
+with intl_str parameters. Both servers now test column and group captions
+through RPC. The Gallery index trial covered 165 marked texts in eight
+target languages plus the original English. Five HTML literals needed
+explicit markers in the trial. The trial does not ship with core.
+
+Giovanni approved “Sì, pubblica entrambe le Bag dopo i controlli”.
+Python requires genro-bag >=0.34.0 and JavaScript requires @genrojs/bag
+>=0.15.0. The regular CI must use the registry packages. See GC-240 and GC-230.
+
+<a id="gc-070-rtl-regions"></a>
+### RTL layout qualification · 2026-12-22
+
+Owner “sì farei l’inversione automatica di left e right. proviamo sulla gallery araba”.
+The page supplies HTML direction. Regions, tree navigation, menus and popup
+placement follow it. Checked splitter placement in Chromium and WebKit in
+both directions. See GC-420 shared regions. No target-language inference.
+
+<a id="gc-070-markdown-preview"></a>
+### Markdown preview and split view (#353) · 2026-12-22
+
+Giovanni approved issue #353 for 0.6.4. markdownPreview now shows a fixed
+message in place of an empty frame when its renderer cannot load. GC-430 states
+the embedding requirement: the host must allow the sandboxed frame to load
+`about:srcdoc`.
+
+Giovanni decided “no lo vedrei come una opxzione del markdown editor”.
+`markdownEditor(split=True)` (GC-225 §markdown-split) shows a Markdown
+`codeMirror` beside a live `markdownPreview` in Python and JavaScript. IdePage
+adds a Split view for Markdown documents; Code stays the initial view. GC-105
+§140 has the example `docs/public/examples/editors/markdown_split.py`.
+
+Local checks passed for 47 JavaScript tests covering Markdown, filesystem IDE
+and ownership, 25 Python editor frame and reference tests, and generated
+widget references. Chromium and WebKit verified Code, Split, Preview, Rich
+text, live resizing, undo/redo, save and reopen against a fixture transport,
+and the initially hidden dialog. Native macOS WKWebView displayed sandboxed
+Markdown and updates with about:srcdoc allowed. The reporting Tauri host's
+policy was not tested. Split omits rich text commands. The core dependency
+tree resolves one @codemirror/view 6.44.4 (#357).
+
+Giovanni authorized merging into develop after WebKit qualification
+(“se è tutto a posto mettilo in develop”).
+
+<a id="gc-070-form-stores"></a>
+### Form stores · 2026-12-22
+
+Giovanni approved brief success messages (“ok”) and limited the proposed
+iframe reload control to tabs (“Per ora solo nelle Tab”). Giovanni authorized integration
+into develop for 0.6.4 (“metti in develop tutto quello che è pronto”). Chromium and WebKit checks covered
+insert, update, delete, reload without changing the selected tab, touch
+controls and cancelling browser unload with a dirty ticket. The Italian
+preview supplies the three messages from its test catalog. This does
+not verify automatic translation across applications.
+
+
+Giovanni approved “Shift su tutti i pulsanti di navigazione” and identified
+the insert action as “save & new”. Local checks passed for all four moves,
+ordinary cancel, validation, revision conflicts, duplicate document names
+and consecutive entry using Shift-click Save. The isolated document page
+ran in Chromium and WebKit. The focused JS suite passed 99 tests including
+retention of edits during a pending save. Shift navigation and Save & New are included in the same integration.
+
+Giovanni approved the Form scope with “ok per le cose da 0.6.4”.
+PORT-0031 now includes standalone memory frameForm, sub-Bag Forms with
+shared change reporting, nested errors and asynchronous validation, linkedForm
+in a panel, validate_gridnodup and a locker respecting record protection.
+The focused core run passed 224 JS and 30 Python tests. Chromium and WebKit
+on local HTTPS verified a nested field error, locking, saving in memory,
+panel selection and the XML dialog regression. The async test exposed a
+duplicate child registration when creating a missing sub-Bag. Publishing
+the session before writing Data fixed it. Release acceptance remains open. Wizard is separate work.
+
+Giovanni approved a minimal standard record save, then “e anche delete record
+e delete selection” (GC-000 §11.168). The record handler and authorized
+page helpers passed 51 JS and 51 Python focused checks. An isolated JSDOM
+frameForm sent typed Bags through TYTX to Python, Kajenn DB and SQLAlchemy
+on SQLite. Insert, update, reload and delete passed. A separate probe
+verified rejection and rollback for a missing selection member. The local
+Kajenn DB candidate passed 33 page and async checks, including standard
+writes with Asqueel 0.11.1, SQLAlchemy and Django. The separate Asqueel
+#144 candidate passed 61 checks with SQLite, and its Kajenn async view
+passed 14 focused checks. [Asqueel CI](https://github.com/asqueel-org/asqueel/actions/runs/51081818487)
+passed 55 cluster tests including 27 on PostgreSQL.
+[Kajenn DB CI](https://github.com/kajenn-org/kajenn-db/actions/runs/51082416914)
+passed 77 tests with three sync-only skips, including successful PostgreSQL
+writes and rollback. Integration and release acceptance remain open. The record handler does not send clusters.
+
+Giovanni requested fresh records (“rifalli nuovi”). The local pilot uses
+TK-001 through TK-004 with one ISO date per record. Chromium and WebKit
+opened all four and verified date edits, Grid refresh, save and reopen on
+TK-004 over HTTPS. The original XML files remain historical evidence.
+This does not certify arbitrary legacy input.
+
+Earlier pilot evidence follows. PORT-0031 is in local review. Memory and XML collection operations passed
+focused tests. Python Source rendered in JSDOM with a direct TYTX bridge
+to an isolated adapter on three XML copies. A multiline date in tyrion.xml
+prevents rendering the four-row folder. The owner requested “il semaforo e la protezione dell'uscita senza salvataggio
+come nel legacy”. The pilot passed the status and exit flow in Chromium and
+WebKit using a direct TYTX bridge. Native beforeunload was exercised in
+Chromium. Current focused checks passed 196 JS and 30 Python tests.
+A separate Uvicorn 0.58.0 HTTPS pilot with the local core candidate and
+adapter passed in Chromium and WebKit. It exercised the registered
+document_path logic group, navigation, create/delete, editing, reopening
+after refresh and retained selection. The pilot used three disposable XML
+copies. That pilot excluded the fourth legacy date.
+
+Giovanni requested an icon toolbar with only the semaphore in linkedForm.
+On the HTTPS pilot Chromium and WebKit showed the invalid Code field in
+the red light report and returned focus to it at 720 and 375 CSS pixels.
+The toolbar discard action restored the baseline after confirmation.
+
+Giovanni requested “togli le impostazioni locali e fai in modo che la toolbar
+di linkedForm segua lo SettingsPane”. The Python and JS builders leave icon
+geometry and weight to the standard controls. The dialog owns dismissal.
+The document pilot pairs Code and Date and spans Description across both
+columns. The HTTPS IndexPage pilot switched settings with the form open
+in Chromium and WebKit. Both measured 28px bold, 16px light and a return
+to the theme default. Focused checks passed 143 JS and 30 Python tests. No database or Wizard changes.
+
 <a id="gc-070-catalog-channels"></a>
 ### Catalog channels · 2026-12-22
 
@@ -8,6 +703,181 @@ This supersedes the December 10 public catalog mapping. Each push qualifies
 the source commit before publishing a branch-prefixed bundle. Flux must
 select the latest successful run separately for each host. Pull requests
 only qualify candidates. This workflow does not release core packages.
+
+
+<a id="gc-070-background-preferences"></a>
+
+### Background brightness and tint · 2026-12-21
+
+Giovanni confirmed one slider below Scheme, centered on very light gray
+in Light and very dark gray in Dark, and a shared free color picker.
+See [the branded theme decision](../00-constitution.md#gc-000-application-style).
+Python and JavaScript SettingsPane use live inputs. The frame saves
+both preferences with the scheme and shares them with owned frames.
+A neutral tint gives #f5f5f5 and #141414 in the middle. White in Light
+and black in Dark remain available at the respective ends.
+
+Giovanni requested removal of the manual translations ahead of localization
+(“sta tcosa va tolta”) and a thin brightness slider (“li slide luminosita va sottile”).
+The shared frame, index, settings and index load errors now use English
+regardless of locale. Date and number formatting retain locale. The release
+coordinator was notified about remaining component dictionaries, including
+Grid, menus and uploader. No new localization system was added here.
+
+After this change 40 Python tests with five subtests and 91 JS tests passed.
+Desktop and mobile previews showed the thin slider and English labels with
+an Italian locale. Chromium and
+WebKit verified System changes, tint, endpoints, reload and Portolano's
+locked palette and primary color. The earlier full JS run passed 2,583 of 2,585.
+The Bulgarian date pattern space mismatch also reproduces on the unmodified
+sources at daf876fc. The Markdown toolbar undo assertion failed in the
+parallel run and passed in isolation. Integration and owner review pending.
+
+<a id="gc-070-hosted-tree-store"></a>
+
+### Hosted TreeStore branches · 2026-12-21
+
+Giovanni approved a dedicated core fix and tests on develop in Master 0.6.3
+(“Sì, correggi il core con PR e test dedicati”). GC-400 store branches use
+their owning endpoint after a hosted RPC. No changes to Bag, server resolver
+validation or published artifacts. Local checks passed for 124 tree tests,
+eight Python and Node browser cases with the rebuilt bundle and the ordinary
+server resolver checks in Chromium and WebKit. Integration pending.
+
+<a id="gc-070-064-integration"></a>
+
+### Development integration scope · 2026-12-22
+
+Owner request in 01a2998d-0365-7d42-b21a-8cb9410235a2 covers ready work on
+develop. This candidate combines the approved background preferences,
+English UI defaults, accessible Grid sort titles and grammar qualifications.
+The Builder inventory, marking and Source projection described below are
+isolated experiments only. The temporary copy-based translation path is
+excluded. Shipping translation requires the final iterator design and
+package metadata. The separate Gallery catalogs and RTL preview do not
+activate localization in core. No package release is requested.
+The combined focused checks passed for 115 Python tests (one expected
+failure), 294 JavaScript tests, the widget reference comparison and the
+appearance checks on Chromium and WebKit. Local tests used existing
+auxiliary resources. The first hosted run on PR #354 exposed a reference
+test that assumed every annotation was a regex. The test now compares
+the complete metadata of each parameter, including regexes and intl_str.
+All 21 reference tests passed locally after reproducing the failure.
+Track hosted verification in the [PR](https://github.com/gramlot-org/gramlot/pull/354).
+
+<a id="gc-070-intl-icon-english"></a>
+
+### English icon catalog and translation preview · 2026-12-22
+
+Owner requested English originals for residual Italian UI text in
+01a2998d-0365-7d42-b21a-8cb9410235a2. Icon selection, access, save and copy
+messages now use English. The isolated check included the separately approved
+frame and SettingsPane changes. 107 Python and 122 JavaScript tests passed
+with one additional expected Python failure. Existing auxiliary resources
+were used. The offline preview combines core and Examples 6a33af9.
+Both catalog readers resolved 2,950 English keys for eight target languages.
+The preview is not a release artifact. Language review, full RTL testing,
+runtime integration and hosted qualification remain open.
+
+<a id="gc-070-intl-builder-inventory"></a>
+
+### Prototype only · Per-Builder localization inventory · 2026-12-22
+
+Owner confirmed the Builder as the collection point in
+01a2998d-0365-7d42-b21a-8cb9410235a2. Each Builder records distinct marked
+literals at insertion, including text from denied branches, with no external
+service. The inventory replaces the previous presence flag and stays off
+the wire. Binding expressions and nested Data Bags are excluded. This is
+a construction-time inventory, not a live index of later Source edits.
+Focused checks passed for 85 Python tests (one additional expected failure)
+and 59 JS tests. Batch preparation and external translation remain pending.
+
+<a id="gc-070-intl-provisional"></a>
+
+### Prototype only · Provisional Source localization · 2026-12-22
+
+Owner in 01a2998d-0365-7d42-b21a-8cb9410235a2 authorized a temporary
+qualification path only, to be replaced before release. Python and JS use
+the existing authorized Source copy to look up marked literals. Missing
+entries retain the plain text. Ordinary Data Bags remain unchanged.
+Focused checks on af25c53f with existing auxiliary assets passed for
+84 Python tests (one further expected failure) and 58 JS tests.
+Claude Code implemented the optional flattener predicate in isolated Bag
+checkouts (Python #86, JS #23). Local targeted tests passed, 276 and 359.
+The predicate prunes a branch before encoding. It does not transform rows.
+Still open: package metadata lookup, delivery of the request localizer,
+reference handling, iterator-based transformation before TYTX quoting,
+hosted qualification and integration. No package or release was published.
+
+<a id="gc-070-intl-package-language"></a>
+
+### Prototype only · Source language marking · 2026-12-22
+
+Owner in 01a2998d-0365-7d42-b21a-8cb9410235a2 confirmed “Sì, sourceLanguage
+del package autore”. Python and JS Builders mark qualified literals when
+given that metadata value. No implicit English or target locale. Explicit
+suffixes, bindings, expressions and technical identifiers are preserved.
+Local focused checks passed for 72 Python tests (one additional expected
+failure) and 45 JS tests using existing auxiliary collection assets.
+An in-memory Python experiment filtered a denied branch and translated
+marked Source text through TYTX and TYTXL. No serializer change shipped.
+Package discovery, mixed-package provenance within a build, public delivery
+and runtime translation remain pending.
+
+<a id="gc-070-manual-ui-language"></a>
+
+### English built-in UI text · 2026-12-22
+
+Owner confirmation in 01a2998d-0365-7d42-b21a-8cb9410235a2 removes the remaining
+manual language switches outside the separate frame and settings work.
+Grid commands and controls, menu states, uploads, reconnect notices and
+boolean accessible names use English. Application captions and boolean
+segments retain their supplied text. File sizes use the page locale.
+No translation service or changes to date and currency rules.
+
+Local checks on the isolated work based on af25c53f used existing auxiliary
+assets. 400 JS tests passed. One date parity test also fails on unmodified
+af25c53f for bg-BG (Babel 2.19.0 emits U+202F, Node 26.15.1 with ICU 78.3
+emits U+0020 before the year suffix). 93 Python tests passed with one existing
+expected failure. Generated references match. Hosted build, complete
+qualification and integration with the frame work are pending.
+
+<a id="gc-070-intl-grid-headers"></a>
+
+### Grid headers · 2026-12-22
+
+Owner confirmation in 01a2998d-0365-7d42-b21a-8cb9410235a2 extends the
+localization pass to Grid headers. The structural grammar marks column name
+and title and column group name as `intl_str` with Builder's annotated text
+descriptor. Field and group identifiers retain their validation.
+Targeted Grid and metadata checks passed (227 JS, 68 Python, one existing
+expected failure). The generated widget reference check passed.
+The owner also approved the accessible title fix in the same thread.
+On af25c53f the sort projection removed the accessible name when unsorted
+and used the visible caption when sorted. Grid now uses the column title
+or, when absent, its name. Priority and direction apply only while sorted.
+The regression failed before the fix and passed afterward, including
+multiple sort keys, grouped columns and row headers. All 228 targeted JS
+tests and the generated reference check passed. Hosted regeneration and
+integration are pending.
+
+<a id="gc-070-intl-positional"></a>
+
+### Positional captions and accessible names · 2026-12-22
+
+Owner confirmation in 01a2998d-0365-7d42-b21a-8cb9410235a2 covers all components
+with translatable positional text (GC-225 §045). The three caption-bearing
+button components declare `_text` as `intl_str` in their grammar metadata.
+The scalar and mixed-content forms share this declaration. The menu command
+and gauge measurement stay unqualified. No translation engine is activated.
+Isolated work based on af25c53f includes the display parameter pass and focused
+JSON exports. In the same thread Giovanni approved aria-label qualification.
+The 102 component declarations in 16 JSON grammars qualify the DOM name,
+leaving ID references and bindings intact. Targeted checks covered both
+spellings, dynamic updates and generated metadata.
+114 distinct JS tests passed, 14 Python tests passed with one existing
+expected failure. Checks used previously prepared ancillary assets. Full
+collection regeneration, hosted validation and integration remain pending.
 
 <a id="gc-070-number-spinner"></a>
 

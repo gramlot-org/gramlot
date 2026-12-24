@@ -1,3 +1,4 @@
+import {gridChangeset, saveGridRows} from '../grid-changeset.js';
 import {EditingSession} from '../editing-session.js';
 import {BagCbResolver} from '@genrojs/bag';
 import {SourceBag, SourceBagNode, sourceAttributeItems, sourceTarget, wrapSource} from '@genrojs/builders';
@@ -7,6 +8,7 @@ import {resolvePointerAttribute} from '../binding/pointer.js';
 
 // The inline code attributes of each tag, besides `connect_on<event>` and the `==` expressions of any tag.
 const CODE_ATTRIBUTES = {
+    menu: ['action', 'onOpeningMenu'],
     iframe: ['onStarted'],
     dataFormula: ['formula', '_if', '_else', '_ask_if', '_ask_onCancel'],
     dataController: ['script', '_if', '_else', '_ask_if', '_ask_onCancel'],
@@ -268,14 +270,23 @@ export class GramlotBuilderBagNode extends SourceBagNode {
     get formState() {
         for (let owner = this; owner; owner = owner.parentNode) {
             if (owner.#formState && owner._getMeta('gramlot_component')?.parameters?.storepath) return owner.#formState;
-            if (owner.getAttr('formId') != null || owner.getAttr('form') === true) {
-                const state = owner.#formState ??= new EditingSession(owner, this.rootBuilder.binding);
-                state.rebind();
-                return state;
+            const step = owner.nodeTag === 'contentPane' && owner.parentNode?.nodeTag === 'stackContainer' &&
+                owner.parentNode.getAttr('variant') === 'wizard';
+            if (step || owner.getAttr('formId') != null || owner.getAttr('form') === true) {
+                if (!owner.#formState) {
+                    owner.#formState = new EditingSession(owner, this.rootBuilder.binding);
+                    owner.#formState.initializeSubBag();
+                }
+                owner.#formState.rebind();
+                return owner.#formState;
             }
         }
         return null;
     }
+
+    saveChangedRows() { return saveGridRows(this); }
+
+    getChangeset() { return gridChangeset(this); }
 
     editCollection(path) {
         const parent = this.parentNode?.formState;
@@ -299,6 +310,13 @@ export class GramlotBuilderBagNode extends SourceBagNode {
     requestClose(reason = 'application') {
         if (!['dialog','floatingPane'].includes(this.nodeTag)) throw new TypeError('requestClose requires a window');
         return this.rootBuilder.binding.gramlot.dom.getDomNode(this).requestClose(reason);
+    }
+    /** The `form=true` record pane of a linkedForm frame (legacy `form.record`). */
+    get record() {
+        if (this.nodeTag !== 'framePane') throw new TypeError('record accessor requires a form frame');
+        const record = this.getChild('record');
+        if (!record || record.getAttr('form') !== true) throw new TypeError('This frame has no form record');
+        return this.builder.wrapSource(record);
     }
     /** frameGrid returns an ordinary frame; its grid remains an ordinary Source node. */
     get grid() {
@@ -850,6 +868,18 @@ export class GramlotBuilderBagNode extends SourceBagNode {
     }
 }
 
+export const SOURCE_MARKER = /::\[[a-zA-Z]+(?:-[a-zA-Z0-9]+)*(?:\/[^\[\]\r\n]+)?\]$/;
+
+function localize(value, localizer) {
+    if (typeof value !== 'string' || /^[=^]/.test(value)) return value;
+    const marker = SOURCE_MARKER.exec(value);
+    if (!marker) return value;
+    const translated = localizer?.(value);
+    if (translated == null) return value.slice(0, marker.index);
+    if (typeof translated !== 'string') throw new TypeError('localizer must return a string or null');
+    return translated;
+}
+
 /** Gramlot Source Bag: every node it creates is a GramlotBuilderBagNode. */
 export class GramlotBuilderBag extends SourceBag {
     /** Use the same document Builder as the nodes in this Bag. */
@@ -859,38 +889,47 @@ export class GramlotBuilderBag extends SourceBag {
         return GramlotBuilderBagNode;
     }
 
-    /**
-     * A copy of this Source without the elements whose `auth` rule `auth` refuses, as the Python
-     * `authorized_copy`. `auth` is a function `rule => null | 'not_authenticated' | 'not_authorized'`.
-     * An element whose `auth` attribute `auth` answers with a code is left out with its subtree;
-     * nested Source branches are copied the same way. This Bag is not changed. A non-string `auth`
-     * attribute is a TypeError.
-     */
-    authorizedCopy(auth) {
-        const result = new this.constructor();
-        for (const node of this.getNodes()) {
+    /** Stream authorized Source rows, leaving nested Data and resolver encodings alone. */
+    *_prepareNodes(auth, localizer, signKey = null, expiresIn = null) {
+        const excluded = new Set();
+        const allowed = node => {
             const rule = node.getAttr('auth') ?? null;
-            if (rule !== null) {
-                if (typeof rule !== 'string') {
-                    throw new TypeError(`${node.nodeTag} '${node.label}': 'auth' must be a string rule, not ${typeof rule}`);
-                }
-                if (auth(rule) !== null) continue;
+            if (rule === null) return true;
+            if (typeof rule !== 'string') {
+                throw new TypeError(`${node.nodeTag} '${node.label}': 'auth' must be a string rule, not ${typeof rule}`);
             }
-            let value = node.staticValue;
-            if (value instanceof GramlotBuilderBag) value = value.authorizedCopy(auth);
-            const {auth: _rule, ...attributes} = node.getAttr();
-            const copied = result.setItem(node.label, value, attributes, '>', false, false, null, false, true,
-                null, node.nodeTag);
-            copied.xmlTag = node.xmlTag;
+            if (auth(rule) === null) return true;
+            excluded.add(node);
+            return false;
+        };
+        this.referenceAttributes(auth === null ? null : allowed);
+        let current;
+        const include = node => {
+            current = node;
+            return !excluded.has(node);
+        };
+        const translated = (raw, encoded) => {
+            const text = localize(raw, localizer);
+            if (typeof raw !== 'string' || text === raw) return encoded;
+            return text.includes('::') ? text + '::T' : text;
+        };
+        for (const row of this._nodeFlattener(signKey, expiresIn, include)) {
+            if (current instanceof GramlotBuilderBagNode) {
+                const attr = row[4];
+                if (auth !== null) delete attr.auth;
+                row[3] = translated(current.staticValue, row[3]);
+                for (const key of Object.keys(attr)) attr[key] = translated(current.attr[key], attr[key]);
+            }
+            yield row;
         }
-        return result;
     }
 
-    /** Apply `GramlotBuilderBagNode.referenceAttributes` to every node, nested Source branches included; returns this. */
-    referenceAttributes() {
+    /** Assign target IDs before the first row, including backward references. */
+    referenceAttributes(condition = null) {
         for (const node of this.getNodes()) {
+            if (condition !== null && !condition(node)) continue;
             node.referenceAttributes();
-            if (node.staticValue instanceof GramlotBuilderBag) node.staticValue.referenceAttributes();
+            if (node.staticValue instanceof GramlotBuilderBag) node.staticValue.referenceAttributes(condition);
         }
         return this;
     }

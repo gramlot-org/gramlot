@@ -4,13 +4,10 @@ import {projectToolbarIconStyle} from './toolbar-icon-style.js';
 import {projectParameters} from './parameters.js';
 import {positionPopup} from './popup.js';
 import {commandStyle} from '../icon-presets.js';
+import {attachMenuTouch} from './menu-touch.js';
 import {ToolbarOverflow} from './toolbar-overflow.js';
 
-// Built-in status texts by language of the page locale; English when the language has none.
-const TEXTS = {
-    en: {loading:'Loading…', empty:'No items', error:'Could not load', retry:'Retry'},
-    it: {loading:'Caricamento…', empty:'Nessuna voce', error:'Impossibile caricare', retry:'Riprova'},
-};
+const statusText = {loading:'Loading…', empty:'No items', error:'Could not load'};
 
 // Keyboard navigation and presentation follow the visible bar. Command binding
 // and Source ownership continue to follow the original menu hierarchy.
@@ -66,7 +63,33 @@ export function MenuContainer(HTMLElement) {
         isOverflowed(item) { return this.#overflow.contains(item); }
         get visibleItems() { return this.items.filter(item => labelboxPresentation(item).slot!=='suppressed' && !item.hidden && !item.closest('[hidden]') && item.getAttribute('role') !== 'separator'); }
         get usableItems() { return this.visibleItems.filter(item => !item.disabled); }
-        get parentMenu() { return containingMenu(this); }
+        #alternateParent = null;
+        #alternates = [];
+        get parentMenu() { return this.#alternateParent ?? containingMenu(this); }
+        #clearAlternates() {
+            for (const line of this.#alternates) {
+                line.submenu.close(false);
+                line.submenu.#alternateParent=null;
+                line.remove();
+            }
+            this.#alternates=[];
+        }
+        #touchAlternates(owner) {
+            this.#clearAlternates();
+            for (const other of owner.children) {
+                if (other.localName!=='gramlot-menu' || other.hidden || other.permanent ||
+                    other.parameters.modifiers==null || other.parameters.modifiers==='*') continue;
+                if (!other.visibleItems.length && !other.parameters.resolver && !other.parameters.storepath) continue;
+                const line=this.ownerDocument.createElement('gramlot-menu-line');
+                line.alternate=other;
+                line.projectAttributes({caption:other.menuBinding.node.getAttr('title') || other.parameters.modifiers});
+                line.addEventListener('click',event=>line.prepareCommand(event));
+                this.append(line);
+                this.#alternates.push(line);
+                other.#alternateParent=this;
+                line.attachCommand();
+            }
+        }
         #updateStyle = () => {this.refreshItems();this.#overflow.schedule();};
         connectedCallback() {
             this.ownerDocument.addEventListener('gramlot:icon-theme',this.#updateStyle);
@@ -77,7 +100,7 @@ export function MenuContainer(HTMLElement) {
             this.#overflow.connect();
             if (this.permanent) this.menuBinding?.load();
         }
-        disconnectedCallback() { this.ownerDocument.removeEventListener('gramlot:icon-theme',this.#updateStyle); this.#overflow.disconnect(); this.#observer?.disconnect(); this.#events?.abort(); this.#attachmentEvents?.abort(); this.#attachment=null; this.#opened = false; }
+        disconnectedCallback() { this.#clearAlternates(); this.ownerDocument.removeEventListener('gramlot:icon-theme',this.#updateStyle); this.#overflow.disconnect(); this.#observer?.disconnect(); this.#events?.abort(); this.#attachmentEvents?.abort(); this.#attachment=null; this.#opened = false; }
         projectAttributes(attrs) {
             const rest = projectParameters(this, attrs);
             this.#modifierKeys();
@@ -113,34 +136,33 @@ export function MenuContainer(HTMLElement) {
             this.#attachment=owner;
             this.#attachmentEvents=new this.ownerDocument.defaultView.AbortController();
             const options={signal:this.#attachmentEvents.signal};
-            const outsideMenus=event=>!event.composedPath().some(node=>node.localName==='gramlot-menu');
-            const open=event=>{
-                if (this.hidden || this.permanent || !outsideMenus(event)) return;
-                if (event.composedPath().some(node=>node instanceof this.ownerDocument.defaultView.Element && (node.disabled===true || node.getAttribute('aria-disabled')==='true'))) return;
+            const open=(event,path=event.composedPath())=>{
+                if (this.hidden || this.permanent || path.some(node=>node.localName==='gramlot-menu')) return;
+                if (path.some(node=>node instanceof this.ownerDocument.defaultView.Element && (node.disabled===true || node.getAttribute('aria-disabled')==='true'))) return;
                 const keys=this.#modifierKeys();
                 if (event.type==='click') {
                     if (keys===null || event.button!==0 || ['shift','ctrl','alt','meta'].some(key=>Boolean(event[key+'Key'])!==keys.includes(key))) return;
                 } else if (keys!==null) return;
-                event.preventDefault(); event.stopPropagation();
+                if (event.type!=='pointerdown') { event.preventDefault(); event.stopPropagation(); }
+                const context=this.menuBinding.contextFor(event,path);
+                if (!this.menuBinding.prepare(context)) return;
+                this.#clearAlternates();
+                if (event.pointerType==='touch') this.#touchAlternates(owner);
                 const keyboard=event.type==='keydown';
                 const rect=keyboard ? owner.getBoundingClientRect() : null;
-                this.open(owner,false,keyboard ? {x:rect.left+8,y:rect.top+8} : {x:event.clientX,y:event.clientY});
+                this.open(owner,false,keyboard ? {x:this.matches(':dir(rtl)') ? rect.right-8 : rect.left+8,y:rect.top+8} : {x:event.clientX,y:event.clientY});
             };
-            owner.addEventListener('click',open,options);
+            if (this.parameters.modifiers==null) attachMenuTouch(owner,this,open,options.signal);
+            owner.addEventListener('click',open,{...options,capture:this.parameters.modifiers!=null});
             owner.addEventListener('contextmenu',open,options);
             owner.addEventListener('keydown',event=>{
                 if (event.key==='ContextMenu' || event.key==='F10' && event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) open(event);
             },options);
         }
-        #texts() {
-            const language = this.menuBinding.node.rootBuilder.binding.gramlot.locale.split('-')[0].toLowerCase();
-            return TEXTS[language] ?? TEXTS.en;
-        }
         setStatus(status) {
             this.status = status;
-            const texts = this.#texts();
-            this.#message.textContent = texts[status] ?? '';
-            this.#retry.textContent = texts.retry;
+            this.#message.textContent = statusText[status] ?? '';
+            this.#retry.textContent = 'Retry';
             this.#retry.hidden = status !== 'error';
             this.setAttribute('aria-busy', String(status === 'loading'));
             for (const item of this.items) item.refreshAvailability();
@@ -189,7 +211,7 @@ export function MenuContainer(HTMLElement) {
                 if (this.ownerDocument.visibilityState==='hidden') this.closeChain(false);
             },options);
             this.ownerDocument.addEventListener('pointerdown',event => {
-                if (!event.composedPath().includes(this) && (opener===this.#attachment || !event.composedPath().includes(opener))) this.closeChain(false);
+                if (!event.composedPath().includes(this) && !this.#alternates.some(line=>event.composedPath().includes(line.submenu)) && (opener===this.#attachment || !event.composedPath().includes(opener))) this.closeChain(false);
             },options);
             this.menuBinding?.load().then(() => {
                 if (this.#opened && (this.ownerDocument.activeElement === this || !this.contains(this.ownerDocument.activeElement))) this.focusEntry(last);
@@ -207,6 +229,8 @@ export function MenuContainer(HTMLElement) {
             for (const child of this.querySelectorAll('gramlot-menu')) if (!child.permanent) child.close(false);
             if (this.permanent) {this.#overflow.close(restore);return;}
             if (!this.#opened) return;
+            this.#clearAlternates();
+            if(this.menuBinding) this.menuBinding.context=null;
             this.hidePopover(); this.#opened = false; this.#events?.abort();
             this.#opener?.setAttribute('aria-expanded','false');
             if (restore && this.#opener?.isConnected) this.#opener.focus();
@@ -225,17 +249,21 @@ export function MenuContainer(HTMLElement) {
             if (!item && event.target !== this && (event.key !== 'Escape' || this.permanent)) return;
             const inOverflow=item && this.isOverflowed(item);
             const items=this.usableItems.filter(entry=>this.isOverflowed(entry)===Boolean(inOverflow)), index=items.indexOf(item);
-            const nextKey=this.permanent && !inOverflow && this.parameters.orientation==='horizontal' ? 'ArrowRight':'ArrowDown';
-            const prevKey=this.permanent && !inOverflow && this.parameters.orientation==='horizontal' ? 'ArrowLeft':'ArrowUp';
+            const rtl = this.matches(':dir(rtl)');
+            const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+            const back = rtl ? 'ArrowRight' : 'ArrowLeft';
+            const horizontal = this.permanent && !inOverflow && this.parameters.orientation === 'horizontal';
+            const nextKey = horizontal ? forward : 'ArrowDown';
+            const prevKey = horizontal ? back : 'ArrowUp';
             let next;
             if (event.key===nextKey) next=Math.min(items.length-1,index+1);
             if (event.key===prevKey) next=Math.max(0,index-1);
             if (event.key==='Home') next=0;
             if (event.key==='End') next=items.length-1;
             if (next!==undefined) { event.preventDefault(); event.stopPropagation(); items[next]?.focus(); return; }
-            if ((!this.permanent || inOverflow) && event.key==='ArrowRight' && item?.submenu) {
+            if ((!this.permanent || inOverflow) && event.key===forward && item?.submenu) {
                 event.preventDefault(); event.stopPropagation(); item.openSubmenu();
-            } else if ((event.key==='Escape' && (!this.permanent || this.overflow.opened || this.items.some(entry=>entry.submenu?.opened))) || (!this.permanent && event.key==='ArrowLeft' && this.parentMenu)) {
+            } else if ((event.key==='Escape' && (!this.permanent || this.overflow.opened || this.items.some(entry=>entry.submenu?.opened))) || (!this.permanent && event.key===back && this.parentMenu)) {
                 event.preventDefault(); event.stopPropagation(); this.close();
             } else if (event.key==='Tab') this.closeChain(false);
         }
@@ -259,7 +287,7 @@ export function menuLine(Base) {
                 .menu-check:empty,.menu-arrow:empty{display:none}
                 button.menu-row{--_container-color:transparent;color:var(--gramlot-comp-menu-list-item-label-text-color,var(--gramlot-color-text,CanvasText));display:grid;grid-template-columns:var(--gramlot-menu-check-track,0px) var(--gramlot-menu-icon-track,0px) minmax(0,1fr) var(--gramlot-menu-arrow-track,0px);column-gap:0;
                   align-items:center;width:100%;min-height:max(calc(var(--gramlot-button-height,20px) + 4px),var(--gramlot-touch-target,0px));padding:var(--gramlot-button-padding,2px 7px);
-                  line-height:1.3;text-align:left;border:0;border-radius:var(--gramlot-sys-shape-corner-extra-small,4px);background:var(--_container-color);cursor:default}
+                  line-height:1.3;text-align:start;border:0;border-radius:var(--gramlot-sys-shape-corner-extra-small,4px);background:var(--_container-color);cursor:default}
                 .menu-row .menu-check,.menu-row .icon,.menu-row .menu-arrow{display:flex;align-items:center;justify-content:start;min-width:0}
                 .menu-row .menu-check{grid-column:1}.menu-row .icon{grid-column:2}
                 .menu-row .menu-caption{grid-column:3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -303,7 +331,7 @@ export function menuLine(Base) {
                 :host button.toolbar-below .menu-caption{font-size:var(--gramlot-sys-typescale-label-small-size,11px);line-height:1.2}
                 :host button.toolbar-tooltip .menu-caption{display:none}
                 :host button.toolbar-button .menu-check{display:none}
-                :host button.toolbar-button .icon > .menu-arrow{position:absolute;right:0;bottom:1px;
+                :host button.toolbar-button .icon > .menu-arrow{position:absolute;inset-inline-end:0;bottom:1px;
                   width:0;height:0;border-inline:4px solid transparent;border-top:5px solid currentColor;
                   font-size:0;pointer-events:none}`;
             style.textContent+=`
@@ -335,7 +363,7 @@ export function menuLine(Base) {
             this.addEventListener('pointerleave',()=>clearTimeout(this.#hover));
         }
         get menuOwner() { return containingMenu(this); }
-        get submenu() { return [...this.children].map(labelboxContent).find(child=>child?.localName==='gramlot-menu') ?? null; }
+        get submenu() { return this.alternate ?? [...this.children].map(labelboxContent).find(child=>child?.localName==='gramlot-menu') ?? null; }
         get entryCaption() { return this.parameters.caption ?? this.#registry?.label ?? ''; }
         get entryIcon() { return this.parameters.icon || this.#registry?.icon; }
         get occurrence() { return this.parameters.code ?? this.sourceLabel; }
@@ -393,10 +421,13 @@ export function menuLine(Base) {
             this.control.title = showTooltip ? (this.parameters.tooltip ?? this.#registry?.tooltip ?? this.entryCaption) : '';
             const toolbar=Boolean(owner?.permanent && !popup);
             const style = commandStyle(this.ownerDocument);
-            const omit = this.entryCaption && style?.icons[this.entryIcon] === null;
+            // Checked panel openers stay compact even when Settings shows command captions.
+            const opener = toolbar && this.parameters.checked != null &&
+                (this.entryIcon === 'panel-left' || this.entryIcon === 'panel-right');
+            const omit = !opener && this.entryCaption && style?.icons[this.entryIcon] === null;
             const icon = omit ? null : this.entryIcon;
             if (Boolean(this.icon.querySelector('img')) !== Boolean(icon)) this.renderIcon(icon);
-            const position = style?.position ?? inherited('labelPosition');
+            const position = opener ? 'tooltip' : style?.position ?? inherited('labelPosition');
             const labelPosition = !icon ? 'beside' : position === 'auto'
                 ? (owner?.parameters.orientation === 'vertical' || owner?.overflow.labelsBelow ? 'below' : 'beside')
                 : position;
@@ -449,6 +480,8 @@ export function menuLine(Base) {
         openSubmenu() {
             if (this.disabled || !this.submenu) return;
             for (const sibling of this.menuOwner.items) if (sibling!==this) sibling.submenu?.close(false);
+            const context=this.menuOwner.menuBinding?.context;
+            if (context && !this.submenu.menuBinding.prepare(context)) return;
             this.submenu.open(this.control);
         }
         prepareCommand(event) {

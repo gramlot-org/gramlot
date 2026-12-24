@@ -5,11 +5,11 @@ Document ID: **GC-460**.
 <a id="gc-460-005"></a>
 ## Scope and evidence
 
-This audit covers all **102 component declarations in 16 packaged collections**. The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob, star rating, multiValueEditor, QR and linear barcode entries document the local development preview. The inventory comes from packaged grammars; the behavior paragraphs were reviewed against implementation and test assertions on 2026-11-04. The reference documents purpose, parameters/defaults, Data, interaction/events, composition and limits for each declaration. An explicitly absent callback or unsupported behavior is part of the contract, not a missing implementation to invent.
+This audit covers all **104 component declarations in 16 packaged collections**. The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob, star rating, multiValueEditor, QR and linear barcode entries document the local development preview. The inventory comes from packaged grammars; the behavior paragraphs were reviewed against implementation and test assertions on 2026-11-04. The reference documents purpose, parameters/defaults, Data, interaction/events, composition and limits for each declaration. An explicitly absent callback or unsupported behavior is part of the contract, not a missing implementation to invent.
 
 Parameter coverage is checked mechanically against metadata. Behavioral coverage is a source review, not proof that every possible interaction, failure, accessibility requirement or host/browser combination has been tested. Test files below are inspected evidence: their presence is not a new test-run result or a maturity rating. A statement that no callback is declared concerns component-specific callback parameters; ordinary Source event handling remains available. Example links are confined to the appendix and are teaching evidence, not a substitute for behavioral qualification.
 
-HTML/SVG tags and ordinary Source/CSS attributes are shared grammar rather than additional widgets. Grid `struct`, `column` and `colgroup` declarations are covered by the structural reference; ChatPane is the composition around `chatMessages`, not a separate component declaration. Third-party collections must maintain their own inventory and documentation.
+HTML/SVG tags and ordinary Source/CSS attributes are shared grammar rather than additional widgets. Grid `struct`, `column`, `subBagCell` and `colgroup` declarations are covered by the structural reference; ChatPane is the composition around `chatMessages`, not a separate component declaration. Third-party collections must maintain their own inventory and documentation.
 
 <a id="gc-460-010"></a>
 ## Manual coverage by component
@@ -61,6 +61,7 @@ Dedicated catalogue lessons now cover `transformPane` and `rowActions`; their ex
 | `contentPane` | [Reference](420-layout.md#gc-420-contentpane) | [Reviewed](420-layout.md#gc-420-contentpane) | [Reviewed](420-layout.md#gc-420-contentpane) |
 | `borderContainer` | [Reference](420-layout.md#gc-420-bordercontainer) | [Reviewed](420-layout.md#gc-420-bordercontainer) | [Reviewed](420-layout.md#gc-420-bordercontainer) |
 | `stackContainer` | [Reference](420-layout.md#gc-420-stackcontainer) | [Reviewed](420-layout.md#gc-420-stackcontainer) | [Reviewed](420-layout.md#gc-420-stackcontainer) |
+| `stackButtons` | [Reference](420-layout.md#gc-420-stackbuttons) | [Reviewed](420-layout.md#gc-420-stackbuttons) | [Reviewed](420-layout.md#gc-420-stackbuttons) |
 | `tabContainer` | [Reference](420-layout.md#gc-420-tabcontainer) | [Reviewed](420-layout.md#gc-420-tabcontainer) | [Reviewed](420-layout.md#gc-420-tabcontainer) |
 | `tree` | [Reference](425-tree.md#gc-425-tree) | [Reviewed](425-tree.md#gc-425-tree) | [Reviewed](425-tree.md#gc-425-tree) |
 | `rowActions` | [Reference](425-tree.md#gc-425-rowactions) | [Reviewed](425-tree.md#gc-425-rowactions) | [Reviewed](425-tree.md#gc-425-rowactions) |
@@ -76,6 +77,7 @@ Dedicated catalogue lessons now cover `transformPane` and `rowActions`; their ex
 | `attachmentManager` | [Reference](440-uploads.md#gc-440-attachmentmanager) | [Reviewed](440-uploads.md#gc-440-attachmentmanager) | [Reviewed](440-uploads.md#gc-440-attachmentmanager) |
 | `grid` | [Reference](445-grid.md#gc-445-grid) | [Reviewed](445-grid.md#gc-445-grid) | [Reviewed](445-grid.md#gc-445-grid) |
 | `searchBox` | [Reference](445-grid.md#gc-445-searchbox) | [Reviewed](445-grid.md#gc-445-searchbox) | [Reviewed](445-grid.md#gc-445-searchbox) |
+| `windowSelection` | [Reference](445-grid.md#gc-445-windowselection) | [Reviewed](445-grid.md#gc-445-windowselection) | [Reviewed](445-grid.md#gc-445-windowselection) |
 | `chatMessages` | [Reference](450-chat.md#gc-450-chatmessages) | [Reviewed](450-chat.md#gc-450-chatmessages) | [Reviewed](450-chat.md#gc-450-chatmessages) |
 | `grouplet` | [Reference](455-grouplets.md#gc-455-grouplet) | [Reviewed](455-grouplets.md#gc-455-grouplet) | [Reviewed](455-grouplets.md#gc-455-grouplet) |
 | `groupletCard` | [Reference](455-grouplets.md#gc-455-groupletcard) | [Reviewed](455-grouplets.md#gc-455-groupletcard) | [Reviewed](455-grouplets.md#gc-455-groupletcard) |
@@ -539,6 +541,16 @@ These links identify the owning code and test suites examined. Shared suites can
 [Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-stackcontainer).
 
 
+<a id="gc-460-stackbuttons"></a>
+### `stackButtons`
+
+**Implementation:** [stack-buttons.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/stack-buttons.js), [selected-container.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/selected-container.js).
+
+**Tests inspected:** [stack-buttons.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/stack-buttons.test.js).
+
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-stackbuttons).
+
+
 <a id="gc-460-tabcontainer"></a>
 ### `tabContainer`
 
@@ -687,6 +699,16 @@ These links identify the owning code and test suites examined. Shared suites can
 **Tests inspected:** [frame-grid.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/frame-grid.test.js).
 
 [Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-searchbox).
+
+
+<a id="gc-460-windowselection"></a>
+### `windowSelection`
+
+**Implementation:** [window-selection.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/window-selection.js).
+
+**Tests inspected:** [window-selection.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/window-selection.test.js).
+
+[Teaching coverage and remaining exercises](465-widget-examples.md#gc-465-windowselection).
 
 
 <a id="gc-460-chatmessages"></a>
@@ -1169,6 +1191,12 @@ The three Grid authoring declarations below are additional Source grammar, exclu
 ### `colgroup`
 
 **Implementation:** [grid-struct.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/binding/grid-struct.js), [grid-structure.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/grid-structure.js), [grid-grammar.json](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/grid-grammar.json).
+
+**Tests inspected:** [test_grid_authoring.py](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/tests/test_grid_authoring.py), [grid-components.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/grid-components.test.js).
+
+### `subBagCell`
+
+**Implementation:** [grid-struct.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/binding/grid-struct.js), [grid-sub-bag-cell.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/grid-sub-bag-cell.js), [grid-rows.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/grid-rows.js).
 
 **Tests inspected:** [test_grid_authoring.py](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/tests/test_grid_authoring.py), [grid-components.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/grid-components.test.js).
 

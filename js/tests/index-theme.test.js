@@ -10,7 +10,13 @@ import {PHONE_SCREEN_SIDE, THEME_READY, THEME_SET} from '../src/index-theme.js';
 
 const origin = 'https://app.test';
 const selection = {style:{name:'Soft',palette:'teal',density:2}};
-const protocol = {bevel:0,iconSize:9,iconBoxPadding:-1,iconBoxRadius:-1,spacingX:0,spacingY:0,baseTheme:'Standard',labelPosition:'tooltip',fontSize:0,motion:true,styleThemes:{}};
+const surfaces = `:root {
+        --gramlot-color-bg-container: light-dark(rgb(245 245 245), rgb(20 20 20));
+        --gramlot-color-bg-base: light-dark(rgb(245 245 245), rgb(10 10 10));
+        --gramlot-color-bg-layout: light-dark(rgb(235 235 235), rgb(10 10 10));
+        --gramlot-color-bg-elevated: light-dark(rgb(250 250 250), rgb(31 31 31));
+    }`;
+const protocol = {brightness:0,tint:'#808080',bevel:0,iconSize:9,iconBoxPadding:-1,iconBoxRadius:-1,spacingX:0,spacingY:0,baseTheme:'Standard',labelPosition:'tooltip',fontSize:0,motion:true,styleThemes:{}};
 const dark = {themeName:'base', theme:'dark', appearance:'outlined', palette:'teal', density:2};
 const custom = {focusRing:'custom', 'outline.width':2, 'outline.style':'dotted', 'outline.color':'#314159', 'outline.offset':-1};
 // jsdom has a 0 x 0 screen. The fixture gives a desktop screen unless the test passes another one.
@@ -69,6 +75,12 @@ test('the root shares the saved theme with owned tabs, accepts one field from a 
     assert.equal(app.data.getItem('project.density'),-3);
     assert.equal(delivered.b.at(-1).message.density,-3);
     assert.equal(JSON.parse(window.localStorage.getItem('gramlot.index.theme:/app')).style.density,-3);
+    for (const [key,value,invalid] of [['brightness',-2,5],['tint','#ffd080','red']]) {
+        incoming(get('a'),{type:'index:theme-change',key,value});
+        incoming(get('a'),{type:'index:theme-change',key,value:invalid});
+        assert.equal(app.data.getItem('project.'+key),value);
+        assert.equal(delivered.b.at(-1).message[key],value);
+    }
     // A tool can move the rendered panel in the same document without moving its Source.
     const detached = window.document.getElementById('a');
     window.document.body.append(detached);
@@ -98,12 +110,12 @@ test('the focus preset and outline Bag persist with the theme and reach owned fr
     assert.deepEqual(sent.at(-1),{type:THEME_SET,...protocol,...dark,baseTheme:'Soft',theme:'auto',appearance:'tonal',...stylingDefaults,...custom});
     const html = window.document.documentElement;
     assert.equal(html.dataset.theme,undefined);
-    assert.equal(window.document.head.lastElementChild.textContent,[appearanceStyles.tonal,paletteStyles.teal,densityStyles[2]].join('\n'));
+    assert.equal(window.document.head.lastElementChild.textContent,[appearanceStyles.tonal,paletteStyles.teal,densityStyles[2]].join('\n') + surfaces);
     assert.ok(html.classList.contains('gramlot-focus-ring'));
     assert.equal(html.style.getPropertyValue('--gramlot-focus-custom-outline'),'2px dotted #314159');
     assert.equal(html.style.getPropertyValue('--gramlot-focus-custom-color'),'#314159');
     const saved = window.localStorage.getItem(key);
-    assert.deepEqual(JSON.parse(saved),{...selection,theme:'auto',...custom});
+    assert.deepEqual(JSON.parse(saved),{...selection,brightness:0,tint:'#808080',theme:'auto',...custom});
     const reload = fixture(t);
     reload.window.localStorage.setItem(key,saved);
     reload.mount();
@@ -121,7 +133,7 @@ test('the focus preset and outline Bag persist with the theme and reach owned fr
     assert.equal(html.style.getPropertyValue('--gramlot-focus-custom-outline'),'');
     assert.equal(html.style.getPropertyValue('--gramlot-focus-custom-color'),'');
     assert.equal(html.style.getPropertyValue('--gramlot-focus-custom-offset'),'');
-    assert.deepEqual(JSON.parse(window.localStorage.getItem(key)),{...selection,theme:'auto',...custom,focusRing:'none'});
+    assert.deepEqual(JSON.parse(window.localStorage.getItem(key)),{...selection,brightness:0,tint:'#808080',theme:'auto',...custom,focusRing:'none'});
     stop();
 });
 
@@ -159,7 +171,7 @@ test('ordinary child pages adopt the parent theme before or after startup, then 
     incoming(parent,{type:THEME_SET,...protocol,...dark,...focusDefaults,...stylingDefaults});
     const style = window.document.head.lastElementChild;
     assert.equal(window.document.documentElement.dataset.theme,'dark');
-    const css = [appearanceStyles.outlined,paletteStyles.teal,densityStyles[2]].join('\n');
+    const css = [appearanceStyles.outlined,paletteStyles.teal,densityStyles[2]].join('\n') + surfaces;
     assert.equal(style.textContent,css);
     app.dom.setFrameAppearance('tonal');
     assert.equal(style.textContent,css);
@@ -192,7 +204,7 @@ test('file export uses the owning windows and null origin; a standalone page kee
     const root = fixture(t);
     const styles = root.window.document.head.querySelectorAll('style').length;
     const stop = root.mount();
-    assert.equal(root.window.document.head.querySelectorAll('style').length,styles);
+    assert.equal(root.window.document.head.querySelectorAll('style').length,styles + 1);
     assert.equal(root.app.data.getItem('project.appearance'),'base');
     assert.equal(root.app.data.getItem('project.density'),0);
     assert.equal(root.app.data.getItem('project.theme'),'auto');
@@ -318,7 +330,7 @@ test('density follows the profile and palette in the cascade and does not change
     for (let density = -4; density <= 4; density++) {
         app.data.setItem('project.density',density);
         assert.equal(window.document.head.lastElementChild.textContent,
-            [appearanceStyles.base,paletteStyles.purple,densityStyles[density]].join('\n'));
+            [appearanceStyles.base,paletteStyles.purple,densityStyles[density]].join('\n') + surfaces);
         assert.equal(app.data.getItem('project.appearance'),'base');
         assert.equal(app.data.getItem('project.palette'),'purple');
     }
@@ -451,6 +463,8 @@ test('General keeps the selected scheme across Style edits, reset and reload', t
     const current = fixture(t);
     current.mount();
     const key = 'gramlot.index.theme:/app';
+    current.app.data.setItem('project.brightness',-2);
+    current.app.data.setItem('project.tint','#ffa080');
     for (const scheme of ['dark','light','auto']) {
         current.app.data.setItem('project.theme',scheme);
         current.app.data.setItem('project.style.name',scheme === 'light' ? 'Pillow' : 'Standard');
@@ -460,6 +474,8 @@ test('General keeps the selected scheme across Style edits, reset and reload', t
         next.mount();
         for (const {app,window} of [current,next]) {
             assert.equal(app.data.getItem('project.theme'),scheme);
+            assert.equal(app.data.getItem('project.brightness'),-2);
+            assert.equal(app.data.getItem('project.tint'),'#ffa080');
             assert.equal(window.document.documentElement.dataset.theme,scheme === 'auto' ? undefined : scheme);
         }
     }

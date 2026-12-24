@@ -112,6 +112,10 @@
               "binding": "read"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Edit button attributes",
@@ -237,6 +241,10 @@
               "binding": "read"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Edit the selected record field",
@@ -358,6 +366,10 @@
               "binding": "read"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Browse and edit a notebook",
@@ -461,6 +473,10 @@
               "default": null,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {

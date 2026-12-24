@@ -22,7 +22,7 @@ function annotation(parameter) {
 
 /** Compose effective metadata without invoking a DOM class factory. */
 export function defineComponent({
-    name, tag, base, extends: parent, css, doc = null, mixins = [], parameters = {}, variants = [], examples = [],
+    name, tag, base, extends: parent, _text = parent?._text, css, doc = null, mixins = [], parameters = {}, variants = [], examples = [],
     subTags = parent?.subTags ?? '', presentationDefaults = parent?.presentationDefaults ?? [],
     dataScope = parent?.dataScope ?? false, command = parent?.command ?? false, childParameters = {},
     childParameterPattern = parent?.childParameterPattern ?? null, descendantParameters = {},
@@ -80,6 +80,7 @@ export function defineComponent({
         ...(variants.length ? {variants: freeze(structuredClone(variants))} : {}),
         labelbox: parent?.labelbox || mixins.some(mixin => mixin.labelbox === true),
         examples: Object.freeze(examples.map(({title, build}) => Object.freeze({title, build}))),
+        ...(_text ? {_text: freeze(structuredClone(_text))} : {}),
         parameters: freeze(structuredClone(effective)),
         childParameters: freeze(structuredClone({...parent?.childParameters, ...childParameters})),
         childParameterPattern,
@@ -163,6 +164,10 @@ export class ComponentCollection {
                         annotation: {kind: 'any'}, has_default: false}],
                     accepts_var_keyword: true, accepts_var_positional: false},
                 _meta: {render_tag: component.tag, gramlot_component: {parameters: structuredClone(component.parameters),
+                    // Both authoring spellings project to this DOM name. A component parameter would consume it.
+                    'aria-label': {dtype: 'T', qualification: 'intl_str'},
+                    // Positional content stays separate from keyword attributes, even after promotion.
+                    ...(component._text ? {_text: structuredClone(component._text)} : {}),
                     // Capture the authored method while preparing the grammar, before browser minification.
                     ...(component.examples.length ? {examples:component.examples.map(({title, build}) =>
                         ({title, source:build.toString()}))} : {}),

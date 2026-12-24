@@ -353,6 +353,26 @@ class Page(BasePage):
 
 
 class FileHostResourceTests(unittest.IsolatedAsyncioTestCase):
+    async def test_bootstrap_versions_each_module_by_content(self):
+        with tempfile.TemporaryDirectory() as root:
+            write(root, "index.py", page(js_requires="shared"))
+            shared = write(root, "shared.js", "A")
+            auto = write(root, "index.js", "B")
+            server = GramlotFileServer(root)
+
+            async def urls():
+                opened = await server.open_page("/index", prefix="/app")
+                return [item["url"] for item in bootstrap_arguments(opened.html)["resources"]["js"]]
+
+            initial = await urls()
+            self.assertEqual(initial, ["/app/shared.js?v=559aead08264d579", "/app/index.js?v=df7e70e5021544f4"])
+            shared.write_text("A")
+            self.assertEqual(await urls(), initial)
+            shared.write_text("B")
+            self.assertEqual(await urls(), ["/app/shared.js?v=df7e70e5021544f4", initial[1]])
+            auto.write_text("A")
+            self.assertEqual((await urls())[1], "/app/index.js?v=559aead08264d579")
+
     def test_page_css_then_companions_beside_the_file_page_and_in_the_folder(self):
         with tempfile.TemporaryDirectory() as root:
             write(root, "area/invoices.py", page(css=["/themes/base.css"]))
@@ -402,7 +422,7 @@ class FileHostResourceTests(unittest.IsolatedAsyncioTestCase):
                 await server.open_page("/two")
             self.assertEqual(server._pages, {})
             opened = await server.open_page("/single", prefix="/app")
-            self.assertEqual(bootstrap_arguments(opened.html)["resources"]["js"], [{"url": "/app/single.js", "group": None}])
+            self.assertEqual(bootstrap_arguments(opened.html)["resources"]["js"], [{"url": "/app/single.js?v=3970b1893a7b2123", "group": None}])
 
     async def test_requires_are_files_beside_the_class_that_declares_them(self):
         with tempfile.TemporaryDirectory() as root:
@@ -468,7 +488,7 @@ class FileHostResourceTests(unittest.IsolatedAsyncioTestCase):
                         self.assertIsNone(server.companion_file(path))
                 opened = await server.open_page("/child", prefix="/app")
                 self.assertEqual(bootstrap_arguments(opened.html)["resources"]["js"][0],
-                                 {"url": f"/app{prefix}/base_tools.js", "group": "base_tools"})
+                                 {"url": f"/app{prefix}/base_tools.js?v=8070cda3c6e3af76", "group": "base_tools"})
             finally:
                 sys.path.remove(package)
                 sys.modules.pop("trial_base_pages", None)

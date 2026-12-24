@@ -203,3 +203,116 @@ def test_remote_select_uses_an_application_endpoint_without_a_table():
         assert node.attr['select_method'] == 'searchPlaces'
         assert 'table' not in node.attr
     assert builder.to_tytx()
+
+
+def test_record_access_requires_explicit_page_endpoints():
+    from genro_bag import Bag
+
+    assert not set(endpoint_methods(DbPage)) & {"getRecord", "saveRecord", "deleteRecord", "deleteSelection"}
+
+    class Writer(Database):
+        def save_record(self, table, pkey, data):
+            assert (table, pkey, data) == ("invc.customer", 0, {"name": "Rome"})
+            return pkey
+
+        def delete_record(self, table, pkey):
+            return int(pkey == 0)
+
+        def delete_selection(self, table, pkeys):
+            return len(pkeys)
+
+    page = DbPage()
+    page.application = type("App", (), {"db": Writer()})()
+    args = dict(table="invc.customer", pkey=0)
+    data = page._getRecord(**args, columns=["name"])
+    assert page._saveRecord(**args, data=data) == {"pkey": 0}
+    data.set_item("children", Bag())
+    with pytest.raises(ValueError, match="flat"):
+        page._saveRecord(**args, data=data)
+    assert page._deleteRecord(**args) == {"deleted": 1}
+    assert page._deleteSelection(table="invc.customer", pkeys=[0, 1]) == {"deleted": 2}
+
+
+def test_python_frame_form_record_uses_typed_start_key():
+    builder = GramlotBuilder(collections=[
+        json.loads(files("gramlot").joinpath(f"collections/{name}.json").read_text())
+        for name in ("inputs", "layout", "grid")
+    ])
+    form = builder.root.div(datapath="demo").frameForm(
+        frameCode="customer", datapath=".customer", store="record", table="app.customer", store_startKey=0)
+    form.record.textbox(value="^.name")
+    options = form.value.get_node("formStore").attr
+    assert (options["handler"], options["table"], options["startKey"]) == ("record", "app.customer", 0)
+
+
+def test_rpc_collection_methods_on_linked_form():
+    builder = GramlotBuilder(collections=[
+        json.loads(files("gramlot").joinpath(f"collections/{name}.json").read_text())
+        for name in ("inputs", "layout", "grid")
+    ])
+    pane = builder.root.div(datapath="demo")
+    pane.dataRpc("record_list", result_path=".rows", reload="^.reload")
+    frame = pane.frameGrid(storepath=".rows", rowMode="values")
+    frame.grid.struct().column("name")
+    methods = dict(loadMethod="record_values", saveMethod="save_record", deleteMethod="delete_record")
+    form = frame.grid.linkedForm(frameCode="record", datapath=".form", store="rpc", **methods)
+    form.record.textbox(value="^.name")
+    options = form.value.get_node("formStore").attr
+    assert (options["handler"], options["storeType"]) == ("rpc", "Collection")
+    assert methods.items() <= options.items()
+    for bad in (dict(loadMethod=None), dict(saveMethod="^.method"), dict(deleteMethod=""), dict(table="notes")):
+        with pytest.raises(ValueError, match="rpc store"):
+            form.formStore(handler="rpc", storeType="Collection", parentStore="g", **(methods | bad))
+    with pytest.raises(ValueError, match="rpc store"):
+        form.formStore(handler="memory", storeType="Collection", parentStore="g", **methods)
+
+
+def test_contextual_form_slots_and_page_override():
+    class Owner(Page):
+        def slot_save(self, bar):
+            bar.button("Custom save", node_label="custom")
+
+    builder = GramlotBuilder(page=Owner(), collections=[
+        json.loads(files("gramlot").joinpath(f"collections/{name}.json").read_text())
+        for name in ("inputs", "layout", "grid")
+    ])
+    pane = builder.root.div(datapath="demo")
+    frame = pane.frameGrid(storepath=".rows", rowMode="values")
+    form = frame.grid.linkedForm(frameCode="ticket", datapath=".form", store="memory",
+                                 toolbar="navigation,*,semaphore,|,formcommands,locker")
+    bar = form.toolbar.value
+    assert [n.label for n in bar.get_node("navigation").value.nodes] == ["first", "prev", "next", "last"]
+    assert [n.label for n in bar.get_node("formcommands").value.nodes] == ["delete", "add", "revert", "custom"]
+    assert bar.get_node("formcommands.delete").value.nodes[0].attr["_ask"] == "Delete this record?"
+    other = form.bottom.menu(presentation="bar", slots="dismiss,first,prev,10,next,last,discard")
+    assert other.value.get_node("dismiss.button").value.nodes[0].attr["func"] == "gramlot_form.formStoreDismiss"
+    assert other.value.get_node("prev.button").value.nodes[0].attr["command"] == "prev"
+    with pytest.raises(ValueError, match="requires a Form"):
+        frame.bottom.menu(presentation="bar", slots="navigation")
+    item = pane.frameForm(frameCode="item", datapath=".item", store="memory", toolbar="")
+    item.top.menu(presentation="bar", slots="locker,*,semaphore,discard,revert")
+    with pytest.raises(ValueError, match="collection Form"):
+        item.bottom.menu(presentation="bar", slots="next")
+    with pytest.raises(ValueError, match="store with deletion"):
+        item.bottom.menu(presentation="bar", slots="delete")
+
+
+def test_linked_form_palette():
+    builder = GramlotBuilder(page=Page(), collections=[
+        json.loads(files("gramlot").joinpath(f"collections/{name}.json").read_text())
+        for name in ("inputs", "layout", "grid")
+    ])
+    pane = builder.root.div(datapath="demo")
+    grid = pane.frameGrid(storepath=".rows", rowMode="values").grid
+    options = dict(frameCode="ticket", datapath=".form", store="memory",
+                   handlerType="palette", attachTo=pane, toolbar="")
+    with pytest.raises(ValueError, match="palette_beforeClose"):
+        grid.linkedForm(**options, palette_beforeClose="override")
+    with pytest.raises(ValueError, match="dialog_title"):
+        grid.linkedForm(**options, dialog_title="Edit row")
+    form = grid.linkedForm(**options, palette_title="Edit row")
+    window = form.parent_node
+    assert window.node_tag == "floatingPane"
+    assert window.attr["title"] == "Edit row"
+    assert window.attr["open"] == "^.controller.open"
+    assert window.attr["beforeClose"] == "gramlot_form.formStoreBeforeClose"

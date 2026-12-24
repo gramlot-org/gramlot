@@ -50,7 +50,7 @@ def test_formula_and_totals_are_declared_as_in_javascript():
 
 
 @pytest.mark.parametrize("attrs", [{"sum": True}, {"formula-rate": 1}, {"formulas_rate": 1}, {"formula_": 1}])
-def test_column_rejects_unknown_attributes_except_formula_parameters(attrs):
+def test_column_rejects_unknown_attributes(attrs):
     s = builder().root.grid(storepath="rows", rowMode="values").struct()
     assert s.column("total", formula="a * rate", formula_rate=2).attr["formula_rate"] == 2
     with pytest.raises((TypeError, ValueError), match="unknown attribute"):
@@ -84,6 +84,8 @@ def test_legacy_style_names_remain_explicit_in_source():
 def test_local_editors_use_boolean_or_dictionary_options():
     s = builder().root.grid(storepath='rows', rowMode='values').struct()
     assert s.column('name', edit=True).attr['edit'] is True
+    assert s.column('totalize', dtype='B', edit=True, editDisabled='^#ROW.locked').attr['editDisabled'] == '^#ROW.locked'
+    assert s.column('fixed', edit=True, editDisabled=True).attr['editDisabled'] is True
     assert s.column('amount', dtype='L', edit=dict(validate_min=0)).attr['edit'] == {'validate_min': 0}
     with pytest.raises((TypeError, ValueError)):
         s.column('bad', edit='yes')
@@ -107,3 +109,50 @@ def test_selection_mode_and_publication_paths_are_declared():
                             selectedIndex="^.index", selectedPkeys="^.pkeys", selectedNodes="^.nodes")
     assert g.attr["selectionMode"] == "multi"
     assert g.attr["selectedNodes"] == "^.nodes"
+
+
+def test_grid_header_text_qualifications_preserve_field_and_group_ids():
+    b = builder()
+    for tag, expected in [('column', ['name', 'title']), ('colgroup', ['name'])]:
+        params = b._get_schema_info(tag)['attributes']['parameters']
+        marked = [p for p in params if {'kind': 'value', 'value': 'intl_str'}
+                  in p['annotation'].get('metadata', [])]
+        assert [p['name'] for p in marked] == expected
+        assert all(p['annotation']['base'] == {'kind': 'dtype', 'dtype': 'T'} for p in marked)
+    struct = b.root.grid(storepath='rows', rowMode='values').struct()
+    group = struct.colgroup('amounts', name='Amounts')
+    column = group.column('price', name='Price', title='Unit price')
+    assert (group.attr['code'], group.attr['name']) == ('amounts', 'Amounts')
+    assert (column.attr['field'], column.attr['name'], column.attr['title']) == ('price', 'Price', 'Unit price')
+    with pytest.raises(ValueError, match='name'):
+        group.column('weight', name=17)
+
+
+def test_relation_column_retains_key_and_caption_field():
+    b = builder()
+    column = b.root.grid(storepath='rows', rowMode='attributes').struct().column(
+        'customer_id', field_getter='_customer_id_account_name', dtype='T')
+    assert column.attr['field'] == 'customer_id'
+    assert column.attr['field_getter'] == '_customer_id_account_name'
+    assert 'field_getter' in b.to_tytx()
+
+
+def test_named_cell_ranges_and_columnset_styles():
+    s = builder().root.grid(storepath="rows", rowMode="values").struct()
+    group = s.colgroup(code="tot", name="Totals", cells_background="rgba(255,107,107,0.3)")
+    total = group.column("total", range_low="value<1000", range_low_color="red",
+                         range_very_high_condition="value>10000 && customer_id",
+                         range_very_high_font_weight="bold")
+    assert group.attr['cells_background'] == "rgba(255,107,107,0.3)"
+    assert total.attr["range_low_color"] == "red"
+    assert total.attr["range_very_high_condition"] == "value>10000 && customer_id"
+
+
+def test_sub_bag_cell_accepts_relative_controls():
+    inputs = json.loads((Path(__file__).parents[1] / "src/gramlot/collections/inputs.json").read_text())
+    b = GramlotBuilder(collections=[COLLECTION, inputs])
+    struct = b.root.grid(storepath="rows", rowMode="values").struct()
+    pane = struct.subBagCell("address", name="Address")
+    city = pane.textbox(value="^.city", lbl="City")
+    assert pane.attr["field"] == "address"
+    assert city.attr["value"] == "^.city"

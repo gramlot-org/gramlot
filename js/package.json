@@ -1,6 +1,6 @@
 {
   "name": "@gramlot/gramlot",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "description": "Declarative HTML/SVG interfaces with live data binding, authored in JavaScript or Python.",
   "license": "Apache-2.0",
   "repository": {
@@ -33,8 +33,8 @@
     "@codemirror/lint": "^6.9.8",
     "@codemirror/search": "^6.7.2",
     "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "6.44.3",
-    "@genrojs/bag": ">=0.14.0",
+    "@codemirror/view": "6.44.5",
+    "@genrojs/bag": ">=0.15.0",
     "@genrojs/builders": ">=0.8.0",
     "@genrojs/toolbox": ">=0.21.0",
     "@genrojs/tytx": ">=0.16.4",
@@ -59,7 +59,7 @@
     "prosemirror-inputrules": "1.7.0",
     "prosemirror-keymap": "1.2.3",
     "prosemirror-markdown": "1.14.2",
-    "prosemirror-model": "1.25.13",
+    "prosemirror-model": "1.26.0",
     "prosemirror-schema-list": "1.6.1",
     "prosemirror-state": "1.4.4",
     "prosemirror-view": "1.44.4",
@@ -74,10 +74,11 @@
     "c8": "12.0.0",
     "esbuild": "0.28.2",
     "jsdom": "31.3.0",
-    "playwright": "1.66.0",
-    "typescript": "7.0.2"
+    "playwright": "1.66.1",
+    "typescript": "7.1.2"
   },
   "exports": {
+    "./resources/localization/localization.jsonl": "./dist/resources/localization/localization.jsonl",
     ".": "./src/index.js",
     "./server": "./src/server/index.js",
     "./embed": "./dist/gramlot-embed.js",

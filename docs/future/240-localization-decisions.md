@@ -1,7 +1,15 @@
 # 240 · Localization decisions
 
+**2026-12-22 update to §020.** The owner chose the authoring package's
+`sourceLanguage` as the Builder input. This supersedes the open key and origin
+questions in the historical plan below. Explicit `::[it/cont]` takes precedence.
+The Builder collects distinct marked strings for batch lookup before
+serialization, including literals in restricted branches. Keep this inventory
+on the server. Only accepted Source rows reach the translation callback.
+Metadata discovery and catalog management remain separate.
+
 Document ID: **GC-240**. Decision record: **2026-10-16**.
-Status: **decisions recorded; deferred, non-priority, non-blocking implementation plan**.
+Status: **Source serialization in qualification. Historical plan follows**.
 [Concise counterpart](../../docs_llm/future/240-localization-decisions.md).
 [Legacy analysis and alternatives](235-localization.md) ·
 [Components](205-components.md#gc-205-085) ·

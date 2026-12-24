@@ -14,9 +14,32 @@ const STYLE_CHANGE = 'index:style-change';
 export const THEMES = new Set(['auto', 'light', 'dark']);
 export const APPEARANCES = new Set(Object.keys(appearanceStyles));
 
-const defaults = {...geometryDefaults, spacingX:0, spacingY:0, baseTheme:'Standard', labelPosition:'tooltip', fontSize:0, motion:true, themeName:'base', theme:'auto', appearance:'base', density:0, palette:'default', ...focusDefaults, ...stylingDefaults};
+// The slider runs from white to black. Keep the Ant layout and elevated
+// surfaces distinct from the main container as the scheme changes.
+function backgroundStyles(brightness, tint) {
+    const light = Math.round(245 - brightness * 2.5);
+    const dark = 20 - brightness * 5;
+    // Keep only the chromatic component. Limit it to half the available
+    // headroom so achromatic choices stay neutral and both endpoints stay pure.
+    const channels = [1,3,5].map(i => parseInt(tint.slice(i,i+2),16));
+    const middle = (Math.max(...channels) + Math.min(...channels)) / 2;
+    const shade = level => {
+        const scale = Math.min(level, 255 - level) / 255;
+        const rgb = channels.map(channel => Math.round(level + (channel - middle) * scale));
+        return `rgb(${rgb.join(' ')})`;
+    };
+    const pair = (day, night) => `light-dark(${shade(day)}, ${shade(night)})`;
+    return `:root {
+        --gramlot-color-bg-container: ${pair(light, dark)};
+        --gramlot-color-bg-base: ${pair(light, Math.max(0, dark - 10))};
+        --gramlot-color-bg-layout: ${pair(light - 10, Math.max(0, dark - 10))};
+        --gramlot-color-bg-elevated: ${pair(Math.min(255, light + 5), dark + 11)};
+    }`;
+}
+
+const defaults = {...geometryDefaults, spacingX:0, spacingY:0, baseTheme:'Standard', labelPosition:'tooltip', fontSize:0, motion:true, themeName:'base', theme:'auto', brightness:0, tint:'#808080', appearance:'base', density:0, palette:'default', ...focusDefaults, ...stylingDefaults};
 const keys = Object.keys(defaults);
-const generalPreferences = ['theme', ...Object.keys(focusDefaults)];
+const generalPreferences = ['theme', 'brightness', 'tint', ...Object.keys(focusDefaults)];
 // A phone screen has a short side below this size in CSS pixels. Tablets and computers have a larger one.
 export const PHONE_SCREEN_SIDE = 600;
 const phoneDefaults = {appearance:'tonal'};
@@ -28,7 +51,8 @@ const valid = (key, value) => typeof key === 'string' && (Object.hasOwn(choices,
     : Object.hasOwn(geometry,key) ? Number.isInteger(value) && value>=geometry[key][0] && value<=geometry[key][1]
     : key === 'baseTheme' ? typeof value === 'string'
     : key === 'motion' ? typeof value === 'boolean'
-    : key === 'fontSize' ? Number.isInteger(value) && Math.abs(value) <= 4
+    : key === 'tint' ? isWidgetColor(value)
+    : key === 'fontSize' || key === 'brightness' ? Number.isInteger(value) && Math.abs(value) <= 4
     : key === 'styling.borders' ? Number.isInteger(value) && value >= 0 && value <= 4
     : Object.hasOwn(stylingDefaults, key) ? Number.isInteger(value) && Math.abs(value) <= 4
     : Object.hasOwn(focusDefaults, key) && validFocus(key, value));
@@ -237,7 +261,8 @@ export class PageTheme {
         this.#app._iconPresets.commands(values.labelPosition,recipe.icons);
         const profile = themeProfiles[themeName];
         const css = [...(profile.css ? [profile.css] : []), appearanceStyles[appearance], paletteStyles[palette], densityStyle(density,values.spacingX,values.spacingY)].join('\n') + stylingStyles(values, html.getAttribute('data-gramlot-theme-root'), this.#document)
-            + styleSheet(this.#themes.get(values.baseTheme), values, html.getAttribute('data-gramlot-theme-root'));
+            + styleSheet(this.#themes.get(values.baseTheme), values, html.getAttribute('data-gramlot-theme-root'))
+            + backgroundStyles(values.brightness, values.tint);
         if (css.trim() && !this.#style) {
             this.#style = this.#document.createElement('style');
             this.#document.head.append(this.#style);

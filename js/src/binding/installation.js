@@ -235,6 +235,7 @@ function requireProviderAttributes(node) {
 function branchNodes(branch) {
     if (branch instanceof SourceBag) return branch.getNodes().flatMap(node => branchNodes(node));
     const nodes = [branch];
-    if (branch.value instanceof SourceBag) nodes.push(...branchNodes(branch.value));
+    // Editor children are templates. Install their setters and defaults only when the cell opens.
+    if (branch.nodeTag !== 'subBagCell' && branch.value instanceof SourceBag) nodes.push(...branchNodes(branch.value));
     return nodes;
 }

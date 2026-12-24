@@ -47,6 +47,28 @@ def test_markdown_editor_without_toolbar_and_its_errors():
         builder.root.markdownEditor(value='^x', canvas_frameTarget=False)
 
 
+def test_markdown_editor_split_composes_source_and_preview_and_its_errors():
+    builder = GramlotBuilder(collections=COLLECTIONS)
+    frame = builder.root.markdownEditor(datapath='doc', value='^.text', split=True, preview_allowHtml='^.html')
+    panes = frame.center.value.get_nodes()[0]
+    assert panes.node_tag == 'borderContainer'
+    left, center = panes.value.get_nodes()
+    canvas, preview = left.value.get_node('canvas'), center.value.get_node('preview')
+    assert (left.attr['region'], left.attr['splitter'], center.attr['region']) == ('left', True, 'center')
+    assert (canvas.node_tag, canvas.attr['language'], canvas.attr['value']) == ('codeMirror', 'markdown', '^.text')
+    assert (preview.node_tag, preview.attr['value'], preview.attr['allowHtml']) == ('markdownPreview', '^.text', '^.html')
+    with pytest.raises(AttributeError, match='no toolbar'):
+        frame.toolbar
+    with pytest.raises(ValueError, match='split requires a boolean'):
+        builder.root.markdownEditor(value='^x', split='yes')
+    with pytest.raises(ValueError, match=r'preview_\* options require split'):
+        builder.root.markdownEditor(value='^x', preview_allowHtml=True)
+    with pytest.raises(ValueError, match='split has no toolbar'):
+        builder.root.markdownEditor(value='^x', split=True, toolbar=['bold'])
+    with pytest.raises(ValueError, match='split requires value'):
+        builder.root.markdownEditor(split=True)
+
+
 def test_toolbar_option_chooses_groups_commands_and_dividers_for_both_editors():
     builder = GramlotBuilder(collections=COLLECTIONS)
     short = builder.root.markdownEditor(value='^x', toolbar=['history', 'bold', 'italic', '-', 'link', 'lists', 'hr'])

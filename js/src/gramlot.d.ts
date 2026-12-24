@@ -42,6 +42,8 @@ export interface GramlotOptions {
     siteIconPresets?: Record<string, SiteIconPreset>;
     /** Experimental shared family WebSocket for PageStore synchronization and asynchronous RPC. */
     websocketUrl?: string | null;
+    /** Language of the package authoring localized Source. */
+    sourceLanguage?: string | null;
     /** Formatting locale of this page; null/omitted uses the browser locale. */
     locale?: string | null;
     /** Timezone for instants; null/omitted uses the browser timezone. */
@@ -166,6 +168,8 @@ export class Gramlot {
     subscribe(topic: string, callback: (payload: Record<string, unknown>, metadata: {pageId?: string}) => unknown): SubscriptionHandle;
     /** Remove a registration; repeating removal of an owned handle is harmless. */
     unsubscribe(registration: SubscriptionHandle): void;
+    /** Show a localized confirmation for 1.5 seconds without taking focus. */
+    toast(message: string): void;
     /** Format a number, Date or null. Explicit dtype overrides TYTX-style Date inference. */
     format(value: number | Date | ReturnType<typeof createDecimal> | null, options?: string | FormatOptions): string;
     /** Load `main` from the server and mount it; resolves with the instance. */

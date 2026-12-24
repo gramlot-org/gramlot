@@ -1,3 +1,4 @@
+import {languageSelector} from './language-selector.js';
 import {SiteIconPresets} from './icon-presets.js';
 import {IconRegistry} from './icons.js';
 import {MetaformatRegistry} from './boolean-format.js';
@@ -10,6 +11,7 @@ import {MetaformatRegistry} from './boolean-format.js';
 import {MobileEnvironment} from './mobile-environment.js';
 import {CommandRegistry} from './commands.js';
 import {ServerAdapter} from './server-adapter.js';
+import {Toast} from './binding/toast.js';
 import {ServiceNotice} from './binding/service-notice.js';
 import {PageStoreConnection} from './page-store-connection.js';
 import {FrameMessages} from './frame-messages.js';
@@ -33,6 +35,7 @@ import {formatValue} from './format.js';
  * name syntax the server declared in the bootstrap, `{kind: 'regex', pattern, flags}`, null for the core default.
  */
 export class Gramlot {
+    #toast;
     #mobileEnvironment;
     #wrapper;
     #collections;
@@ -40,7 +43,7 @@ export class Gramlot {
     #proxies = new Set();
     constructor({pageId, uploadUrl = null, rpcUrl = '/gramlot/rpc', closeUrl = '/gramlot/close', rootId = 'gramlot-root', capabilities = [],
                  embedded = false, element = null, document = element?.ownerDocument ?? globalThis.document, transport = null, collections = [],
-                 locale = null, timeZone = null, serverAdapter = new ServerAdapter(), nameSyntax = null,
+                 sourceLanguage = null, locale = null, timeZone = null, serverAdapter = new ServerAdapter(), nameSyntax = null,
                  websocketUrl = null, siteIcons, siteIconPresets} = {}) {
         this.#collections = [buttons, ...collections.filter(collection => collection instanceof ComponentCollection)];
         this.registerDocument(document);
@@ -72,6 +75,8 @@ export class Gramlot {
         Object.defineProperty(this, '_frames', {value: new FrameMessages(this, document, embedded)});
         if (websocketUrl !== null) this._pageStore = new PageStoreConnection(this, websocketUrl, document, new ServiceNotice(this));
         this.rpc = new RpcHandler(this, {rpcUrl, closeUrl, document, transport});
+        this.addProxy('languageSelector', languageSelector(this, document.defaultView, sourceLanguage));
+        if (sourceLanguage !== null) this.languageSelector.mount();
         this._frames.connect();
         // A page with a transport closes its server page when the browser leaves it (a beacon over HTTP).
         if (this.rpc.transport) {
@@ -148,6 +153,11 @@ export class Gramlot {
     getCollection(name) { return this.#collections.find(collection => collection.name === name); }
     subscribe(topic, callback) { return this._subscriptions.subscribe(topic, callback); }
     unsubscribe(registration) { this._subscriptions.unsubscribe(registration); }
+    toast(message) {
+        if (typeof message !== 'string') throw new TypeError('A toast requires a text message');
+        this.#toast ??= new Toast(this);
+        this.#toast.show(message);
+    }
     format(value, options) { return formatValue(value, options, {locale: this.locale, timeZone: this.timeZone, metaformats: this._metaformats}); }
 
     start() {
@@ -183,6 +193,7 @@ export class Gramlot {
     }
     dispose() {
         if (this.state === 'disposed') return;
+        this.#toast?.clear();
         this.state = 'disposed';
         this.dvc.dispose();
         this.#mobileEnvironment?.dispose();

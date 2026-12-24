@@ -2,8 +2,8 @@ import {Bag} from '@genrojs/bag';
 import {pointerTemplate} from '@genrojs/builders';
 
 /** Shared ordered rules. Context supplies activated callbacks/RPC; this module never writes Data. */
-const validationRules = ['select', 'notnull', 'empty', 'case', 'len', 'min', 'max', 'email', 'regex', 'call', 'remote'];
-const deferredRules = ['nodup', 'exist', 'gridnodup'];
+const validationRules = ['select', 'notnull', 'empty', 'case', 'len', 'min', 'max', 'email', 'regex', 'gridnodup', 'call', 'remote'];
+const deferredRules = ['nodup', 'exist'];
 const empty = value => value == null || value === '';
 const then = (value, next) => value instanceof Promise ? value.then(next) : next(value);
 
@@ -72,6 +72,10 @@ function remoteArguments(parameters) {
 }
 function fail(errorcode, message, extra = {}) { return {errorcode, message, ...extra}; }
 function localRule(rule, param, value, context) {
+    if (rule === 'gridnodup') {
+        if (!context.gridnodup) throw new Error('validate_gridnodup requires a Grid cell editor.');
+        return empty(value) || context.gridnodup(param,value) ? null : fail('duplicate','This value already exists in the grid.');
+    }
     if (rule === 'select') return context.selection(value,context.signal);
     if (rule === 'notnull') return empty(value) && param ? fail('notnull', 'A value is required.', {required:true}) : null;
     if (rule === 'empty') return empty(value) ? {value:param} : null;
@@ -126,7 +130,7 @@ export const validationParameters = {
     validate_select:boolean, validate_notnull:{...boolean,default:false}, validate_empty:scalar,
     validate_case:{...text,enum:['upper','lower','title','capitalize','u','l','t','c']},
     validate_len:text, validate_min:scalar, validate_max:scalar, validate_email:boolean,
-    validate_regex:text, validate_call:{dtype:'T',nullable:true}, validate_remote:text,
+    validate_regex:text, validate_gridnodup:{dtype:['T','B'],nullable:true,binding:'read'}, validate_call:{dtype:'T',nullable:true}, validate_remote:text,
     validate_onAccept:{dtype:'T',nullable:true}, validate_onReject:{dtype:'T',nullable:true},
     validate__onResult:{dtype:'T',nullable:true},
     validate_timeout:{dtype:'L',nullable:true,binding:'read'},

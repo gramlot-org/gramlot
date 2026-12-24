@@ -4,6 +4,14 @@ export const editingStatusStyles = `
 .control-box{display:flex;align-items:center;gap:.35rem}
 button{min-block-size:var(--gramlot-touch-target,0px);min-inline-size:var(--gramlot-touch-target,0px);font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;border-radius:var(--gramlot-radius-sm,4px)}
 .control-box>button{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .5rem;white-space:nowrap}
+.control-box[data-semaphore-only]>button:not([data-kind=semaphore]){display:none}
+.control-box[data-semaphore-only]>button{padding:.45rem;min-inline-size:1.9rem;justify-content:center}
+[data-kind=semaphore]::before{content:'';display:block;inline-size:.85em;block-size:.85em;border-radius:50%;background:var(--lamp,GrayText);box-shadow:inset 0 0 0 1px color-mix(in srgb,CanvasText 25%,transparent)}
+[data-status=ok]{--lamp:var(--gramlot-success,#198754)}
+[data-status=changed]{--lamp:var(--gramlot-warning,#d49305)}
+[data-status=error]{--lamp:var(--gramlot-error,#c83737)}
+[data-status=pending]{--lamp:var(--gramlot-accent,#2676c5)}
+[data-status=readOnly]::before{background:transparent;outline:2px solid GrayText}
 button:hover{background:color-mix(in srgb,currentColor calc(100% * var(--gramlot-sys-state-hover-state-layer-opacity,.08)),transparent)}
 button:active{background:color-mix(in srgb,currentColor calc(100% * var(--gramlot-sys-state-pressed-state-layer-opacity,.1)),transparent)}
 button:focus-visible{outline:var(--gramlot-focus-thin-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-1px)}

@@ -14,9 +14,11 @@ export class EditingSession {
     readonly registers: Bag;
     readonly data: Bag;
     readonly status: FormStatus;
+    readonly hasUnsavedChanges: boolean;
     readonly disposed: boolean;
     readonly errorEntries: ReadonlyArray<{path: string; message: string}>;
     readonly changeEntries: ReadonlyArray<{path: string; previous: unknown; current: unknown; existed: boolean; exists: boolean}>;
+    fieldLabel(path: string): string | null;
     focusField(path: string): boolean;
     registerNavigator(navigate: (path: string) => boolean): () => void;
     /**
@@ -25,6 +27,8 @@ export class EditingSession {
      */
     registerDerived(match: (path: string) => boolean): () => void;
     load(data: Bag): void;
+    /** Accept the snapshot submitted to a successful save as the baseline; Data keeps later edits. */
+    acknowledge(snapshot: Bag): void;
     validate(): Promise<boolean>;
     accept(): boolean;
     restore(): void;

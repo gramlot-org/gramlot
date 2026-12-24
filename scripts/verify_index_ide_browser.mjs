@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {absentPackagePlugin, libraryPlugin} from '../js/src/build-plugins.js';
+import {absentPackagePlugin} from '../js/src/build-plugins.js';
 import {build} from '../js/node_modules/esbuild/lib/main.js';
 
 const [python, entry, ...engines] = process.argv.slice(2);
@@ -23,6 +23,7 @@ for name in ('one', 'two'):
 index.main(b.root.div(node_label='indexHost', height='300px'))
 ide = IdePage()
 ide.main(b.root.div(node_label='ideHost', height='400px'))
+b.root.dialog(id="noteDialog", title="Note", open="^showNote", width="600px", height="300px").frame.center.markdownEditor(value="^noteBody", split=True, height="220px")
 print(json.dumps({'wire': b.to_tytx()}))
 `], {cwd: root, encoding: 'utf8'}));
 const application = `
@@ -35,12 +36,19 @@ import tree from './js/src/components/tree.js';
 import editors from './js/src/components/editors.js';
 import uploads from './js/src/components/uploads.js';
 window.Bag = Bag;
+let markdown = '# Title\\n\\nA *word*.\\n\\n- One\\n- Two';
 function fixtureResponse(method, args) {
     if (method === 'workspace_open') {
         const entries = new Bag();
         entries.setItem('file', null, {path: 'a.txt', caption: 'a.txt', is_directory: false});
+        entries.setItem('markdown', null, {path:'note.md', caption:'note.md', is_directory:false});
         return {root: '/w', entries, writable: true};
     }
+    if (method === 'document_save' && args.path === 'note.md') {
+        markdown = args.content;
+        return {revision:'r2'};
+    }
+    if (method === 'document_read' && args.path === 'note.md') return {path:args.path,content:markdown,revision:'r1',writable:true,language:'markdown'};
     if (method === 'document_read') return {path: args.path, content: 'first', revision: 'r1', writable: true, language: 'text'};
     throw new Error('Unexpected RPC ' + method);
 }
@@ -55,8 +63,10 @@ const transport = {
 window.gramlot = new Gramlot({document, transport, collections: [inputs, layout, tree, editors, uploads]});
 gramlot.src.logicRegistry.register(IdeLogic, {resource: 'verify:ide'});
 gramlot.src.logicRegistry.register(IndexLogic, {resource: 'verify:index'});
+editors.registerCommands(gramlot);
+gramlot.data.setItem('noteBody', '# Hidden');
 gramlot.src.startSource(${JSON.stringify(wire)});`;
-const bundle = await build({plugins:[absentPackagePlugin, libraryPlugin], stdin: {contents: application, resolveDir: root}, bundle: true, write: false,
+const bundle = await build({plugins:[absentPackagePlugin], stdin: {contents: application, resolveDir: root}, bundle: true, write: false,
     format: 'esm', platform: 'browser', target: 'es2022', loader: {'.css': 'text'}});
 const server = createServer((req, res) => {
     if (req.url === '/app.js') { res.setHeader('Content-Type', 'text/javascript'); res.end(bundle.outputFiles[0].text); }
@@ -222,6 +232,74 @@ try {
             assert.equal(await title(), 'a.txt');
             assert.deepEqual(errors, []);
             console.log(`${engine}: PASS — IndexPage tabBar collapse, keyboard selection, drag order, iframe draft retained across detachment and redocking, overflow badge updates and middle-click closure; IDE workspace, document open and tab title after a documents replacement.`);
+            // #353: Markdown views share the same document. Verify the actual sandboxed output.
+            const openMarkdown = async () => {
+                await page.evaluate(() => gramlot.data.setItem('ide.browser.selectedPath', 'markdown'));
+                await page.locator('.gramlot-ide-document-path:visible').filter({hasText:'note.md'}).waitFor();
+            };
+            const view = name => page.getByRole('tab', {name, exact:true}).click();
+            const rendered = async heading => {
+                const iframe = page.locator('gramlot-markdown-preview:visible iframe');
+                await iframe.waitFor();
+                assert.equal(await iframe.getAttribute('sandbox'), '');
+                const frame = iframe.contentFrame();
+                await frame.getByRole('heading', {name:heading, exact:true}).waitFor();
+                assert.equal(await frame.locator('em').innerText(), 'word');
+                assert.equal(await frame.locator('li').count(), 2);
+            };
+            await openMarkdown();
+            const source = page.locator('.cm-content:visible');
+            await source.locator('.cm-line').first().click();
+            await source.press('End');
+            await page.keyboard.insertText(' code');
+            await view('Preview');
+            await rendered('Title code');
+            await view('Split');
+            await rendered('Title code');
+            const cursor = () => page.locator('gramlot-code-mirror:visible').evaluate(el => el.editor.view.state.selection.main.head);
+            const left = await source.boundingBox();
+            const right = await page.locator('gramlot-markdown-preview:visible').boundingBox();
+            assert(left.width > 80 && left.x < right.x && right.width > 80);
+            await source.locator('.cm-line').first().click();
+            await source.press('End');
+            await page.keyboard.insertText(' split');
+            await rendered('Title code split');
+            assert(await source.evaluate(el => el.matches(':focus')));
+            assert.equal(await cursor(), '# Title code split'.length);
+            const divider = await page.locator('.separator[data-side=left]:visible').last().boundingBox();
+            await page.mouse.move(divider.x+divider.width/2,divider.y+divider.height/2);
+            await page.mouse.down();
+            await page.mouse.move(divider.x+50,divider.y+divider.height/2,{steps:5});
+            await page.mouse.up();
+            assert((await source.boundingBox()).width > left.width + 20);
+            await view('Preview');
+            await rendered('Title code split');
+            await view('Split');
+            assert.equal(await cursor(), '# Title code split'.length);
+            await page.locator('.gramlot-ide-undo:visible').click();
+            await rendered('Title code');
+            await page.locator('.gramlot-ide-redo:visible').click();
+            await rendered('Title code split');
+            await view('Rich text');
+            const titleNode = page.locator('.ProseMirror:visible h1');
+            await titleNode.click();
+            await page.keyboard.press('End');
+            await page.keyboard.insertText(' rich');
+            await view('Preview');
+            await rendered('Title code split rich');
+            await page.locator('.gramlot-ide-save:visible').click();
+            await page.waitForFunction(() => gramlot.data.getItem('ide.status') === 'Saved.');
+            await page.locator('[aria-label="Close note.md"]').click();
+            await page.evaluate(() => gramlot.data.setItem('ide.browser.selectedPath', 'file'));
+            await openMarkdown();
+            await view('Preview');
+            await rendered('Title code split rich');
+            assert.equal(await page.locator('#noteDialog gramlot-markdown-preview').isVisible(), false);
+            await page.evaluate(() => gramlot.data.setItem('showNote', true));
+            await page.locator('#noteDialog gramlot-markdown-preview iframe').contentFrame()
+                .getByRole('heading', {name:'Hidden'}).waitFor();
+            assert.deepEqual(errors, []);
+            console.log(engine + ': PASS Markdown Code, Split, Preview, Rich text, save, reopen and hidden dialog');
         } finally { await browser.close(); }
     }
 } finally { server.close(); }

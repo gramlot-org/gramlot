@@ -218,14 +218,16 @@ for (const frame of [null, {}]) test(`a ${frame ? 'frameGrid' : 'grid'} without 
     assert.deepEqual(f.errors, []);
 });
 
-test('Italian row commands use ordinary button styles and follow selection', async t => {
+test('row commands keep English labels and follow selection with it-IT', async t => {
     const f = await mount(t, {frame:{addrow:true, delrow:true}, editable:true, locale:'it-IT'});
     const bar = f.app.src.source.getNode('main.orders.top.bar');
     const element = name => f.app.dom.getDomNode(bar.value.getNode(name)).control;
-    assert.equal(element('addrow').getAttribute('aria-label'), 'Nuova riga');
-    assert.equal(element('addrow').title, 'Aggiungi una riga');
+    assert.equal(element('addrow').getAttribute('aria-label'), 'New row');
+    assert.equal(element('addrow').title, 'Add a row');
+    assert.equal(f.app.commands.get('grid:duprow').label, 'Duplicate');
+    assert.equal(f.app.commands.get('grid:duprow').tooltip, 'Duplicate the selected rows');
     assert.equal(element('addrow').classList.contains('toolbar-button'), false);
-    assert.equal(element('delrow').getAttribute('aria-label'), 'Cancella');
+    assert.equal(element('delrow').getAttribute('aria-label'), 'Delete');
     assert.equal(element('delrow').disabled, true);
     await f.click('r2');
     assert.equal(element('delrow').disabled, false);
@@ -241,7 +243,7 @@ test('per-row delete removes only its own key and records the change without sel
     assert.equal(bar.value.getNode('delrow'), null);
     assert.equal(f.app.dom.getDomNode(bar.value.getNode('addrow')).control.getAttribute('aria-label'), 'Nuovo piano');
     const button = f.tr('r2').lastElementChild.querySelector('button');
-    assert.equal(button.title, 'Cancella riga');
+    assert.equal(button.title, 'Delete row');
     assert.equal(button.getAttribute('aria-label'), button.title);
     button.click(); await f.settle();
     assert.deepEqual(f.rows.getNodes().map(row => row.label), ['r1','r3']);

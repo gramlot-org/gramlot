@@ -352,3 +352,48 @@ test('Shift + drag of a tab title opens the page of the panel in a separate brow
         app.dispose(); window.close();
     }
 });
+
+test('reloadable reloads only the requested iframe without selecting or closing the tab', async () => {
+    for (const tabMode of ['tabs','underline','tabBar']) {
+        const {window} = new JSDOM('<main id="gramlot-root"></main>', {url:'https://pages.test/'});
+        layoutWindow(window);
+        window.HTMLElement.prototype.scrollIntoView = function() {};
+        const app = new Gramlot({document:window.document, transport:false, collections:[layout]});
+        try {
+            const b = new GramlotBuilder(null, {collections:[layout]});
+            app.data.setItem('page','notes');
+            app.data.setItem('enabled',true);
+            const tabs = b.root.tabContainer({id:'pages', selectedPage:'^page', tabMode});
+            tabs.contentPane({title:'Notes', pageName:'notes'}).p('Keep me');
+            tabs.contentPane({title:'Lazy',pageName:'lazy',reloadable:true}).iframe({src:'/waiting',id:'waiting'});
+            tabs.contentPane({title:'Ticket', pageName:'ticket', reloadable:'^enabled',closable:true})
+                .iframe({src:'/ticket',id:'ticket',lazy:false});
+            app.src.startSource(b.toTytx());
+            await settle();
+            const strip = window.document.getElementById('pages').shadowRoot;
+            const frame = window.document.getElementById('ticket');
+            const reload = strip.querySelector('[aria-label="Reload Ticket"]');
+            assert.ok(reload);
+            assert.equal(reload.nextElementSibling.getAttribute('role'),'tab');
+            assert.ok(strip.querySelector('[aria-label="Close Ticket"]'));
+            assert.equal(strip.querySelector('[aria-label="Reload Notes"]'),null);
+            const lazy = strip.querySelector('[aria-label="Reload Lazy"]');
+            assert.equal(lazy.disabled, true);
+            const waiting = window.document.getElementById('waiting');
+            waiting.setAttribute('src','/waiting');
+            waiting.dispatchEvent(new window.Event('load'));
+            assert.equal(lazy.disabled, false);
+            const observer = new window.MutationObserver(() => {});
+            observer.observe(frame,{attributes:true,attributeFilter:['src']});
+            reload.click();
+            assert.equal(observer.takeRecords().length,1);
+            assert.equal(frame.getAttribute('src'),'/ticket');
+            assert.equal(app.data.getItem('page'),'notes');
+            assert.equal(window.document.getElementById('ticket'),frame);
+            observer.disconnect();
+            app.data.setItem('enabled',false);
+            await settle();
+            assert.equal(reload.hidden,true);
+        } finally {app.dispose();window.close();}
+    }
+});

@@ -290,6 +290,22 @@ This example also uses the inputs collection. Distinct relative datapaths isolat
 
 Use the shared Labelbox (`lbl`, `lbl_*`, `box_*`) around HTML or components. A `trayPane` owns card geometry and selection through its `storepath` Bag; moving/resizing its DOM must retain content and bindings. [Tray workspaces](105-components.md#gc-105-970). `transformPane` metadata declares read bindings, but user gestures write simple reactive `^` pointers during interaction; `onEnd` receives final values. [Form state and editingStatus](340-components-and-collections-guide.md#gc-340-110) track local changes/errors/pending validation; accepting a local baseline is not a server save.
 
+Choose `stackContainer` to show one panel without a tab strip, or `tabContainer`
+to expose the selection as tabs. Bind `selectedPage` to a child's unique
+`pageName`, or `selected` to its index. Normal selection preserves Source, editor
+instances and Data. Tabs add titles, `tabPosition`, `tabAlign` and `tabMode`.
+For a guided in-memory Form, declare the steps in Source order:
+```python
+wizard = pane.stackContainer(variant="wizard", form=True, datapath="record",
+                             selectedPage="^currentStep", onFinish="createApp",
+                             onCancel="cancel", finishLabel="Create")
+for key, title in [("template", "Template"), ("general", "General"),
+                   ("images", "Images"), ("readme", "README")]:
+    step = wizard.contentPane(pageName=key, title=title, datapath="." + key)
+    step.textbox(value="^.name", lbl=title, validate_notnull=key == "general")
+```
+
+
 
 <a id="gc-465-transformpane"></a>
 ### `transformPane`
@@ -372,6 +388,13 @@ Shows regional layout, sizing and region notifications.
 Shows selection driven outside a tab strip.
 
 - [03-stack](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/05-containers/03-stack.md)
+
+<a id="gc-465-stackbuttons"></a>
+### `stackButtons`
+
+Compare a frame slot, a parent slot and a standalone control on one Stack.
+
+- [10-stack_buttons](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/05-containers/10-stack_buttons.md)
 
 <a id="gc-465-tabcontainer"></a>
 ### `tabContainer`
@@ -572,9 +595,9 @@ columns.column("seats", name="Seats", dtype="L")
 
 Load `customers` with a Bag whose row nodes contain Bags with `name` and `seats` fields. `storepath` and `rowMode` are required. Use `values` for nested row Bags or `attributes` for rows whose fields are node attributes; these representations are explicit, not guessed. Declare an inline `struct` or use `structpath`, not both.
 
-For a small editable grid, `delrow="row"` gives each row a localized trash action. Set `delrow=True` for a toolbar Delete button that enables on selection. Use `addrow_label` and `delrow_label` to customize the captions.
+For a small editable grid, `delrow="row"` gives each row a Delete action. Set `delrow=True` for a toolbar Delete button that enables on selection. Use `addrow_label` and `delrow_label` to customize the captions.
 
-The grid's built-in texts follow the language of the page locale: Italian for `it`, English for all other languages. These texts are the empty-body text, the header and resize tooltips and the row trash caption. Set `emptyText` to show a specific text when the grid has no rows, for example `emptyText="Nessuna anomalia"`. The empty text is centred on the visible width of the grid. The `--gramlot-grid-empty-background` theme color is the body background under the last row. The body shows a vertical scrollbar only when the rows overflow. A column with `white_space="normal"` or `"pre-wrap"` wraps at spaces, hyphens and slashes. A word breaks inside only when it is wider than the column.
+The grid's built-in captions and tooltips use English. This includes the empty-body text, the header and resize tooltips and the row trash caption. Set `emptyText` to show a specific text when the grid has no rows, for example `emptyText="Nessuna anomalia"`. The empty text is centred on the visible width of the grid. The `--gramlot-grid-empty-background` theme color is the body background under the last row. The body shows a vertical scrollbar only when the rows overflow. A column with `white_space="normal"` or `"pre-wrap"` wraps at spaces, hyphens and slashes. A word breaks inside only when it is wider than the column.
 
 Set `autoHeight=True` to give the grid the height of its rows, for a short list in a column of other content. Header, rows and footer give the height; an empty grid keeps one row for the empty text. A `max_height` style, for example `max_height="20em"`, caps the height; beyond it the body scrolls and shows only the visible rows. In `frameGrid`, `autoHeight` goes to the grid and `max_height` goes to the frame, so the cap includes the toolbar. `autoHeight` replaces any `height` of the grid.
 
@@ -582,7 +605,7 @@ Set `autoHeight=True` to give the grid the height of its rows, for a short list 
 
 Columns are described below, including nested column groups and validation constraints. Column editing uses the shared field/form contract; see [local editing](340-components-and-collections-guide.md#gc-340-110). A resident Bag, server-backed cached selection and database query are different store capabilities. Generic endpoints remain application-owned; Asqueel-only query options require the Asqueel host and its authorization policy. No DB access is implied by `grid`. Viewport output is for the configured store/provider, not an instruction to fetch every row.
 
-Columns come from one inline `struct` or a structure Bag addressed by `structpath`; do not declare both. `struct`, `column` and `colgroup` are Source declarations, not additional browser widgets. A `column` requires its `field`; `name` is its caption and `dtype` describes field type. Widths, alignment and formatting configure presentation. A `colgroup` groups columns beneath a named header and may set group colors. The [structure reference](445-grid.md#gc-445-390) lists the exact permitted names and value formats.
+Columns come from one inline `struct` or a structure Bag addressed by `structpath`; do not declare both. `struct`, `column`, `subBagCell` and `colgroup` are Source declarations, not additional browser widgets. A `column` requires its `field`; `name` is its caption and `dtype` describes field type. Widths, alignment and formatting configure presentation. A `colgroup` groups columns beneath a named header and may set group colors. The grammar marks the visible captions (`column.name` and `colgroup.name`) and the accessible column title (`column.title`) as `intl_str`. The header and filter use `title` when supplied, otherwise `name`. Sorting adds the priority and direction to the accessible header name. Removing the sort restores the original accessible name and leaves the visible caption unchanged. The identifiers `field` and `code` stay unchanged, even when displayed in place of missing captions. The [structure reference](445-grid.md#gc-445-390) lists the exact permitted names and value formats.
 ```python
 grid = pane.grid(storepath=".customers", rowMode="values", height="280px")
 struct = grid.struct()
@@ -610,10 +633,68 @@ struct.column("share", dtype="N", formula="%=total", footer_format="0.00")
 ```
 
 
+Use `editDisabled` to prevent editing specific cells. For example, a column
+configurator can disable the total checkbox for text fields:
+```python
+columns.column("totalize", dtype="B", edit=True, editDisabled="^#ROW.locked")
+```
+
+
+For a standalone resident Grid, declare the page endpoint and the Save slot:
+```python
+frame = pane.frameGrid(datapath="order", storepath=".rows", rowMode="values",
+                       saveMethod="saveLines",
+                       toolbar="addrow,delrow,*,gridsemaphore,saveChangedRows")
+frame.grid.struct().column("quantity", dtype="L", edit=dict(validate_min=1))
+```
+
+
 `frameGrid(...)` routes its keywords by list. An unprefixed keyword that the grid declares as a parameter (`footer`, `rowHeaders`, `rowResize`, `selfDragRows`, `sortedBy`, `filter`, `columnFilters`, `selectionMode`, …) or as a parameter family (`selected_<field>`) goes to the grid; `storepath`, `rowMode` and `structpath` also go to the grid. Every other keyword (`datapath`, `node_label`, `id`, `height`, style attributes, …) goes to the frame, as does a name that the frame also accepts. `grid_<name>` forces any attribute onto the grid (for example `grid_datapath`, `grid_height`, `grid_class` or a style attribute) and `frame_<name>` onto the frame; the prefix is removed. Giving the same name twice (`footer` and `grid_footer`, `storepath` and `grid_storepath`) is an error. `grid_node_label`, `grid_frameTarget` and `grid_nodeId` are errors because frameGrid composes those grid attributes. The list follows the grid's declared parameters, so a new grid parameter is routed without changing `frameGrid`.
 ```python
 frame = pane.frameGrid(storepath=".rows", rowMode="values", datapath="orders",
                        footer=True, rowHeaders=True, grid_class="compact", frame_height="300px")
+```
+
+
+`toolbar` lists the entries of the existing top bar in display order.
+Omit it to keep the order provided by the individual frameGrid options.
+An application Page can include its own `slot_<name>` methods alongside
+the standard entries. Use `*` for flexible space, `|` for a separator
+and a number for a fixed gap.
+```python
+orders = pane.frameGrid(
+    datapath=".orders", storepath=".rows", rowMode="values", selectionMode="multi",
+    toolbar="addrow,duprow,delrow,|,gridsemaphore,*,configurable,searchOn",
+    addrow_label="Add product",
+    addrow_defaults=[
+        ("Single unit", {"quantity": 1}),
+        ("Box of twelve", {"quantity": 12}),
+    ],
+)
+columns = orders.grid.struct()
+columns.column(field="name", name="Product", edit=True)
+columns.column(field="quantity", name="Quantity", dtype="L", edit=True)
+```
+
+
+Use `subBagCell` inside a Grid's inline `struct` or `colgroup` for a field
+whose value is a Bag. A regular Grid or a frameGrid with resident
+`rowMode="values"` rows can use it independently of the configurator.
+```python
+grid = pane.grid(storepath=".people", rowMode="values")
+columns = grid.struct()
+columns.column("name", name="Name")
+address = columns.subBagCell("address", name="Address", width="18em")
+address.textbox(value="^.city", lbl="City")
+address.textbox(value="^.postcode", lbl="Postcode")
+```
+
+
+Declare named rules on the column. The same rules appear in **Range**.
+```python
+columns = grid.struct()
+columns.column("total", range_low="value<1000", range_low_color="red",
+               range_high="value>10000", range_high_color="green")
 ```
 
 
@@ -653,6 +734,14 @@ Basic resident grid, independent shared-store views, virtualization and local ed
 FrameGrid search and filter syntax.
 
 - [07_search](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/05-grid/07_search.md)
+
+<a id="gc-465-windowselection"></a>
+### `windowSelection`
+
+Virtual selection with server search and ordering.
+
+No dedicated lesson identified in the reviewed catalogue.
+
 
 <a id="gc-465-setup-chat"></a>
 ## Chat: setup

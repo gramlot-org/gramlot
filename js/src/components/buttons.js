@@ -8,6 +8,7 @@ import {projectParameters} from './parameters.js';
 import {toolbarIconParameters} from './toolbar-icon-style.js';
 import {MenuContainer, menuLine} from './menus.js';
 
+const buttonCaption = {dtype: 'T', qualification: 'intl_str'};
 const buttonVariants = [{name: 'standard'}, {name: 'primary'}, {name: 'secondary'}, {name: 'quiet'}];
 
 function Command(HTMLElement) {
@@ -199,7 +200,7 @@ export const Button = defineComponent({examples:[{
             pane.button('Add one',{action:"this.SET('.count', this.GET('.count') + 1)"});
         }
     }],
-    name: 'button', tag: 'gramlot-button', base: Command, variants: buttonVariants,
+    name: 'button', tag: 'gramlot-button', base: Command, _text: buttonCaption, variants: buttonVariants,
     command: true, subTags: '*', implementation: Base => class extends Base {}});
 export const ToggleButton = defineComponent({examples:[{
         title: "Toggle a preference",
@@ -207,7 +208,7 @@ export const ToggleButton = defineComponent({examples:[{
             pane.toggleButton('Pin item',{value:'^.pinned', default:false});
         }
     }],
-    name: 'toggleButton', tag: 'gramlot-toggle-button', base: Command, variants: buttonVariants,
+    name: 'toggleButton', tag: 'gramlot-toggle-button', base: Command, _text: buttonCaption, variants: buttonVariants,
     command: true, subTags: '*', parameters: {value: {dtype: 'B', default: false, binding: 'twoWay'},
         readonly: {dtype: 'B', default: false, binding: 'read'}},
     implementation: Base => class extends Base {
@@ -252,6 +253,8 @@ export const Menu = defineComponent({examples:[{
         presentation:{dtype:'T',default:'popup',enum:['popup','bar']},
         orientation:{dtype:'T',default:'horizontal',enum:['horizontal','vertical']},
         modifiers:{dtype:'T',nullable:true},
+        action:{dtype:'T',nullable:true}, onOpeningMenu:{dtype:'T',nullable:true},
+        selected:{dtype:'T',nullable:true},storepath:{dtype:'T'},
         labelPosition:{dtype:'T',binding:'read',default:'beside',enum:['beside','below','tooltip']},icon_size:{dtype:'R',binding:'read',default:24},
         resolver:{dtype:'T',nullable:true},cacheTime:{dtype:'R',default:-1},sync:{dtype:'B',default:false}
     },implementation:Base=>class extends Base {}});
@@ -266,8 +269,8 @@ export const MenuLine = defineComponent({examples:[{
     }],
     name:'menuline',tag:'gramlot-menu-line',base:Command,
     command:true,subTags:'*',parameters:{
-        command:{dtype:'T',nullable:true},caption:{dtype:'T',nullable:true,binding:'read'},code:{dtype:'T',nullable:true},
-        checked:{dtype:'B',nullable:true,binding:'read'},tooltip:{dtype:'T',nullable:true,binding:'read'},
+        command:{dtype:'T',nullable:true},caption:{dtype:'T',qualification:'intl_str',nullable:true,binding:'read'},code:{dtype:'T',nullable:true},
+        checked:{dtype:'B',nullable:true,binding:'read'},tooltip:{dtype:'T',qualification:'intl_str',nullable:true,binding:'read'},
         labelPosition:{dtype:'T',binding:'read',nullable:true,enum:['beside','below','tooltip']},icon_size:{dtype:'R',binding:'read',nullable:true},
         ...toolbarIconParameters,
         badge:{dtype:['T','L','R'],nullable:true,binding:'read'},badge_color:{dtype:'T',nullable:true,binding:'read'},
@@ -301,7 +304,7 @@ export const DropDownButton = defineComponent({examples:[{
             pane.p('^.status');
         }
     }],
-    name:'dropDownButton',tag:'gramlot-drop-down-button',base:Command, variants: buttonVariants,
+    name:'dropDownButton',tag:'gramlot-drop-down-button',base:Command, _text: buttonCaption, variants: buttonVariants,
     command:true,subTags:'*',parameters:{persist:{dtype:'B',default:false}},
     implementation:Base=>class extends Base {
         #selected=null; #observer; #storageKey=null; #arrow; #chosenCaption;

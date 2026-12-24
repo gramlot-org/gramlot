@@ -2052,6 +2052,13 @@ language-switch policy or port. No publication is authorized. GC-240 contains th
 owner evidence, unresolved annotation-payload question and implementation boundaries;
 GC-225 §045 records owner-supplied names before future implementation.
 
+11.78 clarification — 2026-12-22, owner “Sì, sourceLanguage del package autore”.
+This resolves the open source-language key and ownership question above.
+The authoring package supplies `sourceLanguage` to the Builder. Mark literal
+`intl_str` text once with `::[language]`, preserving explicit markers including
+context, bindings and expressions. Do not infer English or use the target locale.
+Metadata storage and discovery remain open.
+
 11.78 follow-up — 2026-10-16: owner confirms "ok aggiorna il documento con queste
 decisioni e fai un piano per introdurre intl_str nei builder, nelle routes, nei
 componenti e nei messaggi", explicitly "non è preioritario o bloccante". Record the
@@ -4726,6 +4733,18 @@ loads cannot replace the last successful selection. Search timing is an optional
 binding on the existing searchBox, measuring applyFilter only (no debounce/paint).
 No dependency source changes, publication or final protocol acceptance are implied.
 
+<a id="gc-000-virtual-selection-20261223"></a>
+### Virtual selection ownership · 2026-12-23
+
+Owner instruction: “sposta tutta la logica dalla gallery nella grid e negli adapter asqueel dei tre server”
+and “con la grouped view sulla stessa cache”. This supersedes the 2026-10-29
+experiment's allocation of the lifecycle to the example and of windowSelection
+to an experimental collection. The standard Grid collection owns the generic
+viewport coordinator. Each server adapter owns materialization, requests,
+search, ordering, grouping and cleanup. Examples declare their selection
+and present its results. Primary and grouped reads share a page-owned
+selection. No database or host dependency enters the core.
+
 <a id="gc-000-cached-selection-20261029"></a>
 ### Bounded Asqueel cached-selection experiment — owner, 2026-10-29
 
@@ -6958,6 +6977,15 @@ saved themes, publishing packages or deploying the application.
 
 ### Application Style preferences — 2026-12-14
 
+**Background preferences — 2026-12-21.** The owner confirmed “No, consenti
+entrambi anche nei temi bloccati, solo per gli sfondi”. This supersedes
+the fixed-color restriction below only for background brightness and tint.
+Both controls remain available in branded themes. Their palette selection,
+semantic action colors and text colors remain locked. One slider follows
+the scheme, including System, with very light and very dark gray at its
+neutral midpoint. The owner chose “Sì, con un selettore di colore libero”
+for a shared tint in Light and Dark.
+
 Owner, gallery review: “se scelgo il tema le variazioni si settano allo standard per il tema”,
 “ovviamente il concetto ddi variante cromatica non appare nei temi brandizzati”,
 “si e dovrei vedere immediatamente l'effetto su tutto” and “segue anche il touch7no touch, largo stretto e dimensioni del device”.
@@ -7036,3 +7064,40 @@ Owner follow-up in the same session, “si . pendso che per il canvas undo e red
 Each canvas keeps private Bag history for completed moves. One branch drag
 is one step. A new move clears redo. Restore clears both offsets and history.
 This extends the toolbar without changing the public offsets binding.
+
+<a id="gc-000-amendment-11-168"></a>
+### Amendment 11.168 — Single-record writes and explicit deletion — 2026-12-22
+
+Giovanni approved “Sì, estendiamo il contratto base e Kajenn DB” for
+`db.save_record(table, pkey, data)` on authorized pages, then added
+“e anche delete record e delete selection”. This extends §11.157 points
+14–19 and supersedes the initial save-only scope. The additional base
+capabilities are `save_record`, `delete_record` and `delete_selection`.
+JavaScript calls use camelCase. A host without support declares false.
+The application authorizes the operation, table, keys and writable fields
+before calling the service. Only a flat row is saved. The legacy
+`*newrecord*` requests insertion. Updates target the supplied key.
+Selection deletion takes explicit keys in one transaction. Cluster writes
+and optimistic merge remain specific to Asqueel.
+
+<a id="gc-000-amendment-11-169"></a>
+### Amendment 11.169 — Form cluster ownership — 2026-12-23
+
+Giovanni confirmed “asqueel non deve sapere nulla delle convenzioni”
+and “spettano al nostro adapter” in the 0.6.4 release session, and asked
+to move the work from Asqueel PR 145. This supersedes the last sentence
+of §11.168 on ownership. The Python adapter for Asqueel interprets Gramlot
+Form clusters, including relation markers, change tracking, validation
+metadata and the Form's conflict policy. Asqueel supplies the model,
+row locks, keys, transactions and ordinary writes independently of Gramlot.
+The application authorizes the full change set and owns commit and rollback.
+The portable database contract stays limited to flat records.
+
+<a id="gc-000-amendment-11-170"></a>
+### Amendment 11.170 — Stack panel close confirmation — 2026-12-23
+
+Owner, “Sì, testo di conferma sullo Stack e booleano come oggi”.
+For stackContainer panels only, this extends the 2026-10-18 Tab/stack
+decision. A synchronous onClose result may also be text asking the user
+to confirm before removing the panel. Cancellation preserves Source and
+Data. The Boolean veto remains. TabContainer still requires a Boolean.

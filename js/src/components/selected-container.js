@@ -1,3 +1,4 @@
+import {Wizard} from './wizard.js';
 import {renderIcon, projectIconAttributes} from '../icons.js';
 /** Shared selection keeps panel Source and light DOM mounted until explicit closing. */
 import {defineComponent} from './registry.js';
@@ -13,15 +14,29 @@ function SelectedContainer(HTMLElement) {
         static #selectionPanels = new WeakMap();
         static #panelSequence = 0;
         static projectChild(element, attrs, actions) {
-            const {pageName = null, title = '', icon = '', icon_size = null, icon_color = null, icon_opacity = null, badge = null, badge_color = '', caption_color = null, tab_align = 'start', closable = false, detachable = false, onClose, hidden = false, disabled = false, ...rest} = attrs;
+            const {pageName = null, title = '', icon = '', icon_size = null, icon_color = null, icon_opacity = null, badge = null, badge_color = '', caption_color = null, tab_align = 'start', closable = false, reloadable = false, detachable = false, onClose, hidden = false, disabled = false, ...rest} = attrs;
             if (pageName !== null && typeof pageName !== 'string') throw new TypeError('pageName must be a string');
             if (typeof closable !== 'boolean') throw new TypeError('closable must be a boolean');
+            if (typeof reloadable !== 'boolean') throw new TypeError('reloadable must be a boolean');
             if (typeof detachable !== 'boolean') throw new TypeError('detachable must be a boolean');
             if (caption_color != null && typeof caption_color !== 'string') throw new TypeError('caption_color must be text');
             if (!['start','end'].includes(tab_align)) throw new TypeError('Invalid tab_align');
+            const buttonAttrs = {};
+            if (this.gramlotComponent.name === 'stackContainer') {
+                for (const key of Object.keys(rest)) {
+                    if (!key.startsWith('stackbutton_')) continue;
+                    buttonAttrs[key.slice(12)] = rest[key];
+                    delete rest[key];
+                }
+                if (rest.iconTitle) buttonAttrs.iconTitle = rest.iconTitle;
+                delete rest.iconTitle;
+            }
+            const {iconTitle, disabled:buttonDisabled, ...captionAttrs} = buttonAttrs;
             const panels = SelectedContainer.#selectionPanels;
             const slot = panels.get(element)?.slot ?? `panel-${++SelectedContainer.#panelSequence}`;
-            panels.set(element, {pageName, title, icon, icon_size, icon_color, icon_opacity, badge, badge_color, caption_color, tab_align, closable, detachable, hidden, disabled, slot,
+            panels.set(element, {pageName, title, iconTitle, buttonDisabled,
+                buttonAttrs:Object.keys(captionAttrs).length ? actions.adapt(captionAttrs) : {},
+                icon, icon_size, icon_color, icon_opacity, badge, badge_color, caption_color, tab_align, closable, reloadable, detachable, hidden, disabled, slot,
                 remove: actions.remove, allowClose: () => onClose == null ? true : actions.invoke('onClose', onClose, {})});
             rest.slot = slot;
             if (element.parentElement) element.parentElement.scheduleSelection();
@@ -68,7 +83,7 @@ function SelectedContainer(HTMLElement) {
             this.scheduleSelection();
             return rest;
         }
-        #sync() {
+        #sync(preferPrevious = false) {
             const records = [], names = new Set();
             for (const child of this.children) {
                 const config = SelectedContainer.#selectionPanels.get(child);
@@ -105,14 +120,17 @@ function SelectedContainer(HTMLElement) {
             if (!this.#initialized || nameChanged || indexChanged) {
                 const requested = (nameChanged || !this.#initialized && selectedPage != null)
                     ? records.find(record => record.config.pageName === selectedPage) : records[selected];
-                if (available(requested)) target = requested;
+                if (available(requested) && this.allowSelection(requested)) target = requested;
             }
             if (!records.includes(target) || !available(target)) {
-                target = records.slice(previousIndex).find(available) ?? records.slice(0, previousIndex).reverse().find(available) ?? null;
+                const next = records.slice(previousIndex).find(available);
+                const previous = records.slice(0, previousIndex).reverse().find(available);
+                target = (preferPrevious ? previous ?? next : next ?? previous) ?? null;
             }
             this.renderTabs(records, target);
             if (records.length || this.#initialized) this.#select(target);
         }
+        allowSelection() { return true; }
         renderTabs() {}
         selectPanel(record) {
             if (record.config.hidden || record.config.disabled) return;
@@ -203,10 +221,13 @@ function SelectedContainer(HTMLElement) {
             const allowed = record.config.allowClose();
             if (typeof allowed !== 'boolean') throw new TypeError('onClose must return a synchronous boolean');
             if (!allowed) return;
+            this.removePanel(record);
+        }
+        removePanel(record, preferPrevious = false) {
             const payload = {pageName:record.config.pageName, index:record.index, wasSelected:record === this.#selected};
             this.#context.publish('closing', payload);
             record.config.remove();
-            this.#sync();
+            this.#sync(preferPrevious);
             this.#context.publish('closed', payload);
         }
     };
@@ -218,7 +239,7 @@ SelectedContainer.parameters = {
 
 const selectionChildParameters = {
     pageName: {dtype:'T', nullable:true, unique:true},
-    title: {dtype:'T', default:''},
+    title: {dtype:'T', qualification:'intl_str', default:''},
     onClose: {inline: []},
     hidden: {dtype:'B', default:false, binding:'read'},
     disabled: {dtype:'B', default:false, binding:'read'},
@@ -226,6 +247,7 @@ const selectionChildParameters = {
 // Tab presentation of a child pane: only a tabContainer draws a strip.
 const tabChildParameters = {
     closable: {dtype:'B', default:false, binding:'read'},
+    reloadable: {dtype:'B', default:false, binding:'read'},
     icon: {dtype:'T', default:'', binding:'read'},
     icon_size: {dtype:'R', nullable:true, binding:'read'},
     icon_color: {dtype:'T', nullable:true, binding:'read'},
@@ -247,9 +269,73 @@ export const StackContainer = defineComponent({
         }
     }],
     name:'stackContainer', tag:'gramlot-stack-container', base:SelectedContainer, subTags:'*',
-    sourceContext: true, childParameters: selectionChildParameters,
-    implementation: Base => class extends Base {},
+    sourceContext: true, childParameterPattern:'^stackbutton_[A-Za-z_][A-Za-z0-9_]*$',
+    childParameters: {...selectionChildParameters, closable:tabChildParameters.closable,
+        iconTitle:{dtype:'T', default:'', binding:'read'}},
+    variants: [{name:'wizard'}],
+    parameters: {
+        onFinish:{dtype:'T', nullable:true, default:null},
+        onCancel:{dtype:'T', nullable:true, default:null},
+        cancelLabel:{dtype:'T', qualification:'intl_str', default:'Cancel'},
+        backLabel:{dtype:'T', qualification:'intl_str', default:'Back'},
+        nextLabel:{dtype:'T', qualification:'intl_str', default:'Next'},
+        finishLabel:{dtype:'T', qualification:'intl_str', default:'Finish'},
+    },
+    implementation: Base => class extends Base {
+        #controls = new Set();
+        #confirming = new Set();
+        attachButtons(control) {
+            this.#controls.add(control);
+            this.scheduleSelection();
+        }
+        detachButtons(control) { this.#controls.delete(control); }
+        async closePanel(record) {
+            if (!record.config.closable || record.config.disabled || this.#confirming.has(record)) return;
+            const answer = record.config.allowClose();
+            if (typeof answer === 'string') {
+                const node = this.#context.sourceNode, runtime = node.rootBuilder.binding;
+                this.#confirming.add(record);
+                try {
+                    const ok = await runtime.askDialog.show(runtime.bindingFor(node), answer, {}, record.config.title);
+                    if (!ok || !this.isConnected || record.child.parentElement !== this ||
+                        !record.config.closable || record.config.disabled) return;
+                } finally { this.#confirming.delete(record); }
+            } else if (typeof answer !== 'boolean') throw new TypeError('Stack onClose must return a boolean or text');
+            else if (!answer) return;
+            this.removePanel(record, true);
+        }
+        #wizard;
+        #context;
+        setSourceContext(context) { super.setSourceContext(context); this.#context = context; }
+        allowSelection(record) {
+            return this.parameters.variant !== 'wizard' || this.#wizard?.canVisit(record);
+        }
+        renderTabs(records, target) {
+            if (this.parameters.variant === 'wizard' && target) {
+                this.#wizard ??= new Wizard(this, this.#context);
+                this.#wizard.update(records, target);
+            } else {
+                this.#wizard?.dispose();
+                this.#wizard = null;
+            }
+            for (const control of this.#controls) control.renderButtons(records, target);
+        }
+        disconnectedCallback() {
+            for (const control of this.#controls) control.stackDisconnected();
+            this.#wizard?.dispose();
+            this.#wizard = null;
+            super.disconnectedCallback();
+        }
+    },
 });
+
+// A lazy frame receives its source on first display. Never guess between multiple frames.
+function reloadTarget(panel) {
+    const frames = panel.localName === 'iframe' ? [panel] : panel.querySelectorAll('iframe');
+    if (frames.length !== 1) return null;
+    const frame = frames[0];
+    return frame.hasAttribute('srcdoc') || frame.getAttribute('src') ? frame : null;
+}
 
 export const TabContainer = defineComponent({
     examples:[{
@@ -275,6 +361,14 @@ export const TabContainer = defineComponent({
             const doc = this.ownerDocument;
             this.tabStrip = doc.createElement('div'); this.tabStrip.className = 'tabs'; this.tabStrip.setAttribute('role', 'tablist');
             this.control.prepend(this.tabStrip);
+            this.addEventListener('load', event => {
+                if (event.target.localName !== 'iframe') return;
+                for (const [record, entry] of this.#tabs) {
+                    if (entry.reload && record.child.contains(event.target)) {
+                        entry.reload.disabled = record.config.disabled || !reloadTarget(record.child);
+                    }
+                }
+            }, true);
             const style = doc.createElement('style');
             style.textContent = `
                 .selection{min-width:0;--tab-border:var(--gramlot-tab-border,var(--gramlot-border,ButtonBorder));
@@ -304,6 +398,8 @@ export const TabContainer = defineComponent({
                 .tabs button:disabled{opacity:var(--gramlot-sys-state-disabled-state-layer-opacity,.38);cursor:default}
                 .tabs button:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-3px)}
                 .tab-entry[data-detachable] [role=tab]{touch-action:none;user-select:none;cursor:grab}
+                .tabs .reload{align-self:center;flex:none;padding:0;min-width:var(--gramlot-touch-target,24px);margin-inline-start:3px}
+                .tabs .reload .icon{pointer-events:none}
                 .close{align-self:center;flex:none;min-height:var(--gramlot-touch-target,20px);min-width:var(--gramlot-touch-target,20px);
                     padding:0;margin-inline-end:3px;border-radius:var(--tab-radius);font-size:1.15em}
                 [hidden]{display:none!important}
@@ -473,6 +569,36 @@ export const TabContainer = defineComponent({
                 entry.button.disabled = !!record.config.disabled;
                 entry.button.setAttribute('aria-selected', String(record === selected));
                 entry.button.tabIndex = record === selected ? 0 : -1;
+                if (record.config.reloadable && !entry.reload) {
+                    const reload = this.ownerDocument.createElement('button');
+                    reload.type = 'button';
+                    reload.className = 'reload';
+                    const icon = this.ownerDocument.createElement('span');
+                    icon.className = 'icon';
+                    reload.append(icon);
+                    renderIcon(this, icon, 'refresh');
+                    reload.addEventListener('click', () => {
+                        const frame = reloadTarget(record.child);
+                        if (!frame) return;
+                        const attr = frame.hasAttribute('srcdoc') ? 'srcdoc' : 'src';
+                        const content = frame.getAttribute(attr);
+                        if (attr === 'src' && content.includes('#')) {
+                            // Reapplying a URL with a fragment only scrolls the current document. Inserting
+                            // the same element again loads it, also when the page is cross-origin.
+                            const {parentNode, nextSibling} = frame;
+                            frame.remove();
+                            parentNode.insertBefore(frame, nextSibling);
+                        } else frame.setAttribute(attr, content);
+                    });
+                    entry.root.prepend(reload);
+                    entry.reload = reload;
+                }
+                if (entry.reload) {
+                    entry.reload.hidden = !record.config.reloadable;
+                    entry.reload.disabled = record.config.disabled || !reloadTarget(record.child);
+                    entry.reload.title = `Reload ${caption}`;
+                    entry.reload.setAttribute('aria-label', entry.reload.title);
+                }
                 entry.close.hidden = !record.config.closable;
                 entry.close.disabled = !!record.config.disabled;
                 entry.close.setAttribute('aria-label', `Close ${caption}`);

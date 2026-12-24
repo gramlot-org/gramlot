@@ -241,6 +241,27 @@ Choose `stackContainer` to show one panel without a tab strip, or `tabContainer`
 to expose the selection as tabs. Bind `selectedPage` to a child's unique
 `pageName`, or `selected` to its index. Normal selection preserves Source, editor
 instances and Data. Tabs add titles, `tabPosition`, `tabAlign` and `tabMode`.
+For a guided in-memory Form, declare the steps in Source order:
+
+```python
+wizard = pane.stackContainer(variant="wizard", form=True, datapath="record",
+                             selectedPage="^currentStep", onFinish="createApp",
+                             onCancel="cancel", finishLabel="Create")
+for key, title in [("template", "Template"), ("general", "General"),
+                   ("images", "Images"), ("readme", "README")]:
+    step = wizard.contentPane(pageName=key, title=title, datapath="." + key)
+    step.textbox(value="^.name", lbl=title, validate_notnull=key == "general")
+```
+
+Initialize `record` as a Bag with a sub-Bag per step. Keep selection outside
+that record. Next validates the current step, including asynchronous rules.
+Back preserves edits. Only completed steps are selectable in the header.
+Finish validates the whole record and calls page logic `createApp(source, {data})`
+once with a typed snapshot. Return false to keep editing. Cancel restores the
+initial values before invoking `cancel(source, {})`. The app owns persistence
+and dismissal. Use `cancelLabel`, `backLabel`, `nextLabel` and `finishLabel`
+for localized actions.
+
 A tab panel can set `caption_color` for its caption and `tab_align="end"` to put its tab at
 the end of the strip; keys and selection keep the Source order.
 Selection publications use the same contract for clicks, keyboard and Data-driven
@@ -377,6 +398,8 @@ not execution previews for Python applications. See
 commands fills `top.bar`. Typed Markdown becomes headings, quotes, lists and code
 blocks; pasted Markdown text becomes rich content. See
 [Markdown behavior](105-components.md#gc-105-140) for the commands and their state.
+`split=True` shows the Markdown source in `codeMirror` beside a live
+`markdownPreview` of the same value, with a splitter and no toolbar.
 
 `markdownEditor` uses ProseMirror for the supported rich schema: paragraphs,
 headings, lists, quotes, fenced code, links/images and basic emphasis. Tables,
@@ -388,6 +411,13 @@ Markdown in a sandboxed iframe. `allowHtml=False` shows embedded HTML as text;
 True sanitizes rendered HTML before insertion, without rewriting original Markdown.
 External image requests remain blocked by preview policy. See
 [Markdown behavior](105-components.md#gc-105-140).
+
+Each rendering puts a new iframe with `sandbox=""` in the preview and gives it
+the document as `srcdoc`. The frame then loads `about:srcdoc` and sends no
+network request. A desktop host that filters frame navigation, for example
+through a WebView navigation policy, must allow `about:srcdoc`. If the renderer
+cannot load, the preview shows the error in place of the frame. The component
+does not detect a host that refuses `about:srcdoc`.
 
 ## Connect a terminal to a session of the PageStore
 
@@ -465,7 +495,7 @@ Use `uploader` for a file queue whose progress and per-file metadata matter; use
 
 ### `uploader`: prepare metadata before starting
 
-`operation` names the application's upload operation and `storepath` identifies the queue. `accept` guides file selection, while `multiple` enables several files; server validation remains necessary. Selection and drop start uploads when `autoUpload=True`. With `autoUpload=False`, `manualUpload=True` leaves an Upload action for the user. Setting `manualUpload=False` hides and disables that action; a later transition of `autoUpload` to true starts queued files too. Set `maxBytes` to display a per-file size limit and reject larger files before queueing them. Enforce the same limit on the server upload target. The drop zone, its choose button and the file rows speak the page locale's language (English and Italian are built in, English otherwise); `caption` replaces the zone's lead line, for example \"Drag the cost workbook here or\".
+`operation` names the application's upload operation and `storepath` identifies the queue. `accept` guides file selection, while `multiple` enables several files; server validation remains necessary. Selection and drop start uploads when `autoUpload=True`. With `autoUpload=False`, `manualUpload=True` leaves an Upload action for the user. Setting `manualUpload=False` hides and disables that action; a later transition of `autoUpload` to true starts queued files too. Set `maxBytes` to display a per-file size limit and reject larger files before queueing them. Enforce the same limit on the server upload target. The drop zone, choose button and file rows use English. File sizes use the page locale for decimal formatting. The `caption` parameter replaces the zone's lead line, for example \"Drag the cost workbook here or\".
 
 `selectedPath` is a two-way binding to a row label relative to `storepath`, not an absolute filesystem path. Removing that selected row clears the selection. Each row's `metadata` Bag can back ordinary bound controls. Give an unselected metadata editor its own empty Data scope, so it does not create accidental queue rows. Edit metadata while a row is queued: automatic upload takes its snapshot immediately.
 
@@ -498,7 +528,7 @@ The list endpoint receives `context` and returns a Bag: node labels are opaque a
 
 `grid` renders a Bag through a virtualized viewport. Choose it for tabular rows requiring declarative columns, ordering, filtering or local cell editing. It does not load database records by itself. Initialize `storepath` with the appropriate Bag and explicitly select `rowMode="values"` for nested row Bags or `rowMode="attributes"` for fields stored on row-node attributes. The representation is required and is not inferred.
 
-Columns come from one inline `struct` or a structure Bag addressed by `structpath`; do not declare both. `struct`, `column` and `colgroup` are Source declarations, not additional browser widgets. A `column` requires its `field`; `name` is its caption and `dtype` describes field type. Widths, alignment and formatting configure presentation. A `colgroup` groups columns beneath a named header and may set group colors. The [structure reference](445-grid.md#gc-445-390) lists the exact permitted names and value formats.
+Columns come from one inline `struct` or a structure Bag addressed by `structpath`; do not declare both. `struct`, `column`, `subBagCell` and `colgroup` are Source declarations, not additional browser widgets. A `column` requires its `field`; `name` is its caption and `dtype` describes field type. Widths, alignment and formatting configure presentation. A `colgroup` groups columns beneath a named header and may set group colors. The grammar marks the visible captions (`column.name` and `colgroup.name`) and the accessible column title (`column.title`) as `intl_str`. The header and filter use `title` when supplied, otherwise `name`. Sorting adds the priority and direction to the accessible header name. Removing the sort restores the original accessible name and leaves the visible caption unchanged. The identifiers `field` and `code` stay unchanged, even when displayed in place of missing captions. The [structure reference](445-grid.md#gc-445-390) lists the exact permitted names and value formats.
 
 ```python
 grid = pane.grid(storepath=".customers", rowMode="values", height="280px")
@@ -575,6 +605,57 @@ Set grid `footer=True`, or a caption text, to display a footer row. A column `to
 
 Enable local editing with `column(..., edit=True)` or an editor-options dictionary. Cells use ordinary Source controls and share the enclosing form session; a standalone editable grid owns its session. Double-click or Enter/F2 opens a cell; Enter confirms, Tab/Shift+Tab moves and Escape discards unfinished text. Scrolling can release editor DOM while preserving drafts, validation errors and pending checks in the session. Local `load`, `accept` and `restore` do not save database records. This remains a development-preview contract: remote-window editing, autosave, undo/redo and DB writes are not supplied by this local editing slice. See [forms and grids editing](340-components-and-collections-guide.md#gc-340-110).
 
+Use `editDisabled` to prevent editing specific cells. For example, a column
+configurator can disable the total checkbox for text fields:
+
+```python
+columns.column("totalize", dtype="B", edit=True, editDisabled="^#ROW.locked")
+```
+
+Set `locked` to a Boolean on every row. Only an explicit false unlocks a
+pointer-controlled cell. A literal true disables the editor for the entire
+column. Tab and Shift+Tab skip locked cells. Vertical editor navigation
+stays in the column. A newly locked cell closes its editor. Normal validation
+and draft tracking still apply to the underlying data.
+
+
+#### Saving edited rows
+
+For a standalone resident Grid, declare the page endpoint and the Save slot:
+
+```python
+frame = pane.frameGrid(datapath="order", storepath=".rows", rowMode="values",
+                       saveMethod="saveLines",
+                       toolbar="addrow,delrow,*,gridsemaphore,saveChangedRows")
+frame.grid.struct().column("quantity", dtype="L", edit=dict(validate_min=1))
+```
+
+The `grid:saveChangedRows` command calls `saveChangedRows()` on the Grid
+Source. It flushes drafts and validates before sending a single RPC to
+`saveLines(self, changeset)`. Invalid drafts and empty changes produce no
+request. Inside a Form with a store, omit the Grid's `saveMethod`. Saving
+then uses the Form store for the entire record, including its lines.
+
+Use `getChangeset()` on the Grid Source to inspect a detached Bag of committed
+edits across the resident store, including rows hidden by filters. Empty groups
+are omitted. Each row keeps its local label as `rowId`.
+
+| Group | Row payload |
+| --- | --- |
+| `inserted` | All stored fields of the new row. |
+| `updated` | Changed fields with their previous values in `_loadedValue`. |
+| `deleted` | Null value with the original key on the row. |
+
+Existing rows use the original `_pkey`, or their label when no key was supplied.
+The application endpoint authorizes and validates writes and chooses persistence.
+Return one Bag with two child Bags, even when empty. In `insertedRecords`, map
+each new row label to its assigned key. In `wrongUpdates`, use the original
+primary key of each conflicting update as its label.
+
+Successful rows advance to the submitted values. Conflicts and edits made while
+saving remain pending. A retry sends only the remaining changes. A rejected
+request leaves all pending edits intact.
+
 ### `searchBox` and `frameGrid`
 
 Use `searchBox` for the grid's filtering UI. It requires a FrameGrid target resolved through Source context; it is not a free-standing text field with a `value` binding. The Python `frameGrid(...)` composition exposes `.grid`, `.top`, `.bottom`, `.left` and `.right`; put the search control in its toolbar. `frameGrid` is a helper, not another widget tag.
@@ -597,12 +678,159 @@ frame = pane.frameGrid(storepath=".rows", rowMode="values", datapath="orders",
 - `addrow=True` (`grid:addrow`): appends a row to the store Bag; `addrow_defaults` gives its initial values. Formulas, totals and the editing session see it like any other row change.
 - `gridsemaphore=True`: an `editingStatus` in the toolbar. The frame becomes the form whose session the grid uses, so it requires the frameGrid's own `datapath`.
 
-- Use the toolbar captions *New row* and *Delete* (*Nuova riga* and *Cancella* in Italian), or set `addrow_label` and `delrow_label`. Delete is disabled while the selection is empty. For small editable grids, `delrow="row"` puts a trash button on each row. It removes that row through the editing session and works with selection disabled. The tooltip and accessible name use `delrow_label` when supplied.
+- Use the toolbar captions *New row* and *Delete*, or set `addrow_label` and `delrow_label`. Delete is disabled while the selection is empty. For small editable grids, `delrow="row"` puts a trash button on each row. It removes that row through the editing session and works with selection disabled. The tooltip and accessible name use `delrow_label` when supplied.
 - `duprow=True` (`grid:duprow`) appends a copy of each selected row with a new identity; `delrow=True` (`grid:delrow`) removes the selected rows. Both go through the store Bag, so formulas, totals and the editing session react.
 
 The toolbar is always composed, so `frame.toolbar` can receive items. With no search, no tool and no added item it is empty, and the base theme hides it: it takes no space above the grid.
 
 `addrow`, `duprow`, `delrow` and `gridsemaphore` require at least one editable column; `duprow` and toolbar deletion also require a selection mode. Otherwise the grid reports an error when it configures. Batch assignment is not available.
+
+<a id="gc-445-toolbar-slots"></a>
+### Order the toolbar and offer row presets
+
+`toolbar` lists the entries of the existing top bar in display order.
+Omit it to keep the order provided by the individual frameGrid options.
+An application Page can include its own `slot_<name>` methods alongside
+the standard entries. Use `*` for flexible space, `|` for a separator
+and a number for a fixed gap.
+
+```python
+orders = pane.frameGrid(
+    datapath=".orders", storepath=".rows", rowMode="values", selectionMode="multi",
+    toolbar="addrow,duprow,delrow,|,gridsemaphore,*,configurable,searchOn",
+    addrow_label="Add product",
+    addrow_defaults=[
+        ("Single unit", {"quantity": 1}),
+        ("Box of twelve", {"quantity": 12}),
+    ],
+)
+columns = orders.grid.struct()
+columns.column(field="name", name="Product", edit=True)
+columns.column(field="quantity", name="Quantity", dtype="L", edit=True)
+```
+
+| Purpose | Slots | Behavior |
+| --- | --- | --- |
+| Edit rows | `addrow`, `duprow`, `delrow` | Append a row, duplicate the selection or remove it. Use an editable column. Choose either the delete slot or `delrow="row"`. |
+| Configure the Grid | `configuratorPalette` | Edit column records in a linked memory Form and drag rows to reorder. |
+| Choose columns | `configurable` | Select visible declared columns or restore the original layout. |
+| Find rows | `searchOn` | Search across columns, or narrow the choices with e.g. `searchOn="Product:name,Quantity:quantity"`. |
+| Save edits | `saveChangedRows` | Validate and save the Grid or its containing Form. |
+| Track edits | `gridsemaphore` | Display the editing session in the frame's own datapath. |
+| Output | `export`, `printRows` | Open the existing dialogs. Use e.g. `export="csv,json"` to restrict the formats. |
+| Tools | `advancedTools`, `chart` | Show line numbers and enabled output commands in a submenu, or open a chart. Chart requires a frame datapath and the chart collection. |
+
+With no defaults, `addrow` inserts an empty row. With one mapping, e.g.
+`addrow_defaults={"quantity": 1}`, it inserts directly. With a nonempty
+list of caption and mapping pairs the button opens a menu. Only the chosen
+entry issues `grid:addrow` to the central Grid. Both `values` and `attributes`
+row modes work. JavaScript uses arrays of pairs, for example
+`addrow_defaults: [['Unit', {quantity: 1}], ['Box', {quantity: 12}]]`.
+The presets are static. A legacy menu path or a Bag of menu choices is
+outside this interface.
+
+<a id="gc-445-groupable"></a>
+For an Asqueel virtual selection with a declared grouping field, set
+`groupable=True` on a frameGrid with its own `datapath` and `table`.
+The left toolbar button opens the group and count columns. The frame
+binds to the store's `selection_groups` automatically. Do not bind a
+second copy in the page. The right field tree uses `configurable=True`.
+
+Use `frameGrid(configurable=True)` for the default Columns button or place
+`configurable` in an explicit toolbar. The dialog lists declared columns with
+their group labels. Restore resets visibility, order and widths for the shared
+structure. Finish editing and clear affected filters before hiding columns.
+Visibility is a display preference. Never send restricted data to hide it here.
+This control neither fetches related fields nor saves user views.
+
+#### Configure a Grid
+
+Use `frameGrid(configuratorPalette=True)` or include `configuratorPalette`
+in the toolbar. Both slots can coexist. Each command targets the central
+Grid of its own frame. Keep the primary and grouped Grid on separate
+`structpath` addresses so applying changes to one leaves the other intact.
+
+The gear menu on the right provides **Edit**, **Save view**, **Load view**
+and **Delete view**. Edit opens the current layout. Closing the editor leaves
+the changes in place. Save view explicitly writes a named snapshot. Deleting
+a snapshot leaves the current layout in place.
+
+* **Columns** supports inline edits and clickable checkboxes. Use the
+  pencil for the linked Form with a memory collection. Open **Cell styles**
+  for text, background and typography. Edit width (such as `12em`) inline.
+  On flat resident data, use sort priority 1 for ascending or -1 for
+  descending, then 2 or -2 for a second key. Zero clears a key.
+* The column dialog has **General**, **Appearance** and **Range** tabs.
+  In Range, add one row per condition. Double-click the condition to enter
+  `value > 50000`, then choose text or background colors, bold or italic.
+  Here `value` is the current cell. Refer to other declared fields by name,
+  for example `quantity > 100 && category == 'clothing'`. The condition
+  parser extends the arithmetic grammar with comparisons, quoted strings
+  and logical operators. It does not execute calls or property access.
+  Matching rules combine in order, with later styles overriding the same
+  property. Save the column to update the Grid, then save the view to
+  retain these rules in this browser.
+* **Formula** follows **Heading**. Double-click a calculated expression
+  to edit it inline or use the pencil to open the form. Ordinary fields
+  have no inline formula editor.
+* Use **+** for a calculated field. Enter a unique field, heading, numeric
+  type and formula such as `gross_total - vat_total`. User expressions are
+  parsed as data. The JavaScript authoring path is reserved for trusted Source.
+* **Save** updates this Grid immediately. Drag a row to change column order
+  or use **−** to remove the selected column. Closing retains current changes.
+  **Save view** persists a named layout in this browser for this page and Grid.
+* **Column sets** defines a code and heading. Assign the code to adjacent
+  columns using the inline selector. **Styles** controls the shared heading.
+  **Cell styles** sets defaults for the member cells. A column's own styles
+  override those defaults. Click the style summary or **…** to edit.
+  Use the color picker or enter a value such as `rgba(255,107,107,0.3)`.
+
+<a id="gc-445-sub-bag-cell"></a>
+#### Edit a nested Bag in a cell
+
+Use `subBagCell` inside a Grid's inline `struct` or `colgroup` for a field
+whose value is a Bag. A regular Grid or a frameGrid with resident
+`rowMode="values"` rows can use it independently of the configurator.
+
+```python
+grid = pane.grid(storepath=".people", rowMode="values")
+columns = grid.struct()
+columns.column("name", name="Name")
+address = columns.subBagCell("address", name="Address", width="18em")
+address.textbox(value="^.city", lbl="City")
+address.textbox(value="^.postcode", lbl="Postcode")
+```
+
+The cell summarizes populated values. Click the summary or the ellipsis
+to open the controls. Their relative paths start at the selected row's
+`address` Bag. For example, editing City in row `p1` writes to
+`.people.p1.address.city`. Escape closes the popup. Committed changes
+remain in Data. The popup does not save to a server. It belongs to its
+Grid, including inside a linked Form. The Grid configurator uses this
+same declaration for column styles, both column set styles and range styles.
+
+<a id="gc-445-cell-ranges"></a>
+#### Conditional cell styles
+
+Declare named rules on the column. The same rules appear in **Range**.
+
+```python
+columns = grid.struct()
+columns.column("total", range_low="value<1000", range_low_color="red",
+               range_high="value>10000", range_high_color="green")
+```
+
+Use `range_<name>_condition` for names containing underscores, for example
+`range_large_order_condition="value > 10000 && quantity > 20"` with
+`range_large_order_font_weight="bold"`. Rules use the expression parser
+described above. Each matching rule overrides only its own properties.
+Supported suffixes are `color`, `background`, `font_size`, `font_style`,
+`font_weight`, `font_variant` and `font_family`. Range width is ignored.
+
+A grid with pending edits or a filter can refuse to hide an affected
+field. The core owns the current layout. A page handling the Grid's
+`selfsubscribe_configuratorPalette` command supplies its own editor for
+server-side grouping and persistence.
 
 ### Row selection
 
@@ -637,8 +865,14 @@ columns.column("value", name="Value")
 
 The Grid orders its resident collection view by the complete path, ascending, on load. This fixed order also applies to replacement records and overrides `sortedBy`. Header clicks, keyboard sort and manual row dragging cannot change it. Other Grids sharing the same Bag keep their own order. Keep presentation metadata in separate fields from the path.
 
-A path segment with children has a disclosure button. Expand it with a click,
-Enter or Space. Ancestors missing from the records appear as unselectable group
+A path segment with children has a disclosure button. Click its arrow or
+press Enter or Space to toggle it. Clicking a real row caption selects the row
+when selection is enabled. Set `hasChildren=True` in the path metadata to
+display the arrow before children arrive. Subscribe to `onToggleBranch` for
+`path` and `opened`. When a path opens, the host can load its direct children
+and update the rows and metadata at the same address. Keep paths stable within
+a result and invalidate old paths when the query changes.
+ Ancestors missing from the records appear as unselectable group
 rows. Expansion belongs to each Grid and survives replacement of the rows Bag
 at the same address. It never writes group rows into Data. Both row modes work.
 A windowed provider cannot supply a complete hierarchy.

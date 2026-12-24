@@ -8,7 +8,7 @@ import {MetaformatRegistry} from '../boolean-format.js';
  *
  * @module
  */
-import {GramlotBuilder} from '../builder/gramlot-builder.js';
+import {GramlotBuilder, formSlot, gridSlot} from '../builder/gramlot-builder.js';
 import {NAME_SYNTAX} from '../builder/name-syntax.js';
 
 /** The marker of a Source method and of an endpoint: `{auth}` on the method, as the Python
@@ -187,6 +187,44 @@ export class Page extends withPageServices(Exposed) {
     // itself, so the JavaScript `Page` says `{page}_aux`: `foo_aux.js`.
     static js_auto_requires = '{page}_aux';
     static sourceBuilder = GramlotBuilder;
+
+    slot_searchOn(bar, options) { gridSlot(bar, 'searchOn', options); }
+    slot_addrow(bar, options) { gridSlot(bar, 'addrow', options); }
+    slot_duprow(bar, options) { gridSlot(bar, 'duprow', options); }
+    slot_delrow(bar, options) { gridSlot(bar, 'delrow', options); }
+    slot_export(bar, options) { gridSlot(bar, 'export', options); }
+    slot_printRows(bar, options) { gridSlot(bar, 'printRows', options); }
+    slot_advancedTools(bar, options) { gridSlot(bar, 'advancedTools', options); }
+    slot_configuratorPalette(bar, options) { gridSlot(bar, 'configuratorPalette', options); }
+    slot_configurable(bar, options) { gridSlot(bar, 'configurable', options); }
+    slot_saveChangedRows(bar, options) { gridSlot(bar, 'saveChangedRows', options); }
+    slot_gridsemaphore(bar, options) { gridSlot(bar, 'gridsemaphore', options); }
+    slot_chart(bar, options) { gridSlot(bar, 'chart', options); }
+    slot_navigation(bar) { formSlot(bar, 'navigation'); }
+    slot_first(bar) { formSlot(bar, 'first'); }
+    slot_prev(bar) { formSlot(bar, 'prev'); }
+    slot_next(bar) { formSlot(bar, 'next'); }
+    slot_last(bar) { formSlot(bar, 'last'); }
+    slot_dismiss(bar) { formSlot(bar, 'dismiss'); }
+    slot_formcommands(bar) { formSlot(bar, 'formcommands'); }
+    slot_delete(bar) { formSlot(bar, 'delete'); }
+    slot_add(bar) { formSlot(bar, 'add'); }
+    slot_revert(bar) { formSlot(bar, 'revert'); }
+    slot_discard(bar) { formSlot(bar, 'discard'); }
+    slot_save(bar) { formSlot(bar, 'save'); }
+    slot_locker(bar) { formSlot(bar, 'locker'); }
+    slot_semaphore(bar) { formSlot(bar, 'semaphore'); }
+    slot_stackButtons(bar, {stackNode, ...options} = {}) {
+        if (stackNode != null) options.stack = stackNode;
+        return bar.menuline({group:true}).stackButtons(options);
+    }
+    slot_parentStackButtons(bar, options = {}) {
+        let stack = bar.parentNode;
+        while (stack && stack.nodeTag !== 'stackContainer') stack = stack.parentNode;
+        if (!stack) throw new TypeError('parentStackButtons requires an ancestor stackContainer');
+        return bar.menuline({group:true}).stackButtons({...options, stack});
+    }
+    slot_languageSelector(bar, options) { return bar.languageSelector(options); }
 
     main(root) {
         throw new Error('Page.main(root) must be implemented');

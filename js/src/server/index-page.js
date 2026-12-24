@@ -43,7 +43,7 @@ export class IndexPage extends FramePage {
         })) frame.dataSetter({datapath,destination_path,value});
         this.commandBar(frame);
         super.main(frame.center);
-        const settings = frame.center.floatingPane({id:`${shellId}-settings`, title:this._texts().settings, datapath,
+        const settings = frame.center.floatingPane({id:`${shellId}-settings`, title:'Settings', datapath,
             open:'^.settingsOpen', width:'var(--gramlot-comp-settings-width, 44rem)', height:'var(--gramlot-comp-settings-height, 478px)'});
         settings.frame.center.setAttr({padding:'12px', overflow:'auto'});
         new SettingsPane(settings.frame.center, {page:this});
@@ -55,17 +55,17 @@ export class IndexPage extends FramePage {
         region.setAttr({id:`${shellId}-rail-region`, width:'calc(var(--gramlot-rail-width, max(36px, var(--gramlot-touch-target, 0px))) + 6px)', class:'gramlot-index-rail-region', datapath});
         const rail = region.menu({id:`${shellId}-rail`, class:'gramlot-index-rail',
             presentation:'bar', orientation:'vertical', labelPosition:'tooltip', icon_size:24,
-            width:'100%', height:'100%', aria_label:this._texts().tools});
+            width:'100%', height:'100%', aria_label:'Application tools'});
         for (const tool of sidebarTools) {
             if (tool && typeof tool === 'object' && !Array.isArray(tool)) {
                 rail.menuline(tool);
             } else if (tool === 'toolbar') {
                 this.toolbar(rail);
             } else if (tool === 'navigation') {
-                rail.menuline({id:`${shellId}-navigation-button`, caption:this._texts().navigation, icon:'navigation',
+                rail.menuline({id:`${shellId}-navigation-button`, caption:'Navigation', icon:'navigation',
                     checked:'^.navigationOpen', action:'gramlot_index.indexToggleNavigation'});
             } else if (tool === 'settings') {
-                rail.menuline({id:`${shellId}-settings-button`, caption:this._texts().settings, icon:'settings',
+                rail.menuline({id:`${shellId}-settings-button`, caption:'Settings', icon:'settings',
                     checked:'^.settingsOpen', action:'gramlot_index.indexToggleSettings'});
             } else {
                 throw new TypeError(`Unknown IndexPage sidebar tool: ${tool}`);
@@ -86,7 +86,7 @@ export class IndexPage extends FramePage {
     left(pane) {
         pane.setAttr({width: '240px', splitter: true, nodeId:`${this.constructor.shellId}Navigation`});
         if (this.constructor.navigationDrawer) {
-            pane.setAttr({drawer: '^.navigationDrawer', drawer_label: this._texts().navigation});
+            pane.setAttr({drawer: '^.navigationDrawer', drawer_label: 'Navigation'});
             pane.dataFormula({result_path: '.navigationDrawer', func: 'gramlot_index.indexNavigationDrawer', open: '^.navigationOpen', _init: true});
             pane.dataController({func: 'gramlot_index.indexNavigationChange',
                 [`subscribe_${this.constructor.shellId}Navigation_closable_change`]: true});
@@ -95,8 +95,7 @@ export class IndexPage extends FramePage {
             pane.dataFormula({result_path: '.navigationHidden', func: 'gramlot_index.indexNavigationHidden', open: '^.navigationOpen', _init: true});
         }
         // The search field above the tree, as the `searchOn` bar of the GenroPy legacy menu.
-        const texts = this._texts();
-        searchField(pane, '^.navigationSearch', texts.search, {clearLabel:texts.clearSearch,
+        searchField(pane, '^.navigationSearch', 'Search', {clearLabel:'Clear search',
             fieldClass:'gramlot-index-search-field', id:`${this.constructor.shellId}-navigation-search`,
             class:'gramlot-index-search'});
         pane.tree({node_label: 'tree', storepath: '.navigation',

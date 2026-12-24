@@ -189,7 +189,8 @@ Shared contracts: [Values and bindings](#gc-415-shared-value), [Icons and label 
 | `showTooltip` | `{"binding":"read","dtype":"B","nullable":true}` |
 | `presentation` | `{"default":"popup","dtype":"T","enum":["popup","bar"]}` |
 | `orientation` | `{"default":"horizontal","dtype":"T","enum":["horizontal","vertical"]}` |
-| `modifiers, resolver` | `{"dtype":"T","nullable":true}` |
+| `modifiers, action, onOpeningMenu, selected, resolver` | `{"dtype":"T","nullable":true}` |
+| `storepath` | `{"dtype":"T"}` |
 | `cacheTime` | `{"default":-1,"dtype":"R"}` |
 | `sync` | `{"default":false,"dtype":"B"}` |
 
@@ -222,8 +223,9 @@ Shared contracts: [Disabled, readonly and live updates](#gc-415-shared-state), [
 | Parameters | Contract |
 | --- | --- |
 | `action, command, code` | `{"dtype":"T","nullable":true}` |
-| `caption, tooltip, icon_color, badge_color` | `{"binding":"read","dtype":"T","nullable":true}` |
+| `caption, tooltip` | `{"binding":"read","dtype":"T","nullable":true,"qualification":"intl_str"}` |
 | `checked` | `{"binding":"read","dtype":"B","nullable":true}` |
+| `icon_color, badge_color` | `{"binding":"read","dtype":"T","nullable":true}` |
 | `icon_opacity` | `{"binding":"read","dtype":"R","nullable":true}` |
 | `badge` | `{"binding":"read","dtype":["T","L","R"],"nullable":true}` |
 | `expandInBar` | `{"dtype":"R","nullable":true}` |

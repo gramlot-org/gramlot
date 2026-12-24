@@ -102,3 +102,19 @@ const deviceRows: Promise<Record<string, unknown>[]> = deviceDatabase.query('sel
 const orientation: DeviceOrientation = {type: 'portrait', direction: 'primary', timestamp: 0};
 const motion: DeviceMotionEvent = {kind: 'sample', x: 0, y: 0, z: 0, timestamp: 0};
 void [deviceRows, orientation, motion];
+
+import type {Page as AuthorPage} from '../../../src/server/page.js';
+import type {GramlotSourceNode} from '../../../src/builder/gramlot-builder.js';
+declare const owner: AuthorPage;
+declare const bar: GramlotSourceNode;
+owner.slot_navigation(bar);
+owner.slot_formcommands(bar);
+owner.slot_semaphore(bar);
+
+declare const gridBuilder: import('../../../src/builder/gramlot-builder.js').GramlotBuilder;
+gridBuilder.frameGrid(source, {storepath:'.rows', rowMode:'values', toolbar:'addrow,*,searchOn',
+    addrow_defaults:[['Unit',{qty:1}], ['Box',{qty:12}]]});
+owner.slot_addrow(bar, {defaults:{qty:1}});
+owner.slot_searchOn(bar);
+owner.slot_stackButtons(bar, {stackNodeId:'chapters'});
+owner.slot_parentStackButtons(bar);

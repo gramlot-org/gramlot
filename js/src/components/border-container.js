@@ -121,11 +121,11 @@ export const BorderContainer = defineComponent({
         }
     }],
     name: 'borderContainer', tag: 'gramlot-border-container', base: Container, subTags: '*',
-    childParameters: {detachable:{dtype:'B',default:false}, title:{dtype:'T',default:''}, region: {required: true, enum: REGIONS, unique: true}, width: {}, height: {},
+    childParameters: {detachable:{dtype:'B',default:false}, title:{dtype:'T',qualification:'intl_str',default:''}, region: {required: true, enum: REGIONS, unique: true}, width: {}, height: {},
         hidden:{dtype:'B',default:false,binding:'read'}, splitter:{dtype:'B',default:false,binding:'read'},
         drawer:{dtype:['B','T'],nullable:true,default:null,enum:[true,false,'close'],binding:'read'},
         minSize:{dtype:'N',default:0,binding:'read'}, maxSize:{dtype:'N',nullable:true,default:null,binding:'read'},
-        drawer_label:{dtype:'T',nullable:true,default:null,binding:'read'}, drawer_icon:{dtype:'T',nullable:true,default:null,binding:'read'},
+        drawer_label:{dtype:'T',qualification:'intl_str',nullable:true,default:null,binding:'read'}, drawer_icon:{dtype:'T',nullable:true,default:null,binding:'read'},
         drawer_minimize:{dtype:'B',default:true,binding:'read'}, drawer_onclick: {inline: ['evt', 'show']}},
     // projectBorderChild sends the other splitter_<name> and drawer_<name> attributes to the splitter and the drawer.
     childParameterPattern: BORDER_CHILD_PATTERN,
@@ -173,8 +173,8 @@ export const BorderContainer = defineComponent({
                 .control-box[data-design=sidebar]{grid-template-areas:'left top right' 'left center right' 'left bottom right'}
                 .region{position:relative;min-width:0;min-height:0;overflow:visible}
                 .viewport{height:100%;min-width:0;min-height:0;overflow:auto}
-                .region[data-side=left]>.viewport{padding-right:var(--region-splitter,0px)}
-                .region[data-side=right]>.viewport{padding-left:var(--region-splitter,0px)}
+                .region[data-side=left]>.viewport{padding-inline-end:var(--region-splitter,0px)}
+                .region[data-side=right]>.viewport{padding-inline-start:var(--region-splitter,0px)}
                 .region[data-side=top]>.viewport{padding-bottom:var(--region-splitter,0px)}
                 .region[data-side=bottom]>.viewport{padding-top:var(--region-splitter,0px)}
                 .viewport[hidden]{display:none}
@@ -199,7 +199,7 @@ export const BorderContainer = defineComponent({
                 .separator{position:absolute;z-index:2;touch-action:none;user-select:none;background:var(--gramlot-splitter-background,var(--gramlot-color-border-secondary,ButtonBorder))}
                 .separator[data-axis=x]{top:0;bottom:0;width:var(--gramlot-splitter-size,1px);cursor:col-resize}
                 .separator[data-axis=y]{left:0;right:0;height:var(--gramlot-splitter-size,1px);cursor:row-resize}
-                .separator[data-side=left]{right:0}.separator[data-side=right]{left:0}
+                .separator[data-side=left]{inset-inline-end:0}.separator[data-side=right]{inset-inline-start:0}
                 .separator[data-side=top]{bottom:0}.separator[data-side=bottom]{top:0}
                 .separator:hover{background:var(--gramlot-splitter-hover,var(--gramlot-color-border,CanvasText))}
                 .separator:active{background:var(--gramlot-color-primary,Highlight)}
@@ -246,8 +246,10 @@ export const BorderContainer = defineComponent({
                     width:max(100%,var(--gramlot-touch-target,var(--gramlot-drawer-hit-target,12px)));height:max(100%,var(--gramlot-touch-target,var(--gramlot-drawer-hit-target,12px)))}
                 .drawer{--drawer-reveal-width:var(--gramlot-drawer-reveal-width,var(--drawer-content-width,0px));--drawer-reveal-height:var(--gramlot-drawer-reveal-height,var(--drawer-content-height,0px))}
                 .drawer[data-labelled]{opacity:var(--gramlot-drawer-active-opacity,1)}
-                [data-side=left]>.drawer{transform-origin:left center;left:100%;border-left:0;border-radius:0 calc(var(--gramlot-radius-sm,4px) * 2) calc(var(--gramlot-radius-sm,4px) * 2) 0}
-                [data-side=right]>.drawer{transform-origin:right center;right:100%;border-right:0;border-radius:calc(var(--gramlot-radius-sm,4px) * 2) 0 0 calc(var(--gramlot-radius-sm,4px) * 2)}
+                :host(:dir(ltr)) [data-side=left]>.drawer,
+                :host(:dir(rtl)) [data-side=right]>.drawer{transform-origin:left center;left:100%;border-left:0;border-radius:0 calc(var(--gramlot-radius-sm,4px) * 2) calc(var(--gramlot-radius-sm,4px) * 2) 0}
+                :host(:dir(ltr)) [data-side=right]>.drawer,
+                :host(:dir(rtl)) [data-side=left]>.drawer{transform-origin:right center;right:100%;border-right:0;border-radius:calc(var(--gramlot-radius-sm,4px) * 2) 0 0 calc(var(--gramlot-radius-sm,4px) * 2)}
                 [data-side=top]>.drawer{transform-origin:center top;top:100%;border-top:0;border-radius:0 0 calc(var(--gramlot-radius-sm,4px) * 2) calc(var(--gramlot-radius-sm,4px) * 2)}
                 [data-side=bottom]>.drawer{transform-origin:center bottom;bottom:100%;border-bottom:0;border-radius:calc(var(--gramlot-radius-sm,4px) * 2) calc(var(--gramlot-radius-sm,4px) * 2) 0 0}
                 .drawer:is([data-labelled],[data-icon]){width:max-content;height:max-content;padding:0}
@@ -502,13 +504,17 @@ export const BorderContainer = defineComponent({
             state.size = `${size}px`; this.#render(side);
             c.writeParameter(size);
         }
+        #resizeSign(side) {
+            if (horizontal(side)) return side === 'top' ? 1 : -1;
+            return (side === 'right') === this.matches(':dir(rtl)') ? 1 : -1;
+        }
         #keyResize(side, evt) {
             const state = this.#regions.get(side);
             if (evt.target !== state.separator || !state.config?.splitter || state.closed) return;
             const keys = horizontal(side) ? ['ArrowUp','ArrowDown'] : ['ArrowLeft','ArrowRight'];
             if (!keys.includes(evt.key) && !['Home', 'End'].includes(evt.key)) return;
             evt.preventDefault();
-            const sign = ['left','top'].includes(side) ? 1 : -1;
+            const sign = this.#resizeSign(side);
             const previousSize = this.#extent(side);
             const desired = evt.key === 'Home' ? state.config.min : evt.key === 'End' ? state.config.max
                 : previousSize + (evt.key === keys[0] ? -1 : 1) * sign;
@@ -524,7 +530,7 @@ export const BorderContainer = defineComponent({
             if (!fromDrawer) evt.preventDefault();
             this.#stopDrag();
             const axis = horizontal(side) ? 'clientY' : 'clientX', start = evt[axis], size = this.#extent(side);
-            const sign = ['left','top'].includes(side) ? 1 : -1;
+            const sign = this.#resizeSign(side);
             const controller = new this.ownerDocument.defaultView.AbortController();
             const captureTarget = fromDrawer ? state.drawer : state.separator, pointerId = evt.pointerId;
             let resizing = !fromDrawer;

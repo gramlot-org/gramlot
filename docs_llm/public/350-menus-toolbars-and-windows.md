@@ -171,6 +171,22 @@ Prefer a `slots` string for toolbar layout. It keeps command order, gaps and
 dividers together so you can rearrange the toolbar without rewriting the
 methods that build its commands.
 
+<a id="gc-350-language-selector"></a>
+**Language selection.** Every Page inherits `slot_languageSelector`.
+For example, on a MultiFramePage with its standard Settings slot:
+
+```python
+root.menu(presentation="bar", slots="*,languageSelector,settings")
+```
+
+A popup can also declare `slots="languageSelector"`. Outside a menu, use
+`pane.languageSelector()`. A selection reloads the document with `lang` in
+the URL, keeping the other query parameters and fragment. The URL takes
+precedence over the saved origin preference, then browser languages.
+The formatting locale remains independent. To edit a record field instead,
+use `pane.languageSelector(value="^.language", languages="it,en,ar")`.
+That form updates the binding without changing the page language.
+
 Use `slots` to compose a menu from methods of the current Page. Each method
 adds children directly to the menu. A subclass can override a method or use
 one inherited from its base page. This example uses the previously registered
@@ -236,6 +252,130 @@ presentation. Overflow always uses side-by-side icons and labels. Its double
 chevron identifies overflow. A filled downward triangle inside the lower-right corner of an icon identifies
 a toolbar popup on every side. Nested popup rows use a rightward arrow. Selection uses the toolbar's highlighted
 background; popup checked entries retain their check indication.
+
+
+<a id="gc-350-stack-buttons"></a>
+### Stack navigation slots
+
+Use `frame.top.menu(presentation="bar", slots="stackButtons")` for one
+central Stack. Supply `stackButtons_stackNode=pages` to point to a Source
+node or `stackButtons_stackNodeId="chapters"` for a Stack declared with
+`nodeId="chapters"`. Inside a page of the Stack use
+`pane.menu(presentation="bar", slots="parentStackButtons")`.
+Both slots create the [same component](105-components.md#gc-105-stack-buttons).
+The Stack owns the selection, so the controls need no separate binding.
+
+#### When should I use Stack buttons?
+
+Choose a Tab when the page titles and the panels always travel together.
+Choose Stack buttons when the navigation shares a toolbar with commands,
+lives inside one panel, or appears in several places. A plain Stack works
+when a slider or a Data binding chooses the panel. For ordered steps with
+validation use the Wizard variant.
+
+For example, the Gallery lesson **One Stack, three controls** keeps Home
+on the left and the selected page name on the right. Only the middle
+group changes when the user closes a panel.
+
+```python
+# In Page.main, inside a container with its own datapath
+frame = pane.framePane(height="18rem")
+frame.top.menu(presentation="bar", slots="home,|,stackButtons,*,current")
+pages = frame.center.stackContainer(selectedPage="^.page")
+pages.contentPane(pageName="notes", title="Notes").p("Write a note")
+pages.contentPane(pageName="draft", title="Draft", closable=True).p("Draft")
+```
+
+Define the two fixed slots on the same Page.
+
+```python
+def slot_home(self, bar):
+    bar.menuline(group=True).button("Home", action="this.SET('.page', 'notes')")
+
+def slot_current(self, bar):
+    bar.menuline(group=True).span("^.page")
+```
+
+In GenroPy the source viewer added a custom plus menu as a child of
+StackButtons. The legacy code counted those children when inserting page
+buttons. Gramlot generates the contents of the control from the panels.
+Place custom controls in neighboring slots so their order stays explicit.
+
+<a id="gc-350-form-slots"></a>
+### Form toolbar slots
+
+Use the existing toolbar of the detail Form. For example, on a Page with a
+memory grid named `grid`:
+
+```python
+form = grid.linkedForm(frameCode="ticket", datapath=".ticket", store="memory",
+                       toolbar="navigation,*,semaphore,|,formcommands,locker")
+form.record.textbox(value="^.description")
+```
+
+| Group | Slot | Effect |
+| --- | --- | --- |
+| Browse | `navigation` | `first,prev,next,last` in collection order. Shift saves before moving. |
+| Browse | `dismiss` | Explicit dismissal through the pending-changes guard. Omit it when the dialog already has a close button. |
+| Edit | `formcommands` | `delete,add,revert,save` in that order. |
+| Edit | `delete`, `add` | Ask before deleting the row or begin a new record. |
+| Edit | `revert`, `discard` | Reload from the store or confirm restoration of the local snapshot. |
+| Edit | `save` | Save the record. Shift on an insert starts another record after success. |
+| State | `locker`, `semaphore` | Toggle the edit lock or show the status light. Select the red light for invalid fields. |
+
+Each group member can be used alone. To place the commands yourself, set
+`toolbar=""` and use a bar directly in the Form frame:
+
+```python
+form.top.menu(presentation="bar", slots="first,prev,*,semaphore,save,next,last")
+```
+
+A single-item memory Form uses `locker,discard,save,semaphore`. It has no row
+navigation or deletion. Use collection navigation on a linked Form. The same
+names work in JavaScript. An application Page can override `slot_save`, for
+example. The composite passes its group to each member method, so the override
+also applies inside `formcommands`. Put buttons in the group. A Page override
+with required options must be called individually with those options.
+
+**Target.** In GenroPy, `formButton` called `this.form.publish(topic, kw)`.
+The Form built `form_<formId>_<topic>` with a command and keyboard modifiers.
+Gramlot resolves the Page slot when constructing Source. At activation the
+existing `gramlot_form` controller finds the nearest Form store. No global
+subscription or application-supplied target is needed. Use the Form frame's
+data context for controller bindings.
+
+**Grid controls.** Compose [Grid toolbar slots and row presets](445-grid.md#gc-445-toolbar-slots)
+on `frameGrid`. The legacy JavaScript `searchOn` slot used the frame or
+search code. Gramlot uses the existing SearchBox in the Grid frame.
+A preset menu sends `grid:addrow` only after a choice.
+
+<a id="gc-350-context-targets"></a>
+### Context menus on a Grid or Tree
+
+Attach the menu to the widget that owns the command. Use the same handler
+for multiple entries and distinguish them by their code.
+
+```python
+menu = owner.menu(action='showContext')
+menu.menuline(caption='Details', code='info')
+tools = owner.menu(modifiers='Shift', title='Tools', auth='developer',
+                   action='showContext')
+tools.menuline(caption='Internal name', code='name')
+```
+
+Here `owner` is the Grid or Tree Source node. The page supplies
+`showContext(node, {code, ctxTargetSourceNode, field, row, item, path})`.
+A header supplies the field. A cell also supplies the row label. A Tree
+entry supplies the item and path. Use `onOpeningMenu` to inspect the target
+before display. Returning false vetoes opening. Use `selected_code` to
+write the chosen entry code relative to the target.
+
+Right-click opens the default menu. Shift-click opens Tools. Modifiers
+match exactly (`Shift`, `Ctrl`, `Alt`, `Meta`, separated by spaces).
+`*` selects a plain click. On touch, hold still for the default menu and
+its authorized alternatives as submenus. Moving a draggable field after
+the hold starts dragging. An early swipe scrolls. Filter the submenu
+with `auth` and independently authorize the operation on the server.
 
 <a id="gc-350-030"></a>
 ## 030 · Load a submenu directly from a resolver
@@ -458,7 +598,7 @@ For zoom, bind the magnifier's caption to the percentage (for example, `caption=
 
 ## 055 · Toolbar icon contract
 
-Gramlot icons are Phosphor icons. Every page uses Phosphor for the 131 base Gramlot icon names. A page without a theme root, for example a standalone bundle or a page of another server, uses the drawings embedded in the runtime. Write `bar.menuline(caption="Save", icon="save")` to use the Phosphor floppy disk. Use `grid` for a drawing grid (Phosphor `grid-nine`) and `table` for tabular data. Use `align-left` for text alignment. Gramlot maps it to Phosphor’s `text-align-left`. Keep using the Gramlot name in bindings and commands.
+Gramlot icons are Phosphor icons. Every page uses Phosphor for the 132 base Gramlot icon names. A page without a theme root, for example a standalone bundle or a page of another server, uses the drawings embedded in the runtime. Write `bar.menuline(caption="Save", icon="save")` to use the Phosphor floppy disk. Use `grid` for a drawing grid (Phosphor `grid-nine`) and `table` for tabular data. Use `align-left` for text alignment. Gramlot maps it to Phosphor’s `text-align-left`. Keep using the Gramlot name in bindings and commands.
 
 The host serves the drawings with the installed themes, including on mounted pages and in frames. Under that theme root, `gramlot-index/phosphor/save.svg` is Regular and `gramlot-index/phosphor/save-fill.svg` is Fill. A page may pass an explicit image URL when it needs a fixed drawing or register its own name with `addIcon`. Use the page's actual theme root for those URLs. The mapping to upstream names is distributed in `gramlot-index/phosphor/names.json`, with the Phosphor MIT license beside it. To refresh the shipped drawings from the repository, run `python scripts/prepare_phosphor_icons.py phosphor-icons-core-2.1.1.tgz` with the official npm archive. The script verifies its checksum before generating the SVG files.
 
@@ -471,7 +611,7 @@ setHostedIconAssets(document, {save: {regular: 'data:image/svg+xml;base64,…', 
 
 ### Base, sector and custom icons
 
-Every hosted page can use any of the 131 base names. The Icons tab organizes them into 11 task groups directly under **base**. Open a group to see its drawings, for example `base>formatting>align-left`. Sector branches can display the same drawing again. For example, `truck` belongs to `base>business>truck` and also appears under transport and logistics. Choose `confirm` for the action and `success` for its outcome, `users` for people and `group` for a shared folder. A chat page uses `model` to choose a model, `agent` for an agent, `prompt` to edit the instructions and `chat-new` to start a new conversation.
+Every hosted page can use any of the 132 base names. The Icons tab organizes them into 11 task groups directly under **base**. Open a group to see its drawings, for example `base>formatting>align-left`. Sector branches can display the same drawing again. For example, `truck` belongs to `base>business>truck` and also appears under transport and logistics. Choose `confirm` for the action and `success` for its outcome, `users` for people and `group` for a shared folder. A chat page uses `model` to choose a model, `agent` for an agent, `prompt` to edit the instructions and `chat-new` to start a new conversation.
 
 A site can enable whole sets (`transport`, `sport`, `logistics`, `commerce`, `health`), pick individual names, and supply local artwork. Configure the server serving its pages once. A mounted application with its own server takes its own selection. Here a club uses all sport icons, the bus drawing and its crest. The bus keeps its public name and a page can use `root.button("Team bus", icon="bus")`.
 
@@ -488,11 +628,11 @@ server = GramlotFileServer(pages_dir, site_icons=site_icons)
 
 JavaScript uses the same object with the option `siteIcons`. Serve the crest at the indicated asset URL. A relative site asset is resolved from the application mount on every page. Sector previews in the Catalog remain browsable before a site enables them. A name already supplied by the base or selected for the site cannot be redefined. Page-specific artwork still uses `Page.addIcon`.
 
-In Catalog → Icons, **Nel sito** edits a draft initialized from the current site. Base drawings have a locked check everywhere they appear. Select an optional drawing or check a sector to include all its optional drawings. A partial selection shows a mixed checkbox. Removing one member of a whole sector keeps its other members as individual names. The custom branch and its count follow the draft. The assets branch lets you include registered artwork. **Copia site_icons** copies a Python assignment containing the sets, individual names and original asset URLs. Each Catalog instance owns its draft.
+In Catalog → Icons, **On site** edits a draft initialized from the current site. Base drawings have a locked check everywhere they appear. Select an optional drawing or check a sector to include all its optional drawings. A partial selection shows a mixed checkbox. Removing one member of a whole sector keeps its other members as individual names. The custom branch and its count follow the draft. The assets branch lets you include registered artwork. **Copy site_icons** copies a Python assignment containing the sets, individual names and original asset URLs. Each Catalog instance owns its draft.
 
-To enable shared editing, configure the same private `site_icon_directory` on all file-server mounts of the site (`siteIconDirectory` in JavaScript). **Salva set del sito** saves the checked optional names, sectors and asset URLs there. New pages read that selection before rendering. Configure different directories for independent sites. The Gallery accepts an explicit `GRAMLOT_SITE_ICON_DIRECTORY` and defaults to `$XDG_STATE_HOME/gramlot/newgallery/icons` (or `~/.local/state/gramlot/newgallery/icons`).
+To enable shared editing, configure the same private `site_icon_directory` on all file-server mounts of the site (`siteIconDirectory` in JavaScript). **Save site icon set** saves the checked optional names, sectors and asset URLs there. New pages read that selection before rendering. Configure different directories for independent sites. The Gallery accepts an explicit `GRAMLOT_SITE_ICON_DIRECTORY` and defaults to `$XDG_STATE_HOME/gramlot/newgallery/icons` (or `~/.local/state/gramlot/newgallery/icons`).
 
-Use the **Icon size (px)** slider in the Icons toolbar to set one size for every preview state (10–48 px, default 32 px). **Options** opens by default. Drag the divider to resize it. Under **All states**, set Radius (0–32 px) and Padding (0–16 px per side) once for all four states. The glyph and box keep their dimensions when the state changes. In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. The list shows a swatch beside each color name. The field also shows the selected swatch when the list is closed. Both use the preview’s Light or Dark scheme. **Salva preset tema** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` `--gramlot-icon-box-radius` and `--gramlot-icon-box-padding`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
+Use the **Icon size (px)** slider in the Icons toolbar to set one size for every preview state (10–48 px, default 32 px). **Options** opens by default. Drag the divider to resize it. Under **All states**, set Radius (0–32 px) and Padding (0–16 px per side) once for all four states. The glyph and box keep their dimensions when the state changes. In **Options**, choose a theme color such as `primary`, `on-surface` or `surface-container`. The list shows a swatch beside each color name. The field also shows the selected swatch when the list is closed. Both use the preview’s Light or Dark scheme. **Save theme preset** saves the glyph and box settings for Normal, Hover, Selected and Checked together for the displayed theme. An active tab uses Selected. A pressed toggle or checked menu option uses Checked. These states take precedence over pointer hover. Choose a state in Options to preview it independently of the site membership checkboxes. Light and dark resolve the same color name against the current scheme. Newly opened pages and frames read the saved presets. A widget can override the shared glyph with `icon_color`, `icon_size` or `icon_opacity`. Its CSS can override the box with `--gramlot-icon-box-background`, `--gramlot-icon-box-outline` `--gramlot-icon-box-radius` and `--gramlot-icon-box-padding`. Preview controls remain available to visitors. Both save commands require the host's `admin` permission.
 
 The machine-readable inventory is `themes/gramlot-index/phosphor/base-groups.json`. Its keys are task group names, and its values are lists of unique public Gramlot names. `names.json` records upstream sources and sector memberships.
 
@@ -584,6 +724,17 @@ collapse the group without changing the current editor. Its three children
 are **Theme**, **Style** and **Widgets**. Their selection paths are
 `appearance.theme`, `appearance.style` and `appearance.widgets`. MultiFramePage adds **Tabs** before Appearance to control
 the frame strip.
+
+Under **Appearance → Theme**, choose **System**, **Light** or **Dark**.
+**Brightness** starts in the middle. With a neutral tint, the main background
+is very light gray (`#f5f5f5`) in Light and very dark gray (`#141414`) in Dark.
+Move left for lighter surfaces or right for darker ones. The far left gives
+pure white in Light and the far right gives pure black in Dark.
+
+Use **Tint** to give both schemes the same subtle hue. For example, orange
+makes the light background ivory and the dark one warm brown. Pick any gray
+to remove the tint. System follows the device and keeps both preferences.
+Both controls adjust backgrounds even when the theme locks the palette.
 
 Here is a minimal Python index with only the inherited settings.
 

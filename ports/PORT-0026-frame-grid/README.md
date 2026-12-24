@@ -333,3 +333,31 @@ Session validation correction (2026-11-01): owner explicitly requires validation
 to continue when scrolling unmounts the editor. The session now owns pending work,
 results and invalidation; no hidden widget or reopening requirement. See
 GC-380 §065 and verification/shared-editing.md for qualification.
+
+## Named tools and preset choices · 2026-12-23
+
+GenroPy 452ebdd3d6 implements searchOn in genro_components.js and the
+addrow preset menu in framegrid.py. The approved static list of pairs
+uses Gramlot menu commands on the central Grid. The trigger has no
+insertion command. The direct mapping still inserts immediately.
+The Source parity test caught a Python class attribute mismatch in
+search and row controls. Both builders now use the same class key.
+Legacy dynamic Bag and path menus remain outside the approved scope.
+
+### Resident editing feedback (2026-12-23)
+
+The Save slot targets the central Grid. Use its editing session to determine
+row changes even when filtering hides a row. A new line has no assigned
+key until the endpoint returns it in insertedRecords. In a two-client test,
+a conflicting update stayed pending while a concurrent insertion was
+acknowledged. Retrying sent only the update. A surrounding Form store
+owns persistence for the entire record. See GC-225 and GC-445.
+
+### Independent configurators (2026-12-23)
+
+The legacy th_viewconfigurator.js binds each palette to its own gridId and
+structpath. The Gramlot slot addresses the central Grid through its command
+topic. Keep drafts outside record Data and check filters and pending edits
+before hiding fields. The grouped pilot needs its own plan even when the
+primary Grid supplied the dragged field. A favorite must wait for the first
+PageStore binding before publishing its load request.

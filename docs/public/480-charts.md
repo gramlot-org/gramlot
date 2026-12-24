@@ -481,7 +481,7 @@ Collection: **charts**. Browser element: `gramlot-gauge`.
 | `mask` | T | '{}' | read | — |
 | `thresholds` | T or None | '' | read | — |
 | `presentation` | T | 'needle' | read | — |
-| `caption` | T or None | '' | read | — |
+| `caption` | T or None | '' | read | qualification="intl_str" |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 

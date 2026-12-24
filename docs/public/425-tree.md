@@ -135,7 +135,7 @@ Shared contracts: [Icons and label presentation](#gc-425-shared-icons).
 | `searchEager` | B | True | read | — |
 | `searchAttributes` | T | '' | read | — |
 | `favorites` | X or None | None | read | — |
-| `favoritesLabel` | T | 'Favorites' | read | — |
+| `favoritesLabel` | T | 'Favorites' | read | qualification="intl_str" |
 | `autoCollapse` | B | False | read | — |
 | `navigation` | B | False | read | — |
 | `resolveLazy` | B | True | read | — |
@@ -146,7 +146,7 @@ Shared contracts: [Icons and label presentation](#gc-425-shared-icons).
 | `eagerCheck` | B | False | read | — |
 | `checkChildren` | B | True | read | — |
 
-Child grammar: `rowActions[:1]`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+Child grammar: `rowActions[:1],menu`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-425-360"></a>
 <a id="gc-425-rowactions"></a>

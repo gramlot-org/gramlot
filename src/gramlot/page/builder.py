@@ -1,6 +1,10 @@
 """Python authoring for the Gramlot Source dialect."""
 
+import json
 import re
+from importlib.resources import files
+from functools import partial
+from itertools import chain
 from uuid import uuid4
 
 from genro_bag import Bag
@@ -17,7 +21,7 @@ from genro_builders.builder.pointers import pointer_transform
 # Loading the Gramlot Source classes adds GramlotBuilderBag to the TYTX subtype
 # dictionary of X, so every GramlotBuilder user can encode and decode it.
 from .name_syntax import NAME_SYNTAX, NameSyntax
-from .source import FRAME_DATA_ATTRIBUTES, SYMBOLIC_ATTRIBUTES, GramlotBuilderBag
+from .source import FRAME_DATA_ATTRIBUTES, SYMBOLIC_ATTRIBUTES, GramlotBuilderBag, _SOURCE_MARKER
 
 # P19: `data` is ambiguous between the legacy data-element and the HTML5 element.
 DATA_FORBIDDEN = "data is forbidden: write dataSetter for a Data value or html_data for the HTML5 <data> element"
@@ -45,6 +49,30 @@ FRAME_GRID_COMPOSED = frozenset({"node_label", "frameTarget", "nodeId"})
 FRAME_GRID_PARAMETERS = frozenset({"storepath", "rowMode", "structpath"})
 # An editor frame composes these canvas attributes itself.
 EDITOR_FRAME_COMPOSED = frozenset({"node_label", "frameTarget"})
+# formStore (PORT-0031): legacy handlers and store types; js/src/form-store.js is the runtime.
+FORM_STORE_HANDLERS = ("memory", "document", "record", "rpc")
+FORM_STORE_TYPES = ("Item", "Collection")
+_LANGUAGE_NAMES = json.loads(files("gramlot.page").joinpath("languages.json").read_text(encoding="utf-8"))
+
+
+# linkedForm toolbar: the legacy formhandler slots it supports, in the default order.
+LINKED_FORM_TOOLBAR = "navigation,*,delete,add,revert,save,semaphore"
+LINKED_FORM_ICONS = {"locker": "^.controller.lockIcon", "dismiss": "cancel", "first": "first", "prev": "previous", "next": "next", "last": "last",
+                     "delete": "delete", "add": "new", "discard": "undo", "revert": "undo", "save": "save"}
+LINKED_FORM_COMMANDS = {
+    "dismiss": {"caption": "Dismiss", "func": "gramlot_form.formStoreDismiss", "disabled": None},
+    "locker": {"caption": "Toggle edit lock", "func": "gramlot_form.formStoreLock", "disabled": "^.controller.protect_write"},
+    "delete": {"caption": "Delete", "func": "gramlot_form.formStoreDelete", "disabled": "^.controller.deleteDisabled"},
+    "add": {"caption": "Add", "func": "gramlot_form.formStoreAdd", "disabled": "^.controller.locked"},
+    "revert": {"caption": "Revert", "func": "gramlot_form.formStoreRevert", "disabled": None},
+    "discard": {"caption": "Discard changes", "func": "gramlot_form.formStoreDiscard", "disabled": None},
+    "save": {"caption": "Save", "func": "gramlot_form.formStoreSave", "disabled": "^.controller.disabled"},
+}
+# Dismiss is explicit: the dialog already has a close button.
+LINKED_FORM_NAVIGATION = (("first", "First", "^.controller.navigation.first"),
+                          ("prev", "Previous", "^.controller.navigation.first"),
+                          ("next", "Next", "^.controller.navigation.last"),
+                          ("last", "Last", "^.controller.navigation.last"))
 # Translation of js/src/components/html-editor-commands.js (the reference): same constants, same names.
 # Commands of the htmlEditor namespace, delivered by publication to the frame's htmlEditorCanvas.
 HTML_EDITOR_COMMANDS = {
@@ -104,7 +132,7 @@ def _menu_slot_parameters(slots, attributes):
     return parameters
 
 
-def _menu_slots(bar, slots, parameters):
+def _menu_slots(bar, slots, parameters, *, standalone=None):
     """Expand the menu declaration into ordinary Source children in author order."""
     for entry in slots.split(","):
         token = entry.strip()
@@ -118,10 +146,137 @@ def _menu_slots(bar, slots, parameters):
             if not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", token):
                 raise ValueError(f"Invalid menu slot: {token!r}")
             page = bar.root_builder.page
+            if page is None and standalone is not None:
+                standalone(bar, token, **parameters.get(token, {}))
+                continue
             if page is None:
                 raise ValueError(f"Menu slot '{token}' requires a Page")
             method = getattr(page, f"slot_{token}")
-            method(bar, **parameters[token])
+            method(bar, **parameters.get(token, {}))
+
+
+def _validate_row_defaults(defaults):
+    if type(defaults) is dict:
+        return
+    if not isinstance(defaults, list) or not defaults or not all(
+        isinstance(pair, (list, tuple)) and len(pair) == 2 and isinstance(pair[0], str)
+        and pair[0].strip() and type(pair[1]) is dict for pair in defaults
+    ):
+        raise ValueError("addrow_defaults requires a mapping or a nonempty list of (caption, mapping) pairs")
+
+
+def _grid_view_menu(bar):
+    menu = bar.menuline(caption="Grid configurator", icon="settings", labelPosition="tooltip",
+                        node_label="configuratorPalette").menu()
+    for action, caption, icon in (("edit", "Edit", "edit"), ("save", "Save view", "save"),
+                                  ("load", "Load view", "folder"), ("delete", "Delete view", "delete")):
+        menu.menuline(command="grid:configuratorPalette", caption=caption, icon=icon,
+                      node_label=action, parameters={"action": action})
+
+
+def grid_slot(bar, name, *, defaults=None, label=None, searchOn=True, searchHelp=False, formats=None, printRows=False):
+    """Expand a toolbar entry into the existing commands of the central grid."""
+    frame = bar.parent_node.parent_node if bar.parent_node is not None else None
+    grid = frame.value.get_node("center.grid") if frame is not None and frame.node_tag == "framePane" else None
+    if grid is None or grid.node_tag != "grid" or grid.attr.get("frameTarget") is not True:
+        raise ValueError(f"Slot '{name}' requires a Grid toolbar")
+
+    def export_line(parent):
+        parent.menuline(command="grid:export", labelPosition="tooltip", node_label="export",
+                        parameters={"formats": list(EXPORT_FORMATS) if formats is None else formats})
+
+    if name == "searchOn":
+        bar.menuline(group=True, node_label="search", **{"class": "gramlot-grid-search"}).searchBox(
+            searchOn=searchOn, searchHelp=searchHelp)
+    elif name == "addrow":
+        if defaults is not None:
+            _validate_row_defaults(defaults)
+        if isinstance(defaults, list):
+            menu = bar.menuline(caption=label if label is not None else "New row", icon="new",
+                                node_label="addrow", **{"class": "button--standard"}).menu()
+            for index, (caption, values) in enumerate(defaults):
+                menu.menuline(command="grid:addrow", caption=caption, node_label=f"preset{index}",
+                              parameters={"defaults": values})
+        else:
+            bar.menuline(command="grid:addrow", node_label="addrow", **{"class": "button--standard"},
+                         **({"caption": label} if label is not None else {}),
+                         **({"parameters": {"defaults": defaults}} if defaults is not None else {}))
+    elif name == "duprow":
+        bar.menuline(command="grid:duprow", node_label="duprow")
+    elif name == "delrow":
+        bar.menuline(command="grid:delrow", node_label="delrow", disabled=True, **{"class": "button--standard"},
+                     **({"caption": label} if label is not None else {}))
+    elif name == "export":
+        export_line(bar)
+    elif name == "printRows":
+        bar.menuline(command="grid:printRows", node_label="printRows")
+    elif name == "advancedTools":
+        tools = bar.menuline(caption="Advanced tools", icon="list", labelPosition="tooltip", node_label="advancedTools").menu()
+        tools.menuline(command="grid:lineNumbers", node_label="lineNumbers")
+        if formats:
+            export_line(tools)
+        if printRows:
+            tools.menuline(command="grid:printRows", node_label="printRows")
+    elif name == "saveChangedRows":
+        bar.menuline(command="grid:saveChangedRows", node_label="saveChangedRows")
+    elif name == "configuratorPalette":
+        _grid_view_menu(bar)
+
+    elif name == "configurable":
+        bar.menuline(command="grid:configurable", labelPosition="tooltip", node_label="configurable")
+    elif name == "gridsemaphore":
+        bar.menuline(group=True, node_label="semaphore").editingStatus()
+    elif name == "chart":
+        bar.menuline(command="grid:chart", labelPosition="tooltip", node_label="chart")
+    else:
+        raise ValueError(f"Unknown frameGrid toolbar slot '{name}'")
+
+
+def form_slot(bar, name):
+    """Build a standard Form command in its frame, or inside a composite slot."""
+    frame = bar.parent_node
+    while frame is not None and frame.node_tag != "framePane":
+        frame = frame.parent_node
+    store = frame.value.get_node("formStore") if frame is not None else None
+    if store is None or store.attr.get("func") != "gramlot_form.formStoreMount":
+        raise ValueError(f"Slot '{name}' requires a Form toolbar")
+    if store.attr["storeType"] != "Collection" and name in ("navigation", "first", "prev", "next", "last"):
+        raise ValueError(f"Slot '{name}' requires a collection Form")
+    if store.attr["storeType"] == "Item" and store.attr["handler"] == "memory" and name in ("delete", "formcommands"):
+        raise ValueError(f"Slot '{name}' requires a store with deletion")
+    if name in ("navigation", "formcommands"):
+        group = bar.menuline(group=True, node_label=name)
+        members = ([cmd for cmd, _, _ in LINKED_FORM_NAVIGATION] if name == "navigation"
+                   else ("delete", "add", "revert", "save"))
+        page = bar.root_builder.page
+        for member in members:
+            if page is None:
+                form_slot(group, member)
+            else:
+                getattr(page, f"slot_{member}")(group)
+        return
+    if name == "semaphore":
+        if bar.root_builder.schema_tag("editingStatus") is None:
+            raise ValueError("linkedForm semaphore requires the editingStatus collection")
+        bar.menuline(group=True, node_label=name).editingStatus(childname="semaphore")
+        return
+    if name in LINKED_FORM_COMMANDS:
+        spec = LINKED_FORM_COMMANDS[name]
+        caption, disabled = spec["caption"], spec["disabled"]
+        controller = dict(func=spec["func"])
+        if name == "delete":
+            controller["_ask"] = "Delete this record?"
+    else:
+        nav = next((item for item in LINKED_FORM_NAVIGATION if item[0] == name), None)
+        if nav is None:
+            raise ValueError(f"linkedForm toolbar: unknown entry '{name}'")
+        _, caption, disabled = nav
+        controller = dict(func="gramlot_form.formStoreNavigation", command=name)
+    grouped = bar.node_tag == "menuline"
+    group = bar if grouped else bar.menuline(group=True, node_label=name)
+    group.button(icon=LINKED_FORM_ICONS[name], title=caption, aria_label=caption,
+                 class_="button--quiet", node_label=name if grouped else "button",
+                 **({} if disabled is None else {"disabled": disabled})).dataController(**controller)
 
 
 def editor_toolbar(bar, editor, entries):
@@ -244,6 +399,19 @@ def data_element_error(tag, attrs):
     return None
 
 
+def _intl_parameters(info):
+    """Names qualified through the declaration signature, including structural Grid nodes."""
+    return {p["name"] for p in (info.get("attributes") or {}).get("parameters", ())
+            if {"kind": "value", "value": "intl_str"} in (p.get("annotation") or {}).get("metadata", ())}
+
+
+def _mark_literal(value, language):
+    if (not isinstance(value, str) or not value.strip() or value.startswith(("^", "="))
+            or _SOURCE_MARKER.search(value)):
+        return value
+    return f"{value}::[{language}]"
+
+
 class GramlotBuilder(HtmlBuilder):
     """Describe browser Source: authoring is inert, the static render is ``GramlotHtmlRenderer``."""
 
@@ -256,7 +424,7 @@ class GramlotBuilder(HtmlBuilder):
     # The composed collection of the class grammar; a prepared builder class of GramlotServer sets it (JS ``_classCollection``).
     _class_collection = None
 
-    def __init__(self, name=None, *, collections=(), auth=None, name_syntax=NAME_SYNTAX, page=None):
+    def __init__(self, name=None, *, collections=(), auth=None, name_syntax=NAME_SYNTAX, page=None, sourceLanguage=None):
         if not isinstance(name_syntax, NameSyntax):
             raise TypeError(f"name_syntax must be a NameSyntax, not {name_syntax!r}")
         super().__init__(name)
@@ -264,6 +432,8 @@ class GramlotBuilder(HtmlBuilder):
         self._collection = None
         self._base_schema = None
         self._auth = auth
+        self._source_language = sourceLanguage
+        self._intl_strings: set[str] = set()
         self._page = page
         self._name_syntax = name_syntax
         for collection in collections:
@@ -330,16 +500,69 @@ class GramlotBuilder(HtmlBuilder):
         return call
 
     @container
+    def languageSelector(self, parent, *, value=None, languages=None, **attrs):
+        """A language menu, standalone or inside a toolbar or popup."""
+        names = _LANGUAGE_NAMES
+        codes = list(names) if languages is None else [code.strip() for code in languages.split(",")]
+        if len(set(codes)) != len(codes) or any(code not in names for code in codes):
+            raise ValueError("languageSelector requires distinct supported languages")
+        bar = parent if isinstance(parent, SourceBagNode) and parent.node_tag == "menu" else parent.menu(presentation="bar")
+        path = "^_gramlot.language" if value is None else value
+        line = bar.menuline(**{"icon": "globe", "caption": path, "aria_label": "Language",
+                               "labelPosition": "beside", **attrs})
+        if value is None:
+            choices = line.menu()
+            choices.dataController(func="gramlot.languageSelector.mount", _onBuilt=True)
+            for code in codes:
+                choices.menuline(caption=names[code], checked=path + ":={}=='" + code + "'",
+                                 action="gramlot.languageSelector.choose", parameters={"code": code})
+        else:
+            line.menu(value=path, values=",".join(f"{code}:{names[code]}" for code in codes))
+        return line
+
+    @container
     def htmlEditor(self, parent, *, toolbar=True, **attrs):
         """A framePane with the htmlEditorCanvas in its center and the htmlEditor toolbar in top.bar. ``toolbar`` is True
         (the standard toolbar), False (no toolbar) or the list of toolbar entries: group names, command names and "-"."""
         return self._editor_frame(parent, "htmlEditor", "htmlEditorCanvas", self._editor_toolbar_option("htmlEditor", toolbar, html_editor_toolbar), attrs)
 
     @container
-    def markdownEditor(self, parent, *, toolbar=True, **attrs):
+    def markdownEditor(self, parent, *, toolbar=True, split=False, **attrs):
         """A framePane with the markdownEditorCanvas in its center and the markdownEditor toolbar in top.bar. ``toolbar`` is True
-        (the standard toolbar), False (no toolbar) or the list of toolbar entries: group names, command names and "-"."""
-        return self._editor_frame(parent, "markdownEditor", "markdownEditorCanvas", self._editor_toolbar_option("markdownEditor", toolbar, markdown_editor_toolbar), attrs)
+        (the standard toolbar), False (no toolbar) or the list of toolbar entries: group names, command names and "-".
+        ``split`` True puts a Markdown codeMirror (node ``canvas``) at the left and a markdownPreview (node ``preview``) of
+        the same value at the right, with a splitter between them. A split frame has no toolbar; ``preview_`` routes an
+        attribute to the preview (GC-225 #353). Translation of the JavaScript markdownEditor (the reference)."""
+        if type(split) is not bool:
+            raise ValueError("markdownEditor split requires a boolean")
+        preview_attrs = object_extract(attrs, "preview_*")
+        if not split:
+            if preview_attrs:
+                raise ValueError("preview_* options require split")
+            return self._editor_frame(parent, "markdownEditor", "markdownEditorCanvas", self._editor_toolbar_option("markdownEditor", toolbar, markdown_editor_toolbar), attrs)
+        if isinstance(toolbar, list):
+            raise ValueError("markdownEditor split has no toolbar")
+        self._editor_toolbar_option("markdownEditor", toolbar, markdown_editor_toolbar)
+        for tag in ("framePane", "borderContainer", "codeMirror", "markdownPreview"):
+            if self.schema_tag(tag) is None:
+                raise ValueError(f"markdownEditor requires the {tag} collection")
+        for name in ("value", "node_label"):
+            if name in preview_attrs:
+                raise ValueError(f"markdownEditor: 'preview_{name}' is composed by markdownEditor")
+        frame_attrs, routed = self._frame_route(attrs, owner="markdownEditor", tag="codeMirror", prefix="canvas_",
+                                                composed=EDITOR_FRAME_COMPOSED | {"language"})
+        if "value" not in routed:
+            raise ValueError("markdownEditor split requires value")
+        canvas_attrs = {**routed, "language": "markdown", "node_label": "canvas", "frameTarget": True, "height": "100%",
+                        "box_height": "100%"}
+        preview_node_attrs = {**preview_attrs, "value": routed["value"], "node_label": "preview", "height": "100%"}
+        self._validate_call_args(self._get_schema_info("codeMirror"), None, canvas_attrs, "codeMirror")
+        self._validate_call_args(self._get_schema_info("markdownPreview"), None, preview_node_attrs, "markdownPreview")
+        frame = parent.framePane(**{"height": "400px", **frame_attrs})
+        panes = frame.center.borderContainer(height="100%")
+        panes.contentPane(region="left", splitter=True, width="50%", min_width=0).codeMirror(**canvas_attrs)
+        panes.contentPane(region="center", min_width=0).markdownPreview(**preview_node_attrs)
+        return frame
 
     def _editor_toolbar_option(self, owner, toolbar, compose):
         """The toolbar composer of an editor frame for its ``toolbar`` option, or None for no toolbar."""
@@ -370,11 +593,32 @@ class GramlotBuilder(HtmlBuilder):
     @container
     def frameGrid(self, parent, *, storepath, rowMode, structpath=None, searchOn=False, searchHelp=False, chart=False,
                   export=False, printRows=False, advancedTools=False, addrow=False, addrow_defaults=None, addrow_label=None,
-                  duprow=False, delrow=False, delrow_label=None, gridsemaphore=False, **attrs):
+                  duprow=False, delrow=False, delrow_label=None, gridsemaphore=False, table=None, groupable=False, configurable=False, configuratorPalette=False, toolbar=None, **attrs):
         """Compose a real framePane with one central, command-target grid."""
         for tag in ("framePane", "grid"):
             if self.schema_tag(tag) is None:
                 raise ValueError(f"frameGrid requires the {tag} collection")
+        if toolbar is not None:
+            if not isinstance(toolbar, str):
+                raise TypeError("frameGrid toolbar requires a comma-separated list")
+            slots = [entry.strip() for entry in toolbar.split(",") if entry.strip()]
+            names = [name for name in slots if name not in ("*", "|") and not name.isdigit()]
+            if len(names) != len(set(names)):
+                raise ValueError("Duplicate frameGrid toolbar slot")
+            if "delrow" in names and delrow == "row":
+                raise ValueError("Choose toolbar delrow or row deletion")
+            if "searchOn" in names and searchOn is False:
+                searchOn = True
+            if "chart" in names and chart is False:
+                chart = True
+            if "export" in names and export is False:
+                export = True
+            if "addrow" in names and addrow is False:
+                addrow = True
+            if "gridsemaphore" in names and gridsemaphore is False:
+                gridsemaphore = True
+            if "printRows" in names and printRows is False:
+                printRows = True
         chart_options = object_extract(attrs, "chart_*")
         attrs, routed = self._frame_grid_route(attrs)
         given = {"storepath", "rowMode"} | ({"structpath"} if structpath is not None else set())
@@ -394,13 +638,16 @@ class GramlotBuilder(HtmlBuilder):
             raise ValueError("chart_* options require chart")
         export_formats = self._frame_grid_export_formats(export)
         for name, value in (("printRows", printRows), ("advancedTools", advancedTools),
-                            ("addrow", addrow), ("duprow", duprow), ("gridsemaphore", gridsemaphore)):
+                            ("addrow", addrow), ("duprow", duprow), ("gridsemaphore", gridsemaphore),
+                            ("groupable", groupable), ("configurable", configurable), ("configuratorPalette", configuratorPalette)):
             if type(value) is not bool:
                 raise ValueError(f"frameGrid {name} requires a boolean")
         if type(delrow) is not bool and delrow != "row":
             raise ValueError("frameGrid delrow requires a boolean or row")
-        if addrow_defaults is not None and (not addrow or type(addrow_defaults) is not dict):
-            raise ValueError("addrow_defaults requires addrow and a mapping")
+        if addrow_defaults is not None:
+            if not addrow:
+                raise ValueError("addrow_defaults requires addrow")
+            _validate_row_defaults(addrow_defaults)
         if gridsemaphore:
             if not attrs.get("datapath"):
                 raise ValueError("A gridsemaphore frameGrid requires its own datapath")
@@ -419,6 +666,19 @@ class GramlotBuilder(HtmlBuilder):
             grid_attrs["nodeId"] = uuid4().hex
         if structpath is not None:
             grid_attrs["structpath"] = structpath
+        catalog = table is not None and (configurable if toolbar is None else "configurable" in slots)
+        if groupable and (not isinstance(table, str) or not table.strip() or not attrs.get("datapath")):
+            raise ValueError("A groupable frameGrid requires table and datapath")
+        if catalog or groupable:
+            if not isinstance(table, str) or not table.strip():
+                raise ValueError("frameGrid requires a table name")
+            tag = "columns_" + (uuid4().hex if catalog else attrs["datapath"])
+            grid_attrs.update(draggable=True, dragTags=tag, effectAllowed="copyMove", onDrag="gridFields.header")
+        if catalog:
+            grid_attrs.update(
+                              onDrag="gridFields.header", onDragEnd="gridFields.end",
+                              dropTarget=True, dropTypes="nodeattr", dropTags=tag,
+                              dropEffect="copy", onDrop="gridFields.place")
         self._validate_call_args(self._get_schema_info("grid"), None, grid_attrs, "grid")
         if searchOn is not False:
             self._validate_call_args(self._get_schema_info("searchBox"), None, dict(searchOn=searchOn, searchHelp=searchHelp), "searchBox")
@@ -426,40 +686,85 @@ class GramlotBuilder(HtmlBuilder):
         frame.center.grid(**grid_attrs)
         bar = frame.top.menu(presentation="bar", node_label="bar", aria_label="Grid toolbar",
                              **{"class": "gramlot-grid-toolbar"})
-        if searchOn is not False:
-            bar.menuline(group=True, node_label="search", **{"class": "gramlot-grid-search"}).searchBox(searchOn=searchOn, searchHelp=searchHelp)
-        if addrow:
-            bar.menuline(command="grid:addrow", node_label="addrow", **{"class": "button--standard"},
-                         **({"caption": addrow_label} if addrow_label is not None else {}),
-                         **({"parameters": {"defaults": addrow_defaults}} if addrow_defaults is not None else {}))
-        if duprow:
-            bar.menuline(command="grid:duprow", node_label="duprow")
-        if delrow is True:
-            bar.menuline(command="grid:delrow", node_label="delrow", disabled=True, **{"class": "button--standard"},
-                         **({"caption": delrow_label} if delrow_label is not None else {}))
-        # One Export command: its dialog lists the formats (legacy export slot with ask).
-        def export_line(parent):
-            parent.menuline(command="grid:export", labelPosition="tooltip", node_label="export", parameters={"formats": export_formats})
-        if export_formats:
-            export_line(bar)
-        if printRows:
-            bar.menuline(command="grid:printRows", node_label="printRows")
-        if advancedTools:
-            tools = bar.menuline(caption="Advanced tools", icon="list", labelPosition="tooltip", node_label="advancedTools").menu()
-            tools.menuline(command="grid:lineNumbers", node_label="lineNumbers")
-            if export_formats:
-                export_line(tools)
-            if printRows:
-                tools.menuline(command="grid:printRows", node_label="printRows")
-        if gridsemaphore:
-            bar.menuline(group=True, node_label="semaphore").editingStatus()
+        if groupable:
+            bar.menuline(node_label="groupable", icon="panel-left", caption="Grouped view",
+                         labelPosition="tooltip", checked="^._groups.open",
+                         action="this.SET('._groups.open', !this.GET('._groups.open'))")
+            frame.left.set_attr(dict(width="min(590px, 48vw)", splitter=True, hidden="^._groups.open:=!{}"))
+            pane = frame.left.div(datapath="._groups", height="100%", min_height=0)
+            cells = Bag()
+            cells.set_item("dimension", None, tag="cell", field="dimension", name="Group", width="70%")
+            cells.set_item("nrows", None, tag="cell", field="nrows", name="Count", dtype="L", width="30%")
+            pane.dataSetter(".structure", Bag(dict(view_0=Bag(dict(rows_0=cells)), info=Bag(dict(columnsets=Bag())))))
+            pane.dataSetter(".rows", Bag())
+            pane.dataBinder(".structure", "selection_group_structure")
+            pane.dataBinder(".rows_meta", "selection_group_metadata")
+            pane.dataBinder(".rows", "selection_groups")
+            grouped = pane.frameGrid(storepath=".rows", structpath=".structure", rowMode="attributes",
+                                     height="100%", width="100%", configuratorPalette=True)
+            pane.dataBinder(".state", "selection_group_state")
+            pane.dataBinder(".error", "selection_group_error")
+            pane.dataController("if(reason) gramlot.toast('Grouped view: check fields and aggregation.')", reason="^.error")
+            pane.dataBinder(".window", "selection_group_window")
+            grouped.toolbar.menuline(caption='Flat', action='gridFields.flat', checked='^.state.tree:=!{}')
+            grouped.toolbar.menuline(caption='Hierarchical', action='gridFields.tree', checked='^.state.tree')
+            grouped.toolbar.menuline(caption='Count', action='gridFields.counter', checked='^.state.counter')
+            grouped.toolbar.value.move(0, len(grouped.toolbar.value)-1)
+            grouped.grid.set_attr(dict(dropTags=tag, selectedPkeys='^.keys', selectionMode='multi', windowInfo='^.window', viewport='^.viewport', dropTarget=True, dropTypes='groupfield', dropEffect='copy', onDrop='gridFields.group', selfsubscribe_onToggleBranch="if(p_0.opened) gramlot.publish({topic:'selection_branch',server:true},{path:p_0.path})"))
+            pane.dataController("if(active) gramlot.publish({topic:'selection_branch',server:true},{keys:opened && keys || []})", keys='^.keys', opened='^.open', active='^.rows_meta', _delay=100)
+            pane.dataController("if(v && win) gramlot.publish({topic:'selection_branch',server:true},{start:v.start,count:v.count,revision:win.getItem('revision')})", v='^.viewport', win='=.window', _delay=35)
+            pane.dataController(func="gridFields.reorder", cells='^.structure.view_0.rows_0', state='=.state', _delay=80)
+        if toolbar is None:
+            slots = [key for key, enabled in (
+                ("searchOn", searchOn is not False), ("addrow", addrow), ("duprow", duprow),
+                ("delrow", delrow is True), ("export", export_formats), ("printRows", printRows),
+                ("advancedTools", advancedTools), ("gridsemaphore", gridsemaphore),
+                ("configurable", configurable), ("configuratorPalette", configuratorPalette), ("chart", chart)
+            ) if enabled]
+        parameters = {
+            "searchOn": dict(searchOn=searchOn, searchHelp=searchHelp),
+            "addrow": {k: v for k, v in (("defaults", addrow_defaults), ("label", addrow_label)) if v is not None},
+            "delrow": {} if delrow_label is None else dict(label=delrow_label),
+            "export": dict(formats=export_formats),
+            "advancedTools": dict(formats=export_formats, printRows=printRows),
+        }
+        if slots:
+            _menu_slots(bar, ",".join(slots), parameters, standalone=grid_slot)
+        if catalog:
+            bar.value.get_node("configurable").set_attr(dict(icon="panel-right", checked="^._fieldsTree.open"))
+            self._fields_tree(frame.right, table, tag)
         if chart is not False:
-            bar.menuline(command="grid:chart", labelPosition="tooltip", node_label="chart")
             window = frame.center.floatingPane(title="Chart", open="^._chart.open", width="820px", height="560px",
                                         movable=True, resizable=True, maximizable=True, node_label="chartWindow")
             window.frame.center.chartPane(storepath=storepath, rowMode=rowMode, gridId=grid_attrs["nodeId"],
                                           configpath="._chart", configDefaults=Bag(chart_options), height="100%")
         return frame
+
+    def _fields_tree(self, right, table, tag):
+        right.set_attr(dict(width="248px", splitter=True, hidden="^._fieldsTree.open:=!{}"))
+        pane = right.div(datapath="._fieldsTree", display="flex", height="100%", flex_direction="column",
+                         padding="6px", gap="4px", box_sizing="border-box")
+        pane.dataSetter(".open", False)
+        pane.dataSetter(".hideTrash", True)
+        pane.dataSetter(".model.search", "")
+        bar = pane.menu(presentation="bar")
+        pane.dataSetter(".viewName", "Base view")
+        bar.menuline(group=True).span("^.viewName", font_size="12px", font_weight=500)
+        bar.spacer(flex=1)
+        _grid_view_menu(bar)
+        pane.textbox(value="^.model.search", live=True, variant="search", placeholder="Search fields", aria_label="Search fields", font_size="12px")
+        area = pane.div(position="relative", flex=1, min_height=0, display="flex", flex_direction="column")
+        self.page.fieldsTree(area, table=table, datapath=".model", tree_attributes={
+            "draggable": True, "dragTags": tag, "effectAllowed": "copy", "onDrag": "gridFields.field",
+            "class": "gramlot-fields-tree", "flex": 1, "min_height": 0, "overflow": "auto",
+            "searchText": "^.search", "searchEager": False})
+        trash = area.div(hidden="^.hideTrash", position="absolute", left="0", right="0", top="0", bottom="0",
+                         z_index=2, display="flex", align_items="center", justify_content="center",
+                         background="color-mix(in srgb, var(--gramlot-surface, Canvas) 76%, transparent)",
+                         dropTarget=True, dropTypes="gridcolumn", dropTags=tag, dropEffect="move",
+                         onDrop="gridFields.remove", aria_label="Remove column", **{"class": "gramlot-fields-trash"})
+        trash.div(width="54px", pointer_events="none").menu(presentation="bar", icon_size=44).menuline(
+            caption="Remove column", icon="delete", labelPosition="tooltip", showTooltip=False)
 
     @staticmethod
     def _frame_grid_export_formats(export):
@@ -473,6 +778,132 @@ class GramlotBuilder(HtmlBuilder):
         if unknown is not None:
             raise ValueError(f"frameGrid export format '{unknown}' is not one of {', '.join(EXPORT_FORMATS)}")
         return formats
+
+    @container
+    def formStore(self, parent, *, handler, storeType, parentStore=None, locationpath=None, identifier="_pkey",
+                  newPath=None, table=None, startKey=None, loadMethod=None, saveMethod=None, deleteMethod=None):
+        """Legacy formStore: the store of the form root ``parent`` (PORT-0031). It composes one dataController that
+        mounts the FormStoreLogic store at build; the record pane (childname ``record``, form=True) holds the record."""
+        if handler not in FORM_STORE_HANDLERS:
+            raise ValueError(f"formStore handler must be one of {', '.join(FORM_STORE_HANDLERS)}")
+        methods = (loadMethod, saveMethod, deleteMethod)
+        if handler == "rpc":
+            if storeType != "Collection" or table is not None:
+                raise ValueError("An rpc store requires a Collection without table")
+            if not all(isinstance(m, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", m) for m in methods):
+                raise ValueError("An rpc store requires loadMethod, saveMethod and deleteMethod")
+        elif any(m is not None for m in methods):
+            raise ValueError("RPC methods require an rpc store")
+        if handler == "record" and (not isinstance(table, str) or not table):
+            raise ValueError("A record store requires table")
+        if storeType not in FORM_STORE_TYPES:
+            raise ValueError(f"formStore storeType must be one of {', '.join(FORM_STORE_TYPES)}")
+        if storeType == "Collection" and not parentStore:
+            raise ValueError("A Collection formStore requires parentStore")
+        if storeType == "Item" and handler == "memory" and not locationpath:
+            raise ValueError("An Item memory formStore requires locationpath")
+        options = {name: value for name, value in dict(handler=handler, storeType=storeType, parentStore=parentStore,
+                                                       locationpath=locationpath, identifier=identifier,
+                                                       newPath=newPath, table=table, startKey=startKey,
+                                                       loadMethod=loadMethod, saveMethod=saveMethod,
+                                                       deleteMethod=deleteMethod).items() if value is not None}
+        return parent.dataController(func="gramlot_form.formStoreMount", _onBuilt=True, node_label="formStore",
+                                     insertedMessage="Record created", savedMessage="Changes saved",
+                                     deletedMessage="Record deleted", **options)
+
+    @container
+    def fsStore(self, parent, *, folders, include="*.xml", columns=None, childname="store", **attrs):
+        """Legacy fsStore on a grid: the rows come from the host method ``getFileSystemSelection``, written at the grid
+        storepath. The grid must use rowMode attributes. Firing ``.reload`` of the grid lists the folders again."""
+        if parent.node_tag != "grid":
+            raise ValueError("fsStore requires a grid")
+        if parent.attr.get("rowMode") != "attributes":
+            raise ValueError("fsStore requires a grid with rowMode attributes")
+        if not isinstance(folders, str) or not folders:
+            raise ValueError("fsStore requires folders")
+        parent.parent_node.dataSetter(destination_path=parent.attr["storepath"], value=Bag())
+        return parent.parent_node.dataRpc("getFileSystemSelection", result_path=parent.attr["storepath"], node_label=childname,
+                              folders=folders, include=include, **({} if columns is None else {"columns": columns}),
+                              reload="^.reload", **attrs)
+
+    @container
+    def frameForm(self, parent, *, frameCode, datapath, store, table=None, store_startKey=None, store_locationpath=".data",
+                  toolbar="*,locker,discard,save,semaphore", **attrs):
+        """Standalone memory or single-record Form."""
+        if not frameCode or not datapath or store not in ("memory", "record"):
+            raise ValueError("frameForm requires frameCode, datapath and a memory or record store")
+        form = parent.framePane(datapath=datapath, nodeId=f"{frameCode}_form", **attrs)
+        self._prepare_form(form)
+        self.formStore(form, handler=store, storeType="Item", table=table, startKey=store_startKey,
+                       locationpath=store_locationpath if store == "memory" else None)
+        self._linked_form_toolbar(form, toolbar)
+        return form
+
+    def _prepare_form(self, form):
+        form.dataSetter(".record", Bag())
+        form.dataSetter(".controller", Bag(dict(open=False, disabled=True, locked=False, lockIcon="unlock")))
+        form.dataSetter(".pkey", None)
+        form.center.div(inert="^.controller.disabled").div(form=True, datapath=".record", childname="record")
+
+    @container
+    def linkedForm(self, parent, *, frameCode, datapath, store, table=None, attachTo=None, formRoot=None, loadEvent="onRowDblClick",
+                   handlerType="dialog", childname=None, toolbar=LINKED_FORM_TOOLBAR, identifier="_pkey",
+                   newPath=None, loadMethod=None, saveMethod=None, deleteMethod=None, **attrs):
+        """Legacy linkedForm on a grid, in a dialog, palette or formRoot panel (PORT-0031). The form root is the frame (nodeId
+        ``<frameCode>_form``, Data at ``datapath``); ``store`` is the handler of its Collection store over the grid.
+        A double click on a row opens it. Returns the form frame; ``form.record`` is the record pane."""
+        if parent.node_tag != "grid":
+            raise ValueError("linkedForm requires a grid")
+        if not isinstance(frameCode, str) or not frameCode:
+            raise ValueError("linkedForm requires frameCode")
+        if not isinstance(datapath, str) or not datapath:
+            raise ValueError("linkedForm requires datapath")
+        if handlerType not in ("dialog", "palette"):
+            raise ValueError("linkedForm supports handlerType dialog or palette")
+        if loadEvent not in ("onRowDblClick", "onSelected"):
+            raise ValueError("Invalid linkedForm loadEvent")
+        selected = loadEvent == "onSelected"
+        event = "selfsubscribe_onSelectedRow" if selected else "connect_ondblclick"
+        if parent.attr.get(event) is not None:
+            raise ValueError(f"linkedForm requires a grid without {event}")
+        if formRoot is not None and (handlerType == "palette" or attachTo is not None or attrs):
+            raise ValueError("formRoot excludes dialog options")
+        window_attrs = object_extract(attrs, f"{handlerType}_*")
+        if attrs:
+            raise ValueError(f"linkedForm: unknown attribute '{next(iter(attrs))}'")
+        for key in ("beforeClose", "datapath", "open"):
+            if key in window_attrs:
+                raise ValueError(f"linkedForm owns {handlerType}_{key}")
+        form_id = f"{frameCode}_form"
+        grid_id = parent.attr.get("nodeId")
+        if grid_id is None:
+            grid_id = f"{form_id}_grid"
+            parent.set_attr(dict(nodeId=grid_id))
+        parent.set_attr({event: "gramlot_form.formStoreSelected" if selected else "gramlot_form.formStoreEditRow"})
+        if formRoot is not None:
+            form = formRoot.framePane(datapath=datapath)
+        else:
+            target = attachTo if attachTo is not None else parent.parent_node
+            window = target.floatingPane if handlerType == "palette" else target.dialog
+            form = window(**window_attrs, datapath=datapath, open="^.controller.open",
+                          beforeClose="gramlot_form.formStoreBeforeClose").frame
+        form.set_attr(dict(nodeId=form_id, **({} if childname is None else {"childname": childname})))
+        self._prepare_form(form)
+        self.formStore(form, handler=store, storeType="Collection", parentStore=grid_id, identifier=identifier,
+                       newPath=newPath, table=table, loadMethod=loadMethod, saveMethod=saveMethod,
+                       deleteMethod=deleteMethod)
+        self._linked_form_toolbar(form, toolbar)
+        return form
+
+    def _linked_form_toolbar(self, form, toolbar):
+        """The linkedForm toolbar shares the editing session of the record pane."""
+        if not isinstance(toolbar, str):
+            raise ValueError("linkedForm toolbar requires a comma-separated list")
+        entries = [entry.strip() for entry in toolbar.split(",") if entry.strip()]
+        if not entries:
+            return
+        bar = form.top.menu(presentation="bar", node_label="bar", aria_label="Form toolbar")
+        _menu_slots(bar, ",".join(entries), {}, standalone=form_slot)
 
     def _frame_grid_route(self, attrs):
         """Split frameGrid keywords: unprefixed grid parameters go to the grid, ``grid_``/``frame_`` force any attribute."""
@@ -528,20 +959,18 @@ class GramlotBuilder(HtmlBuilder):
         builder (``GramlotServer.name_syntax``), the core default ``NAME_SYNTAX`` otherwise."""
         return self._name_syntax
 
-    def wire_source(self):
-        """The Source as it is sent, as the JS ``wireSource``. With an ``auth``
-        evaluator, the elements whose ``auth`` rule it refuses are left out
-        (``GramlotBuilderBag.authorized_copy``). A Source node given as an attribute
-        value is serialized as its reference (``GramlotBuilderBag.reference_attributes``)."""
-        self.source.reference_attributes()
-        return self.source if self.auth is None else self.source.authorized_copy(self.auth)
+    def wire_source(self, localizer=None):
+        """Serialization-only Source with a request-local iterator for both TYTX formats."""
+        wire = GramlotBuilderBag()
+        wire._node_flattener = partial(self.source._prepare_nodes, self.auth, localizer)
+        return wire
 
-    def to_tytx(self):
+    def to_tytx(self, localizer=None):
         """The Source of ``wire_source`` encoded as TYTX text, as the JS ``toTytx``.
 
         It embeds a Source for ``startSource``. The servers do not send this text:
         an RPC answer carries ``wire_source`` as a ``.tytxl`` block."""
-        return to_tytx(self.wire_source())
+        return to_tytx(self.wire_source(localizer))
 
     @property
     def root(self):
@@ -627,6 +1056,32 @@ class GramlotBuilder(HtmlBuilder):
     def custom_require_sub_tag_validation(self, node):
         """Custom elements are outside the native HTML child catalogue, as components are."""
         return node.node_tag == "button" or (node.node_tag != "webcomponent" and not node._get_meta("gramlot_component"))
+
+    def set_child(self, build_where, node_tag, node_value=None, node_label=None, node_position=None, **attr):
+        """Mark qualified literals with the authoring package's sourceLanguage."""
+        if self._source_language:
+            info = self._get_schema_info(node_tag)
+            component = (info.get("_meta") or {}).get("gramlot_component", {})
+            parent = build_where.parent_node
+            owner = parent._get_meta("gramlot_component") if parent is not None else None
+            child_params = (owner or {}).get("childParameters", {})
+            params = component.get("parameters", {})
+            annotated = _intl_parameters(info)
+            if component.get("_text", {}).get("qualification") == "intl_str":
+                node_value = _mark_literal(node_value, self._source_language)
+            for name, value in attr.items():
+                key = "aria-label" if name == "aria_label" else name
+                spec = component.get(key) if key in ("aria-label", "_text") else params.get(key)
+                if (key in annotated or (spec or {}).get("qualification") == "intl_str"
+                        or child_params.get(key, {}).get("qualification") == "intl_str"):
+                    attr[name] = _mark_literal(value, self._source_language)
+        child = super().set_child(build_where, node_tag, node_value, node_label, node_position, **attr)
+        # Collect once per insertion, including branches later excluded by auth.
+        for text in chain((node_value,), attr.values()):
+            if (isinstance(text, str) and text.endswith("]") and not text.startswith(("^", "="))
+                    and _SOURCE_MARKER.search(text)):
+                self._intl_strings.add(text)
+        return child
 
     def _add_element(self, build_where, node_value=None, node_label=None, node_tag="", **attr):
         """Builder's element insertion; a dict ``value`` of ``dataSetter`` becomes ``Bag(value)`` (P25)."""

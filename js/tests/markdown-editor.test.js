@@ -50,6 +50,18 @@ test('supported Markdown keeps its document structure and complex blocks retain 
     assert.equal(codec.parse('```html\n<div>x</div>\n```').firstChild.type.name,'code_block');
     const nested=codec.parse('> | A | B |\n> | - | - |\n> | 1 | 2 |');assert.equal(nested.firstChild.type.name,'source_block');
 });
+test('inline HTML is an html_inline node in its text block; HTML blocks stay source blocks',()=>{
+    const names=doc=>{const found=[];doc.descendants(node=>{found.push(node.type.name);});return found;};
+    for(const [source,expected] of [['a <b>x</b> b',['paragraph','text','html_inline','text','html_inline','text']],
+        ['## T <kbd>K</kbd>',['heading','text','html_inline','text','html_inline']],
+        ['> q <!-- note -->',['blockquote','paragraph','text','html_inline']],
+        ['<div>HTML</div>',['source_block']]]) {
+        const doc=codec.parse(source);
+        assert.deepEqual(names(doc),expected,source);
+        assert.equal(codec.serialize(doc),source,source);
+    }
+    assert.equal(codec.parse('a <b>x</b> b').firstChild.child(1).attrs.value,'<b>');
+});
 test('a source block in a list item or a quote gets the container prefix on each line',()=>{
     const {nodes}=codec.schema,table='| A |\n|---|\n| 1 |';
     const blocks=()=>[nodes.paragraph.create(null,codec.schema.text('item')),nodes.source_block.create({source:table})];
@@ -194,6 +206,7 @@ e.toolbar.menuline('documents:save')
 e.bottom.menu(presentation='bar').menuline('markdownEditor:bold')
 b.root.markdownEditor(value='^plain',toolbar=False,height='200px')
 b.root.markdownEditor(value='^short',toolbar=['history','bold','italic','-','link','lists'])
+b.root.markdownEditor(datapath='doc',value='^.text',split=True,readonly='^.locked',preview_allowHtml='^.html',canvas_nodeId='source')
 print(b.to_tytx())
 `], {encoding: 'utf8'}).trim();
     const b = new GramlotBuilder(null, {collections});
@@ -202,6 +215,7 @@ print(b.to_tytx())
     e.bottom.menu({presentation:'bar'}).menuline('markdownEditor:bold');
     b.root.markdownEditor({value:'^plain', toolbar:false, height:'200px'});
     b.root.markdownEditor({value:'^short', toolbar:['history', 'bold', 'italic', '-', 'link', 'lists']});
+    b.root.markdownEditor({datapath:'doc', value:'^.text', split:true, readonly:'^.locked', preview_allowHtml:'^.html', canvas_nodeId:'source'});
     assert.deepEqual(shape(fromTytx(wire)), shape(b.source));
 });
 
@@ -377,4 +391,86 @@ test('pasted Markdown text becomes rich content; inside a code block it stays te
     paste(view,'## kept');
     assert.equal(source(),'```\ncode## kept\n```');
     f.stop();
+});
+test('pasted inline HTML stays in the paragraph and the next key types after it (#348)',async()=>{
+    const f=fixture('');await f.host.ready;
+    const view=viewOf(f.host), source=()=>f.app.data.getItem('source');
+    select(view,1);
+    paste(view,'<b>x</b>');
+    assert.equal(source(),'<b>x</b>');
+    assert.equal(view.state.selection.empty,true,'the cursor is a text cursor after the pasted text');
+    assert.equal(view.state.selection.from,view.state.doc.content.size-1);
+    type(view,'!');
+    assert.equal(source(),'<b>x</b>!');
+    f.stop();
+});
+
+test('split puts a Markdown source and the preview of the same value in one frame without a toolbar (#353)', () => {
+    const b = new GramlotBuilder(null, {collections});
+    const frame = b.root.markdownEditor({datapath:'doc', value:'^.text', split:true, readonly:'^.locked', preview_allowHtml:'^.html', canvas_nodeId:'source'});
+    assert.equal(frame.nodeTag, 'framePane');
+    assert.equal(frame.getAttr('datapath'), 'doc');
+    assert.equal(frame.staticValue.getNode('top'), null, 'a split frame has no toolbar');
+    const panes = frame.center.staticValue.getNodes()[0];
+    assert.equal(panes.nodeTag, 'borderContainer');
+    const [left, center] = panes.staticValue.getNodes();
+    assert.deepEqual([left.getAttr('region'), left.getAttr('splitter'), center.getAttr('region')], ['left', true, 'center']);
+    const canvas = left.staticValue.getNode('canvas'), preview = center.staticValue.getNode('preview');
+    assert.equal(canvas.nodeTag, 'codeMirror');
+    assert.deepEqual(['value', 'language', 'readonly', 'nodeId', 'frameTarget'].map(name => canvas.getAttr(name)),
+        ['^.text', 'markdown', '^.locked', 'source', true]);
+    assert.equal(preview.nodeTag, 'markdownPreview');
+    assert.deepEqual([preview.getAttr('value'), preview.getAttr('allowHtml')], ['^.text', '^.html']);
+    assert.throws(() => b.root.markdownEditor({value:'^x', split:'yes'}), /markdownEditor split requires a boolean/);
+    assert.throws(() => b.root.markdownEditor({value:'^x', preview_allowHtml:true}), /preview_\* options require split/);
+    assert.throws(() => b.root.markdownEditor({value:'^x', split:true, toolbar:['bold']}), /markdownEditor split has no toolbar/);
+    assert.throws(() => b.root.markdownEditor({value:'^x', split:true, preview_value:'^y'}), /'preview_value' is composed by markdownEditor/);
+    assert.throws(() => b.root.markdownEditor({value:'^x', split:true, canvas_language:'python'}), /'canvas_language' is composed by markdownEditor/);
+    assert.throws(() => b.root.markdownEditor({split:true}), /markdownEditor split requires value/);
+});
+
+test('split source, rich editor and preview share one value while the views switch (#353)', async () => {
+    window.document.body.innerHTML = '<main id="gramlot-root"></main>';
+    const app = new Gramlot({document:window.document, transport:false, collections});
+    editors.registerCommands(app);
+    const b = new GramlotBuilder(null, {collections});
+    app.data.setItem('source', '# Heading\n\nSome *emphasis*.\n\n* item');
+    // The split view starts hidden, as a preview in a closed dialog or a later tab.
+    app.data.setItem('view', 'rich');
+    const views = b.root.tabContainer({selectedPage:'^view', height:'400px'});
+    views.contentPane({title:'Split', pageName:'split', height:'100%'})
+        .markdownEditor({split:true, value:'^source', canvas_id:'source', preview_id:'splitPreview', height:'100%'});
+    views.contentPane({title:'Rich text', pageName:'rich', height:'100%'})
+        .markdownEditor({value:'^source', canvas_id:'rich', height:'100%'});
+    app.src.startSource(b.toTytx());
+    const byId = id => window.document.getElementById(id);
+    const source = byId('source'), rich = byId('rich'), preview = byId('splitPreview');
+    await source.ready; await rich.ready; await preview.ready;
+    const editor = source.editor, richView = viewOf(rich);
+    assert.match(preview.frame.srcdoc, /<h1>Heading<\/h1>/);
+    assert.match(preview.frame.srcdoc, /<em>emphasis<\/em>/);
+    assert.match(preview.frame.srcdoc, /<li>item<\/li>/);
+    assert.equal(preview.frame.getAttribute('sandbox'), '');
+    assert.equal(preview.parameters.allowHtml, false, 'embedded HTML stays off by default');
+
+    app.data.setItem('view', 'split');
+    editor.view.dispatch({changes:{from:2, to:9, insert:'Title'}, selection:{anchor:7}});
+    assert.equal(app.data.getItem('source'), '# Title\n\nSome *emphasis*.\n\n* item');
+    assert.match(preview.frame.srcdoc, /<h1>Title<\/h1>/);
+    assert.equal(preview.shadowRoot.querySelectorAll('iframe').length, 1);
+
+    app.data.setItem('view', 'rich');
+    assert.equal(richView.state.doc.firstChild.textContent, 'Title');
+    richView.dispatch(richView.state.tr.insertText('New ', 1));
+    assert.equal(app.data.getItem('source'), '# New Title\n\nSome *emphasis*.\n\n* item');
+
+    app.data.setItem('view', 'split');
+    assert.equal(source.editor, editor, 'the source engine is retained across view changes');
+    assert.equal(editor.view.state.doc.toString(), '# New Title\n\nSome *emphasis*.\n\n* item');
+    assert.match(preview.frame.srcdoc, /<h1>New Title<\/h1>/);
+    assert.equal(rich.undo(), true, 'the rich editor keeps its own history');
+    assert.equal(app.data.getItem('source'), '# Title\n\nSome *emphasis*.\n\n* item');
+    assert.match(preview.frame.srcdoc, /<h1>Title<\/h1>/);
+    assert.equal(viewOf(rich), richView);
+    app.dispose();
 });

@@ -1,8 +1,179 @@
+import {openConfigurator} from './grid-configurator.js';
+import {gridColumnPalette} from './grid-column-palette.js';
 import {displayText} from '../formatted-content.js';
 import {Bag} from '@genrojs/bag';
 import {loadLibrary} from '../libraries.js';
 import {isDecimal} from '@genrojs/tytx';
+import {Toast} from '../binding/toast.js';
 import {GridRows} from './grid-rows.js';
+
+const fieldBindings = new WeakSet();
+
+function registerFieldsTree(runtime) {
+    if (fieldBindings.has(runtime)) return;
+    const notice = new Toast(runtime.gramlot);
+    const warn = (field, reason) => notice.show(field + ' — ' + reason, true);
+    runtime.gramlot.subscribe('selection_column_error', ({field, reason}) => warn(field, reason));
+    const publish = change => runtime.gramlot.publish({topic:'selection_column',server:true},change);
+    async function add(node, attr, position) {
+        const change = {field:attr.fieldpath, caption:attr.fullcaption, ...position};
+        if (attr.many_path) {
+            let dtype = attr.dtype;
+            const operations = [];
+            const levels = attr.many_path.split('.').reverse();
+            for (const [index, level] of levels.entries()) {
+                const numeric = ['I','L','N','R'].includes(dtype);
+                const text = ['A','C','T'].includes(dtype);
+                const join = text && index === levels.length - 1;
+                const choices = {
+                    ...(numeric ? {sum:'Sum',avg:'Average'} : {}),
+                    ...(join ? {join:'Join'} : {}),
+                    count:'Count', distinct:'Count distinct',
+                    ...(numeric || text || ['D','H','DHZ'].includes(dtype) ? {min:'Minimum',max:'Maximum'} : {})
+                };
+                const fields = [{name:'operation', lbl:level, tag:'select', values:choiceValues(choices)}];
+                if (join) fields.push({name:'separator', lbl:'Join separator'});
+                const answer = await runtime.askDialog.show(runtime.bindingFor(node),
+                    {title:attr.fullcaption, fields}, {operation:Object.keys(choices)[0], separator:change.separator ?? ', '});
+                if (answer === null) return;
+                operations.push(answer.operation);
+                if (answer.operation === 'join') change.separator = answer.separator ?? '';
+                if (['count','distinct','avg','sum'].includes(answer.operation)) dtype = 'N';
+            }
+            change.operations = operations.join(',');
+        }
+        publish(change);
+    }
+    const dimensions = new Set(['break','join','date','year','month','day']);
+    function configure(node, changes) {
+        const state = node.GET('.state');
+        if (!state) return warn('Grouped view','The selection is not ready.');
+        const {plan,tree,counter,revision} = state.asDict();
+        runtime.gramlot.publish({topic:'selection_branch',server:true},{tree,counter,revision,...changes,plan:changes.plan ? JSON.stringify(changes.plan) : plan});
+    }
+    function aliases(plan) {
+        let d=0,m=0;
+        return new Map(plan.map(item=>[dimensions.has(item.mode)?'d'+d++:'m'+m++,item]));
+    }
+    function orderedPlan(node, byAlias) {
+        const cells=node.GET('.structure.view_0.rows_0');
+        if (!cells || node.GET('.state.tree')) return;
+        const keys=cells.keys().filter(key=>byAlias.has(key));
+        if (keys.length!==byAlias.size) return;
+        const levels=keys.filter(key=>key.startsWith('d'));
+        const measures=keys.filter(key=>key.startsWith('m'));
+        if (levels.some((key,i)=>key!=='d'+i) || measures.some((key,i)=>key!=='m'+i))
+            return keys.map(key=>byAlias.get(key));
+    }
+    class Logic {
+        flat(node) { configure(node,{tree:false}); }
+        tree(node) { configure(node,{tree:true}); }
+        counter(node) { configure(node,{counter:!node.GET('.state.counter')}); }
+        reorder(node) {
+            const state=node.GET('.state');
+            if (!state) return;
+            const plan=JSON.parse(state.getItem('plan'));
+            const pending=node.GET('.pendingDrop');
+            if (pending) {
+                const {revision,expected,next}=JSON.parse(pending);
+                if (state.getItem('revision')!==revision) {
+                    node.SET('.pendingDrop',null);
+                    if (expected===JSON.stringify(plan)) configure(node,{plan:next});
+                    else warn('Grouped view','The view changed. Drop the column again.');
+                    return;
+                }
+            }
+            const ordered=orderedPlan(node,aliases(plan));
+            if (!ordered) return;
+            const first=ordered.find(item=>dimensions.has(item.mode));
+            if (first?.mode==='join' || first?.noBreak) {
+                node.SET('.pendingDrop',null);
+                warn(first.caption,'A joined field needs a preceding grouping level.');
+                return;
+            }
+            configure(node,{plan:ordered});
+        }
+        async group(node,{dropValues,path,placement}) {
+            const {field,caption,dtype} = dropValues.groupfield;
+            const state=node.GET('.state');
+            if (!state) return warn(caption,'The selection is not ready.');
+            if (node.GET('.pendingDrop')) return warn(caption,'Wait for the previous column.');
+            const original=JSON.parse(state.getItem('plan'));
+            const byAlias=aliases(original);
+            const ordered=orderedPlan(node,byAlias);
+            const plan=ordered || original;
+            const first=plan.find(item=>dimensions.has(item.mode));
+            if (first?.mode==='join' || first?.noBreak)
+                return warn(caption,'Move a grouping level before the joined field.');
+            const expected=JSON.stringify(plan);
+            const revision=state.getItem('revision');
+            const numeric=['I','L','N','R'].includes(dtype), date=['D','DH','DHZ'].includes(dtype);
+            const choices={
+                ...(numeric?{sum:'Sum',avg:'Average',min:'Minimum',max:'Maximum'}:{}),
+                ...(date?{date:'Date format'}:{}),
+                break:'Group by',join:'Same level',distinct:'Count distinct'
+            };
+            const fields=[{name:'caption',lbl:'Caption',required:true},
+                {name:'mode',lbl:'Aggregation',tag:'select',values:choiceValues(choices)}];
+            if (date) fields.push({name:'pattern',lbl:'Date format',tag:'select',
+                values:choiceValues({'YYYY-MM':'Year / month',YYYY:'Year',YY:'Short year','YYYY-Q':'Year / quarter',Q:'Quarter',MM:'Month number',TMMonth:'Month',TMMon:'Short month','YYYY-MM-DD':'Date',DD:'Day',TMDay:'Weekday',TMDy:'Short weekday',D:'Weekday (Sunday first)',ID:'ISO weekday',W:'Week of month',WW:'Week of year',IW:'ISO week'})});
+            if (date) fields.push({name:'noBreak',lbl:'Same level',tag:'select',values:'no:No,yes:Yes'});
+            if (numeric) fields.push({name:'totalize',lbl:'Subtotals',tag:'select',values:'yes:Yes,no:No'},
+                {name:'nonzero',lbl:'Exclude zero',tag:'select',values:'no:No,yes:Yes'},
+                {name:'minimum',lbl:'Minimum'},{name:'maximum',lbl:'Maximum'});
+            fields.push({name:'empty',lbl:'Empty value'});
+            const answer=await runtime.askDialog.show(runtime.bindingFor(node),{title:'Add column',fields},
+                {caption,mode:Object.keys(choices)[0],pattern:'YYYY-MM',noBreak:'no',totalize:'yes',nonzero:'no'});
+            if (!answer) return;
+            const current=node.GET('.state');
+            if (!current || (current.getItem('revision')!==revision &&
+                    JSON.stringify(JSON.parse(current.getItem('plan')))!==expected))
+                return warn(caption,'The view changed. Drop the column again.');
+            const item={field,...answer,noBreak:answer.mode==='date' && answer.noBreak==='yes',totalize:answer.totalize!=='no',nonzero:answer.nonzero==='yes'};
+            const target=byAlias.get(path);
+            const index=target ? plan.indexOf(target)+Number(placement==='after') : plan.length;
+            if ((item.mode==='join' || item.noBreak) && !plan.slice(0,index).some(c=>dimensions.has(c.mode)))
+                return warn(caption,'Choose a parent level first.');
+            plan.splice(index,0,item);
+            // The visual order can precede the server acknowledgement of a move.
+            if (ordered && current.getItem('revision')===revision) {
+                node.SET('.pendingDrop',JSON.stringify({revision,expected,next:plan}));
+                return;
+            }
+            configure(node,{plan});
+        }
+        header(node,{dragValues,path,item}) {
+            dragValues.groupfield = {field:item.field_getter || path,caption:item.name,dtype:item.dtype};
+            dragValues.gridcolumn = path;
+            node.SET('._fieldsTree.hideTrash',false);
+        }
+        end(node) { node.SET('._fieldsTree.hideTrash',true); }
+        field(node,{dragValues,item}) {
+            const {fieldpath, node_kind, relation_direction} = item.attr;
+            if (!fieldpath || node_kind === 'group') return false;
+            if (relation_direction === 'descending') {
+                warn(item.attr.fullcaption, 'Expand this relation and drag a field to aggregate.');
+                return false;
+            }
+            dragValues['text/plain'] = fieldpath;
+        }
+        pick(node) {
+            const path = node.GET('.selection');
+            if (!path) return;
+            const item = node.GET('.store').getNode(path);
+            if (item?.attr.node_kind === 'column') {
+                add(node, item.attr, {placement:'toggle'});
+                node.SET('.selection',null);
+            }
+        }
+        place(node,{dropValues,path,placement}) {
+            return add(node, dropValues.nodeattr, {target:path ?? null, placement});
+        }
+        remove(node,{dropValues}) { publish({field:dropValues.gridcolumn,placement:'remove'}); }
+    }
+    runtime.logicRegistry.register(Logic,{group:'gridFields',resource:'gramlot:grid'});
+    fieldBindings.add(runtime);
+}
 
 /** Export formats of `grid:export`, by `format` parameter: caption, file extension and media type. */
 export const EXPORT_FORMATS = Object.freeze({
@@ -24,24 +195,21 @@ export const GRID_COMMANDS = Object.freeze({
     addrow: {label:'New row', publish:'addrow', tooltip:'Add a row'},
     duprow: {label:'Duplicate', publish:'duprow', icon:'duplicate', tooltip:'Duplicate the selected rows'},
     delrow: {label:'Delete', publish:'delrow', tooltip:'Delete the selected rows'},
+    saveChangedRows: {label:'Save', publish:'saveChangedRows', icon:'save', tooltip:'Save changed rows'},
+    configuratorPalette: {label:'Grid configurator',publish:'configuratorPalette',icon:'settings',tooltip:'Configure grid'},
+    configurable: {label:'Columns', publish:'configurable', icon:'settings', tooltip:'Choose visible columns'},
     chart: {label:'Chart', publish:'chart', icon:'chart', tooltip:'Show the rows in a chart'},
 });
 
 // Commands that change rows: they require at least one editable column.
-const EDIT_COMMANDS = new Set(['grid:addrow', 'grid:duprow', 'grid:delrow']);
+const EDIT_COMMANDS = new Set(['grid:saveChangedRows', 'grid:addrow', 'grid:duprow', 'grid:delrow']);
 // Commands that act on the selected rows: they require a selection mode.
 const SELECTION_COMMANDS = new Set(['grid:duprow', 'grid:delrow']);
 
 /** Register the grid command group on one Gramlot page. */
 export function registerGridCommands(gramlot) {
     const group = gramlot.commands.registerGroup('grid', {description:'Grid toolbar tools'});
-    const italian = gramlot.locale?.split('-')[0].toLowerCase() === 'it';
-    const labels = italian ? {
-        addrow:{label:'Nuova riga', tooltip:'Aggiungi una riga'},
-        delrow:{label:'Cancella', tooltip:'Cancella le righe selezionate'},
-        duprow:{label:'Duplica', tooltip:'Duplica le righe selezionate'},
-    } : {};
-    for (const [name, definition] of Object.entries(GRID_COMMANDS)) group.register(name, {...definition, ...labels[name]});
+    for (const [name, definition] of Object.entries(GRID_COMMANDS)) group.register(name, definition);
 }
 
 /** Row scopes of export and print, in dialog order, with their captions. */
@@ -93,10 +261,18 @@ export class GridTools {
 
     connect() {
         if (this.#handles.length) return;
+        if (this.source.getAttr('onDrag') === 'gridFields.header' || this.source.getAttr('onDrop') === 'gridFields.group') registerFieldsTree(this.runtime);
         const subscriptions = this.runtime.subscriptions;
         const handlers = {export:message => this.exportCommand(message), printRows:message => this.printCommand(message),
             lineNumbers:() => this.toggleLineNumbers(), addrow:message => this.addRow(message.parameters.defaults ?? {}),
-            duprow:() => this.duplicateRows(), delrow:() => this.deleteRows(), chart:() => this.openChart()};
+            duprow:() => this.duplicateRows(), delrow:() => this.deleteRows(), chart:() => this.openChart(),
+            saveChangedRows:() => this.source.saveChangedRows(),
+            configuratorPalette:message => {
+                if (!this.source.getAttr('selfsubscribe_configuratorPalette')) {
+                    return openConfigurator(this.runtime,this.source,this.#context.attrDatapath('structpath'),gridColumnPalette(this.source),message.parameters.action);
+                }
+            },
+            configurable:() => this.configureColumns()};
         for (const [topic, handler] of Object.entries(handlers)) {
             this.#handles.push(subscriptions.subscribe(subscriptions.topicFor(this.source, topic), async message => {
                 try { await handler(message); } catch (error) { this.#context.reportError(error, 'Grid tool'); }
@@ -109,13 +285,49 @@ export class GridTools {
         this.#handles = [];
     }
 
+    /** Edit the current Grid projection. The application still owns the column declarations and the rows. */
+    async configureColumns() {
+        if (this.source.getAttr('onDrag') === 'gridFields.header') {
+            this.source.setRelativeData('._fieldsTree.open', !this.source.getRelativeData('._fieldsTree.open'));
+            return;
+        }
+        const palette = gridColumnPalette(this.source);
+        const structure = palette.structure;
+        if (!structure) return;
+        const columns = palette.tree.flatMap(entry => entry.columns
+            ? entry.columns.map(column => ({...column, name:entry.name + ' · ' + column.name}))
+            : [entry]);
+        const fields = columns.map(({name, hidden}, i) =>
+            ({name:'column_' + i, lbl:name, type:'checkbox', default_value:!hidden}));
+        fields.push({name:'reset', lbl:'Restore original columns, order and widths', type:'checkbox'});
+        const values = await this.runtime.askDialog.show(this.runtime.bindingFor(this.source),
+            {title:'Visible columns', fields}, {});
+        if (!values || !palette.structure) return;
+        const warn = message => this.runtime.gramlot.toast(message);
+        if (palette.structure !== structure) return warn('Columns changed. Open the list again.');
+        const hidden = new Map(columns.map(({field}, i) => [field, !values['column_' + i]]));
+        const layout = values.reset ? palette.originalLayout() : structure.columnLayout().map(entry =>
+            hidden.has(entry.field) ? {...entry, hidden:hidden.get(entry.field)} : entry);
+        try { palette.restoreColumns(layout); }
+        catch (error) {
+            if (!(error instanceof TypeError)) throw error;
+            warn(error.message);
+        }
+    }
+
+    checkColumnSelection(editable) {
+        if (editable.length) return;
+        if (this.#host.parameters().delrow === 'row') throw new TypeError('Keep an editable column visible.');
+        this.requireEditableTools(editable);
+    }
+
     /** Open the chart window that frameGrid composes beside the grid, at `._chart.open`. */
     openChart() { this.source.setRelativeData('._chart.open', true); }
 
     /** The row nodes as text cells of the displayed columns, as shown by the grid. */
     #table(nodes) {
         const columns = this.#host.columns().filter(column => !column.check);
-        const rows = new GridRows(this.#host.reader(), this.#context.format).read(columns, nodes);
+        const rows = new GridRows(this.#host.reader(), this.#context.format, this.source._internal.subBagCells).read(columns, nodes);
         return {captions:columns.map(column => column.name), cells:rows.map(row => row.cells.map(cell => displayText(cell, this.#host.document)))};
     }
 

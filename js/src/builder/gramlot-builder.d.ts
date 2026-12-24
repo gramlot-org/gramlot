@@ -7,6 +7,7 @@ import {HtmlBuilder} from '@genrojs/builders';
 import type {SourceAttributes, SourceBag, SourceBagNode, ValidateNodeOptions} from '@genrojs/builders';
 import type {GramlotHtmlRenderer} from '../renderer/gramlot-html-renderer.js';
 import type {SourceReference} from '../references.js';
+import type {RpcStoreMethods} from '../form-store.js';
 import type {Page} from '../server/page.js';
 import type {NameSyntax} from './name-syntax.js';
 
@@ -27,16 +28,33 @@ export class GramlotBuilder extends HtmlBuilder {
     /** The dialect name, `'gramlot'`. */
     static _name: string;
     static containers: string[];
+    languageSelector(parent: SourceBag | SourceBagNode, options?: SourceAttributes & {languages?: string, value?: string}): GramlotSourceNode;
     codeMirrorWithOptions(parent: SourceBag | SourceBagNode, options: Parameters<typeof import('../components/editor-options.js').codeMirrorWithOptions>[1]): void;
     VisualEditor(parent: SourceBag | SourceBagNode, options: ConstructorParameters<typeof import('../server/visual-editor.js').VisualEditor>[1]): void;
     /** Build an ordinary framePane containing center.grid; requires layout and grid. */
     frameGrid(parent: SourceBag | SourceBagNode, options: SourceAttributes & {
-        storepath: string; rowMode: 'values' | 'attributes'; structpath?: string; searchOn?: boolean | string; searchHelp?: boolean; addrow?: boolean; addrow_label?: string; delrow?: boolean | 'row'; delrow_label?: string; chart?: boolean | string;
+        storepath: string; rowMode: 'values' | 'attributes'; structpath?: string; searchOn?: boolean | string; searchHelp?: boolean; toolbar?: string;
+        addrow?: boolean; addrow_defaults?: Record<string, unknown> | Array<[string, Record<string, unknown>]>;
+        duprow?: boolean; gridsemaphore?: boolean; table?: string; groupable?: boolean; configurable?: boolean; export?: boolean | string; printRows?: boolean; advancedTools?: boolean;
+        addrow_label?: string; delrow?: boolean | 'row'; delrow_label?: string; chart?: boolean | string;
     }): SourceBagNode;
+    /** Legacy formStore on a form root (PORT-0031): one dataController mounting FormStoreLogic. */
+    formStore(parent: SourceBag | SourceBagNode, options: ({handler: 'memory' | 'document' | 'record'} |
+        ({handler: 'rpc'; storeType: 'Collection'; parentStore: string; table?: never} & RpcStoreMethods)) & {table?: string; startKey?: string | number; storeType: 'Item' | 'Collection';
+        parentStore?: string | null; locationpath?: string | null; identifier?: string; newPath?: string | null}): SourceBagNode;
+    /** Legacy fsStore on a grid with rowMode attributes: a dataRpc to the host method getFileSystemSelection. */
+    fsStore(parent: SourceBagNode, options: SourceAttributes & {folders: string; include?: string; columns?: string | null; childname?: string}): SourceBagNode;
+    frameForm(parent: SourceBag | SourceBagNode, options: SourceAttributes & {frameCode: string; datapath: string;
+        store: 'memory' | 'record'; table?: string; store_startKey?: string | number; store_locationpath?: string; toolbar?: string}): SourceBagNode;
+    /** Legacy linkedForm on a grid, in a dialog, palette or panel; returns the form frame (`form.record` is the record pane). */
+    linkedForm(parent: SourceBagNode, options: SourceAttributes & ({store: 'memory' | 'document' | 'record'} |
+        ({store: 'rpc'; table?: never} & RpcStoreMethods)) & {frameCode: string; datapath: string; table?: string;
+        attachTo?: SourceBag | SourceBagNode | null; formRoot?: SourceBagNode; loadEvent?: 'onRowDblClick' | 'onSelected'; handlerType?: 'dialog' | 'palette'; childname?: string | null;
+        toolbar?: string; identifier?: string; newPath?: string | null}): SourceBagNode;
     /** Tag prefixes of the parent dialects, from the names of the classes above `GramlotBuilder`. */
     static get dialectPrefixes(): string[];
     /** Create a builder; `collections` are grammar documents loaded into it; `auth` evaluates the `auth` rules of the elements when the Source is serialised; `nameSyntax` checks the method names of `remote` (default `NAME_SYNTAX`). */
-    constructor(name?: string | null, options?: {collections?: unknown[];
+    constructor(name?: string | null, options?: {collections?: unknown[]; sourceLanguage?: string | null;
         auth?: ((rule: string) => null | 'not_authenticated' | 'not_authorized') | null; nameSyntax?: NameSyntax; page?: Page | null});
     readonly page: Page | null;
     /** The `auth` evaluator, or null: without it every element is serialised. */
@@ -81,5 +99,6 @@ export class GramlotBuilder extends HtmlBuilder {
      * evaluator, without the elements whose `auth` rule it refuses. An RPC answer carries `wireSource` as a
      * `.tytxl` block, not this text.
      */
-    toTytx(): string;
+    toTytx(localizer?: ((marked: string) => string | null | undefined) | null): string;
+    wireSource(localizer?: ((marked: string) => string | null | undefined) | null): SourceBag;
 }

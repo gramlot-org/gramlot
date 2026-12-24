@@ -28,7 +28,7 @@ function struct() {
     return bag;
 }
 
-function fixture(t, {mode = 'attributes', inline = false, two = false, empty = false, hierarchical, rowHeaders = false, rowResize = false, selfDragRows = false, locale = 'en-US', attrs = {}} = {}) {
+function fixture(t, {mode = 'attributes', inline = false, address=false, amountAttrs = {}, two = false, empty = false, hierarchical, rowHeaders = false, rowResize = false, selfDragRows = false, locale = 'en-US', attrs = {}} = {}) {
     t.mock.timers.enable({apis:['setTimeout']});
     const flush = () => t.mock.timers.tick(0);
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
@@ -36,7 +36,7 @@ function fixture(t, {mode = 'attributes', inline = false, two = false, empty = f
     const app = new Gramlot({document: window.document, transport: false, collections: [inputs, layoutComponents, grid], locale});
     t.after(() => {app.dispose(); window.close();});
     const rows = new Bag();
-    if (!empty) rows.setItem('r1', mode === 'values' ? new Bag({code: 'A', amount: 12.5}) : null,
+    if (!empty) rows.setItem('r1', mode === 'values' ? new Bag({code: address ? {city:'Rome'} : 'A', amount: 12.5}) : null,
         mode === 'attributes' ? {code: 'A', amount: 12.5} : {});
     app.data.setItem('model.rows', rows); app.data.setItem('model.structure', struct());
     const b = new GramlotBuilder(null, {collections: [inputs, layoutComponents, grid]});
@@ -45,8 +45,9 @@ function fixture(t, {mode = 'attributes', inline = false, two = false, empty = f
         const g = pane.grid({id, node_label: id, storepath: '.rows', rowMode: mode, rowHeaders, rowResize, selfDragRows, ...attrs, ...(inline ? {} : {structpath: '.structure'})});
         if (inline) {
             const s = g.struct();
-            s.column({field: 'code', name: 'Code', ...(hierarchical ? {hierarchical} : {})});
-            s.colgroup({code: 'numbers', name: 'Numbers'}).column({field: 'amount', name: 'Amount', dtype: 'N', format: '0.00', width: '120px'});
+            if (address) s.subBagCell({field:'code',name:'Address'}).textbox({value:'^.city',lbl:'City'});
+            else s.column({field: 'code', name: 'Code', ...(hierarchical ? {hierarchical} : {})});
+            s.colgroup({code: 'numbers', name: 'Numbers'}).column({field: 'amount', name: 'Amount', title: 'Total amount', dtype: 'N', format: '0.00', width: '120px', ...amountAttrs});
         }
     };
     add('first'); if (two) add('second');
@@ -82,6 +83,16 @@ for (const mode of ['values','attributes']) test(`${mode}: row invalidations coa
     assert.ok(reads.every(node=>node===row));
     assert.equal(timer.mock.callCount(),2,'there is no polling');
     release();
+});
+
+test('cell values and padding reject native text selection outside the editing layer', t => {
+    const {host, window} = fixture(t);
+    const start = node => node.dispatchEvent(new window.Event('selectstart', {bubbles:true, cancelable:true}));
+    const cell = host.shadowRoot.querySelector('tbody td');
+    assert.equal(start(cell), false);
+    assert.equal(start(cell.querySelector('.cell-text').firstChild), false);
+    assert.equal(start(host.shadowRoot.querySelector('.cell-editor')), true);
+    assert.doesNotMatch(gridStyles, /user-select:[^;}]*text/);
 });
 
 test('Grid separates selected rows, active indication and hover without resizing the editor', () => {
@@ -255,8 +266,34 @@ for (const mode of ['values', 'attributes']) test(`${mode}: read-only Bag cells 
     assert.equal(f.host.shadowRoot.querySelector('input,[contenteditable]'), null);
 });
 
+test('sorting preserves accessible column titles and restores them when criteria change', t => {
+    const f = fixture(t, {inline:true, rowHeaders:true, attrs:{columnFilters:true}});
+    const header = field => f.host.shadowRoot.querySelector(`th[data-field="${field}"]`);
+    const labels = () => ['code', 'amount'].map(field => header(field).getAttribute('aria-label'));
+    const sort = (field, shiftKey = false) => {
+        header(field).dispatchEvent(new f.window.MouseEvent('click', {bubbles:true, shiftKey}));
+        f.flush();
+    };
+    assert.deepEqual(labels(), ['Code', 'Total amount']);
+    sort('amount');
+    assert.deepEqual(labels(), ['Code', 'Total amount, sort 1, ascending']);
+    sort('amount');
+    assert.deepEqual(labels(), ['Code', 'Total amount, sort 1, descending']);
+    sort('code');
+    assert.deepEqual(labels(), ['Code, sort 1, ascending', 'Total amount']);
+    sort('amount', true);
+    assert.deepEqual(labels(), ['Code, sort 1, ascending', 'Total amount, sort 2, ascending']);
+    assert.equal(header('code').getAttribute('aria-sort'), 'ascending');
+    assert.equal(header('amount').getAttribute('aria-sort'), null);
+    assert.equal(header('amount').querySelector('.column-caption').textContent, 'Amount');
+});
+
 test('nested struct is installed as ordinary Data before the component renders', t => {
-    const f = fixture(t, {inline: true, two: true});
+    const f = fixture(t, {inline: true, two: true, attrs:{columnFilters:true}});
+    const header = f.host.shadowRoot.querySelector('th[data-field="amount"]');
+    assert.equal(header.querySelector('.column-caption').textContent, 'Amount');
+    assert.equal(header.querySelector('.column-filter').getAttribute('aria-label'), 'Filter Total amount');
+    assert.equal(f.host.shadowRoot.querySelector('th[scope="colgroup"]').textContent, 'Numbers');
     assert.deepEqual(f.cells(), ['A', '12.50']);
     const path = f.source.getAttr('structpath');
     const second = f.app.src.source.getNode('main.pane.second').getAttr('structpath');
@@ -532,20 +569,20 @@ test('moving across a columnset preserves membership and splits/joins contiguous
 });
 
 
-test('built-in texts follow the page locale and emptyText replaces the empty text', t => {
+test('built-in texts stay English with it-IT and emptyText replaces the empty text', t => {
     const f = fixture(t, {empty:true, locale:'it-IT', rowHeaders:true, rowResize:true});
     const root = f.host.shadowRoot;
-    assert.deepEqual(f.cells(), ['Nessuna riga']);
-    assert.match(root.querySelector('th[data-field=code]').title, /^Clic: crescente \/ decrescente/);
-    assert.equal(root.querySelector('th[data-field=code] .column-resize').title, 'Trascina per ridimensionare · Le frecce regolano la larghezza');
-    assert.equal(root.querySelector('.row-heading .column-resize').title, 'Trascina per ridimensionare · Le frecce regolano la larghezza');
+    assert.deepEqual(f.cells(), ['No rows']);
+    assert.match(root.querySelector('th[data-field=code]').title, /^Click: ascending \/ descending/);
+    assert.equal(root.querySelector('th[data-field=code] .column-resize').title, 'Drag to resize · Arrow keys adjust width');
+    assert.equal(root.querySelector('.row-heading .column-resize').title, 'Drag to resize · Arrow keys adjust width');
     f.rows.setItem('r1', null, {code:'A', amount:1}); f.flush();
-    assert.equal(root.querySelector('tbody .row-height-handle').title, 'Trascina per ridimensionare la riga · Doppio clic o Home ripristina · Le frecce regolano l\u2019altezza');
+    assert.equal(root.querySelector('tbody .row-height-handle').title, 'Drag to resize row · Double-click or Home resets · Arrow keys adjust height');
     f.source.setAttr({emptyText:'Nessuna anomalia'}); f.rows.clear(); f.flush();
     assert.deepEqual(f.cells(), ['Nessuna anomalia']);
 });
 
-test('a language without texts uses English; emptyText applies in any locale', t => {
+test('emptyText overrides the English default with fr-FR', t => {
     const f = fixture(t, {empty:true, locale:'fr-FR', attrs:{emptyText:'Aucune ligne'}});
     assert.deepEqual(f.cells(), ['Aucune ligne']);
     f.source.setAttr({emptyText:null}); f.flush();
@@ -1635,4 +1672,131 @@ test('hierarchical grids keep a fixed path order for loaded and replaced stores 
     cell.setAttr({hierarchical:null});
     f.flush();
     assert.equal(view.sortedBy,'amount:d');
+});
+
+test('declared branch opens before rows arrive and publishes both transitions', t => {
+    const f = fixture(t, {inline:true, empty:true, hierarchical:'/',
+        attrs:{selfsubscribe_onToggleBranch:"this.SET('toggle',p_0.path+':'+p_0.opened)"}});
+    f.rows.setItem('first', null, {code:'p', amount:1});
+    f.app.data.setItem('model.rows_meta', new Bag({p:{hasChildren:true}}));
+    f.flush();
+    const tree = () => [...f.host.shadowRoot.querySelectorAll('.tree-cell')];
+    tree()[0].click();
+    f.flush();
+    assert.equal(f.app.data.getItem('toggle'), 'p:true');
+    f.rows.setItem('second', null, {code:'p/q', amount:1});
+    f.flush();
+    assert.deepEqual(tree().map(item => item.textContent), ['p','q']);
+    tree()[0].click();
+    f.flush();
+    assert.equal(f.app.data.getItem('toggle'), 'p:false');
+    assert.equal(tree().length, 1);
+});
+
+test('field_getter displays the caption and keeps the key, including a null caption', t => {
+    const {host, rows, flush, app} = fixture(t);
+    const cells = app.data.getItem('model.structure.view_0.rows_0');
+    cells.getNodes().find(n=>n.attr.field==='code').setAttr({field_getter:'customer_name'});
+    const row=rows.getNode('r1');
+    row.setAttr({code:'C001', customer_name:'Jane'});
+    flush();
+    const text=()=>host.shadowRoot.querySelector('tbody td[data-field="code"]').textContent;
+    assert.equal(text(),'Jane');
+    assert.equal(row.attr.code,'C001');
+    row.setAttr({customer_name:null});
+    flush();
+    assert.equal(text(),'');
+    assert.equal(row.attr.code,'C001');
+});
+
+test('Grid accepts a column on a data cell without making the cell a drag source', t => {
+    const {host}=fixture(t);
+    const cell=host.shadowRoot.querySelector('tbody td[data-field="code"]');
+    const event={type:'drop',clientX:1,composedPath:()=>[cell,host]};
+    t.mock.method(cell,'getBoundingClientRect',()=>({left:0,width:80}));
+    assert.equal(host.getDragContext(event).path,'code');
+    assert.equal(host.getDragContext(event).placement,'before');
+    assert.equal(host.getDragContext({...event,clientX:75}).placement,'after');
+    assert.equal(host.getDragContext({...event,type:'dragstart'}),null);
+});
+
+test('the fields tree can remove the last column and repopulate the same Grid', t => {
+    const f = fixture(t, {attrs:{onDrag:'gridFields.header', draggable:true}});
+    const errors = [];
+    t.mock.method(f.app.src.binding, 'reportError', error => errors.push(error));
+    f.app.data.setItem('model.structure', emptyStruct());
+    f.flush(); f.layout.flush();
+    assert.deepEqual(f.cells(), []);
+    assert.deepEqual(errors, []);
+    f.app.data.setItem('model.structure', struct());
+    f.flush(); f.layout.flush();
+    assert.deepEqual(f.cells(), ['A','12.50']);
+    assert.deepEqual(errors, []);
+});
+
+test('a rejected column shows a temporary warning and keeps the selected structure', t => {
+    const f = fixture(t, {attrs:{onDrag:'gridFields.header', draggable:true}});
+    f.window.HTMLElement.prototype.showPopover = function() {};
+    const before = f.cells();
+    f.app.publish('selection_column_error', {field:'Invoice.Customer',reason:'Several values per row.'});
+    f.flush();
+    const warning = () => f.window.document.querySelector('.gramlot-toast');
+    assert.equal(warning().textContent, 'Invoice.Customer — Several values per row.');
+    assert.deepEqual(f.cells(), before);
+    t.mock.timers.tick(5500);
+    assert.equal(warning(), null);
+});
+
+test('declarative ranges compile in order and follow only their own field', t=>{
+    const f=fixture(t,{inline:true,amountAttrs:{
+        range_low:'value<1000',range_low_color:'red',range_low_width:'25px',
+        range_sale_item_condition:"value > 0 && code == 'A'",range_sale_item_font_weight:'bold',
+        range_sale_item_color:'green'
+    }});
+    const model=f.source._internal.gridColumnPalette.structure;
+    assert.equal(model.ranges.length,2);
+    assert.equal(model.ranges[0].css,'tbody tr.range_easy_0 td[data-field="amount"]{color:red}');
+    assert.match(model.ranges[1].css,/color:green;font-weight:bold/);
+    const tr=f.host.shadowRoot.querySelector('tbody tr');
+    assert.ok(tr.classList.contains('range_easy_1'));
+    f.rows.getNodes()[0].setAttr({code:'B'});f.flush();
+    assert.ok(!tr.classList.contains('range_easy_1'));
+    assert.ok(tr.classList.contains('range_easy_0'));
+});
+
+test('a standard Grid opens the clicked row sub-Bag and refreshes its summary',t=>{
+    const f=fixture(t,{mode:'values',inline:true,address:true});
+    f.window.HTMLElement.prototype.showPopover=function(){};
+    f.window.HTMLElement.prototype.hidePopover=function(){};
+    f.rows.setItem('r2',new Bag({code:{city:'Milan'},amount:31}));
+    f.flush();
+    const buttons=()=>[...f.host.shadowRoot.querySelectorAll('.sub-bag-summary')];
+    assert.deepEqual(buttons().map(b=>b.textContent),['City: Rome','City: Milan']);
+    buttons()[1].click();f.flush();
+    const input=f.host.querySelector('gramlot-textbox').control;
+    assert.equal(input.value,'Milan');
+    input.value='Genoa';
+    input.dispatchEvent(new f.window.Event('input',{bubbles:true}));
+    input.dispatchEvent(new f.window.Event('change',{bubbles:true}));
+    f.flush();
+    assert.equal(f.rows.getItem('r2.code.city'),'Genoa');
+    assert.deepEqual(buttons().map(b=>b.textContent),['City: Rome','City: Genoa']);
+});
+
+test('subBagCell opens a missing field without writing to other rows or the root',t=>{
+    const f=fixture(t,{mode:'values',inline:true,address:true,empty:true});
+    f.window.HTMLElement.prototype.showPopover=function(){};
+    f.rows.setItem('new',new Bag({amount:1}));
+    f.flush();
+    const button=f.host.shadowRoot.querySelector('.sub-bag-summary');
+    assert.equal(button.textContent,'…');
+    button.click();f.flush();
+    const input=f.host.querySelector('gramlot-textbox').control;
+    input.value='Sydney';
+    input.dispatchEvent(new f.window.Event('input',{bubbles:true}));
+    input.dispatchEvent(new f.window.Event('change',{bubbles:true}));
+    f.flush();
+    assert.equal(f.rows.getItem('new.code.city'),'Sydney');
+    assert.equal(f.app.data.getNode('city'),null);
+    assert.equal(button.textContent,'City: Sydney');
 });

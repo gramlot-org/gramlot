@@ -73,6 +73,7 @@ export class Page extends Exposed {
     static title: string;
     /** Class-local prepared collections; inherited declarations accumulate. */
     static gramlots: PreparedCollection[];
+    language?: string;
     static locale: string | null;
     static timeZone: string | null;
     static installable: boolean;
@@ -93,6 +94,33 @@ export class Page extends Exposed {
     static js_auto_requires: string;
     /** The builder class that authors the Source of the page. */
     static sourceBuilder: typeof GramlotBuilder;
+    slot_searchOn(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_addrow(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_duprow(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_delrow(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_export(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_printRows(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_advancedTools(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_configurable(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_gridsemaphore(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_chart(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_navigation(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_first(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_prev(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_next(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_last(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_dismiss(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_formcommands(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_delete(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_add(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_revert(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_discard(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_save(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_locker(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_semaphore(bar: import('../builder/gramlot-builder.js').GramlotSourceNode): void;
+    slot_stackButtons(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): import('../builder/gramlot-builder.js').GramlotSourceNode;
+    slot_parentStackButtons(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): import('../builder/gramlot-builder.js').GramlotSourceNode;
+    slot_languageSelector(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): import('../builder/gramlot-builder.js').GramlotSourceNode;
     /** The id of the page, set by the server. */
     pageId?: string;
     /** Populate the `main` Source in `root`; subclasses must implement it. */
@@ -133,6 +161,9 @@ export function storageCapabilities(options?: CapabilityOptions): ServiceCapabil
 export interface PageDb {
     capabilities: ServiceCapabilities;
     pkey(table: string): string | Promise<string>;
+    saveRecord(table: string, pkey: string | number, data: Record<string,unknown>): string | number | Promise<string | number>;
+    deleteRecord(table: string, pkey: string | number): number | Promise<number>;
+    deleteSelection(table: string, pkeys: (string | number)[]): number | Promise<number>;
     captionField(table: string): string | Promise<string>;
     query(table: string, columns: string[], where: [string,string,unknown][], orderBy: string[],
           limit: number | null): Record<string,unknown>[] | Promise<Record<string,unknown>[]>;

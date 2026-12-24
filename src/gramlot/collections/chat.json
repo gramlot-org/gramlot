@@ -38,6 +38,10 @@
         "render_tag": "gramlot-chat-messages",
         "gramlot_component": {
           "parameters": {},
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Show a short conversation",

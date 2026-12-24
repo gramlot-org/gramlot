@@ -10,7 +10,7 @@ import importlib.util
 import sys
 from pathlib import Path
 from threading import RLock
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 
 from .assets import gramlot_dev
@@ -203,6 +203,20 @@ class GramlotFileServer(GramlotServer):
             if companion_js.is_file():
                 js.append({"url": self.url(companion_js), "group": None})
         return {"css": css, "js": js}
+
+    def _bootstrap_js(self, entries):
+        # Version only the URLs sent to the browser. Resource lookup and load order
+        # use canonical paths, including for automatic page companions.
+        result = []
+        for entry in entries:
+            url = entry["url"]
+            if url.startswith("/") and not url.startswith("//") and "?" not in url and "#" not in url:
+                filename = self.companion_file(unquote(url))
+                if filename is not None:
+                    version = hashlib.sha256(filename.read_bytes()).hexdigest()[:16]
+                    entry = {**entry, "url": f"{url}?v={version}"}
+            result.append(entry)
+        return result
 
     def require_folder(self, module_name):
         """The folder of the Python file of the loaded module ``module_name``, or ``None``."""

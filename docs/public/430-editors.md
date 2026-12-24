@@ -62,6 +62,8 @@ not execution previews for Python applications. See
 commands fills `top.bar`. Typed Markdown becomes headings, quotes, lists and code
 blocks; pasted Markdown text becomes rich content. See
 [Markdown behavior](105-components.md#gc-105-140) for the commands and their state.
+`split=True` shows the Markdown source in `codeMirror` beside a live
+`markdownPreview` of the same value, with a splitter and no toolbar.
 
 `markdownEditor` uses ProseMirror for the supported rich schema: paragraphs,
 headings, lists, quotes, fenced code, links/images and basic emphasis. Tables,
@@ -73,6 +75,13 @@ Markdown in a sandboxed iframe. `allowHtml=False` shows embedded HTML as text;
 True sanitizes rendered HTML before insertion, without rewriting original Markdown.
 External image requests remain blocked by preview policy. See
 [Markdown behavior](105-components.md#gc-105-140).
+
+Each rendering puts a new iframe with `sandbox=""` in the preview and gives it
+the document as `srcdoc`. The frame then loads `about:srcdoc` and sends no
+network request. A desktop host that filters frame navigation, for example
+through a WebView navigation policy, must allow `about:srcdoc`. If the renderer
+cannot load, the preview shows the error in place of the frame. The component
+does not detect a host that refuses `about:srcdoc`.
 
 ## Connect a terminal to a session of the PageStore
 
@@ -193,6 +202,7 @@ Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmledi
 | `validate_max` | T / L / N / R / B / D / H / DH / DHZ or None | — | read | — | All listed above |
 | `validate_email` | B or None | — | read | — | All listed above |
 | `validate_regex` | T or None | — | read | — | All listed above |
+| `validate_gridnodup` | T / B or None | — | read | — | All listed above |
 | `validate_call` | T or None | — | — | — | All listed above |
 | `validate_remote` | T or None | — | read | — | All listed above |
 | `validate_onAccept` | T or None | — | — | — | All listed above |
@@ -235,6 +245,10 @@ Applies to: [codeMirror](#gc-430-codemirror), [htmlEditorCanvas](#gc-430-htmledi
 | `validate_regex_iswarning` | B or None | — | read | — | All listed above |
 | `validate_regex_error` | T or None | — | read | qualification="intl_str" | All listed above |
 | `validate_regex_warning` | T or None | — | read | qualification="intl_str" | All listed above |
+| `validate_gridnodup_if` | T / B or None | — | — | — | All listed above |
+| `validate_gridnodup_iswarning` | B or None | — | read | — | All listed above |
+| `validate_gridnodup_error` | T or None | — | read | qualification="intl_str" | All listed above |
+| `validate_gridnodup_warning` | T or None | — | read | qualification="intl_str" | All listed above |
 | `validate_call_if` | T / B or None | — | — | — | All listed above |
 | `validate_call_iswarning` | B or None | — | read | — | All listed above |
 | `validate_call_error` | T or None | — | read | qualification="intl_str" | All listed above |
@@ -419,7 +433,7 @@ Collection: **editors**. Browser element: `gramlot-markdown-preview`.
 **Composition.** Leaf control. Pair it with a Markdown editor through the same Data string.
 
 
-**Limits and lifecycle.** The renderer loads on demand. The sandboxed preview policy blocks external image requests and rendering leaves the source intact.
+**Limits and lifecycle.** The renderer loads on demand. A failed load shows its error in place of the frame. The sandboxed preview policy blocks external image requests and rendering leaves the source intact. The host must allow the frame to load about:srcdoc.
 
 Shared contracts: [Values and bindings](#gc-430-shared-value).
 

@@ -292,6 +292,12 @@ media type by extension; `GET`/`HEAD` `.css`/`.js` → file whose real path is i
 path names no file); nothing else from the folder. A JS page module is a `.js` file of the folder: its URL answers (source readable,
 `auth` rules included; `main` still runs on the server); the bootstrap names it only when the page class names it in
 `js_auto_requires`. Python modules are never served.
+In Python and JavaScript, `GramlotFileServer` appends `?v=<digest>` to local
+`js_requires` and `js_auto_requires` URLs in the page bootstrap. The digest is
+the first 16 lowercase hexadecimal digits of SHA-256 over the file bytes.
+Preload and import use the same URL. Reloading the page picks up edits without
+changing the URL of an unchanged file. Resource lookup still uses the original
+path. CSS, external URLs and URLs with a query or fragment are unchanged.
 Root-relative bootstrap resources → 200 `text/css`/`text/javascript`.
 
 <a id="gc-101-150"></a>

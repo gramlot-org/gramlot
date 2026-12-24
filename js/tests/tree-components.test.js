@@ -871,6 +871,11 @@ test('keyboard focus traverses visible rows and Enter selects without expanding'
     assert.equal(f.app.data.getItem('model.selection'), 'folder.alpha');
     key(f.row('folder.alpha'), 'ArrowLeft');
     assert.equal(f.host.shadowRoot.activeElement, folder);
+    f.window.document.documentElement.dir = 'rtl';
+    key(folder, 'ArrowRight');
+    assert.equal(folder.getAttribute('aria-expanded'), 'false');
+    key(folder, 'ArrowLeft');
+    assert.equal(folder.getAttribute('aria-expanded'), 'true');
 });
 
 test('two trees isolate selection and closing Source releases store route', async t => {
@@ -1923,4 +1928,40 @@ test('navigation mode: a branch row opens and closes its branch, never selects i
     await tick();
     assert.equal(expanded('folder'), 'true', 'Enter opens a branch');
     assert.equal(f.app.data.getItem('model.selection'), 'second.child');
+});
+
+test('field badges distinguish physical and computed columns and respect relation colors', async t => {
+    const f = fixture(t); await tick();
+    const node = f.store.getNode('other');
+    node.setAttr({badge:'T', fieldpath:'other'}); await settle();
+    const badge = () => f.row('other').querySelector('.field-badge');
+    assert.equal(badge().classList.contains('virtual-type'), false);
+    node.setAttr({column_kind:'formula'}); await settle();
+    assert.equal(badge().classList.contains('virtual-type'), true);
+    node.setAttr({badge:'RO', badge_color:'#218544'}); await settle();
+    assert.equal(badge().style.backgroundColor, 'rgb(33, 133, 68)');
+});
+
+test('model fields use compact type labels, relation prefixes and cost hints after scrolling', async t => {
+    const f = fixture(t, {actions: bar => bar.button({icon:'info'})});
+    await tick();
+    const node = f.store.getNode('other');
+    node.setAttr({fieldpath:'@customer', root_table_caption:'Invoice', caption:'Customer',
+        badge:'RO', relation_direction:'ascending', node_kind:'relation'});
+    await settle();
+    const root = f.host.shadowRoot;
+    assert.equal(root.querySelector('.field-root').textContent, 'Invoice');
+    const row = f.row('other').querySelector('.row');
+    assert.equal(row.querySelector('.caption').textContent, '@Customer');
+    assert.match(row.querySelector('.badge').title,/ascending/);
+    f.host.scrollTop = 90;
+    row.dispatchEvent(new f.window.Event('pointerenter'));
+    assert.equal(f.host.querySelector('gramlot-row-actions').style.top,'90px');
+    node.setAttr({relation_direction:null, node_kind:'column', column_kind:'formula', subquery_paths:['price']});
+    await settle();
+    assert.match(f.row('other').querySelector('.formula .field-hint').title,/price/);
+    for (const kind of ['composite','python']) {
+        node.setAttr({column_kind:kind, subquery_paths:[]}); await settle();
+        assert.equal(f.row('other').querySelector('.virtual-column .field-hint').title.toLowerCase(),kind+' column');
+    }
 });

@@ -1099,7 +1099,10 @@ targets accessible. Adjust rounding, density and font size in Style. One font st
 changes type sizes and line heights together by 1/16 of their starting
 values. Turn off animations and transitions to suppress motion. An unbranded
 theme offers the Ant palette choices in [§065](#gc-096-065). A branded theme
-keeps its supplied colors.
+keeps its palette locked. [Brightness and Tint](350-menus-toolbars-and-windows.md#gc-350-070)
+in **Appearance → Theme** adjust the container, base, layout and elevated
+backgrounds in every theme. The frame saves `.brightness` and `.tint` with
+the scheme. Resetting Style leaves these preferences in place.
 
 **Toolbar labels** offers Automatic, Beside, Below and Icons only. Automatic
 uses Below on a vertical bar. Horizontal bars try Beside, then Below before
@@ -1291,8 +1294,8 @@ color stylesheet for both modes. Load it after the theme to override its
 colors. Drafts belong to the open Catalog page. Download a draft before
 reloading the page.
 
-In **Icons**, **Copia site_icons** copies the site selection of icon sets,
-names and assets. On a site with admin editing enabled, **Salva preset tema**
+In **Icons**, **Copy site_icons** copies the site selection of icon sets,
+names and assets. On a site with admin editing enabled, **Save theme preset**
 stores the icon styling for the active theme profile. The preset stores color
 roles such as `primary`, so its colors resolve through the palette applied to
 that theme. Radius and padding are shared across Normal, Hover, Selected

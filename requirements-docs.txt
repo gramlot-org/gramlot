@@ -4,6 +4,6 @@ myst-parser==5.1.0
 
 # Dependencies of the Python Source authoring used in documentation builds.
 babel>=2.19.0
-genro-bag
+genro-bag>=0.34.0
 genro-builders
 genro-tytx

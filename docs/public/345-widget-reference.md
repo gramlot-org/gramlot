@@ -2,7 +2,7 @@
 
 Document ID: **GC-345**.
 
-This reference covers all **102 component declarations** in the 16 packaged
+This reference covers all **104 component declarations** in the 16 packaged
 component collections covered here. It is regenerated from their effective
 metadata. Widgets are grouped by purpose; inherited and shared parameters are
 documented once and linked from each applicable widget. Use the manual matching your installed packages when comparing available features.
@@ -53,12 +53,12 @@ connects these controls to runnable lessons and screenshots.
 | --- | --- |
 | [inputs](410-inputs.md) | [editingStatus](#gc-345-editingstatus), [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [slider2d](#gc-345-slider2d), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [remoteSelect](#gc-345-remoteselect), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar) |
 | [buttons](415-buttons.md) | [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menu](#gc-345-menu), [menuline](#gc-345-menuline), [spacer](#gc-345-spacer) |
-| [layout](420-layout.md) | [transformPane](#gc-345-transformpane), [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane), [framePane](#gc-345-framepane), [trayPane](#gc-345-traypane), [formTrayPane](#gc-345-formtraypane), [formlet](#gc-345-formlet), [groupBox](#gc-345-groupbox), [contentPane](#gc-345-contentpane), [borderContainer](#gc-345-bordercontainer), [stackContainer](#gc-345-stackcontainer), [tabContainer](#gc-345-tabcontainer) |
+| [layout](420-layout.md) | [transformPane](#gc-345-transformpane), [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane), [framePane](#gc-345-framepane), [trayPane](#gc-345-traypane), [formTrayPane](#gc-345-formtraypane), [formlet](#gc-345-formlet), [groupBox](#gc-345-groupbox), [contentPane](#gc-345-contentpane), [borderContainer](#gc-345-bordercontainer), [stackContainer](#gc-345-stackcontainer), [stackButtons](#gc-345-stackbuttons), [tabContainer](#gc-345-tabcontainer) |
 | [tree](425-tree.md) | [tree](#gc-345-tree), [rowActions](#gc-345-rowactions) |
 | [editors](430-editors.md) | [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [htmlPreview](#gc-345-htmlpreview), [markdownEditorCanvas](#gc-345-markdowneditorcanvas), [markdownPreview](#gc-345-markdownpreview), [terminal](#gc-345-terminal) |
 | [typst](435-typst.md) | [typstPreview](#gc-345-typstpreview) |
 | [uploads](440-uploads.md) | [uploader](#gc-345-uploader), [imageUploader](#gc-345-imageuploader), [attachmentManager](#gc-345-attachmentmanager) |
-| [grid](445-grid.md) | [grid](#gc-345-grid), [searchBox](#gc-345-searchbox) |
+| [grid](445-grid.md) | [grid](#gc-345-grid), [searchBox](#gc-345-searchbox), [windowSelection](#gc-345-windowselection) |
 | [chat](450-chat.md) | [chatMessages](#gc-345-chatmessages) |
 | [grouplets](455-grouplets.md) | [grouplet](#gc-345-grouplet), [groupletCard](#gc-345-groupletcard) |
 | [charts](480-charts.md) | [chartPane](#gc-345-chartpane), [chartView](#gc-345-chartview), [chartFields](#gc-345-chartfields), [chartGeoJSON](#gc-345-chartgeojson), [chartTimeline](#gc-345-charttimeline), [gauge](#gc-345-gauge), [chartBar](#gc-345-chartbar), [chartLine](#gc-345-chartline), [chartArea](#gc-345-chartarea), [chartStackedBar](#gc-345-chartstackedbar), [chartStackedArea](#gc-345-chartstackedarea), [chartHorizontalBar](#gc-345-charthorizontalbar), [chartPie](#gc-345-chartpie), [chartDonut](#gc-345-chartdonut), [chartScatter](#gc-345-chartscatter), [chartBar3D](#gc-345-chartbar3d), [chartLine3D](#gc-345-chartline3d), [chartScatter3D](#gc-345-chartscatter3d), [chartSurface](#gc-345-chartsurface), [chartMap](#gc-345-chartmap), [chartMapBar3D](#gc-345-chartmapbar3d), [chartMap3D](#gc-345-chartmap3d), [chartLines3D](#gc-345-chartlines3d), [chartPolygons3D](#gc-345-chartpolygons3d), [chartFunnel](#gc-345-chartfunnel), [chartRadar](#gc-345-chartradar), [chartParallel](#gc-345-chartparallel), [chartHeatmap](#gc-345-chartheatmap), [chartSankey](#gc-345-chartsankey), [chartCandlestick](#gc-345-chartcandlestick), [chartBoxplot](#gc-345-chartboxplot), [chartTreemap](#gc-345-charttreemap), [chartSunburst](#gc-345-chartsunburst) |
@@ -159,6 +159,7 @@ Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButt
 | `validate_max` | T / L / N / R / B / D / H / DH / DHZ or None | — | read | — | All listed above |
 | `validate_email` | B or None | — | read | — | All listed above |
 | `validate_regex` | T or None | — | read | — | All listed above |
+| `validate_gridnodup` | T / B or None | — | read | — | All listed above |
 | `validate_call` | T or None | — | — | — | All listed above |
 | `validate_remote` | T or None | — | read | — | All listed above |
 | `validate_onAccept` | T or None | — | — | — | All listed above |
@@ -201,6 +202,10 @@ Applies to: [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButt
 | `validate_regex_iswarning` | B or None | — | read | — | All listed above |
 | `validate_regex_error` | T or None | — | read | qualification="intl_str" | All listed above |
 | `validate_regex_warning` | T or None | — | read | qualification="intl_str" | All listed above |
+| `validate_gridnodup_if` | T / B or None | — | — | — | All listed above |
+| `validate_gridnodup_iswarning` | B or None | — | read | — | All listed above |
+| `validate_gridnodup_error` | T or None | — | read | qualification="intl_str" | All listed above |
+| `validate_gridnodup_warning` | T or None | — | read | qualification="intl_str" | All listed above |
 | `validate_call_if` | T / B or None | — | — | — | All listed above |
 | `validate_call_iswarning` | B or None | — | read | — | All listed above |
 | `validate_call_error` | T or None | — | read | qualification="intl_str" | All listed above |
@@ -250,7 +255,7 @@ Applies to: [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
-| `title` | T | '' | read | — | All listed above |
+| `title` | T | '' | read | qualification="intl_str" | All listed above |
 | `open` | B | False | twoWay | — | All listed above |
 | `collapsed` | B | False | twoWay | — | All listed above |
 | `closable` | B | True | read | — | All listed above |
@@ -280,6 +285,12 @@ Applies to: [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane).
 <a id="gc-345-260"></a>
 <a id="gc-345-shared-regions"></a>
 ## Border and frame regions
+
+With inherited HTML `dir="rtl"`, `left` starts on the right and `right`
+starts on the left. Keep the same authored region names and saved sizes.
+Drawers, splitter drag and arrow keys follow the visible edges. Top and
+bottom keep their orientation. Tree and menu navigation follows the same
+direction. A submenu prefers the left edge when it has room.
 
 BorderContainer and framePane share region arrangement and persistence. Child region parameters stay with each parent below. See [Containers](105-components.md#gc-105-085).
 
@@ -720,7 +731,7 @@ Collection: **charts**. Browser element: `gramlot-gauge`.
 | `mask` | T | '{}' | read | — |
 | `thresholds` | T or None | '' | read | — |
 | `presentation` | T | 'needle' | read | — |
-| `caption` | T or None | '' | read | — |
+| `caption` | T or None | '' | read | qualification="intl_str" |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -755,9 +766,11 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
+| `draggable` | B | False | read | — |
 | `columnFilters` | B | False | read | — |
 | `setFilter` | T | '' | read | — |
 | `windowInfo` | X or None | None | read | — |
+| `saveMethod` | T or None | None | — | — |
 | `loading` | B | False | read | — |
 | `viewport` | X or None | None | write | — |
 | `sortRequest` | T | '' | write | — |
@@ -766,8 +779,8 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `structpath` | T | — | — | — |
 | `rowMode` | T | — | — | — |
 | `delrow` | T or None | None | — | — |
-| `delrow_label` | T or None | None | read | — |
-| `emptyText` | T or None | None | read | — |
+| `delrow_label` | T or None | None | read | qualification="intl_str" |
+| `emptyText` | T or None | None | read | qualification="intl_str" |
 | `autoHeight` | B | False | read | — |
 | `rowHeaders` | B | False | read | — |
 | `footer` | B / T | False | read | — |
@@ -784,7 +797,7 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `sortedBy` | T | '' | read | — |
 | `filter` | dict or None | None | read | annotation={"kind": "type", "module": "builtins", "name": "dict"} |
 
-Child grammar: `struct,div`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+Child grammar: `struct,div,menu`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-345-370"></a>
 <a id="gc-345-searchbox"></a>
@@ -821,6 +834,46 @@ Shared contracts: [Labels and field presentation](#gc-345-shared-labels).
 | `searchHelp` | B | False | read | — |
 | `searchOn` | B / T | True | read | — |
 | `searchTime` | R or None | None | write | — |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-345-720"></a>
+<a id="gc-345-windowselection"></a>
+### `windowSelection`
+
+Coordinates Grid viewport requests and accepts only the latest server response.
+
+Collection: **grid**. Browser element: `gramlot-window-selection`.
+
+[Bag rows, column structure and selection stores](445-grid.md#gc-445-start).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-windowselection).
+
+
+**Data contract.** Bind ready and inbox to the PageStore. Bind result.rows to the Grid store and result.window to windowInfo. The full row count drives the scrollbar.
+
+
+**Interaction and events.** Share viewport and sortedBy with Grid viewport and sortRequest. A change to seed starts a 200 ms debounce. Each request carries an identifier so an older reply cannot overwrite the current window.
+
+
+**Composition.** Use one coordinator with its Grid in the same Data context. The PageStore owns the selection and the provider owns its cache.
+
+
+**Limits and lifecycle.** The browser receives a window or a small resident selection. Changing the limit or reload reopens it. Removal cancels pending timers. A failed request retains the previous rows.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `ready` | B | False | read | — |
+| `inbox` | X or None | None | read | — |
+| `limit` | T | — | read | — |
+| `seed` | T | '' | read | — |
+| `sortedBy` | T | '' | read | — |
+| `viewport` | X or None | None | read | — |
+| `reload` | L | 0 | read | — |
+| `result` | X or None | None | write | — |
+| `metrics` | X or None | None | write | — |
+| `status` | T | '' | write | — |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -1997,6 +2050,10 @@ Shared contracts: [Values and bindings](#gc-345-shared-value), [Icons and label 
 | `presentation` | T | 'popup' | — | enum=['popup', 'bar'] |
 | `orientation` | T | 'horizontal' | — | enum=['horizontal', 'vertical'] |
 | `modifiers` | T or None | — | — | — |
+| `action` | T or None | — | — | — |
+| `onOpeningMenu` | T or None | — | — | — |
+| `selected` | T or None | — | — | — |
+| `storepath` | T | — | — | — |
 | `resolver` | T or None | — | — | — |
 | `cacheTime` | R | -1 | — | — |
 | `sync` | B | False | — | — |
@@ -2034,10 +2091,10 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state), [
 | --- | --- | --- | --- | --- |
 | `action` | T or None | — | — | — |
 | `command` | T or None | — | — | — |
-| `caption` | T or None | — | read | — |
+| `caption` | T or None | — | read | qualification="intl_str" |
 | `code` | T or None | — | — | — |
 | `checked` | B or None | — | read | — |
-| `tooltip` | T or None | — | read | — |
+| `tooltip` | T or None | — | read | qualification="intl_str" |
 | `icon_color` | T or None | — | read | — |
 | `icon_opacity` | R or None | — | read | — |
 | `badge` | T / L / R or None | — | read | — |
@@ -2249,7 +2306,7 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `detachable` | `{"default": false, "dtype": "B"}` |
-| `title` | `{"default": "", "dtype": "T"}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str"}` |
 | `region` | `{"enum": ["top", "bottom", "left", "right", "center"], "required": true, "unique": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
@@ -2258,7 +2315,7 @@ Parameters projected by this parent from its children:
 | `drawer` | `{"binding": "read", "default": null, "dtype": ["B", "T"], "enum": [true, false, "close"], "nullable": true}` |
 | `minSize` | `{"binding": "read", "default": 0, "dtype": "N"}` |
 | `maxSize` | `{"binding": "read", "default": null, "dtype": "N", "nullable": true}` |
-| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true, "qualification": "intl_str"}` |
 | `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
 | `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
@@ -2303,7 +2360,7 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `detachable` | `{"default": false, "dtype": "B"}` |
-| `title` | `{"default": "", "dtype": "T"}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str"}` |
 | `region` | `{"binding": "read", "enum": ["top", "bottom", "left", "right", "center"], "required": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
@@ -2312,7 +2369,7 @@ Parameters projected by this parent from its children:
 | `drawer` | `{"binding": "read", "default": null, "dtype": ["B", "T"], "enum": [true, false, "close"], "nullable": true}` |
 | `minSize` | `{"binding": "read", "default": 0, "dtype": "N"}` |
 | `maxSize` | `{"binding": "read", "default": null, "dtype": "N", "nullable": true}` |
-| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true, "qualification": "intl_str"}` |
 | `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
 | `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
@@ -2351,8 +2408,15 @@ Collection: **layout**. Browser element: `gramlot-stack-container`.
 
 Shared contracts: [Panel selection](#gc-345-shared-selection).
 
-No additional component-specific parameters. Use the shared contracts above and ordinary Source/CSS attributes.
-
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `onFinish` | T or None | None | — | — |
+| `onCancel` | T or None | None | — | — |
+| `cancelLabel` | T | 'Cancel' | — | qualification="intl_str" |
+| `backLabel` | T | 'Back' | — | qualification="intl_str" |
+| `nextLabel` | T | 'Next' | — | qualification="intl_str" |
+| `finishLabel` | T | 'Finish' | — | qualification="intl_str" |
+| `variant` | T or None | None | read | enum=['wizard'] |
 
 Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -2360,10 +2424,46 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `pageName` | `{"dtype": "T", "nullable": true, "unique": true}` |
-| `title` | `{"default": "", "dtype": "T"}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str"}` |
 | `onClose` | `{"inline": []}` |
 | `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `closable` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `iconTitle` | `{"binding": "read", "default": "", "dtype": "T"}` |
+
+The parent also reads the child attributes whose names match `^stackbutton_[A-Za-z_][A-Za-z0-9_]*$`.
+
+<a id="gc-345-715"></a>
+<a id="gc-345-stackbuttons"></a>
+### `stackButtons`
+
+External page buttons for one Stack, with shared selection and close controls.
+
+Collection: **layout**. Browser element: `gramlot-stack-buttons`.
+
+[Forms, borders, panels and tabs](105-components.md#gc-105-085).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-stackbuttons).
+
+
+**Data contract.** Selection belongs to the target stackContainer. Its titled panels supply the buttons.
+
+
+**Interaction and events.** Selecting a button selects its panel. A close request uses the Stack close guard.
+
+
+**Composition.** Put fixed actions in adjacent menu slots. Place the panels on the Stack.
+
+
+**Limits and lifecycle.** Pass stack or stackNodeId when the frame cannot identify one central Stack.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `stack` | Any or None | None | — | annotation={"kind": "any"} |
+| `stackNodeId` | T or None | None | read | — |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-345-180"></a>
 <a id="gc-345-tabcontainer"></a>
@@ -2404,12 +2504,13 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `pageName` | `{"dtype": "T", "nullable": true, "unique": true}` |
-| `title` | `{"default": "", "dtype": "T", "required": true}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str", "required": true}` |
 | `onClose` | `{"inline": []}` |
 | `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `detachable` | `{"dtype": "B"}` |
 | `closable` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `reloadable` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `icon` | `{"binding": "read", "default": "", "dtype": "T"}` |
 | `icon_size` | `{"binding": "read", "dtype": "R", "nullable": true}` |
 | `icon_color` | `{"binding": "read", "dtype": "T", "nullable": true}` |
@@ -2800,7 +2901,7 @@ Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
 | `searchEager` | B | True | read | — |
 | `searchAttributes` | T | '' | read | — |
 | `favorites` | X or None | None | read | — |
-| `favoritesLabel` | T | 'Favorites' | read | — |
+| `favoritesLabel` | T | 'Favorites' | read | qualification="intl_str" |
 | `autoCollapse` | B | False | read | — |
 | `navigation` | B | False | read | — |
 | `resolveLazy` | B | True | read | — |
@@ -2811,7 +2912,7 @@ Shared contracts: [Icons and label presentation](#gc-345-shared-icons).
 | `eagerCheck` | B | False | read | — |
 | `checkChildren` | B | True | read | — |
 
-Child grammar: `rowActions[:1]`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+Child grammar: `rowActions[:1],menu`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-345-360"></a>
 <a id="gc-345-rowactions"></a>
@@ -2898,7 +2999,7 @@ Collection: **uploads**. Browser element: `gramlot-uploader`.
 **Data contract.** Initialize a Bag at storepath for queue rows and progress. selectedPath writes the queue-relative row label and clears when that row is removed. Files and temporary grants stay outside Data. Preparation snapshots row metadata fields and the optional contextPath Bag separately.
 
 
-**Interaction and events.** The file picker and drop zone use the page locale (English or Italian, with English as the default). Bind caption to customize the lead line and maxBytes to show and enforce a per-file limit before queueing. The server upload target enforces its own limit. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.
+**Interaction and events.** The upload controls use English. The page locale controls decimal formatting for file sizes. Bind caption to customize the lead line and maxBytes to show and enforce a per-file limit before queueing. The server upload target enforces its own limit. autoUpload starts queued files, including when enabled after selection. In deferred mode manualUpload controls the Upload action. onComplete names Page Logic receiving item and result after confirmed completion.
 
 
 **Composition.** Leaf control. Place ordinary metadata controls beside it and bind them to the selected row's metadata Bag. Give them an empty scope when no row is selected.
@@ -2919,7 +3020,7 @@ Shared contracts: [Disabled, readonly and live updates](#gc-345-shared-state).
 | `manualUpload` | B | True | read | — |
 | `selectedPath` | T or None | None | twoWay | — |
 | `onComplete` | T or None | None | — | — |
-| `caption` | T or None | None | read | — |
+| `caption` | T or None | None | read | qualification="intl_str" |
 | `maxBytes` | L or None | None | read | — |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
@@ -3181,7 +3282,7 @@ Collection: **editors**. Browser element: `gramlot-markdown-preview`.
 **Composition.** Leaf control. Pair it with a Markdown editor through the same Data string.
 
 
-**Limits and lifecycle.** The renderer loads on demand. The sandboxed preview policy blocks external image requests and rendering leaves the source intact.
+**Limits and lifecycle.** The renderer loads on demand. A failed load shows its error in place of the frame. The sandboxed preview policy blocks external image requests and rendering leaves the source intact. The host must allow the frame to load about:srcdoc.
 
 Shared contracts: [Values and bindings](#gc-345-shared-value).
 
@@ -4816,7 +4917,7 @@ These are Source declarations, not additional browser components. Parameters bel
 
 ### `struct`
 
-Children: `column,colgroup`. Parents: `grid`.
+Children: `column,colgroup,subBagCell`. Parents: `grid`.
 
 
 **Data contract.** An inline declaration projects to a structure Bag before rendering. Use structpath to read a separately maintained structure instead.
@@ -4840,7 +4941,7 @@ No parameters.
 Children: `''`. Parents: `struct,colgroup`.
 
 
-**Data contract.** The required field identifies a row field under the chosen rowMode. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.
+**Data contract.** The required field identifies a row field under the chosen rowMode. For a relation, field retains the key and field_getter names the separate row field to display. A null caption renders blank. Project both fields on the server. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.
 
 
 **Interaction and events.** The grid handles header and cell interactions. The column supplies configuration for the projected header, cells and optional editor.
@@ -4849,14 +4950,15 @@ Children: `''`. Parents: `struct,colgroup`.
 **Composition.** Leaf declaration inside struct or colgroup, without a separate browser element.
 
 
-**Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
+**Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Named `range_*` attributes define conditional cell styles. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
 
 Additional positional arguments: `False`; additional keyword arguments: `True`.
 
 | Parameter | Passing | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
 | `field` | positional_or_keyword | T | **required** | [{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}] |
-| `name` | keyword_only | T | None | [] |
+| `field_getter` | keyword_only | T | None | [{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}] |
+| `name` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
 | `dtype` | keyword_only | T | None | [{"kind":"regex","pattern":"^(T&#124;B&#124;L&#124;R&#124;N&#124;D&#124;H&#124;DHZ)$","flags":0}] |
 | `width` | keyword_only | T | None | [{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px&#124;em&#124;rem&#124;ch&#124;%)$","flags":0}] |
 | `max_height` | keyword_only | T | None | [{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px&#124;em&#124;rem)$","flags":0}] |
@@ -4864,23 +4966,31 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `format` | keyword_only | T | None | [] |
 | `white_space` | keyword_only | T | None | [{"kind":"regex","pattern":"^(normal&#124;nowrap&#124;pre-wrap)$","flags":0}] |
 | `edit` | keyword_only | B / dict | False | [] |
+| `editDisabled` | keyword_only | B / T | False | [] |
 | `check` | keyword_only | T | None | [] |
 | `checked` | keyword_only | T | None | [] |
 | `hierarchical` | keyword_only | T | None | [] |
 | `checkedField` | keyword_only | T | None | [] |
 | `checkStateField` | keyword_only | T | None | [] |
-| `title` | keyword_only | T | None | [] |
+| `title` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
 | `formula` | keyword_only | T | None | [] |
 | `calculated` | keyword_only | B | None | [] |
 | `hidden` | keyword_only | B | None | [] |
 | `totalize` | keyword_only | B / T | None | [] |
 | `footer_value` | keyword_only | T | None | [] |
 | `footer_format` | keyword_only | T | None | [] |
+| `font_size` | keyword_only | T | None | [] |
+| `font_weight` | keyword_only | T | None | [] |
+| `font_style` | keyword_only | T | None | [] |
+| `font_family` | keyword_only | T | None | [] |
+| `font_variant` | keyword_only | T | None | [] |
+| `color` | keyword_only | T | None | [] |
+| `background` | keyword_only | T | None | [] |
 | `attr` | var_keyword | {"kind":"any"} | **required** | [] |
 
 ### `colgroup`
 
-Children: `column`. Parents: `struct`.
+Children: `column,subBagCell`. Parents: `struct`.
 
 
 **Data contract.** Supplies identity, caption and optional colors for a header band. Column membership belongs to the structure Bag.
@@ -4899,6 +5009,46 @@ Additional positional arguments: `False`; additional keyword arguments: `False`.
 | Parameter | Passing | Type | Default | Constraints |
 | --- | --- | --- | --- | --- |
 | `code` | positional_or_keyword | T | **required** | [{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}] |
-| `name` | keyword_only | T | None | [] |
+| `name` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
 | `background` | keyword_only | T | None | [] |
 | `color` | keyword_only | T | None | [] |
+| `font_size` | keyword_only | T | None | [] |
+| `font_weight` | keyword_only | T | None | [] |
+| `font_style` | keyword_only | T | None | [] |
+| `font_family` | keyword_only | T | None | [] |
+| `font_variant` | keyword_only | T | None | [] |
+| `border` | keyword_only | T | None | [] |
+| `cells_font_size` | keyword_only | T | None | [] |
+| `cells_font_weight` | keyword_only | T | None | [] |
+| `cells_font_style` | keyword_only | T | None | [] |
+| `cells_font_family` | keyword_only | T | None | [] |
+| `cells_font_variant` | keyword_only | T | None | [] |
+| `cells_color` | keyword_only | T | None | [] |
+| `cells_background` | keyword_only | T | None | [] |
+| `cells_width` | keyword_only | T | None | [] |
+
+### `subBagCell`
+
+Children: `None`. Parents: `struct,colgroup`.
+
+
+**Data contract.** The field names a nested Bag in a resident values row. The cell summarizes nonempty values using control labels.
+
+
+**Interaction and events.** Activate the summary to edit the clicked row. Escape closes the popup. Committed values remain in Data.
+
+
+**Composition.** Declare inside struct or colgroup. Bind child controls with relative paths such as ^.city.
+
+
+**Limits and lifecycle.** Requires rowMode values. The controls mount on demand. Saving to a server belongs to the enclosing application.
+
+Additional positional arguments: `False`; additional keyword arguments: `False`.
+
+| Parameter | Passing | Type | Default | Constraints |
+| --- | --- | --- | --- | --- |
+| `field` | positional_or_keyword | T | **required** | [{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}] |
+| `name` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
+| `width` | keyword_only | T | None | [{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px&#124;em&#124;rem&#124;ch&#124;%)$","flags":0}] |
+| `title` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
+| `hidden` | keyword_only | B | None | [] |

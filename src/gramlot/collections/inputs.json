@@ -38,6 +38,10 @@
         "render_tag": "gramlot-editing-status",
         "gramlot_component": {
           "parameters": {},
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Track changes to a title",
@@ -576,6 +580,44 @@
                 {
                   "kind": "dtype",
                   "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
                 }
               ]
             },
@@ -1599,6 +1641,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -1994,6 +2134,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -2236,6 +2384,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -2304,6 +2476,10 @@
                 "search"
               ]
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -2855,6 +3031,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -3871,6 +4085,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -4287,6 +4599,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -4529,6 +4849,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -4602,6 +4946,10 @@
               "default": "",
               "target": "optionCaption"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -5118,6 +5466,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -6134,6 +6520,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -6534,6 +7018,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -6776,6 +7268,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -6838,6 +7354,10 @@
               "default": 1,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -7384,6 +7904,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -8400,6 +8958,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -8835,6 +9491,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -9077,6 +9741,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -9148,6 +9836,10 @@
               "binding": "read",
               "target": "control"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -9694,6 +10386,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -10710,6 +11440,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -11115,6 +11943,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -11357,6 +12193,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -11421,6 +12281,10 @@
               "default": false,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -11967,6 +12831,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -12983,6 +13885,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -13388,6 +14388,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -13630,6 +14638,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -13694,6 +14726,10 @@
               "nullable": true,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -14240,6 +15276,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -15256,6 +16330,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -15611,6 +16783,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -15853,6 +17033,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -15906,6 +17110,10 @@
               "default": "#000000",
               "binding": "twoWay"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -16452,6 +17660,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -17468,6 +18714,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -17992,6 +19336,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -18234,6 +19586,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -18315,6 +19691,10 @@
               "binding": "read",
               "target": "control"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -18862,6 +20242,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -19878,6 +21296,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -20402,6 +21918,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -20644,6 +22168,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -20725,6 +22273,10 @@
               "binding": "read",
               "target": "control"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -21219,6 +22771,10 @@
                 "joystick"
               ]
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -21775,6 +23331,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -22791,6 +24385,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -23285,6 +24977,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -23527,6 +25227,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -23603,6 +25327,10 @@
               "default": false,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -24150,6 +25878,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -25166,6 +26932,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -25570,6 +27434,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -25812,6 +27684,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -25871,6 +27767,10 @@
               "binding": "read",
               "target": "control"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -26469,6 +28369,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -27485,6 +29423,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -28007,6 +30043,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -28249,6 +30293,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -28329,6 +30397,10 @@
               "default": 1,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -28926,6 +30998,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -29942,6 +32052,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -30406,6 +32614,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -30648,6 +32864,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -30715,6 +32955,10 @@
               "default": true,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -31312,6 +33556,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -32328,6 +34610,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -32722,6 +35102,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -32964,6 +35352,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -33017,6 +35429,10 @@
               "nullable": true,
               "binding": "twoWay"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -33639,6 +36055,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -34655,6 +37109,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -35060,6 +37612,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -35302,6 +37862,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -35369,6 +37953,10 @@
                 "search"
               ]
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -35996,6 +38584,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -37012,6 +39638,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -37386,6 +40110,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -37628,6 +40360,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -37679,6 +40435,10 @@
             "callback": {
               "dtype": "T"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -38301,6 +41061,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -39317,6 +42115,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -39736,6 +42632,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -39978,6 +42882,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -40042,6 +42970,10 @@
               "default": null,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -40683,6 +43615,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -41699,6 +44669,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -42317,6 +45385,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -42559,6 +45635,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -42675,6 +45775,10 @@
             "selectedCb": {
               "dtype": "T"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -43315,6 +46419,44 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call",
             "kind": "keyword_only",
             "role": "attribute",
@@ -44312,6 +47454,104 @@
           },
           {
             "name": "validate_regex_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
@@ -45035,6 +48275,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -45277,6 +48525,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -45415,6 +48687,10 @@
               "default": false,
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -46030,6 +49306,44 @@
                 {
                   "kind": "dtype",
                   "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
                 }
               ]
             },
@@ -47034,6 +50348,104 @@
           },
           {
             "name": "validate_regex_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
@@ -47724,6 +51136,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -47966,6 +51386,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -48099,6 +51543,10 @@
             "selectedCb": {
               "dtype": "T"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -48608,6 +52056,44 @@
                 {
                   "kind": "dtype",
                   "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
                 }
               ]
             },
@@ -49612,6 +53098,104 @@
           },
           {
             "name": "validate_regex_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
@@ -50251,6 +53835,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -50493,6 +54085,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -50607,6 +54223,10 @@
               "dtype": "T",
               "binding": "read"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {
@@ -51191,6 +54811,44 @@
                 {
                   "kind": "dtype",
                   "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
                 }
               ]
             },
@@ -52214,6 +55872,104 @@
             "default": null
           },
           {
+            "name": "validate_gridnodup_if",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_iswarning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_error",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "validate_gridnodup_warning",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "validate_call_if",
             "kind": "keyword_only",
             "role": "attribute",
@@ -52568,6 +56324,14 @@
               "nullable": true,
               "binding": "read"
             },
+            "validate_gridnodup": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true,
+              "binding": "read"
+            },
             "validate_call": {
               "dtype": "T",
               "nullable": true
@@ -52810,6 +56574,30 @@
               "binding": "read",
               "qualification": "intl_str"
             },
+            "validate_gridnodup_if": {
+              "dtype": [
+                "T",
+                "B"
+              ],
+              "nullable": true
+            },
+            "validate_gridnodup_iswarning": {
+              "dtype": "B",
+              "nullable": true,
+              "binding": "read"
+            },
+            "validate_gridnodup_error": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
+            "validate_gridnodup_warning": {
+              "dtype": "T",
+              "nullable": true,
+              "binding": "read",
+              "qualification": "intl_str"
+            },
             "validate_call_if": {
               "dtype": [
                 "T",
@@ -52858,6 +56646,10 @@
               "binding": "read",
               "qualification": "intl_str"
             }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
           },
           "examples": [
             {

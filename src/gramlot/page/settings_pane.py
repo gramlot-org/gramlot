@@ -6,10 +6,9 @@ class SettingsPane(OptionsPane):
     """The application contributes sections before the frame and Appearance."""
 
     def __init__(self, parent, *, page):
-        texts = page._texts()
-        super().__init__(parent, datapath=page.datapath, title=texts["settings"], toolbar=True,
-                         search_label=texts["search"], clear_label=texts["clearSearch"])
-        self._appearance_title = texts["appearanceSection"]
+        super().__init__(parent, datapath=page.datapath, title="Settings", toolbar=True,
+                         search_label="Search", clear_label="Clear search")
+        self._appearance_title = "Appearance"
         self._complete = False
         page.settings(self)
         page._common_settings(self)

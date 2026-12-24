@@ -1777,3 +1777,34 @@ adapters 8/8, four launcher HTTP checks, Chromium 7/7 and standalone file checks
 pass. Strict core/three-adapter docs pass. GC-130 §035 closes native entry/doc
 findings; GC-135 describes nine local artifacts. Legacy consumer migration and
 pin-policy debt remain separate, as do owner acceptance/publication. No release.
+
+
+<a id="gc-125-form-064-local"></a>
+### 2026-12-22 · Form pilot
+
+Giovanni approved the Form scope with “ok per le cose da 0.6.4”.
+PORT-0031 now includes standalone memory frameForm, sub-Bag Forms with
+shared change reporting, nested errors and asynchronous validation, linkedForm
+in a panel, validate_gridnodup and a locker respecting record protection.
+The focused core run passed 224 JS and 30 Python tests. Chromium and WebKit
+on local HTTPS verified a nested field error, locking, saving in memory,
+panel selection and the XML dialog regression. The async test exposed a
+duplicate child registration when creating a missing sub-Bag. Publishing
+the session before writing Data fixed it. Release acceptance and the fourth
+XML date remain open. Database stores and Wizard are separate work.
+
+
+<a id="gc-125-standard-record"></a>
+### 2026-12-22 · Standard record store
+
+Giovanni approved a minimal standard record save, then “e anche delete record
+e delete selection” (GC-000 §11.168). The record handler and authorized
+page helpers passed 51 JS and 51 Python focused checks. An isolated JSDOM
+frameForm sent typed Bags through TYTX to Python, Kajenn DB and SQLAlchemy
+on SQLite. Insert, update, reload and delete passed. A separate probe
+verified rejection and rollback for a missing selection member. The local
+Kajenn DB candidate passed 33 page and async checks, including standard
+writes with Asqueel 0.11.1, SQLAlchemy and Django. The separate Asqueel
+#144 candidate passed 61 checks with SQLite, and its Kajenn async view
+passed 14 focused checks. PostgreSQL, integration and release acceptance
+remain open. The record handler does not send clusters.

@@ -45,6 +45,19 @@ Choose `stackContainer` to show one panel without a tab strip, or `tabContainer`
 to expose the selection as tabs. Bind `selectedPage` to a child's unique
 `pageName`, or `selected` to its index. Normal selection preserves Source, editor
 instances and Data. Tabs add titles, `tabPosition`, `tabAlign` and `tabMode`.
+For a guided in-memory Form, declare the steps in Source order:
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-layout).
+
+Initialize `record` as a Bag with a sub-Bag per step. Keep selection outside
+that record. Next validates the current step, including asynchronous rules.
+Back preserves edits. Only completed steps are selectable in the header.
+Finish validates the whole record and calls page logic `createApp(source, {data})`
+once with a typed snapshot. Return false to keep editing. Cancel restores the
+initial values before invoking `cancel(source, {})`. The app owns persistence
+and dismissal. Use `cancelLabel`, `backLabel`, `nextLabel` and `finishLabel`
+for localized actions.
+
 A tab panel can set `caption_color` for its caption and `tab_align="end"` to put its tab at
 the end of the strip; keys and selection keep the Source order.
 Selection publications use the same contract for clicks, keyboard and Data-driven
@@ -100,6 +113,7 @@ tray for multi-card arrangement; neither implies automatic durable persistence.
 - [`contentPane`](#gc-420-contentpane): A content area or a child region/panel of a layout container.
 - [`borderContainer`](#gc-420-bordercontainer): Five regions with optional splitters, drawers and nested layouts.
 - [`stackContainer`](#gc-420-stackcontainer): One selected panel at a time, without a tab strip.
+- [`stackButtons`](#gc-420-stackbuttons): External page buttons for one Stack, with shared selection and close controls.
 - [`tabContainer`](#gc-420-tabcontainer): Selected panels with shaped or underlined tabs on any side.
 
 
@@ -136,7 +150,7 @@ Applies to: [dialog](#gc-420-dialog), [floatingPane](#gc-420-floatingpane).
 
 | Parameter | Type | Default | Binding | Constraints | Applies to |
 | --- | --- | --- | --- | --- | --- |
-| `title` | T | '' | read | — | All listed above |
+| `title` | T | '' | read | qualification="intl_str" | All listed above |
 | `open` | B | False | twoWay | — | All listed above |
 | `collapsed` | B | False | twoWay | — | All listed above |
 | `closable` | B | True | read | — | All listed above |
@@ -166,6 +180,12 @@ Applies to: [dialog](#gc-420-dialog), [floatingPane](#gc-420-floatingpane).
 <a id="gc-420-260"></a>
 <a id="gc-420-shared-regions"></a>
 ## Border and frame regions
+
+With inherited HTML `dir="rtl"`, `left` starts on the right and `right`
+starts on the left. Keep the same authored region names and saved sizes.
+Drawers, splitter drag and arrow keys follow the visible edges. Top and
+bottom keep their orientation. Tree and menu navigation follows the same
+direction. A submenu prefers the left edge when it has room.
 
 BorderContainer and framePane share region arrangement and persistence. Child region parameters stay with each parent below. See [Containers](105-components.md#gc-105-085).
 
@@ -327,7 +347,7 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `detachable` | `{"default": false, "dtype": "B"}` |
-| `title` | `{"default": "", "dtype": "T"}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str"}` |
 | `region` | `{"enum": ["top", "bottom", "left", "right", "center"], "required": true, "unique": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
@@ -336,7 +356,7 @@ Parameters projected by this parent from its children:
 | `drawer` | `{"binding": "read", "default": null, "dtype": ["B", "T"], "enum": [true, false, "close"], "nullable": true}` |
 | `minSize` | `{"binding": "read", "default": 0, "dtype": "N"}` |
 | `maxSize` | `{"binding": "read", "default": null, "dtype": "N", "nullable": true}` |
-| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true, "qualification": "intl_str"}` |
 | `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
 | `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
@@ -381,7 +401,7 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `detachable` | `{"default": false, "dtype": "B"}` |
-| `title` | `{"default": "", "dtype": "T"}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str"}` |
 | `region` | `{"binding": "read", "enum": ["top", "bottom", "left", "right", "center"], "required": true}` |
 | `width` | `{}` |
 | `height` | `{}` |
@@ -390,7 +410,7 @@ Parameters projected by this parent from its children:
 | `drawer` | `{"binding": "read", "default": null, "dtype": ["B", "T"], "enum": [true, false, "close"], "nullable": true}` |
 | `minSize` | `{"binding": "read", "default": 0, "dtype": "N"}` |
 | `maxSize` | `{"binding": "read", "default": null, "dtype": "N", "nullable": true}` |
-| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
+| `drawer_label` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true, "qualification": "intl_str"}` |
 | `drawer_icon` | `{"binding": "read", "default": null, "dtype": "T", "nullable": true}` |
 | `drawer_minimize` | `{"binding": "read", "default": true, "dtype": "B"}` |
 | `drawer_onclick` | `{"inline": ["evt", "show"]}` |
@@ -429,8 +449,15 @@ Collection: **layout**. Browser element: `gramlot-stack-container`.
 
 Shared contracts: [Panel selection](#gc-420-shared-selection).
 
-No additional component-specific parameters. Use the shared contracts above and ordinary Source/CSS attributes.
-
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `onFinish` | T or None | None | — | — |
+| `onCancel` | T or None | None | — | — |
+| `cancelLabel` | T | 'Cancel' | — | qualification="intl_str" |
+| `backLabel` | T | 'Back' | — | qualification="intl_str" |
+| `nextLabel` | T | 'Next' | — | qualification="intl_str" |
+| `finishLabel` | T | 'Finish' | — | qualification="intl_str" |
+| `variant` | T or None | None | read | enum=['wizard'] |
 
 Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -438,10 +465,46 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `pageName` | `{"dtype": "T", "nullable": true, "unique": true}` |
-| `title` | `{"default": "", "dtype": "T"}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str"}` |
 | `onClose` | `{"inline": []}` |
 | `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `closable` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `iconTitle` | `{"binding": "read", "default": "", "dtype": "T"}` |
+
+The parent also reads the child attributes whose names match `^stackbutton_[A-Za-z_][A-Za-z0-9_]*$`.
+
+<a id="gc-420-715"></a>
+<a id="gc-420-stackbuttons"></a>
+### `stackButtons`
+
+External page buttons for one Stack, with shared selection and close controls.
+
+Collection: **layout**. Browser element: `gramlot-stack-buttons`.
+
+[Forms, borders, panels and tabs](105-components.md#gc-105-085).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-stackbuttons).
+
+
+**Data contract.** Selection belongs to the target stackContainer. Its titled panels supply the buttons.
+
+
+**Interaction and events.** Selecting a button selects its panel. A close request uses the Stack close guard.
+
+
+**Composition.** Put fixed actions in adjacent menu slots. Place the panels on the Stack.
+
+
+**Limits and lifecycle.** Pass stack or stackNodeId when the frame cannot identify one central Stack.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `stack` | Any or None | None | — | annotation={"kind": "any"} |
+| `stackNodeId` | T or None | None | read | — |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
 <a id="gc-420-180"></a>
 <a id="gc-420-tabcontainer"></a>
@@ -482,12 +545,13 @@ Parameters projected by this parent from its children:
 | Child parameter | Contract |
 | --- | --- |
 | `pageName` | `{"dtype": "T", "nullable": true, "unique": true}` |
-| `title` | `{"default": "", "dtype": "T", "required": true}` |
+| `title` | `{"default": "", "dtype": "T", "qualification": "intl_str", "required": true}` |
 | `onClose` | `{"inline": []}` |
 | `hidden` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `disabled` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `detachable` | `{"dtype": "B"}` |
 | `closable` | `{"binding": "read", "default": false, "dtype": "B"}` |
+| `reloadable` | `{"binding": "read", "default": false, "dtype": "B"}` |
 | `icon` | `{"binding": "read", "default": "", "dtype": "T"}` |
 | `icon_size` | `{"binding": "read", "dtype": "R", "nullable": true}` |
 | `icon_color` | `{"binding": "read", "dtype": "T", "nullable": true}` |

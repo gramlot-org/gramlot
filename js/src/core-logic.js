@@ -3,6 +3,7 @@
  * `LogicRegistry` registers the group at its first use. A page Logic does not
  * delegate these methods.
  */
+import {FormStoreLogic} from './form-store.js';
 import {IndexLogic} from './index-page-runtime.js';
 import {chatComposerState} from './chat.js';
 import {SearchLogic} from './search-field.js';
@@ -14,6 +15,7 @@ class ChatLogic {
 
 /** Stateless named logic shared by core pages and components. */
 export const CORE_LOGIC_GROUPS = new Map([
+    ['gramlot_form', {logicClass: FormStoreLogic, resource: 'gramlot:form'}],
     ['gramlot_index', {logicClass: IndexLogic, resource: 'gramlot:index'}],
     ['gramlot_search', {logicClass: SearchLogic, resource: 'gramlot:search'}],
     ['gramlot_chat', {logicClass: ChatLogic, resource: 'gramlot:chat'}],

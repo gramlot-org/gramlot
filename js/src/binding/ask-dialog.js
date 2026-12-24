@@ -68,6 +68,16 @@ export class AskDialog {
                 throw new Error(`Unsupported ask input type: ${field.type}`);
             }
         }
+        return this.#open(binding, spec, parameters, title, fields, interpolate, false);
+    }
+
+    /** Legacy form pendingChangesAnswer, with cancellation also on Escape and disposal. */
+    pendingChanges(binding) {
+        return this.#open(binding, {msg:'The current record has unsaved changes.'}, {},
+            'Unsaved changes', [], false, true);
+    }
+
+    #open(binding, spec, parameters, title, fields, interpolate, pendingChanges) {
         const app = this.runtime.gramlot;
         const group = this.#logicGroup();
         const requests = this.#requests;
@@ -78,7 +88,7 @@ export class AskDialog {
             const finish = (confirmed, failure = null) => {
                 if (finished) return;
                 finished = true;
-                const result = confirmed ? Object.fromEntries(fields.map(field =>
+                const result = pendingChanges ? (confirmed === true ? 'save' : confirmed || 'cancel') : confirmed ? Object.fromEntries(fields.map(field =>
                     [field.name, app.data.getItem(`${id}.${field.name}`)])) : null;
                 requests.delete(id);
                 release();
@@ -132,8 +142,9 @@ export class AskDialog {
                     else row.input({...attrs, type: field.type ?? 'text'});
                 }
                 const buttons = form.div({style: 'display:flex;justify-content:flex-end;gap:8px;margin-top:16px;'});
-                buttons.html_button('Cancel', {type: 'button', request: id, connect_onclick: `${group}.cancel`});
-                buttons.html_button('Confirm', {type: 'submit', autofocus: fields.length === 0});
+                if (pendingChanges) buttons.html_button('Discard changes', {type:'button', request:id, connect_onclick:`${group}.discard`});
+                buttons.html_button('Cancel', {type: 'button', autofocus:pendingChanges, request: id, connect_onclick: `${group}.cancel`});
+                buttons.html_button(pendingChanges ? 'Save' : 'Confirm', {type: 'submit', autofocus: !pendingChanges && fields.length === 0});
                 app.src.source.setItem(id, app.src.prepareSource(builder.source));
                 const node = app.src.binding.nodeIds.get(id);
                 app.dom.getDomNode(node).showModal();
@@ -150,6 +161,7 @@ export class AskDialog {
             const requests = this.#requests;
             class Logic {
                 confirm(node, event) { event.preventDefault(); requests.get(node.getAttr('request'))?.finish(true); }
+                discard(node, event) { event.preventDefault(); requests.get(node.getAttr('request'))?.finish('discard'); }
                 cancel(node, event) { event.preventDefault(); requests.get(node.getAttr('request'))?.finish(false); }
             }
             this.runtime.logicRegistry.register(Logic, {group, resource: 'gramlot:ask'});

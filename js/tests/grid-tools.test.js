@@ -7,6 +7,7 @@ import {strFromU8, unzipSync} from 'fflate';
 import {SourceBag} from '@genrojs/builders';
 import {Bag, Gramlot, GramlotBuilder} from '../src/index.js';
 import grid from '../src/components/grid.js';
+import {Page} from '../src/server/page-base.js';
 import {exportFileName} from '../src/components/grid-tools.js';
 import inputs from '../src/components/inputs.js';
 import layout from '../src/components/layout.js';
@@ -21,7 +22,7 @@ function valueRows(records) {
     return rows;
 }
 
-async function mount(t, {tools, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
+async function mount(t, {tools, page = null, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
     const printed = [];
     const virtualConsole = new VirtualConsole();
     virtualConsole.on('jsdomError', error => printed.push(error.message));
@@ -30,6 +31,8 @@ async function mount(t, {tools, editable = true, mode = 'values', hierarchical =
     for (const name of ['showPopover', 'hidePopover', 'scrollIntoView']) window.HTMLElement.prototype[name] = function() {};
     // jsdom lacks native dialog presentation; browser qualification exercises showModal itself.
     window.HTMLDialogElement.prototype.showModal = function() { this.open = true; };
+    window.HTMLDialogElement.prototype.show = function() { this.open = true; };
+    window.HTMLDialogElement.prototype.close = function() { this.open = false; };
     const app = new Gramlot({document:window.document, transport:false, collections, locale:'en-US'});
     grid.registerCommands(app);
     const errors = [];
@@ -38,7 +41,7 @@ async function mount(t, {tools, editable = true, mode = 'values', hierarchical =
     const rows = mode === 'values' ? valueRows(records) : new Bag();
     if (mode === 'attributes') records.forEach((record, index) => rows.setItem(`r${index + 1}`, null, record));
     app.data.setItem('model', new Bag({rows}));
-    const builder = new GramlotBuilder(null, {collections});
+    const builder = new GramlotBuilder(null, {collections, page});
     const frame = builder.root.frameGrid({node_label:'orders', datapath:'model', storepath:'.rows', rowMode:mode, ...tools});
     const struct = frame.grid.struct();
     struct.column({field:'name', name:'Name', ...(editable ? {edit:true} : {}), ...(hierarchical ? {hierarchical} : {})});
@@ -84,7 +87,7 @@ async function mount(t, {tools, editable = true, mode = 'values', hierarchical =
             .dispatchEvent(new window.MouseEvent('click', {bubbles:true, composed:true, ctrlKey:index > 0})));
         await tick();
     };
-    return {app, window, rows, source, gridNode, view, find, click, dialog, answer, choices, saved, select, errors, printed,
+    return {flush:()=>layoutFrames.flush(), app, window, rows, source, gridNode, view, find, click, dialog, answer, choices, saved, select, errors, printed,
         element:app.dom.getDomNode(gridNode)};
 }
 
@@ -312,18 +315,22 @@ test('frameGrid tool switches are checked during authoring', () => {
 const TOOLS = {node_label:'orders', datapath:'model', storepath:'.rows', rowMode:'values', searchOn:true, export:true, printRows:true,
     advancedTools:true, addrow:true, addrow_defaults:{quantity:1}, gridsemaphore:true};
 
-test('Python and JS frameGrid compose the same toolbar tools', () => {
+for (const [kind, options] of [
+    ['standard', TOOLS],
+    ['preset', {...TOOLS, toolbar:'addrow,duprow,delrow,|,*,searchOn,export,printRows,advancedTools,gridsemaphore',
+        addrow_defaults:[['One',{quantity:1}], ['Box',{quantity:12}]]}]
+]) test(`Python and JS frameGrid compose the same ${kind} toolbar tools`, () => {
     const root = new URL('../../', import.meta.url).pathname;
     const wire = execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? `${root}.venv/bin/python`, ['-c', `
 from gramlot import GramlotBuilder
 from importlib.resources import files
 import json
 b=GramlotBuilder(collections=[json.loads(files('gramlot').joinpath('collections/'+name+'.json').read_text()) for name in ['inputs','layout','grid']])
-b.root.frameGrid(**json.loads(${JSON.stringify(JSON.stringify(TOOLS))}))
+b.root.frameGrid(**json.loads(${JSON.stringify(JSON.stringify(options))}))
 print(b.to_tytx())
 `], {encoding:'utf8'}).trim();
     const b = new GramlotBuilder(null, {collections});
-    b.root.frameGrid({...TOOLS});
+    b.root.frameGrid({...options});
     const shape = bag => bag.getNodes().map(node => ({label:node.label, tag:node.nodeTag,
         attrs:node.getAttr(), children:node.staticValue instanceof SourceBag ? shape(node.staticValue) : node.staticValue}));
     assert.deepEqual(shape(fromTytx(wire)), shape(b.source));
@@ -359,4 +366,234 @@ for (const mode of ['values', 'attributes']) test(`${mode}: formula results and 
     assert.equal(f.app.data.getItem('model.totalize.total'), 15, 'the total recomputes');
     assert.deepEqual(changePaths(session), []);
     assert.equal(session.status.dirty, false);
+});
+
+for (const mode of ['values','attributes']) test(`${mode}: opening presets inserts nothing and choosing adds one row`, async t => {
+    const f = await mount(t, {mode, page:new Page(), tools:{toolbar:'addrow,duprow,delrow,*,searchOn',
+        addrow_defaults:[['Standard',{name:'One',quantity:1,price:3}], ['Bulk',{name:'Pack',quantity:10,price:2}]]}});
+    const size = () => f.rows.getNodes().length;
+    await f.click('addrow');
+    assert.equal(size(), 3);
+    await f.click('preset1');
+    assert.equal(size(), 4);
+    const last = field => {
+        const node = f.rows.getNodes().at(-1);
+        return mode === 'values' ? node.value.getItem(field) : node.getAttr(field);
+    };
+    assert.equal(last('name'), 'Pack');
+    assert.equal(last('quantity'), 10);
+    assert.equal(last('total'), 20);
+    await f.click('addrow');
+    await f.click('preset0');
+    assert.equal(size(), 5);
+    assert.equal(last('name'), 'One');
+    assert.deepEqual(f.errors, []);
+});
+
+test('Grid rejects malformed presets before constructing the frame', () => {
+    const b = new GramlotBuilder(null, {collections});
+    for (const bad of [[], [['Missing']], [[' ',{}]], [['Wrong',3]], 'x']) {
+        assert.throws(() => b.root.frameGrid({storepath:'rows', rowMode:'values', toolbar:'addrow',
+            addrow_defaults:bad}), /addrow_defaults/);
+    }
+    assert.equal(b.root.getNodes().length, 0);
+});
+
+test('Grid slots require a central grid and unambiguous commands', () => {
+    const b = new GramlotBuilder(null, {collections, page:new Page()});
+    assert.throws(() => b.root.framePane().top.menu({presentation:'bar', slots:'addrow'}), /requires a Grid toolbar/);
+    const options = {storepath:'rows', rowMode:'values'};
+    assert.throws(() => b.root.frameGrid({...options, toolbar:'addrow,*,addrow'}), /Duplicate/);
+    assert.throws(() => b.root.frameGrid({...options, toolbar:'delrow', delrow:'row'}), /row deletion/);
+});
+
+for (const options of [{configurable:true}, {toolbar:'*,configurable'}]) {
+    test('configurable shows, hides and restores columns ' + JSON.stringify(options), async t => {
+        const f = await mount(t, {tools:options, page:new Page()});
+        const fields = () => [...f.element.shadowRoot.querySelectorAll('th[data-field]')].map(th => th.dataset.field);
+        assert.deepEqual(fields(), ['name','quantity','price','total']);
+        await f.click('configurable');
+        assert.equal(f.dialog().querySelectorAll('input[type=checkbox]').length, 5);
+        await f.answer({column_2:false});
+        assert.deepEqual(fields(), ['name','quantity','total']);
+        await f.click('configurable');
+        await f.answer({column_2:true}, {cancel:true});
+        assert.deepEqual(fields(), ['name','quantity','total']);
+        await f.click('configurable');
+        await f.answer({column_2:true});
+        assert.deepEqual(fields(), ['name','quantity','price','total']);
+        await f.click('configurable');
+        await f.answer({column_0:false, column_1:false, column_2:false, column_3:false});
+        assert.equal(fields().length, 4);
+        await f.click('configurable');
+        await f.answer({column_0:false});
+        await f.click('configurable');
+        await f.answer({reset:true});
+        assert.deepEqual(fields(), ['name','quantity','price','total']);
+        assert.deepEqual(f.errors, []);
+    });
+}
+
+test('configurable refuses a filtered column and leaves the other choices untouched', async t => {
+    const f = await mount(t, {tools:{configurable:true}});
+    f.view.applyColumnFilter('price', [3]);
+    await tick();
+    await f.click('configurable');
+    await f.answer({column_0:false, column_2:false});
+    assert.ok(f.element.shadowRoot.querySelector('th[data-field="name"]'));
+    assert.ok(f.element.shadowRoot.querySelector('th[data-field="price"]'));
+    assert.deepEqual(f.view.columnFilter('price'), [3]);
+    assert.deepEqual(f.errors, []);
+});
+
+test('configurable keeps an editable column when row tools require one', async t => {
+    const f = await mount(t, {tools:{toolbar:'addrow,*,configurable'}});
+    await f.click('configurable');
+    await f.answer({column_0:false, column_1:false});
+    assert.ok(f.element.shadowRoot.querySelector('th[data-field="name"]'));
+    assert.ok(f.element.shadowRoot.querySelector('th[data-field="quantity"]'));
+    assert.deepEqual(f.errors, []);
+});
+
+test('configuratorPalette updates validated columns immediately',async t=>{
+    const f=await mount(t,{tools:{toolbar:'configuratorPalette,configurable'}});
+    const path=f.gridNode.getAttr('structpath');
+    const original=f.app.data.getItem(path);
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    assert.deepEqual(f.errors,[]);
+    const dialog=f.window.document.querySelector('gramlot-floating-pane.gramlot-grid-configurator');
+    assert.equal(dialog.parameters.movable,true); assert.equal(dialog.parameters.resizable,true);
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    const row=f.app.data.getItem(id+'.rows').getNodes()[0].staticValue;
+    row.setItem('name','Product');
+    row.setItem('width','oops');
+    await tick();
+    assert.equal(f.app.data.getItem(path),original);
+    assert.match(f.app.data.getItem(id+'.error'),/width/);
+    row.setItem('width','15em');
+    row.setItem('sort',-1);
+    await tick();
+    assert.equal(f.app.data.getItem(path+'.view_0.rows_0').getNodes()[0].getAttr('name'),'Product');
+    assert.ok(f.app.data.getNode(id));
+    assert.equal(f.view.sortedBy,'name:d');
+    assert.deepEqual(f.errors,[]);
+});
+
+test('configuratorPalette guards filtered columns',async t=>{
+    const f=await mount(t,{tools:{configuratorPalette:true}});
+    f.view.applyColumnFilter('quantity',[1,2]);
+    const path=f.gridNode.getAttr('structpath');
+    const original=f.app.data.getItem(path);
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    const dialog=f.window.document.querySelector('gramlot-floating-pane.gramlot-grid-configurator');
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    const rows=f.app.data.getItem(id+'.rows').getNodes();
+    rows[1].staticValue.setItem('visible',false);
+    await tick();
+    assert.match(f.app.data.getItem(id+'.error'),/filter/);
+    rows[1].staticValue.setItem('visible',true);
+    rows[3].staticValue.setItem('formula','quantity()');
+    await tick();
+    assert.ok(f.app.data.getItem(id+'.error'));
+    await dialog.requestClose();
+    await tick();
+    assert.equal(f.app.data.getItem(path),original);
+    assert.equal(f.app.data.getNode(id),null);
+    assert.deepEqual(f.errors,[]);
+});
+
+test('configurator palette uses row controls and reserves double click for inline edits',async t=>{
+    const f=await mount(t,{tools:{configuratorPalette:true}});
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    const palette=f.window.document.querySelector('gramlot-floating-pane.gramlot-grid-configurator');
+    const grid=palette.querySelector('gramlot-grid');
+    const row=grid.shadowRoot.querySelector('tbody tr[data-row]');
+    assert.equal(grid.shadowRoot.querySelector('th[data-field=formula] .column-caption').textContent,'Formula');
+    const formulas=grid.shadowRoot.querySelectorAll('tbody td[data-field=formula]');
+    assert.equal(formulas[0].textContent,'');
+    assert.equal(formulas[3].textContent,'quantity * price');
+    formulas[0].dispatchEvent(new f.window.MouseEvent('dblclick',{bubbles:true,composed:true}));
+    await tick();
+    assert.equal(grid.querySelector('gramlot-textbox'),null);
+    assert.ok(row.querySelector('button.column-edit'));
+    assert.equal(row.querySelector('[data-field=totalize] input').disabled,true);
+    const check=row.querySelector('[data-field=visible] input');
+    assert.equal(check.checked,true);
+    const hidden=()=>f.app.data.getItem(f.gridNode.getAttr('structpath')+'.view_0.rows_0').getNodes()[0].getAttr('hidden');
+    check.click();await tick();
+    assert.equal(hidden(),true);
+    check.click();await tick();
+    assert.equal(hidden(),false);
+    row.querySelector('[data-field=name]').dispatchEvent(new f.window.MouseEvent('dblclick',{bubbles:true,composed:true}));
+    await tick();
+    assert.ok(grid.querySelector('gramlot-textbox'));
+    assert.equal(palette.querySelector('gramlot-dialog').shell.open,false);
+    assert.deepEqual(f.errors,[]);
+});
+
+test('configurator mirrors header gestures and applies row order without losing widths',async t=>{
+    const f=await mount(t,{tools:{configuratorPalette:true}});
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    const path=f.gridNode.getAttr('structpath'), original=f.app.data.getItem(path);
+    const palette=f.gridNode._internal.gridColumnPalette;
+    const rows=f.app.data.getItem(id+'.rows').getNodes();
+    const [first,second]=rows;
+    const field=n=>n.staticValue.getItem('field');
+    const width=()=>first.staticValue.getItem('width'), initial=width();
+    const settle=async()=>{await tick();f.flush();await tick();};
+    palette.previewWidth(field(first),'156px');
+    await settle();
+    assert.equal(width(),'156px');
+    assert.equal(f.app.data.getItem(path),original);
+    palette.previewWidth(field(first),null);
+    assert.equal(width(),initial);
+    palette.structure.setColumnWidth(field(first),172);
+    await settle();
+    assert.equal(width(),'172px');
+    palette.structure.moveColumn(field(second),field(first));
+    await settle();
+    const view=f.app.src.binding.nodeIds.get(id+'_cells')._internal.gridCollectionView;
+    assert.equal(view.getRows(false)[0].label,second.label);
+    assert.equal(f.app.data.getItem(path),original);
+    view.moveRow(first.label,second.label);
+    await settle();
+    const cells=f.app.data.getItem(path+'.view_0.rows_0').getNodes();
+    assert.equal(cells[0].label,first.label);
+    assert.equal(cells[0].getAttr('width'),'172px');
+    assert.deepEqual(f.errors,[]);
+});
+
+test('configurator keeps set choices, cell colors and removal in sync',async t=>{
+    const f=await mount(t,{tools:{configuratorPalette:true}});
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    const draft=f.app.data.getItem(id), sets=draft.getItem('headers.sets');
+    const rows=draft.getItem('rows').getNodes().map(node=>node.staticValue);
+    const settle=async()=>{await tick();f.flush();await tick();};
+    const columns=()=>f.gridNode._internal.gridColumnPalette.structure.columns;
+    sets.setItem('sales',new Bag({code:'sales',name:'Sales',styles_columnset:{color:'#223344',
+        background:'#eeeeee'},styles_cells:{color:'#445566',background:'#ffffff'}}));
+    await settle();
+    assert.equal(draft.getItem('headers.choices'),'sales');
+    rows[0].setItem('columnset','sales');
+    rows[1].setItem('columnset','sales');
+    rows[1].setItem('styles_cells.color','#113355');
+    await settle();
+    assert.equal(columns()[0].color,'#445566');
+    assert.equal(columns()[0].background,'#ffffff');
+    assert.equal(columns()[1].color,'#113355');
+    sets.popNode('sales');
+    await settle();
+    assert.equal(draft.getItem('headers.choices'),'');
+    assert.equal(rows[0].getItem('columnset'),null);
+    assert.equal(columns()[0].color,undefined);
+    assert.equal(columns()[1].color,'#113355');
+    assert.equal(draft.getItem('error'),'');
+    assert.deepEqual(f.errors,[]);
 });

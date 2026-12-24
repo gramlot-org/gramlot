@@ -17,6 +17,18 @@
           "publish": "chart",
           "tooltip": "Show the rows in a chart"
         },
+        "configurable": {
+          "icon": "settings",
+          "label": "Columns",
+          "publish": "configurable",
+          "tooltip": "Choose visible columns"
+        },
+        "configuratorPalette": {
+          "icon": "settings",
+          "label": "Grid configurator",
+          "publish": "configuratorPalette",
+          "tooltip": "Configure grid"
+        },
         "delrow": {
           "label": "Delete",
           "publish": "delrow",
@@ -44,6 +56,12 @@
           "label": "Print",
           "publish": "printRows",
           "tooltip": "Print the grid rows"
+        },
+        "saveChangedRows": {
+          "icon": "save",
+          "label": "Save",
+          "publish": "saveChangedRows",
+          "tooltip": "Save changed rows"
         }
       },
       "description": "Grid toolbar tools"

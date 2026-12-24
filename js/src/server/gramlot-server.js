@@ -68,8 +68,7 @@ function wrappedMain(page, {wrapper, ...params}) {
 }
 
 // Declaration keys that the JS builder does not read: the documentation and the catalog examples.
-// The JS builder reads `attributes` at build time; the Python `_strip_prepared_schema` also removes it,
-// because the Python builder reads its compiled form (`call_args_validations`).
+// JS reads `attributes` at build time. Python keeps signatures carrying intl_str.
 const UNREAD_DECLARATION_KEYS = ['doc'];
 
 /** Remove from a prepared schema the declaration data that the builder does not read. */
@@ -154,6 +153,8 @@ const prefixed = (prefix, url) => url.startsWith('/') && !url.startsWith('//') ?
  * CDN origin to the policy (GC-325 §160).
  */
 export class GramlotServer {
+    static sourceLanguage = null;
+    static localizer = null;
     get markdownUrl() { return this.runtimeUrl.replace(/[^/]+$/, 'gramlot-markdown.js'); }
     /** The URL of the optional inspector, beside the runtime: `gramlot.dev.openInspector` loads it. */
     get inspectorUrl() { return this.runtimeUrl.replace(/[^/]+$/, 'gramlot-tools-inspector.js'); }
@@ -273,6 +274,9 @@ export class GramlotServer {
 
     /** {css: [url], js: [{url, group}]} in load order and without mount prefix, or PageNotFound. */
     async resolveResources(path, PageClass) { throw new PageNotFound(`Page resources not found: ${path}`); }
+
+    // Only file servers have local module bytes to version.
+    async _bootstrapJs(entries) { return entries; }
 
     resolvePageStore(PageClass, path) { return PageStore; }
 
@@ -513,6 +517,7 @@ export class GramlotServer {
         const selected = this.pageCollections(PageClass);
         const resolved = await this.resolveResources(path, PageClass);
         const resources = loadOrder({...resolved, css: [...this.themeCss(PageClass), ...selected.flatMap(collection=>collection.css ?? []), ...resolved.css]});
+        resources.js = await this._bootstrapJs(resources.js);
         resources.collections = selected.map(({name,module,buildId}) => {
             if (typeof name!=='string' || !name || typeof module!=='string' || !/^sha256:[0-9a-f]{64}$/.test(buildId)) throw new TypeError('Invalid prepared collection identity');
             return {name,url:module,buildId};
@@ -563,6 +568,7 @@ export class GramlotServer {
                     ...(this.uploadUrl !== null ? {uploadUrl:prefixed(prefix,this.uploadUrl)} : {}),
                     ...(this._siteIconSettings ? await this._siteIconSettings.bootstrap(this.siteIcons) :
                         this.siteIcons === undefined ? {} : {siteIcons:this.siteIcons}),
+                    ...(this.constructor.localizer === null ? {} : {sourceLanguage:this.constructor.sourceLanguage}),
                     ...(locale === undefined ? {} : {locale}), ...(timeZone === undefined ? {} : {timeZone})},
                 resources: {...(resources.collections ? {collections: resources.collections.map(record => ({...record,url:prefixed(prefix,record.url)}))} : {}),
                     css: resources.css.map(url => prefixed(prefix, url)),
@@ -701,7 +707,7 @@ export class GramlotServer {
      * `nameSyntax` matches; an explicit method rule takes precedence over the root page's
      * `pageAuthTags()` default.
      */
-    async #runCall(record, {pageId, contentType, name, params}, owner, identity, response) {
+    async #runCall(record, {pageId, contentType, name, params, language = this.constructor.sourceLanguage}, owner, identity, response) {
         const page = this.#pageForCall(pageId, record, owner, identity);
         if (contentType === 'upload') return this.#uploadControl(page, pageId, owner, identity, name, params);
         if (contentType === 'resolver') return this.#runResolver(page, record.secret, name, params);
@@ -727,8 +733,16 @@ export class GramlotServer {
         if (!source) return callable.call(instance, params);
         const {_inheritedAttributes: inherited, ...sourceParams} = params;
         const Builder = this.preparedBuilder(record.PageClass.sourceBuilder, this.pageCollections(record.PageClass));
+        const {sourceLanguage, localizer} = this.constructor;
+        let translate = null;
+        if (localizer !== null) {
+            if (typeof language !== 'string' || !/^[a-z]{2,3}$/.test(language))
+                throw new InvalidRequest('Invalid Source language');
+            page.language = language;
+            translate = localizer(language);
+        }
         const builder = new Builder(name,
-            {page, auth: elementRule => this.#authOutcome(elementRule, owner, identity), nameSyntax: this.nameSyntax});
+            {page, ...(localizer === null ? {} : {sourceLanguage}), auth: elementRule => this.#authOutcome(elementRule, owner, identity), nameSyntax: this.nameSyntax});
         // remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
         // node of the fragment inherits them, as the root_wrapper of legacy makeRoot.
         if (inherited !== undefined) builder.source.parentNode.setAttr(inherited, false);
@@ -740,7 +754,7 @@ export class GramlotServer {
         if (Object.keys(icons).length) response.icons = icons;
         const metaformats = page._metaformats.definitions();
         if (Object.keys(metaformats).length) response.metaformats = metaformats;
-        return builder.wireSource();
+        return builder.wireSource(translate);
     }
 
     #uploadOperation(page, operation, owner, identity) {

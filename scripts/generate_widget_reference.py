@@ -32,6 +32,7 @@ DESCRIPTIONS = {
  'drawingPane': 'SVG annotation editing over an original Data Bag.',
 
  'grid': 'Virtualized Bag rows with a declarative column structure; database access belongs to the store/provider.',
+ 'windowSelection': 'Coordinates Grid viewport requests and accepts only the latest server response.',
  'searchBox': 'Search control connected to the enclosing grid Source context.',
  'chatMessages': 'Scrollable live Source message viewport; ChatPane composes the conversation interface around it.',
  'grouplet': 'Reusable Source fragment loaded through the existing remote binding.',
@@ -79,6 +80,7 @@ DESCRIPTIONS = {
  'groupBox': 'A labelled content group with an optional scoped Data copy command.',
  'contentPane': 'A content area or a child region/panel of a layout container.',
  'borderContainer': 'Five regions with optional splitters, drawers and nested layouts.',
+ 'stackButtons': 'External page buttons for one Stack, with shared selection and close controls.',
  'stackContainer': 'One selected panel at a time, without a tab strip.',
  'tabContainer': 'Selected panels with shaped or underlined tabs on any side.',
  'tree': 'Hierarchical Bag presentation with selection, disclosure and declared drag behavior.',
@@ -139,7 +141,7 @@ FAMILIES = {
     'QR codes and linear barcodes': ('qrCode', 'barCode'),
     'Audio and drawing': ('audioAnalyser', 'drawingPane', 'canvasSvg'),
     'Charts': ('chartPane', 'chartView', 'chartFields', 'chartGeoJSON', 'chartTimeline', 'gauge'),
-    'Grids and search': ('grid', 'searchBox'),
+    'Grids and search': ('grid', 'searchBox', 'windowSelection'),
     'Conversations': ('chatMessages',),
     'Reusable fragments': ('grouplet', 'groupletCard'),
     'Text fields': ('textbox', 'passwordbox', 'textBoxArea'),
@@ -148,7 +150,7 @@ FAMILIES = {
     'Numbers, dates and time': ('numberTextBox', 'horizontalSlider', 'verticalSlider', 'slider2d', 'knob', 'starRating',
                               'dateTextBox', 'dateCalendar', 'timeTextBox'),
     'Buttons, menus and toolbars': ('button', 'toggleButton', 'dropDownButton', 'menu', 'menuline', 'spacer'),
-    'Forms and containers': ('editingStatus', 'formlet', 'groupBox', 'contentPane', 'borderContainer', 'framePane', 'stackContainer', 'tabContainer', 'trayPane', 'formTrayPane', 'transformPane'),
+    'Forms and containers': ('editingStatus', 'formlet', 'groupBox', 'contentPane', 'borderContainer', 'framePane', 'stackContainer', 'stackButtons', 'tabContainer', 'trayPane', 'formTrayPane', 'transformPane'),
     'Dialogs and floating windows': ('dialog', 'floatingPane'),
     'System tools': ('multiValueEditor', 'bagNodeEditor', 'bagEditor', 'cssVariableEditor'),
     'Trees': ('tree', 'rowActions', 'gramlotCatalog'),
@@ -175,7 +177,8 @@ SHARED = {
     'windows': ('Window behavior and geometry', 'Dialog and floatingPane share controls, geometry and state. '
                 'Their movement, resize and collapse defaults differ as shown below. Dialog remains modal, '
                 'including when collapsed or maximized. See [Windows](350-menus-toolbars-and-windows.md).'),
-    'regions': ('Border and frame regions', 'BorderContainer and framePane share region arrangement and persistence. '
+    'regions': ('Border and frame regions', 'With inherited HTML `dir="rtl"`, `left` starts on the right and `right`\nstarts on the left. Keep the same authored region names and saved sizes.\nDrawers, splitter drag and arrow keys follow the visible edges. Top and\nbottom keep their orientation. Tree and menu navigation follows the same\ndirection. A submenu prefers the left edge when it has room.\n\n'
+                'BorderContainer and framePane share region arrangement and persistence. '
                 'Child region parameters stay with each parent below. See [Containers](105-components.md#gc-105-085).'),
     'selection': ('Panel selection', 'StackContainer and tabContainer select one child panel; selectedPage uses '
                   'its page name and selected its index. See [Containers](105-components.md#gc-105-085).'),
@@ -303,6 +306,8 @@ connects these controls to runnable lessons and screenshots.
     stable['gramlotCatalog'] = 'gc-345-655'
     stable['gauge'] = 'gc-345-500'
     stable['formTrayPane'] = 'gc-345-415'
+    stable['windowSelection'] = 'gc-345-720'
+    stable['stackButtons'] = 'gc-345-715'
     stable['terminal'] = 'gc-345-270'
     stable.update({name: f'gc-345-{505 + index * 5}' for index, name in enumerate(chart_types)})
     # IDs stay stable: gc-345-475 belonged to the removed Vizabi trial and is not reused.
@@ -489,6 +494,11 @@ the return, which a new gesture can interrupt.
                'Tables describe component contracts; ordinary Source/CSS attributes are shared.\n',
                *out[1 + len(docs):]]
         brief = [header, *brief[1:]]
+        if name == "grid":
+            editing = explanation.index('### Viewport outputs and editing events')
+            brief.insert(1, explanation[editing:explanation.index('### `searchBox` and `frameGrid`', editing)])
+            start = explanation.index('<a id="gc-445-toolbar-slots">')
+            brief.insert(1, explanation[start:explanation.index('### Row selection', start)])
         if name == 'inputs':
             moved = []
             for key in ('multiValueEditor', 'bagNodeEditor', 'bagEditor'):

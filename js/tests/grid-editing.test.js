@@ -10,7 +10,7 @@ import {layoutWindow} from './helpers/layout-window.js';
 import {assertFieldMapsByAddress} from './helpers/editing-session-addresses.js';
 
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
-async function fixture(t, {mode='values', form=false, nameColumn={}, nameValue=i=>`Item ${i}`,amountEdit={validate_min:0},count=1000} = {}) {
+async function fixture(t, {mode='values', form=false, saveMethod=null, nameColumn={}, nameValue=i=>`Item ${i}`,amountEdit={validate_min:0},count=1000} = {}) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
     const layout = layoutWindow(window);
     for (const name of ['showPopover','hidePopover','scrollIntoView']) window.HTMLElement.prototype[name] = function() {};
@@ -23,7 +23,7 @@ async function fixture(t, {mode='values', form=false, nameColumn={}, nameValue=i
     const builder = new GramlotBuilder(null,{collections:[inputs,grid]});
     const pane = builder.root.div({node_label:'pane',datapath:'record',form});
     if (form) pane.textbox({id:'title',value:'^.title'});
-    const g = pane.grid({node_label:'grid',id:'grid',storepath:'.rows',rowMode:mode,rowHeaders:true});
+    const g = pane.grid({node_label:'grid',id:'grid',storepath:'.rows',rowMode:mode,rowHeaders:true,saveMethod});
     const s = g.struct();
     s.column({field:'name',edit:{validate_notnull:true},...nameColumn});
     s.column({field:'amount',dtype:'L',edit:amountEdit});
@@ -633,4 +633,147 @@ test('colorpicker columns show a swatch and refresh it without replacing Data', 
     assert.equal(swatch.style.backgroundColor,'rgb(59, 162, 114)');
     assert.equal(swatch.title,'#3ba272');
     assert.equal(f.rows.getItem('r0.name'),'#3ba272');
+});
+
+for(const mode of ['values','attributes']) test(mode+' gridnodup checks other rows, including unmounted cells',async t=>{
+    const f=await fixture(t,{mode,count:35,nameColumn:{edit:{validate_gridnodup:true}},nameValue:i=>i===34?'Item 0':'Item '+i});
+    const session=f.source.formState;
+    assert.equal(await session.validate(),false);
+    assert.equal(session.errorEntries.length,2);
+    if(mode==='values') f.rows.setItem('r34.name','Unique');
+    else f.rows.getNode('r34').setAttr({name:'Unique'});
+    assert.equal(await session.validate(),true);
+});
+
+for (const mode of ['values','attributes']) {
+    test(mode + ': row lock gates focus, opening and navigation', async t => {
+        const f = await fixture(t, {mode,count:3,nameColumn:{editDisabled:'^#ROW.locked'}});
+        const lock = (key, value) => mode === 'values'
+            ? f.rows.setItem(key+'.locked',value) : f.rows.getNode(key).setAttr({locked:value});
+        lock('r0',false);lock('r1',true);lock('r2',false);
+        await tick(); f.layout.flush();
+        assert.equal(f.cell('r1','name').getAttribute('aria-readonly'),'true');
+        await f.open('r1','name');
+        assert.equal(f.host.querySelector('gramlot-textbox'),null);
+        const box = await f.open('r0','amount');
+        box.control.dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'Tab',bubbles:true,composed:true}));
+        await tick();
+        assert.equal(f.host.querySelector('gramlot-number-text-box').control.value,'2');
+        await f.open('r0','name');
+        const text = f.host.querySelector('gramlot-textbox');
+        text.control.dispatchEvent(new f.window.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,composed:true}));
+        await tick();
+        assert.equal(f.host.querySelector('gramlot-textbox').control.value,'Item 2');
+        lock('r2',true);await tick();f.layout.flush();await tick();
+        assert.equal(f.host.querySelector('gramlot-textbox'),null);
+    });
+    test(mode + ': row lifecycle is derived from the form baseline', async t => {
+        const f = await fixture(t,{mode,form:true,count:2});
+        const session=f.source.formState;
+        f.rows.setItem('new',mode==='values'?new Bag({amount:7}):null,mode==='attributes'?{amount:7}:{});
+        await tick();
+        assert.deepEqual(session.changeEntries.map(e=>[e.path,e.existed,e.exists]),[['record.rows.new',false,true]]);
+        f.rows.popNode('new');await tick();
+        assert.deepEqual(session.changeEntries,[]);
+        f.rows.popNode('r1');await tick();
+        assert.deepEqual(session.changeEntries.map(e=>[e.path,e.existed,e.exists]),[['record.rows.r1',true,false]]);
+        session.restore();await tick();
+        assert.equal(f.app.data.getItem('record.rows').length,2);
+    });
+}
+
+for (const mode of ['attributes','values']) for (const form of [false,true]) {
+    test(mode + ' changeset with form=' + form, async t => {
+        const f=await fixture(t,{mode,form,count:3});
+        const set = n => mode==='values' ? f.rows.setItem('r0.amount',n) : f.rows.getNode('r0').setAttr({amount:n});
+        if(form) f.app.data.setItem('record.title','Other');
+        set(2); set(1);
+        assert.equal(f.source.getChangeset().length,0);
+        set(8);
+        f.rows.popNode('r1');
+        f.rows.setItem('fresh', mode==='values' ? new Bag({name:'New',amount:10}) : null, mode==='attributes'?{name:'New',amount:10}:{});
+        const delta=f.source.getChangeset();
+        assert.equal(delta.getItem('updated.r0.amount'),8);
+        assert.equal(delta.getNode('updated.r0.amount').getAttr('_loadedValue'),1);
+        assert.equal(delta.getItem('updated.r0').length,1);
+        assert.equal(delta.getNode('deleted.r1').getAttr('_pkey'),'r1');
+        assert.equal(delta.getItem('inserted.fresh.amount'),10);
+        f.rows.popNode('fresh');
+        assert.equal(f.source.getChangeset().getNode('inserted'),null);
+        assert.equal(delta.getItem('inserted.fresh.amount'),10);
+    });
+}
+
+test('saveChangedRows validates drafts and leaves failures dirty',async t=>{
+    const f=await fixture(t,{count:2,saveMethod:'saveLines'});
+    const editor=await f.open();
+    let calls=0;
+    f.app.rpc.call=async(kind,method,{changeset})=>{
+        calls++;
+        assert.equal(kind,'data');
+        assert.equal(method,'saveLines');
+        assert.equal(changeset.getItem('updated.r0.amount'),9);
+        throw new Error('Rejected');
+    };
+    f.edit(editor,'-');
+    assert.equal(await f.source.saveChangedRows(),false);
+    assert.equal(calls,0);
+    f.edit(editor,'9');
+    await assert.rejects(f.source.saveChangedRows(),/Rejected/);
+    assert.equal(calls,1);
+    assert.equal(f.source.formState.status.dirty,true);
+});
+
+test('saveChangedRows delegates to the enclosing Form store', async t=>{
+    const f=await fixture(t,{form:true,count:1});
+    let saves=0;
+    f.source.parentNode._internal.formStore={async save(){saves++;return true;}};
+    assert.equal(await f.source.saveChangedRows(),true);
+    assert.equal(saves,1);
+});
+
+for (const mode of ['values','attributes']) {
+    test(mode + ' saveChangedRows acknowledges successful rows only and preserves later edits',async t=>{
+        const f=await fixture(t,{mode,count:3,saveMethod:'saveLines'});
+        const set=(key,n)=> mode==='values'?f.rows.setItem(key+'.amount',n):f.rows.getNode(key).setAttr({amount:n});
+        set('r0',12);set('r1',20);
+        f.rows.popNode('r2');
+        f.rows.setItem('fresh', mode==='values'?new Bag({name:'New',amount:10}):null, mode==='attributes'?{name:'New',amount:10}:{});
+        const notices=[];
+        f.app.toast=message=>notices.push(message);
+        let resolve;
+        const sent=new Promise(ready=>{
+            f.app.rpc.call=(_kind,_method,{changeset})=>new Promise(r=>{resolve=r;ready(changeset);});
+        });
+        const saving=f.source.saveChangedRows();
+        const batch=await Promise.race([sent,saving.then(()=>{throw Error('No request sent');})]);
+        assert.equal(batch.length,3);
+        assert.equal(await f.source.saveChangedRows(),false);
+        set('r0',30);set('fresh',99);
+        resolve(new Bag({insertedRecords:new Bag({fresh:77}),wrongUpdates:new Bag({r1:'conflict'})}));
+        assert.equal(await saving,false);
+        assert.match(notices[0],/Conflicting/);
+        const retry=f.source.getChangeset();
+        assert.deepEqual(retry.keys(),['updated']);
+        assert.equal(retry.getNode('updated.fresh').getAttr('_pkey'),77);
+        assert.equal(retry.getNode('updated.fresh.amount').getAttr('_loadedValue'),10);
+        assert.equal(retry.getNode('updated.r1.amount').getAttr('_loadedValue'),2);
+        assert.equal(retry.getNode('updated.r0.amount').getAttr('_loadedValue'),12);
+        assert.equal(retry.getItem('updated.r0.amount'),30);
+        f.app.rpc.call=async()=>new Bag({insertedRecords:new Bag(),wrongUpdates:new Bag()});
+        assert.equal(await f.source.saveChangedRows(),true);
+        assert.equal(f.source.getChangeset().length,0);
+        assert.equal(f.source.formState.status.dirty,false);
+    });
+}
+
+test('saveChangedRows rejects incomplete acknowledgements without accepting any row',async t=>{
+    const f=await fixture(t,{mode:'values',count:2,saveMethod:'saveLines'});
+    f.rows.setItem('r0.amount',42);
+    f.rows.setItem('fresh',new Bag({name:'New',amount:3}));
+    f.app.rpc.call=async()=>new Bag({insertedRecords:new Bag(),wrongUpdates:new Bag()});
+    await assert.rejects(f.source.saveChangedRows(),/inserted record key/);
+    const pending=f.source.getChangeset();
+    assert.equal(pending.getItem('updated.r0.amount'),42);
+    assert.equal(pending.getItem('inserted.fresh.amount'),3);
 });

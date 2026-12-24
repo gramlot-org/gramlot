@@ -41,6 +41,93 @@ server with them.
 
 ## 170 · Choosing the right component
 
+For a large Asqueel selection, declare
+`frameGrid(table=…, datapath=…, configurable=True, groupable=True, …)`
+(owner confirmation 60bd74b9, GC-225). The left control opens the grouped
+view. The right control opens the primary field configurator. Bind the
+primary Grid through `windowSelection` and declare the initial `group_by`
+field in the Python selection store. Use a field projected by the selection.
+The grouped Grid takes fields from the primary headers. Drag a header onto
+the flat view, choose a grouping level or aggregate, then reorder the levels
+and switch to Hierarchical. Expand a branch to load children. Select it to
+filter the primary Grid. Closing the panel clears the branch filter.
+Each Grid has its own view menu. Grouped views retain their plan, presentation
+mode, editable layout and count preference in the current browser. Interactive grouping
+requires a cached selection. Small resident selections show a count summary.
+
+For the table-backed Grid, use the existing Asqueel relation explorer.
+The page declares the allowed root in `AsqueelRelations.relation_roots` and
+supplies `TreeStoreLogic` in its JavaScript companion. Use the Tree, Inputs,
+Layout and Grid collections. In the Python selection pilot the view binds
+to `selection_structure` inside the Grid's dedicated Data scope.
+
+```python
+pane.dataBinder(".view", "selection_structure")
+frame = pane.frameGrid(table="invc.invoice_row", configurable=True,
+                       storepath=".rows", structpath=".view", rowMode="attributes")
+```
+
+The right opener uses the adapter's `fieldsTree` to mount `relation_tree`.
+The server resolves branches on expansion. Search covers loaded branches.
+Drop a field or a to-one relation on the primary Grid, click a leaf to
+toggle it, or drag a header onto the tree to remove it. Favorites retain
+their original field paths. Saved views must not contain a copy of the
+model tree. The store resolves paths from the authorized table and reads
+related fields through keys in the cache. In the Python virtual selection, include the primary
+key so a selection follows the record. Adding an uncached field extends
+the original query and replaces the shared cached fetch once. A matching
+alias reuses the saved value. Reordering, hiding and restoring a retained
+column leave the snapshot intact. New formulas can be sorted across the
+entire selection. The primary and grouped views share the refreshed data.
+
+With the Python Asqueel adapter, expand a to-many relation and drop a
+field from it on the primary Grid. Pick one operation per to-many edge,
+starting with the innermost. The header shows the operation and path,
+for example `sum(rows.vat)`. Count counts non-null values. Count distinct
+counts different non-null values. Text also supports Join with an editable
+separator on the outermost edge. Cancel any step to keep the current view.
+
+A rejected field shows a temporary warning on the requesting page. A local Grid without a table uses the declared-column chooser.
+The primary table configurator accepts an empty view. Dropping the last
+header on the trash leaves the Grid ready for another drop without clearing
+the selection store (owner confirmation 694e2190). The ordinary local
+column chooser still requires a visible column. In the relation tree,
+compact badges show field types. Light blue indicates a physical column.
+Virtual fields have neutral badges and italic captions, including formulas.
+The owner requested a lighter presentation after comparing the PoC with
+the legacy tree. The field tree uses 12 px regular text, 17 by 12 badges
+and 19 px rows subject to the touch target. Long captions wrap before the
+row actions. Both relation directions have green captions with an @ prefix.
+Badge colors distinguish ascending from descending relations.
+A turtle indicates possible subquery cost, links a composite, and the Python
+mark a Python field. Hover over the badge for the type and direction.
+Saved fields retain a heart. Use the trash action inside Favorites to
+remove a favorite without changing the Grid.
+Owner confirmation 7d0390fb and subsequent request to reuse `relation_tree`.
+
+Use icon-only toolbar toggles for the left grouping panel and the right
+configuration panel. Keep the accessible names and tooltips. The owner
+requested this for both standard openers. Grid display cells prevent native
+text selection across rows. The active cell editor supports text selection.
+
+Use [Stack buttons](105-components.md#gc-105-stack-buttons) for external
+page controls. Put `stackButtons` in the frame toolbar or
+`parentStackButtons` inside a Stack panel. A standalone control accepts
+`pane.stackButtons(stack=pages)`.
+
+Use [Grid toolbar slots](445-grid.md#gc-445-toolbar-slots) on the existing
+`frameGrid` bar. Use one mapping for a direct insert or caption and mapping
+pairs for a menu of row presets.
+
+Compose [Form commands](350-menus-toolbars-and-windows.md#gc-350-form-slots)
+in the Form's own toolbar. Use `navigation` and `formcommands` for standard
+groups or name their members individually.
+
+
+Use the inherited `languageSelector` slot in a menu or toolbar. No
+application slot method is needed. Use `pane.languageSelector()` elsewhere.
+See [language selection](350-menus-toolbars-and-windows.md#gc-350-language-selector).
+
 For a single widget, a container or a reusable composition, see
 [component kinds](105-components.md#gc-105-component-kinds). For a page,
 a block or a few controls in an existing HTML document, see
@@ -420,6 +507,14 @@ The document APIs are `write_grmlt` and `read_grmlt` in
 Source so that references and the configured authorization rules apply.
 Include only Data intended for the recipient.
 
+Pass the authoring package's `sourceLanguage` to the Builder. A qualified
+literal such as a button caption then carries the package language. Explicit
+`Salva::[it/action]` keeps its own language and context. Bindings stay intact.
+For example, `builder.wire_source(translations.get)` looks up complete
+marked strings while writing a document. A missing translation displays the
+original text without the marker. In JS use `builder.wireSource(key => translations.get(key))`.
+Read nodes on `builder.source`. The wire handle is for serialization only.
+
 ```python
 from gramlot.documents import read_grmlt, write_grmlt
 
@@ -745,10 +840,9 @@ The browser creates the iframe locally. Its title comes from the navigation
 node's `title` or its label. Selecting the URL requires no Source RPC to the
 index. The destination still loads its own page and may call a server.
 
-The index rail, the navigation drawer, the settings pane and the error titles of
-`mountIndexPage` use the language of the page `locale`. English and Italian are
-built in; other languages get English. A page without `locale` shows the rail,
-drawer and settings texts in English. Its error titles follow the browser locale.
+The index rail, navigation drawer, settings pane and page load error titles
+use English captions. The page `locale` still controls date and number
+formatting. Application sections supply their own captions.
 
 `IndexPage.left` declares the tree and `IndexPage.center` its tabContainer. The tree uses `navigation=True`: a tap on a folder opens or closes it and opens no page. A `url` on a folder node is not opened from the tree. Put the introduction of a folder in a child page, for example an Overview entry.
 Call the corresponding superclass hook when adding content to either region.
@@ -1141,6 +1235,7 @@ Gramlot resolves descriptors in these places:
 - the declared arguments of `dataController`, `dataFormula`, `dataRpc` and
   `remote` providers;
 - `selfsubscribe_*` handlers and button `action` arguments;
+- `stack` of [Stack buttons](105-components.md#gc-105-stack-buttons)
 - `constrainTo` of a [local floating pane](350-menus-toolbars-and-windows.md#gc-350-043).
 
 In other browser code, call `gramlot.dom.reference(descriptor)` to get the Source node.
@@ -1561,7 +1656,7 @@ Otherwise 1-3 `;` segments (true;false;null; more = error; empty/missing shows n
 `icon`/`icon_size`/`icon_color`/`icon_opacity`, `title`, `tag` = `span` (default) | `div` |
 `img` | `false` (attributes on the host); other tag = error; `--name` = `var(--name)`.
 Unparsable `{...}` stays text; well-formed markup with `<`/`>` is sanitized HTML, malformed
-stays text. A segment without text has a localized name (true / false / not assigned), also
+stays text. A segment without text has an English accessible name (true / false / not assigned), also
 used by footer, column filter and `_F`. No mask. Standard metaformats `#semaphore`, `#tick`;
 pages add names with `addMetaformat(name, format)` (Python and JS; no replacement, page-local).
 

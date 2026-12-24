@@ -13,7 +13,7 @@
   "elements": {
     "grid": {
       "doc": null,
-      "sub_tags": "struct,div",
+      "sub_tags": "struct,div,menu",
       "parent_tags": null,
       "inherits_from": null,
       "ns": null,
@@ -21,6 +21,36 @@
       "collection_key": null,
       "attributes": {
         "parameters": [
+          {
+            "name": "draggable",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": false
+          },
           {
             "name": "columnFilters",
             "kind": "keyword_only",
@@ -90,6 +120,26 @@
                       "flags": 0
                     }
                   ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "saveMethod",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
                 }
               ]
             },
@@ -716,6 +766,11 @@
         "render_tag": "gramlot-grid",
         "gramlot_component": {
           "parameters": {
+            "draggable": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
             "columnFilters": {
               "dtype": "B",
               "default": false,
@@ -731,6 +786,11 @@
               "nullable": true,
               "default": null,
               "binding": "read"
+            },
+            "saveMethod": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null
             },
             "loading": {
               "dtype": "B",
@@ -769,12 +829,14 @@
             },
             "delrow_label": {
               "dtype": "T",
+              "qualification": "intl_str",
               "nullable": true,
               "default": null,
               "binding": "read"
             },
             "emptyText": {
               "dtype": "T",
+              "qualification": "intl_str",
               "nullable": true,
               "default": null,
               "binding": "read"
@@ -870,6 +932,10 @@
               "binding": "read"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Browse a small inventory",
@@ -879,7 +945,8 @@
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
-          "sourceContext": true
+          "sourceContext": true,
+          "dragSource": true
         },
         "parameterPattern": "^selected_[A-Za-z_][A-Za-z0-9_]*$"
       }
@@ -1156,6 +1223,10 @@
               "binding": "write"
             }
           },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
           "examples": [
             {
               "title": "Filter inventory rows",
@@ -1170,9 +1241,347 @@
         }
       }
     },
+    "windowSelection": {
+      "doc": null,
+      "sub_tags": "",
+      "parent_tags": null,
+      "inherits_from": null,
+      "ns": null,
+      "node_label": null,
+      "collection_key": null,
+      "attributes": {
+        "parameters": [
+          {
+            "name": "ready",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": false
+          },
+          {
+            "name": "inbox",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "limit",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "seed",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": ""
+          },
+          {
+            "name": "sortedBy",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": ""
+          },
+          {
+            "name": "viewport",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "reload",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "L"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": 0
+          },
+          {
+            "name": "result",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "metrics",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "X"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                },
+                {
+                  "kind": "annotated",
+                  "base": {
+                    "kind": "dtype",
+                    "dtype": "T"
+                  },
+                  "metadata": [
+                    {
+                      "kind": "regex",
+                      "pattern": "^[\\^=].+",
+                      "flags": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "status",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": ""
+          },
+          {
+            "name": "attr",
+            "kind": "var_keyword",
+            "role": "attribute",
+            "annotation": {
+              "kind": "any"
+            },
+            "has_default": false
+          }
+        ],
+        "accepts_var_keyword": true,
+        "accepts_var_positional": false
+      },
+      "_meta": {
+        "render_tag": "gramlot-window-selection",
+        "gramlot_component": {
+          "parameters": {
+            "ready": {
+              "dtype": "B",
+              "default": false,
+              "binding": "read"
+            },
+            "inbox": {
+              "dtype": "X",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "limit": {
+              "dtype": "T",
+              "binding": "read"
+            },
+            "seed": {
+              "dtype": "T",
+              "default": "",
+              "binding": "read"
+            },
+            "sortedBy": {
+              "dtype": "T",
+              "default": "",
+              "binding": "read"
+            },
+            "viewport": {
+              "dtype": "X",
+              "nullable": true,
+              "default": null,
+              "binding": "read"
+            },
+            "reload": {
+              "dtype": "L",
+              "default": 0,
+              "binding": "read"
+            },
+            "result": {
+              "dtype": "X",
+              "nullable": true,
+              "default": null,
+              "binding": "write"
+            },
+            "metrics": {
+              "dtype": "X",
+              "nullable": true,
+              "default": null,
+              "binding": "write"
+            },
+            "status": {
+              "dtype": "T",
+              "default": "",
+              "binding": "write"
+            }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
+          "examples": [
+            {
+              "title": "Prepare a virtual window for a selection",
+              "source": "build(pane) {\n            pane.windowSelection({ready:false, limit:'500000', viewport:'^.viewport',\n                inbox:'^.inbox', result:'^.result', status:'^.status'});\n            pane.p('Waiting for the server selection.');\n        }"
+            }
+          ],
+          "presentationDefaults": [],
+          "dataScope": false,
+          "command": false,
+          "sourceContext": true
+        }
+      }
+    },
     "struct": {
       "doc": null,
-      "sub_tags": "column,colgroup",
+      "sub_tags": "column,colgroup,subBagCell",
       "parent_tags": "grid",
       "inherits_from": null,
       "ns": null,
@@ -1219,12 +1628,42 @@
             "has_default": false
           },
           {
+            "name": "field_getter",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "regex",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "flags": 0
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "name",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
-              "kind": "dtype",
-              "dtype": "T"
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "value",
+                  "value": "intl_str"
+                }
+              ]
             },
             "has_default": true,
             "default": null
@@ -1367,6 +1806,26 @@
             "default": false
           },
           {
+            "name": "editDisabled",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "B"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": false
+          },
+          {
             "name": "check",
             "kind": "keyword_only",
             "role": "attribute",
@@ -1426,8 +1885,17 @@
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
-              "kind": "dtype",
-              "dtype": "T"
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "value",
+                  "value": "intl_str"
+                }
+              ]
             },
             "has_default": true,
             "default": null
@@ -1508,6 +1976,83 @@
             "default": null
           },
           {
+            "name": "font_size",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_weight",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_style",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_family",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "color",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "background",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -1522,12 +2067,12 @@
       },
       "_meta": {
         "data_element": true,
-        "keywordPattern": "^formula_[A-Za-z_$][A-Za-z0-9_$]*$"
+        "keywordPattern": "^(?:formula_[A-Za-z_$][A-Za-z0-9_$]*|range_[A-Za-z0-9_]+)$"
       }
     },
     "colgroup": {
       "doc": null,
-      "sub_tags": "column",
+      "sub_tags": "column,subBagCell",
       "parent_tags": "struct",
       "inherits_from": null,
       "ns": null,
@@ -1560,8 +2105,17 @@
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {
-              "kind": "dtype",
-              "dtype": "T"
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "value",
+                  "value": "intl_str"
+                }
+              ]
             },
             "has_default": true,
             "default": null
@@ -1584,6 +2138,270 @@
             "annotation": {
               "kind": "dtype",
               "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_size",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_weight",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_style",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_family",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "font_variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "border",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_font_size",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_font_weight",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_font_style",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_font_family",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_font_variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_color",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_background",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "cells_width",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": true,
+            "default": null
+          }
+        ],
+        "accepts_var_keyword": false,
+        "accepts_var_positional": false
+      },
+      "_meta": {
+        "data_element": true
+      }
+    },
+    "subBagCell": {
+      "doc": null,
+      "sub_tags": null,
+      "parent_tags": "struct,colgroup",
+      "inherits_from": null,
+      "ns": null,
+      "node_label": null,
+      "collection_key": null,
+      "attributes": {
+        "parameters": [
+          {
+            "name": "field",
+            "kind": "positional_or_keyword",
+            "role": "attribute",
+            "annotation": {
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "regex",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "flags": 0
+                }
+              ]
+            },
+            "has_default": false
+          },
+          {
+            "name": "name",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "value",
+                  "value": "intl_str"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "width",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "regex",
+                  "pattern": "^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$",
+                  "flags": 0
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "title",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "annotated",
+              "base": {
+                "kind": "dtype",
+                "dtype": "T"
+              },
+              "metadata": [
+                {
+                  "kind": "value",
+                  "value": "intl_str"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "hidden",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "B"
             },
             "has_default": true,
             "default": null

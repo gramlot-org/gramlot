@@ -25,7 +25,7 @@ from genro_tytx import from_tytx, to_tytx
 from ..documents import is_block_value, write_answer
 from ..page.databases import supports_page
 from ..page.base import MARKERS, Page, resolve_declared
-from ..page.builder import GramlotBuilder
+from ..page.builder import GramlotBuilder, _intl_parameters
 from ..page.page_store import PageStore
 from ..page.name_syntax import NAME_SYNTAX
 from .assets import gramlot_dev
@@ -37,18 +37,14 @@ from .terminal import TerminalSession
 
 logger = logging.getLogger(__name__)
 
-# Declaration keys that the Python builder does not read after compilation: the raw signature
-# (compiled into ``call_args_validations``), the documentation and the catalog examples.
-# The JS builder reads ``attributes`` at build time; ``stripPreparedSchema`` keeps it.
-UNREAD_DECLARATION_KEYS = ("attributes", "documentation")
-
-
 def _strip_prepared_schema(schema):
     """Remove from a prepared schema the declaration data that the builder does not read."""
     for bag in (schema, schema["_abstracts"]):
         for node in bag:
-            for key in UNREAD_DECLARATION_KEYS:
-                node.attr.pop(key, None)
+            node.attr.pop("documentation", None)
+            # Compiled validations omit the translation role of structural parameters.
+            if not _intl_parameters(node.attr):
+                node.attr.pop("attributes", None)
             meta = node.attr.get("_meta")
             component = (meta or {}).get("gramlot_component")
             if component and "examples" in component:
@@ -188,6 +184,10 @@ class GramlotServer:
     def inspector_url(self):
         """The URL of the optional inspector, beside the runtime: ``gramlot.dev.openInspector`` loads it."""
         return self.runtime_url[:self.runtime_url.rfind("/") + 1] + "gramlot-tools-inspector.js"
+
+    # The host of an authoring package opts in to localization of Source responses.
+    sourceLanguage = None
+    localizer = None
 
     def __init__(self, *, runtime_url="/assets/gramlot.js",
                  rpc_url="/gramlot/rpc", close_url="/gramlot/close",
@@ -578,6 +578,10 @@ class GramlotServer:
                 response["error"]["details"] = traceback.format_exc()
         return write_answer(response, []), dispatch
 
+    def _bootstrap_js(self, entries):
+        """Keep application-defined module URLs intact on non-file servers."""
+        return entries
+
     def resolve_resources(self, path, cls):
         """Return ``{"css": [url], "js": [{"url": url, "group": str | None}]}``, in load
         order and without mount prefix, or raise ``PageNotFound``."""
@@ -732,6 +736,7 @@ class GramlotServer:
         resolved = self.resolve_resources(path, cls)
         collection_css = [self.collection_url(c, path) for c in selected for path in c.css]
         resources = load_order({**resolved, "css": [*self.theme_css(cls), *collection_css, *resolved["css"]]})
+        resources["js"] = self._bootstrap_js(resources["js"])
         collection_records = [{"name": c.name, "url": _prefixed(prefix, self.collection_url(c, c.module)),
                                "buildId": c.build_id} for c in selected]
         declared = {c.name for c in declared_collections()}
@@ -774,6 +779,7 @@ class GramlotServer:
                            **({"uploadUrl": _prefixed(prefix, "/gramlot/upload")} if self._uploads is not None else {}),
                            **(self._site_icon_settings.bootstrap(self.site_icons) if self._site_icon_settings else
                               {"siteIcons": self.site_icons} if self.site_icons is not None else {}),
+                           **({"sourceLanguage": self.sourceLanguage} if self.localizer is not None else {}),
                            **({"locale": cls.locale} if cls.locale is not None else {}),
                            **({"timeZone": cls.time_zone} if cls.time_zone is not None else {})},
                 "resources": {"collections": collection_records,
@@ -996,8 +1002,18 @@ class GramlotServer:
             selection = params.pop("wrapper")
             function = self._wrapped_main(page, selection, params)
             params = {}
-        builder = self._page_builder(page.source_builder, self.page_collections(type(page)), name, page=page, auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
-                                name_syntax=self.name_syntax)
+        translate = None
+        if self.localizer is not None:
+            language = request.get("language", self.sourceLanguage)
+            if not isinstance(language, str) or not re.fullmatch(r"[a-z]{2,3}", language):
+                raise InvalidRequest("Invalid Source language")
+            page.language = language
+            translate = self.localizer(language)
+        builder = self._page_builder(
+            page.source_builder, self.page_collections(type(page)), name, page=page,
+            auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),
+            name_syntax=self.name_syntax,
+            **({"sourceLanguage": self.sourceLanguage} if self.localizer is not None else {}))
         # remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every
         # node of the fragment inherits them, as the root_wrapper of legacy makeRoot.
         if inherited is not None:
@@ -1009,7 +1025,7 @@ class GramlotServer:
             response["icons"] = dict(page._icons)
         if page.__dict__.get("_metaformats"):
             response["metaformats"] = dict(page._metaformats)
-        return builder.wire_source()
+        return builder.wire_source(translate)
 
     def _upload_operation(self, page, name, owner, identity):
         from ..page.chat import ChatPageStore

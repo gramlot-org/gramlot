@@ -128,23 +128,26 @@ test('a selection listener failure after ready does not remove the loaded panel'
     assert.equal(f.errors.length, 1);
 });
 
-test('IndexPage texts follow the language of the page locale', async t => {
+test('IndexPage uses English captions and errors with an Italian locale', async t => {
     const f = fixture(t, {locale:'it-IT', onLoad(root, url, status){if(status === 'ready') throw Error('Listener failed');}});
     const attr = id => f.app.src.source.getNodeByAttr('id', id).attr;
-    assert.equal(attr('index-navigation-button').caption, 'Navigazione');
-    assert.equal(attr('index-settings-button').caption, 'Impostazioni');
-    assert.equal(attr('index-rail').aria_label, "Strumenti dell'applicazione");
-    assert.equal(attr('index-settings').title, 'Impostazioni');
-    assert.equal(attr('index-density').lbl, 'Spaziatura');
-    assert.equal(attr('index-baseTheme').lbl, 'Tema base');
+    assert.equal(attr('index-navigation-button').caption, 'Navigation');
+    assert.equal(attr('index-settings-button').caption, 'Settings');
+    assert.equal(attr('index-rail').aria_label, "Application tools");
+    assert.equal(attr('index-settings').title, 'Settings');
+    assert.equal(attr('index-brightness').thin, true);
+    assert.equal(attr('index-brightness').lbl, 'Brightness');
+    assert.equal(attr('index-tint').lbl, 'Tint');
+    assert.equal(attr('index-density').lbl, 'Spacing');
+    assert.equal(attr('index-baseTheme').lbl, 'Base theme');
     assert.equal(attr('index-baseTheme').values, '^.names');
     f.select('one');f.requests[0].resolve();await settle();
     f.select('two');f.requests[1].reject(Error('Load failed'));await settle();
     assert.deepEqual(f.errors.map(({title}) => title),
-        ['Errore nella callback di caricamento della pagina', 'Impossibile aprire la pagina']);
+        ['Page load callback failed', 'Page could not be opened']);
 });
 
-test('IndexPage texts are English when the language has none', t => {
+test('IndexPage uses English captions with a French locale', t => {
     const f = fixture(t, {locale:'fr-FR'});
     assert.equal(f.app.src.source.getNodeByAttr('id', 'index-settings-button').attr.caption, 'Settings');
 });

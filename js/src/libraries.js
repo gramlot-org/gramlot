@@ -62,12 +62,12 @@ export const libraries = Object.freeze({
         '@codemirror/lang-html': '6.4.12', '@codemirror/lang-javascript': '6.2.5', '@codemirror/lang-json': '6.0.2',
         '@codemirror/lang-markdown': '6.5.3', '@codemirror/lang-python': '6.2.1', '@codemirror/lang-rust': '6.0.2', '@codemirror/lang-sql': '6.10.0',
         '@codemirror/lang-xml': '6.1.0', '@codemirror/lang-yaml': '6.1.4', '@codemirror/language': '6.13.1', '@codemirror/lint': '6.9.8',
-        '@codemirror/search': '6.7.3', '@codemirror/state': '6.7.6', '@codemirror/view': '6.44.3',
+        '@codemirror/search': '6.7.3', '@codemirror/state': '6.7.6', '@codemirror/view': '6.44.5',
         '@lezer/highlight': '1.2.5', 'codemirror-lang-typst': '0.6.0'},
         local: './components/code-mirror-engine.js', url: null, integrity: null, format: 'module'}),
     prosemirror: Object.freeze({packages: {
         'prosemirror-commands': '1.7.2', 'prosemirror-history': '1.5.3', 'prosemirror-inputrules': '1.7.0', 'prosemirror-keymap': '1.2.3',
-        'prosemirror-markdown': '1.14.2', 'prosemirror-model': '1.25.13', 'prosemirror-schema-list': '1.6.1', 'prosemirror-state': '1.4.4',
+        'prosemirror-markdown': '1.14.2', 'prosemirror-model': '1.26.0', 'prosemirror-schema-list': '1.6.1', 'prosemirror-state': '1.4.4',
         'prosemirror-view': '1.44.4'},
         local: './components/prose-mirror-engine.js', url: null, integrity: null, format: 'module'}),
     // The Markdown renderer of Gramlot; markdown-it itself is the runtime file gramlot-markdown.js.

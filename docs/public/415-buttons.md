@@ -261,6 +261,10 @@ Shared contracts: [Values and bindings](#gc-415-shared-value), [Icons and label 
 | `presentation` | T | 'popup' | — | enum=['popup', 'bar'] |
 | `orientation` | T | 'horizontal' | — | enum=['horizontal', 'vertical'] |
 | `modifiers` | T or None | — | — | — |
+| `action` | T or None | — | — | — |
+| `onOpeningMenu` | T or None | — | — | — |
+| `selected` | T or None | — | — | — |
+| `storepath` | T | — | — | — |
 | `resolver` | T or None | — | — | — |
 | `cacheTime` | R | -1 | — | — |
 | `sync` | B | False | — | — |
@@ -298,10 +302,10 @@ Shared contracts: [Disabled, readonly and live updates](#gc-415-shared-state), [
 | --- | --- | --- | --- | --- |
 | `action` | T or None | — | — | — |
 | `command` | T or None | — | — | — |
-| `caption` | T or None | — | read | — |
+| `caption` | T or None | — | read | qualification="intl_str" |
 | `code` | T or None | — | — | — |
 | `checked` | B or None | — | read | — |
-| `tooltip` | T or None | — | read | — |
+| `tooltip` | T or None | — | read | qualification="intl_str" |
 | `icon_color` | T or None | — | read | — |
 | `icon_opacity` | R or None | — | read | — |
 | `badge` | T / L / R or None | — | read | — |

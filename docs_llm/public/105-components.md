@@ -152,6 +152,13 @@ the runtime maintains exclusivity and arrow navigation across their shadow roots
 <a id="gc-105-025"></a>
 ## 025 · Define and compose components
 
+For an icon-only control, supply an accessible name such as
+`pane.button(icon="settings", aria_label="Settings")`. Component grammars
+qualify the DOM attribute `aria-label` as `intl_str`. The usual attribute
+mapping applies to `aria_label`. A binding remains a binding, and
+`aria-labelledby` and `aria-describedby` still refer to element IDs.
+This metadata does not translate strings at runtime.
+
 Public component descriptors declare an ordered `examples` list. Give each example a title and a JavaScript `build(pane)` method that constructs Gramlot Source in the supplied pane. Use relative bindings so different instances can run independently. The catalog displays the method and mounts the selected example when the reader opens **Examples**. Examples that use a page service should identify that service before the action that needs it.
 
 ```javascript
@@ -195,6 +202,19 @@ can override an inherited declaration. The class factory runs only during browse
 activation. Importing definitions and calling `collection.toDocument()` require no
 DOM. JSON includes the effective parameters, including inherited label metadata.
 `intl_str` is exported as a string signature plus its retained qualification.
+
+When building Source for localization, pass the authoring package's
+`sourceLanguage` to `GramlotBuilder` in Python or its options in JavaScript.
+For example, with `sourceLanguage="it"`, a button caption `Salva` becomes
+`Salva::[it]` in Source. Explicit suffixes such as `Dare::[it/cont]`,
+bindings and expressions pass through unchanged. Without this option,
+literals remain unchanged. The Builder does not discover package metadata.
+The Builder collects distinct marked literals as elements are created,
+including those in branches that authorization will later hide. The
+inventory stays on that Builder. No translation request is sent by collection.
+The temporary Source serialization trial looks up marked literals and
+removes the suffix on a miss. Static HTML rendering still sees the authored
+Source. This trial is not a released translation service.
 
 Generate the built-in Python artifact with `node js/scripts/export-components.mjs`.
 The ordinary runtime build also runs this export, and tests compare the generated
@@ -809,12 +829,128 @@ warning tooltips use a distinct severity without aria-invalid or native custom
 validity. Both use the existing floating, fading message presentation.
 
 The engine does not validate initial values or filter application Data writes,
-and does not introduce a form-wide save API. `validate_nodup`, `validate_exist`
-and `validate_gridnodup` are explicit unsupported-configuration errors: they need
-database and grid integrations, which are not provided. Try the gallery lessons
+and does not introduce a form-wide save API. `validate_nodup` and `validate_exist`
+require database integration and remain unsupported. In a Grid column, use
+`edit=dict(validate_gridnodup=True)` to check nonempty values against the
+other resident rows, including unmounted rows. A string specifies the
+column to compare. The rule requires a Grid editor. Try the gallery lessons
 *Validation rules and callbacks* and *Required values and length*.
 
 A literal regular expression starting with `^` must be enclosed, for example `(?:^[A-Z]+$)`, because a leading `^` is a Data pointer in Source. This is ordinary regex grouping, not another validation syntax; `validate_regex="^.pattern"` deliberately reads a pattern from Data.
+
+<a id="gc-105-078"></a>
+## 078 · Form stores and editing status
+
+Use `pane.frameForm(frameCode="customer", datapath=".customer", store="memory")`
+for a standalone record. The working Bag is `.record` and the memory
+location defaults to `.data` inside the frame. Use `store_locationpath`
+to choose the backing Bag. A child scope such as
+`form.record.div(form=True, datapath=".address")` edits a sub-Bag directly.
+The parent validates its children before saving and reports their field errors.
+Restoring the parent resets the children. A missing child Bag starts empty.
+
+With unsaved edits, click First, Previous, Next or Last to choose whether
+to save, discard or cancel. Shift-click any of these buttons to save before
+moving without the prompt. A clean record moves without a write.
+When inserting, Shift-click Save for **Save & New**. The next blank record
+opens only after a successful save. On existing records Shift-click Save
+keeps the saved record open. Failed validation, a failed write or edits made
+during the request keep the current record open. Select the red status light
+to see invalid fields or the save error.
+
+Mounted Form stores show a short confirmation after a successful insert,
+update or delete, including saves triggered by Shift navigation or Save
+& New. The controller takes the display text from `insertedMessage`,
+`savedMessage` and `deletedMessage` in Source. For another confirmed
+operation, call `gramlot.toast("Saved")` in the browser. The status shows
+plain text without moving focus. A new message replaces the previous
+one and disappears after 1.5 seconds.
+
+For a summary list and a separate detail endpoint, use a Collection RPC store.
+Bind the list to the grid's reload event so successful writes refresh the rows.
+
+```python
+pane.dataSetter(".rows", Bag())
+pane.dataRpc("record_list", result_path=".rows", _onStart=True, reload="^.reload")
+frame = pane.frameGrid(storepath=".rows", rowMode="values")
+frame.grid.struct().column("name")
+form = frame.grid.linkedForm(
+    frameCode="record", datapath=".form", store="rpc",
+    loadMethod="record_values", saveMethod="save_record", deleteMethod="delete_record",
+)
+form.record.textbox(value="^.name")
+```
+
+Rows carry a unique `_pkey` attribute. For keys stored as Bag labels pass
+`identifier="nodelabel"`. The page authorizes each operation. Load takes `pkey`
+and returns a Bag. Save receives `pkey` (`*newrecord*` for insert) and the detail
+Bag `data`, and returns a mapping with the saved `pkey`. Delete takes `pkey` and
+returns `{"deleted": 1}` after success. All three methods are required.
+A preview alone must never acknowledge a write.
+
+To keep the underlying Grid interactive, use a movable linked form.
+The store owns opening and closing, including the unsaved-changes guard.
+
+```python
+form = frame.grid.linkedForm(
+    frameCode="customer", datapath=".customer", store="memory",
+    identifier="nodelabel", handlerType="palette",
+    palette_title="Customer", palette_width="460px", palette_height="320px",
+)
+form.record.textbox(value="^.name", lbl="Name")
+```
+
+Use `palette_*` for floating window options. The default modal handler
+uses `dialog_*`. Both handlers use the same Collection store. The Grid
+configurator itself uses a non-modal list. Double-click a heading, width,
+format or column set to edit it in place. The pencil opens a modal detail
+form. Only calculated fields have an editable formula.
+
+For an embedded detail panel pass `formRoot=panel` and
+`loadEvent="onSelected"` to `grid.linkedForm`. Use a selectable Grid.
+The optional `locker` toolbar slot toggles the editing lock. Unlocking
+cannot override record protection. The lock controls user interaction and
+store commands. The server still enforces permissions.
+
+For a single database row use
+`pane.frameForm(frameCode="notes", datapath=".notes", store="record", table="note", store_startKey=0)`.
+Omit `store_startKey` for an insert. The server returns the saved key,
+including zero. A linked record Form reloads the Grid via `.reload`.
+`deleteSelection(labels)` on its collection store maps selected Grid row
+labels to explicit keys. Call it only after confirming the selection.
+A missing key aborts the transaction.
+
+An application subclass of `DbPage` must explicitly declare and authorize
+the endpoints it offers. The base helpers are not remotely callable.
+A page checks the operation, table, row access and allowed fields on each
+request, including **every** key of a selection. Use the existing endpoint
+authorization rules and declare the corresponding `base.save_record`,
+`base.delete_record` and `base.delete_selection` requirements on that page.
+Use one dedicated request per write. A standard save has no version check.
+
+| Application endpoint | Helper after authorization | Result |
+|---|---|---|
+| `getRecord` | `_getRecord(table=table, pkey=pkey, columns=["name"])` | Bag of editable fields chosen by the server |
+| `saveRecord` | `_saveRecord(table=table, pkey=pkey, data=data)` | `{pkey: saved_key}` |
+| `deleteRecord` | `_deleteRecord(table=table, pkey=pkey)` | `{deleted: 1}` |
+| `deleteSelection` | `_deleteSelection(table=table, pkeys=pkeys)` | `{deleted: count}` |
+
+Keep keys separate from fields. A flat Bag is the only record payload.
+The base operations cover one row or deletion by explicit keys. Related
+records and optimistic merge belong to Asqueel #144.
+
+`editingStatus` reports changes and validation from the nearest Source form.
+The status light opens the current report. Green indicates no outstanding
+edits, amber indicates changes, red indicates validation errors and blue
+indicates pending input or validation. A linked form also distinguishes
+read-only and empty records. The light has an accessible status label.
+Standalone reports retain separate error and change counters. In a
+`linkedForm` toolbar, the `semaphore` slot shows only the light. Select
+the red light to list invalid fields and their messages, then select an
+entry to focus its field. The amber light lists outstanding changes.
+The linked form uses standard named icons with accessible titles. Allow
+SettingsPane to control icon size, weight and padding. Use the dialog's
+close button to leave the form.
 
 <a id="gc-105-080"></a>
 ## 080 · Touch interaction
@@ -987,6 +1123,12 @@ default. Rows have no stripe by default; set
 
 <a id="gc-105-095"></a>
 ## 095 · Command buttons, LED toggle and dropdown
+
+Pass a caption as the first argument of `button`, `toggleButton` or
+`dropDownButton`, for example `pane.button("Save")`. The grammar qualifies
+that text as `intl_str` even when the button gains children. The builder
+preserves the original value or binding. Do not pass `_text` as a keyword.
+The first argument of `menuline` is a command identifier or separator.
 
 These components are built in: no additional collection declaration is needed. Python and JavaScript use the same case-insensitive names.
 
@@ -1257,9 +1399,67 @@ For A → B, container-local publications use the existing nodeId prefix:
 
 `page` is pageName when supplied, otherwise the numeric index; change uses that identity plus _show/_hide. Initial selection publishes only selected:true once, after Source construction so controller subscriptions exist. No publications for no-op selection, resize or ancestor drawer toggling. Source/Data projections are coalesced within the current turn before resolving selection. The same notifications follow clicks, keyboard and Data-driven requests. ArrowLeft/ArrowRight and Home/End select and focus tabs, scrolling only the strip as necessary; Delete requests closing of the focused closable tab.
 
-`closable=True` offers a close button on a tab. The shared closing operation calls the panel's activated `onClose` code first, if supplied. It must return a synchronous boolean; false vetoes without notifications. It is not a DOM event handler, is allowed only on direct tab/stack panels, and never becomes a DOM attribute. As with other inline code, later unactivated Source replacement cannot execute it.
+On a `tabContainer` child, set `reloadable=True` (JavaScript
+`reloadable: true`) to put a reload button before the title.
+
+```python
+tickets = tabs.contentPane(pageName="tickets", title="Tickets",
+                           closable=True, reloadable=True)
+tickets.iframe(src="/formdocumentstore", title="Tickets")
+```
+
+The action is off by default and independent of the close button.
+It requires exactly one iframe with a source in the panel. A lazy panel
+must first render its iframe. Reload reapplies the iframe's `srcdoc` or
+`src`, so it can return to the original URL after internal navigation.
+A `src` with a fragment (`/page#part`) also loads the page again: the same
+iframe element is inserted again, with its URL unchanged.
+The selected tab stays selected. The browser controls any unload prompt;
+it shows none when the `src` has a fragment.
+A plain Stack has no such button.
+
+`closable=True` offers a close button on a tab. The shared closing operation calls the panel's activated `onClose` code first, if supplied. On a Tab it must return a synchronous boolean. A Stack also accepts a synchronous confirmation string. False vetoes without notifications. It is not a DOM event handler, is allowed only on direct tab/stack panels, and never becomes a DOM attribute. As with other inline code, later unactivated Source replacement cannot execute it.
 
 If allowed, the container publishes closing {pageName, index, wasSelected}, removes the panel Source node, resolves selection and its normal notifications, then publishes closed with the same pre-removal identity. Closing an inactive panel has no selection notifications. Application Data is not cleared; rejected local drafts disappear with the deleted widget. Direct application Source removal also resolves selection, but is not a close-button request and does not run onClose or emit closing/closed. Ordinary switching never deletes Source. `onClose` restores the useful Dojo veto; the inspected Genropy close-button patch bypassed it. closing/closed are explicit Gramlot additions. Legacy per-binding duplicate selected publications are intentionally not reproduced.
+
+<a id="gc-105-stack-buttons"></a>
+### Stack buttons outside the panels
+
+```python
+frame = pane.framePane(height="24rem")
+frame.top.menu(presentation="bar", slots="stackButtons")
+pages = frame.center.stackContainer(selectedPage="^.page")
+first = pages.contentPane(pageName="summary", title="Summary")
+first.p("Summary")
+notes = pages.contentPane(pageName="notes", title="Notes", closable=True,
+                          onClose='return "Close the notes panel?"')
+notes.textbox(value="^.notes")
+frame.bottom.stackButtons(stack=pages)
+```
+
+The two controls share one Stack. The top slot resolves the single central
+Stack in the nearest frame. The standalone component takes a Source node
+as `stack` or an explicit `stackNodeId` matching the Stack's `nodeId`.
+When several Stacks share a center, specify the target. For a menu inside a
+panel use `slots="parentStackButtons"` to control the nearest enclosing Stack.
+See [slot arguments](350-menus-toolbars-and-windows.md#gc-350-stack-buttons).
+
+Buttons follow the order of the panels. Only titled panels create buttons.
+A page without a title still participates in bound selection. A hidden panel
+hides its button. A disabled panel cannot be selected. A change to a bound
+title updates each control. Use `iconTitle="settings"` for a registered
+icon with the title as accessible name and tooltip. Caption attributes
+use the `stackbutton_` prefix, e.g. `stackbutton_color="red"`.
+Pages are identified by their mounted panel, so identical captions work.
+Wizard navigation still requires a completed step.
+
+The close control calls the panel's `onClose` once. Return true to close,
+false to veto or a string to request confirmation. Cancellation leaves
+the panel mounted. Closing the active panel through Stack buttons prefers
+the previous available page. Closing an inactive page preserves selection.
+Business Data survives. The Tab callback still requires a Boolean.
+Use a Gramlot icon name instead of a Dojo CSS class and the existing
+`onClose` instead of GenroPy's `onClosingCb`.
 
 ```python
 tabs = pane.tabContainer(nodeId="editor", selectedPage="^.page",
@@ -1638,6 +1838,14 @@ toolbar is `["history", "block", "marks", "lists", "insert"]`. For example,
 `pane.markdownEditor(value="^.content", toolbar=["history", "marks", "link"])`. Editor parameters (`value`, `readonly`,
 `disabled`, `live`, `lbl`, `validate_*`) go to the editing area.
 
+**Side by side.** `split=True` (default `False`, Python and JS): Markdown
+`codeMirror` source at the left, live `markdownPreview` of the same `value` at
+the right, splitter between. Editor parameters and `canvas_` go to the source;
+`preview_` goes to the preview (`preview_allowHtml`). Embedded HTML off by
+default. No toolbar; a toolbar list with `split=True` is an error. No browser
+history entry per edit (#183). Narrow screen: default editor or a separate
+`markdownPreview`. Example: [markdown_split.py](../../docs/public/examples/editors/markdown_split.py).
+
 The commands belong to the `markdownEditor` namespace. Use them in any bar or menu
 of the same frame. Each command goes to the editing area of its frame
 ([GC-350 §020](350-menus-toolbars-and-windows.md#gc-350-020)). The commands are the
@@ -1714,8 +1922,9 @@ The IDE Preview tab and gallery Markdown lesson expose an **Allow embedded HTML*
 checkbox, initially off and scoped to that document. The toolbar is a Gramlot menu and the canvas uses Gramlot theme tokens; preview
 retains a paper-style document canvas.
 
-Markdown IDE documents have Code, Preview and Rich text views sharing a Data draft,
-Save/Revert and active-editor history, like HTML documents. The Python gallery
+Markdown IDE documents have Code, Split, Preview and Rich text views sharing a Data draft,
+Save/Revert and active-editor history, like HTML documents. Code is the initial view;
+Split is `markdownEditor(split=True)` and Undo/Redo follow its source editor. The Python gallery
 example is Input components → Code editors → Markdown: code, preview and rich text.
 The opt-in Document IDE can open `.md` and `.markdown` files through the existing
 host filesystem provider. The components require no Markdown-specific server API.

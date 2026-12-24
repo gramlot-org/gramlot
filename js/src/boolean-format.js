@@ -164,23 +164,15 @@ export function segmentParts(segment) {
     return parts;
 }
 
-// The accessible name of a segment without text, by language (decision 7 of #221).
-const BOOLEAN_TEXTS = {
-    en: {true:'true', false:'false', null:'not assigned'},
-    it: {true:'vero', false:'falso', null:'non assegnato'},
-};
-
-/** The localized word of a boolean value: true, false or not assigned. */
-export function booleanText(value, locale) {
-    const texts = BOOLEAN_TEXTS[String(locale ?? 'en').split('-')[0].toLowerCase()] ?? BOOLEAN_TEXTS.en;
-    return texts[value === null ? 'null' : String(value)];
+export function booleanText(value) {
+    return value === null ? 'not assigned' : String(value);
 }
 
 /** A formatted value with parts that are not plain text: formatted-content.js renders it. */
 export class FormattedContent {
     constructor(parts, name) {
         this.parts = parts;
-        // The localized word read when the segment has no text.
+        // The accessible name read when the segment has no text.
         this.name = name;
         Object.freeze(this);
     }
@@ -190,7 +182,7 @@ export class FormattedContent {
  * The display of a boolean `value` (true, false or null) with `format`: a string when the
  * chosen segment is plain text, otherwise a FormattedContent.
  */
-export function booleanDisplay(value, format, {locale, metaformats = null} = {}) {
+export function booleanDisplay(value, format, {metaformats = null} = {}) {
     if (typeof format !== 'string') throw new TypeError('A boolean format is a string');
     if (format.startsWith('#')) {
         if (!metaformats) throw new Error(`Unknown metaformat: ${format}`);
@@ -200,5 +192,5 @@ export function booleanDisplay(value, format, {locale, metaformats = null} = {})
     const segment = value === true ? segments[0] : value === false ? segments[1] ?? '' : segments[2] ?? '';
     const parts = segmentParts(segment);
     if (parts.every(part => part.kind === 'text' && !/[<>]/.test(part.text))) return parts.map(part => part.text).join('');
-    return new FormattedContent(parts, booleanText(value, locale));
+    return new FormattedContent(parts, booleanText(value));
 }

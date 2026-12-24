@@ -83,19 +83,20 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
     def do_GET(self):
-        if self.path == server.runtime_url:
+        path = self.path.partition("?")[0]
+        if path == server.runtime_url:
             return self.reply(200, runtime, "text/javascript")
-        if self.path.endswith((".js", ".css")):
-            collection = fixture_collection_resource(self.path)
+        if path.endswith((".js", ".css")):
+            collection = fixture_collection_resource(path)
             if collection is not None:
-                return self.reply(200, collection, "text/javascript" if self.path.endswith(".js") else "text/css")
-            filename = (pages / self.path.lstrip("/")).resolve()
+                return self.reply(200, collection, "text/javascript" if path.endswith(".js") else "text/css")
+            filename = (pages / path.lstrip("/")).resolve()
             if filename.is_relative_to(pages.resolve()) and filename.is_file():
-                kind = "text/javascript" if self.path.endswith(".js") else "text/css"
+                kind = "text/javascript" if path.endswith(".js") else "text/css"
                 return self.reply(200, filename.read_bytes(), kind)
             return self.reply(404, "Not found", "text/plain")
         try:
-            opened = asyncio.run(server.open_page(self.path))
+            opened = asyncio.run(server.open_page(path))
         except PageNotFound:
             return self.reply(404, "Not found", "text/plain")
         self.reply(200, opened.html, "text/html; charset=utf-8",
@@ -121,17 +122,18 @@ async function nodeHost(pages, runtime) {
             response.end(body);
         };
         try {
-            if (request.method === 'GET' && request.url === server.runtimeUrl) return reply(200, runtime, 'text/javascript');
-            if (request.method === 'GET' && /\.(js|css)$/.test(request.url)) {
-                const collection = await fixtureCollectionResource(request.url);
-                if (collection !== null) return reply(200, collection, request.url.endsWith('.js') ? 'text/javascript' : 'text/css');
-                const filename = join(pages, ...request.url.split('/').filter(Boolean));
+            const path = request.url.split('?', 1)[0];
+            if (request.method === 'GET' && path === server.runtimeUrl) return reply(200, runtime, 'text/javascript');
+            if (request.method === 'GET' && /\.(js|css)$/.test(path)) {
+                const collection = await fixtureCollectionResource(path);
+                if (collection !== null) return reply(200, collection, path.endsWith('.js') ? 'text/javascript' : 'text/css');
+                const filename = join(pages, ...path.split('/').filter(Boolean));
                 try { await server.url(filename); }
                 catch { return reply(404, 'Not found', 'text/plain'); }
-                return reply(200, await readFile(filename), request.url.endsWith('.js') ? 'text/javascript' : 'text/css');
+                return reply(200, await readFile(filename), path.endsWith('.js') ? 'text/javascript' : 'text/css');
             }
             if (request.method === 'GET') {
-                const opened = await server.openPage(request.url);
+                const opened = await server.openPage(path);
                 return reply(200, opened.html, 'text/html; charset=utf-8',
                     {'Content-Security-Policy': CSP.replaceAll('{nonce}', opened.nonce)});
             }
@@ -194,7 +196,10 @@ try {
                 const errors = [], requests = [];
                 page.on('pageerror', error => errors.push(String(error)));
                 page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-                page.on('request', request => requests.push(new URL(request.url()).pathname));
+                page.on('request', request => {
+                    const {pathname, search} = new URL(request.url());
+                    requests.push(pathname + search);
+                });
                 await page.goto(url + path);
                 await page.waitForFunction(() => window.gramlot?.state === 'started').catch(error => {
                     throw new Error(`${engineName} ${language} ${path}: ${errors.join('; ') || error.message}`);
@@ -203,7 +208,8 @@ try {
                 assert.equal(await page.locator('#out').textContent(), '42', label);
                 assert.equal(await page.locator('#price').textContent(), '12.75', `${label}: Decimal literal`);
                 assert.equal(requests.filter(item => item === '/assets/gramlot.js').length, 1, `${label}: one runtime`);
-                assert.deepEqual(requests.filter(url => /^\/(?:module|companion)(?:_aux)?\.js$/.test(url)), [logicUrl], `${label}: only ${logicUrl} imported`);
+                const version = createHash('sha256').update(await readFile(join(folder, language, logicUrl))).digest('hex').slice(0, 16);
+                assert.deepEqual(requests.filter(url => /^\/(?:module|companion)(?:_aux)?\.js(?:\?|$)/.test(url)), [`${logicUrl}?v=${version}`], `${label}: only ${logicUrl} imported`);
                 assert.deepEqual(errors, [], label);
                 assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('gramlot-root')).getPropertyValue('--gramlot-toolbar-thickness').trim()), '42px', `${label}: authorized viewport stylesheet`);
                 await page.close();
