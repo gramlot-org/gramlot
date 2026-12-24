@@ -253,6 +253,8 @@ export const Menu = defineComponent({examples:[{
         presentation:{dtype:'T',default:'popup',enum:['popup','bar']},
         orientation:{dtype:'T',default:'horizontal',enum:['horizontal','vertical']},
         modifiers:{dtype:'T',nullable:true},
+        action:{dtype:'T',nullable:true}, onOpeningMenu:{dtype:'T',nullable:true},
+        selected:{dtype:'T',nullable:true},storepath:{dtype:'T'},
         labelPosition:{dtype:'T',binding:'read',default:'beside',enum:['beside','below','tooltip']},icon_size:{dtype:'R',binding:'read',default:24},
         resolver:{dtype:'T',nullable:true},cacheTime:{dtype:'R',default:-1},sync:{dtype:'B',default:false}
     },implementation:Base=>class extends Base {}});

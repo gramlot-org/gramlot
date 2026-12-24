@@ -44,7 +44,7 @@ export const Grid = defineComponent({
             columns.column({field:'count',name:'Count',dtype:'L'});
         }
     }],
-    name: 'grid', tag: 'gramlot-grid', base: Container, dragSource: true, sourceContext: true, subTags: 'struct,div',
+    name: 'grid', tag: 'gramlot-grid', base: Container, dragSource: true, sourceContext: true, subTags: 'struct,div,menu',
     parameters: {draggable: {dtype:'B', default:false, binding:'read'}, columnFilters: {dtype:'B', default:false, binding:'read'}, setFilter: {dtype:'T', default:'', binding:'read'}, windowInfo: {dtype:'X', nullable:true, default:null, binding:'read'},
         saveMethod: {dtype:'T', nullable:true, default:null},
         loading: {dtype:'B', default:false, binding:'read'},
@@ -121,6 +121,7 @@ export const Grid = defineComponent({
         #windowRequest;
         #context;
         #structure;
+        #rangeStyles;
         #structureDirty = true;
         #signature;
         /** The rendered rows by row key (node label); the grid keeps keys, never row nodes. */
@@ -239,7 +240,8 @@ export const Grid = defineComponent({
             arc.setAttribute('d', 'M12 3a9 9 0 0 1 9 9');
             spinner.append(track, arc); this.#loadingStatus.append(spinner);
             bodyFrame.append(this.#bodyViewport, this.#loadingStatus);
-            this.control.replaceChildren(headerFrame, bodyFrame); this.shadowRoot.append(style);
+            this.control.replaceChildren(headerFrame, bodyFrame); this.#rangeStyles=doc.createElement('style');
+            this.shadowRoot.append(style,this.#rangeStyles,this.ownerDocument.createElement('slot'));
             this.#columnFilters = new GridColumnFilters(this, this.#head);
             this.#interaction = new GridHeaderInteraction(this.#head, this.control, () => this.#structure, (field, multiple) => this.#sort(field, multiple),
                 () => this.#rowLayout, () => this.#scheduleLayout());
@@ -303,6 +305,7 @@ export const Grid = defineComponent({
             this.#tools.disconnect();
             this.#releaseDerived?.(); this.#releaseDerived = null; this.#derivedSession = null;
             this.#columnFilters.disconnect();
+            this.#footer.disconnect();
             this.#formulas.disconnect();
             this.#cancelRefresh();
             gridSearch(this.#context.sourceNode).detach(this.#collectionView);
@@ -444,7 +447,7 @@ export const Grid = defineComponent({
             const value = this.#context.getStaticData(this.#context.attrDatapath('windowInfo'));
             if (value === null) return null;
             if (!(value instanceof Bag)) throw new TypeError('Grid windowInfo requires a Bag');
-            return Object.fromEntries(['start', 'total', 'revision', 'sortedBy'].map(key => [key, value.getItem(key)]));
+            return Object.fromEntries(['start', 'total', 'revision', 'sortedBy', 'sum_columns'].map(key => [key, value.getItem(key)]));
         }
         #nextEditor(row,field,step) {
             const rows = this.#selectableRows().map(node => node.label), columns = this.#structure.columns.filter(column => column.edit);
@@ -539,6 +542,8 @@ export const Grid = defineComponent({
                 || structpath.startsWith(`${changedPath}.`)) this.#structureDirty = true;
             if (this.#windowInfo() && (this.parameters.columnFilters || this.#collectionView?.filterContributions.some(([name]) => name.startsWith('column:')))) throw new TypeError('grid columnFilters requires a complete resident store');
             if (this.#windowInfo() && this.parameters.setFilter !== '') throw new TypeError('grid setFilter requires a complete resident store');
+            // A nested Form initializes its sub-Bag before the first collection read.
+            if (!this.#collectionView) void this.#context.sourceNode.parentNode.formState;
             const store = this.#context.collectionView(this.#context.attrDatapath('storepath'), this.parameters.rowMode);
             if (this.#collectionView !== store) {
                 this.#cancelRefresh();
@@ -591,7 +596,7 @@ export const Grid = defineComponent({
         }
         #projectRows(labels) {
             for (const label of labels) this.#rowLayout.forget(label);
-            this.#footer.update(this.#formulas, this.#collectionStore().getRows());
+            this.#updateTotals();
             const rows = new GridRows(this.#formulas, this.#context.format).read(this.#structure.columns, this.#rowNodes(labels.filter(label => this.#rows.has(label))));
             this.#rowInteraction.cancel();
             for (const {node, cells} of rows) this.#renderCells(this.#rows.get(node.label), cells, node);
@@ -633,6 +638,11 @@ export const Grid = defineComponent({
             this.#tools.requireEditableTools(model.columns);
             const structureChanged = this.#structureDirty;
             this.#cellEditor.configure(model.columns);
+            if (structureChanged) {
+                this.#rangeStyles.textContent=model.ranges.map(r=>r.css).join('\n');
+                if (this.#structure?.ranges.length) for (const tr of this.#rows.values())
+                    for (const rule of this.#structure.ranges) tr.classList.remove(rule.name);
+            }
             this.#structure = model;
             this.#checkSets.configure();
             const rows = this.#collectionView.getRows();
@@ -678,7 +688,7 @@ export const Grid = defineComponent({
                 this.#renderHeader(model);
                 this.#signature = signature;
             }
-            this.#footer.update(this.#formulas, store.getRows());
+            this.#footer.requestTotals(info, model.formulas.definitions);
             this.#declareDerived(structureChanged);
             this.#columnFilters.update(this.#collectionView, model.columns, this.parameters.columnFilters, this.#context.format);
             if (!this.#hierarchy) this.#renderSort();
@@ -729,7 +739,16 @@ export const Grid = defineComponent({
             if (this.parameters.rowMode === 'attributes') return {...node.getAttr()};
             return Object.fromEntries(node.staticValue.getNodes().filter(cell => !(cell.staticValue instanceof Bag)).map(cell => [cell.label, cell.staticValue]));
         }
+        #updateTotals() {
+            if (!this.#footer.active) return;
+            const rows = this.#collectionStore().getRows();
+            const selected = this.#selection.nodes;
+            const visible = this.#collectionView.getRows();
+            const subtotal = selected.length > 1 ? selected : visible.length < rows.length ? visible : null;
+            this.#footer.update(this.#formulas, rows, subtotal);
+        }
         #renderSelection() {
+            this.#updateTotals();
             const source = this.#context.sourceNode;
             if (source.getAttr('frameTarget')) {
                 const remove = source.parentNode.parentNode?.value.getNode('top.bar.delrow');
@@ -1095,6 +1114,9 @@ export const Grid = defineComponent({
             }
         }
         #renderCells(row, cells, node) {
+            for (const rule of this.#structure.ranges) {
+                row.classList.toggle(rule.name,Boolean(node) && rule.matches(field=>this.#formulas.value(node,field)));
+            }
             const offset = Number(this.#rowHeaders);
             cells.forEach((text, index) => {
                 const content = row.cells[index + offset].firstElementChild;

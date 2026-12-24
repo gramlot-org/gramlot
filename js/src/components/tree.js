@@ -83,7 +83,7 @@ export const Tree = defineComponent({
             pane.p('^.selected');
         }
     }],
-    name: 'tree', tag: 'gramlot-tree', base: Container, subTags: 'rowActions[:1]', sourceContext: true, dragSource: true,
+    name: 'tree', tag: 'gramlot-tree', base: Container, subTags: 'rowActions[:1],menu', sourceContext: true, dragSource: true,
     parameters: {
         storepath: {dtype: 'T'},
         draggable: {dtype: 'B', default: false, binding: 'read'},
@@ -270,7 +270,7 @@ export const Tree = defineComponent({
                     .badge{forced-color-adjust:auto;border:1px solid currentColor}
                 }
                 [hidden]{display:none}`;
-            this.shadowRoot.append(style);
+            this.shadowRoot.append(style, this.ownerDocument.createElement('slot'));
             const actions = this.ownerDocument.createElement('slot');
             actions.name = 'row-actions';
             this.shadowRoot.append(actions);

@@ -1,5 +1,42 @@
 # 070 · Release and current development status
 
+<a id="gc-070-grid-easy-range"></a>
+### Easy column ranges
+
+Owner agreement (“concordo”) covers General, Appearance and Range in the
+column Form. Easy conditions use the arithmetic parser with comparisons
+and logic. Per-Grid CSS targets a single column through generated range
+classes. Invoice checks in Chromium and WebKit covered color, saved views
+and virtual scrolling. WebKit also verified bold. Named row ranges and a
+free CSS editor remain deferred to 0.7.1. No release acceptance yet.
+
+<a id="gc-070-configurator-linked-form"></a>
+### Grid configuration trial
+
+The owner requested “linkedForm con store in memoria per il configuratore di entrambe le grid”.
+Primary and grouped column records now open on double-click. Saving updates the
+active structure, and selfDragRows updates order immediately. Named views remain
+browser-local. The owner clarified “l’editor edita la corrente”. The view
+menu on the toolbar now owns Edit, Save view, Load view and Delete view.
+The invoice trial exercised adding and editing calculated columns
+in both grids on Chromium. Owner acceptance and release qualification are pending.
+
+
+<a id="gc-070-context-menu-trial"></a>
+### Context menu trial
+
+The owner requested “modifiers e auth, e su touch i menu alternativi come
+sottomenu” on Grid headers, cells and the fields Tree. The isolated invoice
+trial passed 351 focused JS and 50 Python tests. Chromium and WebKit
+exercised menu opening and drag interactions with simulated touch.
+Physical device validation and release acceptance remain open.
+The test database lacks invoice_time. The Invoice Month drop worked.
+
+The owner deferred the formula parameter dialog on drop (`ask`) and
+per-column `formulaVariant` bindings to the next version (“allora rimandiamo
+prossima versione”). Neither blocks 0.7.0. Asqueel 0.12.0 lacks formula
+variants. Recheck support before implementing the Grid interaction.
+
 <a id="gc-070-grid-integration"></a>
 ### Grid integration · 2026-12-24
 
@@ -8,6 +45,7 @@ view completa nella 0.7.0”) and the full Grid work (“mettiamo anche
 tuttomil lavoro sulla grid, configurazione ec”). Only polish moves to
 0.7.1. This is a scope decision, not release acceptance.
 
+Develop includes core #373, JS server #53, Rust server #15 and Examples #82.
 The Python adapter is integrated ([GP #72](https://github.com/gramlot-org/gramlot-py-server/pull/72)).
 The [native Rust check](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/51517691180)
 passed fieldcell, PostgreSQL virtual selection and Source construction for

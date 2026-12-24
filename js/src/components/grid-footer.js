@@ -1,4 +1,5 @@
 import {addNumeric, sameValue} from './grid-formulas.js';
+import {randomId} from '../random-id.js';
 import {cellText} from './grid-rows.js';
 
 /**
@@ -21,6 +22,53 @@ export class GridFooter {
     #row;
     #columns = [];
     #caption = false;
+    #pending;
+    #signature;
+    #remote;
+    #result;
+    #selected;
+    #reader;
+
+    disconnect() {
+        if (this.#pending) this.source.rootBuilder.binding.gramlot.unsubscribe(this.#pending);
+        this.#pending = this.#signature = this.#remote = this.#result = null;
+    }
+
+    // Expand only arithmetic definitions already parsed by the Grid. Resolve
+    // references transitively, so the server never receives authored JS.
+    requestTotals(info, definitions) {
+        const columns = this.#columns.filter(c=>c.totalize);
+        if (!info || !columns.length) { this.disconnect(); return; }
+        const signature = JSON.stringify([info.revision,columns.map(c=>c.field),
+            [...definitions].map(([key,v])=>[key,v.formula])]);
+        if (this.#signature === signature) return;
+        this.disconnect();
+        this.#signature = signature;
+        this.#remote = new Map(columns.map(c=>[c.field,null]));
+        if (!info.sum_columns) return;
+        let remaining = 512;
+        function expand(tree) {
+            if (!tree || --remaining < 0) throw new Error('Unsupported selection formula');
+            if (tree.kind === 'name' && definitions.has(tree.value)) return expand(definitions.get(tree.value).arithmetic);
+            if (tree.kind === 'unary') return {...tree,child:expand(tree.child)};
+            if (tree.kind === 'binary') return {...tree,left:expand(tree.left),right:expand(tree.right)};
+            return tree;
+        }
+        let plan;
+        try { plan = JSON.stringify(columns.map(c=>expand({kind:'name',value:c.field}))); }
+        catch (error) { this.#result = error; return; }
+        const app = this.source.rootBuilder.binding.gramlot;
+        const request = randomId();
+        this.#pending = app.subscribe('selection_totals_result', result=>{
+            if (request !== result.request || signature !== this.#signature) return;
+            app.unsubscribe(this.#pending);
+            this.#pending = null;
+            if (result.error) this.#result = new Error(result.error);
+            else columns.forEach((c,i)=>this.#remote.set(c.field,result.values[i]));
+            this.update(this.#reader,[],this.#selected);
+        });
+        app.publish({topic:'selection_totals',server:true},{request,revision:info.revision,plan});
+    }
     #errors = new Map();
 
     /** The footer frame is placed after `anchor` while the footer is displayed. */
@@ -85,27 +133,41 @@ export class GridFooter {
      * Recompute totals over `rows`, read through `reader.value(row, field)`, publish them to Data
      * and refresh the footer cells. A total that cannot be computed is published as null.
      */
-    update(reader, rows) {
+    get active() { return this.#columns.some(c=>c.totalize); }
+
+    update(reader, rows, selected = null) {
+        this.#selected = selected;
+        this.#reader = reader;
+        const sum = (nodes,field) => {
+            let value = 0;
+            for (const row of nodes) {
+                const raw = reader.value(row,field);
+                value = addNumeric(value,typeof raw === 'boolean' ? Number(raw) : raw);
+            }
+            return value;
+        };
         for (const [index, column] of this.#columns.entries()) {
             const cell = this.cell(column.field);
             let text = column.footer_value ?? '', problem = null;
             if (column.totalize) {
                 let total = 0;
                 try {
-                    for (const row of rows) {
-                        const value = reader.value(row, column.field);
-                        total = addNumeric(total, typeof value === 'boolean' ? Number(value) : value);
-                    }
+                    if (this.#result) throw this.#result;
+                    total = this.#remote ? this.#remote.get(column.field) : sum(rows,column.field);
                     this.#errors.delete(column.field);
                 } catch (error) {
                     total = null;
                     this.#errors.set(column.field, error);
                 }
                 this.#publish(column, total);
-                if (total === null) { text = '—'; problem = this.#errors.get(column.field).message; }
+                if (selected) {
+                    try { total = sum(selected,column.field); }
+                    catch (error) { total = null; this.#errors.set(column.field,error); }
+                }
+                if (total == null) { text = this.#pending ? '…' : '—'; problem = this.#errors.get(column.field)?.message ?? 'Selection total unavailable'; }
                 else text = cellText(total, {...column, dtype:column.dtype === 'B' ? 'L' : column.dtype,
                     format:column.footer_format ?? (column.dtype === 'B' ? undefined : column.format)}, this.#format);
-            } else if (index === 0 && text === '') text = this.#caption === true ? 'Total' : this.#caption;
+            } else if (index === 0 && text === '') text = selected ? 'Subtotal' : this.#caption === true ? 'Total' : this.#caption;
             if (cell.textContent !== text) cell.textContent = text;
             if (problem === null) { cell.removeAttribute('title'); cell.removeAttribute('aria-invalid'); }
             else { cell.title = problem; cell.setAttribute('aria-invalid', 'true'); }

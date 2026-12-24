@@ -92,7 +92,7 @@ and a number for a fixed gap.
 | Purpose | Slots | Behavior |
 | --- | --- | --- |
 | Edit rows | `addrow`, `duprow`, `delrow` | Append a row, duplicate the selection or remove it. Use an editable column. Choose either the delete slot or `delrow="row"`. |
-| Configure the Grid | `configuratorPalette` | Edit a private draft of columns, column sets and advanced attributes. |
+| Configure the Grid | `configuratorPalette` | Edit column records in a linked memory Form and drag rows to reorder. |
 | Choose columns | `configurable` | Select visible declared columns or restore the original layout. |
 | Find rows | `searchOn` | Search across columns, or narrow the choices with e.g. `searchOn="Product:name,Quantity:quantity"`. |
 | Save edits | `saveChangedRows` | Validate and save the Grid or its containing Form. |
@@ -130,18 +130,36 @@ in the toolbar. Both slots can coexist. Each command targets the central
 Grid of its own frame. Keep the primary and grouped Grid on separate
 `structpath` addresses so applying changes to one leaves the other intact.
 
-* **Columns** edits visibility, position, heading, width, column set and
-  numeric totals. Lower positions come first. Use a width such as `12em`.
+The gear menu on the right provides **Edit**, **Save view**, **Load view**
+and **Delete view**. Edit opens the current layout. Closing the editor leaves
+the changes in place. Save view explicitly writes a named snapshot. Deleting
+a snapshot leaves the current layout in place.
+
+* **Columns** uses a linked Form with a memory collection. Double-click a
+  row to edit its heading, visibility, width (such as `12em`), column set,
+  formatting, alignment, white space, maximum height and numeric totals.
+  On flat resident data, use sort priority 1 for ascending or -1 for
+  descending, then 2 or -2 for a second key. Zero clears a key.
+* The column dialog has **General**, **Appearance** and **Range** tabs.
+  In Range, add one row per condition. Double-click the condition to enter
+  `value > 50000`, then choose text or background colors, bold or italic.
+  Here `value` is the current cell. Refer to other declared fields by name,
+  for example `quantity > 100 && category == 'clothing'`. The condition
+  parser extends the arithmetic grammar with comparisons, quoted strings
+  and logical operators. It does not execute calls or property access.
+  Matching rules combine in order, with later styles overriding the same
+  property. Save the column to update the Grid, then save the view to
+  retain these rules in this browser.
+* Use **+** for a calculated field. Enter a unique field, heading, numeric
+  type and formula such as `gross_total - vat_total`. User expressions are
+  parsed as data. The JavaScript authoring path is reserved for trusted Source.
+* **Save** updates this Grid immediately. Drag a row to change column order
+  or use **−** to remove the selected column. Closing retains current changes.
+  **Save view** persists a named layout in this browser for this page and Grid.
 * **Column sets** defines a code, heading and optional background and
   text colors. Assign the code to adjacent columns to share a heading.
-* **Advanced** edits formatting, alignment (`start`, `center`, `end`),
-  white space, maximum height and arithmetic formulas on declared
-  calculated columns. On flat resident data, use sort priority 1 for
-  ascending or -1 for descending, then 2 or -2 for a second key. Zero
-  clears a key.
 
-Apply validates the draft before replacing the structure. Cancel discards
-it. A grid with pending edits or a filter can refuse to hide an affected
+A grid with pending edits or a filter can refuse to hide an affected
 field. The core owns the current layout. A page handling the Grid's
 `selfsubscribe_configuratorPalette` command supplies its own editor for
 server-side grouping and persistence.

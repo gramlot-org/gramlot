@@ -45,6 +45,16 @@ export class ButtonBinding {
      * 'controller' | 'action' | 'fire' | null, from the current Source. Several `dataController` or
      * `dataRpc` children, or two mechanisms together, are an error naming the button (P10).
      */
+    get actionOwner() {
+        if(this.node.hasAttr('action')) return this.node;
+        if(this.node.nodeTag==='menuline') {
+            for(let parent=this.node.parentNode;parent;parent=parent.parentNode) {
+                if(parent.nodeTag==='menu' && parent.hasAttr('action')) return parent;
+                if(!['menu','menuline'].includes(parent.nodeTag)) break;
+            }
+        }
+        return null;
+    }
     get mechanism() {
         const node = this.node;
         const controllers = this.controllers;
@@ -67,6 +77,8 @@ export class ButtonBinding {
         if (found.length > 1) {
             throw new Error(`${node.nodeTag} '${node.label}': ${found.join(' and ')} together; a button has one click mechanism`);
         }
+        if(!found.length && node.nodeTag==='menuline' && !attrs.group && this.actionOwner &&
+           !(node.value instanceof SourceBag && node.value.getNodes().some(n=>n.nodeTag==='menu'))) return 'action';
         return found[0] ?? null;
     }
 
@@ -134,9 +146,26 @@ export class ButtonBinding {
             return target.activateCommand(event);
         }
         const rowActions = this.element.closest('gramlot-row-actions');
-        const rowContext = rowActions ? rowActions.getRowContext() : null;
+        let rowContext = rowActions ? rowActions.getRowContext() : null;
         if (rowActions && rowContext === null) return;
+        const menu=this.element.menuOwner?.menuBinding;
+        const context=menu?.context;
+        if (context && this.mechanism === 'action') rowContext={...rowContext,...context};
         if (!this.element.prepareCommand(event)) return;
+        if (menu) {
+            const target=context?.ctxTargetSourceNode ?? menu.node;
+            const attrs=this.node.getAttr();
+            const selections=new Map();
+            for(let parent=menu.node;parent && ['menu','menuline'].includes(parent.nodeTag);parent=parent.parentNode) {
+                for(const [key,path] of Object.entries(parent.getAttr())) {
+                    if((key==='selected'||key.startsWith('selected_')) && !selections.has(key)) selections.set(key,path);
+                }
+            }
+            for (const [key,path] of selections) {
+                if (key==='selected') target.setRelativeData(path,attrs.code ?? this.node.label);
+                if (key.startsWith('selected_')) target.setRelativeData(path,attrs[key.slice(9)] ?? attrs.parameters?.[key.slice(9)]);
+            }
+        }
         const mechanism = this.mechanism;
         if (!mechanism) return;
         event.stopPropagation();
@@ -237,7 +266,8 @@ export class ButtonBinding {
                 if (this.binding.closed || this.#disabled || result === null) return;
                 const values = {...read(), ...result};
                 if (result) values._askResult = result;
-                invokeHook(this.binding.runtime, node, 'action', node.getAttr('action'), values);
+                const owner=this.actionOwner;
+                invokeHook(this.binding.runtime, owner, 'action', owner.getAttr('action'), values);
             };
             const ask = node.getAttr('ask');
             const askDialog = this.binding.runtime.askDialog;

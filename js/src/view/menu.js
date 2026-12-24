@@ -1,4 +1,5 @@
 /** Menu-owned RpcResolver and validated, keyed Bag-to-Source projection. */
+import {invokeHook} from '../binding/hooks.js';
 import {parseChoices} from '../components/choices.js';
 import {Bag} from '@genrojs/bag';
 import {SourceBag, sourceTarget} from '@genrojs/builders';
@@ -64,11 +65,50 @@ export class MenuBinding {
     get node(){return this.binding.node;}
     attach(){this.element.menuBinding=this;this.refresh();}
     detach(){this.#closed=true;this.#generation++;this.node.requests.inflight?.cancel();delete this.element.menuBinding;this.element.close(false);}
+    contextFor(event,path) {
+        const renderer=this.binding.runtime.renderer;
+        const record=path.map(element=>renderer.elements.get(element)).find(Boolean);
+        const context={originalContextTarget:path[0],lastContextEvent:event,ctxTargetSourceNode:record?.node};
+        const cell=path.find(el=>el.matches?.('td[data-field],th[data-field]'));
+        if(cell) {
+            context.field=cell.dataset.field;
+            context.row=cell.closest('tr')?.dataset.row;
+        }
+        const tree=path.find(el=>el.localName==='gramlot-tree');
+        if(tree) {
+            const info=tree.getDragContext({composedPath:()=>path,clientY:event.clientY});
+            if(info) Object.assign(context,{path:info.path,item:info.item});
+        }
+        return context;
+    }
+    prepare(context) {
+        this.context=context;
+        const hook=this.node.getAttr('onOpeningMenu');
+        if (hook) {
+            const extra=invokeHook(this.binding.runtime,this.node,'onOpeningMenu',hook,context);
+            if(extra===false)return false;
+            if(this.node.hasAttr('resolver')) this.refresh(extra);
+        }
+        if(this.node.hasAttr('storepath')) {
+            const bag=this.node.getRelativeData(this.node.getAttr('storepath'));
+            const lines=(items,prefix='')=>items.getNodes().map(row=>{
+                const value=row.staticValue, fullpath=prefix+row.label;
+                const caption=row.attr.caption ?? row.attr.label ?? (typeof value==='string'?value:row.label);
+                const children=value instanceof Bag ? lines(value,fullpath+'.') : null;
+                return {label:row.label,attrs:{kind:children?'submenu':caption==='-'?'separator':'choice',
+                    code:fullpath,caption,parameters:row.attr,disabled:row.attr.disabled ?? false,hidden:row.attr.hidden ?? false},children};
+            });
+            project(this.node,bag==null?[]:lines(bag));
+        }
+        return true;
+    }
     select(code) {
         this.binding.runtime.renderer.html.writeParameter(this.node, 'value', code);
     }
-    refresh(){
+    refresh(extra={}){
         const [,attrs]=this.node.rootBuilder.runtimeValues(this.node);
+        if(['storepath','resolver','values'].filter(key=>this.node.hasAttr(key)).length>1)
+            throw new TypeError('Menu values and resolver are alternative entry sources, as is storepath');
         if (this.node.hasAttr('values')) {
             if (attrs.resolver) throw new TypeError('Menu values and resolver are alternative entry sources');
             if (this.#key === null && this.node.value instanceof SourceBag
@@ -91,6 +131,7 @@ export class MenuBinding {
             return;
         }
         const params=Object.fromEntries(Object.entries(attrs).filter(([key])=>key.startsWith('resolver_')).map(([key,value])=>[key.slice(9),value]));
+        Object.assign(params,extra);
         const key=toTytx([attrs.resolver,params,attrs.cacheTime,attrs.sync]);
         if(key===this.#key)return;
         this.#key=key;this.#generation++;this.#projection=null;

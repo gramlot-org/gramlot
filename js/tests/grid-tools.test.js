@@ -453,11 +453,12 @@ test('configurable keeps an editable column when row tools require one', async t
     assert.deepEqual(f.errors, []);
 });
 
-test('configuratorPalette isolates draft edits and applies validated columns',async t=>{
+test('configuratorPalette updates validated columns immediately',async t=>{
     const f=await mount(t,{tools:{toolbar:'configuratorPalette,configurable'}});
     const path=f.gridNode.getAttr('structpath');
     const original=f.app.data.getItem(path);
     await f.click('configuratorPalette');
+    await f.click('edit');
     assert.deepEqual(f.errors,[]);
     const dialog=f.window.document.querySelector('dialog.gramlot-grid-configurator');
     assert.ok(dialog);
@@ -465,37 +466,37 @@ test('configuratorPalette isolates draft edits and applies validated columns',as
     const row=f.app.data.getItem(id+'.rows').getNodes()[0].staticValue;
     row.setItem('name','Product');
     row.setItem('width','oops');
-    const apply=()=>[...dialog.querySelectorAll('button')].find(b=>b.textContent==='Apply').click();
-    apply();await tick();
+    await tick();
     assert.equal(f.app.data.getItem(path),original);
     assert.match(f.app.data.getItem(id+'.error'),/width/);
     row.setItem('width','15em');
     row.setItem('sort',-1);
-    apply();await tick();
+    await tick();
     assert.equal(f.app.data.getItem(path+'.view_0.rows_0').getNodes()[0].getAttr('name'),'Product');
-    assert.equal(f.app.data.getNode(id),null);
+    assert.ok(f.app.data.getNode(id));
     assert.equal(f.view.sortedBy,'name:d');
     assert.deepEqual(f.errors,[]);
 });
 
-test('configuratorPalette cancels drafts and guards filtered columns',async t=>{
+test('configuratorPalette guards filtered columns',async t=>{
     const f=await mount(t,{tools:{configuratorPalette:true}});
     f.view.applyColumnFilter('quantity',[1,2]);
     const path=f.gridNode.getAttr('structpath');
     const original=f.app.data.getItem(path);
     await f.click('configuratorPalette');
+    await f.click('edit');
     const dialog=f.window.document.querySelector('dialog.gramlot-grid-configurator');
     const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
     const rows=f.app.data.getItem(id+'.rows').getNodes();
     rows[1].staticValue.setItem('visible',false);
-    const press=label=>[...dialog.querySelectorAll('button')].find(b=>b.textContent===label).click();
-    press('Apply');await tick();
+    await tick();
     assert.match(f.app.data.getItem(id+'.error'),/filter/);
     rows[1].staticValue.setItem('visible',true);
     rows[3].staticValue.setItem('formula','quantity()');
-    press('Apply');await tick();
+    await tick();
     assert.ok(f.app.data.getItem(id+'.error'));
-    press('Cancel');await tick();
+    dialog.dispatchEvent(new f.window.Event('cancel'));
+    await tick();
     assert.equal(f.app.data.getItem(path),original);
     assert.equal(f.app.data.getNode(id),null);
     assert.deepEqual(f.errors,[]);

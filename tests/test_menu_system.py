@@ -124,3 +124,18 @@ def test_menu_slot_parameters_come_from_prefixed_menu_attributes():
     assert calls == [("save", {"mode": "draft", "count": 2}), ("details", {})]
     assert [menu.attr.get(name) for name in ("presentation", "slots", "save_mode", "save_count", "other_mode")] == [
         "bar", None, None, None, "kept"]
+
+
+@pytest.mark.parametrize('allowed', [True, False])
+def test_alternate_menu_authorization_filters_the_whole_branch(allowed):
+    b = GramlotBuilder(auth=lambda rule: None if allowed and rule == 'developer' else 'not_authorized')
+    area = b.root.div()
+    area.menu(values='view:View', selected_code='.choice')
+    menu = area.menu(title='Technical', modifiers='Shift', auth='developer', action='inspect')
+    menu.menuline(caption='Metadata', code='meta')
+    menu.menuline(caption='Restricted', auth='admin')
+    wire = b.to_tytx()
+    assert 'View' in wire
+    assert ('Technical' in wire) is allowed
+    assert ('Metadata' in wire) is allowed
+    assert 'Restricted' not in wire
