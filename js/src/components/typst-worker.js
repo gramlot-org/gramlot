@@ -37,10 +37,20 @@ async function drain(){
             compiler.addSource('/main.typ',value);
             const options={mainFilePath:'/main.typ',root:'/',inputs:{},diagnostics:'unix'};
             const vector=await compiler.compile(options);
-            if(!vector.result)throw new Error(vector.diagnostics?.join('\n') || 'Typst compilation failed');
+            if (!vector.result) {
+                const diagnostics = vector.diagnostics;
+                if (!diagnostics?.length) throw new Error('Typst compilation failed');
+                self.postMessage({id, error:diagnostics.join('\n'), diagnostics});
+                continue;
+            }
             const svg=await typst.svg({vectorData:vector.result,data_selection:{body:true,defs:true,css:true,js:false}});
             const pdf=await compiler.compile({...options,format:1});
-            if(!pdf.result)throw new Error(pdf.diagnostics?.join('\n') || 'PDF compilation failed');
+            if (!pdf.result) {
+                const diagnostics = pdf.diagnostics;
+                if (!diagnostics?.length) throw new Error('Typst compilation failed');
+                self.postMessage({id, error:diagnostics.join('\n'), diagnostics});
+                continue;
+            }
             self.postMessage({id,svg,pdf:pdf.result,diagnostics:vector.diagnostics || []});
         }catch(error){self.postMessage({id,error:error.message});}
     }

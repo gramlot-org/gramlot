@@ -1,6 +1,6 @@
 import {searchIcon} from './search-field.js';
 import {NativeControl} from './bases.js';
-import {parseChoices} from './choices.js';
+import {parseChoices, choiceText, choiceFailure, InvalidChoice} from './choices.js';
 import {choiceFieldStyles} from './choice-field-styles.js';
 import {trackChoiceFocus} from '../view/choice-focus.js';
 import {positionPopup} from './popup.js';
@@ -71,12 +71,10 @@ export function ChoiceEditor(HTMLElement) {
             this.toggle.className = 'toggle choice-toggle'; this.toggle.type = 'button'; this.toggle.tabIndex = -1;
             this.control.parentElement.classList.add('choice-field');
             trackChoiceFocus(this.control.parentElement);
-            this.toggle.setAttribute('aria-label', 'Show options');
             this.clearChoice = doc.createElement('button');
             this.clearChoice.type = 'button';
             this.clearChoice.tabIndex = -1;
             this.clearChoice.className = 'choice-clear';
-            this.clearChoice.setAttribute('aria-label','Clear selection');
             const clearIcon = searchIcon(doc,'M7 7l10 10M17 7L7 17');
             clearIcon.classList.add('choice-clear-icon');
             this.clearChoice.append(clearIcon);
@@ -185,7 +183,12 @@ export function ChoiceEditor(HTMLElement) {
             else if (this.#opened && this.#candidates && (this.parameters.filter || capChanged)) this.#renderChoices();
             return rest;
         }
-        setPageContext(context) { super.setPageContext(context); this.resolveValue(); }
+        setPageContext(context) {
+            super.setPageContext(context);
+            this.toggle.setAttribute('aria-label', choiceText(context, 'Show options'));
+            this.clearChoice.setAttribute('aria-label', choiceText(context, 'Clear selection'));
+            this.resolveValue();
+        }
         connectedCallback() { super.connectedCallback(); this.resolveValue(); }
         readControlValue() { return this.#value; }
         writeControlValue(value) {
@@ -210,8 +213,14 @@ export function ChoiceEditor(HTMLElement) {
             if (!this.constrained) return super.validationSelection(parameters,context);
             return async (value,signal) => {
                 if (value == null) return true;
-                const rows = await this.loadChoices(parameters,context,{_id:value},signal);
-                return selectionResult(rows.find(row => row.id === value),value);
+                let rows;
+                try {
+                    rows = await this.loadChoices(parameters,context,{_id:value},signal);
+                } catch (error) {
+                    if (signal?.aborted) throw error;
+                    throw new Error(choiceFailure(context, error, true));
+                }
+                return selectionResult(rows.find(row => row.id === value),value,context);
             };
         }
         validationSelection() {
@@ -220,7 +229,7 @@ export function ChoiceEditor(HTMLElement) {
             const picked = this.#picked ? {id:this.#picked.id,error:this.#picked.error} : null;
             return value => {
                 const row = picked?.id === value ? picked : rows.find(row => row.id === value);
-                return selectionResult(row,value);
+                return selectionResult(row,value,this.pageContext);
             };
         }
         acceptControlValue() {
@@ -230,7 +239,7 @@ export function ChoiceEditor(HTMLElement) {
             const matches = picked ? [picked] : this.matchTypedChoice
                 ? this.#rows.filter(row => row.caption === text) : [];
             if (this.constrained && text !== '' && matches.length !== 1) {
-                this.error('Choose a value from the list.'); return {ok: false};
+                this.error(choiceText(this.pageContext, 'Choose a value from the list.')); return {ok: false};
             }
             const value = picked?.id === null ? null
                 : this.constrained ? (text === '' ? null : matches[0].id) : this.textValue(text);
@@ -268,7 +277,7 @@ export function ChoiceEditor(HTMLElement) {
                     const cancelled = new Promise((_, reject) => {
                         controller.signal.addEventListener('abort', () => reject(controller.signal.reason), {once:true});
                     });
-                    timer = setTimeout(() => controller.abort(new Error('Search timed out. Type to retry.')), 12000);
+                    timer = setTimeout(() => controller.abort(), 12000);
                     pending = Promise.race([pending, cancelled]);
                 }
                 const rows = await pending;
@@ -276,8 +285,11 @@ export function ChoiceEditor(HTMLElement) {
                 return rows;
             } catch (error) {
                 if (generation === this.#generation && this.active) {
-                    this.error(controller.signal.reason?.message ?? error.message);
-                    if (this.pageContext.form && this.#resolvingValue) this.pageContext.formSelectionError(error.message);
+                    const message = controller.signal.aborted
+                        ? choiceText(this.pageContext, 'Search timed out. Type to retry.')
+                        : choiceFailure(this.pageContext, error, this.#resolvingValue);
+                    this.error(message);
+                    if (this.pageContext.form && this.#resolvingValue) this.pageContext.formSelectionError(message);
                 }
                 return null;
             } finally {
@@ -297,17 +309,16 @@ export function ChoiceEditor(HTMLElement) {
             const pending = this.request({_id: this.#value});
             const generation = this.#generation;
             const rows = await pending;
+            if (generation !== this.#generation || !this.active) return;
             if (!rows) {
-                if (generation === this.#generation && this.active) {
-                    this.selectionResolved(null);
-                    if (this.pageContext.form) this.pageContext.formValidate();
-                }
+                this.selectionResolved(null);
+                if (this.pageContext.form) this.pageContext.formValidate();
                 return;
             }
             const row = rows.find(item => item.id === this.#value);
             this.#rows = rows;
             this.control.value = row ? row.caption : this.#value;
-            const error = row ? row.error ?? '' : 'Value is not in the list.';
+            const error = row ? row.error ?? '' : choiceText(this.pageContext, 'Value is not in the list.');
             this.error(error);
             if (this.pageContext.form) { this.pageContext.formSelectionError(error); this.pageContext.formValidate(); }
             this.selectionResolved(row ?? null);
@@ -335,7 +346,7 @@ export function ChoiceEditor(HTMLElement) {
                 this.#renderChoices(navigation);
             } catch (error) {
                 this.closeChoices();
-                this.error(error.message);
+                this.error(choiceFailure(this.pageContext, error, false));
                 return;
             }
             if (rows.length && this.parameters.enrich_method) this.#enrich(rows);
@@ -344,7 +355,7 @@ export function ChoiceEditor(HTMLElement) {
             const status = this.ownerDocument.createElement('div');
             status.className = 'search-state loading';
             status.setAttribute('role','status');
-            status.textContent = 'Searching…';
+            status.textContent = choiceText(this.pageContext, 'Searching…');
             this.choices.replaceChildren(status);
             this.#active = -1;
             this.#showPopup();
@@ -420,8 +431,8 @@ export function ChoiceEditor(HTMLElement) {
                 status.className = 'search-state';
                 status.setAttribute('role', 'status');
                 status.textContent = filter && this.#candidates.length
-                    ? 'No matches for this filter. Try clearing the filter.'
-                    : 'No results';
+                    ? choiceText(this.pageContext, 'No matches for this filter. Try clearing the filter.')
+                    : choiceText(this.pageContext, 'No results');
                 this.choices.append(status);
             }
             this.#showPopup();
@@ -497,7 +508,7 @@ export function callbackChoices(Base) {
             const ids = new Set();
             return result.rows.map(record => {
                 const id = record[result.identifier], caption = record[result.caption];
-                if (typeof id !== 'string' || !id || typeof caption !== 'string' || ids.has(id)) throw new TypeError('Invalid or duplicate choice code/caption');
+                if (typeof id !== 'string' || !id || typeof caption !== 'string' || ids.has(id)) throw new InvalidChoice('Invalid or duplicate choice code/caption');
                 ids.add(id);
                 return parameters.filter ? {id, caption, record} : {id, caption};
             });
@@ -505,8 +516,8 @@ export function callbackChoices(Base) {
     };
 }
 
-function selectionResult(row,value) {
+function selectionResult(row,value,context) {
     if (row?.error) return {errorcode:'condition',message:row.error};
     if (value == null || row) return true;
-    return {errorcode:'missing',message:'Choose a value from the list.'};
+    return {errorcode:'missing',message:choiceText(context, 'Choose a value from the list.')};
 }

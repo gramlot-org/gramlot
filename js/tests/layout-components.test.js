@@ -96,7 +96,7 @@ test('groupBox copies only its live Bag scope, TYTX preserves types and attribut
     app.data.setItem('customer.name','Grace');await group.copyData('JSON');
     assert.equal(JSON.parse(copies[1]).name,'Grace');assert.equal(Object.hasOwn(JSON.parse(copies[1]),'outside'),false);
     window.navigator.clipboard.writeText=async()=>{throw new Error('Permission denied');};
-    await group.copyData();assert.match(group.status.textContent,/Permission denied/);
+    await group.copyData();assert.equal(group.status.textContent,'Could not copy to the clipboard.');
     app.dispose();await group.copyData();assert.equal(copies.length,2);
 });
 

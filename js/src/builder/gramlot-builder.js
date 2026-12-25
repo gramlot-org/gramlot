@@ -372,7 +372,7 @@ export class GramlotBuilder extends HtmlBuilder {
             pane.dataSetter({destination_path:'.'+key,value});
         }
         const bar = pane.menu({presentation:'bar'});
-        pane.dataSetter({destination_path:'.viewName',value:'Base view'});
+        pane.dataSetter({destination_path:'.viewName',value:this._sourceLanguage ? 'Base view::[en]' : 'Base view'});
         bar.menuline({group:true}).span('^.viewName',{font_size:'12px',font_weight:500});
         bar.spacer({flex:1});
         gridViewMenu(bar);

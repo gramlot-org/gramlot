@@ -1,3 +1,4 @@
+import {gridText} from './grid-messages.js';
 /** Grid coordinator for bounded windows delivered by a PageStore. */
 import {Bag} from '@genrojs/bag';
 import {defineComponent} from './registry.js';
@@ -62,7 +63,7 @@ export const WindowSelection = defineComponent({
                 this.#changingSelection = true;
                 const kind = !previous || previous[0] !== p.limit || previous[3] !== p.reload
                     ? 'open' : previous[1] !== p.seed ? 'search' : 'sort';
-                this.#context.writeParameter('status', kind === 'search' ? 'Searching…' : 'Loading…');
+                this.#context.writeParameter('status', kind === 'search' ? gridText(this.ownerDocument, 'Searching…') : gridText(this.ownerDocument, 'Loading…'));
                 const started = performance.now();
                 this.#timer = setTimeout(() => this.#send(0, 200, kind, started), kind === 'search' ? 200 : 0);
             } else if (JSON.stringify(p.viewport) !== this.#viewport) {
@@ -92,7 +93,7 @@ export const WindowSelection = defineComponent({
             this.#request = null;
             this.#changingSelection = false;
             if (frame.getItem('error')) {
-                this.#context.writeParameter('status', `Failed: ${frame.getItem('error')}`);
+                this.#context.writeParameter('status', gridText(this.ownerDocument, 'Failed: {message}', {message: frame.getItem('error')}));
                 return;
             }
             const source = frame.getItem('rows'), info = frame.getItem('window');
@@ -101,7 +102,7 @@ export const WindowSelection = defineComponent({
                     || !Number.isSafeInteger(info.getItem('total'))
                     || info.getItem('total') < info.getItem('start') + source.length
                     || source.length > Math.max(1000, frame.getItem('threshold'))) {
-                this.#context.writeParameter('status', 'Failed: invalid window response');
+                this.#context.writeParameter('status', gridText(this.ownerDocument, 'Failed: invalid window response'));
                 return;
             }
             // Copy the small response; never reparent the dataBinder's Bag nodes.
@@ -117,18 +118,18 @@ export const WindowSelection = defineComponent({
             this.#context.writeParameter('result', new Bag({rows, window, count: info.getItem('total'),
                 resident: rows.length, mode: frame.getItem('mode'), threshold: frame.getItem('threshold')}));
             this.#context.writeParameter('metrics', new Bag(this.#metrics));
-            this.#context.writeParameter('status', 'Loaded');
+            this.#context.writeParameter('status', gridText(this.ownerDocument, 'Loaded'));
         }
         #send(start, count, kind, started) {
             if (!this.isConnected) return;
             const id = crypto.randomUUID();
             this.#request = {id, kind, started};
-            this.#context.writeParameter('status', kind === 'scroll' ? 'Loading window…' : 'Loading…');
+            this.#context.writeParameter('status', kind === 'scroll' ? gridText(this.ownerDocument, 'Loading window…') : gridText(this.ownerDocument, 'Loading…'));
             const p = this.parameters, gramlot = this.#context.sourceNode.rootBuilder.binding.gramlot;
             const failed = error => {
                 if (this.isConnected && this.#request?.id === id) {
                     this.#changingSelection = false;
-                    this.#context.writeParameter('status', `Failed: ${error.message}`);
+                    this.#context.writeParameter('status', gridText(this.ownerDocument, 'Could not load the requested rows.'));
                 }
             };
             try {

@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 import {iconSource, renderIcon} from '../icons.js';
 /** Parent-owned regions. Layout changes never move or recreate slotted content. */
 import {labelboxContent} from '../view/labelbox.js';
@@ -312,7 +313,7 @@ export const BorderContainer = defineComponent({
                     const separator = doc.createElement('div'); separator.className = 'separator';
                     separator.setAttribute('part', 'splitter');
                     separator.dataset.side = side; separator.dataset.axis = horizontal(side) ? 'y' : 'x';
-                    separator.setAttribute('role', 'separator'); separator.setAttribute('aria-label', `Resize ${side} region`);
+                    separator.setAttribute('role', 'separator'); separator.setAttribute('aria-label', navigationText(this.ownerDocument, 'Resize {side} region', {side: navigationText(this.ownerDocument, side)}));
                     separator.setAttribute('aria-orientation', horizontal(side) ? 'horizontal' : 'vertical');
                     separator.setAttribute('aria-controls', viewport.id);
                     const drawer = doc.createElement('button'); drawer.type = 'button'; drawer.className = 'drawer';
@@ -439,7 +440,7 @@ export const BorderContainer = defineComponent({
             state.viewport.classList.toggle('has-tools', !!c?.detachable);
             state.tools.hidden = !c?.detachable || !!state.surface;
             state.title.textContent = c?.title || side;
-            state.detach.setAttribute('aria-label', `Detach ${c?.title || side}`);
+            state.detach.setAttribute('aria-label', navigationText(this.ownerDocument, 'Detach {label}', {label: c?.title || navigationText(this.ownerDocument, side)}));
             state.detach.title = state.detach.getAttribute('aria-label');
             if (side === 'center') return;
             this.control.style.setProperty(`--${side}`, visible && !state.surface ? state.size : '0px');
@@ -452,7 +453,7 @@ export const BorderContainer = defineComponent({
             state.drawer.hidden = !c?.drawer;
             state.drawer.toggleAttribute('data-resizable', !!c?.splitter);
             state.drawer.setAttribute('aria-expanded', String(visible));
-            state.drawer.setAttribute('aria-label', `${visible ? 'Close' : 'Open'} ${side} region`);
+            state.drawer.setAttribute('aria-label', visible ? navigationText(this.ownerDocument, 'Close {side} region', {side: navigationText(this.ownerDocument, side)}) : navigationText(this.ownerDocument, 'Open {side} region', {side: navigationText(this.ownerDocument, side)}));
             state.drawer.title = c?.drawerAttrs.title ?? state.drawer.getAttribute('aria-label');
             state.separator.setAttribute('aria-valuemin', String(c?.min ?? 0));
             state.separator.setAttribute('aria-valuenow', String(Math.round(this.#extent(side))));

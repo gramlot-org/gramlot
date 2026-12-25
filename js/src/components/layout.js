@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 /** Slotted layout components; Source owns children and Data owns field values. */
 import {defineComponent, defineCollection} from './registry.js';
 import {Labelbox} from './labelbox.js';
@@ -109,16 +110,16 @@ export const GroupBox = defineComponent({
                 .gramlot-group-labelbox>.label-box>.actions>.status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}`;
             this.actions = doc.createElement('span'); this.actions.className = 'actions';
             this.copyButton = doc.createElement('button'); this.copyButton.type = 'button';
-            this.copyButton.textContent = '⧉'; this.copyButton.title = 'Copy TYTX';
-            this.copyButton.setAttribute('aria-label', 'Copy TYTX');
+            this.copyButton.textContent = '⧉'; this.copyButton.title = navigationText(this.ownerDocument, 'Copy TYTX');
+            this.copyButton.setAttribute('aria-label', navigationText(this.ownerDocument, 'Copy TYTX'));
             this.menuButton = doc.createElement('button'); this.menuButton.type = 'button';
-            this.menuButton.textContent = '▾'; this.menuButton.setAttribute('aria-label', 'Choose copy format');
+            this.menuButton.textContent = '▾'; this.menuButton.setAttribute('aria-label', navigationText(this.ownerDocument, 'Choose copy format'));
             this.menuButton.setAttribute('aria-expanded', 'false');
             this.copyMenu = doc.createElement('div'); this.copyMenu.className = 'copy-menu';
             this.copyMenu.id = `copy-menu-${randomId()}`; this.copyMenu.setAttribute('popover', 'auto');
             this.menuButton.setAttribute('aria-controls', this.copyMenu.id);
             for (const format of ['TYTX', 'JSON']) {
-                const button = doc.createElement('button'); button.type = 'button'; button.textContent = `Copy ${format}`;
+                const button = doc.createElement('button'); button.type = 'button'; button.textContent = navigationText(this.ownerDocument, 'Copy {format}', {format});
                 button.addEventListener('click', () => { this.closeCopyMenu(); this.copyData(format); });
                 this.copyMenu.append(button);
             }
@@ -176,7 +177,7 @@ export const GroupBox = defineComponent({
             if (!['TYTX', 'JSON'].includes(format)) throw new TypeError('Copy format must be TYTX or JSON');
             if (!this.parameters.copy || this.#busy || !this.isConnected) return;
             const generation = ++this.#generation;
-            this.copyButton.title = 'Copy TYTX';
+            this.copyButton.title = navigationText(this.ownerDocument, 'Copy TYTX');
             this.copyButton.textContent = '⧉'; this.status.textContent = '';
             this.#busy = true; this.copyButton.disabled = this.menuButton.disabled = true;
             this.ownerDocument.defaultView.clearTimeout(this.#timer);
@@ -185,14 +186,14 @@ export const GroupBox = defineComponent({
                 const text = format === 'TYTX' ? bag.toTytx() : JSON.stringify(bag.asDict(false, false, true), null, 2);
                 await this.ownerDocument.defaultView.navigator.clipboard.writeText(text);
                 if (generation !== this.#generation || !this.isConnected) return;
-                this.copyButton.textContent = '✓'; this.status.textContent = `Copied ${format}`;
+                this.copyButton.textContent = '✓'; this.status.textContent = navigationText(this.ownerDocument, 'Copied {format}', {format});
                 this.#timer = this.ownerDocument.defaultView.setTimeout(() => {
                     this.copyButton.textContent = '⧉'; this.status.textContent = '';
                 }, COPY_FEEDBACK_DURATION);
             } catch (error) {
                 if (generation !== this.#generation || !this.isConnected) return;
                 this.copyButton.textContent = '!';
-                this.copyButton.title = this.status.textContent = `Copy failed: ${error.message}`;
+                this.copyButton.title = this.status.textContent = navigationText(this.ownerDocument, 'Could not copy to the clipboard.');
             } finally {
                 if (generation === this.#generation) {
                     this.#busy = false; this.copyButton.disabled = this.menuButton.disabled = false;

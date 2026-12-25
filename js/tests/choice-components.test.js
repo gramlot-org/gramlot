@@ -6,13 +6,14 @@ import inputs from '../src/components/inputs.js';
 import tree from '../src/components/tree.js';
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
-function fixture(t, author, Logic = class {}) {
-    const {window} = new JSDOM('<main id="gramlot-root"></main>');
+function fixture(t, author, Logic = class {}, language = null) {
+    const {window} = new JSDOM('<main id="gramlot-root"></main>',
+        language ? {url:'https://example.test/?lang=' + language} : {});
     // jsdom does not implement browser top-layer/layout APIs.
     window.HTMLElement.prototype.showPopover = function () {};
     window.HTMLElement.prototype.hidePopover = function () {};
     window.HTMLElement.prototype.scrollIntoView = function () {};
-    const app = new Gramlot({document: window.document, transport: false, collections: [tree, inputs]});
+    const app = new Gramlot({document: window.document, sourceLanguage: language ? 'en' : null, transport: false, collections: [tree, inputs]});
     app.src.logicRegistry.register(Logic, {resource: 'test:choices'});
     const builder = new GramlotBuilder(null, {collections: [tree, inputs]});
     author(builder.root, app); app.src.startSource(builder.toTytx());
@@ -90,7 +91,7 @@ test('external selection supersedes a pending search, and rejected Promises are 
     let finish;
     class Logic {search(node, kw) {
         if ('_id' in kw) return {rows:[{id:kw._id,name:`Caption ${kw._id}`}],identifier:'id',caption:'name'};
-        if (kw._querystring === 'error') return Promise.reject(new Error('Search unavailable'));
+        if (kw._querystring === 'error') return Promise.reject(new Error('private callback details'));
         return new Promise(resolve => {finish=resolve;});
     }}
     const f=fixture(t,(r,a)=>{a.data.setItem('choice','a');r.callbackSelect({id:'choice',value:'^choice',callback:'search'});},Logic);
@@ -254,7 +255,7 @@ test('checkBoxText remote options request a complete list and discard obsolete r
 test('checkBoxText remote failures stay visible, keep Data and do not replace validation messages', async t => {
     const f=fixture(t,(r,a)=>{a.data.setItem('selection','a');r.checkBoxText({id:'multi',node_label:'multi',value:'^selection',values:'a:Alpha',popup:true});});
     const host=f.host('multi');
-    host.pageContext.remote=async()=>{throw new Error('Options unavailable');};
+    host.pageContext.remote=async()=>{throw new Error('private options details');};
     f.app.src.source.getNode('main.multi').setAttr({value:'^selection',popup:true,values:'',select_method:'choices'});
     await settle();assert.equal(host.optionsMessage.textContent,'Options unavailable');
     assert.equal(host.message.id,'field-message');assert.equal(host.summary.disabled,true);
@@ -629,4 +630,61 @@ test('a stalled choice lookup expires and a late response cannot replace the ret
     await settle();
     assert.equal(host.choices.textContent,'Merano');
     assert.equal(host.choices.hidden,false);
+});
+
+test('choice controls localize public states independently of record text and formatting locale', async t => {
+    const f = fixture(t, r => {
+        r.filteringSelect({id:'local', value:'^code', values:'a:No results,b:Alpha'});
+        r.checkBoxText({id:'multi', value:'^codes', values:'a:Alpha', popup:true});
+    }, class {}, 'it');
+    const local = f.host('local'), multi = f.host('multi');
+    assert.equal(local.toggle.getAttribute('aria-label'), 'Mostra le opzioni');
+    assert.equal(local.clearChoice.getAttribute('aria-label'), 'Cancella la selezione');
+    assert.equal(multi.summary.placeholder, 'Seleziona le opzioni');
+    assert.equal(multi.summary.getAttribute('aria-label'), 'Descrizioni selezionate');
+    assert.equal(multi.panel.getAttribute('aria-label'), 'Opzioni');
+    f.type('local', 'zzz'); await settle();
+    assert.equal(local.choices.querySelector('[role=status]').textContent, 'Nessun risultato');
+    f.type('local', 'No'); await settle();
+    assert.equal(local.choices.querySelector('[role=option]').textContent, 'No results');
+    f.key('local','Enter');
+    assert.equal(f.app.data.getItem('code'),'a');
+});
+
+test('late callback completion cannot replace localized search feedback', async t => {
+    let finish;
+    class Logic {
+        search(node, kw) {
+            if (kw._querystring === 'first') return new Promise(resolve => {finish = resolve;});
+            return {rows:[], identifier:'id', caption:'name'};
+        }
+    }
+    const f = fixture(t, r => r.callbackSelect({id:'choice', value:'^code', callback:'search'}), Logic, 'zh');
+    const status = () => f.host('choice').choices.querySelector('[role=status]').textContent;
+    f.type('choice','first');
+    assert.equal(status(), '正在搜索…');
+    f.type('choice','second'); await settle();
+    assert.equal(status(), '没有结果');
+    finish({rows:[{id:'a', name:'stale'}], identifier:'id', caption:'name'}); await settle();
+    assert.equal(status(), '没有结果');
+    assert.equal(f.app.data.getItem('code'),null);
+});
+
+test('technical errors use public page language while application errors stay literal', async t => {
+    class Logic { search() { throw new Error('private schema.column'); } }
+    const f = fixture(t, r => {
+        r.callbackSelect({id:'choice', value:'^code', callback:'search'});
+        r.dbSelect({id:'db', value:'^dbCode', table:'customers'});
+    }, Logic, 'it');
+    f.type('choice','x'); await settle();
+    assert.equal(f.host('choice').message.textContent,'Ricerca non disponibile');
+    const db = f.host('db');
+    db.pageContext.remote = async () => ({rows:[{id:1, name:'Alpha'}], identifier:'id',
+        caption:'name', errors:'Search unavailable'});
+    f.app.data.setItem('dbCode',1); await settle();
+    assert.equal(db.message.textContent,'Search unavailable');
+    db.pageContext.remote = async () => { throw new Error('private lookup'); };
+    f.app.data.setItem('dbCode',2); await settle();
+    assert.equal(db.message.textContent,'Verifica del valore non disponibile');
+    assert.equal(f.app.data.getItem('dbCode'),2);
 });

@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 import {floatingArea, followArea} from './floating-area.js';
 import {WindowSizing} from './window-sizing.js';
 import {SVG_NS} from '../renderer/attributes.js';
@@ -115,12 +116,12 @@ export class WindowSurface {
             this.shell = doc.createElement('dialog'); 
             this.titlebar = doc.createElement('header'); this.titlebar.className='titlebar';
             this.heading = doc.createElement('h2'); this.heading.id=''; this.heading.className='title';
-            this.collapseButton = this.#button('Collapse window','−');
-            this.maximizeButton = this.#button('Maximize window','□');
-            this.closeButton = this.#button('Close window','×');
+            this.collapseButton = this.#button(navigationText(this.ownerDocument, 'Collapse window'),'−');
+            this.maximizeButton = this.#button(navigationText(this.ownerDocument, 'Maximize window'),'□');
+            this.closeButton = this.#button(navigationText(this.ownerDocument, 'Close window'),'×');
             this.titlebar.append(this.heading,this.collapseButton,this.maximizeButton,this.closeButton);
             this.body = doc.createElement('div');this.body.className='body';this.body.append(doc.createElement('slot'));
-            this.resizeButton = this.#button('Resize window','');this.resizeButton.className='resize';
+            this.resizeButton = this.#button(navigationText(this.ownerDocument, 'Resize window'),'');this.resizeButton.className='resize';
             const resizeIcon=doc.createElementNS(SVG_NS,'svg');
             resizeIcon.setAttribute('viewBox','0 0 16 16');resizeIcon.setAttribute('aria-hidden','true');resizeIcon.setAttribute('focusable','false');
             const resizePath=doc.createElementNS(SVG_NS,'path');
@@ -345,7 +346,7 @@ export class WindowSurface {
             this.#paint(rect);
             const movable=this.parameters.movable&&!this.#maximized;
             this.titlebar.toggleAttribute('data-movable',movable);this.titlebar.tabIndex=movable?0:-1;
-            this.titlebar.setAttribute('aria-label',movable?'Move window: use arrow keys, Home to reset':this.parameters.title);
+            this.titlebar.setAttribute('aria-label',movable?navigationText(this.ownerDocument, 'Move window: use arrow keys, Home to reset'):this.parameters.title);
             this.resizeButton.hidden=this.#collapsed||this.#maximized||!this.parameters.resizable;
         }
         #setMaximized(value,write) {
@@ -356,8 +357,8 @@ export class WindowSurface {
             if(restoring && this.#sizing?.active)this.#resize();
             else if(!value)this.#fit();
             this.maximizeButton.textContent=value?'❐':'□';
-            this.maximizeButton.setAttribute('aria-label',value?'Restore size':'Maximize window');
-            this.maximizeButton.title=value?'Restore size':'Maximize window';
+            this.maximizeButton.setAttribute('aria-label',value?navigationText(this.ownerDocument, 'Restore size'):navigationText(this.ownerDocument, 'Maximize window'));
+            this.maximizeButton.title=value?navigationText(this.ownerDocument, 'Restore size'):navigationText(this.ownerDocument, 'Maximize window');
             this.maximizeButton.setAttribute('aria-pressed',String(value));
             if(write){this.parameters.maximized=value;this.#context.writeParameter('maximized',value);}
         }
@@ -370,8 +371,8 @@ export class WindowSurface {
                 this.#collapsed=value;
             }
             this.shell.toggleAttribute('data-collapsed',value);this.collapseButton.textContent=value?'＋':'−';
-            this.collapseButton.setAttribute('aria-label',value?'Expand window':'Collapse window');
-            this.collapseButton.title=value?'Expand window':'Collapse window';
+            this.collapseButton.setAttribute('aria-label',value?navigationText(this.ownerDocument, 'Expand window'):navigationText(this.ownerDocument, 'Collapse window'));
+            this.collapseButton.title=value?navigationText(this.ownerDocument, 'Expand window'):navigationText(this.ownerDocument, 'Collapse window');
             this.collapseButton.setAttribute('aria-expanded',String(!value));
             this.#renderGeometry();this.#fit();
             if(expanding && this.#sizing?.active)this.#resize();
@@ -389,7 +390,7 @@ export class WindowSurface {
                     if(!this.#live||generation!==this.#generation||!this.#open)return false;
                     if(accepted)this.#close(true);return accepted;
                 } catch(error) {
-                    if(this.#live&&generation===this.#generation){this.status.textContent='Unable to close: '+error.message;this.status.hidden=false;this.ownerDocument.defaultView.console.error(error);}
+                    if(this.#live&&generation===this.#generation){this.status.textContent=navigationText(this.ownerDocument, 'Could not close the window.');this.status.hidden=false;this.ownerDocument.defaultView.console.error(error);}
                     return false;
                 } finally {if(generation===this.#generation){this.#pending=null;this.closeButton.disabled=false;this.shell.removeAttribute('aria-busy');}}
             };

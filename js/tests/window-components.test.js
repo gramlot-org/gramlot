@@ -115,7 +115,7 @@ test('keyboard geometry commits bound values and reopening restores the expanded
 test('invalid close guard result stays open and reports a diagnostic',async t=>{
  const f=await fixture(t,root=>root.dialog({id:'modal',open:true,beforeClose:'badGuard'}).frame.center.div('Guard'),class {badGuard(){return 'yes';}});
  const errors=[];f.window.console.error=error=>errors.push(error);
- const w=f.element('modal');assert.equal(await w.requestClose(),false);assert.equal(w.opened,true);assert.equal(w.status.hidden,false);assert.match(errors[0].message,/boolean/);
+ const w=f.element('modal');assert.equal(await w.requestClose(),false);assert.equal(w.opened,true);assert.equal(w.status.hidden,false);assert.equal(w.status.textContent,'Could not close the window.');assert.match(errors[0].message,/boolean/);
 });
 
 test('pointer cancellation restores position and literal sizes retain user resize across reopen',async t=>{

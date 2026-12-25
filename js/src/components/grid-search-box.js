@@ -1,3 +1,4 @@
+import {gridText} from './grid-messages.js';
 import {applyTextInputDefaults} from '../text-input-defaults.js';
 import {defineComponent} from './registry.js';
 import {Labelbox} from './labelbox.js';
@@ -32,21 +33,21 @@ export const SearchBox = defineComponent({
             const doc = this.ownerDocument;
             const style = doc.createElement('style');
             style.textContent = gridSearchStyles;
-            const {lens, clear} = searchControls(doc,'Clear filter');
-            this.#input = doc.createElement('input'); this.#input.type = 'text'; applyTextInputDefaults(this.#input); this.#input.setAttribute('role','searchbox'); this.#input.setAttribute('aria-label','Filter rows');
+            const {lens, clear} = searchControls(doc,gridText(this.ownerDocument, 'Clear filter'));
+            this.#input = doc.createElement('input'); this.#input.type = 'text'; applyTextInputDefaults(this.#input); this.#input.setAttribute('role','searchbox'); this.#input.setAttribute('aria-label',gridText(this.ownerDocument, 'Filter rows'));
             this.#input.setAttribute('aria-describedby','search-error');
             this.#input.placeholder = ' ';
             this.#error = doc.createElement('span'); this.#error.id = 'search-error'; this.#error.className = 'error'; this.#error.setAttribute('role','alert');
             const entry = doc.createElement('span'); entry.className = 'search-entry';
             const info = this.#info = doc.createElement('button'); info.type = 'button'; info.className = 'info'; info.hidden = true;
-            info.setAttribute('aria-label','Search instructions'); info.title = 'Search instructions';
+            info.setAttribute('aria-label',gridText(this.ownerDocument, 'Search instructions')); info.title = gridText(this.ownerDocument, 'Search instructions');
             info.setAttribute('aria-haspopup','dialog'); info.setAttribute('aria-expanded','false'); info.setAttribute('aria-controls','search-help');
             info.append(searchIcon(doc,'M21 12A9 9 0 1 1 3 12A9 9 0 0 1 21 12M12 11V17M12 7V7.1'));
             const help = this.#help = doc.createElement('div'); help.id = 'search-help'; help.className = 'search-help';
-            help.setAttribute('popover','auto'); help.setAttribute('role','dialog'); help.setAttribute('aria-label','Search instructions');
-            const heading = doc.createElement('strong'); heading.textContent = 'Search instructions';
+            help.setAttribute('popover','auto'); help.setAttribute('role','dialog'); help.setAttribute('aria-label',gridText(this.ownerDocument, 'Search instructions'));
+            const heading = doc.createElement('strong'); heading.textContent = gridText(this.ownerDocument, 'Search instructions');
             this.#helpText = doc.createElement('p');
-            const common = doc.createElement('p'); common.textContent = 'Clear with × or Escape. Changing column clears the query. An incomplete expression keeps the last valid result.';
+            const common = doc.createElement('p'); common.textContent = gridText(this.ownerDocument, 'Clear with × or Escape. Changing column clears the query. An incomplete expression keeps the last valid result.');
             help.append(heading,this.#helpText,common); this.shadowRoot.append(help);
             info.addEventListener('click', () => {
                 if (help.matches(':popover-open')) help.hidePopover();
@@ -104,7 +105,7 @@ export const SearchBox = defineComponent({
         #cancel() { if (this.#timer !== null) this.ownerDocument.defaultView.clearTimeout(this.#timer); this.#timer = null; }
         #configure() {
             try { this.#update(); }
-            catch (error) { this.#input.disabled = true; this.#error.textContent = error.message; }
+            catch (error) { this.#input.disabled = true; this.#error.textContent = gridText(this.ownerDocument, 'Could not configure the search.'); }
         }
         #update() {
             if (!this.#grid.view) return;
@@ -141,10 +142,10 @@ export const SearchBox = defineComponent({
         #hint() {
             const dtype = this.#dtype();
             this.#helpText.textContent = dtype === 'T'
-                ? this.parameters.searchLiteral ? 'Type literal text to find it anywhere. Matching is case-insensitive.' : 'Type a word to find it anywhere. Text is case-insensitive. You can also use expressions: lamp|desk matches either word; ^lamp matches the start.'
+                ? this.parameters.searchLiteral ? gridText(this.ownerDocument, 'Type literal text to find it anywhere. Matching is case-insensitive.') : gridText(this.ownerDocument, 'Type a word to find it anywhere. Text is case-insensitive. You can also use expressions: lamp|desk matches either word; ^lamp matches the start.')
                 : dtype === 'D'
-                    ? 'Compare dates: = 2026-10-15, >= 2026-10-15 or < 2026-10-15. ISO dates and your browser’s local date notation are accepted.'
-                    : 'Compare numbers: = 12, > 100, <= 50 or ! 0 (not equal). Decimal punctuation follows your browser locale.';
+                    ? gridText(this.ownerDocument, 'Compare dates: = 2026-10-15, >= 2026-10-15 or < 2026-10-15. ISO dates and your browser’s local date notation are accepted.')
+                    : gridText(this.ownerDocument, 'Compare numbers: = 12, > 100, <= 50 or ! 0 (not equal). Decimal punctuation follows your browser locale.');
         }
         #clear() { this.#cancel(); this.#input.value = ''; this.#apply(); this.#hint(); }
         #apply() {
@@ -158,7 +159,7 @@ export const SearchBox = defineComponent({
                 this.#context.writeParameter('searchTime', performance.now() - started);
                 this.#error.textContent = ''; this.#input.removeAttribute('aria-invalid');
             } catch (error) {
-                this.#error.textContent = error.message; this.#input.setAttribute('aria-invalid','true');
+                this.#error.textContent = gridText(this.ownerDocument, 'Check the filter expression.'); this.#input.setAttribute('aria-invalid','true');
             }
         }
     }

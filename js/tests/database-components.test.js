@@ -181,7 +181,7 @@ test('remoteSelect resolves typed keys and commits only explicit choices or clea
         root.remoteSelect({id:'town', value:'^place', select_method:'searchPlaces', searchDelay:0});
     }, (method, kw) => {
         calls.push({method, kw});
-        if (kw.select_qs === 'error') throw new Error('Unavailable');
+        if (kw.select_qs === 'error') throw new Error('private database details');
         return reply(places.filter(row => 'select_id' in kw
             ? row.id === kw.select_id : row.name.startsWith(kw.select_qs)));
     });
@@ -202,7 +202,7 @@ test('remoteSelect resolves typed keys and commits only explicit choices or clea
     assert.equal(town.choices.querySelector('[role=status]').textContent,'No results');
     f.type('town','error');
     await settle();
-    assert.match(town.message.textContent,/Unavailable/);
+    assert.equal(town.message.textContent,'Search unavailable');
     assert.equal(f.app.data.getItem('place'),'0');
     f.type('town','Z');
     await settle();

@@ -1,3 +1,4 @@
+import {contentText} from './content-messages.js';
 import {randomId} from '../random-id.js';
 
 /** Preserve nonvisual document content while editing the body through Jodit. */
@@ -20,7 +21,7 @@ export function prepareHtmlDocument(value, window) {
         if (!display.contains(node)) continue;
         const id = String(++sequence), placeholder = original.createElement('span');
         placeholder.setAttribute(marker,id); placeholder.setAttribute('contenteditable','false');
-        placeholder.textContent = `[${node.nodeName.toLowerCase()} — edit in Code]`;
+        placeholder.textContent = contentText(window.document, '[{tag} — edit in Code]', {tag: node.nodeName.toLowerCase()});
         nodes.set(id,node.cloneNode(true)); node.replaceWith(placeholder);
     }
     for (const element of display.querySelectorAll('*')) {

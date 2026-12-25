@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 import {applyTextInputDefaults} from '../text-input-defaults.js';
 import {sourceTarget} from '@genrojs/builders';
 import {Bag} from '@genrojs/bag';
@@ -80,8 +81,8 @@ export const DrawingPane = defineComponent({
                 .text-editor{position:absolute;z-index:2;min-width:120px;padding:2px 4px;border:1px solid var(--gramlot-action,Highlight);border-radius:var(--gramlot-field-radius,4px);background:var(--gramlot-field-background,Field);color:var(--gramlot-ink,FieldText);box-shadow:var(--gramlot-sys-elevation-shadow-2);font:inherit}
                 .text-editor[hidden]{display:none}.shape{cursor:pointer}.shape.selected{outline:2px dashed var(--gramlot-action,Highlight);outline-offset:2px}`;
             this.shadowRoot.append(style);this.control.replaceChildren();
-            this.#editor=d.createElement('input');this.#editor.type='text';applyTextInputDefaults(this.#editor);this.#editor.className='text-editor';this.#editor.hidden=true;this.#editor.setAttribute('aria-label','Annotation text');
-            this.#svg=d.createElementNS(SVG_NS,'svg');this.#svg.setAttribute('role','img');this.#svg.setAttribute('aria-label','Annotated image');
+            this.#editor=d.createElement('input');this.#editor.type='text';applyTextInputDefaults(this.#editor);this.#editor.className='text-editor';this.#editor.hidden=true;this.#editor.setAttribute('aria-label',navigationText(this.ownerDocument, 'Annotation text'));
+            this.#svg=d.createElementNS(SVG_NS,'svg');this.#svg.setAttribute('role','img');this.#svg.setAttribute('aria-label',navigationText(this.ownerDocument, 'Annotated image'));
             this.#svg.setAttribute('class','canvas');
             this.#svg.setAttribute('viewBox','0 0 1000 1000');this.#svg.setAttribute('preserveAspectRatio','xMidYMid meet');
             this.controlBox.append(d.createElement('slot'),this.#svg,this.#editor);

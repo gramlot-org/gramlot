@@ -304,6 +304,8 @@ test('invalid shared context fails before preparation', async t => {
     assert.equal(f.calls.length,0);assert.equal(f.sent,0);
     const row=f.store.getNodes()[0].value;assert.equal(row.getItem('status'),'failed');
     assert.match(row.getItem('error'),/contextPath must resolve to a Bag/);
+    assert.equal(f.host.list.querySelector('.error').textContent,'Upload failed.');
+    assert.ok(!f.host.list.textContent.includes('contextPath'));
 });
 
 test('moving the uploader DOM retains queued files and the upload engine',async t=>{
@@ -390,4 +392,22 @@ test('only a file drag highlights the drop target and dropping clears it', t => 
     drag('drop', ['Files']);
     assert.equal(f.host.drop.hasAttribute('data-over'), false);
     assert.equal(f.store.getNodes().length, 1);
+});
+
+test('Polish queue counts preserve literal file names', t => {
+    const f = setup(t, false);
+    f.window.document.documentElement.lang = 'pl';
+    f.host.projectAttributes({operation:'import_source', storepath:'.queue', multiple:true, autoUpload:false}, x => x);
+    const files = Array.from({length:5}, (_, i) => new f.window.File(['x'], i + ' {#}.txt'));
+    Object.defineProperty(f.host.input, 'files', {value:files});
+    f.host.input.dispatchEvent(new f.window.Event('change'));
+    assert.match(f.host.summary.textContent, /^5 plików —/);
+    assert.match(f.host.list.textContent, /0 \{#\}.txt/);
+});
+
+test('upload hints keep file types literal and use the page language for captions', t => {
+    const f = setup(t, false, {locale:'it-IT', accept:'.xlsx,.xlsm', maxBytes:'^.limit'});
+    f.window.document.documentElement.lang = 'it';
+    f.app.data.setItem('form.limit', 1536);
+    assert.equal(f.host.hint.textContent, 'Tipi accettati: .xlsx, .xlsm · Per file: 1,5 kB');
 });

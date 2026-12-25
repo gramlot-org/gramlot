@@ -22,18 +22,18 @@ function valueRows(records) {
     return rows;
 }
 
-async function mount(t, {tools, page = null, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
+async function mount(t, {tools, language = null, page = null, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
     const printed = [];
     const virtualConsole = new VirtualConsole();
     virtualConsole.on('jsdomError', error => printed.push(error.message));
-    const {window} = new JSDOM('<main id="gramlot-root"></main>', {virtualConsole});
+    const {window} = new JSDOM('<main id="gramlot-root"></main>', {virtualConsole, url:'https://example.test/?lang=' + (language ?? 'en')});
     const layoutFrames = layoutWindow(window);
     for (const name of ['showPopover', 'hidePopover', 'scrollIntoView']) window.HTMLElement.prototype[name] = function() {};
     // jsdom lacks native dialog presentation; browser qualification exercises showModal itself.
     window.HTMLDialogElement.prototype.showModal = function() { this.open = true; };
     window.HTMLDialogElement.prototype.show = function() { this.open = true; };
     window.HTMLDialogElement.prototype.close = function() { this.open = false; };
-    const app = new Gramlot({document:window.document, transport:false, collections, locale:'en-US'});
+    const app = new Gramlot({document:window.document, transport:false, collections, sourceLanguage:language ? 'en' : null, locale:'en-US'});
     grid.registerCommands(app);
     const errors = [];
     t.mock.method(app.src.binding, 'reportError', error => errors.push(error.message));
@@ -596,4 +596,34 @@ test('configurator keeps set choices, cell colors and removal in sync',async t=>
     assert.equal(columns()[1].color,'#113355');
     assert.equal(draft.getItem('error'),'');
     assert.deepEqual(f.errors,[]);
+});
+
+test('Italian grid configuration preserves authored headings and field names', async t => {
+    const f = await mount(t, {language:'it', tools:{toolbar:'configuratorPalette,configurable'}});
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    assert.deepEqual(f.errors, []);
+    const dialog = f.window.document.querySelector('gramlot-floating-pane.gramlot-grid-configurator');
+    assert.equal(dialog.parameters.title, 'Configuratore griglia');
+    assert.match(dialog.textContent, /Intestazione/);
+    const id = f.app.data.keys().find(key => key.startsWith('columns_'));
+    const row = f.app.data.getItem(id + '.rows').getNodes()[0].staticValue;
+    assert.equal(row.getItem('field'), 'name');
+    row.setItem('name', '');
+    await tick();
+    assert.equal(f.app.data.getItem(id + '.error'), 'Indica posizione e intestazione per ogni colonna.');
+    row.setItem('name', 'Total {#} ::[en]');
+    await tick();
+    assert.equal(f.app.data.getItem(f.gridNode.getAttr('structpath') + '.view_0.rows_0').getNodes()[0].getAttr('name'), 'Total {#} ::[en]');
+});
+
+test('Italian export captions preserve scope codes, format and file content', async t => {
+    const f = await filtered(t, {language:'it', tools:{export:'csv,json'}});
+    await f.click('export');
+    assert.deepEqual(f.choices('scope'), [['all','Tutte le righe'], ['visible','Righe visibili']]);
+    assert.deepEqual(f.choices('format'), [['csv','CSV'], ['json','JSON']]);
+    assert.match(f.dialog().textContent, /Annulla/);
+    await f.answer({scope:'visible', format:'csv'});
+    const file = await saveOne(t, f);
+    assert.deepEqual(file, await exported(t, 'csv'));
 });

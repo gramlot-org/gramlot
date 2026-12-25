@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 import {Wizard} from './wizard.js';
 import {renderIcon, projectIconAttributes} from '../icons.js';
 /** Shared selection keeps panel Source and light DOM mounted until explicit closing. */
@@ -596,12 +597,12 @@ export const TabContainer = defineComponent({
                 if (entry.reload) {
                     entry.reload.hidden = !record.config.reloadable;
                     entry.reload.disabled = record.config.disabled || !reloadTarget(record.child);
-                    entry.reload.title = `Reload ${caption}`;
+                    entry.reload.title = navigationText(this.ownerDocument, 'Reload {label}', {label: caption});
                     entry.reload.setAttribute('aria-label', entry.reload.title);
                 }
                 entry.close.hidden = !record.config.closable;
                 entry.close.disabled = !!record.config.disabled;
-                entry.close.setAttribute('aria-label', `Close ${caption}`);
+                entry.close.setAttribute('aria-label', navigationText(this.ownerDocument, 'Close {label}', {label: caption}));
             }
             this.#tabBar?.update(visibleCount, this.#tabs.get(selected)?.root);
         }

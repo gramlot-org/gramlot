@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 import {commandStyle} from '../icon-presets.js';
 import {labelboxContent} from '../view/labelbox.js';
 import {SVG_NS} from '../renderer/attributes.js';
@@ -14,7 +15,7 @@ export class ToolbarOverflow {
         this.#viewport.append(slot);
         this.#button=doc.createElement('button'); this.#button.type='button';
         this.#button.className='toolbar-more'; this.#button.hidden=true;
-        this.#button.title='More commands';
+        this.#button.title=navigationText(doc, 'More commands');
         const icon=doc.createElementNS(SVG_NS,'svg');
         // Phosphor Icons 2.1.1, caret-double-right (MIT): themes/gramlot-index/phosphor/caret-double-right.svg. Use the control's ink.
         icon.setAttribute('viewBox','0 0 256 256'); icon.setAttribute('aria-hidden','true'); icon.setAttribute('focusable','false');
@@ -22,7 +23,7 @@ export class ToolbarOverflow {
         path.setAttribute('d','M141.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L124.69,128,50.34,53.66A8,8,0,0,1,61.66,42.34l80,80A8,8,0,0,1,141.66,133.66Zm80-11.32-80-80a8,8,0,0,0-11.32,11.32L204.69,128l-74.35,74.34a8,8,0,0,0,11.32,11.32l80-80A8,8,0,0,0,221.66,122.34Z');
         path.setAttribute('fill','currentColor');
         icon.append(path); this.#button.append(icon);
-        this.#button.setAttribute('aria-label','More commands'); this.#button.setAttribute('aria-haspopup','menu');
+        this.#button.setAttribute('aria-label',navigationText(doc, 'More commands')); this.#button.setAttribute('aria-haspopup','menu');
         this.#button.setAttribute('aria-expanded','false');
         this.#panel=doc.createElement('div'); this.#panel.className='toolbar-overflow';
         this.#panel.setAttribute('popover','manual'); this.#panel.setAttribute('role','menu'); this.#panel.tabIndex=-1;

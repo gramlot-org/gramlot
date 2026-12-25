@@ -41,8 +41,11 @@ test('preview invalidates old PDF immediately, rejects stale results and release
     app.data.setItem('source','#invalid(');
     assert.equal(preview.download.hasAttribute('href'),false);assert.equal(preview.image.hidden,true);
     await assert.rejects(fetch(url));
-    await wait(450);worker.answer(worker.jobs.at(-1),{error:'/main.typ:1: error: unclosed delimiter'});await wait(0);
+    await wait(450);worker.answer(worker.jobs.at(-1),{error:'/main.typ:1: error: unclosed delimiter',diagnostics:['/main.typ:1: error: unclosed delimiter']});await wait(0);
     assert.match(preview.status.textContent,/unclosed delimiter/);assert.equal(preview.download.hasAttribute('href'),false);
+    app.data.setItem('source','New');
+    await wait(450);worker.answer(worker.jobs.at(-1),{error:'private worker details'});await wait(0);
+    assert.equal(preview.status.textContent, 'Could not generate the Typst preview.');
     app.dispose();assert.equal(worker.stopped,true);
 });
 test('disposing before the debounce starts creates no Worker',async()=>{
@@ -67,7 +70,7 @@ test('browser compiler produces multipage PDF and static SVG without network, di
         assert.equal(valid.error,undefined);assert.equal(new TextDecoder().decode(valid.pdf.subarray(0,5)),'%PDF-');
         assert.match(valid.svg,/<svg/);assert.doesNotMatch(valid.svg,/<script/);
         assert.equal((valid.svg.match(/class="typst-page"/g)||[]).length,2);
-        const bad=await compile('#let a = (');assert.match(bad.error,/unclosed delimiter/);assert.equal(bad.pdf,undefined);
+        const bad=await compile('#let a = (');assert.match(bad.error,/unclosed delimiter/);assert.match(bad.diagnostics.join('\n'),/unclosed delimiter/);assert.equal(bad.pdf,undefined);
         const absent=await compile('#include "other.typ"');assert.match(absent.error,/failed to load file/);assert.equal(absent.networkRequests,0);
         const external=await compile('#import \"@preview/cetz:0.3.4\": *');assert.match(external.error,/External Typst packages/);assert.equal(external.networkRequests,0);
         const recovery=await compile('Recovered');assert.ok(recovery.pdf.length>1000);assert.equal(recovery.error,undefined);

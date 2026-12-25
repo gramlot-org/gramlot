@@ -1,3 +1,4 @@
+import {choiceText} from './choices.js';
 import {applyTextInputDefaults} from '../text-input-defaults.js';
 /** Text projection for checkBoxText. Codes remain the field value; drafts belong to the Source node's `_internal`. */
 export class CheckBoxTextEditor {
@@ -6,12 +7,11 @@ export class CheckBoxTextEditor {
         const doc = owner.ownerDocument;
         this.input = doc.createElement('input');
         this.input.type = 'text'; this.input.className = 'summary';
-        this.input.placeholder = 'Select options'; applyTextInputDefaults(this.input);
-        this.input.setAttribute('aria-label', 'Selected descriptions');
+        applyTextInputDefaults(this.input);
         this.list = doc.createElement('datalist'); this.list.id = 'description-options';
         this.input.setAttribute('list', this.list.id);
         this.toggle = doc.createElement('button'); this.toggle.type = 'button';
-        this.toggle.className = 'choice-toggle'; this.toggle.setAttribute('aria-label', 'Show options');
+        this.toggle.className = 'choice-toggle';
         this.element = doc.createElement('div'); this.element.className = 'summary-row choice-field';
         this.element.append(this.input, this.toggle, this.list);
         this.toggle.addEventListener('mousedown', event => event.preventDefault());
@@ -20,7 +20,7 @@ export class CheckBoxTextEditor {
             if (this.locked) return;
             owner.cancelValidation();
             this.state.draft = {text:this.input.value, value:owner.readControlValue()};
-            owner.pageContext?.formSelectionError('Confirm the edited selection.');
+            owner.pageContext?.formSelectionError(choiceText(owner.pageContext, 'Confirm the edited selection.'));
             if (!event.isComposing) { owner.closeChoices(); this.suggest(); }
         });
         this.input.addEventListener('compositionend', () => this.suggest());
@@ -35,6 +35,11 @@ export class CheckBoxTextEditor {
         });
     }
     get state() { return this.source._internal; }
+    setLabels(context) {
+        this.input.placeholder = choiceText(context, 'Select options');
+        this.input.setAttribute('aria-label', choiceText(context, 'Selected descriptions'));
+        this.toggle.setAttribute('aria-label', choiceText(context, 'Show options'));
+    }
     get locked() { return this.input.disabled || this.input.readOnly || !this.owner.pageContext?.isActive(); }
     attach(source) { this.source = source; source._internal.draft ??= null; }
     clear() {
@@ -73,7 +78,7 @@ export class CheckBoxTextEditor {
             if (matches.length !== 1) {
                 // A missing code already present in Data may remain until options load.
                 if (token && old.includes(token) && !rows.some(row => row.id === token)) { codes.push(token); continue; }
-                return {error:matches.length > 1 ? 'Ambiguous description: choose its checkbox.' : 'Choose a description from the options.'};
+                return {error:matches.length > 1 ? choiceText(this.owner.pageContext, 'Ambiguous description: choose its checkbox.') : choiceText(this.owner.pageContext, 'Choose a description from the options.')};
             }
             if (!codes.includes(matches[0].id)) codes.push(matches[0].id);
         }

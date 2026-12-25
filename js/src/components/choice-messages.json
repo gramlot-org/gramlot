@@ -1,0 +1,192 @@
+{
+  "Options": {
+    "it": "Opzioni",
+    "es": "Opciones",
+    "fr": "Options",
+    "de": "Optionen",
+    "ar": "الخيارات",
+    "zh": "选项",
+    "pl": "Opcje",
+    "pt": "Opções"
+  },
+  "Select options": {
+    "it": "Seleziona le opzioni",
+    "es": "Seleccionar opciones",
+    "fr": "Sélectionner des options",
+    "de": "Optionen auswählen",
+    "ar": "اختيار الخيارات",
+    "zh": "选择选项",
+    "pl": "Wybierz opcje",
+    "pt": "Selecionar opções"
+  },
+  "Selected descriptions": {
+    "it": "Descrizioni selezionate",
+    "es": "Descripciones seleccionadas",
+    "fr": "Descriptions sélectionnées",
+    "de": "Ausgewählte Beschreibungen",
+    "ar": "الأوصاف المحددة",
+    "zh": "已选描述",
+    "pl": "Wybrane opisy",
+    "pt": "Descrições selecionadas"
+  },
+  "Show options": {
+    "it": "Mostra le opzioni",
+    "es": "Mostrar opciones",
+    "fr": "Afficher les options",
+    "de": "Optionen anzeigen",
+    "ar": "عرض الخيارات",
+    "zh": "显示选项",
+    "pl": "Pokaż opcje",
+    "pt": "Mostrar opções"
+  },
+  "Loading options…": {
+    "it": "Caricamento delle opzioni…",
+    "es": "Cargando opciones…",
+    "fr": "Chargement des options…",
+    "de": "Optionen werden geladen…",
+    "ar": "جارٍ تحميل الخيارات…",
+    "zh": "正在加载选项…",
+    "pl": "Wczytywanie opcji…",
+    "pt": "A carregar opções…"
+  },
+  "Clear selection": {
+    "it": "Cancella la selezione",
+    "es": "Borrar selección",
+    "fr": "Effacer la sélection",
+    "de": "Auswahl aufheben",
+    "ar": "مسح التحديد",
+    "zh": "清除选择",
+    "pl": "Wyczyść wybór",
+    "pt": "Limpar seleção"
+  },
+  "Searching…": {
+    "it": "Ricerca in corso…",
+    "es": "Buscando…",
+    "fr": "Recherche…",
+    "de": "Suche läuft…",
+    "ar": "جارٍ البحث…",
+    "zh": "正在搜索…",
+    "pl": "Wyszukiwanie…",
+    "pt": "A pesquisar…"
+  },
+  "No matches for this filter. Try clearing the filter.": {
+    "it": "Nessuna corrispondenza per questo filtro. Prova a rimuoverlo.",
+    "es": "No hay coincidencias para este filtro. Prueba a borrarlo.",
+    "fr": "Aucun résultat pour ce filtre. Essayez de l’effacer.",
+    "de": "Keine Treffer für diesen Filter. Entfernen Sie den Filter.",
+    "ar": "لا توجد نتائج مطابقة لهذا المرشح. جرّب مسح المرشح.",
+    "zh": "没有符合此筛选条件的结果。请尝试清除筛选条件。",
+    "pl": "Brak wyników dla tego filtra. Spróbuj go wyczyścić.",
+    "pt": "Não há correspondências para este filtro. Experimente limpar o filtro."
+  },
+  "No results": {
+    "it": "Nessun risultato",
+    "es": "No hay resultados",
+    "fr": "Aucun résultat",
+    "de": "Keine Ergebnisse",
+    "ar": "لا توجد نتائج",
+    "zh": "没有结果",
+    "pl": "Brak wyników",
+    "pt": "Sem resultados"
+  },
+  "Choose a value from the list.": {
+    "it": "Scegli un valore dall'elenco.",
+    "es": "Elige un valor de la lista.",
+    "fr": "Choisissez une valeur dans la liste.",
+    "de": "Wählen Sie einen Wert aus der Liste aus.",
+    "ar": "اختر قيمة من القائمة.",
+    "zh": "请从列表中选择一个值。",
+    "pl": "Wybierz wartość z listy.",
+    "pt": "Escolha um valor da lista."
+  },
+  "Search timed out. Type to retry.": {
+    "it": "Ricerca scaduta. Digita per riprovare.",
+    "es": "Se agotó el tiempo de búsqueda. Escribe para reintentar.",
+    "fr": "Délai de recherche dépassé. Saisissez du texte pour réessayer.",
+    "de": "Zeitüberschreitung. Zum Wiederholen weitertippen.",
+    "ar": "انتهت مهلة البحث. اكتب لإعادة المحاولة.",
+    "zh": "搜索超时。请重新输入以重试。",
+    "pl": "Upłynął czas wyszukiwania. Wpisz tekst, aby spróbować ponownie.",
+    "pt": "A pesquisa expirou. Digite para tentar novamente."
+  },
+  "Value is not in the list.": {
+    "it": "Il valore non è nell’elenco.",
+    "es": "El valor no está en la lista.",
+    "fr": "La valeur ne figure pas dans la liste.",
+    "de": "Der Wert steht nicht in der Liste.",
+    "ar": "القيمة غير موجودة في القائمة.",
+    "zh": "该值不在列表中。",
+    "pl": "Wartości nie ma na liście.",
+    "pt": "O valor não está na lista."
+  },
+  "Search unavailable": {
+    "it": "Ricerca non disponibile",
+    "es": "Búsqueda no disponible",
+    "fr": "Recherche indisponible",
+    "de": "Suche nicht verfügbar",
+    "ar": "البحث غير متاح",
+    "zh": "搜索不可用",
+    "pl": "Wyszukiwanie niedostępne",
+    "pt": "Pesquisa indisponível"
+  },
+  "Lookup unavailable": {
+    "it": "Verifica del valore non disponibile",
+    "es": "Verificación del valor no disponible",
+    "fr": "Vérification de la valeur indisponible",
+    "de": "Wertprüfung nicht verfügbar",
+    "ar": "التحقق من القيمة غير متاح",
+    "zh": "无法查询该值",
+    "pl": "Sprawdzenie wartości niedostępne",
+    "pt": "Verificação de valor indisponível"
+  },
+  "Options unavailable": {
+    "it": "Opzioni non disponibili",
+    "es": "Opciones no disponibles",
+    "fr": "Options indisponibles",
+    "de": "Optionen nicht verfügbar",
+    "ar": "الخيارات غير متاحة",
+    "zh": "选项不可用",
+    "pl": "Opcje niedostępne",
+    "pt": "Opções indisponíveis"
+  },
+  "Invalid or duplicate options.": {
+    "it": "Opzioni non valide o duplicate.",
+    "es": "Opciones no válidas o duplicadas.",
+    "fr": "Options non valides ou en double.",
+    "de": "Ungültige oder doppelte Optionen.",
+    "ar": "خيارات غير صالحة أو مكررة.",
+    "zh": "选项无效或重复。",
+    "pl": "Nieprawidłowe lub powtarzające się opcje.",
+    "pt": "Opções inválidas ou duplicadas."
+  },
+  "Confirm the edited selection.": {
+    "it": "Conferma la selezione modificata.",
+    "es": "Confirma la selección modificada.",
+    "fr": "Confirmez la sélection modifiée.",
+    "de": "Geänderte Auswahl bestätigen.",
+    "ar": "أكّد التحديد المعدّل.",
+    "zh": "请确认修改后的选择。",
+    "pl": "Potwierdź zmieniony wybór.",
+    "pt": "Confirme a seleção alterada."
+  },
+  "Ambiguous description: choose its checkbox.": {
+    "it": "Descrizione ambigua. Seleziona la casella corrispondente.",
+    "es": "Descripción ambigua. Marca la casilla correspondiente.",
+    "fr": "Description ambiguë. Cochez la case correspondante.",
+    "de": "Mehrdeutige Beschreibung. Das passende Kästchen auswählen.",
+    "ar": "الوصف غير واضح. حدّد المربع المناسب.",
+    "zh": "描述不明确。请选择对应的复选框。",
+    "pl": "Niejednoznaczny opis. Zaznacz odpowiednie pole.",
+    "pt": "Descrição ambígua. Marque a caixa correspondente."
+  },
+  "Choose a description from the options.": {
+    "it": "Scegli una descrizione tra le opzioni.",
+    "es": "Elige una descripción entre las opciones.",
+    "fr": "Choisissez une description parmi les options.",
+    "de": "Eine Beschreibung aus den Optionen wählen.",
+    "ar": "اختر وصفًا من الخيارات.",
+    "zh": "请从选项中选择一项描述。",
+    "pl": "Wybierz opis z dostępnych opcji.",
+    "pt": "Escolha uma descrição entre as opções."
+  }
+}

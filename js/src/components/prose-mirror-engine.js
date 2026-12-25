@@ -1,3 +1,4 @@
+import {contentText} from './content-messages.js';
 import {applyTextInputDefaults} from '../text-input-defaults.js';
 /** Locally bundled optional ProseMirror engine, initialized only by markdownEditor. */
 import {buttonStyle} from './button-styles.js';
@@ -91,7 +92,7 @@ export function createMarkdownEditor(host) {
                 'Mod-b':toggleMark(marks.strong),'Mod-i':toggleMark(marks.em),'Mod-`':toggleMark(marks.code),'Mod-s':save,
                 Enter:splitListItem(listItem),Tab:sinkListItem(listItem),'Shift-Tab':liftListItem(listItem)}),
             keymap(baseKeymap)]}),
-        editable:()=>!locked(),attributes:()=>({'aria-label':'Markdown editor',role:'textbox','aria-multiline':'true','aria-readonly':String(locked()),tabindex:host.parameters.disabled ? '-1':'0'}),
+        editable:()=>!locked(),attributes:()=>({'aria-label':contentText(document, 'Markdown editor'),role:'textbox','aria-multiline':'true','aria-readonly':String(locked()),tabindex:host.parameters.disabled ? '-1':'0'}),
         handleDOMEvents:{blur:()=>{if(!disposed)host.editorBlurred();return false;},click:(_,event)=>{if(event.target.closest('a')){event.preventDefault();return true;}return false;}},
         // Pasted plain text is Markdown, except with Shift (plain). ProseMirror keeps text in a code block
         // as it is and joins the ends of the slice to the text around the cursor.
@@ -184,20 +185,20 @@ export function createMarkdownEditor(host) {
         const current=name==='link' ? marks.link.isInSet(empty ? $from.marks() : state.doc.nodeAt(from)?.marks??[]) : null;
         // An empty selection inside a link edits the whole link.
         const range=current&&empty ? markRange($from,current) : {from,to};
-        form.setAttribute('aria-label',name==='link' ? 'Link' : 'Image');
-        const url=field('URL',current?.attrs.href??'');
-        const text=name==='image' ? field('Description','') : null;
+        form.setAttribute('aria-label',name==='link' ? contentText(document, 'Link') : contentText(document, 'Image'));
+        const url=field(contentText(document, 'URL'),current?.attrs.href??'');
+        const text=name==='image' ? field(contentText(document, 'Description'),'') : null;
         const error=document.createElement('div');error.className='markdown-editor-form-error';error.setAttribute('role','alert');
         const buttons=document.createElement('div');buttons.className='markdown-editor-form-buttons';
-        if(current)buttons.append(button('Remove','button',()=>{
+        if(current)buttons.append(button(contentText(document, 'Remove'),'button',()=>{
             closeForm();view.dispatch(view.state.tr.removeMark(range.from,range.to,marks.link));view.focus();
         }));
-        buttons.append(button('Cancel','button',()=>{closeForm();view.focus();}),button('Apply','submit'));
+        buttons.append(button(contentText(document, 'Cancel'),'button',()=>{closeForm();view.focus();}),button(contentText(document, 'Apply'),'submit'));
         form.append(error,buttons);
         form.onsubmit=event=>{
             event.preventDefault();
             const href=url.value.trim();
-            if(!md.validateLink(href)){error.textContent='This URL is not allowed.';return;}
+            if(!md.validateLink(href)){error.textContent=contentText(document, 'This URL is not allowed.');return;}
             closeForm();
             if(name==='image')insertNode(nodes.image)(view.state,view.dispatch,{src:href,alt:text.value||null});
             else applyLink(href,range);

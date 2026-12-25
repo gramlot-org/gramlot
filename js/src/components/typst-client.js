@@ -17,7 +17,9 @@ function start(){
         worker.onmessage=({data})=>{
             const request=requests.get(data.id);if(!request)return;
             requests.delete(data.id);
-            if(data.error)request.reject(new Error(data.error));else request.resolve(data);
+            // A document diagnostic belongs to the author. A Worker exception does not.
+            if (data.error && !data.diagnostics?.length) request.reject(new Error(data.error));
+            else request.resolve(data);
         };
         worker.onerror=event=>stop(new Error(event.message));
     }

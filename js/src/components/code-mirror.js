@@ -1,3 +1,4 @@
+import {editorText} from './editor-messages.js';
 import {controlElement} from './bases.js';
 import {loadLibrary} from '../libraries.js';
 import {defineComponent} from './registry.js';
@@ -34,7 +35,7 @@ function EditorControl(HTMLElement) {
         get liveWrites() { return true; }
         connectedCallback() {
             const generation = ++this.#generation;
-            this.control.textContent = 'Loading editor…';
+            this.control.textContent = editorText(this.ownerDocument, 'Loading editor…');
             this.ready = (engineModule ??= loadLibrary('codemirror',this.ownerDocument,()=>import('./code-mirror-engine.js'))).then(module => {
                 if (generation !== this.#generation || !this.isConnected) return;
                 this.control.textContent = '';
@@ -42,7 +43,7 @@ function EditorControl(HTMLElement) {
                 this.editor.publishHistory();
             }).catch(error => {
                 if (generation !== this.#generation) return;
-                this.control.textContent = `CodeMirror could not start: ${error.message}`;
+                this.control.textContent = editorText(this.ownerDocument, 'Could not start {editor}.', {editor: 'CodeMirror'});
                 this.control.setAttribute('role','alert');
                 throw error;
             });

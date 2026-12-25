@@ -13,8 +13,8 @@ import {answerText} from './helpers/rpc-answer.js';
  * A page whose transport records every request envelope and answers it with `answer(request)`:
  * a value, or a promise of one. `{error}` answers an error outcome.
  */
-function page(answer = request => request.params.value ?? null) {
-    const window = new JSDOM('<main></main>', {virtualConsole: new VirtualConsole()}).window;
+function page(answer = request => request.params.value ?? null, language = null) {
+    const window = new JSDOM('<main></main>', {virtualConsole: new VirtualConsole(), url:language ? 'https://example.test/?lang=' + language : 'about:blank'}).window;
     const document = window.document;
     const requests = [];
     const transport = {
@@ -28,7 +28,7 @@ function page(answer = request => request.params.value ?? null) {
             return answerText({id: request.id, contentType: request.contentType, ...body});
         },
     };
-    const app = new Gramlot({document, pageId: 'p1', element: document.querySelector('main'), transport});
+    const app = new Gramlot({document, sourceLanguage:language ? 'en' : null, pageId: 'p1', element: document.querySelector('main'), transport});
     return {app, window, document, data: app.data, requests, byId: id => document.getElementById(id)};
 }
 
@@ -395,4 +395,60 @@ test('RPC confirmation uses arguments before sending and preserves a live title 
     assert.equal(requests.length, 1);
     assert.equal(requests[0].params.value, 12);
     app.dispose();
+});
+
+test('replacing a page isolates late results and failures from the next language', async t => {
+    for (const late of ['late', {error:{code:'application_error', name:'Error', message:'late'}}]) {
+        const response = deferred();
+        const first = page(() => response.promise, 'it');
+        const node = {method:'echo', result_path:'r', value:'^v', _onError:'this.SET("failed", error.message)'};
+        first.app.src.builder.root.dataRpc({...node});
+        first.data.setItem('v', 'A');
+        await settle();
+        assert.equal(first.requests[0].language, 'it');
+        first.window.dispatchEvent(new first.window.PageTransitionEvent('pagehide', {persisted:false}));
+        assert.equal(first.requests[0].signal.aborted, true);
+        const next = page(() => '新', 'zh');
+        t.after(() => { next.app.dispose(); next.window.close(); first.window.close(); });
+        next.app.src.builder.root.dataRpc({...node});
+        next.data.setItem('v', 'B');
+        await settle();
+        response.resolve(late);
+        await settle();
+        assert.equal(next.requests[0].language, 'zh');
+        assert.equal(next.data.getItem('r'), '新');
+        assert.equal(first.data.getItem('r'), null);
+        for (const view of [first, next]) {
+            assert.equal(view.data.getItem('failed'), null);
+            assert.equal(view.document.querySelector('[role=alert]'), null);
+            assert.equal(view.app.rpc.remoteRequests.size, 0);
+        }
+    }
+});
+
+test('RPC language is separate from application parameters and literal error data', async t => {
+    const {app, requests, window} = page(request => request.params, 'pl');
+    t.after(() => { app.dispose(); window.close(); });
+    const params = {language:'it', errors:'Price {#}', count:2};
+    assert.deepEqual(await app.rpc.call('data', 'echo', params), params);
+    assert.equal(requests[0].language, 'pl');
+    assert.deepEqual(requests[0].params, params);
+});
+
+test('explicit page disposal isolates users even when both choose the same language', async t => {
+    const late = deferred();
+    const old = page(() => late.promise, 'it');
+    const pending = old.app.rpc.call('data', 'orders');
+    old.app.dispose();
+    await assert.rejects(pending, {name:'AbortError'});
+    assert.equal(old.requests[0].signal.aborted, true);
+    const next = page(() => 'new user', 'it');
+    t.after(() => { next.app.dispose(); next.window.close(); old.window.close(); });
+    const result = await next.app.rpc.call('data', 'orders');
+    late.resolve('old user');
+    await settle();
+    assert.equal(result,'new user');
+    assert.equal(old.app.rpc.remoteRequests.size,0);
+    assert.equal(next.app.rpc.remoteRequests.size,0);
+    assert.equal(next.document.querySelector('[role=alert]'),null);
 });

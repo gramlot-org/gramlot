@@ -1,5 +1,5 @@
 import {Bag} from '@genrojs/bag';
-import {parseChoices} from './choices.js';
+import {parseChoices, choiceText} from './choices.js';
 import {positionPopup} from './popup.js';
 import {CheckBoxTree} from './check-box-tree.js';
 import {CheckBoxTextEditor} from './check-box-text-editor.js';
@@ -30,7 +30,7 @@ export function checkBoxChoices(Base) {
             this.summary.setAttribute('aria-expanded', 'false');
             this.panel = doc.createElement('div'); this.panel.id = 'checkbox-options';
             this.panel.setAttribute('popover', 'manual'); this.panel.setAttribute('role', 'dialog');
-            this.panel.setAttribute('aria-label', 'Options'); this.panel.hidden = true;
+            this.panel.hidden = true;
             this.summary.setAttribute('aria-controls', this.panel.id);
             this.optionsMessage = doc.createElement('div'); this.optionsMessage.setAttribute('role', 'status');
             const style = doc.createElement('style');
@@ -95,7 +95,13 @@ export function checkBoxChoices(Base) {
             for (const key of Object.keys(rest)) if (key.startsWith('condition_')) delete rest[key];
             return rest;
         }
-        setPageContext(context) { super.setPageContext(context); this.#configuration = undefined; this.projectAttributes(this.#attrs); }
+        setPageContext(context) {
+            super.setPageContext(context);
+            this.panel.setAttribute('aria-label', choiceText(context, 'Options'));
+            this.#text.setLabels(context);
+            this.#configuration = undefined;
+            this.projectAttributes(this.#attrs);
+        }
         async loadOptions(config) {
             this.#request?.abort(); this.#request = null;
             if (!(config.table || config.select_method)) {
@@ -108,7 +114,7 @@ export function checkBoxChoices(Base) {
             const controller = new AbortController(); this.#request = controller;
             this.closeChoices(); this.#available = false; this.summary.disabled = true;
             for (const input of this.control.querySelectorAll('input')) input.disabled = true;
-            this.optionsMessage.textContent = 'Loading options…'; this.summary.setAttribute('aria-busy','true');
+            this.optionsMessage.textContent = choiceText(this.pageContext, 'Loading options…'); this.summary.setAttribute('aria-busy','true');
             const {select_method, ...parameters} = config;
             try {
             for (const key of Object.keys(parameters)) if (key.startsWith('condition_')) {
@@ -128,8 +134,10 @@ export function checkBoxChoices(Base) {
                 this.#available = true;
                 const value = this.readControlValue(); this.projectAttributes(this.#attrs); this.writeControlValue(value);
                 this.optionsMessage.textContent = '';
-            } catch(error) {
-                if (!controller.signal.aborted && this.pageContext.isActive()) this.optionsMessage.textContent = error.message;
+            } catch {
+                if (!controller.signal.aborted && this.pageContext.isActive()) {
+                    this.optionsMessage.textContent = choiceText(this.pageContext, 'Options unavailable');
+                }
             } finally { if (this.#request === controller) this.summary.setAttribute('aria-busy','false'); }
         }
         acceptTreeValue(value) {

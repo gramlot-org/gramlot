@@ -1,3 +1,4 @@
+import {contentText} from './content-messages.js';
 import {Schema} from 'prosemirror-model';
 import {schema as baseSchema,MarkdownParser,MarkdownSerializer,defaultMarkdownParser,defaultMarkdownSerializer} from 'prosemirror-markdown';
 import MarkdownIt from '@gramlot/gramlot/markdown';
@@ -15,10 +16,10 @@ export function createMarkdownCodec(document) {
     const schema = new Schema({nodes:baseSchema.spec.nodes.update('image',image).update('heading',heading).append({source_block:{group:'block',atom:true,
         attrs:{source:{}},toDOM:node=>{
             const element=document.createElement('div');element.className='markdown-source-block';
-            element.contentEditable='false';element.title='Preserved Markdown block — edit in Code';
+            element.contentEditable='false';element.title=contentText(document, 'Preserved Markdown block — edit in Code');
             element.innerHTML=md.render(node.attrs.source);return element;
         }},html_inline:{group:'inline',inline:true,atom:true,attrs:{value:{}},
-        toDOM:node=>['span',{class:'markdown-html-inline','data-value':node.attrs.value,title:'Preserved HTML — edit in Code'},node.attrs.value],
+        toDOM:node=>['span',{class:'markdown-html-inline','data-value':node.attrs.value,title:contentText(document, 'Preserved HTML — edit in Code')},node.attrs.value],
         parseDOM:[{tag:'span.markdown-html-inline[data-value]',getAttrs:dom=>({value:dom.getAttribute('data-value')})}]}}),
         marks:baseSchema.spec.marks.update('link',link)});
     // The tokenizer of the rich schema: CommonMark with HTML, so that inline HTML becomes html_inline tokens.

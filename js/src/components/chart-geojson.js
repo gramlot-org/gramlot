@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 import {isChartPolygon} from './chart-geometry.js';
 import {defineComponent} from '@gramlot/gramlot/components';
 import {controlElement} from './bases.js';
@@ -37,7 +38,7 @@ export const ChartGeoJSON=defineComponent({
             const doc=this.ownerDocument;
             this.control=doc.createElement('input');this.control.type='file';
             this.control.accept='.geojson,.json,application/geo+json,application/json';
-            this.control.setAttribute('aria-label','Load GeoJSON');
+            this.control.setAttribute('aria-label',navigationText(this.ownerDocument, 'Load GeoJSON'));
             this.control.style.cssText='width:100%;min-width:0;font:inherit';
             this.message=doc.createElement('div');this.message.setAttribute('role','status');
             this.message.style.cssText='font-size:var(--gramlot-sys-typescale-body-small-size,12px);overflow-wrap:anywhere';
@@ -48,7 +49,14 @@ export const ChartGeoJSON=defineComponent({
         writeControlValue(value){this.parameters.value=value;this.#summary();}
         setSourceContext(context){this.#context=context;}
         projectAttributes(attrs,adapt){const rest=super.projectAttributes(attrs,adapt);this.#revision++;this.#summary();return rest;}
-        #summary(){const value=this.parameters.value;this.message.textContent=value?`${value.features.length} territories${value.features.length<=3?': '+value.features.map(feature=>feature.properties.name).join(', '):' loaded'}`:'No GeoJSON loaded';}
+        #summary() {
+            const features = this.parameters.value?.features;
+            const doc = this.ownerDocument;
+            this.message.textContent = !features ? navigationText(doc, 'No GeoJSON loaded')
+                : features.length <= 3 ? navigationText(doc, '{#} territory: {names}', {
+                    count:features.length, names:features.map(feature => feature.properties.name).join(', ')
+                }) : navigationText(doc, '{#} territory loaded', {count:features.length});
+        }
         async #load(){
             const file=this.control.files[0];if(!file)return;
             const revision=++this.#revision;
@@ -58,7 +66,7 @@ export const ChartGeoJSON=defineComponent({
                 this.control.value='';
                 this.#context.writeParameter('value',value);
             } catch(error) {
-                if(revision===this.#revision&&this.isConnected)this.message.textContent=`GeoJSON not loaded: ${error.message}`;
+                if(revision===this.#revision&&this.isConnected)this.message.textContent=navigationText(this.ownerDocument, 'Could not load the GeoJSON file.');
             } finally {if(revision===this.#revision)this.control.value='';}
         }
         disconnectedCallback(){this.#revision++;}

@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 import {iconSource,renderIcon} from '../icons.js';
 /** Bag hierarchy, lazy branch expansion, captions and path selection. */
 import {Bag} from '@genrojs/bag';
@@ -198,7 +199,7 @@ export const Tree = defineComponent({
             this.#sanitizer = createDOMPurify(this.ownerDocument.defaultView);
             this.control.replaceChildren();
             this.control.setAttribute('role', 'tree');
-            this.control.setAttribute('aria-label', 'Tree');
+            this.control.setAttribute('aria-label', navigationText(this.ownerDocument, 'Tree'));
             this.control.classList.add('tree');
             this.control.setAttribute('part', 'tree');
             const style = this.ownerDocument.createElement('style');
@@ -631,7 +632,7 @@ export const Tree = defineComponent({
                             check.disabled = value === 'disabled:on' || value === 'disabled:off';
                             check.setAttribute('aria-label', caption.textContent);
                         }
-                        if (disclosure) expander.setAttribute('aria-label', `${opened ? 'Collapse' : 'Expand'} ${caption.textContent}`);
+                        if (disclosure) expander.setAttribute('aria-label', opened ? navigationText(this.ownerDocument, 'Collapse {label}', {label: caption.textContent}) : navigationText(this.ownerDocument, 'Expand {label}', {label: caption.textContent}));
                     };
                     this.#presentations.set(path, present);
                     const sync = () => {
@@ -721,7 +722,7 @@ export const Tree = defineComponent({
                 for (const [path, row] of this.#rows) row.hidden = !visible.has(path);
                 for (const update of branchSync.values()) update();
                 const status = this.ownerDocument.createElement('div'); status.className = 'search-status'; status.setAttribute('role', 'status');
-                status.textContent = this.#searching ? 'Searching…' : this.#errors.size ? 'Some branches could not be searched. Expand them to retry.' : matches.length ? '' : 'No matches';
+                status.textContent = this.#searching ? navigationText(this.ownerDocument, 'Searching…') : this.#errors.size ? navigationText(this.ownerDocument, 'Some branches could not be searched. Expand them to retry.') : matches.length ? '' : navigationText(this.ownerDocument, 'No matches');
                 this.control.append(status);
             }
             this.#tabStop(focused ?? selected);
@@ -743,7 +744,7 @@ export const Tree = defineComponent({
             const sync = () => {
                 group.setAttribute('aria-expanded', String(this.#favoritesOpen));
                 button.textContent = this.#favoritesOpen ? '▾' : '▸';
-                button.setAttribute('aria-label', `${this.#favoritesOpen ? 'Collapse' : 'Expand'} ${this.parameters.favoritesLabel}`);
+                button.setAttribute('aria-label', this.#favoritesOpen ? navigationText(this.ownerDocument, 'Collapse {label}', {label: this.parameters.favoritesLabel}) : navigationText(this.ownerDocument, 'Expand {label}', {label: this.parameters.favoritesLabel}));
                 children.hidden = !this.#favoritesOpen;
             };
             const toggle = () => { this.#favoritesOpen = !this.#favoritesOpen; sync(); };

@@ -1,3 +1,4 @@
+import {gridText} from '../components/grid-messages.js';
 import {GramlotBuilder} from '../builder/gramlot-builder.js';
 import {randomId} from '../random-id.js';
 
@@ -79,6 +80,7 @@ export class AskDialog {
 
     #open(binding, spec, parameters, title, fields, interpolate, pendingChanges) {
         const app = this.runtime.gramlot;
+        const tr = key => gridText(app.src.renderer.destination.ownerDocument, key);
         const group = this.#logicGroup();
         const requests = this.#requests;
         return new Promise((resolve, reject) => {
@@ -142,9 +144,9 @@ export class AskDialog {
                     else row.input({...attrs, type: field.type ?? 'text'});
                 }
                 const buttons = form.div({style: 'display:flex;justify-content:flex-end;gap:8px;margin-top:16px;'});
-                if (pendingChanges) buttons.html_button('Discard changes', {type:'button', request:id, connect_onclick:`${group}.discard`});
-                buttons.html_button('Cancel', {type: 'button', autofocus:pendingChanges, request: id, connect_onclick: `${group}.cancel`});
-                buttons.html_button(pendingChanges ? 'Save' : 'Confirm', {type: 'submit', autofocus: !pendingChanges && fields.length === 0});
+                if (pendingChanges) buttons.html_button(tr('Discard changes'), {type:'button', request:id, connect_onclick:`${group}.discard`});
+                buttons.html_button(tr('Cancel'), {type: 'button', autofocus:pendingChanges, request: id, connect_onclick: `${group}.cancel`});
+                buttons.html_button(pendingChanges ? tr('Save') : tr('Confirm'), {type: 'submit', autofocus: !pendingChanges && fields.length === 0});
                 app.src.source.setItem(id, app.src.prepareSource(builder.source));
                 const node = app.src.binding.nodeIds.get(id);
                 app.dom.getDomNode(node).showModal();

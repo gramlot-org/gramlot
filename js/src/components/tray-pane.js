@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 import {Bag} from '@genrojs/bag';
 /** Window cards own their layer and zoom controls. */
 import {defineComponent} from './registry.js';
@@ -21,7 +22,7 @@ export const TrayPane = defineComponent({
             const result = super.projectChild(box, attrs, context);
             const settings = box.labelbox.traySettings ??= createTraySettings(box);
             for (const [key, {button}] of Object.entries(settings.controls)) {
-                button.title = `${key === 'layer' ? 'Layer' : 'Zoom'} for ${attrs.lbl ?? context.label}`;
+                button.title = key === 'layer' ? navigationText(box.ownerDocument, 'Layer for {label}', {label: attrs.lbl ?? context.label}) : navigationText(box.ownerDocument, 'Zoom for {label}', {label: attrs.lbl ?? context.label});
                 button.setAttribute('aria-label', button.title);
             }
             return {...result, lbl_variant:result.lbl_variant ?? 'card'};

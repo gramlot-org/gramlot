@@ -360,12 +360,14 @@ test('RPC uses the existing error contract and cannot impersonate another page o
     await assert.rejects(f.connection.call(request('same')), /duplicate/);
     f.connection.deliver(answerText({id: 'same', pageId: 'primary', value: 1}));
     await active;
-    const rpc = new RpcHandler({abort: new AbortController(), pageId: 'primary'}, {
+    const rpc = new RpcHandler({abort: new AbortController(), pageId: 'primary',
+        languageSelector: {sourceLanguage:'en', current:'it'}}, {
         transport: new WebSocketTransport(f.connection, {close() {}, dispose() {}})});
     assert.equal(rpc.supportsCallSync, false);
     assert.throws(() => rpc.callSync('data', 'echo'), /no synchronous call/);
     const failed = rpc.call('data', 'echo');
-    const id = f.windows[0].messages.at(-1).id;
+    const {id, language} = f.windows[0].messages.at(-1);
+    assert.equal(language, 'it');
     f.connection.deliver(answerText({id, pageId: 'primary', contentType: 'data',
         error: {code: 'application_error', name: 'ValueError', message: 'bad record', details: {pkey: 42}}}));
     await assert.rejects(failed, error => error.code === 'application_error' && error.remoteName === 'ValueError'

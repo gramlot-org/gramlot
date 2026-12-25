@@ -1,6 +1,6 @@
 import {gridChangeset, saveGridRows} from '../grid-changeset.js';
 import {EditingSession} from '../editing-session.js';
-import {BagCbResolver} from '@genrojs/bag';
+import {Bag, BagCbResolver} from '@genrojs/bag';
 import {SourceBag, SourceBagNode, sourceAttributeItems, sourceTarget, wrapSource} from '@genrojs/builders';
 import {fromTytx, getSubtypeDict, setSubtypeDict, toTytx} from '@genrojs/tytx';
 import {pointerTransform, pointerDependencies} from '@genrojs/builders';
@@ -875,9 +875,72 @@ function localize(value, localizer) {
     const marker = SOURCE_MARKER.exec(value);
     if (!marker) return value;
     const translated = localizer?.(value);
-    if (translated == null) return value.slice(0, marker.index);
+    if (translated == null || translated === '') return value.slice(0, marker.index);
     if (typeof translated !== 'string') throw new TypeError('localizer must return a string or null');
     return translated;
+}
+
+// Internal only. Substituted values may themselves end in a source marker.
+class RenderedText {
+    constructor(text) {
+        if (typeof text !== 'string') throw new TypeError('A rendered RPC template must be a string');
+        this.text = text;
+    }
+}
+
+export function resultLocalizer(lookup) {
+    return (marked, values) => {
+        if (typeof marked !== 'string' || !SOURCE_MARKER.test(marked) || /^[=^]/.test(marked))
+            throw new TypeError('An RPC template requires a qualified literal');
+        if (values === null || typeof values !== 'object' ||
+                ![Object.prototype, null].includes(Object.getPrototypeOf(values)))
+            throw new TypeError('RPC template values must be a mapping');
+        return new RenderedText(lookup(marked, values));
+    };
+}
+
+/** Project marked Data values without touching keys, resolver payloads or the original Bag. */
+export function localizeData(value, localizer) {
+    if (value instanceof RenderedText) return value.text;
+    if (value instanceof Bag) {
+        const wire = new value.constructor();
+        wire._nodeFlattener = function* (signKey = null, expiresIn = null) {
+            let current;
+            const include = node => { current = node; return true; };
+            for (const row of value._nodeFlattener(signKey, expiresIn, include))
+                yield localizedRow(row, current, localizer);
+        };
+        return wire;
+    }
+    if (Array.isArray(value)) return value.map(item => localizeData(item, localizer));
+    if (value !== null && typeof value === 'object' &&
+            [Object.prototype, null].includes(Object.getPrototypeOf(value)))
+        return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, localizeData(v, localizer)]));
+    return localize(value, localizer);
+}
+
+function localizedRow(row, node, localizer) {
+    const project = (raw, encoded) => {
+        if (typeof raw === 'string' || raw instanceof RenderedText) {
+            const text = raw instanceof RenderedText ? raw.text : localize(raw, localizer);
+            if (text === raw) return encoded;
+            return text.includes('::') ? text + '::T' : text;
+        }
+        if (raw instanceof Bag) return localizeData(raw, localizer);
+        if (Array.isArray(raw)) return raw.map((v, i) => project(v, encoded[i]));
+        if (raw !== null && typeof raw === 'object' &&
+                [Object.prototype, null].includes(Object.getPrototypeOf(raw)))
+            return Object.fromEntries(Object.entries(raw).map(([k,v]) => [k, project(v, encoded[k])]));
+        return encoded;
+    };
+    if (!(node.staticValue instanceof Bag) && !node.resolver)
+        row[3] = project(node.staticValue, row[3]);
+    for (const key of Object.keys(row[4])) {
+        const raw = node.attr[key];
+        if (node instanceof GramlotBuilderBagNode && typeof raw !== 'string' && !(raw instanceof Bag)) continue;
+        row[4][key] = project(raw, row[4][key]);
+    }
+    return row;
 }
 
 /** Gramlot Source Bag: every node it creates is a GramlotBuilderBagNode. */
@@ -889,7 +952,7 @@ export class GramlotBuilderBag extends SourceBag {
         return GramlotBuilderBagNode;
     }
 
-    /** Stream authorized Source rows, leaving nested Data and resolver encodings alone. */
+    /** Project authorized Source and marked Data. Keep resolver encodings intact. */
     *_prepareNodes(auth, localizer, signKey = null, expiresIn = null) {
         const excluded = new Set();
         const allowed = node => {
@@ -908,19 +971,9 @@ export class GramlotBuilderBag extends SourceBag {
             current = node;
             return !excluded.has(node);
         };
-        const translated = (raw, encoded) => {
-            const text = localize(raw, localizer);
-            if (typeof raw !== 'string' || text === raw) return encoded;
-            return text.includes('::') ? text + '::T' : text;
-        };
         for (const row of this._nodeFlattener(signKey, expiresIn, include)) {
-            if (current instanceof GramlotBuilderBagNode) {
-                const attr = row[4];
-                if (auth !== null) delete attr.auth;
-                row[3] = translated(current.staticValue, row[3]);
-                for (const key of Object.keys(attr)) attr[key] = translated(current.attr[key], attr[key]);
-            }
-            yield row;
+            if (current instanceof GramlotBuilderBagNode && auth !== null) delete row[4].auth;
+            yield localizedRow(row, current, localizer);
         }
     }
 

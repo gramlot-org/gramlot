@@ -14,7 +14,8 @@ import {layoutWindow} from './helpers/layout-window.js';
 import {TextSelection, Plugin, PluginKey} from 'prosemirror-state';
 import {EditorView} from 'prosemirror-view';
 
-const {window}=new JSDOM('<body></body>',{pretendToBeVisual:true});
+const dom=new JSDOM('<body></body>',{pretendToBeVisual:true});
+const {window}=dom;
 for(const name of ['window','document','MutationObserver','Window','HTMLElement','Node','getComputedStyle'])globalThis[name]=window[name];
 layoutWindow(window);
 window.ResizeObserver??=class {observe() {} disconnect() {}};
@@ -27,9 +28,9 @@ const collections=[layout,editors];
 const views=new Set(), someProp=EditorView.prototype.someProp;
 EditorView.prototype.someProp=function(...args){views.add(this);return someProp.apply(this,args);};
 const viewOf=host=>[...views].find(view=>!view.isDestroyed&&host.control.contains(view.dom));
-function fixture(source,attrs={},previewAttrs={}) {
+function fixture(source,attrs={},previewAttrs={},language=null) {
     window.document.body.innerHTML='<main id="gramlot-root"></main>';
-    const app=new Gramlot({document:window.document,transport:false,collections});
+    const app=new Gramlot({document:window.document,transport:false,sourceLanguage:language,collections});
     // The page bootstrap registers the collection commands; this fixture starts Gramlot directly.
     editors.registerCommands(app);
     const builder=new GramlotBuilder(null,{collections});
@@ -473,4 +474,21 @@ test('split source, rich editor and preview share one value while the views swit
     assert.match(preview.frame.srcdoc, /<h1>Title<\/h1>/);
     assert.equal(viewOf(rich), richView);
     app.dispose();
+});
+
+test('localized Markdown editor and preview keep application text untouched', async t => {
+    const original = 'Markdown editor {name}';
+    dom.reconfigure({url:'https://example.test/?lang=it'});
+    const f = fixture(original, {}, {}, 'en');
+    t.after(() => {
+        f.stop();
+        dom.reconfigure({url:'about:blank'});
+        window.document.documentElement.removeAttribute('lang');
+        window.document.documentElement.removeAttribute('dir');
+    });
+    await f.host.ready;
+    await f.preview.ready;
+    assert.equal(viewOf(f.host).dom.getAttribute('aria-label'), 'Editor Markdown');
+    assert.equal(f.preview.frame.title, 'Anteprima Markdown');
+    assert.equal(f.app.data.getItem('source'), original);
 });

@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 import {renderIcon, iconSource} from '../icons.js';
 import {labelboxContent} from '../view/labelbox.js';
 import {choiceFieldStyles} from './choice-field-styles.js';
@@ -321,7 +322,7 @@ export const DropDownButton = defineComponent({examples:[{
             this.shadowRoot.append(affordance);
             this.#chosenCaption=doc.createElement('span');this.#chosenCaption.hidden=true;this.control.append(this.#chosenCaption);
             this.#arrow=doc.createElement('button');this.#arrow.type='button';this.#arrow.className='arrow choice-toggle';
-            this.#arrow.setAttribute('aria-label','Open menu');this.#arrow.setAttribute('aria-haspopup','menu');this.#arrow.setAttribute('aria-expanded','false');
+            this.#arrow.setAttribute('aria-label',navigationText(this.ownerDocument, 'Open menu'));this.#arrow.setAttribute('aria-haspopup','menu');this.#arrow.setAttribute('aria-expanded','false');
             this.controlBox.append(this.#arrow);
             const slot=doc.createElement('slot');slot.name='menu';this.shadowRoot.append(slot);
             this.#arrow.addEventListener('click',event=>{event.stopPropagation();if(this.menu.opened)this.closeMenu();else this.openMenu();});

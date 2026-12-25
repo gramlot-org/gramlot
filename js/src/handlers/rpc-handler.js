@@ -27,7 +27,7 @@ export class RpcError extends Error {
 export class RpcHandler extends Handler {
     #request(id, contentType, name, params) {
         const request = {id, pageId: this.gramlot.pageId, contentType, name, params};
-        if (contentType === 'source' && this.gramlot.languageSelector.sourceLanguage !== null)
+        if ((contentType === 'source' || contentType === 'data') && this.gramlot.languageSelector.sourceLanguage !== null)
             request.language = this.gramlot.languageSelector.current;
         return toTytx(request);
     }
@@ -97,8 +97,8 @@ export class RpcHandler extends Handler {
         if (response.error) throw new RpcError(response.error);
         response.blocks = blocks;
         if (blocks.length) response.value = blocks[0];
-        if (contentType === 'source' && response.icons) this.gramlot._icons.receive(response.icons);
-        if (contentType === 'source' && response.metaformats) this.gramlot._metaformats.receive(response.metaformats);
+        if ((contentType === 'source' || contentType === 'data') && response.icons) this.gramlot._icons.receive(response.icons);
+        if ((contentType === 'source' || contentType === 'data') && response.metaformats) this.gramlot._metaformats.receive(response.metaformats);
         return response;
     }
 

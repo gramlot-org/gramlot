@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 import {watchTheme} from '../theme.js';
 import {loadLibrary} from '../libraries.js';
 import {defineComponent} from './registry.js';
@@ -126,7 +127,7 @@ export const Terminal = defineComponent({examples:[{
         #start() {
             const generation = ++this.#generation, document = this.ownerDocument;
             this.#session = this.parameters.session;
-            this.control.textContent = 'Loading terminal…'; this.control.classList.add('terminal-status');
+            this.control.textContent = navigationText(this.ownerDocument, 'Loading terminal…'); this.control.classList.add('terminal-status');
             this.ready = loadTerminalEngine(document).then(({Terminal, FitAddon, style}) => {
                 if (generation !== this.#generation || !this.isConnected) return;
                 this.control.textContent = ''; this.control.classList.remove('terminal-status');
@@ -172,7 +173,7 @@ export const Terminal = defineComponent({examples:[{
                 fit.fit();
             }).catch(error => {
                 if (generation !== this.#generation) return;
-                this.control.textContent = `The terminal could not start: ${error.message}`;
+                this.control.textContent = navigationText(this.ownerDocument, 'The terminal could not start.');
                 this.control.setAttribute('role', 'alert');
                 throw error;
             });

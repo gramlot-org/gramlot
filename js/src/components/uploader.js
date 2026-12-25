@@ -1,3 +1,4 @@
+import {uploadText, uploadFailure, uploadStatus} from './upload-messages.js';
 /** Select or drop files into a shared upload queue. */
 import {buttonStyle} from './button-styles.js';
 import {Bag} from '@genrojs/bag';
@@ -137,21 +138,21 @@ export const Uploader = defineComponent({
             this.startButton.disabled = Boolean(this.parameters.disabled);
             this.startButton.hidden = Boolean(this.parameters.autoUpload || !this.parameters.manualUpload);
             const {multiple, caption} = this.parameters;
-            this.leadText.textContent = caption || (multiple ? 'Drag files here or' : 'Drag a file here or');
-            this.chooseButton.textContent = multiple ? 'choose them from your computer' : 'choose it from your computer';
+            this.leadText.textContent = caption || (multiple ? uploadText(this.ownerDocument, 'Drag files here or') : uploadText(this.ownerDocument, 'Drag a file here or'));
+            this.chooseButton.textContent = multiple ? uploadText(this.ownerDocument, 'choose them from your computer') : uploadText(this.ownerDocument, 'choose it from your computer');
             this.chooseButton.disabled = Boolean(this.parameters.disabled);
             this.drop.setAttribute('aria-disabled', String(Boolean(this.parameters.disabled)));
             const {accept, maxBytes, disabled} = this.parameters;
             if (maxBytes !== null && (!Number.isSafeInteger(maxBytes) || maxBytes < 0))
                 throw new TypeError('maxBytes must be a nonnegative safe integer');
             const hints = [];
-            if (accept) hints.push(`Accepted: ${accept.split(',').map(value => value.trim()).join(', ')}`);
-            if (maxBytes !== null) hints.push(`Per file: ${sizeText(maxBytes, this.#context.locale)}`);
+            if (accept) hints.push(uploadText(this.ownerDocument, 'Accepted: {types}', {types:accept.split(',').map(value => value.trim()).join(', ')}));
+            if (maxBytes !== null) hints.push(uploadText(this.ownerDocument, 'Per file: {size}', {size:sizeText(maxBytes, this.#context.locale)}));
             this.hint.textContent = hints.join(' · ');
-            this.summary.setAttribute('aria-label', 'Upload summary');
-            this.preview.setAttribute('aria-label', 'File preview');
+            this.summary.setAttribute('aria-label', uploadText(this.ownerDocument, 'Upload summary'));
+            this.preview.setAttribute('aria-label', uploadText(this.ownerDocument, 'File preview'));
             if (disabled) this.drop.removeAttribute('data-over');
-            this.startButton.textContent = 'Upload';
+            this.startButton.textContent = uploadText(this.ownerDocument, 'Upload');
             if (this.parameters.selectedPath !== this.#requestedPath) {
                 this.#requestedPath = this.parameters.selectedPath;
                 this.#selectedPath = this.parameters.selectedPath;
@@ -187,16 +188,16 @@ export const Uploader = defineComponent({
             if (!this.#engine || this.parameters.disabled) return;
             const selected = [...files];
             this.message.textContent = '';
-            if (!this.parameters.multiple && selected.length > 1) { this.message.textContent = 'Select one file'; return; }
+            if (!this.parameters.multiple && selected.length > 1) { this.message.textContent = uploadText(this.ownerDocument, 'Select one file'); return; }
             const accepted = (this.parameters.accept || '').split(',').map(value => value.trim().toLowerCase()).filter(Boolean);
             for (const file of selected) {
                 const filename = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
                 if (accepted.length && !accepted.some(rule => rule.startsWith('.') ? filename.endsWith(rule) :
                     rule.endsWith('/*') ? type.startsWith(rule.slice(0, -1)) : type === rule)) {
-                    this.message.textContent = `${file.name}: file type is not accepted`; continue;
+                    this.message.textContent = uploadText(this.ownerDocument, '{file}: file type is not accepted', {file: file.name}); continue;
                 }
                 if (this.parameters.maxBytes !== null && file.size > this.parameters.maxBytes) {
-                    this.message.textContent = `${file.name}: exceeds the ${sizeText(this.parameters.maxBytes, this.#context.locale)} limit`;
+                    this.message.textContent = uploadText(this.ownerDocument, '{file}: exceeds the {limit} limit', {file: file.name, limit: sizeText(this.parameters.maxBytes, this.#context.locale)});
                     continue;
                 }
                 this.#engine.add(file);
@@ -241,10 +242,10 @@ export const Uploader = defineComponent({
                     if (this.#previewId !== id || !this.isConnected) return;
                     const pre = this.ownerDocument.createElement('pre'); pre.textContent = text;
                     pre.style.maxHeight = '200px'; pre.style.overflow = 'auto'; this.preview.append(pre);
-                } catch (error) { if (this.#previewId === id) this.preview.textContent = `Preview failed: ${error.message}`; }
+                } catch (error) { if (this.#previewId === id) this.preview.textContent = uploadText(this.ownerDocument, 'Could not preview the file.'); }
                 return;
             }
-            this.preview.textContent = 'No preview available';
+            this.preview.textContent = uploadText(this.ownerDocument, 'No preview available');
         }
         #render() {
             if (!this.list || !this.#context) return;
@@ -258,8 +259,8 @@ export const Uploader = defineComponent({
                 counts.set(state, (counts.get(state) ?? 0) + 1);
                 loaded += row.getItem('loaded'); size += row.getItem('size');
             }
-            this.summary.textContent = nodes.length < 2 ? '' : `${nodes.length} files — ${sizeText(loaded, locale)} / ${sizeText(size, locale)}` +
-                [...counts].map(([state, count]) => ` · ${count} ${state}`).join('');
+            this.summary.textContent = nodes.length < 2 ? '' : `${uploadText(doc, '{#} file', {count:nodes.length})} — ${sizeText(loaded, locale)} / ${sizeText(size, locale)}` +
+                [...counts].map(([state, count]) => ` · ${new Intl.NumberFormat(locale, {useGrouping:'always'}).format(count)} ${uploadStatus(doc, state)}`).join('');
             const action = (caption, handler, disabled = false) => {
                 const button = doc.createElement('button'); button.type = 'button'; button.textContent = caption;
                 button.disabled = disabled; button.addEventListener('click', handler); return button;
@@ -274,27 +275,27 @@ export const Uploader = defineComponent({
                 select.type = 'button'; select.className = 'name'; select.textContent = row.getItem('name');
                 select.disabled = Boolean(this.parameters.disabled);
                 select.setAttribute('aria-pressed', String(label === this.#selectedPath));
-                select.setAttribute('aria-label', `Select ${row.getItem('name')}`);
+                select.setAttribute('aria-label', uploadText(this.ownerDocument, 'Select {label}', {label: row.getItem('name')}));
                 select.addEventListener('click', () => {
                     this.#select(label);
                     const index = this.#storeBag().getNodes().findIndex(entry => entry.label === label);
                     if (index >= 0) this.list.children[index].querySelector('.name').focus();
                 });
                 const meta = doc.createElement('span'); meta.className = 'meta';
-                meta.textContent = `${sizeText(row.getItem('size'), locale)} · ${state}`;
+                meta.textContent = `${sizeText(row.getItem('size'), locale)} · ${uploadStatus(doc, state)}`;
                 file.append(select, meta);
                 const actions = doc.createElement('div'); actions.className = 'actions';
                 if (['preparing','uploading'].includes(state)) {
-                    actions.append(action('Cancel', () => this.#engine.cancel(label)));
+                    actions.append(action(uploadText(this.ownerDocument, 'Cancel'), () => this.#engine.cancel(label)));
                 } else if (['failed','cancelled'].includes(state)) {
-                    actions.append(action('Retry', () => { this.#engine.retry(label); if (this.parameters.autoUpload) void this.#startAll(); },
+                    actions.append(action(uploadText(this.ownerDocument, 'Retry'), () => { this.#engine.retry(label); if (this.parameters.autoUpload) void this.#startAll(); },
                         Boolean(this.parameters.disabled)));
                 }
-                if (state === 'uncertain') actions.append(action('Check status', () => void this.#engine.reconcile(label)));
+                if (state === 'uncertain') actions.append(action(uploadText(this.ownerDocument, 'Check status'), () => void this.#engine.reconcile(label)));
                 if (['queued','completed','failed','cancelled'].includes(state)) {
                     const local = this.#engine?.localFile(label);
-                    if (local) actions.append(action('Preview', () => void this.#showPreview(label, local)));
-                    actions.append(action('Remove', () => {
+                    if (local) actions.append(action(uploadText(this.ownerDocument, 'Preview'), () => void this.#showPreview(label, local)));
+                    actions.append(action(uploadText(this.ownerDocument, 'Remove'), () => {
                         if (this.#engine.remove(label)) {
                             if (this.#previewId === label) this.#clearPreview();
                             if (this.#selectedPath === label) this.#select(null);
@@ -308,7 +309,7 @@ export const Uploader = defineComponent({
                 progress.setAttribute('aria-label', row.getItem('name'));
                 item.append(progress);
                 if (row.getItem('error')) {
-                    const error = doc.createElement('div'); error.className = 'error'; error.textContent = row.getItem('error');
+                    const error = doc.createElement('div'); error.className = 'error'; error.textContent = uploadFailure(doc, state);
                     item.append(error);
                 }
                 this.list.append(item);
