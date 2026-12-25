@@ -210,7 +210,9 @@ const SELECTION_COMMANDS = new Set(['grid:duprow', 'grid:delrow']);
 
 /** Register the grid command group on one Gramlot page. */
 export function registerGridCommands(gramlot) {
-    const tr = key => gridText(gramlot.src.renderer.destination.ownerDocument, key);
+    // The catalog generator supplies only {commands}. A page owns the Source and its document.
+    const tr = gramlot.src === undefined ? key => key
+        : key => gridText(gramlot.src.renderer.destination.ownerDocument, key);
     const group = gramlot.commands.registerGroup('grid', {description:tr('Grid toolbar tools')});
     for (const [name, definition] of Object.entries(GRID_COMMANDS)) {
         group.register(name, {...definition, label:tr(definition.label), tooltip:tr(definition.tooltip)});
