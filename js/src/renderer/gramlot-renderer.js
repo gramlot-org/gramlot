@@ -134,6 +134,18 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
     evaluateExpressions(node, runtimeAttrs) {
         const component = node._getMeta('gramlot_component');
         let attrs = this.#rebuildAttributes.get(node) ?? variantAttributes(component, super.evaluateExpressions(node, runtimeAttrs));
+        // A managed frame inherits on navigation. Leave native frames and external URLs alone.
+        if (node.nodeTag === 'iframe' && attrs.src && !attrs.src_lang && attrs.srcdoc == null) {
+            const language = this.binding.gramlot.languageSelector.current;
+            const document = this.destination.ownerDocument;
+            if (language && URL.canParse(attrs.src, document.baseURI)) {
+                const child = new URL(attrs.src, document.baseURI);
+                if (child.origin === document.location.origin && ['http:', 'https:'].includes(child.protocol)
+                        && !child.searchParams.get('lang')) {
+                    attrs = {...attrs, src_lang:language};
+                }
+            }
+        }
         if (component?.presentationDefaults.length) {
             const declared = node.getAttr();
             this.#presentationDefaults.set(node, Object.fromEntries(Object.entries(attrs)

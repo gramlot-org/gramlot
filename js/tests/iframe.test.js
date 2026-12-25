@@ -4,10 +4,10 @@ import {JSDOM} from 'jsdom';
 import {Gramlot, GramlotBuilder} from '../src/index.js';
 import {layoutWindow} from './helpers/layout-window.js';
 
-function mount(t, build) {
-    const {window} = new JSDOM('<main></main>', {url: 'https://example.test/'});
+function mount(t, build, sourceLanguage = null) {
+    const {window} = new JSDOM('<main></main>', {url: sourceLanguage ? 'https://example.test/?lang=zh' : 'https://example.test/'});
     const layout = layoutWindow(window);
-    const app = new Gramlot({element: window.document.querySelector('main'), transport: false});
+    const app = new Gramlot({element: window.document.querySelector('main'), sourceLanguage, transport: false});
     t.after(() => { app.dispose(); window.close(); });
     const builder = new GramlotBuilder();
     build(builder.root);
@@ -64,4 +64,50 @@ test('native frames reject managed attributes and managed hooks cannot be suppli
         assert.throws(() => new GramlotBuilder().root.html_iframe({[key]:'x'}), /plain HTML iframe/);
     }
     assert.throws(() => mount(t, root => root.iframe({onStarted:'^code'})), /inline code/);
+});
+
+test('managed frame language preserves explicit choices and unrelated URL fields', t => {
+    const {app, layout, frames} = mount(t, root => {
+        root.div({datapath:'local'}).iframe({src:'^.url', src_wrapper:'data,gallery'});
+        root.iframe({src:'/child?lang=de#one', lazy:false});
+        root.iframe({src:'/child', src_lang:'ar', lazy:false});
+        root.iframe({src:'https://other.test/child', lazy:false});
+        root.html_iframe({src:'/native'});
+    }, 'en');
+    const [lazy, explicit, parameter, external, native] = frames;
+    app.data.setItem('local.url', '/lesson?q=a%20b#part');
+    assert.equal(lazy.hasAttribute('src'), false);
+    layout.resize(lazy, 400, 300);
+    assert.equal(lazy.getAttribute('src'), '/lesson?q=a%20b&wrapper=data,gallery&lang=zh#part');
+    app.data.setItem('local.url', '/next?lang=it#note');
+    assert.equal(lazy.getAttribute('src'), '/next?lang=it&wrapper=data,gallery#note');
+    assert.equal(explicit.getAttribute('src'), '/child?lang=de#one');
+    assert.equal(parameter.getAttribute('src'), '/child?lang=ar');
+    assert.equal(external.getAttribute('src'), 'https://other.test/child');
+    assert.equal(native.getAttribute('src'), '/native');
+});
+
+test('language selection falls through saved preference, browser and package language', async () => {
+    const {languageSelector} = await import('../src/language-selector.js');
+    for (const [url, saved, browser, expected] of [
+        ['?lang=de', 'fr', 'it-IT', 'de'],
+        ['', 'fr', 'it-IT', 'fr'],
+        ['', null, 'it-IT', 'it'],
+        ['', null, 'ja-JP', 'es'],
+        ['?lang=ar', 'fr', 'it-IT', 'ar'],
+    ]) {
+        const {window} = new JSDOM('', {url:'https://example.test/' + url});
+        if (saved) window.localStorage.setItem('gramlot.language', saved);
+        Object.defineProperties(window.navigator, {languages:{value:[browser]}, language:{value:browser}});
+        const app = {data:{setItem(key,value) {
+            assert.equal(key, '_gramlot.language');
+            assert.equal(value, expected);
+        }}};
+        app.languageSelector = languageSelector(app, window, 'es');
+        app.languageSelector.mount();
+        assert.equal(window.document.documentElement.lang, expected);
+        assert.equal(window.document.documentElement.dir, expected === 'ar' ? 'rtl' : 'ltr');
+        assert.equal(window.localStorage.getItem('gramlot.language'), saved);
+        window.close();
+    }
 });
