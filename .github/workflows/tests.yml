@@ -124,6 +124,13 @@ jobs:
             git -C "$RUNNER_TEMP/genro-bag" log -1 --format='genro-bag %H %s'
             python -m pip install "$RUNNER_TEMP/genro-bag"
           fi
+      - name: Verify installed collection artifacts once before testing
+        run: |
+          python - <<'PYTHON'
+          from gramlot.collection import collection_graph, declared_collections, standard_collections
+          for collection in collection_graph((*standard_collections(), *declared_collections())):
+              collection.verify()
+          PYTHON
       - name: Select Python for JavaScript interoperability tests
         run: python -c 'import os, sys; open(os.environ["GITHUB_ENV"], "a").write("GRAMLOT_TEST_PYTHON=" + sys.executable + "\n")'
       - name: Test Python

@@ -119,6 +119,9 @@ def controls_server(monkeypatch):
                             if name not in GramlotBuilder._class_schema}
     server = GramlotServer()
     loads = []
+    # This fixture replaces the actual package grammar, so give it a fresh process index.
+    import weakref
+    monkeypatch.setattr(gramlot_server, '_collection_index', weakref.WeakValueDictionary())
     original = gramlot_server._grammar_lines
     def grammar_lines(path):
         loads.append(path)
@@ -211,8 +214,10 @@ def test_a_collection_replaces_a_class_element_only_when_its_html_element_stays_
     schema, _ = server._page_schema(GramlotBuilder, (layout, grid))
     assert schema.get_node('dialog').attr is not GramlotBuilder._class_schema.get_node('dialog').attr
     assert schema.get_node('html_dialog') is not None and schema.get_node('html_colgroup') is not None
-    span = server._collection_schema(grid)
-    span.set_item('span', None, **{k: v for k, v in span.get_node('colgroup').attr.items() if k != '_cached_info'})
+    from gramlot.server._collection_schema import CollectionSchema
+    abstracts, elements = server._collection_schema(grid).sections
+    duplicate = CollectionSchema((abstracts, (*elements, ('span', dict(elements)['colgroup']))))
+    monkeypatch.setattr(server, '_collection_schema', lambda collection: duplicate)
     with pytest.raises(ValueError, match="'span' is already declared by GramlotBuilder"):
         GramlotServer._page_schema(server, GramlotBuilder, (grid,))
 
@@ -225,7 +230,9 @@ def test_server_loads_a_collection_grammar_once_without_a_fingerprint_check(tmp_
     schema = server._collection_schema(descriptor)
     (package / 'assets/collection.js').write_text('tampered')
     assert server._collection_schema(descriptor) is schema
-    assert GramlotServer()._collection_schema(descriptor) is not schema
+    assert GramlotServer()._collection_schema(descriptor) is schema
+    other = replace(descriptor, build_id='sha256:' + '1' * 64)
+    assert GramlotServer()._collection_schema(other) is not schema
 
 
 def test_environment_page_has_all_included_collections_without_changing_module_class():
@@ -305,6 +312,60 @@ def test_page_schema_equals_the_schema_of_a_builder_that_loads_the_collections()
     for collection in server.collections:
         builder.load_collection(grammar_document(collection.resource(collection.grammar).read_bytes()))
     _strip_prepared_schema(builder._schema)
-    assert schema_text(schema) == schema_text(builder._schema)
+    from gramlot.server._collection_schema import CollectionSchema
+    assert CollectionSchema.compile(schema) == CollectionSchema.compile(builder._schema)
     assert tag_names == builder._schema_tag_names
     assert schema.get_node('menu').attr['_meta']['render_tag'] == 'gramlot-menu'
+
+
+def test_concurrent_servers_share_only_frozen_collection_data(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from gramlot import GramlotBuilder
+    from gramlot.server import GramlotServer
+
+    first, collections, loads = controls_server(monkeypatch)
+    servers = [first, GramlotServer(), GramlotServer(), GramlotServer()]
+    ready = Barrier(8)
+
+    def build(i):
+        ready.wait(timeout=10)
+        builder = servers[i % 4]._page_builder(GramlotBuilder, collections)
+        builder.root.statusText(str(i), required_label='Status')
+        builder.data['owner'] = i
+        return builder
+
+    with ThreadPoolExecutor(8) as pool:
+        builders = list(pool.map(build, range(8)))
+    assert len(loads) == 1
+    assert len({id(b._schema) for b in builders}) == 4
+    assert [b.data['owner'] for b in builders] == list(range(8))
+    nodes = [b._schema.get_node('statusText') for b in builders[:4]]
+    assert len({id(n.attr) for n in nodes}) == 4
+    assert len({id(n.attr['_cached_info']) for n in nodes}) == 4
+    shared = nodes[0].attr['call_args_validations']
+    assert all(n.attr['call_args_validations'] is shared for n in nodes)
+    with pytest.raises(TypeError):
+        shared['required_label'] = None
+    nodes[0].attr['_cached_info']['local'] = True
+    assert all('local' not in n.attr['_cached_info'] for n in nodes[1:])
+
+
+def test_failed_build_is_not_cached_and_last_server_releases_schema(tmp_path, monkeypatch):
+    import gc
+    import weakref
+    from gramlot.server import GramlotServer
+
+    descriptor, package = artifact(tmp_path, monkeypatch)
+    server = GramlotServer()
+    path = package / descriptor.grammar
+    data = path.read_bytes()
+    path.write_bytes(b'not JSON\n')
+    with pytest.raises(ValueError):
+        server._collection_schema(descriptor)
+    path.write_bytes(data)
+    ref = weakref.ref(server._collection_schema(descriptor))
+    assert ref() is not None
+    del server
+    gc.collect()
+    assert ref() is None

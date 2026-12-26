@@ -15,6 +15,8 @@ import secrets
 import time
 import traceback
 import weakref
+from threading import RLock
+from ._collection_schema import CollectionSchema, declarations
 from dataclasses import dataclass
 from genro_bag import Bag, decode_resolver
 from genro_builders.builder._grammar_load import _declarations
@@ -151,6 +153,12 @@ def _grammar_lines(path):
                 raise ValueError(f"{path}: {exc}") from None
 
 
+# A live server owns its compiled declarations. The process index must not
+# retain old installations or custom collections after the last server exits.
+_collection_index = weakref.WeakValueDictionary()
+_collection_lock = RLock()
+
+
 class GramlotServer:
     """Subclass at the server boundary to connect routing, assets and identity.
 
@@ -212,7 +220,6 @@ class GramlotServer:
         self._page_calls = {}
         self._page_stores = {}
         self._shared_stores = {}
-        from threading import RLock
         self._shared_stores_lock = RLock()
         self._page_registry_lock = RLock()
         self.application = None
@@ -225,6 +232,7 @@ class GramlotServer:
         self._environment_pages = {}
         self._collection_schemas = {}
         self._page_schemas = {}
+        self._schema_lock = RLock()
         self.css_theme = css_theme
         self.site_icons = site_icons
         self._site_icon_settings = None
@@ -312,21 +320,28 @@ class GramlotServer:
         return self._environment_pages[cls]
 
     def _collection_schema(self, collection):
-        """The grammar of one collection as a schema Bag, loaded once per server from its grammar file."""
-        schema = self._collection_schemas.get(collection)
-        if schema is None:
-            schema = Bag()
-            schema.set_item("_abstracts", Bag())
-            for abstracts, elements in _grammar_lines(collection.resource(collection.grammar)):
-                for tag, attrs in abstracts.items():
-                    schema["_abstracts"].set_item(tag, None, **attrs)
-                for tag, attrs in elements.items():
-                    schema.set_item(tag, None, **attrs)
-            _strip_prepared_schema(schema)
-            self._collection_schemas[collection] = schema
-        return schema
+        """Share only complete, immutable declarations for the same package and build."""
+        with _collection_lock:
+            found = _collection_index.get(collection)
+            if found is None:
+                schema = Bag()
+                schema.set_item("_abstracts", Bag())
+                for abstracts, elements in _grammar_lines(collection.resource(collection.grammar)):
+                    for tag, attrs in abstracts.items():
+                        schema["_abstracts"].set_item(tag, None, **attrs)
+                    for tag, attrs in elements.items():
+                        schema.set_item(tag, None, **attrs)
+                _strip_prepared_schema(schema)
+                found = CollectionSchema.compile(schema)
+                _collection_index[collection] = found
+            self._collection_schemas[collection] = found
+            return found
 
     def _page_schema(self, builder_class, collections):
+        with self._schema_lock:
+            return self._prepare_page_schema(builder_class, collections)
+
+    def _prepare_page_schema(self, builder_class, collections):
         """The schema and tag names of a page: the class grammar and the grammar of each collection.
 
         A name is declared once. One exception: a collection replaces an element of the class whose HTML
@@ -338,21 +353,18 @@ class GramlotServer:
             schema = Bag()
             schema.set_item("_abstracts", Bag())
             owners = {}
-            sources = [(builder_class.__name__, builder_class._class_schema)]
-            sources += [(collection.name, self._collection_schema(collection)) for collection in collections]
-            for owner, source in sources:
-                for section, target in ((source["_abstracts"], schema["_abstracts"]), (source, schema)):
-                    for node in section:
-                        if node.label == "_abstracts":
-                            continue
+            sources = [(builder_class.__name__, declarations(builder_class._class_schema))]
+            sources += [(c.name, self._collection_schema(c).sections) for c in collections]
+            for owner, sections in sources:
+                for section, target in zip(sections, (schema["_abstracts"], schema), strict=True):
+                    for label, attributes in section:
                         prefix = "_abstracts." if target is not schema else ""
-                        previous = owners.get(prefix + node.label)
+                        previous = owners.get(prefix + label)
                         if previous is not None and (previous != builder_class.__name__ or prefix
-                                                     or f"html_{node.label}" not in builder_class._class_schema):
-                            raise ValueError(f"{owner}: '{node.label}' is already declared by {previous}")
-                        owners[prefix + node.label] = owner
-                        target.set_item(node.label, None,
-                                        **{name: value for name, value in node.attr.items() if name != "_cached_info"})
+                                                     or f"html_{label}" not in builder_class._class_schema):
+                            raise ValueError(f"{owner}: '{label}' is already declared by {previous}")
+                        owners[prefix + label] = owner
+                        target.set_item(label, None, **attributes)
             _strip_prepared_schema(schema)
             names = {}
             for node in schema:

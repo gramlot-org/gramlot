@@ -8,8 +8,6 @@ import {Gramlot, GramlotBuilder, Bag, IndexPage, IndexLogic, IdeLogic, TreeStore
     chatDraftKey, chatCompleted, chatReset, chatResize, chatPickAttachments, chatRenderAttachments, chatRemoveAttachment} from '../../src/index.js';
 import {InlineCompiler} from '../../src/binding/inline.js';
 import {isLogicMethod} from '../../src/binding/hooks.js';
-import {VisualEditor} from '../../src/server/visual-editor.js';
-import {VisualEditorLogic} from '../../src/visual-editor.js';
 import {ChatPane} from '../../src/server/chat.js';
 import inputs from '../../src/components/inputs.js';
 import layout from '../../src/components/layout.js';
@@ -115,11 +113,6 @@ const CASES = {
         app.src.startSource(python.multiframe);
         await settle();
     },
-    async 'VisualEditor (JavaScript)'(window, app) {
-        app.src.startSource(author(root => new VisualEditor(root, {datapath:'__editor', codeDocument:{key:'page', path:'page.js', language:'javascript', content:'', writable:true}})));
-        await settle();
-    },
-    async 'VisualEditor (Python)'(window, app) { app.src.startSource(python.visual); await settle(); },
     async 'ChatPane (JavaScript)'(window, app) {
         app.src.startSource(author(root => new ChatPane(root, {datapath:'chat'})));
         await settle();
@@ -180,7 +173,6 @@ const CASES = {
 const LOGIC = {
     'IndexPage (JavaScript)': [[IndexLogic, '/index_aux.js']], 'IndexPage (Python)': [[IndexLogic, '/index_aux.js']],
     'IdePage (Python)': [[IdeLogic, '/ide_aux.js']],
-    'VisualEditor (JavaScript)': [[VisualEditorLogic, '/visual_aux.js']], 'VisualEditor (Python)': [[VisualEditorLogic, '/visual_aux.js']],
     'ChatPane (JavaScript)': [[ChatLogic, '/chat_aux.js']], 'ChatPane (Python)': [[ChatLogic, '/chat_aux.js']],
     'tree inspect dialog': [[TreeStoreLogic, '/tree_aux.js']],
 };

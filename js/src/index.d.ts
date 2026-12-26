@@ -76,10 +76,6 @@ export {sourceTarget} from '@genrojs/builders';
 export {treeStore, TreeStore, TreeStoreResolver, TreeStoreLogic} from './tree-store.js';
 export {UploadTarget} from './server/upload.js';
 
-export {VisualEditorLogic, visualEditorScope} from './visual-editor.js';
-export {VisualEditor} from './server/visual-editor.js';
-export {SourceImport} from './server/source-import.js';
-export {SourcePicker} from './source-picker.js';
 
 /** 16 random bytes as 32 lowercase hex characters, the format of the Python `uuid4().hex` ids of the server. */
 export declare function randomId(): string;
