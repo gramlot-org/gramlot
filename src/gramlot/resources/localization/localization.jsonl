@@ -984,3 +984,5 @@
 {"dict": "en", "key": "Search fields", "it": "Cerca campi", "es": "Buscar campos", "fr": "Rechercher des champs", "de": "Felder suchen", "ar": "البحث في الحقول", "zh": "搜索字段", "pl": "Szukaj pól", "pt": "Pesquisar campos"}
 {"dict": "en", "key": "Accepted: {types}", "it": "Tipi accettati: {types}", "es": "Tipos admitidos: {types}", "fr": "Types acceptés : {types}", "de": "Zulässige Typen: {types}", "ar": "الأنواع المقبولة: {types}", "zh": "接受的类型：{types}", "pl": "Akceptowane typy: {types}", "pt": "Tipos aceitos: {types}"}
 {"dict": "en", "key": "Per file: {size}", "it": "Per file: {size}", "es": "Por archivo: {size}", "fr": "Par fichier : {size}", "de": "Je Datei: {size}", "ar": "لكل ملف: {size}", "zh": "每个文件：{size}", "pl": "Na plik: {size}", "pt": "Por arquivo: {size}"}
+{"dict": "en", "key": "Next", "it": "Avanti", "es": "Siguiente", "fr": "Suivant", "de": "Weiter", "ar": "التالي", "zh": "下一步", "pl": "Dalej", "pt": "Avançar"}
+{"dict": "en", "key": "Finish", "it": "Fine", "es": "Finalizar", "fr": "Terminer", "de": "Fertigstellen", "ar": "إنهاء", "zh": "完成", "pl": "Zakończ", "pt": "Concluir"}
