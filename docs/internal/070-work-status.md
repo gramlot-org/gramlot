@@ -1,5 +1,14 @@
 # 070 · Release and current development status
 
+<a id="gc-070-core-071"></a>
+### Core release candidate · 2026-12-26
+
+The owner confirmed both 0.7.1 versions in the release discussion on
+2026-12-26. Core includes the Studio transfer and #385. The release
+branch qualifies installed distributions alongside browser checks.
+Publication requires successful checks, recorded hashes and KBus 0.2.1
+on PyPI. The Python server follows Kajenn and its socket checks separately.
+
 <a id="gc-070-shared-collection-qualification"></a>
 ### Python collection sharing and deferred imports · 2026-12-26 · #385
 
