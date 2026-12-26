@@ -124,6 +124,7 @@ jobs:
           wheel=$(echo "$RUNNER_TEMP"/wheels/gramlot-*.whl)
           sha256sum "$wheel"
           python -m pip install "${wheel}[test]"
+          python -c "from gramlot.collection import collection_graph, standard_collections, declared_collections; print([(c.name, len(c.verify())) for c in collection_graph((*standard_collections(), *declared_collections()))])"
           python -m pip freeze
           df -h .
           if [ -n "$GENRO_BAG_REF" ]; then
