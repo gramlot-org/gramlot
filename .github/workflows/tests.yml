@@ -104,6 +104,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Start the clock and the disk sampler
+        if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/release/') && !inputs.genro_bag_ref && !inputs.genro_bag_js_ref
+        run: |
+          echo "EXPECTED_VERSION=$(node -p "require('./js/package.json').version")" >> "$GITHUB_ENV"
+          qual="$RUNNER_TEMP/qualification"
+          records="$RUNNER_TEMP/records"
+          mkdir -p "$qual" "$records"
+          echo "QUAL=$qual" >> "$GITHUB_ENV"
+          echo "RECORDS=$records" >> "$GITHUB_ENV"
+          date +%s > "$records/started"
+          df -B1 --output=used "$RUNNER_TEMP" | tail -n 1 | tr -d ' ' > "$records/disk-used"
+          nohup setsid bash -c 'while sleep 2; do df -B1 --output=used "$1" | tail -n 1 | tr -d " " >> "$2"; done' \
+            sampler "$RUNNER_TEMP" "$records/disk-used" >/dev/null 2>&1 &
+
       - name: Install JavaScript dependencies
         run: |
           npm --prefix js ci --ignore-scripts
@@ -222,3 +236,42 @@ jobs:
           flags: python
           disable_search: true
           fail_ci_if_error: false
+      - name: Qualify installed release distributions
+        if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/release/') && !inputs.genro_bag_ref && !inputs.genro_bag_js_ref
+        run: bash scripts/qualify_distributions.sh
+      - name: Keep only the candidates, for two days
+        if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/release/') && !inputs.genro_bag_ref && !inputs.genro_bag_js_ref
+        uses: actions/upload-artifact@v4
+        with:
+          name: gramlot-core-${{ env.EXPECTED_VERSION }}-candidates
+          path: |
+            gramlot/dist/*.whl
+            gramlot/dist/*.tar.gz
+            gramlot/dist/*.tgz
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+
+      - name: Record versions, hashes, duration and peak disk use
+        if: always() && env.RECORDS != ''
+        run: |
+          base=$(head -n 1 "$RECORDS/disk-used")
+          peak=$(sort -n "$RECORDS/disk-used" | tail -n 1)
+          {
+            echo "## Core $EXPECTED_VERSION package qualification: ${{ job.status }}"
+            echo
+            echo "- Revision: \`$GITHUB_SHA\`"
+            echo "- Duration: $(( $(date +%s) - $(cat "$RECORDS/started") )) s"
+            echo "- Peak disk use above the start: $(( (peak - base) / 1048576 )) MiB (sampled every 2 s)"
+            echo "- Runner image: ${ImageOS:-unknown} ${ImageVersion:-unknown}"
+            echo "- Python: $(python --version 2>&1); Node: $(node --version); npm: $(npm --version)"
+            for record in SHA256SUMS python-packages npm-packages; do
+              if [ -f "$RECORDS/$record" ]; then
+                echo
+                echo "### $record"
+                echo '```'
+                cat "$RECORDS/$record"
+                echo '```'
+              fi
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
