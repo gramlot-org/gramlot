@@ -5249,7 +5249,20 @@ Browser camera — owner, 2026-11-01: “Sì, anche nel browser” confirms brow
 Browser screen image — owner, 2026-11-01: “Sì, usa lo stesso editor” confirms choosing a screen, window or tab through the browser and framing the desired area in the existing image editor. Capture follows the configured browser or application upload destination and uses the editor’s configured aspect ratio. The browser owns source selection and permission.
 
 <a id="gc-000-visual-editor-consolidation"></a>
+<a id="gc-000-studio-visual-editor"></a>
+### Visual Editor belongs to Gramlot Studio — owner, 2026-12-25
+
+Owner: “Visual editor esce dagli oggetti base e resta solo in gramlot sudio”
+and “procedi con il trasferimento del Visual Editor in Gramlot Studio”.
+This supersedes the shared editor placement of 2026-11-01 (PORT-0029).
+Studio owns composition, Source import, canvas, editing Logic, editor styles
+and dedicated host integration. Remove editor exports and gallery examples.
+Shared Source, document codecs, catalog, upload and file services stay
+independent of Studio. No editor compatibility exports.
+
 ### Visual Editor consolidation — owner, 2026-11-01
+
+> Historical record. Placement superseded by the Studio decision above.
 
 Owner: “Lasciamo documentato il limite WebKit e passiamo al Visual Editor:
 verifica il lavoro rimasto e integra quello che approvi nella base comune, con

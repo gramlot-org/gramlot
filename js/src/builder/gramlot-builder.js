@@ -8,7 +8,6 @@ import {languageNames} from '../language-selector.js';
 import {codeMirrorWithOptions} from '../components/editor-options.js';
 import {htmlEditorToolbar} from '../components/html-editor-commands.js';
 import {markdownEditorToolbar} from '../components/markdown-editor-commands.js';
-import {VisualEditor} from '../server/visual-editor.js';
 import buttons from '../components/buttons.js';
 import {ComponentCollection} from '../components/registry.js';
 import {objectExtract} from '../object-extract.js';
@@ -261,7 +260,7 @@ function menuSlotParameters(slots, attributes) {
 /** Gramlot vocabulary and inert authoring on the shared builder grammar. */
 export class GramlotBuilder extends HtmlBuilder {
     static _name = 'gramlot';
-    static containers = ['languageSelector', 'frameGrid', 'codeMirrorWithOptions', 'VisualEditor', 'htmlEditor', 'markdownEditor',
+    static containers = ['languageSelector', 'frameGrid', 'codeMirrorWithOptions', 'htmlEditor', 'markdownEditor',
         'formStore', 'fsStore', 'frameForm', 'linkedForm'];
     static _sourceClass = GramlotBuilderBag;
     // Composed on the inherited HtmlBuilder grammar; its data-elements replace Builder's.
@@ -289,10 +288,6 @@ export class GramlotBuilder extends HtmlBuilder {
 
     codeMirrorWithOptions(parent, options) {
         codeMirrorWithOptions(parent, options);
-    }
-
-    VisualEditor(parent, options) {
-        return new VisualEditor(parent, options);
     }
 
     /**

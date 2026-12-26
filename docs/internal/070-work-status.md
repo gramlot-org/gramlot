@@ -1,5 +1,26 @@
 # 070 · Release and current development status
 
+<a id="gc-070-studio-editor-transfer"></a>
+### Visual Editor transfer to Studio · 2026-12-25
+
+Owner request “procedi con il trasferimento del Visual Editor in Gramlot Studio”.
+GC-000 supersedes the shared placement of PORT-0029. Studio owns /ide/visual,
+the two language compositions, SourceImport, browser Logic, canvas, styling and
+dedicated document preview. Core retains generic catalog filtering, codecs and
+other shared modules. The Gallery drops both lessons and the assistant trial.
+The JS host keeps revision-checked page files for Gallery and Studio. The Rust
+vocabulary no longer lists the editor. No compatibility exports.
+
+Local development only. Studio needs the matching runtime, because the released
+runtime lacks the new shared module entries. Verified the mounted page and
+companion graph on in-process Kajenn, Python-to-JavaScript editing, editor tests,
+core CSP and catalog, Gallery navigation and saving, and the serverless page
+exports. Two Gallery teardown warnings involve ChatPageStore after the event
+loop closes. Rust vocabulary generation removed only the editor container.
+The Python-derived Rust schema was unchanged across the editor removal with
+identical prepared resources. It already differs from the checked-in snapshot.
+No full Cargo build, release, deployment or owner acceptance.
+
 <a id="gc-070-final-candidate"></a>
 ### 0.7.0 candidate qualification · 2026-12-24
 

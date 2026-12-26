@@ -15,9 +15,6 @@ from .page.settings_pane import SettingsPane
 from .page.chat import ChatPane, ChatPageStore
 __all__ += ['OptionsPane', 'SettingsPane', 'ChatPane', 'ChatPageStore']
 
-from .page.visual_editor import VisualEditor, SourceImport
-__all__ += ['VisualEditor', 'SourceImport']
-
 from .page.chart import ChartPane
 __all__ += ['ChartPane']
 

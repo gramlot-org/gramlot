@@ -13,7 +13,6 @@ from gramlot.page.chat import attachment_message
 from gramlot.page.index_page import IndexPage
 from gramlot.page.ide_page import IdePage
 from gramlot.page.multi_frame_page import MultiFramePage
-from gramlot.page.visual_editor import VisualEditor
 root = Path(sys.argv[1])
 def builder():
     return GramlotBuilder(collections=[json.loads((root / f'{name}.json').read_text())
@@ -31,8 +30,6 @@ class Frames(MultiFramePage):
         self.openframe(bar, caption='Two', icon='home', url='/two/')
         self.opensettings(bar)
 b = builder(); Frames().main(b.root); sources['multiframe'] = b.to_tytx()
-b = builder(); VisualEditor(b.root, code_document=dict(key='page', path='page.py', language='python', content='', writable=True))
-sources['visual'] = b.to_tytx()
 b = builder(); ChatPane(b.root, datapath='chat'); sources['chat'] = b.to_tytx()
 b = builder()
 frame = b.root.frameGrid(node_label='report', datapath='report', storepath='.rows', rowMode='values', chart='bar', columnFilters=True)
@@ -53,7 +50,7 @@ test('strict CSP: every core page and component runs without inline code', () =>
     const output = execFileSync(process.execPath, ['--disallow-code-generation-from-strings', 'tests/helpers/strict-csp-core.mjs'],
         {cwd:js, input:sources, encoding:'utf8', maxBuffer:64 * 1024 * 1024});
     const results = JSON.parse(output);
-    assert.equal(Object.keys(results).length, 13);
+    assert.equal(Object.keys(results).length, 11);
     for (const [name, result] of Object.entries(results)) {
         assert.deepEqual(result.inline, [], `${name}: inline declarations in the Source`);
         assert.deepEqual(result.compiled, [], `${name}: inline code compiled`);
