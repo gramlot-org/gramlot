@@ -1,5 +1,30 @@
 # 070 · Release and current development status
 
+<a id="gc-070-shared-collection-qualification"></a>
+### Python collection sharing and deferred imports · 2026-12-26 · #385
+
+The owner approved deferred imports and sharing collection schemas in
+the #385 discussion on 2026-12-25 and 2026-12-26. “procedi con la soluzione
+da 52,7 MB e verifica che tutto funzioni anche con più applicazioni
+contemporaneamente”.
+
+Python resolves optional page components, renderers, localization and
+language labels on first use. Plain HTML does not load SVG or Babel.
+Live servers reuse immutable compiled declarations keyed by the full
+collection descriptor, including the package, build ID and dependencies.
+Each server keeps its own page schemas and builder caches. Request data,
+ownership and authorization remain isolated. CI verifies installed
+collections once, outside server startup (GC-000 §11.160).
+
+[Core qualification](https://github.com/gramlot-org/gramlot/actions/runs/51939185593)
+and [adapter qualification](https://github.com/gramlot-org/gramlot-py-server/actions/runs/51939624794)
+passed before integration. Together with the Python adapter's indexed
+package files, median anonymous process memory fell from 103.1 to 51.2 MiB
+for four applications on Linux amd64, Python 3.12.16 and Kajenn 0.10.3
+(three runs with 300 pages total and 25 active users). A separate check
+used 24 sessions and rejected all 48 wrong-owner or cross-application
+requests. These measurements cover a minimal application and short runs.
+
 <a id="gc-070-studio-editor-transfer"></a>
 ### Visual Editor transfer to Studio · 2026-12-25
 
