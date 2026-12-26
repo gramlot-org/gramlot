@@ -606,6 +606,17 @@ def test_source_rpc_localizes_button_and_prepared_grid_signatures():
     assert [column.attr[key] for key in ('field', 'name', 'title')] == ['price', 'Prezzo', 'Unità']
 
 
+def test_ide_source_includes_workspace_and_filesystem_on_first_use():
+    from gramlot.page import IdePage
+
+    server = memory_server(IdePage)
+    result = call(server, open_page(server), "source", "main")
+    source = to_tytx(result["value"])
+    assert "ideOpenWorkspace" in source
+    assert "fileSystemMount" in source
+    assert "ideClosed" in source
+
+
 def test_language_selector_inherited_slot_and_source_language_per_request():
     class Owner(Page):
         def main(self, root):

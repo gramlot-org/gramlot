@@ -1,5 +1,47 @@
 # 070 · Release and current development status
 
+<a id="gc-070-deferred-python-imports"></a>
+### Python imports on first use · 2026-12-26 · #385
+
+Owner request “procedi con la seconda soluzione e verifica che funzioni tutto anche quando questi componenti vengono utilizzati”.
+The Python core defers optional page components, HTML and SVG renderers,
+locale formatting and language labels. Plain HTML does not load SVG or Babel.
+Package exports resolve to their defining objects. Renderer caches stay local.
+The tree_store function remains bound at package import because it shares
+its name with its submodule.
+
+Local targeted checks with CPython 3.14.7 on macOS and prepared 0.7.0 resources
+passed 154 tests and 171 subtests. The existing Builders annotated-union
+expected failure remains. All 34 public export entries matched across the three
+packages. Checks included concurrent imports, separate locale caches, IDE
+Source, chat, charts and first use of SVG, localized dates and numbers.
+With Kajenn 0.10.3 and gramlot-py-server 0.7.0, median private memory above
+Kajenn after opening one page per ZeroApp went from 29.86 to 28.42 MiB
+(one app, three runs per version) and 72.70 to 71.44 MiB (four apps, five
+runs per version). Both versions exclude the Studio editor. The full hosted
+suite and Linux measurements remain pending. No release or deployment.
+
+<a id="gc-070-studio-editor-transfer"></a>
+### Visual Editor transfer to Studio · 2026-12-25
+
+Owner request “procedi con il trasferimento del Visual Editor in Gramlot Studio”.
+GC-000 supersedes the shared placement of PORT-0029. Studio owns /ide/visual,
+the two language compositions, SourceImport, browser Logic, canvas, styling and
+dedicated document preview. Core retains generic catalog filtering, codecs and
+other shared modules. The Gallery drops both lessons and the assistant trial.
+The JS host keeps revision-checked page files for Gallery and Studio. The Rust
+vocabulary no longer lists the editor. No compatibility exports.
+
+Local development only. Studio needs the matching runtime, because the released
+runtime lacks the new shared module entries. Verified the mounted page and
+companion graph on in-process Kajenn, Python-to-JavaScript editing, editor tests,
+core CSP and catalog, Gallery navigation and saving, and the serverless page
+exports. Two Gallery teardown warnings involve ChatPageStore after the event
+loop closes. Rust vocabulary generation removed only the editor container.
+The Python-derived Rust schema was unchanged across the editor removal with
+identical prepared resources. It already differs from the checked-in snapshot.
+No full Cargo build, release, deployment or owner acceptance.
+
 <a id="gc-070-final-candidate"></a>
 ### 0.7.0 candidate qualification · 2026-12-24
 

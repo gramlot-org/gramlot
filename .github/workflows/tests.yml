@@ -93,7 +93,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -118,12 +117,24 @@ jobs:
         run: npm --prefix js run build
       - name: Install Python package and test dependencies
         run: |
-          python -m pip install '.[test]'
+          python -m pip wheel --no-deps . -w "$RUNNER_TEMP/wheels"
+          wheel=$(echo "$RUNNER_TEMP"/wheels/gramlot-*.whl)
+          sha256sum "$wheel"
+          python -m pip install "${wheel}[test]"
+          python -m pip freeze
+          df -h .
           if [ -n "$GENRO_BAG_REF" ]; then
             git clone --depth=1 --branch="$GENRO_BAG_REF" https://github.com/genro-org/genro-bag.git "$RUNNER_TEMP/genro-bag"
             git -C "$RUNNER_TEMP/genro-bag" log -1 --format='genro-bag %H %s'
             python -m pip install "$RUNNER_TEMP/genro-bag"
           fi
+      - name: Retain the tested wheel for isolated Linux measurements
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-wheel
+          path: ${{ runner.temp }}/wheels/*.whl
+          retention-days: 1
+          if-no-files-found: error
       - name: Select Python for JavaScript interoperability tests
         run: python -c 'import os, sys; open(os.environ["GITHUB_ENV"], "a").write("GRAMLOT_TEST_PYTHON=" + sys.executable + "\n")'
       - name: Test Python
@@ -195,23 +206,3 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/playwright/node_modules" node js/scripts/verify-editor-content.mjs webkit
       - name: Browser check that htmlPreview and markdownPreview changes add no history entry in Chromium and WebKit
         run: node scripts/verify_preview_history_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
-      - name: Upload JavaScript coverage
-        if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@v5
-        with:
-          use_oidc: true
-          working-directory: gramlot
-          files: coverage-js/lcov.info
-          flags: javascript
-          disable_search: true
-          fail_ci_if_error: false
-      - name: Upload Python coverage
-        if: ${{ !cancelled() }}
-        uses: codecov/codecov-action@v5
-        with:
-          use_oidc: true
-          working-directory: gramlot
-          files: coverage-python.xml
-          flags: python
-          disable_search: true
-          fail_ci_if_error: false

@@ -147,8 +147,6 @@ export {IdeLogic} from "../ide-runtime.js";
 export {treeStore, TreeStore, TreeStoreResolver, TreeStoreLogic} from '../tree-store.js';
 export {UploadTarget} from './upload.js';
 
-export {VisualEditor} from './visual-editor.js';
-export {SourceImport} from './source-import.js';
 
 export {PageStore} from './page-store.js';
 
