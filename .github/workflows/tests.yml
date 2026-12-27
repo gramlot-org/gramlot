@@ -277,3 +277,64 @@ jobs:
               fi
             done
           } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Check Gallery first paint with the same core build
+        uses: actions/checkout@v6
+        with:
+          repository: gramlot-org/gramlot-examples
+          ref: cf82fdb1bac3fe8f53cb5b1f3238a5c5ae711666
+          path: gallery391
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: gramlot-org/gramlot-rust-server
+          ref: 568f89db25bb1657d42dff9948292d79d640fb0c
+          path: gallery391/native
+          persist-credentials: false
+      - name: Chromium and WebKit theme startup on Python, Node and Rust
+        working-directory: gallery391
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          git -C native rev-parse HEAD
+          (while true; do df -k --output=used . | tail -1 >> "$RUNNER_TEMP/space"; sleep 2; done) &
+          monitor=$!
+          trap 'kill "$monitor"; awk "NR==1 {base=\$1} \$1>max {max=\$1} END{print \"peak KiB\",max,\"growth KiB\",max-base}" "$RUNNER_TEMP/space"' EXIT
+          rustup update stable --no-self-update
+          rustup default stable
+          rustc --version
+          cargo --version
+          node --version
+          git -C ../gramlot rev-parse HEAD
+          archive=$(cd ../gramlot/js && npm pack --ignore-scripts --silent --pack-destination "$RUNNER_TEMP")
+          sha256sum "$RUNNER_TEMP/$archive"
+          npm install --no-save --package-lock=false --no-audit --no-fund "$RUNNER_TEMP/$archive" @gramlot/gramlot-js-server@latest @gramlot/gramlot-serverless@latest @asqueel/asqueel-js@latest  pg@latest
+          npm ls --depth=0
+          npm run build
+          cmp node_modules/@gramlot/gramlot/dist/gramlot.min.js ../gramlot/js/dist/gramlot.min.js
+          python -m pip install -q '.[kajenn,uvicorn,django,flask,fastapi,test,chat,asqueel,system-monitor]' httpx
+          python -m pip check
+          python -m pip list | grep -E 'gramlot|genro|tree-sitter'
+          export GRAMLOT_EXAMPLES=$PWD
+          runtime="$RUNNER_TEMP/guide"
+          node scripts/prepare-guide-rust.mjs "$runtime"
+          export GRAMLOT_GALLERY_CATALOG="$runtime/catalog.json"
+          export GRAMLOT_GALLERY_ROUTES="$runtime/routes.rs"
+          node native/prepare.mjs "$PWD/node_modules/@gramlot/gramlot" "$runtime" "$GRAMLOT_EXAMPLES"
+          cargo tree --manifest-path native/gallery/Cargo.toml | grep -E 'gramlot-|genro-|asqueel v'
+          cargo build --manifest-path native/gallery/Cargo.toml --target-dir "$RUNNER_TEMP/target"
+          binary="$RUNNER_TEMP/target/debug/gramlot-rust-gallery"
+          export GRAMLOT_SITE_ICON_DIRECTORY="$RUNNER_TEMP/site-icons"
+          gramlot-gallery --port 8091 > "$RUNNER_TEMP/python.log" 2>&1 &
+          py=$!
+          node src/gramlot_examples/site.js --port 8092 > "$RUNNER_TEMP/node.log" 2>&1 &
+          js=$!
+          for port in 8091 8092; do
+            curl -fsS --retry 20 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/?lang=zh" -o /dev/null
+          done
+          "$binary" "$runtime/runtime.json" &
+          server=$!
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 'http://127.0.0.1:8049/?lang=zh' -o /dev/null
+          curl -fsS http://127.0.0.1:8049/assets/gramlot.js -o "$RUNNER_TEMP/served.js"
+          cmp "$RUNNER_TEMP/served.js" ../gramlot/js/dist/gramlot.min.js
+          sha256sum "$RUNNER_TEMP/served.js"
+          node ../gramlot/scripts/verify_391_gallery.mjs http://127.0.0.1:8091/ http://127.0.0.1:8092/ http://127.0.0.1:8049/
