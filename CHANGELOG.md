@@ -7,6 +7,14 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+## [0.7.1] — 2026-12-26
+
+- Python shares immutable collection declarations across applications and
+  loads optional components on demand. Page state remains application-specific.
+- **Migration required.** VisualEditor, SourceImport and the source picker
+  moved to Gramlot Studio. Use Studio for visual editing. The old core exports
+  are no longer available.
+
 ## [0.7.0] — 2026-12-24
 
 ### Added

@@ -5,7 +5,7 @@ import {defineComponent} from './registry.js';
 import {Container} from './container.js';
 import {randomId} from '../random-id.js';
 import {themeDirectory} from '../theme.js';
-import {catalogueAllows} from '../visual-editor-catalogue.js';
+import {catalogueAllows} from '../catalogue-scope.js';
 import {searchField} from '../search-field.js';
 import {disclosure, describeProperties, propertyGroups, mountPropertyTest, renderPropertyTest} from './catalog-properties.js';
 import {inspectWidgetStyles} from './catalog-widget-styles.js';
