@@ -24,7 +24,7 @@ function fixture(t) {
 test('dialog reports encoding failure and allows another confirmation', async t => {
     const f = fixture(t), result = f.editor.open();
     f.button('Confirm').click(); f.complete(null); await tick();
-    assert.match(f.window.document.querySelector('[role=alert]').textContent, /encoding failed/);
+    assert.match(f.window.document.querySelector('[role=alert]').textContent, /Could not save the cropped image/);
     assert.equal(f.button('Confirm').disabled, false);
     f.button('Confirm').click();
     const blob = new f.window.Blob(['edited'],{type:'image/png'}); f.complete(blob);

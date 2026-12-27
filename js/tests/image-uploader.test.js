@@ -81,7 +81,7 @@ test('image uploader invokes its declared completion logic after server upload',
 test('invalid server result preserves the previous image', async t => {
     const f = await setup(t,'save_image',42); await f.select(); await f.action('Confirm');
     assert.equal(f.app.data.getItem('form.image'),null);
-    assert.match(f.host.message.textContent,/displayable URL/);
+    assert.equal(f.host.message.textContent,'Upload completed, but the result could not be processed.');
 });
 
 test('uncertain server upload is checked before applying its result', async t => {
@@ -152,7 +152,7 @@ test('camera cancellation and denied permission preserve the current value and a
     assert.equal(f.window.document.querySelector('dialog'),null);assert.equal(f.host.cameraButton.disabled,false);
     code='PERMISSION_DENIED';f.host.cameraButton.click();await tick();await tick();
     assert.equal(f.app.data.getItem('form.image'),'data:image/png;base64,b2xk');
-    assert.match(f.host.message.textContent,/Camera denied/);assert.equal(f.host.cameraButton.disabled,false);
+    assert.equal(f.host.message.textContent,'Camera is unavailable');assert.equal(f.host.cameraButton.disabled,false);
 });
 
 test('removing the image component ignores a late camera result', async t => {

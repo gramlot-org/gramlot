@@ -7,8 +7,9 @@ import {Gramlot,GramlotBuilder} from '../src/index.js';
 import uploads from '../src/components/uploads.js';
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
 
-function setup(t) {
-    const {window}=new JSDOM('<main id="gramlot-root"></main>');
+function setup(t, language = null) {
+    const {window}=new JSDOM('<main id="gramlot-root"></main>',
+        language ? {url:'https://example.test/?lang=' + language} : {});
     let sent=0;const calls=[],attachments=new Map();
     class Xhr extends window.EventTarget {
         constructor(){super();this.upload=new window.EventTarget();}
@@ -18,7 +19,7 @@ function setup(t) {
         abort(){this.dispatchEvent(new window.Event('abort'));}
     }
     window.XMLHttpRequest=Xhr;
-    const app=new Gramlot({document:window.document,transport:false,pageId:'page',uploadUrl:'/upload',capabilities:['upload'],collections:[uploads]});
+    const app=new Gramlot({document:window.document,sourceLanguage:language ? 'en' : null,transport:false,pageId:'page',uploadUrl:'/upload',capabilities:['upload'],collections:[uploads]});
     app.rpc.call=async(type,name,params)=>{
         calls.push({type,name,params});
         if(type==='upload')return {transferId:'transfer',authorization:'private'};
@@ -91,7 +92,7 @@ test('image preview uses application response and a list failure is visible',asy
     assert.equal(f.host.preview.querySelector('img').getAttribute('src'),'data:image/png;base64,AA==');
     f.app.rpc.call=async()=>{throw new Error('Service offline');};
     f.app.data.setItem('form.context.recordId','other');await tick();
-    assert.match(f.host.message.textContent,/Service offline/);assert.equal(f.host.list.children.length,0);
+    assert.equal(f.host.message.textContent,'Could not load attachments.');assert.equal(f.host.list.children.length,0);
 });
 
 
@@ -101,7 +102,7 @@ test('invalid context clears the previous record and prevents stale results',asy
     f.host.list.querySelector('button').click();await tick();
     f.app.data.setItem('form.context','invalid');await tick();
     assert.equal(f.host.list.children.length,0);assert.equal(f.host.preview.childNodes.length,0);
-    assert.equal(f.host.removeButton.disabled,true);assert.match(f.host.message.textContent,/contextPath must resolve to a Bag/);
+    assert.equal(f.host.removeButton.disabled,true);assert.equal(f.host.message.textContent,'Could not load attachments.');
 });
 
 test('preview and upload-triggered list refresh can finish independently',async t=>{
@@ -183,7 +184,7 @@ test('an invalid href on a list node is reported',async t=>{
     const f=setup(t);
     f.app.rpc.call=async()=>{const bag=new Bag();bag.setItem('a1',null,{caption:'x',href:''});return bag;};
     f.app.data.setItem('form.context.recordId','saved');f.app.data.setItem('form.ready',true);await tick();
-    assert.match(f.host.message.textContent,/href must be non-empty text/);assert.equal(f.host.list.children.length,0);
+    assert.equal(f.host.message.textContent,'Could not load attachments.');assert.equal(f.host.list.children.length,0);
 });
 
 test('a link preview from read shows a download link computed at read time',async t=>{
@@ -200,5 +201,22 @@ test('a link preview from read shows a download link computed at read time',asyn
     assert.equal(plain.hasAttribute('download'),false);assert.equal(plain.textContent,'Download attachment');
     answer=new Bag({kind:'link',href:''});
     f.host.list.querySelector('button').click();await tick();
-    assert.match(f.host.message.textContent,/Invalid attachment preview/);assert.equal(f.host.preview.querySelector('a'),null);
+    assert.equal(f.host.message.textContent,'Could not preview the attachment.');assert.equal(f.host.preview.querySelector('a'),null);
+});
+
+test('attachment controls translate failed operations and keep application messages literal', async t => {
+    const f = setup(t, 'it');
+    f.attachments.set('a1', {caption:'photo.txt'});
+    f.app.data.setItem('form.context.recordId','saved');
+    f.app.data.setItem('form.ready',true);
+    await tick();
+    f.app.rpc.call = async () => new Bag({kind:'message', text:'Could not load attachments.'});
+    f.host.list.querySelector('button').click();
+    await tick();
+    assert.equal(f.host.preview.querySelector('pre').textContent, 'Could not load attachments.');
+    f.app.rpc.call = async () => { throw new Error('private service detail'); };
+    f.app.data.setItem('form.context.recordId','other');
+    await tick();
+    assert.equal(f.host.message.textContent, 'Impossibile caricare gli allegati.');
+    assert.equal(f.host.list.children.length, 0);
 });

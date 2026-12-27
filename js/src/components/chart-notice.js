@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 import {buttonStyle} from './button-styles.js';
 import {ChartSyntaxError} from './chart-syntax.js';
 import {chartTypes} from './chart-types/index.js';
@@ -75,7 +76,7 @@ export class ChartNotice {
         this.#text = doc.createElement('div'); this.#text.className = 'chart-notice-text'; this.#text.hidden = true;
         this.#text.setAttribute('role', 'alert');
         const more = doc.createElement('button');
-        more.type = 'button'; more.textContent = 'More info';
+        more.type = 'button'; more.textContent = navigationText(doc, 'More info');
         more.addEventListener('click', () => this.open());
         this.#dialog = doc.createElement('dialog');
         this.#dialog.className = 'chart-notice-dialog';
@@ -113,7 +114,7 @@ export class ChartNotice {
             }
         }
         const form = doc.createElement('form'); form.method = 'dialog';
-        const close = doc.createElement('button'); close.textContent = 'Close'; form.append(close);
+        const close = doc.createElement('button'); close.textContent = navigationText(doc, 'Close'); form.append(close);
         parts.push(form);
         this.#dialog.replaceChildren(...parts);
         this.#dialog.showModal();

@@ -160,16 +160,17 @@ test('Source projection localizes only authorized text in TYTX and TYTXL', async
             assert.deepEqual([button.attr._text, button.attr.aria_label], expected);
             assert.equal(binding.value, '^.caption');
             assert.equal(missing.value, 'Missing');
-            assert.equal(stored.value.toTytx(), data.toTytx());
+            assert.equal(stored.value.nodes[0].value, expected[0]);
+            assert.equal(stored.value.nodes[0].attr.auth, 'admin');
         }
     }
-    const keys = ['Dare::[it]', 'Dare::[it/cont]', 'Missing::[it]'];
+    const keys = ['Dare::[it]', 'Dare::[it/cont]', 'Missing::[it]', 'Dare::[it]'];
     assert.deepEqual(seen.sort(), keys.concat(keys).sort());
     assert.equal(b.source.toTytx(), before);
     const plain = new GramlotBuilder(null, {sourceLanguage:'fr'});
     plain.root.button('Ouvrir');
     assert.equal(fromTytx(plain.toTytx()).nodes[0].value, 'Ouvrir');
-    assert.equal(fromTytx(plain.toTytx(() => '')).nodes[0].value, '');
+    assert.equal(fromTytx(plain.toTytx(() => '')).nodes[0].value, 'Ouvrir');
     const explicit = new GramlotBuilder();
     explicit.root.button('Salva::[it]');
     assert.equal(fromTytx(explicit.toTytx()).nodes[0].value, 'Salva');

@@ -306,13 +306,14 @@ def test_source_projection_localizes_only_authorized_text_in_both_formats():
             assert 'auth' not in parent.attr
             assert (button.attr['_text'], button.attr['aria_label']) == expected
             assert binding.value == '^.caption' and missing.value == 'Missing'
-            assert stored.value.to_tytx() == data.to_tytx()
-    assert sorted(seen) == sorted(['Dare::[it]', 'Dare::[it/cont]', 'Missing::[it]'] * 2)
+            assert stored.value.nodes[0].value == expected[0]
+            assert stored.value.nodes[0].attr['auth'] == 'admin'
+    assert sorted(seen) == sorted(['Dare::[it]', 'Dare::[it/cont]', 'Missing::[it]', 'Dare::[it]'] * 2)
     assert b.source.to_tytx() == before
     plain = GramlotBuilder(sourceLanguage='fr')
     plain.root.button('Ouvrir')
     assert from_tytx(plain.to_tytx()).nodes[0].value == 'Ouvrir'
-    assert from_tytx(plain.to_tytx(lambda key: '')).nodes[0].value == ''
+    assert from_tytx(plain.to_tytx(lambda key: '')).nodes[0].value == 'Ouvrir'
     explicit = GramlotBuilder()
     explicit.root.button('Salva::[it]')
     assert from_tytx(explicit.to_tytx()).nodes[0].value == 'Salva'
@@ -355,3 +356,15 @@ def test_source_iterators_isolate_locales_and_skip_denied_references():
     assert rules == ['admin', 'admin']
     assert '__ref' not in panel.attr
     assert b.source.nodes[-1].value == 'Salva::[it]'
+
+
+def test_localization_export_uses_real_builder_signatures_and_private_observations():
+    from scripts.export_localization import observations, signatures
+
+    builder = GramlotBuilder(sourceLanguage='it')
+    schema = signatures(builder)
+    assert '_text' in schema['button']['fields']
+    assert schema['html_label'] == schema['label']
+    builder.root.button('Salva')
+    builder.root.button('^.value')
+    assert observations(builder, 'controlled') == {'scenario': 'controlled', 'messages': ['Salva::[it]']}

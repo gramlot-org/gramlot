@@ -938,3 +938,21 @@ test('sendInheritedAttributes sends the inherited attributes as _inheritedAttrib
     assert.equal(sent[1]._inheritedAttributes.remote, 'details');
     assert.equal('_inheritedAttributes' in sent[2], false);
 });
+
+test('a remote Source refusal shows a localized notice and keeps the cause in Details', async t => {
+    const {window}=new JSDOM('<main id="gramlot-root"></main>', {url:'https://example.test/?lang=zh'});
+    window.HTMLElement.prototype.showPopover=function(){};
+    const transport={close(){}, dispose(){}, async call(text) {
+        const {id,contentType,name}=fromTytx(text);
+        if (name==='main') return answerText({id,contentType,value:wire(root=>root.div({remote:'restricted'}))});
+        return answerText({id,contentType,error:{code:'not_authorized',name:'NotAuthorized',message:'Access refused: restricted'}});
+    }};
+    const app=new Gramlot({document:window.document,pageId:'demo',sourceLanguage:'en',transport});
+    t.after(()=>{app.dispose();window.close();});
+    await app.start();
+    await settle();
+    const notice=window.document.querySelector('[role=alert]');
+    assert.equal(notice.querySelector('strong').textContent,'请求失败');
+    assert.equal(notice.querySelector('p').textContent,'你没有权限执行此操作。');
+    assert.match(notice.querySelector('details pre').textContent,/Access refused: restricted/);
+});

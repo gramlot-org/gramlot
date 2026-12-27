@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 import {projectParameters} from './parameters.js';
 
 /** A read-only image. Invalidate the previous symbol before waiting for its encoder. */
@@ -30,7 +31,7 @@ export function CodeImage(HTMLElement) {
             const {value} = this.parameters;
             if (value == null || value === '') return;
             if (typeof value !== 'string' || !this.validOptions()) {
-                this.#status.textContent = 'Invalid code settings or value.';
+                this.#status.textContent = navigationText(this.ownerDocument, 'Invalid code settings or value.');
                 return;
             }
             this.ready = this.loadEncoder().then(encoder => {
@@ -42,10 +43,10 @@ export function CodeImage(HTMLElement) {
                     this.draw(encoder, canvas);
                     this.shadowRoot.append(canvas);
                 } catch {
-                    this.#status.textContent = 'Cannot encode this value.';
+                    this.#status.textContent = navigationText(this.ownerDocument, 'Cannot encode this value.');
                 }
             }, () => {
-                if (revision === this.#revision) this.#status.textContent = 'Cannot load the code generator.';
+                if (revision === this.#revision) this.#status.textContent = navigationText(this.ownerDocument, 'Cannot load the code generator.');
             });
         }
     };

@@ -1,3 +1,4 @@
+import {gridText} from './grid-messages.js';
 import {Bag} from '@genrojs/bag';
 import {defineComponent} from './registry.js';
 import {Container} from './container.js';
@@ -30,11 +31,11 @@ export const EditingStatus = defineComponent({
             const style = doc.createElement('style'); style.textContent = editingStatusStyles;
             this.shadowRoot.append(style);
             this.control.replaceChildren();
-            this.control.setAttribute('role','group'); this.control.setAttribute('aria-label','Editing reports');
+            this.control.setAttribute('role','group'); this.control.setAttribute('aria-label',gridText(this.ownerDocument, 'Editing reports'));
             for (const [kind,caption,path] of [
-                ['semaphore','Record status',null],
-                ['errors','Errors','M12 3L22 21H2ZM12 9V14M12 17V17.1'],
-                ['changes','Changes','M4 5H14M4 10H10M4 15H8M13 20L20 13L17 10L10 17L9 21Z']
+                ['semaphore',gridText(this.ownerDocument, 'Record status'),null],
+                ['errors',gridText(this.ownerDocument, 'Errors'),'M12 3L22 21H2ZM12 9V14M12 17V17.1'],
+                ['changes',gridText(this.ownerDocument, 'Changes'),'M4 5H14M4 10H10M4 15H8M13 20L20 13L17 10L10 17L9 21Z']
             ]) {
                 const button = doc.createElement('button'); button.type = 'button'; button.dataset.kind = kind;
                 button.setAttribute('aria-haspopup','dialog'); button.setAttribute('aria-expanded','false'); button.setAttribute('aria-controls','editing-report');
@@ -63,7 +64,7 @@ export const EditingStatus = defineComponent({
             this.#popup.setAttribute('role','dialog'); this.#popup.setAttribute('aria-labelledby','report-title');
             const heading = doc.createElement('header');
             this.#title = doc.createElement('strong'); this.#title.id = 'report-title';
-            const close = doc.createElement('button'); close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label','Close report');
+            const close = doc.createElement('button'); close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label',gridText(this.ownerDocument, 'Close report'));
             close.addEventListener('click',() => this.#popup.hidePopover()); heading.append(this.#title,close);
             this.#list = doc.createElement('ul');
             this.#notice = doc.createElement('p'); this.#notice.className = 'notice'; this.#notice.setAttribute('role','status');
@@ -105,7 +106,7 @@ export const EditingStatus = defineComponent({
         }
         get #status() { return this.#store?.status ?? this.#session.status.status; }
         get #label() {
-            return this.#store?.saveError ? 'Save failed' : labels[this.#status];
+            return this.#store?.saveError ? gridText(this.ownerDocument, 'Save failed') : gridText(this.ownerDocument, labels[this.#status]);
         }
         #refresh() {
             const {button} = this.#buttons.get('semaphore');
@@ -118,9 +119,9 @@ export const EditingStatus = defineComponent({
             if (this.#popup.matches(':popover-open')) this.#renderList();
         }
         #value(value,exists) {
-            if (!exists) return 'Not present';
+            if (!exists) return gridText(this.ownerDocument, 'Not present');
             if (value == null) return '∅';
-            if (value instanceof Bag) return `${value.length} fields`;
+            if (value instanceof Bag) return gridText(this.ownerDocument, '{#} field', {count:value.length});
             if (value instanceof Date) return value.toLocaleString();
             return String(value);
         }
@@ -128,8 +129,8 @@ export const EditingStatus = defineComponent({
             const semaphore = this.#kind === 'semaphore';
             const errors = this.#kind === 'errors' || (semaphore && this.#status === 'error');
             const entries = errors ? this.#session.errorEntries : this.#session.changeEntries;
-            this.#title.textContent = semaphore ? this.#label : errors ? 'Validation errors' : 'Unsaved changes';
-            this.#notice.textContent = entries.length ? 'Select an entry to return to its field.' : (errors ? 'No validation errors.' : 'No changes since the accepted snapshot.');
+            this.#title.textContent = semaphore ? this.#label : errors ? gridText(this.ownerDocument, 'Validation errors') : gridText(this.ownerDocument, 'Unsaved changes');
+            this.#notice.textContent = entries.length ? gridText(this.ownerDocument, 'Select an entry to return to its field.') : (errors ? gridText(this.ownerDocument, 'No validation errors.') : gridText(this.ownerDocument, 'No changes since the accepted snapshot.'));
             if (semaphore && !entries.length) this.#notice.textContent = this.#store?.saveError ?? '';
             // Preserve list focus when asynchronous validation updates another entry.
             const focusedPath = this.shadowRoot.activeElement?.dataset.path;
@@ -150,7 +151,7 @@ export const EditingStatus = defineComponent({
                 button.append(field,detail); item.append(button); this.#list.append(item);
                 button.addEventListener('click',() => {
                     if (this.#session.focusField(entry.path)) this.#popup.hidePopover();
-                    else this.#notice.textContent = 'This field is not visible. Check the grid filter or whether the row still exists.';
+                    else this.#notice.textContent = gridText(this.ownerDocument, 'This field is not visible. Check the grid filter or whether the row still exists.');
                 });
                 if (entry.path === focusedPath) button.focus({preventScroll:true});
             }

@@ -1,3 +1,4 @@
+import {editorText} from './editor-messages.js';
 import {defineComponent} from './registry.js';
 import {loadLibrary} from '../libraries.js';
 import {projectParameters} from './parameters.js';
@@ -27,10 +28,10 @@ function PreviewElement(HTMLElement){
                 img[hidden]{display:none}`;
             const pane=doc.createElement('div');pane.className='preview';
             const tools=doc.createElement('div');tools.className='tools';
-            this.download=doc.createElement('a');this.download.textContent='Download PDF';
+            this.download=doc.createElement('a');this.download.textContent=editorText(this.ownerDocument, 'Download PDF');
             this.status=doc.createElement('span');this.status.className='status';this.status.setAttribute('role','status');
             const pages=doc.createElement('div');pages.className='pages';
-            this.image=doc.createElement('img');this.image.alt='Typst document preview';this.image.hidden=true;
+            this.image=doc.createElement('img');this.image.alt=editorText(this.ownerDocument, 'Typst document preview');this.image.hidden=true;
             pages.append(this.image);tools.append(this.download,this.status);pane.append(tools,pages);root.append(style,pane);
             this.#invalidate();
         }
@@ -54,7 +55,7 @@ function PreviewElement(HTMLElement){
         #schedule(){
             clearTimeout(this.#timer);
             if(!this.isConnected || !this.parameters)return;
-            this.status.textContent='Preparing preview…';
+            this.status.textContent=editorText(this.ownerDocument, 'Preparing preview…');
             this.#timer=setTimeout(()=>{this.ready=this.#render();},350);
         }
         async #render(){
@@ -66,17 +67,21 @@ function PreviewElement(HTMLElement){
                 const module=await this.#loading;
                 if(!this.isConnected || revision!==this.#revision)return;
                 this.#compiler??=module.acquireCompiler();
-                this.status.textContent='Compiling…';
+                this.status.textContent=editorText(this.ownerDocument, 'Compiling…');
                 const result=await this.#compiler.compile(this.parameters.value);
                 if(!this.isConnected || revision!==this.#revision)return;
+                if (result.error) {
+                    this.status.textContent = result.diagnostics.join('\n');
+                    return;
+                }
                 const {URL,Blob}=this.ownerDocument.defaultView;
                 const svg=URL.createObjectURL(new Blob([result.svg],{type:'image/svg+xml'}));
                 const pdf=URL.createObjectURL(new Blob([result.pdf],{type:'application/pdf'}));
                 this.#urls=[svg,pdf];this.image.src=svg;this.image.hidden=false;
                 this.download.href=pdf;this.download.setAttribute('aria-disabled','false');this.download.tabIndex=0;
-                this.status.textContent=result.diagnostics.length ? result.diagnostics.join('\n') : 'Preview and PDF are up to date';
+                this.status.textContent=result.diagnostics.length ? result.diagnostics.join('\n') : editorText(this.ownerDocument, 'Preview and PDF are up to date');
             }catch(error){
-                if(this.isConnected && revision===this.#revision)this.status.textContent=error.message;
+                if(this.isConnected && revision===this.#revision)this.status.textContent=editorText(this.ownerDocument, 'Could not generate the Typst preview.');
             }finally{
                 this.#busy=false;
                 if(this.isConnected && revision!==this.#revision)this.#schedule();

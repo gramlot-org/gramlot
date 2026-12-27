@@ -47,6 +47,103 @@ they are separate from the portable collection mechanism.
 
 ## 170 · Choosing the right component
 
+**Local package builds in development (P8).** Write the original once.
+For example, use `pane.button("Save")` for a qualified Source argument and
+`"Save::[en]"` for a display literal in Data. Keep ids, user values, paths
+and codes separate. Use marked parameterized templates for computed messages.
+Resource files have their own localized siblings, outside the string catalog.
+
+Place `{"sourceLanguage":"en","languages":["it","zh"]}` in
+`resources/localization/config.json` under the package root. The language
+list contains only targets. Install the development core with
+`python -m pip install '.[localization]'` from the core checkout. This installs
+the published collector. Node applications using the catalog directly install
+`@genrojs/localization` from npm.
+
+1. Add `python -m gramlot.localization src/my_package` to the local build.
+   This updates `resources/localization/localization.jsonl`. Keep it with
+   the source. Call the same command with `--check` in CI. A stale catalog or
+   missing cell fails the check. Review computed expressions separately.
+2. For optional translation, install the `translator` extra too. Provide one
+   of `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` externally.
+   Run the package command with `--authorize --provider gemini --limit 100`
+   for Gemini, or choose `openai` or `anthropic`. With only one key the
+   provider option is unnecessary. Confirm the model and scope locally.
+   The limit counts units per run. It does not cap spending. Use `--revoke`
+   to remove the grant. Renew it when languages change.
+3. New and changed literals create entries. Exact matches may reuse a
+   translation. Old entries survive edits. Without a grant, fill gaps manually.
+   Review linguistic quality even after structural checks pass.
+
+The examples build runs this step after index generation in `npm run build`.
+The core uses `npm run build:localized` from `js` to include schema defaults
+and declared controls. Its JavaScript build alone validates public dictionaries.
+Both repositories use `python scripts/localize.py` from their root for the
+package-specific options above. A new component message needs a declaration
+in `js/scripts/control-messages.json`. Additional page grammars need their
+own prepared signatures. Package configuration controls collection. Hosts
+must still load the catalog and select the request language.
+
+**Markdown resources.** Put Markdown under the package's `resources/`
+directory. The Gallery build also scans lesson files under `pages/`.
+Use the same language configuration and build command. For example,
+`resources/help.md` becomes `resources/help_md_localized/zh/help.md`.
+Commit the variants and `resources/localization/markdown.json` together.
+The latter stores content digests and update ownership. A manually written
+or edited variant stays protected. Review its warning when the original changes.
+
+Run the package command with `--check` to see missing counts and block volume.
+For paid translation, explicitly renew any strings-only grant with `--authorize`.
+One translated message cell or one Markdown block in one language consumes
+one unit. The default 100-unit limit applies to the whole build. An excess
+stops all calls before transmission. Approve an appropriate limit only after
+reviewing the package. Missing documents are advisory in CI. Invalid structure
+and stale generated documents fail the check. Existing string checks still apply.
+
+**Localized Data in development (P4).** Keep display text separate from
+identifiers and navigation targets. Mark each translatable literal in a
+Data Bag or data endpoint result, for example `Overview::[en]`. Leave user
+values unmarked. Compose a caption from the translated parts and stable
+code on the client. Only Source parameters qualified as `intl_str` can
+rely on automatic marking.
+
+**Model labels in development (P7).** Keep the field identifier and its
+display text separate. For a manually authored form or grid override use
+`lbl` or the column's `name`. A marked label such as `Customer::[en]` retains
+its origin even in an Italian page. An unmarked literal in those display
+slots inherits the page's source language. Do not copy a technical key
+into a translatable slot to infer a model label. In a dbSelect result,
+the header can carry the marker while the column alias and the selected
+value keep their original meaning.
+
+**Parameterized results in development (P6).** On a Python or Node host
+configured for template localization, pass a marked template and its
+display values to the request localizer inside the data endpoint.
+
+```python
+@endpoint
+def save_summary(self, name, count):
+    return {
+        "code": "saved",
+        "count": count,
+        "message": self.localizer(
+            "{name} saved {#} file::[en/save]", {"name": name, "count": count}
+        ),
+    }
+```
+
+Return the result directly in the response. In Node use
+`this.localizer('{name} saved {#} file::[en/save]', {name, count})`.
+For a Rust data endpoint, return
+`DataValue::localizer("{name} saved {#} file::[en/save]", serde_json::json!({"name": name, "count": count}))`
+directly or as a Bag node value. Let the host project it before encoding.
+Use a nonnegative safe integer for the count. The winning language
+determines the thousands separator, including for four-digit quantities.
+When changing users, close the previous page before opening a new one.
+Provide count forms in the catalog, including English source forms.
+Translation precedes substitution. The client receives a string and
+the separate numeric count.
+
 For a large Asqueel selection, declare
 `frameGrid(table=…, datapath=…, configurable=True, groupable=True, …)`
 (owner confirmation 60bd74b9, GC-225). The left control opens the grouped
@@ -378,6 +475,13 @@ Gramlot bindings. Use `iframe` for a managed child page. Both produce an
 HTML iframe and apply the same sandbox rule to Data-bound `srcdoc`.
 Only the managed frame accepts `src_*`, `lazy`, `onStarted`, `copy_paths`
 and `publish_paths` and participates in Gramlot family messaging.
+
+In P5 development, a managed same-origin HTTP(S) child inherits the
+current UI language through the navigation query. Set `lang` in the
+child URL or supply `src_lang` to choose another language. The renderer
+keeps other query fields and the fragment. Native frames, external URLs
+and inline documents receive no implicit query parameter. A hidden panel
+keeps its existing session. A change of URL still navigates the frame.
 
 The live renderer waits for a visible frame with positive layout dimensions
 before assigning `src` or `srcdoc`. This includes a displayed panel below the

@@ -1,3 +1,4 @@
+import {InvalidChoice} from './choices.js';
 import createDOMPurify from 'dompurify';
 
 /** Database suggestions share the choice editor and the ordinary data RPC. */
@@ -142,7 +143,7 @@ export function databaseChoices(Base) {
             return result.rows.map(record => {
                 const id = record[result.identifier], caption = record[result.caption];
                 if (!((typeof id === 'string' && id.length) || Number.isSafeInteger(id)) || typeof caption !== 'string' || ids.has(id)) {
-                    throw new TypeError('Invalid or duplicate database choice identity/caption.');
+                    throw new InvalidChoice('Invalid or duplicate database choice identity/caption.');
                 }
                 for (const name of required) if (!Object.hasOwn(record, name)) {
                     throw new TypeError(`Missing requested selector column: ${name}`);

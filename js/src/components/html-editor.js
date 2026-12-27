@@ -1,3 +1,4 @@
+import {editorText} from './editor-messages.js';
 import {controlElement} from './bases.js';
 import {loadLibrary} from '../libraries.js';
 import {defineComponent} from './registry.js';
@@ -32,7 +33,7 @@ function HtmlControl(HTMLElement) {
         load() {
             const generation=++this.#generation;
             this.engine?.destroy();this.engine=null;
-            this.control.textContent='Loading HTML editor…';
+            this.control.textContent=editorText(this.ownerDocument, 'Loading HTML editor…');
             this.ready=(engineModule ??= loadLibrary('jodit',this.ownerDocument,()=>import('./jodit-engine.js'))).then(module=>{
                 if (generation!==this.#generation || !this.isConnected) return;
                 this.control.textContent='';
@@ -40,7 +41,7 @@ function HtmlControl(HTMLElement) {
                 this.editorStateChanged();
             }).catch(error=>{
                 if (generation!==this.#generation) return;
-                this.control.textContent=`HTML editor could not start: ${error.message}`;
+                this.control.textContent=editorText(this.ownerDocument, 'Could not start {editor}.', {editor: editorText(this.ownerDocument, 'HTML editor')});
                 this.control.setAttribute('role','alert');
                 throw error;
             });

@@ -118,7 +118,7 @@ export interface OpenedPage {
  */
 export class GramlotServer {
     static sourceLanguage: string | null;
-    static localizer: ((language: string) => (marked: string) => string | null) | null;
+    static localizer: ((language: string) => (marked: string, values?: Record<string, unknown>) => string | null) | null;
     /** URL of the runtime bundle. */
     runtimeUrl: string;
     /** Shared optional Markdown module, alongside the runtime. */

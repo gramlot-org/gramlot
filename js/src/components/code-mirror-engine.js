@@ -1,3 +1,4 @@
+import {contentText} from './content-messages.js';
 /** Optional CodeMirror engine; loaded only when an editor is connected. */
 import {EditorState, Compartment} from '@codemirror/state';
 import {EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, dropCursor} from '@codemirror/view';
@@ -98,7 +99,7 @@ function configuration(host) {
     return [p.theme === null ? [] : presets[p.theme], languages[baseLanguage ?? p.language](),
         baseLanguage ? gramlotHighlighting(host.componentBuilder, p.language) : [], indentUnit.of(' '.repeat(p.indentUnit)),
         EditorState.tabSize.of(p.indentUnit), EditorState.readOnly.of(Boolean(p.readonly || p.disabled)),
-        EditorView.editable.of(!p.disabled), EditorView.contentAttributes.of({'aria-readonly':String(p.readonly), 'aria-disabled':String(p.disabled), tabindex:p.disabled ? '-1' : '0', 'aria-label':p.lbl || 'Code editor'}),
+        EditorView.editable.of(!p.disabled), EditorView.contentAttributes.of({'aria-readonly':String(p.readonly), 'aria-disabled':String(p.disabled), tabindex:p.disabled ? '-1' : '0', 'aria-label':p.lbl || contentText(host.ownerDocument, 'Code editor')}),
         p.lineNumbers ? lineNumbers() : [], p.lineWrapping ? EditorView.lineWrapping : [],
         p.folding ? foldGutter() : [], p.autoCloseBrackets ? closeBrackets() : [],
         p.autoIndent ? indentOnInput() : [], p.autocompletion ? autocompletion() : [],

@@ -1,0 +1,142 @@
+{
+  "Code editor": {
+    "it": "Editor di codice",
+    "es": "Editor de código",
+    "fr": "Éditeur de code",
+    "de": "Code-Editor",
+    "ar": "محرر التعليمات البرمجية",
+    "zh": "代码编辑器",
+    "pl": "Edytor kodu",
+    "pt": "Editor de código"
+  },
+  "Markdown editor": {
+    "it": "Editor Markdown",
+    "es": "Editor Markdown",
+    "fr": "Éditeur Markdown",
+    "de": "Markdown-Editor",
+    "ar": "محرر Markdown",
+    "zh": "Markdown 编辑器",
+    "pl": "Edytor Markdown",
+    "pt": "Editor Markdown"
+  },
+  "Apply": {
+    "it": "Applica",
+    "es": "Aplicar",
+    "fr": "Appliquer",
+    "de": "Anwenden",
+    "ar": "تطبيق",
+    "zh": "应用",
+    "pl": "Zastosuj",
+    "pt": "Aplicar"
+  },
+  "Cancel": {
+    "it": "Annulla",
+    "es": "Cancelar",
+    "fr": "Annuler",
+    "de": "Abbrechen",
+    "ar": "إلغاء",
+    "zh": "取消",
+    "pl": "Anuluj",
+    "pt": "Cancelar"
+  },
+  "Image": {
+    "it": "Immagine",
+    "es": "Imagen",
+    "fr": "Image",
+    "de": "Bild",
+    "ar": "صورة",
+    "zh": "图像",
+    "pl": "Obraz",
+    "pt": "Imagem"
+  },
+  "Link": {
+    "it": "Collegamento",
+    "es": "Enlace",
+    "fr": "Lien",
+    "de": "Link",
+    "ar": "رابط",
+    "zh": "链接",
+    "pl": "Link",
+    "pt": "Ligação"
+  },
+  "HTML content": {
+    "it": "Contenuto HTML",
+    "es": "Contenido HTML",
+    "fr": "Contenu HTML",
+    "de": "HTML-Inhalt",
+    "ar": "محتوى HTML",
+    "zh": "HTML 内容",
+    "pl": "Treść HTML",
+    "pt": "Conteúdo HTML"
+  },
+  "Preserved Markdown block — edit in Code": {
+    "it": "Blocco Markdown preservato — modifica in Code",
+    "es": "Bloque Markdown conservado — editar en Code",
+    "fr": "Bloc Markdown préservé — modifiez-le dans Code",
+    "de": "Markdown-Block beibehalten — in Code bearbeiten",
+    "ar": "كتلة Markdown محفوظة — عدّلها في محرر الشيفرة",
+    "zh": "已保留 Markdown 块 — 在 Code 中编辑",
+    "pl": "Zachowany blok Markdown — edytuj w Code",
+    "pt": "Bloco Markdown preservado — editar em Código"
+  },
+  "Preserved HTML — edit in Code": {
+    "it": "HTML preservato — modifica in Code",
+    "es": "HTML conservado — editar en Code",
+    "fr": "HTML préservé — modifiez-le dans Code",
+    "de": "HTML beibehalten — in Code bearbeiten",
+    "ar": "HTML محفوظ — عدّله في محرر الشيفرة",
+    "zh": "已保留 HTML — 在 Code 中编辑",
+    "pl": "Zachowany HTML — edytuj w Code",
+    "pt": "HTML preservado — editar em Código"
+  },
+  "This URL is not allowed.": {
+    "it": "Questo URL non è consentito.",
+    "es": "Esta URL no está permitida.",
+    "fr": "Cette URL n’est pas autorisée.",
+    "de": "Diese URL ist nicht zulässig.",
+    "ar": "هذا الرابط غير مسموح به.",
+    "zh": "不允许使用此 URL。",
+    "pl": "Ten adres URL jest niedozwolony.",
+    "pt": "Este URL não é permitido."
+  },
+  "URL": {
+    "it": "URL",
+    "es": "URL",
+    "fr": "URL",
+    "de": "URL",
+    "ar": "URL",
+    "zh": "URL",
+    "pl": "URL",
+    "pt": "URL"
+  },
+  "Remove": {
+    "it": "Rimuovi",
+    "es": "Quitar",
+    "fr": "Retirer",
+    "de": "Entfernen",
+    "ar": "إزالة",
+    "zh": "移除",
+    "pl": "Usuń",
+    "pt": "Remover"
+  },
+  "Description": {
+    "it": "Descrizione",
+    "es": "Descripción",
+    "fr": "Description",
+    "de": "Beschreibung",
+    "ar": "الوصف",
+    "zh": "说明",
+    "pl": "Opis",
+    "pt": "Descrição"
+  },
+  "[{tag} — edit in Code]": {
+    "it": "[{tag} — modifica in Codice]",
+    "es": "[{tag} — editar en Código]",
+    "fr": "[{tag} — modifier dans Code]",
+    "de": "[{tag} — in Code bearbeiten]",
+    "ar": "[{tag} — تحرير في الشفرة]",
+    "zh": "[{tag} — 在代码中编辑]",
+    "pl": "[{tag} — edytuj w kodzie]",
+    "pt": "[{tag} — editar em Código]"
+  }
+}

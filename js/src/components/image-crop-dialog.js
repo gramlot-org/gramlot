@@ -1,3 +1,4 @@
+import {uploadText} from './upload-messages.js';
 /**
  * Private, reusable framing dialog. It returns a Blob and never replaces the source. The Crop control switches to
  * a rectangle selection on the whole image (ImageRectangleSelection); Apply frames the selected area and returns
@@ -19,7 +20,7 @@ export class ImageCropDialog {
         this.#minZoom = zoom/5; this.#maxZoom = zoom*5;
         this.#session = new ImageCropSession({data,path,document,original,image,sourceWidth,sourceHeight,width,height,x,y,zoom,rotate});
         const dialog = this.#dialog = document.createElement('dialog');
-        dialog.setAttribute('aria-label', 'Edit image');
+        dialog.setAttribute('aria-label', uploadText(document, 'Edit image'));
         dialog.className = 'gramlot-image-crop-dialog';
         const style = document.createElement('style');
         style.textContent = `
@@ -36,7 +37,7 @@ export class ImageCropDialog {
             .gramlot-image-crop-dialog .crop-position{display:grid;grid-template-columns:minmax(0,1fr) max(34px,var(--gramlot-touch-target,0px));gap:8px;align-items:stretch;margin:0 auto;max-width:100%}
             .gramlot-image-crop-dialog .crop-viewport{position:relative;overflow:auto;max-width:100%;border-radius:var(--gramlot-radius,8px);background:var(--gramlot-surface-subtle,Canvas);
                 box-shadow:0 0 0 1px var(--gramlot-border,ButtonBorder)}
-            .gramlot-image-crop-dialog .crop-viewport [aria-label="Crop preview"]:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
+            .gramlot-image-crop-dialog .crop-viewport .crop-preview:focus-visible{outline:var(--gramlot-focus-outline,none);outline-offset:var(--gramlot-focus-custom-offset,-2px)}
             .gramlot-image-crop-dialog .crop-handles{display:flex;flex-direction:column;align-items:center;justify-content:space-between}
             .gramlot-image-crop-dialog .crop-handle{width:max(32px,var(--gramlot-touch-target,0px));height:max(32px,var(--gramlot-touch-target,0px));padding:0;display:grid;place-items:center;
                 border:1px solid transparent;border-radius:var(--gramlot-comp-icon-button-small-container-shape-square,4px);background:transparent;color:var(--gramlot-text-secondary,#62748a);
@@ -64,12 +65,13 @@ export class ImageCropDialog {
                 .gramlot-image-crop-dialog .crop-actions{padding:12px 8px}}
         `;
         const heading = document.createElement('header'); heading.className = 'crop-heading';
-        const title = document.createElement('h2'); title.textContent = 'Edit image';
-        const subtitle = document.createElement('p'); subtitle.className = 'crop-subtitle'; subtitle.textContent = 'Move and adjust the image within the frame.';
+        const title = document.createElement('h2'); title.textContent = uploadText(document, 'Edit image');
+        const subtitle = document.createElement('p'); subtitle.className = 'crop-subtitle'; subtitle.textContent = uploadText(document, 'Move and adjust the image within the frame.');
         heading.append(title,subtitle);
         const frame = this.#frame = document.createElement('div');
-        frame.setAttribute('aria-label', 'Crop preview'); frame.setAttribute('role','group'); frame.tabIndex = 0;
-        frame.setAttribute('aria-description','Use arrow keys to move the image. Use the adjacent controls to zoom or rotate.');
+        frame.className = 'crop-preview';
+        frame.setAttribute('aria-label', uploadText(document, 'Crop preview')); frame.setAttribute('role','group'); frame.tabIndex = 0;
+        frame.setAttribute('aria-description',uploadText(document, 'Use arrow keys to move the image. Use the adjacent controls to zoom or rotate.'));
         Object.assign(frame.style, {position:'relative',overflow:'hidden',width:`${width}px`,height:`${height}px`,
             maxWidth:'none',background:'var(--gramlot-color-fill-secondary,Canvas)',margin:'auto',touchAction:'none',userSelect:'none',cursor:'grab'});
         this.#frameImage = document.createElement('img');
@@ -87,10 +89,10 @@ export class ImageCropDialog {
             button.append(symbol);
             return button;
         };
-        const rotateHandle = handle('rotate','Rotate image','rotate-right');
-        const zoomHandle = handle('zoom','Zoom image','zoom-in');
+        const rotateHandle = handle('rotate',uploadText(document, 'Rotate image'),'rotate-right');
+        const zoomHandle = handle('zoom',uploadText(document, 'Zoom image'),'zoom-in');
         // Crop is a command, not a drag gesture: it has no data-crop-handle.
-        const cropHandle = handle('crop','Crop: select an area on the whole image','crop');
+        const cropHandle = handle('crop',uploadText(document, 'Crop: select an area on the whole image'),'crop');
         delete cropHandle.dataset.cropHandle;
         const viewport = document.createElement('div'); viewport.className = 'crop-viewport'; viewport.append(frame);
         const position = document.createElement('div'); position.className = 'crop-position';
@@ -98,28 +100,28 @@ export class ImageCropDialog {
         const handles = document.createElement('div'); handles.className = 'crop-handles';
         handles.append(rotateHandle,zoomHandle,cropHandle); position.append(viewport,handles);
         const hint = document.createElement('p'); hint.className = 'crop-help';
-        hint.textContent = 'Drag to move · pinch to zoom';
+        hint.textContent = uploadText(document, 'Drag to move · pinch to zoom');
         const body = document.createElement('div'); body.className = 'crop-body'; body.append(position);
         const error = document.createElement('div'); error.setAttribute('role','alert');
         const actions = document.createElement('div'); actions.className = 'crop-actions';
-        const reset = document.createElement('button'); reset.type = 'button'; reset.textContent = 'Reset';
-        const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = 'Cancel';
-        const confirm = document.createElement('button'); confirm.type = 'button'; confirm.textContent = 'Confirm'; confirm.className = 'primary';
+        const reset = document.createElement('button'); reset.type = 'button'; reset.textContent = uploadText(document, 'Reset');
+        const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = uploadText(document, 'Cancel');
+        const confirm = document.createElement('button'); confirm.type = 'button'; confirm.textContent = uploadText(document, 'Confirm'); confirm.className = 'primary';
         const buttons = document.createElement('div'); buttons.className = 'crop-action-buttons'; buttons.append(reset,cancel,confirm);
         actions.append(hint,buttons); body.append(error);
         // The Crop view: the rectangle selection and its own actions, in place of the frame and the dialog actions.
         const rectangleView = document.createElement('div'); rectangleView.className = 'crop-rectangle-view'; rectangleView.hidden = true;
         const rectangleActions = document.createElement('div'); rectangleActions.className = 'crop-actions'; rectangleActions.hidden = true;
-        const rectangleHint = document.createElement('p'); rectangleHint.className = 'crop-help'; rectangleHint.textContent = 'Drag the area or its handles';
-        const back = document.createElement('button'); back.type = 'button'; back.textContent = 'Back';
-        const apply = document.createElement('button'); apply.type = 'button'; apply.textContent = 'Apply'; apply.className = 'primary';
+        const rectangleHint = document.createElement('p'); rectangleHint.className = 'crop-help'; rectangleHint.textContent = uploadText(document, 'Drag the area or its handles');
+        const back = document.createElement('button'); back.type = 'button'; back.textContent = uploadText(document, 'Back');
+        const apply = document.createElement('button'); apply.type = 'button'; apply.textContent = uploadText(document, 'Apply'); apply.className = 'primary';
         const rectangleButtons = document.createElement('div'); rectangleButtons.className = 'crop-action-buttons'; rectangleButtons.append(back,apply);
         rectangleActions.append(rectangleHint,rectangleButtons);
         dialog.append(style,heading,body,actions,rectangleView,rectangleActions);
         const showRectangle = shown => {
             dialog.classList.toggle('cropping', shown);
             body.hidden = shown; actions.hidden = shown; rectangleView.hidden = !shown; rectangleActions.hidden = !shown;
-            subtitle.textContent = shown ? 'Select the area to keep.' : 'Move and adjust the image within the frame.';
+            subtitle.textContent = shown ? uploadText(document, 'Select the area to keep.') : uploadText(document, 'Move and adjust the image within the frame.');
         };
         this.#events = new document.defaultView.AbortController();
         const listen = {signal:this.#events.signal};
@@ -179,7 +181,7 @@ export class ImageCropDialog {
                 const blob = await this.#session.confirm({outputWidth,outputHeight,type,quality});
                 this.#finish({blob,transform});
             } catch (failure) {
-                if (!this.#settled) { error.textContent = failure.message; confirm.disabled = false; }
+                if (!this.#settled) { error.textContent = uploadText(document, 'Could not save the cropped image.'); confirm.disabled = false; }
             }
         }, listen);
         this.#paint();

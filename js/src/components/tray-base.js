@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 /** Shared tray geometry, selection, gestures and layout Data. */
 import {Bag} from '@genrojs/bag';
 import {Container} from './container.js';
@@ -33,8 +34,8 @@ function trayBase(HTMLElement) {
                 path.setAttribute('stroke-linejoin','round');icon.append(path);handle.append(icon);
                 box.labelbox.labelBox.append(handle);box.labelbox.rotationHandle=handle;
             }
-            box.labelbox.rotationHandle.setAttribute('aria-label',`Rotate ${attrs.lbl ?? label}`);
-            box.labelbox.rotationHandle.title='Rotate: drag around the center or use arrow keys';
+            box.labelbox.rotationHandle.setAttribute('aria-label',navigationText(box.ownerDocument, 'Rotate {label}', {label: attrs.lbl ?? label}));
+            box.labelbox.rotationHandle.title=navigationText(box.ownerDocument, 'Rotate: drag around the center or use arrow keys');
             if(closable&&!box.labelbox.closeButton) {
                 const button=box.ownerDocument.createElement('button');
                 button.type='button';button.className='tray-close';
@@ -49,7 +50,7 @@ function trayBase(HTMLElement) {
             }
             if(box.labelbox.closeButton) {
                 box.labelbox.closeButton.hidden=!closable;
-                box.labelbox.closeButton.title=`Remove ${attrs.lbl ?? label}`;
+                box.labelbox.closeButton.title=navigationText(box.ownerDocument, 'Remove {label}', {label: attrs.lbl ?? label});
                 box.labelbox.closeButton.setAttribute('aria-label',box.labelbox.closeButton.title);
             }
             box.toggleAttribute('data-movable', true);
@@ -66,8 +67,8 @@ function trayBase(HTMLElement) {
             }
             if (box.labelbox.resizeHandle) {
                 box.labelbox.resizeHandle.hidden=false;
-                box.labelbox.resizeHandle.setAttribute('aria-label',`Resize ${attrs.lbl ?? label}`);
-                box.labelbox.resizeHandle.title='Resize: drag or use arrow keys';
+                box.labelbox.resizeHandle.setAttribute('aria-label',navigationText(box.ownerDocument, 'Resize {label}', {label: attrs.lbl ?? label}));
+                box.labelbox.resizeHandle.title=navigationText(box.ownerDocument, 'Resize: drag or use arrow keys');
             }
             if (box.parentElement instanceof TrayBase) box.parentElement.#schedule();
             return {...rest, box_position: 'absolute'};

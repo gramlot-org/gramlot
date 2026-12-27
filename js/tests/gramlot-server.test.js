@@ -1175,3 +1175,132 @@ test('languageSelector is inherited and each Source request has its own language
         assert.equal(button.value, language === 'it' ? 'Salva' : 'حفظ');
     }));
 });
+
+test('localized Data and RPC answers are request scoped', async () => {
+    const data = new Bag();
+    data.setItem('e01', 'Save::[en]', {key:'frame|/page', trail:['Save::[en]', 'Save']});
+    const original = data.toTytx();
+    class Owner extends Page {
+        main(root) { root.dataSetter({destination_path:'.index', value:data}); }
+        rows() { return data; }
+        items() { return {'Save::[en]':['Save::[en]', 'Save', '^.name', 3, null]}; }
+    }
+    Owner.registerEndpoint('rows');
+    Owner.registerEndpoint('items');
+    const server = memoryServer(Owner);
+    server.constructor.sourceLanguage = 'en';
+    const seen = [];
+    server.constructor.localizer = lang => key => {
+        seen.push([lang,key]);
+        return {it:'Salva', zh:'保存'}[lang];
+    };
+    const {pageId} = await server.openPage('/');
+    for (const [language, label] of [['zh','保存'], ['it','Salva']]) {
+        for (const name of ['main','rows','items']) {
+            seen.length = 0;
+            const contentType = name === 'main' ? 'source' : 'data';
+            const {value} = decodeAnswer(await server.call(toTytx({id:'1', pageId, name, params:{}, language, contentType})));
+            if (name === 'items') assert.deepEqual(value, {'Save::[en]':[label,'Save','^.name',3,null]});
+            else {
+                const bag = name === 'main' ? value.nodes[0].attr.value : value;
+                const [row] = bag.nodes;
+                assert.deepEqual([row.label,row.value], ['e01',label]);
+                assert.deepEqual(row.attr, {key:'frame|/page',trail:[label,'Save']});
+            }
+            assert.deepEqual(seen, [[language,'Save::[en]']]);
+            assert.equal(data.toTytx(), original);
+        }
+    }
+});
+
+test('localized data requests carry the current language outside author parameters', async () => {
+    const {RpcHandler} = await import('../src/handlers/rpc-handler.js');
+    const {answerText} = await import('./helpers/rpc-answer.js');
+    const languageSelector = {sourceLanguage:'en', current:'zh'};
+    const app = {pageId:'page', languageSelector, abort:new AbortController()};
+    const sent = [];
+    const rpc = new RpcHandler(app, {transport:{async call(text) {
+        const request = fromTytx(text);
+        sent.push(request);
+        return answerText({id:request.id, contentType:request.contentType, value:42});
+    }}});
+    for (const language of ['zh','it']) {
+        languageSelector.current = language;
+        await rpc.call('data','rows',{language:'author'});
+        assert.equal(sent.at(-1).language, language);
+        assert.equal(sent.at(-1).params.language, 'author');
+    }
+    languageSelector.sourceLanguage = null;
+    await rpc.call('data','rows');
+    assert.ok(!Object.hasOwn(sent.at(-1), 'language'));
+});
+
+test('authorization precedes localization when the identity changes during a call', {timeout:5000}, async () => {
+    let release, started;
+    const pending = new Promise(resolve => { release = resolve; });
+    const ready = new Promise(resolve => { started = resolve; });
+    class Owner extends Page {
+        async rows() {
+            started();
+            if (this.language === 'it') await pending;
+            return {errors:'Save::[en]', name:'Save', count:2};
+        }
+    }
+    Owner.registerEndpoint('rows', {auth:'editor'});
+    const server = memoryServer(Owner);
+    server.evaluateAuth = (rule, {identity}) => identity === rule ? null :
+        identity === null ? 'not_authenticated' : 'not_authorized';
+    server.constructor.sourceLanguage = 'en';
+    const seen = [];
+    server.constructor.localizer = language => key => {
+        seen.push([language,key]);
+        return {it:'Salva',zh:'保存'}[language];
+    };
+    const {pageId} = await server.openPage('/', {owner:'one'});
+    const request = async (id, identity, language) => decodeAnswer(await server.call(
+        toTytx({id, pageId, language, contentType:'data', name:'rows', params:{}}), {identity, owner:'one'}));
+    const first = request('1', 'editor', 'it');
+    await ready;
+    assert.equal((await request('2', 'reader', 'zh')).error.code, 'not_authorized');
+    assert.equal((await request('3', null, 'zh')).error.code, 'not_authenticated');
+    assert.deepEqual(seen, []);
+    release();
+    assert.deepEqual((await first).value, {errors:'Salva', name:'Save', count:2});
+    assert.deepEqual((await request('4', 'editor', 'zh')).value, {errors:'保存', name:'Save', count:2});
+    assert.deepEqual(seen, [['it','Save::[en]'], ['zh','Save::[en]']]);
+});
+
+test('localized RPC templates are rendered once, independently of plain literal caching', async () => {
+    const template = '{name} saved {#} file::[en/save]';
+    class Owner extends Page {
+        save({name, count}) {
+            return {code:'saved', count, ordinary:'Save::[en]',
+                messages:[1,count].map(n => this.localizer(template, {name, count:n}))};
+        }
+        items() {
+            const bag = new Bag();
+            bag.setItem('row', this.localizer(template, {name:'Save::[en]', count:2}));
+            return bag;
+        }
+        invalid() { return this.localizer('unmarked', {}); }
+    }
+    for (const name of ['save','items','invalid']) Owner.registerEndpoint(name);
+    const server = memoryServer(Owner);
+    server.constructor.sourceLanguage = 'en';
+    server.constructor.localizer = language => (key, values) => {
+        if (values === undefined) {
+            assert.equal(key, 'Save::[en]');
+            return '保存';
+        }
+        assert.equal(key, template);
+        return values.count + ' 个文件，操作人：' + values.name;
+    };
+    const {pageId} = await server.openPage('/');
+    const name = '{#} {name} Save::[en]';
+    const result = await call(server, pageId, 'data', 'save', {name, count:2});
+    assert.deepEqual(result.value, {code:'saved', count:2, ordinary:'保存',
+        messages:[1,2].map(n => n + ' 个文件，操作人：' + name)});
+    const items = await call(server, pageId, 'data', 'items');
+    assert.equal(items.value.getItem('row'), '2 个文件，操作人：Save::[en]');
+    assert.equal((await call(server, pageId, 'data', 'invalid')).error.code, 'application_error');
+});

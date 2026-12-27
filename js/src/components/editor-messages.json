@@ -1,0 +1,242 @@
+{
+  "Markdown editor": {
+    "it": "Editor Markdown",
+    "es": "Editor Markdown",
+    "fr": "Éditeur Markdown",
+    "de": "Markdown-Editor",
+    "ar": "محرر Markdown",
+    "zh": "Markdown 编辑器",
+    "pl": "Edytor Markdown",
+    "pt": "Editor Markdown"
+  },
+  "Loading editor…": {
+    "it": "Caricamento dell'editor…",
+    "es": "Cargando editor…",
+    "fr": "Chargement de l’éditeur…",
+    "de": "Editor wird geladen…",
+    "ar": "جارٍ تحميل المحرر…",
+    "zh": "正在加载编辑器…",
+    "pl": "Wczytywanie edytora…",
+    "pt": "A carregar o editor…"
+  },
+  "Loading HTML editor…": {
+    "it": "Caricamento dell’editor HTML…",
+    "es": "Cargando el editor HTML…",
+    "fr": "Chargement de l’éditeur HTML…",
+    "de": "HTML-Editor wird geladen…",
+    "ar": "جارٍ تحميل محرر HTML…",
+    "zh": "正在加载 HTML 编辑器…",
+    "pl": "Ładowanie edytora HTML…",
+    "pt": "A carregar o editor HTML…"
+  },
+  "HTML preview": {
+    "it": "Anteprima HTML",
+    "es": "Vista previa de HTML",
+    "fr": "Aperçu HTML",
+    "de": "HTML-Vorschau",
+    "ar": "معاينة HTML",
+    "zh": "HTML 预览",
+    "pl": "Podgląd HTML",
+    "pt": "Pré-visualização HTML"
+  },
+  "Markdown preview": {
+    "it": "Anteprima Markdown",
+    "es": "Vista previa de Markdown",
+    "fr": "Aperçu Markdown",
+    "de": "Markdown-Vorschau",
+    "ar": "معاينة Markdown",
+    "zh": "Markdown 预览",
+    "pl": "Podgląd Markdown",
+    "pt": "Pré-visualização Markdown"
+  },
+  "Loading Markdown editor…": {
+    "it": "Caricamento dell’editor Markdown…",
+    "es": "Cargando el editor Markdown…",
+    "fr": "Chargement de l’éditeur Markdown…",
+    "de": "Markdown-Editor wird geladen…",
+    "ar": "جارٍ تحميل محرر Markdown…",
+    "zh": "正在加载 Markdown 编辑器…",
+    "pl": "Ładowanie edytora Markdown…",
+    "pt": "A carregar o editor Markdown…"
+  },
+  "Open calendar": {
+    "it": "Apri il calendario",
+    "es": "Abrir calendario",
+    "fr": "Ouvrir le calendrier",
+    "de": "Kalender öffnen",
+    "ar": "فتح التقويم",
+    "zh": "打开日历",
+    "pl": "Otwórz kalendarz",
+    "pt": "Abrir calendário"
+  },
+  "Choose date": {
+    "it": "Scegli la data",
+    "es": "Elegir fecha",
+    "fr": "Choisir une date",
+    "de": "Datum auswählen",
+    "ar": "اختيار التاريخ",
+    "zh": "选择日期",
+    "pl": "Wybierz datę",
+    "pt": "Escolher data"
+  },
+  "Download PDF": {
+    "it": "Scarica PDF",
+    "es": "Descargar PDF",
+    "fr": "Télécharger le PDF",
+    "de": "PDF herunterladen",
+    "ar": "تنزيل PDF",
+    "zh": "下载 PDF",
+    "pl": "Pobierz PDF",
+    "pt": "Transferir PDF"
+  },
+  "Typst document preview": {
+    "it": "Anteprima del documento Typst",
+    "es": "Vista previa del documento Typst",
+    "fr": "Aperçu du document Typst",
+    "de": "Typst-Dokumentvorschau",
+    "ar": "معاينة مستند Typst",
+    "zh": "Typst 文档预览",
+    "pl": "Podgląd dokumentu Typst",
+    "pt": "Pré-visualização do documento Typst"
+  },
+  "Preparing preview…": {
+    "it": "Preparazione dell’anteprima…",
+    "es": "Preparando vista previa…",
+    "fr": "Préparation de l’aperçu…",
+    "de": "Vorschau wird vorbereitet…",
+    "ar": "جارٍ إعداد المعاينة…",
+    "zh": "正在准备预览…",
+    "pl": "Przygotowywanie podglądu…",
+    "pt": "A preparar a pré-visualização…"
+  },
+  "Compiling…": {
+    "it": "Compilazione…",
+    "es": "Compilando…",
+    "fr": "Compilation…",
+    "de": "Wird kompiliert…",
+    "ar": "جارٍ التجميع…",
+    "zh": "正在编译…",
+    "pl": "Kompilowanie…",
+    "pt": "A compilar…"
+  },
+  "Preview and PDF are up to date": {
+    "it": "L’anteprima e il PDF sono aggiornati",
+    "es": "La vista previa y el PDF están actualizados",
+    "fr": "L’aperçu et le PDF sont à jour",
+    "de": "Vorschau und PDF sind aktuell",
+    "ar": "المعاينة وPDF محدّثان",
+    "zh": "预览和 PDF 已是最新版本",
+    "pl": "Podgląd i PDF są aktualne",
+    "pt": "A pré-visualização e o PDF estão atualizados"
+  },
+  "The Markdown preview could not load.": {
+    "it": "Impossibile caricare l’anteprima Markdown.",
+    "es": "No se pudo cargar la vista previa de Markdown.",
+    "fr": "Impossible de charger l’aperçu Markdown.",
+    "de": "Markdown-Vorschau konnte nicht geladen werden.",
+    "ar": "تعذر تحميل معاينة Markdown.",
+    "zh": "无法加载 Markdown 预览。",
+    "pl": "Nie udało się wczytać podglądu Markdown.",
+    "pt": "Não foi possível carregar a prévia Markdown."
+  },
+  "Increase": {
+    "it": "Aumenta",
+    "es": "Aumentar",
+    "fr": "Augmenter",
+    "de": "Erhöhen",
+    "ar": "زيادة",
+    "zh": "增大",
+    "pl": "Zwiększ",
+    "pt": "Aumentar"
+  },
+  "Decrease": {
+    "it": "Diminuisci",
+    "es": "Disminuir",
+    "fr": "Diminuer",
+    "de": "Verringern",
+    "ar": "تقليل",
+    "zh": "减小",
+    "pl": "Zmniejsz",
+    "pt": "Diminuir"
+  },
+  "Enter a complete number.": {
+    "it": "Inserisci un numero completo.",
+    "es": "Introduce un número completo.",
+    "fr": "Saisissez un nombre complet.",
+    "de": "Vollständige Zahl eingeben.",
+    "ar": "أدخل عددًا كاملًا.",
+    "zh": "请输入完整的数字。",
+    "pl": "Wpisz pełną liczbę.",
+    "pt": "Digite um número completo."
+  },
+  "Enter a safe integer.": {
+    "it": "Inserisci un intero nell’intervallo consentito.",
+    "es": "Introduce un entero dentro del intervalo permitido.",
+    "fr": "Saisissez un entier dans la plage autorisée.",
+    "de": "Ganze Zahl im zulässigen Bereich eingeben.",
+    "ar": "أدخل عددًا صحيحًا ضمن النطاق المسموح.",
+    "zh": "请输入安全范围内的整数。",
+    "pl": "Wpisz liczbę całkowitą z dozwolonego zakresu.",
+    "pt": "Digite um inteiro no intervalo permitido."
+  },
+  "Enter the grouping separators between complete digit groups.": {
+    "it": "Inserisci i separatori tra gruppi completi di cifre.",
+    "es": "Pon los separadores entre grupos completos de dígitos.",
+    "fr": "Placez les séparateurs entre des groupes complets de chiffres.",
+    "de": "Trennzeichen zwischen vollständigen Zifferngruppen eingeben.",
+    "ar": "أدخل الفواصل بين مجموعات الأرقام المكتملة.",
+    "zh": "请将分隔符放在完整的数字组之间。",
+    "pl": "Wstaw separatory między pełnymi grupami cyfr.",
+    "pt": "Insira os separadores entre grupos completos de dígitos."
+  },
+  "Enter one complete date, not a period.": {
+    "it": "Inserisci una sola data completa.",
+    "es": "Introduce una sola fecha completa.",
+    "fr": "Saisissez une seule date complète.",
+    "de": "Ein einzelnes vollständiges Datum eingeben.",
+    "ar": "أدخل تاريخًا واحدًا كاملًا.",
+    "zh": "请输入一个完整日期。",
+    "pl": "Wpisz jedną pełną datę.",
+    "pt": "Digite uma única data completa."
+  },
+  "Enter HH:mm or HH:mm:ss, using the 24-hour clock.": {
+    "it": "Inserisci l’ora in formato 24 ore, HH:mm o HH:mm:ss.",
+    "es": "Usa el formato de 24 horas, HH:mm o HH:mm:ss.",
+    "fr": "Utilisez le format 24 heures, HH:mm ou HH:mm:ss.",
+    "de": "Zeit im 24-Stunden-Format HH:mm oder HH:mm:ss eingeben.",
+    "ar": "أدخل الوقت بنظام 24 ساعة بالتنسيق HH:mm أو HH:mm:ss.",
+    "zh": "请使用 24 小时制输入 HH:mm 或 HH:mm:ss。",
+    "pl": "Wpisz godzinę w formacie 24-godzinnym HH:mm lub HH:mm:ss.",
+    "pt": "Use o formato de 24 horas, HH:mm ou HH:mm:ss."
+  },
+  "Could not start {editor}.": {
+    "it": "Impossibile avviare {editor}.",
+    "es": "No se pudo iniciar {editor}.",
+    "fr": "Impossible de démarrer {editor}.",
+    "de": "{editor} konnte nicht gestartet werden.",
+    "ar": "تعذر تشغيل {editor}.",
+    "zh": "无法启动{editor}。",
+    "pl": "Nie udało się uruchomić {editor}.",
+    "pt": "Não foi possível iniciar {editor}."
+  },
+  "HTML editor": {
+    "it": "Editor HTML",
+    "es": "Editor HTML",
+    "fr": "Éditeur HTML",
+    "de": "HTML-Editor",
+    "ar": "محرر HTML",
+    "zh": "HTML 编辑器",
+    "pl": "Edytor HTML",
+    "pt": "Editor HTML"
+  },
+  "Could not generate the Typst preview.": {
+    "it": "Impossibile generare l’anteprima Typst.",
+    "es": "No se pudo generar la vista previa de Typst.",
+    "fr": "Impossible de générer l’aperçu Typst.",
+    "de": "Typst-Vorschau konnte nicht erstellt werden.",
+    "ar": "تعذر إنشاء معاينة Typst.",
+    "zh": "无法生成 Typst 预览。",
+    "pl": "Nie udało się wygenerować podglądu Typst.",
+    "pt": "Não foi possível gerar a prévia Typst."
+  }
+}

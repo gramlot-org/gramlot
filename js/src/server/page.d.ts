@@ -74,6 +74,8 @@ export class Page extends Exposed {
     /** Class-local prepared collections; inherited declarations accumulate. */
     static gramlots: PreparedCollection[];
     language?: string;
+    /** Place the returned value directly in a data RPC result. Available with a configured localizer. */
+    localizer?: (marked: string, values: Record<string, unknown>) => unknown;
     static locale: string | null;
     static timeZone: string | null;
     static installable: boolean;
