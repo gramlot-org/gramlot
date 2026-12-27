@@ -1699,6 +1699,119 @@
           "command": false
         }
       }
+    },
+    "navigationList": {
+      "doc": null,
+      "sub_tags": "",
+      "parent_tags": null,
+      "inherits_from": null,
+      "ns": null,
+      "node_label": null,
+      "collection_key": null,
+      "attributes": {
+        "parameters": [
+          {
+            "name": "storepath",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
+            },
+            "has_default": false
+          },
+          {
+            "name": "selectedPath",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "action",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "attr",
+            "kind": "var_keyword",
+            "role": "attribute",
+            "annotation": {
+              "kind": "any"
+            },
+            "has_default": false
+          }
+        ],
+        "accepts_var_keyword": true,
+        "accepts_var_positional": false
+      },
+      "_meta": {
+        "render_tag": "gramlot-navigation-list",
+        "gramlot_component": {
+          "parameters": {
+            "storepath": {
+              "dtype": "T",
+              "required": true
+            },
+            "selectedPath": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null,
+              "binding": "twoWay"
+            },
+            "action": {
+              "dtype": "T",
+              "nullable": true
+            }
+          },
+          "aria-label": {
+            "dtype": "T",
+            "qualification": "intl_str"
+          },
+          "examples": [
+            {
+              "title": "Launch a tool",
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.tools.editor',value:null,title:'Page editor',\n                description:'Change the layout and the text of a page',icon:'edit',icon_color:'#2f6fde'});\n            pane.dataSetter({destination_path:'.tools.data',value:null,title:'Data browser',\n                description:'Read the tables of the application',icon:'database',icon_color:'#1f8a5b'});\n            pane.navigationList({storepath:'.tools',aria_label:'Tools',\n                action:\"this.SET('.opened', item.getAttr('title'))\"});\n            pane.p('^.opened');\n        }"
+            },
+            {
+              "title": "Choose a settings section",
+              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.sections.account',value:null,title:'Account',icon:'user'});\n            pane.dataSetter({destination_path:'.sections.language',value:null,title:'Language',\n                description:'Text and formats',icon:'settings'});\n            pane.navigationList({storepath:'.sections',selectedPath:'^.section',aria_label:'Settings'});\n            pane.p('^.section');\n        }"
+            }
+          ],
+          "presentationDefaults": [],
+          "dataScope": false,
+          "command": false,
+          "sourceContext": true
+        }
+      }
     }
   }
 }

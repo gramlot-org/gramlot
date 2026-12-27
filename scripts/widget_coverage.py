@@ -38,7 +38,7 @@ def coverage_documents(root, collections, ids, guides):
     manual = ['# Widget coverage matrix\n\nDocument ID: **GC-460**.\n',
               '<a id="gc-460-005"></a>\n## Scope and evidence\n',
               f'This audit covers all **{len(entries)} component declarations in {len(collections)} packaged collections**. '
-              'The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob, star rating, multiValueEditor, QR and linear barcode entries document the local development preview. '
+              'The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob, star rating, multiValueEditor, QR, linear barcode and navigationList entries document the local development preview. '
               'The inventory comes from packaged grammars; the behavior paragraphs were reviewed against implementation and test assertions on 2026-11-04. '
               'The reference documents purpose, parameters/defaults, Data, interaction/events, composition and limits for each declaration. '
               'An explicitly absent callback or unsupported behavior is part of the contract, not a missing implementation to invent.\n',
@@ -94,7 +94,7 @@ def coverage_documents(root, collections, ids, guides):
                     if not (root / path).is_file():
                         raise ValueError(f'Missing {kind} evidence for {widget}: {path}')
             def evidence_path(path):
-                if widget in ('canvasSvg', 'remoteSelect', 'slider2d', 'knob', 'starRating', 'multiValueEditor', 'bagNodeEditor', 'bagEditor', 'qrCode', 'barCode'):
+                if widget in ('canvasSvg', 'remoteSelect', 'slider2d', 'knob', 'starRating', 'multiValueEditor', 'bagNodeEditor', 'bagEditor', 'qrCode', 'barCode', 'navigationList'):
                     return f'`{path}`'
                 return f'[{Path(path).name}]({REPOSITORY}{path})'
             manual += [f'\n<a id="gc-460-{widget.lower()}"></a>\n### `{widget}`\n',

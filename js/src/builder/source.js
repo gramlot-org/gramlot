@@ -9,6 +9,7 @@ import {resolvePointerAttribute} from '../binding/pointer.js';
 // The inline code attributes of each tag, besides `connect_on<event>` and the `==` expressions of any tag.
 const CODE_ATTRIBUTES = {
     menu: ['action', 'onOpeningMenu'],
+    navigationList: ['action'],
     iframe: ['onStarted'],
     dataFormula: ['formula', '_if', '_else', '_ask_if', '_ask_onCancel'],
     dataController: ['script', '_if', '_else', '_ask_if', '_ask_onCancel'],
@@ -364,7 +365,7 @@ export class GramlotBuilderBagNode extends SourceBagNode {
      * The inline code attributes of this node as `[name, text]`, under the names InlineCompiler uses:
      * `formula` of a dataFormula, `script` of a dataController, `_if`/`_else` of the four providers, the
      * `_onCalling`/`_onResult`/`_onError` of a dataRpc and the `_onCalling` of a dataRemote, `action` of a
-     * button, `_if`/`_else`/`_onRemote`/`_onCalling` of a node whose `remote` is a string, every `connect_on<event>`,
+     * button or a navigationList, `_if`/`_else`/`_onRemote`/`_onCalling` of a node whose `remote` is a string, every `connect_on<event>`,
      * every `==` attribute (canonical name) and a `==` node value (`''`). Script elements also retain
      * their literal executable text and URLs here for the live renderer's activation check.
      */

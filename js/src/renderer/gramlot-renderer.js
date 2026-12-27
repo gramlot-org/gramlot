@@ -67,7 +67,12 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
                 return method.call(group, node, keywords);
             },
             invokeScript: (node, name, code, keywords) => invokeHook(binding, node, name, code, keywords,
-                node.parentNode._getMeta('gramlot_component').childParameters[name].inline)});
+                node.parentNode._getMeta('gramlot_component').childParameters[name].inline),
+            invokeAction: (node, keywords) => {
+                const [, attrs] = node.rootBuilder.runtimeValues(node);
+                return invokeHook(binding, node, 'action', node.getAttr('action'),
+                    {...this.references.resolveArguments(attrs), ...keywords});
+            }});
         this.records = new Map();
         this.references = new References(source);
         this.pending = [];

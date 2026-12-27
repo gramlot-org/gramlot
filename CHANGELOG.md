@@ -7,6 +7,11 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+### Added
+
+- Show destinations as full-width rows with `navigationList`. An ordered Bag supplies the title,
+  description, icon and accent color. A row selects its key, runs an action, or does both.
+
 ## [0.7.1] — 2026-12-26
 
 - Python shares immutable collection declarations across applications and

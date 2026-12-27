@@ -377,6 +377,41 @@ its authorized alternatives as submenus. Moving a draggable field after
 the hold starts dragging. An early swipe scrolls. Filter the submenu
 with `auth` and independently authorize the operation on the server.
 
+<a id="gc-350-navigation-list"></a>
+### Navigation lists
+
+`navigationList(storepath, selectedPath=None, action=None)` shows full-width rows.
+Use it for destinations with a title, a description and an icon. Use a `menu`
+for commands and a `tree` for a hierarchy.
+
+- `storepath`: Bag in Data. Direct nodes are the rows, in Bag order. The node label is the key.
+- Item attributes: `title` (required), `description`, `icon`, `icon_color` (accent of the
+  icon tile, default theme primary color). Other attributes belong to the application.
+- `selectedPath`: two-way binding of the selected key. Written before `action` runs.
+- `action`: inline code or a Logic method name. It receives `item` (Bag node), `path`
+  (key) and `event`. Each click, Enter or Space runs it once.
+- `aria_label`: accessible name of the list. Tab moves between the rows.
+- Limits: no Source children, nested levels or disabled rows. A missing title or a
+  store that is not a Bag reports an error.
+
+```python
+tools = Bag()
+tools.set_item("editor", None, title="Page editor", icon="edit", icon_color="#2f6fde",
+               description="Change the layout and the text of a page")
+tools.set_item("data", None, title="Data browser", icon="database")
+pane.dataSetter(".tools", tools)
+pane.navigationList(storepath=".tools", aria_label="Tools",
+                    action="this.SET('.opened', item.getAttr('title'))")
+
+# .sections is a Bag with the keys account and region
+pane.navigationList(storepath=".sections", selectedPath="^.section", aria_label="Settings")
+panels = pane.stackContainer(selectedPage="^.section", height="8rem")
+panels.contentPane(pageName="account").textbox(value="^.name", lbl="Name")
+panels.contentPane(pageName="region").textbox(value="^.region", lbl="Region")
+```
+
+[Parameters](415-buttons.md#gc-415-navigationlist).
+
 <a id="gc-350-030"></a>
 ## 030 · Load a submenu directly from a resolver
 

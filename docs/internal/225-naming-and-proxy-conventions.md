@@ -4245,6 +4245,16 @@ Use `frameGrid(toolbar="addrow,duprow,delrow,*,searchOn")` and the existing
 list of (caption, mapping) pairs. Keep `export`, `printRows`, `advancedTools`,
 `gridsemaphore` and `chart` as spelled on frameGrid. No new runtime marker.
 
+<a id="gc-225-navigation-list"></a>
+### Navigation list · 2026-12-27 · #393
+
+Working names, open for owner review. The owner authorized the local
+implementation, not the final names. The buttons component `navigationList`
+uses `gramlot-navigation-list`. It keeps the existing names `storepath`,
+`selectedPath` and `action`. The action receives `item`, `path` and `event`.
+Item attributes are `title`, `description`, `icon` and `icon_color`.
+`icon_color` is the accent of the icon tile. No alias exists.
+
 <a id="gc-225-stack-buttons"></a>
 ### Stack buttons · 2026-12-23
 

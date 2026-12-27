@@ -122,6 +122,20 @@ COVERAGE = {
         (_MENUS + '02_toolbar',),
         'Uses spacing in a toolbar composition.',
     ),
+    'navigationList': _record(
+        'storepath names a Data Bag. Each direct node is one row and its label is the key. The node '
+        'attributes title, description, icon and icon_color supply the row. selectedPath holds the '
+        'key of the selected row and supports two-way binding.',
+        'A click, Enter or Space activates a row once. Activation writes selectedPath and then runs '
+        'action with item, path and event. A held Enter key does not repeat the activation.',
+        'The list accepts no Source children. Application attributes can stay on the Bag nodes, '
+        'where action reads them through item.',
+        'Each item requires a title. An item without a title or a store that is not a Bag reports an '
+        'error. An empty store shows no rows. The list shows one level and has no disabled rows.',
+        (_JS + 'navigation-list.js',), ('navigation-list',), (),
+        'The [navigation list guide](350-menus-toolbars-and-windows.md#gc-350-navigation-list) '
+        'contains a tool launcher and a settings chooser.',
+    ),
     'formlet': _record(
         'Fields retain their own Data bindings. Resolved lbl_* and box_* defaults are inherited by '
         'descendants from the declaring scope, and explicit child values override them.',

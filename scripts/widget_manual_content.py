@@ -209,6 +209,10 @@ complete non-fitting suffix enters the vertical popup.
 presentation, not an implicit toggle writer. Resolver menus require an application
 endpoint and own their loading/cache contract. See [groups and overflow](350-menus-toolbars-and-windows.md#gc-350-025)
 and [resolver submenus](350-menus-toolbars-and-windows.md#gc-350-030).
+
+Use `navigationList` for destinations that need a title, a description and an icon.
+Its rows come from a Data Bag. Use `menu` for commands. See
+[navigation lists](350-menus-toolbars-and-windows.md#gc-350-navigation-list).
 """,
     "layout": """
 ## Compose retained content and bind only the state you need
