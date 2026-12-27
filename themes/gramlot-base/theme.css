@@ -1354,6 +1354,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     --gramlot-grid-row-header-width: 44px;
     --gramlot-grid-column-min-width: 40px;
     --gramlot-grid-column-width: 10rem;
+    /* The list variant of the grid: it follows the density, touch and palette tokens. */
+    --gramlot-grid-list-row-height: calc(var(--gramlot-grid-row-height) + var(--gramlot-space-4));
+    --gramlot-grid-list-cell-padding: var(--gramlot-space-2) var(--gramlot-space-3);
+    --gramlot-grid-list-row-border-color: var(--gramlot-color-border-secondary);
+    --gramlot-grid-list-header-background: var(--gramlot-grid-background);
+    --gramlot-grid-list-header-color: var(--gramlot-text-secondary);
+    --gramlot-grid-list-header-weight: var(--gramlot-sys-typescale-label-medium-weight);
 }
 
 /* Chat controls reserve focus paint inside their measured composer regions. */

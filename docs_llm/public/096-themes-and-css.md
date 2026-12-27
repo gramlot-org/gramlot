@@ -548,6 +548,24 @@ when focus leaves. Tree uses a uniform selection fill and a heavier label.
 Grid keeps its primary marker while it has focus. The keyboard outline is
 configured separately.
 
+<a id="gc-096-grid-list"></a>
+
+## 075 · Grid list presentation
+
+`pane.grid(variant="list")` and `pane.frameGrid(variant="list")` show rows as a
+list. Without `variant` (or with null) the Grid stays a dense table. The name is
+provisional. The list has higher rows, one horizontal separator, no vertical rules
+and a quiet header. Selection, hover and focus keep the rules of the Grid.
+A bound `variant` keeps the element, scroll position and selection.
+
+Theme variables: `--gramlot-grid-list-row-height`, `--gramlot-grid-list-cell-padding`,
+`--gramlot-grid-list-row-border-color`, `--gramlot-grid-list-header-background`,
+`--gramlot-grid-list-header-color`, `--gramlot-grid-list-header-weight`. They follow
+density, touch, palette and the light or dark scheme.
+
+[Cell templates](445-grid.md#gc-445-cell-template) are a separate choice.
+Example: [list_templates.py](../../docs/public/examples/grid/list_templates.py).
+
 <a id="gc-096-080"></a>
 
 ## 080 · Comparing application themes

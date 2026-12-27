@@ -11,6 +11,12 @@ the root for both field validation and query compilation.
 bound to the field Bag, e.g. `pane.textbox(value='^.city', lbl='City')`
 (decision 2fc36238). The spelling follows the legacy helper.
 
+<a id="gc-225-grid-list-templates"></a>
+**Grid list and cell template.** Provisional names for issue #394, not yet
+confirmed by the owner: `grid(variant='list')`, `column(...).cellTemplate(fields='handle')`
+and the theme variables `--gramlot-grid-list-*`. `variant` is the existing
+component parameter. `cellTemplate` follows the spelling of `subBagCell`.
+
 
 <a id="gc-225-linked-form-palette"></a>
 **Linked Form palette.** Owner confirmed “ok” in response to

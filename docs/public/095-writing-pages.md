@@ -222,6 +222,12 @@ Use [Grid toolbar slots](445-grid.md#gc-445-toolbar-slots) on the existing
 `frameGrid` bar. Use one mapping for a direct insert or caption and mapping
 pairs for a menu of row presets.
 
+For rows that read as a list, use the Grid with
+[`variant="list"`](096-themes-and-css.md#gc-096-grid-list). To show several
+fields in one cell, use [`cellTemplate`](445-grid.md#gc-445-cell-template).
+Each choice works without the other. Do not write page CSS or HTML strings for
+them. Both names are provisional.
+
 Compose [Form commands](350-menus-toolbars-and-windows.md#gc-350-form-slots)
 in the Form's own toolbar. Use `navigation` and `formcommands` for standard
 groups or name their members individually.

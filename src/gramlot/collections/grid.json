@@ -750,6 +750,26 @@
             "default": null
           },
           {
+            "name": "variant",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "attr",
             "kind": "var_keyword",
             "role": "attribute",
@@ -930,6 +950,15 @@
               "nullable": true,
               "default": null,
               "binding": "read"
+            },
+            "variant": {
+              "dtype": "T",
+              "binding": "read",
+              "nullable": true,
+              "default": null,
+              "enum": [
+                "list"
+              ]
             }
           },
           "aria-label": {
@@ -940,6 +969,11 @@
             {
               "title": "Browse a small inventory",
               "source": "build(pane) {\n            for (const [key,title,count] of [['a','Postcards',12],['b','Letters',7]]) {\n                pane.dataSetter({destination_path:'.rows.'+key+'.title',value:title});\n                pane.dataSetter({destination_path:'.rows.'+key+'.count',value:count});\n            }\n            const columns = pane.grid({storepath:'.rows',rowMode:'values',height:'150px'}).struct();\n            columns.column({field:'title',name:'Item'});\n            columns.column({field:'count',name:'Count',dtype:'L'});\n        }"
+            }
+          ],
+          "variants": [
+            {
+              "name": "list"
             }
           ],
           "presentationDefaults": [],
@@ -1599,7 +1633,7 @@
     },
     "column": {
       "doc": null,
-      "sub_tags": "",
+      "sub_tags": "cellTemplate[:1]",
       "parent_tags": "struct,colgroup",
       "inherits_from": null,
       "ns": null,
@@ -2402,6 +2436,35 @@
             "annotation": {
               "kind": "dtype",
               "dtype": "B"
+            },
+            "has_default": true,
+            "default": null
+          }
+        ],
+        "accepts_var_keyword": false,
+        "accepts_var_positional": false
+      },
+      "_meta": {
+        "data_element": true
+      }
+    },
+    "cellTemplate": {
+      "doc": null,
+      "sub_tags": null,
+      "parent_tags": "column",
+      "inherits_from": null,
+      "ns": null,
+      "node_label": null,
+      "collection_key": null,
+      "attributes": {
+        "parameters": [
+          {
+            "name": "fields",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
             },
             "has_default": true,
             "default": null

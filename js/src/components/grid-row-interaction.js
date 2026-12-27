@@ -1,3 +1,5 @@
+import {pathElement} from './grid-cell-template.js';
+
 /** PoC row-header gestures, with preview separated from Source-owned heights. */
 export class GridRowInteraction {
     #body;
@@ -64,7 +66,7 @@ export class GridRowInteraction {
     #dropTarget(event) {
         if (!this.#drag || !this.#dragEnabled()) return null;
         // Rows are matched by key: the view ignores a move whose keys left the collection.
-        const row = event.target.closest('tr'), target = this.#labelForRow(row);
+        const row = pathElement(event, 'tr'), target = this.#labelForRow(row);
         if (target === null || target === this.#drag.label) return null;
         const box = row.getBoundingClientRect();
         return {row, target, after:event.clientY > box.top + box.height/2};

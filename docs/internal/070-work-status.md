@@ -1,4 +1,15 @@
 # 070 · Release and current development status
+<a id="gc-070-grid-list-templates"></a>
+### Grid list and cell templates · 2026-12-27
+
+[Issue #394](https://github.com/gramlot-org/gramlot/issues/394) adds two
+independent options to Grid and frameGrid: `variant="list"` and a
+`cellTemplate` inside a column. The code, focused tests, example and guides
+are on a local branch. No test, generator or browser check has run. The
+generated references 345, 445, 460 and 465 are stale until
+`scripts/generate_widget_reference.py` runs. The names wait for the owner
+(GC-225). No release.
+
 <a id="gc-070-theme-first-paint"></a>
 ### Initial theme during page loading · 2026-12-27
 

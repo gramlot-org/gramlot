@@ -7,6 +7,12 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+### Added
+
+- Show a Grid as a list with `variant="list"`. The dense table stays the default (#394).
+- Show several row fields in one Grid cell with `cellTemplate`. Sort, filter, export and
+  editing keep the column field (#394).
+
 ## [0.7.1] — 2026-12-26
 
 - Python shares immutable collection declarations across applications and
