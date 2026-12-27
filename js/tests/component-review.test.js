@@ -115,7 +115,7 @@ test('copy failure, retry and completion leave consistent feedback; removal canc
     });
     const group = f.host('group');
     Object.defineProperty(f.window.navigator, 'clipboard', {value: {writeText: async () => {throw Error('denied');}}});
-    await group.copyData(); assert.match(group.copyButton.title, /denied/);
+    await group.copyData(); assert.equal(group.copyButton.title, 'Could not copy to the clipboard.');
     f.window.navigator.clipboard.writeText = async () => {};
     await group.copyData(); assert.equal(group.copyButton.title, 'Copy TYTX');
     assert.equal(group.status.textContent, 'Copied TYTX');
