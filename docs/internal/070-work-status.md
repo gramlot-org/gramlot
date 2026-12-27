@@ -1,5 +1,15 @@
 # 070 · Release and current development status
 
+<a id="gc-070-localization-integration27"></a>
+### Published localization packages · 2026-12-27
+
+The owner requested integration and qualification across the three Galleries
+after the [library release](https://github.com/genro-org/genro-localization/actions/runs/52062143747).
+The development core provides the collector with the localization extra.
+CI checks without writing. Python and Node package probes agreed on the
+Chinese greeting and the data binding explanation in eight languages.
+Browser qualification on the integrated core is pending. No Gallery rollout.
+
 <a id="gc-070-core-071"></a>
 ### Core release candidate · 2026-12-26
 
