@@ -39,6 +39,7 @@ async function fixture(t, {mode = 'values', count = 3, attrs = {}, nameColumn = 
     app.src.startSource(builder.toTytx()); await tick(); layout.flush();
     const host = window.document.getElementById('grid'), source = app.src.source.getNode('main.pane.grid');
     const body = host.shadowRoot.querySelector('.body-viewport');
+    Object.defineProperty(body, "scrollHeight", {get:() => source._internal.gridRowLayout.totalHeight});
     Object.defineProperty(body, 'clientHeight', {value:320}); layout.flush(); await tick();
     t.after(() => { app.dispose(); window.close(); assert.deepEqual(failures, []); });
     const settle = async () => { await tick(); layout.flush(); await tick(); };

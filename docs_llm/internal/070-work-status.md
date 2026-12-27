@@ -4,10 +4,11 @@
 
 [Issue #394](https://github.com/gramlot-org/gramlot/issues/394) adds two
 independent options to Grid and frameGrid: `variant="list"` and a
-`cellTemplate` inside a column. The code, focused tests, example and guides
-are on a local branch. No test, generator or browser check has run. The
-generated references 345, 445, 460 and 465 are stale until
-`scripts/generate_widget_reference.py` runs. The names wait for the owner
+`cellTemplate` inside a column. The isolated [joint trial](https://github.com/gramlot-org/gramlot/actions/runs/52159015724)
+regenerated the reference and catalog. All 102 focused Python checks and
+eight joint browser cases passed. Two scroll tests failed because jsdom
+reported zero scroll height. Both passed locally with the Grid layout
+height. Full qualification and a browser recycling check are pending. The names wait for the owner
 (GC-225). No release.
 
 <a id="gc-070-theme-first-paint"></a>

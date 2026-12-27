@@ -570,6 +570,7 @@ Collection: grid. Virtualized Bag rows with a declarative column structure; data
 | `selectedId, selectedLabel, selectedRowidx` | `{"binding":"write","default":null,"dtype":"T","nullable":true}` |
 | `selectedIndex` | `{"binding":"write","default":null,"dtype":"L","nullable":true}` |
 | `filter` | `{"annotation":{"kind":"type","module":"builtins","name":"dict"},"binding":"read","default":null,"nullable":true}` |
+| `variant` | `{"binding":"read","default":null,"dtype":"T","enum":["list"],"nullable":true}` |
 
 Child grammar: `struct,div,menu`; parent grammar: `None`.
 
@@ -4044,7 +4045,7 @@ Children: `column,colgroup,subBagCell`. Parents: `grid`.
 
 ### `column`
 
-Children: `''`. Parents: `struct,colgroup`.
+Children: `cellTemplate[:1]`. Parents: `struct,colgroup`.
 
 
 **Data contract.** The required field identifies a row field under the chosen rowMode. For a relation, field retains the key and field_getter names the separate row field to display. A null caption renders blank. Project both fields on the server. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.
@@ -4053,7 +4054,7 @@ Children: `''`. Parents: `struct,colgroup`.
 **Interaction and events.** The grid handles header and cell interactions. The column supplies configuration for the projected header, cells and optional editor.
 
 
-**Composition.** Leaf declaration inside struct or colgroup, without a separate browser element.
+**Composition.** Declare inside struct or colgroup. It has no separate browser element. It accepts one optional cellTemplate.
 
 
 **Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Named `range_*` attributes define conditional cell styles. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
@@ -4100,4 +4101,24 @@ Children: `None`. Parents: `struct,colgroup`.
 
 ```json
 {"parameters":[{"name":"field","kind":"positional_or_keyword","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[A-Za-z_][A-Za-z0-9_]*$","flags":0}]},"has_default":false},{"name":"name","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"width","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px|em|rem|ch|%)$","flags":0}]},"has_default":true,"default":null},{"name":"title","kind":"keyword_only","role":"attribute","annotation":{"kind":"annotated","base":{"kind":"dtype","dtype":"T"},"metadata":[{"kind":"value","value":"intl_str"}]},"has_default":true,"default":null},{"name":"hidden","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"B"},"has_default":true,"default":null}],"accepts_var_keyword":false,"accepts_var_positional":false}
+```
+
+### `cellTemplate`
+
+Children: `None`. Parents: `column`.
+
+
+**Data contract.** Relative pointers start at the row. Use ^.field with values rows and ^.?field with attributes rows. fields lists each row field the template reads besides the field and field_getter of its column. Typed values stay in Data.
+
+
+**Interaction and events.** A click on template text selects the row. A link, button or input inside the template owns its clicks and keys: it does not select the row or open the cell editor.
+
+
+**Composition.** Declare one inside a column, with ordinary Source children. The Grid mounts them for each rendered row and releases them when the row leaves the window.
+
+
+**Limits and lifecycle.** Sort, filter, search, export, print and editing use the column field. The template must have content and an inline struct. Data elements, id, nodeId, default values and undeclared relative fields are rejected. A hierarchical or check column does not accept it.
+
+```json
+{"parameters":[{"name":"fields","kind":"keyword_only","role":"attribute","annotation":{"kind":"dtype","dtype":"T"},"has_default":true,"default":null}],"accepts_var_keyword":false,"accepts_var_positional":false}
 ```

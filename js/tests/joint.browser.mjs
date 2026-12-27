@@ -15,7 +15,9 @@ Page = run_path(sys.argv[1])["Page"]
 b = GramlotBuilder(page=Page(), collections=[json.loads(files("gramlot").joinpath(f"collections/{name}.json").read_text())
                                              for name in ("layout", "inputs", "grid")])
 Page().main(b.root)
-run_path(sys.argv[1].replace('navigation/tool_launcher.py','grid/list_templates.py'))['Page']().main(b.root)
+directory = run_path(sys.argv[1].replace('navigation/tool_launcher.py','grid/list_templates.py'))['Page']()
+directory.main.__globals__['PEOPLE'] += tuple((f'x{i}', f'Person {i}', f'@user{i}', 'Research', 'Active', None) for i in range(500))
+directory.main(b.root)
 print(b.to_tytx())
 `, examples + name], {encoding:'utf8'}).trim();
 
@@ -55,6 +57,12 @@ for(const engine of [chromium,webkit]){
    await page.evaluate(()=>app.data.setItem('directory.list',true));
    await page.getByRole('button',{name:'Open Ada Lindqvist'}).first().click();
    await page.waitForFunction(()=>app.data.getItem('directory.opened')==='Ada Lindqvist');
+   const viewport = page.locator('gramlot-grid .body-viewport').first();
+   await viewport.evaluate(el=>{el.scrollTop=el.scrollHeight});
+   await page.getByText('@user499',{exact:true}).first().waitFor();
+   assert.equal(await page.getByText('@updated',{exact:true}).count(),0);
+   await viewport.evaluate(el=>{el.scrollTop=0});
+   await page.getByText('@updated',{exact:true}).first().waitFor();
    assert.equal(await page.evaluate(()=>app.data.getItem('launcher.count')),1);
    assert.deepEqual(errors,[]);
    console.log('PASS',engine.name(),colorScheme,width);

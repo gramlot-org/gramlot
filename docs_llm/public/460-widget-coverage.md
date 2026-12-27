@@ -9,7 +9,7 @@ This audit covers all **105 component declarations in 16 packaged collections**.
 
 Parameter coverage is checked mechanically against metadata. Behavioral coverage is a source review, not proof that every possible interaction, failure, accessibility requirement or host/browser combination has been tested. Test files below are inspected evidence: their presence is not a new test-run result or a maturity rating. A statement that no callback is declared concerns component-specific callback parameters; ordinary Source event handling remains available. Example links are confined to the appendix and are teaching evidence, not a substitute for behavioral qualification.
 
-HTML/SVG tags and ordinary Source/CSS attributes are shared grammar rather than additional widgets. Grid `struct`, `column`, `subBagCell` and `colgroup` declarations are covered by the structural reference; ChatPane is the composition around `chatMessages`, not a separate component declaration. Third-party collections must maintain their own inventory and documentation.
+HTML/SVG tags and ordinary Source/CSS attributes are shared grammar rather than additional widgets. Grid `struct`, `column`, `cellTemplate`, `subBagCell` and `colgroup` declarations are covered by the structural reference; ChatPane is the composition around `chatMessages`, not a separate component declaration. Third-party collections must maintain their own inventory and documentation.
 
 <a id="gc-460-010"></a>
 ## Manual coverage by component
@@ -1210,6 +1210,12 @@ The three Grid authoring declarations below are additional Source grammar, exclu
 **Implementation:** [grid-struct.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/binding/grid-struct.js), [grid-sub-bag-cell.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/grid-sub-bag-cell.js), [grid-rows.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/grid-rows.js).
 
 **Tests inspected:** [test_grid_authoring.py](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/tests/test_grid_authoring.py), [grid-components.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/grid-components.test.js).
+
+### `cellTemplate`
+
+**Implementation:** [grid-struct.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/binding/grid-struct.js), [grid-cell-template.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/grid-cell-template.js), [grid.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/src/components/grid.js).
+
+**Tests inspected:** [test_grid_authoring.py](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/tests/test_grid_authoring.py), [grid-cell-template.test.js](https://github.com/gramlot-org/gramlot/blob/2b1f2d80e345ad27a90da36b53171a158a767dcb/js/tests/grid-cell-template.test.js).
 
 
 <a id="gc-460-025"></a>

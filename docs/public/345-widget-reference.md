@@ -796,6 +796,7 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `selfDragRows` | B | False | read | — |
 | `sortedBy` | T | '' | read | — |
 | `filter` | dict or None | None | read | annotation={"kind": "type", "module": "builtins", "name": "dict"} |
+| `variant` | T or None | None | read | enum=['list'] |
 
 Child grammar: `struct,div,menu`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
@@ -4971,7 +4972,7 @@ No parameters.
 
 ### `column`
 
-Children: `''`. Parents: `struct,colgroup`.
+Children: `cellTemplate[:1]`. Parents: `struct,colgroup`.
 
 
 **Data contract.** The required field identifies a row field under the chosen rowMode. For a relation, field retains the key and field_getter names the separate row field to display. A null caption renders blank. Project both fields on the server. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.
@@ -4980,7 +4981,7 @@ Children: `''`. Parents: `struct,colgroup`.
 **Interaction and events.** The grid handles header and cell interactions. The column supplies configuration for the projected header, cells and optional editor.
 
 
-**Composition.** Leaf declaration inside struct or colgroup, without a separate browser element.
+**Composition.** Declare inside struct or colgroup. It has no separate browser element. It accepts one optional cellTemplate.
 
 
 **Limits and lifecycle.** Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Named `range_*` attributes define conditional cell styles. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.
@@ -5085,3 +5086,25 @@ Additional positional arguments: `False`; additional keyword arguments: `False`.
 | `width` | keyword_only | T | None | [{"kind":"regex","pattern":"^[0-9]+([.][0-9]+)?(px&#124;em&#124;rem&#124;ch&#124;%)$","flags":0}] |
 | `title` | keyword_only | T | None | [{"kind":"value","value":"intl_str"}] |
 | `hidden` | keyword_only | B | None | [] |
+
+### `cellTemplate`
+
+Children: `None`. Parents: `column`.
+
+
+**Data contract.** Relative pointers start at the row. Use ^.field with values rows and ^.?field with attributes rows. fields lists each row field the template reads besides the field and field_getter of its column. Typed values stay in Data.
+
+
+**Interaction and events.** A click on template text selects the row. A link, button or input inside the template owns its clicks and keys: it does not select the row or open the cell editor.
+
+
+**Composition.** Declare one inside a column, with ordinary Source children. The Grid mounts them for each rendered row and releases them when the row leaves the window.
+
+
+**Limits and lifecycle.** Sort, filter, search, export, print and editing use the column field. The template must have content and an inline struct. Data elements, id, nodeId, default values and undeclared relative fields are rejected. A hierarchical or check column does not accept it.
+
+Additional positional arguments: `False`; additional keyword arguments: `False`.
+
+| Parameter | Passing | Type | Default | Constraints |
+| --- | --- | --- | --- | --- |
+| `fields` | keyword_only | T | None | [] |

@@ -698,6 +698,17 @@ address.textbox(value="^.postcode", lbl="Postcode")
 ```
 
 
+Put one `cellTemplate` inside a `column` to show Source content in its cells.
+The API is provisional. Its names wait for owner confirmation.
+```python
+columns = pane.grid(storepath=".people", rowMode="values", variant="list").struct()
+person = columns.column("name", name="Person", width="16rem").cellTemplate(fields="handle")
+person.div("^.name", font_weight="600")
+person.div("^.handle")
+columns.column("workspace", name="Workspace")
+```
+
+
 Declare named rules on the column. The same rules appear in **Range**.
 ```python
 columns = grid.struct()
