@@ -253,6 +253,7 @@ export class PageTheme {
         // Project only declared settings. Frame messages also carry protocol fields.
         this.#current = Object.fromEntries(keys.map(key => [key, values[key]]));
         const html = this.#document.documentElement;
+        html.removeAttribute('data-gramlot-loading-theme');
         applyFocusRing(html, this.#current);
         if (theme === 'auto') html.removeAttribute('data-theme');
         else html.setAttribute('data-theme', theme);

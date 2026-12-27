@@ -14,7 +14,8 @@ import {GramlotServer, Exposed, Page, GramlotBuilder, PageExpired, ServerCapacit
     InvalidRequest, NotAuthenticated, NotAuthorized, NAME_SYNTAX, NameSyntax} from '../src/server/index.js';
 import {GramlotFileServer, pageModuleName} from '../src/server/gramlot-file-server.js';
 import {InvalidResourceName} from '../src/server/resources.js';
-import {pageLoadingStyle} from '../src/page-loading.js';
+import {themeBackgroundStyles} from '../src/server/theme-backgrounds.js';
+import {pageLoadingStyle, loadingThemeScript} from '../src/page-loading.js';
 import {fromTytx, toTytx} from '@genrojs/tytx';
 import {SourceBag, sourceBagFromTytx} from '@genrojs/builders';
 import {decodeAnswer} from './helpers/rpc-answer.js';
@@ -232,14 +233,16 @@ test('#126: the starting HTML holds the page with the theme mode and background'
         async resolvePage() { return ThemePage; }
         async resolveResources() { return {css: [], js: []}; }
     }
-    const {html} = await new MemoryServer().openPage('/');
+    const {html,nonce} = await new MemoryServer().openPage('/');
     assert.ok(html.includes('<html data-gramlot-library-source="cdn" data-gramlot-theme-root="/themes/" ' +
         'data-gramlot-loading="hidden"><head><meta charset="utf-8"/>' +
         '<meta name="viewport" content="width=device-width,initial-scale=1"/>' +
         `<style>${pageLoadingStyle}</style>` +
-        '<style>:root[data-gramlot-loading]{color-scheme:light dark;background:#ffffff;}' +
-        '@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#141414;}}</style>' +
-        '<title>'), html.slice(0, 400));
+        `<script nonce="${nonce}">${loadingThemeScript}</script>` +
+        `<style>${themeBackgroundStyles['gramlot-base']}</style><title>`), html.slice(0, 400));
+    ThemePage.themeGroup = 'shared';
+    const grouped = await new MemoryServer().openPage('/');
+    assert.ok(grouped.html.includes(`<script nonce="${grouped.nonce}" data-theme-group="shared">`));
     for (const theme of [false, 'gramlot-index']) {
         ThemePage.css_theme = theme;
         const {html} = await new MemoryServer().openPage('/');

@@ -33,7 +33,7 @@ from ..page.page_store import PageStore
 from ..page.name_syntax import NAME_SYNTAX
 from .assets import gramlot_dev
 from .files import LIBRARIES, THEMES, file_below
-from .page_loading import PAGE_LOADING_STYLE, THEME_BACKGROUND_STYLES
+from .page_loading import LOADING_THEME_SCRIPT, PAGE_LOADING_STYLE, THEME_BACKGROUND_STYLES
 from .resources import SEGMENT, InvalidResourceName, load_order
 from .upload import _UploadRegistry, _invoke
 from .terminal import TerminalSession
@@ -814,6 +814,9 @@ class GramlotServer:
             head.style(PAGE_LOADING_STYLE)
             background_style = self.page_background_style(cls)
             if background_style is not None:
+                group = getattr(cls, "theme_group", None)
+                attributes = {} if group is None else {"data-theme-group": group}
+                head.script(LOADING_THEME_SCRIPT, nonce=nonce, **attributes)
                 head.style(background_style)
             head.title(cls.title)
             if path.strip("/") in ("", "index") and cls.installable is True:

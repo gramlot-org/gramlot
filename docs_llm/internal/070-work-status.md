@@ -1,4 +1,12 @@
 # 070 · Release and current development status
+<a id="gc-070-theme-first-paint"></a>
+### Initial theme during page loading · 2026-12-27
+
+[Issue #391](https://github.com/gramlot-org/gramlot/issues/391) covers the
+first paint and reveal on both system schemes. Python and JavaScript share
+a nonce-authorized head script for the saved or inherited scheme. The full
+profile remains under PageTheme control. Targeted HTML checks passed.
+Hosted core and three-Gallery browser checks are pending. No deployment.
 
 <a id="gc-070-localization-develop27"></a>
 ### Gallery integration · 2026-12-27
