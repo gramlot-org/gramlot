@@ -147,6 +147,33 @@ jobs:
           PYTHON
       - name: Select Python for JavaScript interoperability tests
         run: python -c 'import os, sys; open(os.environ["GITHUB_ENV"], "a").write("GRAMLOT_TEST_PYTHON=" + sys.executable + "\n")'
+      - name: Regenerate and verify reference
+        run: |
+          python scripts/generate_widget_reference.py
+          python scripts/generate_widget_reference.py --check
+      - name: Collect generated references
+        if: always()
+        run: git diff --binary -- docs docs_llm js/src src/gramlot themes > "$RUNNER_TEMP/generated.patch"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: generated
+          path: ${{ runner.temp }}/generated.patch
+          retention-days: 2
+      - name: Install Playwright Chromium and WebKit for the browser checks
+        run: |
+          js/node_modules/.bin/playwright install --with-deps chromium webkit
+          entry="$PWD/js/node_modules/playwright/index.mjs"
+          echo "PLAYWRIGHT_ENTRY=$entry" >> "$GITHUB_ENV"
+          echo "CHROMIUM=$(node --input-type=module -e "const {chromium} = await import('$entry'); console.log(chromium.executablePath())")" >> "$GITHUB_ENV"
+      - name: Qualification 393 and 394
+        run: |
+          failed=0
+          python -m pytest -q tests/test_navigation_list.py tests/test_frame_grid.py tests/test_grid_authoring.py tests/test_widget_reference.py || failed=1
+          node --test js/tests/navigation-list.test.js js/tests/grid-cell-template.test.js || failed=1
+          node js/tests/navigation-list.browser.mjs || failed=1
+          node js/tests/joint.browser.mjs || failed=1
+          exit "$failed"
       - name: Check core localization without writing
         run: python scripts/localize.py --check
       - name: Test Python
@@ -158,12 +185,6 @@ jobs:
           python -m coverage xml -o coverage-python.xml
       - name: Test JavaScript including quiet-write and symbolic-attribute contracts, with coverage of every js/src file
         run: js/node_modules/.bin/c8 --all --src js/src --include 'js/src/**' --reporter=lcov --reporter=text-summary --report-dir coverage-js npm --prefix js test
-      - name: Install Playwright Chromium and WebKit for the browser checks
-        run: |
-          js/node_modules/.bin/playwright install --with-deps chromium webkit
-          entry="$PWD/js/node_modules/playwright/index.mjs"
-          echo "PLAYWRIGHT_ENTRY=$entry" >> "$GITHUB_ENV"
-          echo "CHROMIUM=$(node --input-type=module -e "const {chromium} = await import('$entry'); console.log(chromium.executablePath())")" >> "$GITHUB_ENV"
       - name: Browser check of binding, strict CSP and iframe srcdoc in Chromium
         run: node scripts/verify_binding_browser.mjs "$PLAYWRIGHT_ENTRY" chromium
       - name: Browser check of binding, strict CSP and iframe srcdoc in WebKit
