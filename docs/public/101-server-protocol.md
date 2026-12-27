@@ -206,7 +206,7 @@ write and read these documents with the same functions:
 `read_grmlt`/`readGrmlt`, `write_grmltx`/`writeGrmltx`, `read_grmltx`/`readGrmltx`.
 A `.grmlt` file has the line
 `{"__format":"grmlt","__version":1,"__blocks":N}`, then a Source block with one
-`pageRoot` root row, then an optional Data block. The Visual Editor downloads and
+`pageRoot` root row, then an optional Data block. The Studio Visual Editor downloads and
 opens this file; the Data block holds the page Data and never `__editor`.
 
 A `.grmltx` file is the serverless package of a page. Its line 1 is

@@ -1,3 +1,5 @@
+> Historical record. The owner transferred the editor to Gramlot Studio on 2026-12-25 (GC-000). The original shared placement is superseded.
+
 # PORT-0029 · Visual Editor
 
 - **Decision:** accepted for the bounded common-base integration; no public release.

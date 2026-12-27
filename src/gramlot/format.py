@@ -17,7 +17,6 @@ from genro_tytx.registry import get_type_entry
 
 from .boolean_format import boolean_display
 from .color_format import COLOR_FORMATS, color_display
-from .intl import IntlDateTimeFormat, IntlNumberFormat, supported_locale, utc_instant
 
 class IntlFormatters:
     """The bounded cache of ``Intl`` objects: the module ``Map`` ``intlFormatters`` of format.js.
@@ -37,6 +36,8 @@ class IntlFormatters:
         key = (temporal, locale, tuple(options.items()))
         formatter = self.formatters.pop(key, None)
         if formatter is None:
+            from .intl import IntlDateTimeFormat, IntlNumberFormat, supported_locale
+
             format_type = IntlDateTimeFormat if temporal else IntlNumberFormat
             if supported_locale(locale) is None:
                 raise ValueError(f"Unsupported format locale: {locale}")
@@ -72,6 +73,8 @@ def date_object(value):
     TYTX writes D as midnight UTC, H as 1970-01-01 UTC and a naive datetime as UTC.
     """
     if isinstance(value, datetime):
+        from .intl import utc_instant
+
         return utc_instant(value)
     if isinstance(value, date):
         return datetime(value.year, value.month, value.day, tzinfo=ZoneInfo("UTC"))

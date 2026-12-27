@@ -2,14 +2,12 @@
 
 from genro_builders.contrib.html import HtmlBuilder
 from genro_builders.contrib.html.html_renderer import HtmlRenderer
-from genro_builders.contrib.svg import SvgBuilder
 
 from .attributes import (
     SVG_NS, XHTML_NS, boundary_attributes, display_item, dom_names, is_expression,
     require_no_script_attributes, require_style_class_attributes, split_native_attributes, text_value, with_css_variables, with_data_srcdoc_sandbox, with_frame_query, without_binding_attributes,
     without_null_values,
 )
-from .svg_renderer import GramlotSvgRenderer
 from ..boolean_format import FormattedContent
 from ..format import IntlFormatters, format_value
 from ..webcomponent import webcomponent_code
@@ -44,8 +42,13 @@ class GramlotHtmlRenderer(HtmlRenderer):
         if id(builder) not in self.renders:
             if isinstance(builder, HtmlBuilder):
                 self.add_render(builder, self)
-            elif isinstance(builder, SvgBuilder):
-                self.add_render(builder, GramlotSvgRenderer(builder, self))
+            else:
+                from genro_builders.contrib.svg import SvgBuilder
+
+                if isinstance(builder, SvgBuilder):
+                    from .svg_renderer import GramlotSvgRenderer
+
+                    self.add_render(builder, GramlotSvgRenderer(builder, self))
         return super().get_render(builder)
 
     def render(self, node, **opts):

@@ -4265,3 +4265,13 @@ Boolean switch and toolbar slot are both named `configurable`. Follow
 the Grid command convention with `grid:configurable`, topic `configurable`
 and Page method `slot_configurable`. Core lists declared columns. The
 relational sidebar belongs to the Kajenn and Asqueel integration.
+
+<a id="gc-225-studio-transfer"></a>
+### Studio transfer — 2026-12-25
+
+Under GC-000's Studio decision, the Visual Editor names recorded above
+belong to Studio. Shared catalog filtering uses the existing catalogueAllows
+name in catalogue-scope.js. PageDocuments in page-documents.mjs names the
+JavaScript page file service used by Gallery and Studio. Studio alone owns
+VisualEditorDocuments and editor preview. Shared runtime modules keep their
+source paths in sharedModules.

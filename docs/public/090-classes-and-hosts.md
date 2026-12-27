@@ -431,7 +431,7 @@ imports `decimal.Decimal`, `datetime` and `genro_bag.Bag` from their packages
 ([Data binding](097-data-binding.md#gc-095-045)).
 
 Press **Ctrl+Shift+D** or **Ctrl+Shift+I** to open the focused page's Inspector, including
-from a field or the Visual Editor canvas. Both shortcuts use Control on macOS too.
+from a field or the Studio Visual Editor canvas. Both shortcuts use Control on macOS too.
 
 `gramlot.dev.openInspector()` opens the inspector on the page that calls it. The
 command imports `@gramlot/gramlot/tools/inspector` at the first call: the runtime

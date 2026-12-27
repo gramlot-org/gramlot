@@ -70,6 +70,15 @@ import * as editorMessages from './components/editor-messages.js';
 import * as gridMessages from './components/grid-messages.js';
 import * as navigationMessages from './components/navigation-messages.js';
 import * as uploadMessages from './components/upload-messages.js';
+import * as catalogueScope from './catalogue-scope.js';
+import * as widgetProperties from './widget-properties.js';
+import * as editorValues from './editor-values.js';
+import * as indexPageStyles from './index-page-styles.js';
+import * as density from './density.js';
+import * as documents from './documents.js';
+import * as devHandler from './handlers/dev-handler.js';
+import * as densitySlider from './server/density-slider.js';
+import * as searchField from './search-field.js';
 
 export const sharedModules = Object.freeze({
     './components/control-messages.js': controlMessages,
@@ -78,6 +87,15 @@ export const sharedModules = Object.freeze({
     './components/grid-messages.js': gridMessages,
     './components/navigation-messages.js': navigationMessages,
     './components/upload-messages.js': uploadMessages,
+    './catalogue-scope.js': catalogueScope,
+    './widget-properties.js': widgetProperties,
+    './editor-values.js': editorValues,
+    './index-page-styles.js': indexPageStyles,
+    './density.js': density,
+    './documents.js': documents,
+    './handlers/dev-handler.js': devHandler,
+    './server/density-slider.js': densitySlider,
+    './search-field.js': searchField,
     '@genrojs/bag': genrojsBag,
     '@genrojs/builders': genrojsBuilders,
     '@genrojs/toolbox': genrojsToolbox,
