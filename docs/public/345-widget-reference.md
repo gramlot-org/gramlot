@@ -2,7 +2,7 @@
 
 Document ID: **GC-345**.
 
-This reference covers all **104 component declarations** in the 16 packaged
+This reference covers all **105 component declarations** in the 16 packaged
 component collections covered here. It is regenerated from their effective
 metadata. Widgets are grouped by purpose; inherited and shared parameters are
 documented once and linked from each applicable widget. Use the manual matching your installed packages when comparing available features.
@@ -40,7 +40,7 @@ The following is environment setup, not boilerplate to repeat in every lesson:
 
 [Collection setup code](465-widget-examples.md#gc-465-environment) is in the appendix.
 
-Buttons, menu, menuline and spacer belong to the built-in `buttons` grammar.
+Buttons, menu, menuline, spacer and navigationList belong to the built-in `buttons` grammar.
 The other families have prepared descriptors at `gramlot.collections.<name>`.
 The base HTML/SVG grammar remains available. `dialog` is the window component;
 `html_dialog` explicitly requests the browser's HTML tag.
@@ -52,7 +52,7 @@ connects these controls to runnable lessons and screenshots.
 | Collection | Components |
 | --- | --- |
 | [inputs](410-inputs.md) | [editingStatus](#gc-345-editingstatus), [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [slider2d](#gc-345-slider2d), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [remoteSelect](#gc-345-remoteselect), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar) |
-| [buttons](415-buttons.md) | [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menu](#gc-345-menu), [menuline](#gc-345-menuline), [spacer](#gc-345-spacer) |
+| [buttons](415-buttons.md) | [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menu](#gc-345-menu), [menuline](#gc-345-menuline), [spacer](#gc-345-spacer), [navigationList](#gc-345-navigationlist) |
 | [layout](420-layout.md) | [transformPane](#gc-345-transformpane), [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane), [framePane](#gc-345-framepane), [trayPane](#gc-345-traypane), [formTrayPane](#gc-345-formtraypane), [formlet](#gc-345-formlet), [groupBox](#gc-345-groupbox), [contentPane](#gc-345-contentpane), [borderContainer](#gc-345-bordercontainer), [stackContainer](#gc-345-stackcontainer), [stackButtons](#gc-345-stackbuttons), [tabContainer](#gc-345-tabcontainer) |
 | [tree](425-tree.md) | [tree](#gc-345-tree), [rowActions](#gc-345-rowactions) |
 | [editors](430-editors.md) | [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [htmlPreview](#gc-345-htmlpreview), [markdownEditorCanvas](#gc-345-markdowneditorcanvas), [markdownPreview](#gc-345-markdownpreview), [terminal](#gc-345-terminal) |
@@ -2135,6 +2135,39 @@ Collection: **buttons**. Browser element: `gramlot-spacer`.
 | --- | --- | --- | --- | --- |
 | `size` | R or None | — | — | — |
 | `flex` | R or None | — | — | — |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-345-725"></a>
+<a id="gc-345-navigationlist"></a>
+### `navigationList`
+
+Full-width rows of an ordered Data Bag that select a key or run an action.
+
+Collection: **buttons**. Browser element: `gramlot-navigation-list`.
+
+[Commands, hierarchy and toolbar layout](350-menus-toolbars-and-windows.md).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-navigationlist).
+
+
+**Data contract.** storepath names a Data Bag. Each direct node is one row and its label is the key. The node attributes title, description, icon and icon_color supply the row. selectedPath holds the key of the selected row and supports two-way binding.
+
+
+**Interaction and events.** A click, Enter or Space activates a row once. Activation writes selectedPath and then runs action with item, path and event. A held Enter key does not repeat the activation.
+
+
+**Composition.** The list accepts no Source children. Application attributes can stay on the Bag nodes, where action reads them through item.
+
+
+**Limits and lifecycle.** Each item requires a title. An item without a title or a store that is not a Bag reports an error. An empty store shows no rows. The list shows one level and has no disabled rows.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `storepath` | T | — | — | required=true |
+| `selectedPath` | T or None | None | twoWay | — |
+| `action` | T or None | — | — | — |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 

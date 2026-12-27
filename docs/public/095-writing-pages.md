@@ -556,6 +556,7 @@ applies to gallery navigation, lessons and review pages on all three hosts.
 | Related fields with labels on one or more rows | A `formlet` with each field's `lbl`. Set `columns` for a specific arrangement or `col_min_width` to let the available width decide. |
 | Read-only values with captions | Put the binding and `lbl` on the same display element. Group related values in a `formlet` so their labels align and the values wrap together on narrow screens. |
 | A row or rail of commands | A `menu` with `presentation="bar"` and `menuline` entries. |
+| Destinations with a title, a description and an icon | A [`navigationList`](350-menus-toolbars-and-windows.md#gc-350-navigation-list) bound to a Bag. |
 | Commands around a workspace | A `framePane` with its bar and content regions. |
 | Regions that open, close or resize | A `borderContainer` with the corresponding pane options. |
 | Several views in one space | A `tabContainer` for visible tabs or a `stackContainer` bound to the active pane when navigation lives elsewhere. |

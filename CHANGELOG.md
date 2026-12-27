@@ -12,6 +12,8 @@ in `.github/release-notes/`.
 - Show a Grid as a list with `variant="list"`. The dense table stays the default (#394).
 - Show several row fields in one Grid cell with `cellTemplate`. Sort, filter, export and
   editing keep the column field (#394).
+- Show destinations as full-width rows with `navigationList`. An ordered Bag supplies the title,
+  description, icon and accent color. A row selects its key, runs an action, or does both.
 
 ## [0.7.1] — 2026-12-26
 

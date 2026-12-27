@@ -24,6 +24,16 @@ The trial adds only a test harness and workflow steps to the candidate.
 [PR #392](https://github.com/gramlot-org/gramlot/pull/392) targets develop.
 No release or deployment of this correction.
 
+<a id="gc-070-navigation-list"></a>
+### Navigation list · 2026-12-27 · #393
+
+`navigationList` is implemented on the branch `feat/393-navigation-list`.
+See GC-350 “Navigation lists” and the working names in GC-225. A local check
+with stubbed packages passed. The jsdom, Python and browser tests are written
+and not run. The generated references were edited by hand and need the
+generator check. The runtime build must add the catalogue style inventory.
+Pending owner review. No package release.
+
 <a id="gc-070-localization-develop27"></a>
 ### Gallery integration · 2026-12-27
 

@@ -540,6 +540,8 @@ applies to gallery navigation, lessons and review pages on all three hosts.
 - Put `lbl` on each bound readout. Use a single `formlet` for related readouts. A standalone readout can carry its own label directly.
 - Group labelled fields with `formlet`, field `lbl` and either `columns` or
   `col_min_width`. Use a bar `menu` and `menuline` for commands.
+- Use a [`navigationList`](350-menus-toolbars-and-windows.md#gc-350-navigation-list) bound to
+  a Bag for destinations with a title, a description and an icon.
 - Choose `framePane` for a workspace with command regions, `borderContainer`
   for drawers or splitters, `tabContainer` for visible tabs and `stackContainer`
   for views selected elsewhere. Use `frameGrid` and `tree` for their respective

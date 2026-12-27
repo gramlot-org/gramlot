@@ -390,6 +390,102 @@ its authorized alternatives as submenus. Moving a draggable field after
 the hold starts dragging. An early swipe scrolls. Filter the submenu
 with `auth` and independently authorize the operation on the server.
 
+<a id="gc-350-navigation-list"></a>
+### Navigation lists
+
+Use `navigationList` when each destination needs a title, a description and an
+icon. The rows fill the width of the container. Long text wraps. Use a `menu`
+for commands and a `tree` for a hierarchy.
+
+`storepath` names a Bag in Data. The direct nodes are the rows, in Bag order.
+The node label is the stable key of the row.
+
+| Item attribute | Effect |
+| --- | --- |
+| `title` | Required text of the row. |
+| `description` | Optional text below the title. |
+| `icon` | Optional registered icon name or image asset URL. |
+| `icon_color` | Optional accent color of the icon tile. The default is the primary color of the theme. |
+
+Other attributes belong to the application. `action` can read them from `item`.
+
+#### Run an action
+
+`action` contains inline code or the name of a Logic method. It receives
+`item` (the Bag node), `path` (the key) and `event`. Each click, Enter or Space
+runs it once, also on the same row.
+
+```python
+"""Open a tool from a list. Each choice runs the action, also on the same row."""
+from genro_bag import Bag
+from gramlot import Page as GramlotPage
+
+
+class Page(GramlotPage):
+    title = "Tool launcher"
+
+    def main(self, root):
+        pane = root.div(datapath="launcher", max_width="36rem")
+        pane.dataSetter(".tools", self.tools())
+        pane.dataSetter(".count", 0)
+        pane.navigationList(
+            storepath=".tools", aria_label="Tools",
+            action="this.SET('.opened', item.getAttr('title')); this.SET('.count', this.GET('.count') + 1)")
+        pane.div("^.opened", lbl="Last tool")
+        pane.div("^.count", lbl="Tools opened")
+
+    def tools(self):
+        tools = Bag()
+        tools.set_item("editor", None, title="Page editor", icon="edit", icon_color="#2f6fde",
+                       description="Change the layout and the text of a page")
+        tools.set_item("data", None, title="Data browser", icon="database", icon_color="#1f8a5b",
+                       description="Read the tables of the application")
+        tools.set_item("icons", None, title="Icon catalogue", icon="palette", icon_color="#b4541a",
+                       description="Compare the icons of the application in the available weights and colors")
+        return tools
+```
+
+#### Select a view
+
+Bind `selectedPath` to keep the selected key in Data. The list marks that row
+as current. Bind `selectedPage` of a Stack to the same path to show its panel.
+A list can use `selectedPath` and `action` together. The selection is written first.
+
+```python
+"""Choose a settings section. The selected key also selects the panel."""
+from genro_bag import Bag
+from gramlot import Page as GramlotPage
+
+
+class Page(GramlotPage):
+    title = "Settings chooser"
+
+    def main(self, root):
+        pane = root.div(datapath="settings", max_width="36rem")
+        pane.dataSetter(".sections", self.sections())
+        pane.dataSetter(".section", "account")
+        pane.navigationList(storepath=".sections", selectedPath="^.section", aria_label="Settings")
+        panels = pane.stackContainer(selectedPage="^.section", height="8rem")
+        account = panels.contentPane(pageName="account")
+        account.textbox(value="^.name", lbl="Name")
+        region = panels.contentPane(pageName="region")
+        region.filteringSelect(value="^.units", lbl="Units", values="metric:Metric,imperial:Imperial")
+        about = panels.contentPane(pageName="about")
+        about.p("The settings of this example stay in the page.")
+
+    def sections(self):
+        sections = Bag()
+        sections.set_item("account", None, title="Account", icon="user")
+        sections.set_item("region", None, title="Region and units", icon="settings",
+                          description="Units for distances and weights")
+        sections.set_item("about", None, title="About")
+        return sections
+```
+
+Set `aria_label` to give the list an accessible name. Tab moves between the
+rows. The list has no disabled rows and no nested levels. Omit an unavailable
+destination from the Bag. See [the parameters](415-buttons.md#gc-415-navigationlist).
+
 <a id="gc-350-030"></a>
 ## 030 · Load a submenu directly from a resolver
 
