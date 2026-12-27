@@ -1,5 +1,15 @@
 # 070 · Release and current development status
 
+<a id="gc-070-localization-develop27"></a>
+### Gallery integration · 2026-12-27
+
+[Hosted browser qualification](https://github.com/gramlot-org/gramlot-examples/actions/runs/52075329146)
+passed all 4,959 visits in nine languages with 184 Python, 184 Node and
+183 Rust lessons. The owner authorized develop integration and publication
+of all three Galleries coordinated with the Master. Requalification against
+the Studio transfer and optional monitor is in progress. Promotion requires
+the tested images and matching editorial bundle. No package release.
+
 <a id="gc-070-localization-integration27"></a>
 ### Published localization packages · 2026-12-27
 

@@ -105,7 +105,7 @@ identifiers and navigation targets. Mark each translatable literal in a
 Data Bag or data endpoint result, for example `Overview::[en]`. Leave user
 values unmarked. Compose a caption from the translated parts and stable
 code on the client. Only Source parameters qualified as `intl_str` can
-rely on automatic marking. See [GC-240 §070](../future/240-localization-decisions.md#gc-240-070).
+rely on automatic marking.
 
 **Model labels in development (P7).** Keep the field identifier and its
 display text separate. For a manually authored form or grid override use
@@ -114,7 +114,7 @@ its origin even in an Italian page. An unmarked literal in those display
 slots inherits the page's source language. Do not copy a technical key
 into a translatable slot to infer a model label. In a dbSelect result,
 the header can carry the marker while the column alias and the selected
-value keep their original meaning. See [GC-240 §085](../future/240-localization-decisions.md#gc-240-085).
+value keep their original meaning.
 
 **Parameterized results in development (P6).** On a Python or Node host
 configured for template localization, pass a marked template and its
@@ -142,7 +142,7 @@ determines the thousands separator, including for four-digit quantities.
 When changing users, close the previous page before opening a new one.
 Provide count forms in the catalog, including English source forms.
 Translation precedes substitution. The client receives a string and
-the separate numeric count. See [GC-240 §080](../future/240-localization-decisions.md#gc-240-080).
+the separate numeric count.
 
 For a large Asqueel selection, declare
 `frameGrid(table=…, datapath=…, configurable=True, groupable=True, …)`
