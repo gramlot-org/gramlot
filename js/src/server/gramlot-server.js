@@ -22,7 +22,7 @@ import {ChatPageStore} from './chat.js';
 import {UploadRegistry, UploadTarget} from './upload.js';
 import {InvalidResourceName, SEGMENT, loadOrder} from './resources.js';
 import {libraries} from '../libraries.js';
-import {pageLoadingStyle} from '../page-loading.js';
+import {pageLoadingStyle, loadingThemeScript} from '../page-loading.js';
 import {themeBackgroundStyles} from './theme-backgrounds.js';
 
 export class PageExpired extends Error { name = 'PageExpired'; }
@@ -586,7 +586,11 @@ export class GramlotServer {
             head.meta({name: 'viewport', content: 'width=device-width,initial-scale=1'});
             head.style(pageLoadingStyle);
             const backgroundStyle = this.pageBackgroundStyle(this.pages.get(pageId).PageClass);
-            if (backgroundStyle !== null) head.style(backgroundStyle);
+            if (backgroundStyle !== null) {
+                const group = this.pages.get(pageId).PageClass.themeGroup;
+                head.script(loadingThemeScript, group == null ? {nonce} : {nonce, 'data-theme-group':group});
+                head.style(backgroundStyle);
+            }
             head.title(title);
             if (['', 'index', 'index.html'].includes(path.replace(/^\/+|\/+$/g, '')) && this.pages.get(pageId).PageClass.installable === true) {
                 head.link({rel: 'manifest', href: prefix + '/app.webmanifest'});

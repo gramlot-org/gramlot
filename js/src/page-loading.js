@@ -23,6 +23,27 @@ export const pageLoadingStyle = `
 @keyframes gramlot-loading-spin{to{transform:rotate(360deg);}}
 `;
 
+// Runs synchronously in the head, before modules or stylesheets can delay the
+// first paint. Only borrow the scheme during loading. PageTheme owns the full
+// preference, validates it against the page catalogue and handles later changes.
+export const loadingThemeScript = `(() => {
+    try {
+        let theme;
+        if (parent !== window) {
+            const owner = parent.document.documentElement.dataset;
+            theme = owner.theme ?? owner.gramlotLoadingTheme;
+        } else {
+            const group = document.currentScript.dataset.themeGroup;
+            const key = group == null ? location.pathname : 'group:' + group;
+            const saved = JSON.parse(localStorage.getItem('gramlot.index.theme:' + key));
+            if (typeof saved?.style?.name === 'string' && saved.style.name) theme = saved.theme;
+        }
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.gramlotLoadingTheme = theme;
+    } catch {
+        // Cross-origin parent, blocked storage or damaged preference: use system colors.
+    }
+})();`;
+
 /**
  * The CSS of the theme mode and the theme background of a held page: the background `light` (a CSS colour) with
  * the light mode of the system, `dark` with the dark mode. It applies only while the marker `data-gramlot-loading`
@@ -30,6 +51,8 @@ export const pageLoadingStyle = `
  * core theme (`themeBackgroundStyles`).
  */
 export function themeBackgroundStyle(light, dark) {
-    return `:root[data-gramlot-loading]{color-scheme:light dark;background:${light};}` +
-        `@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:${dark};}}`;
+    const root = ':root[data-gramlot-loading]';
+    return `${root}{color-scheme:light dark;background:light-dark(${light},${dark});}` +
+        `${root}[data-gramlot-loading-theme="light"],${root}[data-theme="light"]{color-scheme:light;}` +
+        `${root}[data-gramlot-loading-theme="dark"],${root}[data-theme="dark"]{color-scheme:dark;}`;
 }

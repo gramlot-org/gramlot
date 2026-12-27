@@ -1,4 +1,17 @@
 # 070 · Release and current development status
+<a id="gc-070-theme-first-paint"></a>
+### Initial theme during page loading · 2026-12-27
+
+[Issue #391](https://github.com/gramlot-org/gramlot/issues/391) covers the
+first paint and reveal on both system schemes. Python and JavaScript share
+a nonce-authorized head script for the saved or inherited scheme. The full
+profile remains under PageTheme control. Targeted HTML checks and the [hosted trial](https://github.com/gramlot-org/gramlot/actions/runs/52096222785)
+passed. All 24 Chromium and WebKit combinations across Python, Node and
+Rust covered cold load, reload, late frames, lesson changes and a direct
+lesson URL. A standalone lesson without a saved profile follows the system.
+The trial adds only a test harness and workflow steps to the candidate.
+[PR #392](https://github.com/gramlot-org/gramlot/pull/392) targets develop.
+No release or deployment of this correction.
 
 <a id="gc-070-localization-develop27"></a>
 ### Gallery integration · 2026-12-27

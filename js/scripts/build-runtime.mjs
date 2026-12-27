@@ -17,7 +17,7 @@ import {fileURLToPath} from 'node:url';
 import {moduleDoc} from './bundle-banner.mjs';
 import {runtimeOptions} from './runtime-options.mjs';
 import {libraries} from '../src/libraries.js';
-import {pageLoadingStyle, themeBackgroundStyle} from '../src/page-loading.js';
+import {pageLoadingStyle, loadingThemeScript, themeBackgroundStyle} from '../src/page-loading.js';
 
 /** The grammar document of a JSONL grammar: the header line, then one declaration per line. */
 function grammarDocument(data) {
@@ -71,7 +71,7 @@ for (const name of (await readdir(path('../themes/'))).sort()) {
 await writeFile(path('src/server/theme-backgrounds.js'), '// Generated from canonical themes; edit themes/, not this file.\n' +
     'export const themeBackgroundStyles = ' + JSON.stringify(themeBackgroundStyles, null, 4) + ';\n');
 await writeFile(path('../src/gramlot/server/page_loading_styles.json'),
-    JSON.stringify({pageLoadingStyle, themeBackgroundStyles}, null, 2) + '\n');
+    JSON.stringify({pageLoadingStyle, loadingThemeScript, themeBackgroundStyles}, null, 2) + '\n');
 await mkdir(path('dist/'), {recursive: true});
 // Build both authoring registries from the Phosphor drawings of the base names (gramlot-org/gramlot#298):
 // a page without a theme root embeds them, and its Weight setting embeds their thin, light and bold drawings.
