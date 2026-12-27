@@ -720,3 +720,47 @@ test('RPC search waits 200 ms, times out after 12 s and retries without acceptin
     assert.match(host.choices.textContent,/Zero/);
     assert.doesNotMatch(host.choices.textContent,/Ada/);
 });
+
+test('dbSelect localizes marked model headers on the wire and preserves result keys', async t => {
+    const {GramlotServer} = await import('../src/server/index.js');
+    const {dbCapabilities} = await import('../src/server/page.js');
+    const {decodeAnswer} = await import('./helpers/rpc-answer.js');
+    const {toTytx} = await import('@genrojs/tytx');
+    class Server extends GramlotServer {
+        static sourceLanguage = 'en';
+        static localizer(language) {
+            const messages = {'Customer::[en]':'Cliente', 'State::[en]':'Stato'};
+            return key => language === 'it' ? messages[key] : null;
+        }
+        async resolvePage() { return DbPage; }
+        async resolveResources() { return {css:[], js:[]}; }
+    }
+    const server = new Server();
+    t.after(() => server.closeAll());
+    const application = {dbCapabilities:dbCapabilities({base:true}), db:{
+        pkey:() => 'id',
+        captionField:() => 'name',
+        query() {
+            return {
+                columns:[
+                    {name:'id',dtype:'I',source:'invc.customer.id',name_short:null,name_long:null},
+                    {name:'name',dtype:'T',source:'invc.customer.name',name_short:null,name_long:'Customer::[en]'},
+                    {name:'_state_name',dtype:'T',source:'invc.state.name',name_short:'State::[en]',name_long:'State name::[en]'}
+                ],
+                async fetch() { return [{id:0,name:'Rome',_state_name:null}]; }
+            };
+        }
+    }};
+    server.application = application;
+    const {pageId} = await server.openPage('/');
+    for (const [language, headers] of [['it',['Cliente','Stato']], ['en',['Customer','State']]]) {
+        const params = {table:'invc.customer', select_id:0, auxColumns:'@state.name'};
+        const raw = await server.call(toTytx({id:'1',pageId,contentType:'data',name:'dbSelect',language,params}));
+        const {value} = decodeAnswer(raw);
+        assert.deepEqual(value.headers,headers);
+        assert.deepEqual(value.columns,['name','_state_name']);
+        assert.equal(value.identifier,'id');
+        assert.equal(value.caption,'name');
+        assert.deepEqual(value.rows,[{id:0,name:'Rome',_state_name:null}]);
+    }
+});

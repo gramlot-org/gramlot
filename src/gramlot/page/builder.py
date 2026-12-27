@@ -748,7 +748,7 @@ class GramlotBuilder(HtmlBuilder):
         pane.dataSetter(".hideTrash", True)
         pane.dataSetter(".model.search", "")
         bar = pane.menu(presentation="bar")
-        pane.dataSetter(".viewName", "Base view")
+        pane.dataSetter(".viewName", "Base view::[en]" if self._source_language else "Base view")
         bar.menuline(group=True).span("^.viewName", font_size="12px", font_weight=500)
         bar.spacer(flex=1)
         _grid_view_menu(bar)

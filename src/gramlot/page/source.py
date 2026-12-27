@@ -11,6 +11,7 @@ JavaScript uses Builder's Source proxy and ``GramlotBuilder.schemaTag``.
 import re
 from typing import Any
 
+from genro_bag import Bag
 from genro_builders.builder import SourceBag, SourceBagNode
 from genro_tytx import get_subtype_dict, set_subtype_dict
 
@@ -307,18 +308,71 @@ _SOURCE_MARKER = re.compile(r"::\[[a-zA-Z]+(?:-[a-zA-Z0-9]+)*(?:/[^\[\]\r\n]+)?\
 
 
 def _localize(value, localizer):
-    """Translate a Source literal. Preserve empty translations and bindings."""
+    """Translate a Source literal. Preserve bindings and use the original for missing or empty translations."""
     if not isinstance(value, str) or value.startswith(("^", "=")):
         return value
     marker = _SOURCE_MARKER.search(value)
     if not marker:
         return value
     translated = localizer(value) if localizer is not None else None
-    if translated is None:
+    if translated is None or translated == "":
         return value[:marker.start()]
     if not isinstance(translated, str):
         raise TypeError("localizer must return a string or None")
     return translated
+
+
+class _RenderedText:
+    """Private result of a server-side substitution. Never parse inserted values as markers."""
+
+    def __init__(self, text):
+        if not isinstance(text, str):
+            raise TypeError("A rendered RPC template must be a string")
+        self.text = text
+
+
+def _localize_data(value, localizer):
+    """Project marked values only. Keep labels, mapping keys and resolver payloads intact."""
+    if isinstance(value, _RenderedText):
+        return value.text
+    if isinstance(value, Bag):
+        wire = type(value)()
+
+        def rows(sign_key=None, expires_in=None):
+            current = None
+
+            def include(node):
+                nonlocal current
+                current = node
+                return True
+
+            for row in value._node_flattener(sign_key, expires_in, condition=include):
+                yield _localized_row(row, current, localizer)
+
+        wire._node_flattener = rows
+        return wire
+    if type(value) is dict:
+        return {k: _localize_data(v, localizer) for k, v in value.items()}
+    if type(value) in (list, tuple):
+        return type(value)(_localize_data(v, localizer) for v in value)
+    return _localize(value, localizer)
+
+
+def _localized_row(row, node, localizer):
+    parent, label, tag, value, attr = row
+
+    def project(raw, encoded):
+        result = _localize_data(raw, localizer)
+        return encoded if result is raw else Bag._wire_value(result)
+
+    if not isinstance(node.static_value, Bag) and node.resolver is None:
+        value = project(node.static_value, value)
+    for key in attr:
+        raw = node.attr.get(key)
+        if isinstance(node, GramlotBuilderBagNode) and not isinstance(raw, (str, Bag)):
+            continue
+        attr[key] = project(raw, attr[key])
+    return parent, label, tag, value, attr
 
 
 class GramlotBuilderBag(SourceBag):
@@ -365,18 +419,10 @@ class GramlotBuilderBag(SourceBag):
             current = node
             return id(node) not in excluded
 
-        def translated(raw, encoded):
-            text = _localize(raw, localizer)
-            return encoded if text is raw else self._wire_value(text)
-
-        for parent, label, tag, value, attr in self._node_flattener(sign_key, expires_in, condition=include):
-            if isinstance(current, GramlotBuilderBagNode):
-                if auth is not None:
-                    attr.pop("auth", None)
-                value = translated(current.static_value, value)
-                for key in attr:
-                    attr[key] = translated(current.attr.get(key), attr[key])
-            yield parent, label, tag, value, attr
+        for row in self._node_flattener(sign_key, expires_in, condition=include):
+            if isinstance(current, GramlotBuilderBagNode) and auth is not None:
+                row[4].pop("auth", None)
+            yield _localized_row(row, current, localizer)
 
     def __getattribute__(self, name: str) -> Any:
         """Builder's grammar-first lookup; a GramlotBuilder resolves the name with ``schema_tag``."""
