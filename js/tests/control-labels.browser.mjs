@@ -40,7 +40,11 @@ for (const engine of [chromium, webkit]) {
             await page.goto('https://controls.test/?lang=' + lang);
             await page.addScriptTag({type:'module', content:bundle.outputFiles[0].text});
             const boxes = page.locator('gramlot-search-box');
-            await boxes.nth(1).waitFor({state:'attached'});
+            // The search host attaches before its label menu has received the Grid columns.
+            await page.waitForFunction(() => {
+                const controls = [...document.querySelectorAll('gramlot-search-box')];
+                return controls.length === 2 && controls.every(box => box.box?.labelbox?.menu?.menu?.items?.length);
+            });
             assert.deepEqual(await boxes.evaluateAll(nodes => nodes.map(box =>
                 box.box.labelbox.menu.menu.items.map(item => item.parameters.caption))),
                 [[all,'City','Country'],['Custom']]);
@@ -52,6 +56,7 @@ for (const engine of [chromium, webkit]) {
                 await button.click();
             }
             assert.deepEqual(errors, []);
+            console.log(engine.name(), lang, 'control labels passed');
             await page.close();
         }
     } finally { await browser.close(); }
