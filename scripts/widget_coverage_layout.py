@@ -261,6 +261,14 @@ COVERAGE = {
         (_JS + 'form-tray-pane.js', _JS + 'tray-base.js'), ('tray-pane',),
         (_CONTAINERS + '10-form_editor',), 'Shows field placement and editing from a palette.',
     ),
+    'welcomePane': _record(
+        'The host supplies Data. Set datapath on the pane and use relative bindings in its descendants.',
+        'Actions belong to child controls. A navigationList can update selectedPath or call host Logic.',
+        'Use two direct contentPane children in reading order for the introduction and action groups.',
+        'The two panes are a convention. The grammar allows arbitrary children. The host owns history and access.',
+        (_JS + 'welcome-pane.js',), ('welcome-pane',), (),
+        'The [shared Home example](420-layout.md#gc-420-home) shows how to bind a list of recent projects.',
+    ),
     'transformPane': _record(
         'x and y express translation, rotate is an angle in degrees, and zoom is a scale factor. '
         'Gestures write these values to Data through plain reactive pointers without a transform. '

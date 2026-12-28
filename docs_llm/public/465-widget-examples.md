@@ -298,6 +298,26 @@ This example also uses the inputs collection. Distinct relative datapaths isolat
 
 Use the shared Labelbox (`lbl`, `lbl_*`, `box_*`) around HTML or components. A `trayPane` owns card geometry and selection through its `storepath` Bag; moving/resizing its DOM must retain content and bindings. [Tray workspaces](105-components.md#gc-105-970). `transformPane` metadata declares read bindings, but user gestures write simple reactive `^` pointers during interaction; `onEnd` receives final values. [Form state and editingStatus](340-components-and-collections-guide.md#gc-340-110) track local changes/errors/pending validation; accepting a local baseline is not a server save.
 
+Give each instance a Data context. This example uses a decorative illustration
+provided by the host. Select Notes to display its stable key below the title.
+```python
+from genro_bag import Bag
+
+home = root.welcomePane(datapath="home", aria_label="Home")
+recent = Bag()
+recent.set_item("notes", None, title="Notes", icon="folder")
+home.dataSetter(".recent", recent)
+intro = home.contentPane()
+intro.img(src=artwork, alt="", width="100%")
+intro.h1("Workspace")
+intro.p("^.active")
+actions = home.contentPane()
+actions.h2("Recent projects")
+actions.navigationList(storepath=".recent", selectedPath="^.active",
+                       aria_label="Recent projects")
+```
+
+
 Choose `stackContainer` to show one panel without a tab strip, or `tabContainer`
 to expose the selection as tabs. Bind `selectedPage` to a child's unique
 `pageName`, or `selected` to its index. Normal selection preserves Source, editor
@@ -313,6 +333,14 @@ for key, title in [("template", "Template"), ("general", "General"),
     step.textbox(value="^.name", lbl=title, validate_notnull=key == "general")
 ```
 
+
+
+<a id="gc-465-welcomepane"></a>
+### `welcomePane`
+
+The [shared Home example](420-layout.md#gc-420-home) shows how to bind a list of recent projects.
+
+No dedicated lesson identified in the reviewed catalogue.
 
 
 <a id="gc-465-transformpane"></a>

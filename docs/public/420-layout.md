@@ -15,6 +15,25 @@ Use the shared Labelbox (`lbl`, `lbl_*`, `box_*`) around HTML or components. A `
 
 [All collections](345-widget-reference.md) · [Shared labels and validation](105-components.md#gc-105-020) · [Bindings](097-data-binding.md)
 
+<a id="gc-420-home"></a>
+## Resume work from a shared Home
+
+Use `welcomePane` for a Home that remains available after startup. By convention
+the first direct `contentPane` holds the introduction and the second holds
+actions. The grammar accepts arbitrary children. At narrow widths the panes
+stack in reading order. In right-to-left layouts the introduction starts on
+the right. Keep the toolbar, sidebar, routing and open documents in the host.
+
+Give each instance a Data context. This example uses a decorative illustration
+provided by the host. Select Notes to display its stable key below the title.
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-layout).
+
+Supply translated text and meaningful alternative text for informative
+illustrations. Use one ordered Bag per group, update it as work changes,
+and bind an empty-state message when the list is empty. The host resolves
+the key and checks access before opening a document.
+
 ## Compose retained content and bind only the state you need
 
 `formlet` arranges labelled fields on a grid; choose a positive `columns` count,
@@ -102,6 +121,7 @@ tray for multi-card arrangement; neither implies automatic durable persistence.
 
 ## Choose a component
 
+- [`welcomePane`](#gc-420-welcomepane): Places an introduction beside live actions and stacks them in reading order on narrow screens.
 - [`transformPane`](#gc-420-transformpane): Tracks translation, rotation and scale gestures; child Source bindings own the visual transform. Gestures write simple reactive pointers despite read-only binding metadata; onEnd reports final values.
 - [`dialog`](#gc-420-dialog): A modal window containing a framePane; remains modal when collapsed or maximized.
 - [`floatingPane`](#gc-420-floatingpane): A nonmodal window containing a framePane.
@@ -688,6 +708,36 @@ Collection: **layout**. Browser element: `gramlot-transform-pane`.
 | `max` | R | 3 | read | — |
 | `step` | R | 0.01 | read | — |
 | `onEnd` | T or None | — | — | — |
+
+Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-420-730"></a>
+<a id="gc-420-welcomepane"></a>
+### `welcomePane`
+
+Places an introduction beside live actions and stacks them in reading order on narrow screens.
+
+Collection: **layout**. Browser element: `gramlot-welcome-pane`.
+
+[Forms, borders, panels and tabs](105-components.md#gc-105-085).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-welcomepane).
+
+
+**Data contract.** The host supplies Data. Set datapath on the pane and use relative bindings in its descendants.
+
+
+**Interaction and events.** Actions belong to child controls. A navigationList can update selectedPath or call host Logic.
+
+
+**Composition.** Use two direct contentPane children in reading order for the introduction and action groups.
+
+
+**Limits and lifecycle.** The two panes are a convention. The grammar allows arbitrary children. The host owns history and access.
+
+No additional component-specific parameters. Use the shared contracts above and ordinary Source/CSS attributes.
+
 
 Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 

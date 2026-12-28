@@ -75,6 +75,7 @@ DESCRIPTIONS = {
  'floatingPane': 'A nonmodal window containing a framePane.',
  'formTrayPane': 'Field cards with selection handles and palette-owned zoom and layer, using the shared tray geometry Bag.',
  'trayPane': 'Data-owned arrangement of labelled live cards with selection, movement, resize, layers, rotation, zoom and snapping.',
+ 'welcomePane': 'Places an introduction beside live actions and stacks them in reading order on narrow screens.',
  'transformPane': 'Tracks translation, rotation and scale gestures; child Source bindings own the visual transform. Gestures write simple reactive pointers despite read-only binding metadata; onEnd reports final values.',
  'framePane': 'A border composition exposing top, bottom, left, right and center region builders.',
  'formlet': 'Responsive field layout with shared label alignment.',
@@ -151,7 +152,7 @@ FAMILIES = {
     'Numbers, dates and time': ('numberTextBox', 'horizontalSlider', 'verticalSlider', 'slider2d', 'knob', 'starRating',
                               'dateTextBox', 'dateCalendar', 'timeTextBox'),
     'Buttons, menus and toolbars': ('button', 'toggleButton', 'dropDownButton', 'menu', 'menuline', 'spacer', 'navigationList'),
-    'Forms and containers': ('editingStatus', 'formlet', 'groupBox', 'contentPane', 'borderContainer', 'framePane', 'stackContainer', 'stackButtons', 'tabContainer', 'trayPane', 'formTrayPane', 'transformPane'),
+    'Forms and containers': ('editingStatus', 'formlet', 'groupBox', 'contentPane', 'borderContainer', 'framePane', 'stackContainer', 'stackButtons', 'tabContainer', 'trayPane', 'formTrayPane', 'transformPane', 'welcomePane'),
     'Dialogs and floating windows': ('dialog', 'floatingPane'),
     'System tools': ('multiValueEditor', 'bagNodeEditor', 'bagEditor', 'cssVariableEditor'),
     'Trees': ('tree', 'rowActions', 'gramlotCatalog'),
@@ -310,6 +311,7 @@ connects these controls to runnable lessons and screenshots.
     stable['windowSelection'] = 'gc-345-720'
     stable['stackButtons'] = 'gc-345-715'
     stable['navigationList'] = 'gc-345-725'
+    stable['welcomePane'] = 'gc-345-730'
     stable['terminal'] = 'gc-345-270'
     stable.update({name: f'gc-345-{505 + index * 5}' for index, name in enumerate(chart_types)})
     # IDs stay stable: gc-345-475 belonged to the removed Vizabi trial and is not reused.
@@ -501,6 +503,8 @@ the return, which a new gesture can interrupt.
             brief.insert(1, explanation[editing:explanation.index('### `searchBox` and `frameGrid`', editing)])
             start = explanation.index('<a id="gc-445-toolbar-slots">')
             brief.insert(1, explanation[start:explanation.index('### Row selection', start)])
+        if name == 'layout':
+            brief.insert(1, explanation[explanation.index('<a id="gc-420-home">'):explanation.index('## Compose retained content')])
         if name == 'inputs':
             moved = []
             for key in ('multiValueEditor', 'bagNodeEditor', 'bagEditor'):

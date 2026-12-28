@@ -2238,6 +2238,32 @@ Collection: layout. Tracks translation, rotation and scale gestures; child Sourc
 
 Child grammar: `*`; parent grammar: `None`.
 
+<a id="gc-345-730"></a>
+<a id="gc-345-welcomepane"></a>
+### `welcomePane`
+
+Collection: layout. Places an introduction beside live actions and stacks them in reading order on narrow screens.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-welcomepane).
+
+
+**Data contract.** The host supplies Data. Set datapath on the pane and use relative bindings in its descendants.
+
+
+**Interaction and events.** Actions belong to child controls. A navigationList can update selectedPath or call host Logic.
+
+
+**Composition.** Use two direct contentPane children in reading order for the introduction and action groups.
+
+
+**Limits and lifecycle.** The two panes are a convention. The grammar allows arbitrary children. The host owns history and access.
+
+No additional component-specific parameters.
+
+
+Child grammar: `*`; parent grammar: `None`.
+
 <a id="gc-345-325"></a>
 ## Dialogs and floating windows
 

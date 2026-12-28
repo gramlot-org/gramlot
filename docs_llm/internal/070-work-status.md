@@ -1,4 +1,15 @@
 # 070 · Release and current development status
+<a id="gc-070-welcome-pane"></a>
+### Shared Home · 2026-12-28 · #398
+
+Owner instruction for the pilot, “completare la 398 con documentazione, catalogo
+e CI e integrarla su develop senza interferire con la 0.7.2”. The change targets
+develop after #399 and leaves the 0.7.2 release untouched. See GC-225 and GC-420.
+Studio verified resuming open work on the isolated candidate. GramlotX reported
+36 checks across the two Homes in nine languages using Chromium and WebKit,
+including RTL and a narrow viewport. The pilot used sample data. The pull
+request checks qualify the final source independently of the pilot.
+
 <a id="gc-070-hosted-toolbar"></a>
 ### Hosted toolbar, control labels and brightness · 2026-12-28
 

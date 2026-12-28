@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+import {Bag, Gramlot, GramlotBuilder} from '../src/index.js';
+import layout, {WelcomePane} from '../src/components/layout.js';
+
+const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+
+test('welcomePane keeps host controls and live lists in source order', async t => {
+    const {window} = new JSDOM('<main></main>', {url:'https://example.test/home'});
+    const root = window.document.querySelector('main');
+    const app = new Gramlot({element:root, transport:false, collections:[layout]});
+    t.after(() => {app.dispose(); window.close();});
+    const errors = [];
+    t.mock.method(app.src.binding,'reportError',error => errors.push(error.message));
+    const builder = new GramlotBuilder(null, {collections:[layout]});
+    const home = builder.root.welcomePane({aria_label:'Home', datapath:'home'});
+    const intro = home.contentPane();
+    intro.h1('Workspace');
+    const work = home.contentPane();
+    app.data.setItem('home.recent',new Bag());
+    work.navigationList({storepath:'.recent',selectedPath:'^.selected',aria_label:'Activity'});
+    app.src.startSource(builder.toTytx());
+    await settle();
+    const pane = root.querySelector(WelcomePane.tag);
+    assert.ok(pane);
+    assert.equal(pane.children.length,2);
+    assert.equal(pane.firstElementChild.textContent,'Workspace');
+    const list = pane.lastElementChild.querySelector('gramlot-navigation-list');
+    const buttons = () => list.shadowRoot.querySelectorAll('button');
+    assert.equal(buttons().length,0);
+    const entries = new Bag();
+    entries.setItem('project', null, {title:'Project'});
+    app.data.setItem('home.recent',entries);
+    await settle();
+    assert.equal(buttons().length,1);
+    buttons()[0].click();
+    await settle();
+    assert.equal(app.data.getItem('home.selected'),'project');
+    app.data.setItem('home.recent',new Bag());
+    await settle();
+    assert.equal(buttons().length,0);
+    assert.equal(root.querySelector(WelcomePane.tag),pane);
+    assert.deepEqual(errors,[]);
+});
+
+test('the catalog example displays the project key in its own Data scope', async t => {
+    const {window} = new JSDOM('<main></main>', {url:'https://example.test/catalog'});
+    const root = window.document.querySelector('main');
+    const app = new Gramlot({element:root, transport:false, collections:[layout]});
+    t.after(() => {app.dispose(); window.close();});
+    const builder = new GramlotBuilder(null, {collections:[layout]});
+    WelcomePane.examples[0].build(builder.root);
+    app.src.startSource(builder.toTytx());
+    await settle();
+    const list = root.querySelector('gramlot-navigation-list');
+    list.shadowRoot.querySelector('button').click();
+    await settle();
+    assert.equal(app.data.getItem('home.active'),'notes');
+    assert.match(root.querySelector(WelcomePane.tag).firstElementChild.textContent,/notes/);
+});

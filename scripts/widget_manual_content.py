@@ -215,6 +215,40 @@ Its rows come from a Data Bag. Use `menu` for commands. See
 [navigation lists](350-menus-toolbars-and-windows.md#gc-350-navigation-list).
 """,
     "layout": """
+<a id="gc-420-home"></a>
+## Resume work from a shared Home
+
+Use `welcomePane` for a Home that remains available after startup. By convention
+the first direct `contentPane` holds the introduction and the second holds
+actions. The grammar accepts arbitrary children. At narrow widths the panes
+stack in reading order. In right-to-left layouts the introduction starts on
+the right. Keep the toolbar, sidebar, routing and open documents in the host.
+
+Give each instance a Data context. This example uses a decorative illustration
+provided by the host. Select Notes to display its stable key below the title.
+
+```python
+from genro_bag import Bag
+
+home = root.welcomePane(datapath="home", aria_label="Home")
+recent = Bag()
+recent.set_item("notes", None, title="Notes", icon="folder")
+home.dataSetter(".recent", recent)
+intro = home.contentPane()
+intro.img(src=artwork, alt="", width="100%")
+intro.h1("Workspace")
+intro.p("^.active")
+actions = home.contentPane()
+actions.h2("Recent projects")
+actions.navigationList(storepath=".recent", selectedPath="^.active",
+                       aria_label="Recent projects")
+```
+
+Supply translated text and meaningful alternative text for informative
+illustrations. Use one ordered Bag per group, update it as work changes,
+and bind an empty-state message when the list is empty. The host resolves
+the key and checks access before opening a document.
+
 ## Compose retained content and bind only the state you need
 
 `formlet` arranges labelled fields on a grid; choose a positive `columns` count,
