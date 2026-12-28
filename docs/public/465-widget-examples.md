@@ -713,6 +713,27 @@ columns.column(field="quantity", name="Quantity", dtype="L", edit=True)
 ```
 
 
+Use the `picker` slot to add several records to an editable grid. Give the
+surrounding pane its own datapath. In this example `.catalog` and `.rows`
+are resident Bags in that scope.
+```python
+frame = pane.frameGrid(
+    storepath=".rows", rowMode="values", height="320px",
+    toolbar="picker,delrow", picker="product_id",
+    picker_storepath=".catalog", picker_identifier="id",
+    picker_columns="code,description,unit_price",
+    picker_searchOn="code,description",
+    picker_filter=dict(columns=["status"], dtype="T", value="^active$"),
+    picker_mapping={"description": "name"},
+    picker_defaults={"quantity": 1}, picker_nodup=True,
+)
+cells = frame.grid.struct()
+cells.column("product_id", name="Product")
+cells.column("name", name="Description")
+cells.column("quantity", name="Quantity", dtype="L", edit=True)
+```
+
+
 Use `subBagCell` inside a Grid's inline `struct` or `colgroup` for a field
 whose value is a Bag. A regular Grid or a frameGrid with resident
 `rowMode="values"` rows can use it independently of the configurator.

@@ -767,6 +767,45 @@ row modes work. JavaScript uses arrays of pairs, for example
 The presets are static. A legacy menu path or a Bag of menu choices is
 outside this interface.
 
+<a id="gc-445-grid-picker"></a>
+### Pick records from a resident Bag
+
+Use the `picker` slot to add several records to an editable grid. Give the
+surrounding pane its own datapath. In this example `.catalog` and `.rows`
+are resident Bags in that scope.
+
+```python
+frame = pane.frameGrid(
+    storepath=".rows", rowMode="values", height="320px",
+    toolbar="picker,delrow", picker="product_id",
+    picker_storepath=".catalog", picker_identifier="id",
+    picker_columns="code,description,unit_price",
+    picker_searchOn="code,description",
+    picker_filter=dict(columns=["status"], dtype="T", value="^active$"),
+    picker_mapping={"description": "name"},
+    picker_defaults={"quantity": 1}, picker_nodup=True,
+)
+cells = frame.grid.struct()
+cells.column("product_id", name="Product")
+cells.column("name", name="Description")
+cells.column("quantity", name="Quantity", dtype="L", edit=True)
+```
+
+The catalog can store fields in row attributes or in a Bag per row.
+Supply a unique identifier for every candidate. The picker copies defaults,
+maps each source field to its destination and writes the identifier to the
+field named by `picker`. The optional filter takes the Grid filter definition.
+Search narrows the visible choices. Check rows with Space or a tap, then
+choose **Add** to keep the palette open or **Add and close** to finish.
+Dragging a checked row transfers the same set and keeps the palette open
+for further drops. Cancel drops
+pending selections. Earlier additions stay in the local editing session.
+
+The picker excludes assigned keys when it opens and checks them again
+before insertion. Use `picker_nodup=False` for repeated entries. The page
+owns row calculations, relation loading and saving. The picker uses the
+grid drop target and cannot share it with another drop handler.
+
 <a id="gc-445-groupable"></a>
 For an Asqueel virtual selection with a declared grouping field, set
 `groupable=True` on a frameGrid with its own `datapath` and `table`.
