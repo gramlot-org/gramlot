@@ -986,3 +986,4 @@
 {"dict": "en", "key": "Per file: {size}", "it": "Per file: {size}", "es": "Por archivo: {size}", "fr": "Par fichier : {size}", "de": "Je Datei: {size}", "ar": "لكل ملف: {size}", "zh": "每个文件：{size}", "pl": "Na plik: {size}", "pt": "Por arquivo: {size}"}
 {"dict": "en", "key": "Next", "it": "Avanti", "es": "Siguiente", "fr": "Suivant", "de": "Weiter", "ar": "التالي", "zh": "下一步", "pl": "Dalej", "pt": "Avançar"}
 {"dict": "en", "key": "Finish", "it": "Fine", "es": "Finalizar", "fr": "Terminer", "de": "Fertigstellen", "ar": "إنهاء", "zh": "完成", "pl": "Zakończ", "pt": "Concluir"}
+{"dict": "en", "key": "All columns", "it": "Tutte le colonne", "es": "Todas las columnas", "fr": "Toutes les colonnes", "de": "Alle Spalten", "ar": "كل الأعمدة", "zh": "所有列", "pl": "Wszystkie kolumny", "pt": "Todas as colunas"}

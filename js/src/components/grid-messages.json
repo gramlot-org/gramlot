@@ -2276,5 +2276,15 @@
     "zh": "基础视图",
     "pl": "Widok podstawowy",
     "pt": "Vista básica"
+  },
+  "All columns": {
+    "it": "Tutte le colonne",
+    "es": "Todas las columnas",
+    "fr": "Toutes les colonnes",
+    "de": "Alle Spalten",
+    "ar": "كل الأعمدة",
+    "zh": "所有列",
+    "pl": "Wszystkie kolumny",
+    "pt": "Todas as colunas"
   }
 }

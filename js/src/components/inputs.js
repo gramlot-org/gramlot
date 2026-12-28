@@ -1,6 +1,7 @@
 import {Slider2d} from './slider2d.js';
 import tree from './tree.js';
 import {renderIcon} from '../icons.js';
+import {contentText} from './content-messages.js';
 import {checkBoxChoices} from './check-box-text.js';
 import {EditingStatus} from './editing-status.js';
 import {defineComponent, defineCollection} from './registry.js';
@@ -195,7 +196,7 @@ function passwordReveal(Base) {
             this.control.type = visible ? 'text' : 'password';
             if (!this.#reveal) return;
             const {button, icon} = this.#reveal;
-            const label = visible ? 'Hide password' : 'Show password';
+            const label = contentText(this.ownerDocument, visible ? 'Hide password' : 'Show password');
             button.setAttribute('aria-pressed', String(visible));
             button.setAttribute('aria-label', label);
             button.title = label;

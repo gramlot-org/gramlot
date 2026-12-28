@@ -114,7 +114,7 @@ export const SearchBox = defineComponent({
                 this.#filterSignature = undefined;
                 this.#releaseView = this.#view.subscribe(() => this.#sync());
             }
-            const options = searchColumns(this.parameters.searchOn,this.#grid.columns);
+            const options = searchColumns(this.parameters.searchOn, this.#grid.columns, gridText(this.ownerDocument, 'All columns'));
             const node = this.#context.sourceNode;
             const values = options.map(({field,name}) => `${field}:${name}`).join(',');
             const value = options.some(option => option.field === this.parameters.lbl_value)

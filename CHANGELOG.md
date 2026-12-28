@@ -7,13 +7,27 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+## [0.7.2] — 2026-12-28
+
 ### Added
+
+- A same-origin host can present an embedded app’s primary commands and preferences.
+  The app keeps its own toolbar until the host accepts and restores it on disconnect (#396).
+- Inherit the UI language in managed same-origin frames unless explicitly selected.
+  Translate built-in control messages through the core catalog (#389).
 
 - Show a Grid as a list with `variant="list"`. The dense table stays the default (#394).
 - Show several row fields in one Grid cell with `cellTemplate`. Sort, filter, export and
   editing keep the column field (#394).
 - Show destinations as full-width rows with `navigationList`. An ordered Bag supplies the title,
   description, icon and accent color. A row selects its key, runs an action, or does both.
+
+### Fixed
+
+- Apply the saved or inherited scheme before the first paint to avoid a flash of the opposite theme (#391).
+- Increasing Brightness now lightens both schemes. Existing slider values keep their number
+  and now follow the corrected direction. Tint remains visible on the main surface at both ends.
+- Translate the aggregate Grid search caption and both accessible password visibility labels (#390).
 
 ## [0.7.1] — 2026-12-26
 

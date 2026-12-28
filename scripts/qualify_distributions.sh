@@ -107,7 +107,7 @@ files=()
 for name in \
   form-stores form-state validation-engine wizard toast service-notice \
   tree-store tree-components uploader markdown-editor \
-  grid-components grid-editing grid-selection \
+  hosted-toolbar hosted-toolbar-frames frame-messages frame-grid grid-components grid-editing grid-selection \
   selected-container border-container button-components popup menu-system \
   boolean-format intl-str-qualification \
   index-theme frame-index-pages multi-frame-page page-resources gramlot-server; do

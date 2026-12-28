@@ -1,4 +1,40 @@
 # 070 · Release and current development status
+<a id="gc-070-hosted-toolbar"></a>
+### Hosted toolbar, control labels and brightness · 2026-12-28
+
+The owner confirmed the #396 names in GC-225 (“Sì, confermo questi nomi”).
+Studio reported 38 passing checks and Chromium and WebKit trials with Ide
+and Blocks (HTML Composer). Studio kept the embedded Ide under its own
+PageStore endpoint. The core retains its endpoint checks. The two designers
+are outside this trial. The joint candidate also covers #390 and brightness.
+On top of develop 7cd8b11a, 95 focused tests passed with genro-bag 0.34.0.
+Chromium and WebKit passed the nine brightness levels in Light and Dark
+and the English and Italian #390 checks. The core catalog check reported
+428 active messages and zero missing cells. The local checks reused generated
+grammar assets from the same develop revision. GramlotX passed six cases
+in isolation. Studio found stale controls on navigation to about:blank.
+The browser keeps the frame window when replacing the document. FrameMessages
+now retires the previous connection on load without discarding a new greeting.
+The regression failed before the fix and passed in Chromium and WebKit after it,
+including a plain document and reconnection. Run 52242380568 was cancelled
+before packaging. Studio and GramlotX passed the application rechecks on
+3d05d32a in Chromium and WebKit, including disconnect and reconnect.
+Studio used server 0.7.1. GramlotX used isolated prototypes. Run 52243376479
+was stopped before packaging to include final release documentation in PyPI
+metadata. The owner authorized publication after qualification in the
+coordination session on 2026-12-28. No application deployment.
+The #390 browser check now waits for the menu items. In run 52246996642
+the browser checks passed but a wheel test imported the repository script.
+It now imports the same functions from gramlot.localization. The installed
+npm suite also exercises the hosted toolbar, frame messages and FrameGrid.
+
+[Package qualification](https://github.com/gramlot-org/gramlot/actions/runs/52251114904)
+passed on 1e1fc363 (1,906 s measured, peak additional disk use 4,268 MiB).
+Python 3.12.16 and Node 22.24.0 with npm 10.9.9 passed the installed
+distribution checks (198 Python tests, one expected failure, 739 JS tests).
+All three downloaded files matched the run hashes recorded in
+`.github/release-notes/v0.7.2.sha256`. Promotion is separate from qualification.
+
 <a id="gc-070-grid-list-templates"></a>
 ### Grid list and cell templates · 2026-12-27
 

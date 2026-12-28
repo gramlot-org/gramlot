@@ -21,10 +21,10 @@ export function gridSearch(node) {
     return node._internal.gridSearch ??= new GridSearch();
 }
 
-export function searchColumns(searchOn, columns) {
+export function searchColumns(searchOn, columns, allColumns) {
     if (searchOn === true || typeof searchOn === 'string' && searchOn.startsWith('*')) {
         const allowed = searchOn === true ? columns : columns.filter(column => searchOn.slice(1).includes(column.dtype ?? 'T'));
-        return allowed.length ? [...(allowed.length > 1 ? [{field:allowed.map(column => column.field).join('+'), name:'All columns'}] : []),
+        return allowed.length ? [...(allowed.length > 1 ? [{field:allowed.map(column => column.field).join('+'), name:allColumns}] : []),
             ...allowed.map(column => ({field:column.field, name:column.name}))] : [];
     }
     if (typeof searchOn !== 'string' || !searchOn.trim()) throw new TypeError('searchOn requires true or a column list');

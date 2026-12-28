@@ -928,8 +928,8 @@ the frame strip.
 Under **Appearance → Theme**, choose **System**, **Light** or **Dark**.
 **Brightness** starts in the middle. With a neutral tint, the main background
 is very light gray (`#f5f5f5`) in Light and very dark gray (`#141414`) in Dark.
-Move left for lighter surfaces or right for darker ones. The far left gives
-pure white in Light and the far right gives pure black in Dark.
+Increase Brightness to lighten the background in either scheme. The main
+surface retains a little room for Tint at both ends of the slider.
 
 Use **Tint** to give both schemes the same subtle hue. For example, orange
 makes the light background ivory and the dark one warm brown. Pick any gray
@@ -1078,3 +1078,65 @@ OptionsPane, pass `search_label` and `clear_label` in Python or `searchLabel`
 and `clearLabel` in JavaScript. SettingsPane takes both labels from the frame.
 
 <a href="../../options-pane.zip">Download the Python example</a>. Unzip it and open its index.py with GramlotServer.
+
+<a id="gc-350-075"></a>
+## 075 · One primary toolbar for a host page and its iframe
+
+A host page can show the commands of the page in its iframe in its own menu.
+The page in the iframe then hides its primary toolbar. The two pages use the
+frame connection and the core logic group `gramlot_hosted`.
+
+The page in the iframe declares what it offers. The paths are plain Data paths.
+They can be relative to the datapath of the `dataController`.
+
+```python
+root.dataController(
+    func="gramlot_hosted.offer", _onStart=True, datapath="editor",
+    accepted_path=".hosted",
+    commands={"save": {"action": "save", "enabled": ".canSave"}},
+    states={"dirty": ".dirty"},
+    preferences={"wrap": ".wrap"})
+# The page defines slot_save(bar).
+root.menu(presentation="bar", slots="save", datapath="editor", hidden="^.hosted")
+```
+
+The host names one iframe, one Data branch and the IDs that it accepts.
+
+```python
+root.iframe(id="editor-frame", src="/editor/")
+root.dataController(
+    func="gramlot_hosted.host", _onStart=True, datapath="studio",
+    iframe="editor-frame", path=".editor",
+    commands="save", states="dirty", preferences="wrap")
+bar = root.menu(presentation="bar", datapath="studio.editor")
+bar.menuline(caption="Save", icon="save", action="gramlot_hosted.activate",
+             parameters={"command": "save"},
+             hidden="^.commands.save.hidden", disabled="^.commands.save.disabled")
+```
+
+JavaScript uses the same names in one attribute object.
+
+| Host Data below `path` | Value |
+| --- | --- |
+| `accepted` | True while the page in the iframe is accepted |
+| `commands.<id>.hidden` | True when the page does not offer the command |
+| `commands.<id>.disabled` | True when the command is not available |
+| `states.<id>` | The boolean state |
+| `preferences.<id>` | The scalar value, or null. The host can write it |
+
+These rules apply:
+
+- `action` is the name of a logic method. It receives the `dataController` node
+  and `{command}`. Without `enabled`, the command is always enabled.
+- `activate` reads the datapath of its menu line to find the host branch. Give the
+  bar a variable datapath to follow the active iframe.
+- A page has one offer. Use one host declaration for each iframe.
+- The declarations read their paths and their IDs once, at the start.
+- `accepted_path` is true only after the host accepts the offer.
+- Core resets both pages after a reload, a removal or a disposal.
+- The two pages have the same origin. A popup is not hosted.
+- No Data path and no code crosses the frame.
+
+Keep one SettingsPane in the host. Bind the fields of the active application to
+`preferences` in a section of `settings(options)`. Declare the host sections
+first. SettingsPane adds Appearance last.
