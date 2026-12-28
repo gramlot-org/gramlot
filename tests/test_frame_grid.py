@@ -349,3 +349,29 @@ def test_groupable_requires_the_table_and_frame_context_before_insertion():
         with pytest.raises(ValueError, match="table and datapath"):
             b.root.frameGrid(storepath=".rows", rowMode="attributes", groupable=True, **options)
     assert not b.source.get_nodes()
+
+
+def test_picker_slot_routes_the_catalog_to_one_target():
+    builder = GramlotBuilder(collections=COLLECTIONS)
+    frame = builder.root.frameGrid(storepath=".lines", rowMode="values", picker="product_id",
+        toolbar="picker,addrow,*,searchOn", picker_storepath=".products", picker_identifier="id",
+        picker_columns="code,description", picker_searchOn="code,description", picker_nodup=False,
+        picker_mapping={"code": "sku"}, picker_defaults={"quantity": 1})
+    line = frame.toolbar.value.get_node("picker")
+    assert line.attr["command"] == "grid:picker"
+    assert line.attr["parameters"] == dict(target="product_id", storepath=".products", identifier="id",
+        columns="code,description", searchOn="code,description", nodup=False,
+        mapping={"code": "sku"}, defaults={"quantity": 1})
+    assert frame.grid.attr["onDrop"] == "gridPicker.drop"
+    assert frame.grid.attr["dropTypes"] == "picker"
+    assert "picker" not in frame.attr
+    builder.to_tytx()
+
+
+@pytest.mark.parametrize("options", [dict(toolbar="picker"), dict(picker="product_id"),
+    dict(picker_nodup=True), dict(picker="id", picker_identifier="id", picker_storepath=".catalog",
+                                 picker_columns="name", picker_nodup="false")])
+def test_picker_rejects_incomplete_declarations(options):
+    builder = GramlotBuilder(collections=COLLECTIONS)
+    with pytest.raises(ValueError, match="picker"):
+        builder.root.frameGrid(storepath=".rows", rowMode="attributes", **options)

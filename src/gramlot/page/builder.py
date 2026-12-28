@@ -170,7 +170,7 @@ def _grid_view_menu(bar):
                       node_label=action, parameters={"action": action})
 
 
-def grid_slot(bar, name, *, defaults=None, label=None, searchOn=True, searchHelp=False, formats=None, printRows=False):
+def grid_slot(bar, name, *, picker=None, defaults=None, label=None, searchOn=True, searchHelp=False, formats=None, printRows=False):
     """Expand a toolbar entry into the existing commands of the central grid."""
     frame = bar.parent_node.parent_node if bar.parent_node is not None else None
     grid = frame.value.get_node("center.grid") if frame is not None and frame.node_tag == "framePane" else None
@@ -184,6 +184,10 @@ def grid_slot(bar, name, *, defaults=None, label=None, searchOn=True, searchHelp
     if name == "searchOn":
         bar.menuline(group=True, node_label="search", **{"class": "gramlot-grid-search"}).searchBox(
             searchOn=searchOn, searchHelp=searchHelp)
+    elif name == "picker":
+        if not picker:
+            raise ValueError("picker slot requires picker")
+        bar.menuline(command="grid:picker", node_label="picker", parameters=picker)
     elif name == "addrow":
         if defaults is not None:
             _validate_row_defaults(defaults)
@@ -617,6 +621,21 @@ class GramlotBuilder(HtmlBuilder):
                 gridsemaphore = True
             if "printRows" in names and printRows is False:
                 printRows = True
+        picker = attrs.pop("picker", None)
+        options = object_extract(attrs, "picker_*")
+        if picker is not None:
+            if not isinstance(picker, str) or not picker.strip() or not all(
+                isinstance(options.get(k), str) and options[k].strip() for k in ("storepath", "identifier", "columns")
+            ):
+                raise ValueError("picker requires a target, storepath, identifier and columns")
+            if set(options) - {"storepath", "identifier", "columns", "searchOn", "filter", "defaults", "mapping", "nodup"}:
+                raise ValueError("Unknown picker option")
+            if type(options.get("nodup", True)) is not bool:
+                raise ValueError("picker_nodup requires a boolean")
+            if toolbar is not None and "picker" not in slots:
+                raise ValueError("Include picker in the toolbar")
+        elif options or (toolbar is not None and "picker" in slots):
+            raise ValueError("picker options and slot require picker")
         chart_options = object_extract(attrs, "chart_*")
         attrs, routed = self._frame_grid_route(attrs)
         given = {"storepath", "rowMode"} | ({"structpath"} if structpath is not None else set())
@@ -677,6 +696,11 @@ class GramlotBuilder(HtmlBuilder):
                               onDrag="gridFields.header", onDragEnd="gridFields.end",
                               dropTarget=True, dropTypes="nodeattr", dropTags=tag,
                               dropEffect="copy", onDrop="gridFields.place")
+        if picker is not None:
+            if "onDrop" in grid_attrs:
+                raise ValueError("picker requires the grid drop target")
+            grid_attrs.update(dropTarget=True, dropTypes="picker", dropTags="picker_" + uuid4().hex,
+                              dropEffect="copy", onDrop="gridPicker.drop")
         self._validate_call_args(self._get_schema_info("grid"), None, grid_attrs, "grid")
         if searchOn is not False:
             self._validate_call_args(self._get_schema_info("searchBox"), None, dict(searchOn=searchOn, searchHelp=searchHelp), "searchBox")
@@ -714,12 +738,13 @@ class GramlotBuilder(HtmlBuilder):
             pane.dataController(func="gridFields.reorder", cells='^.structure.view_0.rows_0', state='=.state', _delay=80)
         if toolbar is None:
             slots = [key for key, enabled in (
-                ("searchOn", searchOn is not False), ("addrow", addrow), ("duprow", duprow),
+                ("searchOn", searchOn is not False), ("picker", picker is not None), ("addrow", addrow), ("duprow", duprow),
                 ("delrow", delrow is True), ("export", export_formats), ("printRows", printRows),
                 ("advancedTools", advancedTools), ("gridsemaphore", gridsemaphore),
                 ("configurable", configurable), ("configuratorPalette", configuratorPalette), ("chart", chart)
             ) if enabled]
         parameters = {
+            "picker": dict(picker=dict(target=picker, **options)),
             "searchOn": dict(searchOn=searchOn, searchHelp=searchHelp),
             "addrow": {k: v for k, v in (("defaults", addrow_defaults), ("label", addrow_label)) if v is not None},
             "delrow": {} if delrow_label is None else dict(label=delrow_label),

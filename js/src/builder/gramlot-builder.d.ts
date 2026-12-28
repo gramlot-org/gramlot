@@ -33,6 +33,9 @@ export class GramlotBuilder extends HtmlBuilder {
     /** Build an ordinary framePane containing center.grid; requires layout and grid. */
     frameGrid(parent: SourceBag | SourceBagNode, options: SourceAttributes & {
         storepath: string; rowMode: 'values' | 'attributes'; structpath?: string; searchOn?: boolean | string; searchHelp?: boolean; toolbar?: string;
+        picker?: string; picker_storepath?: string; picker_identifier?: string; picker_columns?: string;
+        picker_searchOn?: string | boolean; picker_filter?: Record<string, unknown>; picker_nodup?: boolean;
+        picker_mapping?: Record<string, string>; picker_defaults?: Record<string, unknown>;
         addrow?: boolean; addrow_defaults?: Record<string, unknown> | Array<[string, Record<string, unknown>]>;
         duprow?: boolean; gridsemaphore?: boolean; table?: string; groupable?: boolean; configurable?: boolean; export?: boolean | string; printRows?: boolean; advancedTools?: boolean;
         addrow_label?: string; delrow?: boolean | 'row'; delrow_label?: string; chart?: boolean | string;

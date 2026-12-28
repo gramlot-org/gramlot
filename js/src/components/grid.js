@@ -87,6 +87,7 @@ export const Grid = defineComponent({
         #selection;
         /** Click selects (single); Ctrl/Cmd+click toggles and Shift+click extends (multi). Double-click still edits. */
         #selectRow = event => {
+            if (this.#pickerRows() && pathElement(event, 'input.grid-set-check')) return;
             const label = this.#labelOf(pathElement(event, 'tr[data-row]'));
             if (label === null || this.#selection.mode === 'none' || fromTemplateControl(event)) return;
             try {
@@ -255,9 +256,11 @@ export const Grid = defineComponent({
                 () => this.#rowLayout, () => this.#scheduleLayout(),
                 (field, width) => gridColumnPalette(this.#context.sourceNode).previewWidth(field, width));
             this.#rowInteraction = new GridRowInteraction(this.#body, this.control, () => this.#rowLayout, row => this.#labelOf(row),
-                () => this.#collectionView, () => this.parameters.selfDragRows && !this.#hierarchy, () => this.#scheduleLayout());
+                () => this.#collectionView, () => this.parameters.selfDragRows && !this.#hierarchy, () => this.#scheduleLayout(),
+                () => this.#pickerRows());
             this.#resizeObserver = new doc.defaultView.ResizeObserver(() => this.#scheduleLayout());
         }
+        #pickerRows() { return this.#context.sourceNode.getAttr('onDrag') === 'gridPicker.drag'; }
         getDragContext(event) {
             // A column may be dropped on a header, a body cell or unused space.
             // Only headers can start a column drag.
@@ -272,6 +275,10 @@ export const Grid = defineComponent({
                 const left = event.clientX < rect.left + rect.width / 2;
                 const before = left !== (cell.ownerDocument.defaultView.getComputedStyle(cell).direction === 'rtl');
                 return {element:cell, path, item, placement:before ? 'before' : 'after'};
+            }
+            if (this.#pickerRows()) {
+                const row = event.composedPath().find(element => element.matches?.('tr') && this.#body.contains(element));
+                return row && this.#labelOf(row) ? {element:row,path:this.#labelOf(row),dragValues:{}} : null;
             }
             const header = event.composedPath().find(element => element.matches?.('th[data-field]'));
             if (!header || !this.#head.contains(header)) return null;
@@ -1018,7 +1025,8 @@ export const Grid = defineComponent({
                 else tr.setAttribute('aria-selected', String(this.#selection.isSelected(label)));
                 // Under a filter the numbering covers the visible rows only.
                 const partial = this.#collectionView.isFiltered();
-                tr.draggable = Boolean(node) && this.parameters.selfDragRows && !this.#hierarchy;
+                tr.draggable = Boolean(node) && !this.#hierarchy &&
+                    (this.parameters.selfDragRows || this.#pickerRows());
                 let heading = tr.querySelector('th[scope=row]');
                 if (this.#rowHeaders) {
                     if (!heading) {

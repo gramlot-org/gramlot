@@ -627,3 +627,58 @@ test('Italian export captions preserve scope codes, format and file content', as
     const file = await saveOne(t, f);
     assert.deepEqual(file, await exported(t, 'csv'));
 });
+
+for (const mode of ['attributes','values']) test('picker rechecks resident keys at insertion · ' + mode, async t => {
+    const f = await mount(t, {mode,records:[],tools:{toolbar:'picker,addrow',picker:'key',
+        picker_storepath:'.catalog',picker_identifier:'id',picker_columns:'title,price',
+        picker_filter:{columns:['title'],dtype:'T',value:'^A'},picker_mapping:{title:'name',price:'price'},
+        picker_defaults:{quantity:2}}});
+    const catalog = valueRows([{id:1,title:'Alpha',price:3},{id:2,title:'Amber',price:4},{id:3,title:'Blue',price:7}]);
+    f.app.data.setItem('model.catalog',catalog);
+    await f.click('picker');
+    assert.deepEqual(f.errors,[]);
+    const id = f.app.data.getNodes().find(n=>n.label.startsWith('picker_')).label;
+    const draft = f.app.data.getItem(id);
+    assert.equal(draft.getItem('rows').length,2);
+    draft.setItem('checked','r_0,r_1');
+    if (mode === 'values') f.rows.setItem('other',new Bag({key:1}));
+    else f.rows.setItem('other',null,{key:1});
+    const line = f.app.src.source.getItem(id).getNodeByAttr('action','gridPicker.confirm');
+    f.app.dom.getDomNode(line).control.click();
+    await tick(); f.flush(); await tick();
+    assert.deepEqual(f.errors,[]);
+    assert.equal(f.rows.length,2);
+    const node = f.rows.getNodes()[1];
+    const record = mode === 'values' ? node.staticValue.asDict() : node.getAttr();
+    assert.equal(record.key,2);
+    assert.equal(record.name,'Amber');
+    assert.equal(record.quantity,2);
+    assert.equal(record.total,8);
+    assert.equal(f.app.data.getNode(id),null);
+});
+
+test('picker stays open across consecutive drops and closes on confirmation', async t => {
+    const f = await mount(t, {mode:'attributes', records:[], tools:{
+        toolbar:'picker,addrow', picker:'key', picker_storepath:'.catalog',
+        picker_identifier:'id', picker_columns:'title', picker_mapping:{title:'name'}
+    }});
+    f.app.data.setItem('model.catalog', valueRows([{id:1,title:'Alpha'}, {id:2,title:'Beta'}, {id:3,title:'Gamma'}]));
+    await f.click('picker');
+    const id = f.app.data.getNodes().find(n => n.label.startsWith('picker_')).label;
+    const draft = f.app.data.getItem(id);
+    const {group, method} = f.app.src.logicRegistry.resolve('gridPicker.drop', f.gridNode);
+    for (const key of [1, 2]) {
+        method.call(group, f.gridNode, {dropValues:{picker:[key]}});
+        await tick(); f.flush(); await tick();
+        assert.equal(f.app.data.getItem(id), draft);
+        assert.equal(draft.getItem('rows').length, 3 - key);
+        assert.equal(f.rows.length, key);
+    }
+    draft.setItem('checked', draft.getItem('rows').getNodes()[0].label);
+    const confirm = f.app.src.source.getItem(id).getNodeByAttr('action','gridPicker.confirm');
+    f.app.dom.getDomNode(confirm).control.click();
+    await tick(); f.flush(); await tick();
+    assert.equal(f.rows.length, 3);
+    assert.ok(!f.app.data.getNode(id));
+    assert.deepEqual(f.errors, []);
+});

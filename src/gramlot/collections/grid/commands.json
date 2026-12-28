@@ -51,6 +51,12 @@
           "publish": "lineNumbers",
           "tooltip": "Show or hide the row numbers"
         },
+        "picker": {
+          "icon": "search",
+          "label": "Pick records",
+          "publish": "picker",
+          "tooltip": "Pick records"
+        },
         "printRows": {
           "icon": "print",
           "label": "Print",
