@@ -245,7 +245,11 @@
         "ascending",
         "descending",
         "{column} · Drag to reorder",
-        "{label}, sort {priority}, {direction}"
+        "{label}, sort {priority}, {direction}",
+        "Pick records",
+        "Add",
+        "Add and close",
+        "Select"
     ],
     "editor": [
         "Could not generate the Typst preview.",

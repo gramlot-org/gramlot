@@ -987,3 +987,7 @@
 {"dict": "en", "key": "Next", "it": "Avanti", "es": "Siguiente", "fr": "Suivant", "de": "Weiter", "ar": "التالي", "zh": "下一步", "pl": "Dalej", "pt": "Avançar"}
 {"dict": "en", "key": "Finish", "it": "Fine", "es": "Finalizar", "fr": "Terminer", "de": "Fertigstellen", "ar": "إنهاء", "zh": "完成", "pl": "Zakończ", "pt": "Concluir"}
 {"dict": "en", "key": "All columns", "it": "Tutte le colonne", "es": "Todas las columnas", "fr": "Toutes les colonnes", "de": "Alle Spalten", "ar": "كل الأعمدة", "zh": "所有列", "pl": "Wszystkie kolumny", "pt": "Todas as colunas"}
+{"dict": "en", "key": "Pick records", "it": "Scegli record", "es": "Elegir registros", "fr": "Choisir des enregistrements", "de": "Datensätze auswählen", "ar": "اختيار السجلات", "zh": "选择记录", "pl": "Wybierz rekordy", "pt": "Escolher registos"}
+{"dict": "en", "key": "Add", "it": "Aggiungi", "es": "Añadir", "fr": "Ajouter", "de": "Hinzufügen", "ar": "إضافة", "zh": "添加", "pl": "Dodaj", "pt": "Adicionar"}
+{"dict": "en", "key": "Add and close", "it": "Aggiungi e chiudi", "es": "Añadir y cerrar", "fr": "Ajouter et fermer", "de": "Hinzufügen und schließen", "ar": "إضافة وإغلاق", "zh": "添加并关闭", "pl": "Dodaj i zamknij", "pt": "Adicionar e fechar"}
+{"dict": "en", "key": "Select", "it": "Seleziona", "es": "Seleccionar", "fr": "Sélectionner", "de": "Auswählen", "ar": "تحديد", "zh": "选择", "pl": "Wybierz", "pt": "Selecionar"}
